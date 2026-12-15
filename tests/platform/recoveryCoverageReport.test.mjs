@@ -64,10 +64,11 @@ const PINNED = Object.freeze({
   // The DOL #5 STAAR Format Practice, as DOL #3's review: one Practice section, no Warm-Up or DOL to recover.
   'teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice.json': ['0/0/0 notPresent', '0/0/0 notPresent'],
   'teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice_Honors.json': ['0/0/0 notPresent', '0/0/0 notPresent'],
-  // The DOL #5 Test (2026-12-15): one DOL section, every question from an
-  // assignment Question Family, so 13/13/13 ready with nothing prepared.
-  'teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Test.json': ['0/0/0 notPresent', '13/13/13 ready'],
-  'teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Test_Honors.json': ['0/0/0 notPresent', '13/13/13 ready'],
+  // The DOL #5 Test (2026-12-15) is a Test Cycle, as the Algebra II unit test
+  // below: its questions are secure, issued by the server. Its one authored
+  // section is an optional Warm-Up item, read as part of the secure package.
+  'teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Test.json': ['0/0/0 secure', '0/0/0 notPresent'],
+  'teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Test_Honors.json': ['0/0/0 secure', '0/0/0 notPresent'],
   'teacher-import-jsons/algebra1-module2-topic2/L2_Vertical_and_Horizontal_Transformations_of_Linear_Functions.json': ['0/3/3 ready', '0/3/3 ready'],
   'teacher-import-jsons/algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines.json': ['0/3/3 ready', '0/3/3 ready'],
   'teacher-import-jsons/algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines_Honors.json': ['0/3/3 ready', '0/3/3 ready'],
@@ -127,7 +128,7 @@ const PINNED = Object.freeze({
 
 const TOTALS = Object.freeze({
   warmup: { questions: 153, now: 102, prepared: 139, lessonsWithSection: 52, lessonsReady: 47 },
-  dol: { questions: 170, now: 117, prepared: 152, lessonsWithSection: 54, lessonsReady: 48 },
+  dol: { questions: 144, now: 91, prepared: 126, lessonsWithSection: 52, lessonsReady: 46 },
 });
 
 // What is left: [shape, questions, lessons], most first. A typed-and-chosen
@@ -224,9 +225,8 @@ test('the interval family is what changed: without it the five number-line quest
   // term of each sum is the Step Algebra radical lesson (2026-11-12): 3 + 3
   // family-slot questions and one lesson, which never needed the interval family.
   // After it, Algebra I Module 4 Topic 1 (2026-12-04): six lessons of 3 + 3
-  // family-slot questions each, 18 + 18 and 6 lessons, none on the interval family.
-  // Then the DOL #5 Test (2026-12-15): 13 + 13 family-slot DOL questions, no Warm-Up.)
-  assert.deepEqual([before.totals.warmup.prepared, before.totals.warmup.lessonsReady, before.totals.dol.prepared], [78 + 21 + 2 + 2 + 1 + 2 + 2 + 3 + 3 + 3 + 18, 26 + 7 + 1 + 2 + 1 + 1 + 1 + 1 + 6, 67 + 21 + 1 + 3 + 2 + 1 + 3 + 2 + 2 + 2 + 3 + 18 + 26]);
+  // family-slot questions each, 18 + 18 and 6 lessons, none on the interval family.)
+  assert.deepEqual([before.totals.warmup.prepared, before.totals.warmup.lessonsReady, before.totals.dol.prepared], [78 + 21 + 2 + 2 + 1 + 2 + 2 + 3 + 3 + 3 + 18, 26 + 7 + 1 + 2 + 1 + 1 + 1 + 1 + 6, 67 + 21 + 1 + 3 + 2 + 1 + 3 + 2 + 2 + 2 + 3 + 18]);
 });
 
 const BASELINE_LMR = 'docs/assignments/algebra1-linear-multiple-representations-final-v5.json';
@@ -471,7 +471,7 @@ test('the printed report says the same', () => {
   const text = renderRecoveryCoverageText(REPORT);
   assert.match(text, /^teacher-import-jsons\/algebra2-honors-module1\/L1_Day1_Interval_Domain_Range\.json +Warm-Up 3\/3 ready +DOL 3\/3 ready$/m);
   assert.match(text, /^Warm-Up: 139 of 153 questions have Recovery once prepared \(102 with nothing prepared\); 47 of 52 lessons ready\.$/m);
-  assert.match(text, /^DOL: 152 of 170 questions have Recovery once prepared \(117 with nothing prepared\); 48 of 54 lessons ready\.$/m);
+  assert.match(text, /^DOL: 126 of 144 questions have Recovery once prepared \(91 with nothing prepared\); 46 of 52 lessons ready\.$/m);
   assert.match(text, /^docs\/assignments\/algebra1-linear-multiple-representations-final-v5\.json +Warm-Up 2\/2 ready +DOL 1\/1 ready$/m);
   assert.match(text, /^ +16 {2}multiAnswer {2}\(7 lessons\)$/m);
   assert.match(text, /L2_Day1_Parent_Functions_Key_Attributes\.json {2}Warm-Up Q2 {2}graphAnalysis · increasing \+ decreasing {2}no-certified-family/);

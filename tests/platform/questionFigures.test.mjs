@@ -190,9 +190,8 @@ test('no figure means no change: no real lesson gains a figure error, and only a
       assert.equal(has, authored.has(question.questionId), `${file} ${question.questionId}: a figure only where the author wrote one`);
     });
   });
-  // The DOL #5 Review's q07, in the regular and the Honors file, and the DOL #5
-  // Test's q07: the regular file's rectangle and the Honors file's triangle.
-  assert.equal(withFigures, 4);
+  // The DOL #5 Review's q07, in the regular and the Honors file.
+  assert.equal(withFigures, 2);
 });
 
 // ---------------------------------------------------------------------------

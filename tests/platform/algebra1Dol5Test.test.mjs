@@ -1,673 +1,663 @@
 /*
- * ALGEBRA I · DISTRICT DOL #5 TEST, REGULAR AND HONORS, IN STAAR MODE, AS A
- * TEACHER IMPORTS THEM.
+ * ALGEBRA I · DISTRICT DOL #5 TEST, REGULAR AND HONORS: A PLATFORM TEST.
  *
- * teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Test.json and its Honors
- * file are written by scripts/content/build-algebra1-dol5-test.mjs. The
- * blueprint is the DOL #5 Review's: 13 questions, in the district order,
+ *   teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Test.json        the import
+ *   teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Test_Honors.json the import
+ *   functions/seeds/secureAssessments/algebra1_dol5_test.json          the secure bank
+ *   scripts/content/build-algebra1-dol5-test.mjs                       writes all three
  *
- *   A.2A  A.2C  A.2I ×2  A.3C ×2  A.5A ×2  A.5C ×2  A.3A  A.3F  A.3G
+ * Each import is a Test Cycle: a 13-question secure Test on the district
+ * DOL #5 blueprint, Corrections for a student below 70, and a Retest (the
+ * make-up) capped at 70. No review is required. What is held here:
  *
- * and test question N assesses what review question N practised, with a new
- * situation. What this holds:
- *   - each committed file is exactly what the builder writes;
- *   - both pass the teacher import's Pre-Flight with no error and no warning,
- *     and the Honors file is ready for an Honors class (its own depth: DOK 3,
- *     find the error, modeling, several representations);
- *   - the blueprint, place by place, on the review's TEKS, and no prompt copied
- *     from the review;
- *   - a test on the STAAR screen: `presentation: "staar"` resolves to the STAAR
- *     screen for its section, and the section is a DOL: one try, no hints, and
- *     feedback after the test is submitted; no question carries hints or a
- *     back-up step, every one has a worked solution and the usual mistake;
- *   - no multiple choice, personalized numbers, every question a family;
- *   - EVERY KEY, for a spread of generated versions of every question: the
- *     answer is worked out HERE from what that version shows the student,
- *     never read back from the key; the server's grader marks it right and
- *     marks plausible wrong answers wrong.
+ *   - the committed files are exactly what the builder writes;
+ *   - the blueprint, place by place, is the DOL #5 Review's 13 TEKS, and the
+ *     policy is the one the teacher asked for, written out as literals;
+ *   - EVERY KEY OF EVERY VERSION is worked out here from what that version
+ *     shows the student (the prompt, the table, the graph), never read back
+ *     from the key, and the secure grader marks it right and marks a wrong
+ *     answer wrong;
+ *   - no hint or feedback line gives the answer, and every version has a
+ *     worked solution and the usual mistake;
+ *   - the server's own Test Cycle preflight passes with the families resolved
+ *     as a fresh install resolves them (the bundled seed);
+ *   - a class gets different Tests with no key in what a student receives;
+ *     each place has two parallel families (form A and form B) that share no
+ *     version, so a failing student's Corrections and Retest are on the form
+ *     they did not see;
+ *   - the Honors test is deeper: DOK 3 at places 8, 11 and 13, find the
+ *     error, several representations and real-world models.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { all, create } from 'mathjs';
+import {
+  ANCHOR_PLACES, BANK_PATH, BLUEPRINT_ORDER, HONORS_FILE, OUTPUTS, REGULAR_FILE,
+} from '../../scripts/content/build-algebra1-dol5-test.mjs';
 import { compileTeacherImport } from '../../scripts/check-teacher-import.mjs';
 import { reviewImportForHonors } from '../../scripts/lib/honorsImportReview.mjs';
-import {
-  BLUEPRINT_ORDER, DOL5_BLUEPRINT, HONORS_FILE, HONORS_HARDER, REGULAR_FILE, REVIEW_PARALLEL, SECTION_RULES, expectedFileText,
-} from '../../scripts/content/build-algebra1-dol5-test.mjs';
-import { REGULAR_QUESTIONS as REVIEW_QUESTIONS, DOL5_BLUEPRINT as REVIEW_DOL5_BLUEPRINT } from '../../scripts/content/build-algebra1-dol5-review.mjs';
-import { resolveQuestionFamilyDefinition } from '../../functions/shared/questionFamilyInstance.mjs';
-import { buildFamilyQuestion, buildParameterSpace, decodeParameterIndex, evaluateFamilyCandidate } from '../../functions/shared/questionFamilyEngine.mjs';
-import { gradeServerResponse, gradeToolWork } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
+import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
 import { gradeMultiAnswerResponse } from '../../functions/shared/ordinaryResponseGrading.mjs';
-import * as followThrough from '../../functions/shared/followThrough.mjs';
-import { resolveSectionPresentation } from '../../src/platform/staar/staarPresentation.js';
+import { hintRevealsAnswer, buildPrivateSupport, buildAttemptSupportPayload } from '../../functions/shared/pathSolutionSupport.mjs';
+import { buildSecureIssuancePlan, planRequiresLiveGeneration } from '../../functions/shared/testCycleIssuance.mjs';
+import { buildPerformanceProfile, buildCorrectionPlan } from '../../functions/shared/testCycleCorrections.mjs';
+import { buildRetestBlueprint } from '../../functions/shared/testCycleRetest.mjs';
+import { normalizeTestCyclePolicy } from '../../functions/shared/testCyclePolicy.mjs';
+import { resolveTestCycleStage } from '../../functions/shared/testCycleStages.mjs';
 
+const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const mathPath = require('../../functions/lib/mathPath.js');
+const common = require('../../functions/functionsCommon.js');
+const testCycleLib = require('../../functions/lib/testCycle');
+
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
-const load = (file) => {
+const IMPORTS = [['regular', REGULAR_FILE], ['Honors', HONORS_FILE]].map(([name, file]) => {
   const text = read(file);
-  return { file, text, raw: JSON.parse(text), ...compileTeacherImport(text) };
-};
-const REGULAR = load(REGULAR_FILE);
-const HONORS = load(HONORS_FILE);
-const TESTS = [['regular', REGULAR], ['Honors', HONORS]];
+  return { name, file, text, raw: JSON.parse(text) };
+});
+const [REGULAR, HONORS] = IMPORTS;
+const bank = JSON.parse(read(BANK_PATH));
+const families = bank.documents;
+const byId = new Map(families.map((family) => [family.id, family]));
+/** Each place's two parallel families, form A and form B, in blueprint order. */
+const formsOf = (entry) => entry.raw.testBlueprint.targets.map((target) => target.familyIds.map((id) => byId.get(id)));
+const checkOf = (family) => CHECKS[family.id.replace(/_[ab]$/, '')];
 
 /* ------------------------------------------------- mathematics, done here */
 
 const exact = create(all, { number: 'Fraction' });
-const ascii = (text) => String(text).replace(/[−–]/g, '-').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/·/g, '*').replace(/\$/g, '');
-const fraction = (value) => exact.fraction(value);
-const fractionText = (value) => {
-  const f = fraction(value);
-  const sign = f.s < 0 && Number(f.n) !== 0 ? '-' : '';
-  return Number(f.d) === 1 ? `${sign}${f.n}` : `${sign}${f.n}/${f.d}`;
-};
-const num = (value) => Number(exact.number(fraction(value)));
-const isInt = (value) => Number.isInteger(num(value));
-const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+const ascii = (text) => String(text).replace(/[−–]/g, '-');
+const F = (value) => exact.fraction(typeof value === 'object' ? value : ascii(value));
+const same = (left, right) => exact.equal(F(left), F(right));
+const numbersIn = (text) => (ascii(text).match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+const field = (version, id) => version.responseFields.find((entry) => entry.id === id);
+const key = (version, id) => field(version, id).expected;
+const setOf = (text) => ascii(text).replace(/[{}]/g, '').split(',').map((entry) => Number(entry.trim()));
+const pairOf = (text) => ascii(text).replace(/[()]/g, '').split(',').map((entry) => F(entry.trim()));
+const cells = (table) => table.rows.map((row) => row.cells.map((cell) => Number(ascii(cell))));
+const panelTable = (version, title) => version.stimulus.panels.find((panel) => panel.title === title).table;
 
-/** A linear equation in two letters, read by evaluating its sides: a·u + b·v + c = 0. */
-const linearOf = (text, [u, v] = ['x', 'y']) => {
-  const [left, right] = ascii(text).replace(/(\d)([a-z(])/g, '$1*$2').split('=');
-  const gap = (uValue, vValue) => {
-    const scope = { [u]: fraction(uValue), [v]: fraction(vValue) };
-    return exact.subtract(fraction(exact.evaluate(left, scope)), fraction(exact.evaluate(right, scope)));
-  };
+/** a·x + b·y + c = 0 for an equation, read by evaluating its two sides. */
+const linearOf = (text) => {
+  const [left, right] = ascii(text).replace(/(\d|\))([a-z(])/g, '$1*$2').split('=');
+  const side = (expression, x, y) => F(exact.evaluate(expression, { x: F(x), y: F(y) }));
+  const gap = (x, y) => exact.subtract(side(left, x, y), side(right, x, y));
   const c = gap(0, 0);
-  return { a: num(exact.subtract(gap(1, 0), c)), b: num(exact.subtract(gap(0, 1), c)), c: num(c) };
+  return { a: exact.subtract(gap(1, 0), c), b: exact.subtract(gap(0, 1), c), c };
 };
-const meet = (p, q) => {
-  const d = exact.subtract(exact.multiply(fraction(p.a), fraction(q.b)), exact.multiply(fraction(q.a), fraction(p.b)));
-  if (num(d) !== 0) {
-    return {
-      type: 'one',
-      x: exact.divide(exact.subtract(exact.multiply(fraction(p.b), fraction(q.c)), exact.multiply(fraction(q.b), fraction(p.c))), d),
-      y: exact.divide(exact.subtract(exact.multiply(fraction(q.a), fraction(p.c)), exact.multiply(fraction(p.a), fraction(q.c))), d),
+/** The key names the line y = m·x + b. */
+const keyIsLine = (text, m, b) => {
+  const { a, b: coefficientY, c } = linearOf(text);
+  assert.ok(!exact.equal(coefficientY, 0), `${text} names y`);
+  assert.ok(exact.equal(exact.divide(exact.unaryMinus(a), coefficientY), F(m)) && exact.equal(exact.divide(exact.unaryMinus(c), coefficientY), F(b)), `${text} is y = ${m}x + ${b}`);
+};
+/** The slope and intercept of the line through a stimulus line's two points. */
+const lineOfPoints = ({ points: [p, q] }) => {
+  const m = exact.divide(exact.subtract(F(q.y), F(p.y)), exact.subtract(F(q.x), F(p.x)));
+  return { m, b: exact.subtract(F(p.y), exact.multiply(m, F(p.x))) };
+};
+const meet = (one, two) => {
+  const x = exact.divide(exact.subtract(two.b, one.b), exact.subtract(one.m, two.m));
+  return { x, y: exact.add(exact.multiply(one.m, x), one.b) };
+};
+/** "y = 3x − 4", "y = (2/3)x + 1", "y = −x" as a student reads it. */
+const promptLine = (text) => {
+  const match = ascii(text).trim().match(/^y = (?:\((-?\d+)\/(\d+)\)|(-?\d*))x(?: ([+-]) (\d+))?$/);
+  assert.ok(match, `a line: ${text}`);
+  const m = match[1] ? exact.divide(F(match[1]), F(match[2])) : F(match[3] === '' ? 1 : match[3] === '-' ? -1 : match[3]);
+  const b = match[4] ? F(`${match[4] === '-' ? '-' : ''}${match[5]}`) : F(0);
+  return { m, b };
+};
+const slopeOfRows = (rows, i, j) => exact.divide(F(rows[j][1] - rows[i][1]), F(rows[j][0] - rows[i][0]));
+const lineOfTable = (rows) => {
+  const m = slopeOfRows(rows, 0, 1);
+  rows.forEach((row, index) => { if (index) assert.ok(exact.equal(slopeOfRows(rows, 0, index), m), 'the table is linear'); });
+  return { m, b: exact.subtract(F(rows[0][1]), exact.multiply(m, F(rows[0][0]))) };
+};
+
+/**
+ * One independent check per family: what its prompt and stimulus say, worked
+ * again. Each asserts.
+ */
+const CHECKS = {
+  a1_dol5_t01_domain_range_table(v) {
+    const [p, low, high] = numbersIn(v.prompt);
+    const rows = cells(v.stimulus.table);
+    assert.deepEqual(rows.map((row) => row[0]), Array.from({ length: high - low + 1 }, (_, i) => low + i), 'every number of tickets');
+    rows.forEach(([x, y]) => assert.equal(y, p * x));
+    assert.deepEqual(setOf(key(v, 'domain')), rows.map((row) => row[0]));
+    assert.deepEqual(setOf(key(v, 'range')), rows.map((row) => row[1]));
+  },
+  a1_dol5_t02_function_from_table(v) {
+    const { m, b } = lineOfTable(cells(v.stimulus.table));
+    keyIsLine(key(v, 'function'), m, b);
+  },
+  a1_dol5_t03_system_from_tables(v) {
+    for (const [id, title] of [['line1', 'Line 1'], ['line2', 'Line 2']]) {
+      const { m, b } = lineOfTable(cells(panelTable(v, title)));
+      keyIsLine(key(v, id), m, b);
+    }
+    assert.ok(!cells(panelTable(v, 'Line 1')).some((row) => row[0] === 0), 'Line 1 has no x = 0 row');
+  },
+  a1_dol5_t04_write_system(v) {
+    const [t1, n1, three, t2, two, n2] = numbersIn(v.prompt);
+    assert.deepEqual([three, two], [3, 2]);
+    const scaled = ({ a, b, c }) => [a, b, c].map((value) => String(exact.divide(value, a)));
+    assert.deepEqual(scaled(linearOf(key(v, 'garcia'))), scaled({ a: F(n1), b: F(3), c: F(-t1) }));
+    assert.deepEqual(scaled(linearOf(key(v, 'lee'))), scaled({ a: F(2), b: F(n2), c: F(-t2) }));
+  },
+  a1_dol5_t05_points_to_graph(v) {
+    const line = promptLine(v.prompt.match(/line (y = [^,]+),/)[1]);
+    const q = Number(v.prompt.match(/x-coordinate (\d+),/)[1]);
+    const at = (x) => exact.add(exact.multiply(line.m, F(x)), line.b);
+    const [x0, y0] = pairOf(key(v, 'yIntercept'));
+    assert.ok(exact.equal(x0, 0) && exact.equal(y0, line.b));
+    for (const [id, x] of [['right', q], ['left', -q]]) {
+      const [px, py] = pairOf(key(v, id));
+      assert.ok(exact.equal(px, F(x)) && exact.equal(py, at(x)), `${id}: ${key(v, id)}`);
+    }
+  },
+  a1_dol5_t06_intercepts_from_graph(v) {
+    const { m, b } = lineOfPoints(v.stimulus.graph.lines[0]);
+    assert.ok(same(key(v, 'yIntercept'), b));
+    assert.ok(same(key(v, 'xIntercept'), exact.divide(exact.unaryMinus(b), m)));
+  },
+  a1_dol5_t07_rectangle_perimeter(v) {
+    const [k, d, c, perimeter] = numbersIn(v.prompt);
+    const x = (perimeter / 2 - c + k * d) / (k + 1);
+    assert.ok(Number.isInteger(x));
+    assert.equal(Number(key(v, 'ab')), k * (x - d));
+    assert.equal(Number(key(v, 'bc')), x + c);
+    assert.ok(Number(key(v, 'ab')) > Number(key(v, 'bc')), 'the length is the longer side');
+  },
+  a1_dol5_t08_distributive_both_sides(v) {
+    const [a, b, c, d] = numbersIn(v.prompt);
+    const n = Number(key(v, 'n'));
+    assert.equal(a * (n - b), c * (n + d));
+  },
+  a1_dol5_t09_count_and_value(v) {
+    const [c, a, n, t] = numbersIn(v.prompt);
+    const deluxe = Number(key(v, 'deluxe'));
+    assert.equal(c * (n - deluxe) + a * deluxe, t);
+    assert.ok(deluxe > 0 && deluxe < n);
+  },
+  a1_dol5_t10_substitution_fraction(v) {
+    const [p, q, zero, k] = numbersIn(v.prompt);
+    assert.equal(zero, 0);
+    const x = F(key(v, 'x'));
+    assert.ok(exact.equal(exact.subtract(exact.multiply(F(p), x), exact.multiply(F(q), exact.add(x, F(k)))), 0));
+    assert.match(key(v, 'x'), /^\d+\/\d+$/, 'a fraction, as asked');
+  },
+  a1_dol5_t11_slope_standard_form(v) {
+    const [A, B] = numbersIn(v.prompt).map(Math.abs);
+    assert.ok(same(key(v, 'slope'), exact.divide(F(A), F(B))));
+  },
+  a1_dol5_t12_graphed_system(v) {
+    const [one, two] = v.prompt.match(/system of equations (y = .+?) and (y = .+?)\. What/).slice(1).map(promptLine);
+    const drawn = v.stimulus.graph.lines.map(lineOfPoints);
+    assert.ok(exact.equal(drawn[0].m, one.m) && exact.equal(drawn[0].b, one.b) && exact.equal(drawn[1].m, two.m) && exact.equal(drawn[1].b, two.b), 'the graph is the system');
+    const { x, y } = meet(one, two);
+    const [kx, ky] = pairOf(key(v, 'solution'));
+    assert.ok(exact.equal(kx, x) && exact.equal(ky, y));
+  },
+  a1_dol5_t13_estimate_crossing(v) {
+    const [gymA, gymB] = v.stimulus.graph.lines.map(lineOfPoints);
+    assert.ok(Number(gymA.b) > Number(gymB.b) && Number(gymA.m) < Number(gymB.m), 'A: higher joining fee, lower monthly fee');
+    const { x, y } = meet(gymA, gymB);
+    assert.ok(same(key(v, 'months'), x) && same(key(v, 'dollars'), y));
+    assert.equal(field(v, 'months').numericTolerance, 0.5);
+    assert.equal(field(v, 'dollars').numericTolerance, 10);
+    assert.ok(Number(x) <= 12 && Number(y) <= 400, 'the crossing is on the graph');
+  },
+  a1h_dol5_t01_domain_range_words(v) {
+    const [b, low, high] = numbersIn(v.prompt);
+    const xs = Array.from({ length: high - low + 1 }, (_, i) => low + i);
+    assert.deepEqual(setOf(key(v, 'domain')), xs);
+    assert.deepEqual(setOf(key(v, 'range')), xs.map((x) => b * x));
+  },
+  a1h_dol5_t02_equation_from_graph(v) {
+    const { m, b } = lineOfPoints(v.stimulus.graph.lines[0]);
+    keyIsLine(key(v, 'line'), m, b);
+    assert.ok(!Number.isInteger(Number(m)), 'a fraction slope');
+  },
+  a1h_dol5_t03_system_from_tables(v) {
+    for (const [id, title] of [['line1', 'Line 1'], ['line2', 'Line 2']]) {
+      const rows = cells(panelTable(v, title));
+      assert.ok(!rows.some((row) => row[0] === 0), `${title} has no x = 0 row`);
+      const { m, b } = lineOfTable(rows);
+      keyIsLine(key(v, id), m, b);
+    }
+  },
+  a1h_dol5_t04_write_system_compare(v) {
+    const [e, r, t, n, one] = numbersIn(v.prompt);
+    assert.equal(one, 1);
+    const scaled = ({ a, b, c }) => [a, b, c].map((value) => String(exact.divide(value, b)));
+    assert.deepEqual(scaled(linearOf(key(v, 'price'))), scaled({ a: F(r), b: F(-1), c: F(e) }));
+    assert.deepEqual(scaled(linearOf(key(v, 'mia'))), scaled({ a: F(n), b: F(1), c: F(-t) }));
+  },
+  a1h_dol5_t05_standard_form_intercepts(v) {
+    const [A, B, C] = numbersIn(v.prompt.match(/line ([^,]+),/)[1].replace(/ ([+−-]) /g, ' $1'));
+    const [xi, xy] = pairOf(key(v, 'xIntercept'));
+    const [yx, yi] = pairOf(key(v, 'yIntercept'));
+    assert.ok(exact.equal(xy, 0) && exact.equal(yx, 0));
+    assert.ok(exact.equal(exact.multiply(F(A), xi), F(C)), 'A·x = C at the x-intercept');
+    assert.ok(exact.equal(exact.multiply(F(B), yi), F(C)), 'B·y = C at the y-intercept');
+    assert.ok(same(key(v, 'slope'), exact.divide(F(-A), F(B))));
+  },
+  a1h_dol5_t06_intercepts_in_context(v) {
+    const { m, b } = lineOfPoints(v.stimulus.graph.lines[0]);
+    assert.ok(same(key(v, 'start'), b));
+    assert.ok(same(key(v, 'empty'), exact.divide(exact.unaryMinus(b), m)));
+    assert.ok(Number(key(v, 'empty')) <= 14 && Number(b) <= 320, 'both intercepts are on the graph');
+  },
+  a1h_dol5_t07_triangle_perimeter(v) {
+    const [a, d, c, two, perimeter] = numbersIn(v.prompt);
+    assert.equal(two, 2);
+    const x = Number(key(v, 'x'));
+    const sides = [a * (x - d), x + c, 2 * x];
+    assert.equal(sides[0] + sides[1] + sides[2], perimeter);
+    assert.equal(Number(key(v, 'longest')), Math.max(...sides));
+    const sorted = [...sides].sort((p, q) => p - q);
+    assert.ok(sorted[0] + sorted[1] > sorted[2], 'a real triangle');
+  },
+  a1h_dol5_t08_find_the_error(v) {
+    const [a, b, c, e] = numbersIn(v.prompt);
+    const x = Number(key(v, 'x'));
+    assert.equal(a * (x + b), c * x - e);
+    // The first step whose equation the solution no longer satisfies.
+    const steps = v.stimulus.table.rows.map((row) => ascii(row.cells[1]));
+    const holds = (equation) => {
+      const { a: ax, c: constant } = linearOf(equation);
+      return exact.equal(exact.add(exact.multiply(ax, F(x)), constant), 0);
     };
-  }
-  return { type: p.a * q.c === q.a * p.c && p.b * q.c === q.b * p.c ? 'infinite' : 'none' };
-};
-const solveFor = (text, letter) => {
-  const { a, c } = linearOf(text, [letter, '_unused']);
-  assert.notEqual(a, 0, `${text} has a variable term`);
-  return exact.divide(exact.unaryMinus(fraction(c)), fraction(a));
-};
-const lineThrough = ([x1, y1], [x2, y2]) => {
-  const m = exact.divide(exact.subtract(fraction(y2), fraction(y1)), exact.subtract(fraction(x2), fraction(x1)));
-  return { m, b: exact.subtract(fraction(y1), exact.multiply(m, fraction(x1))) };
-};
-const onLine = ({ m, b }, [x, y]) => num(exact.add(exact.multiply(m, fraction(x)), b)) === num(y);
-const lineText = (lhs, { m, b }) => {
-  const mm = num(m); const bb = num(b);
-  const mPart = mm === 1 ? 'x' : mm === -1 ? '-x' : isInt(m) ? `${fractionText(m)}x` : `(${fractionText(m)})x`;
-  return `${lhs} = ${mPart}${bb === 0 ? '' : ` ${bb < 0 ? '-' : '+'} ${fractionText(exact.abs(b))}`}`;
-};
-const match = (re, text, id) => {
-  const found = re.exec(ascii(text));
-  assert.ok(found, `${id}: ${text}`);
-  return found.slice(1);
-};
-const inWindow = ({ xMin, xMax, yMin, yMax }, [x, y]) => x >= xMin && x <= xMax && y >= yMin && y <= yMax;
-const setText = (list) => `{${list.join(', ')}}`;
-const tableRows = (question) => question.table.rows;
-
-/* ------------------------------------------------- versions and grading */
-
-const VERSIONS_PER_QUESTION = 24;
-const versionsOf = (question, limit = VERSIONS_PER_QUESTION) => {
-  const definition = resolveQuestionFamilyDefinition(question, { slotKey: `test|${question.questionId}` });
-  assert.ok(!definition.error, `${question.questionId}: ${definition.error}`);
-  const space = buildParameterSpace(definition.family, definition.constraintValues);
-  let step = Math.max(1, Math.round(space.size * 0.6180339887));
-  while (gcd(step, space.size) !== 1) step += 1;
-  const versions = [];
-  for (let k = 0; k < space.size && versions.length < limit; k += 1) {
-    const candidate = evaluateFamilyCandidate(definition.family, definition.constraintValues, decodeParameterIndex(space, (k * step) % space.size));
-    if (!candidate.valid) continue;
-    versions.push({
-      values: candidate.instance.values,
-      question: buildFamilyQuestion({ family: definition.family, instance: candidate.instance, constraintValues: definition.constraintValues, authored: question, tool: definition.tool }),
-    });
-  }
-  assert.ok(versions.length >= Math.min(limit, 10), `${question.questionId}: ${versions.length} versions`);
-  return versions;
+    assert.equal(Number(key(v, 'step')), steps.findIndex((step) => !holds(step)) + 1);
+  },
+  a1h_dol5_t09_difference_and_value(v) {
+    const [s, a, k, t] = numbersIn(v.prompt);
+    const adult = Number(key(v, 'adult'));
+    assert.equal(s * (adult + k) + a * adult, t);
+  },
+  a1h_dol5_t10_substitution_fractions(v) {
+    const [p, q, r, k] = numbersIn(v.prompt);
+    const x = F(key(v, 'x'));
+    const y = F(key(v, 'y'));
+    assert.ok(exact.equal(exact.add(exact.multiply(F(p), x), exact.multiply(F(q), y)), F(r)));
+    assert.ok(exact.equal(y, exact.subtract(x, F(k))));
+    assert.match(key(v, 'x'), /^-?\d+\/\d+$/);
+    assert.match(key(v, 'y'), /^-?\d+\/\d+$/);
+  },
+  a1h_dol5_t11_coefficient_from_slope(v) {
+    const [B, C, sn, sd] = numbersIn(v.prompt);
+    assert.ok(C > 0);
+    const k = F(key(v, 'k'));
+    assert.ok(exact.equal(exact.divide(exact.unaryMinus(k), F(B)), exact.divide(F(sn), F(sd))));
+  },
+  a1h_dol5_t12_system_standard_form(v) {
+    const [, firstText, standardText] = v.prompt.match(/system (y = .+?) and (.+?) to find/);
+    const first = promptLine(firstText);
+    const standard = linearOf(standardText);
+    const second = { m: exact.divide(exact.unaryMinus(standard.a), standard.b), b: exact.divide(exact.unaryMinus(standard.c), standard.b) };
+    assert.ok(same(key(v, 'slope2'), second.m));
+    const { x, y } = meet(first, second);
+    const [kx, ky] = pairOf(key(v, 'solution'));
+    assert.ok(exact.equal(kx, x) && exact.equal(ky, y));
+  },
+  a1h_dol5_t13_interpret_crossing(v) {
+    const [a, b] = v.stimulus.graph.lines.map(lineOfPoints);
+    assert.ok(Number(a.b) > Number(b.b) && Number(a.m) < Number(b.m), 'A: higher pickup fee, lower rate');
+    const { x, y } = meet(a, b);
+    const [kx, ky] = pairOf(key(v, 'meet'));
+    assert.ok(exact.equal(kx, x) && exact.equal(ky, y));
+    assert.equal(Number(y) % 2, 0, 'the crossing is on a labelled grid line');
+    assert.equal(key(v, 'cheaper'), `x>${x}`);
+    // A is cheaper exactly past the crossing.
+    const cost = (line, miles) => Number(exact.add(exact.multiply(line.m, F(miles)), line.b));
+    assert.ok(cost(a, Number(x) + 1) < cost(b, Number(x) + 1) && cost(a, Number(x) - 1) > cost(b, Number(x) - 1));
+  },
 };
 
-const failing = (result) => JSON.stringify((result.parts || []).filter((part) => !part.isCorrect).map((part) => part.id || part.label));
-const fieldsVerdict = (question, answers) => {
-  const server = gradeServerResponse({ question, response: { kind: 'fields', fields: Object.entries(answers).map(([id, value]) => ({ id, value: String(value) })) } });
-  const browser = gradeMultiAnswerResponse(question, Object.fromEntries(Object.entries(answers).map(([id, value]) => [id, String(value)])), { followThrough });
-  assert.equal(server.isCorrect, browser.isCorrect, `${question.questionId}: the server and the screen agree on ${JSON.stringify(answers)}`);
-  return server;
-};
-const toolVerdict = (toolId, question, work) => {
-  const browser = gradeToolWork({ toolId, question, work });
-  const server = gradeServerResponse({ question, response: JSON.parse(JSON.stringify(browser.toolResponse)) });
-  assert.equal(server.isCorrect, browser.isCorrect, `${question.questionId}: the server and the screen agree`);
-  return server;
-};
-const expectRight = (id, values, result) => assert.equal(result.isCorrect, true, `${id} ${JSON.stringify(values)}: the key is marked wrong ${failing(result)}`);
-const expectWrong = (id, values, result, what) => assert.equal(result.isCorrect, false, `${id} ${JSON.stringify(values)}: ${what} is marked right`);
+/* ------------------------------------------------------------------ tests */
 
-/* --------------------------------- each key, from what the student sees */
-
-const CHECKS = {};
-
-// Regular 1 · A.2A · the raffle table's domain and range, as sets.
-CHECKS['dol5-test-q01'] = (question, values, id) => {
-  const rows = tableRows(question).map((row) => [Number(row.x), Number(row.y)]);
-  const [price] = match(/raffle tickets for (\d+) each/, question.prompt, id).map(Number);
-  rows.forEach(([x, y], i) => {
-    assert.equal(y, price * x, `${id}: ${x} tickets cost ${price * x}`);
-    if (i) assert.equal(x, rows[i - 1][0] + 1, `${id}: every number of tickets is in the table`);
-  });
-  const [from, to] = match(/buy from (\d+) to (\d+) tickets/, question.prompt, id).map(Number);
-  assert.deepEqual([from, to], [rows[0][0], rows[rows.length - 1][0]], `${id}: the table is every purchase the words allow`);
-  const key = { domain: setText(rows.map(([x]) => x)), range: setText(rows.map(([, y]) => y)) };
-  expectRight(id, values, fieldsVerdict(question, key));
-  expectWrong(id, values, fieldsVerdict(question, { ...key, domain: `${from} <= x <= ${to}` }), 'a continuous domain');
-  expectWrong(id, values, fieldsVerdict(question, { domain: key.range, range: key.domain }), 'domain and range swapped');
-  expectWrong(id, values, fieldsVerdict(question, { ...key, range: setText(rows.slice(1).map(([, y]) => y)) }), 'a range missing a value');
-};
-
-// Regular 2 · A.2C · g through the table's four points.
-CHECKS['dol5-test-q02'] = (question, values, id) => {
-  const rows = tableRows(question).map((row) => [Number(row.x), Number(row.gx)]);
-  const line = lineThrough(rows[0], rows[3]);
-  rows.forEach((row) => assert.ok(onLine(line, row), `${id}: (${row}) is on one line`));
-  assert.ok(isInt(line.m) && isInt(line.b), `${id}: whole-number slope and intercept`);
-  expectRight(id, values, fieldsVerdict(question, { function: lineText('g(x)', line) }));
-  expectRight(id, values, fieldsVerdict(question, { function: lineText('y', line) }));
-  const unitRate = { m: exact.subtract(fraction(rows[2][1]), fraction(rows[1][1])), b: line.b };
-  expectWrong(id, values, fieldsVerdict(question, { function: lineText('g(x)', unitRate) }), 'the change in g(x) not divided by the change in x');
-  expectWrong(id, values, fieldsVerdict(question, { function: lineText('g(x)', { m: line.m, b: fraction(rows[0][1]) }) }), 'the first row as the intercept');
-};
-
-// Regular 3 and Honors 3 · A.2I · each table's line.
-const twoTables = (question, values, id) => {
-  const rows = tableRows(question);
-  const lines = [['x1', 'y1'], ['x2', 'y2']].map(([xk, yk]) => {
-    const points = rows.map((row) => [Number(row[xk]), Number(row[yk])]);
-    const line = lineThrough(points[0], points[points.length - 1]);
-    points.forEach((point) => assert.ok(onLine(line, point), `${id}: (${point}) is on its line`));
-    assert.ok(isInt(line.m) && isInt(line.b) && num(line.m) !== 0, `${id}: whole-number slope and intercept`);
-    return { line, firstY: points[0][1] };
-  });
-  assert.notEqual(num(lines[0].line.b), num(lines[1].line.b), `${id}: two different intercepts`);
-  const key = { line1: lineText('y', lines[0].line), line2: lineText('y', lines[1].line) };
-  expectRight(id, values, fieldsVerdict(question, key));
-  expectWrong(id, values, fieldsVerdict(question, { line1: key.line2, line2: key.line1 }), 'the lines swapped');
-  expectWrong(id, values, fieldsVerdict(question, { ...key, line1: lineText('y', { m: lines[0].line.m, b: fraction(lines[0].firstY) }) }), 'Line 1’s first row as its intercept');
-};
-CHECKS['dol5-test-q03'] = twoTables;
-CHECKS['dol5-test-honors-q03'] = (question, values, id) => {
-  tableRows(question).forEach((row) => assert.ok(row.x1 !== '0' && row.x2 !== '0', `${id}: no x = 0 row in either table`));
-  twoTables(question, values, id);
-};
-
-// Regular 4 · A.2I · the two families' purchases.
-CHECKS['dol5-test-q04'] = (question, values, id) => {
-  const [t1, n1, t2, n2] = match(/paid (\d+) for (\d+) large popcorns and 3 drinks\. The Lee family paid (\d+) for 2 large popcorns and (\d+) drinks/, question.prompt, id).map(Number);
-  const key = { garcia: `${n1}x + 3y = ${t1}`, lee: `2x + ${n2}y = ${t2}` };
-  const prices = meet(linearOf(key.garcia), linearOf(key.lee));
-  assert.ok(prices.type === 'one' && isInt(prices.x) && isInt(prices.y) && num(prices.x) > 0 && num(prices.y) > 0, `${id}: whole-dollar prices`);
-  expectRight(id, values, fieldsVerdict(question, key));
-  expectRight(id, values, fieldsVerdict(question, { ...key, garcia: `3y + ${n1}x = ${t1}` }));
-  expectWrong(id, values, fieldsVerdict(question, { ...key, garcia: `${n1}y + 3x = ${t1}` }), 'the counts on the wrong letters');
-  expectWrong(id, values, fieldsVerdict(question, { garcia: key.lee, lee: key.garcia }), 'the families swapped');
-};
-
-// Regular 5 · A.3C · the line with a positive fraction slope, from the student's two points.
-CHECKS['dol5-test-q05'] = (question, values, id) => {
-  const [P, Q, sign, bText] = match(/y = \((\d+)\/(\d+)\)x ([+-]) (\d+)/, question.prompt, id);
-  const [p, q] = [Number(P), Number(Q)];
-  const b = (sign === '-' ? -1 : 1) * Number(bText);
-  assert.equal(gcd(p, q), 1, `${id}: the slope is in simplest form`);
-  assert.notEqual(q, 1, `${id}: the slope is a fraction`);
-  const points = [[0, b], [q, b + p]];
-  points.forEach((point) => assert.ok(inWindow(question.graphBounds, point), `${id}: (${point}) is on the grid`));
-  const grade = (work) => toolVerdict('graphing2', question, { points: work });
-  expectRight(id, values, grade(points));
-  expectRight(id, values, grade([[-q, b - p], [0, b]]));
-  expectWrong(id, values, grade([[0, b], [p, b + q]]), 'rise and run swapped');
-  expectWrong(id, values, grade([[0, b], [q, b - p]]), 'a negative slope');
-};
-
-// Regular 6 · A.3C · both intercepts, read where the drawn line meets the axes.
-CHECKS['dol5-test-q06'] = (question, values, id) => {
-  const [drawn] = question.graph.functions;
-  const m = fraction(drawn.m); const c = fraction(drawn.b);
-  const zero = exact.divide(exact.unaryMinus(c), m);
-  assert.ok(isInt(c) && isInt(zero), `${id}: both intercepts are on grid lines`);
-  assert.ok(inWindow(question.graph, [num(zero), 0]) && inWindow(question.graph, [0, num(c)]), `${id}: both intercepts are in the window`);
-  const key = { xIntercept: fractionText(zero), yIntercept: fractionText(c) };
-  expectRight(id, values, fieldsVerdict(question, key));
-  expectWrong(id, values, fieldsVerdict(question, { xIntercept: key.yIntercept, yIntercept: key.xIntercept }), 'the intercepts swapped');
-  expectWrong(id, values, fieldsVerdict(question, { ...key, xIntercept: fractionText(exact.unaryMinus(zero)) }), 'the x-intercept’s sign dropped');
-};
-
-// Regular 7 · A.5A · the rectangle's perimeter equation, solved; then its length and width.
-CHECKS['dol5-test-q07'] = (question, values, id) => {
-  const [k, d, c, P] = match(/AB = (\d+)\(x - (\d+)\) units and width BC = x \+ (\d+) units\. The perimeter of the rectangle is (\d+) units/, question.prompt, id).map(Number);
-  const x = solveFor(`2*(${k}*(x - ${d}) + x + ${c}) = ${P}`, 'x');
-  assert.ok(isInt(x) && num(x) > d, `${id}: a whole-number x that makes every side positive`);
-  const ab = k * (num(x) - d); const bc = num(x) + c;
-  assert.ok(ab > bc, `${id}: the length is the longer side`);
-  assert.deepEqual(question.figure.sides, { AB: `${k}(x − ${d})`, BC: `x + ${c}` }, `${id}: the drawing shows the prompt's sides`);
-  expectRight(id, values, fieldsVerdict(question, { ab, bc }));
-  expectWrong(id, values, fieldsVerdict(question, { ab: num(x), bc: num(x) }), 'x as both sides');
-  // The perimeter taken as length + width once.
-  const once = solveFor(`${k}*(x - ${d}) + x + ${c} = ${P}`, 'x');
-  expectWrong(id, values, fieldsVerdict(question, { ab: num(exact.multiply(k, exact.subtract(once, d))), bc: num(exact.add(once, c)) }), 'each side counted once');
-};
-
-// Regular 8 · A.5A · a(n − b) = c(n + d), solved.
-CHECKS['dol5-test-q08'] = (question, values, id) => {
-  const [equation] = match(/equation (.+) true\?/, question.prompt, id);
-  const n = solveFor(equation, 'n');
-  assert.ok(isInt(n), `${id}: a whole-number solution`);
-  expectRight(id, values, fieldsVerdict(question, { n: fractionText(n) }));
-  expectWrong(id, values, fieldsVerdict(question, { n: fractionText(exact.unaryMinus(n)) }), 'the sign dropped');
-  const [a, b, c, d] = match(/(\d+)\(n - (\d+)\) = (\d+)\(n \+ (\d+)\)/, question.prompt, id).map(Number);
-  const firstTermOnly = solveFor(`${a}*n - ${b} = ${c}*n + ${d}`, 'n');
-  if (num(firstTermOnly) !== num(n)) expectWrong(id, values, fieldsVerdict(question, { n: fractionText(firstTermOnly) }), 'only the first terms distributed');
-};
-
-// Regular 9 · A.5C · the car wash, as a system.
-CHECKS['dol5-test-q09'] = (question, values, id) => {
-  const [c, a, n, t] = match(/regular wash cost (\d+) and a deluxe wash cost (\d+)\. The team washed (\d+) cars and collected (\d+)/, question.prompt, id).map(Number);
-  const washes = meet(linearOf(`x + y = ${n}`), linearOf(`${c}x + ${a}y = ${t}`));
-  assert.ok(washes.type === 'one' && isInt(washes.x) && isInt(washes.y) && num(washes.x) > 0 && num(washes.y) > 0, `${id}: whole numbers of washes`);
-  expectRight(id, values, fieldsVerdict(question, { deluxe: fractionText(washes.y) }));
-  expectWrong(id, values, fieldsVerdict(question, { deluxe: fractionText(washes.x) }), 'the regular washes');
-  expectWrong(id, values, fieldsVerdict(question, { deluxe: fractionText(exact.add(washes.y, 1)) }), 'one off');
-};
-
-// Regular 10 · A.5C · px − qy = 0 and y = x + k: the value of x, a fraction.
-CHECKS['dol5-test-q10'] = (question, values, id) => {
-  const [p, q, k] = match(/(\d+)x - (\d+)y = 0 and y = x \+ (\d+)\./, question.prompt, id).map(Number);
-  const solution = meet(linearOf(`${p}x - ${q}y = 0`), linearOf(`y = x + ${k}`));
-  assert.equal(solution.type, 'one');
-  assert.ok(!isInt(solution.x), `${id}: x is a fraction, as on STAAR`);
-  expectRight(id, values, fieldsVerdict(question, { x: fractionText(solution.x) }));
-  expectWrong(id, values, fieldsVerdict(question, { x: fractionText(solution.y) }), 'the value of y');
-  expectWrong(id, values, fieldsVerdict(question, { x: fractionText(exact.unaryMinus(solution.x)) }), 'the sign dropped');
-  expectWrong(id, values, fieldsVerdict(question, { x: fractionText(exact.divide(k, p - q)) }), '−q(x + k) distributed as −qx + k');
-};
-
-// Regular 11 · A.3A · the slope of Ax − By = C.
-CHECKS['dol5-test-q11'] = (question, values, id) => {
-  const [equation] = match(/line (.+)\? Write/, question.prompt, id);
-  const { a, b } = linearOf(equation);
-  const slope = exact.divide(fraction(-a), fraction(b));
-  assert.ok(!isInt(slope) && num(slope) > 0, `${id}: a positive fraction slope`);
-  expectRight(id, values, fieldsVerdict(question, { slope: fractionText(slope) }));
-  expectWrong(id, values, fieldsVerdict(question, { slope: fractionText(exact.unaryMinus(slope)) }), 'the sign of −A/B misread');
-  expectWrong(id, values, fieldsVerdict(question, { slope: fractionText(exact.divide(1, slope)) }), 'the reciprocal');
-};
-
-// Regular 12 and Honors 12 · A.3F · the system graphed from the student's own points.
-const gridPoints = (line, graph) => {
-  const m = -line.a / line.b; const k = -line.c / line.b;
-  const points = [];
-  for (let x = graph.xMin; x <= graph.xMax && points.length < 2; x += 1) {
-    const y = m * x + k;
-    if (y >= graph.yMin && y <= graph.yMax && Number.isInteger(y)) points.push({ x, y });
-  }
-  return { points };
-};
-const graphedSystem = (question, values, id) => {
-  assert.equal(question.interaction, 'construct', `${id}: the student draws both lines`);
-  question.equationLabels.forEach((label) => assert.ok(question.prompt.includes(label), `${id}: the prompt shows ${label}`));
-  const lines = question.equationLabels.map((label) => linearOf(label));
-  const solution = meet(...lines);
-  assert.equal(solution.type, 'one', `${id}: ${question.equationLabels.join(' and ')}`);
-  const construction = lines.map((line) => gridPoints(line, question.graph));
-  construction.forEach(({ points }) => assert.equal(points.length, 2, `${id}: each line has two grid points in the window`));
-  assert.ok(isInt(solution.x) && isInt(solution.y), `${id}: the crossing is a grid point`);
-  assert.ok(inWindow(question.graph, [num(solution.x), num(solution.y)]), `${id}: the crossing is in the window`);
-  const work = { construction, classification: 'one', x: fractionText(solution.x), y: fractionText(solution.y) };
-  const grade = (overrides) => toolVerdict('systemsWorkspace', question, { ...work, ...overrides });
-  expectRight(id, values, grade({}));
-  expectWrong(id, values, grade({ x: work.y, y: work.x }), 'the coordinates swapped');
-  expectWrong(id, values, grade({ classification: 'none', x: '', y: '' }), '"no solution"');
-  expectWrong(id, values, grade({ x: '0', y: String(-lines[0].c / lines[0].b) }), 'a y-intercept as the solution');
-  const off = [{ points: [construction[0].points[0], { x: construction[0].points[1].x, y: construction[0].points[1].y + 1 }] }, construction[1]];
-  expectWrong(id, values, grade({ construction: off }), 'a line that misses a point');
-};
-CHECKS['dol5-test-q12'] = graphedSystem;
-CHECKS['dol5-test-honors-q12'] = (question, values, id) => {
-  const [, standard] = question.equationLabels;
-  assert.match(standard, /^\d+x \+ \d+y = -?\d+$/, `${id}: the second line is in standard form`);
-  graphedSystem(question, values, id);
-};
-
-// Regular 13 · A.3G · where the two gyms' lines cross, estimated within the tolerance.
-CHECKS['dol5-test-q13'] = (question, values, id) => {
-  const [gymA, gymB] = question.graph.functions;
-  assert.deepEqual([gymA.label, gymB.label], ['Gym A', 'Gym B']);
-  assert.ok(Number(gymA.b) > Number(gymB.b) && Number(gymB.m) > Number(gymA.m), `${id}: the story matches the lines`);
-  const solution = meet(...[gymA, gymB].map((line) => ({ a: Number(line.m), b: -1, c: Number(line.b) })));
-  const [x, y] = [num(solution.x), num(solution.y)];
-  const { xMin, xMax, yMin, yMax } = question.graph;
-  assert.ok(x > xMin + 1 && x < xMax - 1 && y > yMin && y < yMax - 20, `${id}: the crossing is well inside the window`);
-  assert.ok(Number.isInteger(x * 2), `${id}: the crossing is on a whole or half month`);
-  expectRight(id, values, fieldsVerdict(question, { months: x, dollars: y }));
-  expectRight(id, values, fieldsVerdict(question, { months: x + 0.4, dollars: y - 8 }));
-  expectWrong(id, values, fieldsVerdict(question, { months: y, dollars: x }), 'the coordinates swapped');
-  expectWrong(id, values, fieldsVerdict(question, { months: 0, dollars: Number(gymA.b) }), 'a joining fee');
-  expectWrong(id, values, fieldsVerdict(question, { months: x + 1.5, dollars: y }), 'an estimate far off');
-};
-
-// Honors 1 · A.2A · the muffin boxes, from words: two sets.
-CHECKS['dol5-test-honors-q01'] = (question, values, id) => {
-  const [size, lo, hi] = match(/boxes of (\d+)\. A school orders at least (\d+) boxes and at most (\d+) boxes/, question.prompt, id).map(Number);
-  const boxes = Array.from({ length: hi - lo + 1 }, (unused, i) => lo + i);
-  const key = { domain: setText(boxes), range: setText(boxes.map((box) => size * box)) };
-  expectRight(id, values, fieldsVerdict(question, key));
-  expectWrong(id, values, fieldsVerdict(question, { ...key, domain: `${lo} <= x <= ${hi}` }), 'a continuous domain');
-  expectWrong(id, values, fieldsVerdict(question, { domain: key.range, range: key.domain }), 'domain and range swapped');
-  expectWrong(id, values, fieldsVerdict(question, { ...key, range: setText(boxes.map((box) => size + box)) }), 'muffins added instead of multiplied');
-};
-
-// Honors 2 · A.2C · the graphed line with a fraction slope.
-CHECKS['dol5-test-honors-q02'] = (question, values, id) => {
-  const [drawn] = question.graph.functions;
-  const line = { m: fraction(drawn.m), b: fraction(drawn.b) };
-  assert.ok(!isInt(line.m) && isInt(line.b), `${id}: a fraction slope and a whole-number intercept`);
-  const run = Number(line.m.d);
-  const second = [run, num(exact.add(exact.multiply(line.m, run), line.b))];
-  [[0, num(line.b)], second].forEach((point) => assert.ok(inWindow(question.graph, point) && Number.isInteger(point[1]), `${id}: (${point}) is a grid point in the window`));
-  expectRight(id, values, fieldsVerdict(question, { line: lineText('y', line) }));
-  expectWrong(id, values, fieldsVerdict(question, { line: lineText('y', { m: exact.divide(1, line.m), b: line.b }) }), 'run over rise');
-  expectWrong(id, values, fieldsVerdict(question, { line: lineText('y', { m: exact.unaryMinus(line.m), b: line.b }) }), 'the sign dropped');
-};
-
-// Honors 4 · A.2I · a price compared with a price, and a purchase.
-CHECKS['dol5-test-honors-q04'] = (question, values, id) => {
-  const [e, r, t, n] = match(/a calculator costs (\d+) more than (\d+) times the price of a notebook\. Mia paid (\d+) for (\d+) notebooks and 1 calculator/, question.prompt, id).map(Number);
-  const key = { price: `y = ${r}x + ${e}`, mia: `${n}x + y = ${t}` };
-  const prices = meet(linearOf(key.price), linearOf(key.mia));
-  assert.ok(prices.type === 'one' && isInt(prices.x) && num(prices.x) > 0, `${id}: a whole-dollar notebook`);
-  expectRight(id, values, fieldsVerdict(question, key));
-  expectRight(id, values, fieldsVerdict(question, { ...key, price: `y - ${r}x = ${e}` }));
-  expectWrong(id, values, fieldsVerdict(question, { ...key, price: `y = ${r}(x + ${e})` }), '"e more than" added before multiplying');
-  expectWrong(id, values, fieldsVerdict(question, { ...key, price: `x = ${r}y + ${e}` }), 'the letters switched');
-};
-
-// Honors 5 · A.3C · the standard-form line, through the student's intercepts.
-CHECKS['dol5-test-honors-q05'] = (question, values, id) => {
-  const [equation] = match(/Graph the line (.+)\. Plot/, question.prompt, id);
-  const { a, b, c } = linearOf(equation);
-  assert.ok(a > 1 && Math.abs(b) > 1 && gcd(a, gcd(Math.abs(b), Math.abs(c))) === 1, `${id}: standard form, A > 1, |B| > 1, no common factor`);
-  const xi = exact.divide(fraction(-c), fraction(a));
-  const yi = exact.divide(fraction(-c), fraction(b));
-  assert.ok(isInt(xi) && isInt(yi), `${id}: whole-number intercepts`);
-  const points = [[num(xi), 0], [0, num(yi)]];
-  points.forEach((point) => assert.ok(inWindow(question.graphBounds, point), `${id}: (${point}) is on the grid`));
-  const grade = (work) => toolVerdict('graphing2', question, { points: work });
-  expectRight(id, values, grade(points));
-  expectWrong(id, values, grade([[num(yi), 0], [0, num(xi)]]), 'the intercepts swapped');
-  expectWrong(id, values, grade([[0, num(yi)], [1, num(yi) + a]]), 'A read as the slope');
-};
-
-// Honors 6 · A.3C · what the drained tank's intercepts mean.
-CHECKS['dol5-test-honors-q06'] = (question, values, id) => {
-  const [drawn] = question.graph.functions;
-  const m = fraction(drawn.m); const w = fraction(drawn.b);
-  const empty = exact.divide(exact.unaryMinus(w), m);
-  assert.ok(num(m) < 0, `${id}: the water goes down`);
-  assert.ok(isInt(empty) && isInt(w), `${id}: both intercepts are whole numbers`);
-  const { xMax, yMax, yStep } = question.graph;
-  assert.ok(num(empty) < xMax && num(w) < yMax, `${id}: both intercepts are in the window`);
-  assert.equal(num(w) % Number(yStep), 0, `${id}: the starting amount is on a labelled grid line`);
-  const key = { start: num(w), empty: num(empty) };
-  expectRight(id, values, fieldsVerdict(question, key));
-  expectWrong(id, values, fieldsVerdict(question, { start: key.empty, empty: key.start }), 'the meanings swapped');
-  expectWrong(id, values, fieldsVerdict(question, { ...key, start: num(exact.unaryMinus(m)) }), 'the rate as the starting amount');
-};
-
-// Honors 7 · A.5A · the triangle's perimeter equation, solved; then the longest side.
-CHECKS['dol5-test-honors-q07'] = (question, values, id) => {
-  const [a, d, c, P] = match(/PQ = (\d+)\(x - (\d+)\) units, QR = x \+ (\d+) units and PR = 2x units\. The perimeter of the triangle is (\d+) units/, question.prompt, id).map(Number);
-  const x = solveFor(`${a}*(x - ${d}) + x + ${c} + 2*x = ${P}`, 'x');
-  assert.ok(isInt(x), `${id}: a whole-number x`);
-  const sides = [a * (num(x) - d), num(x) + c, 2 * num(x)];
-  const longest = Math.max(...sides);
-  sides.forEach((side) => assert.ok(side > 0 && side < P - side, `${id}: a real triangle`));
-  assert.equal(sides.filter((side) => side === longest).length, 1, `${id}: one longest side`);
-  expectRight(id, values, fieldsVerdict(question, { x: num(x), longest }));
-  expectWrong(id, values, fieldsVerdict(question, { x: num(x), longest: num(x) }), 'x as the longest side');
-  expectWrong(id, values, fieldsVerdict(question, { x: num(x), longest: sides[1] }), 'QR, the side with the biggest number in its label');
-};
-
-// Honors 8 · A.5A · the first wrong step in Ana's work, and the right answer.
-CHECKS['dol5-test-honors-q08'] = (question, values, id) => {
-  const [equation] = match(/solved the equation (.+)\. The table/, question.prompt, id);
-  const x = solveFor(equation, 'x');
-  assert.ok(isInt(x), `${id}: a whole-number solution`);
-  const steps = tableRows(question).map((row) => ascii(row.work));
-  assert.equal(steps.length, 4);
-  // The first step whose equation no longer has the original solution is the mistake.
-  const solutions = steps.map((step) => solveFor(step, 'x'));
-  const first = solutions.findIndex((value) => num(value) !== num(x)) + 1;
-  assert.ok(first > 1, `${id}: Ana's first step is right`);
-  // Every step after the mistake follows from it, and each step changes the line.
-  solutions.slice(first).forEach((value, i) => assert.equal(num(value), num(solutions[first - 1]), `${id}: Step ${first + i + 1} follows from Step ${first}`));
-  steps.slice(1).forEach((step, i) => assert.notEqual(step, steps[i], `${id}: Step ${i + 2} changes the line`));
-  expectRight(id, values, fieldsVerdict(question, { step: first, x: fractionText(x) }));
-  expectWrong(id, values, fieldsVerdict(question, { step: 4, x: fractionText(x) }), 'the last step, where the answer shows');
-  expectWrong(id, values, fieldsVerdict(question, { step: first, x: fractionText(solutions[3]) }), 'Ana’s answer');
-};
-
-// Honors 9 · A.5C · "k more student tickets than adult tickets", and the money.
-CHECKS['dol5-test-honors-q09'] = (question, values, id) => {
-  const [s, a, k, t] = match(/student tickets for (\d+) each and adult tickets for (\d+) each\. It sold (\d+) more student tickets than adult tickets and collected (\d+)/, question.prompt, id).map(Number);
-  const sold = meet(linearOf(`x - y = ${k}`), linearOf(`${s}x + ${a}y = ${t}`));
-  assert.ok(sold.type === 'one' && isInt(sold.x) && isInt(sold.y) && num(sold.y) > 0, `${id}: whole numbers of tickets`);
-  expectRight(id, values, fieldsVerdict(question, { adult: fractionText(sold.y) }));
-  expectWrong(id, values, fieldsVerdict(question, { adult: fractionText(sold.x) }), 'the student tickets');
-  const total = meet(linearOf(`x + y = ${k}`), linearOf(`${s}x + ${a}y = ${t}`));
-  if (total.type === 'one') expectWrong(id, values, fieldsVerdict(question, { adult: fractionText(total.y) }), 'k read as the total');
-};
-
-// Honors 10 · A.5C · px + qy = r and y = x − k: both values, fractions.
-CHECKS['dol5-test-honors-q10'] = (question, values, id) => {
-  const [p, q, r, k] = match(/(\d+)x \+ (\d+)y = (\d+) and y = x - (\d+)\./, question.prompt, id).map(Number);
-  const solution = meet(linearOf(`${p}x + ${q}y = ${r}`), linearOf(`y = x - ${k}`));
-  assert.equal(solution.type, 'one');
-  assert.ok(!isInt(solution.x) && !isInt(solution.y), `${id}: both values are fractions`);
-  const key = { x: fractionText(solution.x), y: fractionText(solution.y) };
-  expectRight(id, values, fieldsVerdict(question, key));
-  expectWrong(id, values, fieldsVerdict(question, { x: key.y, y: key.x }), 'x and y swapped');
-  const slip = exact.divide(r + k, p + q);
-  if (num(slip) !== num(solution.x)) {
-    expectWrong(id, values, fieldsVerdict(question, { x: fractionText(slip), y: fractionText(exact.subtract(slip, k)) }), 'q(x − k) distributed as qx − k');
-  }
-};
-
-// Honors 11 · A.3A · the k that gives kx + By = C its slope.
-CHECKS['dol5-test-honors-q11'] = (question, values, id) => {
-  const [B, , slopeText] = match(/The line kx \+ (\d+)y = (\d+) has a slope of (-?\d+\/\d+)\./, question.prompt, id);
-  const slope = fraction(slopeText);
-  const k = exact.multiply(exact.unaryMinus(slope), Number(B));
-  assert.ok(isInt(k) && num(k) !== 0, `${id}: a whole-number k`);
-  expectRight(id, values, fieldsVerdict(question, { k: fractionText(k) }));
-  expectWrong(id, values, fieldsVerdict(question, { k: fractionText(exact.unaryMinus(k)) }), 'the minus sign forgotten');
-  expectWrong(id, values, fieldsVerdict(question, { k: fractionText(slope) }), 'the slope itself');
-};
-
-// Honors 13 · A.3G · when Company A is cheaper: after the crossing.
-CHECKS['dol5-test-honors-q13'] = (question, values, id) => {
-  const [companyA, companyB] = question.graph.functions;
-  assert.deepEqual([companyA.label, companyB.label], ['Company A', 'Company B']);
-  assert.ok(Number(companyA.b) > Number(companyB.b) && Number(companyB.m) > Number(companyA.m), `${id}: the story matches the lines`);
-  const solution = meet(...[companyA, companyB].map((line) => ({ a: Number(line.m), b: -1, c: Number(line.b) })));
-  const h = num(solution.x);
-  assert.ok(Number.isInteger(h) && Number.isInteger(num(solution.y)), `${id}: the lines cross at a grid point, so the graph shows it exactly`);
-  const { xMax, yMax, yStep } = question.graph;
-  assert.ok(h >= 1 && h <= xMax - 2 && num(solution.y) < yMax, `${id}: the crossing is inside the window, with miles after it`);
-  assert.equal(num(solution.y) % Number(yStep), 0, `${id}: the crossing is on a labelled grid line`);
-  assert.ok(Number(companyA.m) * (h + 1) + Number(companyA.b) < Number(companyB.m) * (h + 1) + Number(companyB.b), `${id}: A is cheaper after the crossing`);
-  expectRight(id, values, fieldsVerdict(question, { miles: `x > ${h}` }));
-  expectRight(id, values, fieldsVerdict(question, { miles: `${h} < x` }));
-  expectWrong(id, values, fieldsVerdict(question, { miles: `x < ${h}` }), 'the rides where B is cheaper');
-  expectWrong(id, values, fieldsVerdict(question, { miles: `x >= ${h}` }), 'the distance where they are equal included');
-};
-
-/* -------------------------------------------------------------- the files */
-
-test('each committed file is exactly what the builder writes', () => {
-  for (const file of [REGULAR_FILE, HONORS_FILE]) {
-    assert.equal(read(file), expectedFileText(file), `${file}: run node scripts/content/build-algebra1-dol5-test.mjs`);
+test('the committed imports and bank are exactly what the builder writes', () => {
+  for (const [relative, content] of OUTPUTS()) {
+    assert.equal(read(relative), content, `${relative} is stale: run node scripts/content/build-algebra1-dol5-test.mjs`);
   }
 });
 
-test('both files pass the teacher import\'s Pre-Flight with no error and no warning', () => {
-  for (const [name, dol] of TESTS) {
-    assert.deepEqual(dol.model.errors, [], name);
-    assert.deepEqual(dol.model.warnings || [], [], name);
-    assert.equal(dol.model.isValid, true, name);
-    assert.deepEqual(dol.semantic.errors, [], name);
-    assert.deepEqual(dol.semantic.warnings || [], [], name);
-    assert.equal(dol.questions.length, dol.raw.sections[0].questions.length, `${name}: every question survives the import`);
-  }
-});
-
-test('the Honors test is ready for an Honors class on its own: Pre-Flight replaces nothing', () => {
-  const verdict = reviewImportForHonors(HONORS.model);
-  assert.equal(verdict.ready, true, JSON.stringify(verdict.blockers));
-  assert.equal(HONORS.questions.length, 13);
-  // Three DOK 3 places: find the error (8), backward from a slope (11), interpret the crossing (13).
-  assert.deepEqual(HONORS.raw.sections[0].questions.filter((question) => question.dok >= 3).map((question) => question.questionId),
-    ['dol5-test-honors-q08', 'dol5-test-honors-q11', 'dol5-test-honors-q13']);
-  assert.deepEqual(Object.keys(HONORS_HARDER), HONORS.raw.sections[0].questions.map((question) => question.questionId), 'every Honors place says how it is harder');
-});
-
-test('the DOL #5 blueprint, place by place, on the same TEKS as the review’s questions 1–13', () => {
-  assert.deepEqual(DOL5_BLUEPRINT, REVIEW_DOL5_BLUEPRINT, 'the test and the review share one blueprint');
-  const counts = BLUEPRINT_ORDER.reduce((tally, code) => ({ ...tally, [code]: (tally[code] || 0) + 1 }), {});
-  assert.deepEqual(counts, { ...DOL5_BLUEPRINT });
-  for (const [name, dol] of TESTS) {
-    const questions = dol.raw.sections[0].questions;
-    assert.deepEqual(questions.map((question) => question.standard), BLUEPRINT_ORDER, name);
-    questions.forEach((question, index) => {
-      const review = REVIEW_QUESTIONS.find((entry) => entry.questionId === REVIEW_PARALLEL[question.questionId]);
-      assert.ok(review, `${question.questionId} names its review question`);
-      assert.equal(review.questionId, REVIEW_QUESTIONS[index].questionId, `${question.questionId} parallels review question ${index + 1}`);
-      assert.equal(question.standard, review.standard, `${question.questionId}: the review’s TEKS`);
-      assert.equal(question.alignments[0].code, question.standard);
-    });
-  }
-});
-
-test('nothing is copied from the review: every prompt is a new question', () => {
-  const reviewPrompts = new Set(REVIEW_QUESTIONS.map((question) => question.prompt));
-  for (const [name, dol] of TESTS) {
-    dol.raw.sections[0].questions.forEach((question) => {
-      assert.ok(!reviewPrompts.has(question.prompt), `${name} ${question.questionId}: the prompt is the review’s`);
-    });
-  }
-  // Regular and Honors are different questions at every place.
-  REGULAR.raw.sections[0].questions.forEach((question, index) => {
-    assert.notEqual(question.prompt, HONORS.raw.sections[0].questions[index].prompt, `place ${index + 1}`);
-  });
-});
-
-test('a test on the STAAR screen: one DOL section, one try, no hints, feedback after the test is submitted', () => {
-  for (const [name, dol] of TESTS) {
-    assert.equal(dol.raw.presentation, 'staar', `${name}: STAAR mode for the whole file`);
-    assert.equal(dol.raw.sections.length, 1, name);
-    const [section] = dol.raw.sections;
-    // Written out, not read from the builder's SECTION_RULES: a change there must fail here.
-    const rules = { role: 'dol', presentation: 'staar', feedbackMode: 'afterAssignmentSubmit', hintsAllowed: false, attemptsAllowed: 1 };
-    assert.deepEqual(SECTION_RULES, rules, 'the builder’s section rules');
-    Object.entries(rules).forEach(([key, value]) => assert.equal(section[key], value, `${name}: section ${key}`));
-    // As the student's workspace decides it, from the stored assignment.
-    assert.equal(resolveSectionPresentation(dol.model.assignmentV5, { sectionId: section.id }), 'staar', `${name}: the section is shown on the STAAR screen`);
-    assert.equal(resolveSectionPresentation(dol.model.assignmentV5, { role: 'dol' }), 'staar', `${name}: found by its role too`);
-    assert.equal(dol.raw.assignment.gradingPurpose, 'test', name);
-    assert.equal(dol.raw.variantPolicy.mode, 'personalized', name);
-    assert.equal(dol.raw.variantPolicy.sectionModes.dol, 'personalized', name);
-    // The calculator is the platform's DOL default: no question widens it.
-    assert.equal(dol.raw.toolPolicy, undefined, name);
-    dol.raw.sections[0].questions.forEach((question) => assert.equal(question.calculatorPolicy, undefined, `${question.questionId}: no calculator of its own`));
-  }
-});
-
-test('every question: its own numbers, no hints or back-up step, a worked solution and the usual mistake, equal weight', () => {
-  for (const [name, dol] of TESTS) {
-    dol.raw.sections[0].questions.forEach((question) => {
-      const id = `${name} ${question.questionId}`;
-      assert.deepEqual(question.questionFamily, { scope: 'assignment' }, id);
-      assert.ok(question.generator?.parameters && Object.keys(question.generator.parameters).length, `${id}: a generator`);
-      assert.equal(question.hints, undefined, `${id}: no hints on a test`);
-      assert.equal(question.scaffold, undefined, `${id}: no back-up step on a test`);
-      assert.equal(question.example, undefined, `${id}: no example on a test`);
-      assert.equal(question.questionWeight, 1, id);
-      const review = question.solutionReview;
-      assert.ok(review?.headline && review.answerSummary, `${id}: a headline and an answer`);
-      assert.ok(Array.isArray(review.reasoning) && review.reasoning.length >= 2, `${id}: worked steps`);
-      assert.ok(review.commonError, `${id}: the usual mistake`);
-    });
-  }
-});
-
-test('no multiple choice, and the answers come in several formats', () => {
-  for (const [name, dol] of TESTS) {
-    const types = new Set(dol.questions.map((question) => question.type));
-    assert.ok(![...types].some((type) => /choice|mcq/i.test(type)), `${name}: ${[...types]}`);
-    dol.raw.sections[0].questions.forEach((question) => {
-      assert.equal(question.choices, undefined, `${question.questionId}: no choices`);
-      assert.equal(question.options, undefined, `${question.questionId}: no options`);
-    });
-    const tools = new Set(dol.questions.map((question) => question.type));
-    assert.ok(tools.size >= 3, `${name}: typed answers, a graphed line and a graphed system (${[...tools]})`);
-  }
-});
-
-for (const [name, dol] of TESTS) {
-  test(`${name}: every key, worked out from what each version shows, is marked right; plausible mistakes are marked wrong`, () => {
-    dol.questions.forEach((question) => {
-      const check = CHECKS[question.questionId];
-      assert.ok(check, `${question.questionId} has a key check`);
-      versionsOf(question).forEach(({ values, question: version }) => check(version, values, question.questionId));
-    });
-  });
-}
-
-// What a student reads, in every version: the slips the review's audit found.
-const READS_WRONG = [
-  ['a coefficient of 1 ("1y", "1x + 5y")', /(?<![\d./,])1(?=[a-z]\b)/],
-  ['"+ -" ("2k + -10")', /\+\s*[-−]\s*\d/],
-  ['a zero term ("y = -x + 0", "5x + 0")', /[a-z)]\s*[+−-]\s*0(?![.\d/])/],
-  ['a negative denominator ("−2/-7", "2/-1")', /\/\s*[-−]\d/],
-  ['a fraction coefficient without parentheses ("-1/2x")', /\d\/\d+[a-z]\b/],
-  ['dollars with one decimal place ("$17.5")', /\$\d+\.\d(?!\d)/],
-  ['a multiplier of 1 ("1(-2)")', /(?<![\d./])[-−]?1\((?=[-−\d])/],
-  ['a double space ("2x  and")', / {2}/],
-  ['a placeholder left in', /\{\{|\}\}(?!\})/],
-];
-const readable = (version) => JSON.stringify([version.prompt, version.table, version.equationLabels, version.solutionReview, version.answerFields?.map((field) => [field.label, field.answer]), version.figure]);
-
-for (const [name, dol] of TESTS) {
-  test(`${name}: no version of any question reads "1y", "+ -", "+ 0", "−2/-7", "-1/2x", "$17.5", "1(-2)", a double space or a raw placeholder`, () => {
-    dol.questions.forEach((question) => {
-      versionsOf(question, 1500).forEach(({ values, question: version }) => {
-        const text = readable(version);
-        READS_WRONG.forEach(([what, pattern]) => assert.doesNotMatch(text, pattern, `${question.questionId} ${JSON.stringify(values)}: ${what}`));
+test('each import is a Test Cycle on the DOL #5 blueprint: Corrections and a capped Retest, no review required', () => {
+  const reviewStandards = JSON.parse(read('teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review.json'))
+    .sections.flatMap((section) => section.questions).slice(0, 13).map((question) => question.standard);
+  assert.deepEqual(BLUEPRINT_ORDER, reviewStandards, 'place N is review question N’s TEKS');
+  for (const { name, raw } of IMPORTS) {
+    // The policy the teacher asked for, written out: no required review,
+    // Corrections before the Retest, a Retest worth at most 70.
+    assert.deepEqual(raw.assessmentPolicy, {
+      mode: 'testCycle', passingScore: 70, review: { required: false }, corrections: { requiredForRetest: true }, retest: { maxRecordedGrade: 70 },
+    }, name);
+    assert.equal(normalizeTestCyclePolicy(raw.assessmentPolicy).review.required, false);
+    assert.equal(raw.assignment.gradingPurpose, 'test');
+    assert.equal(raw.testBlueprint.calculatorMode, 'graphing');
+    const { targets } = raw.testBlueprint;
+    assert.equal(targets.length, 13);
+    assert.deepEqual(targets.map((target) => target.alignmentKey), BLUEPRINT_ORDER.map((code) => `texas:${code}`), name);
+    assert.ok(targets.every((target) => target.questionCount === 1 && target.weight === 1 && target.familyIds.length === 2));
+    assert.deepEqual(targets.flatMap((target, index) => (target.anchor ? [index + 1] : [])), [...ANCHOR_PLACES]);
+    targets.forEach((target) => {
+      const forms = target.familyIds.map((id) => byId.get(id));
+      forms.forEach((family, index) => {
+        assert.ok(family, `${target.familyIds[index]} is in the bank`);
+        assert.ok(family.alignmentKeys.includes(target.alignmentKey) && family.dok === target.dok, target.targetId);
       });
+      // Parallel: the same check works both forms, and they share no version.
+      assert.equal(checkOf(forms[0]), checkOf(forms[1]));
+      const shown = (family) => new Set(family.variants.map((version) => JSON.stringify([version.prompt, version.stimulus])));
+      const a = shown(forms[0]);
+      assert.equal([...shown(forms[1])].filter((entry) => a.has(entry)).length, 0, `${target.targetId}: the forms share a version`);
     });
-  });
-}
+    // No review and no secure stage as ordinary content: one optional Warm-Up item.
+    assert.deepEqual(raw.sections.map((section) => [section.role, section.questions.length]), [['warmup', 1]]);
+    assert.doesNotMatch(raw.assignment.instructions, /review/i, `${name}: nothing tells a student to review first`);
+  }
+  const named = [...formsOf(REGULAR), ...formsOf(HONORS)].flat();
+  assert.equal(new Set(named).size, 52, 'regular and Honors share no family');
+  assert.deepEqual(families.map((family) => family.id).sort(), named.map((family) => family.id).sort(), 'the bank holds these 52 and no other');
+});
 
-test('every question gives a class of 32 their own version', () => {
-  for (const [name, dol] of TESTS) {
-    dol.questions.forEach((question) => {
-      assert.ok(versionsOf(question, 40).length >= 32, `${name} ${question.questionId}: at least 32 versions`);
+test('a student’s card opens on the Test: with no review required there is no review stage', () => {
+  for (const { raw } of IMPORTS) {
+    const card = resolveTestCycleStage({ policy: raw.assessmentPolicy, record: {}, reviewProgress: { complete: false, attempted: 0, total: 1, mastery: 0 } });
+    assert.equal(card.stage, 'test');
+    assert.equal(card.hintsAllowed, false);
+  }
+  // The check can fail: the same card, with the review required, opens on Review.
+  const required = resolveTestCycleStage({ policy: { ...REGULAR.raw.assessmentPolicy, review: { required: true } }, record: {}, reviewProgress: { complete: false, attempted: 0, total: 1, mastery: 0 } });
+  assert.equal(required.stage, 'review');
+});
+
+test('every family is approved, generative and large enough for a class', () => {
+  for (const family of families) {
+    assert.equal(family.validated, true);
+    assert.equal(family.active, true);
+    assert.equal(family.activityRole, 'test');
+    assert.equal(family.calculatorPolicy, 'graphing');
+    assert.ok(family.variants.length >= 24 && family.variants.length <= 48, `${family.id}: ${family.variants.length}`);
+    assert.equal(new Set(family.variants.map((variant) => JSON.stringify([variant.prompt, variant.stimulus]))).size, family.variants.length, `${family.id}: a repeated version`);
+    assert.ok(checkOf(family), `${family.id} has an independent check`);
+  }
+});
+
+test('every key of every version equals what its prompt and stimulus show, worked out here', () => {
+  let checked = 0;
+  for (const family of families) {
+    for (const version of family.variants) {
+      try { checkOf(family)(version); } catch (error) { error.message = `${family.id}: ${version.prompt}\n${error.message}`; throw error; }
+      checked += 1;
+    }
+  }
+  assert.ok(checked > 2000, `${checked} versions`);
+});
+
+/** A wrong answer for one box, of the same kind as the key. */
+const wrongFor = (box) => {
+  if (box.inputProfile === 'set') return `{${setOf(box.expected).slice(0, -1).join(',')}}`;
+  if (box.inputProfile === 'orderedPair') {
+    const [x, y] = ascii(box.expected).replace(/[()]/g, '').split(',');
+    return x === y ? `(${Number(x) + 1},${y})` : `(${y},${x})`;
+  }
+  if (box.inputProfile === 'equation') return `${box.expected}+1`;
+  if (box.inputProfile === 'inequality') return box.expected.replace('>', '<');
+  return String(Number(exact.number(F(box.expected))) + 2 * (box.numericTolerance || 0) + 1);
+};
+
+const gradeVersion = async (familyId, version, responses) => {
+  const grading = mathPath.privateGradingDefinition({ ...version, id: familyId, questionType: 'response' });
+  return (await mathPath.gradeResponse(grading, { responses })).isCorrect;
+};
+
+test('the secure grader marks every key right, and a wrong answer in any box wrong', async () => {
+  let refused = 0;
+  for (const family of families) {
+    for (const version of family.variants) {
+      const right = Object.fromEntries(version.responseFields.map((box) => [box.id, box.expected]));
+      // eslint-disable-next-line no-await-in-loop
+      assert.equal(await gradeVersion(family.id, version, right), true, `${family.id}: ${version.prompt} → ${JSON.stringify(right)}`);
+      for (const box of version.responseFields) {
+        // eslint-disable-next-line no-await-in-loop
+        assert.equal(await gradeVersion(family.id, version, { ...right, [box.id]: wrongFor(box) }), false, `${family.id}.${box.id}: "${wrongFor(box)}" for ${box.expected}`);
+        refused += 1;
+      }
+    }
+  }
+  assert.ok(refused > 3800, `${refused} wrong answers refused`);
+});
+
+test('the usual mistakes are marked wrong, and the forms a student may type are right', async () => {
+  const grade = async (familyId, typed) => {
+    const version = byId.get(`${familyId}_a`).variants[0];
+    const right = Object.fromEntries(version.responseFields.map((box) => [box.id, box.expected]));
+    return gradeVersion(`${familyId}_a`, version, { ...right, ...typed(right, version) });
+  };
+  // Swapped intercepts.
+  assert.equal(await grade('a1_dol5_t06_intercepts_from_graph', (r) => ({ xIntercept: r.yIntercept, yIntercept: r.xIntercept })), false);
+  // The slope of Ax − By = C with its sign lost.
+  assert.equal(await grade('a1_dol5_t11_slope_standard_form', (r) => ({ slope: `-${r.slope}` })), false);
+  // The regular washes, not the deluxe ones.
+  assert.equal(await grade('a1_dol5_t09_count_and_value', (r, v) => ({ deluxe: String(numbersIn(v.prompt)[2] - Number(r.deluxe)) })), false);
+  // Step 4, the step that carries Ana’s mistake, is not the mistake.
+  assert.equal(await grade('a1h_dol5_t08_find_the_error', () => ({ step: '4' })), false);
+  // x < h, or x ≥ h: Company A is cheaper only past the crossing, not at it.
+  assert.equal(await grade('a1h_dol5_t13_interpret_crossing', (r) => ({ cheaper: r.cheaper.replace('>', '<') })), false);
+  assert.equal(await grade('a1h_dol5_t13_interpret_crossing', (r) => ({ cheaper: r.cheaper.replace('>', '>=') })), false);
+  // Right in another form: a set in any order, an equation rearranged, a fraction unreduced, h < x.
+  assert.equal(await grade('a1_dol5_t01_domain_range_table', (r) => ({ domain: `{${setOf(r.domain).reverse().join(', ')}}` })), true);
+  assert.equal(await grade('a1_dol5_t04_write_system', (r) => ({ garcia: r.garcia.replace(/^(\d+x)\+(3y)/, '$2+$1') })), true);
+  assert.equal(await grade('a1_dol5_t10_substitution_fraction', (r) => ({ x: r.x.split('/').map((n) => String(2 * Number(n))).join('/') })), true);
+  assert.equal(await grade('a1h_dol5_t13_interpret_crossing', (r) => ({ cheaper: `${r.cheaper.slice(2)} < x` })), true);
+  assert.equal(await grade('a1h_dol5_t02_equation_from_graph', (r) => ({ line: r.line.replace(/\((-?\d+)\/(\d+)\)x/, '$1/$2x') })), true);
+});
+
+test('supports teach without telling: no hint or feedback line states a key, and every version is worked', () => {
+  for (const family of families) {
+    for (const version of family.variants) {
+      const keys = version.responseFields.map((box) => box.expected);
+      const support = buildPrivateSupport(version);
+      assert.equal(support.supportHints.length, version.supportHints.length, `${family.id}: a hint was cut`);
+      assert.deepEqual(support.solutionReview.reasoning, version.solutionReview.reasoning, `${family.id}: a worked step was clamped`);
+      for (const line of [...version.supportHints, ...version.attemptFeedback]) {
+        assert.equal(hintRevealsAnswer(line, keys), false, `${family.id}: "${line}" gives ${keys.join(', ')}`);
+      }
+      assert.ok(version.solutionReview.commonError && version.solutionReview.reasoning.length >= 2);
+      // In Corrections: the second miss earns a hint; the worked solution waits for the close.
+      const second = buildAttemptSupportPayload({ support, attemptNumber: 2, attemptsAllowed: 3 });
+      assert.equal(second.support.hint, version.supportHints[0]);
+      assert.equal(second.solutionReview, null);
+      assert.ok(buildAttemptSupportPayload({ support, attemptNumber: 3, attemptsAllowed: 3, questionFinalized: true }).solutionReview.reasoning.length >= 2);
+    }
+  }
+});
+
+test('nothing a student reads has a raw placeholder, a doubled sign, a "1x" or a double space', () => {
+  const problems = [];
+  for (const family of families) {
+    for (const version of family.variants) {
+      const text = JSON.stringify([version.prompt, version.stimulus, version.responseFields.map((box) => box.label), version.solutionReview]);
+      const found = text.match(/undefined|NaN|\{\{|\+ −|− −|−\s*-|(?:^|[^\d.\w/])1x|−1x|\s{2}/);
+      if (found) problems.push(`${family.id}: "${found[0]}" in ${version.prompt}`);
+    }
+  }
+  assert.deepEqual(problems.slice(0, 5), []);
+});
+
+test('a graph is described for a screen reader with what is drawn, never with a key it does not show', () => {
+  let graphs = 0;
+  for (const family of families) {
+    for (const version of family.variants.filter((entry) => entry.stimulus?.graph)) {
+      const { graph } = version.stimulus;
+      assert.equal(graph.readCoordinates, true, family.id);
+      assert.ok(graph.accessibleDescription, family.id);
+      // Every number the description says is an axis bound, a grid step, or
+      // in an equation every student sees in the prompt and the legend.
+      const allowed = new Set([graph.xMin, graph.xMax, graph.yMin, graph.yMax, graph.yTickStep, ...numbersIn(version.prompt)]);
+      numbersIn(graph.accessibleDescription).forEach((value) => assert.ok(allowed.has(value), `${family.id}: "${value}" in the description`));
+      graphs += 1;
+    }
+  }
+  assert.ok(graphs > 500, `${graphs} graphs`);
+});
+
+test('the server preflight passes for both, resolving the families as a fresh install does (the bundled seed)', async () => {
+  for (const { name, text } of IMPORTS) {
+    const assignment = parseAssignmentBlueprintText(text).assignmentV5;
+    // eslint-disable-next-line no-await-in-loop
+    const shared = await testCycleLib.shared();
+    const policy = shared.policy.normalizeTestCyclePolicy(assignment.assessmentPolicy);
+    const blueprint = shared.blueprint.normalizeTestBlueprint(assignment.testBlueprint);
+    // An empty Firestore: every family must come from functions/seeds/secureAssessments.
+    const db = { collection: () => ({ doc: (id) => ({ id }) }), getAll: async (...refs) => refs.map((ref) => ({ id: ref.id, exists: false, data: () => null })) };
+    // eslint-disable-next-line no-await-in-loop
+    const { families: resolved, result } = await common.runTestCyclePreflight(db, { assignment, policy, blueprint, shared });
+    assert.equal(resolved.length, 26, name);
+    assert.equal(result.blocked, false, JSON.stringify(result.errors));
+    assert.deepEqual(result.errors, [], name);
+    assert.deepEqual(result.warnings, [], name);
+    // Every check passes but one, and that one says only that there is no review.
+    assert.deepEqual(result.checks.filter((check) => !check.passed).map((check) => check.id), ['reviewConfigured'], name);
+  }
+});
+
+test('the teacher import: valid, its one warning by design, Honors ready, and no secure key in the assignment', () => {
+  for (const { name, text, raw } of IMPORTS) {
+    const parsed = parseAssignmentBlueprintText(text);
+    assert.equal(parsed.assignmentV5.assessmentPolicy.mode, 'testCycle');
+    // The one warning says what the policy intends: Corrections come from
+    // each student's own misses, not from an authored section.
+    assert.deepEqual(parsed.warnings, ["Corrections gate the retest but no corrections section was authored; corrections will be generated entirely from the student's failed evidence."], name);
+    assert.doesNotMatch(text, /"expected"\s*:|"variants"\s*:|"supportHints"\s*:|"attemptFeedback"\s*:/, name);
+    // The optional Warm-Up item grades its own key, and refuses a wrong one.
+    const compiled = compileTeacherImport(text);
+    const [warm] = compiled.questions;
+    const right = Object.fromEntries(warm.answerFields.map((box) => [box.id, String(box.answer)]));
+    assert.equal(gradeMultiAnswerResponse(warm, right).isCorrect, true, name);
+    assert.equal(gradeMultiAnswerResponse(warm, { ...right, point: '(-5, 3)' }).isCorrect, false, name);
+    assert.ok(raw.sections[0].questions[0].prompt.includes('not graded and is not required'));
+  }
+  const honors = reviewImportForHonors(compileTeacherImport(HONORS.text).model);
+  assert.equal(honors.ready, true, JSON.stringify(honors));
+});
+
+test('a class gets varied Tests with no key in what a student receives', async () => {
+  const generation = await mathPath.pathGeneration();
+  for (const { name, raw } of IMPORTS) {
+    const blueprint = raw.testBlueprint;
+    const forms = new Set();
+    for (let index = 0; index < 35; index += 1) {
+      const input = { blueprint, families, assignmentId: `dol5-${name}`, studentId: `student-${index}`, stage: 'test', attempt: 1 };
+      const plan = buildSecureIssuancePlan(input);
+      assert.equal(plan.entries.length, 13);
+      assert.deepEqual(plan, buildSecureIssuancePlan(input), 'issuance is deterministic');
+      assert.deepEqual(plan.entries.map((entry) => entry.targetId), blueprint.targets.map((target) => target.targetId), 'one question per place, in order');
+      forms.add(plan.entries.map((entry) => {
+        const { question } = generation.generatePathInstance(byId.get(entry.familyId), entry.seedKey);
+        return JSON.stringify([question.prompt, question.stimulus]);
+      }).join('\n'));
+    }
+    assert.equal(forms.size, 35, `${name}: every student in a class of 35 gets a different Test`);
+  }
+  for (const family of families) {
+    const { question } = generation.generatePathInstance(generation.effectivePathVariants(family)[0].template, 'public-check');
+    const publicQuestion = mathPath.buildSanitizedQuestion({ ...question, id: family.id });
+    assert.doesNotMatch(JSON.stringify(publicQuestion), /"(?:expected|accepted|variants|generator|privateMath|grading|solutionReview|supportHints|attemptFeedback|misconceptions)"\s*:/, family.id);
+  }
+});
+
+test('a failing student gets Corrections on what they missed, then a Retest that reuses no Test version', async () => {
+  const generation = await mathPath.pathGeneration();
+  const shown = (entry) => {
+    const { question } = generation.generatePathInstance(byId.get(entry.familyId), entry.seedKey);
+    return JSON.stringify([question.prompt, question.stimulus]);
+  };
+  for (const { name, raw } of IMPORTS) {
+    const blueprint = raw.testBlueprint;
+    const testPlan = buildSecureIssuancePlan({ blueprint, families, assignmentId: `dol5-${name}`, studentId: 'student-low', stage: 'test', attempt: 1 });
+    // Right on the first seven places, wrong on the last six: 54%.
+    const responses = testPlan.entries.map((entry, index) => ({
+      targetId: entry.targetId, familyId: entry.familyId, questionInstanceId: entry.seedKey, isCorrect: index < 7, score: index < 7 ? 1 : 0,
+    }));
+    const profile = buildPerformanceProfile({ blueprint, responses });
+    assert.equal(profile.overallScore, 54);
+    const corrections = buildCorrectionPlan({ blueprint, profile, policy: raw.assessmentPolicy, assignmentId: `dol5-${name}`, studentId: 'student-low' });
+    assert.ok(corrections, 'Corrections are due below 70');
+    assert.deepEqual(corrections.targets.map((target) => target.targetId).sort(), blueprint.targets.slice(7).map((target) => target.targetId).sort());
+    for (const target of corrections.targets) {
+      const seen = responses.find((entry) => entry.targetId === target.targetId);
+      // Practice on the parallel form of the missed place, never the one the student saw.
+      const place = blueprint.targets.find((entry) => entry.targetId === target.targetId);
+      assert.deepEqual(target.practiceFamilyIds, place.familyIds.filter((id) => id !== seen.familyId));
+      assert.deepEqual(target.forbiddenInstanceIds, [seen.questionInstanceId]);
+      assert.equal(target.replaysSecureItem, false);
+    }
+    assert.equal(corrections.gradeImpact, 'none');
+    assert.equal(buildCorrectionPlan({ blueprint, profile: buildPerformanceProfile({ blueprint, responses: responses.map((entry) => ({ ...entry, isCorrect: true, score: 1 })) }), policy: raw.assessmentPolicy }), null, 'no Corrections for a passing Test');
+
+    // The Retest, issued the way functions/testCycleFunctions.js issues it.
+    const generated = buildRetestBlueprint({ blueprint, profile, policy: raw.assessmentPolicy });
+    assert.ok(generated.audit.targetedQuestionCount > generated.audit.anchorQuestionCount, JSON.stringify(generated.audit));
+    assert.ok(generated.audit.anchorQuestionCount >= 1);
+    const retestPlan = buildSecureIssuancePlan({
+      blueprint: generated.blueprint, families, assignmentId: `dol5-${name}`, studentId: 'student-low', stage: 'retest', attempt: 1,
+      avoidFamilyIds: generated.audit.avoidFamilyIds,
+      avoidInstanceIds: generated.audit.avoidInstanceIds,
     });
+    assert.equal(planRequiresLiveGeneration(retestPlan), false);
+    assert.equal(retestPlan.entries.length, generated.audit.questionCount);
+    const seenOnTest = new Set(testPlan.entries.map(shown));
+    const missedFamilies = new Set(responses.filter((entry) => !entry.isCorrect).map((entry) => entry.familyId));
+    const targeted = new Set(generated.audit.targetedTargetIds);
+    let retargeted = 0;
+    for (const entry of retestPlan.entries) {
+      assert.equal(testPlan.entries.some((original) => original.seedKey === entry.seedKey), false, 'no Test version is reused');
+      assert.equal(seenOnTest.has(shown(entry)), false, `${entry.targetId}: the Retest shows a new version`);
+      const source = generated.blueprint.targets.find((target) => target.targetId === entry.targetId);
+      if (targeted.has(source?.sourceTargetId)) {
+        assert.equal(missedFamilies.has(entry.familyId), false, `${entry.targetId}: retested on the parallel form`);
+        retargeted += 1;
+      }
+    }
+    assert.equal(retargeted, generated.audit.targetedQuestionCount, 'every targeted Retest question was checked');
+  }
+});
+
+test('the Honors test is deeper at the same places: DOK 3, find the error, representations and models', () => {
+  const honors = formsOf(HONORS).map(([formA]) => formA);
+  const regular = formsOf(REGULAR).map(([formA]) => formA);
+  const honorsBoth = formsOf(HONORS);
+  assert.deepEqual(honors.flatMap((family, index) => (family.dok >= 3 ? [index + 1] : [])), [8, 11, 13], 'DOK 3 at places 8, 11 and 13');
+  assert.deepEqual(regular.filter((family) => family.dok >= 3), [], 'the regular test has no DOK 3 place');
+  // Find the error: Ana's worked steps, and the step to name.
+  const every = (place, predicate) => honorsBoth[place - 1].every((family) => family.variants.every(predicate));
+  assert.ok(every(8, (version) => /mistake/.test(version.prompt) && version.stimulus.table && field(version, 'step')));
+  // Multiple representations: an equation written from a graph, and from tables.
+  assert.ok(every(2, (version) => version.stimulus.graph && field(version, 'line').inputProfile === 'equation'));
+  assert.ok(every(3, (version) => version.stimulus.panels && field(version, 'line1').inputProfile === 'equation'));
+  // Modeling: real situations, read through an equation or a graph, at five places or more.
+  assert.deepEqual(honors.flatMap((family, index) => (/\$|dollars|gallons|muffins/.test(family.prompt) ? [index + 1] : [])), [1, 4, 6, 9, 13]);
+  // Each Honors place is its own family, at least as hard as the regular one, and harder overall.
+  honors.forEach((family, index) => {
+    assert.notEqual(family.id, regular[index].id);
+    assert.ok(family.difficultyBand >= regular[index].difficultyBand, `place ${index + 1}`);
+  });
+  assert.ok(honors.reduce((sum, family) => sum + family.difficultyBand, 0) > regular.reduce((sum, family) => sum + family.difficultyBand, 0));
+});
+
+test('no Test prompt is a DOL #5 Review prompt', () => {
+  const reviewPrompts = new Set(['Algebra1_DOL5_Review.json', 'Algebra1_DOL5_Review_Honors.json']
+    .flatMap((file) => JSON.parse(read(`teacher-import-jsons/algebra1-dol5/${file}`)).sections.flatMap((section) => section.questions.map((question) => question.prompt))));
+  for (const family of families) {
+    for (const version of family.variants) assert.equal(reviewPrompts.has(version.prompt), false, `${family.id}: ${version.prompt}`);
   }
 });
