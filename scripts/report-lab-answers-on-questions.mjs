@@ -117,6 +117,9 @@ export const labsWithAnswerOnQuestion = (assignment) => {
   return labs;
 };
 
+/** An assignment with sections that also keeps a (non-empty) flat questions list: the copy a V5 save left behind. */
+export const hasStaleFlatCopy = (assignment) => list(assignment?.sections).length > 0 && list(assignment?.questions).length > 0;
+
 /** The words for where a lab's answer sits. */
 export const answerWhereWords = (where) => ({
   [ANSWER_WHERE.SECTIONS]: 'in its sections',
@@ -178,8 +181,13 @@ export const runLabAnswersReport = async ({
   const found = [];
   const missing = [];
   let read = 0;
+  // Assignments with sections that still keep a flat questions copy, answer or
+  // not: today's mastery, late-pass, path and rigor readers read that copy
+  // (docs/plans/2026-12-15-stale-flat-questions-finding.md). Counted only.
+  let staleFlatCopies = 0;
   const consider = (id, data) => {
     read += 1;
+    if (hasStaleFlatCopy(data)) staleFlatCopies += 1;
     const labs = labsWithAnswerOnQuestion(data || {});
     if (labs.length) found.push({ id, data: data || {}, labs });
   };
@@ -237,6 +245,7 @@ export const runLabAnswersReport = async ({
     complete: !countRefused,
     countRefused,
     assignmentsRead: read,
+    staleFlatCopies,
     missingAssignments: missing,
     assignments,
   };
@@ -253,6 +262,9 @@ export const describeLabAnswersReport = (report) => {
     lines.push(`  The project said: ${report.countRefused?.message ?? '(no message)'}`);
   }
   lines.push(`Assignments read: ${report.assignmentsRead}.`);
+  if (Number.isInteger(report.staleFlatCopies)) {
+    lines.push(`Of them, with sections that still keep an older flat questions copy (with or without a lab's answer): ${report.staleFlatCopies}. Today's mastery, late-pass, path and rigor screens read that copy; see the owner finding of 2026-12-15.`);
+  }
   if (report.missingAssignments.length) lines.push(`Named but not found: ${report.missingAssignments.join(', ')}.`);
   if (!report.assignments.length) {
     lines.push('None carries a modeling lab\'s answer on a question.');

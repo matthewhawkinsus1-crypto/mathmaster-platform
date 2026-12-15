@@ -86,6 +86,7 @@ test('the tool lists the assignment saved with a lab\'s answer on its question, 
   assert.match(run.stderr, /Backend: the EMULATORS/, 'it says which backend it is on');
   const lines = run.stdout.split('\n');
   assert.ok(lines.includes('Assignments read: 4.'), run.stdout);
+  assert.ok(lines.some((line) => line.startsWith('Of them, with sections that still keep an older flat questions copy (with or without a lab\'s answer): 1.')), run.stdout);
   assert.ok(lines.includes('assignment-leaky  "Growth lab (saved before the fix)"'), run.stdout);
   assert.ok(lines.includes('  teacher: teacher.a@example.test, teacher.b@example.test'), run.stdout);
   assert.ok(lines.includes('  classes: 2'), run.stdout);

@@ -119,6 +119,7 @@ test('the report reads, writes nothing, and names the assignment, its teacher, i
   const report = await runLabAnswersReport({ db, pageSize: 2 });
   assert.equal(report.assignmentsRead, 5, 'paged through every assignment');
   assert.equal(report.complete, true);
+  assert.equal(report.staleFlatCopies, 2, 'a-stale and a-twice keep a flat copy beside their sections; a-legacy has no sections');
   assert.equal(exitCodeFor(report), 0);
   assert.deepEqual(report.assignments.map((entry) => entry.assignmentId), ['a-leaky', 'a-legacy', 'a-stale', 'a-twice']);
   const [leaky, legacy, stale] = report.assignments;
@@ -181,7 +182,12 @@ test('named assignments are read by id, and one not found is said', async () => 
   const report = await runLabAnswersReport({ db: readOnlyDatabase(), assignmentIds: ['a-clean', 'a-gone'] });
   assert.equal(report.assignmentsRead, 1);
   assert.deepEqual(report.missingAssignments, ['a-gone']);
-  assert.deepEqual(describeLabAnswersReport(report), ['Assignments read: 1.', 'Named but not found: a-gone.', 'None carries a modeling lab\'s answer on a question.']);
+  assert.deepEqual(describeLabAnswersReport(report), [
+    'Assignments read: 1.',
+    'Of them, with sections that still keep an older flat questions copy (with or without a lab\'s answer): 0. Today\'s mastery, late-pass, path and rigor screens read that copy; see the owner finding of 2026-12-15.',
+    'Named but not found: a-gone.',
+    'None carries a modeling lab\'s answer on a question.',
+  ]);
 });
 
 test('the command line: a project is always typed out, an unknown flag stops it, and there is no write mode', () => {

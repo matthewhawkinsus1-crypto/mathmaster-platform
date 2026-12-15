@@ -761,6 +761,7 @@ export function createAssignmentActions(scope) {
   const updateExistingAssignmentFromReview = async ({ draft, assignmentV5 }) => {
     const {
       LAB_ANSWER_NOT_EDITABLE, assertFirestoreSafeAssignmentPayload, buildAssignmentV5PreflightModel, privateLabHalvesAdded,
+      staleFlatQuestionsWithoutPrivateHalves,
     } = await authoringKit();
     const assignmentId = assignmentPreflight?.existingAssignmentId;
     const existing = assignments.find((item) => item.id === assignmentId);
@@ -880,8 +881,13 @@ export function createAssignmentActions(scope) {
       draft.latePassChoice,
     );
 
+    // The flat questions an older assignment kept beside its sections, with a
+    // lab's answer on them: written back with only that answer taken out
+    // (privateLabDefinitions.js). Nothing is written when there is none.
+    const staleFlatQuestions = staleFlatQuestionsWithoutPrivateHalves(existing);
     const patch = {
       ...persistence,
+      ...(staleFlatQuestions ? { questions: staleFlatQuestions } : {}),
       title: model.assignmentV5.assignment.title,
       folder: normalizeFolderPath(model.assignmentV5.assignment.folder) || null,
       dueAt,
@@ -998,7 +1004,8 @@ export function createAssignmentActions(scope) {
     if (!questionEditorAssignment?.id) return;
     const {
       GRAPH_VIEWPORT_REPAIR_KIND, LAB_ANSWER_NOT_EDITABLE, buildAssignmentV5PreflightModel, privateLabHalvesAdded, questionFingerprint,
-      repairAssignmentTrackerForGranularWorkflowCredit, repairAssignmentTrackerForLiveCorrections, withAppendedQuestionSections,
+      repairAssignmentTrackerForGranularWorkflowCredit, repairAssignmentTrackerForLiveCorrections, staleFlatQuestionsWithoutPrivateHalves,
+      withAppendedQuestionSections,
     } = await authoringKit();
     const normalizedQuestions = normalizeAssignmentQuestions(questions);
     const included = normalizedQuestions.filter(questionIsIncluded);
@@ -1035,8 +1042,11 @@ export function createAssignmentActions(scope) {
       questions: persistedQuestions,
     });
     const correctedAt = new Date().toISOString();
+    // As in the setup editor: a stale flat copy's lab answers are taken out, nothing else.
+    const staleFlatQuestions = staleFlatQuestionsWithoutPrivateHalves(questionEditorAssignment);
     const assignmentPatch = {
       ...persistence,
+      ...(staleFlatQuestions ? { questions: staleFlatQuestions } : {}),
       'dol.questionIndex': dolIndex >= 0 ? dolIndex : null,
       updatedAt: correctedAt,
     };
@@ -1312,6 +1322,12 @@ export function createAssignmentActions(scope) {
         // the browser carrying the district it gets the caller's own below;
         // otherwise none, and the stamp labels it (duplicateAssignmentDistrict.test.mjs).
         district: _district,
+        // The flat questions of an older assignment, kept beside its sections
+        // after a V5 save (which never deletes them), or the whole of one from
+        // before sections: either can carry a lab's answer. A copy is a new
+        // record with no student work, always written as V5: its sections
+        // (from the questions read above) are its only questions.
+        questions: _flatQuestions,
         ...rest
       } = stripAssignmentInstanceState(assignment);
       const copyRecoveryContent = creationRecoveryContent({ ...rest, ...persistence }, { actorUid: user?.uid || null });

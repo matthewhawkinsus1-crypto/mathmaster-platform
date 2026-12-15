@@ -33,6 +33,8 @@ export const addDoc = async (reference, data) => {
   return { id: `new-${ids}` };
 };
 export const updateDoc = async (reference, patch) => { updated.push({ path: reference.path, patch }); };
+// A field deletion, as a marker the recorded patch shows.
+export const deleteField = () => ({ deleteField: true });
 export const writeBatch = () => {
   const pending = [];
   return {
