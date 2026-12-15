@@ -58,6 +58,8 @@
 
 ## `modelingLabDefinitions`: not changed here (a proposal for the lead)
 
+*2026-12-14:* built with decision 74's fix, except the no-read half. A teacher still reads definitions, because a copy carries the source's definition over (`docs/plans/2026-12-13-modeling-lab-evaluation-lost.md`, "Built"). Duplicate now writes its copy's labs.
+
 Today any teacher can read, rewrite or delete any lab definition: `allow read, create, update, delete: if teacher() && browserDistrictKeyAllowed()`.
 
 **There is no "assignment's teacher" to tie a lab to.**

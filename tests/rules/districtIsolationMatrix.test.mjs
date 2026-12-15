@@ -95,7 +95,9 @@ const BROWSER_DISTRICT_KEY_CELLS = Object.freeze({
   assignmentReviewScreenshots: { create: ['teacher', 'rootAdministrator'] },
   assignments: { create: ['teacher', 'administrator', 'rootAdministrator'] },
   liveSpotlightRequests: { create: ['teacher', 'rootAdministrator'] },
-  modelingLabDefinitions: { create: ['teacher', 'administrator', 'rootAdministrator'] },
+  // modelingLabDefinitions left this list on 2026-12-14: a lab is created only with its new assignment
+  // (decision 74), which the matrix's lone create is not, so it is refused in both columns
+  // (modelingLabDefinitionRules.test.mjs holds the publish batch, district A's and district B's).
   pathHistory: { create: ['student', 'teacher', 'rootAdministrator'] },
   studentResponseCheckpoints: { create: ['student'] },
   studentSupportEvents: { create: ['teacher', 'rootAdministrator'] },

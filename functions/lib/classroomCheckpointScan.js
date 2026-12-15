@@ -81,20 +81,30 @@ function checkpointScanConcerns({ links, complete, warnAt = CHECKPOINT_LINK_WARN
   return links >= warnAt ? ["many-links"] : [];
 }
 
+/** How many refused assignments the thrown message names, each with its reason; the rest are counted. */
+const REFUSED_NAMED_IN_ERROR = 20;
+
 /**
  * One assignment's checkpoint, refused or failed, is logged and set aside: the
- * pass goes on with the others and fails at the end naming each (`refused`).
+ * pass goes on with the others and fails at the end naming them (`refused`).
+ * The log line names every id: it is where an operator looks for the full list,
+ * and an id is short. The thrown message names the first 20, each with its
+ * reason (at most 200 characters, cut by the caller), then "and N more", so its
+ * length is bounded however many are refused. Up to 20 it reads as before.
  */
 function failIfAnyRefused(logger, name, refused) {
   if (!refused.length) return;
   logger.error(`${name}: ${refused.length} assignment(s) were not checkpointed.`, { assignments: refused.map((entry) => entry.assignmentId) });
-  const failed = new Error(`${name}: not checkpointed: ${refused.map((entry) => `${entry.assignmentId} (${entry.message})`).join(", ")}.`);
+  const named = refused.slice(0, REFUSED_NAMED_IN_ERROR).map((entry) => `${entry.assignmentId} (${entry.message})`).join(", ");
+  const unnamed = refused.length - REFUSED_NAMED_IN_ERROR;
+  const failed = new Error(`${name}: not checkpointed: ${named}${unnamed > 0 ? `, and ${unnamed} more` : ""}.`);
   failed.refused = refused;
   throw failed;
 }
 
 module.exports = {
   failIfAnyRefused,
+  REFUSED_NAMED_IN_ERROR,
   CHECKPOINT_GET_ALL_BATCH,
   CHECKPOINT_LINK_MAX_PAGES,
   CHECKPOINT_LINK_PAGE_SIZE,
