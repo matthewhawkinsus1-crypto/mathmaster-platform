@@ -26,6 +26,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import os from 'node:os';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
+import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -33,7 +34,7 @@ import { DISTRICT_FEATURE_IDS, currentDistrictFeatures } from '../../functions/s
 import { executableSource } from './helpers/sourceContract.mjs';
 import { LEDGER_BOXES, classifyHunks, hunksOfDiff, recordWithPending } from '../../scripts/lib/switchLedgerHunks.mjs';
 import {
-  RECORD_DIR, blockMarkers, formatRecordFile, listRecordFiles, readLiveRecord, recordCounts, recordPathFor, withGeneratedBlocks, writeLiveRecord,
+  RECORD_DIR, formatRecordFile, generatedBlocks, listRecordFiles, readLiveRecord, recordCounts, recordPathFor, splitAtBase, withInherited, writeLiveRecord,
 } from '../../scripts/lib/switchLedgerRecords.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -184,6 +185,8 @@ test('every record names a source file, is written one entry per line in key ord
 const ON_MAIN_SHA256 = Object.freeze({
   'pr777.json': 'e7800b615836ff4ee79b31d11530d1dce8b4817cffd3ce4d884df4f948b16aa4',
   'pr778.json': '775873bf38820c0b5d820005492b00c838c919c1255a4bd4eae1939054354506',
+  'pr784.json': 'ea11258bc2d6d0a59a4b4d6d6c8b7825cfe32e0e05901f33cec27ebed115f1ff',
+  'pr785.json': 'd93680243ae1f4786fa9ca175be3b78f59dfa8834c3bbcdba48f65cc34f2838f',
 });
 
 test('the records of pull requests already on main are byte for byte what was recorded when each merged', () => {
@@ -194,29 +197,26 @@ test('the records of pull requests already on main are byte for byte what was re
   }
 });
 
-test('the document\'s generated blocks are what the records generate, byte for byte', () => {
+// The answer for a branch is printed by the command, not kept in the document:
+// it describes a branch against its merge base, and on main it would be wrong
+// the moment a pull request merged. The document says where to find it.
+test('the document keeps no generated answer, and says where the answer for a branch is printed', () => {
   const markdown = readFileSync(path.join(repoRoot, LEDGER), 'utf8');
-  assert.equal(markdown, withGeneratedBlocks(markdown, readLiveRecord(repoRoot)),
-    `${LEDGER}: run \`npm run ledger:switches -- --write\` (after a merge conflict in a generated block: take either side, then --write)`);
+  assert.doesNotMatch(markdown, /<!-- \/?ledger:/, `${LEDGER}: the answer is printed by \`npm run ledger:switches\`, not kept here`);
+  assert.match(markdown, /`npm run ledger:switches`[^\n]*prints/, `${LEDGER}: says that the command prints the answer`);
 });
 
-test('the generator catches a hand-edited count, a missing or doubled block, and keeps records apart by file', () => {
+test('the answer counts each box and each file from the records, and keeps records apart by file', () => {
   const record = { files: { 'functions/x.js': [{ key: 'b2', at: '+9', box: 'b', what: 'two' }, { key: 'a1', at: '+3', box: 'd', what: 'one' }], 'src/y.jsx': [{ key: 'c3', at: '+1', box: 'a', what: 'three' }] } };
-  const { open, close } = blockMarkers('answer');
-  const perFile = blockMarkers('per-file');
-  const skeleton = `# x\n\n${open}\nold\n${close}\n\n${perFile.open}\nold\n${perFile.close}\n`;
-  const written = withGeneratedBlocks(skeleton, record);
-  assert.match(written, /\| \(a\) owner-approved visible change \| 1 \|/);
-  assert.match(written, /\| \(d\) a fix \| 1 \|/);
-  assert.match(written, /\| Total, `functions\/` and `src\/` \| 3 \|/);
-  assert.match(written, /\*\*3 hunks in 2 files under `functions\/` and `src\/` are not yet on `main`, and none is unexplained\.\*\*/, 'the sentence above the table is generated too');
-  assert.match(written, /\| `functions\/x\.js` \|  \| 1 \|  \| 1 \|  \|/);
-  assert.equal(withGeneratedBlocks(written, record), written, 'generating twice changes nothing');
-  assert.notEqual(withGeneratedBlocks(written.replace('| Total, `functions/` and `src/` | 3 |', '| Total, `functions/` and `src/` | 4 |'), record),
-    written.replace('| Total, `functions/` and `src/` | 3 |', '| Total, `functions/` and `src/` | 4 |'), 'a hand-edited count is put back, so the byte-for-byte test fails on it');
-  assert.throws(() => withGeneratedBlocks(skeleton.replace(close, ''), record), /must hold the "answer" block once/);
-  assert.throws(() => withGeneratedBlocks(`${skeleton}${open}\n${close}\n`, record), /must hold the "answer" block once/);
-  assert.match(withGeneratedBlocks(skeleton, { files: {} }), /No file has a recorded hunk/);
+  const written = generatedBlocks(record);
+  assert.match(written.answer, /\| \(a\) owner-approved visible change \| 1 \|/);
+  assert.match(written.answer, /\| \(d\) a fix \| 1 \|/);
+  assert.match(written.answer, /\| Total, `functions\/` and `src\/` \| 3 \|/);
+  assert.match(written.answer, /\*\*3 hunks in 2 files under `functions\/` and `src\/` are not yet on `main`, and none is unexplained\.\*\*/, 'the sentence above the table is generated too');
+  assert.match(written['per-file'], /\| `functions\/x\.js` \|  \| 1 \|  \| 1 \|  \|/);
+  assert.deepEqual(generatedBlocks(record), written, 'generating twice gives the same answer');
+  assert.match(generatedBlocks({ files: {} })['per-file'], /No file has a recorded hunk/);
+  assert.match(generatedBlocks({ files: {} }).answer, /Nothing under `functions\/` or `src\/` is beyond `main`/);
   assert.equal(formatRecordFile(record.files['functions/x.js']), '[\n{"key":"a1","at":"+3","box":"d","what":"one"},\n{"key":"b2","at":"+9","box":"b","what":"two"}\n]\n', 'sorted by key, one entry per line, fields in order');
   assert.equal(recordPathFor('functions/lib/a.js'), `${RECORD_DIR}/functions/lib/a.js.json`);
 
@@ -258,4 +258,217 @@ test('a hunk keeps its key when lines only move, a changed hunk gets a new one, 
   assert.deepEqual(pending.files['functions/x.js'].map((entry) => entry.box), ['c', 'a', null], 'pending hunks are added with box null; stale ones pruned');
   const nullBox = classifyHunks([{ file: 'functions/x.js', status: 'M', hunks: moved }], pending);
   assert.equal(nullBox.unclassified.length, 1, 'box null is still no box');
+});
+
+// THE CHECK ITSELF, RUN ON MADE-UP REPOSITORIES.
+//
+// Each case below is a throwaway git repository: a `main` with a file under
+// functions/, a pull request branch on it, and `scripts/switch-ledger.mjs`
+// run there exactly as CI runs it (`--base main`). What is held is the exit
+// code and what it names, not the script's text.
+//
+// The rule these cases exist for: only the branch's own entries count. An
+// entry whose line is byte for byte in the same record file at the merge base
+// is the base's (a pull request already merged, whose records have not yet
+// moved to on-main/). It boxes nothing on the branch and it is never "gone".
+// An entry the branch changed is the branch's own.
+const LEDGER_SCRIPT = path.join(repoRoot, 'scripts/switch-ledger.mjs');
+const CODE = 'functions/lib/sample.js';
+const RECORD = recordPathFor(CODE);
+
+const madeUpRepository = () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'switch-ledger-check-'));
+  const git = (...args) => {
+    const run = spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
+    assert.equal(run.status, 0, `git ${args.join(' ')}: ${run.stderr}`);
+    return run.stdout;
+  };
+  const write = (file, text) => {
+    mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+    writeFileSync(path.join(dir, file), text);
+  };
+  const read = (file) => readFileSync(path.join(dir, file), 'utf8');
+  const remove = (file) => rmSync(path.join(dir, file));
+  const commit = (message) => {
+    git('add', '-A');
+    git('-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-q', '--allow-empty', '-m', message);
+  };
+  const ledger = (...args) => {
+    const summary = path.join(dir, '.summary.md');
+    rmSync(summary, { force: true });
+    const env = { ...process.env, GITHUB_STEP_SUMMARY: summary };
+    const run = spawnSync(process.execPath, [LEDGER_SCRIPT, '--base', 'main', ...args], { cwd: dir, encoding: 'utf8', env });
+    return { status: run.status, out: run.stdout, err: run.stderr, summary: existsSync(summary) ? readFileSync(summary, 'utf8') : '' };
+  };
+  /** Box every entry of the record: the boxes a person gives after --write-pending. */
+  const box = (letter) => write(RECORD, read(RECORD).replaceAll('"box":null', `"box":"${letter}"`));
+  git('init', '-q', '-b', 'main');
+  write('.gitignore', '.summary.md\n');
+  write(CODE, 'export const one = 1;\n');
+  write(`${RECORD_DIR}/on-main/.keep`, '');
+  commit('main');
+  return { dir, git, write, read, remove, commit, ledger, box, done: () => rmSync(dir, { recursive: true, force: true }) };
+};
+
+const ADDED_LINE = 'export const one = 1;\nexport const two = 2;\n';
+
+/** A pull request that adds one line, and its record as --write-pending writes it then boxed c. */
+const boxedRecordText = () => {
+  const repo = madeUpRepository();
+  try {
+    repo.git('checkout', '-q', '-b', 'scratch');
+    repo.write(CODE, ADDED_LINE);
+    repo.commit('scratch');
+    assert.equal(repo.ledger('--write-pending').status, 1, 'box null is still no box');
+    repo.box('c');
+    return repo.read(RECORD);
+  } finally {
+    repo.done();
+  }
+};
+
+test('the check: a hunk the branch boxes itself passes, and its answer is printed and put in the CI summary', () => {
+  const repo = madeUpRepository();
+  try {
+    repo.git('checkout', '-q', '-b', 'pr');
+    repo.write(CODE, ADDED_LINE);
+    repo.commit('pr');
+    const unboxed = repo.ledger();
+    assert.equal(unboxed.status, 1, 'a hunk without a box fails');
+    assert.match(unboxed.err, /NO BOX: functions\/lib\/sample\.js/);
+    const pending = repo.ledger('--write-pending');
+    assert.equal(pending.status, 1, '--write-pending writes box null, which is still no box');
+    assert.match(repo.read(RECORD), /"box":null/);
+    repo.box('c');
+    repo.commit('boxed');
+    const boxed = repo.ledger();
+    assert.equal(boxed.status, 0, boxed.err);
+    assert.match(boxed.out, /\| \(c\) no behaviour change for today's district \| 1 \|/);
+    assert.match(boxed.summary, /### The answer/, 'the answer goes to the CI job summary');
+    assert.match(boxed.summary, /\| `functions\/lib\/sample\.js` \|  \|  \| 1 \|  \|  \|/);
+    repo.write(RECORD, repo.read(RECORD).replaceAll('"box":"c"', '"box":"e"'));
+    repo.commit('unexplained');
+    const unexplained = repo.ledger();
+    assert.equal(unexplained.status, 1, 'an (e) fails');
+    assert.match(unexplained.err, /UNEXPLAINED \(e\): functions\/lib\/sample\.js/);
+  } finally {
+    repo.done();
+  }
+});
+
+test('the check: an entry the branch added for a hunk that is not there fails as gone, and --prune drops it', () => {
+  const record = boxedRecordText();
+  const repo = madeUpRepository();
+  try {
+    repo.git('checkout', '-q', '-b', 'pr');
+    repo.write(RECORD, record);
+    repo.commit('a record with no hunk');
+    const gone = repo.ledger();
+    assert.equal(gone.status, 1, "the branch's own gone entry fails");
+    assert.match(gone.err, /GONE: functions\/lib\/sample\.js/);
+    assert.equal(repo.ledger('--write-pending', '--prune').status, 0, 'pruned in the same run');
+    assert.ok(!existsSync(path.join(repo.dir, RECORD)), 'the record left with no entry is removed');
+  } finally {
+    repo.done();
+  }
+});
+
+test("the check: the merge base's entry for a hunk already on main is not gone, and is listed to move", () => {
+  const record = boxedRecordText();
+  const repo = madeUpRepository();
+  try {
+    // main after a pull request merged: its code and its record, not yet moved to on-main/.
+    repo.write(CODE, ADDED_LINE);
+    repo.write(RECORD, record);
+    repo.commit('a pull request merged');
+    const onMain = repo.ledger();
+    assert.equal(onMain.status, 0, `main itself passes: ${onMain.err}`);
+    assert.match(onMain.out, /ON THE BASE: functions\/lib\/sample\.js/);
+    repo.git('checkout', '-q', '-b', 'pr');
+    repo.write('functions/lib/other.js', 'export const other = 1;\n');
+    repo.commit('another pull request');
+    assert.equal(repo.ledger('--write-pending').status, 1);
+    repo.write(recordPathFor('functions/lib/other.js'), repo.read(recordPathFor('functions/lib/other.js')).replaceAll('"box":null', '"box":"b"'));
+    repo.commit('boxed');
+    const next = repo.ledger();
+    assert.equal(next.status, 0, `the next pull request does not inherit the merged one's records as gone: ${next.err}`);
+    assert.doesNotMatch(next.err, /GONE/);
+    assert.match(next.out, /ON THE BASE: functions\/lib\/sample\.js/);
+    assert.match(next.out, /\| Total, `functions\/` and `src\/` \| 1 \|/, "only the branch's own hunk is counted");
+    assert.equal(repo.read(RECORD), record, "--write-pending leaves the base's entries as they were");
+  } finally {
+    repo.done();
+  }
+});
+
+test("the check: the merge base's entry boxes nothing on the branch; a hunk it matches has no box", () => {
+  const record = boxedRecordText();
+  const repo = madeUpRepository();
+  try {
+    // main holds an entry (never moved) whose hunk is not on main: the branch adds that same hunk.
+    repo.write(RECORD, record);
+    repo.commit('a leftover entry on main');
+    repo.git('checkout', '-q', '-b', 'pr');
+    repo.write(CODE, ADDED_LINE);
+    repo.commit('pr adds the hunk');
+    const riding = repo.ledger();
+    assert.equal(riding.status, 1, "a branch cannot box its hunk with the base's entry");
+    assert.match(riding.err, /NO BOX: functions\/lib\/sample\.js/);
+    // Deleting the base's entry does not box the hunk either.
+    repo.remove(RECORD);
+    repo.commit('pr deletes the entry');
+    assert.equal(repo.ledger().status, 1, 'deleting the entry leaves the hunk with no box');
+    // An entry the branch writes itself, so its line is not the base's, boxes it.
+    repo.write(RECORD, record.replace('"box":"c"', '"box":"d"'));
+    repo.commit('pr boxes its hunk with its own entry');
+    const own = repo.ledger();
+    assert.equal(own.status, 0, own.err);
+    assert.match(own.out, /\| \(d\) a fix \| 1 \|/);
+  } finally {
+    repo.done();
+  }
+});
+
+test("the check: an entry of the base the branch changed is the branch's own, so its gone hunk fails", () => {
+  const record = boxedRecordText();
+  const repo = madeUpRepository();
+  try {
+    repo.write(CODE, ADDED_LINE);
+    repo.write(RECORD, record);
+    repo.commit('a pull request merged');
+    repo.git('checkout', '-q', '-b', 'pr');
+    repo.write(RECORD, record.replace('"box":"c"', '"box":"a"'));
+    repo.commit('pr changes the entry');
+    const changed = repo.ledger();
+    assert.equal(changed.status, 1, 'a changed entry is not byte for byte the base\'s');
+    assert.match(changed.err, /GONE: functions\/lib\/sample\.js/);
+    // Written other than one entry per line, every entry is the branch's own.
+    repo.write(RECORD, `${JSON.stringify(JSON.parse(record))}\n`);
+    repo.commit('pr rewrites the file on one line');
+    assert.equal(repo.ledger().status, 1, 'a reformatted record is the branch\'s own whole');
+  } finally {
+    repo.done();
+  }
+});
+
+test('the check: git that cannot answer exits 2', () => {
+  const repo = madeUpRepository();
+  try {
+    const run = spawnSync(process.execPath, [LEDGER_SCRIPT, '--base', 'no-such-ref'], { cwd: repo.dir, encoding: 'utf8' });
+    assert.equal(run.status, 2, run.stderr);
+  } finally {
+    repo.done();
+  }
+});
+
+test("splitAtBase: a line is the base's only byte for byte, in the same source file", () => {
+  const line = '{"key":"k1","at":"+2","box":"c","what":"w"}';
+  const text = `[\n${line}\n]\n`;
+  assert.deepEqual(splitAtBase({ 'functions/x.js': text }, { 'functions/x.js': text }).inherited.map((entry) => entry.key), ['k1']);
+  assert.deepEqual(splitAtBase({ 'functions/x.js': text }, { 'functions/y.js': text }).own.files['functions/x.js'].map((entry) => entry.key), ['k1'], 'another file\'s line is not this file\'s');
+  assert.deepEqual(Object.keys(splitAtBase({ 'functions/x.js': text.replace('"w"', '"w "') }, { 'functions/x.js': text }).own.files), ['functions/x.js'], 'one byte changed is the branch\'s own');
+  assert.deepEqual(Object.keys(splitAtBase({ 'functions/x.js': text }, {}).own.files), ['functions/x.js']);
+  const { own, inherited } = splitAtBase({ 'functions/x.js': text }, { 'functions/x.js': text });
+  assert.deepEqual(withInherited(own, inherited).files['functions/x.js'].map((entry) => entry.key), ['k1'], 'put back as it was');
+  assert.deepEqual(withInherited({ files: { 'functions/x.js': [{ key: 'k1', box: null }] } }, inherited).files['functions/x.js'], [{ key: 'k1', box: null }], 'the branch\'s entry with the same key wins');
 });
