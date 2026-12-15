@@ -154,28 +154,55 @@ ready.
 
 ## The switch ledger
 
-Every hunk under `functions/` and `src/` that is not yet on `main` has a box
-("off means off": `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`).
+Every hunk under `functions/` and `src/` that a branch adds beyond `main` has a
+box ("off means off": `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`).
 `npm run ledger:switches` checks it, in every lane's gate and in the "Switch
-ledger" CI job.
+ledger" CI job (every pull request, and every push to `main`).
 
 - A lane that changes `functions/` or `src/` boxes its own hunks:
   `npm run ledger:switches -- --write-pending`, then give each new entry a box
   in its file under `docs/plans/switch-ledger/<source file>.json` (one per
   source file), say why in the lane's own notes
-  (`docs/plans/switch-ledger/notes/<lane>.md`), then
-  `npm run ledger:switches -- --write` and commit what it wrote.
-- Never edit the document's generated blocks (between the `ledger:answer` and
-  `ledger:per-file` markers) by hand.
-- A merge conflict in those generated blocks is always resolved the same way:
-  take either side, run `npm run ledger:switches -- --write`, commit. The test
-  (`tests/platform/switchLedger.test.mjs`) refuses anything else. A conflict in
-  a record file means two lanes boxed the same hunk: keep one entry.
-- When a pull request reaches `main`, its records move to
-  `docs/plans/switch-ledger/on-main/` as history (`--write-pending --prune`
-  drops them from the live records), with the new file's sha256 added to
-  `ON_MAIN_SHA256` in the test. History is never edited: if a merge changes an
+  (`docs/plans/switch-ledger/notes/<lane>.md`), run the command again, and
+  commit the records and the notes. That is all a slice carries: records and
+  notes. There is no `--write` step and no generated table to commit.
+- The answer for a branch (how many hunks in each box, and per file) is
+  printed by the command and written to the CI job's summary. No tracked file
+  holds it: it describes a branch against its merge base.
+- Only a branch's own entries count. An entry whose line is byte for byte in
+  the same record file at the merge base is the base's: it boxes nothing on
+  the branch, it is never "gone", and the command lists it ("ON THE BASE") so
+  it can be moved. An entry the branch adds or changes is its own, and a gone
+  one fails until `--write-pending --prune`.
+- So pull requests with records no longer conflict with each other, except
+  when two box hunks of the same source file on neighbouring lines of its
+  record: keep both entries. Two lanes boxing the same hunk: keep one entry.
+- When a pull request has reached `main`, its records stay live on `main`
+  (listed as the base's, failing nothing) until a documents-only commit moves
+  them to `docs/plans/switch-ledger/on-main/pr<N>.json` as history, with the
+  new file's sha256 added to `ON_MAIN_SHA256` in
+  `tests/platform/switchLedger.test.mjs`. Several merged pull requests can be
+  moved in one commit. History is never edited: if a merge changes an
   `on-main/` file, restore it from the commit that added it.
+
+## District records
+
+- Adding a feature to `DISTRICT_FEATURES` must not invalidate a stored
+  district record. A record that does not store a feature reads it as off
+  and stays valid; readiness notes it ("features not stored, read as off") so the
+  record can be rewritten when convenient. An unknown feature key, or a
+  stored value that is not true or false, is still invalid. The tests that
+  hold it: `tests/platform/districtRecord.test.mjs` ("a feature a record does
+  not store reads as off…"), `tests/platform/districtRecords.test.mjs` and the
+  district-readiness emulator suite.
+- A new feature must never be required by an existing setting. A record
+  written before the feature existed reads it as off, so a setting it already
+  stores that needed the new feature would make that record invalid. (Today
+  only `disciplineTracker` is needed by a setting, `disciplineForm`, and both
+  were there from the first record.)
+- Readiness carries a feature the record does not store as `info` on line 1
+  (and on that record's line 2), never as a line of its own: the rules-flag
+  tool reads exactly one line 1 with a code.
 
 ## Deploy
 

@@ -19,7 +19,7 @@
   node scripts/district-readiness.mjs --district <district> --project <project>
   ```
 
-  The report judges the switches of the code it is run from, not what is deployed (KG11). Add `--expect <switch>=true` for each switch the step turned on. The step is done only when no line says NOT READY, apart from the exceptions the step names. One exception holds at every check from G 28 on: line 12 (grades in no class) reads NOT READY for the roster's connection probe, which is stamped but in no class (KG20), until the KG20 fix is released.
+  The report judges the switches of the code it is run from, not what is deployed (KG11). Add `--expect <switch>=true` for each switch the step turned on. The step is done only when no line says NOT READY, apart from the exceptions the step names. Line 12 (grades in no class) leaves out the roster's connection probe, which is stamped but in no class (KG20, fixed on the district branch at `fbe56ae4d`); only a checkout from before that fix reads NOT READY for it.
 - **"Not rehearsed"** marks a check the break rehearsal did not measure: expect it to hold, and read it closely the first time.
 - **Way back.** A code switch goes off by releasing with that line set back. Records already written keep their district, and nothing is harmed by it.
 
@@ -29,7 +29,7 @@
 |---|---|---|
 | F 22 | `stampNewWrites`, `dualWriteDistrictSettings`, and the four creation-stamp triggers | readiness with `--expect dualWriteDistrictSettings=true`: line 4 READY after the settings copy (22a). Without the `--expect`, line 4 reads NOTED, not READY (KG16) |
 | G 26 | `issueDistrictClaim`, `requestDistrictFromAccount` | the made-up class works end to end (G 27) |
-| G 28 | `scopeJobWalks`, only after line 11 has read zero for a whole day | readiness clean, except line 3 for the nine collections the browser rewrites whole (teacherPreferences among them; backfilled at step 4 below), line 6, and line 12 (KG20) until the KG20 fix is released |
+| G 28 | `scopeJobWalks`, only after line 11 has read zero for a whole day | readiness clean, except line 3 for the nine collections the browser rewrites whole (teacherPreferences among them; backfilled at step 4 below), and line 6 (line 12 too, only from a checkout before the KG20 fix at `fbe56ae4d`) |
 
 ## The January steps
 

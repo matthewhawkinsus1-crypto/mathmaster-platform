@@ -136,6 +136,8 @@ Each says how, and is marked **Mechanical** (any model can do this from what is 
 
 11. **A district student number that is not all digits.** *Needs the lead* (it is a profile setting: the inventory lists the ID format as one). Today a roster `identifier` with letters cannot be matched, and the report says so.
 
+12. **Later (the lead, 2026-12-13): the connection check's document, slice 2.** `functions/shared/connectionProbe.js` (`CONNECTION_PROBE`, `isConnectionProbe(collection, id)`) is the one place that names `grades/test_connection`. Slice 1 is done: the student purge, readiness line 12, `countCollection` (count-all, completeness, readiness line 3: shown apart as `connectionProbe: 1`) and the backfill (never stamped) ask it. *Not this month* (no refactor of deployed code without a behaviour change): moving the deployed sites onto it, namely `functions/accountsFunctions.js` (lines 790, 842, 1235, 1312, 2272, 2376, 3030), `functions/testCycleFunctions.js` (175, 465, 2371, 3520, 5011, 5637), `functions/lib/studentDeletionBatch.js:98`, `functions/lib/testCycleAnswersHold.js:123` and `functions/shared/studentIdentity.mjs:581`. Two tests pin the old text and must be re-anchored to behaviour and mutation-checked: `tests/platform/preproductionReset.test.mjs:179`, `tests/platform/studentIdentityServerContract.test.mjs:51`. `src/App.jsx:1934` keeps its own check (nothing added to the first load). The owner may instead delete the document once from production, which makes every check dead code: his call, put to him by the lead.
+
 ## How to verify
 
 ```
