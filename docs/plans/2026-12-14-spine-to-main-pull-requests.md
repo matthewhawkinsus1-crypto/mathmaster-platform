@@ -543,6 +543,10 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
 - Everything under `docs/` that no pull request above names, including `docs/plans/2026-12-13-browser-district-key.md` (moved from D). That is mainly `docs/plans/2026-12-1[2-4]-*`, `docs/design/`, `docs/handoffs/` and `docs/commercial/owner-decisions.md` with decisions 65 to 75.
 - **Not** `docs/plans/switch-ledger/`: those records ride with their pull requests. A record whose hunk is not on `main` would fail the ledger check.
 - **Today's district:** nothing. It can go first, so that every later pull request can cite decision numbers that are on `main`.
+- **Cut (2026-12-15)** on `7309f4dc9`: `slice-patches/T.patch`, 195 documents added and 14 updated.
+  - **32 pages carry a line under their title:** not all of this is on `main`, and where to see what is. They are listed in `slice-patches/README.md`. The 9 design-only or picture pages carry none.
+  - **Left as `main` has them:** the data map and the sorted rules permissions, which are generated from code and follow it; M's three documents.
+- **Needs:** the owner's yes (outside B–L).
 
 ### W: the ledger's answer is printed, not tracked (the lead, 2026-12-15)
 
