@@ -15,13 +15,13 @@
   - the draft rules never enforcing;
   - the undo removing nothing.
 
-  Step D through the tool was checked six more ways, each red:
-  - the plan leaving out the connection probe (KG17 closed);
-  - a list tolerating finished students (KG19 closed);
-  - the resume tolerating a planned student gone (KG18 closed);
-  - the readiness report leaving out the probe (KG20 closed);
+  Step D through the tool was checked six more ways, each red. Four of them close a gap by hand in the code, only for the check: KG17 to KG20 are **open**, pinned as open (their fixes are on the connectors lane, not yet on the spine), and the suite goes red when such a fix arrives, until the pin is turned:
+  - the plan made to leave out the connection probe (KG17's fix, simulated);
+  - a list made to tolerate finished students (KG19's, simulated);
+  - the resume made to tolerate a planned student gone (KG18's, simulated);
+  - the readiness report made to leave out the probe (KG20's, simulated);
   - the kill never firing;
-  - the receipt adding up across a resume (KG5 closed; since turned, see below).
+  - the receipt made to add up across a resume (KG5's fix, simulated; KG5 has since closed on the spine and its pin turned, see below).
 
   With KG1 and KG5 closed on the spine, their pins were turned and checked again the other way: the refusal and the tool's advice in their old words, the receipt counting the last run only, and `asPlanned` short of a student each turned the suite red. KG21 was found turning KG5.
 
