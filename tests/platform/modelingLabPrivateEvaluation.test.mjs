@@ -26,7 +26,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 import {
-  LAB_ANSWER_NOT_EDITABLE, LAB_CHANGED_AFTER_IMPORT, LAB_ID_MAX_LENGTH, labAnswerNotFound, labIdForCopy, labsShareAnId,
+  LAB_ANSWER_NOT_EDITABLE, LAB_CHANGED_AFTER_IMPORT, LAB_ID_MAX_LENGTH, holdLabEvaluation, labAnswerNotFound, labIdForCopy, labsShareAnId,
 } from '../../src/platform/labs/privateLabDefinitions.js';
 import { carryCallerDistrict } from '../../src/platform/district/browserCarriesDistrict.js';
 import { startTeacherActions } from './helpers/teacherAssignmentActions.mjs';
@@ -400,6 +400,34 @@ test('an edit of a saved assignment that would put a lab\'s answer on it is refu
   const withAnswer = questions.map((question) => (question.type === 'modelingLab' && question.labDefinition.title === TARGETED.title
     ? { ...question, labDefinition: { ...question.labDefinition, evaluation: { targetParameters: { k: 5 } } } } : question));
   await assert.rejects(editor.saveQuestionEditor({ title: saved.title, questions: withAnswer }), { message: LAB_ANSWER_NOT_EDITABLE });
+});
+
+// A value with its keys in the reverse order, at every depth (arrays keep theirs).
+const keysReversed = (value) => (value && typeof value === 'object'
+  ? (Array.isArray(value) ? value.map(keysReversed) : Object.fromEntries(Object.keys(value).reverse().map((key) => [key, keysReversed(value[key])])))
+  : value);
+
+test('an edit of an assignment saved with a lab\'s answer on its question: the same lab with its keys in another order saves; a changed answer is refused', async () => {
+  const saved = published.given;
+  const withLegacyAnswer = (k) => (question) => (question.type === 'modelingLab' && question.labDefinition.title === TARGETED.title
+    ? { ...question, labDefinition: { ...question.labDefinition, evaluation: { targetParameters: { k }, tolerance: 0.1 } } } : question);
+  const legacy = { ...saved, sections: saved.sections.map((section) => ({ ...section, questions: section.questions.map(withLegacyAnswer(6)) })) };
+  const editor = actions({ questionEditorAssignment: legacy });
+  const questions = kit.buildAssignmentV5PreflightModel(legacy).questions;
+  const reordered = questions.map((question) => (question.type === 'modelingLab' ? { ...question, labDefinition: keysReversed(question.labDefinition) } : question));
+  assert.notEqual(JSON.stringify(reordered), JSON.stringify(questions), 'the keys really are in another order');
+  const updates = recording.updated.length;
+  await editor.saveQuestionEditor({ title: legacy.title, questions: reordered });
+  assert.equal(recording.updated.length, updates + 1, 'the edit is saved');
+  await assert.rejects(editor.saveQuestionEditor({ title: legacy.title, questions: questions.map(withLegacyAnswer(9)) }), { message: LAB_ANSWER_NOT_EDITABLE });
+});
+
+test('two labs that compile to one id with the same answer, its keys in another order, are one lab; a different answer is still refused', () => {
+  const answer = { targetParameters: { k: 5, b: 2 }, tolerance: 0.1 };
+  const hold = (map, evaluation, where) => holdLabEvaluation(map, 'lab-one', evaluation, where);
+  const map = hold(new Map(), answer, 'Question 1');
+  assert.doesNotThrow(() => hold(map, keysReversed(answer), 'Question 2'));
+  assert.throws(() => hold(map, { ...answer, targetParameters: { k: 7, b: 2 } }, 'Question 3'), { message: labsShareAnId('Question 1', 'Question 3') });
 });
 
 test('Duplicate of an assignment saved with a lab\'s answer on its question (before 2026-08-29): the copy carries it privately, not on the question', async () => {
