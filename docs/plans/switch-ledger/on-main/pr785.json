@@ -1,0 +1,88 @@
+{
+ "about": "ON MAIN SINCE 2026-12-15. The box of every hunk pull request #785 changed (merged as 53943fb2b, its head 3e8665070), against the main it was merged into (5e38fb903), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "3e8665070",
+ "base": "5e38fb903",
+ "files": {
+  "functions/accountsFunctions.js": [
+   {
+    "key": "006029d38721d8ed",
+    "at": "+1493,3",
+    "box": "d",
+    "what": "The audit (2026-12-13): setAssignmentReadScope writes its adminAuditLog entries in the same transaction as the read-scope flag, so the flag never changes without its entry; if the entry cannot be written, nothing is and the call fails. A fix; the flag's answers and entries are otherwise as before."
+   },
+   {
+    "key": "82fbec5163a7a6b2",
+    "at": "+1537,0",
+    "box": "d",
+    "what": "The audit (2026-12-13): setAssignmentReadScope writes its adminAuditLog entries in the same transaction as the read-scope flag, so the flag never changes without its entry; if the entry cannot be written, nothing is and the call fails. A fix; the flag's answers and entries are otherwise as before."
+   },
+   {
+    "key": "afab3a1caaa43ce7",
+    "at": "+1521,15",
+    "box": "d",
+    "what": "The audit (2026-12-13): setAssignmentReadScope writes its adminAuditLog entries in the same transaction as the read-scope flag, so the flag never changes without its entry; if the entry cannot be written, nothing is and the call fails. A fix; the flag's answers and entries are otherwise as before."
+   }
+  ],
+  "functions/entry.js": [
+   {
+    "key": "809135cf09c408b3",
+    "at": "+206,2",
+    "box": "d",
+    "what": "The audit (2026-12-13): the Honors repair (authorHonorsAssignmentWithGemini) names its teacher on assignmentAiUsage and assignmentAiAudit rows by callerEmail, a verified email or none, instead of token.email unverified. Attribution only: nothing grants access by it."
+   },
+   {
+    "key": "bed8d462fa00802b",
+    "at": "+182",
+    "box": "d",
+    "what": "The audit (2026-12-13): the Honors repair (authorHonorsAssignmentWithGemini) names its teacher on assignmentAiUsage and assignmentAiAudit rows by callerEmail, a verified email or none, instead of token.email unverified. Attribution only: nothing grants access by it."
+   }
+  ],
+  "functions/shared/rolePolicy.mjs": [
+   {
+    "key": "b6de17e305087406",
+    "at": "+85,3",
+    "box": "c",
+    "what": "the administrative list marked pure: the server and the tests read it as before; the browser, which never read it, no longer downloads it"
+   }
+  ],
+  "functions/shared/rosterContract.mjs": [
+   {
+    "key": "02b9fb906dc7c8a7",
+    "at": "+119,5",
+    "box": "c",
+    "what": "roster contract, used only by rostering connectors (today's district has none): a message names the field, never the value it holds (R11, re-check of c64d500b); rosterFileReportScript.test.mjs 'a row with its columns shifted prints no value it holds'"
+   },
+   {
+    "key": "844625086bf1da48",
+    "at": "+153",
+    "box": "c",
+    "what": "roster contract, used only by rostering connectors (today's district has none): a message names the field, never the value it holds (R11, re-check of c64d500b); rosterFileReportScript.test.mjs 'a row with its columns shifted prints no value it holds'"
+   },
+   {
+    "key": "b109399ac0c6d550",
+    "at": "+136",
+    "box": "c",
+    "what": "roster contract, used only by rostering connectors (today's district has none): a message names the field, never the value it holds (R11, re-check of c64d500b); rosterFileReportScript.test.mjs 'a row with its columns shifted prints no value it holds'"
+   },
+   {
+    "key": "b2bd4566eb066580",
+    "at": "+162",
+    "box": "c",
+    "what": "roster contract, used only by rostering connectors (today's district has none): a message names the field, never the value it holds (R11, re-check of c64d500b); rosterFileReportScript.test.mjs 'a row with its columns shifted prints no value it holds'"
+   },
+   {
+    "key": "cedcdee48ec7441d",
+    "at": "+150",
+    "box": "c",
+    "what": "roster contract, used only by rostering connectors (today's district has none): a message names the field, never the value it holds (R11, re-check of c64d500b); rosterFileReportScript.test.mjs 'a row with its columns shifted prints no value it holds'"
+   },
+   {
+    "key": "ea8da012898e33e5",
+    "at": "+146",
+    "box": "c",
+    "what": "roster contract, used only by rostering connectors (today's district has none): a message names the field, never the value it holds (R11, re-check of c64d500b); rosterFileReportScript.test.mjs 'a row with its columns shifted prints no value it holds'"
+   }
+  ]
+ }
+}
