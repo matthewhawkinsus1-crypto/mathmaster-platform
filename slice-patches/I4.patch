@@ -1,0 +1,197 @@
+From d6d730ebd038c02e36f69a998e469a84d8ceb11a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 15 Dec 2026 14:32:34 +0000
+Subject: [PATCH] Slice I4: --verify takes the ticket's --dry-run-sha256, so
+ the ticket anchors the check as it anchors the run
+
+Typed, the sha must match the dry-run file on disk, or --verify refuses
+before reading anything; it prints the sha it checked against. Held by
+purge emulator test 28 and a unit test, each mutation-checked. The slice
+notes carry the I4 bullet.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNVPNwJ6R5mWhqaPuo
+---
+ .../notes/student-purge-slice-i.md            |  1 +
+ scripts/lib/studentPurge.mjs                  |  9 +++-
+ scripts/purge-students.mjs                    |  6 ++-
+ .../studentPurge/studentPurge.test.mjs        | 42 ++++++++++++++++++-
+ tests/platform/studentPurge.test.mjs          | 30 +++++++++++++
+ 5 files changed, 83 insertions(+), 5 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/student-purge-slice-i.md b/docs/plans/switch-ledger/notes/student-purge-slice-i.md
+index e7444b372..d7b65d526 100644
+--- a/docs/plans/switch-ledger/notes/student-purge-slice-i.md
++++ b/docs/plans/switch-ledger/notes/student-purge-slice-i.md
+@@ -58,5 +58,6 @@ No switch is involved. Each hunk changes only what a permanent deletion does, an
+       - `found?.read ?? 'every'` in line 3: the wording of a PASS that the shape check has already earned.
+       - `collectionsAtPlan`, `fingerprintsAtPlan` and `dry.byCollection?.deleted?.[c] ?? 0` in line 4: the tool's own file, written at the plan from an answer already shape-checked. A file without the counts FAILs line 4. The fingerprints are information only.
+       - The journal, the reviewed plan and the receipt (`journal?.finished ?? {}`, `reviewed.leftOutForClass ?? []`, `row.createTime ?? null`, `receipt.dryRunSha256 ?? null` and the like): these are the tool's own files, not the rule's answer, and each is held by its own refusal.
++  - I4 (the audit's low, carried twice): `--verify` takes the ticket's `--dry-run-sha256`, as `--execute` does. When it is typed and the dry-run file on disk is not that file (edited after the plan, or not there), `--verify` refuses before it reads anything. It prints the sha it checked against, marked "the one typed", or else "compare it with the ticket". `--dry-run-sha256` without `--execute` or `--verify` is still refused. Held by purge emulator test 28 and the unit test "the audit's low, carried twice…", each mutation-checked: the library check off, a missing file passing, the command line not passing the sha, and the command line refusing the flag with `--verify` are each caught.
+ - `tests/platform/rolePolicy.test.mjs`: the audit lane's `643755509`, taken whole. The root-admin scan lists callables by what deploys rather than by the text `exports.X = onCall(`, which lost `permanentlyDeleteStudent` when it became `Object.assign(onCall(…))` in this slice. On this slice it is red without the change and green with it (16/16). It is mutation-checked: a gate swapped for `requireTeacher` on `permanentlyDeleteStudent` fails it.
+ - `tests/platform/assignmentPrivacy.test.mjs`, `preproductionReset.test.mjs`, `studentAssignmentOverrides.test.mjs`: the audit lane's re-anchor (`19914f26c`). The deletion's steps now sit in the functions from its gate (`findStudentForDeletion`) to the callable, so these tests read that run of declarations rather than the callable alone. The assertions are unchanged. Each is red on this slice without the change. Mutation-checked here: removing the Class Points cleanup fails `preproductionReset`, and removing the assignment-document scrub fails `assignmentPrivacy`.
+diff --git a/scripts/lib/studentPurge.mjs b/scripts/lib/studentPurge.mjs
+index 6fb1fba2c..847a42405 100644
+--- a/scripts/lib/studentPurge.mjs
++++ b/scripts/lib/studentPurge.mjs
+@@ -689,7 +689,7 @@ export const VERIFY = Object.freeze({ PASS: 'PASS', FAIL: 'FAIL' });
+  */
+ export const verifyStudentPurge = async ({
+   db, auth, permanentlyDeleteStudents, findStudentTraces, runInDistrict, actor, project, district, assumeCurrent = false,
+-  classId = null, studentIds = null, outDir, plan,
++  classId = null, studentIds = null, outDir, plan, dryRunSha256Typed = null,
+ }) => {
+   if (typeof permanentlyDeleteStudents !== 'function') throw new StudentPurgeRefused(['The rule\'s batch deletion (permanentlyDeleteStudents) is not in this checkout. Nothing was read.']);
+   if (typeof findStudentTraces !== 'function') throw new StudentPurgeRefused(['The deletion\'s search (findStudentTraces, functions/lib/studentTraces.js) is not in this checkout. Nothing was read.']);
+@@ -708,6 +708,11 @@ export const verifyStudentPurge = async ({
+   const journalFile = path.join(outDir, STUDENT_PURGE_JOURNAL_FILE);
+   const journal = fs.existsSync(journalFile) ? JSON.parse(fs.readFileSync(journalFile, 'utf8')) : null;
+   if (journal && journal.planSha256 !== plan) throw new StudentPurgeRefused(['The journal there is of another plan. Nothing was read.']);
++  // The dry-run file must be the one the plan printed, when the operator types its sha256 back from the ticket: the
++  // ticket anchors the check as it anchors the run (the audit's low, carried twice).
++  if (dryRunSha256Typed !== null && dryRunSha256Typed !== dryRunFileSha256(outDir)) {
++    throw new StudentPurgeRefused([`${STUDENT_PURGE_DRY_RUN_FILE} is not the file the plan printed (its sha256 is not the --dry-run-sha256 typed): it was changed after the plan, or is not there. Nothing was read.`]);
++  }
+   // The dry-run file must be the one the run recorded (C): it is what lines 4's counts are judged against.
+   const receiptFile = path.join(outDir, STUDENT_PURGE_RECEIPT_FILE);
+   const receipt = fs.existsSync(receiptFile) ? JSON.parse(fs.readFileSync(receiptFile, 'utf8')) : null;
+@@ -827,5 +832,5 @@ export const verifyStudentPurge = async ({
+     }
+     lines.at(-1).info = info;
+   }
+-  return { lines, pass: lines.every((entry) => entry.status === VERIFY.PASS) };
++  return { lines, pass: lines.every((entry) => entry.status === VERIFY.PASS), dryRunSha256: dryRunFileSha256(outDir) };
+ };
+diff --git a/scripts/purge-students.mjs b/scripts/purge-students.mjs
+index 36153535c..f45d91f5e 100644
+--- a/scripts/purge-students.mjs
++++ b/scripts/purge-students.mjs
+@@ -23,7 +23,7 @@
+  *   ... the same command as the run that was cut off ... --resume
+  *       # finishes what that run left, from its journal; a finished student is never sent again.
+  *
+- *   ... the same command as the plan ... --verify --plan <sha256>
++ *   ... the same command as the plan ... --verify --plan <sha256> [--dry-run-sha256 <sha256>]
+  *       # READS ONLY. Whether the purge is complete, from the database: every planned student
+  *       # finished or off the roster; the plan's scope empty and the rule's dry run touching
+  *       # nothing; no document naming a planned id (the deletion's own search); no collection the
+@@ -82,7 +82,7 @@ if (execute && verify) problems.push('--execute deletes and --verify only reads:
+ if (verify && !args.values['--plan']) problems.push('--verify needs --plan <sha256>, the plan\'s, typed back.');
+ if (verify && args.flags.has('--delete-kept-records')) problems.push('--delete-kept-records means nothing with --verify: the plan says whether its kept records were deleted, and the check follows it.');
+ if (args.values['--dry-run-sha256'] && !/^[0-9a-f]{64}$/.test(args.values['--dry-run-sha256'])) problems.push('--dry-run-sha256 is the dry-run file\'s sha256 the planning run printed: 64 lowercase hex characters.');
+-const onlyWithExecute = ['--operator', '--operator-email', '--managed-export', '--kept-records-confirmation', '--dry-run-sha256', ...(verify ? [] : ['--plan'])].filter((flag) => Object.hasOwn(args.values, flag));
++const onlyWithExecute = ['--operator', '--operator-email', '--managed-export', '--kept-records-confirmation', ...(verify ? [] : ['--plan', '--dry-run-sha256'])].filter((flag) => Object.hasOwn(args.values, flag));
+ const flagsOnlyWithExecute = ['--resume', '--i-understand-this-deletes'].filter((flag) => args.flags.has(flag));
+ if (!execute && (onlyWithExecute.length || flagsOnlyWithExecute.length)) problems.push(`${[...onlyWithExecute, ...flagsOnlyWithExecute].join(', ')} mean nothing without --execute.`);
+ if (args.values['--kept-records-confirmation'] && !args.flags.has('--delete-kept-records')) problems.push('--kept-records-confirmation means nothing without --delete-kept-records.');
+@@ -147,8 +147,10 @@ try {
+       actor: { uid: ACTOR_UID, email: 'not given (verify only reads)' },
+       district: args.values['--district'], assumeCurrent: args.flags.has('--assume-current-district'),
+       classId: args.values['--class'] ?? null, studentIds, outDir: args.values['--out'], plan: args.values['--plan'],
++      dryRunSha256Typed: args.values['--dry-run-sha256'] ?? null,
+     });
+     console.log('VERIFY (read only: nothing was written or deleted).');
++    console.log(`The dry-run file checked against: sha256 ${checked.dryRunSha256}${args.values['--dry-run-sha256'] ? ' (the one typed)' : ' (no --dry-run-sha256 was typed: compare it with the ticket)'}.`);
+     checked.lines.forEach((entry) => {
+       console.log(`${entry.status} ${entry.number}. ${entry.check}: ${entry.why}`);
+       (entry.info ?? []).forEach((line) => console.log(`     information: ${line}`));
+diff --git a/tests/integration/studentPurge/studentPurge.test.mjs b/tests/integration/studentPurge/studentPurge.test.mjs
+index 32c7e938c..774c161fb 100644
+--- a/tests/integration/studentPurge/studentPurge.test.mjs
++++ b/tests/integration/studentPurge/studentPurge.test.mjs
+@@ -28,7 +28,10 @@
+ //      older shape) refuses the run before anything is deleted.
+ //      23-26: a run that finished every student but not as planned says "done-with-mismatch"; the receipt's planned
+ //      counts are from the file checked before the run; --verify line 2 fails for a planned student the rule's dry run
+-//      refuses; a student the rule's answer leaves out is failed ("no answer").
++//      refuses; a student the rule's answer leaves out is failed ("no answer"). 27: KG23 counts a done-with-mismatch
++//      sibling by what it actually deleted.
++//  28. --verify given --dry-run-sha256 (the ticket's) refuses a dry-run file that is not the one the plan printed, even
++//      when the run recorded that file; given the printed one, it reads and says so.
+ //
+ //   npm run test:student-purge:emulator
+ //
+@@ -866,3 +869,40 @@ test('27. the lead\'s I2, wider: KG23 counts a sibling plan whose run said "done
+   const late = run([...VERIFY(shas[CLASS]), '--class', CLASS, '--out', outs[CLASS]]);
+   assert.match(late.stdout, new RegExp(`${shas['zzp-class-2'].slice(0, 12)} \\(done-with-mismatch: only what it actually deleted\\)`), late.stdout);
+ });
++
++test('28. the audit\'s low: --verify takes the ticket\'s --dry-run-sha256, so the ticket anchors the check as it anchors the run', async () => {
++  await seedWorldWithoutTheKnownLeftover();
++  const out = path.join(scratch(), 'plan');
++  const planned = plan(out);
++  const printed = planned.stdout.match(/--plan [0-9a-f]{64} --dry-run-sha256 ([0-9a-f]{64})/)?.[1];
++  assert.ok(printed, planned.stdout);
++  const dryFile = path.join(out, STUDENT_PURGE_DRY_RUN_FILE);
++  const original = fs.readFileSync(dryFile, 'utf8');
++  // Edited after the plan, and run without --dry-run-sha256: the run records the edited file.
++  fs.writeFileSync(dryFile, original.replace('"collectionsAtPlan"', '"edited": true, "collectionsAtPlan"'));
++  const done = run([...EXECUTE(planned.sha), '--out', out]);
++  assert.equal(done.status, 0, done.stdout + done.stderr);
++  const recorded = done.stdout.match(/The dry-run file this run recorded: sha256 ([0-9a-f]{64}) \(no --dry-run-sha256 was typed/)?.[1];
++  assert.ok(recorded && recorded !== printed, done.stdout);
++  // The check with the ticket's sha256: refused, nothing read, the screen names nobody.
++  const anchored = run([...VERIFY(planned.sha), '--dry-run-sha256', printed, '--out', out]);
++  assert.equal(anchored.status, 1, anchored.stdout + anchored.stderr);
++  assert.match(anchored.stderr, /student-purge-dry-run\.json is not the file the plan printed \(its sha256 is not the --dry-run-sha256 typed\): it was changed after the plan, or is not there\. Nothing was read\./);
++  assert.doesNotMatch(anchored.stdout, /^(PASS|FAIL) \d\./m, 'no line is judged');
++  // Without it, the check judges by the file the run recorded, and says to compare it with the ticket.
++  const unanchored = run([...VERIFY(planned.sha), '--out', out]);
++  assert.match(unanchored.stdout, new RegExp(`The dry-run file checked against: sha256 ${recorded} \\(no --dry-run-sha256 was typed: compare it with the ticket\\)\\.`), unanchored.stdout);
++  // A plan whose file is as printed: the check reads, passes as before, and says it was the one typed.
++  await seedWorldWithoutTheKnownLeftover();
++  const cleanOut = path.join(scratch(), 'clean');
++  const cleanPlan = plan(cleanOut);
++  const cleanPrinted = cleanPlan.stdout.match(/--dry-run-sha256 ([0-9a-f]{64})/)?.[1];
++  assert.equal(run([...EXECUTE(cleanPlan.sha), '--dry-run-sha256', cleanPrinted, '--out', cleanOut]).status, 0);
++  const typed = run([...VERIFY(cleanPlan.sha), '--dry-run-sha256', cleanPrinted, '--out', cleanOut]);
++  assert.match(typed.stdout, new RegExp(`The dry-run file checked against: sha256 ${cleanPrinted} \\(the one typed\\)\\.`), typed.stdout);
++  assert.match(typed.stdout, /^PASS 1\./m, typed.stdout);
++  // Without --execute or --verify it still means nothing.
++  const planOnly = run(['--dry-run-sha256', cleanPrinted, '--out', path.join(scratch(), 'x')]);
++  assert.equal(planOnly.status, 2);
++  assert.match(planOnly.stderr, /--dry-run-sha256 mean nothing without --execute\./);
++});
+diff --git a/tests/platform/studentPurge.test.mjs b/tests/platform/studentPurge.test.mjs
+index e385b08f2..e35caab25 100644
+--- a/tests/platform/studentPurge.test.mjs
++++ b/tests/platform/studentPurge.test.mjs
+@@ -903,6 +903,36 @@ test('the lead\'s follow-up 2: the plan gives its dry-run file\'s sha256; a run
+   assert.equal(JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8')).dryRunSha256, planned.dryRunSha256);
+ });
+ 
++test('the audit\'s low, carried twice: --verify given --dry-run-sha256 holds the dry-run file to the ticket, as the run does', async () => {
++  const w = world();
++  const outDir = newDir();
++  const planned = await runStudentPurge(base(w, { outDir }));
++  const dryFile = path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE);
++  const original = fs.readFileSync(dryFile, 'utf8');
++  const refusal = /^student-purge-dry-run\.json is not the file the plan printed \(its sha256 is not the --dry-run-sha256 typed\): it was changed after the plan, or is not there\. Nothing was read\.$/;
++  const refusedWith = async (typed) => {
++    const before = w.calls.length;
++    await assert.rejects(verifyStudentPurge(verifyArgs(w, outDir, planned.planSha256, { dryRunSha256Typed: typed })), (error) => error instanceof StudentPurgeRefused && refusal.test(error.reasons[0]));
++    assert.equal(w.calls.length, before, 'nothing was read: the rule is not asked');
++  };
++  // As printed, before the run: the check reads, and says which file it judged by.
++  const unrun = await verifyStudentPurge(verifyArgs(w, outDir, planned.planSha256, { dryRunSha256Typed: planned.dryRunSha256 }));
++  assert.equal(unrun.dryRunSha256, planned.dryRunSha256);
++  // Edited before the run, and the run made without --dry-run-sha256: the receipt records the edited file, so the
++  // receipt's own check (C) passes it; the ticket's sha256 does not.
++  fs.writeFileSync(dryFile, original.replace('"collectionsAtPlan"', '"edited": true, "collectionsAtPlan"'));
++  await refusedWith(planned.dryRunSha256);
++  const done = await runStudentPurge(base(w, executeArgs(outDir, planned.planSha256)));
++  assert.equal(done.outcome, 'done');
++  assert.notEqual(done.dryRunSha256, planned.dryRunSha256, 'the run recorded the edited file');
++  const untyped = await verifyStudentPurge(verifyArgs(w, outDir, planned.planSha256));
++  assert.equal(untyped.dryRunSha256, done.dryRunSha256, 'without the ticket, the check reads the file the run recorded');
++  await refusedWith(planned.dryRunSha256);
++  // Not there at all: refused, not read as no file to check.
++  fs.rmSync(dryFile);
++  await refusedWith(planned.dryRunSha256);
++});
++
+ test('the audit\'s re-read of KG23: a failed run counts only what it deleted (X3); a plan is counted once however many copies (X1); a dry-run file and a receipt without the plan are not enough (X2)', async () => {
+   const setUp = async () => {
+     const w = world();
+-- 
+2.43.0
+

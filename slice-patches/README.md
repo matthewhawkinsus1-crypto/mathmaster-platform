@@ -2,6 +2,45 @@
 
 Each patch is one commit, made with `git format-patch --binary` against the base named below. It is to be applied with `git am` by the lead, who confirms the tree and pushes the pull-request branch. This lane never pushes a slice itself.
 
+## I4.patch: --verify takes the ticket's --dry-run-sha256
+
+One commit on the head of #789, for the lead to `git am` onto that branch. The same change is on this lane as `451da4268`, for the spine.
+
+| | |
+|---|---|
+| Base: `claude/pr-i-student-purge` (#789's head, I3 applied) | `ad3cdb459` (tree `c79b5229…`, the same as I3's slice head) |
+| Slice commit (local, never pushed) | `d6d730ebd` |
+| Slice head's tree | `09932743f68633dc8b868520520a8f68d64d6347` |
+| `I4.patch` sha256 | `cb3591009ba8204d80f3a07bb3c1582e4d24e3de8afa1c66196e8fd86e209f3e` |
+
+```
+git checkout claude/pr-i-student-purge             # head must be ad3cdb459
+sha256sum slice-patches/I4.patch                    # must be cb359100…6e209f3e
+git am slice-patches/I4.patch
+git rev-parse HEAD^{tree}                           # must be 09932743f68633dc8b868520520a8f68d64d6347
+```
+
+Checked: `git am` of this file onto a fresh checkout of `ad3cdb459` gives tree `09932743…`.
+
+### What it changes
+
+- `--verify` takes `--dry-run-sha256`, as `--execute` does. When it is typed and the dry-run file on disk is not that file (edited after the plan, or not there), `--verify` refuses before it reads anything, exit 1. It prints the sha it checked against: "(the one typed)", or "(no --dry-run-sha256 was typed: compare it with the ticket)". `--dry-run-sha256` without `--execute` or `--verify` is still refused.
+- Held by purge emulator test 28 and the unit test "the audit's low, carried twice…". Mutation-checked, each caught: the library check off; a missing file passing; the command line not passing the sha; the command line refusing the flag with `--verify`.
+- The slice notes gain an I4 bullet.
+- Unlike the lane commit, the slice does not touch the runbook draft (`docs/plans/2026-12-12-fresh-start-runbook-DRAFT.md`), which is not on #789. On the lane, its step 4b2 now types `--dry-run-sha256` with `--verify`.
+
+### Checked on the slice head
+
+- `npm run lint`: 0.
+- `npm run test:rules`: 338 pass, 0 fail.
+- `npm run test:platform`, 4 shards: 5513, 5357, 4919, 5254 tests, 0 fail.
+- `npm run test:student-deletion:emulator`: 46 pass, 0 fail.
+- `npm run test:student-purge:emulator`: 28 pass, 0 fail (test 28 is new).
+- `npm run budget:exact`: within the baseline. Exact first load, fixed-stamp build: signIn 136,826, studentHome 706,953, teacherHome 821,787 bytes, equal to `main`'s.
+- `node scripts/functions-manifest.mjs --compare origin/main`: 267 and 267, identical. With `--dir functions-path-admin`: 4 and 4, identical.
+- `node scripts/check-text-pinned-tests.mjs`: 26 findings, all in the baseline.
+- `npm run ledger:switches`: OK.
+
 ## I3.patch: the sweep's list in #789's slice notes (docs only)
 
 | | |
