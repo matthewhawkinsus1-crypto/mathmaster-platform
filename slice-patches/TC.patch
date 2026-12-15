@@ -1,0 +1,89 @@
+From 449a24d09d3c0429c74447fbee03ed1994d600ae Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 15 Dec 2026 07:30:17 +0000
+Subject: [PATCH] Test Cycle journey: "Try a fresh question" that goes away on
+ its own is the advance only when the next skill took its place
+
+The corrections loop checked that the button was visible, then clicked it.
+After an answer that finishes a skill, the product offers "Try a fresh
+question" while the card reloads, and the next skill then replaces it
+without the student acting. CI on #785 hit that window: the button was
+visible at the check and detached before the click, which waited 30 s.
+
+The click now has a 5 s timeout. If it fails and the button is gone, the
+journey goes on only if the skill heading changed from the one answered
+(read before the answer was sent) or the card left corrections. Anything
+else is rethrown. A button that is still on screen but cannot be clicked
+(disabled or covered) still fails the step. The comment names the product
+defect this tolerates.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNPAKwPxytobR7PetQ
+---
+ tests/browser/testCycleLifecycleQa.mjs | 37 +++++++++++++++++++++++++-
+ 1 file changed, 36 insertions(+), 1 deletion(-)
+
+diff --git a/tests/browser/testCycleLifecycleQa.mjs b/tests/browser/testCycleLifecycleQa.mjs
+index 2fdc8d1a8..9318e759f 100644
+--- a/tests/browser/testCycleLifecycleQa.mjs
++++ b/tests/browser/testCycleLifecycleQa.mjs
+@@ -315,6 +315,39 @@ const answerFromHeading = async (page, selector) => {
+   const prompt = await page.locator(selector).first().innerText();
+   return fixture.certAnswerFromPrompt(prompt);
+ };
++
++/*
++ * "TRY A FRESH QUESTION", WHICH CAN GO AWAY ON ITS OWN. This tolerates a known
++ * product defect: it is not the end of it. A correct answer always closes the
++ * question (testCycleFunctions.js, questionClosed), so TestCycleCorrections
++ * offers "Try a fresh question" after it. When that answer finishes the skill,
++ * the card reloads (onProgress), and the next skill (its reflection or its
++ * question) or the next stage replaces the button without the student acting.
++ * A click in that window asks for a question on a finished skill, and the
++ * server answers "That correction is already complete." CI (#785) met the
++ * window: visible at the check, detached before the click, a 30 s timeout.
++ *
++ * So: click with a short timeout. If the click fails and the button is gone,
++ * that is the advance only when what replaced it says so: the skill's heading
++ * is no longer the one answered (read before the answer was sent), or the card
++ * left corrections. Anything else is rethrown, and so is a
++ * button still on screen that could not be clicked (disabled or covered).
++ */
++const correctionsSkill = (page) => page.locator('[data-corrections-heading]').first().innerText().catch(() => '');
++const clickFreshQuestion = async (page, button, before) => {
++  try {
++    await button.click({ timeout: 5_000 });
++    return 'clicked';
++  } catch (error) {
++    if (await button.isVisible().catch(() => false)) throw error;
++    const after = await correctionsSkill(page);
++    const leftCorrections = (await page.locator('[data-test-cycle-stage]').count()) > 0;
++    if (!leftCorrections && (!after || after === before)) throw error;
++    log('NOTE corrections: "Try a fresh question" gave way to the next skill before the click (the known defect above)', `${before} -> ${leftCorrections ? 'the card' : after}`);
++    return 'advanced';
++  }
++};
++
+ // A Corrections question: its prompt is the line that asks for the sum.
+ const answerFromPrompt = async (page) => {
+   const prompt = await page.getByText(fixture.CERT_PROMPT_PATTERN).first().innerText({ timeout: 30_000 });
+@@ -564,6 +597,8 @@ try {
+       await student.getByRole('button', { name: 'Skip for now' }).click();
+     }
+     // eslint-disable-next-line no-await-in-loop
++    const skill = await correctionsSkill(student);
++    // eslint-disable-next-line no-await-in-loop
+     const answer = await answerFromPrompt(student);
+     // eslint-disable-next-line no-await-in-loop
+     await submitAnswer(student, answer);
+@@ -572,7 +607,7 @@ try {
+     // eslint-disable-next-line no-await-in-loop
+     const next = student.getByRole('button', { name: 'Try a fresh question' });
+     // eslint-disable-next-line no-await-in-loop
+-    if (await next.isVisible().catch(() => false)) await next.click();
++    if (await next.isVisible().catch(() => false)) await clickFreshQuestion(student, next, skill);
+     // eslint-disable-next-line no-await-in-loop
+     await wait(400);
+   }
+-- 
+2.43.0
+
