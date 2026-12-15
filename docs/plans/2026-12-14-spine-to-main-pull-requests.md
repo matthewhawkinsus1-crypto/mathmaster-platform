@@ -46,6 +46,13 @@ So the queue does not stall behind K: T, O, J, I and the P server part can all b
 3. The audit verifies it and says take.
 4. The lead opens the pull request; it is never merged without the owner's yes.
 
+**Merges go one at a time** (the lead, 2026-12-15). Every open slice with ledger records (D, E, F, G, U) conflicts with every other in one file: the generated blocks of `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`. A slice with no records (H) conflicts with none. So after each merge, before the next:
+1. The lead merges `main` into the next pull request, takes that pull request's side of the generated blocks, and runs `npm run ledger:switches -- --write`.
+2. The merged slice's records are now on `main`, so the next pull request's check reports them gone. It runs `--write-pending --prune` too.
+3. The lead re-runs the ledger, pushes, and waits for the whole suite to pass again before merging.
+
+Two merges are never queued on the same `main`. A proposal to remove this cost is with the lead. Until it lands, the rule stands.
+
 **What is being split.** The working branch ("the spine") at `05bd691ea` is `main` (`7a5d4732a`, pull request #778) plus everything since. The counts below are against `7a5d4732a`.
 
 `main` is now `8ad03f2df`, #779 merged, and the spine `128bc0e75` is a merge of it with its tree unchanged. #779 changed only the rules, their tests and one document. So against `8ad03f2df` the counts below are the same, less #779's files. The ledger counts, the function list and the first-load figures are re-checked on `8ad03f2df` under "How this plan was checked". Since `main`, the spine has:
