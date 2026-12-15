@@ -2473,8 +2473,15 @@ service cloud.firestore {
       }
     }
 
+    // THE PLATFORM'S SHARED QUESTION BANK. The server reads it for every
+    // district's My Math Path questions and Live Challenge rounds, so a write
+    // here changes questions and answers for every student. No browser code
+    // writes it: changes go through the bank's releases and the root
+    // administrator's callables (Admin SDK). A teacher reads it (the path
+    // simulator and coverage audit); no client writes it.
     match /pathQuestionBank/{questionId} {
-      allow read, create, update, delete: if teacher();
+      allow read: if teacher();
+      allow create, update, delete: if false;
     }
 
     // Which standards My Math Path can actually issue a question for. Read by
@@ -2527,11 +2534,15 @@ service cloud.firestore {
       allow read, create, update, delete: if (teacher()) && browserDistrictKeyAllowed();
     }
 
-    // Phase 6C exam item answer keys are teacher-authored. Runtime sessions,
+    // Phase 6C exam item answer keys were teacher-authored. Runtime sessions,
     // responses, integrity logs, and submission markers are callable-only so
     // a student cannot bypass the server state machine with a direct write.
+    // A legacy collection with no reader or writer: no code in src/ or
+    // functions/ reads or writes it (the preproduction reset only keeps it).
+    // Its records are answer keys, so no client reads or writes it, the root
+    // administrator included.
     match /examQuestionBank/{questionId} {
-      allow read, create, update, delete: if teacher();
+      allow read, write: if false;
     }
 
     // Students can read their derived Phase 5 state but cannot forge it, and a
