@@ -13,6 +13,7 @@ import {
 } from '../../src/platform/rigor/courseRigor.js';
 import { buildDeterministicHonorsExtension } from '../../src/platform/rigor/honorsExtensionRecipes.js';
 import { createDemoSeed, DEMO_STORAGE_KEY } from '../../src/demo/demoExperienceData.js';
+import { repointLabs } from '../../src/platform/labs/privateLabDefinitions.js';
 import { assignmentLibrarySource } from './helpers/splitComponentSource.mjs';
 import { appAndTeacherWorkspaceSource, teacherWorkspaceSource as readTeacherWorkspaceSource } from './helpers/appScreens.mjs';
 import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
@@ -191,8 +192,17 @@ test('mixed Standard/Honors publication creates destination variants and keeps p
   assert.match(appSource, /rigorVariantGroupId/);
   assert.match(appSource, /honorsContractVersion/);
   assert.match(appSource, /destinationGroups/);
-  assert.match(appSource, /labSuffix/);
-  assert.match(appSource, /assignmentId: assignmentRef\.id/);
+  // Each destination's labs are its own: the shared helper publish runs for every destination (decision 74),
+  // by behaviour. The same lab, re-pointed for a Standard and an Honors assignment, gets two ids and two
+  // definitions, each scoped to its own assignment.
+  const lab = { type: 'modelingLab', labDefinition: { labId: 'lab-1' } };
+  const privateById = new Map([['lab-1', { definition: { labId: 'lab-1', evaluation: { targetParameters: { k: 5 } } }, activity: { activityId: 's1', role: 'classwork' } }]]);
+  const standard = repointLabs({ questions: [lab], privateById, suffix: 'algebra1-standard-aaaa1111', assignmentId: 'aaaa1111' });
+  const honors = repointLabs({ questions: [lab], privateById, suffix: 'algebra1-honors-bbbb2222', assignmentId: 'bbbb2222' });
+  assert.notEqual(standard.questions[0].labDefinition.labId, honors.questions[0].labDefinition.labId);
+  assert.deepEqual(standard.writes.map(({ labId, record }) => [labId, record.assignmentId]), [[standard.questions[0].labDefinition.labId, 'aaaa1111']]);
+  assert.deepEqual(honors.writes.map(({ labId, record }) => [labId, record.assignmentId]), [[honors.questions[0].labDefinition.labId, 'bbbb2222']]);
+  assert.deepEqual(honors.writes[0].record.evaluation.targetParameters, { k: 5 });
 });
 
 test('teacher navigation exposes Demo/Student Access and Library exposes remembered collapse state', () => {

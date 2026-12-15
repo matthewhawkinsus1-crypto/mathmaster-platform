@@ -2,7 +2,7 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { deleteDoc, deleteField, doc, setDoc, setLogLevel, updateDoc } from 'firebase/firestore';
+import { deleteDoc, deleteField, doc, setDoc, setLogLevel, updateDoc, writeBatch } from 'firebase/firestore';
 
 import { TENANCY_COLLECTIONS } from '../platform/tenancy/tenancyInventory.mjs';
 import { ASKERS, DISTRICT_A, DISTRICT_B, OUTCOMES, buildIsolationMatrix, claimsFor, stampedWorld, whoIs } from './helpers/districtIsolationMatrix.mjs';
@@ -67,6 +67,22 @@ let creates;
 let updates;
 let env;
 
+/**
+ * The browser's create of `data` at `ref`. A lab definition is created only with its new assignment, in one
+ * batch, as publish and Duplicate write it (decision 74). The assignment carries no key, as today's does, so
+ * the lab's own `district` is what is decided.
+ */
+let labAssignments = 0;
+const browserCreate = (db, ref, data) => {
+  if (!ref.path.startsWith('modelingLabDefinitions/')) return setDoc(ref, data);
+  labAssignments += 1;
+  const assignmentId = `lab-assignment-${labAssignments}`;
+  const batch = writeBatch(db);
+  batch.set(doc(db, `assignments/${assignmentId}`), { title: 'Lab lesson' });
+  batch.set(ref, { ...data, labId: ref.id, assignmentId });
+  return batch.commit();
+};
+
 before(async () => {
   setLogLevel('silent');
   const rulesText = await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8');
@@ -94,7 +110,7 @@ before(async () => {
     for (const { person, who, db, noClaim, inB } of people) {
       const label = (what) => `${entry.path} ${what} by a ${person.kind} of district A`;
       const record = withoutDistrict(entry.create(ctx, who, { unstamped: true }));
-      const create = async (data, what, as = db) => { await remove(); return outcomeOf(() => setDoc(doc(as, target), data), label(what)); };
+      const create = async (data, what, as = db) => { await remove(); return outcomeOf(() => browserCreate(as, doc(as, target), data), label(what)); };
       // Today's browser: a sign-in with no claim, writing no key.
       const today = await create(record, 'create, no key, no claim', noClaim);
       if (today === OUTCOMES.ALLOWED) {

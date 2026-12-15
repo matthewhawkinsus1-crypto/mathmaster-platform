@@ -1,4 +1,0 @@
-[
-{"key":"809135cf09c408b3","at":"+206,2","box":"d","what":"The audit (2026-12-13): the Honors repair (authorHonorsAssignmentWithGemini) names its teacher on assignmentAiUsage and assignmentAiAudit rows by callerEmail, a verified email or none, instead of token.email unverified. Attribution only: nothing grants access by it."},
-{"key":"bed8d462fa00802b","at":"+182","box":"d","what":"The audit (2026-12-13): the Honors repair (authorHonorsAssignmentWithGemini) names its teacher on assignmentAiUsage and assignmentAiAudit rows by callerEmail, a verified email or none, instead of token.email unverified. Attribution only: nothing grants access by it."}
-]
