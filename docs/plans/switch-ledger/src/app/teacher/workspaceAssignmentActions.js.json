@@ -1,3 +1,0 @@
-[
-{"key":"1eba78285200de33","at":"+1234,3","box":"d","what":"Duplicate drops the source's `district`: a copy is a new record and never carries the source's, which the district-key rule would refuse once sources are labelled (the rules lane's finding). Today no source carries one, so every copy is written as before; duplicateAssignmentDistrict.test.mjs"}
-]
