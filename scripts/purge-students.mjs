@@ -184,7 +184,7 @@ try {
     process.exit(0);
   }
   if (vouchedLine) console.log(vouchedLine);
-  console.log(`${result.outcome === 'done' ? 'DONE' : 'NOT COMPLETE'}: ${result.finishedStudents} of ${result.planned} student(s) finished; ${result.failedStudents} failed.`);
+  console.log(`${{ done: 'DONE', 'done-with-mismatch': 'DONE, NOT AS PLANNED' }[result.outcome] ?? 'NOT COMPLETE'}: ${result.finishedStudents} of ${result.planned} student(s) finished; ${result.failedStudents} failed.`);
   if (Object.keys(result.failures).length) console.log(`Failures, by code: ${JSON.stringify(result.failures)}`);
   // What the batch says it actually deleted and rewrote, added up over the runs: honest, not made equal (KG21).
   console.log(`Actually deleted and rewritten, by collection (${result.resumed ? `${result.resumed + 1} runs` : 'one run'}): ${JSON.stringify(result.actual)}`);
@@ -197,12 +197,12 @@ try {
   }
   console.log(`Receipt: ${args.values['--out']}/student-purge-receipt.json`);
   console.log(`The dry-run file this run recorded: sha256 ${result.dryRunSha256}${args.values['--dry-run-sha256'] ? ' (the one typed)' : ' (no --dry-run-sha256 was typed: compare it with the ticket)'}.`);
-  if (result.outcome === 'done') {
+  if (result.finishedAll) {
     // Where each student's record is, as the runbook says it (the break rehearsal's KG2).
     console.log(`The journal is removed. Each student's record of this purge is its audit log entry "student_permanently_deleted" (target "deleted-student:<receipt>"): ${result.deletedByTheRule} entries.`);
   }
   console.log(`Keep the managed export (${args.values['--managed-export']}) until ${MANAGED_EXPORT_KEPT_UNTIL}: the owner's decision of 2026-12-12.`);
-  if (result.outcome !== 'done') {
+  if (!result.finishedAll) {
     console.error('Run the same command again WITH --resume to finish it: it sends only the students not finished.');
     process.exit(1);
   }

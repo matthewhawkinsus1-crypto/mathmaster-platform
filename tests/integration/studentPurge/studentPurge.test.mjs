@@ -22,6 +22,13 @@
 //      done; --resume finishes the one that failed.
 //   7. KILLED between the rule finishing a student and the journal saying so (the audit's P1): --resume sends that
 //      student again, the rule answers notFound, and the purge finishes.
+//  20-26. THE LEAD'S I2: a plan is written only when the rule's dry run previewed every student. A student the rule
+//      answers failed (a read made to fail), or out of scope (moved or re-created between the plan's read and its dry
+//      run), refuses the plan, --out left as found; a dry-run file without a planned entry for every student (an
+//      older shape) refuses the run before anything is deleted.
+//      23-26: a run that finished every student but not as planned says "done-with-mismatch"; the receipt's planned
+//      counts are from the file checked before the run; --verify line 2 fails for a planned student the rule's dry run
+//      refuses; a student the rule's answer leaves out is failed ("no answer").
 //
 //   npm run test:student-purge:emulator
 //
@@ -37,7 +44,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
-import { STUDENT_PURGE_DRY_RUN_FILE, STUDENT_PURGE_JOURNAL_FILE, STUDENT_PURGE_PLAN_FILE, STUDENT_PURGE_RECEIPT_FILE, keptRecordsConfirmation, runStudentPurge } from '../../../scripts/lib/studentPurge.mjs';
+import { STUDENT_PURGE_DRY_RUN_FILE, STUDENT_PURGE_JOURNAL_FILE, STUDENT_PURGE_PLAN_FILE, STUDENT_PURGE_RECEIPT_FILE, StudentPurgeRefused, keptRecordsConfirmation, runStudentPurge } from '../../../scripts/lib/studentPurge.mjs';
 import { assertBackendRefused, mixedBackendCases } from '../support/backendRefusal.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -692,4 +699,170 @@ test('19. the lead\'s follow-up 2: the plan prints its dry-run file\'s sha256; t
   const done = run([...EXECUTE(planned.sha), '--dry-run-sha256', printed, '--out', out]);
   assert.equal(done.status, 0, done.stdout + done.stderr);
   assert.match(done.stdout, new RegExp(`The dry-run file this run recorded: sha256 ${printed} \\(the one typed\\)\\.`));
+});
+
+test('20. the lead\'s I2: the rule\'s dry run fails for one student (a read made to fail): no plan, --out as it was found, nothing deleted, and the screen names nobody', async () => {
+  const before = await seedWorld();
+  const parent = scratch();
+  for (const out of [path.join(parent, 'new'), path.join(parent, 'empty')]) {
+    if (out.endsWith('empty')) fs.mkdirSync(out, { mode: 0o700 });
+    const refused = spawnSync(process.execPath, ['--import', path.join(repoRoot, 'tests/integration/studentPurge/failOneStudent.preload.mjs'), 'scripts/purge-students.mjs', ...BASE, '--out', out], {
+      cwd: repoRoot, encoding: 'utf8', env: { ...process.env, STUDENT_PURGE_FAIL_POINTS_READ: SECOND },
+    });
+    assert.deepEqual(tracesIn(refused.stdout + refused.stderr), [], 'no student in the output');
+    assert.equal(refused.status, 1, refused.stdout + refused.stderr);
+    assert.match(refused.stderr, /REFUSED\. Nothing was deleted\./);
+    assert.match(refused.stderr, /The rule's dry run could not preview 1 of 2 student\(s\): 1 failed \(unavailable\)\. A plan is written only when every student's footprint was previewed\./);
+    assert.doesNotMatch(refused.stdout, /PLAN WRITTEN/);
+    assert.deepEqual(out.endsWith('empty') ? fs.readdirSync(out) : fs.existsSync(out), out.endsWith('empty') ? [] : false, '--out as it was found');
+    assert.deepEqual(await everything(), before, 'nothing was written or deleted'); // eslint-disable-line no-await-in-loop
+  }
+  // Without the failure, the same command plans.
+  assert.match(plan(path.join(parent, 'new')).stdout, /PLAN WRITTEN\. Nothing was deleted\./);
+});
+
+test('21. the lead\'s I2: a student moved to another district, re-created or deleted between the plan\'s read and its dry run, or left out of the rule\'s answer: no plan is written', async () => {
+  const noChange = async () => {};
+  for (const [label, change, reason, dropFromAnswer = false] of [
+    ['moved', () => db.doc(`grades/${SECOND}`).update({ district: 'another-district' }), 'out of scope (district)'],
+    ['re-created', async () => { const row = (await db.doc(`grades/${SECOND}`).get()).data(); await db.doc(`grades/${SECOND}`).delete(); await db.doc(`grades/${SECOND}`).set(row); }, 'out of scope (re-created)'],
+    ['deleted', () => db.doc(`grades/${SECOND}`).delete(), 'not found'],
+    ['no answer', noChange, 'no answer', true],
+  ]) {
+    const before = await seedWorld(); // eslint-disable-line no-await-in-loop
+    const out = path.join(scratch(), 'plan');
+    // The change lands after the plan read the roster and before the rule's dry run reads it.
+    const changeThenRule = async (options) => {
+      if (!options.dryRun) return permanentlyDeleteStudents(options);
+      await change();
+      const answer = await permanentlyDeleteStudents(options);
+      return dropFromAnswer ? { ...answer, results: answer.results.filter((entry) => entry.studentId !== SECOND) } : answer;
+    };
+    // eslint-disable-next-line no-await-in-loop
+    const refusal = await runStudentPurge({
+      db, auth, permanentlyDeleteStudents: changeThenRule, runInDistrict: (district, work) => withEachDistrict('purge-students-test', async () => [district], () => work())(),
+      actor: { uid: 'operator-tool:purge-students', email: 'operator@example.test' }, project: PROJECT, district: CURRENT_DISTRICT_ID, assumeCurrent: true, outDir: out,
+    }).then(() => null, (error) => error);
+    assert.ok(refusal instanceof StudentPurgeRefused, `${label}: refused (${refusal})`);
+    assert.match(refusal.reasons[0], new RegExp(`^The rule's dry run could not preview 1 of 2 student\\(s\\): 1 ${reason.replace(/[()]/g, '\\$&')}\\.`), label);
+    assert.deepEqual(refusal.students, [{ studentId: SECOND, reason }], label);
+    assert.equal(fs.existsSync(out), false, `${label}: no plan, --out as it was found`);
+    const after = await everything(); // eslint-disable-line no-await-in-loop
+    const expected = structuredClone(before);
+    if (label === 'moved') expected.found[`grades/${SECOND}`].district = 'another-district';
+    if (label === 'deleted') delete expected.found[`grades/${SECOND}`];
+    assert.deepEqual(after, expected, `${label}: nothing else written, nothing deleted`);
+  }
+});
+
+test('22. the lead\'s I2: a dry-run file without a planned entry for every student (as an older tool wrote it) is refused at --execute, before anything is deleted', async () => {
+  const before = await seedWorld();
+  const out = path.join(scratch(), 'plan');
+  const { sha } = plan(out);
+  const dryFile = path.join(out, STUDENT_PURGE_DRY_RUN_FILE);
+  const original = fs.readFileSync(dryFile, 'utf8');
+  const dry = JSON.parse(original);
+  assert.deepEqual(Object.values(dry.byStudent).map((entry) => entry.status), ['planned', 'planned'], 'the plan marks each student\'s dry run planned');
+  for (const [label, byStudent, count] of [
+    ['older shape', Object.fromEntries(Object.entries(dry.byStudent).map(([id, { status, ...rest }]) => [id, rest])), 2], // eslint-disable-line no-unused-vars
+    ['a failed student kept', { ...dry.byStudent, [SECOND]: { wouldDelete: {}, wouldRewrite: {}, kept: {} } }, 1],
+  ]) {
+    fs.writeFileSync(dryFile, `${JSON.stringify({ ...dry, byStudent }, null, 2)}\n`);
+    const refused = run([...EXECUTE(sha), '--out', out]);
+    assert.equal(refused.status, 1, `${label}: ${refused.stdout}${refused.stderr}`);
+    assert.match(refused.stderr, new RegExp(`student-purge-dry-run\\.json has no successful dry run for ${count} of 2 planned student\\(s\\)`), label);
+    assert.equal(fs.existsSync(path.join(out, STUDENT_PURGE_JOURNAL_FILE)), false, `${label}: no run began`);
+    assert.deepEqual(await everything(), before, `${label}: nothing deleted`); // eslint-disable-line no-await-in-loop
+  }
+  fs.writeFileSync(dryFile, original);
+  const done = run([...EXECUTE(sha), '--out', out]);
+  assert.equal(done.status, 0, done.stdout + done.stderr);
+});
+
+const inProcess = (extra) => runStudentPurge({
+  db, auth, runInDistrict: (district, work) => withEachDistrict('purge-students-test', async () => [district], () => work())(),
+  actor: { uid: 'operator-tool:purge-students', email: 'operator@example.test' }, project: PROJECT, district: CURRENT_DISTRICT_ID, assumeCurrent: true,
+  operator: 'Made Up Operator', managedExport: 'projects/demo/operations/made-up-export', permanentlyDeleteStudents, ...extra,
+});
+
+test('23. the lead\'s I2, wider: a record made after the plan, so the run deletes more than its dry run said: every student finished, the receipt says "done-with-mismatch" and names the collection, exit 1', async () => {
+  await seedWorld();
+  const out = path.join(scratch(), 'plan');
+  const { sha } = plan(out);
+  const [[place, { data }]] = Object.entries(SEED).filter(([where, { data: stored }]) => where.startsWith('pathSessions/') && stored?.studentId === FIRST);
+  await db.doc(`${place.split('/')[0]}/zz-made-after-the-plan`).set(data);
+  const result = run([...EXECUTE(sha), '--out', out]);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout, /^DONE, NOT AS PLANNED: 2 of 2 student\(s\) finished; 0 failed\.$/m);
+  assert.match(result.stdout, /^FAIL actual equals planned, deleted pathSessions: no$/m);
+  assert.doesNotMatch(result.stderr, /--resume/, 'every student finished: nothing to resume');
+  const receipt = receiptOf(out);
+  assert.equal(receipt.status, 'done-with-mismatch');
+  assert.ok(receipt.notes.includes('what the run deleted is not what the plan\'s dry run said, in: deleted pathSessions'), JSON.stringify(receipt.notes));
+  assert.equal(fs.existsSync(path.join(out, STUDENT_PURGE_JOURNAL_FILE)), false);
+});
+
+test('24. the lead\'s I2, wider: the receipt\'s planned counts come from the dry-run file checked before the run, so a file changed during the run counts nothing as zero', async () => {
+  await seedWorld();
+  const out = path.join(scratch(), 'plan');
+  const { sha } = plan(out);
+  const dryFile = path.join(out, STUDENT_PURGE_DRY_RUN_FILE);
+  const original = JSON.parse(fs.readFileSync(dryFile, 'utf8'));
+  // The file loses a student's entry after the run's checks and before the receipt.
+  const changeThenRule = async (options) => {
+    if (!options.dryRun) fs.writeFileSync(dryFile, `${JSON.stringify({ ...original, byStudent: { [FIRST]: { wouldDelete: {}, wouldRewrite: {}, kept: {} } } }, null, 2)}\n`);
+    return permanentlyDeleteStudents(options);
+  };
+  const result = await inProcess({ permanentlyDeleteStudents: changeThenRule, outDir: out, execute: true, plan: sha });
+  assert.deepEqual(result.asPlanned, original.totals, 'the dry run\'s own totals, from the file the run checked');
+  assert.equal(result.notes.some((note) => /no planned entry/.test(note)), false);
+});
+
+test('25. the lead\'s I2, wider: --verify line 2 fails when a planned student moved out of the scope, whom the rule\'s dry run refuses and so does not count', async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  const out = path.join(scratch(), 'plan');
+  const { sha } = plan(out);
+  const cutOff = (options) => (options.dryRun ? permanentlyDeleteStudents(options)
+    : permanentlyDeleteStudents({ ...options, studentIds: options.studentIds.slice(0, 1) }).then(() => { throw new Error('the operator\'s connection dropped'); }));
+  await assert.rejects(inProcess({ permanentlyDeleteStudents: cutOff, outDir: out, execute: true, plan: sha }), /connection dropped/);
+  await db.doc(`grades/${SECOND}`).update({ district: 'another-district' });
+  const verified = run(['--verify', '--plan', sha, '--out', out]);
+  assert.equal(verified.status, 1, verified.stdout + verified.stderr);
+  const lines = verifyLines(verified.stdout);
+  assert.equal(lines[2].status, 'FAIL', verified.stdout);
+  assert.match(lines[2].why, /^the plan's scope now holds 0 student\(s\); the rule's dry run could not preview 1 planned student\(s\): 1 out of scope \(district\)/);
+});
+
+test('26. the lead\'s I2, wider: a student the rule\'s answer leaves out is failed ("no answer"): the screen never says NOT COMPLETE with 0 failed, and --resume finishes them', async () => {
+  await seedWorld();
+  const out = path.join(scratch(), 'plan');
+  const { sha } = plan(out);
+  const onlyTheFirst = (options) => (options.dryRun ? permanentlyDeleteStudents(options) : permanentlyDeleteStudents({ ...options, studentIds: options.studentIds.slice(0, 1) }));
+  const result = await inProcess({ permanentlyDeleteStudents: onlyTheFirst, outDir: out, execute: true, plan: sha });
+  assert.deepEqual([result.outcome, result.finishedStudents, result.failedStudents, result.failures], ['incomplete', 1, 1, { 'no answer': 1 }]);
+  assert.equal(Object.hasOwn((await everything()).found, `grades/${SECOND}`), true, 'the student left out is still there');
+  const resumed = run([...EXECUTE(sha), '--resume', '--out', out]);
+  assert.equal(resumed.status, 0, resumed.stdout + resumed.stderr);
+  assert.match(resumed.stdout, /DONE: 2 of 2 student\(s\) finished; 0 failed\./);
+});
+
+test('27. the lead\'s I2, wider: KG23 counts a sibling plan whose run said "done-with-mismatch" by what it actually deleted, never by its plan', async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  await db.doc(`grades/${SECOND}`).update({ classId: 'zzp-class-2' });
+  const folder = scratch();
+  const outs = {};
+  const shas = {};
+  for (const classId of [CLASS, 'zzp-class-2']) {
+    outs[classId] = path.join(folder, `plan-${classId}`);
+    shas[classId] = plan(outs[classId], ['--class', classId]).sha;
+  }
+  assert.equal(run([...EXECUTE(shas[CLASS]), '--class', CLASS, '--out', outs[CLASS]]).status, 0);
+  // A record of the second plan's student made after its plan: its run deletes more than its dry run said.
+  const [[place, { data }]] = Object.entries(SEED).filter(([where, { data: stored }]) => where.startsWith('pathSessions/') && stored?.studentId === FIRST);
+  await db.doc(`${place.split('/')[0]}/zz-second-made-after`).set(JSON.parse(JSON.stringify(data).replaceAll(FIRST, SECOND)));
+  const mismatched = run([...EXECUTE(shas['zzp-class-2']), '--class', 'zzp-class-2', '--out', outs['zzp-class-2']]);
+  assert.equal(mismatched.status, 1, mismatched.stdout + mismatched.stderr);
+  assert.equal(receiptOf(outs['zzp-class-2']).status, 'done-with-mismatch');
+  const late = run([...VERIFY(shas[CLASS]), '--class', CLASS, '--out', outs[CLASS]]);
+  assert.match(late.stdout, new RegExp(`${shas['zzp-class-2'].slice(0, 12)} \\(done-with-mismatch: only what it actually deleted\\)`), late.stdout);
 });

@@ -47,6 +47,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -433,7 +434,47 @@ test('C 8 / D 12 through the tool: the plan of the whole district (the connectio
   fs.writeFileSync(dryRunFile, dryRunBytes, { mode: 0o600 });
   assert.deepEqual(S.dryRunEdited, { status: 1, says: 'is not the file the plan printed', changed: { added: [], removed: [], changed: [] } },
     'the run refuses a dry-run file that is not the one the plan printed (--dry-run-sha256), and deletes nothing');
-  saw('C/D plan, through the tool', { whole: { status: whole.status, planned: S.kg17.planned.length }, recreated: S.p1c, dryRunEdited: S.dryRunEdited, totals: S.dryRunTotals });
+  // I2 (connectors lane): a plan is written only when the rule's dry run previewed every student. One student's preview
+  // made to fail (a read refused): the plan is refused, its --out left as found (absent, or an empty folder made
+  // beforehand), nothing written; counts by reason on the screen, no id.
+  const beforeUnpreviewed = await everything();
+  const absentOut = newOut('purge-unpreviewed');
+  const emptyOut = newOut('purge-unpreviewed-empty');
+  fs.mkdirSync(emptyOut, { mode: 0o700 });
+  const unpreviewed = [absentOut, emptyOut].map((out) => purgeTool(['--out', out], { preload: FAIL_ONE_STUDENT, env: { STUDENT_PURGE_FAIL_POINTS_READ: ALL_STUDENTS[1].id } }));
+  S.i2Plan = {
+    status: unpreviewed.map((run) => run.status),
+    says: unpreviewed.map((run) => (run.stderr.match(/could not preview 1 of \d+ student\(s\): 1 failed \(unavailable\)/) ?? [null])[0]),
+    planWritten: unpreviewed.some((run) => /PLAN WRITTEN/.test(run.stdout)),
+    outAsFound: { absent: !fs.existsSync(absentOut), empty: fs.readdirSync(emptyOut) },
+    changed: differences(beforeUnpreviewed, await everything()),
+  };
+  assert.deepEqual(S.i2Plan, {
+    status: [1, 1], says: Array(2).fill(`could not preview 1 of ${ALL_STUDENTS.length} student(s): 1 failed (unavailable)`), planWritten: false,
+    outAsFound: { absent: true, empty: [] }, changed: { added: [], removed: [], changed: [] },
+  }, 'I2: a student the dry run could not preview refuses the plan; --out is left as found; nothing is written');
+  // I2: the run refuses a dry-run file without a successful preview of every planned student, even when it is the file
+  // the sha256 names: one in the older shape (no status on any entry), one with a failed entry.
+  const reshaped = (change) => {
+    const shaped = JSON.parse(dryRunBytes.toString('utf8'));
+    change(shaped.byStudent);
+    const bytes = Buffer.from(`${JSON.stringify(shaped, null, 2)}\n`);
+    fs.writeFileSync(dryRunFile, bytes, { mode: 0o600 });
+    return createHash('sha256').update(bytes).digest('hex');
+  };
+  const beforeReshaped = await everything();
+  const runWith = (sha) => purgeTool(['--out', wholeOut, ...toolExecute(wholeSha, ALL_STUDENTS.length).map((arg) => (arg === DRY_RUN_SHA.get(wholeSha) ? sha : arg))]);
+  const olderShape = runWith(reshaped((byStudent) => Object.values(byStudent).forEach((entry) => { delete entry.status; })));
+  const failedEntry = runWith(reshaped((byStudent) => { byStudent[ALL_STUDENTS[1].id] = { status: 'failed', code: 'unavailable' }; }));
+  fs.writeFileSync(dryRunFile, dryRunBytes, { mode: 0o600 });
+  const noPreview = (run) => ({ status: run.status, says: (run.stderr.match(/has no successful dry run for \d+ of \d+ planned student\(s\)/) ?? [null])[0] });
+  S.i2Execute = { olderShape: noPreview(olderShape), failedEntry: noPreview(failedEntry), journal: fs.existsSync(path.join(wholeOut, STUDENT_PURGE_JOURNAL_FILE)), changed: differences(beforeReshaped, await everything()) };
+  assert.deepEqual(S.i2Execute, {
+    olderShape: { status: 1, says: `has no successful dry run for ${ALL_STUDENTS.length} of ${ALL_STUDENTS.length} planned student(s)` },
+    failedEntry: { status: 1, says: `has no successful dry run for 1 of ${ALL_STUDENTS.length} planned student(s)` },
+    journal: false, changed: { added: [], removed: [], changed: [] },
+  }, 'I2: --execute refuses a dry-run file in the older shape, or with a failed entry, though its sha256 is the one typed; nothing is deleted');
+  saw('C/D plan, through the tool', { whole: { status: whole.status, planned: S.kg17.planned.length }, recreated: S.p1c, dryRunEdited: S.dryRunEdited, totals: S.dryRunTotals, i2Plan: S.i2Plan, i2Execute: S.i2Execute });
 });
 
 /** A plan through the tool: its sha256, or the failed run. */
@@ -498,6 +539,10 @@ test('D 14 through the tool: a plan by list stopped by one student and resumed; 
   assert.equal((await adminAuth.listUsers(1000)).users.some((user) => user.uid === `student:${classIds[0].toUpperCase()}`), false, 'with their sign-in account');
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(classOut, STUDENT_PURGE_JOURNAL_FILE), 'utf8')).finished, {}, 'the journal does not know');
   assert.equal(receiptIn(classOut).status, 'pending');
+  // I2: --verify line 2 FAILs while a planned student's dry run cannot be previewed, and says so by reason (no id).
+  const unpreviewedAtVerify = purgeTool([...classScope, '--out', classOut, '--verify', '--plan', classSha], { keptRecords: false, preload: FAIL_ONE_STUDENT, env: { STUDENT_PURGE_FAIL_POINTS_READ: classIds[1] } });
+  S.i2Verify = { status: unpreviewedAtVerify.status, line2: (unpreviewedAtVerify.stdout.match(/^FAIL 2\. [^\n]*/m) ?? [''])[0].includes('could not preview 1 planned student(s): 1 failed (unavailable)') };
+  assert.deepEqual(S.i2Verify, { status: 1, line2: true }, 'I2: --verify line 2 FAILs while a planned student could not be previewed, naming the reason');
   // X3: a sibling whose run was cut off does not excuse a loss. The plan by list (done, checked above) checked now: the
   // killed run deleted a student, and its receipt (pending) counts only what it says it actually deleted.
   const afterCutSibling = toolVerify(S.plans[0]);
@@ -528,9 +573,19 @@ test('D 14 through the tool: a plan by list stopped by one student and resumed; 
   // 3. The rest of the district, a plan of the whole district, in one run.
   const restOut = purgeOut('purge-rest');
   const restSha = toolPlan([], restOut);
+  // I2: a record made after the plan (a path session of a student of the rest, from a device still signed in): the run
+  // deletes it too, so what it deleted is not what the plan's dry run said. The receipt says so: done-with-mismatch.
+  const [lateFrom, lateSession] = Object.entries(S.fall).find(([docPath, record]) => docPath.startsWith('pathSessions/') && studentsOf(SEED_CLASS).includes(record?.studentId)) ?? [];
+  assert.ok(lateFrom, 'a student of the rest has a path session to copy');
+  await db.doc(`${lateFrom}-late`).set(lateSession);
   const rest = purgeTool(['--out', restOut, ...toolExecute(restSha, studentsOf(SEED_CLASS).length)]);
-  assert.equal(rest.status, 0, rest.stdout + rest.stderr);
-  assert.match(rest.stdout, new RegExp(`DONE: ${studentsOf(SEED_CLASS).length} of ${studentsOf(SEED_CLASS).length} student\\(s\\) finished; 0 failed\\.`));
+  assert.equal(rest.status, 1, rest.stdout + rest.stderr);
+  assert.match(rest.stdout, new RegExp(`DONE, NOT AS PLANNED: ${studentsOf(SEED_CLASS).length} of ${studentsOf(SEED_CLASS).length} student\\(s\\) finished; 0 failed\\.`));
+  assert.match(rest.stdout, /^FAIL actual equals planned, deleted pathSessions: no$/m);
+  assert.equal(await data(`${lateFrom}-late`), null, 'the record made after the plan is deleted too');
+  const restReceiptNow = receiptIn(restOut);
+  S.i2Mismatch = { status: restReceiptNow.status, note: restReceiptNow.notes.includes('what the run deleted is not what the plan\'s dry run said, in: deleted pathSessions') };
+  assert.deepEqual(S.i2Mismatch, { status: 'done-with-mismatch', note: true }, 'I2: a run that deleted other than its dry run said is done-with-mismatch, naming the collection');
   S.plans.push({ name: 'rest', scope: [], out: restOut, sha: restSha });
   S.verifiedAfterRun.rest = toolVerify(S.plans.at(-1));
   assert.notEqual(await data(PROBE), null, 'the connection probe is not a student and is left');
@@ -591,6 +646,8 @@ test('C 10 / D 15: the checks after the purge: --verify for each plan; no studen
   const withOneMoved = toolVerify(S.plans[0]);
   fs.renameSync(movedTo, restReceipt);
   S.verified = { afterRun: verdicts(S.verifiedAfterRun), atEnd: verdicts(S.verifiedAtEnd), listWithRestReceiptMoved: verdicts({ list: withOneMoved }).list };
+  assert.match(S.verifiedAtEnd.list.receiptsNamed ?? '', /\(done-with-mismatch: only what it actually deleted\)/,
+    'I2 and KG23: a sibling receipt that is done-with-mismatch counts what it actually deleted, never its plan');
   saw('X1 copied folder', S.x1);
   saw('D --verify', { ...S.verified, line4AtEnd: Object.fromEntries(Object.entries(S.verifiedAtEnd).map(([name, entry]) => [name, entry.line4.slice(0, 200)])), line4Moved: withOneMoved.line4.slice(0, 200) });
   const complete = (receiptsCounted) => ({ status: 0, lines: ['PASS 1', 'PASS 2', 'PASS 3', 'PASS 4'], verdict: 'complete', receiptsCounted });
@@ -601,7 +658,7 @@ test('C 10 / D 15: the checks after the purge: --verify for each plan; no studen
     listWithRestReceiptMoved: { status: 1, lines: ['PASS 1', 'PASS 2', 'PASS 3', 'FAIL 4'], verdict: 'not complete', receiptsCounted: 1 },
   }, 'step D\'s check, --verify, each plan in turn (plan, run, verify, then the next plan): four PASS for the plans by list and by class, the plan of the rest FAILs line 3 on the outside-ids entry (KG3); checked again at the end each passes as before, counting the later plans\' receipts in the purge folder (KG23 closed); with one of those receipts moved out of the folder, line 4 FAILs');
   finding('KG23', 'C 10', '"check the purge" (--verify, after a purge made of several plans)',
-    `CLOSED (connectors lane, e76676c17). Line 4 compares each collection with its size when the plan was made; a purge made of several plans used to make an earlier plan FAIL it when checked after the later plans ran (their students' documents read as its loss). --verify now counts the receipts of other plans in the same output folder (runs begun after this plan was made, their dry runs as recorded) and subtracts what they deleted. Measured, every plan's --out in one purge folder, each planned, run and checked in turn: checked again at the end, the plans by list and by class pass (counting ${S.verified.atEnd.list.receiptsCounted} and ${S.verified.atEnd.class.receiptsCounted} later receipts); with the last plan's receipt moved out of the folder, the first FAILs line 4 again. The runbook: keep every plan's --out in one folder. And the audit's fourth pass, measured: a sibling whose run was cut off (receipt pending) counts only what it actually deleted, so the plan by list checked then FAILs line 4 (X3); a copy of a plan's folder is counted once (X1); the run refuses a dry-run file that is not the one the plan printed (--dry-run-sha256).`);
+    `CLOSED (connectors lane, e76676c17). Line 4 compares each collection with its size when the plan was made; a purge made of several plans used to make an earlier plan FAIL it when checked after the later plans ran (their students' documents read as its loss). --verify now counts the receipts of other plans in the same output folder (runs begun after this plan was made, their dry runs as recorded) and subtracts what they deleted. Measured, every plan's --out in one purge folder, each planned, run and checked in turn: checked again at the end, the plans by list and by class pass (counting ${S.verified.atEnd.list.receiptsCounted} and ${S.verified.atEnd.class.receiptsCounted} later receipts); with the last plan's receipt moved out of the folder, the first FAILs line 4 again. The runbook: keep every plan's --out in one folder. And the audit's fourth pass, measured: a sibling whose run was cut off (receipt pending) counts only what it actually deleted, so the plan by list checked then FAILs line 4 (X3); a copy of a plan's folder is counted once (X1); the run refuses a dry-run file that is not the one the plan printed (--dry-run-sha256); a sibling done-with-mismatch counts only what it actually deleted (I2).`);
   finding('KG21', 'C 10', '"the tool\'s receipt matches the dry run"',
     'CLOSED (connectors lane), by changing the check. The receipt\'s totals could fall short of the dry run after a student failed part-way (measured before: 1 alias counted of 2 deleted), and its asPlanned matched by construction. Step D\'s check is now --verify --plan <sha>: it reads the database, not the receipt, in four lines (every planned student finished or gone; the scope empty and the rule\'s dry run touching nothing; no document naming a planned id; no collection the plan deletes nothing from has lost a document). Measured, each plan checked right after its run: PASS on all four for the plans by list (one student failed, then --resume) and by class (killed, then --resume); the plan of the rest FAILs line 3 on the outside-ids entry (KG3), as it should. Checked again at the end, the same (KG23 closed). The receipt keeps what the rule actually deleted (actual), and says when a run was cut off or resumed; it is information, not the check.');
 
@@ -618,10 +675,10 @@ test('C 10 / D 15: the checks after the purge: --verify for each plan; no studen
   assert.deepEqual(S.receipts, {
     list: { status: 'done', interrupted: false, resumed: 1, hasActual: true },
     class: { status: 'done', interrupted: true, resumed: 1, hasActual: true },
-    rest: { status: 'done', interrupted: false, resumed: 0, hasActual: true },
-  }, 'each plan\'s receipt is done, says whether a run was cut off or resumed, and carries what was actually deleted');
+    rest: { status: 'done-with-mismatch', interrupted: false, resumed: 0, hasActual: true },
+  }, 'each plan\'s receipt is done (the rest: done-with-mismatch, I2), says whether a run was cut off or resumed, and carries what was actually deleted');
   finding('KG5', 'C 10', '"the tool\'s receipt matches the dry run"',
-    `CLOSED (connectors lane, db7ad96a9). The batch case: the receipt adds up both runs (${S.batchReceipt.totals.deleted.studentAliases} of ${ALL_STUDENTS.length}, over ${S.batchReceipt.runs} runs) and its asPlanned equals the dry run literally. Through the tool, the district's purge took ${S.plans.length} plans (one by list, one by class, the rest of the district), each with a "done" receipt that carries what was actually deleted and whether a run was cut off or resumed; whether the purge is complete is --verify's (KG21).`);
+    `CLOSED (connectors lane, db7ad96a9). The batch case: the receipt adds up both runs (${S.batchReceipt.totals.deleted.studentAliases} of ${ALL_STUDENTS.length}, over ${S.batchReceipt.runs} runs) and its asPlanned equals the dry run literally. Through the tool, the district's purge took ${S.plans.length} plans (one by list, one by class, the rest of the district), each with a receipt that is done (the rest's done-with-mismatch: a record made after its plan was deleted too, I2) and carries what was actually deleted and whether a run was cut off or resumed; whether the purge is complete is --verify's (KG21).`);
   saw('D checks', {
     recordsNamingAStudent: left.map((entry) => entry.docPath), teacherContent: { added: S.teacherContentChanges.added.length, removed: S.teacherContentChanges.removed.length, changed: S.teacherContentChanges.changed },
     auditEntries: deletions.length, verify: S.verified, receipts: S.receipts, dryRunTotals: S.dryRunTotals,

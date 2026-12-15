@@ -1,14 +1,14 @@
 #!/bin/bash
 # Fifth pass: does dc1d221c5's batch check still catch a new collection naming a student? One seed mutation at a time.
-D=/tmp/claude-0/s/393608884329/scratchpad/pilot5d
+D=<scratch>/pilot5d
 S=$D/tests/integration/studentDeletion/studentDeletionSeed.json
 T=$D/tests/integration/studentDeletion/studentDeletion.test.mjs
-cp $S /tmp/claude-0/s/393608884329/scratchpad/p5/seed.orig; cp $T /tmp/claude-0/s/393608884329/scratchpad/p5/test.orig
-run(){ echo "== $1"; bash /tmp/claude-0/s/393608884329/scratchpad/deletion/run-suite.sh $D 40 | grep -E "^# (pass|fail)|^not ok"; cp /tmp/claude-0/s/393608884329/scratchpad/p5/seed.orig $S; cp /tmp/claude-0/s/393608884329/scratchpad/p5/test.orig $T; }
+cp $S <scratch>/p5/seed.orig; cp $T <scratch>/p5/test.orig
+run(){ echo "== $1"; bash <scratch>/deletion/run-suite.sh $D 40 | grep -E "^# (pass|fail)|^not ok"; cp <scratch>/p5/seed.orig $S; cp <scratch>/p5/test.orig $T; }
 add(){ node -e 'const fs=require("fs");const [f,p,d]=process.argv.slice(1);const s=JSON.parse(fs.readFileSync(f));s[p]={data:JSON.parse(d)};fs.writeFileSync(f,JSON.stringify(s,null,2)+"\n")' $S "$1" "$2"; }
 run "D0 control: unchanged"
 add 'zzNewNotes/xa1b2c3d4e5f6' '{"studentId":"zz-probe-7731","note":"made up"}'; run "D1 a new top-level collection naming the student"
 add 'parentContactLogs/xb7e957df221c/attachments/xa1b2c3d4e5f6' '{"studentId":"zz-probe-7731"}'; run "D2 a new subcollection under a kept record naming the student"
 add 'districts/tx-desoto/pilots/zzp-pilot-1/notes/xa1b2c3d4e5f6' '{"studentId":"zz-probe-7731"}'; run "D3 a new collection beside the pinned pilot members"
 sed -i "s/const allowed = new Set(\[...Object.keys(KEPT), ...Object.keys(LEFTOVERS)\]);/const allowed = new Set([...Object.keys(KEPT), ...Object.keys(LEFTOVERS), 'districts\/pilots\/notes']);/" $T; add 'districts/tx-desoto/pilots/zzp-pilot-1/notes/xa1b2c3d4e5f6' '{"studentId":"zz-probe-7731"}'; run "D4 control: D3 with that collection allowed in the batch check only (single-student test must still go red)"
-cmp $S /tmp/claude-0/s/393608884329/scratchpad/p5/seed.orig && cmp $T /tmp/claude-0/s/393608884329/scratchpad/p5/test.orig && echo restored
+cmp $S <scratch>/p5/seed.orig && cmp $T <scratch>/p5/test.orig && echo restored
