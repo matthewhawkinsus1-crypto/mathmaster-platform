@@ -315,7 +315,7 @@ export function createAssignmentActions(scope) {
     let committed = false;
     try {
       const {
-        LAB_CHANGED_AFTER_IMPORT, assertFirestoreSafeAssignmentPayload, buildAssignmentV5PreflightModel, certifyHonorsExtensionQuestion,
+        LAB_ANSWER_IN_HONORS_VERSION, assertFirestoreSafeAssignmentPayload, buildAssignmentV5PreflightModel, certifyHonorsExtensionQuestion,
         confirmHonorsCandidateForCreate, creationRecoveryContent, markIncompleteAssignmentDraftPublished, privateLabDefinitionsForPublish, repointLabs,
         separatePrivateLabHalves,
         validateAssignmentQuestions,
@@ -557,7 +557,7 @@ export function createAssignmentActions(scope) {
       // The Honors version is built from the review as it was: one that still
       // carries a lab's answer is refused, never published with it.
       if (honorsVersion && separatePrivateLabHalves(honorsVersion.assignmentV5).assignmentV5 !== honorsVersion.assignmentV5) {
-        throw new Error(LAB_CHANGED_AFTER_IMPORT);
+        throw new Error(LAB_ANSWER_IN_HONORS_VERSION);
       }
       const honorsParsedQuestions = honorsVersion
         ? normalizeAssignmentQuestions(validateAssignmentQuestions(flattenV5Sections(honorsVersion.assignmentV5), { variantMode, allowFixed: variantMode === 'shared' }))

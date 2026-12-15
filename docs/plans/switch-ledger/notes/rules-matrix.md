@@ -100,3 +100,7 @@ Now:
 - **(B)** Two labs that compile to one id with different answers refuse the import, naming both questions.
 - **Wording:** the four refusals a teacher can read are in `src/platform/labs/privateLabDefinitions.js`, each marked `OWNER-WORDING`. One is the lead's exact text, and three are proposed for the owner.
 
+
+**The audit's two lows (2026-12-15).** Box (d), with every switch off, like the rest of decision 74.
+- **(i)** An Honors version that still carries a lab's answer (one typed onto the lab in the review) is refused in its own sentence, `LAB_ANSWER_IN_HONORS_VERSION`, a fifth `OWNER-WORDING` sentence, proposed. Before, it was refused as a lab changed after its import.
+- **(ii)** Labs are compared regardless of key order. Before, the same lab written back with its keys in another order read as an added answer (an edit refused) or as a second lab (an import refused).
