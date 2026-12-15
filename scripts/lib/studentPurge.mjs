@@ -1,0 +1,730 @@
+// THE FRESH START'S STUDENT PURGE: the operator's wrapper around the owner's
+// deletion rule (decision 60), run for a set of students at once.
+//
+// This file defines NO rule of its own. What a student's records are, what is
+// deleted, scrubbed or kept, and in what order, is the rule's: the batch
+// deletion `permanentlyDeleteStudents({ db, auth, actor, studentIds,
+// deleteKeptRecords, dryRun, onStudentDone })` in
+// functions/lib/studentDeletionBatch.js (the rostering lane's; the
+// permanentlyDeleteStudent callable is a thin caller of the same). Its
+// contract, as that lane fixed it on 2026-12-12:
+//   - db and auth are handed in (here: the one opener's); `actor` { uid, email }
+//     is recorded in each student's audit entry;
+//   - dryRun writes nothing and deletes no account: counts per student, totals;
+//   - onStudentDone(studentId, { receipt, counts }) fires only after that
+//     student's audit entry is written and identity records (the roster row
+//     last) are gone, so a student the journal names is finished;
+//   - one student's failure does not stop the others: it comes back on that
+//     student's result, status "failed"; only a failure in the shared phase
+//     stops the batch, every student not done then "failed"; a student already
+//     gone comes back "notFound"; every stage is safe to run again;
+//   - it rejects only on bad input, before anything is written;
+//   - the sign-in accounts are deleted by the rule, not separately;
+//   - kept records (contact logs, family messages, conduct, merges, audit
+//     entries) are kept unless deleteKeptRecords.
+// The batch runs inside the request wrapper's own helper for the NAMED district
+// (runInDistrict), as a scheduled job's pass does; the rule takes no district.
+//
+// What this adds, as the safety audit's rules ask of every operator tool:
+//   PLAN      the students, read from the live roster (grades): all of one
+//             district's, or one class's, or a list of ids. Counts only on the
+//             screen; the named list in student-purge-plan.json (0600, in a new
+//             0700 --out), with its canonical sha256. Then the rule's dry run.
+//   EXECUTE   only with that sha256 typed back, the plan file read back exactly
+//             as written, the roster now still the plan, a managed export named
+//             (recorded verbatim; THIS TOOL CANNOT CHECK GOOGLE'S EXPORT), the
+//             operator named, and, to delete the kept records, one extra typed
+//             confirmation for the whole batch.
+//   RESUME    a journal of each finished student (written to a new file and
+//             renamed over its name); the same command with --resume finishes
+//             what a cut-off run left and never repeats a finished student.
+//   RECEIPT   pending before the first deletion, then done or failed: counts,
+//             the operator, the plan, the managed export as typed. No student.
+
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+
+import { isConnectionProbe } from '../../functions/shared/connectionProbe.js';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { classIdsOfStudent } from '../../functions/shared/rosterMembership.mjs';
+
+export const STUDENT_PURGE_PLAN_FILE = 'student-purge-plan.json';
+export const STUDENT_PURGE_DRY_RUN_FILE = 'student-purge-dry-run.json';
+export const STUDENT_PURGE_JOURNAL_FILE = 'student-purge-journal.json';
+export const STUDENT_PURGE_RECEIPT_FILE = 'student-purge-receipt.json';
+export const STUDENT_PURGE_PLAN_KIND = 'mathmaster-student-purge-plan';
+export const ROSTER_COLLECTION = 'grades';
+export const DISTRICT_RECORDS = 'districts';
+export const MANAGED_EXPORT_NOTE = 'Typed by the operator. This tool cannot check Google\'s managed export: that the export exists and restores was checked by hand (the restore test into a scratch project).';
+/** The owner's decision (2026-12-12): the managed export taken before the fresh-start purge is kept until this day. */
+export const MANAGED_EXPORT_KEPT_UNTIL = '2027-06-30';
+
+/** A refusal before anything was deleted. `reasons` is every reason found. */
+export class StudentPurgeRefused extends Error {
+  constructor(reasons) {
+    super(reasons.join('\n'));
+    this.name = 'StudentPurgeRefused';
+    this.reasons = reasons;
+  }
+}
+
+const canonical = (value) => {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
+  if (value && typeof value === 'object') return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`).join(',')}}`;
+  return JSON.stringify(value);
+};
+export const planSha256 = (plan) => createHash('sha256').update(canonical(plan)).digest('hex');
+
+/** The confirmation that deleting the kept records too needs, for a batch of `count` students. */
+export const keptRecordsConfirmation = (count) => `DELETE KEPT RECORDS OF ${count} STUDENTS`;
+
+const nameOf = (data) => [data.firstName, data.lastName].filter(Boolean).join(' ') || String(data.name ?? '');
+
+/** A document's create time as an exact string, "<seconds>.<nanoseconds, 9 digits>" (P1c: compared, never computed with). */
+export const createTimeOf = (doc) => {
+  const time = doc?.createTime;
+  return time && Number.isInteger(time.seconds) && Number.isInteger(time.nanoseconds) ? `${time.seconds}.${String(time.nanoseconds).padStart(9, '0')}` : null;
+};
+/** A roster row could not be read: what happened, and nothing deleted (the audit's Q1; the raw error is not printed). */
+const rowReadRefused = (what) => new StudentPurgeRefused([`A roster record could not be read, so ${what} cannot be told. Nothing was deleted. Run the same command again; if it fails again, check that the database can be reached.`]);
+
+/**
+ * The students in scope, read from the roster: { students: [{ studentId, name, classId, createTime }] (by id),
+ * leftOut, leftOutForClass }. A roster row of the named district is one whose `district` names it, or, while records
+ * carry no district yet, one with none when `assumeCurrent` (the named district is the program's current one). `classId`
+ * narrows to one class; `studentIds` to a list, every id of which must be on the roster (else refused) unless
+ * `listMayBeShort`: a run of a reviewed plan reads the list's students still on the roster, and the journal says what
+ * became of the rest (KG19).
+ * The audit's Q3: under `assumeCurrent`, a row with no district whose class is stamped ANOTHER district is that
+ * district's student: left out (leftOut.classOfAnotherDistrict). The plan decides it (`checkClasses`: one read of the
+ * classes those rows name) and records the ids it left out; a run hands them back (`excludeIds`) and does not decide again.
+ */
+export const studentsInScope = async ({
+  db, district, assumeCurrent = false, classId = null, studentIds = null, listMayBeShort = false, checkClasses = false, excludeIds = null,
+}) => {
+  const snapshot = await db.collection(ROSTER_COLLECTION).get();
+  const leftOut = { otherDistrict: 0, noDistrict: 0, testConnection: 0, classOfAnotherDistrict: 0 };
+  const leftOutForClass = [];
+  const candidates = [];
+  for (const doc of snapshot.docs) {
+    // The connection check's own document (functions/shared/connectionProbe.js): not a student (the audit's P2).
+    if (isConnectionProbe(ROSTER_COLLECTION, doc.id)) { leftOut.testConnection += 1; continue; }
+    const data = doc.data() ?? {};
+    const stamped = typeof data.district === 'string' && data.district;
+    if (stamped) {
+      if (data.district !== district) { leftOut.otherDistrict += 1; continue; }
+    } else if (!assumeCurrent) { leftOut.noDistrict += 1; continue; }
+    if (classId !== null && data.classId !== classId) continue;
+    candidates.push({ doc, data, stamped });
+  }
+  // Q3: the classes the unstamped candidates name, read once, at the plan.
+  let classDistrict = new Map();
+  if (checkClasses) {
+    const named = [...new Set(candidates.filter((entry) => !entry.stamped).flatMap((entry) => classIdsOfStudent(entry.data)))].sort();
+    const read = await Promise.all(named.map(async (id) => [id, (await db.collection('classes').doc(id).get())]));
+    classDistrict = new Map(read.map(([id, snap]) => [id, snap.exists ? snap.data()?.district : undefined]));
+  }
+  const rows = [];
+  for (const { doc, data, stamped } of candidates) {
+    const anotherClass = !stamped && (excludeIds?.has(doc.id)
+      || (checkClasses && classIdsOfStudent(data).some((id) => typeof classDistrict.get(id) === 'string' && classDistrict.get(id) && classDistrict.get(id) !== district)));
+    if (anotherClass) { leftOut.classOfAnotherDistrict += 1; leftOutForClass.push(doc.id); continue; }
+    rows.push({ studentId: doc.id, name: nameOf(data), classId: String(data.classId ?? ''), createTime: createTimeOf(doc) });
+  }
+  let students = rows;
+  if (studentIds !== null) {
+    const wanted = new Set(studentIds);
+    const found = new Set(rows.map((row) => row.studentId));
+    const missing = [...wanted].filter((id) => !found.has(id));
+    if (missing.length && !listMayBeShort) throw new StudentPurgeRefused([`${missing.length} student id(s) of the list are not on this district's roster. Nothing was planned or deleted. Correct the list (it is not printed here: it names students).`]);
+    students = rows.filter((row) => wanted.has(row.studentId));
+  }
+  students.sort((a, b) => (a.studentId < b.studentId ? -1 : a.studentId > b.studentId ? 1 : 0));
+  return { students, leftOut, leftOutForClass: leftOutForClass.sort() };
+};
+
+/**
+ * The named district, checked (the lead, 2026-12-12): it must be in the program's own list; if its record exists,
+ * the record must say "active". In the owner's order the purge comes BEFORE the record is written, so with no record
+ * this says so ('none') and goes on. Returns 'active' or 'none'; refuses otherwise.
+ */
+export const districtCheck = async ({ db, district }) => {
+  try {
+    resolveDistrictProfile({ districtId: district });
+  } catch {
+    throw new StudentPurgeRefused([`--district ${district} is not a district in the program's own list. Nothing was planned or deleted.`]);
+  }
+  const record = await db.collection(DISTRICT_RECORDS).doc(district).get();
+  if (!record.exists) return 'none';
+  const status = record.data()?.status;
+  if (status !== 'active') throw new StudentPurgeRefused([`The record of ${district} says "${status}", not "active". A district that is ending is deleted by its own purge (scripts/purge-district-data.mjs). Nothing was planned or deleted.`]);
+  return 'active';
+};
+
+/** Counts only, for the screen: never a student's id or name. */
+export const planCounts = (students) => ({ students: students.length, classes: new Set(students.map((row) => row.classId)).size });
+
+const writeNew = (file, text) => fs.writeFileSync(file, text, { flag: 'wx', mode: 0o600 });
+/** Written to a new file, then renamed over its name: a link planted at the name is replaced, never followed. */
+const replace = (file, text) => {
+  const next = `${file}.next`;
+  fs.rmSync(next, { force: true });
+  fs.writeFileSync(next, text, { flag: 'wx', mode: 0o600 });
+  fs.renameSync(next, file);
+};
+const directoryIsNew = (dir) => !fs.existsSync(dir) || fs.readdirSync(dir).length === 0;
+/** Counts nested one level (`{ group: { name: n } }`) added into `into`. */
+const addCounts = (into, counts) => {
+  for (const [group, byName] of Object.entries(counts ?? {})) {
+    if (!byName || typeof byName !== 'object') continue;
+    into[group] ??= {};
+    for (const [name, count] of Object.entries(byName)) into[group][name] = (into[group][name] ?? 0) + (Number(count) || 0);
+  }
+  return into;
+};
+/** How many top-level documents each top-level collection holds now (count queries: one read per 1000 counted). */
+export const topLevelCounts = async (db) => {
+  const counts = {};
+  for (const collection of await db.listCollections()) {
+    // eslint-disable-next-line no-await-in-loop
+    counts[collection.id] = (await collection.count().get()).data().count;
+  }
+  return counts;
+};
+/** The top-level collection a byCollection name falls under (the deletion names a subcollection by its path). */
+const topOf = (name) => String(name).split('/')[0];
+/**
+ * From the rule's own dry run (its byCollection), which top-level collections this plan writes: `deletedFrom` (a
+ * document deleted there or below), `rewrittenOnly` (only rewritten: the documents stay, entries naming the students go).
+ * Every other collection the plan never writes. Not a list kept by hand: the deletion says it, for these students.
+ */
+export const collectionsThePlanWrites = (byCollection) => {
+  const touched = (group) => new Set(Object.entries(byCollection?.[group] ?? {}).filter(([, count]) => count).map(([name]) => topOf(name)));
+  const deletedFrom = touched('deleted');
+  const rewrittenOnly = new Set([...touched('rewritten')].filter((collection) => !deletedFrom.has(collection)));
+  return { deletedFrom, rewrittenOnly };
+};
+/**
+ * A cheap fingerprint of a collection's top-level documents: how many, and the sha256 of each id with its last update
+ * time (sorted). One read per document; it reads no field. Information only: teachers keep working.
+ */
+export const collectionFingerprint = async (db, collection) => {
+  const snapshot = await db.collection(collection).select().get();
+  const hash = createHash('sha256');
+  snapshot.docs.map((doc) => `${doc.id}@${doc.updateTime?.toMillis?.() ?? ''}`).sort().forEach((line) => hash.update(`${line}\n`));
+  return { count: snapshot.size, sha256: hash.digest('hex') };
+};
+/** byCollection's two groups, every count a whole number (the batch's shape, { deleted, rewritten } by collection). */
+const emptyByCollection = () => ({ deleted: {}, rewritten: {} });
+const nothingIn = (byCollection) => ['deleted', 'rewritten'].every((group) => Object.values(byCollection?.[group] ?? {}).every((count) => !count));
+/**
+ * KG23: the other plans of the same purge, run since this plan was made: each a directory beside `outDir` (the same
+ * output folder) holding a receipt of this project and district, of another plan, whose run began at or after this
+ * plan's `plannedAt`, and whose dry-run file is the one its run recorded (fix C). Their planned deletions, by exact
+ * collection, explain losses this plan's counts did not foresee. Gives [{ planSha256, status, deleted }], by name.
+ */
+const otherPlansRunSince = ({ outDir, plan, project, district, plannedAt }) => {
+  if (typeof plannedAt !== 'string') return [];
+  // This plan's own directory is skipped by its plan sha256 below.
+  const folder = path.dirname(path.resolve(outDir));
+  let entries;
+  try {
+    entries = fs.readdirSync(folder, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => path.join(folder, entry.name)).sort();
+  } catch {
+    return [];
+  }
+  const others = [];
+  for (const dir of entries) {
+    try {
+      const receipt = JSON.parse(fs.readFileSync(path.join(dir, STUDENT_PURGE_RECEIPT_FILE), 'utf8'));
+      if (receipt?.kind !== 'mathmaster-student-purge-receipt' || receipt.project !== project || receipt.district !== district) continue;
+      if (receipt.planSha256 === plan || typeof receipt.startedAt !== 'string' || receipt.startedAt < plannedAt) continue;
+      if (!receipt.dryRunSha256 || receipt.dryRunSha256 !== dryRunFileSha256(dir)) continue;
+      const theirs = JSON.parse(fs.readFileSync(path.join(dir, STUDENT_PURGE_DRY_RUN_FILE), 'utf8'));
+      if (theirs?.planSha256 !== receipt.planSha256) continue;
+      // X2: its reviewed plan must be there too, exactly as written for that sha256 (a dry-run file and a receipt alone
+      // are not enough). reviewedPlan refuses anything else.
+      const theirPlan = reviewedPlan(dir, receipt.planSha256);
+      if (theirPlan.project !== project || theirPlan.district !== district) continue;
+      // X1: each plan once, however many copies of its folder there are.
+      if (others.some((other) => other.planSha256 === receipt.planSha256)) continue;
+      // X3: a plan whose run finished ("done") deleted what it planned. Any other (failed, incomplete, pending: it may
+      // have deleted nothing) counts only what its receipt says it actually deleted, a lower bound.
+      const done = receipt.status === 'done';
+      others.push({
+        planSha256: receipt.planSha256, status: String(receipt.status ?? 'unknown'), counted: done ? 'planned' : 'actual',
+        deleted: done ? (theirs.byCollection?.deleted ?? {}) : (receipt.actual?.deleted ?? {}),
+      });
+    } catch {
+      // Not a purge's directory, or not readable: not counted.
+    }
+  }
+  return others;
+};
+/** The plan's dry-run file, read back if it is this plan's; else null. */
+/** The sha256 of the plan's dry-run file as it is on disk, or null (the audit's fourth pass, C). */
+const dryRunFileSha256 = (outDir) => {
+  try {
+    return createHash('sha256').update(fs.readFileSync(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE))).digest('hex');
+  } catch {
+    return null;
+  }
+};
+const readDryRun = (outDir, plan) => {
+  try {
+    const dry = JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), 'utf8'));
+    return dry?.planSha256 === plan && dry.byStudent && typeof dry.byStudent === 'object' ? dry : null;
+  } catch {
+    return null;
+  }
+};
+
+/** The plan's text read back, exactly as written, with its own sha256 that --plan must equal. Else refused. */
+export const reviewedPlan = (outDir, plan) => {
+  const file = path.join(outDir, STUDENT_PURGE_PLAN_FILE);
+  let text = null;
+  let parsed = null;
+  try {
+    text = fs.readFileSync(file, 'utf8');
+    parsed = JSON.parse(text);
+  } catch {
+    parsed = null;
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new StudentPurgeRefused([`The reviewed plan (${STUDENT_PURGE_PLAN_FILE}) is not in ${outDir}, or cannot be read. --plan is used only beside the plan it was printed for. Nothing was deleted.`]);
+  }
+  if (text !== `${JSON.stringify(parsed, null, 2)}\n`) {
+    throw new StudentPurgeRefused([`The text of ${STUDENT_PURGE_PLAN_FILE} is not exactly as it was written (a key written twice, or anything else changed in it). Nothing was deleted.`]);
+  }
+  const { planSha256: written, ...reviewed } = parsed;
+  const sha = planSha256(reviewed);
+  if (sha !== written || sha !== plan) {
+    throw new StudentPurgeRefused([`The plan in ${STUDENT_PURGE_PLAN_FILE} is not the plan --plan was printed for: it was edited, reordered or cut after it was written. Nothing was deleted.`]);
+  }
+  return reviewed;
+};
+
+/**
+ * The purge, planned (execute false) or carried out. Returns { outcome, counts, ... } and throws
+ * StudentPurgeRefused, having deleted nothing, on any refusal.
+ *
+ * `permanentlyDeleteStudents` is the rule's batch function; `runInDistrict(district, work)` runs work inside the
+ * request wrapper's helper for that district; `actor` { uid, email } goes into each audit entry. All handed in.
+ */
+export const runStudentPurge = async ({
+  db, auth, permanentlyDeleteStudents, runInDistrict, actor, project, district, assumeCurrent = false, classId = null, studentIds = null,
+  outDir, execute = false, plan = null, operator = '', managedExport = '', deleteKeptRecords = false,
+  keptRecordsTyped = '', resume = false, tool = {}, now = () => new Date(), checkoutVouchedBy = null, dryRunSha256Typed = null,
+}) => {
+  if (typeof permanentlyDeleteStudents !== 'function') throw new StudentPurgeRefused(['The rule\'s batch deletion (permanentlyDeleteStudents) is not in this checkout. Nothing was planned or deleted.']);
+  if (typeof runInDistrict !== 'function') throw new StudentPurgeRefused(['No district helper was handed in. Nothing was planned or deleted.']);
+  if (!actor?.uid || !actor?.email) throw new StudentPurgeRefused(['No actor { uid, email } for the audit entries. Nothing was planned or deleted.']);
+  if (!outDir) throw new StudentPurgeRefused(['--out <new-directory> is needed: the plan, and later the journal and the receipt, are written there.']);
+  const districtRecord = await districtCheck({ db, district });
+  const scope = { classId, studentIdsFromFile: studentIds !== null };
+  // The plan's scope goes to the rule too, so the rule can refuse a student whose roster row is there but outside it
+  // (the audit's P1b, its second line; a rule without the check ignores it, and this tool's own check is the first),
+  // or whose row is not the one planned (P1c: each planned row's create time).
+  const scopeFor = (students) => ({
+    district, noDistrictIsThisDistrict: Boolean(assumeCurrent), classId,
+    rowCreateTimes: Object.fromEntries(students.filter((row) => row.createTime).map((row) => [row.studentId, row.createTime])),
+  });
+  const deleteStudents = (ids, expectedScope, options) => runInDistrict(district, () => permanentlyDeleteStudents({ db, auth, actor, studentIds: ids, deleteKeptRecords: Boolean(deleteKeptRecords), expectedScope, ...options }));
+
+  if (!execute) {
+    // ---- THE PLAN: the named list in a new directory, then the rule's dry run over the same students. ----
+    if (!directoryIsNew(outDir)) throw new StudentPurgeRefused([`--out ${outDir} is not empty: give a new directory for the plan.`]);
+    // A plan reads them all, or refuses; it decides the classes question (Q3) once, and records it.
+    const current = await studentsInScope({ db, district, assumeCurrent, classId, studentIds, checkClasses: true });
+    // A plan of nobody deletes nothing and the rule takes no empty list: refused, plainly (the audit's fourth pass, A).
+    if (!current.students.length) throw new StudentPurgeRefused(['No student is in this scope now: there is nothing to plan. Nothing was planned or deleted.']);
+    const madeTheDirectory = !fs.existsSync(outDir);
+    // A run whose checkout another project's deployment vouches for (a restored copy has no functions) says so in its
+    // plan, under the sha256 typed back: the run must name the same project, and the receipt records it.
+    const planned = { kind: STUDENT_PURGE_PLAN_KIND, project, district, scope, deleteKeptRecords: Boolean(deleteKeptRecords), checkoutVouchedBy: checkoutVouchedBy || null, students: current.students, leftOutForClass: current.leftOutForClass };
+    const sha = planSha256(planned);
+    fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
+    writeNew(path.join(outDir, STUDENT_PURGE_PLAN_FILE), `${JSON.stringify({ ...planned, planSha256: sha }, null, 2)}\n`);
+    let dryRun;
+    try {
+      dryRun = await deleteStudents(current.students.map((row) => row.studentId), scopeFor(current.students), { dryRun: true });
+    } catch (error) {
+      // A plan whose dry run fails is no plan: --out is left as it was found, so the same command can run again (P2).
+      if (madeTheDirectory) fs.rmSync(outDir, { recursive: true, force: true });
+      else fs.rmSync(path.join(outDir, STUDENT_PURGE_PLAN_FILE), { force: true });
+      throw error;
+    }
+    const totals = dryRun?.totals ?? {};
+    // Each student's own dry-run counts, by collection (the dry run's names), kept beside the plan: the receipt adds them
+    // up for the students finished, so a finished purge's receipt equals the plan's dry run, literally (the break
+    // rehearsal's KG5).
+    const byStudent = Object.fromEntries((dryRun?.results ?? []).map((entry) => [entry.studentId, {
+      wouldDelete: entry.counts?.wouldDelete ?? {}, wouldRewrite: entry.counts?.wouldRewrite ?? {}, kept: entry.keptRecords ?? {},
+    }]));
+    // The batch's own byCollection (each document once, deleted and rewritten by collection): what --verify and the
+    // receipt compare with. And every top-level collection's size now, for --verify's teachers' content line.
+    const collectionsAtPlan = await topLevelCounts(db);
+    // The collections the plan never writes (from the dry run's own byCollection), each fingerprinted, for --verify to
+    // say "unchanged" or "changed since the plan" (information, the lead's KG21 addition).
+    const { deletedFrom, rewrittenOnly } = collectionsThePlanWrites(dryRun?.byCollection);
+    const fingerprintsAtPlan = {};
+    for (const collection of Object.keys(collectionsAtPlan).sort()) {
+      // eslint-disable-next-line no-await-in-loop
+      if (!deletedFrom.has(collection) && !rewrittenOnly.has(collection)) fingerprintsAtPlan[collection] = await collectionFingerprint(db, collection);
+    }
+    writeNew(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), `${JSON.stringify({ planSha256: sha, totals, byCollection: dryRun?.byCollection ?? null, byStudent, collectionsAtPlan, fingerprintsAtPlan, plannedAt: now().toISOString() }, null, 2)}\n`);
+    // The dry-run file's own sha256, printed beside the plan's: an anchor outside the folder (the lead's follow-up 2).
+    return { outcome: 'planned', planSha256: sha, dryRunSha256: dryRunFileSha256(outDir), counts: planCounts(current.students), leftOut: current.leftOut, districtRecord, dryRun: totals, checkoutVouchedBy: planned.checkoutVouchedBy };
+  }
+
+  // ---- THE EXECUTION: everything checked before the first deletion. ----
+  const reasons = [];
+  if (!plan) reasons.push('--execute needs --plan <sha256>, the plan\'s, typed back.');
+  if (!operator) reasons.push('--execute needs --operator "<your full name>": the receipt says by whom.');
+  if (!String(managedExport).trim()) reasons.push('--execute needs --managed-export <operation name or gs:// path>: the managed export taken before this purge. It is recorded as typed; this tool cannot check it.');
+  if (reasons.length) throw new StudentPurgeRefused(reasons);
+  const reviewed = reviewedPlan(outDir, plan);
+  // The dry-run file must be the one the plan printed, when the operator types its sha256 back: a file edited between the
+  // plan and the run is refused (the lead's follow-up 2).
+  if (dryRunSha256Typed !== null && dryRunSha256Typed !== dryRunFileSha256(outDir)) {
+    throw new StudentPurgeRefused([`${STUDENT_PURGE_DRY_RUN_FILE} is not the file the plan printed (its sha256 is not the --dry-run-sha256 typed): it was changed after the plan. Make a new plan. Nothing was deleted.`]);
+  }
+  if (reviewed.project !== project || reviewed.district !== district) {
+    throw new StudentPurgeRefused([`The plan is for project ${reviewed.project}, district ${reviewed.district}; this run is for ${project}, ${district}. Nothing was deleted.`]);
+  }
+  if (canonical(reviewed.scope) !== canonical(scope)) throw new StudentPurgeRefused(['The plan was made for another scope (--class, --students-file). Run this with the plan\'s own. Nothing was deleted.']);
+  if ((reviewed.checkoutVouchedBy ?? null) !== (checkoutVouchedBy || null)) {
+    throw new StudentPurgeRefused([`--checkout-vouched-by is not as the plan was made (the plan: ${reviewed.checkoutVouchedBy ?? 'none'}). Make a new plan for the run to be carried out. Nothing was deleted.`]);
+  }
+  if (Boolean(reviewed.deleteKeptRecords) !== Boolean(deleteKeptRecords)) {
+    throw new StudentPurgeRefused(['--delete-kept-records is not as the plan was made. Make a new plan with the choice to be carried out. Nothing was deleted.']);
+  }
+  const plannedIds = reviewed.students.map((row) => row.studentId);
+  if (studentIds !== null && canonical([...new Set(studentIds)].sort()) !== canonical([...plannedIds].sort())) {
+    throw new StudentPurgeRefused(['--students-file is not the list the plan was made from. Run this with the plan\'s own list. Nothing was deleted.']);
+  }
+  if (deleteKeptRecords && keptRecordsTyped !== keptRecordsConfirmation(plannedIds.length)) {
+    throw new StudentPurgeRefused([`Deleting the kept records too needs --kept-records-confirmation "${keptRecordsConfirmation(plannedIds.length)}", typed exactly. Nothing was deleted.`]);
+  }
+  // A run reads the listed students still on the roster: those a stopped run finished are gone from it, and the journal,
+  // read below, decides what that means (the break rehearsal's KG19). The plan's own decision on classes (Q3) holds.
+  const current = await studentsInScope({ db, district, assumeCurrent, classId, studentIds, listMayBeShort: true, excludeIds: new Set(reviewed.leftOutForClass ?? []) });
+  const plannedScope = scopeFor(reviewed.students);
+
+  const journalFile = path.join(outDir, STUDENT_PURGE_JOURNAL_FILE);
+  const receiptFile = path.join(outDir, STUDENT_PURGE_RECEIPT_FILE);
+  let journal = null;
+  if (fs.existsSync(journalFile)) journal = JSON.parse(fs.readFileSync(journalFile, 'utf8'));
+  if (journal && journal.planSha256 !== plan) throw new StudentPurgeRefused(['The journal there is of another plan. Nothing was deleted.']);
+  const finished = new Set(Object.keys(journal?.finished ?? {}));
+  // Journal first, then the roster (KG19, P1b). The roster NOW must be the plan, less the students the journal calls
+  // finished: anyone added is refused, always. A planned student not finished and not in the plan's scope now is one of
+  // two, told apart by their roster row ALONE (grades/<id>, read directly, whatever its district or class):
+  //   no row at all     the rule finished them after the journal's last write (it deletes the row last: the audit's
+  //                     P1), or someone else deleted them. Refused on a first run (make a new plan); on --resume sent
+  //                     to the rule, which answers notFound, recorded as finished.
+  //   a row out of scope  moved since the plan (another district, another class): refused, always, nothing deleted
+  //                     (the audit's P1b: the rule deletes by id, so sending them would delete a student this plan
+  //                     no longer covers).
+  const nowIds = current.students.map((row) => row.studentId);
+  const expected = plannedIds.filter((id) => !finished.has(id));
+  const added = nowIds.filter((id) => !expected.includes(id)).length;
+  const outOfScope = expected.filter((id) => !nowIds.includes(id));
+  let rowThere;
+  try {
+    rowThere = await Promise.all(outOfScope.map(async (id) => (await db.collection(ROSTER_COLLECTION).doc(id).get()).exists));
+  } catch {
+    throw rowReadRefused('whether a planned student moved or was finished');
+  }
+  const moved = rowThere.filter(Boolean).length;
+  const gone = outOfScope.length - moved;
+  if (moved) {
+    throw new StudentPurgeRefused([`${moved} planned student(s) moved since the plan: their roster record is there, outside this plan's scope (another district or class). Make a new plan and review it. Nothing was deleted.`]);
+  }
+  // P1c, a returning student: a planned student's row in scope now, but not the row the plan read (deleted and made
+  // again with the same id, since the plan or since the journal's last write). Sending them would delete the new
+  // student. Refused, always.
+  const plannedCreateTime = new Map(reviewed.students.map((row) => [row.studentId, row.createTime ?? null]));
+  const recreated = current.students.filter((row) => expected.includes(row.studentId) && row.createTime !== plannedCreateTime.get(row.studentId)).length;
+  if (recreated) {
+    throw new StudentPurgeRefused([`${recreated} planned student(s) re-created since the plan: their roster record is not the one the plan read (deleted and made again with the same id). Make a new plan and review it. Nothing was deleted.`]);
+  }
+  if (journal) {
+    if (!resume) {
+      const unfinished = expected.length - gone;
+      // A student the journal does not name whose roster row is gone was finished by the rule after the journal's last
+      // write: counted apart, not as unfinished (the break rehearsal's KG18).
+      const goneNote = gone ? `; ${gone} more no longer on the roster, which the rule will answer as already gone and the receipt will record as finished` : '';
+      // As the runbook says it (the break rehearsal's KG1): again, WITH --resume; only the unfinished are sent.
+      throw new StudentPurgeRefused([`${outDir} holds the journal of a purge that did not finish. Run the same command again WITH --resume: it sends only the students not finished (${unfinished} of ${plannedIds.length}${goneNote}), never a finished one. Nothing was deleted.`]);
+    }
+  } else if (resume) {
+    throw new StudentPurgeRefused(['--resume needs the journal of a purge that did not finish; there is none here.']);
+  } else if (fs.existsSync(receiptFile)) {
+    throw new StudentPurgeRefused([`${outDir} already holds a receipt: this plan was carried out. Nothing was deleted.`]);
+  }
+  if (added || (gone && !resume)) {
+    throw new StudentPurgeRefused([`The roster is not the plan now (${added} student(s) not in the plan, ${gone} planned student(s) no longer on it). Make a new plan and review it. Nothing was deleted.`]);
+  }
+
+  const base = {
+    kind: 'mathmaster-student-purge-receipt', project, district, planSha256: plan, operator, deleteKeptRecords: Boolean(deleteKeptRecords),
+    checkoutVouchedBy: checkoutVouchedBy || null,
+    managedExport: { asTyped: String(managedExport), keptUntil: MANAGED_EXPORT_KEPT_UNTIL, note: MANAGED_EXPORT_NOTE }, tool, planned: plannedIds.length,
+    // The plan's dry-run file is not under the plan's sha256: the run records its sha256 here, and --verify refuses a
+    // dry-run file that is not the one the run saw (the audit's fourth pass, C).
+    dryRunSha256: dryRunFileSha256(outDir),
+  };
+  // Each run is recorded as begun before the rule is called, and closed when it answers: a run left open in the journal
+  // was cut off (killed), and the receipt says so (KG21).
+  const thisRun = { startedAt: now().toISOString() };
+  // Nothing left to send (every planned student finished; a run killed after its last student, at the journal's closing
+  // write or after the receipt): the rule is not called (it takes no empty list), no run is recorded, and this run only
+  // finishes the receipt and removes the journal (the audit's fourth pass, A).
+  const nothingLeft = expected.length === 0;
+  if (!journal) {
+    journal = { planSha256: plan, startedAt: thisRun.startedAt, finished: {}, runs: nothingLeft ? [] : [thisRun] };
+    replace(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
+    writeNew(receiptFile, `${JSON.stringify({ ...base, status: 'pending', startedAt: journal.startedAt }, null, 2)}\n`);
+  } else {
+    journal.runs = [...(journal.runs ?? []), ...(nothingLeft ? [] : [thisRun])];
+    replace(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
+  }
+  const onStudentDone = (studentId, { receipt } = {}) => {
+    journal.finished[studentId] = { receipt, finishedAt: now().toISOString() };
+    replace(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
+  };
+  let answer;
+  try {
+    answer = nothingLeft
+      ? { results: [], totals: {}, byCollection: emptyByCollection() }
+      : await deleteStudents(expected, plannedScope, { dryRun: false, onStudentDone });
+  } catch (error) {
+    // The rule rejects bad input before it writes, but a throw can also come after writes (a dropped connection): the
+    // run ended without answering, so it counts as cut off (interrupted), its writes uncounted.
+    Object.assign(thisRun, { endedAt: now().toISOString(), threw: true });
+    replace(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
+    replace(receiptFile, `${JSON.stringify({ ...base, status: 'failed', startedAt: journal.startedAt, finishedAt: now().toISOString(), finishedStudents: Object.keys(journal.finished).length, failure: String(error?.message ?? error).slice(0, 300) }, null, 2)}\n`);
+    throw error;
+  }
+  // A student already gone (deleted some other way meanwhile) is recorded so a resume does not send it again.
+  const results = Array.isArray(answer?.results) ? answer.results : [];
+  // A student the rule finished is finished, even if writing the journal for it failed (the rule keeps that error
+  // on the result, onStudentDoneError): recorded from the rule's own answer, and counted.
+  const journalNotWritten = results.filter((entry) => entry?.status === 'done' && entry.onStudentDoneError).length;
+  for (const result of results.filter((entry) => entry?.status === 'done' && !journal.finished[entry.studentId])) {
+    journal.finished[result.studentId] = { receipt: result.receipt ?? null, finishedAt: now().toISOString(), fromTheRulesAnswer: true };
+  }
+  for (const result of results.filter((entry) => entry?.status === 'notFound')) {
+    journal.finished[result.studentId] = { receipt: null, notFound: true, finishedAt: now().toISOString() };
+  }
+  // Who the rule refused as out of the plan's scope, and why: named here, in the private journal only (the audit's Q6).
+  journal.outOfScope = { ...(journal.outOfScope ?? {}) };
+  for (const result of results.filter((entry) => entry?.status === 'outOfScope')) journal.outOfScope[result.studentId] = String(result.reason ?? 'unknown');
+  // Every run's own counts are kept, so the receipt adds up a stopped run and its --resume (KG5): the rule's labels, and
+  // the batch's byCollection, what it actually deleted and rewrote, each document once in that run (KG21).
+  if (!nothingLeft) Object.assign(thisRun, { finishedAt: now().toISOString(), totals: answer?.totals ?? {}, byCollection: answer?.byCollection ?? null });
+  replace(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
+  // A student the rule refused as out of the plan's scope (its second line, P1b) is not finished: counted as failed,
+  // by its reason. This tool's own check refuses such a run first, so it means the roster changed during the run.
+  const failed = results.filter((entry) => entry?.status === 'failed' || entry?.status === 'outOfScope');
+  const totals = journal.runs.reduce((sum, run) => addCounts(sum, run.totals), {});
+  const dry = readDryRun(outDir, plan);
+  const asPlanned = dry
+    ? Object.keys(journal.finished).filter((id) => !journal.finished[id].notFound).reduce((sum, id) => addCounts(sum, dry.byStudent[id]), { wouldDelete: {}, wouldRewrite: {}, kept: {} })
+    : null;
+  // Why each failed, by code only (a message may name a student).
+  const failures = {};
+  failed.forEach((entry) => {
+    const code = entry.status === 'outOfScope' ? `out of scope (${String(entry.reason ?? 'unknown')})` : String(entry.error?.code ?? 'unknown');
+    failures[code] = (failures[code] ?? 0) + 1;
+  });
+  const done = Object.keys(journal.finished).length;
+  const outcome = done === plannedIds.length ? 'done' : 'incomplete';
+  // What was actually deleted and rewritten, by collection, added up over every run that answered (KG21). Honest, not
+  // made equal: a run that ended without answering (killed: left open in the journal; or thrown) counted nothing it
+  // did, and a shared record rewritten in two runs is counted in each. Whether the purge is complete is --verify's to
+  // say, from the database.
+  const reached = journal.runs;
+  const interrupted = reached.some((run) => !run.finishedAt);
+  const resumed = Math.max(0, reached.length - 1);
+  const actual = reached.reduce((sum, run) => addCounts(sum, run.byCollection), emptyByCollection());
+  // In one go, every student finished and none failed: the run's byCollection must be the plan's dry run's, collection
+  // by collection (information; a "no" is a FAIL).
+  const planned = dry?.byCollection ?? null;
+  let actualEqualsPlanned = null;
+  if (reached.length === 1 && !interrupted && outcome === 'done' && !failed.length && planned) {
+    actualEqualsPlanned = {};
+    for (const group of ['deleted', 'rewritten']) {
+      for (const collection of new Set([...Object.keys(actual[group] ?? {}), ...Object.keys(planned[group] ?? {})])) {
+        actualEqualsPlanned[`${group} ${collection}`] = (actual[group]?.[collection] ?? 0) === (planned[group]?.[collection] ?? 0);
+      }
+    }
+  }
+  const notes = [
+    ...(interrupted ? ['a run was cut off: the counts below are at least what was deleted'] : []),
+    ...(resumed ? ['shared records may be counted once per run'] : []),
+  ];
+  replace(receiptFile, `${JSON.stringify({
+    ...base, status: outcome, startedAt: journal.startedAt, finishedAt: now().toISOString(), finishedStudents: done,
+    notFound: Object.values(journal.finished).filter((entry) => entry.notFound).length, failedStudents: failed.length, failures, journalNotWritten,
+    runs: journal.runs.length,
+    interrupted, resumed, notes,
+    // What the batch says it actually deleted and rewrote, by collection, added up over every run (see notes).
+    actual,
+    actualEqualsPlanned,
+    // What the rule counted, in its own labels, added up over every run.
+    totals,
+    // The plan's dry run, in its names (by collection), for the students finished: equal to the dry run's totals once
+    // every student is finished. The dry run's counts, not a second count of the database.
+    asPlanned,
+    asPlannedNote: 'The dry run\'s own counts (student-purge-dry-run.json) for the students finished, added up: equal to its totals once every planned student is finished.',
+  }, null, 2)}\n`);
+  if (outcome === 'done') fs.rmSync(journalFile, { force: true });
+  const notFound = Object.values(journal.finished).filter((entry) => entry.notFound).length;
+  return { outcome, dryRunSha256: base.dryRunSha256, finishedStudents: done, planned: plannedIds.length, failedStudents: failed.length, failures, totals, asPlanned, deletedByTheRule: done - notFound, actual, interrupted, resumed, notes, actualEqualsPlanned };
+};
+
+export const VERIFY = Object.freeze({ PASS: 'PASS', FAIL: 'FAIL' });
+
+/**
+ * --verify <plan>: READS ONLY, writes nothing (the lead's KG21 design). Whether the plan's purge is complete, judged
+ * from the database, not from arithmetic. Four lines, each PASS or FAIL, with why (counts, never a student):
+ *   1. every planned student is finished in the journal, or has no roster row;
+ *   2. a fresh look at the plan's scope finds no student, and the rule's dry run over the planned ids would delete and
+ *      rewrite nothing;
+ *   3. no document names a planned id (the deletion's own search, functions/lib/studentTraces.js findStudentTraces;
+ *      the kept records searched too when the plan deletes them);
+ *   4. the teachers' content: no top-level collection the plan's dry run deletes nothing from has fewer documents than
+ *      when the plan was made.
+ * `findStudentTraces` is handed in, as the rule is. Gives { lines: [{ number, check, status, why }], pass }.
+ */
+export const verifyStudentPurge = async ({
+  db, auth, permanentlyDeleteStudents, findStudentTraces, runInDistrict, actor, project, district, assumeCurrent = false,
+  classId = null, studentIds = null, outDir, plan,
+}) => {
+  if (typeof permanentlyDeleteStudents !== 'function') throw new StudentPurgeRefused(['The rule\'s batch deletion (permanentlyDeleteStudents) is not in this checkout. Nothing was read.']);
+  if (typeof findStudentTraces !== 'function') throw new StudentPurgeRefused(['The deletion\'s search (findStudentTraces, functions/lib/studentTraces.js) is not in this checkout. Nothing was read.']);
+  if (typeof runInDistrict !== 'function') throw new StudentPurgeRefused(['No district helper was handed in. Nothing was read.']);
+  if (!plan) throw new StudentPurgeRefused(['--verify needs --plan <sha256>, the plan\'s, typed back.']);
+  const reviewed = reviewedPlan(outDir, plan);
+  if (reviewed.project !== project || reviewed.district !== district) {
+    throw new StudentPurgeRefused([`The plan is for project ${reviewed.project}, district ${reviewed.district}; this check is for ${project}, ${district}. Nothing was read.`]);
+  }
+  const scope = { classId, studentIdsFromFile: studentIds !== null };
+  if (canonical(reviewed.scope) !== canonical(scope)) throw new StudentPurgeRefused(['The plan was made for another scope (--class, --students-file). Check it with the plan\'s own. Nothing was read.']);
+  const plannedIds = reviewed.students.map((row) => row.studentId);
+  if (studentIds !== null && canonical([...new Set(studentIds)].sort()) !== canonical([...plannedIds].sort())) {
+    throw new StudentPurgeRefused(['--students-file is not the list the plan was made from. Check it with the plan\'s own list. Nothing was read.']);
+  }
+  const journalFile = path.join(outDir, STUDENT_PURGE_JOURNAL_FILE);
+  const journal = fs.existsSync(journalFile) ? JSON.parse(fs.readFileSync(journalFile, 'utf8')) : null;
+  if (journal && journal.planSha256 !== plan) throw new StudentPurgeRefused(['The journal there is of another plan. Nothing was read.']);
+  // The dry-run file must be the one the run recorded (C): it is what lines 4's counts are judged against.
+  const receiptFile = path.join(outDir, STUDENT_PURGE_RECEIPT_FILE);
+  const receipt = fs.existsSync(receiptFile) ? JSON.parse(fs.readFileSync(receiptFile, 'utf8')) : null;
+  const recordedDryRun = receipt?.planSha256 === plan ? (receipt.dryRunSha256 ?? null) : null;
+  if (recordedDryRun && recordedDryRun !== dryRunFileSha256(outDir)) {
+    throw new StudentPurgeRefused([`${STUDENT_PURGE_DRY_RUN_FILE} is not the file the run recorded (its sha256 differs from the receipt's): it was changed after the run. Nothing was read.`]);
+  }
+  const dry = readDryRun(outDir, plan);
+  const lines = [];
+  const say = (number, check, pass, why) => lines.push({ number, check, status: pass ? VERIFY.PASS : VERIFY.FAIL, why });
+
+  // 1. Finished, or gone from the roster.
+  const finished = new Set(Object.keys(journal?.finished ?? {}));
+  let rowThere;
+  try {
+    rowThere = await Promise.all(plannedIds.filter((id) => !finished.has(id)).map(async (id) => (await db.collection(ROSTER_COLLECTION).doc(id).get()).exists));
+  } catch {
+    throw rowReadRefused('whether every planned student is finished');
+  }
+  const left = rowThere.filter(Boolean).length;
+  say(1, 'every planned student finished', left === 0, left === 0
+    ? `${plannedIds.length} of ${plannedIds.length}: each finished in the journal or with no roster record${journal ? '' : ' (no journal: the purge finished, or never ran)'}`
+    : `${left} of ${plannedIds.length} planned student(s) still have a roster record and are not finished in the journal`);
+
+  // 2. The scope now, and the rule's own dry run over the planned ids.
+  const now = await studentsInScope({ db, district, assumeCurrent, classId, studentIds, listMayBeShort: true, excludeIds: new Set(reviewed.leftOutForClass ?? []) });
+  const expectedScope = {
+    district, noDistrictIsThisDistrict: Boolean(assumeCurrent), classId,
+    rowCreateTimes: Object.fromEntries(reviewed.students.filter((row) => row.createTime).map((row) => [row.studentId, row.createTime])),
+  };
+  const dryNow = await runInDistrict(district, () => permanentlyDeleteStudents({
+    db, auth, actor, studentIds: plannedIds, deleteKeptRecords: Boolean(reviewed.deleteKeptRecords), expectedScope, dryRun: true,
+  }));
+  const wouldTouch = ['deleted', 'rewritten'].flatMap((group) => Object.entries(dryNow?.byCollection?.[group] ?? {})
+    .filter(([, count]) => count).map(([collection, count]) => `${group === 'deleted' ? 'delete' : 'rewrite'} ${count} in ${collection}`));
+  const noByCollection = !dryNow?.byCollection;
+  say(2, 'nothing left to delete', now.students.length === 0 && !noByCollection && nothingIn(dryNow.byCollection), [
+    `the plan's scope now holds ${now.students.length} student(s)`,
+    noByCollection ? 'the rule\'s dry run gave no byCollection (this checkout\'s rule is older than the check)' : (wouldTouch.length ? `the rule's dry run would ${wouldTouch.join(', ')}` : 'the rule\'s dry run would delete and rewrite nothing'),
+  ].join('; '));
+
+  // 3. Nothing names a planned student.
+  try {
+    const found = await findStudentTraces({ db, traces: plannedIds, includeKept: Boolean(reviewed.deleteKeptRecords) });
+    const named = Object.entries(found?.byCollection ?? {}).filter(([, count]) => count);
+    const total = named.reduce((sum, [, count]) => sum + count, 0);
+    say(3, 'no record names a planned student', total === 0, total === 0
+      ? `${found?.read ?? 'every'} document(s) read; none names a planned student${reviewed.deleteKeptRecords ? '' : ' (the kept records are kept, as the plan says, and not searched)'}`
+      : `${total} document(s) still name a planned student: ${named.map(([collection, count]) => `${collection} (${count})`).join(', ')}`);
+  } catch (error) {
+    say(3, 'no record names a planned student', false, `the search could not be run: ${String(error?.message ?? error).slice(0, 200)}`);
+  }
+
+  // 4. The teachers' content: no collection the plan deletes nothing from has lost a document (a FAIL); then, as
+  // information, what became of the collections it rewrites, and whether those it never writes changed since the plan.
+  const atPlan = dry?.collectionsAtPlan;
+  if (!atPlan) {
+    say(4, 'teachers\' content kept', false, 'the plan\'s dry-run file has no collection counts (made by an older tool): make a new plan to check this');
+  } else if (!recordedDryRun) {
+    say(4, 'teachers\' content kept', false, 'no run of this plan recorded its dry-run file (no receipt that names it), so the counts it holds cannot be trusted: run the plan, then check');
+  } else {
+    const nowCounts = await topLevelCounts(db);
+    const { deletedFrom, rewrittenOnly } = collectionsThePlanWrites(dry.byCollection);
+    // B: in a collection the plan deletes from, no fewer than at the plan less what it deletes there (its top-level
+    // documents, by the dry run's own count for that exact collection): another district's student deleted since fails.
+    const ownDeletes = (collection) => (deletedFrom.has(collection) ? Number(dry.byCollection?.deleted?.[collection] ?? 0) : 0);
+    // KG23: a purge made of several plans. The other plans run since this one was made delete from these collections
+    // too; their receipts (beside this one) explain those losses, by their own planned deletions. A loss no receipt
+    // explains still fails.
+    const others = otherPlansRunSince({ outDir, plan, project, district, plannedAt: dry.plannedAt });
+    const othersDelete = (collection) => others.reduce((sum, other) => sum + Number(other.deleted?.[collection] ?? 0), 0);
+    const deletesHere = (collection) => ownDeletes(collection) + othersDelete(collection);
+    const shrank = Object.entries(atPlan).filter(([collection, count]) => (nowCounts[collection] ?? 0) < count - deletesHere(collection));
+    const compared = Object.keys(atPlan).length;
+    const allowance = (collection) => [
+      ownDeletes(collection) ? `the plan deletes ${ownDeletes(collection)}` : '',
+      othersDelete(collection) ? `the other plans counted delete ${othersDelete(collection)}` : '',
+    ].filter(Boolean).join(', ');
+    say(4, 'teachers\' content kept', shrank.length === 0, shrank.length === 0
+      ? `no collection has fewer documents than at the plan, less what the plan deletes there${others.length ? ' and what the other plans counted delete' : ''} (${compared} collection(s) compared)`
+      : `fewer documents than at the plan: ${shrank.map(([collection, count]) => `${collection} (${count} then${allowance(collection) ? `, ${allowance(collection)}` : ''}, ${nowCounts[collection] ?? 0} now)`).join(', ')}. `
+        + `The receipts of other plans counted: ${others.length ? others.map((other) => `${other.planSha256.slice(0, 12)} (${other.status})`).join(', ') : 'none'}. `
+        + 'If another plan of this purge ran since this plan was made, a plan whose receipt is missing from the folder is the likely cause: keep every plan\'s --out under one folder, never moved or edited (the runbook, 4b2).');
+    const info = [];
+    info.push(others.length
+      ? `the receipts of other plans counted (run since this plan was made, in the same output folder): ${others.map((other) => `${other.planSha256.slice(0, 12)} (${other.status}: ${other.counted === 'planned' ? 'its planned deletions' : 'only what it actually deleted'})`).join(', ')}`
+      : 'the receipts of other plans counted: none');
+    for (const collection of [...rewrittenOnly].sort()) {
+      const rewrote = Object.entries(dry.byCollection?.rewritten ?? {}).filter(([name]) => topOf(name) === collection).reduce((sum, [, count]) => sum + count, 0);
+      info.push(`${collection}: the plan rewrote ${rewrote} document(s) here (entries naming planned students taken out, or the deletion's own records written) and deleted none (${atPlan[collection] ?? 0} at the plan, ${nowCounts[collection] ?? 0} now)`);
+    }
+    const fingerprints = dry.fingerprintsAtPlan ?? {};
+    const unchanged = [];
+    const changed = [];
+    for (const [collection, then] of Object.entries(fingerprints).sort()) {
+      // eslint-disable-next-line no-await-in-loop
+      const current = await collectionFingerprint(db, collection);
+      (current.sha256 === then.sha256 ? unchanged : changed).push(collection);
+    }
+    if (Object.keys(fingerprints).length) {
+      info.push(`never written by the plan, unchanged since the plan: ${unchanged.length ? unchanged.join(', ') : 'none'}`);
+      info.push(`never written by the plan, changed since the plan (teachers keep working; not a failure): ${changed.length ? changed.join(', ') : 'none'}`);
+    }
+    lines.at(-1).info = info;
+  }
+  return { lines, pass: lines.every((entry) => entry.status === VERIFY.PASS) };
+};

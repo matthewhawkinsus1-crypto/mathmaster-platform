@@ -236,6 +236,16 @@ jobs:
         timeout-minutes: 10
         run: npm run test:student-deletion:emulator
 
+      # The fresh start's student purge (scripts/purge-students.mjs) around the
+      # real batch deletion: the plan changes nothing; every refusal comes
+      # before a deletion; carried out, kept records are kept unless the owner's
+      # --delete-kept-records, and the teachers' content is untouched; a run cut
+      # off is finished by --resume (tests/integration/studentPurge).
+      - name: Certify the student purge against Firestore and Auth
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:student-purge:emulator
+
       # The fourteen scheduled jobs with two districts, measured: once per
       # active district, what each pass reads and writes of the other
       # (counted by the district guard), and a failure in one district not

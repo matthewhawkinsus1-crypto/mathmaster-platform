@@ -41,7 +41,7 @@ import {
 import { analyzeAssignmentCompletion } from '../../src/platform/caseReview/completionAnalysis.js';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 import { appAndTeacherWorkspaceSource, appHookSource, teacherWorkspaceSource } from './helpers/appScreens.mjs';
-import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclarationsBetween } from './helpers/functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
 const { prepareContentRelease } = require('../../functions/lib/assignmentContentVersion.js');
@@ -327,7 +327,7 @@ test('the extension callable writes the deadline to the student\'s private contr
 
 test('permanent deletion and the content release apply the rule', () => {
   const index = functionsBackendSource();
-  const deletion = executableSource(topLevelDeclaration(index, 'exports.permanentlyDeleteStudent'));
+  const deletion = executableSource(topLevelDeclarationsBetween(index, 'function findStudentForDeletion', 'exports.permanentlyDeleteStudent').map(({ text }) => text).join('\n'));
   assert.match(deletion, /await removeStudentFromAssignmentDocuments\(db, studentId, receipt, deleted\)/);
   const release = executableSource(region(index, 'exports.createAssignmentContentVersion', 'transaction.set(releaseRef,', 'createAssignmentContentVersion'));
   assert.match(release, /stripInstanceState: stripAssignmentInstanceState/);
