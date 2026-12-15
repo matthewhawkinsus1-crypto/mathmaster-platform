@@ -1,0 +1,8 @@
+[
+{"key":"2849a0bb0841f51b","at":"+347,4","box":"b","what":"KG13: the staff record is always a snapshot now, so its data is read without the null guard; KG14: a first sign-in is settled from it (requestDistrictFromAccount on; off: nothing)"},
+{"key":"2d1dfb682e54fd43","at":"+1078,3","box":"b","what":"Finding 4a (the lead's item 3 of 2026-12-13): listClasses lists only the request's district's classes with requestDistrictFromAccount on; off, every class as before"},
+{"key":"355348883c19190f","at":"+11,2","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): resolveSignedInRole imports the settling; finding 4a: listClasses imports listingDistrictFor"},
+{"key":"4cf0bcbff5f5f3bf","at":"+352,5","box":"b","what":"KG13: a sign-in whose record names another district than its token carries is refused before anything is written; acts only with issueDistrictClaim on"},
+{"key":"9af65f87f9474446","at":"+388,2","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): a Google student's sign-in is settled from the roster row its link names (requestDistrictFromAccount on; off: nothing)"},
+{"key":"f41e4851c7264374","at":"+338,4","box":"c","what":"KG13: the root administrator's staff record is read at sign-in like any teacher's; off, nothing it decides changes (an administrator is never given assignmentRepairer)"}
+]

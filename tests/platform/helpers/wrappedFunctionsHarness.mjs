@@ -52,6 +52,9 @@ const IDENTITY_WRAPPERS = Object.freeze({
   // behind requestDistrictFromAccount; as it was before the wrapper, it is off and settles nothing.
   requestDistrictFromAccountOn: async () => false,
   settleRequestDistrictFromRecord: async () => null,
+  // The first sign-in's decision (KG14), behind the same switch: before the wrapper, nothing.
+  settleFirstSignInFromRecord: async () => null,
+  recordOfAnotherDistrict: async () => false,
 });
 
 /** The state a run sees: its database, its sign-in accounts and its log. Swapped per run. */
@@ -318,7 +321,7 @@ const setAt = (data, segments, value) => {
  * A small document database for the functions under proof: documents by path,
  * collection queries (==, <, <=, >, >=, in, array-contains(-any); orderBy a field; select; limit; count),
  * add, batches and transactions (writes applied when the function returns),
- * update by field path, getAll (with or without options). Strict: anything
+ * update by field path, getAll (with or without options), listDocuments. Strict: anything
  * else is a TypeError, never a silent answer. `dump()` is the database after,
  * sorted by path. With `failing: true`, every read fails with SHARED_FAILURE.
  */
@@ -413,6 +416,15 @@ export function documentDb(seed = {}, { failing = false } = {}) {
       doc: (id) => {
         if (id === undefined) autoId += 1;
         return ref(`${name}/${id === undefined ? `auto-${autoId}` : id}`);
+      },
+      // Every document directly under the collection, as Firestore lists
+      // them: one that exists, and one that is only a parent of others.
+      listDocuments: async () => {
+        read();
+        const ids = new Set([...store.keys()]
+          .filter((docPath) => docPath.startsWith(`${name}/`))
+          .map((docPath) => docPath.slice(name.length + 1).split('/')[0]));
+        return [...ids].sort().map((id) => ref(`${name}/${id}`));
       },
       add: async (data) => {
         autoId += 1;

@@ -8,7 +8,9 @@ const crypto = require("crypto");
 const { districtStampFor } = require("./lib/districtStamp");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
 const { withRequestBeforeSignIn } = require("./lib/districtHttpRequest");
-const { settleRequestDistrictFromRecord } = require("./lib/districtSignIn");
+const {
+  requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict,
+} = require("./lib/districtSignIn");
 const { jobWalkDistrict, withDistrictField } = require("./lib/jobWalkScope");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { getStorage } = require("firebase-admin/storage");
@@ -334,33 +336,58 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
   // alias so a mistyped/made-up ID leaves no durable identity artifacts.
   const roster = await db.collection("grades").select().get();
   const rosterMatch = roster.docs.find((entry) => entry.id.trim().toUpperCase() === key);
+  const notOnRoster = "That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.";
+  // With requestDistrictFromAccount on, an id not on the roster is counted as a wrong guess, and a row of
+  // another district than the caller's is answered exactly the same way (the audit's SI2), so a guess
+  // learns nothing of another district's ids. Off: not counted, as before, and nothing more is read.
+  // A first sign-in has no district of its own yet: its row is judged by the class code's class, which only
+  // the server writes (the audit's SI2b). An id nowhere and another district's id cost the same reads: the
+  // code's class, the roster, then the typed id's row.
+  const fromAccount = await requestDistrictFromAccountOn();
+  let codeClass;
+  let earlyMembership;
+  if (fromAccount) {
+    // A code whose class is gone or archived is answered as no longer active before the roster is asked, for
+    // every caller, as resolveJoinCodeMembership answers it (the audit's SI2b, b). Then its class (server-written),
+    // or, for a period-only code, the code itself.
+    earlyMembership = await resolveJoinCodeMembership(db, joinCode);
+    const codeClassId = String(joinCode.classId || "").trim();
+    codeClass = codeClassId ? (await db.collection("classes").doc(codeClassId).get()).data() : joinCode;
+  }
   if (!rosterMatch) {
-    throw new HttpsError(
-      "failed-precondition",
-      "That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.",
-    );
+    if (fromAccount) {
+      await db.collection("grades").doc(key).get();
+      throw await refuseAndCount("failed-precondition", notOnRoster);
+    }
+    throw new HttpsError("failed-precondition", notOnRoster);
   }
   const studentId = rosterMatch.id;
-  const stamp = await districtStampFor(request.auth);
-  await db.collection(authLib.ALIAS_COLLECTION).doc(key).set(
-    stamp(authLib.ALIAS_COLLECTION, { key, studentId, createdAt: FieldValue.serverTimestamp() }),
-    { merge: true },
-  );
-  const directoryRef = db.collection(authLib.DIRECTORY_COLLECTION).doc(email);
-  const existingForStudent = await db
-    .collection(authLib.DIRECTORY_COLLECTION)
-    .where("studentId", "==", studentId)
-    .limit(1)
-    .get();
-
-  if (!existingForStudent.empty && existingForStudent.docs[0].id !== email) {
-    throw new HttpsError(
-      "already-exists",
-      "That student ID is already linked to a different Google account. Ask your teacher to unlink it.",
-    );
+  if (fromAccount) {
+    const rosterRow = await db.collection("grades").doc(studentId).get();
+    if (await recordOfAnotherDistrict(rosterRow.exists ? rosterRow.data() : null, { awaitingJudgedBy: codeClass })) {
+      throw await refuseAndCount("failed-precondition", notOnRoster);
+    }
   }
-
-  const joinMembership = await resolveJoinCodeMembership(db, joinCode);
+  const directoryRef = db.collection(authLib.DIRECTORY_COLLECTION).doc(email);
+  // Whether the id is linked to another Google account is counted, so it cannot be asked about without limit.
+  // Off: asked where it always was, with today's words, only now counted. With requestDistrictFromAccount on
+  // it is told only to a caller who proved the class code (the audit's SI2b; with several districts, of every
+  // district).
+  const refuseIfLinkedElsewhere = async () => {
+    const existingForStudent = await db
+      .collection(authLib.DIRECTORY_COLLECTION)
+      .where("studentId", "==", studentId)
+      .limit(1)
+      .get();
+    if (!existingForStudent.empty && existingForStudent.docs[0].id !== email) {
+      throw await refuseAndCount(
+        "already-exists",
+        "That student ID is already linked to a different Google account. Ask your teacher to unlink it.",
+      );
+    }
+  };
+  if (!fromAccount) await refuseIfLinkedElsewhere();
+  const joinMembership = earlyMembership ?? await resolveJoinCodeMembership(db, joinCode);
   const rosterSnapshot = await db.collection("grades").doc(studentId).get();
   if (!rosterSnapshot.exists) {
     throw new HttpsError(
@@ -371,6 +398,7 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
   if (!joinCodeMatchesRoster(rosterSnapshot.data() || {}, joinMembership)) {
     throw await refuseAndCount("permission-denied", "That class code does not match the class assigned to this student ID.");
   }
+  if (fromAccount) await refuseIfLinkedElsewhere();
   const record = rosterSnapshot.data() || {};
   // A roster row that already knows this student's Google account (from the
   // Classroom roster) links only that account. And an account already linked
@@ -381,6 +409,16 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
   if (knownGoogleEmail && knownGoogleEmail !== email) {
     throw await refuseAndCount("permission-denied", "That student ID belongs to a different Google account. Ask your teacher.");
   }
+  // Only now, the row proved (its class code, and no other Google account), a first sign-in (a new Google
+  // student: no district, no role yet, KG14) is settled in the district of that row, before anything is
+  // stamped, so the claim is issued below; and only now is the alias written (the audit's SI4: a guess
+  // leaves no alias and is counted in no district). Off: nothing is settled and nothing more is read.
+  await settleFirstSignInFromRecord(record);
+  const stamp = await districtStampFor(request.auth);
+  await db.collection(authLib.ALIAS_COLLECTION).doc(key).set(
+    stamp(authLib.ALIAS_COLLECTION, { key, studentId, createdAt: FieldValue.serverTimestamp() }),
+    { merge: true },
+  );
   const callerLink = await directoryRef.get();
   const callerLinkedStudent = callerLink.exists ? String(callerLink.data()?.studentId || "") : "";
   if (callerLinkedStudent && callerLinkedStudent !== studentId) {

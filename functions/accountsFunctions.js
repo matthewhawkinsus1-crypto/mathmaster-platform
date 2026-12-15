@@ -9,7 +9,8 @@ const { getSharedSetting } = require("./lib/sharedSettings");
 const { getAuth } = require("firebase-admin/auth");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { withCallerDistrict, withRecordDistrict } = require("./lib/districtRequest");
-const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord } = require("./lib/districtSignIn");
+const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord } = require("./lib/districtSignIn");
+const { listingDistrictFor } = require("./lib/districtReads");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const logger = require("firebase-functions/logger");
@@ -340,17 +341,25 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
 
   if (await isAuthorizedTeacher(db, email)) {
     const isRootAdmin = authLib.isRootAdminEmail(email);
-    const teacherDirectory = isRootAdmin
-      ? null
-      : await db.collection(authLib.TEACHER_COLLECTION).doc(email).get();
-    const assignmentRepairer = teacherDirectory?.data()?.assignmentRepairer === true;
+    // The root administrator's staff record is read too (the break rehearsal's KG13): it is the record that
+    // says their district once the claim is required. An administrator is never given assignmentRepairer.
+    const teacherDirectory = await db.collection(authLib.TEACHER_COLLECTION).doc(email).get();
+    const assignmentRepairer = !isRootAdmin && teacherDirectory.data()?.assignmentRepairer === true;
     const nextClaims = isRootAdmin
       ? { role: "teacher", admin: true, rootAdmin: true }
       : { role: "teacher", assignmentRepairer };
     // The teacher's own staff record says whose they are. With the district
     // claim switched off (as shipped) `wanted` is nextClaims and names none.
-    const staffRecord = teacherDirectory?.data() ?? null;
+    const staffRecord = teacherDirectory.data() ?? null;
+    // A first sign-in (no district, no role yet: KG14) is in the district of this staff record, settled before
+    // the stamp is used; a record naming another district than the sign-in's is refused. Off: nothing.
+    await settleFirstSignInFromRecord(staffRecord);
     const wanted = await signInClaimsFor(nextClaims, staffRecord);
+    // A sign-in never moves an account between districts: a record naming another district than the one
+    // the sign-in already carries is refused before anything is written. Off as shipped: `wanted` names none.
+    if (wanted.district !== undefined && token.district !== undefined && token.district !== null && token.district !== wanted.district) {
+      throw new HttpsError("permission-denied", "That record belongs to another district.");
+    }
     if (
       token.role !== "teacher"
       || Boolean(token.admin) !== isRootAdmin
@@ -382,6 +391,8 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
       // and creates nothing: the account goes back through linking, where
       // linkGoogleAccount accepts only an ID that is on the roster.
       if (!record.exists) return { role: null, needsLink: true, email };
+      // A first sign-in is in the district of the roster row its link names (KG14), as above. Off: nothing.
+      await settleFirstSignInFromRecord(record);
       const wanted = await signInClaimsFor({ role: "student", studentId }, record);
       if (
         token.role !== "student"
@@ -1076,7 +1087,9 @@ exports.assignStudentToTeacher = onCall(withCallerDistrict("assignStudentToTeach
 exports.listClasses = onCall(withCallerDistrict("listClasses", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
-  const classes = await loadClasses(db);
+  // Finding 4a: with one district per request (requestDistrictFromAccount), only the request's district's
+  // classes; off, as shipped, every class, read as before.
+  const classes = await loadClasses(db, await listingDistrictFor(request.auth));
   return {
     classes: classes.sort((a, b) => String(a.period || "").localeCompare(String(b.period || ""))
       || String(a.name || "").localeCompare(String(b.name || ""))),

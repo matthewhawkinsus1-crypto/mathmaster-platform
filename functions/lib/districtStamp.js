@@ -20,8 +20,29 @@ const { HttpsError } = require("firebase-functions/v2/https");
 
 let tenancy = null;
 
-async function districtStampFor(auth = null) {
+async function districtStampFor(auth = null, { guessCounter = false } = {}) {
   if (!tenancy) tenancy = await import("../shared/districtTenancy.mjs");
+  // A GUESS COUNTER (authThrottle, functions/lib/auth.js recordFailedAttempt; the audit's SI1) is keyed by
+  // what was typed or by the signed-in account (`googleLink_<uid>`) and holds no district data. A first
+  // sign-in awaiting its district has nothing yet that says its district, so its wrong guesses are counted
+  // unstamped: refusing the write would leave them uncounted, and class codes guessed unthrottled.
+  if (guessCounter) {
+    const stamp = await districtStampFor(auth);
+    return (place, record, options) => (tenancy.requestAwaitsDistrict() ? record : stamp(place, record, options));
+  }
+  // A first sign-in awaiting its district (KG14, functions/lib/districtRequest.js FIRST_SIGN_IN_CALLABLES):
+  // the stamp is decided when it is used, so after the handler settles the district from the caller's own
+  // record. Used before that, it refuses, and nothing is written. No other request ever awaits.
+  if (tenancy.requestAwaitsDistrict()) {
+    return (place, record, options) => {
+      try {
+        return tenancy.districtStamper(auth)(place, record, options);
+      } catch (error) {
+        if (error instanceof tenancy.DistrictTenancyError) throw new HttpsError(error.code, error.message);
+        throw error;
+      }
+    };
+  }
   let stamp;
   try {
     stamp = tenancy.districtStamper(auth);
