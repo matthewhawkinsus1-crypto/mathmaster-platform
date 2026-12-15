@@ -23,7 +23,7 @@
  *   ... the same command as the run that was cut off ... --resume
  *       # finishes what that run left, from its journal; a finished student is never sent again.
  *
- *   ... the same command as the plan ... --verify --plan <sha256>
+ *   ... the same command as the plan ... --verify --plan <sha256> [--dry-run-sha256 <sha256>]
  *       # READS ONLY. Whether the purge is complete, from the database: every planned student
  *       # finished or off the roster; the plan's scope empty and the rule's dry run touching
  *       # nothing; no document naming a planned id (the deletion's own search); no collection the
@@ -82,7 +82,7 @@ if (execute && verify) problems.push('--execute deletes and --verify only reads:
 if (verify && !args.values['--plan']) problems.push('--verify needs --plan <sha256>, the plan\'s, typed back.');
 if (verify && args.flags.has('--delete-kept-records')) problems.push('--delete-kept-records means nothing with --verify: the plan says whether its kept records were deleted, and the check follows it.');
 if (args.values['--dry-run-sha256'] && !/^[0-9a-f]{64}$/.test(args.values['--dry-run-sha256'])) problems.push('--dry-run-sha256 is the dry-run file\'s sha256 the planning run printed: 64 lowercase hex characters.');
-const onlyWithExecute = ['--operator', '--operator-email', '--managed-export', '--kept-records-confirmation', '--dry-run-sha256', ...(verify ? [] : ['--plan'])].filter((flag) => Object.hasOwn(args.values, flag));
+const onlyWithExecute = ['--operator', '--operator-email', '--managed-export', '--kept-records-confirmation', ...(verify ? [] : ['--plan', '--dry-run-sha256'])].filter((flag) => Object.hasOwn(args.values, flag));
 const flagsOnlyWithExecute = ['--resume', '--i-understand-this-deletes'].filter((flag) => args.flags.has(flag));
 if (!execute && (onlyWithExecute.length || flagsOnlyWithExecute.length)) problems.push(`${[...onlyWithExecute, ...flagsOnlyWithExecute].join(', ')} mean nothing without --execute.`);
 if (args.values['--kept-records-confirmation'] && !args.flags.has('--delete-kept-records')) problems.push('--kept-records-confirmation means nothing without --delete-kept-records.');
@@ -147,8 +147,10 @@ try {
       actor: { uid: ACTOR_UID, email: 'not given (verify only reads)' },
       district: args.values['--district'], assumeCurrent: args.flags.has('--assume-current-district'),
       classId: args.values['--class'] ?? null, studentIds, outDir: args.values['--out'], plan: args.values['--plan'],
+      dryRunSha256Typed: args.values['--dry-run-sha256'] ?? null,
     });
     console.log('VERIFY (read only: nothing was written or deleted).');
+    console.log(`The dry-run file checked against: sha256 ${checked.dryRunSha256}${args.values['--dry-run-sha256'] ? ' (the one typed)' : ' (no --dry-run-sha256 was typed: compare it with the ticket)'}.`);
     checked.lines.forEach((entry) => {
       console.log(`${entry.status} ${entry.number}. ${entry.check}: ${entry.why}`);
       (entry.info ?? []).forEach((line) => console.log(`     information: ${line}`));
@@ -184,7 +186,7 @@ try {
     process.exit(0);
   }
   if (vouchedLine) console.log(vouchedLine);
-  console.log(`${result.outcome === 'done' ? 'DONE' : 'NOT COMPLETE'}: ${result.finishedStudents} of ${result.planned} student(s) finished; ${result.failedStudents} failed.`);
+  console.log(`${{ done: 'DONE', 'done-with-mismatch': 'DONE, NOT AS PLANNED' }[result.outcome] ?? 'NOT COMPLETE'}: ${result.finishedStudents} of ${result.planned} student(s) finished; ${result.failedStudents} failed.`);
   if (Object.keys(result.failures).length) console.log(`Failures, by code: ${JSON.stringify(result.failures)}`);
   // What the batch says it actually deleted and rewrote, added up over the runs: honest, not made equal (KG21).
   console.log(`Actually deleted and rewritten, by collection (${result.resumed ? `${result.resumed + 1} runs` : 'one run'}): ${JSON.stringify(result.actual)}`);
@@ -197,12 +199,12 @@ try {
   }
   console.log(`Receipt: ${args.values['--out']}/student-purge-receipt.json`);
   console.log(`The dry-run file this run recorded: sha256 ${result.dryRunSha256}${args.values['--dry-run-sha256'] ? ' (the one typed)' : ' (no --dry-run-sha256 was typed: compare it with the ticket)'}.`);
-  if (result.outcome === 'done') {
+  if (result.finishedAll) {
     // Where each student's record is, as the runbook says it (the break rehearsal's KG2).
     console.log(`The journal is removed. Each student's record of this purge is its audit log entry "student_permanently_deleted" (target "deleted-student:<receipt>"): ${result.deletedByTheRule} entries.`);
   }
   console.log(`Keep the managed export (${args.values['--managed-export']}) until ${MANAGED_EXPORT_KEPT_UNTIL}: the owner's decision of 2026-12-12.`);
-  if (result.outcome !== 'done') {
+  if (!result.finishedAll) {
     console.error('Run the same command again WITH --resume to finish it: it sends only the students not finished.');
     process.exit(1);
   }

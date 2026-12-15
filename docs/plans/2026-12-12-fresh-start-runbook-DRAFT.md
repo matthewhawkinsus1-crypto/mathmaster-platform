@@ -62,7 +62,7 @@ The first prints the plan (every collection, in order, with its pacing) and open
 
 The roster rows of this semester carry no district yet, so `--assume-current-district` takes them as the named district's. Each step's `--out` is a new directory; the plan, the journal and the receipt are written there, and the plan names every student: keep it private.
 
-**4a. The plan, on the scratch copy.** Deletes nothing. Prints counts only, and the rule's own dry run; writes the named list and a PLAN sha256. It prints two sha256s, the plan's and its dry-run file's: write both in the ticket. 4b types both back, so a dry-run file changed between the plan and the run is refused, and the run prints the one it recorded.
+**4a. The plan, on the scratch copy.** Deletes nothing. Prints counts only, and the rule's own dry run; writes the named list and a PLAN sha256. It prints two sha256s, the plan's and its dry-run file's: write both in the ticket. 4b types both back, so a dry-run file changed between the plan and the run is refused, and the run prints the one it recorded. A plan is written only when the rule's dry run previewed every student. If it could not (it prints how many, by reason: failed, out of scope, not found), the plan is REFUSED and `--out` is left as it was. Out of scope or not found means the roster changed while the plan ran: plan again. Failed means the database did not answer for those students: plan again, and if it fails again, stop and report it. A plan made by an older copy of the tool, without each student's dry run marked planned, is refused by 4b: make a new plan.
 
 **One plan for the whole district.** The roster's connection probe (`grades/test_connection`) is left out of the plan and counted, never taken for a student (KG17, closed by this lane's `066273c6c` and `2606eda54`, both on the spine). A plan per class (`--class <class-id>`) still works if the owner wants smaller steps: each in its own `--out` directory with its own receipt, all of them under one folder (`<purge-folder>/<class-id>`).
 
@@ -93,13 +93,15 @@ Read the counts. Open `<new-dir-scratch>/student-purge-plan.json` and check the 
 
 **The receipt is honest, not the proof (KG21).** Its counts are what the rule answered, added up over the runs: after a run that was cut off they can fall short of what was deleted, and after a `--resume` a shared record can be counted once per run. So do not check the receipt against the plan's dry run; the check is 4b2, `--verify`, which reads the database. `<new-dir-scratch>/student-purge-receipt.json` gives `actual`: what the rule says it deleted and rewrote, by collection, added up over every run. If a run was cut off it says so in words ("a run was cut off: the counts below are at least what was deleted"); after a `--resume` it says "shared records may be counted once per run". When the purge ran in one go with nothing failed, the tool also prints `actual equals planned` for each collection: each must say yes, and a no is a FAIL (exit 1). `finishedStudents` must equal the planned count.
 
-**4b2. The check: `--verify`, which only reads.** The same command as the plan (4a), with `--verify --plan <sha256 from 4a>` added and without `--delete-kept-records` (the plan says whether the kept records went, and the check follows it):
+**4b2. The check: `--verify`, which only reads.** The same command as the plan (4a), with `--verify --plan <sha256 from 4a> --dry-run-sha256 <dry-run sha256 from 4a>` added (both from the ticket) and without `--delete-kept-records` (the plan says whether the kept records went, and the check follows it):
 
 ```
 node scripts/purge-students.mjs --project <scratch-project-id> --confirm-project <scratch-project-id> \
   --district <district> --assume-current-district --checkout-vouched-by <live-project-id> \
-  --out <new-dir-scratch> --verify --plan <sha256 from 4a>
+  --out <new-dir-scratch> --verify --plan <sha256 from 4a> --dry-run-sha256 <dry-run sha256 from 4a>
 ```
+
+With `--dry-run-sha256`, the check refuses a dry-run file that is not the one the plan printed, even one a run recorded, and reads nothing. Its first line names the file it judged by: `The dry-run file checked against: sha256 … (the one typed).`
 
 Every line must say PASS; the last line says `PASS: the plan's purge is complete.` (exit 0). The four lines:
 1. every planned student is finished in the journal, or has no roster record;

@@ -1,0 +1,44 @@
+From c6e5203c6666637492894a381659a9c5cddf219a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 15 Dec 2026 14:23:37 +0000
+Subject: [PATCH] Slice I3: the slice notes list the sweep of the rule's
+ answer, what was fixed and what was left, with reasons
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNVPNwJ6R5mWhqaPuo
+---
+ .../notes/student-purge-slice-i.md            | 20 +++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/notes/student-purge-slice-i.md b/docs/plans/switch-ledger/notes/student-purge-slice-i.md
+index e71db1ddc..e7444b372 100644
+--- a/docs/plans/switch-ledger/notes/student-purge-slice-i.md
++++ b/docs/plans/switch-ledger/notes/student-purge-slice-i.md
+@@ -38,5 +38,25 @@ No switch is involved. Each hunk changes only what a permanent deletion does, an
+ - `scripts/purge-students.mjs`, `scripts/lib/studentPurge.mjs`, `scripts/lib/purgeVouch.mjs`: the operator tool and its vouch for a live project. Each is held by its unit test and by the purge emulator suite.
+   - I2 (#789's review, the audit's widening): a plan is written only when the rule's dry run previewed every student (planned, with counts); each byStudent entry is marked planned and `--execute` refuses a file without a planned entry for every student; a run that finished every student but not as its dry run said is `done-with-mismatch` (KG23 counts it by what it actually deleted); a student the rule's answer leaves out is failed (`no answer`); `--verify` line 2 fails on a dry-run answer that is not planned or notFound, line 3 on a search without counts. Held by purge emulator tests 20 to 27 and the unit tests named "the lead's I2", each mutation-checked.
+   - Three existing unit tests now expect `done-with-mismatch` where they expected `done`: "the audit's P1: a planned student gone from the roster…", "the break rehearsal's KG19 and KG18…" and "a student already gone comes back notFound…". In each, a planned student was gone before the run, so the run deleted one roster row fewer than its dry run said. Before I2: outcome `done`, though `actualEqualsPlanned` held a false and the command line printed FAIL and exited 1. After: outcome `done-with-mismatch`, every student still finished, and the note "what the run deleted is not what the plan's dry run said, in: deleted grades", all asserted. The status now tells the truth; nothing was loosened. Two unit stand-ins for the rule now answer as the real rule does (one planned answer with its counts per student, instead of an empty list), their asserted text unchanged.
++  - The sweep (item 7): every `??` and `?.` in `scripts/lib/studentPurge.mjs` that reads the rule's answer (the plan's dry run, a run's answer, `--verify`'s dry run and its search), and what became of each.
++    - **Fixed: the plan's dry run.**
++      - A student missing from `results` was read as nothing. It is now "no answer", and the plan is refused.
++      - `totals` or `byCollection` missing, or `byCollection` without object `deleted` and `rewritten` groups: the plan is refused.
++      - A planned answer without object `counts.wouldDelete` and `counts.wouldRewrite` is "planned without its counts", and the plan is refused. The `entry.counts?.wouldDelete ?? {}` that builds byStudent stays, but it now reads only answers already checked to have both.
++    - **Fixed: a run's answer.**
++      - A student missing from `results` is failed with "no answer", where it used to be dropped.
++      - A run whose answer has no `byCollection` gets a note, "actual leaves out what that run deleted", and makes the status `done-with-mismatch`. It is no longer read as a run that deleted nothing.
++      - asPlanned no longer adds `byStudent[id] ?? {}` for a finished student without a planned entry. It is null, with a note.
++    - **Fixed: `--verify`.**
++      - Line 2: a planned student missing from the dry run's `results` is "no answer" and FAILs the line. So do failed and out of scope answers. A dry run whose `byCollection` is not shaped FAILs the line too, where `?? {}` used to read it as touching nothing.
++      - Line 3: a search without `byCollection` throws, so the line FAILs. It used to read as finding nothing.
++    - **Left, with the reason.**
++      - KG23's `theirs.byCollection?.deleted ?? {}` and `receipt.actual?.deleted ?? {}` (another plan's receipt): a missing value subtracts nothing, so line 4 can only get stricter, never pass a loss.
++      - `actualEqualsPlanned`'s `?? 0` per collection: in a shaped byCollection, a collection absent from one side means none there. Both sides are checked first: the plan's at the plan, and the run's by the note above.
++      - `wouldTouch`'s `?? {}` in line 2: it runs only where the shape check has already failed the line, or on a shaped byCollection.
++      - `dryRunProblem`'s `error?.code ?? 'unknown'` and `reason ?? 'unknown'`, and the same in the run's failure counts: these are words in a reason, never a count.
++      - `found?.read ?? 'every'` in line 3: the wording of a PASS that the shape check has already earned.
++      - `collectionsAtPlan`, `fingerprintsAtPlan` and `dry.byCollection?.deleted?.[c] ?? 0` in line 4: the tool's own file, written at the plan from an answer already shape-checked. A file without the counts FAILs line 4. The fingerprints are information only.
++      - The journal, the reviewed plan and the receipt (`journal?.finished ?? {}`, `reviewed.leftOutForClass ?? []`, `row.createTime ?? null`, `receipt.dryRunSha256 ?? null` and the like): these are the tool's own files, not the rule's answer, and each is held by its own refusal.
+ - `tests/platform/rolePolicy.test.mjs`: the audit lane's `643755509`, taken whole. The root-admin scan lists callables by what deploys rather than by the text `exports.X = onCall(`, which lost `permanentlyDeleteStudent` when it became `Object.assign(onCall(…))` in this slice. On this slice it is red without the change and green with it (16/16). It is mutation-checked: a gate swapped for `requireTeacher` on `permanentlyDeleteStudent` fails it.
+ - `tests/platform/assignmentPrivacy.test.mjs`, `preproductionReset.test.mjs`, `studentAssignmentOverrides.test.mjs`: the audit lane's re-anchor (`19914f26c`). The deletion's steps now sit in the functions from its gate (`findStudentForDeletion`) to the callable, so these tests read that run of declarations rather than the callable alone. The assertions are unchanged. Each is red on this slice without the change. Mutation-checked here: removing the Class Points cleanup fails `preproductionReset`, and removing the assignment-document scrub fails `assignmentPrivacy`.
+-- 
+2.43.0
+
