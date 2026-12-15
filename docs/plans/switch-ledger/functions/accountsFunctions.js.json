@@ -1,0 +1,5 @@
+[
+{"key":"006029d38721d8ed","at":"+1493,3","box":"d","what":"The audit (2026-12-13): setAssignmentReadScope writes its adminAuditLog entries in the same transaction as the read-scope flag, so the flag never changes without its entry; if the entry cannot be written, nothing is and the call fails. A fix; the flag's answers and entries are otherwise as before."},
+{"key":"82fbec5163a7a6b2","at":"+1537,0","box":"d","what":"The audit (2026-12-13): setAssignmentReadScope writes its adminAuditLog entries in the same transaction as the read-scope flag, so the flag never changes without its entry; if the entry cannot be written, nothing is and the call fails. A fix; the flag's answers and entries are otherwise as before."},
+{"key":"afab3a1caaa43ce7","at":"+1521,15","box":"d","what":"The audit (2026-12-13): setAssignmentReadScope writes its adminAuditLog entries in the same transaction as the read-scope flag, so the flag never changes without its entry; if the entry cannot be written, nothing is and the call fails. A fix; the flag's answers and entries are otherwise as before."}
+]
