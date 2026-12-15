@@ -23,7 +23,7 @@
  *   ... the same command as the run that was cut off ... --resume
  *       # finishes what that run left, from its journal; a finished student is never sent again.
  *
- *   ... the same command as the plan ... --verify --plan <sha256>
+ *   ... the same command as the plan ... --verify --plan <sha256> [--dry-run-sha256 <sha256>]
  *       # READS ONLY. Whether the purge is complete, from the database: every planned student
  *       # finished or off the roster; the plan's scope empty and the rule's dry run touching
  *       # nothing; no document naming a planned id (the deletion's own search); no collection the
@@ -82,7 +82,7 @@ if (execute && verify) problems.push('--execute deletes and --verify only reads:
 if (verify && !args.values['--plan']) problems.push('--verify needs --plan <sha256>, the plan\'s, typed back.');
 if (verify && args.flags.has('--delete-kept-records')) problems.push('--delete-kept-records means nothing with --verify: the plan says whether its kept records were deleted, and the check follows it.');
 if (args.values['--dry-run-sha256'] && !/^[0-9a-f]{64}$/.test(args.values['--dry-run-sha256'])) problems.push('--dry-run-sha256 is the dry-run file\'s sha256 the planning run printed: 64 lowercase hex characters.');
-const onlyWithExecute = ['--operator', '--operator-email', '--managed-export', '--kept-records-confirmation', '--dry-run-sha256', ...(verify ? [] : ['--plan'])].filter((flag) => Object.hasOwn(args.values, flag));
+const onlyWithExecute = ['--operator', '--operator-email', '--managed-export', '--kept-records-confirmation', ...(verify ? [] : ['--plan', '--dry-run-sha256'])].filter((flag) => Object.hasOwn(args.values, flag));
 const flagsOnlyWithExecute = ['--resume', '--i-understand-this-deletes'].filter((flag) => args.flags.has(flag));
 if (!execute && (onlyWithExecute.length || flagsOnlyWithExecute.length)) problems.push(`${[...onlyWithExecute, ...flagsOnlyWithExecute].join(', ')} mean nothing without --execute.`);
 if (args.values['--kept-records-confirmation'] && !args.flags.has('--delete-kept-records')) problems.push('--kept-records-confirmation means nothing without --delete-kept-records.');
@@ -147,8 +147,10 @@ try {
       actor: { uid: ACTOR_UID, email: 'not given (verify only reads)' },
       district: args.values['--district'], assumeCurrent: args.flags.has('--assume-current-district'),
       classId: args.values['--class'] ?? null, studentIds, outDir: args.values['--out'], plan: args.values['--plan'],
+      dryRunSha256Typed: args.values['--dry-run-sha256'] ?? null,
     });
     console.log('VERIFY (read only: nothing was written or deleted).');
+    console.log(`The dry-run file checked against: sha256 ${checked.dryRunSha256}${args.values['--dry-run-sha256'] ? ' (the one typed)' : ' (no --dry-run-sha256 was typed: compare it with the ticket)'}.`);
     checked.lines.forEach((entry) => {
       console.log(`${entry.status} ${entry.number}. ${entry.check}: ${entry.why}`);
       (entry.info ?? []).forEach((line) => console.log(`     information: ${line}`));
