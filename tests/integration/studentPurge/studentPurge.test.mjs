@@ -660,7 +660,7 @@ test('18. KG23: two plans of one purge in one output folder, each run in turn: a
   // The first plan, checked late: the second's deletion is explained by its receipt, which --verify names.
   const late = run([...VERIFY(shas[CLASS]), '--class', CLASS, '--out', outs[CLASS]]);
   assert.equal(late.status, 0, late.stdout + late.stderr);
-  assert.match(late.stdout, new RegExp(`information: the receipts of other plans counted \\(run since this plan was made, in the same output folder\\): ${shas['zzp-class-2'].slice(0, 12)} \\(done\\)`));
+  assert.match(late.stdout, new RegExp(`information: the receipts of other plans counted \\(run since this plan was made, in the same output folder\\): ${shas['zzp-class-2'].slice(0, 12)} \\(done: its planned deletions\\)`));
   // Another district's student, there at both plans, deleted at the end: no receipt explains it.
   await db.doc('grades/zz-other-9001').delete();
   for (const classId of [CLASS, 'zzp-class-2']) {

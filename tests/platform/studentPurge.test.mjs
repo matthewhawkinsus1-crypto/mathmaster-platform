@@ -826,7 +826,7 @@ test('KG23: a purge made of several plans in one output folder: a late --verify 
       ? { 'alg1-p1': ['geo-p2', 'bio-p3'], 'geo-p2': ['bio-p3'], 'bio-p3': [] }
       : { 'alg1-p1': ['geo-p2', 'bio-p3'], 'geo-p2': ['alg1-p1', 'bio-p3'], 'bio-p3': ['alg1-p1', 'geo-p2'] };
     for (const classId of classes) {
-      const expected = expectCounted[classId].map((other) => `${shas[other].slice(0, 12)} (done)`).sort();
+      const expected = expectCounted[classId].map((other) => `${shas[other].slice(0, 12)} (done: its planned deletions)`).sort();
       const line = counted(await check(classId)); // eslint-disable-line no-await-in-loop
       if (!expected.length) {
         assert.equal(line, 'the receipts of other plans counted: none', `${order}: ${classId}`);
@@ -896,4 +896,76 @@ test('the lead\'s follow-up 2: the plan gives its dry-run file\'s sha256; a run 
   const done = await runStudentPurge(base(w, executeArgs(outDir, planned.planSha256, { dryRunSha256Typed: planned.dryRunSha256 })));
   assert.deepEqual([done.outcome, done.dryRunSha256], ['done', planned.dryRunSha256]);
   assert.equal(JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8')).dryRunSha256, planned.dryRunSha256);
+});
+
+test('the audit\'s re-read of KG23: a failed run counts only what it deleted (X3); a plan is counted once however many copies (X1); a dry-run file and a receipt without the plan are not enough (X2)', async () => {
+  const setUp = async () => {
+    const w = world();
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 11, 14, 0, 0, tick++));
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'student-purge-folder-'));
+    const outOf = (name) => path.join(folder, name);
+    const plans = {};
+    for (const [name, classId] of [['one', 'alg1-p1'], ['two', 'geo-p2']]) {
+      plans[name] = { classId, sha: (await runStudentPurge(base(w, { outDir: outOf(name), classId, now }))).planSha256 }; // eslint-disable-line no-await-in-loop
+    }
+    const runOf = (name, extra = {}) => runStudentPurge(base(w, executeArgs(outOf(name), plans[name].sha, { classId: plans[name].classId, now, ...extra })));
+    const verifyOne = () => verifyStudentPurge({ ...verifyArgs(w, outOf('one'), plans.one.sha), classId: plans.one.classId });
+    return { w, folder, outOf, plans, runOf, verifyOne };
+  };
+
+  // X3: plan two's run throws before writing (its student still there); then another district's student is deleted.
+  const x3 = await setUp();
+  await x3.runOf('one');
+  const rule = x3.w.permanentlyDeleteStudents;
+  x3.w.permanentlyDeleteStudents = async (options) => { if (!options.dryRun) throw new Error('bad input'); return rule(options); };
+  await assert.rejects(x3.runOf('two'), /bad input/);
+  x3.w.permanentlyDeleteStudents = rule;
+  assert.equal(JSON.parse(fs.readFileSync(path.join(x3.outOf('two'), STUDENT_PURGE_RECEIPT_FILE), 'utf8')).status, 'failed');
+  assert.ok(x3.w.docs.has('stu-3'), 'plan two deleted nothing');
+  assert.equal((await x3.verifyOne()).pass, true, 'nothing unexplained yet');
+  x3.w.docs.delete('stu-other');
+  const hidden = await x3.verifyOne();
+  assert.equal(hidden.lines[3].status, VERIFY.FAIL, 'the failed plan\'s planned deletions do not explain the loss');
+  assert.match(hidden.lines[3].info[0], new RegExp(`${x3.plans.two.sha.slice(0, 12)} \\(failed: only what it actually deleted\\)`));
+
+  // X1: plan two done; its folder copied beside it; then another district's student is deleted.
+  const x1 = await setUp();
+  await x1.runOf('one');
+  await x1.runOf('two');
+  fs.cpSync(x1.outOf('two'), x1.outOf('two-copy'), { recursive: true });
+  assert.equal((await x1.verifyOne()).pass, true);
+  assert.equal((await x1.verifyOne()).lines[3].info[0].split(x1.plans.two.sha.slice(0, 12)).length - 1, 1, 'named once');
+  x1.w.docs.delete('stu-other');
+  assert.equal((await x1.verifyOne()).lines[3].status, VERIFY.FAIL, 'the copy does not count twice');
+
+  // X2: a folder with only a dry-run file and a receipt carrying its sha256 (this project and district, ten roster rows),
+  // and one with a plan file that is not that plan's: neither is counted.
+  const x2 = await setUp();
+  await x2.runOf('one');
+  for (const [name, withPlan] of [['forged-two-files', false], ['forged-wrong-plan', true]]) {
+    const dir = x2.outOf(name);
+    fs.mkdirSync(dir);
+    const forged = 'd'.repeat(63) + (withPlan ? '1' : '0');
+    const dryText = JSON.stringify({ planSha256: forged, byCollection: { deleted: { grades: 10 }, rewritten: {} } });
+    fs.writeFileSync(path.join(dir, STUDENT_PURGE_DRY_RUN_FILE), dryText);
+    const receipt = { ...JSON.parse(fs.readFileSync(path.join(x2.outOf('one'), STUDENT_PURGE_RECEIPT_FILE), 'utf8')), planSha256: forged, status: 'done' };
+    receipt.startedAt = '2026-12-14T23:59:59.000Z';
+    receipt.dryRunSha256 = createHash('sha256').update(dryText).digest('hex');
+    fs.writeFileSync(path.join(dir, STUDENT_PURGE_RECEIPT_FILE), JSON.stringify(receipt));
+    if (withPlan) fs.copyFileSync(path.join(x2.outOf('two'), STUDENT_PURGE_PLAN_FILE), path.join(dir, STUDENT_PURGE_PLAN_FILE));
+  }
+  // And a real plan of ANOTHER project (its plan and dry-run files exactly as written), under a receipt forged to name
+  // this project: the plan file says whose it is.
+  const elsewhere = world();
+  const otherDir = x2.outOf('another-project');
+  const otherPlan = await runStudentPurge({ ...base(elsewhere, { outDir: otherDir }), project: 'demo-another-project' });
+  const otherReceipt = { ...JSON.parse(fs.readFileSync(path.join(x2.outOf('one'), STUDENT_PURGE_RECEIPT_FILE), 'utf8')), planSha256: otherPlan.planSha256, status: 'done' };
+  otherReceipt.startedAt = '2026-12-14T23:59:59.000Z';
+  otherReceipt.dryRunSha256 = otherPlan.dryRunSha256;
+  fs.writeFileSync(path.join(otherDir, STUDENT_PURGE_RECEIPT_FILE), JSON.stringify(otherReceipt));
+  x2.w.docs.delete('stu-other');
+  const forgedAway = await x2.verifyOne();
+  assert.equal(forgedAway.lines[3].status, VERIFY.FAIL, 'no forgery explains the loss');
+  assert.equal(forgedAway.lines[3].info[0], 'the receipts of other plans counted: none');
 });
