@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { CURRENT, RAN, TEACHER, WROTE, compareCase, proveIdentical, tableOf, uidOf } from './helpers/wrappedFunctionsProof.mjs';
+import { CURRENT, RAN, TEACHER, WROTE, compareCase, proveIdentical, stateAfter, tableOf, uidOf } from './helpers/wrappedFunctionsProof.mjs';
 import { fakeGoogle, passbackFirestore, requireFromFunctions } from './helpers/sectionPassbackHarness.mjs';
 
 const NOW = Date.parse('2026-12-04T15:00:00.000Z');
@@ -55,6 +55,18 @@ const liveChallengeDb = () => documentDb({
   'grades/u-ada': { firstName: 'Ada', lastName: 'Lovelace', classId: 'c1' },
 });
 const PROMPT = '# MathMaster Honors-depth repair\n\nRepair the depth of this assignment.';
+
+test('entry.js: the Honors repair names the teacher on its audit rows only by a verified email (the audit, callerEmail)', async () => {
+  const run = async (token) => {
+    const { outcome, seed } = await stateAfter(ENTRY, 'authorHonorsAssignmentWithGemini', { auth: { uid: 'u-teacher', token: { role: 'teacher', ...token } }, data: { prompt: PROMPT } }, {});
+    assert.equal(outcome.ok ?? !outcome.error, true, JSON.stringify(outcome));
+    const audits = Object.entries(seed).filter(([path]) => path.startsWith('assignmentAiAudit/')).map(([, data]) => data.teacherEmail);
+    assert.ok(audits.length > 0, 'an audit row is written');
+    return [...new Set(audits)];
+  };
+  assert.deepEqual(await run({ email: TEACHER, email_verified: true }), [TEACHER]);
+  assert.deepEqual(await run({ email: 'Mallory@Example.org', email_verified: false }), [null], 'an unverified email is not stored as the teacher\'s');
+});
 
 test('entry.js: the three callables, wrapped, behave exactly as before', async () => {
   // Per input, one letter per caller in the order of CALLERS: no sign-in,

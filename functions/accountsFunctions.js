@@ -1509,7 +1509,9 @@ exports.setAssignmentReadScope = onCall(withCallerDistrict("setAssignmentReadSco
   const stamp = await districtStampFor(request.auth);
   // Read and write in one transaction: two racing calls (one turning lists
   // off, one turning the by-id switch on) cannot end in "by-id on, lists off",
-  // because each re-checks the state it is about to leave behind.
+  // because each re-checks the state it is about to leave behind. The audit
+  // entries are written in the same transaction, so the flag never changes
+  // without its entry (the audit): if the entry cannot be written, nothing is.
   const outcome = await db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
     const stored = {
@@ -1535,28 +1537,23 @@ exports.setAssignmentReadScope = onCall(withCallerDistrict("setAssignmentReadSco
       updatedAt: FieldValue.serverTimestamp(),
       updatedBy: actor.uid,
     }, { stored: snapshot }), { merge: true });
+    const entries = [
+      ...(wantsList ? [[next.studentListScoped ? "assignment_read_scope_enforced" : "assignment_read_scope_relaxed", { studentListScoped: next.studentListScoped }]] : []),
+      ...(wantsGet ? [[next.studentGetScoped ? "assignment_get_scope_enforced" : "assignment_get_scope_relaxed", { studentGetScoped: next.studentGetScoped }]] : []),
+    ];
+    for (const [action, details] of entries) {
+      const auditRef = db.collection(authLib.ADMIN_AUDIT_COLLECTION).doc();
+      transaction.set(auditRef, stamp(auditRef, {
+        actorUid: actor.uid,
+        actorEmail: actor.email,
+        action,
+        target: privacy.ASSIGNMENT_READ_SCOPE_FLAG,
+        details,
+        createdAt: FieldValue.serverTimestamp(),
+      }));
+    }
     return { ...next, changed: true };
   });
-  if (!outcome.changed) return outcome;
-  const next = outcome;
-  if (wantsList) {
-    await writeAdminAudit(
-      db,
-      actor,
-      next.studentListScoped ? "assignment_read_scope_enforced" : "assignment_read_scope_relaxed",
-      privacy.ASSIGNMENT_READ_SCOPE_FLAG,
-      { studentListScoped: next.studentListScoped },
-    );
-  }
-  if (wantsGet) {
-    await writeAdminAudit(
-      db,
-      actor,
-      next.studentGetScoped ? "assignment_get_scope_enforced" : "assignment_get_scope_relaxed",
-      privacy.ASSIGNMENT_READ_SCOPE_FLAG,
-      { studentGetScoped: next.studentGetScoped },
-    );
-  }
   return outcome;
 }));
 

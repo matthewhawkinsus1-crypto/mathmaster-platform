@@ -227,17 +227,17 @@ test('a record with no id, an id used twice, a status nobody defined or no class
   assert.ok(!told.includes('u-1001'), 'the message is printed: it names no student (the audit\'s R11)');
   assert.match(told, /users\.csv:\d+ Left out: its sourcedId has a space at one end/);
   assert.match(told, /enrollments\.csv:\d+ Left out: it has no classSourcedId/);
-  assert.match(told, /orgs\.csv:\d+ Left out: its status "archived" is not one of: active, tobedeleted/);
+  assert.match(told, /orgs\.csv:\d+ Left out: its status is not one of: active, tobedeleted/);
   assert.equal(byId(snapshot.users, 'u-1001').givenName, 'Ada', 'the first record with an id is the one kept');
   assert.equal(snapshot.users.length, 9);
   assert.equal(byId(snapshot.orgs, 'school-north'), undefined);
   // Kept, with a note.
   const odd = byId(snapshot.enrollments, 'e-odd');
   assert.deepEqual([odd.role, odd.primary, odd.beginDate], ['observer', false, '']);
-  assert.match(told, /enrollments\.csv:\d+ Role "observer" is not one of: administrator, proctor, student, teacher/);
-  assert.match(told, /enrollments\.csv:\d+ Primary "maybe" is neither true nor false and is read as false/);
-  assert.match(told, /enrollments\.csv:\d+ BeginDate "12\/09\/2026" is not a date written YYYY-MM-DD and is read as not given/);
-  assert.match(told, /classes\.csv:\d+ ClassType "seminar" is not one of: homeroom, scheduled/);
+  assert.match(told, /enrollments\.csv:\d+ Role is not one of: administrator, proctor, student, teacher/);
+  assert.match(told, /enrollments\.csv:\d+ Primary is neither true nor false and is read as false/);
+  assert.match(told, /enrollments\.csv:\d+ BeginDate is not a date written YYYY-MM-DD and is read as not given/);
+  assert.match(told, /classes\.csv:\d+ ClassType is not one of: homeroom, scheduled/);
   assert.doesNotMatch(told, /ext:lab/, 'a word the sender marks as its own extension is not an error');
 });
 

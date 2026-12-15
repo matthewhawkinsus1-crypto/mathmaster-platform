@@ -82,7 +82,9 @@ export const canReadStudent = (auth, { student, classes = [], rootAdminEmail }) 
 
 // The operations that change who exists and who belongs where. Every one of
 // these is root-administrator-only; there is no teacher-level shortcut.
-export const ADMIN_ONLY_OPERATIONS = Object.freeze([
+// Marked pure: only the server and the tests read it, and unmarked the bundler
+// keeps it in the browser's first load, where this module is for isRootAdminEmail.
+export const ADMIN_ONLY_OPERATIONS = /* @__PURE__ */ Object.freeze([
   'createStudentAccount',
   'setStudentClass',
   'setStudentAccountStatus',
