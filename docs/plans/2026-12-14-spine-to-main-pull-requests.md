@@ -250,6 +250,8 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
   - A class's pushes and its checkpoint state are written in one transaction.
 - **Boxes:** d 30.
 - **Rules, indexes, workflow, first load:** no. **Functions:** identical. **Depends on:** C.
+- **Ledger notes:** `docs/plans/switch-ledger/notes/classroom-jobs.md`, inside the slice.
+- **E2, a follow-up on K:** the two expectations in `tests/integration/districtJobs/districtJobs.test.mjs` case `:624` that E's code changes (see item 10 under "What cannot be separated"). It is cut once K's branch is on origin.
 
 ### F: four small server fixes, and a smaller first load
 
@@ -543,6 +545,15 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
      - `functions/lib/classroomPushQueue.js` has 6 raw hunks against 5 records, and the extra one is a stamp line. It goes to **E**, which takes the file whole; only E's two commits change it.
    - Every other changed file has as many raw hunks as records. Equal counts suggest, but do not prove, that no wiring-only change is hidden in it, so the comparison is run again on each slice when it is cut.
    - Slices C, E, F and G as cut carry every raw hunk of their files, wiring included. Their file lists do not change.
+
+10. **`tests/integration/districtJobs/districtJobs.test.mjs`: each slice pins its own behaviour** (the lead, 2026-12-15).
+    - Case `:624` ("what each job's pass reads and writes…") comes with K (`a689054d5`), so `main` does not have it.
+      - K carries the case pinned to `main`'s behaviour: the checkpoint schedulers' `error` is `null`.
+      - E's code makes it `'queueClassroomGradeCheckpoints: not checkpointed: …'`, and the section scheduler's twin, from `classroomCheckpointScan.js`.
+      - So the change of those two expectations to the spine's values is E's. E is cut before K exists on origin, so it goes as **E2**: a follow-up cut on K once K's branch is on origin. E2 shows the case failing without E's code and passing with it.
+    - P carries the doubled `getAll classes` and `getAll settings` lines, and `weeklyPathClassWeekGoals where classKey IN [2]`.
+    - J carries the two record-district cases for the creation stamps.
+    - **Target:** after E (with E2), P, J and K, the jobs suite and the record-district suite are byte-identical to the spine's.
 
 ## Files no pull request changes
 
