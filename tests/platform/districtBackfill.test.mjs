@@ -525,6 +525,26 @@ test('B12: every run that writes ends with a report: who, what, when, the tool, 
   assert.match(text, /Carried out by: Pat Operator[\s\S]*Tool: scripts\/backfill-district\.mjs abc123/);
 });
 
+test('KG20 (the break rehearsal): the connection check\'s own document, grades/test_connection, is counted apart, shown, and never stamped', async () => {
+  const db = school({ classes: 1 });
+  db.put('grades/s-1', { classId: 'c-01' });
+  db.put('grades/test_connection', { ok: true });
+  db.put('classes/test_connection', { name: 'A class that happens to have the id' });
+  assert.deepEqual(await countCollection({ db, collection: 'grades', district: CURRENT }), { collection: 'grades', records: 1, alreadyThisDistrict: 0, anotherDistrict: 0, none: 1, connectionProbe: 1 });
+  const classes = await countCollection({ db, collection: 'classes', district: CURRENT });
+  assert.equal(Object.hasOwn(classes, 'connectionProbe'), false, 'only the roster collection has it');
+  assert.equal(classes.records, 2, 'the same id elsewhere is an ordinary record');
+  const outDir = newDirectory();
+  const report = await run(db, { collection: 'grades', outDir });
+  assert.deepEqual([report.counters.seen, report.counters.stamped, report.connectionProbeLeftAlone], [1, 1, 1]);
+  assert.equal(db.dump()['grades/test_connection'][DISTRICT_FIELD], undefined, 'never stamped');
+  assert.equal(db.dump()['grades/s-1'][DISTRICT_FIELD], CURRENT);
+  assert.doesNotMatch(fs.readFileSync(path.join(outDir, BACKFILL_STAMPED_LIST_FILE), 'utf8'), /test_connection/, 'not on the stamped list, not even as an intent');
+  assert.match(fs.readFileSync(path.join(outDir, BACKFILL_REPORT_TEXT_FILE), 'utf8'), /The connection check's own document \(1\), grades\/test_connection, was left alone/);
+  assert.deepEqual(await countCollection({ db, collection: 'grades', district: CURRENT }), { collection: 'grades', records: 1, alreadyThisDistrict: 1, anotherDistrict: 0, none: 0, connectionProbe: 1 }, 'after the run: complete, the probe shown');
+  assert.equal(Object.hasOwn((await run(db, { collection: 'classes' })), 'connectionProbeLeftAlone'), false, 'only a grades run reports it');
+});
+
 test('--count on assignments tallies the legacy ones the answer-key shadow\'s short cut does not cover, by the shadow\'s own test', async () => {
   const db = school({ classes: 2 });
   db.put('assignments/a-03', { title: 'Legacy, no version' });

@@ -274,7 +274,7 @@ test('D, the batch case (the library the tool wraps), C 8 / D 12: the dry run: h
   const planned = await purge({ outDir: S.batchOut });
   assert.equal(planned.outcome, 'planned');
   assert.deepEqual(planned.counts, { students: ALL_STUDENTS.length, classes: new Set(ALL_STUDENTS.map((student) => student.classId)).size });
-  assert.deepEqual(planned.leftOut, { otherDistrict: 0, noDistrict: 0 });
+  assert.deepEqual(planned.leftOut, { otherDistrict: 0, noDistrict: 0, testConnection: 0, classOfAnotherDistrict: 0 });
   assert.equal(planned.districtRecord, 'none', 'the purge comes before the district\'s record is written');
   assert.deepEqual(await everything(), before, 'the dry run wrote nothing');
   assert.equal((await adminAuth.listUsers(1000)).users.length, 1 + ALL_STUDENTS.length + ALL_STUDENTS.filter((student) => student.email).length, 'and deleted no account');
@@ -336,20 +336,33 @@ test('D, the batch case, D 14: kept records too, with the typed confirmation; st
  * first (the kill, or one student made to fail). Whatever it prints may name no student.
  */
 const PURGE_TOOL = 'scripts/purge-students.mjs';
-const purgeTool = (args, { preload = null, env = {} } = {}) => {
+const purgeTool = (args, { preload = null, env = {}, keptRecords = true } = {}) => {
   const run = spawnSync(process.execPath, [...(preload ? ['--import', preload] : []), PURGE_TOOL,
-    '--project', PROJECT, '--confirm-project', PROJECT, '--district', A, '--assume-current-district', '--delete-kept-records', ...args], {
+    '--project', PROJECT, '--confirm-project', PROJECT, '--district', A, '--assume-current-district', ...(keptRecords ? ['--delete-kept-records'] : []), ...args], {
     cwd: repo, encoding: 'utf8', env: { ...process.env, ...env },
   });
   assert.deepEqual(tracesIn(run.stdout + run.stderr), [], `the tool's output names no student:\n${run.stdout}${run.stderr}`);
   return run;
+};
+/** Every plan's --out under one purge folder (the connectors lane's runbook 4a): --verify counts the receipts beside it. */
+const PURGE_FOLDER = path.join(work, 'purge-folder');
+const purgeOut = (name) => {
+  fs.mkdirSync(PURGE_FOLDER, { recursive: true });
+  return path.join(PURGE_FOLDER, `${name}-${outCount += 1}`);
 };
 const studentsFile = (ids) => {
   const file = path.join(work, `students-${outCount += 1}.txt`);
   fs.writeFileSync(file, `${ids.join('\n')}\n`, { mode: 0o600 });
   return file;
 };
-const toolExecute = (sha, count) => ['--execute', '--plan', sha, '--i-understand-this-deletes', '--operator', 'Rehearsal Operator',
+/** Each plan's dry-run file's sha256, as its planning run printed it (kept in the ticket with the plan's). */
+const DRY_RUN_SHA = new Map();
+const rememberDryRunSha = (planSha, stdout) => {
+  const printed = /--dry-run-sha256 ([0-9a-f]{64})/.exec(stdout)?.[1] ?? null;
+  assert.ok(printed, `the plan prints its dry-run file's sha256\n${stdout}`);
+  DRY_RUN_SHA.set(planSha, printed);
+};
+const toolExecute = (sha, count) => ['--execute', '--plan', sha, '--dry-run-sha256', DRY_RUN_SHA.get(sha), '--i-understand-this-deletes', '--operator', 'Rehearsal Operator',
   '--operator-email', 'operator@fall-district.test', '--managed-export', 'projects/demo-break-rehearsal/operations/fall-export',
   '--kept-records-confirmation', keptRecordsConfirmation(count)];
 const KILL_AT_JOURNAL = path.join(repo, 'tests/integration/breakRehearsal/killAtJournal.preload.mjs');
@@ -366,37 +379,61 @@ test('the fall again, for the plan\'s own tool: seeded afresh, with the roster\'
   assert.equal((await adminAuth.listUsers(1000)).users.length, 1 + ALL_STUDENTS.length + ALL_STUDENTS.filter((student) => student.email).length);
 });
 
-test('C 8 / D 12 through the tool: the plan of the whole district stops at the connection probe; a plan by list is written, and deletes nothing', async () => {
+test('C 8 / D 12 through the tool: the plan of the whole district (the connection probe left out); a planned student re-created since the plan is refused', async () => {
   const before = await everything();
   // The plan's own command: the whole district.
-  const wholeOut = newOut('purge-whole');
+  const wholeOut = purgeOut('purge-whole');
   const whole = purgeTool(['--out', wholeOut]);
-  assert.equal(whole.status, 1, 'KNOWN GAP KG17: the plan of the whole district takes the connection probe for a student, and the rule refuses it');
-  assert.match(whole.stderr, /^Stopped: The connection-test record is not a student account\./m, 'KNOWN GAP KG17');
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(wholeOut, STUDENT_PURGE_PLAN_FILE), 'utf8')).students.map((row) => row.studentId), [...studentIds(), 'test_connection'].sort(),
-    'KNOWN GAP KG17: the plan file is left behind, naming the probe as a student');
-  assert.equal(fs.existsSync(path.join(wholeOut, STUDENT_PURGE_DRY_RUN_FILE)), false, 'no dry run was written');
-  assert.deepEqual(await everything(), before, 'nothing was written');
-  finding('KG17', 'C 8 / D 12', '"the purge\'s dry run for the district"',
-    `Through the tool, the plan of the whole district reads every roster row, takes the connection probe (${PROBE}, which the app reads past by its id) for a student, writes it into the plan, and the rule refuses it at the dry run: "Stopped: The connection-test record is not a student account." (exit 1; the plan file is left in --out, no dry run). Until the tool leaves the probe out (the connectors lane), the plan must be made with --students-file, every student but the probe.`);
-
-  // What the operator can do today: the plan by list.
-  const planOut = newOut('purge');
-  const allListed = studentsFile(studentIds());
-  const planned = purgeTool(['--students-file', allListed, '--out', planOut]);
-  assert.equal(planned.status, 0, planned.stdout + planned.stderr);
-  assert.match(planned.stdout, /PLAN WRITTEN\. Nothing was deleted\./);
-  assert.match(planned.stdout, new RegExp(`${ALL_STUDENTS.length} student\\(s\\) in ${new Set(ALL_STUDENTS.map((student) => student.classId)).size} class\\(es\\)`));
-  assert.match(planned.stdout, /The district's record: none yet\./, 'the purge comes before the district\'s record is written');
-  assert.match(planned.stdout, /Kept records: DELETED TOO/);
-  assert.match(planned.stdout, /--plan [0-9a-f]{64}/);
+  assert.equal(whole.status, 0, whole.stdout + whole.stderr);
+  assert.match(whole.stdout, /PLAN WRITTEN\. Nothing was deleted\./);
+  assert.match(whole.stdout, new RegExp(`${ALL_STUDENTS.length} student\\(s\\) in ${new Set(ALL_STUDENTS.map((student) => student.classId)).size} class\\(es\\)`));
+  assert.match(whole.stdout, /The district's record: none yet\./, 'the purge comes before the district\'s record is written');
+  assert.match(whole.stdout, /Kept records: DELETED TOO/);
+  const wholeSha = /--plan ([0-9a-f]{64})/.exec(whole.stdout)[1];
+  rememberDryRunSha(wholeSha, whole.stdout);
+  S.wholePlan = { name: 'whole', scope: [], out: wholeOut, sha: wholeSha };
+  const wholePlan = JSON.parse(fs.readFileSync(path.join(wholeOut, STUDENT_PURGE_PLAN_FILE), 'utf8'));
+  S.kg17 = {
+    planned: wholePlan.students.map((row) => row.studentId).sort(),
+    dryRunWritten: fs.existsSync(path.join(wholeOut, STUDENT_PURGE_DRY_RUN_FILE)),
+    createTimesRecorded: wholePlan.students.every((row) => typeof row.createTime === 'string' && row.createTime !== ''),
+  };
+  assert.deepEqual(S.kg17, { planned: studentIds(), dryRunWritten: true, createTimesRecorded: true },
+    'KG17 closed (connectors lane, P1): the plan of the whole district names the students only, the connection probe left out; its dry run is written');
   assert.deepEqual(await everything(), before, 'the plan wrote nothing');
   assert.equal((await adminAuth.listUsers(1000)).users.length, 1 + ALL_STUDENTS.length + ALL_STUDENTS.filter((student) => student.email).length, 'and deleted no account');
   for (const file of [STUDENT_PURGE_PLAN_FILE, STUDENT_PURGE_DRY_RUN_FILE]) {
-    assert.equal(fs.statSync(path.join(planOut, file)).mode & 0o777, 0o600, `${file} is the operator's alone`);
+    assert.equal(fs.statSync(path.join(wholeOut, file)).mode & 0o777, 0o600, `${file} is the operator's alone`);
   }
-  S.dryRunTotals = JSON.parse(fs.readFileSync(path.join(planOut, STUDENT_PURGE_DRY_RUN_FILE), 'utf8')).totals;
-  saw('C/D plan, through the tool', { whole: { status: whole.status }, byList: { status: planned.status, totals: S.dryRunTotals } });
+  S.dryRunTotals = JSON.parse(fs.readFileSync(path.join(wholeOut, STUDENT_PURGE_DRY_RUN_FILE), 'utf8')).totals;
+  finding('KG17', 'C 8 / D 12', '"the purge\'s dry run for the district"',
+    `CLOSED (connectors lane, P1). Through the tool, the plan of the whole district leaves the connection probe (${PROBE}) out by its id, as the app does: it names the ${ALL_STUDENTS.length} students only, and its dry run is written. The plan is made as the plan says, for the whole district; --students-file is no longer needed.`);
+
+  // P1c: between the plan and the run, a planned student's roster record is deleted and made again with the same id
+  // (a student who left and came back, re-added by hand). The run is refused: the record is not the one the plan read.
+  const returning = ALL_STUDENTS[0].id;
+  const row = await data(`grades/${returning}`);
+  await db.doc(`grades/${returning}`).delete();
+  await db.doc(`grades/${returning}`).set(row);
+  const beforeRun = await everything();
+  const refused = purgeTool(['--out', wholeOut, ...toolExecute(wholeSha, ALL_STUDENTS.length)]);
+  S.p1c = { status: refused.status, says: (refused.stderr.match(/\d+ planned student\(s\) re-created since the plan/) ?? [null])[0], changed: differences(beforeRun, await everything()) };
+  assert.deepEqual(S.p1c, { status: 1, says: '1 planned student(s) re-created since the plan', changed: { added: [], removed: [], changed: [] } },
+    'P1c (connectors lane): a planned student re-created since the plan is refused, and nothing is deleted');
+  // The dry-run file is the operator's to read, and the run holds it to the sha256 the plan printed: changed after the plan
+  // (here one count edited), the run is refused, and nothing is deleted.
+  const dryRunFile = path.join(wholeOut, STUDENT_PURGE_DRY_RUN_FILE);
+  const dryRunBytes = fs.readFileSync(dryRunFile);
+  const edited = JSON.parse(dryRunBytes.toString('utf8'));
+  edited.totals.wouldDelete.studentAliases = Number(edited.totals.wouldDelete.studentAliases ?? 0) + 1;
+  fs.writeFileSync(dryRunFile, `${JSON.stringify(edited, null, 2)}\n`, { mode: 0o600 });
+  const beforeEdited = await everything();
+  const editedRun = purgeTool(['--out', wholeOut, ...toolExecute(wholeSha, ALL_STUDENTS.length)]);
+  S.dryRunEdited = { status: editedRun.status, says: (editedRun.stderr.match(/is not the file the plan printed/) ?? [null])[0], changed: differences(beforeEdited, await everything()) };
+  fs.writeFileSync(dryRunFile, dryRunBytes, { mode: 0o600 });
+  assert.deepEqual(S.dryRunEdited, { status: 1, says: 'is not the file the plan printed', changed: { added: [], removed: [], changed: [] } },
+    'the run refuses a dry-run file that is not the one the plan printed (--dry-run-sha256), and deletes nothing');
+  saw('C/D plan, through the tool', { whole: { status: whole.status, planned: S.kg17.planned.length }, recreated: S.p1c, dryRunEdited: S.dryRunEdited, totals: S.dryRunTotals });
 });
 
 /** A plan through the tool: its sha256, or the failed run. */
@@ -404,41 +441,55 @@ const toolPlan = (scope, out) => {
   const run = purgeTool([...scope, '--out', out]);
   assert.equal(run.status, 0, run.stdout + run.stderr);
   assert.match(run.stdout, /PLAN WRITTEN\. Nothing was deleted\./);
-  return /--plan ([0-9a-f]{64})/.exec(run.stdout)[1];
+  const sha = /--plan ([0-9a-f]{64})/.exec(run.stdout)[1];
+  rememberDryRunSha(sha, run.stdout);
+  return sha;
 };
 const receiptIn = (out) => JSON.parse(fs.readFileSync(path.join(out, STUDENT_PURGE_RECEIPT_FILE), 'utf8'));
+/** --verify of a plan, reading only: each line's PASS or FAIL, and line 4's why (the teachers' content). */
+const toolVerify = (plan) => {
+  let receiptsNamed = null;
+  const run = purgeTool([...plan.scope, '--out', plan.out, '--verify', '--plan', plan.sha], { keptRecords: false });
+  return {
+    status: run.status,
+    lines: (run.stdout.match(/^(PASS|FAIL) \d\./gm) ?? []).map((line) => line.replace('.', '')),
+    verdict: /^PASS: the plan's purge is complete\./m.test(run.stdout) ? 'complete' : (/^FAIL: the plan's purge is not complete\./m.test(run.stdout) ? 'not complete' : 'none'),
+    line4: (run.stdout.match(/^(?:PASS|FAIL) 4\. [^\n]*/m) ?? [''])[0],
+    receiptsCounted: (() => {
+      const named = (run.stdout.match(/information: the receipts of other plans counted[^:]*: ([^\n]*)/) ?? [null, null])[1];
+      receiptsNamed = named;
+      return named === null ? 'not said' : (named.trim() === 'none' ? 0 : named.split(', ').length);
+    })(),
+    get receiptsNamed() { return receiptsNamed; },
+  };
+};
 const studentsOf = (classId) => ALL_STUDENTS.filter((student) => student.classId === classId).map((student) => student.id).sort();
 
-test('D 14 through the tool: a plan by list cannot be run again; a plan by class killed part-way cannot be resumed; one with a student failing is resumed', async () => {
-  S.purgeOuts = [];
+test('D 14 through the tool: a plan by list stopped by one student and resumed; a plan by class killed part-way and resumed; the rest of the district in one run', async () => {
+  S.plans = [];
   const [firstClass, secondClass] = CLASSES;
 
-  // 1. The plan by list (the way round KG17), one class's students: one student's identity records refused by the database.
+  // 1. A plan by list, one class's students: one student's identity records refused by the database, then --resume.
   const listed = studentsOf(firstClass);
-  const listOut = newOut('purge-list');
+  const listOut = purgeOut('purge-list');
   const listScope = ['--students-file', studentsFile(listed)];
   const listSha = toolPlan(listScope, listOut);
   const failingOnList = ALL_STUDENTS.find((student) => student.classId === firstClass && student.email);
   const partly = purgeTool([...listScope, '--out', listOut, ...toolExecute(listSha, listed.length)], { preload: FAIL_ONE_STUDENT, env: { STUDENT_PURGE_FAIL_DIRECTORY: failingOnList.email } });
   assert.equal(partly.status, 1, partly.stdout + partly.stderr);
   assert.match(partly.stdout, new RegExp(`NOT COMPLETE: ${listed.length - 1} of ${listed.length} student\\(s\\) finished; 1 failed\\.`));
-  assert.match(partly.stderr, /Run the same command again WITH --resume to finish it: it sends only the students not finished\./, 'the tool says to resume (KG1\'s words, connectors lane)');
+  assert.match(partly.stderr, /Run the same command again WITH --resume to finish it: it sends only the students not finished\./, 'the tool says to resume (KG1\'s words)');
   const listResumed = purgeTool([...listScope, '--out', listOut, '--resume', ...toolExecute(listSha, listed.length)]);
-  assert.equal(listResumed.status, 1, 'KNOWN GAP KG19: a plan by list is refused at --resume once any of its students is finished');
-  assert.match(listResumed.stderr, /\d+ student id\(s\) of the list are not on this district's roster\. Nothing was planned or deleted\./, 'KNOWN GAP KG19');
+  assert.equal(listResumed.status, 0, `KG19 closed: a plan by list is resumed once some of its students are finished\n${listResumed.stdout}${listResumed.stderr}`);
+  assert.match(listResumed.stdout, new RegExp(`DONE: ${listed.length} of ${listed.length} student\\(s\\) finished; 0 failed\\.`));
   finding('KG19', 'D 14', '"If it stops part-way, run it again: it finishes the rest and repeats nobody."',
-    `Not for a plan made with --students-file (the only whole-district plan KG17 leaves): the list is checked against the roster before the journal is read, so once a student is finished the same command, with or without --resume, is refused: "${listed.length - 1} student id(s) of the list are not on this district's roster" (scripts/lib/studentPurge.mjs, studentsInScope). The tool's own advice ("Run the same command again WITH --resume to finish it") leads there. The way on: a new plan (here by class) for the students left. A plan by class (--class) resumes.`);
-  S.purgeOuts.push(listOut);
-  const listRest = newOut('purge-list-rest');
-  const listRestSha = toolPlan(['--class', firstClass], listRest);
-  const listRestRun = purgeTool(['--class', firstClass, '--out', listRest, ...toolExecute(listRestSha, 1)]);
-  assert.equal(listRestRun.status, 0, listRestRun.stdout + listRestRun.stderr);
-  assert.match(listRestRun.stdout, /DONE: 1 of 1 student\(s\) finished; 0 failed\./);
-  S.purgeOuts.push(listRest);
+    `CLOSED (connectors lane, P1b). A plan made with --students-file, stopped by one student failing (${listed.length - 1} of ${listed.length} finished), is finished by the same command with --resume: the finished students are taken from the journal before the list is checked against the roster.`);
+  S.plans.push({ name: 'list', scope: listScope, out: listOut, sha: listSha });
+  S.verifiedAfterRun = { list: toolVerify(S.plans.at(-1)) };
 
   // 2. A plan by class, killed outright after the rule deleted its first student, before the journal said so.
   const classIds = studentsOf(secondClass);
-  const classOut = newOut('purge-class');
+  const classOut = purgeOut('purge-class');
   const classScope = ['--class', secondClass];
   const classSha = toolPlan(classScope, classOut);
   const killed = purgeTool([...classScope, '--out', classOut, ...toolExecute(classSha, classIds.length)], { preload: KILL_AT_JOURNAL });
@@ -447,56 +498,49 @@ test('D 14 through the tool: a plan by list cannot be run again; a plan by class
   assert.equal((await adminAuth.listUsers(1000)).users.some((user) => user.uid === `student:${classIds[0].toUpperCase()}`), false, 'with their sign-in account');
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(classOut, STUDENT_PURGE_JOURNAL_FILE), 'utf8')).finished, {}, 'the journal does not know');
   assert.equal(receiptIn(classOut).status, 'pending');
-  // The plan's step 14: "run it again". The same command is refused: it needs --resume.
+  // X3: a sibling whose run was cut off does not excuse a loss. The plan by list (done, checked above) checked now: the
+  // killed run deleted a student, and its receipt (pending) counts only what it says it actually deleted.
+  const afterCutSibling = toolVerify(S.plans[0]);
+  S.x3 = { status: afterCutSibling.status, lines: afterCutSibling.lines, receiptsCounted: afterCutSibling.receiptsCounted, named: afterCutSibling.receiptsNamed };
+  saw('X3 a cut-off sibling', { ...S.x3, line4: afterCutSibling.line4.slice(0, 300) });
+  assert.deepEqual({ ...S.x3, named: /\(pending: only what it actually deleted\)/.test(S.x3.named ?? '') }, { status: 1, lines: ['PASS 1', 'PASS 2', 'PASS 3', 'FAIL 4'], receiptsCounted: 1, named: true },
+    'X3: a sibling whose run was cut off (receipt pending) counts only what it says it actually deleted, so the loss it caused is not excused: line 4 FAILs');
+  // The plan's step 14: "run it again". The same command is refused: it needs --resume, and says what it will do.
   const again = purgeTool([...classScope, '--out', classOut, ...toolExecute(classSha, classIds.length)]);
   assert.equal(again.status, 1);
-  // KG1, CLOSED (connectors lane, 19fc092cb): the refusal names --resume and how many are left. After this kill the
-  // journal knows of no finished student, so "not finished" counts the one the rule finished (and KG18 follows).
-  const kg1 = again.stderr.match(/did not finish\. Run the same command again WITH --resume: it sends only the students not finished \((\d+) of (\d+)\), never a finished one\. Nothing was deleted\./);
-  assert.ok(kg1, `KG1 (closed): the refusal names --resume and the students left\n${again.stderr}`);
-  S.kg1Unfinished = `${kg1[1]} of ${kg1[2]}`;
-  assert.equal(S.kg1Unfinished, `${classIds.length} of ${classIds.length}`, 'KNOWN GAP KG18: the count includes the student the kill left unrecorded');
+  const kg1 = again.stderr.match(/did not finish\. Run the same command again WITH --resume: it sends only the students not finished \((\d+) of (\d+); (\d+) more no longer on the roster, which the rule will answer as already gone and the receipt will record as finished\), never a finished one\./);
+  assert.ok(kg1, `KG1 and KG18: the refusal names --resume, the students left, and the one gone\n${again.stderr}`);
+  S.kg1Unfinished = `${kg1[1]} of ${kg1[2]}; ${kg1[3]} gone`;
+  assert.equal(S.kg1Unfinished, `${classIds.length - 1} of ${classIds.length}; 1 gone`, 'the count no longer includes the student the kill left unrecorded');
   finding('KG1', 'D 14', '"If it stops part-way, run it again: it finishes the rest and repeats nobody."',
-    `CLOSED (connectors lane, 19fc092cb), as words. The same command is refused while a journal is there, and the refusal now says it as the runbook does: "Run the same command again WITH --resume: it sends only the students not finished (k of n), never a finished one." The runbook draft's step 4b says the same. Measured through the tool after a kill (KG18): it says ${S.kg1Unfinished} not finished, counting the student the rule had finished, and --resume is then refused.`);
-  // With --resume: a dead end. The killed student is off the roster but not in the journal, so the roster is "not the plan".
+    `CLOSED (connectors lane). The same command is refused while a journal is there, and says it as the runbook does: "Run the same command again WITH --resume: it sends only the students not finished (k of n...), never a finished one." After a kill between the roster delete and the journal write it counts the student the rule finished apart (here ${S.kg1Unfinished}), and --resume finishes (KG18).`);
   const resumed = purgeTool([...classScope, '--out', classOut, '--resume', ...toolExecute(classSha, classIds.length)]);
-  assert.equal(resumed.status, 1, 'KNOWN GAP KG18: --resume after a kill between the roster delete and the journal write is refused');
-  assert.match(resumed.stderr, /The roster is not the plan now \(0 student\(s\) not in the plan, 1 planned student\(s\) no longer on it\)\. Make a new plan/, 'KNOWN GAP KG18');
-  assert.notEqual(await data(`grades/${classIds[1]}`), null, 'nothing more was deleted');
+  assert.equal(resumed.status, 0, `KG18 closed: --resume after the kill finishes\n${resumed.stdout}${resumed.stderr}`);
+  assert.match(resumed.stdout, new RegExp(`DONE: ${classIds.length} of ${classIds.length} student\\(s\\) finished; 0 failed\\.`));
+  const classReceipt = receiptIn(classOut);
+  S.kg18 = { status: classReceipt.status, notFound: classReceipt.notFound, interrupted: classReceipt.interrupted, resumed: classReceipt.resumed };
+  assert.deepEqual(S.kg18, { status: 'done', notFound: 1, interrupted: true, resumed: 1 }, 'KG18 closed: the student the kill left unrecorded is answered as already gone and recorded as finished; the receipt says the run was cut off and resumed');
   finding('KG18', 'D 14', '"If it stops part-way, run it again: it finishes the rest and repeats nobody."',
-    'Not after a kill at the wrong moment. Killed after the rule finished a student (roster row deleted last) and before the journal recorded it, --resume is refused: "The roster is not the plan now (0 student(s) not in the plan, 1 planned student(s) no longer on it). Make a new plan" (scripts/lib/studentPurge.mjs, the roster-equals-plan check). That student IS finished: records, account and audit entry. The way on today: a new plan for the students left, in a new --out, so the run\'s record is split over two directories and the first keeps its journal and a "pending" receipt.');
-  S.purgeOuts.push(classOut);
+    'CLOSED (connectors lane, P1b). Killed after the rule finished a student (roster row deleted last) and before the journal recorded it, --resume takes the planned student gone from the roster as finished: the rule answers it as already gone (notFound 1), and the receipt is "done", saying the run was cut off (interrupted) and resumed once. One plan, one --out, one receipt.');
+  S.plans.push({ name: 'class', scope: classScope, out: classOut, sha: classSha });
+  S.verifiedAfterRun.class = toolVerify(S.plans.at(-1));
 
-  // The way on: a new plan of the class's students left; that run with one student failing; --resume finishes it.
-  const rest = classIds.slice(1);
-  const restOut = newOut('purge-class-rest');
-  const restSha = toolPlan(classScope, restOut);
-  const failing = ALL_STUDENTS.find((student) => rest.includes(student.id) && student.email);
-  const failed = purgeTool([...classScope, '--out', restOut, ...toolExecute(restSha, rest.length)], { preload: FAIL_ONE_STUDENT, env: { STUDENT_PURGE_FAIL_DIRECTORY: failing.email } });
-  assert.equal(failed.status, 1, failed.stdout + failed.stderr);
-  assert.match(failed.stdout, new RegExp(`NOT COMPLETE: ${rest.length - 1} of ${rest.length} student\\(s\\) finished; 1 failed\\.`));
-  const finishing = purgeTool([...classScope, '--out', restOut, '--resume', ...toolExecute(restSha, rest.length)]);
-  assert.equal(finishing.status, 0, finishing.stdout + finishing.stderr);
-  assert.match(finishing.stdout, new RegExp(`DONE: ${rest.length} of ${rest.length} student\\(s\\) finished; 0 failed\\.`));
-  S.purgeReceipt = receiptIn(restOut);
-  assert.equal(S.purgeReceipt.status, 'done');
-  assert.equal(S.purgeReceipt.notFound, 0, 'the resume sent no finished student to the rule again (it would come back "notFound")');
-  S.purgeOuts.push(restOut);
-
-  // 3. The last class, in one run.
-  const lastOut = newOut('purge-last');
-  const lastSha = toolPlan(['--class', SEED_CLASS], lastOut);
-  const last = purgeTool(['--class', SEED_CLASS, '--out', lastOut, ...toolExecute(lastSha, studentsOf(SEED_CLASS).length)]);
-  assert.equal(last.status, 0, last.stdout + last.stderr);
-  S.purgeOuts.push(lastOut);
+  // 3. The rest of the district, a plan of the whole district, in one run.
+  const restOut = purgeOut('purge-rest');
+  const restSha = toolPlan([], restOut);
+  const rest = purgeTool(['--out', restOut, ...toolExecute(restSha, studentsOf(SEED_CLASS).length)]);
+  assert.equal(rest.status, 0, rest.stdout + rest.stderr);
+  assert.match(rest.stdout, new RegExp(`DONE: ${studentsOf(SEED_CLASS).length} of ${studentsOf(SEED_CLASS).length} student\\(s\\) finished; 0 failed\\.`));
+  S.plans.push({ name: 'rest', scope: [], out: restOut, sha: restSha });
+  S.verifiedAfterRun.rest = toolVerify(S.plans.at(-1));
   assert.notEqual(await data(PROBE), null, 'the connection probe is not a student and is left');
   saw('D purge, through the tool', {
-    byList: { failedRun: partly.status, resume: listResumed.status }, byClassKilled: { signal: killed.signal, sameCommand: again.status, resume: resumed.status },
-    byClassRest: { failedRun: failed.status, resume: finishing.status }, plansNeeded: S.purgeOuts.length,
+    byList: { failedRun: partly.status, resume: listResumed.status }, byClassKilled: { signal: killed.signal, sameCommand: again.status, resume: resumed.status, receipt: S.kg18 },
+    rest: rest.status, plans: S.plans.length,
   });
 });
 
-test('C 10 / D 15: the checks after the purge: no student record left; teacher content unchanged; receipts', async () => {
+test('C 10 / D 15: the checks after the purge: --verify for each plan; no student record left; teacher content unchanged; receipts', async () => {
   const all = await everything();
   // No student record is left: no record, anywhere, names any student of the fall.
   const left = Object.entries(all).filter(([docPath, record]) => tracesIn(record).length || tracesIn(docPath).length)
@@ -508,9 +552,9 @@ test('C 10 / D 15: the checks after the purge: no student record left; teacher c
   const teacherAfter = teacherContent(all);
   S.teacherContentChanges = differences(S.teacherContentBefore, teacherAfter);
 
-  // One receipt per student: the journal is gone when the purge is done; the audit log has one entry per student.
-  const journalsLeft = S.purgeOuts.filter((out) => fs.existsSync(path.join(out, STUDENT_PURGE_JOURNAL_FILE)));
-  assert.deepEqual(journalsLeft, [S.purgeOuts[0], S.purgeOuts[2]], 'the journal is removed when a plan is done; the two plans abandoned (KG18, KG19) keep theirs');
+  // One receipt per student: the journal is gone when each plan is done; the audit log has one entry per student.
+  const journalsLeft = S.plans.filter((plan) => fs.existsSync(path.join(plan.out, STUDENT_PURGE_JOURNAL_FILE))).map((plan) => plan.name);
+  assert.deepEqual(journalsLeft, [], 'every plan finished, and each removed its journal (no plan abandoned: KG18 and KG19 closed)');
   const deletions = Object.values(all).filter((record) => record.action === 'student_permanently_deleted');
   assert.equal(deletions.length, ALL_STUDENTS.length, 'one audit entry per student');
   assert.equal(new Set(deletions.map((record) => record.target)).size, ALL_STUDENTS.length, 'each with its own receipt');
@@ -521,40 +565,66 @@ test('C 10 / D 15: the checks after the purge: no student record left; teacher c
   // first writes it (tests/integration/studentDeletion: LEFTOVERS); nothing in production writes it yet.
   assert.deepEqual(left.map((entry) => entry.docPath), ['outsideIds/o1-h0030bdc5aece10b313ec'], 'KNOWN GAP KG3: only the outside-ids lookup is left naming a student');
   finding('KG3', 'C 10 / D 15', '"no student record is left"',
-    'True of everything production holds today. Two conditions: (1) OPEN: the outside-ids lookup (outsideIds/) is not deleted by the rule yet; if its writer reaches production before the purge, the purge leaves those entries. (2) CLOSED (connectors lane, the commit after 19fc092cb): the scrub of a district\'s status copies now reads every status/ copy as one collection group, so a status copy under a district with no record document is scrubbed too (tests/integration/studentPurge, case 3).');
+    'True of everything production holds today. Two conditions: (1) OPEN: the outside-ids lookup (outsideIds/) is not deleted by the rule yet; if its writer reaches production before the purge, the purge leaves those entries. --verify finds it (below). (2) CLOSED (connectors lane, the commit after 19fc092cb): the scrub of a district\'s status copies now reads every status/ copy as one collection group, so a status copy under a district with no record document is scrubbed too (tests/integration/studentPurge, case 3).');
 
   // Teacher content "unchanged": the two records that held a student's entry lose that entry, and nothing else.
   assert.deepEqual(S.teacherContentChanges, { added: [], removed: [], changed: ['assignments/zzp-assign-1', 'disciplineSettings/zzp.teacher@district.example.test'] });
   S.teacherContentChanges.changed.forEach((docPath) => assert.deepEqual(tracesIn(teacherAfter[docPath]), [], `${docPath} no longer names a student`));
   finding('KG4', 'C 10 / D 15', '"classes, assignments, answer keys, question banks and settings are unchanged" / "teacher content unchanged"',
-    'Not literally: a teacher record that holds a student\'s entry is rewritten without it (here an assignment\'s per-student entries and a teacher\'s discipline settings, its principal reports). Classes, answer keys, the question bank and settings are unchanged. The check should read "unchanged, except each student\'s own entry taken out", or be made by comparing with the dry run\'s list of rewrites.');
+    'Not literally: a teacher record that holds a student\'s entry is rewritten without it (here an assignment\'s per-student entries and a teacher\'s discipline settings, its principal reports). Classes, answer keys, the question bank and settings are unchanged. The check should read "unchanged, except each student\'s own entry taken out", or be made by comparing with the dry run\'s list of rewrites. --verify line 4 holds the first half: no collection the plan deletes nothing from has lost a document.');
 
-  // The receipt matches the dry run.
-  S.receiptTotals = S.purgeReceipt.totals;
-  // KG5, CLOSED (connectors lane, db7ad96a9): a receipt adds up every run of its plan, and gives the dry run's counts in
-  // the dry run's names. The batch case: one plan of the district, stopped and resumed.
+  // The check of step D: --verify, reading only (the runbook's check now, not receipt == plan): each plan checked right
+  // after its own run (D 14, "Then check it"), and each checked again here, after the whole purge.
+  const verdicts = (byPlan) => Object.fromEntries(Object.entries(byPlan).map(([name, { status, lines, verdict, receiptsCounted }]) => [name, { status, lines, verdict, receiptsCounted }]));
+  S.verifiedAtEnd = Object.fromEntries(S.plans.map((plan) => [plan.name, toolVerify(plan)]));
+  // X1: a copy of a plan's folder in the purge folder is the same plan, counted once.
+  const copied = path.join(PURGE_FOLDER, 'purge-class-copy');
+  fs.cpSync(S.plans[1].out, copied, { recursive: true });
+  const withCopy = toolVerify(S.plans[0]);
+  fs.rmSync(copied, { recursive: true, force: true });
+  S.x1 = { status: withCopy.status, lines: withCopy.lines, receiptsCounted: withCopy.receiptsCounted };
+  assert.deepEqual(S.x1, { status: 0, lines: ['PASS 1', 'PASS 2', 'PASS 3', 'PASS 4'], receiptsCounted: 2 }, 'X1: a copy of a plan\'s folder is the same plan, counted once');
+  // One receipt moved out of the purge folder: the first plan's late check can no longer explain that plan's deletions.
+  const restReceipt = path.join(S.plans[2].out, STUDENT_PURGE_RECEIPT_FILE);
+  const movedTo = path.join(work, 'receipt-moved-out.json');
+  fs.renameSync(restReceipt, movedTo);
+  const withOneMoved = toolVerify(S.plans[0]);
+  fs.renameSync(movedTo, restReceipt);
+  S.verified = { afterRun: verdicts(S.verifiedAfterRun), atEnd: verdicts(S.verifiedAtEnd), listWithRestReceiptMoved: verdicts({ list: withOneMoved }).list };
+  saw('X1 copied folder', S.x1);
+  saw('D --verify', { ...S.verified, line4AtEnd: Object.fromEntries(Object.entries(S.verifiedAtEnd).map(([name, entry]) => [name, entry.line4.slice(0, 200)])), line4Moved: withOneMoved.line4.slice(0, 200) });
+  const complete = (receiptsCounted) => ({ status: 0, lines: ['PASS 1', 'PASS 2', 'PASS 3', 'PASS 4'], verdict: 'complete', receiptsCounted });
+  const restWithLeftover = (receiptsCounted) => ({ status: 1, lines: ['PASS 1', 'PASS 2', 'FAIL 3', 'PASS 4'], verdict: 'not complete', receiptsCounted });
+  assert.deepEqual(S.verified, {
+    afterRun: { list: complete(0), class: complete(0), rest: restWithLeftover(0) },
+    atEnd: { list: complete(2), class: complete(1), rest: restWithLeftover(0) },
+    listWithRestReceiptMoved: { status: 1, lines: ['PASS 1', 'PASS 2', 'PASS 3', 'FAIL 4'], verdict: 'not complete', receiptsCounted: 1 },
+  }, 'step D\'s check, --verify, each plan in turn (plan, run, verify, then the next plan): four PASS for the plans by list and by class, the plan of the rest FAILs line 3 on the outside-ids entry (KG3); checked again at the end each passes as before, counting the later plans\' receipts in the purge folder (KG23 closed); with one of those receipts moved out of the folder, line 4 FAILs');
+  finding('KG23', 'C 10', '"check the purge" (--verify, after a purge made of several plans)',
+    `CLOSED (connectors lane, e76676c17). Line 4 compares each collection with its size when the plan was made; a purge made of several plans used to make an earlier plan FAIL it when checked after the later plans ran (their students' documents read as its loss). --verify now counts the receipts of other plans in the same output folder (runs begun after this plan was made, their dry runs as recorded) and subtracts what they deleted. Measured, every plan's --out in one purge folder, each planned, run and checked in turn: checked again at the end, the plans by list and by class pass (counting ${S.verified.atEnd.list.receiptsCounted} and ${S.verified.atEnd.class.receiptsCounted} later receipts); with the last plan's receipt moved out of the folder, the first FAILs line 4 again. The runbook: keep every plan's --out in one folder. And the audit's fourth pass, measured: a sibling whose run was cut off (receipt pending) counts only what it actually deleted, so the plan by list checked then FAILs line 4 (X3); a copy of a plan's folder is counted once (X1); the run refuses a dry-run file that is not the one the plan printed (--dry-run-sha256).`);
+  finding('KG21', 'C 10', '"the tool\'s receipt matches the dry run"',
+    'CLOSED (connectors lane), by changing the check. The receipt\'s totals could fall short of the dry run after a student failed part-way (measured before: 1 alias counted of 2 deleted), and its asPlanned matched by construction. Step D\'s check is now --verify --plan <sha>: it reads the database, not the receipt, in four lines (every planned student finished or gone; the scope empty and the rule\'s dry run touching nothing; no document naming a planned id; no collection the plan deletes nothing from has lost a document). Measured, each plan checked right after its run: PASS on all four for the plans by list (one student failed, then --resume) and by class (killed, then --resume); the plan of the rest FAILs line 3 on the outside-ids entry (KG3), as it should. Checked again at the end, the same (KG23 closed). The receipt keeps what the rule actually deleted (actual), and says when a run was cut off or resumed; it is information, not the check.');
+
+  // The receipts: the batch case's (KG5, closed) as before; through the tool, what each says.
   const batchDryRun = S.batchPlan.dryRun;
   assert.equal(S.batchReceipt.totals.deleted.studentAliases, ALL_STUDENTS.length, 'KG5 (closed): the receipt adds up the stopped run and its --resume');
   assert.equal(batchDryRun.wouldDelete.studentAliases, ALL_STUDENTS.length);
   assert.equal(S.batchReceipt.runs, 2, 'two runs, both counted');
   assert.deepEqual(S.batchReceipt.asPlanned, batchDryRun, 'KG5 (closed): the receipt equals the dry run, literally, rewrite counts and names included');
-  // Through the tool: the same, per plan. The class plan that failed one student and was resumed:
-  const restDryRun = JSON.parse(fs.readFileSync(path.join(S.purgeOuts[3], STUDENT_PURGE_DRY_RUN_FILE), 'utf8')).totals;
-  assert.equal(S.purgeReceipt.runs, 2, 'through the tool: both runs of the plan counted');
-  assert.deepEqual(S.purgeReceipt.asPlanned, restDryRun, 'KG5 (closed) through the tool: the plan\'s receipt equals its dry run');
-  // What the rule counted is short: the student who failed at their identity records had their alias deleted in the
-  // first run (not counted: only finished students are), and the --resume found it gone (counted 0).
-  S.kg21 = { finished: S.purgeReceipt.finishedStudents, aliasesCounted: S.receiptTotals.deleted.studentAliases, aliasesPlanned: restDryRun.wouldDelete.studentAliases };
-  assert.deepEqual(S.kg21, { finished: 2, aliasesCounted: 1, aliasesPlanned: 2 }, 'KNOWN GAP KG21: the receipt\'s totals miss what a failed student\'s run deleted before it failed');
-  finding('KG21', 'C 10', '"the tool\'s receipt matches the dry run"',
-    `Checked as the runbook now says (asPlanned equals the dry run's totals), it always matches once every student is finished: asPlanned is the dry run's own counts for the students finished, not a count of what was deleted. What the rule counted (totals) can fall short of it: here a plan of ${S.kg21.finished} students, one made to fail at its identity records and then resumed, counted ${S.kg21.aliasesCounted} student alias deleted of the ${S.kg21.aliasesPlanned} planned. The alias of the student who failed was deleted in the first run, which counts only finished students, and the --resume found it gone. Nothing is left behind (C 10 finds no record naming a student); the receipt understates. The tool should count what a failed student's run deleted, or the runbook should say totals may fall short after a failure and the check is asPlanned and the C 10 search, not totals. In the batch case the failure is at the sign-in account and its totals come out whole (${S.batchReceipt.totals.deleted.studentAliases} of ${ALL_STUDENTS.length}), so it does not show there.`);
-  // But the district's purge took S.purgeOuts.length plans (KG17 to KG19), and the plan killed (KG18) keeps a pending receipt.
-  assert.equal(receiptIn(S.purgeOuts[2]).status, 'pending', 'KNOWN GAP KG18: the killed plan\'s receipt stays pending');
+  S.receipts = Object.fromEntries(S.plans.map((plan) => {
+    const receipt = receiptIn(plan.out);
+    return [plan.name, { status: receipt.status, interrupted: receipt.interrupted, resumed: receipt.resumed, hasActual: Boolean(receipt.actual && Object.keys(receipt.actual).length) }];
+  }));
+  assert.deepEqual(S.receipts, {
+    list: { status: 'done', interrupted: false, resumed: 1, hasActual: true },
+    class: { status: 'done', interrupted: true, resumed: 1, hasActual: true },
+    rest: { status: 'done', interrupted: false, resumed: 0, hasActual: true },
+  }, 'each plan\'s receipt is done, says whether a run was cut off or resumed, and carries what was actually deleted');
   finding('KG5', 'C 10', '"the tool\'s receipt matches the dry run"',
-    `CLOSED (connectors lane, db7ad96a9), per plan. The receipt's totals add up every run of its plan (the batch case: ${S.batchReceipt.totals.deleted.studentAliases} of ${ALL_STUDENTS.length}, over ${S.batchReceipt.runs} runs), in the rule's own labels; and its asPlanned is the dry run's counts, in the dry run's names (rewrites included), for the students finished: equal to the dry run's totals, literally, in the batch case and through the tool for a plan stopped and resumed. The runbook's check: asPlanned equals the dry run's totals, and finishedStudents the planned count. Through the tool today the district's purge took ${S.purgeOuts.length} plans (KG17 to KG19), so the check is made plan by plan, and the plan cut by a kill (KG18) keeps a "pending" receipt that never matches.`);
+    `CLOSED (connectors lane, db7ad96a9). The batch case: the receipt adds up both runs (${S.batchReceipt.totals.deleted.studentAliases} of ${ALL_STUDENTS.length}, over ${S.batchReceipt.runs} runs) and its asPlanned equals the dry run literally. Through the tool, the district's purge took ${S.plans.length} plans (one by list, one by class, the rest of the district), each with a "done" receipt that carries what was actually deleted and whether a run was cut off or resumed; whether the purge is complete is --verify's (KG21).`);
   saw('D checks', {
     recordsNamingAStudent: left.map((entry) => entry.docPath), teacherContent: { added: S.teacherContentChanges.added.length, removed: S.teacherContentChanges.removed.length, changed: S.teacherContentChanges.changed },
-    auditEntries: deletions.length, dryRunTotals: S.dryRunTotals, receiptTotals: S.receiptTotals,
+    auditEntries: deletions.length, verify: S.verified, receipts: S.receipts, dryRunTotals: S.dryRunTotals,
   });
 });
 
@@ -597,23 +667,25 @@ test('D 15: "the readiness report shows no student records": what it shows, and 
   // read "ready" because they are empty, as a backfilled one does.
   S.line12 = lines.find((entry) => entry.topic === 'grades in no class');
   assert.deepEqual(lines.filter((entry) => /student record/i.test(`${entry.topic} ${entry.why}`)).map((entry) => entry.topic), ['grades in no class'], 'KNOWN GAP KG6: no readiness line counts student records');
-  // The roster's connection probe is a roster row: "backfill grades" is not ready (it carries no district), and it is
-  // in no class, so line 12 counts it: noted now, NOT READY once the request's district is on (G 28).
+  // The roster's connection probe (KG20, closed by the connectors lane): counted apart, never a record to stamp, and
+  // named as left out of line 12.
   const backfillGrades = lines.find((entry) => entry.topic === 'backfill grades');
-  assert.deepEqual([backfillGrades.status, S.line12.status], ['not ready', 'noted'], `KNOWN GAP KG20: the connection probe on lines 3 and 12: ${backfillGrades.why} / ${S.line12.why}`);
-  assert.match(S.line12.why, /\b1\b/, `KNOWN GAP KG20: line 12 counts the probe alone: ${S.line12.why}`);
+  assert.deepEqual([backfillGrades.status, S.line12.status], ['ready', 'ready'], `KG20 closed: the connection probe is no student on lines 3 and 12: ${backfillGrades.why} / ${S.line12.why}`);
+  assert.match(S.line12.why, /grades\/test_connection, is no student: left out/, `KG20 closed: line 12 names the probe it leaves out: ${S.line12.why}`);
   S.probeLines = { backfillGrades: backfillGrades.why, line12: S.line12.why };
   // The count that does show it: the completeness count, collection by collection.
   const count = countAll();
   const byCollection = Object.fromEntries(count.report.collections.map((entry) => [entry.collection, entry]));
   const counted = STUDENT_COLLECTIONS().filter((name) => byCollection[name]);
   assert.ok(counted.length >= 15, counted.join(' '));
-  // Every student collection is empty; the roster holds one record, the connection probe (KG20), which is no student.
-  counted.forEach((name) => assert.equal(byCollection[name].records, name === 'grades' ? 1 : 0, `${name} holds ${name === 'grades' ? 'the probe alone' : 'no record'}`));
+  // Every student collection is empty; the roster's connection probe is counted apart (KG20, closed).
+  S.gradesCount = byCollection.grades;
+  assert.equal(S.gradesCount.connectionProbe, 1, 'KG20 closed: the count names the connection probe apart from the roster\'s records');
+  counted.forEach((name) => assert.equal(byCollection[name].records, 0, `${name} holds no record (${JSON.stringify(byCollection[name])})`));
   finding('KG6', 'D 15', '"the readiness report shows no student records"',
-    `It has no such line. Line 12 ("grades in no class": ${S.line12.status}, "${S.line12.why}") counts only roster rows outside a class; an empty student collection reads "ready" exactly as a backfilled one does. Where the count is: \`node scripts/backfill-district.mjs --count-all --project P --district ${A} --out <file>\` (reading only), which counts every collection; the student collections (grades, studentDirectory, studentCredentials, presence, pathSessions, ... ${counted.length} of them) are 0, but for the roster's connection probe in grades (KG20). The check should name that count, or the readiness report should gain the line.`);
+    `It has no such line. Line 12 ("grades in no class": ${S.line12.status}, "${S.line12.why}") counts only roster rows outside a class; an empty student collection reads "ready" exactly as a backfilled one does. Where the count is: \`node scripts/backfill-district.mjs --count-all --project P --district ${A} --out <file>\` (reading only), which counts every collection; the student collections (grades, studentDirectory, studentCredentials, presence, pathSessions, ... ${counted.length} of them) are 0; the roster's connection probe is counted apart (KG20, closed). The check should name that count, or the readiness report should gain the line.`);
   assert.deepEqual(await everything(), before, 'neither wrote anything');
-  saw('D 15 readiness', { status: run.status, notReady: lines.filter((entry) => entry.status === 'not ready').map((entry) => entry.topic), studentCollectionsCounted: counted.length });
+  saw('D 15 readiness', { status: run.status, notReady: lines.filter((entry) => entry.status === 'not ready').map((entry) => entry.topic), studentCollectionsCounted: counted.length, grades: S.gradesCount });
 });
 
 /* ---- F: stamping --------------------------------------------------------- */
@@ -1014,10 +1086,9 @@ test('G 28: per-district jobs on, once the standing readiness count is zero', as
   // What else the report says, run from a checkout whose code has the switches off (as this one): line 5 for each
   // expected switch, and line 6, a staff account that has not signed in since G 26.
   const notReady = asIs.report.lines.filter((entry) => entry.status === 'not ready');
-  assert.deepEqual([...new Set(notReady.map((entry) => entry.number))], [5, 6, 12], 'KNOWN GAP KG11: lines 5 (the checkout\'s switches) and 6 (staff without the label), and KG20 on line 12; line 3 is ready (KG8 and KG10 closed: the browser carries the district)');
-  assert.deepEqual(notReady.filter((entry) => entry.number === 12).map((entry) => entry.topic), ['grades in no class'], 'KNOWN GAP KG20: the connection probe, stamped by the backfill, is still a roster row in no class');
+  assert.deepEqual([...new Set(notReady.map((entry) => entry.number))], [5, 6], 'KNOWN GAP KG11: lines 5 (the checkout\'s switches) and 6 (staff without the label); line 3 is ready (KG8 and KG10 closed: the browser carries the district); line 12 is ready (KG20 closed: the probe is no student)');
   finding('KG20', 'D 15, F 24, G 28', '"the readiness report shows no student records" / "every record carries the district" / "the readiness report is clean"',
-    `The roster's connection probe (${PROBE}) is a roster row to the readiness report. Before F it makes "backfill grades" NOT READY (${S.probeLines.backfillGrades}); the backfill stamps it, but it is in no class, so line 12 stays NOT READY at every step after (${S.probeLines.line12}). The app reads past it by its id; the readiness report, the backfill and the purge's plan (KG17) do not. Fix: each tool leaves out the probe by its id, as the app does (small), or the probe is deleted as a step (the owner's call: the app may still write it).`);
+    `CLOSED (connectors lane, KG20 slice 1). The roster's connection probe (${PROBE}) is counted apart: "backfill grades" is READY before F (${S.probeLines.backfillGrades}); line 12 is READY and names it as left out (${S.probeLines.line12}); the backfill never stamps it, and at G 28 only lines 5 and 6 are not ready.`);
   finding('KG11', 'G 28', '"Release with per-district jobs on, once the standing readiness count has been at zero for a day."',
     'Line 11 ("records stamped in time") is the standing count and reads READY here (judged only with --expect scopeJobWalks=true). Two things the step should say: (1) the readiness report judges the switches of the code it is run from; run from a checkout that is not the release, every --expect reads NOT READY on line 5 ("off in this checkout\'s code"), so it must be run from the released checkout; (2) line 6 counts staff accounts without the district\'s label (here one teacher who has not signed in since G 26). The plan has no step that gives existing accounts the label (scripts/backfill-district-claims.mjs, dry run then --execute); until they sign in again, they have none (see the January step "claim required").');
   saw('G 28', {
@@ -1560,9 +1631,9 @@ test('January, late, RL4: under the enforced rules, the role-wide lists ask by d
   assert.deepEqual(seen, {
     ...offRows,
     'on A row 1': `listed 6, of ${A}`, 'on A row 2': `listed 6, of ${A}`, 'on A row 3': `listed 6, of ${A}`, 'on A row 4': `listed 6, of ${A}`,
-    'on A row 5': `listed 6, of ${A}`, 'on A row 7': 'listed 0', 'on A row 8': `listed 3, of ${A}`,
+    'on A row 5': `listed 5, of ${A}`, 'on A row 7': 'listed 0', 'on A row 8': `listed 3, of ${A}`,
     'on B row 1': 'listed 0', 'on B row 2': 'listed 0', 'on B row 3': 'listed 0', 'on B row 4': `listed 1, of ${B}`, 'on B row 8': 'listed 0',
-  }, 'RL4: off (as shipped), every role-wide list is refused under enforcement; on, each is allowed and lists only its caller\'s district (A\'s people A\'s records, B\'s teacher B\'s class and nothing of A\'s)');
+  }, 'RL4: off (as shipped), every role-wide list is refused under enforcement; on, each is allowed and lists only its caller\'s district (A\'s people A\'s records, the roster\'s connection probe not among them since the backfill no longer stamps it (KG20), B\'s teacher B\'s class and nothing of A\'s)');
   assert.equal(Object.keys(offRows).length, 12, 'twelve lists off: seven for A\'s people, five for B\'s (no administrator of B)');
   saw('January late RL4: role-wide lists', seen);
 });

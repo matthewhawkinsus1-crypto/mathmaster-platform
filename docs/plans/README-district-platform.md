@@ -89,7 +89,7 @@ A plan or runbook here is not a go-ahead. Every step that touches production is 
 
 ## Where the documents disagreed, and how the lead settled it (2026-12-14)
 
-1. **KG17 to KG20 are OPEN** until the connectors lane's fixes are on the spine. The findings' opening, which lists them as "closed", is wrong; the rehearsal lane, which owns that file, has been told. The break plan treats them as open.
+1. **KG17 to KG20 were OPEN** until the connectors lane's fixes reached the spine. They are closed since integration B (`fbe56ae4d`, 15 December), with KG21 and KG23; the findings and the break plan say so.
 2. **The order before 12 January** is the switch order's: the role-wide lists asking by district come after the claims tool and the `teacherPreferences` backfill.
 3. **The nine collections the browser rewrites whole** wait for January, step 4, as folded into the break plan.
 4. **The rules' flag** is written by `scripts/set-district-rules-flag.mjs`.
