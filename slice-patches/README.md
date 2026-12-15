@@ -3,6 +3,7 @@
 | Slice | Base | Slice head commit | Tree of the slice head | sha256 of the patch | Contains |
 |---|---|---|---|---|---|
 | O | `7309f4dc9` (main) | `54fc6830eb65bd6b7b04967dd748d04acf4da6ee` | `1d4a93d78bc2e9f67fa3dce549dca1300b0fc5ce` | `a3cd7d5eaa54b281360e5698df708c97bf97714c8f84351b89bd8017948044ae` | O only: 1 commit |
+| O2 | `b6054d704` (#O's branch, `claude/pr-o-decision-69`) merged with main `3170010e9`, the ledger document taken from main whole; that merge's tree `71e33d099816d505d8156f3297c54c688b20fee9` | `84133294f98d15d7e49d502f50d8b12d29ade3ff` | `1c66a866d2f050b238d7952a4a81b4d4ad39c3c3` | `71d4f6e651f5a6ff73c344a9d5c2597ec28e5abf32281494283c378d60310bc2` | one commit: O's two prose lines back in the ledger document (below) |
 | TC | `7309f4dc9` (main) | `449a24d09d3c0429c74447fbee03ed1994d600ae` | `baab9213107f7ba7aea7b3b31777fec727074042` | `01f6c8288adfe73d967b281d4c315c7d6b5a9101be47f9874d07f49cbac04391` | one commit: the Test Cycle journey's driver (below) |
 
 Apply a patch with `git am` on a checkout of its base, then confirm that `git rev-parse HEAD^{tree}` equals the tree above. This folder is not for the spine; remove it once the slices are open. `B-prepared-not-approved/` is not a slice: see its own README.
@@ -36,6 +37,16 @@ The notes cite `docs/plans/2026-12-12-decision-69b-assignment-work-in-mastery.md
 | `main` + O | 136,819 (20) | 706,955 (193) | 821,783 (233) |
 
 The dashboard is not in the first load: the differences of -7, +2 and -4 bytes are file names changing in the chunks that point at it. `budget:exact` reads "within baseline".
+
+## O2.patch: O's prose lines on main's new ledger document
+
+**Why.** Main `3170010e9` (#790) no longer keeps the ledger's answer as generated blocks. Merging it into O's branch `b6054d704` conflicts in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`. Resolve it by taking main's side whole (`git checkout --theirs` on that file); the merge's tree is then `71e33d099816d505d8156f3297c54c688b20fee9`. That drops O's two hand-written lines, and O2 puts them back on top: "**Not yet on `main`: decision 69 (the owner, 2026-12-12, choice (A))**" and its teacher bullet, under "What a person in today's district can see change", just before "Everyone (the sign-in page)". Nothing else changes. O's records and notes are untouched.
+
+**Checked on the merge + O2** (`84133294f`):
+- `npm run ledger:switches` prints O's 5 hunks, each (a), none unexplained, and none of its recorded hunks gone.
+- Lint passes.
+- `teksDashboardAssignments`, `serverMasteryRecord` and the switch-ledger tests pass: 20, 0 fail.
+- `check-text-pinned-tests` is OK.
 
 ## TC.patch: the Test Cycle journey's "Try a fresh question" race (driver only)
 

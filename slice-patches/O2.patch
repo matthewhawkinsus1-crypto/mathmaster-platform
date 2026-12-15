@@ -1,0 +1,35 @@
+From 84133294f98d15d7e49d502f50d8b12d29ade3ff Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 15 Dec 2026 18:50:59 +0000
+Subject: [PATCH] O2: TEKS & Mastery's two prose lines back in the ledger
+ document, on main's new form
+
+Main (3170010e9, #790) no longer keeps the ledger's answer as generated
+blocks. Merging it into O took main's document whole, which dropped O's
+hand-written lines from "What a person in today's district can see change".
+They are put back here as they were: "Not yet on main: decision 69 (the
+owner, 2026-12-12, choice (A))" and its teacher bullet. O's records and
+notes are unchanged; the ledger prints O's 5 hunks, each (a).
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNPAKwPxytobR7PetQ
+---
+ docs/plans/2026-12-11-what-changes-with-every-switch-off.md | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index f45849d2c..28c524614 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -89,6 +89,9 @@ Everything here is on `main` since 2026-12-12: the items marked "round 31" or "r
+ 
+ Every (a) hunk, said the way the person who sees it would say it, with the owner's decision number. "Today's district" means every switch as shipped. The list ends with three (d) fixes a person could notice, and with the (a) decisions nobody in today's district sees.
+ 
++**Not yet on `main`: decision 69 (the owner, 2026-12-12, choice (A))**
++- **A teacher:** the TEKS & Mastery screen counts graded work on today's TEKS-tagged lessons. Its Student Matrix and Item Analysis, and their exports, fill where they read "0 question records". Nothing a student sees changes, and nothing that feeds My Path, mastery bands or learning paths changes.
++
+ **Everyone (the sign-in page)**
+ - The blue panel beside the sign-in form is a slightly deeper blue, and its smaller text is full white instead of faded white, so it is easier to read. Four colour values change (decision 47).
+ 
+-- 
+2.43.0
+
