@@ -491,7 +491,16 @@ service cloud.firestore {
       return request.resource.data.get('classId', null) == resource.data.get('classId', null)
         && request.resource.data.get('classPeriod', null) == resource.data.get('classPeriod', null)
         && request.resource.data.get('assignedTeacherEmail', null)
-          == resource.data.get('assignedTeacherEmail', null);
+          == resource.data.get('assignedTeacherEmail', null)
+        // When the student joined their class (F2): the server's, written with
+        // classId (functions/shared/classModel.mjs classJoinFields).
+        && request.resource.data.get('classJoinedAt', null) == resource.data.get('classJoinedAt', null);
+    }
+
+    // A browser's create of a roster row never says when the student joined a
+    // class: only the server writes classJoinedAt (decision 65).
+    function classJoinedAtAbsentOnClientCreate() {
+      return !request.resource.data.keys().hasAny(['classJoinedAt']);
     }
 
     // SIS identity is an administrative/export identity, not student work.
@@ -939,6 +948,7 @@ service cloud.firestore {
         && testCycleGradesAbsentOnCreate()
         && teacherGradeOverridesAbsentOnCreate()
         && request.resource.data.get('profile', {}).get('workloadCorrections', {}) == {}
+        && classJoinedAtAbsentOnClientCreate()
         && serverRecoveryFieldsAbsentOnCreate();
       allow delete: if false;
 
