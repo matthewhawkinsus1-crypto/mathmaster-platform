@@ -1,6 +1,6 @@
-From bc45e3f69e2bbfc7048e6e45f7dca4cf81e49f89 Mon Sep 17 00:00:00 2001
+From 79c31bf31a2b8dc89605583af46ca54e56da29dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 15 Dec 2026 08:02:58 +0000
+Date: Tue, 15 Dec 2026 09:07:09 +0000
 Subject: [PATCH 1/2] Corrections: the answer that finishes a skill offers no
  "Try a fresh question"
 MIME-Version: 1.0
@@ -28,11 +28,11 @@ where it is offered. The tolerance from the driver-only fix is removed.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNPAKwPxytobR7PetQ
 ---
- .../student/TestCycleCorrections.jsx          | 16 +++--
- src/platform/student/correctionNextStep.js    | 31 ++++++++++
- tests/browser/testCycleLifecycleQa.mjs        | 60 +++++++------------
- tests/platform/correctionNextStep.test.mjs    | 55 +++++++++++++++++
- 4 files changed, 121 insertions(+), 41 deletions(-)
+ .../student/TestCycleCorrections.jsx          | 16 +++-
+ src/platform/student/correctionNextStep.js    | 31 ++++++++
+ tests/browser/testCycleLifecycleQa.mjs        | 76 ++++++++++---------
+ tests/platform/correctionNextStep.test.mjs    | 55 ++++++++++++++
+ 4 files changed, 137 insertions(+), 41 deletions(-)
  create mode 100644 src/platform/student/correctionNextStep.js
  create mode 100644 tests/platform/correctionNextStep.test.mjs
 
@@ -134,7 +134,7 @@ index 000000000..7be851046
 +  return feedback.skillFinished === true ? CORRECTION_NEXT.NEXT_SKILL : CORRECTION_NEXT.FRESH_QUESTION;
 +};
 diff --git a/tests/browser/testCycleLifecycleQa.mjs b/tests/browser/testCycleLifecycleQa.mjs
-index 9318e759f..070165b75 100644
+index 9318e759f..f7620ba12 100644
 --- a/tests/browser/testCycleLifecycleQa.mjs
 +++ b/tests/browser/testCycleLifecycleQa.mjs
 @@ -315,39 +315,6 @@ const answerFromHeading = async (page, selector) => {
@@ -189,7 +189,7 @@ index 9318e759f..070165b75 100644
    for (let guard = 0; guard < 40; guard += 1) {
      // eslint-disable-next-line no-await-in-loop
      if ((await student.locator('[data-test-cycle-stage]').count()) > 0) break;
-@@ -597,20 +569,34 @@ try {
+@@ -597,20 +569,50 @@ try {
        await student.getByRole('button', { name: 'Skip for now' }).click();
      }
      // eslint-disable-next-line no-await-in-loop
@@ -208,8 +208,24 @@ index 9318e759f..070165b75 100644
 +      handOffs += 1;
 +      // eslint-disable-next-line no-await-in-loop
 +      check((await next.count()) === 0, 'corrections: an answer that finishes a skill offers no fresh question', `hand-off ${handOffs}`);
-+      // eslint-disable-next-line no-await-in-loop
-+      if (handOffs === 1) await shot(student, 'corrections-skill-hand-off');
++      if (handOffs === 1) {
++        // The worked solution's formulas draw when they come on screen
++        // (ensureMathElementRenders). With no autofocused button to scroll the
++        // page, the last one can sit below the fold: bring it into view, see it
++        // drawn, then take the picture.
++        const formula = student.locator('[data-test-cycle-corrections] math-span').last();
++        // eslint-disable-next-line no-await-in-loop
++        await formula.scrollIntoViewIfNeeded();
++        // eslint-disable-next-line no-await-in-loop
++        const drawn = await formula.evaluate((element) => new Promise((resolve) => {
++          const started = Date.now();
++          const poll = () => (element.getBoundingClientRect().width > 0 && element.getAttribute('role') === 'img' ? resolve(element.getAttribute('aria-label')) : Date.now() - started > 5_000 ? resolve(null) : setTimeout(poll, 100));
++          poll();
++        }));
++        check(Boolean(drawn), 'corrections: at the hand-off, the worked solution\'s formula is drawn once on screen', String(drawn));
++        // eslint-disable-next-line no-await-in-loop
++        await shot(student, 'corrections-skill-hand-off');
++      }
 +      // eslint-disable-next-line no-await-in-loop
 +      await student.locator('[data-corrections-next="preparing"]').waitFor({ state: 'detached', timeout: 30_000 });
 +    // A fresh question is offered only on a skill still under way, and stays
@@ -293,9 +309,9 @@ index 000000000..d842f0053
 2.43.0
 
 
-From 65ec898a2eaf4018cc04f4cfe0820a6039d0ba08 Mon Sep 17 00:00:00 2001
+From ad94702598766fc14da6d2c0ee2197d256961d14 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 15 Dec 2026 08:02:58 +0000
+Date: Tue, 15 Dec 2026 09:07:09 +0000
 Subject: [PATCH 2/2] Switch ledger: TC B's 8 hunks, boxed (a) as PROPOSED,
  pending the owner's yes
 
