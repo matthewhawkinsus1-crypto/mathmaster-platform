@@ -674,6 +674,15 @@ export const runStudentPurge = async ({
 };
 
 export const VERIFY = Object.freeze({ PASS: 'PASS', FAIL: 'FAIL' });
+/**
+ * --verify's line naming the dry-run file it checked against. A missing file is said as
+ * "(no dry-run file)", never "sha256 null" (the audit's nit on I4).
+ */
+export const checkedAgainstLine = (dryRunSha256, typed) => {
+  const which = typed ? ' (the one typed)' : ' (no --dry-run-sha256 was typed: compare it with the ticket)';
+  if (!dryRunSha256) return `The dry-run file checked against: none (no dry-run file)${which}.`;
+  return `The dry-run file checked against: sha256 ${dryRunSha256}${which}.`;
+};
 
 /**
  * --verify <plan>: READS ONLY, writes nothing (the lead's KG21 design). Whether the plan's purge is complete, judged

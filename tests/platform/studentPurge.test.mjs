@@ -15,7 +15,7 @@ import { createHash } from 'node:crypto';
 import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 import {
   MANAGED_EXPORT_KEPT_UNTIL, MANAGED_EXPORT_NOTE, STUDENT_PURGE_DRY_RUN_FILE, STUDENT_PURGE_JOURNAL_FILE, STUDENT_PURGE_PLAN_FILE, STUDENT_PURGE_RECEIPT_FILE,
-  StudentPurgeRefused, VERIFY, collectionsThePlanWrites, keptRecordsConfirmation, planSha256, runStudentPurge, verifyStudentPurge,
+  StudentPurgeRefused, VERIFY, checkedAgainstLine, collectionsThePlanWrites, keptRecordsConfirmation, planSha256, runStudentPurge, verifyStudentPurge,
 } from '../../scripts/lib/studentPurge.mjs';
 
 const DISTRICT = CURRENT_DISTRICT_ID;
@@ -931,6 +931,22 @@ test('the audit\'s low, carried twice: --verify given --dry-run-sha256 holds the
   // Not there at all: refused, not read as no file to check.
   fs.rmSync(dryFile);
   await refusedWith(planned.dryRunSha256);
+});
+
+test('the audit\'s nit on I4: an untyped --verify with the dry-run file missing says "no dry-run file", never "sha256 null"', async () => {
+  const w = world();
+  const outDir = newDir();
+  const planned = await runStudentPurge(base(w, { outDir }));
+  fs.rmSync(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE));
+  const checked = await verifyStudentPurge(verifyArgs(w, outDir, planned.planSha256));
+  assert.equal(checked.dryRunSha256, null);
+  const line = checkedAgainstLine(checked.dryRunSha256, false);
+  assert.equal(line, 'The dry-run file checked against: none (no dry-run file) (no --dry-run-sha256 was typed: compare it with the ticket).');
+  assert.doesNotMatch(line, /null/);
+  // With the file there, the line names its sha256, typed or not.
+  const sha = 'a'.repeat(64);
+  assert.equal(checkedAgainstLine(sha, true), `The dry-run file checked against: sha256 ${sha} (the one typed).`);
+  assert.equal(checkedAgainstLine(sha, false), `The dry-run file checked against: sha256 ${sha} (no --dry-run-sha256 was typed: compare it with the ticket).`);
 });
 
 test('the audit\'s re-read of KG23: a failed run counts only what it deleted (X3); a plan is counted once however many copies (X1); a dry-run file and a receipt without the plan are not enough (X2)', async () => {

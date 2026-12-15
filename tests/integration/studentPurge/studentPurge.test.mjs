@@ -905,4 +905,12 @@ test('28. the audit\'s low: --verify takes the ticket\'s --dry-run-sha256, so th
   const planOnly = run(['--dry-run-sha256', cleanPrinted, '--out', path.join(scratch(), 'x')]);
   assert.equal(planOnly.status, 2);
   assert.match(planOnly.stderr, /--dry-run-sha256 mean nothing without --execute\./);
+  // The audit's nit on I4: untyped, with the dry-run file gone before any run, the line says so, never "sha256 null".
+  await seedWorldWithoutTheKnownLeftover();
+  const goneOut = path.join(scratch(), 'gone');
+  const gonePlan = plan(goneOut);
+  fs.rmSync(path.join(goneOut, STUDENT_PURGE_DRY_RUN_FILE));
+  const gone = run([...VERIFY(gonePlan.sha), '--out', goneOut]);
+  assert.match(gone.stdout, /The dry-run file checked against: none \(no dry-run file\) \(no --dry-run-sha256 was typed: compare it with the ticket\)\./, gone.stdout + gone.stderr);
+  assert.doesNotMatch(gone.stdout, /sha256 null/);
 });
