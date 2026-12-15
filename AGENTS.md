@@ -194,7 +194,8 @@ ledger" CI job.
   were there from the first record.)
 - Readiness carries a feature the record does not store as `info` on line 1
   (and on that record's line 2), never as a line of its own: the rules-flag
-  tool reads exactly one line 1.
+  tool that comes with the two-district rules (pull request M) reads exactly
+  one line 1.
 
 ## Deploy
 
