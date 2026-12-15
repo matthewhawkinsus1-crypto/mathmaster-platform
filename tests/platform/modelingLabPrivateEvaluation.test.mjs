@@ -14,9 +14,8 @@
 // (src/platform/labs/privateLabDefinitions.js).
 //
 // Everything here runs as written: the teacher's intake, compile, review and
-// publish (workspaceAssignmentActions.js, with assignmentPreflightControls.js opening the review),
-// loaded through Vite as the bundler loads them, with Firebase replaced by a
-// recorder (helpers/recordingFirebase.mjs), and the server's grader
+// publish (helpers/teacherAssignmentActions.mjs, which loads them through Vite
+// with Firebase replaced by a recorder), and the server's grader
 // (functions/lib/labEvaluation.js) on the definition publish wrote.
 //
 // Labs published before the fix keep grading as they do: their stored
@@ -24,20 +23,17 @@
 // and a copy of one carries its definition as it is.
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
-import path from 'node:path';
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
 
 import {
   LAB_ANSWER_NOT_EDITABLE, LAB_CHANGED_AFTER_IMPORT, LAB_ID_MAX_LENGTH, labAnswerNotFound, labIdForCopy, labsShareAnId,
 } from '../../src/platform/labs/privateLabDefinitions.js';
 import { carryCallerDistrict } from '../../src/platform/district/browserCarriesDistrict.js';
+import { startTeacherActions } from './helpers/teacherAssignmentActions.mjs';
 
 const require = createRequire(import.meta.url);
 const { evaluateLabSubmission } = require('../../functions/lib/labEvaluation.js');
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const recorder = path.join(here, 'helpers/recordingFirebase.mjs');
 
 const TARGETED = {
   title: 'Find the growth constant',
@@ -70,103 +66,30 @@ const LESSON = {
 const PRIVATE_KEYS = ['evaluation', 'targetParameters', 'objectiveExpression', 'targetValue', 'targetTolerance'];
 const CLASSES = [{ classId: 'class-a', period: '1', name: 'Period 1', course: 'algebra1', courseLevel: 'standard', status: 'active' }];
 
-let server;
+let h;
 let recording;
-let actionsModule;
 let kit;
-let controls;
 let repairHelpers;
 let repairRequest;
-const state = { preflight: null, assignments: [], dates: null, toasts: [] };
+let state;
+let actions;
+let confirmReview;
+let refusedReview;
 
 before(async () => {
-  const { createServer } = await import('vite');
-  server = await createServer({
-    configFile: false,
-    root: path.resolve(here, '../..'),
-    server: { middlewareMode: true, hmr: false, watch: null },
-    appType: 'custom',
-    logLevel: 'silent',
-    optimizeDeps: { noDiscovery: true, include: [] },
-    resolve: {
-      alias: [
-        { find: /^firebase\/.*$/, replacement: recorder },
-        { find: /^.*\/firebase(?:App)?(?:\.js)?$/, replacement: recorder },
-      ],
-    },
-  });
-  recording = await server.ssrLoadModule(recorder);
-  actionsModule = await server.ssrLoadModule('/src/app/teacher/workspaceAssignmentActions.js');
-  kit = await server.ssrLoadModule('/src/app/teacher/teacherAuthoringKit.js');
-  const publishingIntent = await server.ssrLoadModule('/src/platform/authoring/lessonPublishingIntent.js');
-  const preflightControls = await server.ssrLoadModule('/src/app/teacher/controls/assignmentPreflightControls.js');
-  controls = preflightControls.createAssignmentPreflightControls(() => publishingIntent, (next) => { state.preflight = next; });
-  repairHelpers = await server.ssrLoadModule('/src/platform/preflight/preflightQuestionRepair.js');
-  repairRequest = await server.ssrLoadModule('/src/platform/contract/questionRepairRequest.js');
+  h = await startTeacherActions({ classes: CLASSES });
+  ({ recording, kit, state, actions, confirmReview, refusedReview } = h);
+  repairHelpers = await h.loadModule('/src/platform/preflight/preflightQuestionRepair.js');
+  repairRequest = await h.loadModule('/src/platform/contract/questionRepairRequest.js');
 });
 
 after(async () => {
   delete globalThis.__BROWSER_CARRIES_DISTRICT__;
-  await server?.close();
+  await h?.close();
 });
-
-/** The teacher's actions as the workspace builds them on a render, from the current state. */
-const actions = (overrides = {}) => actionsModule.createAssignmentActions({
-  allStudents: [],
-  assignmentFolderPaths: [],
-  assignmentPreflight: state.preflight,
-  assignments: state.assignments,
-  authoringKit: async () => kit,
-  requireAuthoringKit: () => kit,
-  autoPublishAssignmentPackageToClassroom: async () => ({ status: 'skipped' }),
-  classes: CLASSES,
-  confirmAction: async () => true,
-  editingAssignmentDates: state.dates,
-  fetchAssignments: async () => state.assignments,
-  gradingPeriodSettings: null,
-  openAssignmentPreflight: controls[1],
-  questionEditorAssignment: null,
-  saveAssignmentFolderPaths: async () => {},
-  // React's setter: a value, or a function of the current one.
-  setAssignmentPreflight: (next) => { state.preflight = typeof next === 'function' ? next(state.preflight) : next; },
-  setAssignmentPreflightBusy: () => {},
-  setEditingAssignmentId: () => {},
-  setQuestionEditorAssignment: () => {},
-  toastError: (title, message) => state.toasts.push(`error: ${title}: ${message}`),
-  toastInfo: () => {},
-  toastSuccess: () => {},
-  toastWarning: (title, message) => state.toasts.push(`warning: ${title}: ${message}`),
-  user: { uid: 'teacher-uid', email: 'teacher@example.test' },
-  V5_COMPILER_PLUMBING_ERROR: controls[0],
-  ...overrides,
-});
-
-/** Publish the open review as the teacher confirms it; the records the publish wrote, as the server stores them. */
-const confirmReview = async (assignmentV5 = null) => {
-  const review = state.preflight;
-  assert.ok(review, 'a review is open');
-  const before_ = recording.created.length;
-  state.toasts = [];
-  await actions().confirmAssignmentPreflight({ draft: review.initialDraft, assignmentV5: assignmentV5 || review.assignmentV5 });
-  assert.deepEqual(state.toasts.filter((toast) => toast.startsWith('error')), [], 'the publish succeeds');
-  const written = recording.created.slice(before_);
-  written.forEach(({ path: collectionPath, id, data }) => recording.stored.set(`${collectionPath}/${id}`, data));
-  const assignmentsWritten = written.filter(({ path: p }) => p === 'assignments').map(({ id, data }) => ({ id, ...data }));
-  state.assignments.push(...assignmentsWritten);
-  return {
-    assignments: assignmentsWritten,
-    labs: written.filter(({ path: p }) => p === 'modelingLabDefinitions').map(({ id, data }) => ({ id, ...data })),
-    commits: [...new Set(written.map(({ batch }) => batch))],
-  };
-};
 
 /** Import the lesson through the teacher's intake (paste), which opens the review. */
-const importLesson = async (lesson = LESSON) => {
-  state.preflight = null;
-  const result = await actions().handleAssignmentJsonReady({ text: JSON.stringify(lesson), sourceName: 'lesson.json' });
-  assert.equal(result.ok, true, (result.errors || []).join('\n'));
-  return state.preflight;
-};
+const importLesson = (lesson = LESSON) => h.importLesson(lesson);
 
 /** Every key and value under `value`, as [path, key, leaf]. */
 const walk = (value, at = '$', out = []) => {
@@ -360,17 +283,6 @@ test('a lab published before the fix is copied as it is: no target is made up, a
 
 // ---- The audit's routes (2026-12-15): every way a review opens holds the answer, or the publish refuses ----
 
-/** Publish the open review, expecting a refusal: the toast it gives, and that nothing was written. */
-const refusedReview = async (assignmentV5 = null) => {
-  const review = state.preflight;
-  const before_ = recording.created.length;
-  state.toasts = [];
-  await actions().confirmAssignmentPreflight({ draft: review.initialDraft, assignmentV5: assignmentV5 || review.assignmentV5 });
-  assert.equal(recording.created.length, before_, 'nothing was written');
-  const refusal = state.toasts.find((toast) => toast.startsWith('error'));
-  assert.ok(refusal, 'the publish is refused');
-  return refusal;
-};
 const withLab = (assignmentV5, change) => ({
   ...assignmentV5,
   sections: assignmentV5.sections.map((section) => ({

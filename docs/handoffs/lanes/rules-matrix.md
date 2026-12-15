@@ -134,6 +134,7 @@ Latest run in a separate worktree at `04d5a1f0` (the lane, with the third column
       - (B) Labs that compile to one id with different answers refuse the import.
       - Tests: 7 new route tests in the same file; 7 more mutations, each red.
       - The four refusals are marked OWNER-WORDING in privateLabDefinitions.js.
+      - Three source-text pins the fixes moved (the gate's shards 1 and 3) are re-anchored to behaviour in `assignmentImportPublishBehaviour.test.mjs`: publish creates from the reviewed V5 and re-runs Preflight on it (`assignmentV5AuthoringBoundary`); a refused-but-readable file opens a preview with publishing blocked (`incompleteAssignmentRepairCenter`); the compiler's notes reach the review on a file that opens and on one held for repair (`importCompileWarnings`). Five mutations, each red. The actions harness moved to `tests/platform/helpers/teacherAssignmentActions.mjs`, shared with the lab test.
     - Two pins re-anchored to behaviour:
       - `honorsCcmrPreflightWiring`'s lab write in the commit is now the recorder's one-commit check.
       - `phase7Integration`'s `labSuffix` and `assignmentId` text is now `repointLabs` run for two destinations.
