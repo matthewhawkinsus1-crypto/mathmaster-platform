@@ -4,7 +4,7 @@
  * docs/plans/2026-12-11-what-changes-with-every-switch-off.md puts every
  * difference between main and this branch (under functions/ and src/, with
  * the district stamp call and the request wrapper taken out first) in one of
- * five boxes. docs/plans/switch-ledger-classes.json holds the box of each of
+ * five boxes. docs/plans/switch-ledger/<source file>.json holds the box of each of
  * those differences ("hunks"), keyed by what the hunk says, not where it is,
  * so a merge that only moves lines keeps every class. A hunk whose text
  * changed, or a new one, has no class until someone gives it one.
