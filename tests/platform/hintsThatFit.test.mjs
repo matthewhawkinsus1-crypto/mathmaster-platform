@@ -246,8 +246,10 @@ test('over every real lesson, every teacher-written hint is shown, and none of t
   // Answer Formats sample's 30 (three on each of its 10 questions,
   // docs/assignments/staar-answer-formats/), and the Algebra I DOL
   // #5 STAAR Format Practice 96 (three on each of the 14 questions of the
-  // regular file and the 18 of its Honors file), every one shown (none is in BASE_DROPPED, and nowDropped is unchanged).
-  assert.equal(total, 200 + 87 + 90 + 39 + 66 + 44 + 417 + 430 + 229 + 272 + 58 + 227 + 370 + 21 + 51 + 222 + 357 + 57 + 255 + 182 + 30 + 96);
+  // regular file and the 18 of its Honors file), and the Algebra I DOL #5
+  // Test's 2 (one on the optional Warm-Up item of the regular and the Honors
+  // file; the Test itself is secure), every one shown (none is in BASE_DROPPED, and nowDropped is unchanged).
+  assert.equal(total, 200 + 87 + 90 + 39 + 66 + 44 + 417 + 430 + 229 + 272 + 58 + 227 + 370 + 21 + 51 + 222 + 357 + 57 + 255 + 182 + 30 + 96 + 2);
   assert.equal(BASE_DROPPED.length, 32);
   // The Lesson 3 Honors file repeats the Regular lesson's questions (and their
   // ids), so each hint that is shown now is listed once, not once per file.
