@@ -37,6 +37,10 @@ const { CLASS, STAFF, STUDENT, ACCOUNT, ASSIGNMENT } = ANCHOR_KIND;
 const field = (name, kind, extra = {}) => Object.freeze({ field: name, kind, optional: false, ...extra });
 const optional = (name, kind, extra = {}) => field(name, kind, { optional: true, ...extra });
 const documentId = (kind) => field('(document id)', kind, { fromId: true });
+/** A field inside an object of the record ('authoringReview.ownerEmail'): read by its path, never at the top level. */
+const nested = (name, kind, extra = {}) => field(name, kind, { path: Object.freeze(name.split('.')), ...extra });
+/** The value an anchor reads from a record: at its path when nested, else the top-level field. */
+export const anchorValue = (data, anchor) => (anchor.path ? anchor.path.reduce((at, key) => (at && typeof at === 'object' ? at[key] : undefined), data) : data?.[anchor.field]);
 /** A recovery draft names its assignment with "-recovery" on the end. */
 const recoveryAssignment = (value) => String(value).replace(/-recovery$/, '');
 /** Who an `actor` is: the server writes an email, or a uid when the caller had none. */
@@ -92,7 +96,9 @@ export const ANCHOR_ROWS = Object.freeze({
   studentSupportEvents: [field('studentId', STUDENT), optional('classId', CLASS), optional('originClassId', CLASS), optional('originTeacherEmail', STAFF)],
   parentContactLogs: [field('studentId', STUDENT), optional('classId', CLASS), optional('originClassId', CLASS), optional('originTeacherEmail', STAFF)],
   modelingLabDefinitions: [field('assignmentId', ASSIGNMENT)],
-  assignmentAuthoringDrafts: [field('ownerEmail', STAFF), field('ownerUid', ACCOUNT)],
+  // The owner is inside authoringReview: src/platform/preflight/incompleteAssignmentDraft.js (the only writer) and
+  // firestore.rules (assignmentAuthoringDrafts) put it there and nowhere else (the real-shape sweep, D3).
+  assignmentAuthoringDrafts: [nested('authoringReview.ownerEmail', STAFF), nested('authoringReview.ownerUid', ACCOUNT)],
   assignmentQuestionReviews: [field('ownerEmail', STAFF), field('ownerUid', ACCOUNT), field('assignmentId', ASSIGNMENT)],
   teacherPreferences: [documentId(ACCOUNT)],
   // A screenshot taken before its assignment is published names an id with no assignment yet: the lead's
@@ -196,7 +202,7 @@ export const anchorResolver = ({ readDocument, auth = null }) => {
 export const accountsNamed = (collection, docs) => {
   const row = ANCHOR_ROWS[collection] ?? [];
   return docs.flatMap((doc) => [
-    ...row.filter((anchor) => anchor.kind === ACCOUNT).map((anchor) => text(anchor.fromId ? doc.id : doc.data()?.[anchor.field])),
+    ...row.filter((anchor) => anchor.kind === ACCOUNT).map((anchor) => text(anchor.fromId ? doc.id : anchorValue(doc.data(), anchor))),
     ...row.filter((anchor) => anchor.people).flatMap((anchor) => anchor.people(doc.data()).filter((person) => person.kind === ACCOUNT).map((person) => person.value)),
   ]).filter(Boolean);
 };
@@ -225,7 +231,7 @@ export const resolveRecord = async ({ collection, id, data, resolver }) => {
       }
       continue;
     }
-    const raw = anchor.fromId ? id : data?.[anchor.field];
+    const raw = anchor.fromId ? id : anchorValue(data, anchor);
     if (anchor.roster) {
       // The roster row itself: its classes, asked as a list.
       // eslint-disable-next-line no-await-in-loop

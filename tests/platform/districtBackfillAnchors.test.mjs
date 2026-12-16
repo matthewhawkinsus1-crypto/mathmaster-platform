@@ -12,6 +12,7 @@ import path from 'node:path';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { ANCHOR_KIND, ANCHOR_ROWS, MISSING, accountsNamed, anchorResolver, resolveRecord } from '../../scripts/lib/districtAnchors.mjs';
+import { buildIncompleteAssignmentDraftRecord } from '../../src/platform/preflight/incompleteAssignmentDraft.js';
 import {
   BACKFILL_REPORT_FILE, BACKFILL_REPORT_KIND, BACKFILL_STAMPED_LIST_FILE, DistrictBackfillRefused, backfillCollection, backfillPlan, collectionProblem,
 } from '../../scripts/lib/districtBackfill.mjs';
@@ -79,15 +80,33 @@ const VALUE = {
   notFound: { class: 'c-ghost', staff: 'nobody@school.example', student: 's-ghost', account: 'u-ghost', assignment: 'as-ghost' },
 };
 const NOT_FOUND_IS = { class: MISSING.NOT_FOUND, staff: MISSING.NOT_FOUND, student: MISSING.NOT_FOUND, account: MISSING.NO_ACCOUNT, assignment: MISSING.NOT_FOUND };
+/** `data` with `value` where the anchor reads it: at its path when it is nested (authoringReview.ownerEmail). */
+const withAt = (data, anchor, value) => {
+  if (!anchor.path) return { ...data, [anchor.field]: value };
+  const copy = structuredClone(data);
+  let at = copy;
+  for (const key of anchor.path.slice(0, -1)) at = (at[key] = { ...at[key] });
+  at[anchor.path.at(-1)] = value;
+  return copy;
+};
+/** `data` without what the anchor reads. */
+const withoutAt = (data, anchor) => {
+  if (!anchor.path) { const { [anchor.field]: _dropped, ...without } = data; return without; }
+  const copy = structuredClone(data);
+  let at = copy;
+  for (const key of anchor.path.slice(0, -1)) at = at?.[key];
+  if (at) delete at[anchor.path.at(-1)];
+  return copy;
+};
 /** A record of `collection` whose every anchor names `which`'s value; `id` is its document id. */
 const recordFor = (collection, which, change = {}) => {
-  const data = {};
+  let data = {};
   let id = 'r-1';
   for (const anchor of ANCHOR_ROWS[collection]) {
     if (anchor.people) continue; // the teachers an assignment names: their own test below
     const value = VALUE[which][anchor.kind];
     if (anchor.fromId) id = value;
-    else data[anchor.field] = anchor.list ? [value] : value;
+    else data = withAt(data, anchor, anchor.list ? [value] : value);
   }
   return { id, data: { ...data, ...change } };
 };
@@ -121,7 +140,7 @@ test('every anchor of every row: one of another district disagrees; absent, it i
       // Skipped while the field it gives way to is present (walkthroughSessions: ownerUid unless teacherEmail).
       const skipped = anchor.unless && base.data[anchor.unless] !== undefined;
       const others = row.filter((other) => other !== anchor && !other.people && !(other.unless && base.data[other.unless] !== undefined));
-      const swap = (which) => (anchor.fromId ? { id: VALUE[which][anchor.kind], data: base.data } : { id: base.id, data: { ...base.data, [anchor.field]: anchor.list ? [VALUE[which][anchor.kind]] : VALUE[which][anchor.kind] } });
+      const swap = (which) => (anchor.fromId ? { id: VALUE[which][anchor.kind], data: base.data } : { id: base.id, data: withAt(base.data, anchor, anchor.list ? [VALUE[which][anchor.kind]] : VALUE[which][anchor.kind]) });
       // eslint-disable-next-line no-await-in-loop
       const west = await answerOf(collection, swap('west'));
       if (skipped) assert.deepEqual(west, { district: EAST, ownerOnly: false, classOnly: false }, `${label} is not read while ${anchor.unless} is there`);
@@ -133,7 +152,7 @@ test('every anchor of every row: one of another district disagrees; absent, it i
       else if (anchor.ownerOnlyWhenNotFound) assert.deepEqual(ghost, { district: EAST, ownerOnly: true, classOnly: false }, `${label}: the owner alone`);
       else assert.deepEqual(ghost, { missing: anchor.roster ? MISSING.NOT_FOUND : NOT_FOUND_IS[anchor.kind], field: anchor.field }, label);
       if (anchor.fromId) continue;
-      const { [anchor.field]: _dropped, ...without } = base.data;
+      const without = withoutAt(base.data, anchor);
       // eslint-disable-next-line no-await-in-loop
       const absent = await answerOf(collection, { id: base.id, data: without });
       if (anchor.optional) {
@@ -145,11 +164,48 @@ test('every anchor of every row: one of another district disagrees; absent, it i
       if (anchor.kind === ANCHOR_KIND.CLASS || anchor.kind === ANCHOR_KIND.STAFF) {
         const none = anchor.kind === ANCHOR_KIND.CLASS ? 'c-none' : 't.none@school.example';
         // eslint-disable-next-line no-await-in-loop
-        const unstamped = await answerOf(collection, { id: base.id, data: { ...base.data, [anchor.field]: anchor.list ? [none] : none } });
+        const unstamped = await answerOf(collection, { id: base.id, data: withAt(base.data, anchor, anchor.list ? [none] : none) });
         assert.deepEqual(unstamped, { missing: MISSING.NO_DISTRICT, field: anchor.field }, `${label} names an anchor with no district`);
       }
     }
   }
+});
+
+// RECORDS AS THEIR REAL WRITERS MAKE THEM (the real-shape sweep): a row is checked against what the app writes, not
+// against a record built from the row itself (recordFor above), which would agree with any field name.
+const SALVAGEABLE_QUESTION = {
+  questionId: 'q-1', type: 'algebra', prompt: 'Solve x + 2 = 5.', answer: '3', activityRole: 'classwork',
+  alignments: [{ framework: 'teks', code: 'A.5A', role: 'primary', evidenceLevel: 'assessed' }],
+};
+const SALVAGEABLE_INTAKE = {
+  ok: false, errors: ['Question 1 needs repair.'], warnings: [], sourceSchemaVersion: 5,
+  parsed: {
+    sourceSchemaVersion: 5, questions: [SALVAGEABLE_QUESTION],
+    assignmentV5: {
+      schemaVersion: 5,
+      assignment: { title: 'Imported', courseId: 'algebra1', instructionalPurpose: 'lesson', gradingPurpose: 'classwork' },
+      sections: [{ id: 'cw', role: 'classwork', title: 'Classwork', questions: [SALVAGEABLE_QUESTION] }],
+    },
+  },
+};
+
+test('D3: an incomplete assignment draft as the app saves it (buildIncompleteAssignmentDraftRecord) is decided by its owner, inside authoringReview', async () => {
+  const draft = (ownerUid, ownerEmail) => buildIncompleteAssignmentDraftRecord({
+    intakeResult: SALVAGEABLE_INTAKE, rawText: '{}', sourceName: 'imported.json', ownerUid, ownerEmail, nowIso: '2026-12-16T00:00:00.000Z',
+  });
+  const east = draft('u-east', 't.east@school.example');
+  // The writer puts the owner in authoringReview and nowhere else: no top-level ownerEmail or ownerUid.
+  assert.deepEqual([east.ownerEmail, east.ownerUid, east.authoringReview.ownerEmail, east.authoringReview.ownerUid], [undefined, undefined, 't.east@school.example', 'u-east']);
+  assert.deepEqual(await answerOf('assignmentAuthoringDrafts', { id: 'd-1', data: east }), { district: EAST, ownerOnly: false, classOnly: false });
+  assert.equal((await answerOf('assignmentAuthoringDrafts', { id: 'd-2', data: draft('u-west', 't.west@school.example') })).district, WEST);
+  // Its email and its account name one teacher; two teachers of two districts disagree.
+  assert.deepEqual((await answerOf('assignmentAuthoringDrafts', { id: 'd-3', data: draft('u-west', 't.east@school.example') })).disagree, [EAST, WEST]);
+  // The writer leaves the email null when the teacher has none: the draft is listed, not guessed.
+  assert.deepEqual(await answerOf('assignmentAuthoringDrafts', { id: 'd-4', data: draft('u-east', null) }), { missing: MISSING.NO_FIELD, field: 'authoringReview.ownerEmail' });
+  // A record with the owner at the top level is not what the app writes, and gives nothing.
+  assert.deepEqual(await answerOf('assignmentAuthoringDrafts', { id: 'd-5', data: { ownerEmail: 't.east@school.example', ownerUid: 'u-east' } }), { missing: MISSING.NO_FIELD, field: 'authoringReview.ownerEmail' });
+  // The account is asked of Auth with the page's others.
+  assert.deepEqual(accountsNamed('assignmentAuthoringDrafts', [{ id: 'd-1', data: () => east }]), ['u-east']);
 });
 
 test('the chains: a student by its class, an assignment by every class, an account by its email, never a record\'s own district', async () => {
