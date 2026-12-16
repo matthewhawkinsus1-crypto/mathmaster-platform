@@ -1,5 +1,7 @@
 # Deleting students and the purge: where things stand
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 **Date:** 2026-12-13. **For:** the owner's break plan (`docs/plans/2026-12-12-fresh-start-break-plan.md`). **By:** the audit lane.
 **What this covers:** the permanent deletion of one student or a batch (`permanentlyDeleteStudent`, `permanentlyDeleteStudents`), and the operator's purge tool that runs the batch for a district (`scripts/purge-students.mjs`).
 **How it was tested:** everything was run on made-up data, in the Firestore and Auth emulators or with stand-ins. Nothing has been run against a real project.

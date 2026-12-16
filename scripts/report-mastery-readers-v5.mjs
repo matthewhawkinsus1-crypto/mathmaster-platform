@@ -510,10 +510,10 @@ export const exitCodeFor = (report) => (report?.complete === false ? 3 : 0);
 
 const USAGE = `Usage: node scripts/report-mastery-readers-v5.mjs --project <id> [options]
 
-Read-only. Measures what the app's screens built on four readers draw today
-(the Students roster and Weekly Path badge, the TEKS & Mastery level and My
-Math Path's question difficulty band, the mastery evidence, My Path's skills
-from lessons, the Honors balance), and what they would draw if each lesson
+Read-only. Measures five figures the app draws today: (a) the Students roster
+and Weekly Path badge, (a2) the TEKS & Mastery level and My Math Path's
+question difficulty band, (b) the mastery evidence, (c) My Path's skills from
+lessons, (d) the Honors balance; and what they would draw if each lesson
 saved in today's editors carried its current questions. Counts and
 distributions only: no student's name, id or email is printed. It writes
 nothing to the database.
@@ -587,7 +587,7 @@ const main = async () => {
     return;
   }
   const { db } = openDatabase(options.project);
-  console.log('What four readers would show if today\'s lessons carried their questions — READ ONLY: nothing is written to the database.');
+  console.log('What figures (a), (a2), (b), (c) and (d) would show if today\'s lessons carried their questions — READ ONLY: nothing is written to the database.');
   const report = await runMasteryReadersReport({ db, classIds: options.classIds, pageSize: options.pageSize });
   console.log(describeMasteryReadersReport(report).join('\n'));
   console.log(`\nReads made: about ${report.reads}.`);

@@ -124,8 +124,8 @@ test('a feature a record does not store reads as off, and the record stays valid
     assert.deepEqual(unstoredDistrictFeatures(docs.record), [], 'the writer stores every feature');
     // A feature added after the record was written is off in it, and nothing the record holds can depend on it:
     // every feature that is off, dropped one at a time and all together, leaves the record valid and reads as off.
+    // (Today's district has every feature on, so for it this loop holds only the empty drop.)
     const off = DISTRICT_FEATURE_IDS.filter((id) => docs.record.features[id] === false);
-    assert.ok(off.length >= 1, `${profile.id}: ${off.length} features off`);
     for (const missing of [...off.map((id) => [id]), off]) {
       const older = copy(docs);
       missing.forEach((id) => { delete older.record.features[id]; });
@@ -136,26 +136,43 @@ test('a feature a record does not store reads as off, and the record stays valid
     }
     // A feature that is on, dropped, reads as off too: only the profile's own rules then judge it (a discipline
     // form with no tracker is refused), never "must be true or false".
+    let validWithoutOne = 0;
     for (const id of DISTRICT_FEATURE_IDS.filter((feature) => docs.record.features[feature] === true)) {
       const older = copy(docs);
       delete older.record.features[id];
       const problems = districtRecordProblems(older).join('\n');
       assert.doesNotMatch(problems, /must be true or false/, `${profile.id} without ${id}`);
-      if (!problems) assert.equal(buildDistrictProfile(older.record.id, profileOverridesFromRecord(older)).features[id], false, `${profile.id} without ${id}: off`);
+      if (!problems) {
+        validWithoutOne += 1;
+        assert.equal(buildDistrictProfile(older.record.id, profileOverridesFromRecord(older)).features[id], false, `${profile.id} without ${id}: off`);
+      }
     }
+    assert.ok(off.length + validWithoutOne >= 1, `${profile.id}: some feature can be left out and the record stays valid`);
   }
-  // The case the audit measured: a record written before the pilot report existed.
+  // The case the audit measured: a record written before the newest feature existed. On the spine the newest is
+  // the pilot report, added after aiAssist.
+  assert.equal(DISTRICT_FEATURE_IDS.at(-1), 'pilotReport');
   const beforePilot = copy(districtRecordFromProfile(current));
   delete beforePilot.record.features.pilotReport;
   assert.deepEqual(districtRecordProblems(beforePilot), []);
   assert.equal(buildDistrictProfile(beforePilot.record.id, profileOverridesFromRecord(beforePilot)).features.pilotReport, false);
+  // And a feature that is on for today's district (aiAssist, main's case): left out of the record, it reads as off.
+  const beforeNewest = copy(districtRecordFromProfile(current));
+  assert.equal(beforeNewest.record.features.aiAssist, true);
+  delete beforeNewest.record.features.aiAssist;
+  assert.deepEqual(districtRecordProblems(beforeNewest), []);
+  assert.equal(buildDistrictProfile(beforeNewest.record.id, profileOverridesFromRecord(beforeNewest)).features.aiAssist, false);
   // Still refused: a misspelt or extra key, and a stored value that is not true or false.
   // The record's own refusal, exactly (the profile it builds would refuse these too, one layer down).
-  const refused = (change) => { const docs = copy(beforePilot); change(docs.record.features); return districtRecordProblems(docs); };
-  assert.deepEqual(refused((features) => { features.pilotReprot = false; }), ['Unknown feature switch "pilotReprot".']);
-  assert.deepEqual(refused((features) => { features.somethingNew = true; }), ['Unknown feature switch "somethingNew".']);
-  for (const value of ['false', 0, null, {}]) {
-    assert.deepEqual(refused((features) => { features.pilotReport = value; }), ['features.pilotReport must be true or false.'], JSON.stringify(value));
+  for (const base of [beforePilot, beforeNewest]) {
+    const refused = (change) => { const docs = copy(base); change(docs.record.features); return districtRecordProblems(docs); };
+    assert.deepEqual(refused((features) => { features.pilotReprot = false; }), ['Unknown feature switch "pilotReprot".']);
+    assert.deepEqual(refused((features) => { features.aiAsist = false; }), ['Unknown feature switch "aiAsist".']);
+    assert.deepEqual(refused((features) => { features.somethingNew = true; }), ['Unknown feature switch "somethingNew".']);
+    for (const value of ['false', 0, null, {}]) {
+      assert.deepEqual(refused((features) => { features.pilotReport = value; }), ['features.pilotReport must be true or false.'], JSON.stringify(value));
+      assert.deepEqual(refused((features) => { features.aiAssist = value; }), ['features.aiAssist must be true or false.'], JSON.stringify(value));
+    }
   }
   assert.equal(unstoredDistrictFeatures({ features: null }).length, 0, 'no features object is the validator\'s refusal, not a list of unstored ones');
 });

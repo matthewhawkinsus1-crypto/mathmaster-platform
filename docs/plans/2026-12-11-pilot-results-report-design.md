@@ -1,5 +1,7 @@
 # The pilot results report
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 **Date:** 2026-12-11
 **Status:** design. **Decided by the owner, 2026-12-11** (21:49 UTC, relayed by the lead): every recommendation as put, decision 16 included. Being built on `claude/lane-report-a-question-design`; the three callables and the deletion hook are wired (section 18), behind the `pilotReport` switch that is off for every district; **nothing is written to production.** Every part sits behind a switch that starts off.
 **Asked for by:** the district platform lead, for the spring 2027 pilots: free, January to April 2027, 8 to 10 weeks, 2 to 6 teachers and up to 600 students per district, three districts. Each pilot ends at a decision meeting where the district judges it on results it can see and export.

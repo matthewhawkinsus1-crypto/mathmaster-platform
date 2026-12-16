@@ -1,5 +1,7 @@
 # First sign-ins, under the district claim: a security pass
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 **What was read.** The district-export-purge lane's head `e188dfdf5` (the spine `d5cc55c1f` merged):
 - KG13, `af19a97a3`: the root administrator's staff record is read at sign-in.
 - KG14, `fe1224252`: a first sign-in waits for its district, then is settled from a server record.

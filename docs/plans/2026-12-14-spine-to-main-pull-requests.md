@@ -1,8 +1,10 @@
 # From the working branch to main: the pull requests, in order
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 **Date:** 2026-12-14. **For:** the owner, who approves each pull request himself, and the lead, who cuts them. **Status:** a plan, in use. This page itself opened nothing.
 
-**Where the series stands (2026-12-15, 18:35 UTC):** `main` is `3170010e9`, and nothing is deployed. The spine is `eae8d99bc`, with `main` merged in: the ledger document's generated blocks are gone and the spine's live records are kept (347 hunks: a 26, b 104, c 26, d 191, e 0).
+**Where the series stands (2026-12-16, 03:30 UTC):** `main` is `0bc715219`, and nothing is deployed. The spine is `027cf6885` (decisions notes and documents on `a3c0fa87f`). The spine's merge of `main` conflicts in 15 files. The rehearsal lane is doing it as integration F, for the audit. Until it lands, the lanes work on the spine as it is.
 
 **Merged:**
 - **#779**: its rules are not deployed, so merging changed nothing in production.
@@ -12,25 +14,23 @@
 - **D**, as #784 (`5e38fb903`, 2026-12-15), with the owner's yes. Its rules are not deployed.
 - **F**, as #785 (`53943fb2b`, 2026-12-15), with the owner's yes.
 - **W**, as #790 (`3170010e9`, 2026-12-15), with the owner's yes. From here the ledger's answer is printed, and a merged pull request's records fail nothing in the next one.
+- **H** (with H2 and H3), as #783 (`4d763c71f`, 2026-12-16), with the owner's yes.
+- **G**, as #786 (`8ac892132`), with the owner's yes.
+- **U**, as #787 (`4004a76d2`), with the owner's yes.
+- **E**, as #788 (`0bc715219`), with the owner's yes.
 
-**Open, none merged:**
-- **H, #783: red**, on one machine-dependent test, plus the automated reviewer's P2. H2 is coming from the export lane.
-- **G, #786: green.** G2 (its ledger notes) and G3 (CI runs its browser driver) are in.
-- **U, #787: green.** The owner's yes is recorded.
-- **E, #788: green.** E2 (the jobs suite's two pass-A expectations) is in.
-- **The refresh after W is under way.** The lead has merged `main` into G, U, E, I and K: each is ledger-clean with only its own records, and its document is `main`'s. Their full gates run one after another, and each is pushed when green. Until then #786, #787, #788 and #789 show a conflict with `main` and CI does not run on them. #783 has no conflict.
-- The owner has been asked about #786, #787 and #788.
+**Open:**
+- **I, #789:** being refreshed onto `0bc715219` with I5. It merges when green; the owner's yes covers it.
+- **K, #791: green** (87) at `f4414c760`. **K2** is cut on its head, and the lead then merges `main` into #791. K2 is three fixes from the bot review (an assignment's district by its classes and the teachers it names; the backfill's lost-answer check; a stamped record's anchors judged). The audit's two notes are folded in: a teacher named by uid is read from Auth itself, and an anchor's district must be a known active district. The audit said TAKE.
+- **L, #792:** open at `0e8c7c332` (`claude/pr-l-sign-ins-per-district`, K plus L). The lead's full gate and the audit's are green. L goes before K2, and the lead merges K2 forward into L.
+- **T, #793:** opened with the owner's yes.
 
 **Taken by the audit and pushed, waiting on the owner to be opened:**
-- **T**, at `f6a9af553` (`claude/pr-t-documents`), with the audit's two fixes: the repository's owner is not named, and scratch paths read `<scratch>`.
 - **O**, at `b6054d704`.
 - **P-rules**.
 
-**Taken by the audit, opening after the refresh:** **K** (W is on `main`).
-
 **Cut, not yet taken:**
-- **J**: its function list has been shown to the owner.
-- **L**: to be re-cut once K has taken `main`.
+- **J**: being cut down by the export lane to one function, `stampCreatedAskTeacherQuestion` (list 1 becomes one function).
 
 **Not yet open:** the rest, being cut by their lanes.
 
@@ -103,15 +103,15 @@ Merging a pull request changes nothing in production. Code reaches teachers and 
 | **A** (**merged, #780**) | Tests that were failing because of the date | Nothing. These are tests | Done | Done |
 | **B** (**merged, #782; rules not deployed**) | Nobody can change the shared question bank from a browser | Nothing | Your yes; **you deploy the rules**; one console look: how many documents `examQuestionBank` holds | Now |
 | **C** (**merged, #781**) | Bookkeeping for the list of changes | Nothing | Done | Done |
-| **D** (**open, #784, green**) | A browser can't label a record with another district | Nothing | Your yes; **you deploy the rules** | Now, after C |
-| **E** (**open, #788, green**) | Grades keep going to Google Classroom when one assignment fails | Nothing. If an assignment had a problem, the others' grades still arrive | Your yes | Now |
-| **F** (**open, #785, green**) | Four small server fixes; pages a little lighter | Nothing | Your yes | Now |
-| **G** (**open, #786, green**) | My Math Path stops retrying a stuck week over and over | Nothing | Your yes | Now |
-| **H** (**open, #783; red, H2 coming**) | Safety guard on the tools run by hand | Nothing | Your yes | Before the break |
-| **I** | Deleting students safely, and the purge tool | Nothing until a student is deleted. Then a deletion that stops partway finishes when it is run again | Your yes | Before the break |
-| **K** | District groundwork, part 1 | Nothing | Your yes | Before the break |
-| **L** | District groundwork, part 2 | Nothing | Your yes | Before the break |
-| **U** (**open, #787, green; your yes recorded**) | A district record stays valid when a feature is added later | Nothing | Your yes | Before the break |
+| **D** (**merged, #784; rules not deployed**) | A browser can't label a record with another district | Nothing | Your yes; **you deploy the rules** | Now, after C |
+| **E** (**merged, #788**) | Grades keep going to Google Classroom when one assignment fails | Nothing. If an assignment had a problem, the others' grades still arrive | Your yes | Now |
+| **F** (**merged, #785**) | Four small server fixes; pages a little lighter | Nothing | Your yes | Now |
+| **G** (**merged, #786**) | My Math Path stops retrying a stuck week over and over | Nothing | Your yes | Now |
+| **H** (**merged, #783**) | Safety guard on the tools run by hand | Nothing | Your yes | Before the break |
+| **I** (**open, #789**) | Deleting students safely, and the purge tool | Nothing until a student is deleted. Then a deletion that stops partway finishes when it is run again | Your yes | Before the break |
+| **K** (**open, #791**) | District groundwork, part 1 | Nothing | Your yes | Before the break |
+| **L** (**open, #792**) | District groundwork, part 2 | Nothing | Your yes | Before the break |
+| **U** (**merged, #787**) | A district record stays valid when a feature is added later | Nothing | Your yes | Before the break |
 | **J** | The four creation stamps | Nothing | Your yes (your yes to the list was given on 12 Dec). From its release, a small charge for each new record | Last before the break |
 | **M** | The finished two-district rules, and the tool that turns them on | Nothing | Your yes. In January step 6, **you deploy these rules** and run the tool | Before 12 Jan |
 | **N** | The browser labels what it saves with its district | Nothing | Your yes | Before January step 2 |
@@ -120,7 +120,7 @@ Merging a pull request changes nothing in production. Code reaches teachers and 
 | **Q** | The pilot report (decision 67) | Nothing (it is off) | Your yes; it ships alone | After January |
 | **R** | The demo school, for the video | Nothing | Your yes | When wanted |
 | **S** | The break rehearsal, as tests | Nothing | Your yes | Last |
-| **T** | Documents | Nothing | Your yes | Any time |
+| **T** (**open, #793**) | Documents | Nothing | Your yes | Any time |
 | **V** | Modelling labs keep their scoring targets (decision 74) | **Yes**, in a modelling lab (wording to come) | **Your yes to the wording** | After that yes |
 
 ### Safe to merge today, with no deploy
@@ -143,15 +143,15 @@ Merging a pull request changes nothing in production. Code reaches teachers and 
 | **A** (merged as #780) | Tests that read the calendar | One test is red on `main` since 14 Dec; three more go red on 1 Jan | Nothing (tests only) | None | No | Now |
 | **B** (merged as #782) | No browser may write the shared question banks | Any teacher can rewrite every student's Path questions today | **A fix:** no teacher can change the shared bank or read the exam answer keys from a browser. Nobody's screens change | None | **Yes** | Now |
 | **C** (merged as #781) | The switch ledger's new form | Every later pull request needs it | Nothing (tooling) | None | No | Now |
-| **D** (open as #784) | A browser may write only its own district, plus the Duplicate fix | Must be in force before any record is stamped (break step F) | **A fix:** a browser can no longer write another district's value. No browser writes one today, so nobody notices | None | **Yes** | Now |
-| **E** (open as #788) | Google Classroom grade jobs: one bad assignment no longer stops the run | A fix for today | **A fix:** grades for the other assignments reach Classroom when one assignment fails, and the failure is named | None | No | Now |
-| **F** (open as #785) | Four small server fixes, and a smaller first load | Fixes for today | **Fixes:** an audit entry is never lost; the Honors repair trusts only a verified email; pages load about 400 bytes lighter | None | No | Now |
-| **G** (open as #786) | My Math Path stops retrying a failed week on every redraw | A fix for today | **A fix:** a student's My Path no longer retries a failing week's save in a loop | None | No | Now |
-| **H** (open as #783) | The operator tools' safety guard, and the tools' audit fixes | Break plan P1 | Nothing (tools, not the app) | None | No | Before ~20 Dec |
-| **I** | Deleting students: re-runnable, a dry run, many at once; and the purge tool | Break plan P2, P3 | **Fixes**, seen only when a student is deleted: a stopped deletion finishes when run again; a dry run first | None | No | Before ~20 Dec |
-| **K** | District wiring, part 1: scheduled jobs, each record's own district, readiness and backfill tools | Break steps C, F, G | Nothing behind its switches; **one fix:** a district list that cannot be read is logged before the job fails | None | No | Before the break's step C |
-| **L** | District wiring, part 2: first sign-ins, class lists, Live Challenge | Break step G 26 | **One fix:** a mistyped student id at a Google link leaves no stray alias. The rest is behind switches | None | No | Before break step G |
-| **U** (open as #787) | A district record without a newly added feature stays valid (from the pilot lane; not on the spine yet) | Before any district record is written in production (break step F 21) | **A fix:** a missing feature reads as off | None | No | Before break step F |
+| **D** (merged as #784) | A browser may write only its own district, plus the Duplicate fix | Must be in force before any record is stamped (break step F) | **A fix:** a browser can no longer write another district's value. No browser writes one today, so nobody notices | None | **Yes** | Now |
+| **E** (merged as #788) | Google Classroom grade jobs: one bad assignment no longer stops the run | A fix for today | **A fix:** grades for the other assignments reach Classroom when one assignment fails, and the failure is named | None | No | Now |
+| **F** (merged as #785) | Four small server fixes, and a smaller first load | Fixes for today | **Fixes:** an audit entry is never lost; the Honors repair trusts only a verified email; pages load about 400 bytes lighter | None | No | Now |
+| **G** (merged as #786) | My Math Path stops retrying a failed week on every redraw | A fix for today | **A fix:** a student's My Path no longer retries a failing week's save in a loop | None | No | Now |
+| **H** (merged as #783) | The operator tools' safety guard, and the tools' audit fixes | Break plan P1 | Nothing (tools, not the app) | None | No | Before ~20 Dec |
+| **I** (open as #789) | Deleting students: re-runnable, a dry run, many at once; and the purge tool | Break plan P2, P3 | **Fixes**, seen only when a student is deleted: a stopped deletion finishes when run again; a dry run first | None | No | Before ~20 Dec |
+| **K** (open as #791) | District wiring, part 1: scheduled jobs, each record's own district, readiness and backfill tools | Break steps C, F, G | Nothing behind its switches; **one fix:** a district list that cannot be read is logged before the job fails | None | No | Before the break's step C |
+| **L** (open as #792) | District wiring, part 2: first sign-ins, class lists, Live Challenge | Break step G 26 | **One fix:** a mistyped student id at a Google link leaves no stray alias. The rest is behind switches | None | No | Before break step G |
+| **U** (merged as #787) | A district record without a newly added feature stays valid (from the pilot lane; not on the spine yet) | Before any district record is written in production (break step F 21) | **A fix:** a missing feature reads as off | None | No | Before break step F |
 | **J** | The four creation stamps | Break plan P5. Last before the break, since they cost a billed call per new record and do nothing until then | **A cost, no change:** each new checkpoint, presence, question and spotlight frame fires a trigger that returns at once | **List 1:** the 4 `stampCreated*` | No | Last before the break |
 | **M** | The two-district draft rules as finished, and the tool that turns them on | January step 6 | Nothing (the draft is deployed by nothing yet) | None | No (draft only) | Before 12 Jan |
 | **N** | The browser carries its district, and its lists ask by district | January steps 2 and 5 | Nothing (switches off) | None | No | Before January step 2 |
@@ -160,7 +160,7 @@ Merging a pull request changes nothing in production. Code reaches teachers and 
 | **Q** | The pilot report (decision 67) | The owner's decision | Nothing: each callable reads once and refuses while its switch is off, as it is for every district | **List 3:** `createPilot`, `getPilotReport`, `storePilotWeeks` | No | After January |
 | **R** | The demo school and the demo district seeder | The owner's video | Nothing (a demo page and a test) | None | No | When wanted |
 | **S** | The break rehearsal suite | Proves the whole plan in the emulators | Nothing (tests only) | None | No | Last |
-| **T** | Documents | Records of decisions and designs | Nothing | None | No | Any time |
+| **T** (open as #793) | Documents | Records of decisions and designs | Nothing | None | No | Any time |
 
 The table's rows are in merge order; the letters are names only (J comes after L and U). Each new server function is added in its own pull request, one named list at a time, as the owner asked (decision 65): J's four, then P's one, then Q's three. The owner said yes to each list on 2026-12-12: the four creation stamps; `recordWeeklyPathClassWeekGoals` under decision 65; the pilot's three under decision 67, which also requires "released on their own, not mixed into another batch". Each pull request's description repeats its list.
 
