@@ -528,3 +528,79 @@ test('syncGradeToClassroom: the first firing on an unstamped grade calls Classro
   assert.deepEqual(network, [], 'the stamp\'s own write calls Classroom no more');
   assert.equal((await db.doc(gradePath).get()).updateTime.isEqual(stamped.updateTime), true, 'and writes the grade no more: no second stamp, no loop');
 });
+
+/* --- The creation stamp, as exported (the owner's yes of 2026-12-12; cut to ask-teacher questions on 2026-12-16) --- */
+
+// A question as the app creates it (src/platform/supports/askTeacher.js buildTeacherQuestion; the rules' create keys).
+const askTeacherQuestion = (student) => ({
+  schemaVersion: 1, studentId: student, classId: 'stamp-class', teacherEmail: 'teacher@example.org', assignmentId: 'a1',
+  assignmentTitle: 'A1', questionIndex: 0, questionLabel: 'Question 1', text: 'Why?', status: 'open', createdAt: 1, updatedAt: 1,
+});
+const STAMPS = Object.freeze({
+  stampCreatedAskTeacherQuestion: { collection: 'askTeacherQuestions', param: 'questionId', record: askTeacherQuestion },
+});
+
+test('one creation stamp is exported, for ask-teacher questions: none for the three collections the browser rewrites whole', () => {
+  assert.deepEqual(Object.keys(fns).filter((name) => name.startsWith('stampCreated')).sort(), Object.keys(STAMPS).sort());
+});
+
+test('each creation stamp, fired as deployed and not under withRecordDistrict (a record naming an unknown district must still be corrected): off (as shipped, or one switch only) writes nothing; on, the student\'s class decides, whatever the browser wrote', async () => {
+  const outcomes = {};
+  for (const [name, { collection, param, record }] of Object.entries(STAMPS)) {
+    for (const [mode, switches] of [['shipped', MODES.shipped], ['one switch', { requestDistrictFromAccount: true }], ['on', ON]]) {
+      for (const [held, student] of [[undefined, 'stamp-student'], [B, 'stamp-student'], [UNKNOWN, 'stamp-student'], [undefined, 'stamp-student-no-class']]) {
+        /* eslint-disable no-await-in-loop */
+        await clearEmulator();
+        await seedEmulator(db, {
+          'grades/stamp-student': { classId: 'stamp-class', [DISTRICT_FIELD]: A },
+          'grades/stamp-student-no-class': { [DISTRICT_FIELD]: A },
+          'classes/stamp-class': { name: 'A class', [DISTRICT_FIELD]: A },
+        }, { project: PROJECT });
+        const id = collection === 'presence' ? student : `${name}-record`;
+        await db.doc(`${collection}/${id}`).set({ ...record(student), ...(held === undefined ? {} : { [DISTRICT_FIELD]: held }) });
+        const created = await db.doc(`${collection}/${id}`).get();
+        const restore = standInDistrictTenancyForTest(switches);
+        observed = { ranAs: undefined };
+        try {
+          await fns[name].run({ params: { [param]: id }, data: created });
+          assert.equal(observed.ranAs, undefined, `${name} ran under withRecordDistrict`);
+        } finally {
+          restore();
+          observed = null;
+        }
+        const after = await db.doc(`${collection}/${id}`).get();
+        outcomes[`${name} ${mode} ${named(held)}${student.endsWith('no-class') ? ', no class' : ''}`] = named(after.get(DISTRICT_FIELD));
+        /* eslint-enable no-await-in-loop */
+      }
+    }
+  }
+  const expected = {};
+  for (const name of Object.keys(STAMPS)) {
+    for (const mode of ['shipped', 'one switch']) Object.assign(expected, { [`${name} ${mode} none`]: 'none', [`${name} ${mode} B`]: 'B', [`${name} ${mode} unknown`]: 'unknown', [`${name} ${mode} none, no class`]: 'none' });
+    Object.assign(expected, { [`${name} on none`]: 'A', [`${name} on B`]: 'A', [`${name} on unknown`]: 'A', [`${name} on none, no class`]: 'none' });
+  }
+  assert.deepEqual(outcomes, expected);
+});
+
+test('why the stamp is on ask-teacher questions alone: it lasts through the app\'s own later writes to a question (updates), and a whole save like a heartbeat\'s takes it off', async () => {
+  await clearEmulator();
+  await seedEmulator(db, {
+    'grades/stamp-student': { classId: 'stamp-class', [DISTRICT_FIELD]: A },
+    'classes/stamp-class': { name: 'A class', [DISTRICT_FIELD]: A },
+  }, { project: PROJECT });
+  const where = 'askTeacherQuestions/stampCreatedAskTeacherQuestion-record';
+  await db.doc(where).set(askTeacherQuestion('stamp-student'));
+  const restore = standInDistrictTenancyForTest(ON);
+  try {
+    assert.equal(await fns.stampCreatedAskTeacherQuestion.run({ params: { questionId: 'stampCreatedAskTeacherQuestion-record' }, data: await db.doc(where).get() }), 'stamped');
+  } finally {
+    restore();
+  }
+  // The app's later writes to a question are updates (askTeacherStore.js: an edit, the teacher's answer, a follow-up).
+  await db.doc(where).update({ text: 'Why, again?', updatedAt: 2 });
+  await db.doc(where).update({ status: 'answered', answer: 'Because.', answeredBy: 'teacher@example.org', updatedAt: 3 });
+  assert.equal((await db.doc(where).get()).get(DISTRICT_FIELD), A, 'the stamp lasts through every update the app makes');
+  // A whole save, as presence, checkpoints and spotlight frames are written on every heartbeat, revision or frame.
+  await db.doc(where).set({ ...askTeacherQuestion('stamp-student'), updatedAt: 4 });
+  assert.equal((await db.doc(where).get()).get(DISTRICT_FIELD), undefined, 'a whole save takes the stamp off: a creation stamp on those three would not last');
+});
