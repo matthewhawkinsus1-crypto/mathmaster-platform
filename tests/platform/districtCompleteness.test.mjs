@@ -92,3 +92,28 @@ test('the writer writes a second district\'s record only with a report proving t
   const alone = database();
   assert.equal((await writeDistrictRecord({ db: alone, profile: resolveDistrictProfile(), execute: true })).outcome, 'unchanged');
 });
+
+test('D2: a second ACTIVE district\'s record is refused while stampNewWrites is on and requestDistrictFromAccount off; set up, or with the request\'s district on, it is not', async () => {
+  const north = buildDistrictProfile('north-district', { name: 'North', shortName: 'North', state: 'TX' });
+  const write = async (switches, options = {}) => {
+    const db = database();
+    return writeDistrictRecord({ db, profile: north, options, execute: true, project: PROJECT, now: () => NOW, completeness: await reportOf(db), switches });
+  };
+  const REFUSED = /in this checkout stampNewWrites is on while requestDistrictFromAccount is off: the server would stamp every new record as the current district/;
+  await assert.rejects(write({ stampNewWrites: true, requestDistrictFromAccount: false }), REFUSED);
+  await assert.rejects(write({ stampNewWrites: true }), REFUSED, 'requestDistrictFromAccount absent counts as off');
+  // Nothing was written by a refusal.
+  const db = database();
+  const before = db.dump();
+  await assert.rejects(writeDistrictRecord({ db, profile: north, execute: true, project: PROJECT, now: () => NOW, completeness: await reportOf(db), switches: { stampNewWrites: true } }), REFUSED);
+  assert.deepEqual(db.dump(), before);
+  // Not refused: the request's district on; stamping off (as shipped); a record being set up.
+  assert.equal((await write({ stampNewWrites: true, requestDistrictFromAccount: true })).outcome, 'written');
+  assert.equal((await write({ stampNewWrites: false, requestDistrictFromAccount: false })).outcome, 'written');
+  assert.equal((await write({ stampNewWrites: true, requestDistrictFromAccount: false }, { status: 'setup' })).outcome, 'written');
+  // As shipped, the checkout's own switches: stamping is off, so it is written.
+  const shipped = database();
+  assert.equal((await writeDistrictRecord({ db: shipped, profile: north, execute: true, project: PROJECT, now: () => NOW, completeness: await reportOf(shipped) })).outcome, 'written');
+  // The current district's own record, with no other there, is never asked.
+  assert.equal((await writeDistrictRecord({ db: database(), profile: resolveDistrictProfile(), execute: true, switches: { stampNewWrites: true } })).outcome, 'unchanged');
+});

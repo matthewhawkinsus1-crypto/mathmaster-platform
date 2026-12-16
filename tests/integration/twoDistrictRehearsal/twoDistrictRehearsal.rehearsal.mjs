@@ -53,6 +53,11 @@ import { districtRecordFromProfile } from '../../../functions/shared/districtRec
 import { writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
 import { gatherReadiness, readinessReport } from '../../../scripts/lib/districtReadiness.mjs';
 import { STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION, studentAssignmentOverrideId } from '../../../functions/shared/studentAssignmentOverrides.mjs';
+import { attemptSignalDocumentId } from '../../../src/platform/signals/attemptSignalFacts.js';
+import {
+  attemptSignal, ccmrPlan, classRecord, closeShapes, credentialRecord, disciplineIncident, familyMessage, parentContactForMessage, fieldsResponse, publishedAssignment, questionsOf, rewardCatalog, rosterRow, studentDirectoryRecord, studentOverride,
+  shapeOf, teacherRecord, typedFieldQuestion,
+} from '../breakRehearsal/realShapes.mjs';
 
 const requireFunctions = createRequire(path.join(repo, 'functions/package.json'));
 const { districtRecordsFor, clearDistrictRecordCache } = requireFunctions('./lib/districtRecords.js');
@@ -83,30 +88,41 @@ const B_CLASS = 'reh-b-class-1';
 const B_STUDENTS = ['2001', '2002'];
 
 /** The top-level records of district A as production holds them today: no `district` anywhere. */
-const TODAY = () => {
+/** Who made today's records: the root administrator's account (its uid stands in every createdBy). */
+const ADMIN_UID = 'reh-admin-uid';
+/** A's class as saveClass made it, with its id. */
+const A_CLASS_RECORD = (at) => ({ classId: A_CLASS, ...classRecord({ name: 'Algebra I, period 1', course: 'algebra1', courseLevel: 'standard', period: '1', teacherOfRecord: PEOPLE.teacherA }, { at, by: ADMIN_UID }) });
+/**
+ * The top-level records of district A as production holds them today, every one in the shape its writer gives it
+ * (../breakRehearsal/realShapes.mjs): the teacher as setTeacherAccess adds one, the class as saveClass makes it, the
+ * Google student's link as linkGoogleAccount writes it, the assignment as the teacher's publish writes it (it names
+ * no teacher), the roster rows as createStudentAccount makes them, and one attempt signal per student as the
+ * browser's signal store writes it. The students' graded work is written in step 1 by the server's own grading
+ * (ingestStudentSubmissions), not seeded. Built once (the publish runs the workspace's code): TODAY() is the copy.
+ */
+let today = null;
+const buildToday = async () => {
   const at = new Date('2026-12-01T15:00:00.000Z');
+  const klass = A_CLASS_RECORD(at);
+  const assignment = await publishedAssignment({
+    title: 'Slope from two points', classes: [klass], questions: [typedFieldQuestion('x + 1 = 3. What is x?', '2')], teacherEmail: PEOPLE.teacherA, teacherUid: 'reh-teacher-a-uid',
+  });
+  await closeShapes();
   const docs = {
-    [`teacherDirectory/${PEOPLE.teacherA}`]: { email: PEOPLE.teacherA, active: true, accessLevel: 'teacher', displayName: 'Ms A' },
-    [`classes/${A_CLASS}`]: { name: 'Algebra I, period 1', course: 'algebra1', courseLevel: 'standard', period: '1', status: 'active', teacherOfRecord: PEOPLE.teacherA },
-    [`studentDirectory/${PEOPLE.studentA}`]: { email: PEOPLE.studentA, studentId: A_STUDENTS[0] },
-    [`assignments/${A_ASSIGNMENT}`]: {
-      schemaVersion: 5, title: 'Slope from two points', assignment: { title: 'Slope from two points', courseId: 'algebra1' },
-      teacherEmail: PEOPLE.teacherA, assignedClassIds: [A_CLASS], status: 'published', activityRole: 'lesson',
-      sections: [{ id: 'warmup', role: 'warmup', title: 'Warm-up', questions: [{ questionId: 'w1', type: 'literal', prompt: 'x + 1 = 3', acceptedAnswers: ['2'] }] }],
-      publishedAt: at,
-    },
+    [`teacherDirectory/${PEOPLE.teacherA}`]: teacherRecord(PEOPLE.teacherA, { at, by: ADMIN_UID }),
+    [`classes/${A_CLASS}`]: Object.fromEntries(Object.entries(klass).filter(([key]) => key !== 'classId')),
+    // The link's uid is the Google account's: step 1 creates that account and puts its uid here, as the link would have.
+    [`studentDirectory/${PEOPLE.studentA}`]: studentDirectoryRecord({ email: PEOPLE.studentA, studentId: A_STUDENTS[0], uid: 'set-in-step-1' }, at),
+    [`assignments/${A_ASSIGNMENT}`]: assignment,
   };
   A_STUDENTS.forEach((id, index) => {
-    docs[`grades/${id}`] = {
-      firstName: `Student${index + 1}`, lastName: 'Example', displayName: `Student${index + 1} Example`, status: 'active',
-      classId: A_CLASS, classPeriod: '1', assignedTeacherEmail: PEOPLE.teacherA,
-      gradesByAssignment: { [A_ASSIGNMENT]: { score: 80 + index, total: 100, completed: true } }, updatedAt: at,
-    };
-    docs[`grades/${id}/responseDetail/${A_ASSIGNMENT}`] = { answers: { w1: '2' }, submittedAt: at };
-    docs[`grades/${id}/attemptSignals/sig-1`] = { kind: 'pause', ms: 1200 };
+    docs[`grades/${id}`] = rosterRow({ studentId: id, firstName: `Student${index + 1}`, lastName: 'Example', klass }, { at, by: ADMIN_UID, byEmail: 'district-admin@rehearsal-a.test' });
+    const signal = attemptSignal({ studentId: id, assignmentId: A_ASSIGNMENT }, at);
+    docs[`grades/${id}/attemptSignals/${attemptSignalDocumentId(signal)}`] = signal;
   });
   return docs;
 };
+const TODAY = () => structuredClone(today);
 const TOP_LEVEL = (docPath) => docPath.split('/').length === 2;
 
 /* ---- helpers ------------------------------------------------------------ */
@@ -179,7 +195,8 @@ const signInAgain = async (label, email) => {
  */
 /** A student's PIN, stored as the server stores one (studentCredentials, hashed). */
 const PIN = '2468';
-const credentialFor = (studentId, extra = {}) => ({ studentIdKey: studentId, ...authLib.hashPasscode(PIN), resetRequired: false, ...extra });
+/** As studentSignIn writes a student's first PIN (../breakRehearsal/realShapes.mjs credentialRecord). */
+const credentialFor = (studentId, extra = {}) => credentialRecord(studentId, PIN, new Date('2026-12-01T15:00:00.000Z'), extra);
 /**
  * A PIN sign-in, as the app does it: studentSignIn (no sign-in yet) answers with a token the server
  * minted, and the browser signs in with it. Its claims are the token's.
@@ -260,9 +277,9 @@ test('1. today: one district, no district field anywhere; a teacher and a studen
     method: 'PUT', body: JSON.stringify({ rules: { files: [{ name: 'firestore.rules', content: fs.readFileSync(path.join(repo, 'firestore.rules'), 'utf8') }] } }),
   });
   assert.equal(rules.status, 200, await rules.text());
-  const today = TODAY();
+  today = await buildToday();
   const batch = db.batch();
-  Object.entries(today).forEach(([docPath, record]) => batch.set(db.doc(docPath), record));
+  Object.entries(TODAY()).forEach(([docPath, record]) => batch.set(db.doc(docPath), record));
   await batch.commit();
 
   S.teacherA = await signedIn({ label: 'teacher-a', email: PEOPLE.teacherA });
@@ -278,6 +295,23 @@ test('1. today: one district, no district field anywhere; a teacher and a studen
   assert.deepEqual([S.studentA.claims.role, S.studentA.claims.studentId, S.studentA.claims[DISTRICT_FIELD]], ['student', A_STUDENTS[0], undefined]);
   S.classesToday = visibleClasses(await S.teacherA.call('listClasses', {}));
   assert.deepEqual(S.classesToday.map((entry) => entry.id ?? entry.classId), [A_CLASS]);
+  // The Google link's uid is the account's (linkGoogleAccount writes request.auth.uid): the account exists now.
+  await db.doc(`studentDirectory/${PEOPLE.studentA}`).update({ uid: S.studentA.uid });
+  // The students' work, as the app makes it: each signed-in student answers the assignment through the ingestion a
+  // Chromebook uses, and the server grades it (grades/{id}.gradesByAssignment and what grading writes beside it).
+  const [questionId] = questionsOf(TODAY()[`assignments/${A_ASSIGNMENT}`]).map((question) => question.questionId);
+  const answer = (student, actionId, value) => student.call('ingestStudentSubmissions', { submissions: [{
+    schemaVersion: 1, actionId, kind: 'ordinarySubmission', assignmentId: A_ASSIGNMENT, questionIndex: 0, questionId, variantIndex: 0,
+    activityRole: 'classwork', capturedAt: Date.now(), previousTotalAttempts: 0, record: { totalAttempts: 1, attemptCount: 1, status: 'attempted' },
+    response: fieldsResponse(value), capturedSectionAccess: null, hasClassworkGrade: true, hasDolGrade: false,
+  }] });
+  await answer(S.studentA, 'reh-a-google-0', '2');
+  await answer(S.pinA, 'reh-a-pin-0', '3');
+  const graded = await Promise.all([A_STUDENTS[0], A_STUDENTS[2]].map(async (id) => {
+    const record = (await db.doc(`grades/${id}`).get()).data()?.gradesByAssignment?.[A_ASSIGNMENT]?.['0'];
+    return [record?.gradedBy ?? null, record?.status ?? null];
+  }));
+  assert.deepEqual(graded, [['server', 'correct'], ['server', 'attempted']], 'the server graded both answers (a wrong first try, with tries left, is attempted)');
 
   const all = await everything();
   assert.deepEqual(Object.entries(all).filter(([, record]) => DISTRICT_FIELD in record).map(([docPath]) => docPath), [], 'no record carries a district');
@@ -349,8 +383,10 @@ test('2b. runbook step 11: stamping on; a new record carries the district; an EX
 
 test('2b2. stamping on, ONE district: what a merge and an update do to an existing record with no district, and to one that already carries it', async () => {
   // Two more existing records of today, as production holds them: a class and its one student, no district.
-  await db.doc('classes/reh-a-class-9').set({ name: 'Algebra I, period 9', course: 'algebra1', courseLevel: 'standard', period: '9', status: 'active', teacherOfRecord: PEOPLE.teacherA });
-  await db.doc('grades/1009').set({ firstName: 'Nine', lastName: 'Example', displayName: 'Nine Example', status: 'active', classId: 'reh-a-class-9', classPeriod: '9', assignedTeacherEmail: PEOPLE.teacherA });
+  const nineAt = new Date('2026-12-01T15:00:00.000Z');
+  const nine = { classId: 'reh-a-class-9', ...classRecord({ name: 'Algebra I, period 9', course: 'algebra1', courseLevel: 'standard', period: '9', teacherOfRecord: PEOPLE.teacherA }, { at: nineAt, by: ADMIN_UID }) };
+  await db.doc('classes/reh-a-class-9').set(Object.fromEntries(Object.entries(nine).filter(([key]) => key !== 'classId')));
+  await db.doc('grades/1009').set(rosterRow({ studentId: '1009', firstName: 'Nine', lastName: 'Example', klass: nine }, { at: nineAt, by: ADMIN_UID, byEmail: 'district-admin@rehearsal-a.test' }));
   const seen = {};
 
   // A set with merge on existing records with no district: the administrator moves the class to another period.
@@ -472,6 +508,11 @@ test('3a. district B\'s record, by the real script from a profile file (gap 4, c
   const builtIn = tool('scripts/write-district-record.mjs', ['--district', B]);
   assert.notEqual(builtIn.status, 0);
   assert.match(builtIn.stderr, new RegExp(`No district profile for "${B}"`));
+  // D2, measured here too: the script below runs in its own process and judges this checkout's switches (stamping off,
+  // as shipped), so it does not refuse. The writer judged with the switches this rehearsal stands in (stamping on, the
+  // request's district off), as a released checkout with stamping on would be, refuses B's active record. The plan
+  // writes a second district's record only at step 8, with requestDistrictFromAccount on; 5a2 follows it.
+  await assert.rejects(writeDistrictRecord({ db, profile: recordOfB(), execute: true, project: PROJECT }), /stampNewWrites is on while requestDistrictFromAccount is off/);
   // Gap 4, closed: B's profile from a file. The dry run prints the two documents, a fingerprint and that the record is inert.
   const profileFile = path.join(newOut('profile-b'), 'profile.json');
   fs.mkdirSync(path.dirname(profileFile), { recursive: true });
@@ -585,12 +626,15 @@ test('3c. onboarding B through the administrator\'s own tools: the teacher, the 
   // Undone by hand, and B's people written as a rostering connector would write them, carrying B.
   const batch = db.batch();
   added.forEach((docPath) => batch.delete(db.doc(docPath)));
-  batch.set(db.doc(`teacherDirectory/${PEOPLE.teacherB}`), { email: PEOPLE.teacherB, active: true, accessLevel: 'teacher', [DISTRICT_FIELD]: B });
-  batch.set(db.doc(`classes/${B_CLASS}`), { name: 'District B Algebra', course: 'algebra1', courseLevel: 'standard', period: '1', status: 'active', teacherOfRecord: PEOPLE.teacherB, [DISTRICT_FIELD]: B });
-  batch.set(db.doc(`studentDirectory/${PEOPLE.studentB}`), { email: PEOPLE.studentB, studentId: B_STUDENTS[0], [DISTRICT_FIELD]: B });
+  // In the app's own shapes (../breakRehearsal/realShapes.mjs), each with B.
+  const bAt = new Date();
+  const bClass = { classId: B_CLASS, ...classRecord({ name: 'District B Algebra', course: 'algebra1', courseLevel: 'standard', period: '1', teacherOfRecord: PEOPLE.teacherB }, { at: bAt, by: 'connector-b' }) };
+  batch.set(db.doc(`teacherDirectory/${PEOPLE.teacherB}`), { ...teacherRecord(PEOPLE.teacherB, { at: bAt, by: 'connector-b' }), [DISTRICT_FIELD]: B });
+  batch.set(db.doc(`classes/${B_CLASS}`), { ...Object.fromEntries(Object.entries(bClass).filter(([key]) => key !== 'classId')), [DISTRICT_FIELD]: B });
+  batch.set(db.doc(`studentDirectory/${PEOPLE.studentB}`), { ...studentDirectoryRecord({ email: PEOPLE.studentB, studentId: B_STUDENTS[0], uid: 'google-uid-student-b' }, bAt), [DISTRICT_FIELD]: B });
   batch.set(db.doc(`studentCredentials/${B_STUDENTS[1]}`), credentialFor(B_STUDENTS[1], { [DISTRICT_FIELD]: B }));
   B_STUDENTS.forEach((id) => batch.set(db.doc(`grades/${id}`), {
-    firstName: 'Bea', lastName: `Example${id}`, displayName: `Bea Example${id}`, status: 'active', classId: B_CLASS, classPeriod: '1', assignedTeacherEmail: PEOPLE.teacherB, [DISTRICT_FIELD]: B,
+    ...rosterRow({ studentId: id, firstName: 'Bea', lastName: `Example${id}`, klass: bClass }, { at: bAt, by: 'connector-b', byEmail: 'connector@rehearsal-b.test' }), [DISTRICT_FIELD]: B,
   }));
   await batch.commit();
 });
@@ -653,7 +697,7 @@ test('3e. with the claim switch off and stamping on, B\'s teacher signs in: the 
 test('4a. callables, B\'s teacher with a session that carries district B (one the server cannot issue today): what reaches A', async () => {
   // Claims set by hand: the server would refuse to issue them (3d). This is the session enforcement will see.
   S.teacherB = await signedIn({ label: 'teacher-b-claimed', email: 'teacher.b2@rehearsal-b.test', claims: { role: 'teacher', [DISTRICT_FIELD]: B } });
-  await db.doc('teacherDirectory/teacher.b2@rehearsal-b.test').set({ email: 'teacher.b2@rehearsal-b.test', active: true, accessLevel: 'teacher', [DISTRICT_FIELD]: B });
+  await db.doc('teacherDirectory/teacher.b2@rehearsal-b.test').set({ ...teacherRecord('teacher.b2@rehearsal-b.test', { at: new Date(), by: 'connector-b' }), [DISTRICT_FIELD]: B });
   const classes = await S.teacherB.call('listClasses', {});
   const ids = classes.classes.map((entry) => entry.id ?? entry.classId);
   assert.ok(ids.includes(A_CLASS), 'MEASURED: listClasses hands district A\'s classes to district B\'s teacher');
@@ -779,7 +823,10 @@ test('4e. stamping on, a district-A request over a record stored as district B: 
   // fields forward, district included, so the stamp refuses it whatever is handed in. It proves nothing about the
   // hand-in, and is not used.)
   const override = `${STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION}/${studentAssignmentOverrideId(A_STUDENTS[0], A_ASSIGNMENT)}`;
-  await db.doc(override).set({ schemaVersion: 1, studentId: A_STUDENTS[0], assignmentId: A_ASSIGNMENT, [DISTRICT_FIELD]: B });
+  // Each record below is in its writer's shape (../breakRehearsal/realShapes.mjs), stored B.
+  const storedAt = new Date();
+  const klass = { classId: A_CLASS, ...(await data(`classes/${A_CLASS}`)) };
+  await db.doc(override).set({ ...studentOverride({ studentId: A_STUDENTS[0], assignmentId: A_ASSIGNMENT, klass }, storedAt), [DISTRICT_FIELD]: B });
   const overrideB = await data(override);
   const grants = () => db.collection(`grades/${A_STUDENTS[0]}/attendanceExtensionGrants`).get().then((found) => found.size);
   const grantsBefore = await grants();
@@ -793,7 +840,7 @@ test('4e. stamping on, a district-A request over a record stored as district B: 
 
   // A teacher saves their class's reward list; the class's catalog (stored B) is replaced.
   const catalog = `classRewardCatalogs/${A_CLASS}`;
-  await db.doc(catalog).set({ schemaVersion: 1, classId: A_CLASS, items: [], revision: 3, [DISTRICT_FIELD]: B });
+  await db.doc(catalog).set({ ...rewardCatalog({ classId: A_CLASS, items: [], teacherEmail: PEOPLE.teacherA, previous: { revision: 2 } }, storedAt), [DISTRICT_FIELD]: B });
   const catalogB = await data(catalog);
   const save = () => S.teacherA3.call('saveClassRewardCatalog', { classId: A_CLASS, items: [] });
   assert.deepEqual(await refusalOf(save()), refusedAsB, 'the teacher\'s save over a B catalog');
@@ -801,7 +848,7 @@ test('4e. stamping on, a district-A request over a record stored as district B: 
 
   // A student saves their own CCMR plan; their plan (stored B) is replaced.
   const plan = `studentCcmrPlans/${A_STUDENTS[0]}`;
-  await db.doc(plan).set({ schemaVersion: 1, studentId: A_STUDENTS[0], goals: [], testDate: null, testFramework: null, [DISTRICT_FIELD]: B });
+  await db.doc(plan).set({ ...ccmrPlan({ studentId: A_STUDENTS[0], klass }, storedAt), [DISTRICT_FIELD]: B });
   const planB = await data(plan);
   const choose = () => S.studentA.call('setMyCcmrPlan', { goals: [{ framework: 'act' }] });
   assert.deepEqual(await refusalOf(choose()), refusedAsB, 'the student\'s plan over a B plan');
@@ -866,6 +913,12 @@ const exportB = () => {
 };
 
 test('5a2. B\'s record again, to end it: refused while A is not complete (gap 8), written once A is backfilled and counted; then marked ended', async () => {
+  // D2 (switches lane): with stamping on and the request's district off, as this rehearsal stands here, an ACTIVE
+  // second district's record is refused, because the server would stamp B's people as A. The January plan writes a
+  // second district's record only at step 8, after requestDistrictFromAccount has been on since the break: so the
+  // refusal is pinned in today's state, and then the switch goes on as the plan has it.
+  await assert.rejects(writeDistrictRecord({ db, profile: recordOfB(), execute: true, project: PROJECT }), /stampNewWrites is on while requestDistrictFromAccount is off/);
+  switches({ stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true });
   // Gap 8 (closed) meeting round two's ending of B: B's record is refused while A has records with no district.
   await assert.rejects(writeDistrictRecord({ db, profile: recordOfB(), execute: true, project: PROJECT }), /Another district already has a record[\s\S]*No completeness report was given/);
   const first = countAll();
@@ -885,13 +938,14 @@ test('5a2. B\'s record again, to end it: refused while A is not complete (gap 8)
   assert.equal((await writeDistrictRecord({ db, profile: recordOfB(), execute: true, project: PROJECT, completeness: complete.report })).outcome, 'written');
   markEnded();
   assert.deepEqual([(await data(`districts/${B}`)).status, (await data(`districts/${B}`)).endedAt], ['ended', endedAt]);
-  saw('5a2 B again, to end it', { refused: left.length ? 'no completeness report, then a report with records left (gap 8)' : 'no completeness report (gap 8); A was already complete since 3a', leftInA: left, backfilled, written: 'with A counted complete', markedEndedWith: 'scripts/mark-district-ended.mjs' });
+  saw('5a2 B again, to end it', { refusedWithRequestDistrictOff: 'D2: stampNewWrites on, requestDistrictFromAccount off', then: 'requestDistrictFromAccount on (the plan\'s state at step 8)', refused: left.length ? 'no completeness report, then a report with records left (gap 8)' : 'no completeness report (gap 8); A was already complete since 3a', leftInA: left, backfilled, written: 'with A counted complete', markedEndedWith: 'scripts/mark-district-ended.mjs' });
 });
 
 test('5a3. B\'s export is not complete while any record of the database has no district: one stray record refuses it', async () => {
   // Round two's finding, kept: the export (and with it the purge) refuses while ANY record lacks a district.
   const stray = 'studentAliases/reh-stray-no-district';
-  await db.doc(stray).set({ studentId: 'reh-stray', createdAt: 'rehearsal' });
+  // As createStudentAccount writes a student's alias (functions/accountsFunctions.js), with no district.
+  await db.doc(stray).set({ key: 'REH-STRAY-NO-DISTRICT', studentId: 'reh-stray', createdAt: new Date() });
   const first = exportB();
   assert.equal(first.run.status, 1);
   assert.match(first.run.stdout + first.run.stderr, /THIS EXPORT IS NOT COMPLETE/);
@@ -1031,8 +1085,32 @@ test('5e. undo the record: delete it; the reader finds none; teachers and studen
 test('6. the fresh start\'s student purge (runbook step 4), on A after every undo: planned (nothing deleted), then carried out with the kept records; no roster row left; the teacher\'s class, assignment and directory entry as they were', async () => {
   // One kept record of each kind the district may have to keep, for one of A's students (the fixture has none):
   // the owner's decision (--delete-kept-records) deletes them with the student.
-  const keptRecords = ['parentContactLogs', 'familyMessages', 'disciplineIncidents'].map((name) => `${name}/rehearsal-kept-${name}`);
-  for (const place of keptRecords) await db.doc(place).set({ studentId: A_STUDENTS[0], note: 'a made-up kept record', [DISTRICT_FIELD]: A });
+  // One kept record of each kind for one of A's students, written by the app: the teacher taps a tardy
+  // (recordDisciplineIncident) and queues the family message for it (queueFamilyMessages; the administrator puts
+  // family messaging in test mode for that student first, as the switch is meant to be used); the parent contact the
+  // outbox logs when the message is sent is its builder's (../breakRehearsal/realShapes.mjs parentContactForMessage).
+  // The copies of the two callables' literals that the rehearsals also use (realShapes.mjs disciplineIncident,
+  // familyMessage) are pinned against these two writes.
+  const keptAt = new Date();
+  const keptClass = { classId: A_CLASS, ...(await data(`classes/${A_CLASS}`)) };
+  await S.admin.call('setFamilyMessagingMode', { mode: 'test', testDistrictIds: [A_STUDENTS[0]] });
+  const tapId = 'rehearsal-kept-tap-1';
+  await S.teacherA3.call('recordDisciplineIncident', { classId: A_CLASS, studentId: A_STUDENTS[0], tapId, type: 'tardy' });
+  const tapPlace = `disciplineIncidents/${A_CLASS}_${tapId}`;
+  const tapWritten = await data(tapPlace);
+  assert.ok(tapWritten, 'the tap was recorded');
+  const queued = await S.teacherA3.call('queueFamilyMessages', { classId: A_CLASS, dateKey: tapWritten.dateKey, studentIds: [A_STUDENTS[0]] });
+  const messageId = queued.results.find((entry) => entry.studentId === A_STUDENTS[0])?.messageId;
+  assert.ok(messageId, `the family message was queued: ${JSON.stringify(queued.results)}`);
+  const messagePlace = `familyMessages/${messageId}`;
+  const messageWritten = await data(messagePlace);
+  const tapCopy = disciplineIncident({ klass: keptClass, studentId: A_STUDENTS[0], tapId, teacherUid: S.teacherA3.user.uid }, keptAt);
+  const messageCopy = familyMessage({ klass: keptClass, studentId: A_STUDENTS[0], studentName: 'Student1 Example', incidentIds: [tapCopy.id], messageKey: messageWritten.messageKey }, keptAt);
+  assert.deepEqual(shapeOf(tapCopy.record), shapeOf(tapWritten), 'a discipline tap as recordDisciplineIncident writes one');
+  assert.deepEqual(shapeOf(messageCopy), shapeOf(messageWritten), 'a family message as queueFamilyMessages writes one');
+  const contactPlace = 'parentContactLogs/rehearsal-kept-contact';
+  await db.doc(contactPlace).set({ ...parentContactForMessage({ ...messageWritten, id: messageId }, keptAt), [DISTRICT_FIELD]: A });
+  const keptRecords = [tapPlace, messagePlace, contactPlace];
   const before = await everything();
   const roster = Object.keys(before).filter((place) => TOP_LEVEL(place) && place.startsWith('grades/'));
   assert.ok(roster.length >= A_STUDENTS.length, `A's students are on the roster (${roster.length})`);

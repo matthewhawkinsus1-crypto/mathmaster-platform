@@ -1,0 +1,196 @@
+{
+ "about": "ON MAIN SINCE 2026-12-16. The box of every hunk pull request #788 changed (merged as 0bc715219, its head f82c96eef), against the main it was merged into (4004a76d2), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "f82c96eef",
+ "base": "4004a76d2",
+ "files": {
+  "functions/classroomFunctions.js": [
+   {
+    "key": "0287b5abcb140425",
+    "at": "+4247,2",
+    "box": "d",
+    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
+   },
+   {
+    "key": "1577185a283e849c",
+    "at": "+4019",
+    "box": "d",
+    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
+   },
+   {
+    "key": "1ea3f3192d091e14",
+    "at": "+4012,2",
+    "box": "d",
+    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
+   },
+   {
+    "key": "74ad1cd0a6324c0d",
+    "at": "+4129,7",
+    "box": "d",
+    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
+   },
+   {
+    "key": "77377e86f543992e",
+    "at": "+3999,2",
+    "box": "d",
+    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
+   },
+   {
+    "key": "9354147a6330a52e",
+    "at": "+4137,4",
+    "box": "d",
+    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
+   },
+   {
+    "key": "99d058d1d0711936",
+    "at": "+4121,3",
+    "box": "d",
+    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
+   },
+   {
+    "key": "c31e9dfe1f8fc10b",
+    "at": "+4116",
+    "box": "d",
+    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
+   },
+   {
+    "key": "cb118956728abd89",
+    "at": "+4142,29",
+    "box": "d",
+    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
+   },
+   {
+    "key": "d3706413ace2d810",
+    "at": "+4002,0",
+    "box": "d",
+    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
+   },
+   {
+    "key": "fb7dfc2fe07a55ac",
+    "at": "+4125,3",
+    "box": "d",
+    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
+   },
+   {
+    "key": "feeae69e111f3734",
+    "at": "+4172,56",
+    "box": "d",
+    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
+   },
+   {
+    "key": "ff932eda765ba1fa",
+    "at": "+4229,0",
+    "box": "d",
+    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
+   }
+  ],
+  "functions/classroomSectionEntry.js": [
+   {
+    "key": "0bc59d4e50bc50a7",
+    "at": "+390,2",
+    "box": "d",
+    "what": "audit items 10 and 11 (decision 63, the lead's): as the whole-assignment scheduler; the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
+   },
+   {
+    "key": "232bbded565bf668",
+    "at": "+1517,19",
+    "box": "d",
+    "what": "audit items 10 and 11 (decision 63, the lead's): as the whole-assignment scheduler; the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
+   },
+   {
+    "key": "2fecaa7996112706",
+    "at": "+423,4",
+    "box": "d",
+    "what": "audit items 10 and 11 (decision 63, the lead's): as the whole-assignment scheduler; the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
+   },
+   {
+    "key": "3ca34b2806d50d1f",
+    "at": "+394",
+    "box": "d",
+    "what": "audit items 10 and 11 (decision 63, the lead's): as the whole-assignment scheduler; the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
+   },
+   {
+    "key": "3cbfa569e9a48111",
+    "at": "+1472,3",
+    "box": "d",
+    "what": "audit items 10 and 11 (decision 63, the lead's): as the whole-assignment scheduler; the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
+   },
+   {
+    "key": "696bb13432ff0b93",
+    "at": "+1489,27",
+    "box": "d",
+    "what": "audit items 10 and 11 (decision 63, the lead's): as the whole-assignment scheduler; the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
+   },
+   {
+    "key": "6f5618524a8c3313",
+    "at": "+1545,2",
+    "box": "d",
+    "what": "audit items 10 and 11 (decision 63, the lead's): as the whole-assignment scheduler; the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
+   },
+   {
+    "key": "75fd86dc975738af",
+    "at": "+1460",
+    "box": "d",
+    "what": "audit items 10 and 11 (decision 63, the lead's): as the whole-assignment scheduler; the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
+   },
+   {
+    "key": "a99061e5918be2c7",
+    "at": "+1476,12",
+    "box": "d",
+    "what": "audit items 10 and 11 (decision 63, the lead's): as the whole-assignment scheduler; the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
+   },
+   {
+    "key": "c8165cd9da288210",
+    "at": "+417",
+    "box": "d",
+    "what": "audit items 10 and 11 (decision 63, the lead's): as the whole-assignment scheduler; the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
+   }
+  ],
+  "functions/lib/classroomCheckpointScan.js": [
+   {
+    "key": "65716a18281ba706",
+    "at": "+84,12",
+    "box": "d",
+    "what": "audit item 10: failIfAnyRefused, the run failing at the end naming each assignment set aside"
+   },
+   {
+    "key": "fc1ffc5568831b5a",
+    "at": "+97",
+    "box": "d",
+    "what": "audit item 10: failIfAnyRefused, the run failing at the end naming each assignment set aside"
+   }
+  ],
+  "functions/lib/classroomPushQueue.js": [
+   {
+    "key": "116e8d857195f794",
+    "at": "+114,33",
+    "box": "d",
+    "what": "audit item 11 (decision 63, the lead's): enqueueClassroomPushesWithState, the entries and the checkpoint state in one transaction; entriesFor shared with enqueueClassroomPushes, whose entries are unchanged"
+   },
+   {
+    "key": "1eea7231266ebdf6",
+    "at": "+107,3",
+    "box": "d",
+    "what": "audit item 11 (decision 63, the lead's): enqueueClassroomPushesWithState, the entries and the checkpoint state in one transaction; entriesFor shared with enqueueClassroomPushes, whose entries are unchanged"
+   },
+   {
+    "key": "4b5f13d84d20f0df",
+    "at": "+103,3",
+    "box": "d",
+    "what": "audit item 11 (decision 63, the lead's): enqueueClassroomPushesWithState, the entries and the checkpoint state in one transaction; entriesFor shared with enqueueClassroomPushes, whose entries are unchanged"
+   },
+   {
+    "key": "4e7844aee0cf18fd",
+    "at": "+414,2",
+    "box": "d",
+    "what": "audit item 11 (decision 63, the lead's): enqueueClassroomPushesWithState, the entries and the checkpoint state in one transaction; entriesFor shared with enqueueClassroomPushes, whose entries are unchanged"
+   },
+   {
+    "key": "cf325daf13a2c797",
+    "at": "+65,23",
+    "box": "d",
+    "what": "audit item 11 (decision 63, the lead's): enqueueClassroomPushesWithState, the entries and the checkpoint state in one transaction; entriesFor shared with enqueueClassroomPushes, whose entries are unchanged"
+   }
+  ]
+ }
+}

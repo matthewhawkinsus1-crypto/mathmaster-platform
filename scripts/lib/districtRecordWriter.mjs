@@ -25,6 +25,12 @@
 // Writing the current district's own record again is unaffected: with no
 // other district's record there, nothing is asked, and it stays "unchanged".
 //
+// NOT A SECOND ACTIVE DISTRICT WHILE EVERY WRITE IS STAMPED AS THE CURRENT ONE (D2 of the real-shape sweep).
+// With stampNewWrites on and requestDistrictFromAccount off, the server stamps every record it creates with the
+// current district, whoever asked: a second district's people would write into the first. So while another
+// district has a record, an ACTIVE record is refused while this checkout's switches say so; a record written
+// with another status ("setup") is not, since nobody signs in to it.
+//
 // `db` is the Admin SDK's Firestore (or anything with collection/doc/get/batch).
 
 import { createHash } from 'node:crypto';
@@ -33,6 +39,7 @@ import path from 'node:path';
 
 import { districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { districtTenancy } from '../../functions/shared/districtTenancy.mjs';
 import { completenessProblems } from './districtCompleteness.mjs';
 import { READ_AGAIN_NOTE } from './readAgainNote.mjs';
 
@@ -74,6 +81,7 @@ export class DistrictRecordRefused extends Error {
 
 export const writeDistrictRecord = async ({
   db = null, profile, options = {}, execute = false, project = '', completeness = null, currentDistrict = null, now = () => new Date(),
+  switches = districtTenancy(),
 } = {}) => {
   const writes = districtRecordWrites(profile, options);
   if (!execute) return { executed: false, outcome: 'dry-run', writes };
@@ -81,6 +89,10 @@ export const writeDistrictRecord = async ({
   // Gap 8: while another district has a record, only with the current district complete.
   const others = (await db.collection(DISTRICT_RECORDS_COLLECTION).listDocuments()).map((ref) => ref.id).filter((id) => id !== profile.id).sort();
   if (others.length) {
+    // D2: never a second active district while every server write is stamped as the current one.
+    if (writes[0].data.status === 'active' && switches?.stampNewWrites === true && switches?.requestDistrictFromAccount !== true) {
+      throw new DistrictRecordRefused(`Another district already has a record (${others.join(', ')}), and in this checkout stampNewWrites is on while requestDistrictFromAccount is off: the server would stamp every new record as the current district, the people of "${profile.id}" included. An active record of "${profile.id}" is written only once requestDistrictFromAccount is on (or stamping is off).`);
+    }
     const current = currentDistrict ?? resolveDistrictProfile().id;
     const problems = completeness
       ? completenessProblems(completeness, { district: current, project, now: now() })

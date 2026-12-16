@@ -19,6 +19,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { membershipFieldsFor } from '../../../functions/shared/classModel.mjs';
+import { freezeWeeklyPathGoalProposal } from '../../../functions/shared/weeklyPathSlotAuthority.mjs';
+import {
+  assignmentKeysFor, classRecord, classroomMapping, closeShapes, outreachSettings, publishedAssignment, rewardCatalog, rosterRow, teacherRecord, typedQuestion,
+} from './realShapes.mjs';
+
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SEED = JSON.parse(fs.readFileSync(path.join(here, '../studentDeletion/studentDeletionSeed.json'), 'utf8'));
 
@@ -90,16 +96,24 @@ const renameFor = (student, k) => (text) => text
   .replace(/h[0-9a-f]{20}/g, (hash) => `${hash}f${k}`).replace(/x[0-9a-f]{12}/g, (id) => `${id}f${k}`)
   .replace(/JOBHASH32|JOBSENT32|BATCH_UUID|SECTION_REF|SHA40|TEACHER_UID|ACTION_ID|DEVICE_ID|OPERATION_ID|HASH40/g, (id) => `${id}_f${k}`);
 
-/** A version-5 assignment with its questions in sections, as the authoring tools write one today. */
-const assignment = (id, title, classId, questions, publishedAt) => ({
-  schemaVersion: 5, title, assignment: { title, courseId: classId.includes('geo') ? 'geometry' : 'algebra1' },
-  teacherEmail: TEACHER, assignedClassIds: [classId], status: 'published', activityRole: 'lesson', publishedAt,
-  sections: [{ id: 'classwork', role: 'classwork', title: 'Classwork', questions }],
+/** Who made the fall's records: the root administrator's sign-in account (its uid stands in every createdBy). */
+export const ADMIN_UID = 'fall-admin-uid';
+const ADMIN_EMAIL = 'district-admin@fall-district.test';
+
+/** The fall's classes as saveClass made them, with their ids. */
+const fallClasses = (at) => ({
+  [SEED_CLASS]: { classId: SEED_CLASS, ...classRecord({ name: 'Algebra I, period 1', course: 'algebra1', courseLevel: 'standard', period: '1', teacherOfRecord: SEED_TEACHER }, { at, by: ADMIN_UID }) },
+  [CLASSES[0]]: { classId: CLASSES[0], ...classRecord({ name: 'Algebra I, period 2', course: 'algebra1', courseLevel: 'standard', period: '2', teacherOfRecord: TEACHER }, { at, by: ADMIN_UID }) },
+  // The course list has no Geometry: the second class is Algebra II.
+  [CLASSES[1]]: { classId: CLASSES[1], ...classRecord({ name: 'Algebra II, period 4', course: 'algebra2', courseLevel: 'standard', period: '4', teacherOfRecord: TEACHER }, { at, by: ADMIN_UID }) },
 });
 
-/** { path: data } of the whole fall. */
-export const fallWorld = () => {
-  const at = '2026-11-20T15:00:00.000Z';
+/**
+ * { path: data } of the whole fall. Async: the assignments are published by the teacher's own publish code
+ * (realShapes.mjs publishedAssignment), which runs in a module server of its own.
+ */
+export const fallWorld = async () => {
+  const at = new Date('2026-11-20T15:00:00.000Z');
   const docs = {};
   // Not the district's own records (districts/...): production has none until step F writes the record, and
   // a district's copy of a shared setting only once the settings are copied. The purge runs before both.
@@ -114,32 +128,82 @@ export const fallWorld = () => {
     }
   });
 
-  // The teachers, their classes (with their Classroom course), the assignments and their answer keys.
-  docs[`teacherDirectory/${TEACHER}`] = { email: TEACHER, active: true, accessLevel: 'teacher', displayName: 'R. Okafor' };
-  docs[`teacherDirectory/${SEED_TEACHER}`] = { email: SEED_TEACHER, active: true, accessLevel: 'teacher', displayName: 'Z. Teacher' };
-  docs[`classes/${SEED_CLASS}`] = { name: 'Algebra I, period 1', course: 'algebra1', courseLevel: 'standard', period: '1', status: 'active', teacherOfRecord: SEED_TEACHER };
-  CLASSES.forEach((classId, index) => {
-    docs[`classes/${classId}`] = {
-      name: index === 0 ? 'Algebra I, period 2' : 'Geometry, period 4', course: index === 0 ? 'algebra1' : 'geometry', courseLevel: 'standard',
-      period: index === 0 ? '2' : '4', status: 'active', teacherOfRecord: TEACHER, classroomCourseId: `fall-course-${index + 1}`,
+  // A student's evidence events, as the server's grading writes them (functions/shared/attemptEvidenceEvent.mjs
+  // buildAttemptEvidenceEvent, stored whole by ingestion): the deletion seed's copy also carries an authorization
+  // context (classId, originClassId, originTeacherEmail, authorizedTeacherEmails) that no writer puts on one.
+  const NOT_ON_EVIDENCE = ['authorizedTeacherEmails', 'classId', 'originClassId', 'originTeacherEmail'];
+  for (const place of Object.keys(docs).filter((key) => /^grades\/[^/]+\/evidenceEvents\//.test(key))) {
+    docs[place] = Object.fromEntries(Object.entries(docs[place]).filter(([key]) => !NOT_ON_EVIDENCE.includes(key)));
+  }
+
+  // A student's weekly Path goal, as resolveWeeklyPathGoalSnapshot freezes it (functions/shared/weeklyPathSlotAuthority.mjs
+  // freezeWeeklyPathGoalProposal; the callable adds createdAt, updatedAt and assignmentState). The deletion seed's copy
+  // is one the freeze refuses: its due date is outside its week, it holds fewer sessions than asked with no reason the
+  // server accepts, and its one slot names no valid standard.
+  for (const place of Object.keys(docs).filter((key) => key.startsWith('weeklyPathGoalSnapshots/'))) {
+    const { studentId, weekKey } = docs[place];
+    const student = ALL_STUDENTS.find((entry) => entry.id === studentId);
+    const start = Date.parse(`${weekKey}T00:00:00Z`);
+    const proposal = {
+      weekKey, dueAt: start + 5 * 86_400_000 - 1, courseId: 'algebra1', requestedSessions: 3,
+      sessions: ['A.5A', 'A.2A', 'A.3B'].map((code) => ({ skillId: code, teksCode: code, purpose: 'practice', dok: 2, difficultyBand: 3 })),
     };
-    docs[`classroomCourseMappings/${classId}`] = { classId, courseId: `fall-course-${index + 1}`, teacherEmail: TEACHER, linkedAt: at };
+    const frozen = freezeWeeklyPathGoalProposal(proposal, { studentId, classId: student.classId, courseId: 'algebra1', now: start + 3_600_000, requestedSessions: 3 });
+    docs[place] = { ...frozen, createdAt: start + 3_600_000, updatedAt: start + 3_600_000, assignmentState: 'assigned' };
+  }
+
+  // The classes, as saveClass made them; each student's roster row as createStudentAccount made it in its class,
+  // carrying the deletion seed's record of the student's work. Class, period and teacher are the class's (a row
+  // the seed copied keeps the seed's period otherwise); a PIN student has no linked Google address.
+  const classes = fallClasses(at);
+  for (const [classId, klass] of Object.entries(classes)) docs[`classes/${classId}`] = Object.fromEntries(Object.entries(klass).filter(([key]) => key !== 'classId'));
+  for (const student of ALL_STUDENTS) {
+    const { linkedEmail, ...seedRow } = docs[`grades/${student.id}`];
+    docs[`grades/${student.id}`] = {
+      ...rosterRow({ studentId: student.id, firstName: student.first, lastName: student.last, klass: classes[student.classId] }, { at, by: ADMIN_UID, byEmail: ADMIN_EMAIL }),
+      ...seedRow,
+      ...membershipFieldsFor(classes[student.classId]),
+      ...(student.email ? { linkedEmail } : {}),
+    };
+  }
+
+  // The teachers, as an administrator added them (setTeacherAccess).
+  docs[`teacherDirectory/${TEACHER}`] = teacherRecord(TEACHER, { at, by: ADMIN_UID });
+  docs[`teacherDirectory/${SEED_TEACHER}`] = teacherRecord(SEED_TEACHER, { at, by: ADMIN_UID });
+  // The second teacher's two classes, each mapped to a Classroom course (saveClassroomCourseMapping).
+  CLASSES.forEach((classId, index) => {
+    const mapping = classroomMapping({ teacherUid: TEACHER_UID, teacherEmail: TEACHER, courseId: `fall-course-${index + 1}`, courseName: classes[classId].name, klass: classes[classId] }, at);
+    docs[`classroomCourseMappings/${mapping.mappingId}`] = mapping;
   });
-  docs[`assignments/${ASSIGNMENTS[CLASSES[0]]}`] = assignment(ASSIGNMENTS[CLASSES[0]], 'Slope from two points', CLASSES[0], [
-    { questionId: 'q1', type: 'literal', prompt: 'The slope through (1, 2) and (3, 6)?', acceptedAnswers: ['2'] },
-    { questionId: 'q2', type: 'literal', prompt: 'The slope through (0, 5) and (5, 0)?', acceptedAnswers: ['-1'] },
-  ], at);
-  docs[`assignments/${ASSIGNMENTS[CLASSES[1]]}`] = assignment(ASSIGNMENTS[CLASSES[1]], 'Angles of a triangle', CLASSES[1], [
-    { questionId: 'q1', type: 'literal', prompt: 'Two angles are 50° and 60°. The third?', acceptedAnswers: ['70'] },
-  ], at);
-  docs[`assignmentKeys/${ASSIGNMENTS[CLASSES[0]]}`] = { answers: { q1: '2', q2: '-1' }, digest: Buffer.from('key-fall-slope') };
-  docs[`assignmentKeys/${ASSIGNMENTS[CLASSES[1]]}`] = { answers: { q1: '70' }, digest: Buffer.from('key-fall-angles') };
+  // The assignments, published by the teacher, and the answer keys the shadow trigger wrote for them. The seed's
+  // assignment carries the seed's per-student controls on top of a real publish for its class.
+  const publish = (title, classId, questions, teacherEmail = TEACHER) => publishedAssignment({
+    title, courseId: classes[classId].course, classes: [classes[classId]], questions, teacherEmail, teacherUid: teacherEmail === TEACHER ? TEACHER_UID : 'zzp-teacher-uid',
+  });
+  const published = {
+    [ASSIGNMENTS[CLASSES[0]]]: await publish('Slope from two points', CLASSES[0], [
+      typedQuestion('The slope through (1, 2) and (3, 6)?', '2'), typedQuestion('The slope through (0, 5) and (5, 0)?', '-1'),
+    ]),
+    [ASSIGNMENTS[CLASSES[1]]]: await publish('Solving with exponents', CLASSES[1], [typedQuestion('2 to the power 3?', '8', '2A.5A')]),
+    [SEED_ASSIGNMENT]: { ...(await publish('Probe Lesson', SEED_CLASS, [typedQuestion('What is 3 + 4?', '7')], SEED_TEACHER)), ...docs[`assignments/${SEED_ASSIGNMENT}`] },
+  };
+  for (const [id, assignment] of Object.entries(published)) {
+    docs[`assignments/${id}`] = assignment;
+    // eslint-disable-next-line no-await-in-loop
+    docs[`assignmentKeys/${id}`] = await assignmentKeysFor(assignment, at);
+  }
+  await closeShapes();
+  // A legacy record: examQuestionBank has no writer today (scripts/lib/districtDataMapNotes.mjs); production may
+  // still hold records from before. Its shape is the one the data map names.
   docs['examQuestionBank/fall-bank-linear-1'] = { ownerEmail: TEACHER, prompt: 'Solve 2x + 3 = 11.', answer: '4', teks: 'A.5A' };
-  docs['settings/serverGrading'] = { enabled: true };
-  docs[`classRewardCatalogs/${CLASSES[0]}`] = { classId: CLASSES[0], rewards: [{ id: 'homework-pass', name: 'Homework pass', cost: 50 }] };
+  // The operator's grading switches, as an operator sets them (settings/serverGrading is read for these two).
+  docs['settings/serverGrading'] = { splitGradeRecords: false, requireStepWork: false };
+  // A class's rewards, as the catalog save writes them. (The fall used to offer a "Homework pass": the save refuses
+  // any reward that names homework, so no class can hold one.)
+  docs[`classRewardCatalogs/${CLASSES[0]}`] = rewardCatalog({ classId: CLASSES[0], items: [{ itemId: 'choose-seat', label: 'Choose your seat', cost: 50, active: true }], teacherEmail: TEACHER }, at);
   // A teacher's own preference, saved whole by the browser (src/platform/classroom/teacherTopicStyle.js), keyed by uid.
   docs[`teacherPreferences/${TEACHER_UID}`] = { classroomTopicStyle: 'module', updatedAt: at };
-  docs[`familyOutreachSettings/${TEACHER}`] = { signature: 'R. Okafor, Mathematics', tutoringTimes: 'Tuesdays 4-5' };
+  docs[`familyOutreachSettings/${TEACHER}`] = outreachSettings({ signName: 'R. Okafor, Mathematics', tutoring: 'Tuesdays 4-5' }, at);
   return docs;
 };
 
