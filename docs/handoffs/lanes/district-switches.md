@@ -6,25 +6,24 @@ The small, independent items that make what a district sees and has a matter of 
 
 Nothing here is deployed, nothing writes to production data, and nothing the current district sees changes.
 
-## Where the lane stands (2026-12-16, 14:30 UTC)
+## Where the lane stands (2026-12-16, 21:30 UTC)
 
-**Last gated head:** `e59129519`. It carries the spine `1c12e8e74`, the on-main move of #786 to #789, J as one function, J1's documents, A1, C1, D2/D6, and the "must be fixed before" table. The full gate on it was green except the two-district rehearsal, which the gate did not run then (5a2 meets D2; the rehearsal lane is changing 5a2).
+**Last gated head:** `21ca9ddfb`. It carries the spine `fba6151e0` (integration G; `main` `88f2b6c1a`) merged in at `8d10fb77b`, then one commit: the coverage test counts only what a workflow step can run.
 
-**Above it, documents only (no gate needed beyond lint, doc tests and ledger):**
-- `9ce5083a7`: the audit's J1 corrections and D2's edge.
-- `0305ea1df` and `8abf83057`: `slice-patches/CI-rehearsal.patch`, the CI wiring for main on `9865dcece`. The audit took it.
-- `b416a934f`: the plan's status.
-- This section, and `slice-patches/pending-spine-ci-rehearsal.patch`.
+The full gate on that head was green, and it ran the two-district rehearsal:
+- lint 0; builds 0; first-load within baseline;
+- shards 5305 / 5230 / 5319 (+2 skipped) / 5516, 0 fail;
+- doc tests 2001; rules 406/406;
+- all 33 emulator suites exit 0, two-district rehearsal 28/28;
+- text-pinned OK; dependency advisories at or below the record;
+- ledger 0: 162 hunks, a 21, b 54, c 15, d 72, e 0.
 
-**Not pushed as commits, kept as a patch file:** `slice-patches/pending-spine-ci-rehearsal.patch` (sha256 `cc9418ed43a4b0d41a70c659a72babef5c17a03730d7af8c2a4b3bff07f8e41e`). It is two code commits on `9ce5083a7`, which have not been gated, because the gate now runs the two-district rehearsal and that is red until integration G. `git am` on `9ce5083a7` gives tree `6ad66d540edddf91ec8bff740bf57c45880e6ff9`.
-- `ce15002dd`: CI runs the two-district rehearsal; the certifications job's cap goes to 45 minutes; the coverage test reads every integration file that is a test.
-- `c4f4b3d76`: the coverage test counts only what a workflow step can run (no YAML comment, no `if: false`). It goes to main as its own small slice after the audit reads it on the spine.
+**Done since 14:30:**
+- The pending patch's first commit (the spine's CI-rehearsal) was not applied: `main`'s #797 had already put the step and the 45-minute cap on the spine. The second commit is `21ca9ddfb`.
+- The on-main move of #791, #792 and #795 was done on the spine (`2eeba65f0`, `69e2eb765`).
+- `slice-patches/pending-spine-ci-rehearsal.patch` is spent.
 
-**Waits for integration G** (the rehearsal lane's 5a2 change and `main` `9865dcece`, on the spine):
-1. Merge the spine.
-2. Apply the pending patch.
-3. Move #791's and #792's records to `on-main/` (pr791.json, pr792.json, hashes in `ON_MAIN_SHA256`).
-4. Run the full gate (the two-district rehearsal included), then push.
+**Next:** the workflow-reading fix as its own slice for `main`, for the audit.
 
 ## Done
 
