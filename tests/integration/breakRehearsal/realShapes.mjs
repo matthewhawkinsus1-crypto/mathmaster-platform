@@ -10,9 +10,13 @@
 //     catalog's, CCMR plan's, override's and family contact's builders, the Path bank's compiler;
 //   - or, where the writer is a callable with its literal inline (a roster row, a class's save stamps, a staff
 //     record, a Google link, a PIN credential), as a copy of that literal, named here with the writer's file. Each
-//     such copy is pinned by the break rehearsal against the callable's own output in the emulator
+//     such copy is pinned by one of the two rehearsals against the callable's own output in the emulator
 //     (`shapeOf` below), so a writer that changes its fields turns the rehearsal red.
+// The two copies the two-district rehearsal uses for its kept records (disciplineIncident, familyMessage) are pinned there
+// against what recordDisciplineIncident and queueFamilyMessages wrote in the emulator (section 6).
 // Times: a Date stands where the writer puts the server's time.
+// Two limits of these pins: `shapeOf` compares top-level field names only, never values or their types; and the fall's
+// evidence-event check is one way (every field of the fall's is one the grading writes, not the reverse).
 
 import { createHash } from 'node:crypto';
 import path from 'node:path';

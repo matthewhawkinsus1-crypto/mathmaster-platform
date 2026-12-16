@@ -56,7 +56,7 @@ import { STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION, studentAssignmentOverrideId } 
 import { attemptSignalDocumentId } from '../../../src/platform/signals/attemptSignalFacts.js';
 import {
   attemptSignal, ccmrPlan, classRecord, closeShapes, credentialRecord, disciplineIncident, familyMessage, parentContactForMessage, fieldsResponse, publishedAssignment, questionsOf, rewardCatalog, rosterRow, studentDirectoryRecord, studentOverride,
-  teacherRecord, typedFieldQuestion,
+  shapeOf, teacherRecord, typedFieldQuestion,
 } from '../breakRehearsal/realShapes.mjs';
 
 const requireFunctions = createRequire(path.join(repo, 'functions/package.json'));
@@ -1083,19 +1083,32 @@ test('5e. undo the record: delete it; the reader finds none; teachers and studen
 test('6. the fresh start\'s student purge (runbook step 4), on A after every undo: planned (nothing deleted), then carried out with the kept records; no roster row left; the teacher\'s class, assignment and directory entry as they were', async () => {
   // One kept record of each kind the district may have to keep, for one of A's students (the fixture has none):
   // the owner's decision (--delete-kept-records) deletes them with the student.
-  // One kept record of each kind for one of A's students, each in its writer's shape (../breakRehearsal/realShapes.mjs):
-  // a teacher's discipline tap, the family message queued for it, and the parent contact logged when it was sent.
+  // One kept record of each kind for one of A's students, written by the app: the teacher taps a tardy
+  // (recordDisciplineIncident) and queues the family message for it (queueFamilyMessages; the administrator puts
+  // family messaging in test mode for that student first, as the switch is meant to be used); the parent contact the
+  // outbox logs when the message is sent is its builder's (../breakRehearsal/realShapes.mjs parentContactForMessage).
+  // The copies of the two callables' literals that the rehearsals also use (realShapes.mjs disciplineIncident,
+  // familyMessage) are pinned against these two writes.
   const keptAt = new Date();
   const keptClass = { classId: A_CLASS, ...(await data(`classes/${A_CLASS}`)) };
-  const tap = disciplineIncident({ klass: keptClass, studentId: A_STUDENTS[0], tapId: 'rehearsal-kept-tap-1', teacherUid: S.teacherA3.user.uid }, keptAt);
-  const message = familyMessage({ klass: keptClass, studentId: A_STUDENTS[0], studentName: 'Student1 Example', incidentIds: [tap.id], messageKey: 'rehearsal-kept-message' }, keptAt);
-  const keptWrites = {
-    [`disciplineIncidents/${tap.id}`]: tap.record,
-    'familyMessages/rehearsal-kept-message_1': message,
-    'parentContactLogs/rehearsal-kept-contact': parentContactForMessage(message, keptAt),
-  };
-  const keptRecords = Object.keys(keptWrites);
-  for (const place of keptRecords) await db.doc(place).set({ ...keptWrites[place], [DISTRICT_FIELD]: A });
+  await S.admin.call('setFamilyMessagingMode', { mode: 'test', testDistrictIds: [A_STUDENTS[0]] });
+  const tapId = 'rehearsal-kept-tap-1';
+  await S.teacherA3.call('recordDisciplineIncident', { classId: A_CLASS, studentId: A_STUDENTS[0], tapId, type: 'tardy' });
+  const tapPlace = `disciplineIncidents/${A_CLASS}_${tapId}`;
+  const tapWritten = await data(tapPlace);
+  assert.ok(tapWritten, 'the tap was recorded');
+  const queued = await S.teacherA3.call('queueFamilyMessages', { classId: A_CLASS, dateKey: tapWritten.dateKey, studentIds: [A_STUDENTS[0]] });
+  const messageId = queued.results.find((entry) => entry.studentId === A_STUDENTS[0])?.messageId;
+  assert.ok(messageId, `the family message was queued: ${JSON.stringify(queued.results)}`);
+  const messagePlace = `familyMessages/${messageId}`;
+  const messageWritten = await data(messagePlace);
+  const tapCopy = disciplineIncident({ klass: keptClass, studentId: A_STUDENTS[0], tapId, teacherUid: S.teacherA3.user.uid }, keptAt);
+  const messageCopy = familyMessage({ klass: keptClass, studentId: A_STUDENTS[0], studentName: 'Student1 Example', incidentIds: [tapCopy.id], messageKey: messageWritten.messageKey }, keptAt);
+  assert.deepEqual(shapeOf(tapCopy.record), shapeOf(tapWritten), 'a discipline tap as recordDisciplineIncident writes one');
+  assert.deepEqual(shapeOf(messageCopy), shapeOf(messageWritten), 'a family message as queueFamilyMessages writes one');
+  const contactPlace = 'parentContactLogs/rehearsal-kept-contact';
+  await db.doc(contactPlace).set({ ...parentContactForMessage({ ...messageWritten, id: messageId }, keptAt), [DISTRICT_FIELD]: A });
+  const keptRecords = [tapPlace, messagePlace, contactPlace];
   const before = await everything();
   const roster = Object.keys(before).filter((place) => TOP_LEVEL(place) && place.startsWith('grades/'));
   assert.ok(roster.length >= A_STUDENTS.length, `A's students are on the roster (${roster.length})`);
