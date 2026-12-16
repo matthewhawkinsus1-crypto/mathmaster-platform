@@ -1,3 +1,4 @@
+import './lib/operatorLoadGuard.mjs';
 /*
  * EVERY PRODUCTION SURFACE PR #247 CHANGES, IN ONE PLACE.
  *

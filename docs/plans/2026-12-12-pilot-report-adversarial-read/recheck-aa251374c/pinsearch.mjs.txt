@@ -1,0 +1,135 @@
+// SCRATCH (uncommitted): task A. How tightly can ONE student's grading count be pinned from
+// one teacher's exact version + every district-facing version (pilot, class) of TWO exports?
+// node tests/scratch-pilot3/pinsearch.mjs
+//
+// Model (checked against buildPilotReport below on every generated world): the grading counts print only as
+// r5(sum over a group's roster) for the class versions and the pilot (pilot = included classes, each student
+// once). The attacker knows the teacher's class A exactly (T). Target x (count c) is in class B. Others O1..Om.
+// Events between the exports (same instant, so nobody else's counts change):
+//   leave/delete : x off B's roster (and so off the pilot)
+//   move         : x from B to O1 (pilot unchanged)
+// Unknowns: S = B without x, c, each O_j. The feasible set of c is enumerated exactly.
+import { buildPilotReport, HIDDEN_COUNT, pilotWeeks, roundToFive as r5 } from '../../functions/shared/pilotReport.mjs';
+
+const WEEKS = pilotWeeks({ firstWeek: '2027-01-11', lastWeek: '2027-02-01' });
+const lcg = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }; // mulberry32 (the LCG repeated worlds)
+const win = (b) => [b - 2, b - 1, b, b + 1, b + 2]; // integers that round to b
+const inWin = (v, b) => v >= b - 2 && v <= b + 2 && v >= 0;
+
+// Feasible c given the observations. obs: {T, b1, b2 (B before/after, or null if hidden), o:[{p1,p2}], p1, p2, kind}
+function feasible(obs, cMax) {
+  const out = [];
+  const Ss = obs.b2 === null ? null : win(obs.b2).filter((v) => v >= 0);
+  for (let c = 0; c <= cMax; c += 1) {
+    let ok = false;
+    const sCands = Ss ?? Array.from({ length: obs.b1 + 3 }, (_, i) => i); // hidden after: S only from B before
+    for (const S of sCands) {
+      if (!inWin(S + c, obs.b1)) continue;
+      if (obs.kind === 'leave') {
+        // others unchanged: their sum R ranges over [sum(o-2), sum(o+2)], each >=0
+        const lo = obs.o.reduce((a, o) => a + Math.max(0, o.p1 - 2), 0);
+        const hi = obs.o.reduce((a, o) => a + o.p1 + 2, 0);
+        for (let R = lo; R <= hi && !ok; R += 1) {
+          if (!inWin(obs.T + S + c + R, obs.p1)) continue;
+          // after: B excluded from pilot if hidden (size < 10)
+          const after = obs.b2 === null ? obs.T + R : obs.T + S + R;
+          if (inWin(after, obs.p2)) ok = true;
+        }
+      } else { // move to O1
+        const [o1, ...rest] = obs.o;
+        const lo = rest.reduce((a, o) => a + Math.max(0, o.p1 - 2), 0);
+        const hi = rest.reduce((a, o) => a + o.p1 + 2, 0);
+        for (const O1 of win(o1.p1)) {
+          if (O1 < 0 || !inWin(O1 + c, o1.p2)) continue;
+          for (let R = lo; R <= hi && !ok; R += 1) {
+            const tot = obs.T + S + c + O1 + R;
+            const after = obs.b2 === null ? obs.T + O1 + c + R : tot;
+            if (inWin(tot, obs.p1) && inWin(after, obs.p2)) ok = true;
+          }
+          if (ok) break;
+        }
+      }
+      if (ok) break;
+    }
+    if (ok) out.push(c);
+  }
+  return out;
+}
+
+const FIELDS = { answersRecorded: 40, gradesSentToGradebook: 4, gradesChangedByHand: 2 };
+function makeWorld(rand, opts = {}) {
+  const nClasses = opts.nClasses ?? (2 + Math.floor(rand() * 5)); // 2..6
+  const classes = []; const memberships = []; const students = {};
+  for (let k = 0; k < nClasses; k += 1) {
+    const classId = `c${k}`; // c0 = teacher's class A, c1 = target's class B
+    classes.push({ classId, course: 'Algebra I', teachers: [`t${k}@example.org`] });
+    const size = k === 1 && opts.bSize ? opts.bSize : 10 + Math.floor(rand() * 21); // 10..30
+    for (let i = 0; i < size; i += 1) {
+      const id = `${classId}-s${i}`;
+      students[id] = { firstAnswerWeek: '2026-12-07', activeWeeks: WEEKS, grading: Object.fromEntries(Object.entries(FIELDS).map(([f, m]) => [f, Math.floor(rand() * (m + 1))])) };
+      memberships.push({ studentId: id, classId });
+    }
+  }
+  return { classes, memberships, students, assignments: [], completion: {} };
+}
+const after = (world, kind) => {
+  const x = 'c1-s0';
+  const memberships = world.memberships.filter((m) => m.studentId !== x);
+  if (kind === 'move') memberships.push({ studentId: x, classId: 'c2' });
+  const students = { ...world.students };
+  if (kind === 'delete') delete students[x];
+  return { ...world, memberships, students };
+};
+const build = (w) => buildPilotReport({ pilot: { weeks: WEEKS }, ...w });
+const keyOf = (r, classId) => r.teacher[classId].classKey;
+
+const results = { worlds: 0, byField: {}, exact: [], minWidth: Infinity, minExample: null, widthHist: {} };
+function run(world, kind, field, label) {
+  const r1 = build(world); const w2 = after(world, kind); const r2 = build(w2);
+  const T = r1.teacher.c0.students.reduce((a, s) => a + s[field], 0);
+  const T2 = r2.teacher.c0.students.reduce((a, s) => a + s[field], 0);
+  if (T !== T2) throw new Error('teacher class changed');
+  const v = (r, cid) => { const x = r.class[keyOf(r, cid)][field]; return x === HIDDEN_COUNT ? null : x; };
+  const b1 = v(r1, 'c1'); const b2 = v(r2, 'c1');
+  if (b1 === null) return;
+  const o = world.classes.slice(2).map((c) => ({ p1: v(r1, c.classId), p2: v(r2, c.classId) }));
+  const obs = { T, b1, b2, o, p1: r1.pilot[field], p2: r2.pilot[field], kind: kind === 'move' ? 'move' : 'leave' };
+  // model check: the model's own prediction of the observations from the truth
+  const c = world.students['c1-s0'].grading[field];
+  const sum = (ids) => ids.reduce((a, id) => a + world.students[id].grading[field], 0);
+  const ids = (cid) => world.memberships.filter((m) => m.classId === cid).map((m) => m.studentId);
+  if (r5(sum(ids('c1'))) !== b1 || (b2 !== null && r5(sum(ids('c1')) - c) !== b2)) throw new Error('model mismatch B');
+  const cMax = Math.max(FIELDS[field] * 5 + 20, obs.b1 + 3); // generous: the attacker does not know a maximum
+  const cands = feasible(obs, cMax);
+  if (cands[cands.length - 1] === cMax) throw new Error("bound hit");
+  if (!cands.includes(c)) throw new Error(`truth not feasible ${label}`);
+  const width = cands[cands.length - 1] - cands[0];
+  results.worlds += 1;
+  const f = (results.byField[field] ||= { n: 0, exact: 0, exactNonZero: 0, exactInterior: 0, widthHist: {} });
+  f.n += 1; f.widthHist[cands.length] = (f.widthHist[cands.length] || 0) + 1;
+  if (cands.length === 1) {
+    f.exact += 1; if (c > 0) f.exactNonZero += 1; if (c > 0 && c < FIELDS[field]) f.exactInterior += 1;
+    if (results.exact.length < 400) results.exact.push({ label, kind, field, nClasses: world.classes.length, bSize: ids('c1').length, c, obs });
+  }
+  if (width < results.minWidth) { results.minWidth = width; results.minExample = { label, kind, field, c, cands, obs }; }
+}
+
+const rand = lcg(31337);
+const N = Number(process.argv[2] || 3000);
+for (let w = 0; w < N; w += 1) {
+  const kind = ['leave', 'move', 'delete'][w % 3];
+  const opts = w % 10 === 0 ? { bSize: 10 } : {}; // B of exactly 10: hidden and left out after the leave
+  if (kind === 'move') opts.nClasses = 3 + Math.floor(rand() * 4);
+  const world = makeWorld(rand, opts);
+  for (const field of Object.keys(FIELDS)) run(world, kind, field, `world ${w}`);
+}
+console.log('worlds x fields evaluated:', results.worlds);
+for (const [field, f] of Object.entries(results.byField)) {
+  console.log(field, `n=${f.n} exact=${f.exact} exactNonZero=${f.exactNonZero} exactInterior(0<c<max)=${f.exactInterior}`, 'candidates histogram', JSON.stringify(f.widthHist));
+}
+const byClasses = {};
+results.exact.forEach((e) => { const k = `${e.kind}/${e.nClasses}cl`; byClasses[k] = (byClasses[k] || 0) + 1; });
+console.log('exact pins by event/classes (first 400):', JSON.stringify(byClasses));
+const interior = results.exact.filter((e) => e.c > 0 && e.c < FIELDS[e.field]);
+console.log('example exact interior pin:', JSON.stringify(interior.find((e) => e.field === 'answersRecorded') || interior[0]));
+console.log('example exact with 4+ classes:', JSON.stringify(results.exact.find((e) => e.nClasses >= 4 && e.c > 0)));

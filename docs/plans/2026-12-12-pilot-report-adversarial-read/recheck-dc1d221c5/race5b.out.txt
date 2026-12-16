@@ -1,0 +1,9 @@
+#   attempt 1 read the row: marked=false
+#   500 ms after the read: mark still waiting
+#   week written, enrolled 30
+#   mark written
+#   forget {"forgotten":["spring-2027"],"held":["spring-2027"]}
+#   rolling record holds made-up-25: false
+ok 1 - the mark lands after the roster row was read inside the transaction, before its commit
+# pass 1
+# fail 0

@@ -1,0 +1,173 @@
+// THE FRESH START'S STUDENT PURGE, IN THE EMULATORS (scripts/purge-students.mjs; scripts/lib/studentPurge.mjs),
+// with the REAL rule: the rostering lane's batch (functions/lib/studentDeletionBatch.js), unchanged.
+//
+// The world: one made-up student seeded everywhere the code writes about a student (the batch's own seed,
+// tests/integration/studentDeletion/studentDeletionSeed.json), a second made-up student in the same class, both
+// students' sign-in accounts, and the teachers' own content (the class, an answer key, a question bank, a
+// settings document, the teacher directory) that no student deletion may touch.
+//
+//   1. THE PLAN deletes nothing: every document and account is as it was; the plan names the students
+//      (0600 file, 0700 directory); the screen shows counts only.
+//   2. REFUSED before any deletion, the world unchanged: a --plan that is not the plan's; no managed export;
+//      --delete-kept-records not as planned; the batch confirmation not typed; a roster changed since the plan;
+//      each mixed backend (nothing opened).
+//   3. CARRIED OUT, as the rule ships: both students' records and sign-in accounts gone; kept records kept;
+//      the teachers' content byte for byte as it was; a receipt that names no student; the journal gone.
+//   4. THE OWNER'S DECISION OF 2026-12-12 17:11 UTC: the fresh-start purge also deletes the kept records.
+//      With --delete-kept-records and the batch confirmation, no contact log, family message or discipline
+//      incident names either student.
+//   5. RESUMED: a run cut off after its first student is finished by --resume, and no finished student is sent
+//      to the rule again.
+//   6. ONE STUDENT FAILS (the database made to refuse their identity records): NOT COMPLETE, exit 1, the other
+//      done; --resume finishes the one that failed.
+//   7. KILLED between the rule finishing a student and the journal saying so (the audit's P1): --resume sends that
+//      student again, the rule answers notFound, and the purge finishes.
+//
+//   npm run test:student-purge:emulator
+//
+// EMULATOR ONLY: a demo- project, and it stops at once without the emulators.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
+import { STUDENT_PURGE_DRY_RUN_FILE, STUDENT_PURGE_JOURNAL_FILE, STUDENT_PURGE_PLAN_FILE, STUDENT_PURGE_RECEIPT_FILE, keptRecordsConfirmation, runStudentPurge } from '../../../scripts/lib/studentPurge.mjs';
+import { assertBackendRefused, mixedBackendCases } from '../support/backendRefusal.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+const PROJECT = process.env.GCLOUD_PROJECT || 'demo-student-purge';
+assert.ok(process.env.FIRESTORE_EMULATOR_HOST && process.env.FIREBASE_AUTH_EMULATOR_HOST, 'This suite runs only inside the emulators (npm run test:student-purge:emulator).');
+assert.match(PROJECT, /^demo-/, 'a demo- project, which no real project can be');
+
+const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
+const { initializeApp } = functionsRequire('firebase-admin/app');
+const { getFirestore } = functionsRequire('firebase-admin/firestore');
+const { getAuth } = functionsRequire('firebase-admin/auth');
+const app = initializeApp({ projectId: PROJECT }, 'student-purge-emulator-test');
+const db = getFirestore(app);
+const auth = getAuth(app);
+const { permanentlyDeleteStudents } = functionsRequire('./lib/studentDeletionBatch.js');
+const { withEachDistrict } = functionsRequire('./lib/districtRequest.js');
+
+const SEED = JSON.parse(fs.readFileSync(path.join(repoRoot, 'tests/integration/studentDeletion/studentDeletionSeed.json'), 'utf8'));
+const FIRST = 'zz-probe-7731';
+const SECOND = 'zz-second-5502';
+const CLASS = 'zzp-class-1';
+const TEACHER = '<email>';
+/** Everything that names either student. None may be in any output, nor (after a purge with kept records deleted) in any kept record. */
+const TRACES = [FIRST, 'Quillon', 'Vantress', 'quillon.vantress', '990077311', 'g-zzprobe7731', SECOND, 'Ormsby', 'Kettleworth'];
+const tracesIn = (text) => TRACES.filter((trace) => String(text).toLowerCase().includes(trace.toLowerCase()));
+const KEPT_COLLECTIONS = ['parentContactLogs', 'familyMessages', 'disciplineIncidents'];
+/** The teachers' own content: no student deletion may change a byte of it. None of it is in the batch's seed. */
+const TEACHER_CONTENT = Object.freeze({
+  [`classes/${CLASS}`]: { name: 'Algebra 1, period 3', teacherEmail: TEACHER, period: '3', createdAtMs: 1765000000000 },
+  'assignmentKeys/zzp-assign-key-only': { assignmentId: 'zzp-assign-key-only', answers: { 1: '3/4', 2: 'x = 5' }, teacherEmail: TEACHER },
+  'questionBanks/zzp-bank-1': { title: 'Linear equations', items: [{ id: 'q1', prompt: 'Solve 2x + 3 = 13.' }], ownerEmail: TEACHER },
+  'settings/zzp-teacher-preferences': { calculator: 'scientific', lateWork: { allowed: true, penaltyPercent: 10 } },
+  [`teacherDirectory/${TEACHER}`]: { email: TEACHER, name: 'Teacher Name', classes: [CLASS] },
+});
+
+const host = (variable) => process.env[variable];
+const clearEmulators = async () => {
+  await fetch(`http://${host('FIRESTORE_EMULATOR_HOST')}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
+  await fetch(`http://${host('FIREBASE_AUTH_EMULATOR_HOST')}/emulator/v1/projects/${PROJECT}/accounts`, { method: 'DELETE' });
+};
+/** Every document (by path) and every account, as stored. */
+const everything = async () => {
+  const found = {};
+  const walk = async (collection) => {
+    for (const ref of await collection.listDocuments()) {
+      const snapshot = await ref.get();
+      if (snapshot.exists) found[ref.path] = snapshot.data();
+      for (const sub of await ref.listCollections()) await walk(sub); // eslint-disable-line no-await-in-loop
+    }
+  };
+  for (const collection of await db.listCollections()) await walk(collection); // eslint-disable-line no-await-in-loop
+  const accounts = (await auth.listUsers(1000)).users.map((user) => [user.uid, user.email ?? null, user.customClaims ?? null]).sort();
+  return { found, accounts };
+};
+const studentAccount = (id) => `student:${id.toUpperCase()}`;
+const seedWorld = async () => {
+  await clearEmulators();
+  for (const [place, { data }] of Object.entries(SEED)) await db.doc(place).set(data); // eslint-disable-line no-await-in-loop
+  await db.doc(`grades/${SECOND}`).set({ classId: CLASS, classPeriod: '3', firstName: 'Ormsby', lastName: 'Kettleworth', assignedTeacherEmail: TEACHER, studentId: SECOND });
+  for (const [place, data] of Object.entries(TEACHER_CONTENT)) await db.doc(place).set(data); // eslint-disable-line no-await-in-loop
+  // The connection check's own document, which every roster reader skips (the audit's P2): never planned, never sent.
+  await db.doc('grades/test_connection').set({ ok: true, at: 1765400000000 });
+  for (const id of [FIRST, SECOND]) {
+    await auth.createUser({ uid: studentAccount(id) }); // eslint-disable-line no-await-in-loop
+    await auth.setCustomUserClaims(studentAccount(id), { role: 'student', studentId: id }); // eslint-disable-line no-await-in-loop
+  }
+  await auth.createUser({ uid: 'g-zzprobe7731', email: '<email>', displayName: 'Quillon Vantress' });
+  return everything();
+};
+
+const scratch = () => fs.mkdtempSync(path.join(os.tmpdir(), 'student-purge-'));
+const BASE = ['--project', PROJECT, '--confirm-project', PROJECT, '--district', CURRENT_DISTRICT_ID, '--assume-current-district'];
+const run = (args) => {
+  const result = spawnSync(process.execPath, ['scripts/purge-students.mjs', ...BASE, ...args], { cwd: repoRoot, encoding: 'utf8', env: process.env });
+  assert.deepEqual(tracesIn(result.stdout + result.stderr), [], `no student in the output:\n${result.stdout}${result.stderr}`);
+  return result;
+};
+const plan = (out, extra = []) => {
+  const result = run(['--out', out, ...extra]);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  return { ...result, sha: result.stdout.match(/--plan ([0-9a-f]{64})/)[1] };
+};
+const EXECUTE = (sha) => ['--execute', '--plan', sha, '--i-understand-this-deletes', '--operator', 'Made Up Operator', '--operator-email', '<email>', '--managed-export', 'projects/demo/operations/made-up-export'];
+const receiptOf = (out) => JSON.parse(fs.readFileSync(path.join(out, STUDENT_PURGE_RECEIPT_FILE), 'utf8'));
+
+
+// ===== AUDIT PROBE (tenth pass), not for the repository's suite =====
+const deletionStages = functionsRequire('./lib/studentDeletionStages.js');
+const inProcess = (out, sha, extra = {}) => runStudentPurge({
+  db, auth, permanentlyDeleteStudents, runInDistrict: (district, work) => withEachDistrict('purge-students-test', async () => [district], () => work())(),
+  actor: { uid: 'operator-tool:purge-students', email: '<email>' }, project: PROJECT, district: CURRENT_DISTRICT_ID, assumeCurrent: true,
+  outDir: out, execute: true, plan: sha, operator: 'Made Up Operator', managedExport: 'projects/demo/operations/made-up-export', ...extra,
+});
+const cutAfterFirst = (out, sha, extra = {}) => runStudentPurge({
+  db, auth, runInDistrict: (district, work) => withEachDistrict('purge-students-test', async () => [district], () => work())(),
+  permanentlyDeleteStudents: (options) => permanentlyDeleteStudents({ ...options, studentIds: options.studentIds.slice(0, 1) }).then(() => { throw new Error('the operator\'s connection dropped'); }),
+  actor: { uid: 'operator-tool:purge-students', email: '<email>' }, project: PROJECT, district: CURRENT_DISTRICT_ID, assumeCurrent: true,
+  outDir: out, execute: true, plan: sha, operator: 'Made Up Operator', managedExport: 'projects/demo/operations/made-up-export', ...extra,
+});
+
+for (const [label, scopeArgs, move] of [
+  ['district scope: SECOND moved to another district', [], { district: 'zz-district-b' }],
+  ['class scope: SECOND moved to another class', ['--class', CLASS], { classId: 'zzp-class-other' }],
+]) {
+  test(`PROBE R1 (${label}) between a cut-off run and --resume`, async () => {
+    await seedWorld();
+    const out = path.join(scratch(), 'plan');
+    const { sha } = plan(out, scopeArgs);
+    await assert.rejects(cutAfterFirst(out, sha, scopeArgs.length ? { classId: CLASS } : {}), /connection dropped/);
+    await db.doc(`grades/${SECOND}`).update(move);
+    const resumed = run([...EXECUTE(sha), ...scopeArgs, '--resume', '--out', out]);
+    const stillThere = (await db.doc(`grades/${SECOND}`).get()).exists;
+    console.log(`PROBE R1 ${label}: exit=${resumed.status} out=${(resumed.stdout + resumed.stderr).split('\n').filter((line) => /DONE|NOT|refused|roster|plan/i.test(line)).slice(0, 3).join(' | ')} SECOND's row still there=${stillThere} receipt=${JSON.stringify((() => { try { const r = receiptOf(out); return [r.status, r.finishedStudents, r.notFound]; } catch { return null; } })())}`);
+  });
+}
+
+test('PROBE R2: a run failed at every stage of the deletion, then --resume', async () => {
+  const results = [];
+  for (const name of deletionStages.PERMANENT_DELETION_STAGES) {
+    await seedWorld();
+    const out = path.join(scratch(), 'plan');
+    const { sha } = plan(out);
+    const restore = deletionStages.standInStageFailureForTest(name);
+    let first;
+    try { first = await inProcess(out, sha).then((answer) => answer.outcome, (error) => `threw: ${String(error.message).slice(0, 60)}`); } finally { restore(); }
+    const resumed = run([...EXECUTE(sha), '--resume', '--out', out]);
+    const after = await everything();
+    const left = [FIRST, SECOND].filter((id) => Object.hasOwn(after.found, `grades/${id}`));
+    const receipt = (() => { try { const r = receiptOf(out); return `${r.status}/${r.finishedStudents}/${r.notFound}`; } catch { return 'none'; } })();
+    results.push(`${name}: first=${first} resume_exit=${resumed.status} receipt=${receipt} rows_left=${left.length}`);
+  }
+  console.log(`PROBE R2\n${results.map((line) => `PROBE R2 ${line}`).join('\n')}`);
+});

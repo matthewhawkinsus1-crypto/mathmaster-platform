@@ -1,0 +1,9 @@
+{
+  "firestore": { "rules": "firestore.rules.district-draft" },
+  "emulators": {
+    "firestore": { "host": "127.0.0.1", "port": 18311, "websocketPort": 19461 },
+    "hub": { "host": "127.0.0.1", "port": 14611 },
+    "logging": { "host": "127.0.0.1", "port": 14711 },
+    "ui": { "enabled": false }
+  }
+}

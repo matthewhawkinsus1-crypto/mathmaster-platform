@@ -21,6 +21,7 @@
 // into `public/`, `dist/`, or any browser bundle. Only a non-answer-bearing
 // identity summary (release id, hashes, counts) reaches the browser.
 
+import './lib/operatorLoadGuard.mjs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';

@@ -20,7 +20,7 @@ import { DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileDat
 import { DISTRICT_FEATURE_IDS, DISTRICT_SLOT_IDS, PLATFORM_DEFAULT_PROFILE, buildDistrictProfile, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import {
   DEFAULT_PURGE_AFTER_END_DAYS, DEFAULT_STAFF_ACCESS_MODE, DISTRICT_RECORD_VERSION, DISTRICT_STATUSES, STAFF_ACCESS_MODES,
-  districtIdForAlias, districtRecordFromProfile, districtRecordProblems, profileOverridesFromRecord,
+  districtIdForAlias, districtRecordFromProfile, districtRecordProblems, profileOverridesFromRecord, unstoredDistrictFeatures,
 } from '../../functions/shared/districtRecord.mjs';
 import { districtRecordWrites, writeDistrictRecord } from '../../scripts/lib/districtRecordWriter.mjs';
 
@@ -101,7 +101,8 @@ test('a malformed record is refused, with every problem named', () => {
   assert.match(problemsWith((docs) => { docs.record.connectors.homework = {}; }), /Unknown connector slot "homework"/);
   assert.match(problemsWith((docs) => { delete docs.record.connectors.lms; }), /connectors\.lms must be an object/);
   assert.match(problemsWith((docs) => { docs.record.features.gradbookSync = true; }), /Unknown feature switch "gradbookSync"/);
-  assert.match(problemsWith((docs) => { delete docs.record.features.gradebookSync; }), /features\.gradebookSync must be true or false/);
+  assert.match(problemsWith((docs) => { docs.record.features.gradebookSync = 'no'; }), /features\.gradebookSync must be true or false/);
+  assert.match(problemsWith((docs) => { docs.record.features.gradebookSync = null; }), /features\.gradebookSync must be true or false/);
   assert.match(problemsWith((docs) => { docs.record.name = 7; }), /name must be text/);
   assert.match(problemsWith((docs) => { docs.settings.values = null; }), /settings\.values must be an object/);
   // Whatever the profile itself refuses, the record refuses: a switch with no connector for it, an unknown setting.
@@ -112,6 +113,84 @@ test('a malformed record is refused, with every problem named', () => {
   assert.match(problemsWith((docs) => { docs.settings.values.timezone = 'America/Chicago'; }), /Unknown setting "timezone"/);
   assert.deepEqual(districtRecordProblems({ record: null, settings: {} }), ['A district record is an object.']);
   assert.deepEqual(districtRecordProblems({ record: {}, settings: null }), ['A district\'s settings document is an object.']);
+});
+
+// ADDING A FEATURE MUST NOT INVALIDATE A STORED RECORD (AGENTS.md, "District records"). A record written before
+// a feature was added to DISTRICT_FEATURES does not store it: it reads as off, and the record stays valid. A
+// misspelt or extra key, or a stored value that is not true or false, is still refused.
+test('a feature a record does not store reads as off, and the record stays valid; a misspelt key or a non-boolean is refused', () => {
+  for (const profile of [current, other]) {
+    const docs = copy(districtRecordFromProfile(profile));
+    assert.deepEqual(unstoredDistrictFeatures(docs.record), [], 'the writer stores every feature');
+    // A feature added after the record was written is off in it, and nothing the record holds can depend on it:
+    // every feature that is off, dropped one at a time and all together, leaves the record valid and reads as off.
+    // (Today's district has every feature on, so for it this loop holds only the empty drop.)
+    const off = DISTRICT_FEATURE_IDS.filter((id) => docs.record.features[id] === false);
+    for (const missing of [...off.map((id) => [id]), off]) {
+      const older = copy(docs);
+      missing.forEach((id) => { delete older.record.features[id]; });
+      assert.deepEqual(districtRecordProblems(older), [], `${profile.id} without ${missing.join(', ')}: valid`);
+      assert.deepEqual(unstoredDistrictFeatures(older.record), DISTRICT_FEATURE_IDS.filter((id) => missing.includes(id)));
+      const built = buildDistrictProfile(older.record.id, profileOverridesFromRecord(older));
+      DISTRICT_FEATURE_IDS.forEach((id) => assert.equal(built.features[id], docs.record.features[id], `${profile.id} without ${missing.join(', ')}: ${id}`));
+    }
+    // A feature that is on, dropped, reads as off too: only the profile's own rules then judge it (a discipline
+    // form with no tracker is refused), never "must be true or false".
+    let validWithoutOne = 0;
+    for (const id of DISTRICT_FEATURE_IDS.filter((feature) => docs.record.features[feature] === true)) {
+      const older = copy(docs);
+      delete older.record.features[id];
+      const problems = districtRecordProblems(older).join('\n');
+      assert.doesNotMatch(problems, /must be true or false/, `${profile.id} without ${id}`);
+      if (!problems) {
+        validWithoutOne += 1;
+        assert.equal(buildDistrictProfile(older.record.id, profileOverridesFromRecord(older)).features[id], false, `${profile.id} without ${id}: off`);
+      }
+    }
+    assert.ok(off.length + validWithoutOne >= 1, `${profile.id}: some feature can be left out and the record stays valid`);
+  }
+  // The case the audit measured: a record written before the newest feature existed (here aiAssist, which is
+  // on for today's district: left out of the record, it reads as off).
+  assert.equal(DISTRICT_FEATURE_IDS.at(-1), 'aiAssist');
+  const beforeNewest = copy(districtRecordFromProfile(current));
+  assert.equal(beforeNewest.record.features.aiAssist, true);
+  delete beforeNewest.record.features.aiAssist;
+  assert.deepEqual(districtRecordProblems(beforeNewest), []);
+  assert.equal(buildDistrictProfile(beforeNewest.record.id, profileOverridesFromRecord(beforeNewest)).features.aiAssist, false);
+  // Still refused: a misspelt or extra key, and a stored value that is not true or false.
+  // The record's own refusal, exactly (the profile it builds would refuse these too, one layer down).
+  const refused = (change) => { const docs = copy(beforeNewest); change(docs.record.features); return districtRecordProblems(docs); };
+  assert.deepEqual(refused((features) => { features.aiAsist = false; }), ['Unknown feature switch "aiAsist".']);
+  assert.deepEqual(refused((features) => { features.somethingNew = true; }), ['Unknown feature switch "somethingNew".']);
+  for (const value of ['false', 0, null, {}]) {
+    assert.deepEqual(refused((features) => { features.aiAssist = value; }), ['features.aiAssist must be true or false.'], JSON.stringify(value));
+  }
+  assert.equal(unstoredDistrictFeatures({ features: null }).length, 0, 'no features object is the validator\'s refusal, not a list of unstored ones');
+});
+
+// The audit's case, for every feature: a feature stored false (as a record written before it existed reads it)
+// can be left out, and the record stays valid and reads it as off. Each feature in turn, from a record made valid
+// with it off (a feature another setting needs, such as the discipline tracker under a discipline form, is set
+// off with what needs it).
+test('each feature in turn, stored false in a valid record, can be left out: still valid, still off', () => {
+  for (const profile of [current, other]) {
+    for (const id of DISTRICT_FEATURE_IDS) {
+      const docs = copy(districtRecordFromProfile(profile));
+      docs.record.features[id] = false;
+      if (districtRecordProblems(docs).length) {
+        // Only the profile's own rules can refuse a switch set off; none may refuse it being left out once off.
+        assert.ok(districtRecordProblems(docs).every((problem) => !/must be true or false|Unknown feature/.test(problem)), `${profile.id}: ${id} off`);
+        continue;
+      }
+      const older = copy(docs);
+      delete older.record.features[id];
+      assert.deepEqual(districtRecordProblems(older), [], `${profile.id}: ${id} stored false, then left out`);
+      assert.deepEqual(unstoredDistrictFeatures(older.record), [id]);
+      assert.equal(buildDistrictProfile(older.record.id, profileOverridesFromRecord(older)).features[id], false, `${profile.id}: ${id} reads as off`);
+    }
+    const valid = DISTRICT_FEATURE_IDS.filter((id) => { const docs = copy(districtRecordFromProfile(profile)); docs.record.features[id] = false; return !districtRecordProblems(docs).length; });
+    assert.ok(valid.length >= DISTRICT_FEATURE_IDS.length - 1, `${profile.id}: ${valid.length} of ${DISTRICT_FEATURE_IDS.length} features can be stored false`);
+  }
 });
 
 test('a record never holds a secret: only the name of one in the secret store', () => {

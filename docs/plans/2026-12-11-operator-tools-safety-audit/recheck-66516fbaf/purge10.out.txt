@@ -1,0 +1,26 @@
+# PROBE R1 district scope: SECOND moved to another district: exit=0 out=Backend: the EMULATORS (Firestore at 127.0.0.1:18902, Auth at 127.0.0.1:19902) for demo-student-purge, not a real project. | DONE: 2 of 2 student(s) finished; 0 failed. | Receipt: <tmp>/plan/student-purge-receipt.json SECOND's row still there=false receipt=["done",2,0]
+# Subtest: PROBE R1 (district scope: SECOND moved to another district) between a cut-off run and --resume
+ok 1 - PROBE R1 (district scope: SECOND moved to another district) between a cut-off run and --resume
+# PROBE R1 class scope: SECOND moved to another class: exit=0 out=Backend: the EMULATORS (Firestore at 127.0.0.1:18902, Auth at 127.0.0.1:19902) for demo-student-purge, not a real project. | DONE: 2 of 2 student(s) finished; 0 failed. | Receipt: <tmp>/plan/student-purge-receipt.json SECOND's row still there=false receipt=["done",2,0]
+# Subtest: PROBE R1 (class scope: SECOND moved to another class) between a cut-off run and --resume
+ok 2 - PROBE R1 (class scope: SECOND moved to another class) between a cut-off run and --resume
+# PROBE R2
+# PROBE R2 mark: first=incomplete resume_exit=0 receipt=done/2/0 rows_left=0
+# PROBE R2 classPoints: first=incomplete resume_exit=0 receipt=done/2/0 rows_left=0
+# PROBE R2 liveChallengeAchievements: first=incomplete resume_exit=0 receipt=done/2/0 rows_left=0
+# PROBE R2 liveChallengeTargets: first=incomplete resume_exit=0 receipt=done/2/0 rows_left=0
+# PROBE R2 liveChallengeFootprint: first=incomplete resume_exit=0 receipt=done/2/0 rows_left=0
+# PROBE R2 signInAccounts: first=incomplete resume_exit=0 receipt=done/2/0 rows_left=0
+# PROBE R2 assignments: first=incomplete resume_exit=0 receipt=done/2/0 rows_left=0
+# PROBE R2 ownWork: first=incomplete resume_exit=0 receipt=done/2/0 rows_left=0
+# PROBE R2 sharedRecords: first=incomplete resume_exit=0 receipt=done/2/0 rows_left=0
+# PROBE R2 perStudentDocuments: first=incomplete resume_exit=0 receipt=done/2/0 rows_left=0
+# PROBE R2 perStudentQueries: first=incomplete resume_exit=0 receipt=done/2/0 rows_left=0
+# PROBE R2 keptRecords: first=incomplete resume_exit=0 receipt=done/2/0 rows_left=0
+# PROBE R2 audit: first=incomplete resume_exit=0 receipt=done/2/0 rows_left=0
+# PROBE R2 identityRecords: first=incomplete resume_exit=0 receipt=done/2/0 rows_left=0
+# PROBE R2 rosterRow: first=incomplete resume_exit=0 receipt=done/2/0 rows_left=0
+# Subtest: PROBE R2: a run failed at every stage of the deletion, then --resume
+ok 3 - PROBE R2: a run failed at every stage of the deletion, then --resume
+# pass 3
+# fail 0

@@ -21,6 +21,7 @@
 // and three sentences, no prompt naming the operation to run. Harder means more
 // to work out, not more to read.
 
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { AR, asvabChallengeItem, assertChallengeVariety, contextParam, money, plain } from './lib/asvabAuthoring.mjs';
 

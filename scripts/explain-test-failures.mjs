@@ -30,6 +30,7 @@
  * runs the suite and prints.
  */
 
+import './lib/operatorLoadGuard.mjs';
 import { spawn } from 'node:child_process';
 import {
   FUNCTIONS_DEPENDENCIES_NOTE,

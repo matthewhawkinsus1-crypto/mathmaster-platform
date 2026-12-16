@@ -1,7 +1,9 @@
 # The pilot results report
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 **Date:** 2026-12-11
-**Status:** design only, for the owner to decide from. **Nothing here is built, and nothing is written to production.** Every part sits behind a switch that starts off.
+**Status:** design. **Decided by the owner, 2026-12-11** (21:49 UTC, relayed by the lead): every recommendation as put, decision 16 included. Being built on `claude/lane-report-a-question-design`; the three callables and the deletion hook are wired (section 18), behind the `pilotReport` switch that is off for every district; **nothing is written to production.** Every part sits behind a switch that starts off.
 **Asked for by:** the district platform lead, for the spring 2027 pilots: free, January to April 2027, 8 to 10 weeks, 2 to 6 teachers and up to 600 students per district, three districts. Each pilot ends at a decision meeting where the district judges it on results it can see and export.
 **The five measures agreed with a district at the start:** (1) the share of pilot students who use MathMaster each week (target 80%); (2) assignment completion; (3) teacher time saved on grading (a survey, backed by counts); (4) growth on a short check aligned to the Texas standards (TEKS), given at the start and the end; (5) teachers who want to keep it.
 **Modelled on:** `2026-12-11-report-a-bad-question-design.md` (fixed-field summaries with a test) and `2026-12-11-staff-and-agent-entry-design.md` (shelves: what crosses without names).
@@ -54,7 +56,7 @@ Growth is the hard part. The weekly mastery history goes up with practice whethe
 
 **Enrolled students, joiners and leavers.**
 - A student counts in a week's denominator if they were on a pilot class's roster **for any school day of that week**.
-- **Today the roster keeps no join or leave dates** (a student has the current `classId` only). Until memberships carry dates (`2026-12-10-memberships-as-records-design.md`), the rule is: a student counts **from the later of** the pilot's first week and the week of their first recorded answer in that class. A student who has left the class is **not on the roster at all**, so they drop out of every week. The page says so in a line: "Students who left the class before this report are not counted."
+- **Today the roster keeps no join or leave dates** (a student has the current `classId` only). Until memberships carry dates (`2026-12-10-memberships-as-records-design.md`), the rule is: a student counts **from their account-creation week**, the later of the pilot's first week and the week their student record was created; a record with no date counts from week 1 (**the owner's decision, 2026-12-12**, replacing the first-answer rule, which dropped slow starters from the early weeks). There is no other option. A student who has left the class is **not on the roster at all**, so they drop out of every week. The page says so in a line: "Students who left the class before this report are not counted."
 - Weeks with no school (Spring Break, a holiday week from the district calendar) are left out of every average and marked on the page.
 
 **What is shown but not judged after 8 weeks:** the weekly mastery history (section 3: it rises with practice), and the STAAR reporting categories (section 4: a description of where practice went, not a prediction).
@@ -71,7 +73,7 @@ Growth is the hard part. The weekly mastery history goes up with practice whethe
 
 - *Per class:* course; grade band; the number of students enrolled (first and last week); the number of pilot weeks; weekly active share for each week; the share of weeks at or above target; completion (overall and median); assignments counted; answers graded by the server; grades sent to a gradebook; grades changed by hand; start check average, end check average, the number who took both, the share who gained; for Algebra I, mastery by reporting category (section 4); supports offered and used (counts, section 7).
 - *Whole pilot:* the same, without course-level detail where a course has one class, plus the number of classes and teachers, and the "keep it" count.
-- **Small numbers are hidden.** Any count under 5, and any share whose denominator is under 10, prints as "fewer than 5" or "too few to show". With 2 to 6 teachers, a class-level number can point at a handful of children, and a supports count can point at a child with a disability.
+- **Small numbers are hidden** (replaced by the one printing rule, section 12). A figure with fewer than 10 students behind it prints "not shown"; a count of students under 10 prints "fewer than 10". With 2 to 6 teachers, a class-level number can point at a handful of children, and a supports count can point at a child with a disability.
 - **A test** lists the allowed fields of each version and fails if the calculation's output gains another key, or if any value is a string that is not on a short list (course names, week dates). A second test feeds the calculation records with names in them and checks that no name, id or email appears in either version.
 
 ## 3. Where it is calculated, and growth
@@ -187,6 +189,8 @@ The owner records a 3-minute video on accounts with made-up names, with no real 
 
 Designed so any answer is cheap: a switch `pilotReport` in `DISTRICT_FEATURES` (`functions/shared/districtFeatures.mjs`), `requires: null`, off unless a district turns it on. `getPilotReport` calls `requireDistrictFeature("pilotReport", request.auth)` (`functions/functionsCommon.js`) and refuses when it is off; the button is not drawn. Pilot-only, paid, or everyone: the switch is turned on for those districts. No code differs.
 
+**Who sees what on the report screen.** A teacher gets only their own class's version, their students by name; the class-by-class export and the whole pilot stay with the district's administrators (`reportFor` and `PILOT_REPORT_AUDIENCES` in `functions/shared/pilotReport.mjs`, pinned by a test). Asked with no role, the library gives the whole pilot alone (section 16). Widening that is the owner's call.
+
 **Nothing is added to the first load.** The report screen is a new on-demand screen in `src/app/lazyScreens.js`, opened from the administration and gradebook areas; the switch is read through the light switch module the first load already carries. Checked on each slice by `npm run check:first-load` and `npm run budget:exact`.
 
 ## 10. Build order
@@ -208,24 +212,162 @@ Each slice is invisible until the switch is on.
 
 Slices 1 to 7 do not wait for the second-district work: they read by class and are useful to the current district. About five weeks in all for 1 to 6 (4a and 4b add one), plus a week for the two separate faults.
 
+## 11. After the audit (2026-12-12): who was in each week, what was counted, and how a class is named
+
+The audit lane attacked the first build. Findings 1, 2, 4, 8, 10, 11 and 12 are fixed in the code (suppression against subtraction, shares that name fewer than 5 on either side, one district per report, `answersRecorded`, the target on the unrounded share, weeks at target over the printed weeks with `weeksNotShown`, and no week in progress). Three need state that does not exist today, or a decision; this is the design, short.
+
+**Who was in the class each week (findings 5 and 7).** Today a student's record names their class now, and nothing says when they joined or left. So a student who left disappears from every past week, a past week's numbers change when someone moves, and an export of week 2 made in week 4 differs from one made in week 3.
+
+- **What is needed is a record that does not exist: a weekly snapshot.** When a pilot week ends, the server writes, for each pilot class, who was on the roster and who was active that week: `districts/{district}/pilots/{pilot}/weeks/{weekKey}`. **It is a new write to production data** and carries students' ids, so it is the district's record (in its export, deleted with it, and cleared of a student when that student is permanently deleted). **Built behind a per-district switch that starts off**, with a writer nothing loads, dry-run by default, never run against a real project by this lane. Turning it on is the owner's go-ahead.
+- **Written once.** A week's snapshot is created when the week has ended and never rewritten (create-only; a second write is refused). Past weeks are read from it, never recomputed, so **an export of a past week is byte-identical whenever it is made**.
+- **Leavers stay in the weeks they were enrolled**; the class version gains a count, `leftDuringPilot` (students on an earlier week's roster and not on the latest), hidden by the same small-number rules.
+- **Joiners count from the first week they are on a snapshot**, which ends the joiner question (section 2, decision 3): with snapshots, neither first answers nor record dates are needed. Weeks before snapshots existed fall back to the account-creation week and are marked "reconstructed".
+- **A disabled student** (account status not active) is not on that week's roster: they leave from the week they were disabled.
+
+**What was counted (findings 6 and 9).** Today the assignments counted are the classes' assignments as they are now: a due date moved later, or an assignment archived, changes past weeks.
+
+- **The same snapshot holds the week's assignments:** every assignment given to a pilot class and due that week, with the due date it had then. An assignment counts in the week its snapshot names it, whatever happens to it after.
+- **Archived or deleted before it was due: never counted. Archived after it was due: still counted** in the week it was due. **Unpublished (a draft): not counted.** A test cycle is not an assignment here (as now).
+- **Completion stays "as of the report date"** (a student who finishes late counts as complete), labelled so on the page. Only the weekly figures are frozen.
+
+**How a class is named in the no-names versions (finding 13).** The class version was keyed by the class's id, and some ids are made from a period name. It is now keyed `class-1`, `class-2`, … in the order of the pilot's class ids; the teacher's version holds the map from those keys to the classes. No stored state is needed.
+
+**Decisions (the lead's unless marked):**
+
+| # | Decision | Recommendation |
+| --- | --- | --- |
+| 20 | A weekly snapshot, written once when each week ends, behind a per-district switch that starts off | Yes. **Turning it on writes students' ids to production: the owner's go-ahead** |
+| 21 | Completion: as of the report date, or frozen at each assignment's week | As of the report date, labelled |
+| 22 | An assignment archived after it was due | Still counted in its week |
+| 23 | Class keys in the no-names versions | `class-1`, `class-2`, … by the pilot's class order |
+
+## 12. The second audit (2026-12-12): one printing rule
+
+The audit lane attacked the fixes again and found ways to combine figures: across versions, across weeks, and across two exports made before and after one student leaves, moves or is deleted. The lead decided (D1 to D6). D1 and D2 are built:
+
+- **One printing rule (D1)** for the class and pilot versions, which a district sees and exports. Every printed count is rounded to the nearest 5. Every share is a whole percent worked out from the rounded counts. A figure with fewer than 10 students behind it prints nothing. So 1 of 12 active prints as 0%, the same as none; and 12 of 12 prints as 100%, the same as 8 of 12. This replaces the rules of decision 12, the suppression against subtraction, and the option to print a weekly "all" or "none" (now removed).
+- **The students behind a figure (D3)**: that week's enrolled set for a weekly figure; today's roster for the grading counts, the leavers' count and completion. Never the leavers.
+- **The teacher's version stays exact**: a teacher is entitled to their own students' records. It carries no pilot figure and no other class's figure.
+- **Small classes are left out of the pilot (D2).** A class with fewer than 10 students on its roster is in none of the pilot's figures, so the pilot less the printed classes cannot give it back. The pilot says instead: "about N students in small classes are not included" (N rounded to 5). Its class and teacher counts are of the included classes.
+- **Held by a property test**, not cases (tests/platform/pilotReportPrintingRule.test.mjs): 200 generated worlds, each exported twice. It fails if a count is not a multiple of 5, a share is not a whole percent, or a class of 1 to 9 prints a student figure.
+- **Forgetting really forgets (D4).** Each stored week holds, per class, how many were enrolled and active (`enrolledCount`, `activeCount`), and the students as random numbers given for the pilot (not in id order). `forgetStudent` removes the student's number from every week and their id from the map, in one transaction. The counts stay as they were: they are history, and printed rounded. A student whose record is gone or marked for permanent deletion is not written into a new week. Until a student is forgotten, a week holds pseudonymous membership, and the data map says so.
+- **What the report trusts (D5).** The classes come only from the pilot's record, which only the server writes; a caller names a pilot, not classes. The students come only from those classes' rosters. A record's `district` field is never proof that it belongs, since a browser can write it; it is used only to leave a record out. One gap is left, and it is the spine's rules work: today any teacher can create a roster row or an assignment that names any class, so one written into a pilot class is counted. The gatherer's header says exactly this.
+- **The real path (D6).** The gatherer reads the stored weeks and gives each assignment its due week, so a stored week is read, never recomputed, on the real path too (R12). A skipped week is not counted: its answers, grades changed by hand, Classroom posts and assignments due are left out, by counting over runs of consecutive weeks (R13). The pilot's record is written once: its weeks, skipped weeks and target cannot change after the fact; a change is a new record that names the one it replaces and says why (R13). The record holds the class keys; a replacing record keeps them for the classes still in the pilot, and a class added later takes the next one, so no class's key moves (R14).
+- **What the rule does not promise.** Rounding gives each printed count at least plus or minus 2. A reader who already knows the exact counts of every other student in a figure can still narrow a group by subtraction, to the width of the rounding.
+
+## 13. The first list of server functions (for the owner, 2026-12-12)
+
+The owner agreed that new server functions may be added one named list at a time, each list shown to him first. This is the first list for the pilot report. **Decided by the owner, 2026-12-12: yes to all four** (the three functions below and the deletion step), on two conditions: they are built only after the audit lane's third attack on the report comes back clean, and they are released on their own, on their own branch off the spine, as their own pull request. **None of it is built yet.** Each function refuses unless the district's `pilotReport` switch is on. Costs are for the largest pilot: 600 students in 6 classes, 10 weeks, about 60 assignments. Database reads are billed at about 6 cents per 100,000.
+
+| Function | Kind | Who may call it | Reads | Writes | Cost per call (600 students) |
+| --- | --- | --- | --- | --- | --- |
+| `createPilot` | callable | the district's administrator (until district admins exist, the platform administrator) | the new pilot's record and, for a change, the record it replaces | **one pilot record**, once (a change is a new record naming the one it replaces, with a reason); checked as `writePilotRecord` does today | 2 reads, 1 write |
+| `storePilotWeeks` | scheduled job, Mondays 03:00 school time | nobody calls it; it runs for districts with the switch on | each live pilot's record and classes; the classes' rosters; per student, "any answer last week?", two counts and the Classroom posts; the assignments; the pilot's rolling members record (`gatherPilotWeek`, then `writeWeekSnapshot`); inside the write, each new member's roster row again (F3) | **one week's counts**, created once, and the rolling members record, replaced | about 3,000 reads, 2 writes, per pilot per week (measured: 3,013 for 600 students and 6 assignments); plus one read per new member inside the write: about 600 the first week, then one per joiner |
+| `getPilotReport` | callable | the teacher of record, for their own classes (their version by name); the district's administrator, for the whole pilot (all three versions) | the class and pilot versions: the pilot record, its classes and its stored weeks only. Each teacher's version adds its class's roster and, per student, one read a week plus three | nothing | the class and pilot versions about 17 reads; with every teacher's version about 8,400 (about half a cent); a teacher's own class of 100 about 1,400 |
+
+**Also decided yes, under the same conditions:** `permanentlyDeleteStudent` calls `forgetStudent`. Since decision D8 a stored week holds no student data, so the step is: remove the student's id from the rolling members record of every pilot of the district, including pilots a newer record replaced (F3), **after** the deletion writes its mark (section 16). One listing of the district's pilots, one read and at most one write per pilot. It is covered by the audit lane's student-deletion suite.
+
+**When it is built:** each function is wrapped by the district request wrapper like every other; each refuses while `pilotReport` is off for the caller's district; the manifest goes from 267 to 270 functions, and the gate asserts the difference from main is exactly these three; rules and emulator tests for each.
+
+**Not on this list, and needs its own yes:**
+- Any screen, button or download. Those come with `getPilotReport`'s own slice and the first-load budget.
+
+## 14. The third audit (2026-12-12): frozen weeks, counts only
+
+The audit attacked again. Rounding cannot beat differencing: a teacher knows their own class exactly, so the pilot's rounded figure less their class and the other class's rounded figure can meet in one number; and two exports either side of a student leaving gave the leaver's count, or their weekly pattern where weeks were reconstructed. Frozen history can beat it. The lead decided (D7 to D11):
+
+- **Nothing is reconstructed (D7).** Every figure of the class and pilot versions comes from weeks counted when they ended and stored once, including each class's grading counts and, per assignment due that week, how many were given it and how many finished. A week with no stored count is not in the report; with none at all the report refuses ("no stored week yet"). A student who leaves, moves or is deleted takes nothing out of a past week; a figure over several weeks is a sum of frozen weeks. So two exports differ only by the weeks added between them. **Completion is now as it stood when the assignment's week was counted** (this replaces decision 21: a late finish is not counted).
+- **A stored week holds counts only (D8)**: per class and for the pilot (distinct students), no list of students and no number for a student. The only place a student's id lives is the pilot's rolling members record (`districts/{id}/pilots/{pilot}/members/current`), replaced each week, used to count who joined and left and for the teacher's version. Forgetting a student removes their id from it and nothing else. The data map says a week holds no student data.
+- **Small counts of students (D9).** A count OF students under 10 (the leavers, the students in small classes not included) prints as "fewer than 10"; otherwise it is rounded to 5. Weeks at target are counted from the printed shares, over the printed weeks only, so the count says nothing the printed shares do not (this replaces the fix to audit finding 10). A class that drops under 10, having printed, stops printing from that week on, even if it grows again; a class that starts under 10 prints from the first week it has 10. Its past weeks, and the pilot's, stay as they were.
+- **The teacher's version and a student who moved in (D10).** It shows them only from the week they joined this class, as the rolling members record says: their weeks, answers, grades sent and changed by hand, and the assignments due since then. Each row says when they joined and whether earlier weeks are not shown. A student on the roster now but in no counted week of the class is shown with nothing, and the row says so.
+- **The property test (D11)** (`tests/platform/pilotReportPrintingRule.test.mjs`) works every figure out again from generated worlds, by the rules as written here, sharing no code with the calculation: four seeds, students who join late, sit in two classes, leave, move or are deleted, each week counted from the one before. It also checks that the pilot without its small classes is the same pilot, and that two exports agree on every week in both. Fifteen mutations of the calculation each turn it or another named test red; the list is in `docs/handoffs/lanes/pilot-report.md`.
+- **The stated limit.** Within one export, a teacher can sometimes work out another class's total exactly (the pilot's figure less their own class, where the rounding windows meet). That is a figure about ten or more students, not about a child, and it is accepted.
+
+## 15. The fourth audit (2026-12-12): leavers, hidden weeks, the rolling record
+
+The printing rule held, and all 16 of the audit's mutations were caught. Three faults and two points remained; the lead decided:
+
+- **Pilot leavers (F1).** A pilot leaver is a student on no roster of the pilot. A student who moves to a class that does not print, or whose class stops printing, is not a leaver: they are among the students in small classes not included.
+- **A week that does not print says "not shown" (F2).** Not "fewer than 5", which was false (a class running 10, 9, 15, 15 printed 10 and then "fewer than 5" three times). The same word marks the sums and leavers of a class with no printed week.
+- **A class-week that does not print stores no count (F4, the lead's decision; the lead tells the owner).** It stores `{ prints: false }` and nothing else. Before, a stored week kept exact counts for a class that never printed: for a class of 1, that was one student's week, and it outlived their deletion. Weeks not shown are counted from the flag. Completion with nothing due in a printed week is "not shown" if a week was not shown (whether anything was due in it is not stored), and nothing if every week printed. A test holds a class of 1 and checks that its stored weeks do not differ with that student's activity.
+- **A deletion is never undone by the weekly write (F3).** The week is read before its write. A student forgotten in between is not in the rolling record the write reads, so they are new there; the write reads each new member's roster row again, inside its transaction, and leaves out one that is gone or marked for deletion. (A mark written after that read does not make the transaction retry; see section 16 for why the deletion's order is what keeps the id out.) `forgetStudent` now runs over every pilot of the district, including pilots a newer record replaced.
+- **Who sees what stays as designed (F5).** A teacher gets only their own class's version; the class-by-class export and the whole pilot stay with the district's administrators. `reportFor` cuts a report to what a caller may have, and a test pins it: a teacher's copy holds only their classes, without the key into the no-names versions; any role but teacher and district administrator is refused. Widening who sees what is the owner's call.
+
+## 16. The fifth audit (2026-12-12): one word, leavers, the stored small-class count, the order of deletion, who asks
+
+- **"Not shown" is the one word for a figure not printed (F2).** Shares too: in a printed week every share has 10 or more students behind it, so "too few to show" could only ever mark a week not shown. A count of students under 10 still prints "fewer than 10" (D9).
+- **A pilot leaver is a student ever in the pilot's figures who is now on no roster of it (F1, the lead's decision).** Before, a student who moved into a small class and then left the district was never counted. The rolling record now also carries `everIncluded`: the students on a roster now who have been in a printed class since they last came onto a roster of the pilot. Such a student is counted once, the week they leave every roster. A student only ever in small classes was never in the pilot's figures and is not a pilot leaver. Forgetting a student removes their id from this list too.
+- **The students in small classes not included are stored as they print (F4, rest).** A stored pilot week kept their exact number: one small class was its exact size every week, kept after a deletion. It is now stored through the same rule that prints it: "fewer than 10" under 10, otherwise rounded to the nearest 5.
+- **The order of a deletion (F3, corrected).** The week's writer reads each new member's roster row inside its transaction. A deletion mark written before that read keeps the student out. A mark written after it does not: the mark's write waits for the week's commit, and the week writes the id back. What then removes the id is `forgetStudent`, run after the mark. So the rule, for when the deletion hook is wired: **`permanentlyDeleteStudent` calls `forgetStudent` after it writes its mark, never before.** When the hook is wired, a test must fail if the order is reversed, and the batch deletion test must notice a missing `forgetStudent` as the single-student test does. (The batch test already takes its allowed leftovers from the suite's lists, so it turns red once the pilot members pin comes off.) The store's own suite holds the race with the re-read moved outside the transaction (race5b), a pilot whose record is gone but whose rolling record is kept (S7), and a roster row that names another district (S8).
+- **The safe report is the default (F5).** Nothing called `reportFor`, and `gatherPilotReport` gave the whole report and every class's by-name version by default. Now it gives the whole-pilot version alone unless the caller passes an `audience` the server decided. A teacher's version is read only for the classes named (none by default). A role must be exactly `teacher` or `districtAdministrator`; anything else (" teacher", "TEACHER", "toString") is refused. The records the report is made from are read by an internal reader that is never handed to a caller.
+- **What the callable must do, when built.** Take the role from the caller's verified token, never from the request. For `teacher` (`requireTeacher`), take `ownClassIds` from the class records: the pilot's classes whose `teacherOfRecord` is the token's verified email, as `requireClassTeacher` checks one class. Never take class ids from the request. There is no server role named `districtAdministrator` today. The check that stands for it is `requireRootAdmin` (`rolePolicy.authorizeRootAdmin`): the one root administrator account.
+- **For the owner, one line:** for the pilot, let `districtAdministrator` mean the root administrator alone, as today's admin tools do; giving a district's own staff the class-by-class and by-name versions needs a district administrator role, and who sees student data is your call.
+
+## 17. The sixth audit (2026-12-13): clean, and six small things before the functions
+
+The sixth pass found no fault in the fifth's fixes. Before the server functions are built:
+
+- **The race the audit used is in the store's own suite (race5, DURING, a new member).** race5b marks the student before the week's transaction starts, so a roster re-read moved outside the transaction still saw the mark. The new test starts the deletion right after the writer reads the new member's roster row. Read inside the transaction, the mark waits for the commit and `forgetStudent` then removes the id. Read outside, the week writes the forgotten id back, and the test is red.
+- **An id held only in `everIncluded` is forgotten (SE2).** It was already removed; now a test holds it.
+- **A teacher never gets a class the request names (GA2).** Naming another class of the pilot changes neither the report nor what is read.
+- **The role is read once, from the audience's own value.** A getter could answer the check one way and the use another; a role inherited from a prototype passed the check. Neither is a role now, and a teacher's class ids are read the same way.
+- **A stored week's schema is 4.** What a stored week means changed in the fifth audit (leavers, the small-class count).
+- **The report's notes** are printed with every version. The first: "A student whose record was deleted between two weeks is not counted as having left." The deletion forgets them before the next week is counted, so that week cannot tell them from a student never there. The lead tells the owner.
+
+## 18. The functions, wired (2026-12-13, the lead's order once the sixth audit was clean)
+
+One change, with nothing else in it, so it can be released alone. Three callables in `functions/pilotReportFunctions.js`, through the district request wrapper like every callable, and the deletion hook:
+
+- **`createPilot({ pilotId, record, dryRun? })`**: writes a pilot's record, once (`writePilotRecord`). **`storePilotWeeks({ pilotId, dryRun? })`**: counts and stores each ended week not stored yet, oldest first, and stops at the first it cannot store. Both are the root administrator's alone (`requireRootAdmin`; listed in `ADMIN_ONLY_OPERATIONS`). They write only under `districts/{district}/pilots`.
+- **`getPilotReport({ pilotId, teacherClassIds? })`**: the root administrator gets the class-by-class and whole-pilot versions (the `districtAdministrator` audience), with the by-name version only of the classes they name. Any other teacher gets only the classes whose class record names their verified email as teacher of record; whatever the request names is ignored. A student, or anyone signed out, is refused. Who else may have the class-by-class version is the owner's call.
+- **The order of checks**, as `setFamilyMessagingMode`: a signed-in teacher (the token's role); then the district's `pilotReport` switch, **off for every district as shipped**, which refuses before anything is read or written (`tests/platform/districtFeatureGate.test.mjs`, and the emulator suite); then the root administrator where it applies; then the district, from the token through the wrapper, never from the request. A pilot of another district cannot be named.
+- **The deletion hook.** A new stage, `pilotMembers`, runs right after the stage `mark` in `permanentlyDeleteStudent` and in the batch (both through `beginPermanentDeletion`). It calls `forgetStudent` in **every district that has pilots** (section 19). It runs whether or not the switch is on: a pilot stored while it was on still holds the id. `tests/integration/studentDeletion` fails if the call is missing (every deletion test, the batch tests included, since the `districts/pilots/members` pin is off `LEFTOVERS`) or moved before the mark (an order test, alone and in the batch). The dry run now names a collection two levels down by its whole path (`districts/pilots/members`).
+- **Rules**: no change. `districts/{id}/pilots` has no rule, so a browser is refused every read and write (`tests/rules/pilotRecordRules.test.mjs`).
+- **The manifest** is the spine's and exactly these three. Nothing in the first load; no screen.
+
+
+## 19. The audit's pass on the wired functions (2026-12-13)
+
+Takeable, nothing changed for today's district; one fault and eight test gaps, each fixed in its own commit, the test red first and a mutation of the code turning it red again.
+
+- **The deletion forgets the student in every district's pilots (F1).** It asked the request's district and the roster row's. With `requestDistrictFromAccount` off, the request's is always the default district, and a roster row may be unstamped or name another district, so a pilot elsewhere kept the id (the audit's case Z4). It now lists every district, then each one's pilots: one more list call today. A failure stops the deletion; running it again finishes (D6).
+- **Tests the audit asked for:** a teacher of record matched whatever its case and spaces (G5); administrator claims without the root administrator's verified email give a teacher's report and no writes (G8); a district in the request is ignored (G9); a `storePilotWeeks` dry run writes nothing (G10); `storePilotWeeks` stops at a refused week (G11); only weeks that have ended are stored, for a pilot running now (G13); the deletion forgets in a district that is neither the row's nor the request's (D1, in the F1 test).
+- **A pilot's `classIds`** must be a list of class ids, at most 200. A real pilot has a handful; the cap only stops a record whose reads would run past a callable's time.
+- **The lead's decision:** a teacher who teaches no class of the pilot is refused exactly as for a pilot that does not exist (`not-found`, the same words). They learn neither that it exists nor its weeks.
+- **For the owner, not changed, one line each:**
+  - (i) A sign-in whose token carries no `email_verified` flag counts as verified, as `callerEmail` does everywhere. Should a missing flag count as unverified for this report?
+  - (ii) A class handed to another teacher mid-pilot gives the new teacher every stored week of it, with students' names, including weeks the earlier teacher taught. Should a new teacher see only the weeks since the change?
+- **The audit's follow-up (2026-12-13).** G9 now covers the teacher path too: a pilot of the same id in this district, without the teacher's class, makes a teacher's class lookup in the request's district give a report where the real code says no such pilot.
+- **Accepted by the lead, not fixed now: the refusal's timing.** For a teacher of no class of the pilot, the "no such pilot" refusal has the same code and words as for a pilot that does not exist, but not the same time. A missing pilot costs one read. An existing one costs that read plus one read of each of its classes. So a teacher could tell, by timing, that a pilot id exists in their own district, and nothing more: not its classes, weeks or figures. Closing it means finding the teacher's classes by teacher of record first, which needs `teacherOfRecord` stored trimmed and lower-case; today it is not always.
+
+## 20. The test-cycle options on hold (2026-12-13, the lead's order)
+
+Slices 4a and 4b (section 3's options, decision 17) were built on this lane: `gradebook: "none"`, an answers hold of `"teacher"`, and a third option, `followUp: "none"`, with `effectiveTeacherControls` in the shared stage machine. That third option was not what this page says: section 3 has the check's preset set the existing corrections and retest fields, with no new field and no new stage logic.
+
+None of the three is read by `createPilot`, `storePilotWeeks`, `getPilotReport` or the deletion hook. The report leaves test cycles out of completion (`isCountedAssignment`), and growth from the start and end checks is not built. So they are a separate feature, "a pilot's test-cycle settings", and the lead takes them off this lane:
+
+- `testCyclePolicy.mjs`, `testCycleStages.mjs`, `testCycleFunctions.js`, `testCycleAnswersHold.js`, `classroomFunctions.js`, `gradeTransferProjection.js` and `vite.config.js` are back to the spine's bytes. The two option tests are removed. The code as it was is in commits 37eb37f26 and 266240a8e.
+- They come back as their own change: designed with one source of truth for the browser and the server, with their own ledger boxes, and shown to the owner as a named feature before they are built.
+- A browser-only build constant that folded them out of the first load was tried and reverted (6b3fa209e, reverted by 74f1f5a29): it made the shared stage machine behave differently in the browser than on the server.
+
 ## Decisions
 
-| # | Decision | Recommendation | Whose |
+| # | Decision | Recommendation | Whose, and the outcome |
 | --- | --- | --- | --- |
-| 1 | Is the report product for every district, pilot-only, or paid? | Every district; switch `pilotReport`, off by default | **The owner's alone** |
-| 2 | Definition of a weekly active student | At least one answered question recorded by the server that week, over students enrolled that week | the owner (it is the promise made to districts) |
-| 3 | Joiners and leavers until memberships carry dates | Count from the later of week 1 and the first answer; leavers drop out, and the page says so | the lead |
-| 4 | Growth number | The start and end check (two test cycle assignments, one blueprint); the mastery history only as a line about practice | the owner (what is claimed to districts) |
-| 5 | Wording under the growth number, and what is never said | As in section 3: no causal claim, no comparison group, no predicted STAAR score or performance level | **The owner** |
-| 6 | Print "Masters / Meets / Approaches" labels in the pilot report? | No | the owner |
-| 7 | Mark STAAR-layout work in student records? | No, in version 1; tell it apart by the assignment if asked | the lead |
-| 8 | A sign-in log | Do not add one; usage is measured from answers | the owner (a new record about children) |
-| 9 | Running grading counters | Do not add them; count from existing records | the lead |
-| 10 | The pilot record (dates, classes, targets, survey numbers) in `districts/{id}/pilots/{pilot}` | Yes; writing it in production is a go-ahead of its own | **The owner** (a production write) |
-| 11 | The teacher survey | Outside MathMaster; its two numbers typed into the pilot record | the owner |
-| 12 | Small numbers hidden (counts under 5, shares over fewer than 10) | Yes, in the class and pilot versions | the owner (privacy) |
-| 13 | Computed on demand or kept weekly | On demand; the printed page is the frozen copy | the lead |
-| 14 | The college-readiness and TEKS view faults | Separate faults, fixed before the pilots | the lead |
-| 15 | The demonstration | The teacher workflow harness with made-up data (option A); a made-up district in production only as the planned rehearsal | the owner |
-| 16 | Does a student see their start check score before the end check? | No: nothing until both are done, then both side by side; the teacher sees the start results at once | the owner (what students experience) |
-| 17 | The two test cycle options (`gradebook: "none"`, an answers hold of `"teacher"` with corrections and retest off), allowed only with the pilot switch | Yes, built as slices 4a and 4b before the first start check | the lead |
+| 1 | Is the report product for every district, pilot-only, or paid? | Every district; switch `pilotReport`, off by default | **The owner's alone** — **decided by the owner, 2026-12-11: as recommended** |
+| 2 | Definition of a weekly active student | At least one answered question recorded by the server that week, over students enrolled that week | the owner (it is the promise made to districts) — **decided by the owner, 2026-12-11: as recommended** |
+| 3 | Joiners and leavers until memberships carry dates | Count from the later of week 1 and the first answer; leavers drop out, and the page says so | the lead — decided by the owner, 2026-12-11: as recommended; **changed by the owner, 2026-12-12: students count from their account-creation week** (the later of week 1 and the week their record was created; no date, week 1). The first-answer rule is removed |
+| 4 | Growth number | The start and end check (two test cycle assignments, one blueprint); the mastery history only as a line about practice | the owner (what is claimed to districts) — **decided by the owner, 2026-12-11: as recommended** |
+| 5 | Wording under the growth number, and what is never said | As in section 3: no causal claim, no comparison group, no predicted STAAR score or performance level | **The owner** — **decided by the owner, 2026-12-11: as recommended** |
+| 6 | Print "Masters / Meets / Approaches" labels in the pilot report? | No | the owner — **decided by the owner, 2026-12-11: as recommended** |
+| 7 | Mark STAAR-layout work in student records? | No, in version 1; tell it apart by the assignment if asked | the lead — **decided by the owner, 2026-12-11: as recommended** |
+| 8 | A sign-in log | Do not add one; usage is measured from answers | the owner (a new record about children) — **decided by the owner, 2026-12-11: as recommended** |
+| 9 | Running grading counters | Do not add them; count from existing records | the lead — **decided by the owner, 2026-12-11: as recommended** |
+| 10 | The pilot record (dates, classes, targets, survey numbers) in `districts/{id}/pilots/{pilot}` | Yes; writing it in production is a go-ahead of its own | **The owner** (a production write) — **decided by the owner, 2026-12-11: as recommended** |
+| 11 | The teacher survey | Outside MathMaster; its two numbers typed into the pilot record | the owner — **decided by the owner, 2026-12-11: as recommended** |
+| 12 | Small numbers hidden (counts under 5, shares over fewer than 10) | Yes, in the class and pilot versions | the owner (privacy) — **decided by the owner, 2026-12-11: as recommended** |
+| 13 | Computed on demand or kept weekly | On demand; the printed page is the frozen copy | the lead — **decided by the owner, 2026-12-11: as recommended** |
+| 14 | The college-readiness and TEKS view faults | Separate faults, fixed before the pilots | the lead — **decided by the owner, 2026-12-11: as recommended** |
+| 15 | The demonstration | The teacher workflow harness with made-up data (option A); a made-up district in production only as the planned rehearsal | the owner — **decided by the owner, 2026-12-11: as recommended** |
+| 16 | Does a student see their start check score before the end check? | No: nothing until both are done, then both side by side; the teacher sees the start results at once | the owner (what students experience) — **decided by the owner, 2026-12-11: as recommended** |
+| 17 | The two test cycle options (`gradebook: "none"`, an answers hold of `"teacher"` with corrections and retest off), allowed only with the pilot switch | Yes, built as slices 4a and 4b before the first start check | the lead — **decided by the owner, 2026-12-11: as recommended** |

@@ -9,6 +9,7 @@
 // Run with:  node scripts/audits.mjs
 // Exits non-zero if any audit fails, so it can gate a deploy.
 
+import './lib/operatorLoadGuard.mjs';
 import { ALL_TEXAS_MATH_STANDARDS } from '../src/texasStandards.js';
 import { runCcmrCoverageAudit } from '../src/platform/ccmr/ccmrCoverageAudit.js';
 import { ASSESSMENT_FRAMEWORKS, FRAMEWORK_LABELS, FRAMEWORK_SCOPE_EXCLUSIONS } from '../src/platform/ccmr/assessmentCrosswalk.js';

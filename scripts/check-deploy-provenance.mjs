@@ -7,6 +7,7 @@
 //
 // Called by scripts/deploy-hosting-resilient.sh before it builds. See
 // scripts/lib/deployProvenance.mjs for why.
+import './lib/operatorLoadGuard.mjs';
 import { spawnSync } from 'node:child_process';
 import { fetchCiGate, repoFromRemote } from './lib/ciGateStatus.mjs';
 import {

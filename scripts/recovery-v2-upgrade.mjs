@@ -29,6 +29,7 @@
  * PRIVACY. Counts only: no student id or name is read into the report.
  * Reports go to recovery-reports/ (gitignored).
  */
+import './lib/operatorLoadGuard.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -184,6 +185,9 @@ export const runRecoveryV2Upgrade = async ({
   confirm = null,
   now = () => new Date().toISOString(),
   log = () => {},
+  // Firestore's FieldValue, for the audit event's server timestamp: firebase-admin's, unless a caller with its own
+  // database hands one in (a test, with a stand-in database, has no Admin SDK to take it from).
+  fieldValue = null,
 } = {}) => {
   const startedAt = now();
   const copies = [];
@@ -220,7 +224,7 @@ export const runRecoveryV2Upgrade = async ({
   if (confirm && !(await confirm({ approved: approved.length, mismatched: mismatched.length }))) {
     return { ...result, aborted: true };
   }
-  const { FieldValue } = functionsRequire('firebase-admin/firestore');
+  const FieldValue = fieldValue ?? functionsRequire('firebase-admin/firestore').FieldValue;
   const execution = { applied: [], alreadyCurrent: [], refused: mismatched.map((copy) => ({ assignmentId: copy.assignmentId, reason: 'plan-hash-differs-from-approval' })) };
   for (const copy of approved) {
     const ref = db.collection('assignments').doc(copy.assignmentId);

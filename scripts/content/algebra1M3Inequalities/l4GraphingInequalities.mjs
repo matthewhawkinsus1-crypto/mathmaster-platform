@@ -22,6 +22,7 @@
  * Warm-Up, Practice and Exit Ticket, parameters, boundaries from two points,
  * and two audited Digital SAT items from MathMaster's CCMR bank in Practice.
  */
+import '../../lib/operatorLoadGuard.mjs';
 import { auditedCcmrQuestion, backUp, choice, guidedNotes, inequality, number, review, teks } from '../lib/lessonKit.mjs';
 import {
   A2H, A3D, SLIP, computedChoice, graphSlips, inequalityBuild, inequalityFigure, keyedGraphs, otherInterceptSign, otherSymbols, restyled, slip,

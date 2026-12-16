@@ -11,6 +11,7 @@
 // (scripts/lib/liveSiteStartup.mjs decides). Exit 0 started, 1 did not,
 // 2 could not check here (no Playwright). Writes nothing and signs in to
 // nothing. scripts/release-firebase.mjs runs it after every Hosting deploy.
+import './lib/operatorLoadGuard.mjs';
 import { liveSiteStartupVerdict } from './lib/liveSiteStartup.mjs';
 
 const option = (name, fallback = null) => {

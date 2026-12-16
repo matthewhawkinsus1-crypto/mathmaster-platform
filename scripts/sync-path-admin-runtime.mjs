@@ -11,6 +11,7 @@
 // path-admin code resolves straight to `functions/` because `vendor/` is not
 // there. What is tested and what is deployed are the same bytes.
 
+import './lib/operatorLoadGuard.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

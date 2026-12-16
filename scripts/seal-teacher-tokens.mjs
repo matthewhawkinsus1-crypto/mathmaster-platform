@@ -12,10 +12,13 @@
  * in this tool: it never writes a plain token back. So --execute is REFUSED,
  * before anything is opened, while SEAL_TEACHER_TOKENS is false in this
  * checkout (operator tools safety audit, finding 9). And against a live
- * project, the live build (https://<project>.web.app/mathmaster-build.json)
- * must name exactly this checkout's commit, or --execute is refused before
- * anything opens: a checkout with the switch on that was never deployed is
- * not a deployment that can unseal (the audit's R9).
+ * project, --execute is refused before anything opens unless this checkout
+ * has nothing uncommitted (git status, no assume-unchanged or skip-worktree
+ * marks, and its files make HEAD's tree) AND the deployed functions' own platformBuildInfo
+ * names exactly this commit, deployed from a clean tree: a switch that is on
+ * only in a working tree, or in a commit whose functions were never deployed
+ * (a Hosting-only deploy included), is not a deployment that can unseal (the
+ * audit's R9; scripts/lib/deploymentVouches.mjs).
  *
  *   node scripts/seal-teacher-tokens.mjs --project <project-id> --key-id <id>
  *       # DRY RUN: reads teacherIntegrations (googleTokens only) and counts
@@ -35,13 +38,14 @@
  * Against the emulators only, SEAL_TEACHER_TOKENS_EMULATOR=on stands the
  * switch in as on, for a demo- project with the Firestore emulator set.
  */
+import './lib/operatorLoadGuard.mjs';
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { decideBackend, keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
-import { deploymentVouches } from './lib/deploymentVouches.mjs';
-import { resealTeacherTokens } from './lib/teacherTokenReseal.mjs';
+import { deploymentVouches, readCheckout } from './lib/deploymentVouches.mjs';
+import { resealTeacherTokens, sealSwitchFromText } from './lib/teacherTokenReseal.mjs';
 
 const SEAL_RECEIPT_FILE = 'seal-receipt.json';
 const EMULATOR_SEAL_VARIABLE = 'SEAL_TEACHER_TOKENS_EMULATOR';
@@ -83,9 +87,15 @@ if (problems.length) {
   process.exit(2);
 }
 
-/** The switch, as this checkout's code has it; stood in as on only against the emulator with a demo- project. */
+/**
+ * The switch, as this checkout's code has it, READ FROM THE TEXT of functions/lib/classroom.js (as
+ * scripts/switch-ledger.mjs reads switches): loading classroom.js would load googleapis, a client that opens a
+ * project by itself, into an operator tool. Exactly one line `const SEAL_TEACHER_TOKENS = true;` or `= false;`, or
+ * the switch cannot be read and counts as off. Stood in as on only against the emulator with a demo- project.
+ */
 const sealSwitch = () => {
-  const { SEAL_TEACHER_TOKENS } = createRequire(new URL('../functions/index.js', import.meta.url))('./lib/classroom.js');
+  const SEAL_TEACHER_TOKENS = sealSwitchFromText(fs.readFileSync(new URL('../functions/lib/classroom.js', import.meta.url), 'utf8'));
+  if (SEAL_TEACHER_TOKENS === null) return { on: false, problem: 'The sealing switch cannot be read: functions/lib/classroom.js must have exactly one line "const SEAL_TEACHER_TOKENS = true;" or "= false;".' };
   const asked = process.env[EMULATOR_SEAL_VARIABLE];
   if (asked === undefined || asked === '') return { on: SEAL_TEACHER_TOKENS === true, problem: null };
   const decision = decideBackend({ project, services: ['firestore'] });
@@ -105,7 +115,8 @@ if (execute) {
 // R9: against a live project, the DEPLOYMENT must vouch that it is this checkout (whose switch was just read):
 // a checkout with the switch on that was never deployed would seal what the deployed functions cannot unseal.
 if (execute && decideBackend({ project, services: ['firestore'] }).backend === 'live') {
-  const vouched = await deploymentVouches({ project, headSha: toolVersion('seal-teacher-tokens').gitSha });
+  // Read from THIS tool's checkout (whose switch was read), wherever it is run from.
+  const vouched = await deploymentVouches({ project, ...readCheckout(fileURLToPath(new URL('..', import.meta.url))) });
   if (!vouched.vouches) {
     console.error('REFUSED. Nothing was read or written.');
     console.error(`  - ${vouched.problem}`);

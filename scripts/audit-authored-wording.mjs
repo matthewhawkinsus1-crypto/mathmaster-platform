@@ -15,6 +15,7 @@
  * Read-only: it reads the files and writes nothing unless --json is given.
  * The classes and what each means are in scripts/lib/authoredWordingAudit.mjs.
  */
+import './lib/operatorLoadGuard.mjs';
 import { writeFileSync } from 'node:fs';
 
 import { AUTHORED_CONTENT_SOURCES, auditContent } from './lib/authoredWordingAudit.mjs';

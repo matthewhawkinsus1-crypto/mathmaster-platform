@@ -1,0 +1,230 @@
+// SCRATCH (uncommitted): tasks C and D against the Firestore emulator (demo- project, private ports 18321/19471/14621/14721).
+// firebase emulators:exec --only firestore --project demo-pilot3 --config tests/scratch-pilot3/firebase.json \
+//   "node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/scratch-pilot3/store.scratch.test.mjs"
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
+import { doc, setDoc } from 'firebase/firestore';
+import { buildPilotReport, buildWeekSnapshot, pilotWeeks, weekRange } from '../../functions/shared/pilotReport.mjs';
+import { standInDistrictFeaturesForTest } from '../../functions/shared/districtFeatureGate.mjs';
+import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const PROJECT = process.env.GCLOUD_PROJECT;
+assert.ok(process.env.FIRESTORE_EMULATOR_HOST && /^demo-/.test(PROJECT || ''), 'emulator only');
+assert.equal(process.env.FIRESTORE_EMULATOR_HOST.split(':').pop(), '18321');
+const fr = createRequire(path.join(repoRoot, 'functions/index.js'));
+const { initializeApp } = fr('firebase-admin/app');
+const { getFirestore } = fr('firebase-admin/firestore');
+const db = getFirestore(initializeApp({ projectId: PROJECT }));
+const store = fr('./lib/pilotSnapshotStore.js');
+const { gatherPilotReport } = fr('./lib/pilotReportGatherer.js');
+
+const D = 'tx-desoto';
+const P = 'spring-2027';
+const WEEKS = pilotWeeks({ firstWeek: '2027-01-11', lastWeek: '2027-02-08' });
+const show = (label, value) => console.log(label, typeof value === 'string' ? value : JSON.stringify(value));
+async function clear() {
+  const r = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
+  assert.ok(r.ok);
+}
+const ids = (n, prefix = 'kid') => Array.from({ length: n }, (_, i) => `${prefix}-${String(i).padStart(2, '0')}`);
+const input = (list, activeOf = () => []) => ({
+  classes: [{ classId: 'c' }],
+  memberships: list.map((studentId) => ({ studentId, classId: 'c' })),
+  students: Object.fromEntries(list.map((id) => [id, { recordCreatedWeek: null, activeWeeks: activeOf(id) }])),
+});
+const rows = async (list) => { const b = db.batch(); list.forEach((id) => b.set(db.doc(`grades/${id}`), { studentId: id, classId: 'c' })); await b.commit(); };
+const keysOf = async () => ((await db.doc(store.keysPath(D, P)).get()).data() || {});
+const allWeeks = async () => (await db.collection(`districts/${D}/pilots/${P}/weeks`).get()).docs.map((d) => [d.id, d.data()]);
+const numbersIn = (weeks) => weeks.flatMap(([, w]) => Object.values(w.classes).flatMap((e) => [...e.members, ...e.active]));
+const dumpPilot = async () => {
+  // every document under the pilot: the record (if any), its weeks and its keys collection, by explicit path
+  const docs = [];
+  const pilotDoc = await db.doc(`districts/${D}/pilots/${P}`).get();
+  if (pilotDoc.exists) docs.push([pilotDoc.ref.path, pilotDoc.data()]);
+  for (const coll of await db.doc(`districts/${D}/pilots/${P}`).listCollections()) for (const d of (await coll.get()).docs) docs.push([d.ref.path, d.data()]);
+  return docs;
+};
+
+test('C1 forget: what is left in keys and weeks; no id, no number; counts kept; figures as before', async () => {
+  await clear();
+  const restore = standInDistrictFeaturesForTest({ pilotReport: true });
+  try {
+    const list = ids(12);
+    // kid-03 active in weeks 1 and 3 only; everyone else active every week
+    const activeOf = (id) => (id === 'kid-03' ? [WEEKS[0], WEEKS[2]] : WEEKS);
+    await rows(list);
+    const snaps = Object.fromEntries(WEEKS.slice(0, 3).map((week) => [week, buildWeekSnapshot({ week, ...input(list, activeOf) })]));
+    for (const week of WEEKS.slice(0, 3)) await store.writeWeekSnapshot({ db, district: D, pilotId: P, snapshot: snaps[week], execute: true });
+    const number = (await keysOf()).keys['kid-03'];
+    const before = buildPilotReport({ pilot: { weeks: WEEKS.slice(0, 3) }, classes: [{ classId: 'c', course: 'Algebra I', teachers: [] }], ...input(list, activeOf), weekSnapshots: await store.readWeekSnapshots({ db, district: D, pilotId: P, weeks: WEEKS }) });
+    // the deletion: row removed, then forget
+    await db.doc('grades/kid-03').delete();
+    show('C1 forget result:', await store.forgetStudent({ db, district: D, pilotId: P, studentId: 'kid-03', execute: true }));
+    const dump = await dumpPilot();
+    const raw = JSON.stringify(dump);
+    show('C1 id kid-03 anywhere under districts/tx-desoto:', raw.includes('kid-03'));
+    show('C1 its number anywhere (as a list element / key value):', numbersIn(await allWeeks()).includes(number) || Object.values((await keysOf()).keys).includes(number));
+    show('C1 its number as text anywhere in the pilot docs:', raw.includes(String(number)));
+    dump.forEach(([p, d]) => show(`C1 doc ${p} fields:`, Object.keys(d)));
+    for (const [week, w] of await allWeeks()) {
+      const e = w.classes.c;
+      show(`C1 ${week} class c: enrolledCount ${e.enrolledCount} members ${e.members.length} | activeCount ${e.activeCount} active ${e.active.length} | delta (enrolled, active) =`, [e.enrolledCount - e.members.length, e.activeCount - e.active.length]);
+    }
+    const remaining = list.filter((id) => id !== 'kid-03');
+    const after = buildPilotReport({ pilot: { weeks: WEEKS.slice(0, 3) }, classes: [{ classId: 'c', course: 'Algebra I', teachers: [] }], ...input(remaining, activeOf), weekSnapshots: await store.readWeekSnapshots({ db, district: D, pilotId: P, weeks: WEEKS }) });
+    const weekly = (v) => ({ e: v.enrolledByWeek, s: v.activeShareByWeek, at: v.weeksAtOrAboveTarget, ns: v.weeksNotShown });
+    show('C1 class weekly figures before:', weekly(before.class['class-1']));
+    show('C1 class weekly figures after :', weekly(after.class['class-1']));
+    show('C1 pilot weekly figures equal before/after:', JSON.stringify(weekly(before.pilot)) === JSON.stringify(weekly(after.pilot)));
+  } finally { restore(); }
+});
+
+test('C2 forget racing a week write, 25 rounds each order of start (row deleted first, as a deletion would)', async () => {
+  const restore = standInDistrictFeaturesForTest({ pilotReport: true });
+  const tally = { rounds: 0, keyLost: 0, numberReused: 0, idBack: 0, numberInWeeks: 0, weekRefused: 0, errors: [] };
+  try {
+    for (let round = 0; round < 50; round += 1) {
+      await clear();
+      const list = ids(10);
+      await rows([...list, 'new-q']);
+      await store.writeWeekSnapshot({ db, district: D, pilotId: P, snapshot: buildWeekSnapshot({ week: WEEKS[0], ...input(list, () => [WEEKS[0]]) }), execute: true });
+      const number = (await keysOf()).keys['kid-03'];
+      // week 2 built from a roster read before the deletion: it holds kid-03 and a newcomer new-q
+      const stale = buildWeekSnapshot({ week: WEEKS[1], ...input([...list, 'new-q'], () => [WEEKS[1]]) });
+      await db.doc('grades/kid-03').delete();
+      const forget = () => store.forgetStudent({ db, district: D, pilotId: P, studentId: 'kid-03', execute: true });
+      const write = () => store.writeWeekSnapshot({ db, district: D, pilotId: P, snapshot: stale, execute: true });
+      const rs = await Promise.allSettled(round % 2 ? [forget(), write()] : [write(), forget()].reverse());
+      rs.filter((r) => r.status === 'rejected').forEach((r) => tally.errors.push(String(r.reason?.message || r.reason).slice(0, 80)));
+      const keys = (await keysOf()).keys;
+      const weeks = await allWeeks();
+      tally.rounds += 1;
+      if (!Object.hasOwn(keys, 'new-q') && weeks.length === 2) tally.keyLost += 1;
+      if (new Set(Object.values(keys)).size !== Object.values(keys).length || Object.values(keys).includes(number)) tally.numberReused += 1;
+      if (Object.hasOwn(keys, 'kid-03')) tally.idBack += 1;
+      if (numbersIn(weeks).includes(number)) tally.numberInWeeks += 1;
+      if (weeks.length !== 2) tally.weekRefused += 1;
+      // every number in a week maps back to an id, except none (forgotten numbers are gone)
+      const known = new Set(Object.values(keys));
+      if (numbersIn(weeks).some((n) => !known.has(n))) tally.errors.push(`round ${round}: a week holds a number with no id`);
+    }
+    show('C2 tally:', tally);
+  } finally { restore(); }
+});
+
+test('C3 forced interleaving: a week write fired from inside forget\'s transaction after it read the map', async () => {
+  const restore = standInDistrictFeaturesForTest({ pilotReport: true });
+  try {
+    const out = [];
+    for (const rowState of ['deleted', 'present']) {
+      await clear();
+      const list = ids(10);
+      await rows([...list, 'new-q']);
+      await store.writeWeekSnapshot({ db, district: D, pilotId: P, snapshot: buildWeekSnapshot({ week: WEEKS[0], ...input(list) }), execute: true });
+      const number = (await keysOf()).keys['kid-03'];
+      if (rowState === 'deleted') await db.doc('grades/kid-03').delete();
+      const stale = buildWeekSnapshot({ week: WEEKS[1], ...input([...list, 'new-q']) });
+      let pending = null;
+      let attempts = 0;
+      const racing = new Proxy(db, {
+        get(target, prop) {
+          if (prop !== 'runTransaction') return typeof target[prop] === 'function' ? target[prop].bind(target) : target[prop];
+          return (fn, opts) => target.runTransaction(async (tx) => {
+            attempts += 1;
+            const wrapped = new Proxy(tx, { get(t, p) {
+              if (p !== 'get') return typeof t[p] === 'function' ? t[p].bind(t) : t[p];
+              return async (ref) => {
+                const res = await t.get(ref);
+                if (!pending && ref.path === store.keysPath(D, P)) {
+                  pending = store.writeWeekSnapshot({ db, district: D, pilotId: P, snapshot: stale, execute: true }).then(() => 'written', (e) => `refused: ${e.message.slice(0, 60)}`);
+                  await new Promise((r) => setTimeout(r, 300));
+                }
+                return res;
+              };
+            } });
+            return fn(wrapped);
+          }, opts);
+        },
+      });
+      const forgot = await store.forgetStudent({ db: racing, district: D, pilotId: P, studentId: 'kid-03', execute: true }).catch((e) => `error: ${e.message}`);
+      const weekResult = await pending;
+      const keys = (await keysOf()).keys;
+      const weeks = await allWeeks();
+      out.push({ rowState, forgot, forgetAttempts: attempts, weekWrite: weekResult, idInKeys: Object.hasOwn(keys, 'kid-03'), newQ: Object.hasOwn(keys, 'new-q'), oldNumberInWeeks: numbersIn(weeks).includes(number), week2Members: weeks.find(([w]) => w === WEEKS[1])?.[1].classes.c.members.length, numbersUnique: new Set(Object.values(keys)).size === Object.values(keys).length });
+    }
+    show('C3:', out);
+  } finally { restore(); }
+});
+
+test('C4 a week built before the deletion and written AFTER forget: row deleted / marked / still present', async () => {
+  const restore = standInDistrictFeaturesForTest({ pilotReport: true });
+  try {
+    const out = [];
+    for (const rowState of ['deleted', 'marked', 'present']) {
+      await clear();
+      const list = ids(10);
+      await rows(list);
+      await store.writeWeekSnapshot({ db, district: D, pilotId: P, snapshot: buildWeekSnapshot({ week: WEEKS[0], ...input(list) }), execute: true });
+      const stale = buildWeekSnapshot({ week: WEEKS[1], ...input(list) });
+      if (rowState === 'deleted') await db.doc('grades/kid-03').delete();
+      if (rowState === 'marked') await db.doc('grades/kid-03').set({ permanentDeletionStartedAt: new Date() }, { merge: true });
+      const f = await store.forgetStudent({ db, district: D, pilotId: P, studentId: 'kid-03', execute: true });
+      await store.writeWeekSnapshot({ db, district: D, pilotId: P, snapshot: stale, execute: true });
+      const keys = (await keysOf()).keys;
+      out.push({ rowState, forget: f, idBackInKeys: Object.hasOwn(keys, 'kid-03'), week2: (await db.doc(store.weekPath(D, P, WEEKS[1])).get()).data().classes.c.enrolledCount });
+    }
+    show('C4:', out);
+  } finally { restore(); }
+});
+
+// ---- D: district trust (R3, R9) on the new gatherer
+const inWeek = (w) => weekRange(w).startMs + 2 * 86400000 + 15 * 3600000;
+const NOW = Date.parse('2027-02-16T18:00:00Z');
+const cls = (id, district) => [db.collection('classes').doc(id), { classId: id, course: 'Algebra I', name: `Class ${id}`, teacherOfRecord: `t.${id}@example.org`, ...(district ? { district } : {}) }];
+const kid = (id, classId, district) => {
+  const ref = db.collection('grades').doc(id);
+  return [[ref, { studentId: id, classId, firstName: 'Made', lastName: `Up ${id}`, ...(district ? { district } : {}) }], [ref.collection('evidenceEvents').doc('e0'), { studentId: id, occurredAt: inWeek(WEEKS[0]) }]];
+};
+const put = async (w) => { const b = db.batch(); w.forEach(([r, d]) => b.set(r, d)); await b.commit(); };
+const tryGather = async (args) => { try { return await gatherPilotReport(args); } catch (e) { return { error: `${e.code}: ${e.message}` }; } };
+const record = (pilotId, classIds, district = D) => put([[db.doc(`districts/${district}/pilots/${pilotId}`), { firstWeek: WEEKS[0], lastWeek: WEEKS[4], classIds, district, pilotId }]]);
+
+test('D R3/R9 district trust on the new gatherer', async () => {
+  await clear();
+  const w = [cls('home-alg', D), cls('south-alg', 'south'), cls('south-legacy', null)];
+  for (let i = 0; i < 10; i += 1) w.push(...kid(`h${i}`, 'home-alg', D), ...kid(`s${i}`, 'south-alg', 'south'), ...kid(`L${i}`, 'south-legacy', null));
+  w.push(...kid('stray-unstamped', 'home-alg', null), ...kid('stray-south', 'home-alg', 'south'));
+  await put(w);
+  await record('p-stamped', ['home-alg', 'south-alg']);
+  await record('p-legacy', ['home-alg', 'south-legacy']);
+  await record('p-home', ['home-alg']);
+  show('D-R9a pilot naming a stamped south class:', (await tryGather({ db, district: D, pilotId: 'p-stamped', nowMs: NOW })).error || 'ACCEPTED');
+  const r2 = await tryGather({ db, district: D, pilotId: 'p-legacy', nowMs: NOW });
+  show('D-R9b pilot naming an UNSTAMPED (legacy) south class:', r2.error || `ACCEPTED; its teacher version names ${JSON.stringify(r2.report.teacher['south-legacy']?.students.slice(0, 2).map((s) => s.name))}`);
+  const r3 = await tryGather({ db, district: D, pilotId: 'p-home', nowMs: NOW });
+  show('D-R3a home roster has stray-unstamped / stray-south:', [r3.input.memberships.some((m) => m.studentId === 'stray-unstamped'), r3.input.memberships.some((m) => m.studentId === 'stray-south')]);
+  show('D caller passing its own pilot:', (await tryGather({ db, district: D, pilot: { classIds: ['south-alg'] }, nowMs: NOW })).error || 'ACCEPTED');
+  show('D another district asking for this pilot id:', (await tryGather({ db, district: 'south', pilotId: 'p-home', nowMs: NOW })).error || 'ACCEPTED');
+  const restoreT = standInDistrictTenancyForTest({ claimRequired: true });
+  try {
+    const r5 = await tryGather({ db, district: D, pilotId: 'p-legacy', nowMs: NOW });
+    show('D-R9c claimRequired ON, unstamped class:', r5.error || 'ACCEPTED');
+  } finally { restoreT(); }
+  // R3: browser writes under the checked-in rules
+  const env = await initializeTestEnvironment({ projectId: PROJECT, firestore: { host: '127.0.0.1', port: 18321, rules: readFileSync(path.join(repoRoot, 'firestore.rules'), 'utf8') } });
+  try {
+    const stranger = env.authenticatedContext('t-else', { role: 'teacher', email: 'someone.else@example.org', district: 'south' }).firestore();
+    const attempt = async (label, p) => { try { await p; show(label, 'ALLOWED'); } catch (e) { show(label, `DENIED ${String(e.code || e.message).slice(0, 40)}`); } };
+    await attempt('D-R3b south teacher creates grades row stamped tx-desoto in a home pilot class:', setDoc(doc(stranger, 'grades/phantom-2'), { classId: 'home-alg', status: 'active', district: D }));
+    await attempt('D-R3c south teacher creates grades row unstamped in a home pilot class:', setDoc(doc(stranger, 'grades/phantom-1'), { classId: 'home-alg', status: 'active' }));
+    await attempt('D-R3d south teacher writes a pilot record under tx-desoto:', setDoc(doc(stranger, `districts/${D}/pilots/evil`), { firstWeek: WEEKS[0], lastWeek: WEEKS[4], classIds: ['south-alg'] }));
+    const a2 = await gatherPilotReport({ db, district: D, pilotId: 'p-home', nowMs: NOW });
+    show('D-R3e home pilot roster now has phantom-1 / phantom-2:', [a2.input.memberships.some((m) => m.studentId === 'phantom-1'), a2.input.memberships.some((m) => m.studentId === 'phantom-2')]);
+  } finally { await env.cleanup(); }
+});

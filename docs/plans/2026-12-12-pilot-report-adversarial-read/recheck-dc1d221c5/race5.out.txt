@@ -1,0 +1,16 @@
+#   [the member's roster row] write: {"ok":29}; forget: {"forgotten":[],"held":[]}; reads of target: 1
+ok 1 - DURING, a new member: the mark and forget start while the transaction reads the member's roster row
+#   [the rolling record] write: {"ok":29}; forget: {"forgotten":[],"held":[]}; reads of target: 2
+ok 2 - DURING, a new member: the mark and forget start while the transaction reads the rolling record
+#   [the week document] write: {"ok":29}; forget: {"forgotten":[],"held":[]}; reads of target: 1
+ok 3 - DURING, a new member: the mark and forget start while the transaction reads the week document
+#   [known] write: {"ok":30}; forget: {"forgotten":["spring-2027"],"held":["spring-2027"]}; reads: 2
+ok 4 - DURING, a known member (counted last week): mark and forget while the transaction reads the rolling record
+#   [after] {"forgotten":["spring-2027"],"held":["spring-2027"]}
+ok 5 - AFTER: the mark and forget land after the week is written
+#   [two pilots] forget: {"forgotten":["spring-2027","spring-2027-b"],"held":["spring-2027","spring-2027-b"]}
+ok 6 - NEW: a student in two pilots, one replaced; stale input written to the REPLACED pilot after the forget
+#   [storm] written, enrolled 120 in 320 ms; reads inside transactions 122 (2 + 120 per attempt => 1.0 attempts); outside writes 360 ok, 0 failed, slowest 185 ms
+ok 7 - RETRY STORM: the first week (every member new, 120 roster rows read in the transaction) while every student keeps answering
+# pass 7
+# fail 0
