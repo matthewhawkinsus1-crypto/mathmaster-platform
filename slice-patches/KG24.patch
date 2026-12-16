@@ -1,0 +1,1250 @@
+From c7916f397e60f1cd05dfefeb439ebe66b4790599 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 12:51:24 +0000
+Subject: [PATCH 1/3] KG24: a literal question keyed only by its authored
+ answer is graded
+
+A V5 solveLiteral question compiles to { type: 'literal', answer, solveFor }
+with no acceptedAnswers. Every literal key reader read acceptedAnswers only,
+so the browser marked the right answer wrong and the server answered
+"no-answer-key" and kept the browser's verdict.
+
+One helper, ordinaryResponseGrading.mjs literalKeys(question): acceptedAnswers
+when it lists any, else [answer] when answer is a non-blank string, else [].
+Read by hasAnswerKey('literal'), gradeLiteralResponse, LiteralGrader (its
+grading call and its typed-entry notice), and both Pre-Flight answer-key
+checks. The balance workspace code is unchanged. No stored grade is re-marked.
+
+tests/platform/literalAuthoredAnswerKey.test.mjs drives the real V5 intent
+through the compile, LiteralGrader (hook shim), server support, ingestion
+(gradedBy server) and Pre-Flight. typedEntryScreens.test.mjs: the pinned
+LiteralGrader notice call now names literalKeys.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRbkSxNVLvaZkdACF3
+---
+ functions/shared/ordinaryResponseGrading.mjs  |  20 +-
+ src/LiteralGrader.jsx                         |  10 +-
+ src/platform/preflight/answerKeyPreflight.js  |   4 +-
+ .../preflight/questionGenerationPreflight.js  |   7 +-
+ .../literalAuthoredAnswerKey.test.mjs         | 276 ++++++++++++++++++
+ tests/platform/typedEntryScreens.test.mjs     |   5 +-
+ 6 files changed, 311 insertions(+), 11 deletions(-)
+ create mode 100644 tests/platform/literalAuthoredAnswerKey.test.mjs
+
+diff --git a/functions/shared/ordinaryResponseGrading.mjs b/functions/shared/ordinaryResponseGrading.mjs
+index c0f62ad16..fe03c2b6b 100644
+--- a/functions/shared/ordinaryResponseGrading.mjs
++++ b/functions/shared/ordinaryResponseGrading.mjs
+@@ -73,10 +73,26 @@ export const ORDINARY_GRADEABLE_QUESTION_TYPES = Object.freeze([
+   'numberLine',
+ ]);
+ 
++/**
++ * THE KEYS OF A LITERAL QUESTION: its `acceptedAnswers`, or — when it lists
++ * none — its single authored `answer` (KG24). A V5 question compiled from
++ * `{ studentActions: ['solveLiteral'], equation, solveFor, answer }` carries
++ * only `answer`, and every reader used to see no key at all: the browser
++ * marked a right answer wrong and the server called it "no-answer-key".
++ * `acceptedAnswers` wins whenever it lists anything; a blank or non-string
++ * `answer` is no key.
++ */
++export const literalKeys = (question = {}) => {
++  const accepted = list(question?.acceptedAnswers);
++  if (accepted.length > 0) return accepted;
++  const answer = question?.answer;
++  return typeof answer === 'string' && answer.trim() !== '' ? [answer] : [];
++};
++
+ const hasAnswerKey = (question = {}) => {
+   switch (question?.type) {
+     case 'literal':
+-      return list(question.acceptedAnswers).length > 0;
++      return literalKeys(question).length > 0;
+     case 'multiAnswer':
+       return list(question.answerFields).some((field) => field?.id);
+     case 'orderedPair': {
+@@ -129,7 +145,7 @@ export const serverGradingSupport = (question) => {
+ 
+ export const gradeLiteralResponse = (question = {}, rawAnswer) => {
+   const answer = text(rawAnswer);
+-  const accepted = list(question.acceptedAnswers);
++  const accepted = literalKeys(question);
+   const isComplete = answer.trim() !== '';
+   // A literal answer is one value, so `8,050` for a key of 8050 (or the
+   // reverse) is the same number. matchesAnyAnswer itself stays comma-literal
+diff --git a/src/LiteralGrader.jsx b/src/LiteralGrader.jsx
+index 385f67d4d..b36574c0a 100644
+--- a/src/LiteralGrader.jsx
++++ b/src/LiteralGrader.jsx
+@@ -4,12 +4,12 @@ import MathInput from './MathInput';
+ import MathDisplay from './MathDisplay';
+ import QuestionPrompt from './QuestionPrompt';
+ import QuestionVisual from './QuestionVisual';
+-import { gradeLiteralResponse } from '../functions/shared/ordinaryResponseGrading.mjs';
++import { gradeLiteralResponse, literalKeys } from '../functions/shared/ordinaryResponseGrading.mjs';
+ import { typedEntryNotice } from '../functions/shared/typedEntryGuard.mjs';
+ import TypedEntryNotice from './components/common/TypedEntryNotice.jsx';
+ 
+ export default function LiteralGrader({ question, onStateChange, onUndoStateChange, feedback, draftKey }) {
+-  const { formula, formulaLatex, solveFor, solveForLatex, prompt, acceptedAnswers = [] } = question;
++  const { formula, formulaLatex, solveFor, solveForLatex, prompt, acceptedAnswers = [], answer: authoredAnswer } = question;
+   // The variable solved for, when the question names one. A question compiled
+   // from a solveLiteral action without solveFor names none, and nothing the
+   // student reads or hears may then say "undefined".
+@@ -19,10 +19,12 @@ export default function LiteralGrader({ question, onStateChange, onUndoStateChan
+   // Correctness comes from the shared grading contract, never from logic local
+   // to this screen: the deadline finalizer marks the same response with the
+   // same call, so a manual Submit and an auto-submit cannot disagree.
+-  const graded = gradeLiteralResponse({ acceptedAnswers: safeAcceptedAnswers, solveFor }, answer);
++  // The authored `answer` travels too: a question compiled from a V5
++  // solveLiteral action carries only that (literalKeys, KG24).
++  const graded = gradeLiteralResponse({ acceptedAnswers: safeAcceptedAnswers, answer: authoredAnswer, solveFor }, answer);
+   // An entry left unfinished (`C/2 +`) or longer than an answer may be is not
+   // ready to submit, and uses no try (typedEntryGuard.mjs; #557, #558).
+-  const entryProblem = typedEntryNotice(answer, { keys: safeAcceptedAnswers });
++  const entryProblem = typedEntryNotice(answer, { keys: literalKeys({ acceptedAnswers: safeAcceptedAnswers, answer: authoredAnswer }) });
+   const isComplete = graded.isComplete && !entryProblem;
+   const { isCorrect } = graded;
+ 
+diff --git a/src/platform/preflight/answerKeyPreflight.js b/src/platform/preflight/answerKeyPreflight.js
+index bb158ae53..074b75f72 100644
+--- a/src/platform/preflight/answerKeyPreflight.js
++++ b/src/platform/preflight/answerKeyPreflight.js
+@@ -26,6 +26,7 @@
+  */
+ import { isChoiceAnswerField, matchesFieldAnswer } from '../../../functions/shared/answerUtils.mjs';
+ import { isWrittenInLowestTerms, parseWrittenNumber } from '../../../functions/shared/fractionAnswer.mjs';
++import { literalKeys } from '../../../functions/shared/ordinaryResponseGrading.mjs';
+ 
+ const asArray = (value) => (Array.isArray(value) ? value : []);
+ const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+@@ -143,7 +144,8 @@ const isTypedField = (field) => isObject(field) && !isChoiceAnswerField(field) &
+ // Every typed key of a question, with the name of the box it belongs to.
+ const typedKeysOf = (question = {}) => [
+   ...asArray(question.answerFields).filter(isTypedField).flatMap((field) => keyTextsOf(field).map((key) => ({ key, label: text(field.label).trim() }))),
+-  ...(text(question.type) === 'literal' ? asArray(question.acceptedAnswers).filter((key) => typeof key === 'string').map((key) => ({ key, label: '' })) : []),
++  // A literal's keys as its grader reads them: acceptedAnswers, else its answer (KG24).
++  ...(text(question.type) === 'literal' ? literalKeys(question).filter((key) => typeof key === 'string').map((key) => ({ key, label: '' })) : []),
+   ...Object.entries(isObject(question.table?.answers) ? question.table.answers : {})
+     .filter(([, key]) => typeof key === 'string')
+     .map(([cell, key]) => ({ key, label: `table cell ${cell}` })),
+diff --git a/src/platform/preflight/questionGenerationPreflight.js b/src/platform/preflight/questionGenerationPreflight.js
+index f4f2f3bdb..b473a4933 100644
+--- a/src/platform/preflight/questionGenerationPreflight.js
++++ b/src/platform/preflight/questionGenerationPreflight.js
+@@ -48,7 +48,7 @@ import { familyInstanceGradingSupport, familyInstanceServerGradable } from '../.
+ // Step Algebra instance's final answer, so it uses the two LIGHT graders for
+ // those: Pre-Flight is on the app's static import path, which must not load
+ // the composed, workspace or tool graders (and mathjs with them).
+-import { gradeOrdinaryResponse } from '../../../functions/shared/ordinaryResponseGrading.mjs';
++import { gradeOrdinaryResponse, literalKeys } from '../../../functions/shared/ordinaryResponseGrading.mjs';
+ import { orderedPairKey } from '../../../functions/shared/answerUtils.mjs';
+ import { gradeStepAlgebraFinalAnswer } from '../../../functions/shared/serverGrading/stepAlgebraFinalAnswer.mjs';
+ import { serverResponseGradingSupport } from '../../../functions/shared/serverGrading/gradingSupport.mjs';
+@@ -157,8 +157,9 @@ export const answerKeyResponse = (question = {}) => {
+     const pair = orderedPairKey(question.answer || question.solution);
+     return pair ? { kind: 'scalar', type, value: `(${pair[0]}, ${pair[1]})`, fields: [] } : null;
+   }
+-  if (type === 'literal' && Array.isArray(question.acceptedAnswers) && question.acceptedAnswers.length) {
+-    return { kind: 'scalar', type, value: String(question.acceptedAnswers[0]), fields: [] };
++  // The key its grader reads: acceptedAnswers, else the authored answer (KG24).
++  if (type === 'literal' && literalKeys(question).length) {
++    return { kind: 'scalar', type, value: String(literalKeys(question)[0]), fields: [] };
+   }
+   if (type === 'multiAnswer' && Array.isArray(question.answerFields) && question.answerFields.length) {
+     return {
+diff --git a/tests/platform/literalAuthoredAnswerKey.test.mjs b/tests/platform/literalAuthoredAnswerKey.test.mjs
+new file mode 100644
+index 000000000..606961724
+--- /dev/null
++++ b/tests/platform/literalAuthoredAnswerKey.test.mjs
+@@ -0,0 +1,276 @@
++/*
++ * KG24: A LITERAL QUESTION WHOSE ONLY KEY IS ITS AUTHORED `answer` IS GRADED.
++ *
++ * A V5 question written as
++ *   { studentActions: ['solveLiteral'], equation: 'A=bh', solveFor: 'h', answer: 'A/b' }
++ * compiles (parseAssignmentBlueprintText) to { type: 'literal', answer: 'A/b',
++ * solveFor: 'h' } with no `acceptedAnswers`. Every reader of a literal key read
++ * only `acceptedAnswers`, so:
++ *   - the browser (LiteralGrader) marked the honest answer A/b wrong;
++ *   - the server called the question "no-answer-key", could not mark it, and
++ *     kept the browser's (wrong) verdict: gradedBy 'client';
++ *   - Pre-Flight's answer-key checks saw no key.
++ * One helper, ordinaryResponseGrading.mjs `literalKeys`, now answers "what are
++ * this literal's keys" for all of them: `acceptedAnswers` when it lists any,
++ * else the authored `answer` when it is a non-blank string, else none.
++ *
++ * NOTHING RETROACTIVE. The fix changes how a NEW response is marked, never a
++ * stored grade: every function changed here takes the question and a raw
++ * response and nothing else, and a stored attempt record passed to ingestion
++ * is either extended by the new attempt or (for a finished question) returned
++ * exactly as it stands. The last test pins the second half on the real
++ * ingestion path. Students already marked wrong under the bug keep their
++ * record until a teacher acts on it.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
++import {
++  gradeLiteralResponse,
++  gradeOrdinaryResponse,
++  literalKeys,
++  serverGradingSupport,
++} from '../../functions/shared/ordinaryResponseGrading.mjs';
++import { serverResponseGradingSupport } from '../../functions/shared/serverGrading/gradingSupport.mjs';
++import { buildIngestedAttempt } from '../../functions/shared/submissionIngestion.mjs';
++import { buildSubmissionEnvelope, normalizeSubmissionEnvelope } from '../../functions/shared/submissionEnvelope.mjs';
++import { normalizeQuestionRecord } from '../../functions/shared/attemptPolicy.mjs';
++import { auditAssignmentAnswerKeys } from '../../src/platform/preflight/answerKeyPreflight.js';
++import { answerKeyResponse } from '../../src/platform/preflight/questionGenerationPreflight.js';
++import { startShallowLoader } from './helpers/shallowComponent.mjs';
++
++/* ------------------------------------------------ the real V5 intent, compiled */
++
++const v5Text = (questionFields) => JSON.stringify({
++  schemaVersion: 5,
++  assignment: { title: 'Literal equations', courseId: 'algebra1', instructionalPurpose: 'lesson', gradingPurpose: 'classwork' },
++  sections: [{
++    id: 'cw',
++    role: 'classwork',
++    title: 'Classwork',
++    questions: [{
++      questionId: 'lit-1',
++      prompt: 'Solve A = bh for h.',
++      activityRole: 'classwork',
++      alignments: [],
++      studentActions: ['solveLiteral'],
++      ...questionFields,
++    }],
++  }],
++});
++const compile = (questionFields) => parseAssignmentBlueprintText(v5Text(questionFields)).questions[0];
++const COMPILED = Object.freeze(compile({ equation: 'A=bh', solveFor: 'h', answer: 'A/b' }));
++
++test('the V5 solveLiteral intent compiles to a literal whose only key is `answer` (the KG24 shape)', () => {
++  assert.equal(COMPILED.type, 'literal');
++  assert.equal(COMPILED.answer, 'A/b');
++  assert.equal(COMPILED.solveFor, 'h');
++  assert.equal(COMPILED.acceptedAnswers, undefined, 'the shape this file is about: no acceptedAnswers at all');
++  assert.deepEqual(literalKeys(COMPILED), ['A/b']);
++});
++
++/* ------------------------------------------------------------ literalKeys */
++
++test('acceptedAnswers wins when it lists anything; the authored answer is the key only when it lists nothing', () => {
++  assert.deepEqual(literalKeys({ acceptedAnswers: ['2A/b'], answer: 'A/b' }), ['2A/b']);
++  const both = { type: 'literal', acceptedAnswers: ['2A/b'], answer: 'A/b' };
++  assert.equal(gradeLiteralResponse(both, 'A/b').isCorrect, false, 'the answer is ignored while acceptedAnswers lists a key');
++  assert.equal(gradeLiteralResponse(both, '2A/b').isCorrect, true);
++  assert.deepEqual(literalKeys({ acceptedAnswers: [], answer: 'A/b' }), ['A/b'], 'an empty list is no list');
++  assert.deepEqual(literalKeys({ acceptedAnswers: 'A/b' }), [], 'acceptedAnswers that is not a list is no key, as before');
++});
++
++test('a blank or non-string answer is no key: the server still says no-answer-key and nothing is marked right', () => {
++  for (const answer of [undefined, null, '', '   ', 7, ['A/b'], { value: 'A/b' }, true]) {
++    const question = { type: 'literal', solveFor: 'h', answer };
++    assert.deepEqual(literalKeys(question), [], String(answer));
++    assert.deepEqual(serverGradingSupport(question), { supported: false, reason: 'no-answer-key' }, String(answer));
++    assert.equal(gradeLiteralResponse(question, String(answer)).isCorrect, false, String(answer));
++  }
++  assert.deepEqual(literalKeys(undefined), []);
++  assert.deepEqual(literalKeys(null), []);
++});
++
++/* --------------------------------------------- the browser: LiteralGrader */
++
++// LiteralGrader run once with its hooks (helpers/reactHookShim.mjs), the
++// student's typed entry read from its local draft the way the screen reads it.
++let loader;
++before(async () => { loader = await startShallowLoader(); });
++after(async () => {
++  await loader?.close();
++  delete globalThis.window;
++});
++
++const DRAFT_KEY = 'kg24-draft';
++const literalGraderVerdict = async (question, typed) => {
++  const store = new Map([[`${DRAFT_KEY}:literal`, JSON.stringify({ value: typed, savedAt: Date.now() })]]);
++  globalThis.window = {
++    localStorage: {
++      getItem: (key) => (store.has(key) ? store.get(key) : null),
++      setItem: (key, value) => { store.set(key, String(value)); },
++      removeItem: (key) => { store.delete(key); },
++      key: (index) => [...store.keys()][index] ?? null,
++      get length() { return store.size; },
++    },
++    addEventListener: () => {},
++    removeEventListener: () => {},
++  };
++  try {
++    const LiteralGrader = (await loader.ssrLoadModule('/src/LiteralGrader.jsx')).default;
++    const published = [];
++    LiteralGrader({ question, onStateChange: (state) => published.push(state), onUndoStateChange: () => {}, feedback: null, draftKey: DRAFT_KEY });
++    assert.ok(published.length > 0, 'the screen published its state');
++    return published.at(-1);
++  } finally {
++    delete globalThis.window;
++  }
++};
++
++test('browser: LiteralGrader marks the compiled question\'s right answer right and a wrong one wrong', async () => {
++  const right = await literalGraderVerdict(COMPILED, 'A/b');
++  assert.equal(right.responseKey, 'A/b', 'the typed entry reached the grader');
++  assert.equal(right.isComplete, true);
++  assert.equal(right.isCorrect, true, 'A/b is the authored answer');
++  assert.equal(right.parts[0].isCorrect, true);
++  assert.equal(right.parts[0].label, 'Expression for h');
++
++  const wrong = await literalGraderVerdict(COMPILED, 'b/A');
++  assert.equal(wrong.isComplete, true);
++  assert.equal(wrong.isCorrect, false);
++
++  // An equivalent spelling the grader already accepts for an acceptedAnswers key.
++  assert.equal((await literalGraderVerdict(COMPILED, '\\frac{A}{b}')).isCorrect, true);
++});
++
++test('browser: the typed-entry notice reads the same keys, so an authored answer that ends in a sign is not "unfinished"', async () => {
++  // typedEntryNotice lets an entry ending in an operator through only when a
++  // key of the box itself ends in one. Reading acceptedAnswers alone, the
++  // screen held this key's own spelling back as unfinished.
++  const signKey = { ...COMPILED, answer: 'x-' };
++  const typed = await literalGraderVerdict(signKey, 'x-');
++  assert.equal(typed.isComplete, true, 'no "not finished" notice for the authored key itself');
++  assert.equal(typed.isCorrect, true);
++  assert.equal((await literalGraderVerdict(COMPILED, 'A/b +')).isComplete, false, 'an unfinished entry is still held back');
++});
++
++test('browser: with acceptedAnswers present the screen grades against it and ignores answer', async () => {
++  const both = { ...COMPILED, acceptedAnswers: ['2A/b'] };
++  assert.equal((await literalGraderVerdict(both, 'A/b')).isCorrect, false);
++  assert.equal((await literalGraderVerdict(both, '2A/b')).isCorrect, true);
++});
++
++/* --------------------------------------------------------- the server */
++
++test('server: the compiled question is server-gradable and its own grader marks it', () => {
++  assert.deepEqual(serverGradingSupport(COMPILED), { supported: true, reason: null });
++  const support = serverResponseGradingSupport(COMPILED);
++  assert.equal(support.supported, true);
++  assert.equal(support.surfaceId, 'literal', 'the ordinary literal surface, not the balance workspace');
++  const scalar = (value) => ({ kind: 'scalar', type: 'literal', value, fields: [] });
++  assert.equal(gradeOrdinaryResponse({ question: COMPILED, response: scalar('A/b') }).isCorrect, true);
++  assert.equal(gradeOrdinaryResponse({ question: COMPILED, response: scalar('b/A') }).isCorrect, false);
++});
++
++const ASSIGNMENT = Object.freeze({ id: 'A-kg24', schemaVersion: 5, releaseAt: '2026-09-01T00:00:00Z' });
++const CAPTURED_AT = Date.parse('2026-09-14T15:00:00Z');
++let serial = 0;
++// The real ingestion path (as finishedQuestionIngestion.test.mjs drives it):
++// a browser envelope carrying the raw response and the browser's claimed record.
++const ingest = ({ question, canonical, value, claimedStatus }) => buildIngestedAttempt({
++  envelope: normalizeSubmissionEnvelope(buildSubmissionEnvelope({
++    actionId: `act-kg24-${(serial += 1)}`,
++    kind: 'ordinarySubmission',
++    studentId: 'S1',
++    assignmentId: ASSIGNMENT.id,
++    questionIndex: 0,
++    questionId: question.questionId,
++    variantIndex: normalizeQuestionRecord(canonical).variantIndex,
++    activityRole: question.activityRole,
++    capturedAt: CAPTURED_AT,
++    previousTotalAttempts: normalizeQuestionRecord(canonical).totalAttempts,
++    record: {
++      ...normalizeQuestionRecord(canonical),
++      status: claimedStatus,
++      attemptCount: normalizeQuestionRecord(canonical).attemptCount + 1,
++      totalAttempts: normalizeQuestionRecord(canonical).totalAttempts + 1,
++    },
++    response: { kind: 'scalar', type: 'literal', value, fields: [] },
++  })),
++  assignment: ASSIGNMENT,
++  question,
++  canonicalRecord: canonical,
++  gradeDocument: {},
++  ingestedAt: CAPTURED_AT + 1000,
++});
++const FRESH = Object.freeze({ status: 'unattempted', attemptCount: 0, totalAttempts: 0, partialCredit: 0 });
++
++test('server ingestion grades the compiled question itself (gradedBy server), whatever the browser claimed', () => {
++  // The browser that had the bug claimed "attempted" for the right answer.
++  const right = ingest({ question: COMPILED, canonical: FRESH, value: 'A/b', claimedStatus: 'attempted' });
++  assert.equal(right.blocked, false);
++  assert.equal(right.gradedBy, 'server');
++  assert.equal(right.record.gradedBy, 'server');
++  assert.equal(right.record.serverGradingReason, null);
++  assert.equal(right.record.status, 'correct', 'the server\'s verdict, not the browser\'s claimed "attempted"');
++
++  // A browser claiming "correct" for a wrong answer is not believed either.
++  const wrong = ingest({ question: COMPILED, canonical: FRESH, value: 'b/A', claimedStatus: 'correct' });
++  assert.equal(wrong.gradedBy, 'server');
++  assert.equal(wrong.record.status, 'attempted', 'marked wrong by the server');
++});
++
++test('server ingestion before the fix (the same question with no key the server could read): the browser\'s verdict was kept', () => {
++  // What the server saw of COMPILED before literalKeys: no key. This is that
++  // path, reached today by a literal that really has none.
++  const keyless = { ...COMPILED, answer: '' };
++  const kept = ingest({ question: keyless, canonical: FRESH, value: 'A/b', claimedStatus: 'attempted' });
++  assert.equal(kept.gradedBy, 'client');
++  assert.equal(kept.record.serverGradingReason, 'no-answer-key');
++  assert.equal(kept.record.status, 'attempted', 'the browser\'s wrong verdict survives on the client path');
++});
++
++test('nothing retroactive: a stored record is extended by the new attempt or returned as it stands, never re-marked', () => {
++  // A student the bug marked wrong three times on the right answer: the
++  // question expired. The fixed server does not revisit it.
++  const expiredUnderTheBug = {
++    status: 'expired', attemptCount: 3, totalAttempts: 3, partialCredit: 0, bestPartialCredit: 0, lastSubmissionId: 'act-old-3',
++  };
++  const after3 = ingest({ question: COMPILED, canonical: expiredUnderTheBug, value: 'A/b', claimedStatus: 'correct' });
++  assert.equal(after3.final, true);
++  assert.deepEqual(after3.record, normalizeQuestionRecord(expiredUnderTheBug), 'the stored grade comes back exactly as stored');
++
++  // One wrong-marked attempt still leaves tries: the next answer is a new
++  // attempt on top of the stored count, not a rewrite of the earlier one.
++  const onceWrong = { status: 'attempted', attemptCount: 1, totalAttempts: 1, partialCredit: 0, bestPartialCredit: 0 };
++  const next = ingest({ question: COMPILED, canonical: onceWrong, value: 'A/b', claimedStatus: 'attempted' });
++  assert.equal(next.gradedBy, 'server');
++  assert.equal(next.record.status, 'correct');
++  assert.equal(next.record.attemptCount, 2, 'the earlier attempt still counts');
++  assert.equal(next.record.totalAttempts, 2);
++});
++
++/* -------------------------------------------------------------- Pre-Flight */
++
++test('Pre-Flight: the answer-key audit reads the compiled question\'s `answer` as its key', () => {
++  // GR04's ambiguous power-over-divisor, written as the authored answer.
++  const ambiguous = compile({ equation: 'y=2^(x-1)/3', solveFor: 'y', answer: '2^(x-1)/3' });
++  assert.equal(ambiguous.acceptedAnswers, undefined);
++  const { warnings } = auditAssignmentAnswerKeys([ambiguous]);
++  assert.equal(warnings.length, 1);
++  assert.match(warnings[0], /^Question 1: the answer "2\^\(x-1\)\/3" can be read two ways/);
++  // The same key in acceptedAnswers is warned about the same way (unchanged).
++  assert.deepEqual(auditAssignmentAnswerKeys([{ type: 'literal', acceptedAnswers: ['2^(x-1)/3'] }]).warnings, warnings);
++  // acceptedAnswers present: the answer is not a key, so it is not audited.
++  assert.deepEqual(auditAssignmentAnswerKeys([{ type: 'literal', acceptedAnswers: ['(2^(x-1))/3'], answer: '2^(x-1)/3' }]).warnings, []);
++  assert.deepEqual(auditAssignmentAnswerKeys([COMPILED]).warnings, [], 'A/b reads one way');
++});
++
++test('Pre-Flight: the generation self-check builds its sample response from `answer`, and it grades correct', () => {
++  const response = answerKeyResponse(COMPILED);
++  assert.deepEqual(response, { kind: 'scalar', type: 'literal', value: 'A/b', fields: [] });
++  assert.equal(gradeOrdinaryResponse({ question: COMPILED, response }).isCorrect, true);
++  assert.equal(answerKeyResponse({ ...COMPILED, acceptedAnswers: ['2A/b'] }).value, '2A/b', 'acceptedAnswers first');
++  assert.equal(answerKeyResponse({ ...COMPILED, answer: '  ' }), null, 'no key, no sample');
++});
+diff --git a/tests/platform/typedEntryScreens.test.mjs b/tests/platform/typedEntryScreens.test.mjs
+index 695f61d68..0d0d772e0 100644
+--- a/tests/platform/typedEntryScreens.test.mjs
++++ b/tests/platform/typedEntryScreens.test.mjs
+@@ -78,7 +78,10 @@ test('the assignment engine: each typed grader reports an unfinished or over-lon
+   assert.match(region(multi, 'const partDone = useMemo(', 'const firstOpenPart', 'partDone'), /&& !entryProblems\[field\.id\]/);
+ 
+   for (const [file, value, complete] of [
+-    ['src/LiteralGrader.jsx', 'answer, { keys: safeAcceptedAnswers }', /const isComplete = graded\.isComplete && !entryProblem;/],
++    // The literal screen reads the box's keys as its grader does (literalKeys:
++    // acceptedAnswers, else the authored answer; KG24). That those keys reach
++    // the notice is held by behaviour in literalAuthoredAnswerKey.test.mjs.
++    ['src/LiteralGrader.jsx', 'answer, { keys: literalKeys({ acceptedAnswers: safeAcceptedAnswers, answer: authoredAnswer }) }', /const isComplete = graded\.isComplete && !entryProblem;/],
+     ['src/FractionGrader.jsx', 'answer', /const isComplete = graded\.isComplete && !formProblem && !entryProblem;/],
+     ['src/OrderedPairGrader.jsx', 'studentAnswer', /const isComplete = graded\.isComplete && !entryProblem;/],
+     ['src/SystemGrader.jsx', 'answer', /const isComplete = graded\.isComplete && !entryProblem;/],
+-- 
+2.43.0
+
+
+From ec0cadb6665559fe3540ff240203468765ce8faf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 12:51:24 +0000
+Subject: [PATCH 2/3] KG24: a read-only count of literal questions without
+ acceptedAnswers
+
+scripts/report-literal-questions-without-accepted-answers.mjs counts the
+published assignments holding a literal question with no acceptedAnswers
+(with an authored answer, and without), and the answers recorded on them
+by class, from the grade summaries (gradesByAssignment, the record every
+writer writes). Load guard first, the one opener (openDatabase), reads
+only, counts and class ids on screen, --out refused inside the repository
+(outputPlaceProblem). Tested against FakeDistrictDatabase with records in
+their writers' shapes; listed in the operator tool defaults and --out
+privacy tests.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRbkSxNVLvaZkdACF3
+---
+ ...literalQuestionsWithoutAcceptedAnswers.mjs | 218 ++++++++++++++
+ ...ral-questions-without-accepted-answers.mjs | 109 +++++++
+ ...tionsWithoutAcceptedAnswersReport.test.mjs | 285 ++++++++++++++++++
+ tests/platform/operatorToolDefaults.test.mjs  |   1 +
+ tests/platform/operatorToolPrivacy.test.mjs   |   1 +
+ 5 files changed, 614 insertions(+)
+ create mode 100644 scripts/lib/literalQuestionsWithoutAcceptedAnswers.mjs
+ create mode 100644 scripts/report-literal-questions-without-accepted-answers.mjs
+ create mode 100644 tests/platform/literalQuestionsWithoutAcceptedAnswersReport.test.mjs
+
+diff --git a/scripts/lib/literalQuestionsWithoutAcceptedAnswers.mjs b/scripts/lib/literalQuestionsWithoutAcceptedAnswers.mjs
+new file mode 100644
+index 000000000..82805f19f
+--- /dev/null
++++ b/scripts/lib/literalQuestionsWithoutAcceptedAnswers.mjs
+@@ -0,0 +1,218 @@
++/*
++ * LITERAL QUESTIONS STORED WITHOUT `acceptedAnswers`, AND THE ANSWERS RECORDED
++ * ON THEM (KG24). The counting half of
++ * scripts/report-literal-questions-without-accepted-answers.mjs; pure apart
++ * from the reads it is handed a database for. Nothing here writes.
++ *
++ * Until KG24 every reader of a literal question's key read `acceptedAnswers`
++ * only. A V5 question compiled from a `solveLiteral` action carries its key
++ * as `answer` alone, so the browser marked its right answer wrong and the
++ * server ("no-answer-key") kept that verdict. The grader now reads the
++ * authored answer when `acceptedAnswers` lists nothing (ordinaryResponseGrading
++ * literalKeys). The fix re-marks nothing already stored; this counts what is.
++ *
++ * WHICH QUESTIONS. Every document in `assignments` (an assignment is stored
++ * there when it is published; the editors keep drafts elsewhere), its
++ * questions read in the order the server indexes them
++ * (functions/lib/assignmentRuntime.js runtimeQuestionsFromAssignment: V5
++ * sections, in order). A question counts when its type is 'literal' and
++ * `acceptedAnswers` lists nothing, in two kinds:
++ *
++ *   answerOnly   a non-blank string `answer`: graded from it since KG24;
++ *                every answer recorded on it before was marked by the browser
++ *                against no key (never right);
++ *   noKey        no usable `answer` either: still never right.
++ *
++ * A question set to the balance workspace (literalWorkspaceRoute) is counted
++ * too, and marked: its workspace is graded by the workspace grader, which
++ * KG24 does not change; only its typed fallback box reads literalKeys.
++ *
++ * WHICH ANSWERS. The authoritative record of a student's work on a question
++ * is the SUMMARY in grades/{studentId}.gradesByAssignment[assignmentId]
++ * [questionIndex] (gradeEntryStorage.mjs): every writer (submission
++ * ingestion, the deadline finalizer, a manual Submit) writes it, and it alone
++ * carries `totalAttempts`, every answer the question has recorded across
++ * variants (a legacy bare-status record counts its one attempt). The detail half (grades/{id}/responseDetail/{a}) holds only the
++ * LAST response and is not always written; attempt evidence events are a
++ * side record. So answers are counted from the summary: `totalAttempts`
++ * (normalizeQuestionRecord), students with at least one, and how many of
++ * those records are `correct`. A student is placed in the class their grade
++ * document names (`classId`), else `period:<classPeriod>`, else 'unplaced'.
++ *
++ * NOTHING NAMES A STUDENT. Student ids are read to page the collection and
++ * never leave this module: the report holds counts by class, assignment and
++ * question only.
++ */
++import runtime from '../../functions/lib/assignmentRuntime.js';
++import { normalizeQuestionRecord } from '../../functions/shared/attemptPolicy.mjs';
++import { usesLiteralWorkspace } from '../../functions/shared/runtime/literalWorkspaceRoute.mjs';
++
++const { runtimeQuestionsFromAssignment } = runtime;
++
++export const REPORT_VERSION = 1;
++export const PAGE_SIZE = 200;
++export const KINDS = Object.freeze(['answerOnly', 'noKey']);
++
++const list = (value) => (Array.isArray(value) ? value : []);
++const clean = (value) => String(value ?? '').trim();
++const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++const byKey = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
++
++/** 'answerOnly', 'noKey', or null when the question is not a literal without acceptedAnswers. */
++export const literalKeyGap = (question = {}) => {
++  if (!isObject(question) || clean(question.type) !== 'literal') return null;
++  if (list(question.acceptedAnswers).length > 0) return null;
++  return typeof question.answer === 'string' && question.answer.trim() !== '' ? 'answerOnly' : 'noKey';
++};
++
++/** The questions of one stored assignment that this report is about, with their storage index. */
++export const literalGapsOf = (assignment = {}) => runtimeQuestionsFromAssignment(assignment)
++  .map((question, questionIndex) => ({ question, questionIndex, kind: literalKeyGap(question) }))
++  .filter((entry) => entry.kind)
++  .map(({ question, questionIndex, kind }) => ({
++    questionIndex,
++    questionId: clean(question.questionId || question.id) || null,
++    sectionRole: clean(question.activityRole) || null,
++    kind,
++    balanceWorkspace: usesLiteralWorkspace(question),
++    teacherExcluded: question.teacherExcluded === true,
++  }));
++
++const emptyTally = () => ({ students: 0, answers: 0, correct: 0 });
++// Every answer the record holds. A legacy record stored as a bare status
++// string ('incorrect') normalizes to one attempt with no totalAttempts.
++const answersOf = (record) => Math.max(Number(record.totalAttempts) || 0, Number(record.attemptCount) || 0);
++const addRecord = (tally, record) => {
++  tally.students += 1;
++  tally.answers += answersOf(record);
++  if (record.status === 'correct') tally.correct += 1;
++};
++
++/** Where a grade document's student is counted: their class, else their period, else 'unplaced'. */
++export const classOf = (grade = {}) => clean(grade.classId) || (clean(grade.classPeriod) ? `period:${clean(grade.classPeriod)}` : 'unplaced');
++
++/**
++ * Pure: the report from assignments [{ id, data }] and grade documents
++ * [{ id, data }]. Ids of grade documents are not kept.
++ */
++export const countLiteralGaps = ({ assignments = [], grades = [] } = {}) => {
++  const affected = assignments
++    .map(({ id, data }) => ({
++      assignmentId: id,
++      title: clean(data?.title) || null,
++      archived: data?.archived === true,
++      assignedClassIds: [...list(data?.assignedClassIds)].map(clean).filter(Boolean).sort(byKey),
++      questions: literalGapsOf(data || {}).map((entry) => ({ ...entry, recorded: emptyTally(), byClass: {} })),
++    }))
++    .filter((entry) => entry.questions.length)
++    .sort((a, b) => byKey(a.assignmentId, b.assignmentId));
++  const lookup = new Map(affected.map((entry) => [entry.assignmentId, new Map(entry.questions.map((question) => [String(question.questionIndex), question]))]));
++
++  const byClass = {};
++  grades.forEach(({ id, data }) => {
++    if (id === 'test_connection' || !isObject(data?.gradesByAssignment)) return;
++    const classKey = classOf(data);
++    Object.entries(data.gradesByAssignment).forEach(([assignmentId, tracker]) => {
++      const questions = lookup.get(assignmentId);
++      if (!questions || !isObject(tracker)) return;
++      Object.entries(tracker).forEach(([index, stored]) => {
++        const question = questions.get(index);
++        if (!question) return;
++        const record = normalizeQuestionRecord(stored);
++        if (!(answersOf(record) > 0)) return;
++        addRecord(question.recorded, record);
++        addRecord(question.byClass[classKey] ??= emptyTally(), record);
++        const classTally = byClass[classKey] ??= Object.fromEntries(KINDS.map((kind) => [kind, emptyTally()]));
++        addRecord(classTally[question.kind], record);
++      });
++    });
++  });
++
++  const totals = {
++    assignmentsRead: assignments.length,
++    assignmentsAffected: affected.length,
++    assignmentsAffectedAssignedNotArchived: affected.filter((entry) => entry.assignedClassIds.length && !entry.archived).length,
++    ...Object.fromEntries(KINDS.map((kind) => [kind, {
++      assignments: affected.filter((entry) => entry.questions.some((question) => question.kind === kind)).length,
++      questions: 0,
++      balanceWorkspaceQuestions: 0,
++      ...emptyTally(),
++    }])),
++  };
++  affected.forEach((entry) => entry.questions.forEach((question) => {
++    const total = totals[question.kind];
++    total.questions += 1;
++    if (question.balanceWorkspace) total.balanceWorkspaceQuestions += 1;
++    total.students += question.recorded.students;
++    total.answers += question.recorded.answers;
++    total.correct += question.recorded.correct;
++  }));
++  return {
++    tool: 'report-literal-questions-without-accepted-answers',
++    version: REPORT_VERSION,
++    readOnly: true,
++    totals,
++    byClass: Object.fromEntries(Object.keys(byClass).sort(byKey).map((key) => [key, byClass[key]])),
++    assignments: affected,
++  };
++};
++
++/**
++ * Reads every assignment and, when any is affected, every grade document, a
++ * page at a time in id order. `db` is a Firestore (Admin SDK); only
++ * collection/orderBy/limit/startAfter/get are used. Nothing is written.
++ * `reads` counts what Firestore bills: each document, and at least one per query.
++ */
++export const runLiteralGapsReport = async ({ db, pageSize = PAGE_SIZE, documentIdField = '__name__' } = {}) => {
++  let reads = 0;
++  const everyDocument = async (collection) => {
++    const found = [];
++    let last = null;
++    for (;;) {
++      let page = db.collection(collection).orderBy(documentIdField).limit(pageSize);
++      if (last !== null) page = page.startAfter(last);
++      // eslint-disable-next-line no-await-in-loop
++      const snapshot = await page.get();
++      reads += Math.max(1, snapshot.docs.length);
++      snapshot.docs.forEach((doc) => found.push({ id: doc.id, data: doc.data() }));
++      if (snapshot.docs.length < pageSize) return found;
++      last = snapshot.docs[snapshot.docs.length - 1].id;
++    }
++  };
++  const assignments = await everyDocument('assignments');
++  const anyAffected = assignments.some(({ data }) => literalGapsOf(data || {}).length);
++  const grades = anyAffected ? await everyDocument('grades') : [];
++  return { ...countLiteralGaps({ assignments, grades }), gradesRead: anyAffected, reads };
++};
++
++/** The lines printed on screen: counts, and classes by id. No student is named. */
++export const describeLiteralGapsReport = (report) => {
++  const lines = [];
++  const add = (label, value) => lines.push(`  ${label.padEnd(60)} ${value}`);
++  const { totals } = report;
++  add('assignments read', totals.assignmentsRead);
++  add('assignments holding a literal question with no acceptedAnswers', totals.assignmentsAffected);
++  add('  of them assigned to a class and not archived', totals.assignmentsAffectedAssignedNotArchived);
++  for (const kind of KINDS) {
++    const total = totals[kind];
++    lines.push('');
++    lines.push(kind === 'answerOnly'
++      ? '  With an authored answer (graded from it since KG24; marked against no key before):'
++      : '  With no answer either (still never right; fix the key in the assignment):');
++    add('    assignments', total.assignments);
++    add('    questions', total.questions);
++    add('      of them set to the balance workspace', total.balanceWorkspaceQuestions);
++    add('    students with an answer recorded', total.students);
++    add('    answers recorded', total.answers);
++    add('    records marked correct', total.correct);
++  }
++  const classes = Object.entries(report.byClass);
++  lines.push('');
++  lines.push(classes.length ? '  By class (students / answers / correct), answerOnly | noKey:' : '  No answers recorded on these questions.');
++  classes.forEach(([classKey, tally]) => {
++    const show = (t) => `${t.students} / ${t.answers} / ${t.correct}`;
++    lines.push(`    ${classKey.padEnd(40)} ${show(tally.answerOnly).padEnd(18)} | ${show(tally.noKey)}`);
++  });
++  if (!report.gradesRead) lines.push('  (No grade record was read: no assignment holds such a question.)');
++  return lines;
++};
+diff --git a/scripts/report-literal-questions-without-accepted-answers.mjs b/scripts/report-literal-questions-without-accepted-answers.mjs
+new file mode 100644
+index 000000000..edf43948c
+--- /dev/null
++++ b/scripts/report-literal-questions-without-accepted-answers.mjs
+@@ -0,0 +1,109 @@
++#!/usr/bin/env node
++/*
++ * LITERAL QUESTIONS STORED WITHOUT `acceptedAnswers` (KG24). A READ-ONLY COUNT.
++ *
++ *   node scripts/report-literal-questions-without-accepted-answers.mjs --project <id> [--out <new directory>]
++ *
++ * Counts the published assignments holding a question of type 'literal' whose
++ * `acceptedAnswers` lists nothing (with a non-blank `answer`, and without),
++ * and how many student answers were recorded on those questions, by class.
++ * What is counted, and why from where: scripts/lib/
++ * literalQuestionsWithoutAcceptedAnswers.mjs.
++ *
++ * READ ONLY BY CONSTRUCTION. It has no write mode and no flag that writes:
++ * the only calls it makes on the database are collection/orderBy/limit/
++ * startAfter/get (tests/platform/literalQuestionsWithoutAcceptedAnswersReport
++ * .test.mjs runs it against a database that records every call). It reads
++ * every assignment and, only when one holds such a question, every grade
++ * record.
++ *
++ * ON SCREEN: counts, and classes by id. No student id, name or email, and
++ * no answer, is printed or written anywhere. With --out <directory> (a new
++ * directory, outside this repository, created private: 0700, its one file
++ * 0600) the same counts are written per assignment and question.
++ *
++ * The backend is the one opener's (scripts/lib/districtDataCli.mjs): with no
++ * emulator variable, the live project, with the operator's own credentials;
++ * with one, the emulator only, and a `demo-` project.
++ */
++import './lib/operatorLoadGuard.mjs';
++import fs from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath, pathToFileURL } from 'node:url';
++import { firestoreValues, keepOutputPrivate, openDatabase, outputPlaceProblem, readArguments } from './lib/districtDataCli.mjs';
++import { PAGE_SIZE, describeLiteralGapsReport, runLiteralGapsReport } from './lib/literalQuestionsWithoutAcceptedAnswers.mjs';
++
++export const OUT_FILE = 'literal-questions-without-accepted-answers.json';
++
++const USAGE = `Usage: node scripts/report-literal-questions-without-accepted-answers.mjs --project <id> [options]
++
++Read-only. Counts the published assignments holding a literal question with
++no acceptedAnswers (with an authored answer, and without one), and the
++student answers recorded on those questions, by class (KG24). Counts only:
++no student's id, name or email is printed. It writes nothing to the database.
++
++  --project <id>     Firebase project (your own Google credentials; a viewer role is enough)
++  --out <dir>        a NEW directory, outside this repository, created private
++                     (0700); it gets one file, ${OUT_FILE} (0600):
++                     the same counts per assignment and question, and by class.
++                     No student ids, names or answers.
++  --page-size <n>    records per read (default ${PAGE_SIZE})
++
++Reads (Firestore bills each document returned, and at least 1 for every
++query): every assignment, one per assignment; then, only if one holds such a
++question, every grade record, one per student.`;
++
++export const parseLiteralGapsArgs = (argv) => {
++  if (argv.includes('--help') || argv.includes('-h')) return { help: true, problems: [] };
++  const found = readArguments(argv, { values: ['--project', '--page-size', '--out'] });
++  const problems = [...found.problems];
++  const project = found.values['--project'];
++  if (!project) problems.push('--project is required: the project is always typed out.');
++  const pageSize = found.values['--page-size'] === undefined ? PAGE_SIZE : Number(found.values['--page-size']);
++  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 500) problems.push('--page-size must be a whole number from 1 to 500.');
++  const out = found.values['--out'];
++  if (out !== undefined) {
++    if (fs.existsSync(out)) problems.push(`--out ${out} exists: name a new directory, so nothing already there is written over.`);
++    const place = outputPlaceProblem(out);
++    if (place) problems.push(place);
++  }
++  return { help: false, problems, project, pageSize, out };
++};
++
++/** The private file: a new directory (0700), one file (0600), never over another. */
++export const writeReportFile = (out, report) => {
++  keepOutputPrivate();
++  fs.mkdirSync(out, { recursive: false, mode: 0o700 });
++  const file = path.join(out, OUT_FILE);
++  fs.writeFileSync(file, `${JSON.stringify(report, null, 2)}\n`, { flag: 'wx', mode: 0o600 });
++  return file;
++};
++
++const main = async () => {
++  const options = parseLiteralGapsArgs(process.argv.slice(2));
++  if (options.help) {
++    console.log(USAGE);
++    return;
++  }
++  if (options.problems.length) {
++    console.error(`${options.problems.join('\n')}\n\n${USAGE}`);
++    process.exitCode = 2;
++    return;
++  }
++  const { db } = openDatabase(options.project);
++  console.log('Literal questions with no acceptedAnswers (KG24) — READ ONLY: nothing is written to the database.');
++  const report = await runLiteralGapsReport({ db, pageSize: options.pageSize, documentIdField: firestoreValues().FieldPath.documentId() });
++  console.log(describeLiteralGapsReport(report).join('\n'));
++  console.log(`\nReads made: about ${report.reads}.`);
++  if (options.out) console.log(`Per assignment and question: ${writeReportFile(options.out, report)}`);
++  console.log('Nothing was written to the database.');
++};
++
++if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
++  main().catch((error) => {
++    console.error(`report-literal-questions-without-accepted-answers: ${error?.message || error}`);
++    process.exitCode = 1;
++  });
++}
++
++export const SCRIPT_PATH = fileURLToPath(import.meta.url);
+diff --git a/tests/platform/literalQuestionsWithoutAcceptedAnswersReport.test.mjs b/tests/platform/literalQuestionsWithoutAcceptedAnswersReport.test.mjs
+new file mode 100644
+index 000000000..aec187eb9
+--- /dev/null
++++ b/tests/platform/literalQuestionsWithoutAcceptedAnswersReport.test.mjs
+@@ -0,0 +1,285 @@
++// THE KG24 COUNT: LITERAL QUESTIONS STORED WITHOUT acceptedAnswers, AND THE
++// ANSWERS RECORDED ON THEM (scripts/report-literal-questions-without-accepted-
++// answers.mjs, scripts/lib/literalQuestionsWithoutAcceptedAnswers.mjs).
++//
++// Run here only against FakeDistrictDatabase, seeded with records in their
++// real writers' shapes: assignments as the V5 save path stores them
++// (canonicalV5PersistencePatch of a compiled V5 intent), grade summaries as
++// submission ingestion builds them and the grades split stores them
++// (buildIngestedAttempt, then splitQuestionRecord). Never a real project.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { spawnSync } from 'node:child_process';
++
++import { FakeDistrictDatabase } from './helpers/fakeDistrictDatabase.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
++import { canonicalV5PersistencePatch } from '../../src/platform/contract/storedAssignmentV5.js';
++import { buildIngestedAttempt } from '../../functions/shared/submissionIngestion.mjs';
++import { buildSubmissionEnvelope, normalizeSubmissionEnvelope } from '../../functions/shared/submissionEnvelope.mjs';
++import { normalizeQuestionRecord } from '../../functions/shared/attemptPolicy.mjs';
++import { splitQuestionRecord } from '../../functions/shared/gradeEntryStorage.mjs';
++import {
++  countLiteralGaps,
++  describeLiteralGapsReport,
++  literalKeyGap,
++  runLiteralGapsReport,
++} from '../../scripts/lib/literalQuestionsWithoutAcceptedAnswers.mjs';
++import {
++  OUT_FILE,
++  SCRIPT_PATH,
++  parseLiteralGapsArgs,
++  writeReportFile,
++} from '../../scripts/report-literal-questions-without-accepted-answers.mjs';
++
++const LIB_PATH = new URL('../../scripts/lib/literalQuestionsWithoutAcceptedAnswers.mjs', import.meta.url);
++
++/* ----------------------------------------------- records in their writers' shapes */
++
++// An assignment as the V5 save path stores it.
++const storedAssignment = (title, sections, extra = {}) => {
++  const parsed = parseAssignmentBlueprintText(JSON.stringify({
++    schemaVersion: 5,
++    assignment: { title, courseId: 'algebra1', instructionalPurpose: 'lesson', gradingPurpose: 'classwork' },
++    sections,
++  }));
++  return { ...canonicalV5PersistencePatch(parsed.assignmentV5), ...extra };
++};
++const literalIntent = (questionId, fields) => ({
++  questionId, prompt: 'Solve the formula.', activityRole: 'classwork', alignments: [], studentActions: ['solveLiteral'], ...fields,
++});
++const section = (questions) => ({ id: 'cw', role: 'classwork', title: 'Classwork', questions });
++
++// A question keyed with acceptedAnswers, as the app's other editors and the
++// question bank store one. (The V5 compile itself keeps `answer` alone for a
++// solveLiteral action — it drops an authored acceptedAnswers — so the list is
++// put on the stored question.)
++const withAcceptedAnswers = (stored, index, acceptedAnswers) => {
++  stored.sections[0].questions[index].acceptedAnswers = acceptedAnswers;
++  return stored;
++};
++const A_ANSWER_ONLY = withAcceptedAnswers(storedAssignment('Literal equations', [section([
++  literalIntent('lit-answer', { equation: 'A=bh', solveFor: 'h', answer: 'A/b' }),
++  literalIntent('lit-keyed', { equation: 'P=2l+2w', solveFor: 'w', answer: '(P-2l)/2' }),
++])], { assignedClassIds: ['class-1', 'class-2'] }), 1, ['(P-2l)/2', 'P/2-l']);
++
++// A literal with no usable key at all, as an imported or hand-edited record can hold it.
++const A_NO_KEY = (() => {
++  const stored = storedAssignment('Formulas', [section([literalIntent('lit-blank', { equation: 'd=rt', solveFor: 't', answer: 'd/r' })])], { assignedClassIds: ['class-1'] });
++  delete stored.sections[0].questions[0].answer;
++  return stored;
++})();
++const A_UNAFFECTED = withAcceptedAnswers(storedAssignment('Keyed only', [section([
++  literalIntent('lit-ok', { equation: 'A=bh', solveFor: 'b', answer: 'A/h' }),
++])], { assignedClassIds: ['class-2'] }), 0, ['A/h']);
++const A_ARCHIVED = storedAssignment('Old literal', [section([
++  literalIntent('lit-old', { equation: 'V=lwh', solveFor: 'h', answer: 'V/(lw)' }),
++])], { assignedClassIds: ['class-3'], archived: true });
++
++// A grade summary as ingestion builds one and the grades split stores it.
++let serial = 0;
++const ingestedSummary = (assignmentId, questionIndex, question, values) => {
++  let record = normalizeQuestionRecord(null);
++  for (const value of values) {
++    const built = buildIngestedAttempt({
++      envelope: normalizeSubmissionEnvelope(buildSubmissionEnvelope({
++        actionId: `act-report-${(serial += 1)}`,
++        kind: 'ordinarySubmission',
++        studentId: 'S',
++        assignmentId,
++        questionIndex,
++        questionId: question.questionId,
++        variantIndex: 0,
++        activityRole: 'classwork',
++        capturedAt: Date.parse('2026-09-14T15:00:00Z') + serial,
++        previousTotalAttempts: record.totalAttempts,
++        record: { ...record, status: 'attempted', attemptCount: record.attemptCount + 1, totalAttempts: record.totalAttempts + 1 },
++        response: { kind: 'scalar', type: 'literal', value, fields: [] },
++      })),
++      assignment: { id: assignmentId, schemaVersion: 5 },
++      question: { ...question, activityRole: 'classwork' },
++      canonicalRecord: record,
++      gradeDocument: {},
++      ingestedAt: Date.parse('2026-09-14T15:00:00Z') + serial + 1000,
++    });
++    record = built.record;
++  }
++  return splitQuestionRecord(record).summary;
++};
++
++const q = (assignment, index) => assignment.sections.flatMap((entry) => entry.questions)[index];
++const STUDENT_NAMES = ['Avery Quill', 'Jordan Pike'];
++const STUDENT_IDS = ['stu-7731', 'stu-8842', 'stu-9953', 'stu-1044'];
++const seed = () => new FakeDistrictDatabase({
++  'assignments/A-answer-only': A_ANSWER_ONLY,
++  'assignments/A-no-key': A_NO_KEY,
++  'assignments/A-unaffected': A_UNAFFECTED,
++  'assignments/A-archived': A_ARCHIVED,
++  [`grades/${STUDENT_IDS[0]}`]: {
++    displayName: STUDENT_NAMES[0], classId: 'class-1', classPeriod: 'Period 1',
++    gradesByAssignment: {
++      'A-answer-only': {
++        0: ingestedSummary('A-answer-only', 0, q(A_ANSWER_ONLY, 0), ['b/A', 'A/b']),
++        1: ingestedSummary('A-answer-only', 1, q(A_ANSWER_ONLY, 1), ['P/2-l']),
++      },
++      'A-no-key': { 0: ingestedSummary('A-no-key', 0, q(A_NO_KEY, 0), ['d/r']) },
++    },
++  },
++  [`grades/${STUDENT_IDS[1]}`]: {
++    displayName: STUDENT_NAMES[1], classId: 'class-2',
++    gradesByAssignment: {
++      'A-answer-only': { 0: ingestedSummary('A-answer-only', 0, q(A_ANSWER_ONLY, 0), ['h']) },
++      'A-unaffected': { 0: ingestedSummary('A-unaffected', 0, q(A_UNAFFECTED, 0), ['A/h']) },
++    },
++  },
++  // A record the student opened and never answered: no answer recorded.
++  [`grades/${STUDENT_IDS[2]}`]: { classId: 'class-2', gradesByAssignment: { 'A-answer-only': { 0: { status: 'unattempted', attemptCount: 0, totalAttempts: 0 } } } },
++  // A student with no class, by period; and a legacy status string.
++  [`grades/${STUDENT_IDS[3]}`]: { classPeriod: 'Period 4', gradesByAssignment: { 'A-archived': { 0: 'incorrect' } } },
++  'grades/test_connection': { gradesByAssignment: { 'A-answer-only': { 0: { status: 'attempted', attemptCount: 1, totalAttempts: 1 } } } },
++});
++
++/* ----------------------------------------------------------------- the count */
++
++test('which questions count: a literal with no acceptedAnswers, with an authored answer or without', () => {
++  assert.equal(literalKeyGap({ type: 'literal', answer: 'A/b' }), 'answerOnly');
++  assert.equal(literalKeyGap({ type: 'literal', acceptedAnswers: [], answer: 'A/b' }), 'answerOnly');
++  assert.equal(literalKeyGap({ type: 'literal', answer: '  ' }), 'noKey');
++  assert.equal(literalKeyGap({ type: 'literal', answer: 3 }), 'noKey', 'a non-string answer is no key (literalKeys)');
++  assert.equal(literalKeyGap({ type: 'literal' }), 'noKey');
++  assert.equal(literalKeyGap({ type: 'literal', acceptedAnswers: ['A/b'] }), null);
++  assert.equal(literalKeyGap({ type: 'multiAnswer', answer: 'A/b' }), null);
++  assert.equal(literalKeyGap(null), null);
++});
++
++test('the report against a seeded database: exact counts by kind and by class, read only', async () => {
++  const db = seed();
++  const before = db.dump();
++  const report = await runLiteralGapsReport({ db, pageSize: 2 });
++  assert.deepEqual(db.dump(), before, 'nothing changed');
++  assert.deepEqual(db.writes(), [], 'no write call');
++  assert.deepEqual([...new Set(db.calls.map((call) => call.op))], ['query'], 'only paged queries');
++  assert.equal(report.readOnly, true);
++
++  assert.equal(report.totals.assignmentsRead, 4);
++  assert.equal(report.totals.assignmentsAffected, 3);
++  assert.equal(report.totals.assignmentsAffectedAssignedNotArchived, 2);
++  assert.deepEqual(report.totals.answerOnly, { assignments: 2, questions: 2, balanceWorkspaceQuestions: 0, students: 3, answers: 4, correct: 1 });
++  assert.deepEqual(report.totals.noKey, { assignments: 1, questions: 1, balanceWorkspaceQuestions: 0, students: 1, answers: 1, correct: 0 });
++  assert.deepEqual(report.byClass, {
++    // Its second answer, A/b, ingested by today's server: correct (KG24).
++    'class-1': { answerOnly: { students: 1, answers: 2, correct: 1 }, noKey: { students: 1, answers: 1, correct: 0 } },
++    'class-2': { answerOnly: { students: 1, answers: 1, correct: 0 }, noKey: { students: 0, answers: 0, correct: 0 } },
++    'period:Period 4': { answerOnly: { students: 1, answers: 1, correct: 0 }, noKey: { students: 0, answers: 0, correct: 0 } },
++  });
++  const answerOnly = report.assignments.find((entry) => entry.assignmentId === 'A-answer-only');
++  assert.deepEqual(answerOnly.questions.map((entry) => [entry.questionIndex, entry.questionId, entry.kind]), [[0, 'lit-answer', 'answerOnly']], 'the keyed question beside it is not counted');
++  assert.deepEqual(answerOnly.questions[0].byClass, { 'class-1': { students: 1, answers: 2, correct: 1 }, 'class-2': { students: 1, answers: 1, correct: 0 } });
++  assert.equal(report.assignments.some((entry) => entry.assignmentId === 'A-unaffected'), false);
++});
++
++test('the records counted are what the fixed server now does with them: the stored summary is the student\'s record', async () => {
++  // The fix is not retroactive: the seeded "A/b" answer ingested today is
++  // graded correct by the server, while a summary stored under the bug stays
++  // as stored, and the report counts what is stored.
++  const fresh = ingestedSummary('A-answer-only', 0, q(A_ANSWER_ONLY, 0), ['A/b']);
++  assert.equal(fresh.status, 'correct');
++  assert.equal(fresh.gradedBy, 'server');
++  const stored = { status: 'attempted', attemptCount: 2, totalAttempts: 2, gradedBy: 'client', serverGradingReason: 'no-answer-key' };
++  const report = countLiteralGaps({
++    assignments: [{ id: 'A-answer-only', data: A_ANSWER_ONLY }],
++    grades: [
++      { id: 'one', data: { classId: 'c', gradesByAssignment: { 'A-answer-only': { 0: stored } } } },
++      { id: 'two', data: { classId: 'c', gradesByAssignment: { 'A-answer-only': { 0: fresh } } } },
++    ],
++  });
++  assert.deepEqual(report.totals.answerOnly, { assignments: 1, questions: 1, balanceWorkspaceQuestions: 0, students: 2, answers: 3, correct: 1 });
++});
++
++test('a literal set to the balance workspace is counted and marked as such', () => {
++  const workspace = storedAssignment('Balance', [section([literalIntent('lit-ws', { equation: 'A=bh', solveFor: 'h', answer: 'A/b' })])]);
++  workspace.sections[0].questions[0].workspace = true;
++  const report = countLiteralGaps({ assignments: [{ id: 'A-ws', data: workspace }] });
++  assert.equal(report.totals.answerOnly.balanceWorkspaceQuestions, 1);
++  assert.equal(report.assignments[0].questions[0].balanceWorkspace, true);
++});
++
++test('no affected assignment: no grade record is read at all', async () => {
++  const db = new FakeDistrictDatabase({
++    'assignments/A-unaffected': A_UNAFFECTED,
++    'grades/stu-1': { classId: 'class-2', gradesByAssignment: {} },
++  });
++  const report = await runLiteralGapsReport({ db });
++  assert.equal(report.gradesRead, false);
++  assert.equal(db.calls.some((call) => call.op === 'query' && call.path === 'grades'), false);
++  assert.match(describeLiteralGapsReport(report).join('\n'), /No grade record was read/);
++});
++
++/* ------------------------------------------------------ privacy and read-only */
++
++test('on screen and in --out: counts and class ids only, never a student\'s id or name', async () => {
++  const report = await runLiteralGapsReport({ db: seed() });
++  const text = describeLiteralGapsReport(report).join('\n');
++  const written = JSON.stringify(report);
++  for (const secret of [...STUDENT_IDS, ...STUDENT_NAMES, 'test_connection']) {
++    assert.ok(!text.includes(secret), `${secret} is not on screen`);
++    assert.ok(!written.includes(secret), `${secret} is not in the file`);
++  }
++  assert.match(text, /assignments holding a literal question with no acceptedAnswers\s+3/);
++  assert.match(text, /class-1\s+1 \/ 2 \/ 1\s+\| 1 \/ 1 \/ 0/);
++  assert.match(text, /period:Period 4\s+1 \/ 1 \/ 0/);
++});
++
++test('--out: a new private directory outside the repository, one 0600 file, never over another', async () => {
++  const report = await runLiteralGapsReport({ db: seed() });
++  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'literal-gaps-'));
++  try {
++    const out = path.join(base, 'run');
++    assert.deepEqual(parseLiteralGapsArgs(['--project', 'p', '--out', out]).problems, []);
++    const file = writeReportFile(out, report);
++    assert.equal(fs.statSync(out).mode & 0o777, 0o700);
++    assert.equal(fs.statSync(file).mode & 0o777, 0o600);
++    assert.equal(path.basename(file), OUT_FILE);
++    assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')).totals, report.totals);
++    assert.match(parseLiteralGapsArgs(['--project', 'p', '--out', out]).problems.join('\n'), /exists/);
++    assert.throws(() => writeReportFile(out, report), /EEXIST/);
++  } finally {
++    fs.rmSync(base, { recursive: true, force: true });
++  }
++  for (const inside of [path.join(path.dirname(SCRIPT_PATH), 'x'), 'relative-run']) {
++    assert.match(parseLiteralGapsArgs(['--project', 'p', '--out', inside]).problems.join('\n'), /is inside the repository/);
++  }
++});
++
++test('the command line: a project is always typed out, nothing opens on a refusal, and there is no write flag', () => {
++  assert.deepEqual(parseLiteralGapsArgs([]).problems, ['--project is required: the project is always typed out.']);
++  assert.match(parseLiteralGapsArgs(['--project', 'p', '--execute']).problems.join('\n'), /Unknown argument "--execute"/);
++  assert.match(parseLiteralGapsArgs(['--project', 'p', '--page-size', '0']).problems.join('\n'), /--page-size/);
++  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.endsWith('EMULATOR_HOST')));
++  const refused = spawnSync(process.execPath, [SCRIPT_PATH, '--project', 'demo-x', '--out', path.join(path.dirname(SCRIPT_PATH), 'inside')], { encoding: 'utf8', env });
++  assert.equal(refused.status, 2);
++  assert.match(refused.stderr, /is inside the repository/);
++  assert.doesNotMatch(refused.stdout + refused.stderr, /^Backend: /m, 'nothing was opened');
++  const help = spawnSync(process.execPath, [SCRIPT_PATH, '--help'], { encoding: 'utf8', env: { PATH: process.env.PATH, HOME: process.env.HOME } });
++  assert.equal(help.status, 0, help.stderr);
++  assert.match(help.stdout, /Read-only/);
++  assert.match(help.stdout, /0600/);
++});
++
++test('the source: no Firestore write, one file write only under --out, the load guard first, one opener', () => {
++  const script = executableSource(fs.readFileSync(SCRIPT_PATH, 'utf8'));
++  const lib = executableSource(fs.readFileSync(LIB_PATH, 'utf8'));
++  for (const source of [script, lib]) {
++    assert.doesNotMatch(source, /\.(?:set|update|delete|create|add|commit|recursiveDelete)\s*\(|\b(?:batch|bulkWriter|runTransaction)\s*\(/);
++    assert.doesNotMatch(source, /firebase-admin/, 'opened only through scripts/lib/districtDataCli.mjs');
++    assert.doesNotMatch(source, /appendFile|createWriteStream/);
++  }
++  assert.equal((script.match(/writeFileSync\(/g) || []).length, 1, 'one file write');
++  assert.doesNotMatch(lib, /writeFileSync|mkdirSync/);
++  assert.match(script, /^import '\.\/lib\/operatorLoadGuard\.mjs';/m, 'the load guard first');
++  assert.match(script, /const \{ db \} = openDatabase\(options\.project\);/, 'the one opener, Firestore only');
++});
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index a9854eb94..a491d3f88 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -63,6 +63,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/report-lab-answers-on-questions.mjs': 'refuses',
+   'scripts/report-mastery-readers-v5.mjs': 'refuses',
+   'scripts/report-legacy-step-queue.mjs': 'refuses',
++  'scripts/report-literal-questions-without-accepted-answers.mjs': 'refuses',
+   'scripts/report-live-path-bank-drift.mjs': 'refuses',
+   'scripts/report-ordered-pair-text-keys.mjs': 'refuses',
+   'scripts/report-path-choice-id-regrade.mjs': 'refuses',
+diff --git a/tests/platform/operatorToolPrivacy.test.mjs b/tests/platform/operatorToolPrivacy.test.mjs
+index 113d4c64e..7bb7e06e5 100644
+--- a/tests/platform/operatorToolPrivacy.test.mjs
++++ b/tests/platform/operatorToolPrivacy.test.mjs
+@@ -36,6 +36,7 @@ const WRITERS = {
+   'mark-district-ended.mjs': ['--project', 'demo-x', '--district', 'd', '--ended-at', '2026-10-30', '--execute', '--plan', 'p', '--operator', 'O', '--i-understand-this-writes'],
+   'seal-teacher-tokens.mjs': ['--project', 'demo-x', '--confirm-project', 'demo-x', '--key-id', 'k', '--operator', 'O', '--execute', '--i-understand-this-rewrites-tokens'],
+   'report-roster-file.mjs': ['--folder', 'no-such-folder'],
++  'report-literal-questions-without-accepted-answers.mjs': ['--project', 'demo-x'],
+   'set-district-rules-flag.mjs': ['--turn-back', '--receipt', '/nonexistent/rules-flag-receipt.json', '--execute', '--project', 'demo-x', '--confirm-project', 'demo-x', '--plan', 'p', '--operator', 'O', '--i-understand-this-writes'],
+ };
+ 
+-- 
+2.43.0
+
+
+From dfa6c9b82b5e86c64183c509bd0533dc06607c8e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 12:52:03 +0000
+Subject: [PATCH 3/3] KG24: switch ledger records and notes for the literal key
+ fix
+
+Eleven hunks in four files, box d (a fix), held by
+tests/platform/literalAuthoredAnswerKey.test.mjs. `npm run ledger:switches`
+passes on the branch.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRbkSxNVLvaZkdACF3
+---
+ .../shared/ordinaryResponseGrading.mjs.json   |  5 +++
+ .../switch-ledger/notes/kg24-literal-keys.md  | 31 +++++++++++++++++++
+ .../switch-ledger/src/LiteralGrader.jsx.json  |  6 ++++
+ .../preflight/answerKeyPreflight.js.json      |  4 +++
+ .../questionGenerationPreflight.js.json       |  4 +++
+ 5 files changed, 50 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/kg24-literal-keys.md
+ create mode 100644 docs/plans/switch-ledger/src/LiteralGrader.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/preflight/answerKeyPreflight.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/preflight/questionGenerationPreflight.js.json
+
+diff --git a/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
+new file mode 100644
+index 000000000..a50c4fe04
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
+@@ -0,0 +1,5 @@
++[
++{"key":"3bb90e18be7e154a","at":"+95","box":"d","what":"KG24 fix: hasAnswerKey('literal') reads literalKeys, so a literal keyed only by its answer is server-gradable; tests/platform/literalAuthoredAnswerKey.test.mjs (server tests)"},
++{"key":"525963ea8e5580f5","at":"+76,16","box":"d","what":"KG24 fix: literalKeys(question): acceptedAnswers if any, else a non-blank string answer, else none; tests/platform/literalAuthoredAnswerKey.test.mjs (literalKeys tests)"},
++{"key":"f52711e4ca64bcb3","at":"+148","box":"d","what":"KG24 fix: gradeLiteralResponse grades against literalKeys; tests/platform/literalAuthoredAnswerKey.test.mjs (browser and server tests)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/kg24-literal-keys.md b/docs/plans/switch-ledger/notes/kg24-literal-keys.md
+new file mode 100644
+index 000000000..bf0e9638a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/kg24-literal-keys.md
+@@ -0,0 +1,31 @@
++# KG24: a literal question keyed only by its authored answer is graded
++
++Eleven hunks in four files, all box d (a fix), decided by the lead from the
++audit's KG24. Why, and the test that holds each.
++
++A V5 question compiled from a `solveLiteral` action stores its key as
++`answer` alone, with no `acceptedAnswers`. Every literal key reader read
++`acceptedAnswers` only, so the browser marked the honest right answer wrong,
++the server answered "no-answer-key" and kept that verdict (gradedBy client),
++and Pre-Flight saw no key. One helper, `literalKeys` in
++`functions/shared/ordinaryResponseGrading.mjs`, now answers what a literal's
++keys are: `acceptedAnswers` when it lists any, else a non-blank string
++`answer`, else none. It acts with every switch off. A question with
++`acceptedAnswers` is graded exactly as before; only a literal that had no key
++anyone could read changes, from "never right" to graded against its answer.
++No stored grade is re-marked.
++
++**`functions/shared/ordinaryResponseGrading.mjs`, three hunks.** The helper,
++`hasAnswerKey('literal')` and `gradeLiteralResponse` read it.
++
++**`src/LiteralGrader.jsx`, four hunks.** The screen passes the authored answer
++to the shared grader and reads the same keys for its typed-entry notice.
++
++**`src/platform/preflight/answerKeyPreflight.js` and
++`questionGenerationPreflight.js`, two hunks each.** Both answer-key checks read
++a literal's keys by the helper.
++
++Test: `tests/platform/literalAuthoredAnswerKey.test.mjs` (the real V5 intent
++through the compile, LiteralGrader, server support, ingestion and both
++Pre-Flight checks; each side's revert turns its test red).
++`tests/platform/typedEntryScreens.test.mjs` names the notice call.
+diff --git a/docs/plans/switch-ledger/src/LiteralGrader.jsx.json b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
+new file mode 100644
+index 000000000..53496eefb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"3487c79b9633a991","at":"+27","box":"d","what":"KG24 fix: the typed-entry notice reads the grader's keys (literalKeys); tests/platform/literalAuthoredAnswerKey.test.mjs (typed-entry notice test); typedEntryScreens.test.mjs"},
++{"key":"3a684dce1fcb0e5a","at":"+12","box":"d","what":"KG24 fix: LiteralGrader reads the question's authored answer; tests/platform/literalAuthoredAnswerKey.test.mjs (browser tests)"},
++{"key":"79d38925e7e7cfd4","at":"+22,3","box":"d","what":"KG24 fix: LiteralGrader passes the authored answer to gradeLiteralResponse; tests/platform/literalAuthoredAnswerKey.test.mjs (browser tests)"},
++{"key":"a4aa5c2b3017dbd9","at":"+7","box":"d","what":"KG24 fix: LiteralGrader imports literalKeys; tests/platform/literalAuthoredAnswerKey.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/answerKeyPreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/answerKeyPreflight.js.json
+new file mode 100644
+index 000000000..34ec5dc67
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/preflight/answerKeyPreflight.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"0ee7f578a86054c5","at":"+147,2","box":"d","what":"KG24 fix: Pre-Flight's answer-key audit reads a literal's keys by literalKeys; tests/platform/literalAuthoredAnswerKey.test.mjs (Pre-Flight audit test)"},
++{"key":"d3c7d40bca7227cb","at":"+29","box":"d","what":"KG24 fix: answerKeyPreflight imports literalKeys; tests/platform/literalAuthoredAnswerKey.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/questionGenerationPreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/questionGenerationPreflight.js.json
+new file mode 100644
+index 000000000..2d8d1098a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/preflight/questionGenerationPreflight.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"8a721351873fc0a5","at":"+160,3","box":"d","what":"KG24 fix: Pre-Flight's sample response for a literal comes from literalKeys; tests/platform/literalAuthoredAnswerKey.test.mjs (Pre-Flight generation test)"},
++{"key":"b7390616c48843ad","at":"+51","box":"d","what":"KG24 fix: questionGenerationPreflight imports literalKeys; tests/platform/literalAuthoredAnswerKey.test.mjs"}
++]
+-- 
+2.43.0
+

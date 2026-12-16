@@ -5,4 +5,5 @@ worktree of the base gives the tree named. The spine drops this folder when it m
 
 | Slice | Base | Slice commit | Tree of slice head | sha256 of patch |
 |---|---|---|---|---|
-| J | ac1b15ee3a3eb43e088e6b910571406bcacf3823 (K + K2 + main ae250b639, #791) | 9a50f1e216af4950e48d55c44c9ea1129445bab7 | 2fa058f22df5737d9e245f052e6947d14da499bf | 8c9278f538f9e0743dc08c358659ba8d571517e3a696c3bf4cac1679a8167aca |
+| J | 9865dcece (main, with K and K2 merged; replaces the J row on K ac1b15ee3) | 10b8a53e9bb416f8a28ef8dcba55ff2092786016 | f6a6a11da4315c691c87c3385d1c20b29ec73164 | ed6166b637d76ce40cc2dfb1f44aa4de21c6d2347a238b25f92aea55ccac03bb |
+| KG24 | f64ff5c9e34db08c51d4fe7741731d854cb23448 (this lane, spine a24a2bbbc merged); review only, for neither the spine nor main until the lead says | dfa6c9b82 (3 commits: c7916f397 fix, ec0cadb66 count script, dfa6c9b82 ledger records) | b7850763a9b9164b48162cc709090a0baf3af4c7 | 7cd8651a7fe7ef9627d1d4da56241319f0f4daa070626b7934eae895dca4c903 |
