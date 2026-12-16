@@ -34,11 +34,19 @@ export const ANCHOR_KIND = Object.freeze({ CLASS: 'class', STAFF: 'staff', STUDE
  *   STUDENT   the student (and the row's other anchors) decide: assignmentGone (checkpoints, drafts, frames). The
  *             fallbacks never chain: a student in no class AND a gone assignment stays missing unless a third
  *             anchor that may decide alone does (a class id the student's browser wrote may not)
- *   LAB       the record is listed apart, labWithoutClasses: neither stamped nor missing (modeling labs)
+ *   LAB       the record is listed apart, labWithoutClasses: never stamped (modeling labs). Each one still blocks the
+ *             completeness count before a second district: modelingLabDefinitions is in backfillPlan(), so the lab
+ *             counts as `none`, readiness reads the collection NOT READY and districtRecordWriter refuses the second
+ *             district's record (districtCompleteness.mjs, "Records without a district remain"); after enforcement no
+ *             teacher's browser can read it. To clear one: delete the lab, or give its library assignment a district
+ *             and re-run the backfill
  * A library assignment that DOES carry its own district answers with it (libraryOwnDistrict, counted apart; the
  * lead's option 2): the rules hold a browser to its own district on that field, on create and on update
  * (firestore.rules match /assignments/{assignmentId}: browserDistrictKeyAllowed(), with districtKeyIsCallers'
- * claim check, and frozen once enforced), so it is a rules-held value. A district that is no sound, active one is
+ * claim check, and frozen once enforced), so it is a rules-held value. It rests on F1 as well: that check pins the
+ * WRITER's district, not the owner's, and before enforcement any teacher may update any assignment, so the reading
+ * holds only because no second district's records exist before step 6; after it, recordInCallerDistrict (the drafted
+ * rules' record check) closes the gap. A district that is no sound, active one is
  * listed by the run as unknownDistrict. It never overrides what is present: an owner or a placed student of another
  * district gives "disagree".
  */

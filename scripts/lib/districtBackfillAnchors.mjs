@@ -28,9 +28,12 @@
 //   assignmentGone       (counted as well as stamped) a record whose assignment is a library one with no district
 //                        of its own, or deleted, decided by its student and other anchors (D4)
 //   libraryOwnDistrict   (counted as well as stamped) a record decided by a library assignment's own district, a
-//                        rules-held value (D4, the lead's option 2)
+//                        rules-held value that also rests on F1: the rules pin the writer's district, not the
+//                        owner's, so it holds only while no second district's records exist (D4, the lead's option 2)
 //   labWithoutClasses    (counted, and every path kept in `labWithoutClasses`) a modeling lab whose assignment is a
-//                        library one with no district of its own, or deleted: never stamped, and not a failure (D4)
+//                        library one with no district of its own, or deleted: never stamped and listed apart; each
+//                        still blocks the completeness count before a second district. To clear one, delete the lab,
+//                        or give its library assignment a district and re-run (D4)
 //   classOnlyStamped,    (counted as well as classOnly) a classOnly record whose assignment carries the same
 //   classOnlyUnstamped   district itself (a rules-held value), or carries none (the audit, 2026-12-16)
 //   unplacedClassOnly    (counted as well as missingAnchor, and noted on its line) a record of a student in no class
@@ -242,7 +245,7 @@ export const fallbackWords = (report) => {
   const total = Object.keys(FALLBACKS).reduce((sum, name) => sum + (report.counters?.[name] ?? 0), 0);
   const decided = total ? `${total} ${total === 1 ? 'record was' : 'records were'} decided by a fallback: ${parts.join('; ')}.` : 'No record was decided by a fallback.';
   const labs = report.counters?.labWithoutClasses ?? 0;
-  return labs ? `${decided} ${labs} modeling ${labs === 1 ? 'lab was' : 'labs were'} left unstamped, listed: ${labs === 1 ? 'its' : 'their'} assignment has no classes and no district, or is deleted.` : decided;
+  return labs ? `${decided} ${labs} modeling ${labs === 1 ? 'lab was' : 'labs were'} left unstamped, listed apart: ${labs === 1 ? 'its' : 'their'} assignment has no classes and no district, or is deleted. Each still blocks the completeness count before a second district: delete the lab, or give its library assignment a district and re-run.` : decided;
 };
 
 /** What a person reads of a run or a dry run: the counts, and the first 20 paths of each listed outcome. */
@@ -254,7 +257,7 @@ export const anchorsSummaryLines = (report) => [
     ...(report.classOnly.length > ON_SCREEN ? [`    ... and ${report.classOnly.length - ON_SCREEN} more, every one in the file`] : []),
   ] : []),
   ...(report.labWithoutClasses?.length ? [
-    `  labWithoutClasses: ${report.labWithoutClasses.length}, modeling labs whose assignment has no classes and no district, or is deleted: never stamped, not a failure`,
+    `  labWithoutClasses: ${report.labWithoutClasses.length}, modeling labs whose assignment has no classes and no district, or is deleted: listed apart; each still blocks the completeness count before a second district (delete the lab, or give its library assignment a district and re-run)`,
     ...report.labWithoutClasses.slice(0, ON_SCREEN).map((entry) => `    ${entry.path}: ${entry.reason} (${entry.field})`),
     ...(report.labWithoutClasses.length > ON_SCREEN ? [`    ... and ${report.labWithoutClasses.length - ON_SCREEN} more, every one in the file`] : []),
   ] : []),

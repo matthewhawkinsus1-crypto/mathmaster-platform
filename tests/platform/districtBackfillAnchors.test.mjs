@@ -385,7 +385,7 @@ test('D4 (option 2): a library assignment carrying its own district decides with
   assert.equal((await of('modelingLabDefinitions', { assignmentId: 'lib-unknown' })).district, 'no-such-district');
 });
 
-test('D4: the dry runs count assignmentGone and libraryOwnDistrict per district, list the labs apart without failing the run, and say so in words', async () => {
+test('D4: the dry runs count assignmentGone and libraryOwnDistrict per district, list the labs apart without failing the run, and say in words that each still blocks completeness and how to clear it', async () => {
   const labs = withLibraries();
   labs.put('modelingLabDefinitions/m-lib', { assignmentId: 'lib-none' });
   labs.put('modelingLabDefinitions/m-gone', { assignmentId: 'as-deleted' });
@@ -395,8 +395,8 @@ test('D4: the dry runs count assignmentGone and libraryOwnDistrict per district,
   assert.deepEqual([found.counters.labWithoutClasses, found.counters.libraryOwnDistrict, found.counters.stamped], [2, 1, 1]);
   assert.deepEqual(found.labWithoutClasses, [{ path: 'modelingLabDefinitions/m-gone', reason: MISSING.NOT_FOUND, field: 'assignmentId' }, { path: 'modelingLabDefinitions/m-lib', reason: MISSING.NO_CLASSES, field: 'assignmentId' }]);
   assert.equal(found.byDistrict[EAST].libraryOwnDistrict, 1);
-  assert.equal(fallbackWords(found), '1 record was decided by a fallback: 1 by a library assignment\'s own district. 2 modeling labs were left unstamped, listed: their assignment has no classes and no district, or is deleted.');
-  assert.ok(anchorsSummaryLines(found).some((line) => line.startsWith('  labWithoutClasses: 2,')));
+  assert.equal(fallbackWords(found), '1 record was decided by a fallback: 1 by a library assignment\'s own district. 2 modeling labs were left unstamped, listed apart: their assignment has no classes and no district, or is deleted. Each still blocks the completeness count before a second district: delete the lab, or give its library assignment a district and re-run.');
+  assert.ok(anchorsSummaryLines(found).some((line) => line === '  labWithoutClasses: 2, modeling labs whose assignment has no classes and no district, or is deleted: listed apart; each still blocks the completeness count before a second district (delete the lab, or give its library assignment a district and re-run)'));
   const unknown = withLibraries();
   unknown.put('modelingLabDefinitions/m-unknown', { assignmentId: 'lib-unknown' });
   const listed = await anchorsDryRun({ db: unknown, auth: fakeAuth(ACCOUNTS), collection: 'modelingLabDefinitions', project: PROJECT, outDir: newDirectory(), expectDistricts: [EAST, WEST] });
