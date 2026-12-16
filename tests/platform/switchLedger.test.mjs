@@ -191,6 +191,8 @@ const ON_MAIN_SHA256 = Object.freeze({
   'pr787.json': '92b4a114c0b433d9ec2960d4df2f79b39a04abde2e00cbae8abe251138ddc448',
   'pr788.json': 'fa49d845c3d88f8afbee7a144882ac5a5129c861582bc54523dd121dcc27e502',
   'pr789.json': 'd0f481fc4791a26be63992a216e386b9b30c29a456bab00a393916d4cfd8bf88',
+  'pr791.json': 'ecafbdc60315da06d3102c800cd774b41d84c781549ec608584e8c7f6d4eb3be',
+  'pr792.json': '6b7c43988795faba3d906646b8abaa992561c983cd9805b2d1e687e6acbcdbc5',
 });
 
 test('the records of pull requests already on main are byte for byte what was recorded when each merged', () => {
