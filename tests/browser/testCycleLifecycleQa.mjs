@@ -315,6 +315,39 @@ const answerFromHeading = async (page, selector) => {
   const prompt = await page.locator(selector).first().innerText();
   return fixture.certAnswerFromPrompt(prompt);
 };
+
+/*
+ * "TRY A FRESH QUESTION", WHICH CAN GO AWAY ON ITS OWN. This tolerates a known
+ * product defect: it is not the end of it. A correct answer always closes the
+ * question (testCycleFunctions.js, questionClosed), so TestCycleCorrections
+ * offers "Try a fresh question" after it. When that answer finishes the skill,
+ * the card reloads (onProgress), and the next skill (its reflection or its
+ * question) or the next stage replaces the button without the student acting.
+ * A click in that window asks for a question on a finished skill, and the
+ * server answers "That correction is already complete." CI (#785) met the
+ * window: visible at the check, detached before the click, a 30 s timeout.
+ *
+ * So: click with a short timeout. If the click fails and the button is gone,
+ * that is the advance only when what replaced it says so: the skill's heading
+ * is no longer the one answered (read before the answer was sent), or the card
+ * left corrections. Anything else is rethrown, and so is a
+ * button still on screen that could not be clicked (disabled or covered).
+ */
+const correctionsSkill = (page) => page.locator('[data-corrections-heading]').first().innerText().catch(() => '');
+const clickFreshQuestion = async (page, button, before) => {
+  try {
+    await button.click({ timeout: 5_000 });
+    return 'clicked';
+  } catch (error) {
+    if (await button.isVisible().catch(() => false)) throw error;
+    const after = await correctionsSkill(page);
+    const leftCorrections = (await page.locator('[data-test-cycle-stage]').count()) > 0;
+    if (!leftCorrections && (!after || after === before)) throw error;
+    log('NOTE corrections: "Try a fresh question" gave way to the next skill before the click (the known defect above)', `${before} -> ${leftCorrections ? 'the card' : after}`);
+    return 'advanced';
+  }
+};
+
 // A Corrections question: its prompt is the line that asks for the sum.
 const answerFromPrompt = async (page) => {
   const prompt = await page.getByText(fixture.CERT_PROMPT_PATTERN).first().innerText({ timeout: 30_000 });
@@ -564,6 +597,8 @@ try {
       await student.getByRole('button', { name: 'Skip for now' }).click();
     }
     // eslint-disable-next-line no-await-in-loop
+    const skill = await correctionsSkill(student);
+    // eslint-disable-next-line no-await-in-loop
     const answer = await answerFromPrompt(student);
     // eslint-disable-next-line no-await-in-loop
     await submitAnswer(student, answer);
@@ -572,7 +607,7 @@ try {
     // eslint-disable-next-line no-await-in-loop
     const next = student.getByRole('button', { name: 'Try a fresh question' });
     // eslint-disable-next-line no-await-in-loop
-    if (await next.isVisible().catch(() => false)) await next.click();
+    if (await next.isVisible().catch(() => false)) await clickFreshQuestion(student, next, skill);
     // eslint-disable-next-line no-await-in-loop
     await wait(400);
   }

@@ -1,5 +1,7 @@
 # Deleting students and the purge: where things stand
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 **Date:** 2026-12-13. **For:** the owner's break plan (`docs/plans/2026-12-12-fresh-start-break-plan.md`). **By:** the audit lane.
 **What this covers:** the permanent deletion of one student or a batch (`permanentlyDeleteStudent`, `permanentlyDeleteStudents`), and the operator's purge tool that runs the batch for a district (`scripts/purge-students.mjs`).
 **How it was tested:** everything was run on made-up data, in the Firestore and Auth emulators or with stand-ins. Nothing has been run against a real project.
@@ -42,9 +44,10 @@ The deletion has been attacked hard, and it holds. One student was seeded into a
 ## What is still not defended
 
 **Before a real purge:**
-1. **P1c in the tool.** Until the plan carries row creation times, a re-enrolled student with a reused id can be deleted.
-2. **`--verify`.** The read-only check after a purge is not built yet. Its search exists (`findStudentTraces`).
-3. **The outside-ids lookup.** The deletion does not delete a student's outside-ids entries. Nothing writes them today. The roster import will be the first writer, so the deletion must learn them first (`docs/plans/2026-12-13-deletion-learns-outside-ids-design.md`).
+
+Two items that stood here are built and on the district branch since `fbe56ae4d` (15 December), held by the break rehearsal: the plan carries row creation times and a recreated plan is refused (P1c), and `--verify --plan <sha>` is the read-only check after each run. Neither is on `main` or released yet; a purge is run only from a released checkout that carries them.
+
+1. **The outside-ids lookup.** The deletion does not delete a student's outside-ids entries. Nothing writes them today. The roster import will be the first writer, so the deletion must learn them first (`docs/plans/2026-12-13-deletion-learns-outside-ids-design.md`).
 
 **Small, open on the tool:**
 - An unstamped row in another district's class is planned under "no district means this district" (Q3). This is low risk today, because new rows are stamped.

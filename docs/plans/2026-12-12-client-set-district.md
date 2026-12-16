@@ -1,5 +1,7 @@
 # A browser can set a record's district: what the draft rules refuse
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 **Date:** 2026-12-12. **For:** the lead (sent first) and the rules work (`firestore.rules.district-draft`, `docs/plans/2026-12-10-district-rules-enforcement-design.md`).
 **Found by:** the pilot report re-attack (R3 of `docs/plans/2026-12-12-pilot-report-adversarial-read.md`): a teacher whose sign-in says district `south` created a `grades` row and an assignment stamped `tx-desoto`, and the report counted both. The lead asked whether the draft refuses that everywhere.
 **Evidence:** `docs/plans/2026-12-12-client-set-district/` keeps the emulator sweep (`districtClientSetSweep.scratch.test.mjs.txt`, 44 cases, each with the switch off and on, run against the draft and against today's rules; the `RULES` variable picks the file) and both logs. It ran in the emulators on private ports, with made-up data. The switch-on half was run twice, with the same result. No product code changed.

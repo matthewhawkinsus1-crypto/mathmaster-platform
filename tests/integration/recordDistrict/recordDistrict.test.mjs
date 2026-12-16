@@ -31,7 +31,7 @@ import { A as ISO, isolationWorld } from '../callableIsolation/callableIsolation
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PROJECT = process.env.GCLOUD_PROJECT || 'demo-record-district';
 const HOST = process.env.FIRESTORE_EMULATOR_HOST;
-assert.ok(HOST, 'This test runs only inside the Firestore emulator (npm run test:record-district:emulator).');
+assert.ok(HOST && process.env.FIREBASE_AUTH_EMULATOR_HOST, 'This test runs only inside the Firestore and Auth emulators (npm run test:record-district:emulator).');
 assert.match(PROJECT, /^demo-/);
 
 const A = CURRENT_DISTRICT_ID;
@@ -78,7 +78,8 @@ const fns = functionsRequire('./index.js');
 const sectionEntry = functionsRequire('./classroomSectionEntry.js').cloudFunctions;
 const { initializeApp } = functionsRequire('firebase-admin/app');
 const { FieldValue, getFirestore } = functionsRequire('firebase-admin/firestore');
-const db = getFirestore(initializeApp({ projectId: PROJECT }, 'record-district-test'));
+const testApp = initializeApp({ projectId: PROJECT }, 'record-district-test');
+const db = getFirestore(testApp);
 const { publicationDocumentId } = functionsRequire('./lib/publication.js');
 
 /* --- The world, and what a trigger changed ----------------------------------------------------- */
@@ -150,10 +151,15 @@ const assignmentEvent = async (value) => {
   await ref.set(withDistrict({ ...was, title: `${was.title} (edited)` }, value));
   return { params: { assignmentId: ISO.classroomAssignment }, data: { before: heldSnapshot(assignmentPath, withDistrict(was, value)), after: await ref.get() } };
 };
-/** A piece of evidence the server records for A's student. */
+/**
+ * A piece of evidence the server records for A's student. Its writers leave it with no district (a record under the
+ * student's row is never stamped: C1 of the real-shape sweep), so the case's district goes on the student's class,
+ * which is what decides it with the request's district on.
+ */
 const evidenceEvent = async (value, nowMs) => {
+  await db.doc(`classes/${ISO.class}`).update({ [DISTRICT_FIELD]: value === undefined ? FieldValue.delete() : value });
   const ref = db.doc(evidencePath);
-  await ref.set(withDistrict({ studentId: ISO.student, assignmentId: ISO.assignment, kind: 'answer', correct: true, alignmentKey: 'texas:A.2A', recordedAtMs: nowMs, [DISTRICT_FIELD]: null }, value));
+  await ref.set({ studentId: ISO.student, assignmentId: ISO.assignment, kind: 'answer', correct: true, alignmentKey: 'texas:A.2A', recordedAtMs: nowMs });
   return { params: { studentId: ISO.student, eventId: 'record-district-evidence' }, data: await ref.get() };
 };
 /** A's student's presence, deleted (the tab closed). */
@@ -177,6 +183,8 @@ const MODES = Object.freeze({ shipped: null, requestDistrictOn: { requestDistric
 
 const runCase = async (name, value, switches) => {
   await clearEmulator();
+  // Each case reads its anchors afresh: a class's district is kept a minute per instance, and a case changes it.
+  realRequest.standInRecordAnchorReaderForTest(async () => null)();
   const nowMs = Date.now();
   await seedWorld(nowMs);
   const event = await TRIGGERS[name].event(value, nowMs);
@@ -233,7 +241,7 @@ test('with the switches as shipped, a record\'s own district changes nothing: ev
 /*
  * WHAT EACH TRIGGER DOES (2026-12-12; with the request's district on, a record naming no known active
  * district is refused since step 2: the trigger logs and does not run; a grade or an assignment naming a
- * district its class's or its owner's staff record does not, since step 4; an unstamped grade or assignment
+ * district its class (an assignment: its classes and the teachers it names, K2) does not, since step 4; an unstamped grade or assignment
  * stamped from that record by syncGradeToClassroom and absorbSharedStudentControls, since step 5). Per trigger, per mode, per case: the district the request
  * ran as, the trigger's error, and what it wrote (each record's district after). In this world the grade and
  * assignment events end before any write (no roster link or Classroom sign-in is seeded): what they show is
@@ -310,15 +318,17 @@ const OUTCOMES = {
       otherKnown: { ranAs: "not run", error: null, wrote: [] },
     },
   },
+  // C1: the event carries no district; the case is its student's class. As shipped, the current district always;
+  // with the request's district on, the class's (none, unknown or other letters: refused).
   updateMyMathPathMasteryFromEvidence: {
     shipped: {
       absent: { ranAs: "A", error: null, wrote: [] },
-      unknown: { ranAs: "unknown", error: null, wrote: [] },
-      misCased: { ranAs: "A in capitals", error: null, wrote: [] },
-      otherKnown: { ranAs: "B", error: null, wrote: [] },
+      unknown: { ranAs: "A", error: null, wrote: [] },
+      misCased: { ranAs: "A", error: null, wrote: [] },
+      otherKnown: { ranAs: "A", error: null, wrote: [] },
     },
     requestDistrictOn: {
-      absent: { ranAs: "A", error: null, wrote: [] },
+      absent: { ranAs: "not run", error: null, wrote: [] },
       unknown: { ranAs: "not run", error: null, wrote: [] },
       misCased: { ranAs: "not run", error: null, wrote: [] },
       otherKnown: { ranAs: "B", error: null, wrote: [] },
@@ -354,7 +364,8 @@ test('what each trigger does with a record of no district, an unknown one, or an
 /*
  * AN UNSTAMPED GRADE OR ASSIGNMENT, STAMPED FROM ITS ANCHOR (the lead's point 4, step 5). With stamping and
  * the request's district on, syncGradeToClassroom stamps an unstamped grade with its class's district, and
- * absorbSharedStudentControls an unstamped assignment with its owner's. The stamp's own write fires the
+ * absorbSharedStudentControls an unstamped assignment with its classes' (K2: and every teacher it names must
+ * agree). The stamp's own write fires the
  * triggers again: they then do nothing new. A stamp that appeared meanwhile is never overwritten.
  */
 const ON = MODES.requestDistrictOn;
@@ -410,6 +421,88 @@ for (const [name, path, eventOf, others] of [
 }
 
 /*
+ * K2 (the bot review of #791): an assignment as the browser's publish writes it names its classes and no owner
+ * (src/app/teacher/workspaceAssignmentActions.js; tests/platform/districtRequest.test.mjs pins that). With the
+ * request's district on, each of its four triggers runs as its classes' district, and
+ * absorbSharedStudentControls stamps it with that district. Before K2 each was refused: its only anchor was
+ * the owner's staff record. With its classes in two districts, each is refused and nothing is stamped.
+ */
+const ranAsWith = async (switches, fn, event) => {
+  const restore = standInDistrictTenancyForTest(switches);
+  observed = { ranAs: undefined };
+  try {
+    await fn.run(event).catch(() => {});
+    return observed.ranAs;
+  } finally {
+    restore();
+    observed = null;
+  }
+};
+test('K2: a published assignment (its classes, no owner) runs as its classes\' district on each of its triggers, and is stamped from them; in two districts\' classes, refused', async () => {
+  await clearEmulator();
+  const nowMs = Date.now();
+  await seedWorld(nowMs);
+  const ref = db.doc(assignmentPath);
+  const { ownerEmail: _owner, teacherEmail: _teacher, [DISTRICT_FIELD]: _district, ...published } = (await ref.get()).data();
+  assert.deepEqual(published.assignedClassIds, [ISO.class]);
+  const triggers = {
+    queueReleasedAssessmentGrades: TRIGGERS.queueReleasedAssessmentGrades.fn(),
+    expediteCheckpointsOnSectionClose: TRIGGERS.expediteCheckpointsOnSectionClose.fn(),
+    shadowAssignmentKeys: fns.shadowAssignmentKeys ?? functionsRequire('./entry.js').shadowAssignmentKeys,
+    absorbSharedStudentControls: TRIGGERS.absorbSharedStudentControls.fn(),
+  };
+  for (const [name, fn] of Object.entries(triggers)) {
+    // eslint-disable-next-line no-await-in-loop
+    await ref.set(published);
+    // eslint-disable-next-line no-await-in-loop
+    assert.equal(await ranAsWith(ON, fn, await assignmentEvent(undefined)), A, `${name} ran as its classes' district`);
+  }
+  assert.equal((await ref.get()).get(DISTRICT_FIELD), A, 'absorbSharedStudentControls stamped it with its classes\' district');
+  // Its classes in two districts: every trigger refused, nothing stamped.
+  await db.doc('classes/k2-other-district').set({ name: 'Another district\'s class', [DISTRICT_FIELD]: B });
+  const split = { ...published, assignedClassIds: [ISO.class, 'k2-other-district'] };
+  for (const [name, fn] of Object.entries(triggers)) {
+    // eslint-disable-next-line no-await-in-loop
+    await ref.set(split);
+    // eslint-disable-next-line no-await-in-loop
+    assert.equal(await ranAsWith(ON, fn, await assignmentEvent(undefined)), undefined, `${name} refused`);
+  }
+  assert.equal((await ref.get()).get(DISTRICT_FIELD), undefined, 'nothing stamped');
+});
+
+/*
+ * K2, the audit's case: a teacher named on an assignment by uid is its Auth account's email's staff record,
+ * read from Auth itself (no stand-in). Each named by uid on an assignment in A's class: an enabled account
+ * with A's teacher's email runs; a disabled one, one with no email, and a uid with no account are refused,
+ * and nothing is stamped. Both accounts with an email name a staff record of A, so a refusal can only be the
+ * account's.
+ */
+test('K2: a teacher named by uid is read from Auth: an enabled account runs; disabled, no email, or no account is refused', async () => {
+  await clearEmulator();
+  const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST;
+  assert.equal((await fetchEmulator(`http://${authHost}/emulator/v1/projects/${PROJECT}/accounts`, { method: 'DELETE' })).ok, true);
+  const auth = functionsRequire('firebase-admin/auth').getAuth(testApp);
+  const nowMs = Date.now();
+  await seedWorld(nowMs);
+  await auth.createUser({ uid: 'k2-enabled', email: ISO.teacherEmail });
+  // A's second teacher (an email can belong to one account only): a staff record of A too.
+  await auth.createUser({ uid: 'k2-disabled', email: ISO.secondTeacherEmail, disabled: true });
+  await auth.createUser({ uid: 'k2-no-email' });
+  const ref = db.doc(assignmentPath);
+  const { ownerEmail: _owner, teacherEmail: _teacher, [DISTRICT_FIELD]: _district, ...published } = (await ref.get()).data();
+  const trigger = TRIGGERS.absorbSharedStudentControls.fn();
+  const outcome = async (uid) => {
+    await ref.set({ ...published, archivedBy: uid });
+    const ranAs = await ranAsWith(ON, trigger, await assignmentEvent(undefined));
+    return [ranAs, (await ref.get()).get(DISTRICT_FIELD)];
+  };
+  assert.deepEqual(await outcome('k2-enabled'), [A, A], 'enabled, A\'s teacher: runs as A, stamped A');
+  assert.deepEqual(await outcome('k2-disabled'), [undefined, undefined], 'disabled: refused, nothing stamped');
+  assert.deepEqual(await outcome('k2-no-email'), [undefined, undefined], 'no email: refused, nothing stamped');
+  assert.deepEqual(await outcome('k2-no-such-account'), [undefined, undefined], 'no account: refused, nothing stamped');
+});
+
+/*
  * A GRADE THAT REALLY REACHES CLASSROOM (the lead's check of step 5): with A's post linked to its teacher and
  * the student's Classroom account linked, the first firing of syncGradeToClassroom on an unstamped grade calls
  * Classroom and stamps the grade; the stamp's own write fires it again, and it calls Classroom no more.
@@ -445,16 +538,18 @@ test('syncGradeToClassroom: the first firing on an unstamped grade calls Classro
   assert.equal((await db.doc(gradePath).get()).updateTime.isEqual(stamped.updateTime), true, 'and writes the grade no more: no second stamp, no loop');
 });
 
-/* --- The four creation stamps, as exported (the owner's yes of 2026-12-12) ---------------------- */
+/* --- The creation stamp, as exported (the owner's yes of 2026-12-12; cut to ask-teacher questions on 2026-12-16) --- */
 
+// A question as the app creates it (src/platform/supports/askTeacher.js buildTeacherQuestion; the rules' create keys).
+const askTeacherQuestion = (student) => ({
+  schemaVersion: 1, studentId: student, classId: 'stamp-class', teacherEmail: 'teacher@example.org', assignmentId: 'a1',
+  assignmentTitle: 'A1', questionIndex: 0, questionLabel: 'Question 1', text: 'Why?', status: 'open', createdAt: 1, updatedAt: 1,
+});
 const STAMPS = Object.freeze({
-  stampCreatedResponseCheckpoint: { collection: 'studentResponseCheckpoints', param: 'checkpointId', record: (student) => ({ studentId: student, answers: {} }) },
-  stampCreatedPresence: { collection: 'presence', param: 'studentId', record: () => ({ status: 'active' }) },
-  stampCreatedAskTeacherQuestion: { collection: 'askTeacherQuestions', param: 'questionId', record: (student) => ({ studentId: student, question: 'Why?' }) },
-  stampCreatedSpotlightFrame: { collection: 'liveSpotlightFrames', param: 'requestId', record: (student) => ({ studentId: student, frame: 'x' }) },
+  stampCreatedAskTeacherQuestion: { collection: 'askTeacherQuestions', param: 'questionId', record: askTeacherQuestion },
 });
 
-test('the four creation stamps are exported', () => {
+test('one creation stamp is exported, for ask-teacher questions: none for the three collections the browser rewrites whole', () => {
   assert.deepEqual(Object.keys(fns).filter((name) => name.startsWith('stampCreated')).sort(), Object.keys(STAMPS).sort());
 });
 
@@ -494,4 +589,27 @@ test('each creation stamp, fired as deployed and not under withRecordDistrict (a
     Object.assign(expected, { [`${name} on none`]: 'A', [`${name} on B`]: 'A', [`${name} on unknown`]: 'A', [`${name} on none, no class`]: 'none' });
   }
   assert.deepEqual(outcomes, expected);
+});
+
+test('why the stamp is on ask-teacher questions alone: it lasts through the app\'s own later writes to a question (updates), and a whole save like a heartbeat\'s takes it off', async () => {
+  await clearEmulator();
+  await seedEmulator(db, {
+    'grades/stamp-student': { classId: 'stamp-class', [DISTRICT_FIELD]: A },
+    'classes/stamp-class': { name: 'A class', [DISTRICT_FIELD]: A },
+  }, { project: PROJECT });
+  const where = 'askTeacherQuestions/stampCreatedAskTeacherQuestion-record';
+  await db.doc(where).set(askTeacherQuestion('stamp-student'));
+  const restore = standInDistrictTenancyForTest(ON);
+  try {
+    assert.equal(await fns.stampCreatedAskTeacherQuestion.run({ params: { questionId: 'stampCreatedAskTeacherQuestion-record' }, data: await db.doc(where).get() }), 'stamped');
+  } finally {
+    restore();
+  }
+  // The app's later writes to a question are updates (askTeacherStore.js: an edit, the teacher's answer, a follow-up).
+  await db.doc(where).update({ text: 'Why, again?', updatedAt: 2 });
+  await db.doc(where).update({ status: 'answered', answer: 'Because.', answeredBy: 'teacher@example.org', updatedAt: 3 });
+  assert.equal((await db.doc(where).get()).get(DISTRICT_FIELD), A, 'the stamp lasts through every update the app makes');
+  // A whole save, as presence, checkpoints and spotlight frames are written on every heartbeat, revision or frame.
+  await db.doc(where).set({ ...askTeacherQuestion('stamp-student'), updatedAt: 4 });
+  assert.equal((await db.doc(where).get()).get(DISTRICT_FIELD), undefined, 'a whole save takes the stamp off: a creation stamp on those three would not last');
 });

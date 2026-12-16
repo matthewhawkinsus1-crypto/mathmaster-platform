@@ -1,5 +1,7 @@
 # Lane: connectors and rostering
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 **Branch:** `claude/lane-connectors-rostering`, stacked on `claude/district-platform-phase2` (merged in at `2ea8ec78`).
 **Goal:** make the platform sellable to a district without TEAMS, and design rostering once, in the standard's own terms.
 **Written for:** a successor who has not seen the conversation that produced this. Read this file, then the brief beside it (`connectors-rostering-brief.md`: the backlog, the hard rules, the gates), then the design (`docs/plans/2026-12-10-rostering-and-gradebook-connectors.md`).
@@ -135,6 +137,8 @@ Each says how, and is marked **Mechanical** (any model can do this from what is 
 10. **ClassLink, Clever or Edlink.** *Needs the owner first (partner agreements), then mechanical.* Each is one module beside `rosterFile.mjs` that ends in `buildRosterSnapshot(...)`, and one entry in `districtConnectorCatalog.mjs`. Clever nests a section's students and teachers inside the section and must be flattened into enrollments. The test must prove, on made-up payloads, that the snapshot it returns is what the file reader would return for the same school. Everything about ClassLink in the design is unverified.
 
 11. **A district student number that is not all digits.** *Needs the lead* (it is a profile setting: the inventory lists the ID format as one). Today a roster `identifier` with letters cannot be matched, and the report says so.
+
+12. **Later (the lead, 2026-12-13): the connection check's document, slice 2.** `functions/shared/connectionProbe.js` (`CONNECTION_PROBE`, `isConnectionProbe(collection, id)`) is the one place that names `grades/test_connection`. Slice 1 is done: the student purge, readiness line 12, `countCollection` (count-all, completeness, readiness line 3: shown apart as `connectionProbe: 1`) and the backfill (never stamped) ask it. *Not this month* (no refactor of deployed code without a behaviour change): moving the deployed sites onto it, namely `functions/accountsFunctions.js` (lines 790, 842, 1235, 1312, 2272, 2376, 3030), `functions/testCycleFunctions.js` (175, 465, 2371, 3520, 5011, 5637), `functions/lib/studentDeletionBatch.js:98`, `functions/lib/testCycleAnswersHold.js:123` and `functions/shared/studentIdentity.mjs:581`. Two tests pin the old text and must be re-anchored to behaviour and mutation-checked: `tests/platform/preproductionReset.test.mjs:179`, `tests/platform/studentIdentityServerContract.test.mjs:51`. `src/App.jsx:1934` keeps its own check (nothing added to the first load). The owner may instead delete the document once from production, which makes every check dead code: his call, put to him by the lead.
 
 ## How to verify
 

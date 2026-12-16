@@ -50,6 +50,17 @@ test('the count covers every collection the backfill plans, the ones the browser
   assert.equal(report.fingerprint, completenessFingerprint(report));
 });
 
+test('KG20 (the break rehearsal): the connection check\'s own document is shown apart, and is no record without a district', async () => {
+  const db = database();
+  db.put('grades/test_connection', { ok: true });
+  const report = await reportOf(db);
+  assert.equal(report.withoutDistrict, 0);
+  const grades = report.collections.find((entry) => entry.collection === 'grades');
+  assert.deepEqual([grades.records, grades.none, grades.connectionProbe], [1, 0, 1]);
+  assert.equal(Object.hasOwn(report.collections.find((entry) => entry.collection === 'classes'), 'connectionProbe'), false);
+  assert.deepEqual(completenessProblems(report, { district: CURRENT, project: PROJECT, now: NOW }), []);
+});
+
 test('a report proves completeness only when unedited, this district\'s, this project\'s, fresh and complete', async () => {
   const good = await reportOf(database());
   const check = (report, overrides = {}) => completenessProblems(report, { district: CURRENT, project: PROJECT, now: NOW, ...overrides }).join(' ');
@@ -80,4 +91,29 @@ test('the writer writes a second district\'s record only with a report proving t
   // The current district's own record, written again with no other district's there, needs no report: "unchanged".
   const alone = database();
   assert.equal((await writeDistrictRecord({ db: alone, profile: resolveDistrictProfile(), execute: true })).outcome, 'unchanged');
+});
+
+test('D2: a second ACTIVE district\'s record is refused while stampNewWrites is on and requestDistrictFromAccount off; set up, or with the request\'s district on, it is not', async () => {
+  const north = buildDistrictProfile('north-district', { name: 'North', shortName: 'North', state: 'TX' });
+  const write = async (switches, options = {}) => {
+    const db = database();
+    return writeDistrictRecord({ db, profile: north, options, execute: true, project: PROJECT, now: () => NOW, completeness: await reportOf(db), switches });
+  };
+  const REFUSED = /in this checkout stampNewWrites is on while requestDistrictFromAccount is off: the server would stamp every new record as the current district/;
+  await assert.rejects(write({ stampNewWrites: true, requestDistrictFromAccount: false }), REFUSED);
+  await assert.rejects(write({ stampNewWrites: true }), REFUSED, 'requestDistrictFromAccount absent counts as off');
+  // Nothing was written by a refusal.
+  const db = database();
+  const before = db.dump();
+  await assert.rejects(writeDistrictRecord({ db, profile: north, execute: true, project: PROJECT, now: () => NOW, completeness: await reportOf(db), switches: { stampNewWrites: true } }), REFUSED);
+  assert.deepEqual(db.dump(), before);
+  // Not refused: the request's district on; stamping off (as shipped); a record being set up.
+  assert.equal((await write({ stampNewWrites: true, requestDistrictFromAccount: true })).outcome, 'written');
+  assert.equal((await write({ stampNewWrites: false, requestDistrictFromAccount: false })).outcome, 'written');
+  assert.equal((await write({ stampNewWrites: true, requestDistrictFromAccount: false }, { status: 'setup' })).outcome, 'written');
+  // As shipped, the checkout's own switches: stamping is off, so it is written.
+  const shipped = database();
+  assert.equal((await writeDistrictRecord({ db: shipped, profile: north, execute: true, project: PROJECT, now: () => NOW, completeness: await reportOf(shipped) })).outcome, 'written');
+  // The current district's own record, with no other there, is never asked.
+  assert.equal((await writeDistrictRecord({ db: database(), profile: resolveDistrictProfile(), execute: true, switches: { stampNewWrites: true } })).outcome, 'unchanged');
 });

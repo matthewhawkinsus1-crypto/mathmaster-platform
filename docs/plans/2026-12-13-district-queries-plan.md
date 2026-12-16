@@ -208,6 +208,7 @@ The emulator does not check indexes. A missing index makes the live query fail w
   - Row 7 adds a second equality (automatic), and gets the precautionary composite for its `in` form.
   - Row 8 needs a composite (`assignedClassIds` CONTAINS, `district` ASC) and must fail safe (above).
   - **Neither composite is added by this lane.** Whether they go into `firestore.indexes.json` now, and when the owner deploys them, is the lead's call. The switch for rows 7 and 8 waits until they are built.
+  - *2026-12-14:* on the lead's call, both are now declared in `firestore.indexes.json` (nothing deployed). `tests/platform/queriesAskByDistrictIndexes.test.mjs` holds that every switched query's composite is declared, and that no field override takes an automatic index from rows 1-5 or row 7's one-class form. The owner deploys them before January step 5.
 - **On, each adds `where('district', '==', d)`, with `d = callerDistrict(session)`:**
   - it is read from the claim by AuthProvider before any screen loads, so no query waits;
   - with no claim, the query is today's.

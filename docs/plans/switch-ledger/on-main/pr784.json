@@ -1,0 +1,16 @@
+{
+ "about": "ON MAIN SINCE 2026-12-15. The box of every hunk pull request #784 changed (merged as 5e38fb903, its head c5dfd2081), against the main it was merged into (7309f4dc9), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "c5dfd2081",
+ "base": "7309f4dc9",
+ "files": {
+  "src/app/teacher/workspaceAssignmentActions.js": [
+   {
+    "key": "1eba78285200de33",
+    "at": "+1234,3",
+    "box": "d",
+    "what": "Duplicate drops the source's `district`: a copy is a new record and never carries the source's, which the district-key rule would refuse once sources are labelled (the rules lane's finding). Today no source carries one, so every copy is written as before; duplicateAssignmentDistrict.test.mjs"
+   }
+  ]
+ }
+}

@@ -16,7 +16,7 @@ Beside it, from a person and never guessed: **a course map**, one line per outsi
 
 | Order | What | From | How |
 | --- | --- | --- | --- |
-| 1 | Schools | `orgs` of type school | As school records (`schools as records`, slice 1). |
+| 1 | Schools | `orgs` of type school, **optional** | As school records (`schools as records`, slice 1). A file with none: one school record made from the district's name (the lead, 2026-12-13); never required. |
 | 2 | Teachers | users with role teacher, and a primary enrolment | A teacher directory entry, by email, with the district. |
 | 3 | Classes | classes with one primary teacher | Name, course and level through the map, period, teacher of record, school, district. |
 | 4 | Students | users with role student, each in exactly one class in scope | The roster row (`grades/{id}`): names, district number, class, district. The student directory and aliases are written as the platform's own creation path writes them. |
@@ -60,7 +60,8 @@ Nothing is dropped quietly: each refused or held record is a line in the plan.
 - An emulator suite with two districts: the import into B, the refusals (A's teacher, A's student number, a change file, an unmapped course), `--resume`, the undo, and A's records byte for byte after each.
 - A step in the two-district rehearsal: B onboarded by the import, B's PIN student and teacher signing in to B, and nothing of A visible.
 
-## For the lead
+## Decided (the lead, 2026-12-13)
 
 - ~~Should the PIN file go to the district's administrator, or to each teacher for their own classes?~~ **Answered by the owner, 2026-12-13: neither; no PIN file at all** (decision 71). Written into row 6 by the lead. What is left to build for it, later and not part of the import: a district administrator resetting any student's PIN in their district (no such role exists yet; today the teacher of the class and the root administrator can).
-- Schools: required in the file, or optional when the district has one?
+- Schools: optional in the file. A district with none in it gets one school record, made from the district's name (the lead, 2026-12-13).
+- Not to be built until the lead says so.

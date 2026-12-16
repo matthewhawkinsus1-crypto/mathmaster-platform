@@ -59,7 +59,8 @@ class FakeDocRef {
    * `lastUpdateTime` is given and the document changed since then (9). A test
    * can change a document first (db.beforeUpdate) or refuse a write
    * (db.rejectUpdate: path -> { code, message }), or commit a write and then lose its answer
-   * (db.loseAnswer: path -> { code, message }; the write is stored, then the error is thrown).
+   * (db.loseAnswer: path -> { code, message }; the write is stored, then the error is thrown), and let
+   * another writer change it after a write was stored (db.afterUpdate).
    */
   async update(data, precondition = {}) {
     const db = this.firestore;
@@ -74,6 +75,7 @@ class FakeDocRef {
       throw Object.assign(new Error(`The document has changed since it was read: ${this.path}`), { code: 9 });
     }
     db.put(this.path, { ...stored.data, ...clone(data) });
+    if (db.afterUpdate) db.afterUpdate(this.path, db);
     const lost = db.loseAnswer?.[this.path];
     if (lost) throw Object.assign(new Error(lost.message), { code: lost.code });
   }

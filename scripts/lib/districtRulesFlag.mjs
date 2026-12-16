@@ -283,7 +283,8 @@ export const readinessReasonsForAll = ({ reports, project, district, districtRec
 /** Each district's record status, as its report says: shown in the dry run and the receipt. */
 export const districtStatuses = ({ reports, districts }) => districts.map((id) => {
   const report = (reports ?? []).find((entry) => entry?.kind === READINESS_REPORT_KIND && entry.district === id);
-  return { district: id, status: report?.record?.status ?? null, active: report?.record?.active === true, accounts: report?.accounts ?? null };
+  const note = (report?.lines ?? []).find((entry) => entry?.number === 1)?.info ?? null;
+  return { district: id, status: report?.record?.status ?? null, active: report?.record?.active === true, accounts: report?.accounts ?? null, note };
 });
 
 /** Line 6's counts, for a person: shown for a district that is not active, whose accounts nothing can label. */
@@ -295,11 +296,13 @@ export const accountsText = (accounts) => ACCOUNT_KINDS.filter((kind) => account
 // The dry run's line for one district's readiness report. A district other
 // than the named one that is not active has line 6 not judged, so the line
 // says so before its counts.
-export const dryRunReadinessLine = ({ district, made, named, status, active, accounts }) => {
+// A note on the record's line 1 (features it does not store, read as off) is shown, never refused.
+export const dryRunReadinessLine = ({ district, made, named, status, active, accounts, note = null }) => {
   const head = `The readiness report for district "${district}" (made ${made})`;
-  if (named) return `${head} has lines 1, 3 and 6 READY.`;
-  if (active) return `${head}: its record is valid, lines 3 and 6 allow it. Its record is "${status}".`;
-  return `${head}: its record is valid, line 3 allows it; line 6 not judged (not active). Its record is "${status}": NOT ACTIVE (shown, not refused). Its accounts, which nothing can label while it is not active: ${accountsText(accounts)}.`;
+  const noted = note ? ` Note on its record: ${note}` : '';
+  if (named) return `${head} has lines 1, 3 and 6 READY.${noted}`;
+  if (active) return `${head}: its record is valid, lines 3 and 6 allow it. Its record is "${status}".${noted}`;
+  return `${head}: its record is valid, line 3 allows it; line 6 not judged (not active). Its record is "${status}": NOT ACTIVE (shown, not refused). Its accounts, which nothing can label while it is not active: ${accountsText(accounts)}.${noted}`;
 };
 
 const finish = ({ action, project, district, districts = [], found, after, reasons }) => {

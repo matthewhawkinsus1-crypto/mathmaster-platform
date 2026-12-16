@@ -1,5 +1,7 @@
 # Labelling the old records with the district: the owner's page
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 Status: owner-facing summary of Runbook A in `docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md`. Where this page and Runbook A differ, Runbook A is right. This page adds nothing to what Runbook A says and the tests check.
 
 ## What this is, in one paragraph
@@ -51,7 +53,7 @@ node scripts/backfill-district.mjs --execute --project <the live project id> --c
   --district tx-desoto --collection <name> --operator "<your full name>" --out <a new folder> --i-understand-this-writes
 ```
 
-For the collections the plan marks as rewritten whole by the browser, it also needs `--browser-carries-district`. Add it only once you have been told the browser carries its district.
+For the nine collections the plan marks as rewritten whole by the browser, it also needs `--browser-carries-district`. Do not run those over the break. They wait until January: [the switch order](2026-12-14-january-switch-order.md), step 4, one hour after every existing account has been given its label. Run too early, a teacher's next save takes the label off again.
 
 The first thing it prints (on its error stream) is `Backend: the LIVE project <id> (Firestore), with your own Google credentials.` If it says EMULATORS instead, stop.
 
@@ -73,7 +75,7 @@ and `Report: <folder>/backfill-report.md (and .json)`.
 | gone | Deleted while the tool was working. Nothing to do. | No. |
 | couldNotBeStamped | Not labelled. Listed in the report with the reason. | **Yes, if it is not 0.** |
 
-If the run is cut off (the laptop sleeps, the connection drops), run the same command again with `--resume` and the same `--out` folder. It carries on where it left off. Records it labelled before the cut are still counted as `stamped`, so the totals still match the dry run.
+If the run is cut off (the laptop sleeps, the connection drops), run the same command again with `--resume` and the same `--out` folder. It carries on where it left off. Records it labelled before the cut are still counted as `stamped`, so the totals still match the dry run. (This is tested on a stand-in database, but not rehearsed: no rehearsal has cut a real run.)
 
 ### 4. Check it worked
 

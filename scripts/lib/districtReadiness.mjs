@@ -53,6 +53,11 @@
  *                                  its class code's class (a period-only code: by the code itself), so one with
  *                                  no district is refused. READY at none in either; otherwise NOT READY once
  *                                  claimRequired is to go on or is on, else NOTED
+ *  14. anchors: classes, class     from line 3's count: classes, classJoinCodes and teacherDirectory without a
+ *      codes and staff records     district (A1). With requestDistrictFromAccount on, these decide the district of
+ *                                  what points at them, and nothing stamps them but the typed backfill. READY at
+ *                                  none in all three; otherwise NOT READY once requestDistrictFromAccount is to go
+ *                                  on or is on, else NOTED
  *
  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
  * what a switch should be at a given step is the runbook's to say, and the tool
@@ -73,9 +78,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { DISTRICT_FIELD, DISTRICT_TENANCY, JOB_WALKED_COLLECTIONS, callerDistrictId, districtTenancy, jobWalksReadiness, setDistrictRecordProfiles } from '../../functions/shared/districtTenancy.mjs';
-import { districtRecordProblems } from '../../functions/shared/districtRecord.mjs';
+import { districtRecordProblems, unstoredDistrictFeatures } from '../../functions/shared/districtRecord.mjs';
 import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
 import { classIdsOfStudent } from '../../functions/shared/rosterMembership.mjs';
+import { isConnectionProbe } from '../../functions/shared/connectionProbe.js';
 import { countClaims } from './districtClaimsBackfill.mjs';
 import { COMPLETENESS_MAX_AGE_MS, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
 import { COPY_STATUS, readSettingsCopyPlan } from './districtSettingsCopy.mjs';
@@ -146,7 +152,11 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   const recordFacts = async (id) => {
     const found = await reader.readDistrictRecord(id);
     if (!found) return { id, found: false };
-    return { id, found: true, status: found.record?.status ?? null, problems: districtRecordProblems({ record: found.record, settings: found.settings }) };
+    return {
+      id, found: true, status: found.record?.status ?? null,
+      problems: districtRecordProblems({ record: found.record, settings: found.settings }),
+      unstoredFeatures: unstoredDistrictFeatures(found.record),
+    };
   };
   const ids = (await db.collection(districtRecords.DISTRICT_RECORDS_COLLECTION).listDocuments()).map((ref) => ref.id).sort();
   const record = { ...(await recordFacts(district)), signIn: await reader.districtAllowsSignIn(district) };
@@ -168,7 +178,9 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   const statusById = Object.fromEntries([record, ...others].filter((entry) => entry.found).map((entry) => [entry.id, entry.status]));
   const unwalked = await countUnwalkedRecords({ db, statusById, now: () => at });
   const gradeClasses = await db.collection('grades').select('classId').get();
-  const gradesInNoClass = { grades: gradeClasses.size, inNoClass: gradeClasses.docs.filter((doc) => classIdsOfStudent(doc.data()).length === 0).length };
+  // The connection check's own document is no student (functions/shared/connectionProbe.js): left out, and counted apart (KG20).
+  const studentRows = gradeClasses.docs.filter((doc) => !isConnectionProbe('grades', doc.id));
+  const gradesInNoClass = { grades: studentRows.length, inNoClass: studentRows.filter((doc) => classIdsOfStudent(doc.data()).length === 0).length, connectionProbe: gradeClasses.size - studentRows.length };
   const flag = await db.doc(RULES_FLAG_PATH).get();
   let known;
   try {
@@ -191,7 +203,7 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   };
 };
 
-const line = (number, topic, status, why, code = null) => ({ number, topic, status, why, ...(code ? { code } : {}) });
+const line = (number, topic, status, why, code = null, info = null) => ({ number, topic, status, why, ...(code ? { code } : {}), ...(info ? { info } : {}) });
 
 /**
  * The machine-readable reason of line 1 and of each line 6 (`code`), beside
@@ -213,19 +225,27 @@ export const readinessLines = (facts) => {
       : line(0, 'profile file', READINESS.READY, 'the file is a sound profile'));
   }
 
+  // A feature the record does not store reads as off and leaves it valid (a feature added after the record was
+  // written). It is information on the record's own line (`info`), never a line of its own: line 1 stays one
+  // line with its code, as the rules-flag tool requires (scripts/lib/districtRulesFlag.mjs reportFactsReasons).
+  const unstoredInfo = (entry) => (entry.found && entry.unstoredFeatures?.length
+    ? `features not stored, read as off: ${entry.unstoredFeatures.join(', ')}. Rewrite the record to store ${entry.unstoredFeatures.length === 1 ? 'it' : 'each'} when convenient.`
+    : null);
+
   // 1. The district's record.
   const { record } = facts;
+  const recordInfo = unstoredInfo(record);
   if (!record.found) lines.push(line(1, 'record', READINESS.NOT_READY, `no record for "${facts.district}"`, RECORD_CODES.NO_RECORD));
-  else if (record.problems.length) lines.push(line(1, 'record', READINESS.NOT_READY, `the record is not valid: ${record.problems.join(' ')}`, RECORD_CODES.NOT_VALID));
-  else if (!record.signIn?.allowed) lines.push(line(1, 'record', READINESS.NOT_READY, `the record says "${record.status}": ${record.signIn?.reason ?? 'it is not active'}`, RECORD_CODES.NOT_ACTIVE));
-  else lines.push(line(1, 'record', READINESS.READY, 'the record exists, is valid and is active', RECORD_CODES.ACTIVE));
+  else if (record.problems.length) lines.push(line(1, 'record', READINESS.NOT_READY, `the record is not valid: ${record.problems.join(' ')}`, RECORD_CODES.NOT_VALID, recordInfo));
+  else if (!record.signIn?.allowed) lines.push(line(1, 'record', READINESS.NOT_READY, `the record says "${record.status}": ${record.signIn?.reason ?? 'it is not active'}`, RECORD_CODES.NOT_ACTIVE, recordInfo));
+  else lines.push(line(1, 'record', READINESS.READY, 'the record exists, is valid and is active', RECORD_CODES.ACTIVE, recordInfo));
 
   // 2. Other districts' records.
   if (!facts.others.length) lines.push(line(2, 'other records', READINESS.READY, 'no other district has a record'));
   for (const other of facts.others) {
     if (!other.found) lines.push(line(2, `other record ${other.id}`, READINESS.NOT_READY, 'listed, but its record cannot be read'));
-    else if (other.problems.length) lines.push(line(2, `other record ${other.id}`, READINESS.NOT_READY, `not valid: ${other.problems.join(' ')}`));
-    else lines.push(line(2, `other record ${other.id}`, READINESS.READY, `valid, "${other.status}"`));
+    else if (other.problems.length) lines.push(line(2, `other record ${other.id}`, READINESS.NOT_READY, `not valid: ${other.problems.join(' ')}`, null, unstoredInfo(other)));
+    else lines.push(line(2, `other record ${other.id}`, READINESS.READY, `valid, "${other.status}"`, null, unstoredInfo(other)));
   }
 
   // 3. Backfill completeness, per collection, with the count's age.
@@ -364,7 +384,8 @@ export const readinessLines = (facts) => {
   // (functions/lib/districtRequest.js); a grade in none has no anchor, and the grade triggers refuse it.
   const inNoClass = facts.gradesInNoClass?.inNoClass;
   if (inNoClass === 0) {
-    lines.push(line(12, 'grades in no class', READINESS.READY, 'every student record is in a class, so the grade triggers can decide its district'));
+    const probe = facts.gradesInNoClass?.connectionProbe ? ' (the connection check\'s own document, grades/test_connection, is no student: left out)' : '';
+    lines.push(line(12, 'grades in no class', READINESS.READY, `every student record is in a class, so the grade triggers can decide its district${probe}`));
   } else {
     const deciding = expect.requestDistrictFromAccount === true || facts.switches.tenancy?.requestDistrictFromAccount === true;
     lines.push(line(12, 'grades in no class', deciding ? READINESS.NOT_READY : READINESS.NOTED, inNoClass === undefined
@@ -389,6 +410,27 @@ export const readinessLines = (facts) => {
     ];
     lines.push(line(13, 'first links: classes and class codes', requiring ? READINESS.NOT_READY : READINESS.NOTED,
       `${parts.join('; ')}. Under claimRequired a student's first Google link with a class code whose class (or, for a period-only code, the code itself) carries no district is refused`));
+  }
+
+  // 14. The anchors themselves: classes, class codes and staff records (A1 of the real-shape sweep; due before
+  // break step G 26). With requestDistrictFromAccount on, a grade's and an assignment's district is read from
+  // their classes and the teachers they name (functions/lib/districtRequest.js), and a request from the record its
+  // caller owns: an unstamped class drops out of listClasses and refuses its grade triggers, an unstamped class
+  // code refuses the join, an unstamped staff record refuses its teacher. These have no anchor of their own, so
+  // the typed backfill stamps them, before the switch goes on.
+  const anchorCollections = ['classes', 'classJoinCodes', 'teacherDirectory'];
+  const anchorsUncounted = anchorCollections.filter((name) => !noneIn.has(name));
+  const anchorsWithout = anchorCollections.filter((name) => noneIn.get(name) > 0);
+  if (!anchorsUncounted.length && !anchorsWithout.length) {
+    lines.push(line(14, 'anchors: classes, class codes and staff records', READINESS.READY, 'every class, class code and staff record (classes, classJoinCodes, teacherDirectory) carries a district, so requestDistrictFromAccount can read each record\'s district from them'));
+  } else {
+    const deciding = expect.requestDistrictFromAccount === true || facts.switches.tenancy?.requestDistrictFromAccount === true;
+    const parts = [
+      ...anchorsWithout.map((name) => `${name}: ${plural(noneIn.get(name), 'record')} without a district`),
+      ...anchorsUncounted.map((name) => `${name}: not counted`),
+    ];
+    lines.push(line(14, 'anchors: classes, class codes and staff records', deciding ? READINESS.NOT_READY : READINESS.NOTED,
+      `${parts.join('; ')}. With requestDistrictFromAccount on, a class without a district drops out of its teacher's list and refuses its grade triggers, a class code without one refuses the join, and a staff record without one refuses its teacher: backfill them (typed, one collection a run) before the switch goes on`));
   }
   return lines;
 };
@@ -429,7 +471,7 @@ export const readinessReport = (facts) => {
 /** The report as an operator reads it, one line each. */
 export const readinessText = (report) => [
   `Readiness of district "${report.district}" in project "${report.project}", ${report.checkedAt}. READS ONLY: nothing was written.`,
-  ...report.lines.map((entry) => `${entry.status.toUpperCase().padEnd(9)} ${entry.number}. ${entry.topic}: ${entry.why}`),
+  ...report.lines.map((entry) => `${entry.status.toUpperCase().padEnd(9)} ${entry.number}. ${entry.topic}: ${entry.why}${entry.info ? ` (note: ${entry.info})` : ''}`),
   report.ready ? 'READY: no line is not ready.' : `NOT READY: ${plural(report.lines.filter((entry) => entry.status === READINESS.NOT_READY).length, 'line')} not ready.`,
   '',
 ].join('\n');

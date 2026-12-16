@@ -42,7 +42,7 @@ assert.ok(isEmulatorOnlyProject(PROJECT), `"${PROJECT}" is not a demo- project.`
 
 const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
 const { initializeApp } = functionsRequire('firebase-admin/app');
-const { getFirestore } = functionsRequire('firebase-admin/firestore');
+const { FieldValue, getFirestore } = functionsRequire('firebase-admin/firestore');
 const { getAuth } = functionsRequire('firebase-admin/auth');
 const app = initializeApp({ projectId: PROJECT }, 'district-readiness-emulator-test');
 const db = getFirestore(app);
@@ -89,6 +89,8 @@ test.before(async () => {
     [`teacherDirectory/${PEOPLE.teacher.email}`]: { email: PEOPLE.teacher.email, displayName: PEOPLE.teacher.name, active: true, district: CURRENT },
     [`grades/${PEOPLE.student.studentId}`]: { firstName: 'Studently', lastName: 'Person', district: CURRENT },
     'grades/readiness-student-in-a-class': { classId: 'readiness-class-1', district: CURRENT },
+    // The connection check's own document: in no class, no district's, no student (KG20). Never counted against readiness.
+    'grades/test_connection': { ok: true, at: 1765400000000 },
   }, { project: PROJECT });
   await auth.createUser({ uid: PEOPLE.teacher.uid, email: PEOPLE.teacher.email, displayName: PEOPLE.teacher.name });
   await auth.setCustomUserClaims(PEOPLE.teacher.uid, { role: 'teacher' });
@@ -154,6 +156,11 @@ test('2. the same district made ready: exit 0, every line ready or noted', async
   assert.equal(report.ready, true);
   assert.deepEqual(report.lines.filter((entry) => entry.status === 'not ready'), []);
   assert.deepEqual(byTopic(report)['rules flag'].why, 'platformFlags/districtTenancy.enforced is false');
+  // KG20 (the break rehearsal): the connection check's own document is in no class and carries no district, and is
+  // neither a grade in no class (the one counted is the student seeded with none; case 1 says so too) nor a record
+  // without a district.
+  assert.match(byTopic(report)['grades in no class'].why, /^1 student record is in no class/);
+  assert.equal(byTopic(report)['backfill grades'].status, 'ready');
   const text = run(['--district', CURRENT, '--project', PROJECT]);
   assert.equal(text.status, 0);
   assert.match(text.stdout, /READY: no line is not ready\.\n$/);
@@ -166,6 +173,82 @@ test('2. the same district made ready: exit 0, every line ready or noted', async
   assert.equal(unmet.status, 1);
   assert.match(unmet.stdout, /^NOT READY 7\. rules flag: platformFlags\/districtTenancy\.enforced is false, expected true$/m);
   assert.deepEqual(await everything(), before, 'nothing was written');
+
+  // A record written before a feature was added (the audit's case: no pilotReport): still valid, still ready,
+  // with a note naming the feature, read as off, on line 1 itself; and the rules-flag tool turns the flag on for it.
+  const record = db.doc(`districts/${CURRENT}`);
+  const stored = (await record.get()).data().features.pilotReport;
+  await record.update({ 'features.pilotReport': FieldValue.delete() });
+  try {
+    const older = json(['--district', CURRENT, '--project', PROJECT]);
+    assert.equal(older.status, 0, older.stdout);
+    assert.equal(older.report.ready, true);
+    assert.equal(older.report.record.valid, true);
+    const NOTE = 'features not stored, read as off: pilotReport. Rewrite the record to store it when convenient.';
+    // Line 1 stays one line with its code, the note its information: no line is added for it.
+    assert.deepEqual(older.report.lines.filter((entry) => entry.number === 1),
+      [{ number: 1, topic: 'record', status: 'ready', why: 'the record exists, is valid and is active', code: 'active', info: NOTE }]);
+    assert.equal(older.report.lines.length, report.lines.length);
+    assert.match(run(['--district', CURRENT, '--project', PROJECT]).stdout, new RegExp(`^READY     1\\. record: the record exists, is valid and is active \\(note: ${NOTE.replace(/[.,()]/g, '\\$&')}\\)$`, 'm'));
+    // The rules-flag tool takes that report: its dry run plans the write and shows the note; --execute writes it.
+    const work = fs.mkdtempSync(path.join(os.tmpdir(), 'readiness-flag-'));
+    const reports = [CURRENT, ...(await db.collection('districts').listDocuments()).map((ref) => ref.id).filter((id) => id !== CURRENT)].map((id) => {
+      const file = path.join(work, `${id}.json`);
+      fs.writeFileSync(file, json(['--district', id, '--project', PROJECT]).stdout);
+      return file;
+    });
+    const flag = (args) => spawnSync(process.execPath, ['scripts/set-district-rules-flag.mjs', '--project', PROJECT, '--district', CURRENT, ...reports.flatMap((file) => ['--readiness', file]), ...args],
+      { cwd: repoRoot, encoding: 'utf8', env: process.env });
+    const dry = flag([]);
+    assert.equal(dry.status, 0, dry.stdout + dry.stderr);
+    assert.match(dry.stdout, /^DRY RUN\. Nothing was written\./m);
+    assert.ok(dry.stdout.includes(`has lines 1, 3 and 6 READY. Note on its record: ${NOTE}`), dry.stdout);
+    const fingerprint = dry.stdout.match(/PLAN FINGERPRINT: ([0-9a-f]{16})/)?.[1];
+    assert.ok(fingerprint, dry.stdout);
+    assert.deepEqual((await db.doc('platformFlags/districtTenancy').get()).data(), { enforced: false }, 'the dry run wrote nothing');
+    const wrote = flag(['--execute', '--confirm-project', PROJECT, '--plan', fingerprint, '--operator', 'Test Operator', '--out', path.join(work, 'out'), '--i-understand-this-writes']);
+    assert.equal(wrote.status, 0, wrote.stdout + wrote.stderr);
+    assert.deepEqual((await db.doc('platformFlags/districtTenancy').get()).data(), { enforced: true }, '--execute turned it on');
+    assertNoPerson(dry.stdout + wrote.stdout);
+  } finally {
+    await record.update({ 'features.pilotReport': stored });
+    await db.doc('platformFlags/districtTenancy').set({ enforced: false });
+  }
+  assert.deepEqual(await everything(), before, 'put back as it was');
+});
+
+test('14. A1: with a class and a staff record as the server writes them with stamping off, --expect requestDistrictFromAccount=true is refused; noted without it', async () => {
+  // The real writers' shapes (functions/accountsFunctions.js): saveClass writes normalizeClassInput's record with
+  // its created and updated fields, setTeacherAccess writes { email, active, accessLevel, updatedAt, updatedBy };
+  // each through districtStampFor, which adds nothing while stampNewWrites is off (as shipped).
+  const { normalizeClassInput } = await import('../../../functions/shared/classModel.mjs');
+  const classRecord = normalizeClassInput({ name: 'Algebra 1', period: '2' }, { existing: null });
+  assert.equal(classRecord.district, undefined, 'the class normalizer names no district');
+  const staffEmail = 'new.teacher@district.example.test';
+  await db.doc('classes/readiness-a1-class').set({ ...classRecord, createdAt: FieldValue.serverTimestamp(), createdBy: 'root-admin-uid', updatedAt: FieldValue.serverTimestamp(), updatedBy: 'root-admin-uid' });
+  await db.doc(`teacherDirectory/${staffEmail}`).set({ email: staffEmail, active: true, accessLevel: 'teacher', updatedAt: FieldValue.serverTimestamp(), updatedBy: 'root-admin-uid' });
+  try {
+    const before = await everything();
+    const TOPIC = 'anchors: classes, class codes and staff records';
+    const expected = json(['--district', CURRENT, '--project', PROJECT, '--expect', 'requestDistrictFromAccount=true']);
+    assert.equal(expected.status, 1, expected.stdout);
+    const line = byTopic(expected.report)[TOPIC];
+    assert.equal(line.status, 'not ready');
+    assert.match(line.why, /^classes: 1 record without a district; teacherDirectory: 1 record without a district\. With requestDistrictFromAccount on, /);
+    assert.deepEqual(expected.report.lines.filter((entry) => entry.status === 'not ready').map((entry) => entry.topic).sort(),
+      // (the student seeded in no class is line 12's, as case 1 says)
+      ['backfill classes', 'backfill teacherDirectory', 'switch requestDistrictFromAccount (this checkout)', 'grades in no class', TOPIC].sort());
+    // Without the --expect (the switch is off in this checkout): noted, and the report stays as line 3 makes it.
+    const plain = json(['--district', CURRENT, '--project', PROJECT]);
+    assert.equal(byTopic(plain.report)[TOPIC].status, 'noted');
+    assertNoPerson(JSON.stringify(expected.report) + JSON.stringify(plain.report));
+    assert.deepEqual(await everything(), before, 'nothing was written');
+  } finally {
+    await db.doc('classes/readiness-a1-class').delete();
+    await db.doc(`teacherDirectory/${staffEmail}`).delete();
+  }
+  // Stamped again: line 14 ready with the switch expected.
+  assert.equal(byTopic(json(['--district', CURRENT, '--project', PROJECT, '--expect', 'requestDistrictFromAccount=true']).report)['anchors: classes, class codes and staff records'].status, 'ready');
 });
 
 test('3. a district named by its profile file, with no record: exit 1, with its own reasons', async () => {

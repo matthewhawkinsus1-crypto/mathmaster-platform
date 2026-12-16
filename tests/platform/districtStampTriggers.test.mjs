@@ -132,7 +132,7 @@ test('the triggers that could be woken by a backfill are exactly the ones this t
   // Every deployed function that is neither called nor scheduled is a document trigger.
   assert.deepEqual(firestoreTriggers, [
     'absorbSharedStudentControls', 'archiveStudentPresenceSession', 'expediteCheckpointsOnSectionClose', 'queueReleasedAssessmentGrades',
-    'recordWeeklyPathClassWeekGoals', 'shadowAssignmentKeys', 'stampCreatedAskTeacherQuestion', 'stampCreatedPresence', 'stampCreatedResponseCheckpoint', 'stampCreatedSpotlightFrame',
+    'recordWeeklyPathClassWeekGoals', 'shadowAssignmentKeys', 'stampCreatedAskTeacherQuestion',
     'syncGradeToClassroom', 'syncSectionGradeToClassroom', 'updateMyMathPathMasteryFromEvidence',
   ], 'a new document trigger: run it here on a stamp-only write before any backfill of its collection');
   // Seven run on any write (an update included). They are the six below and the answer-key shadow.
@@ -144,10 +144,8 @@ test('the triggers that could be woken by a backfill are exactly the ones this t
   // The other two cannot be woken by an update: one is for a create, one for a delete.
   assert.match(source('mathPathFunctions.js'), /exports\.updateMyMathPathMasteryFromEvidence = onDocumentCreated\(/);
   assert.match(source('platformFunctions.js'), /exports\.archiveStudentPresenceSession = onDocumentDeleted\(/);
-  // Nor can the four creation stamps (the owner's yes of 2026-12-12): each is for a create.
-  for (const name of ['stampCreatedResponseCheckpoint', 'stampCreatedPresence', 'stampCreatedAskTeacherQuestion', 'stampCreatedSpotlightFrame']) {
-    assert.match(source('platformFunctions.js'), new RegExp(`exports\\.${name} = onDocumentCreated\\(`));
-  }
+  // Nor can the creation stamp (the owner's yes of 2026-12-12, cut to ask-teacher questions on 2026-12-16): it is for a create.
+  assert.match(source('platformFunctions.js'), /exports\.stampCreatedAskTeacherQuestion = onDocumentCreated\(/);
   TRIGGERS.forEach(({ name }) => assert.equal(typeof backend[name]?.run, 'function', `${name} is loaded`));
 });
 

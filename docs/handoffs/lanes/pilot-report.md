@@ -1,5 +1,7 @@
 # Lane: the pilot results report
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 Branch `claude/lane-report-a-question-design`. Design: `docs/plans/2026-12-11-pilot-results-report-design.md` (sections 11 to 14). Lead: the district-platform lead session. The audit lane attacks each pushed head (`docs/plans/2026-12-12-pilot-report-adversarial-read.md` on `claude/lane-rostering-designs`).
 
 Libraries only: `functions/shared/pilotReport.mjs` (the calculation), `functions/lib/pilotReportGatherer.js` (what it reads), `functions/lib/pilotSnapshotStore.js` (the stored weeks). Nothing loads them; the functions manifest is main's. The owner's yes to `createPilot`, `storePilotWeeks`, `getPilotReport` and the deletion step waits for a clean audit (design section 13).

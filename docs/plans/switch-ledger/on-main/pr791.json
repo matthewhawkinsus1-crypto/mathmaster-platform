@@ -1,0 +1,156 @@
+{
+ "about": "ON MAIN SINCE 2026-12-16. The box of every hunk pull request #791 changed (merged as c16f8f2d8, its head ac1b15ee3), against the main it was merged into (ae250b639), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "ac1b15ee3",
+ "base": "ae250b639",
+ "files": {
+  "functions/lib/disciplineFormBatch.js": [
+   {
+    "key": "583c7c4da11d6233",
+    "at": "+60",
+    "box": "b",
+    "what": "requestDistrictFromAccount off: the discipline form is the current district's, as before; with it on, a send outside any request is refused (item 7 of the re-check of c64d500b); districtJobs.test.mjs 'the discipline form is the pass's own district's'"
+   },
+   {
+    "key": "68610221bb6b7834",
+    "at": "+65,5",
+    "box": "b",
+    "what": "requestDistrictFromAccount off: the discipline form is the current district's, as before; with it on, a send outside any request is refused (item 7 of the re-check of c64d500b); districtJobs.test.mjs 'the discipline form is the pass's own district's'"
+   }
+  ],
+  "functions/lib/districtRequest.js": [
+   {
+    "key": "0c59d002f005361c",
+    "at": "+532,2",
+    "box": "c",
+    "what": "audit items 8 and 9: a district listed twice runs once; a district the server does not know gets no pass. As shipped every job's list is the one current district, known and listed once: nothing changes; districtRequest.test.mjs"
+   },
+   {
+    "key": "2e10560b5c6a5117",
+    "at": "+510,3",
+    "box": "c",
+    "what": "audit items 8 and 9: a district listed twice runs once; a district the server does not know gets no pass. As shipped every job's list is the one current district, known and listed once: nothing changes; districtRequest.test.mjs"
+   },
+   {
+    "key": "2f2c1d7322aac781",
+    "at": "+647,5",
+    "box": "b",
+    "what": "K2 (the bot review of #791) and the audit of 2026-12-14 (N2): test-only stand-ins exported (the program's own list; an Auth account's email and the stamp, for the anchors of an assignment); with requestDistrictFromAccount or knownDistrictsFromRecords on (both off as shipped); here: `+  standInDistrictRecordProblemsForTest,`"
+   },
+   {
+    "key": "51c28b1d4859f6e6",
+    "at": "+415,3",
+    "box": "b",
+    "what": "a grade or an assignment is decided by what the browser cannot write (its class; an assignment's classes and the teachers it names, K2; kept a minute), a mismatch or a missing anchor refused; only with requestDistrictFromAccount on, no read when off; districtRequest.test.mjs, tests/integration/recordDistrict"
+   },
+   {
+    "key": "5dbca0112e1c7f51",
+    "at": "+479,45",
+    "box": "b",
+    "what": "record district (the lead's order of 2026-12-12) and K2: withRecordDistrict refuses a record of no known active district, or a grade or an assignment whose anchors are missing, disagree, name no known active district (the audit's second note), or disagree with its own value, and stamps an unstamped one from its anchors; only with requestDistrictFromAccount (and, for the stamp, stampNewWrites) on; off, nothing is read; tests/platform/districtRequest.test.mjs, tests/integration/recordDistrict"
+   },
+   {
+    "key": "6a868dce0f86af83",
+    "at": "+467,10",
+    "box": "b",
+    "what": "the audit of 2026-12-14: with knownDistrictsFromRecords on, currentDistrictOnly logs the records marked active but left out, and fails the run when a district of the program's own list (programDistrictIds()) has no active, valid record; off as shipped; here: `+let readDistrictRecordProblems = async () => require(\"./districtRecords\").listD`"
+   },
+   {
+    "key": "8814d00b1b872f72",
+    "at": "+478,23",
+    "box": "b",
+    "what": "the audit of 2026-12-14 (N2): currentDistrictOnly reads the program's own list through a test-only stand-in (standInProgramDistrictIdsForTest), so a two-district list can be proved; with knownDistrictsFromRecords on (off as shipped); here: `-  return [(await loadProfiles()).resolveDistrictProfile().id];`"
+   },
+   {
+    "key": "9b4c388045f68929",
+    "at": "+506,2",
+    "box": "b",
+    "what": "LC1/LC2: withEachDistrict's comment, naming the default list; comment only; here: `- * left out, the one current district. Reading the `districts` collection is a`"
+   },
+   {
+    "key": "b8362f38999b4fc6",
+    "at": "+551,5",
+    "box": "c",
+    "what": "audit items 8 and 9: a district listed twice runs once; a district the server does not know gets no pass. As shipped every job's list is the one current district, known and listed once: nothing changes; districtRequest.test.mjs"
+   },
+   {
+    "key": "c4f465a7b9911875",
+    "at": "+560,6",
+    "box": "c",
+    "what": "audit items 8 and 9: a district listed twice runs once; a district the server does not know gets no pass. As shipped every job's list is the one current district, known and listed once: nothing changes; districtRequest.test.mjs"
+   },
+   {
+    "key": "e8838ea8486fbd48",
+    "at": "+304,161",
+    "box": "b",
+    "what": "record district (the lead's order of 2026-12-12) and K2 (the bot review of #791): the anchors of a grade (its classes, asked of rosterMembership as a list; no class refuses) and of an assignment (the backfill's rule, decision F1, from functions/shared/assignmentAnchors.mjs: its classes and every teacher it names, a uid through its Auth account's email; no class refuses), kept a minute, and the stamp from them; only with requestDistrictFromAccount (and, for the stamp, stampNewWrites) on; tests/platform/districtRequest.test.mjs, tests/integration/recordDistrict"
+   },
+   {
+    "key": "f993d02ed0064389",
+    "at": "+524,6",
+    "box": "d",
+    "what": "LC1/LC2: a district list that cannot be read is logged before the run fails (it failed unlogged before); with the switches as shipped the list is the current district, which is always read; districtRequest.test.mjs; here: `-    const districts = await list();`"
+   },
+   {
+    "key": "ffbeca2b6128b99d",
+    "at": "+540,10",
+    "box": "c",
+    "what": "audit items 8 and 9: a district listed twice runs once; a district the server does not know gets no pass. As shipped every job's list is the one current district, known and listed once: nothing changes; districtRequest.test.mjs"
+   }
+  ],
+  "functions/shared/assignmentAnchors.mjs": [
+   {
+    "key": "e435aa48b8752613",
+    "at": "+1,58",
+    "box": "b",
+    "what": "K2 (the bot review of #791): an assignment's anchors, one rule for the server and the backfill (the lead's decision F1): assignmentClassIds and assignmentTeachers, moved from scripts/lib/districtAnchors.mjs; reads nothing; loaded on the server only by anchorsOf, with requestDistrictFromAccount on (off as shipped); tests/platform/districtRequest.test.mjs, tests/platform/districtBackfillAnchors.test.mjs"
+   }
+  ],
+  "functions/shared/districtProfile.mjs": [
+   {
+    "key": "1b3505bf44927f61",
+    "at": "+340,7",
+    "box": "c",
+    "what": "the audit of 2026-12-14: programDistrictIds(), the program's own districts sorted; called only by currentDistrictOnly (switch off as shipped) and the readiness script; a function, so the browser's bundle leaves it out (byte for byte the spine's); here: `+export const programDistrictIds = () => Object.keys(DISTRICT_PROFILE_DATA).sort`"
+   }
+  ],
+  "functions/shared/districtTenancy.mjs": [
+   {
+    "key": "15c6d0a089b03eb1",
+    "at": "+435,6",
+    "box": "b",
+    "what": "requestIsRunning(): read only by districtDisciplineForm with requestDistrictFromAccount on (off as shipped); districtJobs.test.mjs (decision 4 and item 7); and requestAwaitsDistrict(), true only for a first sign-in awaiting its district (KG14), which needs requestDistrictFromAccount on"
+   },
+   {
+    "key": "34c93ceff5d92d17",
+    "at": "+112,8",
+    "box": "c",
+    "what": "a comment only: scopeJobWalks must not go on yet, until the creation stamps (stampCreated*) are deployed with requestDistrictFromAccount and stampNewWrites on and readiness line 11 says no record is overdue; the switch stays false; districtJobWalksSwitch.test.mjs (\"as shipped the switch is off\")"
+   },
+   {
+    "key": "4aa62f845dc18f3a",
+    "at": "+142,3",
+    "box": "b",
+    "what": "the audit of 2026-12-14: jobWalksReadiness names a district of the program's own list (programDistrictIds()) without an active, valid record while knownDistrictsFromRecords is on (off as shipped); called by the readiness script only; here: `+ *   withoutActiveRecord the districts of the program's own list (programDistri`"
+   },
+   {
+    "key": "79232309b9c6c897",
+    "at": "+152,8",
+    "box": "b",
+    "what": "the audit of 2026-12-14: jobWalksReadiness names a district of the program's own list without an active, valid record while knownDistrictsFromRecords is on; called by the readiness script only; here: `+  if ((switches.stampNewWrites === true || switches.scopeJobWalks === true) && `"
+   },
+   {
+    "key": "b30d378de3fd99b9",
+    "at": "+147",
+    "box": "b",
+    "what": "the audit of 2026-12-14: jobWalksReadiness names a district of the program's own list without an active, valid record while knownDistrictsFromRecords is on; called by the readiness script only; here: `-export const jobWalksReadiness = ({ switches = DISTRICT_TENANCY, activeDistrict`"
+   },
+   {
+    "key": "f247269019a8016c",
+    "at": "+167,4",
+    "box": "b",
+    "what": "jobWalksReadiness also refuses a count that is not a whole number of zero or more (audit item 6); called by the readiness script only"
+   }
+  ]
+ }
+}
