@@ -1,0 +1,3 @@
+25a26,27
+> import { standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+> standInDistrictTenancyForTest({ requestDistrictFromAccount: true, stampNewWrites: true });
