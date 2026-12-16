@@ -199,6 +199,7 @@ That covers the two documents only the server writes. The seven settings teacher
 | KG21 | C 10 | **Closed** by changing the check (connectors lane): step D's check is `--verify --plan <sha>`, which reads the database in four lines (planned students finished or gone; the scope empty and the rule's dry run touching nothing; no document naming a planned id; no collection the plan deletes nothing from has lost a document). Measured right after each plan's run: four PASS for the plans by list and by class; the plan of the rest FAILs line 3 on the outside-ids entry (KG3). The receipt carries what was actually deleted, as information. | The operator's check | Closed |
 | KG22 | January, before the 12th | With the browser carrying its district (KG8 closed), a save from a token older than the account's claim still rewrites teacherPreferences without it. Measured: after the backfill, a save from a session opened before G 26 (token not yet refreshed) dropped the district, though the account had the claim. Tokens refresh within the hour; an account that has not signed in since G 26 gets the claim only from the claims tool. | Every teacher with a tab open across the release | Order: the browser's switch, the claims tool, an hour, then the teacherPreferences backfill (in the corrections). |
 | KG23 | C 10 | **Closed** (connectors lane, `e76676c17`): checked again after the later plans of the same purge ran, an earlier plan used to FAIL `--verify`'s line 4 (the later plans' deletions read as its loss). `--verify` now subtracts the deletions recorded by the receipts of other plans in the same output folder. Measured with every plan's `--out` in one purge folder: each late check passes and names the receipts it counted; with one receipt moved out of the folder, line 4 FAILs. With the audit's fourth pass (`98fb1a576`): a sibling whose run was cut off counts only what it actually deleted, so a check made then FAILs line 4 (X3); a copied plan folder is counted once (X1); a run refuses a dry-run file that is not the one the plan printed (`--dry-run-sha256`). | The operator who checks every plan again at the end | Closed. The runbook: every plan's `--out` in one folder. |
+| KG24 | G 27 | A plain typed answer is graded by the device, never by the server. A literal question as the workspace publishes it keeps its key in `answer` (Preflight refuses `acceptedAnswers`); the server's grader marks a literal only by `acceptedAnswers` (`functions/shared/ordinaryResponseGrading.mjs` hasAnswerKey: "no-answer-key"), so `ingestStudentSubmissions` records the browser's sanitized record (gradedBy client). Found when the rehearsal's assignments became real publishes: the old hand-made question carried `acceptedAnswers`, which no publish writes. A typed answer in a field (multiAnswer) is server-graded. | Every assignment with a plain typed answer, any day (not a district finding) | Code: the literal grader reads `answer` as the key too (small), or Preflight writes `acceptedAnswers` |
 
 **KG15, the second district, in the order met:**
 1. Its record is refused while any record lacks a district: three records made during G 30's way back with the switches off (the saved preference no longer: KG8 closed).
@@ -210,6 +211,23 @@ That covers the two documents only the server writes. The seven settings teacher
 5. Through the browser, under the enforced rules, the two districts see nothing of each other. `listClasses` gives the new district's teacher its own class only: the two-district rehearsal's finding 4a, **closed** (export-purge lane).
 
 **Fixes for KG15:** the KG14 fix points; a roster import; `listClasses` scoped to the caller's district; and "knownDistrictsFromRecords on" as a step.
+
+## The records the rehearsals seed, as the app writes them (2026-12-16)
+
+Both rehearsals seed every record in the shape its writer gives it (`tests/integration/breakRehearsal/realShapes.mjs`). Either the writer's own code builds it: the teacher's publish (`src/app/teacher/workspaceAssignmentActions.js`, run as written), the key shadow's plan, the class model, the PIN hash, and the catalog, CCMR plan, override, family-contact, Path-bank, evidence and weekly-goal builders. Or it is a copy of a callable's inline literal, pinned in G 27 against what the callable wrote in the emulator: saveClass, createStudentAccount, setTeacherAccess, linkGoogleAccount, the first PIN sign-in, saveClassroomCourseMapping. Records the deletion seed lends the fall are checked against their builders (presence, response checkpoint, Ask Teacher question, workspace draft, weekly goal) and against the grading's own evidence event.
+
+Seeds the app could not have written, now as it writes them:
+- an assignment naming its teacher (`teacherEmail`), with `status`, `activityRole`, a nested `assignment` and `publishedAt`: no publish writes any of them (the K2 outage passed because of this);
+- answer keys as `{ answers, digest }`: the shadow writes `keysByQuestionId`;
+- a typed answer keyed by `acceptedAnswers`, which Preflight refuses (KG24);
+- a Geometry class: not a MathMaster course (`normalizeClassInput` refuses it);
+- a "Homework pass" class reward: the catalog save refuses any reward that names homework;
+- staff records with `displayName`, roster rows without the create's fields and with the seed's period in another period's class, a Google link and a PIN credential missing fields their writers write;
+- Classroom mappings keyed by class id (the writer keys them by teacher and course), a roster link of four fields, Path bank items as raw seed items (the import stores the compiler's document);
+- `settings/serverGrading { enabled }` (the switches are `splitGradeRecords`, `requireStepWork`), outreach settings and grade trackers with fields nobody writes;
+- from the deletion seed: evidence events carrying an authorization context no writer puts on one; a weekly goal the freeze refuses (due date outside its week, fewer sessions than asked with no accepted reason, a slot with no valid standard).
+
+The connection probe (`grades/test_connection`) has no writer; the tools know it by its id alone. `examQuestionBank` has none today (a legacy collection), and its record stays as the data map names it.
 
 ## Steps the plan does not have
 
