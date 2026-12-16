@@ -1,0 +1,267 @@
+From e01b16866f5d63e9f557562a8f53ecfa47ef67ce Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 03:13:30 +0000
+Subject: [PATCH] Student purge: --assume-current-district only for the current
+ district, with no other district listed or recorded
+
+The real-shape sweep's D1, confirmed by the audit. Under the flag a roster
+row with no district was taken as the named district's whatever district
+was named. Now the plan, the run and --verify refuse, before anything is
+planned or deleted, unless the named district is the program's current
+one, the program's own list has no other, and no other district has a
+record (the district purge's rule). The refusal names districts only.
+
+The program's list is programDistrictIds, taken whole from the spine into
+functions/shared/districtProfile.mjs (a function nothing in the browser
+calls: no first-load byte).
+
+Held by a unit test (each condition alone, --verify, the flag's absence)
+and emulator test 29 (another district's record refuses plan, run and
+verify; once it is gone, the same plan sha as before). Mutation-checked:
+each of the three conditions off, the run's and verify's call removed,
+and the check asked without the flag are each caught.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNVPNwJ6R5mWhqaPuo
+---
+ .../functions/shared/districtProfile.mjs.json |  3 ++
+ .../notes/purge-assume-current.md             | 17 ++++++++
+ functions/shared/districtProfile.mjs          |  7 ++++
+ scripts/lib/studentPurge.mjs                  | 25 ++++++++++-
+ .../studentPurge/studentPurge.test.mjs        | 24 +++++++++++
+ tests/platform/studentPurge.test.mjs          | 41 ++++++++++++++++++-
+ 6 files changed, 113 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/purge-assume-current.md
+
+diff --git a/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json b/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json
+new file mode 100644
+index 000000000..abf54cc48
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4443e82781979fcc","at":"+340,7","box":"c","what":"the real-shape sweep's D1: programDistrictIds(), the program's own districts sorted, taken whole from the spine; called only by the student purge's --assume-current-district check (scripts/lib/studentPurge.mjs); a function, so the browser's bundle leaves it out; here: `+export const programDistrictIds = () => Object.keys(DISTRICT_PROFILE_DATA).sort`"}
++]
+diff --git a/docs/plans/switch-ledger/notes/purge-assume-current.md b/docs/plans/switch-ledger/notes/purge-assume-current.md
+new file mode 100644
+index 000000000..ed1b9694b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/purge-assume-current.md
+@@ -0,0 +1,17 @@
++# Slice D1: the student purge's --assume-current-district, checked
++
++The export lane's real-shape sweep (docs/plans/2026-12-16-real-shape-sweep.md on its lane), finding D1, confirmed by the audit. Under `--assume-current-district`, `scripts/purge-students.mjs` took every roster row with no district as the named district's, whatever district was named. It now refuses, before anything is planned or deleted, unless all three hold:
++
++- the named district is the program's current one;
++- the program's own list has no other district;
++- no other district has a record.
++
++This is the district purge's own rule (scripts/lib/districtPurge.mjs).
++
++## The ledger's record
++
++- `functions/shared/districtProfile.mjs` (1 hunk, box c): `programDistrictIds()`, taken whole from the spine. It is called only by the purge's check, an operator tool that is never deployed. It is a function, so the browser's bundle leaves it out, and the exact first load is unchanged. There is no behaviour change for today's district.
++
++## Not in the ledger's scope, carried with the slice
++
++- `scripts/lib/studentPurge.mjs`: `assumeCurrentCheck`, called by the plan, the run and `--verify`. It is held by the unit test "the real-shape sweep's D1" and by purge emulator test 29. Each mutation is caught: each of the three conditions off, the run's call removed, verify's call removed, and the check asked without the flag.
+diff --git a/functions/shared/districtProfile.mjs b/functions/shared/districtProfile.mjs
+index 1177f747e..ed0afc0e1 100644
+--- a/functions/shared/districtProfile.mjs
++++ b/functions/shared/districtProfile.mjs
+@@ -337,6 +337,13 @@ export const resolveDistrictProfile = ({ districtId = null, data = null } = {})
+   return built.get(id);
+ };
+ 
++/**
++ * The districts of the program's own list, sorted (the spine's function, taken whole for the student purge's
++ * --assume-current-district check). A function, not a value computed when the module loads: the browser imports
++ * this module, and a function nobody there calls is left out of its bundle (no first-load byte).
++ */
++export const programDistrictIds = () => Object.keys(DISTRICT_PROFILE_DATA).sort();
++
+ /** The implementation a profile names for a slot ('none' when it has none). */
+ export const districtConnectorId = (slot, profile = resolveDistrictProfile()) => {
+   const definition = DISTRICT_SLOTS[slot];
+diff --git a/scripts/lib/studentPurge.mjs b/scripts/lib/studentPurge.mjs
+index b128e0b1f..e53d66c1a 100644
+--- a/scripts/lib/studentPurge.mjs
++++ b/scripts/lib/studentPurge.mjs
+@@ -46,7 +46,7 @@ import fs from 'node:fs';
+ import path from 'node:path';
+ 
+ import { isConnectionProbe } from '../../functions/shared/connectionProbe.js';
+-import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { programDistrictIds, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ import { classIdsOfStudent } from '../../functions/shared/rosterMembership.mjs';
+ 
+ export const STUDENT_PURGE_PLAN_FILE = 'student-purge-plan.json';
+@@ -189,6 +189,24 @@ export const districtCheck = async ({ db, district }) => {
+   return 'active';
+ };
+ 
++/**
++ * --assume-current-district, checked (the export lane's real-shape sweep, D1; the district purge's rule,
++ * scripts/lib/districtPurge.mjs): a roster row with no district is taken as the named district's only while that
++ * is true of every such row. So the flag is refused unless the named district is the program's current one, no
++ * other district is in the program's own list, and no other district has a record. `programIds` is the program's
++ * list (programDistrictIds; a test stands in a second id). Nothing is read but the district records' ids.
++ */
++export const assumeCurrentCheck = async ({ db, district, assumeCurrent, programIds = programDistrictIds() }) => {
++  if (!assumeCurrent) return;
++  const reasons = [];
++  if (district !== resolveDistrictProfile().id) reasons.push(`--assume-current-district: --district ${district} is not the program's current district, so a roster row with no district is not taken as its.`);
++  const listed = [...programIds].filter((id) => id !== district).sort();
++  if (listed.length) reasons.push(`--assume-current-district: the program's own list has other districts (${listed.join(', ')}), so a roster row with no district may be theirs.`);
++  const recorded = (await db.collection(DISTRICT_RECORDS).listDocuments()).map((ref) => ref.id).filter((id) => id !== district).sort();
++  if (recorded.length) reasons.push(`--assume-current-district: other districts have records (${recorded.join(', ')}), so a roster row with no district may be theirs.`);
++  if (reasons.length) throw new StudentPurgeRefused([...reasons, 'Nothing was planned or deleted.']);
++};
++
+ /** Counts only, for the screen: never a student's id or name. */
+ export const planCounts = (students) => ({ students: students.length, classes: new Set(students.map((row) => row.classId)).size });
+ 
+@@ -348,11 +366,13 @@ export const runStudentPurge = async ({
+   db, auth, permanentlyDeleteStudents, runInDistrict, actor, project, district, assumeCurrent = false, classId = null, studentIds = null,
+   outDir, execute = false, plan = null, operator = '', managedExport = '', deleteKeptRecords = false,
+   keptRecordsTyped = '', resume = false, tool = {}, now = () => new Date(), checkoutVouchedBy = null, dryRunSha256Typed = null,
++  programIds = programDistrictIds(),
+ }) => {
+   if (typeof permanentlyDeleteStudents !== 'function') throw new StudentPurgeRefused(['The rule\'s batch deletion (permanentlyDeleteStudents) is not in this checkout. Nothing was planned or deleted.']);
+   if (typeof runInDistrict !== 'function') throw new StudentPurgeRefused(['No district helper was handed in. Nothing was planned or deleted.']);
+   if (!actor?.uid || !actor?.email) throw new StudentPurgeRefused(['No actor { uid, email } for the audit entries. Nothing was planned or deleted.']);
+   if (!outDir) throw new StudentPurgeRefused(['--out <new-directory> is needed: the plan, and later the journal and the receipt, are written there.']);
++  await assumeCurrentCheck({ db, district, assumeCurrent, programIds });
+   const districtRecord = await districtCheck({ db, district });
+   const scope = { classId, studentIdsFromFile: studentIds !== null };
+   // The plan's scope goes to the rule too, so the rule can refuse a student whose roster row is there but outside it
+@@ -698,12 +718,13 @@ export const checkedAgainstLine = (dryRunSha256, typed) => {
+  */
+ export const verifyStudentPurge = async ({
+   db, auth, permanentlyDeleteStudents, findStudentTraces, runInDistrict, actor, project, district, assumeCurrent = false,
+-  classId = null, studentIds = null, outDir, plan, dryRunSha256Typed = null,
++  classId = null, studentIds = null, outDir, plan, dryRunSha256Typed = null, programIds = programDistrictIds(),
+ }) => {
+   if (typeof permanentlyDeleteStudents !== 'function') throw new StudentPurgeRefused(['The rule\'s batch deletion (permanentlyDeleteStudents) is not in this checkout. Nothing was read.']);
+   if (typeof findStudentTraces !== 'function') throw new StudentPurgeRefused(['The deletion\'s search (findStudentTraces, functions/lib/studentTraces.js) is not in this checkout. Nothing was read.']);
+   if (typeof runInDistrict !== 'function') throw new StudentPurgeRefused(['No district helper was handed in. Nothing was read.']);
+   if (!plan) throw new StudentPurgeRefused(['--verify needs --plan <sha256>, the plan\'s, typed back.']);
++  await assumeCurrentCheck({ db, district, assumeCurrent, programIds });
+   const reviewed = reviewedPlan(outDir, plan);
+   if (reviewed.project !== project || reviewed.district !== district) {
+     throw new StudentPurgeRefused([`The plan is for project ${reviewed.project}, district ${reviewed.district}; this check is for ${project}, ${district}. Nothing was read.`]);
+diff --git a/tests/integration/studentPurge/studentPurge.test.mjs b/tests/integration/studentPurge/studentPurge.test.mjs
+index 698b3de3f..add0bf80c 100644
+--- a/tests/integration/studentPurge/studentPurge.test.mjs
++++ b/tests/integration/studentPurge/studentPurge.test.mjs
+@@ -32,6 +32,8 @@
+ //      sibling by what it actually deleted.
+ //  28. --verify given --dry-run-sha256 (the ticket's) refuses a dry-run file that is not the one the plan printed, even
+ //      when the run recorded that file; given the printed one, it reads and says so.
++//  29. --assume-current-district with another district's record (the real-shape sweep's D1): the plan, the run and
++//      --verify are refused, nothing is written or deleted, and no student is on the screen.
+ //
+ //   npm run test:student-purge:emulator
+ //
+@@ -914,3 +916,25 @@ test('28. the audit\'s low: --verify takes the ticket\'s --dry-run-sha256, so th
+   assert.match(gone.stdout, /The dry-run file checked against: none \(no dry-run file\) \(no --dry-run-sha256 was typed: compare it with the ticket\)\./, gone.stdout + gone.stderr);
+   assert.doesNotMatch(gone.stdout, /sha256 null/);
+ });
++
++test('29. the real-shape sweep\'s D1: --assume-current-district is refused while another district has a record, and plans as before once it has none', async () => {
++  await seedWorldWithoutTheKnownLeftover();
++  // A clean plan first (no other district yet), to try the run and --verify against once one appears.
++  const cleanOut = path.join(scratch(), 'clean');
++  const cleanPlan = plan(cleanOut);
++  await db.doc('districts/district-b').set({ name: 'Made-up District B', status: 'active' });
++  const before = await everything();
++  const refusal = / {2}- --assume-current-district: other districts have records \(district-b\), so a roster row with no district may be theirs\.\n {2}- Nothing was planned or deleted\./;
++  const out = path.join(scratch(), 'plan');
++  for (const args of [['--out', out], [...EXECUTE(cleanPlan.sha), '--out', cleanOut], [...VERIFY(cleanPlan.sha), '--out', cleanOut]]) {
++    const refused = run(args);
++    assert.equal(refused.status, 1, refused.stdout + refused.stderr);
++    assert.match(refused.stderr, refusal, refused.stderr);
++  }
++  assert.equal(fs.existsSync(out), false, 'no plan directory is made');
++  assert.deepEqual(await everything(), before, 'nothing was written or deleted');
++  // The other district's record gone: the same plan as before, to the byte.
++  await db.doc('districts/district-b').delete();
++  const again = plan(path.join(scratch(), 'again'));
++  assert.equal(again.sha, cleanPlan.sha, 'the plan is the one made before the other district appeared');
++});
+diff --git a/tests/platform/studentPurge.test.mjs b/tests/platform/studentPurge.test.mjs
+index 1743debae..b13759156 100644
+--- a/tests/platform/studentPurge.test.mjs
++++ b/tests/platform/studentPurge.test.mjs
+@@ -15,7 +15,7 @@ import { createHash } from 'node:crypto';
+ import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
+ import {
+   MANAGED_EXPORT_KEPT_UNTIL, MANAGED_EXPORT_NOTE, STUDENT_PURGE_DRY_RUN_FILE, STUDENT_PURGE_JOURNAL_FILE, STUDENT_PURGE_PLAN_FILE, STUDENT_PURGE_RECEIPT_FILE,
+-  StudentPurgeRefused, VERIFY, checkedAgainstLine, collectionsThePlanWrites, keptRecordsConfirmation, planSha256, runStudentPurge, verifyStudentPurge,
++  StudentPurgeRefused, VERIFY, assumeCurrentCheck, checkedAgainstLine, collectionsThePlanWrites, keptRecordsConfirmation, planSha256, runStudentPurge, verifyStudentPurge,
+ } from '../../scripts/lib/studentPurge.mjs';
+ 
+ const DISTRICT = CURRENT_DISTRICT_ID;
+@@ -29,7 +29,7 @@ const roster = () => ({
+   'stu-3': { firstName: 'Cy', lastName: 'Made-Up', classId: 'geo-p2', district: DISTRICT },
+   'stu-other': { firstName: 'Di', lastName: 'Elsewhere', classId: 'x', district: 'another-district' },
+ });
+-const world = (rows = roster(), { record = null } = {}) => {
++const world = (rows = roster(), { record = null, otherRecords = [] } = {}) => {
+   const docs = new Map(Object.entries(rows));
+   // The top-level collections and their sizes, as count queries give them (the plan records them; --verify compares).
+   const extra = new Map(Object.entries({ classes: 4, assignments: 6 }));
+@@ -48,6 +48,8 @@ const world = (rows = roster(), { record = null } = {}) => {
+     collection: (name) => ({
+       select: () => ({ get: async () => { const listed = documentsOf(name); return { docs: listed, size: listed.length }; } }),
+       get: async () => ({ docs: name === 'grades' ? [...docs].map(([id, data]) => ({ id, data: () => data, createTime: createTimeFor(id) })) : [] }),
++      // The district records' ids, as listDocuments gives them: this district's when it has a record, and any other's.
++      listDocuments: async () => (name === 'districts' ? [...(record !== null ? [DISTRICT] : []), ...otherRecords].map((id) => ({ id })) : []),
+       doc: (id) => ({
+         get: async () => {
+           if (name === 'grades') return { exists: docs.has(id), data: () => docs.get(id), createTime: docs.has(id) ? createTimeFor(id) : undefined };
+@@ -933,6 +935,41 @@ test('the audit\'s low, carried twice: --verify given --dry-run-sha256 holds the
+   await refusedWith(planned.dryRunSha256);
+ });
+ 
++test('the real-shape sweep\'s D1: --assume-current-district only for the program\'s current district, with no other district listed or recorded', async () => {
++  const OTHER = 'district-b';
++  const refusedFor = async (w, extra, reason) => {
++    const outDir = newDir();
++    const before = w.calls.length;
++    await assert.rejects(runStudentPurge(base(w, { outDir, assumeCurrent: true, ...extra })), (error) => error instanceof StudentPurgeRefused
++      && error.reasons.some((line) => reason.test(line)) && error.reasons.at(-1) === 'Nothing was planned or deleted.'
++      && !error.reasons.join(' ').includes('stu-'));
++    assert.equal(w.calls.length, before, 'the rule is not asked');
++    assert.equal(fs.existsSync(outDir), false, 'nothing is written: not even the directory');
++  };
++  const notCurrent = /--district district-b is not the program's current district/;
++  const listed = /the program's own list has other districts \(([^)]*)\)/;
++  const recorded = /other districts have records \(district-b\)/;
++  // A second district of the program's list, named with the flag: refused as not the current district.
++  await refusedFor(world(), { district: OTHER, programIds: [OTHER] }, notCurrent);
++  // The current district, while the program lists another: refused.
++  await refusedFor(world(), { programIds: [DISTRICT, OTHER] }, listed);
++  // The current district, while another district has a record: refused.
++  await refusedFor(world(roster(), { otherRecords: [OTHER] }), {}, recorded);
++  await refusedFor(world(roster(), { record: { status: 'active' }, otherRecords: [OTHER] }), {}, recorded);
++  // The plan's own check: --verify with the flag is refused the same way, and reads nothing of the rule.
++  const w = world();
++  const outDir = newDir();
++  const planned = await runStudentPurge(base(w, { outDir, assumeCurrent: true }));
++  const calls = w.calls.length;
++  await assert.rejects(verifyStudentPurge(verifyArgs(w, outDir, planned.planSha256, { assumeCurrent: true, programIds: [DISTRICT, OTHER] })), (error) => error instanceof StudentPurgeRefused && listed.test(error.reasons[0]));
++  assert.equal(w.calls.length, calls);
++  // The current district alone: the flag plans as before (the other districts' cases without the flag are not this check's).
++  assert.equal(planned.outcome, 'planned');
++  await assert.doesNotReject(assumeCurrentCheck({ db: world(roster(), { record: { status: 'active' } }).db, district: DISTRICT, assumeCurrent: true, programIds: [DISTRICT] }));
++  // Without the flag, nothing here is asked: a stamped district's purge is not stopped by another's existence.
++  await assert.doesNotReject(runStudentPurge(base(world(roster(), { otherRecords: [OTHER] }), { outDir: newDir(), programIds: [DISTRICT, OTHER] })));
++});
++
+ test('the audit\'s nit on I4: an untyped --verify with the dry-run file missing says "no dry-run file", never "sha256 null"', async () => {
+   const w = world();
+   const outDir = newDir();
+-- 
+2.43.0
+

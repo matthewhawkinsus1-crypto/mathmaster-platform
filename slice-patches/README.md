@@ -2,6 +2,52 @@
 
 Each patch is one commit, made with `git format-patch --binary` against the base named below. It is to be applied with `git am` by the lead, who confirms the tree and pushes the pull-request branch. This lane never pushes a slice itself.
 
+## D1.patch: the student purge's --assume-current-district, checked (the real-shape sweep's D1)
+
+One commit on `main`, for a small pull request. It needs the owner's yes to open. The same change is on the spine as `47c8a6732` (this lane's `9ce54d54e`, merged).
+
+| | |
+|---|---|
+| Base: `main` | `ae250b639` |
+| Slice commit (local, never pushed) | `e01b16866` |
+| Slice head's tree | `b0caeefb7214a4693fdfe6bff08d8036ebf46121` |
+| `D1.patch` sha256 | `8cacacaa0e3243b36b7019694f9d3fad8a93d8b6ff4c52b59ed86d109eaff03f` |
+
+```
+git checkout -b <pull-request branch> ae250b639
+sha256sum slice-patches/D1.patch                    # must be 8cacacaa…9eaff03f
+git am slice-patches/D1.patch
+git rev-parse HEAD^{tree}                           # must be b0caeefb7214a4693fdfe6bff08d8036ebf46121
+```
+
+Checked: `git am` of this file onto a fresh checkout of `ae250b639` gives tree `b0caeefb…`.
+
+### What it changes
+
+- `scripts/lib/studentPurge.mjs`: `assumeCurrentCheck`, called by the plan, the run (and resume) and `--verify` before anything else. Under `--assume-current-district`, it refuses unless:
+  - the named district is `resolveDistrictProfile().id`;
+  - `programDistrictIds()` has no other id;
+  - nothing else is under `districts/` (`listDocuments`, as the district purge).
+
+  The refusal names districts only, and ends "Nothing was planned or deleted." Without the flag, nothing new is asked. This file is byte-identical to the spine's.
+- `functions/shared/districtProfile.mjs`: `programDistrictIds()`, the spine's one-line function, taken whole: main had none. Nothing in the browser calls it, so the exact first load is unchanged (below). Ledger box c, key `4443e82781979fcc`; the reason is in `docs/plans/switch-ledger/notes/purge-assume-current.md`.
+- Tests:
+  - the unit test "the real-shape sweep's D1": each condition alone, `--verify`, and the flag's absence;
+  - purge emulator test 29: another district's record refuses the plan, the run and `--verify`, writes nothing and puts no student on screen; once the record is gone, the plan's sha is the same as before.
+- Mutation-checked on this slice, each caught: each of the three conditions off; the run's call removed; verify's call removed; the check asked without the flag.
+
+### Checked on the slice head
+
+- `npm run lint`: 0.
+- `npm run test:rules`: 345 pass, 0 fail.
+- `npm run test:platform`, 4 shards: 5471, 5372, 5320, 4907 tests, 0 fail.
+- `npm run test:student-deletion:emulator`: 46 pass, 0 fail.
+- `npm run test:student-purge:emulator`: 29 pass, 0 fail (test 29 is new).
+- `npm run budget:exact`: within the baseline. Exact first load, fixed-stamp build: signIn 136,821, studentHome 706,540, teacherHome 821,372 bytes, equal to `ae250b639`'s own build, measured the same way.
+- `node scripts/functions-manifest.mjs --compare origin/main`: 267 and 267, identical. With `--dir functions-path-admin`: 4 and 4, identical.
+- `node scripts/check-text-pinned-tests.mjs`: 26 findings, all in the baseline.
+- `npm run ledger:switches`: OK.
+
 ## I5.patch: an untyped --verify with no dry-run file says "(no dry-run file)"
 
 One commit on the head of #789, for the lead to `git am` onto that branch. The same change is on this lane as `0feefac94`, for the spine.
