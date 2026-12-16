@@ -358,8 +358,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     setTeamsSyncMakeup setTeamsSyncMakeupRule setTeamsSyncMatches setTeamsSyncPracticePass
     setTeamsSyncRemoval setTeamsSyncRoute setTeamsSyncSections setTeamsSyncSelection
     setTestCycleReducedItems setWeeklyPathClassroomSync shadowAssignmentKeys
-    stampCreatedAskTeacherQuestion stampCreatedPresence stampCreatedResponseCheckpoint
-    stampCreatedSpotlightFrame startLiveChallenge
+    stampCreatedAskTeacherQuestion startLiveChallenge
     startMyMathPathSession startSecureExamSession storeLessonNotesPdf storePilotWeeks submitDisciplineFormsNow
     submitDisciplineFormsOnSchedule submitGraphFeatureRushAttempts submitLineGraphAttempts
     submitLiveChallengeResponse submitModelingLab submitPathResponse submitSecureExamResponse

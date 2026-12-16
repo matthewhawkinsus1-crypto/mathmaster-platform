@@ -32,6 +32,8 @@
 //      sibling by what it actually deleted.
 //  28. --verify given --dry-run-sha256 (the ticket's) refuses a dry-run file that is not the one the plan printed, even
 //      when the run recorded that file; given the printed one, it reads and says so.
+//  29. --assume-current-district with another district's record (the real-shape sweep's D1): the plan, the run and
+//      --verify are refused, nothing is written or deleted, and no student is on the screen.
 //
 //   npm run test:student-purge:emulator
 //
@@ -913,4 +915,26 @@ test('28. the audit\'s low: --verify takes the ticket\'s --dry-run-sha256, so th
   const gone = run([...VERIFY(gonePlan.sha), '--out', goneOut]);
   assert.match(gone.stdout, /The dry-run file checked against: none \(no dry-run file\) \(no --dry-run-sha256 was typed: compare it with the ticket\)\./, gone.stdout + gone.stderr);
   assert.doesNotMatch(gone.stdout, /sha256 null/);
+});
+
+test('29. the real-shape sweep\'s D1: --assume-current-district is refused while another district has a record, and plans as before once it has none', async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  // A clean plan first (no other district yet), to try the run and --verify against once one appears.
+  const cleanOut = path.join(scratch(), 'clean');
+  const cleanPlan = plan(cleanOut);
+  await db.doc('districts/district-b').set({ name: 'Made-up District B', status: 'active' });
+  const before = await everything();
+  const refusal = / {2}- --assume-current-district: other districts have records \(district-b\), so a roster row with no district may be theirs\.\n {2}- Nothing was planned or deleted\./;
+  const out = path.join(scratch(), 'plan');
+  for (const args of [['--out', out], [...EXECUTE(cleanPlan.sha), '--out', cleanOut], [...VERIFY(cleanPlan.sha), '--out', cleanOut]]) {
+    const refused = run(args);
+    assert.equal(refused.status, 1, refused.stdout + refused.stderr);
+    assert.match(refused.stderr, refusal, refused.stderr);
+  }
+  assert.equal(fs.existsSync(out), false, 'no plan directory is made');
+  assert.deepEqual(await everything(), before, 'nothing was written or deleted');
+  // The other district's record gone: the same plan as before, to the byte.
+  await db.doc('districts/district-b').delete();
+  const again = plan(path.join(scratch(), 'again'));
+  assert.equal(again.sha, cleanPlan.sha, 'the plan is the one made before the other district appeared');
 });
