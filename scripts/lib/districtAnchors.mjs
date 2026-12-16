@@ -21,6 +21,7 @@
 
 import { classIdsOfStudent } from '../../functions/shared/rosterMembership.mjs';
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { assignmentTeachers } from '../../functions/shared/assignmentAnchors.mjs';
 
 export const ANCHOR_KIND = Object.freeze({ CLASS: 'class', STAFF: 'staff', STUDENT: 'student', ACCOUNT: 'account', ASSIGNMENT: 'assignment' });
 
@@ -46,37 +47,10 @@ const nested = (name, kind, extra = {}) => field(name, kind, { path: Object.free
 export const anchorValue = (data, anchor) => (anchor.path ? anchor.path.reduce((at, key) => (at && typeof at === 'object' ? at[key] : undefined), data) : data?.[anchor.field]);
 /** A recovery draft names its assignment with "-recovery" on the end. */
 const recoveryAssignment = (value) => String(value).replace(/-recovery$/, '');
-/** Who an `actor` is: the server writes an email, or a uid when the caller had none. */
-const personKind = (value) => (String(value).includes('@') ? STAFF : ACCOUNT);
 
-/**
- * The teachers an assignment names (the lead's decision F1, 2026-12-14): its assignedClassIds is a field a
- * teacher's browser can write, so a pointer alone must not decide its district when a teacher is named too.
- * What the code stores: ownerEmail / teacherEmail (the server's anchorsOf reads them; a published assignment
- * carries neither), archivedBy / unpublishedBy and lifecycleHistory[].by (written only by the server,
- * functions/authoringFunctions.js, an email or a uid), and recoveryContent.history[].by (a uid: written at
- * creation and then only by the server, firestore.rules serverOwnedAssignmentFields). Each one named is an
- * anchor: it must give the classes' district, or the assignment is listed.
- */
-export const assignmentTeachers = (data) => {
-  const people = [];
-  const seen = new Set();
-  const add = (label, value, kind = personKind(value)) => {
-    const named = typeof value === 'string' ? value.trim() : '';
-    if (!named) return;
-    const key = `${kind}:${kind === STAFF ? named.toLowerCase() : named}`;
-    if (seen.has(key)) return;
-    seen.add(key);
-    people.push({ field: label, kind, value: named });
-  };
-  add('ownerEmail', data?.ownerEmail, STAFF);
-  add('teacherEmail', data?.teacherEmail, STAFF);
-  add('archivedBy', data?.archivedBy);
-  add('unpublishedBy', data?.unpublishedBy);
-  (Array.isArray(data?.lifecycleHistory) ? data.lifecycleHistory : []).forEach((entry, index) => add(`lifecycleHistory[${index}].by`, entry?.by));
-  (Array.isArray(data?.recoveryContent?.history) ? data.recoveryContent.history : []).forEach((entry, index) => add(`recoveryContent.history[${index}].by`, entry?.by));
-  return people;
-};
+// The teachers an assignment names, and its classes: one rule, in functions/shared/assignmentAnchors.mjs, which the
+// server's anchorsOf (functions/lib/districtRequest.js) reads too.
+export { assignmentTeachers };
 
 /**
  * A STUDENT IN NO CLASS (the real-shape sweep's D5; the lead's rule of 2026-12-16). A student anchor whose roster

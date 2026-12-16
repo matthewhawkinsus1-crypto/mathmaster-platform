@@ -648,7 +648,35 @@ test('C 10 / D 15: the checks after the purge: --verify for each plan; no studen
   S.verified = { afterRun: verdicts(S.verifiedAfterRun), atEnd: verdicts(S.verifiedAtEnd), listWithRestReceiptMoved: verdicts({ list: withOneMoved }).list };
   assert.match(S.verifiedAtEnd.list.receiptsNamed ?? '', /\(done-with-mismatch: only what it actually deleted\)/,
     'I2 and KG23: a sibling receipt that is done-with-mismatch counts what it actually deleted, never its plan');
+  // The connectors lane's 451da4268: --verify takes the ticket's --dry-run-sha256, as the run does, and always says which
+  // dry-run file it checked against. Typed and matching: checked; the file changed since the plan: refused, nothing read.
+  const listPlan = S.plans[0];
+  const listDrySha = DRY_RUN_SHA.get(listPlan.sha);
+  const verifyArgs = [...listPlan.scope, '--out', listPlan.out, '--verify', '--plan', listPlan.sha];
+  const checkedAgainst = (run) => (run.stdout.match(/^The dry-run file checked against: sha256 ([0-9a-f]{64}) \(([^)]*)\)\.$/m) ?? [null, null, null]).slice(1);
+  const verifyLines = (run) => (run.stdout.match(/^(PASS|FAIL) \d\./gm) ?? []).length;
+  const untypedVerify = purgeTool(verifyArgs, { keptRecords: false });
+  const typedVerify = purgeTool([...verifyArgs, '--dry-run-sha256', listDrySha], { keptRecords: false });
+  const listDryRunFile = path.join(listPlan.out, STUDENT_PURGE_DRY_RUN_FILE);
+  const listDryRunBytes = fs.readFileSync(listDryRunFile);
+  fs.writeFileSync(listDryRunFile, Buffer.concat([listDryRunBytes, Buffer.from('\n')]), { mode: 0o600 });
+  const editedVerify = purgeTool([...verifyArgs, '--dry-run-sha256', listDrySha], { keptRecords: false });
+  fs.writeFileSync(listDryRunFile, listDryRunBytes, { mode: 0o600 });
+  S.verifyTicket = {
+    untyped: { status: untypedVerify.status, checked: checkedAgainst(untypedVerify), lines: verifyLines(untypedVerify) },
+    typed: { status: typedVerify.status, checked: checkedAgainst(typedVerify), lines: verifyLines(typedVerify) },
+    edited: {
+      status: editedVerify.status, lines: verifyLines(editedVerify),
+      refused: /is not the file the plan printed \(its sha256 is not the --dry-run-sha256 typed\)[^\n]*Nothing was read\./.test(editedVerify.stdout + editedVerify.stderr),
+    },
+  };
+  assert.deepEqual(S.verifyTicket, {
+    untyped: { status: 0, checked: [listDrySha, 'no --dry-run-sha256 was typed: compare it with the ticket'], lines: 4 },
+    typed: { status: 0, checked: [listDrySha, 'the one typed'], lines: 4 },
+    edited: { status: 1, lines: 0, refused: true },
+  }, '--verify names the dry-run file it checked; with the ticket\'s --dry-run-sha256 typed, a dry-run file changed since the plan is refused and nothing is read');
   saw('X1 copied folder', S.x1);
+  saw('D --verify with the ticket', S.verifyTicket);
   saw('D --verify', { ...S.verified, line4AtEnd: Object.fromEntries(Object.entries(S.verifiedAtEnd).map(([name, entry]) => [name, entry.line4.slice(0, 200)])), line4Moved: withOneMoved.line4.slice(0, 200) });
   const complete = (receiptsCounted) => ({ status: 0, lines: ['PASS 1', 'PASS 2', 'PASS 3', 'PASS 4'], verdict: 'complete', receiptsCounted });
   const restWithLeftover = (receiptsCounted) => ({ status: 1, lines: ['PASS 1', 'PASS 2', 'FAIL 3', 'PASS 4'], verdict: 'not complete', receiptsCounted });

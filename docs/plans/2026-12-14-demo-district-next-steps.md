@@ -1,5 +1,7 @@
 # The demo district: what remains
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 **Date:** 2026-12-14. **By:** the pilot report lane, for the lead. **Status:** a list, docs only. It builds on `docs/plans/2026-12-13-demo-district-design.md` (called "the design" below).
 
 **Where things stand.** The seeder exists in the emulator test harness only (`tests/integration/demoDistrictSeed/`). It refuses without emulator variables that name this machine and a `demo-` project, and CI runs it in its own emulator run. It has never touched a real project. Everything below lies between that and a demo district that real people can sign in to.

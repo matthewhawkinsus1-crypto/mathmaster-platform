@@ -424,15 +424,23 @@ test('an assignment: every teacher it names must agree with its classes; with no
     'assignments/as-named': { recoveryContent: { history: [{ by: 'u-west' }] }, assignedClassIds: ['c-west'] },
     'assignments/as-null': { assignedClassIds: ['c-east'], [DISTRICT_FIELD]: null },
     'assignments/as-null-library': { assignedClassIds: [], [DISTRICT_FIELD]: null },
+    // The audit's case (K2): the probe, already carrying the class's district. Its anchors disagree: listed, with
+    // what it carries, and never counted alreadyStamped.
+    'assignments/as-probe-stamped': { teacherEmail: 't.east@school.example', assignedClassIds: ['c-west'], [DISTRICT_FIELD]: WEST },
   });
   const found = await anchorsDryRun({ db: seed(), auth: fakeAuth(ACCOUNTS), collection: 'assignments', project: PROJECT, outDir: newDirectory(), expectDistricts: [EAST, WEST] });
   assert.deepEqual(found.classOnly, [{ path: 'assignments/as-east', district: EAST }, { path: 'assignments/as-west', district: WEST }]);
   // An assignment stamped from its classes alone carries no district yet: each is counted as from one carrying none.
   assert.deepEqual([found.counters.classOnly, found.counters.classOnlyStamped, found.counters.classOnlyUnstamped], [2, 0, 2]);
-  assert.deepEqual(found.listed.anchorsDisagree.map((entry) => entry.path), ['assignments/as-mixed', 'assignments/as-probe']);
-  // A stored district: null is never stamped: listed when its anchors give a district, else counted under "null".
+  assert.deepEqual(found.listed.anchorsDisagree.map((entry) => entry.path), ['assignments/as-mixed', 'assignments/as-probe', 'assignments/as-probe-stamped']);
+  assert.deepEqual(found.listed.anchorsDisagree.at(-1), { path: 'assignments/as-probe-stamped', carries: WEST, districts: [EAST, WEST], fields: { assignedClassIds: WEST, teacherEmail: EAST } });
+  // A stored district: null is never stamped: listed when its anchors give a district; missing one, listed with
+  // what it carries (K2: no longer counted alreadyStamped under "null").
   assert.deepEqual(found.listed.recordDisagrees, [{ path: 'assignments/as-null', carries: null, anchorsGive: EAST }, { path: 'assignments/as-west-wrong', carries: EAST, anchorsGive: WEST }]);
-  assert.equal(found.byDistrict.null.alreadyStamped, 1);
+  assert.deepEqual(found.listed.missingAnchor.filter((entry) => Object.hasOwn(entry, 'carries')), [{ path: 'assignments/as-null-library', carries: null, reason: MISSING.NO_CLASSES, field: 'assignedClassIds' }]);
+  assert.equal(found.byDistrict.null, undefined);
+  // West's one already stamped is as-west-stamped (its own district is its classes'); the stamped probe is not counted.
+  assert.equal(found.byDistrict[WEST]?.alreadyStamped ?? 0, 1, 'the stamped probe is not counted already stamped');
   const db = seed();
   const report = await runAnchors(db, { collection: 'assignments', browserCarriesDistrict: true });
   assert.deepEqual([report.counters, report.byDistrict, report.classOnly], [{ ...found.counters }, found.byDistrict, found.classOnly]);

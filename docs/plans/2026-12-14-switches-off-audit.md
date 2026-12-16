@@ -1,5 +1,7 @@
 # With every switch off, what changes for today's district: the spine as a whole (2026-12-14)
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 The audit lane's read of the spine `05bd691ea` against `main` `7a5d4732a`, done in one pass over the whole spine
 rather than lane by lane. The spine has since moved to `2474b5de0`, which changes nothing under `functions/` or
 `src/` (`git diff --stat 05bd691ea 2474b5de0 -- functions src` is empty), so everything here holds for it.

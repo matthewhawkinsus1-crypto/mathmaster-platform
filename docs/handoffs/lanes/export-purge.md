@@ -1,5 +1,7 @@
 # Lane: export and purge of one district's data
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 Branch `claude/lane-district-export-purge`, stacked on `claude/district-platform-phase2`.
 Priorities items 25 and 26; decision log Q11. The lane's brief, complete, is in `export-purge-brief.md` beside this file.
 

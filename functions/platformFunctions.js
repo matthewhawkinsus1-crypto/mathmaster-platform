@@ -19,8 +19,8 @@ const { deployProvenance } = require("./lib/deployProvenance");
 const {
   STUDENT_SESSION_SUMMARY_COLLECTION,
   requireRootAdmin,
-  studentDeletionMark,
   studentIdentity,
+  studentDeletionMark,
   writeAdminAudit,
 } = require("./functionsCommon");
 
@@ -98,11 +98,11 @@ async function archiveStudentPresenceSnapshot({
   // would write a durable record of a student the deletion just erased. A
   // student with no row cannot sign in, so nothing real is lost.
   if (!grade.exists) return false;
+  const gradeData = grade.data() || {};
   // Nor while the row is marked for deletion: the deletion removes the student's
   // presence BEFORE their roster row (the identity records go last, so a stopped
   // run can be finished), and the archive that triggers must not write them back.
   if (!(await studentDeletionMark()).rosterRowAcceptsEffects(grade)) return false;
-  const gradeData = grade.data() || {};
   const ref = db.collection(STUDENT_SESSION_SUMMARY_COLLECTION).doc(summaryId);
   const endedAt = Number(observedAt) || Number(live.updatedAt) || Date.now();
   // The shared name resolver: the summary keeps a real name or null, never the id.
