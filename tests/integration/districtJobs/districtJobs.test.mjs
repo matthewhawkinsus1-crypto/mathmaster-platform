@@ -292,12 +292,23 @@ const jobWork = (p, district, nowMs) => ({
     [DISTRICT_FIELD]: district,
   },
   [`presence/${p}-student`]: { studentId: `${p}-student`, classId: `${p}-class`, updatedAt: nowMs - 10 * MINUTE, [DISTRICT_FIELD]: district },
-  [`liveSpotlightFrames/${p}-frame`]: { studentId: `${p}-student`, classId: `${p}-class`, expiresAt: new Date(nowMs - MINUTE), [DISTRICT_FIELD]: district },
+  // As the app writes them (the real-shape sweep): a frame in the keys the rules allow (useStudentSpotlight.js), a
+  // question as buildTeacherQuestion makes it. Their `district` is what the browser writes once it carries its district
+  // (BROWSER_CARRIES_DISTRICT): checkpoints, presence and frames are rewritten whole, so before that they carry none.
+  [`liveSpotlightFrames/${p}-frame`]: {
+    schemaVersion: 1, requestId: `${p}-frame`, studentId: `${p}-student`, assignmentId: `${p}-assignment`, assignmentTitle: 'Warm-up',
+    questionIndex: 0, studentLabel: 'Student', question: 'Q1', work: '3/4', truncated: false, updatedAtMs: nowMs - 2 * MINUTE,
+    updatedAt: new Date(nowMs - 2 * MINUTE), expiresAt: new Date(nowMs - MINUTE), [DISTRICT_FIELD]: district,
+  },
   [`examSessions/${p}-exam`]: {
     studentId: `${p}-student`, assignmentId: `${p}-test-cycle`, classId: `${p}-class`, status: 'in_progress',
     autoFinalizeAt: nowMs - MINUTE, startedAtMs: nowMs - 2 * 3_600_000, [DISTRICT_FIELD]: district,
   },
-  [`askTeacherQuestions/${p}-question`]: { studentId: `${p}-student`, classId: `${p}-class`, updatedAt: new Date(nowMs - 400 * DAY), [DISTRICT_FIELD]: district },
+  [`askTeacherQuestions/${p}-question`]: {
+    schemaVersion: 1, studentId: `${p}-student`, classId: `${p}-class`, teacherEmail: `teacher@${p}.example.org`, assignmentId: `${p}-assignment`,
+    assignmentTitle: 'Warm-up', questionIndex: 0, questionLabel: 'Question 1', text: 'Why?', status: 'open',
+    createdAt: new Date(nowMs - 400 * DAY), updatedAt: new Date(nowMs - 400 * DAY), [DISTRICT_FIELD]: district,
+  },
   [`classroomPushQueue/${p}-push`]: {
     assignmentId: `${p}-classroom-assignment`, studentId: `${p}-student`, reason: 'due-checkpoint', source: 'due-checkpoint',
     notBefore: new Date(nowMs - MINUTE), requestedAt: new Date(nowMs - MINUTE).toISOString(), [DISTRICT_FIELD]: district,

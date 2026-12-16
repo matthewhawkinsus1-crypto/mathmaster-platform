@@ -15,6 +15,8 @@ import { ANCHOR_KIND, ANCHOR_ROWS, MISSING, accountsNamed, anchorResolver, resol
 import { buildIncompleteAssignmentDraftRecord } from '../../src/platform/preflight/incompleteAssignmentDraft.js';
 import { buildHelpAcknowledgement, buildTeacherQuestion } from '../../src/platform/supports/askTeacher.js';
 import { membershipFieldsFor } from '../../functions/shared/classModel.mjs';
+import { startLiveTeachingSession } from '../../src/platform/teacher/liveTeachingSession.js';
+import { buildTeacherReviewScreenshotRecord } from '../../src/platform/preflight/teacherReviewScreenshot.js';
 import {
   BACKFILL_REPORT_FILE, BACKFILL_REPORT_KIND, BACKFILL_STAMPED_LIST_FILE, DistrictBackfillRefused, backfillCollection, backfillPlan, collectionProblem,
 } from '../../scripts/lib/districtBackfill.mjs';
@@ -208,6 +210,54 @@ test('D3: an incomplete assignment draft as the app saves it (buildIncompleteAss
   assert.deepEqual(await answerOf('assignmentAuthoringDrafts', { id: 'd-5', data: { ownerEmail: 't.east@school.example', ownerUid: 'u-east' } }), { missing: MISSING.NO_FIELD, field: 'authoringReview.ownerEmail' });
   // The account is asked of Auth with the page's others.
   assert.deepEqual(accountsNamed('assignmentAuthoringDrafts', [{ id: 'd-1', data: () => east }]), ['u-east']);
+});
+
+// EVERY ROW, WITH A RECORD AS ITS REAL WRITER MAKES IT (the real-shape sweep's fixture row for this file). recordFor
+// builds a record from the row itself, so it agrees with any field name; this table does not. Each entry is the
+// writer's own builder where one is exported, else the writer's payload as written (file:line in the comment). The
+// assignments row is K2's and is left out; a new row must add its real shape here.
+const EAST_TEACHER = 't.east@school.example';
+const REAL_EAST = () => ({
+  // functions/accountsFunctions.js saveStudent / setStudentClass: classModel.mjs membershipFieldsFor(the class).
+  grades: { id: 's-real', data: { name: 'Real', ...membershipFieldsFor({ classId: 'c-east', period: '1', teacherOfRecord: EAST_TEACHER }) } },
+  // src/app/student/studentOutbox.js:124-134.
+  studentResponseCheckpoints: { id: 's-east__as-east__q1', data: { schemaVersion: 2, documentId: 's-east__as-east__q1', studentId: 's-east', assignmentId: 'as-east', questionIndex: 0, classId: 'c-east', status: 'active' } },
+  // src/platform/persistence/workspaceDraftSync.js:121-125 (a recovery draft names its assignment "-recovery").
+  studentWorkspaceDrafts: { id: 'd', data: { studentId: 's-east', assignmentId: 'as-east-recovery', classId: 'c-east', updatedAt: 1 } },
+  // src/App.jsx:3294-3304, keyed by the student.
+  presence: { id: 's-east', data: { studentId: 's-east', classId: 'c-east', assignmentId: 'as-east', pageVisible: true, updatedAt: 1 } },
+  askTeacherQuestions: (() => { const built = buildTeacherQuestion({ studentId: 's-east', classId: 'c-east', teacherEmail: EAST_TEACHER, assignmentId: 'as-east', questionIndex: 0, text: 'Why?', timestamp: 1 }); return { id: built.id, data: built.data }; })(),
+  helpAcknowledgements: { id: 's-east', data: buildHelpAcknowledgement({ studentId: 's-east', assignmentId: 'as-east', helpRequestedAt: 5, status: 'seen', teacherEmail: EAST_TEACHER, timestamp: 6 }) },
+  // src/app/student/useStudentSpotlight.js:49-56, in the keys firestore.rules allows.
+  liveSpotlightFrames: { id: 'r-1', data: { schemaVersion: 1, requestId: 'r-1', studentId: 's-east', assignmentId: 'as-east', assignmentTitle: 'A', questionIndex: 0, studentLabel: 'S', question: 'Q', work: 'w', updatedAtMs: 1, updatedAt: 1, expiresAt: 2 } },
+  // src/components/teacher/LiveClassMonitor.jsx:731-740.
+  liveSpotlightRequests: { id: 'r-1', data: { schemaVersion: 1, requestId: 'r-1', classId: 'c-east', studentId: 's-east', studentLabel: 'S', teacherUid: 'u-east', teacherEmail: EAST_TEACHER, teacherLabel: 'T', status: 'requested', assignmentId: 'as-east', questionIndex: 0 } },
+  walkthroughSessions: (() => { const session = startLiveTeachingSession({ classId: 'c-east', assignmentId: 'as-east', teacherUid: 'u-east', teacherEmail: EAST_TEACHER, nowValue: 1 }); return { id: session.sessionId, data: session }; })(),
+  // src/platform/path/pathStore.js, keyed by the student.
+  pathHistory: { id: 's-east', data: { updatedAt: 1 } },
+  // src/platform/teacher/studentSupportStore.js:76-90 (the teacher's own email, lower-cased).
+  studentSupportEvents: { id: 'e', data: { schemaVersion: 1, kind: 'note', studentId: 's-east', classId: 'c-east', originClassId: 'c-east', originTeacherEmail: EAST_TEACHER } },
+  // src/platform/teacher/parentContactStore.js:16-24.
+  parentContactLogs: { id: 'c', data: { schemaVersion: 1, studentId: 's-east', classId: 'c-east', recordType: 'contact', createdByEmail: EAST_TEACHER, originTeacherEmail: EAST_TEACHER, originClassId: 'c-east', authorizedTeacherEmails: [EAST_TEACHER] } },
+  // src/app/teacher/workspaceAssignmentActions.js:654.
+  modelingLabDefinitions: { id: 'm', data: { assignmentId: 'as-east' } },
+  assignmentAuthoringDrafts: { id: 'd', data: buildIncompleteAssignmentDraftRecord({ intakeResult: SALVAGEABLE_INTAKE, ownerUid: 'u-east', ownerEmail: EAST_TEACHER, nowIso: '2026-12-16T00:00:00.000Z' }) },
+  // src/platform/preflight/assignmentQuestionReviewStore.js:56-58.
+  assignmentQuestionReviews: { id: 'v', data: { ownerUid: 'u-east', ownerEmail: EAST_TEACHER, assignmentId: 'as-east' } },
+  // src/platform/classroom/teacherTopicStyle.js:33, keyed by the uid, in the keys firestore.rules allows.
+  teacherPreferences: { id: 'u-east', data: { classroomTopicStyle: 'module', updatedAt: 1 } },
+  assignmentReviewScreenshots: (() => { const shot = buildTeacherReviewScreenshotRecord({ dataUrl: 'data:image/png;base64,iVBORw0KGgo=', ownerUid: 'u-east', assignmentId: 'as-east' }); return { id: shot.id, data: shot }; })(),
+});
+
+test('every row, with a record as its real writer makes it, gives its district: no field name a writer does not write', async () => {
+  const real = REAL_EAST();
+  assert.deepEqual(Object.keys(real).sort(), Object.keys(ANCHOR_ROWS).filter((collection) => collection !== 'assignments').sort(), 'every row but assignments (K2) has its real shape here');
+  for (const [collection, record] of Object.entries(real)) {
+    // eslint-disable-next-line no-await-in-loop
+    const answer = await answerOf(collection, record);
+    assert.equal(answer.district, EAST, `${collection}: ${JSON.stringify(answer)}`);
+    assert.equal(answer.studentUnplaced, false, collection);
+  }
 });
 
 // D5: A STUDENT IN NO CLASS (the lead's rule of 2026-12-16). The roster row is the one the server leaves when a student
