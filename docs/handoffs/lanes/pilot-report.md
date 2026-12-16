@@ -24,7 +24,12 @@ Rehearsals on `9c3976018`: break rehearsal 30/30. Two-district rehearsal: not ru
 
 **For the break rehearsal's editor** (not mine to edit): the audit asks for a measured stamp of the staff record at a step with `claimRequired` on. The two-district rehearsal never turns `claimRequired` on; the break rehearsal does (`switches({ ...G_SWITCHES, scopeJobWalks: true, claimRequired: true })`). With A2, a staff record there IS stamped (claimRequired on decides it).
 
-**In flight:** a full gate on this lane's head (both rehearsals included); then this section is updated and pushed.
+**Gate on `5b40def4e` (gatelogs51, every `*:emulator` script in `package.json`, both rehearsals included): green except ONE test of the break rehearsal.**
+- Green: lint, builds, four shards (5402, 5308, 5249, 5425, 0 failing), rules, text-pinned, ledger, manifest against the spine; every emulator suite but one, including the two-district rehearsal 28/28, district-readiness 8/8 and record-district 14/14; the rest of the break rehearsal 29/30.
+- **Red: break rehearsal G 29**, "the readiness report is clean": readiness line 6 says `accounts: staff` is NOT READY, "1 carry the district's label; 1 belong to it by their record and do not". The cause is `bd862504f` (the audit's item 3): with `scopeJobWalks` on, as in step G, an account without the label is now judged, and the rehearsal has one staff account that belongs by its record and does not carry the label. On `9c3976018` (no line 6 change, A2 already in) the same step was green, 30/30.
+- The break rehearsal has one editor; this lane does not edit it. For its editor or the lead to decide: either give that account its label before G 29 (the claims tool), or record it as a finding the new rule is right to raise. Until then, **`5b40def4e` is not a gated head**; the last gated head stays `9c3976018`.
+
+**In flight:** nothing. This lane is idle until the lead answers on G 29, or integration G lands (then: re-merge, and re-run the two-district rehearsal; never resolve its file by taking one side).
 
 **After integration G lands on the spine:** re-merge, and re-run the two-district rehearsal; its file is also edited by the rehearsal lane (steps 5a2/3a, section 6): never resolved by taking one side.
 
