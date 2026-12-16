@@ -775,25 +775,25 @@ const backfill = (collection, { stamping = true, browserCarries = false } = {}) 
   return { ...run, out, report: fs.existsSync(reportFile) ? JSON.parse(fs.readFileSync(reportFile, 'utf8')) : null };
 };
 
-test('F 22: "release with stamping on, and the creation-stamp triggers": a new record carries the district; the four triggers do nothing yet', async () => {
+test('F 22: "release with stamping on, and the creation-stamp trigger": a new record carries the district; the trigger does nothing yet', async () => {
   switches({ stampNewWrites: true });
   S.admin = await signedIn({ label: 'admin', email: ROOT_ADMIN_EMAIL });
   const made = await S.admin.call('saveClass', { name: 'Intervention, period 6', period: '6', teacherOfRecord: TEACHER });
   S.stampedClass = made.classId ?? made.class?.id ?? made.id;
   assert.equal((await data(`classes/${S.stampedClass}`))?.[DISTRICT_FIELD], A, 'a new record carries the district');
-  // The four triggers, as the platform runs one on a created record: with stamping on and the request's district
-  // still off (the plan turns that on in G 26), each returns at once.
+  // The creation-stamp trigger (cut to ask-teacher questions by the lead's decision of 2026-12-16), as the platform runs
+  // it on a created record: with stamping on and the request's district still off (the plan turns that on in G 26), it
+  // returns at once.
   const outcomes = {};
   for (const [name, params] of Object.entries({
-    stampCreatedPresence: { studentId: 'f22-nobody' }, stampCreatedResponseCheckpoint: { checkpointId: 'f22-nobody' },
-    stampCreatedAskTeacherQuestion: { questionId: 'f22-nobody' }, stampCreatedSpotlightFrame: { requestId: 'f22-nobody' },
+    stampCreatedAskTeacherQuestion: { questionId: 'f22-nobody' },
   })) {
     // eslint-disable-next-line no-await-in-loop
     outcomes[name] = await fns[name].run({ params });
   }
-  assert.deepEqual(Object.values(outcomes), ['off', 'off', 'off', 'off'], 'KNOWN GAP KG7: the four creation-stamp triggers do nothing until the request\'s district is on');
-  finding('KG7', 'F 22', '"Release with stamping on, and the creation-stamp triggers."',
-    'The four triggers act only when the request\'s district (requestDistrictFromAccount, "one district per request") is on as well; the plan turns that on in G 26. Released in F they do nothing until G 26. Harmless in this order, because after the purge no student uses the platform before G 27; but the check of step 24 cannot see them work, and the plan should say they start in G.');
+  assert.deepEqual(Object.values(outcomes), ['off'], 'KNOWN GAP KG7: the creation-stamp trigger does nothing until the request\'s district is on');
+  finding('KG7', 'F 22', '"Release with stamping on, and the creation-stamp trigger."',
+    'The creation-stamp trigger acts only when the request\'s district (requestDistrictFromAccount, "one district per request") is on as well; the plan turns that on in G 26. Released in F it does nothing until G 26. Harmless in this order, because after the purge no student uses the platform before G 27; but the check of step 24 cannot see it work, and the plan should say it starts in G.');
   saw('F 22 stamping', { newRecord: A, triggers: outcomes });
 });
 
