@@ -2,7 +2,7 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, setLogLevel, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, setLogLevel, updateDoc, writeBatch } from 'firebase/firestore';
 
 import { TENANCY_COLLECTIONS, TENANCY_SCOPES } from '../platform/tenancy/tenancyInventory.mjs';
 import { draftManifest } from '../platform/helpers/districtCheckCoverage.mjs';
@@ -162,14 +162,21 @@ const seed = async ({ enforced }) => asServer(async (db) => {
 
 test('with the switch on, a create must carry the caller\'s own district', async () => {
   await seed({ enforced: true });
-  const draft = (district) => ({ title: 'Ramp lab', teacherEmail: TEACHER, ...(district ? { district } : {}) });
-  await assertSucceeds(setDoc(doc(teacherIn('district-a'), 'modelingLabDefinitions/lab-own'), draft('district-a')));
-  await assertFails(setDoc(doc(teacherIn('district-a'), 'modelingLabDefinitions/lab-none'), draft(null)));
-  await assertFails(setDoc(doc(teacherIn('district-a'), 'modelingLabDefinitions/lab-other'), draft('district-b')));
-  await assertFails(setDoc(doc(teacherIn(''), 'modelingLabDefinitions/lab-no-claim'), draft('district-a')));
+  // A lab definition is created only with its new assignment, in one batch (decision 74): the
+  // assignment carries the caller's own district, and the lab's own `district` is what is judged.
+  const publish = (db, labId, labDistrict, assignmentDistrict = labDistrict) => {
+    const batch = writeBatch(db);
+    batch.set(doc(db, `assignments/a-${labId}`), { title: 'Lab lesson', ...(assignmentDistrict ? { district: assignmentDistrict } : {}) });
+    batch.set(doc(db, `modelingLabDefinitions/${labId}`), { labId, assignmentId: `a-${labId}`, title: 'Ramp lab', ...(labDistrict ? { district: labDistrict } : {}) });
+    return batch.commit();
+  };
+  await assertSucceeds(publish(teacherIn('district-a'), 'lab-own', 'district-a'));
+  await assertFails(publish(teacherIn('district-a'), 'lab-none', null, 'district-a'));
+  await assertFails(publish(teacherIn('district-a'), 'lab-other', 'district-b', 'district-a'));
+  await assertFails(publish(teacherIn(''), 'lab-no-claim', 'district-a'));
   // With the switch off, today's browser (no district on the record or the sign-in) is not asked for one.
   await seed({ enforced: false });
-  await assertSucceeds(setDoc(doc(env.authenticatedContext('uid-teacher', { role: 'teacher', email: TEACHER }).firestore(), 'modelingLabDefinitions/lab-today'), draft(null)));
+  await assertSucceeds(publish(env.authenticatedContext('uid-teacher', { role: 'teacher', email: TEACHER }).firestore(), 'lab-today', null));
 });
 
 test('with the switch on, an update may not change a record\'s district: the known gap of districtStampRules.test.mjs, closed', async () => {

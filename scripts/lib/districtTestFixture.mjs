@@ -72,12 +72,19 @@ export const testDistrictFixture = ({ district, students = 3, stamped = true, va
   under(`${DISTRICT_RECORDS_COLLECTION}/${district}`, districtRecord);
   under(`${DISTRICT_RECORDS_COLLECTION}/${district}/${DISTRICT_SETTINGS_SUBCOLLECTION}/${DISTRICT_SETTINGS_DOC}`, settings);
 
-  top(`classes/${classId}`, { name: 'Algebra 1, period 1', teacherEmail: teacher, createdAt: when, room: values.geopoint(32.59, -96.85) });
+  // Each record in its real writer's shape (the real-shape sweep): what the app or the server writes, and where. The
+  // `typeProbe…` fields are not the app's: they carry the value types an export must round-trip (a geopoint, a
+  // reference, null, a fraction), named so that no test mistakes them for a real field.
+  top(`classes/${classId}`, {
+    name: 'Algebra 1, period 1', teacherOfRecord: teacher, period: '1', createdAt: when,
+    typeProbeGeopoint: values.geopoint(32.59, -96.85), typeProbeNull: null, typeProbeFraction: 0.5,
+  });
   under(`classes/${classId}/classPointAnnouncements/n-1`, { label: 'Ada L.', points: 5, at: when });
-  top(`assignments/${assignmentId}`, { title: 'Slope from two points', classId, class: values.reference(`classes/${classId}`), questions: [{ id: 'q1', prompt: 'Find the slope.' }], publishedAt: when });
+  top(`assignments/${assignmentId}`, { title: 'Slope from two points', assignedClassIds: [classId], ownerUid: `uid-${district}-teacher-1`, typeProbeReference: values.reference(`classes/${classId}`), questions: [{ id: 'q1', prompt: 'Find the slope.' }], publishedAt: when });
   top(`assignmentKeys/${assignmentId}`, { answers: { q1: '2/3' }, digest: values.bytes(`key-${district}`) });
-  top(`teacherDirectory/${district}-teacher-1`, { email: teacher, name: 'T. Example' });
-  top(`teacherPreferences/${district}-teacher-1`, { theme: 'dark', nothing: null, ratio: 0.5 });
+  // Keyed as their writers key them: the staff record by the email, trimmed and lower-cased; preferences by the uid.
+  top(`teacherDirectory/${teacher}`, { email: teacher, active: true, accessLevel: 'teacher', uid: `uid-${district}-teacher-1` });
+  top(`teacherPreferences/uid-${district}-teacher-1`, { classroomTopicStyle: 'module', updatedAt: when });
   top(`liveChallengeRooms/${district}-room-1`, { classId, status: 'finished', startedAt: when });
   top(`liveChallengePrivate/${district}-room-1`, { questionIds: ['q1'] });
   top(`teamsSyncClasses/${classId}`, { section: '01' });
@@ -94,8 +101,11 @@ export const testDistrictFixture = ({ district, students = 3, stamped = true, va
     // A subcollection no code writes and the inventory will never list, under the
     // district's own record: an export takes it and says so (UNLISTED_SUBCOLLECTION).
     under(`grades/${studentId}/${UNLISTED_SUBCOLLECTION}/u-1`, { note: 'made-up' });
-    top(`studentDirectory/${studentId}`, { name, districtId: `90${index}00${index}` });
-    top(`studentCredentials/${studentId.toUpperCase()}`, { pinHash: `not-a-real-hash-${index}`, salt: `salt-${index}` });
+    // A Google sign-in link, keyed by the student's email (functions/classroomFunctions.js), and a PIN credential
+    // keyed by the upper-cased id (functions/accountsFunctions.js, authLib.hashPasscode's fields; not a real hash).
+    const studentEmail = `${FIRST_NAMES[index - 1].toLowerCase()}.${index}@students.${district}.example.org`;
+    top(`studentDirectory/${studentEmail}`, { email: studentEmail, studentId, uid: `uid-${studentId}`, linkedAt: when });
+    top(`studentCredentials/${studentId.toUpperCase()}`, { studentIdKey: studentId.toUpperCase(), algorithm: 'scrypt', salt: `salt-${index}`, hash: `not-a-real-hash-${index}`, version: 1, resetRequired: false, createdAt: when, updatedAt: when });
     top(`studentMasteryProfiles/${studentId}`, { skills: { slope: { level: index } }, updatedAt: when });
     top(`examSessions/${studentId}-exam-1`, { studentId, assignmentId, status: 'finalized' });
     under(`examSessions/${studentId}-exam-1/items/q1`, { response: `${index}`, correct: index % 2 === 0 });

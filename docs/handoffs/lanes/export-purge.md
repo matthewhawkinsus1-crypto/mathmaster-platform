@@ -1,5 +1,7 @@
 # Lane: export and purge of one district's data
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 Branch `claude/lane-district-export-purge`, stacked on `claude/district-platform-phase2`.
 Priorities items 25 and 26; decision log Q11. The lane's brief, complete, is in `export-purge-brief.md` beside this file.
 
@@ -575,6 +577,12 @@ Everything else is a new file. Nothing in `functions/`, `firestore.rules` or `sr
   - The stamp's own write fires the record's triggers again, and they write nothing and call nothing (proven, in the same limited world as step 1).
 
 ## For the owner: four new server functions, the creation stamp (approved 2026-12-12; exported)
+
+**Cut to one function by the lead's decision of 2026-12-16.** Only `stampCreatedAskTeacherQuestion` stays exported. The other three, `stampCreatedResponseCheckpoint`, `stampCreatedPresence` and `stampCreatedSpotlightFrame`, are gone from `functions/platformFunctions.js`.
+
+Their stamps would not last. The browser rewrites those records whole on every save (a checkpoint per revision, presence per heartbeat, a frame per frame), the rules accept a save with no `district`, and so the creation stamp is gone at the next save. Before the browser carries its district they would give a false READY, and after it they do nothing. This was found by the connectors lane's outage hunt and `docs/plans/2026-12-16-real-shape-sweep.md` (B1), and confirmed by the audit.
+
+An ask-teacher question is created once and then only updated, so its stamp lasts. The functions manifest now differs from `main` by one addition. With the switches off it costs about 120 invocations a day for 600 students, not 26,000. The text below is the history: the proposal as the owner saw it.
 
 **Approved by the owner on 2026-12-12** ("the server, not the student's browser, decides the district"). The four triggers below are now exported from `functions/platformFunctions.js` under these names, and each returns at once while `requestDistrictFromAccount` or `stampNewWrites` is off. They are not under `withRecordDistrict`, on purpose: a record naming an unknown district must still be corrected. Proof: `tests/integration/recordDistrict` fires each as exported. The functions manifest now differs from `main` by exactly these four additions. The text below is the proposal as the owner saw it.
 

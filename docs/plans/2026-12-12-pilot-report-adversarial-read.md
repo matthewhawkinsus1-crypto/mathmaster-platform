@@ -1,5 +1,7 @@
 # Pilot results report: an adversarial read
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 **Date:** 2026-12-11/12. **For:** the lead (findings sent first), and the lane that owns the report.
 **Target:** `origin/claude/lane-report-a-question-design` at `ffbc0eb2e`, read in a scratch worktree, not merged. No product code changed. The top three were re-read in the code by this lane before they were sent.
 **Evidence:** the two scratch tests are kept beside this page, `docs/plans/2026-12-12-pilot-report-adversarial-read/*.scratch.test.mjs.txt`. They are `.txt` because the report's code is not on this branch; drop them into `tests/` on the report's branch and remove the `.txt` to run them.

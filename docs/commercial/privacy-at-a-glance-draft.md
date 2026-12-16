@@ -53,7 +53,7 @@ Other students cannot see your child's grades or work. In class games a student 
 
 **Your rights.** Your child's records in MathMaster are school records. To see them, to ask for a correction, or to ask for deletion, contact your child's school; the school can do all three, and we help the school do it.
 
-**Questions.** *Owner: a contact address. None exists yet.*
+**Questions.** Write to MathMaster Learning LLC at contact@mathmasterlearning.org.
 
 ---
 

@@ -38,7 +38,7 @@ const READY_FACTS = () => ({
   profileProblems: null,
   record: { id: 'district-a', found: true, status: 'active', problems: [], signIn: { allowed: true, code: 'active', reason: '' } },
   others: [],
-  completeness: { handedIn: false, problems: [], minutesOld: 0, report: { countedAt: '2026-12-11T08:00:00.000Z', collections: [{ collection: 'classJoinCodes', none: 0 }, { collection: 'classes', none: 0 }, { collection: 'grades', none: 0 }] } },
+  completeness: { handedIn: false, problems: [], minutesOld: 0, report: { countedAt: '2026-12-11T08:00:00.000Z', collections: [{ collection: 'classJoinCodes', none: 0 }, { collection: 'classes', none: 0 }, { collection: 'grades', none: 0 }, { collection: 'teacherDirectory', none: 0 }] } },
   settings: [{ name: 'classSchedule', to: 'districts/district-a/settings/classSchedule', status: COPY_STATUS.EQUAL, differingFields: [] }, { name: 'gradingPeriods', to: 'x', status: COPY_STATUS.NO_SOURCE, differingFields: [] }],
   switches: { tenancy: { stampNewWrites: false, claimRequired: true, refuseInactiveDistrict: false, dualWriteDistrictSettings: true }, outsideIds: { lookup: false }, schools: { records: false } },
   accounts: { staff: counts({ alreadyThisDistrict: 3 }), students: counts({ alreadyThisDistrict: 20 }) },
@@ -56,10 +56,10 @@ test('a district with everything in place: every line ready or noted, and the re
   assert.equal(report.ready, true);
   assert.deepEqual(notReady(report.lines), []);
   assert.deepEqual(report.lines.map((entry) => [entry.number, entry.topic, entry.status]), [
-    [1, 'record', 'ready'], [2, 'other records', 'ready'], [3, 'backfill classJoinCodes', 'ready'], [3, 'backfill classes', 'ready'], [3, 'backfill grades', 'ready'],
+    [1, 'record', 'ready'], [2, 'other records', 'ready'], [3, 'backfill classJoinCodes', 'ready'], [3, 'backfill classes', 'ready'], [3, 'backfill grades', 'ready'], [3, 'backfill teacherDirectory', 'ready'],
     [4, 'settings copy', 'ready'], [5, 'switches (this checkout)', 'noted'], [6, 'accounts: staff', 'ready'], [6, 'accounts: students', 'ready'],
     [7, 'rules flag', 'noted'], [8, 'known to the server', 'ready'], [9, 'scheduled jobs', 'ready'], [10, 'records no pass walks', 'noted'], [11, 'records stamped in time', 'ready'],
-    [12, 'grades in no class', 'ready'], [13, 'first links: classes and class codes', 'ready'],
+    [12, 'grades in no class', 'ready'], [13, 'first links: classes and class codes', 'ready'], [14, 'anchors: classes, class codes and staff records', 'ready'],
   ]);
   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
@@ -79,6 +79,54 @@ test('1. the record: none, not valid, not active', () => {
   assert.deepEqual(Object.values(lines({ found: true, status: 'suspended', problems: [], signIn: { allowed: false, reason: 'The district is suspended.' } })).slice(2),
     ['not ready', 'the record says "suspended": The district is suspended.', 'not-active']);
   assert.equal(lines(READY_FACTS().record).code, 'active');
+});
+
+test('1 and 2. a feature a record does not store is information on the record\'s own line (read as off), never a line of its own or a failure', () => {
+  const NOTE_ONE = 'features not stored, read as off: pilotReport. Rewrite the record to store it when convenient.';
+  const NOTE_TWO = 'features not stored, read as off: pilotReport, aiAssist. Rewrite the record to store each when convenient.';
+  const facts = { ...READY_FACTS(), record: { ...READY_FACTS().record, unstoredFeatures: ['pilotReport'] },
+    others: [{ id: 'district-b', found: true, status: 'setup', problems: [], unstoredFeatures: ['pilotReport', 'aiAssist'] }, { id: 'district-c', found: true, status: 'active', problems: [], unstoredFeatures: [] }] };
+  const report = readinessReport(facts);
+  assert.equal(report.ready, true);
+  assert.equal(report.record.valid, true);
+  // Line 1 is still one line, READY, with its code: the rules-flag tool reads exactly one line 1 with a code.
+  const ones = report.lines.filter((entry) => entry.number === 1);
+  assert.deepEqual(ones, [{ number: 1, topic: 'record', status: 'ready', why: 'the record exists, is valid and is active', code: RECORD_CODES.ACTIVE, info: NOTE_ONE }]);
+  const twos = report.lines.filter((entry) => entry.number === 2);
+  assert.deepEqual(twos.map((entry) => [entry.topic, entry.status, entry.info]),
+    [['other record district-b', 'ready', NOTE_TWO], ['other record district-c', 'ready', undefined]], 'line 2: one line a record, the note on it; none for a record that stores every feature');
+  const storedAll = { ...facts, record: { ...facts.record, unstoredFeatures: [] }, others: facts.others.map((other) => ({ ...other, unstoredFeatures: [] })) };
+  assert.deepEqual(report.lines.map(({ info, ...rest }) => rest), readinessLines(storedAll), 'the same lines as a record that stores every feature, with only the note added to them');
+  assert.ok(readinessText(report).includes(`READY     1. record: the record exists, is valid and is active (note: ${NOTE_ONE})`), 'the text shows the note');
+  assert.ok(readinessText(report).includes(`(note: ${NOTE_TWO})`));
+  // A record not valid, or not active, keeps its note too; no note without a record, or when none is unstored.
+  const notActive = readinessLines({ ...facts, record: { ...facts.record, signIn: { allowed: false, reason: 'set up' }, status: 'setup' } }).find((entry) => entry.number === 1);
+  assert.deepEqual([notActive.code, notActive.info], [RECORD_CODES.NOT_ACTIVE, NOTE_ONE]);
+  assert.equal(readinessLines(READY_FACTS()).find((entry) => entry.number === 1).info, undefined, 'no note when the facts name none');
+  assert.equal(readinessLines({ ...READY_FACTS(), record: { found: false, unstoredFeatures: ['pilotReport'] } }).find((entry) => entry.number === 1).info, undefined, 'no note without a record');
+});
+
+test('1 and 2. a feature a record does not store is information on the record\'s own line (read as off), never a line of its own or a failure (aiAssist, main\'s case)', () => {
+  const NOTE_ONE = 'features not stored, read as off: aiAssist. Rewrite the record to store it when convenient.';
+  const NOTE_TWO = 'features not stored, read as off: aiAssist, lmsSync. Rewrite the record to store each when convenient.';
+  const facts = { ...READY_FACTS(), record: { ...READY_FACTS().record, unstoredFeatures: ['aiAssist'] },
+    others: [{ id: 'district-b', found: true, status: 'setup', problems: [], unstoredFeatures: ['aiAssist', 'lmsSync'] }, { id: 'district-c', found: true, status: 'active', problems: [], unstoredFeatures: [] }] };
+  const report = readinessReport(facts);
+  assert.equal(report.ready, true);
+  // Line 1 is still one line, READY, with its code: the rules-flag tool reads exactly one line 1 with a code.
+  assert.deepEqual(report.lines.filter((entry) => entry.number === 1),
+    [{ number: 1, topic: 'record', status: 'ready', why: 'the record exists, is valid and is active', code: 'active', info: NOTE_ONE }]);
+  assert.deepEqual(report.lines.filter((entry) => entry.number === 2).map((entry) => [entry.topic, entry.status, entry.info]),
+    [['other record district-b', 'ready', NOTE_TWO], ['other record district-c', 'ready', undefined]], 'line 2: one line a record, the note on it; none for a record that stores every feature');
+  const storedAll = { ...facts, record: { ...facts.record, unstoredFeatures: [] }, others: facts.others.map((other) => ({ ...other, unstoredFeatures: [] })) };
+  assert.deepEqual(report.lines.map(({ info, ...rest }) => rest), readinessLines(storedAll), 'the same lines as a record that stores every feature, with only the note added to them');
+  assert.ok(readinessText(report).includes(`READY     1. record: the record exists, is valid and is active (note: ${NOTE_ONE})`), 'the text shows the note');
+  assert.ok(readinessText(report).includes(`(note: ${NOTE_TWO})`));
+  // A record not active keeps its note too; no note without a record, or when none is unstored.
+  const notActive = readinessLines({ ...facts, record: { ...facts.record, signIn: { allowed: false, reason: 'set up' }, status: 'setup' } }).find((entry) => entry.number === 1);
+  assert.deepEqual([notActive.status, notActive.info], ['not ready', NOTE_ONE]);
+  assert.equal(readinessLines(READY_FACTS()).find((entry) => entry.number === 1).info, undefined, 'no note when the facts name none');
+  assert.equal(readinessLines({ ...READY_FACTS(), record: { found: false, unstoredFeatures: ['aiAssist'] } }).find((entry) => entry.number === 1).info, undefined, 'no note without a record');
 });
 
 test('2. other records: each valid, with its status, or its problems', () => {
@@ -129,6 +177,38 @@ test('13. first links: classes and class codes without a district are NOT READY 
   const uncounted = facts({ classes: 0 }, { claimRequired: true });
   assert.deepEqual([uncounted.status, uncounted.why.split('.')[0]], ['not ready', 'classJoinCodes: not counted'], 'a collection not counted is not taken as complete');
   assert.equal(facts({ classes: 0 }).status, 'noted');
+});
+
+test('14. A1: classes, class codes and staff records without a district are NOT READY once requestDistrictFromAccount is on or expected; otherwise noted', () => {
+  const TOPIC = 'anchors: classes, class codes and staff records';
+  const facts = (noneOf, { requestDistrictFromAccount = false, expect = {} } = {}) => {
+    const built = READY_FACTS();
+    built.switches.tenancy.requestDistrictFromAccount = requestDistrictFromAccount;
+    built.expect = expect;
+    built.completeness.report.collections = Object.entries(noneOf).map(([collection, none]) => ({ collection, none }));
+    return topic(readinessLines(built), TOPIC);
+  };
+  const STAMPED = { classes: 0, classJoinCodes: 0, teacherDirectory: 0 };
+  assert.deepEqual([facts(STAMPED).status, facts(STAMPED, { requestDistrictFromAccount: true }).status, facts(STAMPED, { expect: { requestDistrictFromAccount: true } }).status], ['ready', 'ready', 'ready']);
+  const WHY = 'classes: 2 records without a district; classJoinCodes: 1 record without a district; teacherDirectory: 3 records without a district. With requestDistrictFromAccount on, a class without a district drops out of its teacher\'s list and refuses its grade triggers, a class code without one refuses the join, and a staff record without one refuses its teacher: backfill them (typed, one collection a run) before the switch goes on';
+  const some = { classes: 2, classJoinCodes: 1, teacherDirectory: 3 };
+  assert.deepEqual([facts(some).status, facts(some).why], ['noted', WHY], 'switch off and not expected: noted, nothing refused');
+  assert.equal(facts(some, { requestDistrictFromAccount: true }).status, 'not ready', 'on in this checkout');
+  assert.equal(facts(some, { expect: { requestDistrictFromAccount: true } }).status, 'not ready', 'expected on');
+  // Each of the three alone is enough.
+  for (const name of Object.keys(STAMPED)) {
+    assert.equal(facts({ ...STAMPED, [name]: 1 }, { expect: { requestDistrictFromAccount: true } }).status, 'not ready', `${name} alone`);
+  }
+  // Another switch expected does not make it refuse.
+  assert.equal(facts(some, { expect: { claimRequired: true } }).status, 'noted');
+  // A collection not counted is not taken as stamped.
+  const uncounted = facts({ classes: 0, classJoinCodes: 0 }, { expect: { requestDistrictFromAccount: true } });
+  assert.deepEqual([uncounted.status, uncounted.why.split('.')[0]], ['not ready', 'teacherDirectory: not counted']);
+  // The report as a whole is then not ready: the --expect is refused.
+  const built = READY_FACTS();
+  built.expect = { requestDistrictFromAccount: true };
+  built.completeness.report.collections = Object.entries({ ...STAMPED, grades: 0, teacherDirectory: 1 }).map(([collection, none]) => ({ collection, none }));
+  assert.equal(readinessReport(built).ready, false);
 });
 
 test('4. the settings copy: what is not copied, and what differs (field names only)', () => {
@@ -409,6 +489,16 @@ test('11. the standing count: records with no district, or an unknown one, older
     assert.equal(line.status, READINESS.NOT_READY);
     assert.equal(line.why, '3 records in walked collections have no known district past their job\'s period, so a scoped pass has missed them: presence (3)');
   }
+});
+
+test('12, KG20: the connection check\'s own document, counted apart, is named in the ready line and never makes it not ready', () => {
+  const facts = READY_FACTS();
+  facts.gradesInNoClass = { grades: 20, inNoClass: 0, connectionProbe: 1 };
+  const line = topic(readinessLines(facts), 'grades in no class');
+  assert.equal(line.status, READINESS.READY);
+  assert.match(line.why, /\(the connection check's own document, grades\/test_connection, is no student: left out\)$/);
+  facts.gradesInNoClass = { grades: 20, inNoClass: 0 };
+  assert.doesNotMatch(topic(readinessLines(facts), 'grades in no class').why, /connection check/);
 });
 
 test('12. grades in no class: counted, and NOT READY once requestDistrictFromAccount is on or expected, since the grade triggers will refuse them; otherwise noted', () => {

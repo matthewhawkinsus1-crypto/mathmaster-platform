@@ -215,6 +215,53 @@ The break rehearsal's KG12 (1): the draft rules enforce only while `platformFlag
 - **Run by** the owner only, on the owner's yes.
 - **After the audit (the lead, 2026-12-14).** The flag is one for the whole project, so when more than one district has a record (`districts/<id>`, read again at the write), it needs a report for each, `--readiness` once per district, or it refuses. The district named keeps lines 1, 3 and 6 READY; each other district needs its record valid whatever its status (shown, not refused: refusing to turn enforcement on is the unsafe direction, and an ended district must never block it), line 3 READY, and, only while its record is active, line 6 READY or NOTED only for having no accounts (a district not active cannot have its accounts labelled: the claims tool refuses it and the server does not sign them in, so its counts are shown, not refused). The tool reads these from two facts the readiness report carries beside its lines, `record` and `accounts`, and from a `code` on line 1 and each line 6, never from the lines' words; it refuses a report whose facts and codes disagree. Ids under `districts/` with documents but no record are refused by name. One tool at a time: a record written between the read and the write is not seen. The receipt says what the tool can know: "The flag is set; the rules keep districts apart only if the deployed rules read it." A receipt that says not-written turns nothing back. Step 6 of the January page orders the rules before the flag, warns that releasing the draft rules over a flag already true starts enforcement at that release, and has the operator read line 6's counts of accounts with another district's label or no record first.
 
+## K2: three fixes from the bot review of #791 (the lead, 2026-12-15)
+
+Each was reproduced by the audit on K (`f4414c760`) and on the spine (`a3c0fa87f`). All are behind switches that are off as shipped, or in tools run by hand that default to a dry run: nothing changes as shipped.
+- **An assignment's anchors** (`functions/lib/districtRequest.js`, `anchorsOf`).
+  - **Before.** The server's anchor was the owner's staff record (`ownerEmail`, else `teacherEmail`). The browser's publish names no owner, so with `requestDistrictFromAccount` on, every published assignment's triggers were refused, stamped or not: `queueReleasedAssessmentGrades`, `expediteCheckpointsOnSectionClose`, `absorbSharedStudentControls` and `shadowAssignmentKeys`.
+  - **Now.** It follows the backfill's own rule (decision F1), held in one module that both read: `functions/shared/assignmentAnchors.mjs`. The anchors are the assignment's classes (`classes/{id}` for each of `assignedClassIds`), plus every teacher it names. An email is read as its staff record, and a uid as its Auth account's email's staff record. Every anchor must give the same district. An assignment in no class is refused, whoever it names, as the backfill lists it `noClasses`. An unstamped assignment takes its classes' district, and `absorbSharedStudentControls` stamps it (with `stampNewWrites` on).
+  - **Off.** Nothing is read.
+  - **What an anchor carries is checked too** (the audit's second note). It goes through `districtProfileOf`, as the record's own value already does. A class or staff record naming no known active district (a console edit, a script, an id in other letters) refuses the trigger, is logged, and nothing is stamped. This holds for grades as well as assignments.
+  - **Held by** `tests/platform/districtRequest.test.mjs` and `tests/integration/recordDistrict`.
+    - The unit fixture is built from the publish payload's shape, and a test pins that payload's premise: classes, no teacher.
+    - The emulator suite runs the real four triggers on the seeded assignment with its owner taken off. Each runs as its classes' district, and the assignment is stamped with it. With its classes in two districts, each trigger is refused.
+    - A teacher named by uid is read from Auth itself in the emulator suite, which now runs the Auth emulator too (the audit's take). An enabled account with A's teacher's email runs and is stamped A. A disabled account, an account with no email, and a uid with no account are each refused, and nothing is stamped.
+- **A lost answer** (`scripts/lib/districtBackfill.mjs`, `committedDespiteError`). The stamp counts as committed only when the record read again, without `district`, equals the record as read. Otherwise it is `couldNotBeStamped`, listed, and gets no stamp line.
+- **A stamped record's anchors** (`scripts/lib/districtBackfillAnchors.mjs`, `judge`). A record that carries a district whose anchors disagree is listed `anchorsDisagree`, with what it carries (the audit's `as-probe-stamped`). One whose anchor is missing is listed `missingAnchor`, with what it carries. Neither is counted `alreadyStamped` again; this includes a `district: null` library assignment, which used to be counted under "null".
+- **Residuals.**
+  - `assignedClassIds` is a field the browser can write. The rules must keep a teacher to their own district's classes (the F1 position), or a teacher who names no one elsewhere can point an assignment at another district's class.
+  - `committedDespiteError` cannot tell its own write apart from another writer that added the same district and nothing else after the read.
+  - `requestDistrictFromAccount` (G 26) must not go on before K2 is deployed. This is now a line in `docs/plans/2026-12-14-january-switch-order.md`. Beside it is the F1 gap, in the audit's wording: between G 26 and step 6, no record of a second district is written in any project with real data; step 6 comes before step 8; and a deployment that starts with two districts turns both on in the same step. Step 8 now reads the rules' flag as enforced (readiness line 7, `--expect enforced=true`) before the second district's record is written.
+- **Mutation-checked.**
+  - The owner-only anchor is put back, the teachers are dropped, or an assignment in no class is accepted for a named teacher: each fails the server's tests. The owner-only anchor also fails the emulator case.
+  - A disabled account is treated as active: this fails the Auth case. An account anchor with no email, or no account, is skipped instead of refused: this fails it too, at the no-email check when the disabled check is taken out.
+  - The equality check is dropped: this fails the lost-answer test.
+  - Either new branch of `judge` is dropped: this fails the probe test.
+  - The check of an anchor's district is dropped: this fails the server's test.
+
+## From the real-shape sweep: A1, C1, D2, D6 (the lead, 2026-12-16)
+
+Each item was confirmed by the audit. All are behind switches that are off, or in tools run by hand: nothing changes as shipped.
+- **A1** (due before break step G 26): readiness line 14, "anchors: classes, class codes and staff records". It reads line 3's count of `classes`, `classJoinCodes` and `teacherDirectory`.
+  - READY when none lacks a district. NOT READY once `requestDistrictFromAccount` is on or expected. Otherwise NOTED.
+  - Under that switch, an unstamped class drops out of `listClasses` and refuses its grade triggers. An unstamped class code refuses the join, and an unstamped staff record refuses its teacher.
+  - Nothing stamps them but the typed backfill.
+  - The scripts only, so no ledger hunk.
+  - Held by `tests/platform/districtReadiness.test.mjs`, and by the readiness emulator suite with a class and a staff record in the shapes `saveClass` and `setTeacherAccess` write with stamping off.
+- **C1** (before step 8): `anchorsOf` answers `grades/{id}/**`, a record under a student's row such as an evidence event, with that row's classes.
+  - Before, it answered only two-segment paths, so with the switch on `updateMyMathPathMasteryFromEvidence` ran as the current district for every student. No writer stamps a record under the row.
+  - Off: nothing is read.
+  - The two fixtures that seeded a district on the event are rebuilt without it (the record-district suite and `districtWrappedMathPath.test.mjs`). The record-district suite now reads each case's anchors afresh.
+- **D2** (before step 8): `scripts/lib/districtRecordWriter.mjs` refuses an ACTIVE second district's record while this checkout has `stampNewWrites` on and `requestDistrictFromAccount` off. With those switches, every server write would be stamped as the current district. A record written as "setup" is not refused. Held by `tests/platform/districtCompleteness.test.mjs`. **Its edge, for the record (the audit):** in that switch combination, with another district's record present, re-writing the current district's own active record is refused too (the refusal does not ask whose record it is). The plan never has that combination: a second record is written only after `requestDistrictFromAccount` is on (step 8 after G 26).
+- **D6** (before step 8): line 14 judges it. Step 8 of the January order says `classes` and `teacherDirectory` are backfilled to zero, line 14 READY, before a second district's record.
+- **Mutation-checked.** Each of the following fails its tests:
+  - line 14 without `teacherDirectory`;
+  - line 14 ignoring `--expect`;
+  - the C1 branch removed (fails both the unit test and the suite);
+  - D2's refusal removed;
+  - D2 ignoring the record's status.
+
 ## Later
 
 The design's section 2 queries were built behind `QUERIES_ASK_BY_DISTRICT` (above). Still open: confirming `assignmentReadScope.studentListScoped` in production.

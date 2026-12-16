@@ -123,3 +123,25 @@ The wording of any notice a teacher sees is the owner's.
 
 - **Lab ids.** Duplicate's copy is a library item. It reaches students only through Preflight and publish, which write the copy's labs anew (from the public half: the loss above). So Duplicate does not cause a refusal on its own. With fix (a), it uses the shared helper so the private definition comes across.
 - **Notes PDF.** Duplicate, and publishing from a library item, carry `lessonResources.notesPdf` (`asset` and `driveAsset`) by reference. It points to the source's stored file, `classroomResources/<teacherUid>/<sourceAssignmentId>/<file>` (`functions/classroomFunctions.js:1130`), and its Google Drive copy. If the source's files are ever purged, the copy's notes link breaks. It works today; this is listed, not fixed.
+
+## Built (2026-12-14): option (a), the owner's decision 74
+
+The owner chose (a), and (b) of section 4: every recorded grade stays as it is, with no automatic lowering or regrade. Built by the rules lane on the spine at `5628febc8`.
+
+- **Compile.** `compileAuthoringIntentV5` still puts only the public lab in the package. Beside it, it now returns `labEvaluations`: each lab's private evaluation, keyed by the lab id its public half compiled to. `parseAssignmentBlueprintText` passes it on. The intake hands it to the review just opened, in the teacher's page (`workspaceAssignmentActions.js`, `holdLabEvaluations`). Nothing stores it on the assignment or puts it in the package or its text. It sits in the actions' own chunk, which loads after Home, so no first-load file grows.
+- **Publish.** `handleCreateAssignment` writes each lab's definition to `modelingLabDefinitions` in the batch it already commits. It takes the target from the review's `labEvaluations`. For a review opened from a stored assignment, it takes it from the source's own `modelingLabDefinitions/<labId>`.
+- **One helper for every copy** (`src/platform/labs/privateLabDefinitions.js`). A library item given to classes and a class added to an assignment both come through publish. Duplicate now writes its copy and the copy's definitions in one batch. Each copy's lab ids are re-pointed (`labIdForCopy`), stay within 120 characters (a short hash past that), and carry the district as the other writes do.
+- **Labs published before the fix** keep grading as today. Their stored definitions have no target. A copy carries that definition unchanged and makes up no target. No stored definition or recorded grade is touched, and there is no regrade and no backfill. A fresh review whose lab no longer matches its compile is refused rather than published without its target.
+- **Measured** with the real intake, compile, review and publish, and the real grader (`tests/platform/modelingLabPrivateEvaluation.test.mjs`). The case of section 1 (target `k = 5`, answer `k = 0`, complete writing) now scores model accuracy 0 and 50 overall, not mastered. A right model scores 100. A lab authored with no target still scores full accuracy. Nothing a student reads carries the target: the assignment, the package, the review's questions and the grader's reply.
+- **Rules** (`firestore.rules` and the draft; `tests/rules/modelingLabDefinitionRules.test.mjs`):
+  - A definition is created only in the same commit as its new assignment, under its own id.
+  - No browser updates or deletes one.
+  - A teacher still reads them, because a copy carries the source's definition over. A student never does.
+  - An assignment records no teacher, so "the teacher of that assignment" is any teacher of the caller's district (with the draft enforced). The `copyModelingLabDefinitions` callable of section 3 is not built.
+- **The audit's fixes (2026-12-15).**
+  - A lab's answer still on a question is taken off it and held on every route: an import the compile refused (opened as written), an answer pasted into a review, a source saved before 2026-08-29 being copied, and the Honors version.
+  - A lab whose answer is found nowhere is refused, never published without its target.
+  - A setup or question edit that would add an answer to a saved assignment is refused.
+  - Two labs that compile to one id with different answers refuse the import, naming both questions. The id still leaves the answer out, so a small target cannot be recovered from the visible id.
+  - The routes into a review were checked: paste, upload and the built-in AI author all go through one intake, as does resuming an incomplete draft. A retry after a refused publish finds the review as it was, still holding its answers. Reuse of a stored assignment reads the source's definitions. An edit of a saved assignment writes no definition and refuses an added answer.
+

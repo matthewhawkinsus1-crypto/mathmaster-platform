@@ -1,5 +1,7 @@
 # Operator tools: a safety audit
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 **Date:** 2026-12-11, on the spine's `6abb336df`; findings 1 to 3 and 8 re-checked on the connectors lane's `ae806996e` the same day.
 **For:** the lead. The fixes belong to the connectors lane; this lane changed no tool.
 **Method:** every tool was read, and run where running is safe:

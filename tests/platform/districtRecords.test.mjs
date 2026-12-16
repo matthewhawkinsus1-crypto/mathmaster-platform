@@ -12,6 +12,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { DISTRICT_STATUSES, districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
+import { districtProfileOf, setDistrictRecordProfiles, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { districtFeatureEnabled, districtFeatureOnFor } from '../../functions/shared/districtFeatureGate.mjs';
+import { featureOnIn } from '../../functions/shared/districtFeatures.mjs';
+import { districtScreenOn } from '../../src/platform/district/districtProfile.js';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION } from '../../scripts/lib/districtRecordWriter.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
@@ -116,6 +120,49 @@ test('listActiveDistrictIds: the active records only, sorted', async () => {
     ...at('setting-up', 'setup'), ...at('paused-isd', 'suspended'), ...at('over-isd', 'ended', { endedAt: '2026-06-30' }),
   });
   assert.deepEqual([...await records.districtRecordsFor(db).listActiveDistrictIds()], ['alpha-isd', 'mid-isd', 'zeta-isd']);
+});
+
+// ADDING A FEATURE MUST NOT INVALIDATE A STORED RECORD (AGENTS.md, "District records"): a record written before
+// a feature was added (here two: the pilot report, the spine's newest, and aiAssist, main's) is listed, allows sign-in,
+// and every reader reads the features it does not store as off.
+test('a record that does not store a feature is listed and allowed; the server\'s check and the browser\'s read the feature as off', async () => {
+  const older = (() => {
+    const d = documentsFor({ status: 'active' });
+    const features = { ...d.record.features };
+    delete features.pilotReport;
+    delete features.aiAssist;
+    return districtAt('older-isd', { ...d, record: { ...d.record, id: 'older-isd', features } });
+  })();
+  const reader = records.districtRecordsFor(fakeDb(older));
+  assert.deepEqual([...await reader.listActiveDistrictIds()], ['older-isd']);
+  assert.deepEqual(await reader.listDistrictRecordProblems(), []);
+  assert.equal((await reader.districtAllowsSignIn('older-isd')).allowed, true);
+  const profile = (await reader.activeDistrictProfiles())['older-isd'];
+  for (const feature of ['pilotReport', 'aiAssist']) {
+    assert.equal(profile.features[feature], false, `the profile built from the record reads ${feature} as off`);
+    assert.equal(featureOnIn(feature, profile.features), false, feature);
+    assert.equal(featureOnIn(feature, { ...profile.features, [feature]: undefined }), false, `the check itself reads a missing ${feature} as off`);
+  }
+  // The server's check for a district known from its record (the switch stood in on).
+  const restore = standInDistrictTenancyForTest({ knownDistrictsFromRecords: true });
+  setDistrictRecordProfiles({ 'older-isd': profile });
+  try {
+    for (const feature of ['pilotReport', 'aiAssist']) {
+      assert.equal(districtFeatureOnFor(feature, 'older-isd'), false, feature);
+      assert.equal(districtProfileOf('older-isd').features[feature], false, feature);
+      assert.equal(districtFeatureEnabled(feature, { token: { district: 'older-isd' } }), false, feature);
+    }
+    assert.equal(districtFeatureOnFor('gradebookSync', 'older-isd'), profile.features.gradebookSync, 'a stored switch is read as stored');
+    assert.equal(districtFeatureEnabled('gradebookSync', { token: { district: 'older-isd' } }), profile.features.gradebookSync, 'a stored switch is read as stored');
+  } finally {
+    setDistrictRecordProfiles(null);
+    restore();
+  }
+  // The browser's check, on a set of switches that does not hold one: off.
+  const { failureNotices, ...withoutOne } = { ...profile.features, failureNotices: true };
+  assert.equal(failureNotices, true);
+  assert.equal(districtScreenOn('teacher.parentContacts.failureNotices', { features: withoutOne }), false);
+  assert.equal(districtScreenOn('teacher.parentContacts.failureNotices', { features: { ...withoutOne, failureNotices: true } }), true);
 });
 
 test('a record marked active that is not valid is never listed; listDistrictRecordProblems reports it, with why', async () => {

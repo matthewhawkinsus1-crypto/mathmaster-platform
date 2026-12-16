@@ -72,3 +72,37 @@ studentHome's first load and 14 of teacherHome's. Every caller hands in the mach
 the defaults reading the clock decide the year exactly as the instant would: the code is back to
 the spine's and the records are pruned (not on main: undone). The three suites expect the run's
 year instead (studentWhen NAV-19, studentHomeTimedCard P3, assignmentNavigator).
+
+## Decision 74: a modeling lab's target is kept, privately (the owner, 2026-12-14)
+
+Thirty hunks, all **d**: a fix that acts with every switch off. Since 2026-08-29 the compile has left a lab's target out of the package. That is right, because the teacher and any AI see the package. But publish then rebuilt the lab's private definition from that public half. Every lab was stored with no target, and the grader gave any model full marks for accuracy.
+
+Now:
+- The compile hands each target back beside the package, keyed by lab id.
+- Publish writes it to `modelingLabDefinitions`, which no student reads, in the same batch as the assignment.
+- A library item given to classes, a class added to an assignment, and Duplicate carry the source's own definition over through one helper (`src/platform/labs/privateLabDefinitions.js`).
+
+**What a teacher or student sees change:**
+- A lab published from now on is graded against the teacher's target. A wrong model with complete writing scores 50, not 100, and is not marked mastered.
+- A lab authored with no target, and every lab published before this fix, grades exactly as before.
+- No recorded grade and no stored definition is touched: no regrade, no backfill (the owner's decision 74 (b)).
+- The ids, the assignment record and everything a student reads are as before.
+
+`tests/platform/modelingLabPrivateEvaluation.test.mjs`. The ledger moved two of the switches lane's boxed hunks into these records: publish's assignment write and Duplicate's create. Their district still waits behind `BROWSER_CARRIES_DISTRICT`, as `browserCarriesDistrict.test.mjs` holds.
+
+**The audit's fixes (2026-12-15).**
+- **(A)** A lab's answer is taken off any question that still carries one, on every route:
+  - an import the compile refused, opened as written;
+  - an answer pasted into a review;
+  - a source saved before 2026-08-29 being copied;
+  - the Honors version.
+  The answer is held, and the review, its AI repair request and the published assignment see only the public half. A lab whose answer is found nowhere (not on its question, not from its import, not in the source's own definition) is refused, never published without it. A setup or question edit that would add an answer to a saved assignment is refused.
+- **(B)** Two labs that compile to one id with different answers refuse the import, naming both questions.
+- **Wording:** the four refusals a teacher can read are in `src/platform/labs/privateLabDefinitions.js`, each marked `OWNER-WORDING`. One is the lead's exact text, and three are proposed for the owner.
+
+
+**The audit's two lows (2026-12-15).** Box (d), with every switch off, like the rest of decision 74.
+- **(i)** An Honors version that still carries a lab's answer (one typed onto the lab in the review) is refused in its own sentence, `LAB_ANSWER_IN_HONORS_VERSION`, a fifth `OWNER-WORDING` sentence, proposed. Before, it was refused as a lab changed after its import.
+- **(ii)** Labs are compared regardless of key order. Before, the same lab written back with its keys in another order read as an added answer (an edit refused) or as a second lab (an import refused).
+
+**The stale flat questions copy (2026-12-15).** The audit found that a V5 assignment can keep the flat `questions` of the older assignment it was (a V5 save never deletes them), with a lab's answer on it, and Duplicate copied that list. Box (d), decision 74: Duplicate writes no flat questions on a copy; the setup and question editors write a stale copy back with only each lab's three private fields deleted, and nothing when it carries none. The copy is kept, because today's mastery, late-pass, path and rigor readers read it on assignments with student work; they compute the same with or without the answer (`staleFlatQuestionsReaders.test.mjs`). What those readers do with an old copy is a finding for the owner (`docs/plans/2026-12-15-stale-flat-questions-finding.md`), with no code.

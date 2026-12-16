@@ -1,5 +1,7 @@
 # The demo school: the four shots
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 **For:** the owner's demo video (shot over winter break; the link is due Dec 28). **What it is:** the real MathMaster teacher and student screens, over a made-up school. It runs entirely in the browser: it cannot reach any MathMaster project, and nothing typed in it is sent anywhere. Every name in it is invented. The teacher is "Elena Navarro" (enavarro@demo.mathmasterlearning.org, on MathMaster's own domain, so no stranger can register it; it is not a mailbox). The classes are Algebra I and Algebra II at an imagined "Bluebonnet Ridge High School", which the app itself does not name.
 
 Every shot below is already set up when the school opens: each is reached by the clicks given, with nothing to prepare by hand. Each was driven by those exact clicks by `npm run test:demo-school`.
@@ -8,7 +10,7 @@ Every shot below is already set up when the school opens: each is reached by the
 
 Open [shell.cloud.google.com](https://shell.cloud.google.com), then type:
 
-1. `git clone https://github.com/matthewhawkinsus1-crypto/mathmaster-platform.git` (first time only; GitHub asks for your username, and a personal access token as the password). Later: `cd mathmaster-platform && git pull`.
+1. `git clone https://github.com/<owner>/mathmaster-platform.git` (first time only; GitHub asks for your username, and a personal access token as the password). Later: `cd mathmaster-platform && git pull`.
 2. `cd mathmaster-platform && git checkout claude/district-platform-phase2` (the branch the demo school is on until it reaches `main`).
 3. `npm ci` (about a minute).
 4. `npm run demo:school`. It prints "The demo school is running".

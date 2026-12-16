@@ -1,5 +1,5 @@
-import { readCheckout } from '/tmp/claude-0/s/393608884329/scratchpad/conn5/scripts/lib/deploymentVouches.mjs';
-import { writableByOthersProblem } from '/tmp/claude-0/s/393608884329/scratchpad/conn5/scripts/lib/districtDataCli.mjs';
+import { readCheckout } from '<scratch>/conn5/scripts/lib/deploymentVouches.mjs';
+import { writableByOthersProblem } from '<scratch>/conn5/scripts/lib/districtDataCli.mjs';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 const V = process.argv[2];
@@ -15,7 +15,7 @@ const common = g('rev-parse', '--git-common-dir').trim();
 fs.appendFileSync(`${common}/info/exclude`, '\nfunctions/lib/zz5.js\n');
 show('N5 new (info/exclude names it)');
 fs.writeFileSync(`${common}/info/exclude`, fs.readFileSync(`${common}/info/exclude`, 'utf8').replace('\nfunctions/lib/zz5.js\n', '\n'));
-fs.writeFileSync('/tmp/claude-0/s/393608884329/scratchpad/p5c/excl', 'zz5.js\n'); g('config', 'core.excludesFile', '/tmp/claude-0/s/393608884329/scratchpad/p5c/excl');
+fs.writeFileSync('<scratch>/p5c/excl', 'zz5.js\n'); g('config', 'core.excludesFile', '<scratch>/p5c/excl');
 show('N5 new (local core.excludesFile names it)');
 g('config', '--unset', 'core.excludesFile');
 fs.mkdirSync(`${V}/functions/node_modules/zz5pkg`, { recursive: true }); fs.writeFileSync(`${V}/functions/node_modules/zz5pkg/index.js`, 'module.exports = 1;\n');
@@ -30,7 +30,7 @@ fs.symlinkSync('/home/user/mathmaster-platform/node_modules', `${V}/scripts/node
 show('N7 new (a node_modules link under scripts/)');
 fs.rmSync(`${V}/scripts/node_modules`);
 // N6.
-const dir = fs.mkdtempSync('/tmp/claude-0/s/393608884329/scratchpad/p5c/out-'); fs.chmodSync(dir, 0o700);
+const dir = fs.mkdtempSync('<scratch>/p5c/out-'); fs.chmodSync(dir, 0o700);
 console.log('N6 original (0700, owned by another uid):', writableByOthersProblem(dir, '--out', 4242).slice(0, 60) || 'ALLOWED');
 fs.symlinkSync(dir, `${dir}-link`);
 console.log('N6 new (a link to it, owned by another uid):', writableByOthersProblem(`${dir}-link`, '--out', 4242).slice(0, 60) || 'ALLOWED');

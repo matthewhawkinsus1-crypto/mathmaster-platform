@@ -1,5 +1,7 @@
 # Lane: rostering designs (outside ids, schools, memberships)
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 **Branch:** `claude/lane-rostering-designs`, cut from `claude/district-platform-phase2` at `2f46d89d`.
 **Started:** 2026-12-10, on the owner's approval of the lane. **Lead:** the district platform lead ("District platform lead (2): the spine").
 **Work:** three designs, documents only, then (on the lead's word of 2026-12-10) the memberships design's step-0 guard as **tests only**. No program code, rules or collections. The lead decides; each design lays out the options, recommends one, and ends with "Questions for the lead" and "What stays the owner's".

@@ -1,5 +1,7 @@
 # No client writes the shared question banks
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 **Date:** 2026-12-13. **Lane:** rules matrix.
 **Found by:** the pilot lane. **Asked for by:** the lead.
 **Changes:** `firestore.rules`, the rules in force today, and the draft the same way.
@@ -57,6 +59,8 @@
   - `tests/platform/districtRulesDraft.manifest.json` was regenerated.
 
 ## `modelingLabDefinitions`: not changed here (a proposal for the lead)
+
+*2026-12-14:* built with decision 74's fix, except the no-read half. A teacher still reads definitions, because a copy carries the source's definition over (`docs/plans/2026-12-13-modeling-lab-evaluation-lost.md`, "Built"). Duplicate now writes its copy's labs.
 
 Today any teacher can read, rewrite or delete any lab definition: `allow read, create, update, delete: if teacher() && browserDistrictKeyAllowed()`.
 

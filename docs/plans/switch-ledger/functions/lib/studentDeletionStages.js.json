@@ -1,3 +1,3 @@
 [
-{"key":"221c35bedf6948ba","at":"+1,64 (added)","box":"c","what":"the deletion's stage list gains pilotMembers, after the mark (the pilot report's deletion hook); no pilot record today, nothing changes"}
+{"key":"0d173fe266155e1f","at":"+18,3","box":"c","what":"pilot report deletion hook, re-cut against main's I (#789) at F2: the deletion's stage list gains pilotMembers, after the mark; no pilot record today, nothing changes"}
 ]

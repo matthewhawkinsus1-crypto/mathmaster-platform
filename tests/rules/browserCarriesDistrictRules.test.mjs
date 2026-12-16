@@ -2,7 +2,7 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { deleteDoc, doc, setDoc, setLogLevel } from 'firebase/firestore';
+import { deleteDoc, doc, setDoc, setLogLevel, writeBatch } from 'firebase/firestore';
 
 import { TENANCY_COLLECTIONS } from '../platform/tenancy/tenancyInventory.mjs';
 import { ASKERS, DISTRICT_A, DISTRICT_B, OUTCOMES, buildIsolationMatrix, claimsFor, stampedWorld, whoIs } from './helpers/districtIsolationMatrix.mjs';
@@ -49,6 +49,22 @@ const WHOLE_SAVES = Object.freeze([
   'teacherPreferences', 'walkthroughSessions',
 ]);
 
+/**
+ * The browser's write of `data` at `ref`. A lab definition is created only with its new assignment, in
+ * one batch, as publish and Duplicate write it (decision 74): the assignment carries the caller's own
+ * district (or none, as the lab does), so the lab's own `district` is what is judged.
+ */
+let labAssignments = 0;
+const browserWrite = (db, ref, data) => {
+  if (!ref.path.startsWith('modelingLabDefinitions/')) return setDoc(ref, data);
+  labAssignments += 1;
+  const assignmentId = `lab-assignment-${labAssignments}`;
+  const assignmentDistrict = data.district === DISTRICT_B ? DISTRICT_A : data.district;
+  const batch = writeBatch(db);
+  batch.set(doc(db, `assignments/${assignmentId}`), { title: 'Lab lesson', ...(assignmentDistrict ? { district: assignmentDistrict } : {}) });
+  batch.set(ref, { ...data, labId: ref.id, assignmentId });
+  return batch.commit();
+};
 const withoutDistrict = (data) => Object.fromEntries(Object.entries(data).filter(([key]) => key !== 'district'));
 
 const outcomeOf = async (request, where_) => {
@@ -97,7 +113,7 @@ before(async () => {
       const browserRecord = withoutDistrict(entry.create(ctx, who, { unstamped: true }));
       const own = { ...browserRecord, district: DISTRICT_A };
       const label = (what) => `${entry.path} ${what} by a ${person.kind} of district A`;
-      const tryWrite = async (prepare, data, what) => { await prepare(); return outcomeOf(() => setDoc(ref, data), label(what)); };
+      const tryWrite = async (prepare, data, what) => { await prepare(); return outcomeOf(() => browserWrite(db, ref, data), label(what)); };
       await setFlag(true);
       const ownCreate = await tryWrite(remove, own, 'create carrying its own district');
       if (ownCreate !== OUTCOMES.ALLOWED) continue;
@@ -142,10 +158,10 @@ before(async () => {
       const browserRecord = withoutDistrict(entry.create(ctx, who, { unstamped: true }));
       const label = (what) => `${entry.path} ${what} by a ${person.kind} of district A, rules in force`;
       await remove();
-      const today = await outcomeOf(() => setDoc(ref, browserRecord), label('create carrying no district'));
+      const today = await outcomeOf(() => browserWrite(db, ref, browserRecord), label('create carrying no district'));
       if (today !== OUTCOMES.ALLOWED) continue;
       await remove();
-      const own = await outcomeOf(() => setDoc(ref, { ...browserRecord, district: DISTRICT_A }), label('create carrying its own district'));
+      const own = await outcomeOf(() => browserWrite(db, ref, { ...browserRecord, district: DISTRICT_A }), label('create carrying its own district'));
       liveResults.push({ path: entry.path, kind: person.kind, today, own });
     }
   }
