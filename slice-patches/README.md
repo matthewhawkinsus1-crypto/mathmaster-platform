@@ -237,3 +237,7 @@ git commit                              # tree fd6aca232a4060acf07ef49e317130cc9
 - `git am` on `9865dcece` reproduces `94bb1e087…`. The re-cut (only the cap's comment) was checked by lint and the CI tests.
 
 It needs the owner's yes.
+
+## pending-spine-ci-rehearsal.patch: for the lane itself, not for main
+
+Two code commits on the lane's `9ce5083a7`, not gated yet: `ce15002dd` (the spine's version of CI-rehearsal) and `c4f4b3d76` (the coverage test reads only what a step can run). They wait for integration G. `git am` on `9ce5083a7` gives tree `6ad66d540edddf91ec8bff740bf57c45880e6ff9`; sha256 `cc9418ed43a4b0d41a70c659a72babef5c17a03730d7af8c2a4b3bff07f8e41e`. See `docs/handoffs/lanes/district-switches.md`, "Where the lane stands".
