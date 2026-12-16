@@ -1,0 +1,102 @@
+From 92a6f48e15f97c59cd57a1a8b8818d271faddd05 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 11:56:33 +0000
+Subject: [PATCH] CI runs the two-district rehearsal; the coverage test reads
+ every integration file that is a test
+
+test:two-district-rehearsal:emulator was run by no workflow: its file is a
+.rehearsal.mjs, and tests/platform/integrationSuiteCoverage.test.mjs, which
+exists to catch exactly this, read only .test.mjs files. A step in
+full-platform-suite.yml's firestore-certifications job now runs it after the
+student purge (its own 10-minute limit; about a minute here), and the job's
+cap goes from 30 to 45 minutes (22.5 of 30 on main's run of 2026-12-16, before
+this step; the district branch's job holds more suites).
+
+The coverage test now counts any .mjs under tests/integration that imports
+node:test, and any .mjs an npm script names. Mutation-checked: the step
+removed fails the widened test; with the old filter the same gap passed.
+
+This supersedes the audit's suggested second test (one that fails when a
+test:*:emulator script is named in no workflow): checking by file covers the
+class better, since a suite is a file whatever runs it. The other scripts no
+workflow names are accounted for that way: test:test-cycle-certification,
+test:secure-exam-navigation, test:canonical-persistence and
+test:grade-authority are convenience runners whose files CI runs through other
+scripts (the coverage test passes for each), and
+profile:live-challenge-standings is a profiler, not a test.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNNDXbynyYrWmfL9Qr
+---
+ .github/workflows/full-platform-suite.yml        | 15 ++++++++++++++-
+ tests/platform/integrationSuiteCoverage.test.mjs | 13 ++++++++-----
+ 2 files changed, 22 insertions(+), 6 deletions(-)
+
+diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
+index 2519a4b8a..22a321a4f 100644
+--- a/.github/workflows/full-platform-suite.yml
++++ b/.github/workflows/full-platform-suite.yml
+@@ -90,7 +90,10 @@ jobs:
+     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',firestore-certifications,') }}
+     name: Firestore rules and emulator certifications
+     runs-on: ubuntu-24.04
+-    timeout-minutes: 30
++    # 45 (was 30): on main's run of 2026-12-16 this job took 22.5 minutes of
++    # its 30, before the two-district rehearsal joined it (about a minute more),
++    # and the district branch's version of the job holds more suites.
++    timeout-minutes: 45
+     steps:
+       - uses: actions/checkout@v6
+       - uses: ./.github/actions/setup
+@@ -246,6 +249,16 @@ jobs:
+         timeout-minutes: 10
+         run: npm run test:student-purge:emulator
+ 
++      # Two districts side by side on the emulators, through the real tools and
++      # functions: records, sign-ins, the jobs, the backfill, a district ended,
++      # exported and purged (tests/integration/twoDistrictRehearsal). Its file is
++      # a .rehearsal.mjs, so no workflow ran it until 2026-12-16;
++      # tests/platform/integrationSuiteCoverage.test.mjs now reads such files too.
++      - name: Rehearse two districts against Firestore, Auth and Storage
++        if: ${{ !cancelled() }}
++        timeout-minutes: 10
++        run: npm run test:two-district-rehearsal:emulator
++
+       # The fourteen scheduled jobs with two districts, measured: once per
+       # active district, what each pass reads and writes of the other
+       # (counted by the district guard), and a failure in one district not
+diff --git a/tests/platform/integrationSuiteCoverage.test.mjs b/tests/platform/integrationSuiteCoverage.test.mjs
+index 3a9164768..919f92d1d 100644
+--- a/tests/platform/integrationSuiteCoverage.test.mjs
++++ b/tests/platform/integrationSuiteCoverage.test.mjs
+@@ -1,5 +1,8 @@
+-// Every integration suite runs in CI. Each file under tests/integration is
+-// matched by the test pattern of an npm script that a workflow step runs, so
++// Every integration suite runs in CI. Each file under tests/integration that
++// is a test (a .test.mjs, or any other .mjs that imports node:test, such as the
++// two-district rehearsal's .rehearsal.mjs, which no workflow ran until
++// 2026-12-16) is matched by the test pattern of an npm script that a workflow
++// step runs, so
+ // moving a suite into its own folder (and its own emulator) cannot quietly take
+ // it out of CI. The Live Challenge launch certification keeps an emulator to
+ // itself: the parallel suites' load failed its class-scale budgets and waits.
+@@ -20,14 +23,14 @@ const runInCi = new Set([...workflows.matchAll(/npm run ([\w:.-]+)/g)].map((matc
+ const escape = (text) => text.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+ const globPattern = (glob) => new RegExp(`^${glob.split('**/').map((part) => part.split('*').map(escape).join('[^/]*')).join('(?:.*/)?')}$`);
+ const suites = Object.entries(scripts)
+-  .map(([name, command]) => ({ name, patterns: (command.match(/tests\/integration\/[^\s"'\\]+\.test\.mjs/g) || []).map(globPattern) }))
++  .map(([name, command]) => ({ name, patterns: (command.match(/tests\/integration\/[^\s"'\\]+\.mjs/g) || []).map(globPattern) }))
+   .filter((suite) => suite.patterns.length);
+ const runnersOf = (file) => suites.filter((suite) => suite.patterns.some((pattern) => pattern.test(file))).map((suite) => suite.name);
+ 
+ const files = readdirSync(path.join(repo, 'tests/integration'), { recursive: true })
+   .map((file) => String(file).split(path.sep).join('/'))
+-  .filter((file) => file.endsWith('.test.mjs'))
+-  .map((file) => `tests/integration/${file}`);
++  .map((file) => `tests/integration/${file}`)
++  .filter((file) => file.endsWith('.test.mjs') || (file.endsWith('.mjs') && /from ['"]node:test['"]/.test(readFileSync(path.join(repo, file), 'utf8'))));
+ 
+ test('every integration suite file is run by an npm script that CI runs', () => {
+   assert.ok(files.length >= 20, `found ${files.length} integration suite files`);
+-- 
+2.43.0
+
