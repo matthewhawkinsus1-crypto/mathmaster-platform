@@ -506,6 +506,11 @@ test('3a. district B\'s record, by the real script from a profile file (gap 4, c
   const builtIn = tool('scripts/write-district-record.mjs', ['--district', B]);
   assert.notEqual(builtIn.status, 0);
   assert.match(builtIn.stderr, new RegExp(`No district profile for "${B}"`));
+  // D2, measured here too: the script below runs in its own process and judges this checkout's switches (stamping off,
+  // as shipped), so it does not refuse. The writer judged with the switches this rehearsal stands in (stamping on, the
+  // request's district off), as a released checkout with stamping on would be, refuses B's active record. The plan
+  // writes a second district's record only at step 8, with requestDistrictFromAccount on; 5a2 follows it.
+  await assert.rejects(writeDistrictRecord({ db, profile: recordOfB(), execute: true, project: PROJECT }), /stampNewWrites is on while requestDistrictFromAccount is off/);
   // Gap 4, closed: B's profile from a file. The dry run prints the two documents, a fingerprint and that the record is inert.
   const profileFile = path.join(newOut('profile-b'), 'profile.json');
   fs.mkdirSync(path.dirname(profileFile), { recursive: true });
@@ -906,6 +911,12 @@ const exportB = () => {
 };
 
 test('5a2. B\'s record again, to end it: refused while A is not complete (gap 8), written once A is backfilled and counted; then marked ended', async () => {
+  // D2 (switches lane): with stamping on and the request's district off, as this rehearsal stands here, an ACTIVE
+  // second district's record is refused, because the server would stamp B's people as A. The January plan writes a
+  // second district's record only at step 8, after requestDistrictFromAccount has been on since the break: so the
+  // refusal is pinned in today's state, and then the switch goes on as the plan has it.
+  await assert.rejects(writeDistrictRecord({ db, profile: recordOfB(), execute: true, project: PROJECT }), /stampNewWrites is on while requestDistrictFromAccount is off/);
+  switches({ stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true });
   // Gap 8 (closed) meeting round two's ending of B: B's record is refused while A has records with no district.
   await assert.rejects(writeDistrictRecord({ db, profile: recordOfB(), execute: true, project: PROJECT }), /Another district already has a record[\s\S]*No completeness report was given/);
   const first = countAll();
@@ -925,7 +936,7 @@ test('5a2. B\'s record again, to end it: refused while A is not complete (gap 8)
   assert.equal((await writeDistrictRecord({ db, profile: recordOfB(), execute: true, project: PROJECT, completeness: complete.report })).outcome, 'written');
   markEnded();
   assert.deepEqual([(await data(`districts/${B}`)).status, (await data(`districts/${B}`)).endedAt], ['ended', endedAt]);
-  saw('5a2 B again, to end it', { refused: left.length ? 'no completeness report, then a report with records left (gap 8)' : 'no completeness report (gap 8); A was already complete since 3a', leftInA: left, backfilled, written: 'with A counted complete', markedEndedWith: 'scripts/mark-district-ended.mjs' });
+  saw('5a2 B again, to end it', { refusedWithRequestDistrictOff: 'D2: stampNewWrites on, requestDistrictFromAccount off', then: 'requestDistrictFromAccount on (the plan\'s state at step 8)', refused: left.length ? 'no completeness report, then a report with records left (gap 8)' : 'no completeness report (gap 8); A was already complete since 3a', leftInA: left, backfilled, written: 'with A counted complete', markedEndedWith: 'scripts/mark-district-ended.mjs' });
 });
 
 test('5a3. B\'s export is not complete while any record of the database has no district: one stray record refuses it', async () => {
