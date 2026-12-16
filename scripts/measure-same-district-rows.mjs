@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import './lib/operatorLoadGuard.mjs';
 /*
  * THREE ROWS THAT MATTER TODAY, INSIDE ONE DISTRICT (the lead, 2026-12-11; a measurement only).
  *

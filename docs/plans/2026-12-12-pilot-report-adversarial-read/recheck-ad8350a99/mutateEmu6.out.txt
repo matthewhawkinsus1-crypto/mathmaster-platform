@@ -1,0 +1,24 @@
+NOT NOTICED by the lane  X0 control: no change
+NOT NOTICED by the lane  S4 the rows re-read OUTSIDE the transaction
+      with this pass's probe: not noticed either
+caught by the lane (1)  S7 forgetStudent skips a pilot with no pilot document
+      by: forgetting a student reaches a pilot whose record is gone but whose rolling record is kept (audit, fifth pass, S7)
+caught by the lane (1)  S8 a row of another district is accepted
+      by: a new member whose roster row now names another district is left out at the write (audit, fifth pass, S8)
+caught by the lane (2)  SE1 forgetStudent leaves the id in everIncluded
+      by: forgetting a student removes their id from the rolling record and nothing else: no stored week changes, so no figure moves (decision D8) | forgetting a student reaches a pilot whose record is gone but whose rolling record is kept (audit, fifth pass, S7)
+NOT NOTICED by the lane  SE2 forgetStudent does not see an id held in everIncluded only
+      with this pass's probe: caught (R5 two pilots, one record with no pilot doc left; and a record holding the id in everIncluded only)
+caught by the lane (1)  GA1 no audience gets the whole report
+      by: the safe report is the default: nothing by class or by name unless the server passes a role, matched exactly (audit, fifth pass, F5)
+NOT NOTICED by the lane  GA2 a teacher also gets the classes the request names
+      with this pass's probe: caught (G the gatherer: what each audience gets)
+caught by the lane (1)  GA3 an unknown role is not refused (gets the pilot alone)
+      by: the safe report is the default: nothing by class or by name unless the server passes a role, matched exactly (audit, fifth pass, F5)
+caught by the lane (3)  GA4 an administrator naming no class gets every teacher's version (the old default)
+      by: the report for a made-up district comes back with the numbers worked out by hand, and its reads as counted | 600 made-up students in 6 classes: the report's reads, measured
+caught by the lane (1)  GA5 no audience is taken as an administrator
+      by: the safe report is the default: nothing by class or by name unless the server passes a role, matched exactly (audit, fifth pass, F5)
+caught by the lane (1)  F5a pilotOnly carries the class versions too
+      by: the safe report is the default: nothing by class or by name unless the server passes a role, matched exactly (audit, fifth pass, F5)
+restored byte for byte: true

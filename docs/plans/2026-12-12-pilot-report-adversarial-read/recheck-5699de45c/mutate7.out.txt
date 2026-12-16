@@ -1,0 +1,41 @@
+X0 control: no change: E:pass P:pass D:pass Z:pass
+   G1/E not ok 11 - switch off (as shipped): each callable refuses as the district's switch, and nothing is written
+   G1/P not ok 21 - with the district's own switches, every callable behind one gets past it and reaches the database | not ok 22 - with its switch off, every callable refuses a signed-in caller before the database is touched
+   G1/Z not ok 1 - P1 switch off: refusal is the same whether or not the pilot exists; nothing written
+G1 getPilotReport: feature check removed: E:RED(1) P:RED(2) Z:RED(1)
+   G2/P not ok 21 - with the district's own switches, every callable behind one gets past it and reaches the database | not ok 22 - with its switch off, every callable refuses a signed-in caller before the database is touched
+   G2/Z not ok 1 - P1 switch off: refusal is the same whether or not the pilot exists; nothing written
+G2 getPilotReport: feature check after the class reads (moved, kept): E:pass P:RED(2) Z:RED(1)
+   G3/E not ok 12 - createPilot and storePilotWeeks are the root administrator's; the weeks are written only under the district's pilots, once
+   G3/P not ok 128 - every root-admin callable in the server is declared administrative
+G3 storePilotWeeks: root admin check removed: E:RED(1) P:RED(1) Z:pass
+   G4/E not ok 12 - createPilot and storePilotWeeks are the root administrator's; the weeks are written only under the district's pilots, once
+   G4/P not ok 128 - every root-admin callable in the server is declared administrative
+G4 createPilot: root admin check removed: E:RED(1) P:RED(1) Z:pass
+   G5/Z not ok 2 - P2 teacher of record: case, whitespace, unverified, missing verified flag, co-teacher, moved class
+G5 teacher of record compared without trim/lowercase: E:pass P:pass Z:RED(1)
+   G6/E not ok 13 - getPilotReport: a teacher gets only the classes the class records say they teach, whatever the request names; the root administr
+   G6/Z not ok 2 - P2 teacher of record: case, whitespace, unverified, missing verified flag, co-teacher, moved class
+G6 teacher email taken without the verified check: E:RED(1) P:pass Z:RED(1)
+G7 teacher's request names passed to the gatherer: E:pass P:pass Z:pass
+G8 root admin = any admin claim: E:pass P:pass Z:pass
+   G9/Z not ok 3 - P3 root admin naming classes outside the pilot, another district's, odd values, a big list
+G9 getPilotReport: district from the request when named: E:pass P:pass Z:RED(1)
+   G10/Z not ok 4 - P4 storePilotWeeks: two runs at once, a dry run, a re-run; writes only under the pilot
+G10 storePilotWeeks ignores dryRun: E:pass P:pass Z:RED(1)
+G11 storePilotWeeks: no stop after a refused week: E:pass P:pass
+G12 storePilotWeeks: already-stored weeks not skipped: E:pass P:pass Z:pass
+G13 storePilotWeeks counts a week a week early: E:pass P:pass
+G14 teacher: no not-found for a missing pilot in ownClassIdsOf: E:pass P:pass
+D1 deletion: the row's district dropped: D:pass P:pass
+   D2/D not ok 1 - a permanent deletion of a student who used everything: what is left, ranked, and what is kept and said to be kept | not ok 2 - the district asks for the kept records too: they go, and the audit entries stay without the student | not ok 4 - a deletion that failed part-way and is run again still takes the student out of the class's Live Challenge tables | not ok 5 - a deletion that failed late, at the per-student collections, is finished by running it again
+D2 deletion: the request's district dropped: D:RED(25) P:pass
+   D3/D not ok 1 - a permanent deletion of a student who used everything: what is left, ranked, and what is kept and said to be kept | not ok 2 - the district asks for the kept records too: they go, and the audit entries stay without the student | not ok 4 - a deletion that failed part-way and is run again still takes the student out of the class's Live Challenge tables | not ok 5 - a deletion that failed late, at the per-student collections, is finished by running it again
+D3 deletion: forget as a dry run: D:RED(25) P:pass
+   D4/D not ok 7 - a deletion passes through every stage of its list, in order, once | not ok 34 - the deletion forgets the student in the pilots' rolling records AFTER it writes its mark, alone and in a batch (pilot report des
+D4 deletion: stage removed: D:RED(2) P:pass
+   D5/D not ok 1 - a permanent deletion of a student who used everything: what is left, ranked, and what is kept and said to be kept | not ok 2 - the district asks for the kept records too: they go, and the audit entries stay without the student | not ok 4 - a deletion that failed part-way and is run again still takes the student out of the class's Live Challenge tables | not ok 5 - a deletion that failed late, at the per-student collections, is finished by running it again
+D5 deletion: the call removed entirely: D:RED(26) P:pass
+D6 deletion: a failing forget swallowed: D:pass P:pass
+   C1/D not ok 24 - a dry run writes nothing and says what a deletion would do, collection by collection
+C1 dry run: collectionOf reverted: D:RED(1) P:pass

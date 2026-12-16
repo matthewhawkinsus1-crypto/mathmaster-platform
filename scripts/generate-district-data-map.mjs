@@ -9,6 +9,7 @@
  *
  * Reads and writes files in this repository only.
  */
+import './lib/operatorLoadGuard.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

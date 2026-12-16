@@ -1,0 +1,14 @@
+// SCRATCH: run under a mutation (mutate-demo.mjs) to show M6/M8 are real breaches with stored weeks.
+import { buildPilotReport, buildWeekSnapshot, pilotWeeks } from '../../functions/shared/pilotReport.mjs';
+const W = pilotWeeks({ firstWeek: '2027-01-11', lastWeek: '2027-01-18' });
+const classes = [{ classId: 'a', course: 'Algebra I', teachers: ['a@example.org'] }, { classId: 'b', course: 'Algebra I', teachers: ['b@example.org'] }];
+const students = {}; const memberships = [];
+for (const [cid, n] of [['a', 13], ['b', 10]]) for (let i = 0; i < n; i += 1) { const id = `${cid}${i}`; students[id] = { recordCreatedWeek: null, activeWeeks: W, grading: { answersRecorded: 7 + i, gradesSentToGradebook: 1, gradesChangedByHand: 0 } }; memberships.push({ studentId: id, classId: cid }); }
+const world = { classes, memberships, students, assignments: [], completion: {} };
+const snaps = Object.fromEntries(W.map((week) => [week, buildWeekSnapshot({ week, ...world })]));
+const after = { ...world, memberships: memberships.filter((m) => m.studentId !== 'b0') }; // b0 leaves: class b now 9
+for (const [label, w] of [['before', world], ['after b0 leaves', after]]) {
+  const r = buildPilotReport({ pilot: { weeks: W }, ...w, weekSnapshots: snaps });
+  const b = r.class[r.teacher.b.classKey];
+  const a = r.class[r.teacher.a.classKey]; console.log(label, JSON.stringify({ classAEnrolledByWeek: a.enrolledByWeek, pilotEnrolledByWeek: r.pilot.enrolledByWeek, enrolledByWeek: b.enrolledByWeek, answersRecorded: b.answersRecorded, gradesSent: b.gradesSentToGradebook, left: b.leftDuringPilot }));
+}

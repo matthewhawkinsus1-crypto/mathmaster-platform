@@ -1,0 +1,9 @@
+S4 (the roster rows re-read outside the transaction) against the fifth pass's race5 probe (recheck-dc1d221c5/race5.test.mjs.txt), on ad8350a99:
+== control
+# pass 7
+# fail 0
+== S4
+not ok 1 - DURING, a new member: the mark and forget start while the transaction reads the member's roster row
+# pass 6
+# fail 1
+restored (byte for byte)

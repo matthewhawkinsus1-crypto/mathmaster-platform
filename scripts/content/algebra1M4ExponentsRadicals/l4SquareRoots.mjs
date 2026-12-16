@@ -21,6 +21,7 @@
  * the leftover, which stays under the root, in purple; a pair that leaves the
  * root, struck through in red.
  */
+import '../../lib/operatorLoadGuard.mjs';
 import { auditedCcmrQuestion, choice, number, simplest, sortBoard } from '../lib/lessonKit.mjs';
 import { VARIANT_POLICY, blue, clone, cut, example, exitItem, green, item, purple, slip, teks, tex, withOwnHint } from './shared.mjs';
 

@@ -1,0 +1,83 @@
+// Fifth pass, pure probes on functions/shared/pilotReport.mjs at dc1d221c5. node probe5.mjs <worktree>
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+const R = await import(pathToFileURL(path.join(process.argv[2], 'functions/shared/pilotReport.mjs')).href);
+const { buildWeekSnapshots, buildPilotReport, reportFor } = R;
+const W = ['2027-01-11', '2027-01-18', '2027-01-25', '2027-02-01'];
+const ids = (prefix, n) => Array.from({ length: n }, (_, i) => `${prefix}${String(i).padStart(2, '0')}`);
+/** rosters[w] = { classId: [ids] } */
+const run = (rosters, extra = {}) => buildWeekSnapshots(W.slice(0, rosters.length), (week) => {
+  const r = rosters[W.indexOf(week)];
+  const memberships = Object.entries(r).flatMap(([classId, list]) => list.map((studentId) => ({ studentId, classId })));
+  const students = Object.fromEntries(memberships.map(({ studentId }) => [studentId, { activeWeeks: [week], grading: {} }]));
+  return { classes: Object.keys(Object.assign({}, ...rosters)).map((classId) => ({ classId })), memberships, students, ...(extra[week] || {}) };
+});
+const report = (snapshots, classIds, weeks) => buildPilotReport({ pilot: { weeks }, classes: classIds.map((classId) => ({ classId, course: 'Algebra I', teachers: [`${classId}@example.org`] })), weekSnapshots: snapshots });
+const out = (label, value) => console.log(`${label}: ${JSON.stringify(value)}`);
+
+// F1, the original case: one student moves from a class of 10 into a class of 20.
+{
+  const a = ids('a', 10); const b = ids('b', 20);
+  const { snapshots } = run([{ A: a, B: b }, { A: a.slice(1), B: [...b, a[0]] }]);
+  out('F1 original: stored pilot left in week 2 (was 9)', snapshots[W[1]].pilot.left);
+}
+// F1, new: a student moves from a printing class into a small one, then leaves the district.
+{
+  const a = ids('a', 12); const d = ids('d', 3);
+  const { snapshots } = run([{ A: a, D: d }, { A: a.slice(1), D: [...d, a[0]] }, { A: a.slice(1), D: d }]);
+  out('F1 new: pilot left by week (moved to small class w2, left district w3)', W.slice(0, 3).map((w) => snapshots[w].pilot.left));
+  out('F1 new: printed leftDuringPilot', report(snapshots, ['A', 'D'], W.slice(0, 3)).pilot.leftDuringPilot);
+}
+// F1 mirror: a small class of 9 reaches 10 in week 3; nobody joined the district.
+{
+  const a = ids('a', 12); const c = ids('c', 10);
+  const { snapshots } = run([{ A: a, C: c.slice(0, 9) }, { A: a, C: c.slice(0, 9) }, { A: a, C: c }]);
+  out('F1 mirror: pilot joined by week (one real joiner in w3)', W.slice(0, 3).map((w) => snapshots[w].pilot.joined));
+}
+// F2, the original case: a class running 10, 9, 15, 15.
+{
+  const c = ids('c', 15);
+  const { snapshots } = run([{ C: c.slice(0, 10) }, { C: c.slice(0, 9) }, { C: c }, { C: c }]);
+  const v = report(snapshots, ['C'], W).class['class-1'];
+  out('F2 original: enrolledByWeek', v.enrolledByWeek);
+  out('F2 new: activeShareByWeek of the same weeks (15 enrolled in weeks 3, 4)', v.activeShareByWeek);
+  out('F2 new: completionShare with nothing ever due', [v.completionShare, v.completionMedianByAssignment]);
+}
+// F4: what a non-printing class-week stores; a class flipping; what the pilot stores of small classes.
+{
+  const a = ids('a', 12); const c = ids('c', 12); const s = ['solo'];
+  const { snapshots } = run([{ A: a, C: c, S: s }, { A: a, C: c.slice(0, 8), S: s }, { A: a, C: c, S: s }]);
+  out('F4: class C by week (12, 8, 12)', W.slice(0, 3).map((w) => snapshots[w].classes.C));
+  out('F4: class S (one student) by week', W.slice(0, 3).map((w) => snapshots[w].classes.S));
+  out('F4: stored pilot studentsInSmallClassesNotIncluded by week', W.slice(0, 3).map((w) => snapshots[w].pilot.studentsInSmallClassesNotIncluded));
+  out('F4: stored pilot enrolled/active by week', W.slice(0, 3).map((w) => [snapshots[w].pilot.enrolledCount, snapshots[w].pilot.activeCount]));
+}
+// F5: reportFor.
+{
+  const a = ids('a', 12);
+  const { snapshots } = run([{ A: a, B: ids('b', 12) }]);
+  const full = buildPilotReport({ pilot: { weeks: [W[0]] }, classes: [{ classId: 'A', teachers: ['t@example.org'] }, { classId: 'B', teachers: ['u@example.org'] }], weekSnapshots: snapshots,
+    teacher: { memberships: [...a.map((studentId) => ({ studentId, classId: 'A' })), ...ids('b', 12).map((studentId) => ({ studentId, classId: 'B' }))], students: Object.fromEntries([...a, ...ids('b', 12)].map((id) => [id, { name: id, activeWeeks: [W[0]], grading: {} }])), assignments: [], completion: {} } });
+  const tries = {
+    'teacher, own A': { role: 'teacher', ownClassIds: ['A'] },
+    'teacher, ownClassIds omitted': { role: 'teacher' },
+    'teacher, own " A " (spaces)': { role: 'teacher', ownClassIds: [' A '] },
+    'teacher claiming B too': { role: 'teacher', ownClassIds: ['A', 'B'] },
+    'role " districtAdministrator" (space)': { role: ' districtAdministrator', ownClassIds: [] },
+    'role "DistrictAdministrator"': { role: 'DistrictAdministrator' },
+    'role ["districtAdministrator"]': { role: ['districtAdministrator'] },
+    'role "__proto__"': { role: '__proto__' },
+    'role "constructor"': { role: 'constructor' },
+    'ownClassIds a string "AB"': { role: 'teacher', ownClassIds: 'AB' },
+    'ownClassIds {length:1, 0:"A"}': { role: 'teacher', ownClassIds: { length: 1, 0: 'A', map: Array.prototype.map } },
+    'no second argument': undefined,
+  };
+  for (const [label, who] of Object.entries(tries)) {
+    let shape;
+    try {
+      const r = reportFor(full, who);
+      shape = { keys: Object.keys(r), teacherClasses: Object.keys(r.teacher || {}), classKeyKept: Object.values(r.teacher || {}).some((v) => 'classKey' in v) };
+    } catch (e) { shape = `refused: ${e.message}`; }
+    out(`F5 ${label}`, shape);
+  }
+}

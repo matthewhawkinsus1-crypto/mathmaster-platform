@@ -42,6 +42,7 @@
 // indicative only — be taken after a collection.)
 //
 // `--students 30,60` (the default) chooses the class sizes.
+import './lib/operatorLoadGuard.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';

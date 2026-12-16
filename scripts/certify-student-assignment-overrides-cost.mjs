@@ -30,6 +30,7 @@
 // This script measures the SERVER. What each device's listeners receive — the
 // real client modules, as 30/60 student devices and a teacher, under the real
 // rules — is measured by scripts/certify-student-controls-client-cost.mjs.
+import './lib/operatorLoadGuard.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';

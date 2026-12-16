@@ -10,6 +10,7 @@
 // stale compiler. It deliberately delegates to the certified builder rather
 // than treating drafts/algebra1.json as an authoring source.
 
+import './lib/operatorLoadGuard.mjs';
 import { spawnSync } from 'node:child_process';
 
 const args = [

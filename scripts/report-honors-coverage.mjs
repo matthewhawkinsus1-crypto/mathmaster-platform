@@ -9,6 +9,7 @@
  * (src/platform/rigor/honorsRecipeCoverage.js); see
  * scripts/lib/honorsCoverageDocument.mjs for what is written where.
  */
+import './lib/operatorLoadGuard.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

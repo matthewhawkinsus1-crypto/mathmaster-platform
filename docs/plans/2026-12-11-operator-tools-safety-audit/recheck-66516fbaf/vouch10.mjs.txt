@@ -1,0 +1,22 @@
+import { targetHasNoFunctions } from '<scratch>/purge10/scripts/lib/purgeVouch.mjs';
+const html404 = { status: 404, headers: new Map([['content-type', 'text/html']]), text: async () => '<html>Page not found</html>' };
+const cases = {
+  '404 (html page)': async () => html404,
+  '403': async () => ({ status: 403 }),
+  '500': async () => ({ status: 500 }),
+  '503': async () => ({ status: 503 }),
+  '200': async () => ({ status: 200 }),
+  '301 (manual redirect)': async () => ({ status: 301 }),
+  'a redirect followed to a 404 page (fetch\'s default redirect: follow)': async (url, init) => ({ status: 404, redirected: true, url: 'https://accounts.example/404' }),
+  'DNS failure': async () => { const error = new TypeError('fetch failed'); error.cause = { code: 'ENOTFOUND' }; throw error; },
+  'connection refused': async () => { const error = new TypeError('fetch failed'); error.cause = { code: 'ECONNREFUSED' }; throw error; },
+  'timeout': (url, init) => new Promise((resolve, reject) => { init.signal.addEventListener('abort', () => { const e = new Error('aborted'); e.name = 'AbortError'; reject(e); }); }),
+  'no response object': async () => undefined,
+  'status as a string "404"': async () => ({ status: '404' }),
+};
+let seenInit = null;
+for (const [label, fetchImpl] of Object.entries(cases)) {
+  const answer = await targetHasNoFunctions({ project: 'zz-scratch-copy', fetchImpl: async (url, init) => { seenInit = init; return fetchImpl(url, init); }, timeoutMs: 50 });
+  console.log(`VOUCH ${label}: none=${answer.none}${answer.problem ? ` (${answer.problem.slice(0, 90)})` : ''}`);
+}
+console.log(`VOUCH the request's redirect mode: ${seenInit?.redirect ?? 'unset (fetch follows redirects)'}`);

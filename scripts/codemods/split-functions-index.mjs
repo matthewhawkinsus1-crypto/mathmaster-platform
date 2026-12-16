@@ -36,6 +36,7 @@
  * diff (scripts/functions-manifest.mjs) and tests/platform/functionsDomainModules.test.mjs.
  */
 
+import '../lib/operatorLoadGuard.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -31,6 +31,7 @@
  * --list-ids, studentId/assignmentId pairs — never a note or a name.
  */
 
+import './lib/operatorLoadGuard.mjs';
 import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import readline from 'node:readline/promises';

@@ -256,18 +256,86 @@ export const outsideRepositoryProblem = (target, flag = '--out', root = REPOSITO
 
 /**
  * A sentence when an --out that already exists can be written by anyone but
- * its owner (group- or world-writable), or ''. Such a place is refused, never
- * chmodded: it is someone's directory (the audit's R10). A place that does
- * not exist yet is created private (keepOutputPrivate).
+ * its owner (group- or world-writable), or belongs to someone other than the
+ * user running the tool (who could change its mode, or what is in it, at
+ * will: the fourth pass on 393ab921, N6), or ''. Such a place is refused,
+ * never chmodded or chowned: it is someone's directory (the audit's R10). A
+ * place that does not exist yet is created private (keepOutputPrivate).
+ * `me` is the user id judged against (this process's, unless a test says).
  */
-export const writableByOthersProblem = (target, flag = '--out') => {
+export const writableByOthersProblem = (target, flag = '--out', me = typeof process.getuid === 'function' ? process.getuid() : null) => {
   if (typeof target !== 'string' || !target || !fs.existsSync(target)) return '';
-  const mode = fs.statSync(target).mode & 0o777;
-  return mode & 0o022 ? `${flag} ${target} can be written by others (mode ${mode.toString(8).padStart(3, '0')}). What this tool writes names students and staff: give a new directory, or one only you can write to. It is never chmodded here.` : '';
+  const { mode: fullMode, uid } = fs.statSync(target);
+  const mode = fullMode & 0o777;
+  if (mode & 0o022) return `${flag} ${target} can be written by others (mode ${mode.toString(8).padStart(3, '0')}). What this tool writes names students and staff: give a new directory, or one only you can write to. It is never chmodded here.`;
+  if (me !== null && uid !== me) return `${flag} ${target} belongs to another user (uid ${uid}), who can change it at will. What this tool writes names students and staff: give a new directory, or one of your own.`;
+  return '';
 };
 
-/** Every reason an --out may not be used: inside the repository, or writable by others. '' when it may. */
-export const outputPlaceProblem = (target, flag = '--out') => outsideRepositoryProblem(target, flag) || writableByOthersProblem(target, flag);
+/**
+ * A sentence when the place an --out is (or will be) made in can be changed by
+ * someone else, or ''. The REAL place is judged: the deepest part of the path
+ * that exists is resolved through every link (realpath), and then its real
+ * parent (or itself, for an --out not made yet) and every real directory above
+ * it, up to /, must be:
+ *   - not writable by group or others without the sticky bit (/tmp, mode
+ *     1777, is writable by all but sticky: only an entry's owner may remove it);
+ *   - owned by this user or by root: another user owns what is in it, and can
+ *     change its mode at will.
+ * An --out with a `..` in it is refused outright: what it names depends on
+ * links the reader cannot see. (The re-checks of c64d500b, 6e60d81b and
+ * 1afd2ede.)
+ */
+export const openParentProblem = (target, flag = '--out') => {
+  if (typeof target !== 'string' || !target) return '';
+  if (target.split(/[\\/]+/).includes('..')) return `${flag} ${target} has a ".." in it. Give the place itself, with no "..": what it names depends on links that cannot be seen from the path.`;
+  let place = path.resolve(target);
+  const exists = (candidate) => {
+    try {
+      fs.lstatSync(candidate);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  let made = exists(place);
+  while (!made && path.dirname(place) !== place) {
+    place = path.dirname(place);
+    made = exists(place);
+  }
+  let real;
+  try {
+    real = fs.realpathSync(place);
+  } catch {
+    return `${flag} ${target} goes through a link that leads nowhere (${place}). Give a real directory.`;
+  }
+  if (place === path.resolve(target)) real = path.dirname(real);
+  const me = typeof process.getuid === 'function' ? process.getuid() : null;
+  for (let above = real; ; above = path.dirname(above)) {
+    const { mode: fullMode, uid } = fs.statSync(above);
+    const mode = fullMode & 0o7777;
+    if (mode & 0o022 && !(mode & 0o1000)) {
+      return `${flag} ${target} is under ${above}, which others can write to without the sticky bit (mode ${mode.toString(8).padStart(4, '0')}): anyone could rename or replace what this writes there. What this tool writes names students and staff: give a directory under ones only you can write to.`;
+    }
+    if (me !== null && uid !== me && uid !== 0) {
+      return `${flag} ${target} is under ${above}, which belongs to another user (uid ${uid}), who can change it at will. What this tool writes names students and staff: give a directory under ones that are yours or root's.`;
+    }
+    if (path.dirname(above) === above) return '';
+  }
+};
+
+/** Every reason an --out may not be used: inside the repository, writable by others, or in a place others can change. '' when it may. */
+export const outputPlaceProblem = (target, flag = '--out', me = undefined) => outsideRepositoryProblem(target, flag) || writableByOthersProblem(target, flag, me) || openParentProblem(target, flag);
+
+/**
+ * FieldValue, FieldPath and Timestamp, the three values a tool may take from firebase-admin/firestore: read
+ * through here, because only the opener may load any part of the Admin SDK (scripts/lib/operatorLoadGuard.mjs).
+ * They open nothing.
+ */
+export const firestoreValues = () => {
+  const { FieldValue, FieldPath, Timestamp } = functionsRequire('firebase-admin/firestore');
+  return { FieldValue, FieldPath, Timestamp };
+};
 
 /** Which commit of the tool ran, for a manifest or a certificate. Empty when it cannot be told. */
 export const toolVersion = (name) => {

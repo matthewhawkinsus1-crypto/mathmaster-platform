@@ -20,6 +20,7 @@
  * the sign-in accounts of the project typed out. No person's name, id or email
  * is printed: accounts are counted.
  */
+import './lib/operatorLoadGuard.mjs';
 import fs from 'node:fs';
 
 import { openAccountsAndDatabase } from './lib/districtDataCli.mjs';

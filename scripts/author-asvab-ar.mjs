@@ -18,6 +18,7 @@
 // computes what a student gets after one named mistake. Run
 // `node scripts/audit-asvab-fidelity.mjs` to check that claim.
 
+import './lib/operatorLoadGuard.mjs';
 import { writeFileSync } from 'node:fs';
 import { AR, asvabItem, assertStandardVariety, contextParam, money, plain } from './lib/asvabAuthoring.mjs';
 

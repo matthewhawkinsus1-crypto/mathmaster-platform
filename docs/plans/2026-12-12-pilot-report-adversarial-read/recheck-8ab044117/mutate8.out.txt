@@ -1,0 +1,28 @@
+X0 control: no change: E:pass(32) D:pass(36)
+   F1a/D not ok 35 - the deletion forgets the student in EVERY district's pilots, whatever the roster row or the request says, alone and in a batch (
+F1a F1 undone: the default district only: D:RED(1)
+   F1b/D not ok 35 - the deletion forgets the student in EVERY district's pilots, whatever the roster row or the request says, alone and in a batch (
+F1b F1: only districts that have a record document (a get, not a list): D:RED(1)
+   D6/D not ok 36 - the deletion stops if forgetting the student in a pilot fails, and running it again finishes (audit D6)
+D6 D6: a failing forget swallowed: D:RED(1)
+   G5/E not ok 14 - a teacher of record is matched whatever the case and spaces of the class record's email (audit G5)
+G5 teacher of record compared without trim/lowercase: E:RED(1)
+   G8/E not ok 15 - an administrator's claims on a token that is not the root administrator's give a teacher's report, and no createPilot or storePi
+G8 root admin = any admin claim: E:RED(1)
+G9 getPilotReport: district from the request when named: E:pass(33)
+   G10/E not ok 17 - storePilotWeeks with dryRun says what it would store and writes nothing (audit G10)
+G10 storePilotWeeks ignores dryRun: E:RED(1)
+   G11/E not ok 18 - storePilotWeeks stops at a week it could not store: no later week is stored before it (audit G11)
+G11 storePilotWeeks: no stop after a refused week: E:RED(1)
+   G13/E not ok 19 - storePilotWeeks stores only the weeks that have ended: not this week, not next (audit G13)
+G13 storePilotWeeks counts a week a week early: E:RED(1)
+   N1/E not ok 20 - createPilot refuses classIds that are not a list of class ids, or more than 200 classes (the lead's nit)
+N1 classIds shape check removed: E:RED(1)
+   N2/E not ok 20 - createPilot refuses classIds that are not a list of class ids, or more than 200 classes (the lead's nit)
+N2 classIds cap removed: E:RED(1)
+   N3/E not ok 20 - createPilot refuses classIds that are not a list of class ids, or more than 200 classes (the lead's nit)
+N3 classIds: blank strings let through: E:RED(1)
+   K1/E not ok 13 - getPilotReport: a teacher gets only the classes the class records say they teach, whatever the request names; the root administr
+K1 decision: a stranger teacher answered, not refused: E:RED(1)
+   K2/E not ok 13 - getPilotReport: a teacher gets only the classes the class records say they teach, whatever the request names; the root administr
+K2 decision: a stranger refused with other words: E:RED(1)

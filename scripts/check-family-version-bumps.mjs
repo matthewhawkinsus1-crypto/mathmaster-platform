@@ -27,6 +27,7 @@
  * when every changed kind came with a version move, 1 when one did not, 2 when
  * the base cannot be read. Read-only: `git show` and the working tree.
  */
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';

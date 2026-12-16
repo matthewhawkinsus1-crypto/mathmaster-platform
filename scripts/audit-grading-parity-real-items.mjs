@@ -23,6 +23,7 @@
  *
  * Read only: writes only --out and --markdown.
  */
+import './lib/operatorLoadGuard.mjs';
 import { writeFileSync } from 'node:fs';
 import { auditFails, groupBySignature, runRealItemAudit, runToolItemParity, signatureOf } from './lib/gradingParityAudit/audit.mjs';
 import { readReviewList, unlistedFirm } from './lib/gradingParityAudit/reviewList.mjs';

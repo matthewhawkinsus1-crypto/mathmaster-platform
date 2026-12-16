@@ -12,6 +12,7 @@
  * idea: integer exponent laws → negative exponents → (x^(1/n))^n = x, so the
  * only number that can be b^(1/n) is the nth root of b.
  */
+import '../../lib/operatorLoadGuard.mjs';
 import { auditedCcmrQuestion, backUp, choice, expression, guidedNotes, number, review, simplest, teks } from '../lib/lessonKit.mjs';
 
 // `\${{a}}` writes a math span that opens on a placeholder ($ then {{a}}): in a
