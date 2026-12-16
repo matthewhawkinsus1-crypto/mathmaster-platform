@@ -11,7 +11,7 @@ You accepted these on 2026-12-10, and they need your own hands. Nobody else can 
 | --- | --- | --- |
 | 1 | Name who may run a deletion (and the second person who reads the trial run). | 4 |
 | 2 | Create the company account, the company's web address and the hardware key. | 13 |
-| 3 | Choose one contact email for privacy, security and accessibility. | 16 |
+| 3 | ~~Choose one contact email for privacy, security and accessibility.~~ Done 2026-12-16: `contact@mathmasterlearning.org`. | 16 |
 | 4 | Look up which backups are switched on today (Google Cloud console, Firestore, "Disaster recovery"). | 17 |
 | 5 | Look up where the database and the stored files are located (Firebase console). | 18 |
 | 6 | Confirm both AI accounts are on paid terms that do not train on our content, and keep dated copies. When Claude replaces them (question 46), the same for the Anthropic account, including which retention arrangement it has. | 25, 46 |
@@ -194,7 +194,7 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 - Why: every questionnaire, the accessibility report and the privacy notice need one. None exists today.
 - Recommended: one address, read by you or someone you name.
 - Blocks: publishing a privacy notice and the accessibility report. Needs: an address.
-- **Answer (accepted by the owner, 2026-12-10):** one address, read by you or someone you name. **Still with you:** choose the address.
+- **Answer (accepted by the owner, 2026-12-10):** one address, read by you or someone you name. **Chosen by the owner, 2026-12-16** (sent to the lead's session at 01:47 UTC): `contact@mathmasterlearning.org`, the company being MathMaster Learning LLC. Only this address is published; no person's own mailbox is.
 
 **17. Are database backups switched on, and how long should they be kept?**
 - Why: a backup still holds a deleted district's data, so a deletion promise needs a stated backup lifetime. Every questionnaire also asks about backups and disaster recovery. The repository cannot show what is switched on.
@@ -457,6 +457,10 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 - The lead's plan outline: (1) measure first, on the demo school and from production timings the owner reads; (2) one design for the student laptop layout, shown as pictures before any build; (3) Grades as the single place for per-assignment and per-section grades, recovery, late-pass-open work and the projected grade; (4) a speed budget per student action, with the late pass first. Each step is shown to the owner before it is built.
 
 **Standing yes to OPEN pull requests B through L** (the owner, typed in the lead's session, 2026-12-14): asked "May I open, but never merge, each verified pull request from B through L as it passes?", he answered "Yes, open each one as it passes". What it covers: opening each of the plan's pull requests B to L (`docs/plans/2026-12-14-spine-to-main-pull-requests.md`) against `main` once its slice has passed alone on `main` and the audit has verified it, including pushing the one branch each pull request needs. What it does not cover: any merge (each is asked for, singly or in a batch), any deploy, any rules deploy (his alone), pull requests M onward, or anything outside the plan.
+
+**Slice T may be opened as a pull request; #793 was opened.** On 2026-12-16, about 02:00 UTC, typed in the lead's session: "Open t as pull request". T is outside B to L, so this is its own yes; it covers opening only. #793 was opened from `claude/pr-t-documents` (b710cf58d: the audited slice with `main` 3170010e9 merged in, checked in full by a lane session on an identical tree). Documents only. Not merged; nothing deployed. Slices O and the class-joined rules slice are still pushed only, not opened.
+
+**Pull requests #783, #786, #787 and #788 were merged into `main`** on 2026-12-16, between about 01:40 and 02:00 UTC, on the owner's words typed in the lead's session at 01:38 UTC: "merge #783, #786, #787, #788 and then #789 into main, with no deploy". #783 (slice H with H2 and H3, head 460242c2a, 87 checks passed; merge commit 4d763c71f), #786 (slice G, head 53b787755, 87 passed; 8ac892132), #787 (slice U, head 31902e52c, 51 passed; 4004a76d2), #788 (slice E, head f82c96eef, 18 passed; 0bc715219). Before each of the last three the lead trial-merged it with the new `main` and ran the merged slices' tests, lint and the ledger. #789 (slice I) is covered by the same words and is not merged yet: `main` moved under it, so its branch takes `main` and the audited I5 wording fix, and merges once its checks are green again. Nothing was deployed.
 
 **Pull request #792 (slice L) was opened** on 2026-12-15, about 23:10 UTC, under the owner's standing yes of 14 December (B to L only), from `claude/pr-l-sign-ins-per-district` (0e8c7c332) after the lead's full check and the audit's take. It is built on #791 and #783 and is not merged. The owner was told before it opened that, with every switch off, it changes three things once deployed: a refused Google link leaves no alias, the "already linked to a different Google account" answer counts toward the existing lock, and an administrator's sign-in reads one more record. L is the last slice the standing yes covers. Nothing deployed.
 
