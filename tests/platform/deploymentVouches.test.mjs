@@ -14,7 +14,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { deploymentVouches, functionsBuildInfoRequest, readCheckout } from '../../scripts/lib/deploymentVouches.mjs';
+import { DEPLOYMENT_ENV_FILE, deploymentVouches, functionsBuildInfoRequest, readCheckout } from '../../scripts/lib/deploymentVouches.mjs';
 import { buildInfoRequest } from '../../scripts/lib/releasePlan.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -292,4 +292,39 @@ test('the places this repository ignores are the allowed ones: a checkout as bui
   const here = readCheckout(repoRoot);
   assert.ok(Array.isArray(here.unexpectedIgnored), 'read');
   assert.deepEqual(here.unexpectedIgnored, [], 'an ignored place this repository makes is missing from IGNORED_PLACES');
+});
+
+test('the deployment\'s env files (functions/.env, functions/.env.<project id>) are expected; nothing broader is', async () => {
+  const { dir, git } = madeUpCheckout();
+  try {
+    // functions/.gitignore as this repository has it.
+    fs.writeFileSync(path.join(dir, 'functions/.gitignore'), 'node_modules/\n.env\n.env.*\n!.env.example\n');
+    // A tracked folder whose own name is functions, so an env file in it is named as a file.
+    fs.mkdirSync(path.join(dir, 'functions/lib/functions'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'functions/lib/functions/index.js'), 'module.exports = {};\n');
+    git('add', '-A');
+    git('commit', '-q', '-m', 'functions ignore');
+    // What docs/google-classroom-multi-course-setup.md has an owner create in a deployment checkout.
+    fs.writeFileSync(path.join(dir, 'functions/.env'), 'APP_BASE_URL=https://example.test\n');
+    fs.writeFileSync(path.join(dir, 'functions/.env.mathmaster-aleks'), 'APP_BASE_URL=https://mathmaster-aleks.web.app\n');
+    const deploying = readCheckout(dir);
+    assert.deepEqual(deploying.unexpectedIgnored, [], 'the documented env files are where this repository expects them');
+    assert.deepEqual(deploying.untracked, []);
+    assert.equal((await vouch(functionsSay({ gitSha: deploying.headSha, treeClean: true }), deploying)).vouches, true);
+    // Anything else ignored under an env-like name is not: a module (.env.js, a project id with a further dot),
+    // the emulators' .env.local, a name no project id can be, and the same names in another folder.
+    const refused = [
+      'functions/.env.js', 'functions/.env.mathmaster-aleks.js', 'functions/.env.local', 'functions/.env.Mathmaster-aleks',
+      'functions/.env.mathmaster-', 'functions/.env.', 'functions/lib/.env', 'functions/lib/.env.mathmaster-aleks',
+      'functions/lib/functions/.env',
+    ];
+    for (const file of refused) fs.writeFileSync(path.join(dir, file), 'SEAL_TEACHER_TOKENS=true\n');
+    const planted = readCheckout(dir);
+    assert.deepEqual(planted.unexpectedIgnored.sort(), [...refused].sort());
+    await refusedForHidden(planted, /ignored path\(s\) that its \.gitignore files do not expect/);
+    assert.equal(DEPLOYMENT_ENV_FILE.test('functions/.env.mathmaster-aleks'), true);
+    assert.equal(DEPLOYMENT_ENV_FILE.test('functions-path-admin/.env'), false, 'functions-path-admin ignores no env file: one there is untracked');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

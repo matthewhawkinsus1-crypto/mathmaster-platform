@@ -1,5 +1,7 @@
 # The break plan, rehearsed: the findings
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 **What this is.** Every step of [the fresh-start break plan](2026-12-12-fresh-start-break-plan.md) after the backup (C to G, then January) was run once, in order, in the emulators.
 - **The made-up fall:** one district: two teachers, three classes, seven students with work in every kind of student record, answer keys, settings and Classroom links.
 - **Each step:** through the real tool or function, dry run first, then the plan's own check, then its way back where the plan names one.
@@ -30,6 +32,7 @@ KG17 to KG20 came from that, and are closed (integration B: the tool now does st
   - `--execute` refuses a dry-run file in the older shape, or one with a failed entry, even when its sha256 is the one typed;
   - `--verify`'s line 2 names a planned student it could not preview;
   - a run that deleted other than its dry run said (here a record made after the plan) ends `done-with-mismatch`, and a later check of a sibling plan counts only what that run actually deleted.
+  - `--verify` takes the ticket's `--dry-run-sha256` (`451da4268`). It always names the dry-run file it checked against, and with the sha typed it refuses a dry-run file changed since the plan, reading nothing.
 
 **The corrected plan text** is proposed as a diff in [2026-12-13-break-plan-corrections.md](2026-12-13-break-plan-corrections.md).
 

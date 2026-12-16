@@ -28,7 +28,10 @@
 //      older shape) refuses the run before anything is deleted.
 //      23-26: a run that finished every student but not as planned says "done-with-mismatch"; the receipt's planned
 //      counts are from the file checked before the run; --verify line 2 fails for a planned student the rule's dry run
-//      refuses; a student the rule's answer leaves out is failed ("no answer").
+//      refuses; a student the rule's answer leaves out is failed ("no answer"). 27: KG23 counts a done-with-mismatch
+//      sibling by what it actually deleted.
+//  28. --verify given --dry-run-sha256 (the ticket's) refuses a dry-run file that is not the one the plan printed, even
+//      when the run recorded that file; given the printed one, it reads and says so.
 //
 //   npm run test:student-purge:emulator
 //
@@ -865,4 +868,49 @@ test('27. the lead\'s I2, wider: KG23 counts a sibling plan whose run said "done
   assert.equal(receiptOf(outs['zzp-class-2']).status, 'done-with-mismatch');
   const late = run([...VERIFY(shas[CLASS]), '--class', CLASS, '--out', outs[CLASS]]);
   assert.match(late.stdout, new RegExp(`${shas['zzp-class-2'].slice(0, 12)} \\(done-with-mismatch: only what it actually deleted\\)`), late.stdout);
+});
+
+test('28. the audit\'s low: --verify takes the ticket\'s --dry-run-sha256, so the ticket anchors the check as it anchors the run', async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  const out = path.join(scratch(), 'plan');
+  const planned = plan(out);
+  const printed = planned.stdout.match(/--plan [0-9a-f]{64} --dry-run-sha256 ([0-9a-f]{64})/)?.[1];
+  assert.ok(printed, planned.stdout);
+  const dryFile = path.join(out, STUDENT_PURGE_DRY_RUN_FILE);
+  const original = fs.readFileSync(dryFile, 'utf8');
+  // Edited after the plan, and run without --dry-run-sha256: the run records the edited file.
+  fs.writeFileSync(dryFile, original.replace('"collectionsAtPlan"', '"edited": true, "collectionsAtPlan"'));
+  const done = run([...EXECUTE(planned.sha), '--out', out]);
+  assert.equal(done.status, 0, done.stdout + done.stderr);
+  const recorded = done.stdout.match(/The dry-run file this run recorded: sha256 ([0-9a-f]{64}) \(no --dry-run-sha256 was typed/)?.[1];
+  assert.ok(recorded && recorded !== printed, done.stdout);
+  // The check with the ticket's sha256: refused, nothing read, the screen names nobody.
+  const anchored = run([...VERIFY(planned.sha), '--dry-run-sha256', printed, '--out', out]);
+  assert.equal(anchored.status, 1, anchored.stdout + anchored.stderr);
+  assert.match(anchored.stderr, /student-purge-dry-run\.json is not the file the plan printed \(its sha256 is not the --dry-run-sha256 typed\): it was changed after the plan, or is not there\. Nothing was read\./);
+  assert.doesNotMatch(anchored.stdout, /^(PASS|FAIL) \d\./m, 'no line is judged');
+  // Without it, the check judges by the file the run recorded, and says to compare it with the ticket.
+  const unanchored = run([...VERIFY(planned.sha), '--out', out]);
+  assert.match(unanchored.stdout, new RegExp(`The dry-run file checked against: sha256 ${recorded} \\(no --dry-run-sha256 was typed: compare it with the ticket\\)\\.`), unanchored.stdout);
+  // A plan whose file is as printed: the check reads, passes as before, and says it was the one typed.
+  await seedWorldWithoutTheKnownLeftover();
+  const cleanOut = path.join(scratch(), 'clean');
+  const cleanPlan = plan(cleanOut);
+  const cleanPrinted = cleanPlan.stdout.match(/--dry-run-sha256 ([0-9a-f]{64})/)?.[1];
+  assert.equal(run([...EXECUTE(cleanPlan.sha), '--dry-run-sha256', cleanPrinted, '--out', cleanOut]).status, 0);
+  const typed = run([...VERIFY(cleanPlan.sha), '--dry-run-sha256', cleanPrinted, '--out', cleanOut]);
+  assert.match(typed.stdout, new RegExp(`The dry-run file checked against: sha256 ${cleanPrinted} \\(the one typed\\)\\.`), typed.stdout);
+  assert.match(typed.stdout, /^PASS 1\./m, typed.stdout);
+  // Without --execute or --verify it still means nothing.
+  const planOnly = run(['--dry-run-sha256', cleanPrinted, '--out', path.join(scratch(), 'x')]);
+  assert.equal(planOnly.status, 2);
+  assert.match(planOnly.stderr, /--dry-run-sha256 mean nothing without --execute\./);
+  // The audit's nit on I4: untyped, with the dry-run file gone before any run, the line says so, never "sha256 null".
+  await seedWorldWithoutTheKnownLeftover();
+  const goneOut = path.join(scratch(), 'gone');
+  const gonePlan = plan(goneOut);
+  fs.rmSync(path.join(goneOut, STUDENT_PURGE_DRY_RUN_FILE));
+  const gone = run([...VERIFY(gonePlan.sha), '--out', goneOut]);
+  assert.match(gone.stdout, /The dry-run file checked against: none \(no dry-run file\) \(no --dry-run-sha256 was typed: compare it with the ticket\)\./, gone.stdout + gone.stderr);
+  assert.doesNotMatch(gone.stdout, /sha256 null/);
 });

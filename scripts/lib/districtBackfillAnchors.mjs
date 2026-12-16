@@ -15,10 +15,12 @@
 //   stamped              every anchor present gives one district D, D's record is sound and active, D is one of
 //                        the districts the operator expected, and the record carries no district. Written with
 //                        today's condition: the record exactly as read (its update time)
-//   alreadyStamped       the record carries a district, and its anchors give no other one
+//   alreadyStamped       the record carries a district, and its anchors give that one
 //   recordDisagrees      the record carries a district and its anchors give another: never overwritten, listed
-//   missingAnchor        an anchor it must have is absent, or gives no district (by reason), listed
-//   anchorsDisagree      two anchors give different districts, listed with both
+//   missingAnchor        an anchor it must have is absent, or gives no district (by reason), listed; a record
+//                        that carries a district is listed with what it carries (K2)
+//   anchorsDisagree      two anchors give different districts, listed with both; a record that carries a
+//                        district is listed with what it carries (K2: never counted alreadyStamped)
 //   unknownDistrict      the anchors agree on a district with no sound, active record, listed
 //   unexpectedDistrict   the anchors agree on a sound district the operator did not name, listed
 //   ownerOnly            (counted as well as stamped) a screenshot whose assignment does not exist yet,
@@ -29,7 +31,7 @@
 //                        lead's decision F1, 2026-12-14). An assignment that names a teacher is stamped only
 //                        when every teacher named gives its classes' district.
 // A record that carries `district: null` is never stamped: its anchors giving a district, it is listed as
-// recordDisagrees (carries null); giving none, it is counted alreadyStamped under "null".
+// recordDisagrees (carries null); missing one, or disagreeing, it is listed as above (carries null).
 // A run with any listed record ends NOT COMPLETE. Nothing stops it: every record is read, counted and listed.
 //
 // THE WRITTEN RUN REFUSES, before anything is written, unless: the project, the collection, the operator's
@@ -107,6 +109,9 @@ const judge = async ({ collection, doc, resolver, sound, expected }) => {
   const answer = await resolveRecord({ collection, id: doc.id, data, resolver });
   const carried = data[DISTRICT_FIELD];
   if (carried !== undefined) {
+    // What it carries is never taken as its anchors' answer: anchors that disagree, or one missing, are listed (K2).
+    if (answer.disagree) return { outcome: 'anchorsDisagree', entry: { path: doc.ref.path, carries: carried, districts: answer.disagree, fields: answer.fields } };
+    if (answer.missing) return { outcome: 'missingAnchor', reason: answer.missing, entry: { path: doc.ref.path, carries: carried, reason: answer.missing, field: answer.field } };
     if (answer.district && answer.district !== carried) return { outcome: 'recordDisagrees', entry: { path: doc.ref.path, carries: carried, anchorsGive: answer.district } };
     return { outcome: 'alreadyStamped', district: String(carried), ownerOnly: answer.ownerOnly === true, classOnly: answer.classOnly === true };
   }
@@ -213,7 +218,7 @@ export const anchorsSummaryLines = (report) => [
   ] : []),
   ...LISTED_OUTCOMES.filter((name) => report.counters[name] > 0).flatMap((name) => [
     `  ${name}: ${report.counters[name]}${name === 'missingAnchor' ? ` (${Object.entries(report.missingByReason).filter(([, number]) => number).map(([reason, number]) => `${reason} ${number}`).join(', ')})` : ''}`,
-    ...report.listed[name].slice(0, ON_SCREEN).map((entry) => `    ${entry.path}${entry.reason ? `: ${entry.reason}${entry.field ? ` (${entry.field})` : ''}` : ''}${entry.districts ? `: ${entry.districts.join(' and ')}` : ''}${entry.district ? `: ${entry.district}` : ''}${entry.carries ? `: carries ${entry.carries}, its anchors give ${entry.anchorsGive}` : ''}`),
+    ...report.listed[name].slice(0, ON_SCREEN).map((entry) => `    ${entry.path}${entry.reason ? `: ${entry.reason}${entry.field ? ` (${entry.field})` : ''}` : ''}${entry.districts ? `: ${entry.districts.join(' and ')}` : ''}${entry.district ? `: ${entry.district}` : ''}${entry.anchorsGive ? `: carries ${entry.carries}, its anchors give ${entry.anchorsGive}` : ''}${!entry.anchorsGive && Object.hasOwn(entry, 'carries') ? ` (carries ${entry.carries})` : ''}`),
     ...(report.listed[name].length > ON_SCREEN ? [`    ... and ${report.listed[name].length - ON_SCREEN} more, every one in the file`] : []),
   ]),
   `  anchor reads: ${Object.entries(report.anchorReads).map(([kind, number]) => `${kind} ${number}`).join(', ')}`,

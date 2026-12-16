@@ -24,7 +24,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { THE_OPENER, codeFilesUnder, everyFileUnder, loaderNames, walkFrom, withoutComments } from './helpers/scriptLoadGraph.mjs';
+import { THE_OPENER, codeFilesUnder, everyFileUnder, loaderNames, newWalkMemo, walkFrom, withoutComments } from './helpers/scriptLoadGraph.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -151,11 +151,19 @@ export const REACHES_A_COMPUTED_LOADER = Object.freeze({
 
 const scriptFiles = () => codeFilesUnder(repoRoot, 'scripts');
 const COMPUTED = new Set(Object.keys(LOADS_BY_A_COMPUTED_NAME));
+// The repository's load graph, walked once per file under scripts/ and shared by every test that reads it (the
+// audit's capacity finding: walked again per test, this file came near the text-pinned checker's ten-minute cap).
+const REPO_MEMO = newWalkMemo();
+const repoWalks = new Map();
+const walkOfScript = (file) => {
+  if (!repoWalks.has(file)) repoWalks.set(file, walkFrom(repoRoot, file, COMPUTED, REPO_MEMO));
+  return repoWalks.get(file);
+};
 
 test('no file under scripts/ can reach an initialised Admin SDK but through the one opener, except the older tools listed', () => {
   const files = scriptFiles();
   assert.ok(files.length > 100, `scripts/ was read (${files.length} files)`);
-  const reaching = Object.fromEntries(files.map((file) => [file, walkFrom(repoRoot, file, COMPUTED).reachesTheSdk]).filter(([, why]) => why.length));
+  const reaching = Object.fromEntries(files.map((file) => [file, walkOfScript(file).reachesTheSdk]).filter(([, why]) => why.length));
   assert.ok(walkFrom(repoRoot, THE_OPENER).reachesTheSdk.length === 0, 'the walk stops at the opener');
   const unlisted = Object.entries(reaching).filter(([file, why]) => file !== THE_OPENER && !acceptedAsListed(file, why));
   assert.deepEqual(unlisted, [], 'a new tool opens the SDK through scripts/lib/districtDataCli.mjs (openDatabase, openAccountsAndDatabase, openAdminServices, openServices)');
@@ -197,7 +205,7 @@ test('no file under scripts/ loads by a computed name but those listed', () => {
 });
 
 test('no file under scripts/ reaches a computed loader but those listed', () => {
-  const using = scriptFiles().filter((file) => !COMPUTED.has(file) && walkFrom(repoRoot, file, COMPUTED).computedLoaders.length).sort();
+  const using = scriptFiles().filter((file) => !COMPUTED.has(file) && walkOfScript(file).computedLoaders.length).sort();
   assert.deepEqual(using.filter((file) => !Object.hasOwn(REACHES_A_COMPUTED_LOADER, file)), [], 'a file that uses a loader by computed name could load anything: list it, with why');
   assert.deepEqual(Object.keys(REACHES_A_COMPUTED_LOADER).filter((file) => !using.includes(file)), [], 'every listed file still does (else take it off the list)');
 });
@@ -288,6 +296,28 @@ test('the re-check of 6e60d81b: each of the audit\'s cases reaches the SDK in th
   assert.deepEqual(walkMadeUp("import { functionsManifest } from './functions-manifest.mjs';\nfunctionsManifest('/anywhere');").computedLoaders, ['scripts/functions-manifest.mjs']);
 });
 
+test('walks that share a memo give each file its own answer: the same load text from two folders is two modules', () => {
+  const root = madeUpRepository({
+    'scripts/a/tool.mjs': "import './x.mjs';\n",
+    'scripts/a/x.mjs': "import { initializeApp } from 'firebase-admin/app';\ninitializeApp();\n",
+    'scripts/b/tool.mjs': "import './x.mjs';\n",
+    'scripts/b/x.mjs': "export const plain = 1;\n",
+  });
+  try {
+    const memo = newWalkMemo();
+    for (const order of [['scripts/a/tool.mjs', 'scripts/b/tool.mjs'], ['scripts/b/tool.mjs', 'scripts/a/tool.mjs']]) {
+      const shared = newWalkMemo();
+      const walked = Object.fromEntries(order.map((file) => [file, walkFrom(root, file, new Set(), shared)]));
+      assert.deepEqual(walked['scripts/a/tool.mjs'].reachesTheSdk, ['scripts/a/x.mjs: firebase-admin/app'], `a/x opens the SDK (${order[0]} first)`);
+      assert.deepEqual(walked['scripts/b/tool.mjs'].reachesTheSdk, [], `b/x opens nothing (${order[0]} first)`);
+    }
+    // With a memo or without, every walk of this tree is the same.
+    for (const file of ['scripts/a/tool.mjs', 'scripts/b/tool.mjs']) assert.deepEqual(walkFrom(root, file, new Set(), memo), walkFrom(root, file));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('what reaches nothing: the opener, the three Firestore values, and code that loads no SDK', () => {
   for (const source of [
     "import { openDatabase } from './lib/districtDataCli.mjs';\nopenDatabase('demo-x');",
@@ -329,8 +359,57 @@ test('the re-check of 1afd2ede: the lists are pinned by number, so one grows onl
 });
 
 test('every relative load from a file under scripts/ resolves, by Node\'s own resolver: none is left unread', () => {
-  const unresolved = scriptFiles().flatMap((file) => walkFrom(repoRoot, file, COMPUTED).unresolved);
+  const unresolved = scriptFiles().flatMap((file) => walkOfScript(file).unresolved);
   assert.deepEqual([...new Set(unresolved)], []);
+});
+
+/**
+ * Loads by a path outside the checkout: not the repository's code, so the walk neither resolves nor reads them, and
+ * says so here, by name and by number (#783: this fallback into a global install exists in one container and not on
+ * GitHub's runner, and the verdict must not depend on which). One grows only with this test.
+ */
+const LOADS_OUTSIDE_THE_CHECKOUT = Object.freeze([
+  'scripts/run-draft-persistence-certification.mjs: /opt/node22/lib/node_modules/playwright/index.mjs',
+]);
+test('loads by a path outside the checkout are named and counted, never resolved or read', () => {
+  const outside = [...new Set(scriptFiles().flatMap((file) => walkOfScript(file).outside))].sort();
+  assert.deepEqual(outside, LOADS_OUTSIDE_THE_CHECKOUT);
+  assert.equal(outside.length, 1);
+});
+
+test('#783: the walk\'s verdict on a load outside the checkout is the same whether or not the path exists', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'walk-root-'));
+  const elsewhere = fs.mkdtempSync(path.join(os.tmpdir(), 'walk-elsewhere-'));
+  try {
+    // Outside the checkout: one that exists (and would reach the SDK if it were read), one that does not.
+    fs.writeFileSync(path.join(elsewhere, 'present.mjs'), "import admin from 'firebase-admin';\nexport default admin;\n");
+    const present = path.join(elsewhere, 'present.mjs');
+    const absent = path.join(elsewhere, 'absent.mjs');
+    fs.mkdirSync(path.join(root, 'scripts/lib'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'scripts/lib/inside.mjs'), 'export const x = 1;\n');
+    const tool = (loads) => {
+      fs.writeFileSync(path.join(root, 'scripts/tool.mjs'), `${loads.map((module) => `await import('${module}');`).join('\n')}\n`);
+      return walkFrom(root, 'scripts/tool.mjs');
+    };
+    const withPresent = tool(['./lib/inside.mjs', present]);
+    const withAbsent = tool(['./lib/inside.mjs', absent]);
+    assert.deepEqual(withPresent.outside, [`scripts/tool.mjs: ${present}`]);
+    assert.deepEqual(withAbsent.outside, [`scripts/tool.mjs: ${absent}`]);
+    for (const answer of [withPresent, withAbsent]) {
+      assert.deepEqual([answer.unresolved, answer.reachesTheSdk], [[], []], 'nothing outside is resolved or read: the same verdict either way');
+    }
+    // A relative path that climbs out of the checkout is outside too, decided by the path as written.
+    const climbing = path.relative(path.join(root, 'scripts'), present).split(path.sep).join('/');
+    assert.deepEqual(tool([climbing]).outside, [`scripts/tool.mjs: ${climbing}`]);
+    // A load inside the checkout that does not resolve is still reported, never counted as outside.
+    const missing = tool(['./lib/missing.mjs']);
+    assert.deepEqual([missing.unresolved, missing.outside], [['scripts/tool.mjs: ./lib/missing.mjs'], []]);
+    const missingAbsolute = tool([path.join(root, 'scripts/lib/missing.mjs')]);
+    assert.deepEqual([missingAbsolute.unresolved, missingAbsolute.outside], [[`scripts/tool.mjs: ${path.join(root, 'scripts/lib/missing.mjs')}`], []]);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(elsewhere, { recursive: true, force: true });
+  }
 });
 
 const SDK_NAMED = /firebase-admin|@google-cloud\/|google-auth-library|googleapis(?!\\?\.com)/;

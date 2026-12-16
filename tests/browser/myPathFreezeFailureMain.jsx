@@ -24,7 +24,10 @@ const container = params.get('container') === '1';
 // `churn=1`: the parent renders again every 300ms with new prop objects, as App does when a subscription answers.
 const churn = params.get('churn') === '1';
 
-const counts = { commits: 0, resolve: 0, completions: 0, goal: 0, history: 0 };
+// `ticks`: how many times the churning parent has asked to render again. `commitsAtTick`: the commits counted when
+// the tick numbered SNAPSHOT_TICK began, so two pages are compared at the same tick, not at the same wall-clock time.
+const SNAPSHOT_TICK = 15;
+const counts = { commits: 0, resolve: 0, completions: 0, goal: 0, history: 0, ticks: 0, snapshotTick: SNAPSHOT_TICK, commitsAtTick: null };
 window.__mmFreeze = counts;
 
 const client = {
@@ -53,10 +56,15 @@ function Page() {
     import('../../src/components/student/MyMathPathApp.jsx').then((module) => setExperience(() => (container ? module.default : module.MyMathPathExperience)));
   }, []);
   useEffect(() => {
-    if (!churn) return undefined;
-    const timer = setInterval(() => setTick((value) => value + 1), 300);
+    // Ticks start once the page under test is mounted, so tick N is the same moment of its life on every run.
+    if (!churn || !Experience) return undefined;
+    const timer = setInterval(() => {
+      counts.ticks += 1;
+      if (counts.ticks === SNAPSHOT_TICK) counts.commitsAtTick = counts.commits;
+      setTick((value) => value + 1);
+    }, 300);
     return () => clearInterval(timer);
-  }, []);
+  }, [Experience]);
   const fresh = (value) => (churn ? (Array.isArray(value) ? [...value] : { ...value }) : value);
   if (!Experience) return <div>Loading…</div>;
   return (

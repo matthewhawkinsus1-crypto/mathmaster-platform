@@ -1,5 +1,7 @@
 # The fresh-start break plan (19 December to 4 January)
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 Written 2026-12-12 by the district platform lead. A plan, not a go-ahead: every step that touches production is the owner's, on his explicit yes at the time. Nothing here has been run against a real project.
 
 **Corrections folded in (2026-12-14).** This text includes the corrections the break rehearsal measured. They were first proposed as a diff in [the corrections](2026-12-13-break-plan-corrections.md), which is kept as the record of why each was made. Each one comes from [the rehearsal's findings](2026-12-13-break-rehearsal-findings.md) (the KG numbers), measured by `tests/integration/breakRehearsal/breakRehearsal.test.mjs`. Where a step was not measured by the rehearsal, it says **not rehearsed**. Step numbers are kept; the one new step is 22a.

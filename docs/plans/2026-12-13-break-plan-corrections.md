@@ -1,5 +1,7 @@
 # The break plan's text, corrected: a proposal
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 > **FOLDED, 2026-12-14.** These corrections are now in [the break plan](2026-12-12-fresh-start-break-plan.md) itself, and the plan reads correctly on its own. This page is kept as the record of why each change was made. Do not follow it as a plan. Where the folded text differs from the diff below, it follows later documents, as listed here:
 > - **Step 23 and its checks** name the nine collections the browser rewrites whole, not `teacherPreferences` alone. The tool refuses all nine without `--browser-carries-district`, and the findings' own order (KG8) names the nine.
 > - **Before 12 January:** the role-wide lists asking by district come after the claims tool and the `teacherPreferences` backfill, not second. This is the order of [the January switch order](2026-12-14-january-switch-order.md), step 5, from the audit's note.

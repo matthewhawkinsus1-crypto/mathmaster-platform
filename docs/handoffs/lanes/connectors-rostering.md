@@ -1,5 +1,7 @@
 # Lane: connectors and rostering
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 **Branch:** `claude/lane-connectors-rostering`, stacked on `claude/district-platform-phase2` (merged in at `2ea8ec78`).
 **Goal:** make the platform sellable to a district without TEAMS, and design rostering once, in the standard's own terms.
 **Written for:** a successor who has not seen the conversation that produced this. Read this file, then the brief beside it (`connectors-rostering-brief.md`: the backlog, the hard rules, the gates), then the design (`docs/plans/2026-12-10-rostering-and-gradebook-connectors.md`).

@@ -77,6 +77,7 @@ test('the tool prints the exact figures: the badge the roster draws, the older p
   assert.equal(run.status, 0, run.all);
   assert.match(run.stderr, /Backend: the EMULATORS/, 'it says which backend it is on');
   const text = run.stdout;
+  assert.match(text, /^What figures \(a\), \(a2\), \(b\), \(c\) and \(d\) would show if today's lessons carried their questions — READ ONLY/, 'the first line names the figures it prints');
   assert.match(text, /District \(5 classes measured\)\n {2}students: 5\n/);
   assert.match(text, /lessons: 3 saved today with sections only \(the readers see no questions\), 1 with an old flat copy \(read in its old form\), 1 older flat lessons/);
   assert.match(text, /\(a\) Students roster and Weekly Path badge: 1 students' badge would change; "Establishing Baseline": 4 stay in it, 1 leave it, 0 enter it, 0 past it before and after/);

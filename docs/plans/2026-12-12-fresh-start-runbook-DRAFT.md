@@ -1,5 +1,7 @@
 # The fresh start over the break: DRAFT runbook
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 **Date:** 2026-12-12
 **Status:** DRAFT, by the connectors lane, for the lead to read and correct before any of it is put to the owner. Not approved by anyone. Nothing here has been run against a real project yet. Every command below has run only against the emulators, in the lane's suites and the two-district rehearsal.
 **For:** the lead, and the owner's fresh start (Dec 19 to Jan 4): a managed export, a restore test into a scratch project, a rehearsed purge of this semester's student records, the purge on the owner's explicit yes, then stamping and a small backfill of teacher content only.
@@ -93,13 +95,15 @@ Read the counts. Open `<new-dir-scratch>/student-purge-plan.json` and check the 
 
 **The receipt is honest, not the proof (KG21).** Its counts are what the rule answered, added up over the runs: after a run that was cut off they can fall short of what was deleted, and after a `--resume` a shared record can be counted once per run. So do not check the receipt against the plan's dry run; the check is 4b2, `--verify`, which reads the database. `<new-dir-scratch>/student-purge-receipt.json` gives `actual`: what the rule says it deleted and rewrote, by collection, added up over every run. If a run was cut off it says so in words ("a run was cut off: the counts below are at least what was deleted"); after a `--resume` it says "shared records may be counted once per run". When the purge ran in one go with nothing failed, the tool also prints `actual equals planned` for each collection: each must say yes, and a no is a FAIL (exit 1). `finishedStudents` must equal the planned count.
 
-**4b2. The check: `--verify`, which only reads.** The same command as the plan (4a), with `--verify --plan <sha256 from 4a>` added and without `--delete-kept-records` (the plan says whether the kept records went, and the check follows it):
+**4b2. The check: `--verify`, which only reads.** The same command as the plan (4a), with `--verify --plan <sha256 from 4a> --dry-run-sha256 <dry-run sha256 from 4a>` added (both from the ticket) and without `--delete-kept-records` (the plan says whether the kept records went, and the check follows it):
 
 ```
 node scripts/purge-students.mjs --project <scratch-project-id> --confirm-project <scratch-project-id> \
   --district <district> --assume-current-district --checkout-vouched-by <live-project-id> \
-  --out <new-dir-scratch> --verify --plan <sha256 from 4a>
+  --out <new-dir-scratch> --verify --plan <sha256 from 4a> --dry-run-sha256 <dry-run sha256 from 4a>
 ```
+
+With `--dry-run-sha256`, the check refuses a dry-run file that is not the one the plan printed, even one a run recorded, and reads nothing. Its first line names the file it judged by: `The dry-run file checked against: sha256 … (the one typed).`
 
 Every line must say PASS; the last line says `PASS: the plan's purge is complete.` (exit 0). The four lines:
 1. every planned student is finished in the journal, or has no roster record;
