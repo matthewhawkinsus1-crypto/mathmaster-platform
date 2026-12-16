@@ -1,0 +1,274 @@
+From dc27b9a7ccca12ed711a3f0002ef8f1c20f0e3b6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 02:59:06 +0000
+Subject: [PATCH] Sign-in: a staff record is not stamped from a district
+ decided by its own absence (finding A2)
+
+With claimRequired off, an account whose record names no district is the
+current district's only because it names none. resolveSignedInRole wrote
+the teacher's staff record through the plain stamp, so with stampNewWrites
+on an unstamped staff record of a later district would be stamped the
+current district's for good at first sign-in.
+
+districtStampFor takes { storedDecides }: the record is stamped only when
+the stored record or the record written names a district, or claimRequired
+is on; else it is written as given. resolveSignedInRole asks for it. With
+the switches as shipped nothing changes (the stamp returns the record as
+given). storedDistrictOf is exported for it.
+
+Tests: tests/platform/staffRecordStampAtSignIn.test.mjs, on a staff record
+written by setTeacherAccess; the shipped case passes against the code
+before the change, the stampNewWrites case is red against it; three
+mutations each red.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPmvKWzbSjpZ4zeuuD
+---
+ .../functions/lib/districtStamp.js.json       |   4 +-
+ .../functions/shared/districtTenancy.mjs.json |   1 +
+ .../notes/staff-record-at-sign-in.md          |   9 ++
+ functions/accountsFunctions.js                |   3 +-
+ functions/lib/districtStamp.js                |  16 ++-
+ functions/shared/districtTenancy.mjs          |   3 +-
+ .../twoDistrictRehearsal.rehearsal.mjs        |   8 +-
+ .../staffRecordStampAtSignIn.test.mjs         | 100 ++++++++++++++++++
+ 8 files changed, 137 insertions(+), 7 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/staff-record-at-sign-in.md
+ create mode 100644 tests/platform/staffRecordStampAtSignIn.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/lib/districtStamp.js.json b/docs/plans/switch-ledger/functions/lib/districtStamp.js.json
+index fb19dc2aa..e820c1ce7 100644
+--- a/docs/plans/switch-ledger/functions/lib/districtStamp.js.json
++++ b/docs/plans/switch-ledger/functions/lib/districtStamp.js.json
+@@ -1,4 +1,6 @@
+ [
+ {"key":"4bf7267fe9f19dd7","at":"+25,20","box":"b","what":"KG14 (re-cut by SI1): districtStampFor, for a request awaiting its district, decides the stamp when it is used (refused before it is settled); a guess counter (guessCounter) is written unstamped while it awaits (the audit's SI1); no other request awaits"},
+-{"key":"8d0d9266800ab107","at":"+23","box":"c","what":"SI1: districtStampFor takes { guessCounter }, false unless the guess counter asks; the signature only"}
++{"key":"8d0d9266800ab107","at":"+23","box":"c","what":"SI1: districtStampFor takes { guessCounter }, false unless the guess counter asks; the signature only"},
++{"key":"a4cf40782d2290be","at":"+25,13","box":"b","what":"finding A2: with storedDecides, a record is stamped only when the stored record or the record written names a district, or claimRequired is on; else written as given (with stampNewWrites off, as shipped, the stamp returns it as given anyway); asked only by resolveSignedInRole's staff record write"},
++{"key":"f20e03d10e829820","at":"+23","box":"c","what":"finding A2: districtStampFor takes { storedDecides } beside { guessCounter }, false unless the sign-in's staff record write asks; the signature only"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+index 44a9d3bd1..15ab0b78d 100644
+--- a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"1213c45f5f10dcc4","at":"+473,3","box":"b","what":"SI3 (the audit's security pass): accountRecordPathFor finds no staff record by an email the sign-in has not verified (callerEmail's rule); asked only with requestDistrictFromAccount on"},
+ {"key":"15c6d0a089b03eb1","at":"+435,6","box":"b","what":"requestIsRunning(): read only by districtDisciplineForm with requestDistrictFromAccount on (off as shipped); districtJobs.test.mjs (decision 4 and item 7); and requestAwaitsDistrict(), true only for a first sign-in awaiting its district (KG14), which needs requestDistrictFromAccount on"},
++{"key":"2ab1c1c725929016","at":"+384,2","box":"c","what":"finding A2: storedDistrictOf is exported for districtStampFor's storedDecides; the export only"},
+ {"key":"34c93ceff5d92d17","at":"+112,8","box":"c","what":"a comment only: scopeJobWalks must not go on yet, until the creation stamps (stampCreated*) are deployed with requestDistrictFromAccount and stampNewWrites on and readiness line 11 says no record is overdue; the switch stays false; districtJobWalksSwitch.test.mjs (\"as shipped the switch is off\")"},
+ {"key":"4aa62f845dc18f3a","at":"+142,3","box":"b","what":"the audit of 2026-12-14: jobWalksReadiness names a district of the program's own list (programDistrictIds()) without an active, valid record while knownDistrictsFromRecords is on (off as shipped); called by the readiness script only; here: `+ *   withoutActiveRecord the districts of the program's own list (programDistri`"},
+ {"key":"79232309b9c6c897","at":"+152,8","box":"b","what":"the audit of 2026-12-14: jobWalksReadiness names a district of the program's own list without an active, valid record while knownDistrictsFromRecords is on; called by the readiness script only; here: `+  if ((switches.stampNewWrites === true || switches.scopeJobWalks === true) && `"},
+diff --git a/docs/plans/switch-ledger/notes/staff-record-at-sign-in.md b/docs/plans/switch-ledger/notes/staff-record-at-sign-in.md
+new file mode 100644
+index 000000000..92f46275d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/staff-record-at-sign-in.md
+@@ -0,0 +1,9 @@
++# A staff record at sign-in: why each box
++
++## Finding A2 of the real-shape sweep: a staff record is not stamped from a district decided by its absence (2026-12-16)
++
++- **b:** `functions/lib/districtStamp.js`, `districtStampFor`'s `storedDecides`: the record is stamped only when the stored record (`options.stored`) or the record written names a district, or `claimRequired` is on; else it is written as given. With `stampNewWrites` off (as shipped) the stamp returns the record as given anyway. Since L is on `main`, these are hunks of their own: L's entries stay as they are.
++- **c:** the signature (`{ storedDecides }`, beside L's `{ guessCounter }`), and `storedDistrictOf` exported from `functions/shared/districtTenancy.mjs`.
++- `resolveSignedInRole` asks for it (`functions/accountsFunctions.js`, the `const stamp` line, which the ledger reads with the stamp taken out).
++- Tests: `tests/platform/staffRecordStampAtSignIn.test.mjs`, on a staff record written by `setTeacherAccess` (the real writer). The switches as shipped: the record as before (also against the code before the change). `stampNewWrites` on: not stamped from its absence (red against the code before the change). The option's table. Mutations: no option at sign-in; no `claimRequired` clause; the stored record not read. Each is red.
++- The two-district rehearsal measured the old behaviour (step 2b: an existing staff record stamped at sign-in). It now measures the new one (not stamped from its absence); the step is red against the code before the change. A set with merge on other records still stamps them (2b2, unchanged).
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index 27fa16a3f..69611232a 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -341,7 +341,8 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
+   }
+ 
+   const email = callerEmail(request);
+-  const stamp = await districtStampFor(request.auth);
++  // The staff record is stamped only from a district it or the sign-in already has (finding A2).
++  const stamp = await districtStampFor(request.auth, { storedDecides: true });
+ 
+   if (await isAuthorizedTeacher(db, email)) {
+     const isRootAdmin = authLib.isRootAdminEmail(email);
+diff --git a/functions/lib/districtStamp.js b/functions/lib/districtStamp.js
+index d1951ab5e..101e66e5f 100644
+--- a/functions/lib/districtStamp.js
++++ b/functions/lib/districtStamp.js
+@@ -20,8 +20,22 @@ const { HttpsError } = require("firebase-functions/v2/https");
+ 
+ let tenancy = null;
+ 
+-async function districtStampFor(auth = null, { guessCounter = false } = {}) {
++async function districtStampFor(auth = null, { guessCounter = false, storedDecides = false } = {}) {
+   if (!tenancy) tenancy = await import("../shared/districtTenancy.mjs");
++  // A STAFF RECORD WRITTEN AT SIGN-IN (finding A2 of the real-shape sweep): with claimRequired off, an account
++  // whose record names no district is the current district's only BECAUSE it names none. A record of a later
++  // district not yet stamped would be stamped the current district's for good. So it is stamped only when the
++  // stored record (`options.stored`) or the record written names a district, or claimRequired is on; else it
++  // is written as given. With stampNewWrites off (as shipped) the stamp returns it as given anyway.
++  if (storedDecides) {
++    const stamp = await districtStampFor(auth);
++    return (place, record, options) => (
++      !tenancy.districtTenancy().claimRequired
++      && tenancy.storedDistrictOf(options?.stored) === undefined
++      && tenancy.storedDistrictOf(record) === undefined
++        ? record
++        : stamp(place, record, options));
++  }
+   // A GUESS COUNTER (authThrottle, functions/lib/auth.js recordFailedAttempt; the audit's SI1) is keyed by
+   // what was typed or by the signed-in account (`googleLink_<uid>`) and holds no district data. A first
+   // sign-in awaiting its district has nothing yet that says its district, so its wrong guesses are counted
+diff --git a/functions/shared/districtTenancy.mjs b/functions/shared/districtTenancy.mjs
+index 39447afe4..1bc3ceb57 100644
+--- a/functions/shared/districtTenancy.mjs
++++ b/functions/shared/districtTenancy.mjs
+@@ -381,7 +381,8 @@ export const placeIsStamped = (place) => {
+  * document snapshot (exists or not), the record's data, or nothing (null or
+  * undefined: none stored). undefined when it says none.
+  */
+-const storedDistrictOf = (stored) => {
++/** The `district` of a stored record (a snapshot or its data), or undefined when it names none. */
++export const storedDistrictOf = (stored) => {
+   if (stored === null || stored === undefined) return undefined;
+   const data = typeof stored.data === 'function' ? (stored.exists === false ? undefined : stored.data()) : stored;
+   const found = data?.[DISTRICT_FIELD];
+diff --git a/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs b/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
+index 3b07d870b..65a7e4a98 100644
+--- a/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
++++ b/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
+@@ -325,7 +325,7 @@ test('2a. runbook step 12: the district\'s record, dry run then --execute with t
+   saw('2a record', { dryRun: 'printed, wrote nothing', execute: 'written', secondRun: 'unchanged', teacherView: 'unchanged' });
+ });
+ 
+-test('2b. runbook step 11: stamping on; a new record carries the district; so does an EXISTING record the server rewrites with a merge (the runbook says existing records are not touched)', async () => {
++test('2b. runbook step 11: stamping on; a new record carries the district; an EXISTING staff record that names none is not stamped at sign-in (finding A2: its district is never decided by its absence)', async () => {
+   switches({ stampNewWrites: true });
+   // A new record: the administrator makes a class (saveClass, a set with merge on a new id).
+   const made = await S.admin.call('saveClass', { name: 'Algebra I, period 2', period: '2', teacherOfRecord: PEOPLE.teacherA });
+@@ -334,15 +334,17 @@ test('2b. runbook step 11: stamping on; a new record carries the district; so do
+   assert.equal(await districtOf(`classes/${S.newClassA}`), A, 'a new record carries the district');
+ 
+   // An existing record: the teacher's own staff record, rewritten with a merge at every sign-in (resolveSignedInRole).
++  // With claimRequired off, a record that names no district is the current district's only because it names none,
++  // so the sign-in leaves it as it is (finding A2); a set with merge on other records still stamps them (2b2).
+   assert.equal(await districtOf(`teacherDirectory/${PEOPLE.teacherA}`), null);
+   S.teacherA2 = await signInAgain('teacher-a-2', PEOPLE.teacherA);
+   assert.equal(S.teacherA2.refusal, null);
+-  assert.equal(await districtOf(`teacherDirectory/${PEOPLE.teacherA}`), A, 'MEASURED: an existing record is stamped when the server next sets it with a merge');
++  assert.equal(await districtOf(`teacherDirectory/${PEOPLE.teacherA}`), null, 'MEASURED (finding A2): the staff record is not stamped from its absence at sign-in');
+   // Records nobody wrote since stay as they were.
+   assert.equal(await districtOf(`classes/${A_CLASS}`), null);
+   assert.equal(await districtOf(`grades/${A_STUDENTS[0]}`), null);
+   assert.deepEqual(visibleClasses(await S.teacherA.call('listClasses', {})).filter((entry) => (entry.id ?? entry.classId) === A_CLASS), S.classesToday);
+-  saw('2b stamping', { newRecord: A, existingRecordSetWithMerge: A, untouchedRecords: 'none' });
++  saw('2b stamping', { newRecord: A, existingStaffRecordAtSignIn: 'none', untouchedRecords: 'none' });
+ });
+ 
+ test('2b2. stamping on, ONE district: what a merge and an update do to an existing record with no district, and to one that already carries it', async () => {
+diff --git a/tests/platform/staffRecordStampAtSignIn.test.mjs b/tests/platform/staffRecordStampAtSignIn.test.mjs
+new file mode 100644
+index 000000000..134d6b794
+--- /dev/null
++++ b/tests/platform/staffRecordStampAtSignIn.test.mjs
+@@ -0,0 +1,100 @@
++// A STAFF RECORD IS NOT STAMPED FROM A DISTRICT DECIDED BY ITS OWN ABSENCE
++// (finding A2 of the export lane's real-shape sweep).
++//
++// With claimRequired off, an account whose record names no district is the
++// current district's only because it names none. resolveSignedInRole writes
++// the teacher's staff record at every sign-in; through the plain stamp, a
++// staff record of a later district not yet stamped would be stamped the
++// current district's for good. Held here, on a staff record written by the
++// real writer (setTeacherAccess, as the root administrator):
++//   - the switches as shipped, one district: what is written is what was
++//     written before;
++//   - stampNewWrites on, claimRequired off: a staff record naming no district
++//     is written as given; one that names its district keeps it;
++//   - the option itself (districtStampFor's storedDecides): it stamps from
++//     the stored record, the record written, or claimRequired, and from
++//     nothing else.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { FakeFirestore, fakeAdminAuth, runServerCallable, teacherRequest } from './helpers/serverCallableHarness.mjs';
++import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
++import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
++import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++
++const require = createRequire(import.meta.url);
++const { districtStampFor } = require('../../functions/lib/districtStamp.js');
++
++const HERE = CURRENT_DISTRICT_ID;
++const TEACHER = 'later.teacher@school.example';
++
++const withSwitches = async (switches, run) => {
++  const restore = standInDistrictTenancyForTest(switches);
++  try { return await run(); } finally { restore(); }
++};
++
++/** A school whose administrator added TEACHER with setTeacherAccess (the real writer), the switches as shipped: no district on it. */
++const schoolWithAddedTeacher = async () => {
++  const db = new FakeFirestore({ teacherDirectory: {} });
++  await runServerCallable('setTeacherAccess', { db, auth: fakeAdminAuth(), request: teacherRequest(ROOT_ADMIN_EMAIL, { email: TEACHER, active: true }, { rootAdmin: true }) });
++  const added = db.docsOf('teacherDirectory').get(TEACHER);
++  assert.deepEqual(Object.keys(added).sort(), ['accessLevel', 'active', 'email', 'updatedAt', 'updatedBy'], 'the real writer\'s shape');
++  assert.equal(Object.hasOwn(added, DISTRICT_FIELD), false);
++  return db;
++};
++const signIn = (db) => runServerCallable('resolveSignedInRole', { db, auth: fakeAdminAuth(), request: { auth: { uid: 'uid-later', token: { email: TEACHER, email_verified: true } }, data: {} } });
++const staffRecord = (db) => db.docsOf('teacherDirectory').get(TEACHER);
++const withoutTimes = (record) => Object.fromEntries(Object.entries(record).filter(([key]) => !['lastSignInAt', 'updatedAt'].includes(key)));
++
++test('the switches as shipped, one district: the sign-in writes the staff record as it always did, with no district', async () => {
++  const db = await schoolWithAddedTeacher();
++  const answer = await signIn(db);
++  assert.deepEqual(answer, { role: 'teacher', email: TEACHER, accessLevel: 'teacher', rootAdmin: false, assignmentRepairer: false });
++  assert.deepEqual(withoutTimes(staffRecord(db)), { email: TEACHER, active: true, accessLevel: 'teacher', updatedBy: `uid-${ROOT_ADMIN_EMAIL}`, uid: 'uid-later' });
++});
++
++test('stampNewWrites on, claimRequired off: a staff record naming no district is not stamped the current district\'s at sign-in', async () => {
++  const db = await schoolWithAddedTeacher();
++  await withSwitches({ stampNewWrites: true }, async () => {
++    await signIn(db);
++    assert.equal(Object.hasOwn(staffRecord(db), DISTRICT_FIELD), false, 'its district is not decided by its absence');
++    // A second sign-in still decides nothing.
++    await signIn(db);
++    assert.equal(Object.hasOwn(staffRecord(db), DISTRICT_FIELD), false);
++  });
++});
++
++test('stampNewWrites on: a staff record that names its district keeps it, stamped as before', async () => {
++  const db = await schoolWithAddedTeacher();
++  db.docsOf('teacherDirectory').set(TEACHER, { ...staffRecord(db), [DISTRICT_FIELD]: HERE });
++  await withSwitches({ stampNewWrites: true }, async () => {
++    await signIn(db);
++    assert.equal(staffRecord(db)[DISTRICT_FIELD], HERE);
++  });
++});
++
++test('the option: a record is stamped from the stored record, the record written or claimRequired, and from nothing else', async () => {
++  const outcomes = {};
++  for (const [mode, switches] of [['shipped', null], ['stamping', { stampNewWrites: true }], ['claim required', { stampNewWrites: true, claimRequired: true }]]) {
++    // eslint-disable-next-line no-await-in-loop
++    await withSwitches(switches, async () => {
++      // A caller carrying the current district's claim (with claimRequired on, one with none is refused first).
++      const stamp = await districtStampFor({ uid: 'uid-later', token: { email: TEACHER, [DISTRICT_FIELD]: HERE } }, { storedDecides: true });
++      const place = 'teacherDirectory';
++      outcomes[mode] = {
++        nothing: stamp(place, { a: 1 })[DISTRICT_FIELD] ?? 'none',
++        missingStored: stamp(place, { a: 1 }, { stored: { exists: false, data: () => undefined } })[DISTRICT_FIELD] ?? 'none',
++        storedNone: stamp(place, { a: 1 }, { stored: { exists: true, data: () => ({ a: 0 }) } })[DISTRICT_FIELD] ?? 'none',
++        storedHere: stamp(place, { a: 1 }, { stored: { exists: true, data: () => ({ [DISTRICT_FIELD]: HERE }) } })[DISTRICT_FIELD] ?? 'none',
++        writtenHere: stamp(place, { a: 1, [DISTRICT_FIELD]: HERE })[DISTRICT_FIELD] ?? 'none',
++      };
++    });
++  }
++  assert.deepEqual(outcomes, {
++    shipped: { nothing: 'none', missingStored: 'none', storedNone: 'none', storedHere: 'none', writtenHere: HERE },
++    stamping: { nothing: 'none', missingStored: 'none', storedNone: 'none', storedHere: HERE, writtenHere: HERE },
++    'claim required': { nothing: HERE, missingStored: HERE, storedNone: HERE, storedHere: HERE, writtenHere: HERE },
++  });
++});
+-- 
+2.43.0
+
