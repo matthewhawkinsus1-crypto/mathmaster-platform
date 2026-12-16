@@ -53,6 +53,11 @@
  *                                  its class code's class (a period-only code: by the code itself), so one with
  *                                  no district is refused. READY at none in either; otherwise NOT READY once
  *                                  claimRequired is to go on or is on, else NOTED
+ *  14. anchors: classes, class     from line 3's count: classes, classJoinCodes and teacherDirectory without a
+ *      codes and staff records     district (A1). With requestDistrictFromAccount on, these decide the district of
+ *                                  what points at them, and nothing stamps them but the typed backfill. READY at
+ *                                  none in all three; otherwise NOT READY once requestDistrictFromAccount is to go
+ *                                  on or is on, else NOTED
  *
  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
  * what a switch should be at a given step is the runbook's to say, and the tool
@@ -405,6 +410,27 @@ export const readinessLines = (facts) => {
     ];
     lines.push(line(13, 'first links: classes and class codes', requiring ? READINESS.NOT_READY : READINESS.NOTED,
       `${parts.join('; ')}. Under claimRequired a student's first Google link with a class code whose class (or, for a period-only code, the code itself) carries no district is refused`));
+  }
+
+  // 14. The anchors themselves: classes, class codes and staff records (A1 of the real-shape sweep; due before
+  // break step G 26). With requestDistrictFromAccount on, a grade's and an assignment's district is read from
+  // their classes and the teachers they name (functions/lib/districtRequest.js), and a request from the record its
+  // caller owns: an unstamped class drops out of listClasses and refuses its grade triggers, an unstamped class
+  // code refuses the join, an unstamped staff record refuses its teacher. These have no anchor of their own, so
+  // the typed backfill stamps them, before the switch goes on.
+  const anchorCollections = ['classes', 'classJoinCodes', 'teacherDirectory'];
+  const anchorsUncounted = anchorCollections.filter((name) => !noneIn.has(name));
+  const anchorsWithout = anchorCollections.filter((name) => noneIn.get(name) > 0);
+  if (!anchorsUncounted.length && !anchorsWithout.length) {
+    lines.push(line(14, 'anchors: classes, class codes and staff records', READINESS.READY, 'every class, class code and staff record (classes, classJoinCodes, teacherDirectory) carries a district, so requestDistrictFromAccount can read each record\'s district from them'));
+  } else {
+    const deciding = expect.requestDistrictFromAccount === true || facts.switches.tenancy?.requestDistrictFromAccount === true;
+    const parts = [
+      ...anchorsWithout.map((name) => `${name}: ${plural(noneIn.get(name), 'record')} without a district`),
+      ...anchorsUncounted.map((name) => `${name}: not counted`),
+    ];
+    lines.push(line(14, 'anchors: classes, class codes and staff records', deciding ? READINESS.NOT_READY : READINESS.NOTED,
+      `${parts.join('; ')}. With requestDistrictFromAccount on, a class without a district drops out of its teacher's list and refuses its grade triggers, a class code without one refuses the join, and a staff record without one refuses its teacher: backfill them (typed, one collection a run) before the switch goes on`));
   }
   return lines;
 };
