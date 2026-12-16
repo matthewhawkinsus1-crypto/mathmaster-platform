@@ -185,6 +185,26 @@ ledger" CI job (every pull request, and every push to `main`).
   moved in one commit. History is never edited: if a merge changes an
   `on-main/` file, restore it from the commit that added it.
 
+## District records
+
+- Adding a feature to `DISTRICT_FEATURES` must not invalidate a stored
+  district record. A record that does not store a feature reads it as off
+  and stays valid; readiness notes it ("features not stored, read as off") so the
+  record can be rewritten when convenient. An unknown feature key, or a
+  stored value that is not true or false, is still invalid. The tests that
+  hold it: `tests/platform/districtRecord.test.mjs` ("a feature a record does
+  not store reads as off…"), `tests/platform/districtRecords.test.mjs` and the
+  district-readiness emulator suite.
+- A new feature must never be required by an existing setting. A record
+  written before the feature existed reads it as off, so a setting it already
+  stores that needed the new feature would make that record invalid. (Today
+  only `disciplineTracker` is needed by a setting, `disciplineForm`, and both
+  were there from the first record.)
+- Readiness carries a feature the record does not store as `info` on line 1
+  (and on that record's line 2), never as a line of its own: the rules-flag
+  tool that comes with the two-district rules (pull request M) reads exactly
+  one line 1.
+
 ## Deploy
 
 **Only a clean checkout of current main that has passed CI is deployed.**

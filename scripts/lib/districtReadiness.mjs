@@ -44,7 +44,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { DISTRICT_FIELD, DISTRICT_TENANCY, callerDistrictId, districtTenancy, setDistrictRecordProfiles } from '../../functions/shared/districtTenancy.mjs';
-import { districtRecordProblems } from '../../functions/shared/districtRecord.mjs';
+import { districtRecordProblems, unstoredDistrictFeatures } from '../../functions/shared/districtRecord.mjs';
 import { countClaims } from './districtClaimsBackfill.mjs';
 import { COMPLETENESS_MAX_AGE_MS, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
 import { COPY_STATUS, readSettingsCopyPlan } from './districtSettingsCopy.mjs';
@@ -114,7 +114,11 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   const recordFacts = async (id) => {
     const found = await reader.readDistrictRecord(id);
     if (!found) return { id, found: false };
-    return { id, found: true, status: found.record?.status ?? null, problems: districtRecordProblems({ record: found.record, settings: found.settings }) };
+    return {
+      id, found: true, status: found.record?.status ?? null,
+      problems: districtRecordProblems({ record: found.record, settings: found.settings }),
+      unstoredFeatures: unstoredDistrictFeatures(found.record),
+    };
   };
   const ids = (await db.collection(districtRecords.DISTRICT_RECORDS_COLLECTION).listDocuments()).map((ref) => ref.id).sort();
   const record = { ...(await recordFacts(district)), signIn: await reader.districtAllowsSignIn(district) };
@@ -153,7 +157,7 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   };
 };
 
-const line = (number, topic, status, why) => ({ number, topic, status, why });
+const line = (number, topic, status, why, info = null) => ({ number, topic, status, why, ...(info ? { info } : {}) });
 
 /** The lines, from the facts. Pure: the same facts give the same lines. */
 export const readinessLines = (facts) => {
@@ -164,19 +168,27 @@ export const readinessLines = (facts) => {
       : line(0, 'profile file', READINESS.READY, 'the file is a sound profile'));
   }
 
+  // A feature the record does not store reads as off and leaves it valid (a feature added after the record was
+  // written). It is information on the record's own line (`info`), never a line of its own: line 1 stays one
+  // line, as the rules-flag tool that comes with the two-district rules requires.
+  const unstoredInfo = (entry) => (entry.found && entry.unstoredFeatures?.length
+    ? `features not stored, read as off: ${entry.unstoredFeatures.join(', ')}. Rewrite the record to store ${entry.unstoredFeatures.length === 1 ? 'it' : 'each'} when convenient.`
+    : null);
+
   // 1. The district's record.
   const { record } = facts;
+  const recordInfo = unstoredInfo(record);
   if (!record.found) lines.push(line(1, 'record', READINESS.NOT_READY, `no record for "${facts.district}"`));
-  else if (record.problems.length) lines.push(line(1, 'record', READINESS.NOT_READY, `the record is not valid: ${record.problems.join(' ')}`));
-  else if (!record.signIn?.allowed) lines.push(line(1, 'record', READINESS.NOT_READY, `the record says "${record.status}": ${record.signIn?.reason ?? 'it is not active'}`));
-  else lines.push(line(1, 'record', READINESS.READY, 'the record exists, is valid and is active'));
+  else if (record.problems.length) lines.push(line(1, 'record', READINESS.NOT_READY, `the record is not valid: ${record.problems.join(' ')}`, recordInfo));
+  else if (!record.signIn?.allowed) lines.push(line(1, 'record', READINESS.NOT_READY, `the record says "${record.status}": ${record.signIn?.reason ?? 'it is not active'}`, recordInfo));
+  else lines.push(line(1, 'record', READINESS.READY, 'the record exists, is valid and is active', recordInfo));
 
   // 2. Other districts' records.
   if (!facts.others.length) lines.push(line(2, 'other records', READINESS.READY, 'no other district has a record'));
   for (const other of facts.others) {
     if (!other.found) lines.push(line(2, `other record ${other.id}`, READINESS.NOT_READY, 'listed, but its record cannot be read'));
-    else if (other.problems.length) lines.push(line(2, `other record ${other.id}`, READINESS.NOT_READY, `not valid: ${other.problems.join(' ')}`));
-    else lines.push(line(2, `other record ${other.id}`, READINESS.READY, `valid, "${other.status}"`));
+    else if (other.problems.length) lines.push(line(2, `other record ${other.id}`, READINESS.NOT_READY, `not valid: ${other.problems.join(' ')}`, unstoredInfo(other)));
+    else lines.push(line(2, `other record ${other.id}`, READINESS.READY, `valid, "${other.status}"`, unstoredInfo(other)));
   }
 
   // 3. Backfill completeness, per collection, with the count's age.
@@ -270,7 +282,7 @@ export const readinessReport = (facts) => {
 /** The report as an operator reads it, one line each. */
 export const readinessText = (report) => [
   `Readiness of district "${report.district}" in project "${report.project}", ${report.checkedAt}. READS ONLY: nothing was written.`,
-  ...report.lines.map((entry) => `${entry.status.toUpperCase().padEnd(9)} ${entry.number}. ${entry.topic}: ${entry.why}`),
+  ...report.lines.map((entry) => `${entry.status.toUpperCase().padEnd(9)} ${entry.number}. ${entry.topic}: ${entry.why}${entry.info ? ` (note: ${entry.info})` : ''}`),
   report.ready ? 'READY: no line is not ready.' : `NOT READY: ${plural(report.lines.filter((entry) => entry.status === READINESS.NOT_READY).length, 'line')} not ready.`,
   '',
 ].join('\n');
