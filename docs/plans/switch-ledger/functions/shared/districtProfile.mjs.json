@@ -1,3 +1,3 @@
 [
-{"key":"1b3505bf44927f61","at":"+340,7","box":"c","what":"the audit of 2026-12-14: programDistrictIds(), the program's own districts sorted; called only by currentDistrictOnly (switch off as shipped) and the readiness script; a function, so the browser's bundle leaves it out (byte for byte the spine's); here: `+export const programDistrictIds = () => Object.keys(DISTRICT_PROFILE_DATA).sort`"}
+
 ]
