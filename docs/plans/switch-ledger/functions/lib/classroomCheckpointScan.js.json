@@ -1,6 +1,8 @@
 [
-{"key":"32ec7b84edc5de1f","at":"+84,21","box":"d","what":"audit item 10 (decision 63, the lead's): failIfAnyRefused, the run failing at the end naming each assignment set aside; and the cap agreed with the audit (2026-12-15): the thrown message names the first 20 refused assignments, each with its reason, then \"and N more\" (byte-identical up to 20), while the log line names every id; classroomCheckpointScans.test.mjs"},
+{"key":"014b8003c4ce6ec9","at":"+98,3","box":"d","what":"the cap agreed with the audit (2026-12-15), re-cut against main's E at integration F: the thrown message names the first 20 refused assignments, each with its reason, then \"and N more\" (byte-identical up to 20); classroomCheckpointScans.test.mjs"},
+{"key":"0908e9c6e5bc7deb","at":"+84,3","box":"d","what":"the cap agreed with the audit (2026-12-15), re-cut against main's E (#788) at integration F: REFUSED_NAMED_IN_ERROR (20), how many refused assignments the thrown message names; classroomCheckpointScans.test.mjs"},
 {"key":"65716a18281ba706","at":"+84,12","box":"d","what":"audit item 10: failIfAnyRefused, the run failing at the end naming each assignment set aside"},
-{"key":"f9b6bb114db0ab09","at":"+106,2","box":"d","what":"audit item 10: failIfAnyRefused exported, and REFUSED_NAMED_IN_ERROR (20) beside it for the test; classroomCheckpointScans.test.mjs"},
+{"key":"66eca846522b2bd4","at":"+89,5","box":"d","what":"the cap agreed with the audit (2026-12-15), re-cut against main's E at integration F: the comment says the log names every id and the thrown message the first 20, then \"and N more\""},
+{"key":"bd369f16a997966a","at":"+107","box":"d","what":"the cap agreed with the audit (2026-12-15), re-cut against main's E at integration F: REFUSED_NAMED_IN_ERROR exported beside failIfAnyRefused, for the test"},
 {"key":"fc1ffc5568831b5a","at":"+97","box":"d","what":"audit item 10: failIfAnyRefused, the run failing at the end naming each assignment set aside"}
 ]
