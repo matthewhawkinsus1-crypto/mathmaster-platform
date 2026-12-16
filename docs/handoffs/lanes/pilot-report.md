@@ -11,20 +11,20 @@ Branch `claude/lane-report-a-question-design`. Design: `docs/plans/2026-12-11-pi
 Above it, **not gated**:
 - `5005bd61f`: merge of spine `361ab6690` (two documents only). Re-run on it: ledger, four shards (5401, 5308, 5249, 5425, 0 failing), tools (2001). No emulator suite.
 - `d89b43a0f`: two-district rehearsal step 2b measures A2 (an existing staff record is not stamped from its absence at sign-in). The rehearsal on this head: 28 pass. Red against the code before A2.
-- `bd862504f`: from the audit of `5d8273552`: readiness line 6 judges unlabelled accounts when the walks are scoped (on or expected); an emulator readiness case for line 9's `BROWSER_CARRIES_DISTRICT` (written, not yet run); the switch module's comment and every importer outside `src/` pinned. Mutations checked, each red (the emulator case's mutation not yet run). Built files unchanged.
+- `bd862504f`: from the audit of `5d8273552`: readiness line 6 judges unlabelled accounts when the walks are scoped (on or expected); an emulator readiness case for line 9's `BROWSER_CARRIES_DISTRICT` (district-readiness emulator suite: 8 pass on this head; red when the gatherer hands in `true`); the switch module's comment and every importer outside `src/` pinned. Mutations checked, each red. Built files unchanged.
 - This status commit, and `slice-patches/A2.patch`.
 
 Rehearsals on `9c3976018`: break rehearsal 30/30. Two-district rehearsal: not run there (see above); 28/28 on `d89b43a0f`.
 
 **Slices for `main`** (patch route; the lead opens them):
-- **A2** (finding A2: a staff record is not stamped from a district decided by its own absence): `slice-patches/A2.patch`, cut on main `9865dcece` (K and L merged). Commit `dc27b9a7c`, tree `42929fc93afcddbbbdd12c13bb18d8a2125ae82d`, patch sha256 `1d9f913cc7413881a05a4bfddf961fb9cf5d1019c06d63a6817776002f0c045c`. 8 files. Checked so far: 109 unit tests; 29 emulator suites; the two-district rehearsal 27 pass (step 2b red with main's code). In flight: shards, rules, manifest and bytes against `9865dcece`. Needs the owner's yes to open.
+- **A2** (finding A2: a staff record is not stamped from a district decided by its own absence): `slice-patches/A2.patch`, cut on main `9865dcece` (K and L merged). Commit `dc27b9a7c`, tree `42929fc93afcddbbbdd12c13bb18d8a2125ae82d`, patch sha256 `1d9f913cc7413881a05a4bfddf961fb9cf5d1019c06d63a6817776002f0c045c`. 8 files. **Checked, all green, on `9865dcece`:** lint and both builds; ledger exit 0; text-pinned nothing beyond the baseline; manifest 267 functions, all identical; a fixed-stamp build identical to main, every file (signIn 136,821 / 430,811; studentHome 706,540 / 2,170,814; teacherHome 821,372 / 2,519,866); shards 5404, 5476, 5056, 5212 (0 failing; 2 skips, main's own); rules 345; every `*:emulator` suite in `package.json` and challenge-finish (30), the two-district rehearsal 27 (step 2b red with main's code). Needs the owner's yes to open.
 - **Q** (the pilot report: `createPilot`, `storePilotWeeks`, `getPilotReport`, and the deletion's `pilotMembers` step): local `ec47ef8d7` on main `9865dcece`, 63 files, not on a branch. Ledger exit 0; manifest: exactly these three added; 314 unit tests pass. Not yet run: shards, rules, emulator suites. Depends on nothing beyond `main`; waits for the owner (the yes to list 3, released alone; who gets the report; who sees the class-by-class version; the screen) and for after January.
 - **P1** rides with P-server (`8920ba322` on this lane; the audit's TAKE).
 - **jobWalksReadiness** (`5d8273552`): the audit's TAKE as switch code.
 
 **For the break rehearsal's editor** (not mine to edit): the audit asks for a measured stamp of the staff record at a step with `claimRequired` on. The two-district rehearsal never turns `claimRequired` on; the break rehearsal does (`switches({ ...G_SWITCHES, scopeJobWalks: true, claimRequired: true })`). With A2, a staff record there IS stamped (claimRequired on decides it).
 
-**In flight, in this order (one emulator job at a time):** A2's part A on main; the readiness emulator case and its mutation; Q's full check; a full gate on this lane's head (both rehearsals included); then this section is updated and pushed.
+**In flight, in this order (one emulator job at a time):** Q's full check (part A running); a full gate on this lane's head (both rehearsals included); then this section is updated and pushed.
 
 **After integration G lands on the spine:** re-merge, and re-run the two-district rehearsal; its file is also edited by the rehearsal lane (steps 5a2/3a, section 6): never resolved by taking one side.
 
