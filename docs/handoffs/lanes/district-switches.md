@@ -30,6 +30,16 @@ The full gate on that head was green, and it ran the two-district rehearsal:
 | CI-rehearsal | `9865dcece` | `9766efd9d` | `94bb1e087` | `c822e857…` | On `main` as #797 |
 | CI-reading | `c0801f902` | `7fcec5064` | `626b90a8e` | `bf279e8ce57986aeae7a0e78a011f252a6ab80ac5cf284b0eeebd47decc6d030` | For the audit, then the owner's yes. Gate green on `88f2b6c1a`; applies on `c0801f902` with its tests and mutations passing there |
 
+**A second, independent check of all of the above (a successor session, 22:20 UTC).** It was started without knowing the first session was still running. It built the merge, the commit and the slice on its own, in separate worktrees, before it saw them pushed. It pushed none of that: only this note. What it found:
+- **The same trees.** Its own cut of the slice on `c0801f902` gave tree `626b90a8e`, and `git am` of `CI-reading.patch` (sha256 as in the table) on `c0801f902` reproduces it. Its lane head had tree `8d83e10f0`: `21ca9ddfb`'s tree plus `slice-patches/K2.patch` and `K2-merge-resolution.patch`, which the spine's merge removes and it had kept. No other difference.
+- **The merge, read like code.** Since the merge base `9ce5083a7` the spine changed 42 files and the lane 5. Only `slice-patches/README.md` is in both (the spine leaves the folder out; the lane's copy is kept). The 39 files the spine changed outside `slice-patches/` are the spine's byte for byte, so nothing is doubled.
+- **The pending patch.** Every line its first commit adds is on the spine: the test file's part reverse-applies exactly, and the workflow has the step, its comment and the 45-minute cap (less one blank line before the step). The second commit applied as written.
+- **The lane's gate on that tree, green:** lint; both builds; first-load within baseline; ledger 0 (162 hunks); text-pinned OK; shards 5305 / 5230 / 5319 (+2 skipped) / 5516; tools 2001; every check of the "Tool tests, audits, builds and lint" job; functions 272 = 272 against the spine, every definition identical. Emulator suites, each exit 0: every one `full-platform-suite.yml` runs except the last, among them rules 406, break rehearsal 31, **two-district rehearsal 28 of 28**, district jobs 15, record district 13, callable boundaries 73. **Not run:** `test:callable-isolation:emulator` (the run reached its time limit) and the dependency advisories check.
+- **The slice's gate on `c0801f902` itself** (the first gate was on `88f2b6c1a`): lint 0; builds 0; first-load within baseline; ledger 0; functions 268 = 268, every definition identical; shards 5283 / 5304 (+2 skipped) / 5457 / 5111, 0 fail; tools 2001; rules 348/348; text-pinned OK. The other emulator suites were not run on it.
+- **Four mutations of `full-platform-suite.yml`, on `c0801f902`:** the rehearsal's step replaced by a comment naming its script; the step with `if: false`; its job with `if: false`; the step removed. `main`'s own test passes the first three. With the slice all four fail.
+- **For the lead, before CI-reading is opened:** the commit message inside `CI-reading.patch` ends with a session link line. Leave it out of the pull request's commit, or let the squash drop it.
+- `main` is `c0801f902` and the spine `cfb71b6c1` (documents only since `fba6151e0`); neither is merged here. Nothing is owed by this lane.
+
 ## Done
 
 | Item | What | Where |

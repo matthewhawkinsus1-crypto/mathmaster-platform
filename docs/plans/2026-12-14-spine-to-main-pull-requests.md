@@ -50,7 +50,7 @@
 - **The class-joined rules slice**, at `6a5f28b01`.
 - **S6**.
 - **D1**.
-- **CI-rehearsal**: CI runs the two-district rehearsal, and the coverage test reads every integration file that is a test (the switches lane, on `9865dcece`; the audit said TAKE).
+- **CI-reading** (the switches lane, on `c0801f902`): the follow-up to CI-rehearsal, which is merged as #797 (`88f2b6c1a`). The coverage test counts only what a workflow step can run. Tests only; the audit has not read it yet.
 - **M**: re-cut from the spine's version, with the January order page whole.
 - **KG24**: the typed-answer grading finding, in the break-rehearsal findings.
 - **Q**: the pilot report, alone.
