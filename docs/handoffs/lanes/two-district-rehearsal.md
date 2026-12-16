@@ -11,7 +11,10 @@
   - All 32 emulator suites in `package.json`, every one green: break rehearsal 31/31, two-district rehearsal 28/28, student-purge 29, student-deletion 50, record-district 13, district-jobs 15, callable-boundaries 73, live-challenge-launch 10.
   - Shards 5304 / 5230 / 5319 / 5516, 0 failed.
   - Exact gzip bytes vs main: signIn 136824 (+7), studentHome 706552 (+42), teacherHome 821383 (+47); first-load budget within baseline.
-- **Candidate final head, check running: `00249cc83`** (tree `78a67199fadb772a3233ca6b62abf8f02a36fc81`). It is `69e2eb765` with main `88f2b6c1a` (#797, the CI-rehearsal slice) merged. Its one conflict, `.github/workflows/full-platform-suite.yml`, kept both steps, the spine's break rehearsal and main's two-district rehearsal, each once, with the job's 45-minute cap. It changes only #797's two files against `69e2eb765`. The check on it, in a separate worktree: lint, ledger, text-pinned, the coverage and switch-ledger tests, the break rehearsal, the two-district rehearsal, and live-challenge-launch alone. This line will say when it is green.
+- **FINAL HEAD: `00249cc83`** (tree `78a67199fadb772a3233ca6b62abf8f02a36fc81`), checked green. It is `69e2eb765` (gated above) with main `88f2b6c1a` (#797, the CI-rehearsal slice) merged.
+  - The merge's one conflict was `.github/workflows/full-platform-suite.yml`: both steps kept, the spine's break rehearsal and main's two-district rehearsal, each once, with the job's 45-minute cap. Against `69e2eb765` it changes only #797's two files.
+  - The check on it, in a separate worktree: lint 0, ledger clean, text-pinned nothing beyond the baseline, `tests/platform/integrationSuiteCoverage.test.mjs` with `switchLedger.test.mjs` 18/18, `test:break-rehearsal:emulator` 31/31, `test:two-district-rehearsal:emulator` 28/28, `test:live-challenge-launch:emulator` alone 10/10.
+  - Everything else is as gated on `69e2eb765`.
 - **Owed:**
   1. When the report lane's `bd862504f` reaches the spine: in that merge, G 29's expected list becomes `['5 switch scopeJobWalks (this checkout)', '6 accounts: staff']` (readiness line 6 judges unlabelled staff NOT READY when scopeJobWalks is on or expected). Not before.
   2. A measured stamp of a staff record at a step where `claimRequired` is on (with A2 the record is stamped there, not at sign-in while it is off).
