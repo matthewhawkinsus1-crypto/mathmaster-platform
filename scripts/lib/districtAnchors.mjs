@@ -24,6 +24,9 @@ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 
 export const ANCHOR_KIND = Object.freeze({ CLASS: 'class', STAFF: 'staff', STUDENT: 'student', ACCOUNT: 'account', ASSIGNMENT: 'assignment' });
 
+/** The note on a record of a student in no class whose only other anchor is an assignment with no teacher and no district. */
+export const UNPLACED_CLASS_ONLY = 'unplacedClassOnly';
+
 /** Why a record has no district from its anchors. */
 export const MISSING = Object.freeze({
   NO_FIELD: 'noField',         // no anchor field the record must carry, or none at all
@@ -164,7 +167,11 @@ export const anchorResolver = ({ readDocument, auth = null }) => {
     return ofClasses(classIdsOfStudent(row));
   });
   // An assignment's district as the assignments row gives it (its classes and every teacher it names): a
-  // record anchored on an assignment follows it, classOnly included.
+  // record anchored on an assignment follows it, classOnly included. Its own stored district is read as well (the
+  // audit's refinement of the lead's decision, 2026-12-16): a browser may write only its own district on it, and
+  // enforcement freezes it, so it is a rules-held value. (a) It names another district than the anchors give:
+  // disagree. (b) It names the same: the answer is backed by it (`backed`), so a classOnly answer is not the weak
+  // case. An assignment carrying none answers as before, not backed.
   const ofAssignment = (assignmentId) => once(`assignment:${assignmentId}`, async () => {
     reads.assignment += 1;
     const assignment = await readDocument(`assignments/${assignmentId}`);
@@ -173,7 +180,9 @@ export const anchorResolver = ({ readDocument, auth = null }) => {
     const answer = await resolveRecord({ collection: 'assignments', id: assignmentId, data: assignment, resolver: api });
     if (answer.missing) return { missing: answer.missing };
     if (answer.disagree) return { disagree: answer.disagree };
-    return { district: answer.district, classOnly: answer.classOnly };
+    const own = districtOf(assignment);
+    if (own && own !== answer.district) return { disagree: [own, answer.district].sort() };
+    return { district: answer.district, classOnly: answer.classOnly, backed: own === answer.district };
   });
   // Accounts: an email per uid, asked of Auth 100 at a time. prefetchAccounts asks for a page's at once.
   const emails = new Map();
@@ -218,8 +227,12 @@ export const accountsNamed = (collection, docs) => {
 /**
  * One record's district from its anchors. Answers one of:
  *   { district, ownerOnly, classOnly,             every anchor present gives `district`; classOnly when all it
- *     studentUnplaced }                           rests on is an assignment's assignedClassIds (no teacher named);
- *                                                 studentUnplaced when its student is in no class and the others decided
+ *     classOnlyBacked, studentUnplaced }          rests on is an assignment's assignedClassIds (no teacher named);
+ *                                                 classOnlyBacked when every such assignment carries that district
+ *                                                 itself; studentUnplaced when its student is in no class and the
+ *                                                 others decided
+ *   { missing, field, note? }                     note UNPLACED_CLASS_ONLY: a student in no class, and an assignment
+ *                                                 with no teacher and no district of its own
  *   { missing, field }                            an anchor it must have is absent, or gives no district
  *   { disagree: [districts, sorted], fields }     its anchors give different districts
  */
@@ -276,12 +289,24 @@ export const resolveRecord = async ({ collection, id, data, resolver }) => {
     if (answer.missing) return { missing: answer.missing, field: anchor.field };
     found.push({ field: anchor.field, answer, notAlone: anchor.notAlone === true });
   }
-  // A student in no class: the other anchors decide, unless none is left that may decide alone.
-  if (studentUnplaced && !found.some((entry) => !entry.notAlone)) return { missing: MISSING.NO_CLASSES, field: studentUnplaced };
+  // A student in no class: the other anchors decide, unless none is left that may decide alone. A class id the
+  // student's browser wrote never may; nor may an assignment answering from its classes alone (classOnly) that
+  // carries no district of its own (the lead and the audit, 2026-12-16): the record is listed, with that note.
+  if (studentUnplaced) {
+    const decidesAlone = (entry) => !entry.notAlone && !(entry.answer.classOnly && entry.answer.backed !== true);
+    if (!found.some(decidesAlone)) {
+      const weak = found.find((entry) => entry.answer.classOnly && entry.answer.backed !== true);
+      return weak ? { missing: MISSING.NO_CLASSES, field: weak.field, note: UNPLACED_CLASS_ONLY } : { missing: MISSING.NO_CLASSES, field: studentUnplaced };
+    }
+  }
   if (!found.length) return { missing: MISSING.NO_FIELD, field: null };
   const together = combine(found.map((entry) => entry.answer));
   if (together.disagree) {
     return { disagree: together.disagree, fields: Object.fromEntries(found.map((entry) => [entry.field, entry.answer.disagree ?? entry.answer.district])) };
   }
-  return { district: together.district, ownerOnly, classOnly: found.every((entry) => entry.answer.classOnly === true), studentUnplaced: studentUnplaced !== null };
+  const classOnly = found.every((entry) => entry.answer.classOnly === true);
+  return {
+    district: together.district, ownerOnly, classOnly, classOnlyBacked: classOnly && found.every((entry) => entry.answer.backed === true),
+    studentUnplaced: studentUnplaced !== null,
+  };
 };

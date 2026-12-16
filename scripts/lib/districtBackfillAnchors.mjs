@@ -23,6 +23,10 @@
 //   unexpectedDistrict   the anchors agree on a sound district the operator did not name, listed
 //   ownerOnly            (counted as well as stamped) a screenshot whose assignment does not exist yet,
 //                        stamped from its owner alone (the lead's decision, 2026-12-13)
+//   classOnlyStamped,    (counted as well as classOnly) a classOnly record whose assignment carries the same
+//   classOnlyUnstamped   district itself (a rules-held value), or carries none (the audit, 2026-12-16)
+//   unplacedClassOnly    (counted as well as missingAnchor, and noted on its line) a record of a student in no class
+//                        whose only other anchor is an assignment with no teacher named and no district of its own
 //   studentUnplaced      (counted as well as stamped) a record whose student is in no class (the roster row
 //                        exists but names none), decided by its row's other anchors (the real-shape sweep's D5;
 //                        scripts/lib/districtAnchors.mjs says which may decide alone)
@@ -49,7 +53,7 @@ import path from 'node:path';
 
 import { districtRecordProblems } from '../../functions/shared/districtRecord.mjs';
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
-import { ANCHOR_ROWS, MISSING, accountsNamed, anchorResolver, anchorRowProblem, resolveRecord } from './districtAnchors.mjs';
+import { ANCHOR_ROWS, MISSING, UNPLACED_CLASS_ONLY, accountsNamed, anchorResolver, anchorRowProblem, resolveRecord } from './districtAnchors.mjs';
 import {
   BACKFILL_JOURNAL_FILE, BACKFILL_REPORT_FILE, BACKFILL_REPORT_KIND, BACKFILL_REPORT_TEXT_FILE, BACKFILL_STAMPED_LIST_FILE, DISTRICT_RECORDS_COLLECTION,
   DistrictBackfillRefused, collectionProblem, committedDespiteError, pacingFor, writeTimeText,
@@ -60,7 +64,7 @@ export const ANCHORS_DRY_RUN_FILE = 'anchors-dry-run.json';
 export const ANCHORS_DRY_RUN_KIND = 'mathmaster-district-backfill-anchors-dry-run';
 /** The counters of both the dry run and the written run (the dry run's `stamped` is what it would stamp). */
 export const ANCHOR_COUNTERS = Object.freeze([
-  'seen', 'stamped', 'alreadyStamped', 'ownerOnly', 'classOnly', 'studentUnplaced', 'recordDisagrees', 'missingAnchor', 'anchorsDisagree', 'unknownDistrict', 'unexpectedDistrict',
+  'seen', 'stamped', 'alreadyStamped', 'ownerOnly', 'classOnly', 'classOnlyStamped', 'classOnlyUnstamped', 'studentUnplaced', 'unplacedClassOnly', 'recordDisagrees', 'missingAnchor', 'anchorsDisagree', 'unknownDistrict', 'unexpectedDistrict',
   'changedAndReread', 'gone', 'couldNotBeStamped',
 ]);
 /** The outcomes that leave a record for a person, listed with their paths. */
@@ -113,11 +117,11 @@ const judge = async ({ collection, doc, resolver, sound, expected }) => {
     if (answer.district && answer.district !== carried) return { outcome: 'recordDisagrees', entry: { path: doc.ref.path, carries: carried, anchorsGive: answer.district } };
     return { outcome: 'alreadyStamped', district: String(carried), ownerOnly: answer.ownerOnly === true, classOnly: answer.classOnly === true, studentUnplaced: answer.studentUnplaced === true };
   }
-  if (answer.missing) return { outcome: 'missingAnchor', reason: answer.missing, entry: { path: doc.ref.path, reason: answer.missing, field: answer.field } };
+  if (answer.missing) return { outcome: 'missingAnchor', reason: answer.missing, note: answer.note, entry: { path: doc.ref.path, reason: answer.missing, field: answer.field, ...(answer.note ? { note: answer.note } : {}) } };
   if (answer.disagree) return { outcome: 'anchorsDisagree', entry: { path: doc.ref.path, districts: answer.disagree, fields: answer.fields } };
   if (!sound.has(answer.district)) return { outcome: 'unknownDistrict', entry: { path: doc.ref.path, district: answer.district } };
   if (expected && !expected.includes(answer.district)) return { outcome: 'unexpectedDistrict', entry: { path: doc.ref.path, district: answer.district } };
-  return { outcome: 'stamp', district: answer.district, ownerOnly: answer.ownerOnly, classOnly: answer.classOnly === true, studentUnplaced: answer.studentUnplaced === true };
+  return { outcome: 'stamp', district: answer.district, ownerOnly: answer.ownerOnly, classOnly: answer.classOnly === true, classOnlyBacked: answer.classOnlyBacked === true, studentUnplaced: answer.studentUnplaced === true };
 };
 
 const count = (tally, verdict) => {
@@ -125,6 +129,7 @@ const count = (tally, verdict) => {
   tally.counters[verdict.outcome] += 1;
   if (verdict.outcome === 'alreadyStamped') perDistrict(tally, verdict.district, 'alreadyStamped');
   if (verdict.outcome === 'missingAnchor') tally.missingByReason[verdict.reason] += 1;
+  if (verdict.outcome === 'missingAnchor' && verdict.note === UNPLACED_CLASS_ONLY) tally.counters.unplacedClassOnly += 1;
   if (verdict.entry) tally.listed[verdict.outcome].push(verdict.entry);
 };
 const counted = (tally, verdict, documentPath) => {
@@ -140,6 +145,7 @@ const counted = (tally, verdict, documentPath) => {
   }
   if (verdict.classOnly) {
     tally.counters.classOnly += 1;
+    tally.counters[verdict.classOnlyBacked ? 'classOnlyStamped' : 'classOnlyUnstamped'] += 1;
     perDistrict(tally, verdict.district, 'classOnly');
     tally.classOnly.push({ path: documentPath, district: verdict.district });
   }
@@ -222,13 +228,13 @@ export const fallbackWords = (report) => {
 export const anchorsSummaryLines = (report) => [
   ...Object.entries(report.byDistrict).sort().map(([district, numbers]) => `  ${district}: ${report.dryRun ? 'would stamp' : 'stamped'} ${numbers.stamped}${numbers.ownerOnly ? ` (${numbers.ownerOnly} from the owner alone)` : ''}${numbers.classOnly ? ` (${numbers.classOnly} from assignedClassIds alone, no teacher named)` : ''}${numbers.studentUnplaced ? ` (${numbers.studentUnplaced} with their student in no class, from the record's other anchors)` : ''}, already stamped ${numbers.alreadyStamped}`),
   ...(report.classOnly?.length ? [
-    `  classOnly: ${report.classOnly.length}, ${report.dryRun ? 'would be ' : ''}stamped from assignedClassIds alone (a field a teacher's browser can write; no teacher named on the assignment)`,
+    `  classOnly: ${report.classOnly.length}, ${report.dryRun ? 'would be ' : ''}stamped from assignedClassIds alone (a field a teacher's browser can write; no teacher named on the assignment): ${report.counters?.classOnlyStamped ?? 0} from an assignment carrying that district itself, ${report.counters?.classOnlyUnstamped ?? 0} from one carrying none`,
     ...report.classOnly.slice(0, ON_SCREEN).map((entry) => `    ${entry.path}: ${entry.district}`),
     ...(report.classOnly.length > ON_SCREEN ? [`    ... and ${report.classOnly.length - ON_SCREEN} more, every one in the file`] : []),
   ] : []),
   ...LISTED_OUTCOMES.filter((name) => report.counters[name] > 0).flatMap((name) => [
-    `  ${name}: ${report.counters[name]}${name === 'missingAnchor' ? ` (${Object.entries(report.missingByReason).filter(([, number]) => number).map(([reason, number]) => `${reason} ${number}`).join(', ')})` : ''}`,
-    ...report.listed[name].slice(0, ON_SCREEN).map((entry) => `    ${entry.path}${entry.reason ? `: ${entry.reason}${entry.field ? ` (${entry.field})` : ''}` : ''}${entry.districts ? `: ${entry.districts.join(' and ')}` : ''}${entry.district ? `: ${entry.district}` : ''}${entry.carries ? `: carries ${entry.carries}, its anchors give ${entry.anchorsGive}` : ''}`),
+    `  ${name}: ${report.counters[name]}${name === 'missingAnchor' ? ` (${Object.entries(report.missingByReason).filter(([, number]) => number).map(([reason, number]) => `${reason} ${number}`).join(', ')}${report.counters.unplacedClassOnly ? `; ${report.counters.unplacedClassOnly} of them a student in no class on an assignment with no teacher and no district` : ''})` : ''}`,
+    ...report.listed[name].slice(0, ON_SCREEN).map((entry) => `    ${entry.path}${entry.reason ? `: ${entry.reason}${entry.field ? ` (${entry.field})` : ''}${entry.note ? ` [${entry.note}]` : ''}` : ''}${entry.districts ? `: ${entry.districts.join(' and ')}` : ''}${entry.district ? `: ${entry.district}` : ''}${entry.carries ? `: carries ${entry.carries}, its anchors give ${entry.anchorsGive}` : ''}`),
     ...(report.listed[name].length > ON_SCREEN ? [`    ... and ${report.listed[name].length - ON_SCREEN} more, every one in the file`] : []),
   ]),
   `  anchor reads: ${Object.entries(report.anchorReads).map(([kind, number]) => `${kind} ${number}`).join(', ')}`,
