@@ -22,6 +22,7 @@ import {
   serverRecordCellText, serverRecordCodes, serverRecordExportCells, serverRecordFor, serverRecordsByStudentId,
 } from './platform/mastery/serverMasteryRecord.js';
 import { fetchTeacherServerMastery } from './platform/mastery/teacherServerMasteryReads.js';
+import { teksDashboardAssignments } from './platform/mastery/teksDashboardAssignments.js';
 import CognitiveDemandView from './components/teacher/CognitiveDemandView.jsx';
 import CcmrDashboard from './components/teacher/CcmrDashboard.jsx';
 
@@ -171,9 +172,11 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
       .sort(compareStudentsByName),
     [allStudents, classId],
   );
-  const profiles = useMemo(() => buildClassMasteryProfiles({ students, assignments }), [students, assignments]);
+  // This screen's own copy, with a v5 lesson's questions read from its sections (decision 69).
+  const masteryAssignments = useMemo(() => teksDashboardAssignments(assignments), [assignments]);
+  const profiles = useMemo(() => buildClassMasteryProfiles({ students, assignments: masteryAssignments }), [students, masteryAssignments]);
   const profileMap = useMemo(() => Object.fromEntries(profiles.map((profile) => [profile.studentId, profile])), [profiles]);
-  const itemAnalytics = useMemo(() => buildItemAnalytics({ students, assignments }), [students, assignments]);
+  const itemAnalytics = useMemo(() => buildItemAnalytics({ students, assignments: masteryAssignments }), [students, masteryAssignments]);
   const courseItemAnalytics = useMemo(
     () => itemAnalytics.filter((row) => row.courseIds?.includes(selectedCourseId)),
     [itemAnalytics, selectedCourseId],
@@ -306,7 +309,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
 
   const exportFull = () => {
     const payload = {
-      ...buildStandardsExportPayload({ students, assignments }),
+      ...buildStandardsExportPayload({ students, assignments: masteryAssignments }),
       // Its own section, never merged into the assignment evidence above (F4).
       mathMasterRecord: {
         label: SERVER_RECORD_LABEL,
