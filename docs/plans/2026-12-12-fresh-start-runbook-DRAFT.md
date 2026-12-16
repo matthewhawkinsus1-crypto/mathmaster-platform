@@ -1,5 +1,7 @@
 # The fresh start over the break: DRAFT runbook
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 **Date:** 2026-12-12
 **Status:** DRAFT, by the connectors lane, for the lead to read and correct before any of it is put to the owner. Not approved by anyone. Nothing here has been run against a real project yet. Every command below has run only against the emulators, in the lane's suites and the two-district rehearsal.
 **For:** the lead, and the owner's fresh start (Dec 19 to Jan 4): a managed export, a restore test into a scratch project, a rehearsed purge of this semester's student records, the purge on the owner's explicit yes, then stamping and a small backfill of teacher content only.
