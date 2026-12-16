@@ -55,7 +55,7 @@ import {
   BACKFILL_REPORT_TEXT_FILE, COUNTERS, DistrictBackfillRefused, backfillCollection, backfillPlan, collectionProblem, countCollection, stampingForRun,
 } from './lib/districtBackfill.mjs';
 import { countAllCollections } from './lib/districtCompleteness.mjs';
-import { anchorsDryRun, anchorsSummaryLines, backfillFromAnchors, parseExpectedDistricts } from './lib/districtBackfillAnchors.mjs';
+import { anchorsDryRun, anchorsSummaryLines, backfillFromAnchors, fallbackWords, parseExpectedDistricts } from './lib/districtBackfillAnchors.mjs';
 
 const args = readArguments(process.argv.slice(2), {
   flags: ['--count', '--count-all', '--execute', '--i-understand-this-writes', '--browser-carries-district', '--resume', '--district-from-anchors'],
@@ -150,7 +150,7 @@ try {
       const found = await anchorsDryRun({ db, auth, collection, project, outDir: args.values['--out'], expectDistricts, documentId });
       console.log(`READ ONLY (the dry run): ${collection}, each record's district from its anchors. ${found.counters.seen} records; districts with a sound, active record: ${found.soundActiveDistricts.join(', ') || 'none'}.`);
       anchorsSummaryLines(found).forEach((line) => console.log(line));
-      console.log(`${found.outcome === 'complete' ? 'Nothing would be left.' : 'NOT COMPLETE: the records listed would be left.'} Every record: ${path.join(args.values['--out'], 'anchors-dry-run.json')}`);
+      console.log(`${found.outcome === 'complete' ? `Nothing would be left. ${fallbackWords(found)}` : 'NOT COMPLETE: the records listed would be left.'} Every record: ${path.join(args.values['--out'], 'anchors-dry-run.json')}`);
       process.exit(found.outcome === 'complete' ? 0 : 1);
     }
     const report = await backfillFromAnchors({
@@ -160,7 +160,7 @@ try {
       browserCarriesDistrict: args.flags.has('--browser-carries-district'), resume: args.flags.has('--resume'),
       batchSize, pauseMs, documentId, tool: toolVersion('scripts/backfill-district.mjs'),
     });
-    console.log(`${report.outcome.toUpperCase()}: ${collection}, from anchors. ${Object.entries(report.counters).map(([name, number]) => `${name} ${number}`).join(', ')}.`);
+    console.log(`${report.outcome.toUpperCase()}: ${collection}, from anchors. ${Object.entries(report.counters).map(([name, number]) => `${name} ${number}`).join(', ')}.${report.outcome === 'complete' ? ` ${fallbackWords(report)}` : ''}`);
     anchorsSummaryLines(report).forEach((line) => console.log(line));
     console.log(`Report: ${path.join(args.values['--out'], BACKFILL_REPORT_TEXT_FILE)} (and .json)`);
     process.exit(report.outcome === 'complete' ? 0 : 1);
