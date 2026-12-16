@@ -102,7 +102,11 @@ jobs:
     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',firestore-certifications,') }}
     name: Firestore rules and emulator certifications
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # 45 (was 30): main's run of 2026-12-16 at 12:27 (c16f8f2d8) took 28.4 of
+    # its 30 minutes (12:27:03 to 12:55:28), before the two-district rehearsal
+    # joined it (about a minute more): the cap is nearly reached on main
+    # already. The district branch's version of the job holds more suites.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup
@@ -267,6 +271,15 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 15
         run: npm run test:break-rehearsal:emulator
+      # Two districts side by side on the emulators, through the real tools and
+      # functions: records, sign-ins, the jobs, the backfill, a district ended,
+      # exported and purged (tests/integration/twoDistrictRehearsal). Its file is
+      # a .rehearsal.mjs, so no workflow ran it until 2026-12-16;
+      # tests/platform/integrationSuiteCoverage.test.mjs now reads such files too.
+      - name: Rehearse two districts against Firestore, Auth and Storage
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:two-district-rehearsal:emulator
 
       # The fourteen scheduled jobs with two districts, measured: once per
       # active district, what each pass reads and writes of the other
