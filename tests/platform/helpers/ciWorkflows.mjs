@@ -39,6 +39,30 @@ export const stepsOf = (job) => (job.split(/^ {4}steps:\n/m)[1] || '')
   .split(/^(?= {6}- )/m)
   .filter((step) => /^ {6}- /.test(step));
 
+/** An `if:` that can never be true: `false`, or `${{ false }}`. */
+const NEVER = /^\s*(?:false|\$\{\{\s*false\s*\}\})\s*$/;
+
+/**
+ * The commands a workflow's steps can run: each step's `run:` (one line, or a
+ * `|`/`>` block), without its shell comment lines. A step, or a whole job,
+ * whose `if:` is `false` runs nothing. A YAML comment is no command: the text
+ * of a workflow is not what it runs (the audit, 2026-12-16).
+ */
+export const runCommandsOf = (text) => Object.values(jobsOf(text))
+  .filter((job) => !NEVER.test((job.match(/^ {4}if: (.+)$/m) || [])[1] ?? 'true'))
+  .flatMap((job) => stepsOf(job))
+  .filter((step) => !NEVER.test((step.match(/^ {6}(?:- )? {0,2}if: (.+)$/m) || [])[1] ?? 'true'))
+  .flatMap((step) => {
+    const lines = step.split('\n');
+    const at = lines.findIndex((line) => /^ {6}(?:- )? {0,2}run: /.test(line));
+    if (at === -1) return [];
+    const head = lines[at].replace(/^ {6}(?:- )? {0,2}run: /, '');
+    const body = /^[|>][-+]?\s*$/.test(head)
+      ? lines.slice(at + 1).filter((line, index, all) => all.slice(0, index + 1).every((each) => each.trim() === '' || /^ {10}/.test(each)))
+      : [head];
+    return body.map((line) => line.trim()).filter((line) => line && !line.startsWith('#'));
+  });
+
 /** ci.yml's jobs that call a workflow: { job: { workflow, condition, needs } }. */
 export const calledWorkflows = () => Object.fromEntries(Object.entries(jobsOf(readWorkflow('ci.yml')))
   .map(([job, text]) => [job, {
