@@ -50,7 +50,7 @@
 - **The class-joined rules slice**, at `6a5f28b01`.
 - **S6**.
 - **D1**.
-- **R** (as the lead names it; not the demo school, R in the tables below): CI runs the two-district rehearsal, and the coverage test reads every integration file that is a test (the switches lane; re-cut on `9865dcece`).
+- **CI-rehearsal**: CI runs the two-district rehearsal, and the coverage test reads every integration file that is a test (the switches lane, on `9865dcece`; the audit said TAKE).
 - **M**: re-cut from the spine's version, with the January order page whole.
 - **KG24**: the typed-answer grading finding, in the break-rehearsal findings.
 - **Q**: the pilot report, alone.

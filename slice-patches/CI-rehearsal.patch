@@ -1,4 +1,4 @@
-From 92a6f48e15f97c59cd57a1a8b8818d271faddd05 Mon Sep 17 00:00:00 2001
+From 9766efd9d7222a2987313b4d08cdaf7eb93f9038 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 16 Dec 2026 11:56:33 +0000
 Subject: [PATCH] CI runs the two-district rehearsal; the coverage test reads
@@ -9,8 +9,9 @@ test:two-district-rehearsal:emulator was run by no workflow: its file is a
 exists to catch exactly this, read only .test.mjs files. A step in
 full-platform-suite.yml's firestore-certifications job now runs it after the
 student purge (its own 10-minute limit; about a minute here), and the job's
-cap goes from 30 to 45 minutes (22.5 of 30 on main's run of 2026-12-16, before
-this step; the district branch's job holds more suites).
+cap goes from 30 to 45 minutes (main's run of 2026-12-16 at 12:27, c16f8f2d8,
+took 28.4 of its 30 minutes before this step: the cap is nearly reached on main
+already; the district branch's job holds more suites).
 
 The coverage test now counts any .mjs under tests/integration that imports
 node:test, and any .mjs an npm script names. Mutation-checked: the step
@@ -27,27 +28,28 @@ profile:live-challenge-standings is a profiler, not a test.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNNDXbynyYrWmfL9Qr
 ---
- .github/workflows/full-platform-suite.yml        | 15 ++++++++++++++-
+ .github/workflows/full-platform-suite.yml        | 16 +++++++++++++++-
  tests/platform/integrationSuiteCoverage.test.mjs | 13 ++++++++-----
- 2 files changed, 22 insertions(+), 6 deletions(-)
+ 2 files changed, 23 insertions(+), 6 deletions(-)
 
 diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
-index 2519a4b8a..22a321a4f 100644
+index 2519a4b8a..32e1cda47 100644
 --- a/.github/workflows/full-platform-suite.yml
 +++ b/.github/workflows/full-platform-suite.yml
-@@ -90,7 +90,10 @@ jobs:
+@@ -90,7 +90,11 @@ jobs:
      if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',firestore-certifications,') }}
      name: Firestore rules and emulator certifications
      runs-on: ubuntu-24.04
 -    timeout-minutes: 30
-+    # 45 (was 30): on main's run of 2026-12-16 this job took 22.5 minutes of
-+    # its 30, before the two-district rehearsal joined it (about a minute more),
-+    # and the district branch's version of the job holds more suites.
++    # 45 (was 30): main's run of 2026-12-16 at 12:27 (c16f8f2d8) took 28.4 of
++    # its 30 minutes (12:27:03 to 12:55:28), before the two-district rehearsal
++    # joined it (about a minute more): the cap is nearly reached on main
++    # already. The district branch's version of the job holds more suites.
 +    timeout-minutes: 45
      steps:
        - uses: actions/checkout@v6
        - uses: ./.github/actions/setup
-@@ -246,6 +249,16 @@ jobs:
+@@ -246,6 +250,16 @@ jobs:
          timeout-minutes: 10
          run: npm run test:student-purge:emulator
  

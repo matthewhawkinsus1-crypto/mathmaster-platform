@@ -16,7 +16,7 @@ Each patch is `git format-patch --binary` of one slice against `main` at `644199
 | W | `53943fb2b` | `346f9491810875127448ffc7c0b1d486aa345d31` | `72325b2b7226c82fdf150e19a3d16c8a0370f4a5` | `7e508d9b437f489c8da7a6364eadde4a143cb8df3d5c94af2c364010315e323d` | one commit, re-cut on `main` after #785 (earlier cuts: `24d6dd022` on `7309f4dc9`, `b6fb8655c` on `5e38fb903`): the ledger check prints the answer, and counts only a branch's own entries; also moves the records of #784 and #785 to `on-main/pr784.json` and `pr785.json`, with their hashes. No `functions/` or `src/` hunk, so no records and no notes file. Needs the audit's review and the owner's yes |
 | T | `7309f4dc9` | `e1e32e73ab0a671a7fc8e8cfac1b7d78e024081a` | `7392def01da365a1275774052072defaecade371` | `0e970d45ab5c18399d00e09f2bae39f4d986706cd693659db203b598a91c6a24` | one commit, the tree of the pushed `claude/pr-t-documents` at `f6a9af553` (the audit's TAKE, with its two fixes); documents only, 106 added and 14 updated; 32 carry the "not all on main" line. Needs the owner's yes |
 | K2 | `f4414c760` (#791's head) | `0c83f6fc0d426037c6a9a4cb06a616ac21dc4e1` | `36b0fd50bfe8ea6fa67892bc393267f3567de808` | `61c71591485d4f79160e2ec5bcf91d970e38cfcb5efbf7210916048cbcf2da65` | one commit (K2), then main `ae250b639` merged in by the steps in the K2 section: merge commit `c81076b9b`, tree `fd6aca232a4060acf07ef49e317130cc9af09e71` |
-| R (CI wiring) | `9865dcece` | `92a6f48e15f97c59cd57a1a8b8818d271faddd05` | `a924057973a9a952ec679babb632326e90ed3e20` | `d9a06fc3b34f026b1a132702ef704ca5c3ba56e1359c904885b8cb26b7b62887` | one commit, `R-ci-rehearsal.patch` (see the R section) |
+| CI-rehearsal | `9865dcece` | `9766efd9d7222a2987313b4d08cdaf7eb93f9038` | `94bb1e087a3e842a3beeed9b60f39badd09a352f` | `c822e857f8c0f3a2edf286aed58baef99a13b82b0cd287f80fc23e90a4a839e1` | one commit, `CI-rehearsal.patch` (see the CI-rehearsal section); the audit said TAKE |
 
 ## W: the ledger's answer is printed, not tracked
 
@@ -211,13 +211,13 @@ git commit                              # tree fd6aca232a4060acf07ef49e317130cc9
 - On the merged head, the full gate: lint 0; builds 0; first-load within baseline; shards 5558 / 5368 / 4934 (+2 skipped) / 5256, 0 fail; rules 345/345; readiness 7/7; record-district 10/10; every emulator suite exit 0; text-pinned OK; ledger 0; functions 267 = 267 against `ae250b639`, every definition identical.
 - `git am` on `f4414c760` reproduces `36b0fd50b`, and the steps reproduce `fd6aca232`.
 
-## R (the lead's name for it; not the plan's R, the demo school): CI runs the two-district rehearsal
+## CI-rehearsal: CI runs the two-district rehearsal
 
 `test:two-district-rehearsal:emulator` was run by no workflow. Its file is `tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs`, and `tests/platform/integrationSuiteCoverage.test.mjs`, which exists to catch exactly this, read only `.test.mjs` files.
 
 **What changes.**
 - A step in `full-platform-suite.yml`'s `firestore-certifications` job, after the student purge, with a 10-minute limit.
-- That job's cap goes from 30 to 45 minutes. On main's run of 2026-12-16 it took 22.5 of its 30 minutes.
+- That job's cap goes from 30 to 45 minutes. Main's run of 2026-12-16 at 12:27 (`c16f8f2d8`) took 28.4 of its 30 minutes before this step, so the cap is nearly reached on main already.
 - The coverage test counts every `.mjs` under `tests/integration` that imports `node:test`.
 - CI only: no code that runs in the product.
 
@@ -234,6 +234,6 @@ git commit                              # tree fd6aca232a4060acf07ef49e317130cc9
 - functions 267 = 267 and 4 = 4 against `9865dcece`, every definition identical.
 - text-pinned OK; ledger 0.
 - Mutation: with the step removed, the coverage test fails, naming the rehearsal.
-- `git am` on `9865dcece` reproduces `a924057…`.
+- `git am` on `9865dcece` reproduces `94bb1e087…`. The re-cut (only the cap's comment) was checked by lint and the CI tests.
 
 It needs the owner's yes.
