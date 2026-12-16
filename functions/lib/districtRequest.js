@@ -590,6 +590,14 @@ function withRecordDistrict(name, handler) {
           logger.error(`${name}: nothing the browser cannot write gives this record's district (${anchor ?? none}); the trigger did not run.`, { name, district: found ?? null, anchor, path: where });
           return undefined;
         }
+        // What an anchor carries is checked as the record's own value is (K2, the audit): a class or staff record
+        // naming no known active district (a console edit, a script) is never acted on as that id.
+        try {
+          loaded.districtProfileOf(anchored);
+        } catch {
+          logger.error(`${name}: what the browser cannot write (${anchor}) names "${anchored}", which is not a known active district; the trigger did not run.`, { name, district: found ?? null, anchor, anchorDistrict: anchored, path: where });
+          return undefined;
+        }
         if (found !== undefined && found !== anchored) {
           logger.error(`${name}: the record names "${found}", but what the browser cannot write (${anchor}) says "${anchored}"; the trigger did not run.`, { name, district: found, anchor, anchorDistrict: anchored, path: where });
           return undefined;

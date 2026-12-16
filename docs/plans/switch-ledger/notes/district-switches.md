@@ -222,6 +222,7 @@ Each was reproduced by the audit on K (`f4414c760`) and on the spine (`a3c0fa87f
   - **Before.** The server's anchor was the owner's staff record (`ownerEmail`, else `teacherEmail`). The browser's publish names no owner, so with `requestDistrictFromAccount` on, every published assignment's triggers were refused, stamped or not: `queueReleasedAssessmentGrades`, `expediteCheckpointsOnSectionClose`, `absorbSharedStudentControls` and `shadowAssignmentKeys`.
   - **Now.** It follows the backfill's own rule (decision F1), held in one module that both read: `functions/shared/assignmentAnchors.mjs`. The anchors are the assignment's classes (`classes/{id}` for each of `assignedClassIds`), plus every teacher it names. An email is read as its staff record, and a uid as its Auth account's email's staff record. Every anchor must give the same district. An assignment in no class is refused, whoever it names, as the backfill lists it `noClasses`. An unstamped assignment takes its classes' district, and `absorbSharedStudentControls` stamps it (with `stampNewWrites` on).
   - **Off.** Nothing is read.
+  - **What an anchor carries is checked too** (the audit's second note). It goes through `districtProfileOf`, as the record's own value already does. A class or staff record naming no known active district (a console edit, a script, an id in other letters) refuses the trigger, is logged, and nothing is stamped. This holds for grades as well as assignments.
   - **Held by** `tests/platform/districtRequest.test.mjs` and `tests/integration/recordDistrict`.
     - The unit fixture is built from the publish payload's shape, and a test pins that payload's premise: classes, no teacher.
     - The emulator suite runs the real four triggers on the seeded assignment with its owner taken off. Each runs as its classes' district, and the assignment is stamped with it. With its classes in two districts, each trigger is refused.
@@ -231,12 +232,13 @@ Each was reproduced by the audit on K (`f4414c760`) and on the spine (`a3c0fa87f
 - **Residuals.**
   - `assignedClassIds` is a field the browser can write. The rules must keep a teacher to their own district's classes (the F1 position), or a teacher who names no one elsewhere can point an assignment at another district's class.
   - `committedDespiteError` cannot tell its own write apart from another writer that added the same district and nothing else after the read.
-  - `requestDistrictFromAccount` (G 26) must not go on before K2 is deployed. This is now a line in `docs/plans/2026-12-14-january-switch-order.md`. Beside it is the F1 gap: no second district's classes or staff records are created before rules enforcement is on.
+  - `requestDistrictFromAccount` (G 26) must not go on before K2 is deployed. This is now a line in `docs/plans/2026-12-14-january-switch-order.md`. Beside it is the F1 gap, in the audit's wording: between G 26 and step 6, no record of a second district is written in any project with real data; step 6 comes before step 8; and a deployment that starts with two districts turns both on in the same step. Step 8 now reads the rules' flag as enforced (readiness line 7, `--expect enforced=true`) before the second district's record is written.
 - **Mutation-checked.**
   - The owner-only anchor is put back, the teachers are dropped, or an assignment in no class is accepted for a named teacher: each fails the server's tests. The owner-only anchor also fails the emulator case.
   - A disabled account is treated as active: this fails the Auth case. An account anchor with no email, or no account, is skipped instead of refused: this fails it too, at the no-email check when the disabled check is taken out.
   - The equality check is dropped: this fails the lost-answer test.
   - Either new branch of `judge` is dropped: this fails the probe test.
+  - The check of an anchor's district is dropped: this fails the server's test.
 
 ## Later
 

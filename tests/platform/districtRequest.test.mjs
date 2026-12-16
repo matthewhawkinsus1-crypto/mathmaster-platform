@@ -562,6 +562,21 @@ test('K2, switch on: a published assignment is decided by its classes (and every
       }
     }
     assert.deepEqual(stamped, [], 'nothing refused was stamped');
+    // An anchor naming no known active district (a console edit, a script): refused, logged, nothing stamped,
+    // whether the record carries that value too or nothing.
+    anchors['classes/c-unknown'] = { [DISTRICT_FIELD]: 'nowhere-district' };
+    anchors['classes/c-capitals'] = { [DISTRICT_FIELD]: 'DISTRICT-A' };
+    for (const [classId, district, data] of [['c-unknown', 'nowhere-district', {}], ['c-unknown', 'nowhere-district', { [DISTRICT_FIELD]: 'nowhere-district' }], ['c-capitals', 'DISTRICT-A', {}]]) {
+      for (const name of [STAMPING, ...OTHERS]) {
+        // eslint-disable-next-line no-await-in-loop
+        const unknown = await loggedErrors(async () => assert.equal(await runs(name)(event(publishedAssignment([classId], data))), undefined, `${name}: ${district}`));
+        const expected = data[DISTRICT_FIELD] !== undefined
+          ? `${name}: the record names "${district}", which is not a known active district; the trigger did not run.`
+          : `${name}: what the browser cannot write (classes/${classId}) names "${district}", which is not a known active district; the trigger did not run.`;
+        assert.deepEqual(unknown.map(([message]) => message), [expected]);
+      }
+    }
+    assert.deepEqual(stamped, [], 'nothing naming an unknown district was stamped');
     // A stamp other than its classes' is refused too.
     const logged = await loggedErrors(async () => assert.equal(await runs(STAMPING)(event(publishedAssignment(['c-a1'], { [DISTRICT_FIELD]: 'district-b' }))), undefined));
     assert.equal(logged.length, 1);
