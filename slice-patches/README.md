@@ -5,8 +5,27 @@
 | O | `7309f4dc9` (main) | `54fc6830eb65bd6b7b04967dd748d04acf4da6ee` | `1d4a93d78bc2e9f67fa3dce549dca1300b0fc5ce` | `a3cd7d5eaa54b281360e5698df708c97bf97714c8f84351b89bd8017948044ae` | O only: 1 commit |
 | O2 | `b6054d704` (#O's branch, `claude/pr-o-decision-69`) merged with main `3170010e9`, the ledger document taken from main whole; that merge's tree `71e33d099816d505d8156f3297c54c688b20fee9` | `84133294f98d15d7e49d502f50d8b12d29ade3ff` | `1c66a866d2f050b238d7952a4a81b4d4ad39c3c3` | `71d4f6e651f5a6ff73c344a9d5c2597ec28e5abf32281494283c378d60310bc2` | one commit: O's two prose lines back in the ledger document (below) |
 | TC | `7309f4dc9` (main) | `449a24d09d3c0429c74447fbee03ed1994d600ae` | `baab9213107f7ba7aea7b3b31777fec727074042` | `01f6c8288adfe73d967b281d4c315c7d6b5a9101be47f9874d07f49cbac04391` | one commit: the Test Cycle journey's driver (below) |
+| S6 | `ae250b639` (main, with #789 I) | `b691043366c974c1026f7dcead16c63d5662375e` | `9f228dcec7cf8d5a7eafee6789cb7c5acdb1da21` | `9ff899339af3ac1f749e66827a75462609a98402435ac1d9ad1b7a1e15b6f0eb` | one commit: section 6 of the two-district rehearsal (below) |
 
 Apply a patch with `git am` on a checkout of its base, then confirm that `git rev-parse HEAD^{tree}` equals the tree above. This folder is not for the spine; remove it once the slices are open. `B-prepared-not-approved/` is not a slice: see its own README.
+
+## S6.patch: section 6 of the two-district rehearsal (the student purge, on main with I)
+
+| | |
+|---|---|
+| Base: main | `ae250b639` |
+| Slice commit (local, never pushed) | `b691043366c974c1026f7dcead16c63d5662375e` |
+| Slice head's tree | `9f228dcec7cf8d5a7eafee6789cb7c5acdb1da21` |
+| `S6.patch` sha256 | `9ff899339af3ac1f749e66827a75462609a98402435ac1d9ad1b7a1e15b6f0eb` |
+
+```
+git checkout --detach ae250b639
+sha256sum slice-patches/S6.patch                    # must be 9ff89933…15b6f0eb
+git am slice-patches/S6.patch
+git rev-parse HEAD^{tree}                           # must be 9f228dcec7cf8d5a7eafee6789cb7c5acdb1da21
+```
+
+Checked: `git am` onto a fresh `ae250b639` gives tree `9f228dce…`. It changes only `tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs` (+42): section 6 runs the purge tool on A after every undo, planned (nothing deleted) then carried out with `--delete-kept-records`; no roster row is left; the teacher's class, directory entry and assignment (less the purged students' entries) are as they were, and the teacher still signs in. One made-up kept record of each kind (a contact log, a family message, a discipline incident) is seeded and must be gone after. On the slice head: `npm run test:two-district-rehearsal:emulator` 28/28 (twice), `npm run lint` 0, `npm run ledger:switches` OK. Mutations, each red: a purge that skips a student; a purge without `--delete-kept-records` (27/1, "the kept records went too"). The spine's copy of section 6 is the same text (spine-based `eea4a094f`).
 
 ## O.patch: TEKS & Mastery fills from today's lessons (decision 69)
 
