@@ -1,5 +1,7 @@
 # The break plan, rehearsed: the findings
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 **What this is.** Every step of [the fresh-start break plan](2026-12-12-fresh-start-break-plan.md) after the backup (C to G, then January) was run once, in order, in the emulators.
 - **The made-up fall:** one district: two teachers, three classes, seven students with work in every kind of student record, answer keys, settings and Classroom links.
 - **Each step:** through the real tool or function, dry run first, then the plan's own check, then its way back where the plan names one.

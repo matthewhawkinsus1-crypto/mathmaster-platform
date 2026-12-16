@@ -1,5 +1,7 @@
 # Labelling the old records with the district: the owner's page
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 Status: owner-facing summary of Runbook A in `docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md`. Where this page and Runbook A differ, Runbook A is right. This page adds nothing to what Runbook A says and the tests check.
 
 ## What this is, in one paragraph
