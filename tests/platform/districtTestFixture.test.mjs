@@ -116,7 +116,23 @@ test('the fixture\'s class and staff record are saveClass\'s and setTeacherAcces
   assert.deepEqual(fixtureRecord(`teacherDirectory/${FIXTURE_TEACHER}`), teacherRecord(FIXTURE_TEACHER, { at, by: FIXTURE_ADMINISTRATOR_UID }));
 });
 
-test('the fixture\'s assignment and its key record carry the field names of the teacher\'s publish and of the key shadow (realShapes publishedAssignment, assignmentKeysFor)', async (t) => {
+// What the publish takes from the day it runs, and so the one thing a fixed copy cannot equal: the due dates (from
+// today), the warm-up's and exit ticket's instruction date (today), and the time it was created.
+const PUBLISH_DAY_PATHS = ['dueAt', 'dueDate', 'lateDueAt', 'warmup.instructionDate', 'dol.instructionDate', 'createdAt'];
+/** A copy of `record` with each of `paths` (dotted) replaced by its kind alone: the field must be there, of that kind. */
+const withKindsAt = (record, paths) => {
+  const copy = structuredClone(record);
+  for (const dotted of paths) {
+    const keys = dotted.split('.');
+    const holder = keys.slice(0, -1).reduce((at, key) => at?.[key], copy);
+    assert.ok(holder && Object.hasOwn(holder, keys.at(-1)), `the record has ${dotted}`);
+    const value = holder[keys.at(-1)];
+    holder[keys.at(-1)] = `<${value instanceof Date ? 'date' : typeof value}>`;
+  }
+  return copy;
+};
+
+test('the fixture\'s assignment and its key record are the teacher\'s publish and the key shadow\'s record, value for value at every depth (realShapes publishedAssignment, assignmentKeysFor)', async (t) => {
   t.after(closeShapes);
   const published = await publishedAssignment({
     title: 'Slope from two points',
@@ -124,10 +140,19 @@ test('the fixture\'s assignment and its key record carry the field names of the 
     questions: [typedQuestion('Find the slope.', '2/3')],
     teacherEmail: FIXTURE_TEACHER,
   });
-  assert.deepEqual(shapeOf(fixtureRecord(`assignments/${FIXTURE_DISTRICT}-assignment-1`)), shapeOf(published), 'assignments/{id}: the publish\'s fields, no more and no fewer');
-  assert.deepEqual(shapeOf(fixtureRecord(`assignmentKeys/${FIXTURE_DISTRICT}-assignment-1`)), shapeOf(await assignmentKeysFor(published, FIXTURE_WHEN)), 'assignmentKeys/{id}: the key shadow\'s fields');
-  // The question the key names is the one the publish compiled.
-  const question = published.sections[0].questions[0];
-  assert.deepEqual(Object.keys(fixtureRecord(`assignmentKeys/${FIXTURE_DISTRICT}-assignment-1`).keysByQuestionId), [question.questionId]);
-  assert.deepEqual(published.assignedClassIds, [FIXTURE_CLASS]);
+  const assignment = fixtureRecord(`assignments/${FIXTURE_DISTRICT}-assignment-1`);
+  const keys = fixtureRecord(`assignmentKeys/${FIXTURE_DISTRICT}-assignment-1`);
+  assert.deepEqual(shapeOf(assignment), shapeOf(published), 'assignments/{id}: the publish\'s fields, no more and no fewer');
+  // Every field at every depth, and every value: the section and its policy, the question (its id, alignment and
+  // weight), the classes it is assigned to, the Classroom package's words. Only the publish's own day is left out,
+  // and those fields must still be there, of the same kind.
+  assert.deepEqual(withKindsAt(assignment, PUBLISH_DAY_PATHS), withKindsAt(published, PUBLISH_DAY_PATHS), 'assignments/{id}: the publish, value for value');
+  // The key record: the shadow's, built from that publish. Its content hash is of the whole assignment, the
+  // publish's day included, so the fixture's is made-up text; everything else is equal, the key's value included.
+  const shadowed = await assignmentKeysFor(published, FIXTURE_WHEN);
+  assert.deepEqual(shapeOf(keys), shapeOf(shadowed), 'assignmentKeys/{id}: the key shadow\'s fields');
+  assert.deepEqual(withKindsAt(keys, ['sourceContentHash']), withKindsAt(shadowed, ['sourceContentHash']), 'assignmentKeys/{id}: the key shadow\'s record, value for value');
+  // The question the key names is the one the publish compiled, and the class is the fixture's own.
+  assert.deepEqual(Object.keys(keys.keysByQuestionId), [published.sections[0].questions[0].questionId]);
+  assert.deepEqual(assignment.assignedClassIds, [FIXTURE_CLASS]);
 });
