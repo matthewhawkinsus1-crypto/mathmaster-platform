@@ -187,6 +187,9 @@ The second lead session stops here for lack of weekly usage; a successor continu
 ### Who does what while both are running (from 17:05 UTC on 2026-12-16)
 The successor is the lead from the moment the owner starts it: it takes integration G, answers the lanes and brings the owner his decisions. The earlier lead session keeps exactly one thing until its usage ends: merging #797 when its checks are green and adding that one note to the decisions page. It touches nothing else and takes no lane's work. If #797 is still open when the successor finds the earlier lead silent for an hour, the successor does it (check the pull request's state first). Both push to this branch by fast-forward only; a rejected push means the other moved it: fetch, merge, never force.
 
+### #797 is merged (17:14 UTC on 2026-12-16)
+`main` is `88f2b6c1a`; no pull request is open. The earlier lead session's one remaining job is done: from here it does nothing unless the owner asks. Integration G now also needs `main` `88f2b6c1a` (two files: the workflow and the coverage test), and the switches lane's on-main move and spine-side wiring follow it.
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
