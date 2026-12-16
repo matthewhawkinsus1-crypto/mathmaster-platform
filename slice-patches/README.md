@@ -17,6 +17,7 @@ Each patch is `git format-patch --binary` of one slice against `main` at `644199
 | T | `7309f4dc9` | `e1e32e73ab0a671a7fc8e8cfac1b7d78e024081a` | `7392def01da365a1275774052072defaecade371` | `0e970d45ab5c18399d00e09f2bae39f4d986706cd693659db203b598a91c6a24` | one commit, the tree of the pushed `claude/pr-t-documents` at `f6a9af553` (the audit's TAKE, with its two fixes); documents only, 106 added and 14 updated; 32 carry the "not all on main" line. Needs the owner's yes |
 | K2 | `f4414c760` (#791's head) | `0c83f6fc0d426037c6a9a4cb06a616ac21dc4e1` | `36b0fd50bfe8ea6fa67892bc393267f3567de808` | `61c71591485d4f79160e2ec5bcf91d970e38cfcb5efbf7210916048cbcf2da65` | one commit (K2), then main `ae250b639` merged in by the steps in the K2 section: merge commit `c81076b9b`, tree `fd6aca232a4060acf07ef49e317130cc9af09e71` |
 | CI-rehearsal | `9865dcece` | `9766efd9d7222a2987313b4d08cdaf7eb93f9038` | `94bb1e087a3e842a3beeed9b60f39badd09a352f` | `c822e857f8c0f3a2edf286aed58baef99a13b82b0cd287f80fc23e90a4a839e1` | one commit, `CI-rehearsal.patch` (see the CI-rehearsal section); the audit said TAKE |
+| CI-reading | `c0801f902` | `7fcec50645d0fa681aba71c86e9ec27dbacfb335` | `626b90a8e09d8a1ef8aea7976e8febd0fa9d8135` | `bf279e8ce57986aeae7a0e78a011f252a6ab80ac5cf284b0eeebd47decc6d030` | one commit, `CI-reading.patch` (see the CI-reading section) |
 
 ## W: the ledger's answer is printed, not tracked
 
@@ -241,3 +242,23 @@ It needs the owner's yes.
 ## pending-spine-ci-rehearsal.patch: for the lane itself, not for main
 
 Two code commits on the lane's `9ce5083a7`, not gated yet: `ce15002dd` (the spine's version of CI-rehearsal) and `c4f4b3d76` (the coverage test reads only what a step can run). They waited for integration G. Spent: the first is on `main` as #797; the second is the lane's `21ca9ddfb`. `git am` on `9ce5083a7` gives tree `6ad66d540edddf91ec8bff740bf57c45880e6ff9`; sha256 `cc9418ed43a4b0d41a70c659a72babef5c17a03730d7af8c2a4b3bff07f8e41e`. See `docs/handoffs/lanes/district-switches.md`, "Where the lane stands".
+
+## CI-reading: the coverage test counts only what a workflow step can run
+
+`integrationSuiteCoverage.test.mjs` took a suite as run in CI when `npm run X` appeared anywhere in a workflow's text. So a YAML comment naming the suite passed, and so did a step with `if: false` (the audit showed both green).
+
+**What changes.** Two test files only:
+- `tests/platform/helpers/ciWorkflows.mjs` gains `runCommandsOf`. It returns each step's `run:` (one line or a block), without its shell comment lines, and skips a step or a job whose `if:` is `false`. It is built on the existing `jobsOf`/`stepsOf`, with no new YAML dependency.
+- The coverage test reads `runInCi` from `runCommandsOf`. A unit test covers each case.
+
+**On the real workflows.** It finds every suite the old reading found, apart from one name only a comment mentions (`audit:every-question.`): 52 of 53 on `main`.
+
+**Mutations, each failing:**
+- the two-district rehearsal's step replaced by a YAML comment naming it;
+- the same step with `if: false`.
+
+**Checks.**
+- Full slice gate on `88f2b6c1a` (commit `bfc1ca917`): lint 0; builds 0; first-load within baseline; rules 348/348; shards 5433 (+2 skipped) / 5314 / 5098 / 5302, 0 fail; functions 267 = 267 and 4 = 4, every definition identical; text-pinned OK; ledger 0.
+- On the current `main` `c0801f902` (#798 J and #799 A2 since; neither touches these files or the workflows): the commit applies cleanly; lint 0; `integrationSuiteCoverage`, `ciWorkflow` and `ciPlan` pass 48/48; both mutations fail; `git am` reproduces `626b90a8e…`.
+
+It needs the audit, then the owner's yes.

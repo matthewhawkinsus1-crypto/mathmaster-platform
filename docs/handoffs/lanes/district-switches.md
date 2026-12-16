@@ -23,7 +23,12 @@ The full gate on that head was green, and it ran the two-district rehearsal:
 - The on-main move of #791, #792 and #795 was done on the spine (`2eeba65f0`, `69e2eb765`).
 - `slice-patches/pending-spine-ci-rehearsal.patch` is spent.
 
-**Next:** the workflow-reading fix as its own slice for `main`, for the audit.
+**Slices for `main` from this lane** (`slice-patches/`, README rows):
+
+| Slice | Base | Commit | Tree | sha256 | State |
+|---|---|---|---|---|---|
+| CI-rehearsal | `9865dcece` | `9766efd9d` | `94bb1e087` | `c822e857…` | On `main` as #797 |
+| CI-reading | `c0801f902` | `7fcec5064` | `626b90a8e` | `bf279e8ce57986aeae7a0e78a011f252a6ab80ac5cf284b0eeebd47decc6d030` | For the audit, then the owner's yes. Gate green on `88f2b6c1a`; applies on `c0801f902` with its tests and mutations passing there |
 
 ## Done
 
