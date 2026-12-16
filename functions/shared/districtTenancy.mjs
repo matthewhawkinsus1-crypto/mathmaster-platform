@@ -42,7 +42,7 @@
 //
 // Pure and shared. It names no collection.
 
-import { resolveDistrictProfile } from './districtProfile.mjs';
+import { programDistrictIds, resolveDistrictProfile } from './districtProfile.mjs';
 import { DISTRICT_FIELD } from './districtScope.mjs';
 
 export { DISTRICT_FIELD };
@@ -237,6 +237,17 @@ export const setDistrictRecordProfiles = (profiles) => {
 
 const fromRecords = (districtId) => (districtTenancy().knownDistrictsFromRecords && profilesFromRecords
   && Object.hasOwn(profilesFromRecords, String(districtId)) ? profilesFromRecords[String(districtId)] : null);
+
+/**
+ * Every district this server knows, sorted: the checked-in list, the districts a test stands in, and, with
+ * knownDistrictsFromRecords on, those whose records are active as the request wrapper last handed them in
+ * (setDistrictRecordProfiles). Pure: it reads nothing.
+ */
+export const knownDistrictIds = () => [...new Set([
+  ...programDistrictIds(),
+  ...Object.keys(profilesForTest || {}),
+  ...(districtTenancy().knownDistrictsFromRecords && profilesFromRecords ? Object.keys(profilesFromRecords) : []),
+])].sort();
 
 export const districtProfileOf = (districtId) => {
   if (profilesForTest && Object.hasOwn(profilesForTest, String(districtId))) return resolveDistrictProfile({ districtId, data: profilesForTest });
