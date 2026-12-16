@@ -4,7 +4,7 @@
 
 **Date:** 2026-12-14. **For:** the owner, who approves each pull request himself, and the lead, who cuts them. **Status:** a plan, in use. This page itself opened nothing.
 
-**Where the series stands (2026-12-16, 03:30 UTC):** `main` is `0bc715219`, and nothing is deployed. The spine is `027cf6885` (decisions notes and documents on `a3c0fa87f`). The spine's merge of `main` conflicts in 15 files. The rehearsal lane is doing it as integration F, for the audit. Until it lands, the lanes work on the spine as it is.
+**Where the series stands (2026-12-16, 12:30 UTC):** `main` is `9865dcece`, and nothing is deployed. B to L are all on `main`, except J. The spine is `a24a2bbbc`. The rehearsal lane is taking `main` `9865dcece` into it as integration G, with its own combined package (its 5a2 change and real shapes, and the switches lane's `9ce5083a7`).
 
 **Must be fixed before** (the lead, 2026-12-16, from the connectors lane's outage hunt and the export lane's real-shape sweep, each confirmed by the audit):
 
@@ -36,23 +36,28 @@
 - **G**, as #786 (`8ac892132`), with the owner's yes.
 - **U**, as #787 (`4004a76d2`), with the owner's yes.
 - **E**, as #788 (`0bc715219`), with the owner's yes.
+- **I**, as #789 (`71838b7e1`), with the owner's yes.
+- **#794**, the freeze driver's test fix (`1c4a3e5ce`), with the owner's yes.
+- **T**, as #793 (`ae250b639`), with the owner's yes.
+- **K with K2**, as #791 (`c16f8f2d8`), with the owner's yes.
+- **L**, as #792 (`9865dcece`), with the owner's yes.
 
-**Open:**
-- **I, #789:** being refreshed onto `0bc715219` with I5. It merges when green; the owner's yes covers it.
-- **K, #791: green** (87) at `f4414c760`. **K2** is cut on its head, and the lead then merges `main` into #791. K2 is three fixes from the bot review (an assignment's district by its classes and the teachers it names; the backfill's lost-answer check; a stamped record's anchors judged). The audit's two notes are folded in: a teacher named by uid is read from Auth itself, and an anchor's district must be a known active district. The audit said TAKE.
-- **L, #792:** open at `0e8c7c332` (`claude/pr-l-sign-ins-per-district`, K plus L). The lead's full gate and the audit's are green. L goes before K2, and the lead merges K2 forward into L.
-- **T, #793:** opened with the owner's yes.
+**Open:** none.
 
-**Taken by the audit and pushed, waiting on the owner to be opened:**
-- **O**, at `b6054d704`.
-- **P-rules**.
-
-**Cut, not yet taken:**
-- **J**: being cut down by the export lane to one function, `stampCreatedAskTeacherQuestion` (list 1 becomes one function).
+**Waiting for the owner's yes, each its own (nothing else is opened):**
+- **J**: one function, `stampCreatedAskTeacherQuestion`.
+- **O**, at `a418ed5af`.
+- **The class-joined rules slice**, at `6a5f28b01`.
+- **S6**.
+- **D1**.
+- **R** (as the lead names it; not the demo school, R in the tables below): CI runs the two-district rehearsal, and the coverage test reads every integration file that is a test (the switches lane; re-cut on `9865dcece`).
+- **M**: re-cut from the spine's version, with the January order page whole.
+- **KG24**: the typed-answer grading finding, in the break-rehearsal findings.
+- **Q**: the pilot report, alone.
 
 **Not yet open:** the rest, being cut by their lanes.
 
-**What can be cut next** (checked end to end against the dependency lines below, 2026-12-15, 07:30 UTC). On `main`: #779, A, B, C. Open: D, E, F, G, H, U. In order:
+**What can be cut next** (dated: checked 2026-12-15, 07:30 UTC; the status above supersedes it). On `main`: #779, A, B, C. Open: D, E, F, G, H, U. In order:
 1. **T** (documents): ready. It depends on nothing.
 2. **O** (decision 69): ready, on C (merged). The owner's yes is needed to merge it, not to cut it.
 3. **J** (the creation stamp, list 1: one function since 2026-12-16): ready, on C. Cut it now and open it last before the break, because of its per-record cost.
@@ -126,9 +131,9 @@ Merging a pull request changes nothing in production. Code reaches teachers and 
 | **F** (**merged, #785**) | Four small server fixes; pages a little lighter | Nothing | Your yes | Now |
 | **G** (**merged, #786**) | My Math Path stops retrying a stuck week over and over | Nothing | Your yes | Now |
 | **H** (**merged, #783**) | Safety guard on the tools run by hand | Nothing | Your yes | Before the break |
-| **I** (**open, #789**) | Deleting students safely, and the purge tool | Nothing until a student is deleted. Then a deletion that stops partway finishes when it is run again | Your yes | Before the break |
-| **K** (**open, #791**) | District groundwork, part 1 | Nothing | Your yes | Before the break |
-| **L** (**open, #792**) | District groundwork, part 2 | Nothing | Your yes | Before the break |
+| **I** (**merged, #789**) | Deleting students safely, and the purge tool | Nothing until a student is deleted. Then a deletion that stops partway finishes when it is run again | Your yes | Before the break |
+| **K** (**merged, #791, with K2**) | District groundwork, part 1 | Nothing | Your yes | Before the break |
+| **L** (**merged, #792**) | District groundwork, part 2 | Nothing | Your yes | Before the break |
 | **U** (**merged, #787**) | A district record stays valid when a feature is added later | Nothing | Your yes | Before the break |
 | **J** | The creation stamp (one function) | Nothing | Your yes (your yes to the list was given on 12 Dec). From its release, a small charge for each new record | Last before the break |
 | **M** | The finished two-district rules, and the tool that turns them on | Nothing | Your yes. In January step 6, **you deploy these rules** and run the tool | Before 12 Jan |
@@ -138,7 +143,7 @@ Merging a pull request changes nothing in production. Code reaches teachers and 
 | **Q** | The pilot report (decision 67) | Nothing (it is off) | Your yes; it ships alone | After January |
 | **R** | The demo school, for the video | Nothing | Your yes | When wanted |
 | **S** | The break rehearsal, as tests | Nothing | Your yes | Last |
-| **T** (**open, #793**) | Documents | Nothing | Your yes | Any time |
+| **T** (**merged, #793**) | Documents | Nothing | Your yes | Any time |
 | **V** | Modelling labs keep their scoring targets (decision 74) | **Yes**, in a modelling lab (wording to come) | **Your yes to the wording** | After that yes |
 
 ### Safe to merge today, with no deploy
@@ -166,9 +171,9 @@ Merging a pull request changes nothing in production. Code reaches teachers and 
 | **F** (merged as #785) | Four small server fixes, and a smaller first load | Fixes for today | **Fixes:** an audit entry is never lost; the Honors repair trusts only a verified email; pages load about 400 bytes lighter | None | No | Now |
 | **G** (merged as #786) | My Math Path stops retrying a failed week on every redraw | A fix for today | **A fix:** a student's My Path no longer retries a failing week's save in a loop | None | No | Now |
 | **H** (merged as #783) | The operator tools' safety guard, and the tools' audit fixes | Break plan P1 | Nothing (tools, not the app) | None | No | Before ~20 Dec |
-| **I** (open as #789) | Deleting students: re-runnable, a dry run, many at once; and the purge tool | Break plan P2, P3 | **Fixes**, seen only when a student is deleted: a stopped deletion finishes when run again; a dry run first | None | No | Before ~20 Dec |
-| **K** (open as #791) | District wiring, part 1: scheduled jobs, each record's own district, readiness and backfill tools | Break steps C, F, G | Nothing behind its switches; **one fix:** a district list that cannot be read is logged before the job fails | None | No | Before the break's step C |
-| **L** (open as #792) | District wiring, part 2: first sign-ins, class lists, Live Challenge | Break step G 26 | **One fix:** a mistyped student id at a Google link leaves no stray alias. The rest is behind switches | None | No | Before break step G |
+| **I** (merged as #789) | Deleting students: re-runnable, a dry run, many at once; and the purge tool | Break plan P2, P3 | **Fixes**, seen only when a student is deleted: a stopped deletion finishes when run again; a dry run first | None | No | Before ~20 Dec |
+| **K** (merged as #791) | District wiring, part 1: scheduled jobs, each record's own district, readiness and backfill tools | Break steps C, F, G | Nothing behind its switches; **one fix:** a district list that cannot be read is logged before the job fails | None | No | Before the break's step C |
+| **L** (merged as #792) | District wiring, part 2: first sign-ins, class lists, Live Challenge | Break step G 26 | **One fix:** a mistyped student id at a Google link leaves no stray alias. The rest is behind switches | None | No | Before break step G |
 | **U** (merged as #787) | A district record without a newly added feature stays valid (from the pilot lane; not on the spine yet) | Before any district record is written in production (break step F 21) | **A fix:** a missing feature reads as off | None | No | Before break step F |
 | **J** | The creation stamp (one function: `stampCreatedAskTeacherQuestion`) | Break plan P5. Last before the break, since it costs a billed call per new question and does nothing until then | **A cost, no change:** each new question to a teacher fires a trigger that returns at once | **List 1:** `stampCreatedAskTeacherQuestion` alone | No | Last before the break |
 | **M** | The two-district draft rules as finished, and the tool that turns them on | January step 6 | Nothing (the draft is deployed by nothing yet) | None | No (draft only) | Before 12 Jan |
@@ -178,7 +183,7 @@ Merging a pull request changes nothing in production. Code reaches teachers and 
 | **Q** | The pilot report (decision 67) | The owner's decision | Nothing: each callable reads once and refuses while its switch is off, as it is for every district | **List 3:** `createPilot`, `getPilotReport`, `storePilotWeeks` | No | After January |
 | **R** | The demo school and the demo district seeder | The owner's video | Nothing (a demo page and a test) | None | No | When wanted |
 | **S** | The break rehearsal suite | Proves the whole plan in the emulators | Nothing (tests only) | None | No | Last |
-| **T** (open as #793) | Documents | Records of decisions and designs | Nothing | None | No | Any time |
+| **T** (merged as #793) | Documents | Records of decisions and designs | Nothing | None | No | Any time |
 
 The table's rows are in merge order; the letters are names only (J comes after L and U). Each new server function is added in its own pull request, one named list at a time, as the owner asked (decision 65): J's four, then P's one, then Q's three. The owner said yes to each list on 2026-12-12: the four creation stamps; `recordWeeklyPathClassWeekGoals` under decision 65; the pilot's three under decision 67, which also requires "released on their own, not mixed into another batch". Each pull request's description repeats its list.
 
@@ -343,7 +348,7 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
 - **Boxes:** d 7.
 - **Rules, indexes, workflow:** no. **First load:** no (neither file is in it). **Depends on:** C.
 
-### H (open as #783): the operator tools' guard, and the audit's fixes (break plan P1)
+### H (merged as #783): the operator tools' guard, and the audit's fixes (break plan P1)
 
 - **Paths, scripts:**
   - `scripts/lib/operatorLoadGuard.mjs`, `googleClientPackages.mjs`, `readAgainNote.mjs` (new);
