@@ -8,6 +8,15 @@
 
 **Continued by a successor session** from 2026-12-10, working the "Next" list's mechanical items in order.
 
+## Lane heads (2026-12-16; the lead's coordination note)
+
+- **Last gated head:** `ced9b74cf`, the spine `eea4a094f` plus D1. Full gate g46 green: purge 29, deletion 50, break rehearsal 30, two-district 28, rules 406, shards 0 fail. The lead took it onto the spine (`47c8a6732`).
+- **Pushed above it, docs only, not code** (lint 0, ledger OK):
+  - `32e243e1d`: the D1 slice's patch on main `ae250b639`;
+  - this commit: `slice-patches/D1.patch`, re-cut on main `9865dcece`. Slice commit `e2034457b`, tree `20b4c3fb…`, sha256 `c17045cc…`; purge 29, deletion 46, two-district 27 on the slice.
+- **Not pushed, in flight:** `8b6852fc2`, the real-shape sweep's D8 (the account purge reads `studentAliases`, and claims naming a district student are never "other"; `--class` counts rows with no class). Its full gate g47 is running. It is pushed only when green, per this lane's rule (full gates before pushing code). If this container is lost, it is redone from the lead's message of 2026-12-16 ("D8 … write the fix on your lane for review").
+- **Waiting on the lead:** check the purge suite against the rehearsal lane's `realShapes.mjs` once it is on the spine.
+
 ## Where it stands, in one paragraph
 
 **The brief's whole backlog is done, gated and pushed** (items 1 to 5 and the optional walkthrough, by the first session). **The successor then worked the "Next" list's mechanical items** (4, 5, 2 and 3: Done, rows 7 to 10) **and the lead's items A and B** (rows 11 and 12), and held owner decision 2 with a test (row 13). All gated and pushed; the last, owner decision 8 (row 16), at `50b00543`. **Then the settings move's step 1, server half** (row 17): all 31 server references to the shared settings documents go through one accessor, on exactly today's paths. **Its browser half is held by the lead** (see "Half done"). Nothing new is switched on and nothing is written to production: the token sealing ships with its switch off, the two scripts are dry-run or read-only and were never run against a database, and for the current district Grade Export's zip, manifest and words are byte for byte what they were. **Then the browser's district module** (rows 18 and 19). **Then, with the owner's yes (question 41), the browser's 17 settings references and the district on the session** (rows 20 and 21), **and the settings copy tool** (row 22). **Nothing is half done.** Then two roster findings and a design note on the backfill's undo (row 23), and the undo itself (row 24; its runbook text is below, for the lead to fold into runbook A). What needs the lead: item 13 (the lead will classify `districts/status` with step 3), and the note. What remains needs the lead or the owner: "Needs the lead" items 8 to 12 are this session's findings.
