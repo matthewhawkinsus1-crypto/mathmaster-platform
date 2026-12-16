@@ -1027,9 +1027,14 @@ test('5e. undo the record: delete it; the reader finds none; teachers and studen
 /* ---- 6. the fresh start's purge ---------------------------------------------- */
 
 test('6. the fresh start\'s student purge (runbook step 4), on A after every undo: planned (nothing deleted), then carried out with the kept records; no roster row left; the teacher\'s class, assignment and directory entry as they were', async () => {
+  // One kept record of each kind the district may have to keep, for one of A's students (the fixture has none):
+  // the owner's decision (--delete-kept-records) deletes them with the student.
+  const keptRecords = ['parentContactLogs', 'familyMessages', 'disciplineIncidents'].map((name) => `${name}/rehearsal-kept-${name}`);
+  for (const place of keptRecords) await db.doc(place).set({ studentId: A_STUDENTS[0], note: 'a made-up kept record', [DISTRICT_FIELD]: A });
   const before = await everything();
   const roster = Object.keys(before).filter((place) => TOP_LEVEL(place) && place.startsWith('grades/'));
   assert.ok(roster.length >= A_STUDENTS.length, `A's students are on the roster (${roster.length})`);
+  for (const place of keptRecords) assert.ok(before[place], `${place} is there before the purge`);
   const out = newOut('purge');
   const base = ['--project', PROJECT, '--confirm-project', PROJECT, '--district', A, '--assume-current-district', '--delete-kept-records', '--out', out];
   const planned = tool('scripts/purge-students.mjs', base);
@@ -1044,6 +1049,7 @@ test('6. the fresh start\'s student purge (runbook step 4), on A after every und
   assert.match(done.stdout, new RegExp(`DONE: ${count} of ${count} student\\(s\\) finished; 0 failed\\.`));
   const after = await everything();
   assert.deepEqual(Object.keys(after).filter((place) => place.startsWith('grades/')), [], 'no roster row, and nothing under one, is left');
+  assert.deepEqual(keptRecords.filter((place) => after[place]), [], 'the kept records went too (the owner\'s decision)');
   for (const place of [`classes/${A_CLASS}`, `teacherDirectory/${PEOPLE.teacherA}`]) assert.deepEqual(after[place], before[place], `${place} is as it was`);
   // The assignment is the teacher's, as it was, less the purged students' own entries in it (an extension given in
   // 4d's world): the rule takes a deleted student out of a shared record.

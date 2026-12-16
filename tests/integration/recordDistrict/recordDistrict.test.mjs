@@ -529,16 +529,18 @@ test('syncGradeToClassroom: the first firing on an unstamped grade calls Classro
   assert.equal((await db.doc(gradePath).get()).updateTime.isEqual(stamped.updateTime), true, 'and writes the grade no more: no second stamp, no loop');
 });
 
-/* --- The four creation stamps, as exported (the owner's yes of 2026-12-12) ---------------------- */
+/* --- The creation stamp, as exported (the owner's yes of 2026-12-12; cut to ask-teacher questions on 2026-12-16) --- */
 
+// A question as the app creates it (src/platform/supports/askTeacher.js buildTeacherQuestion; the rules' create keys).
+const askTeacherQuestion = (student) => ({
+  schemaVersion: 1, studentId: student, classId: 'stamp-class', teacherEmail: 'teacher@example.org', assignmentId: 'a1',
+  assignmentTitle: 'A1', questionIndex: 0, questionLabel: 'Question 1', text: 'Why?', status: 'open', createdAt: 1, updatedAt: 1,
+});
 const STAMPS = Object.freeze({
-  stampCreatedResponseCheckpoint: { collection: 'studentResponseCheckpoints', param: 'checkpointId', record: (student) => ({ studentId: student, answers: {} }) },
-  stampCreatedPresence: { collection: 'presence', param: 'studentId', record: () => ({ status: 'active' }) },
-  stampCreatedAskTeacherQuestion: { collection: 'askTeacherQuestions', param: 'questionId', record: (student) => ({ studentId: student, question: 'Why?' }) },
-  stampCreatedSpotlightFrame: { collection: 'liveSpotlightFrames', param: 'requestId', record: (student) => ({ studentId: student, frame: 'x' }) },
+  stampCreatedAskTeacherQuestion: { collection: 'askTeacherQuestions', param: 'questionId', record: askTeacherQuestion },
 });
 
-test('the four creation stamps are exported', () => {
+test('one creation stamp is exported, for ask-teacher questions: none for the three collections the browser rewrites whole', () => {
   assert.deepEqual(Object.keys(fns).filter((name) => name.startsWith('stampCreated')).sort(), Object.keys(STAMPS).sort());
 });
 
@@ -619,4 +621,27 @@ test('recordWeeklyPathClassWeekGoals: one shared settings write, an A class, a B
     'on, one district': { ranAs: 'A', 'goal-class-a': 'A', 'goal-class-b': 'B', 3: 'A' },
     'on, two districts': { ranAs: 'A', 'goal-class-a': 'A', 'goal-class-b': 'B' },
   });
+});
+
+test('why the stamp is on ask-teacher questions alone: it lasts through the app\'s own later writes to a question (updates), and a whole save like a heartbeat\'s takes it off', async () => {
+  await clearEmulator();
+  await seedEmulator(db, {
+    'grades/stamp-student': { classId: 'stamp-class', [DISTRICT_FIELD]: A },
+    'classes/stamp-class': { name: 'A class', [DISTRICT_FIELD]: A },
+  }, { project: PROJECT });
+  const where = 'askTeacherQuestions/stampCreatedAskTeacherQuestion-record';
+  await db.doc(where).set(askTeacherQuestion('stamp-student'));
+  const restore = standInDistrictTenancyForTest(ON);
+  try {
+    assert.equal(await fns.stampCreatedAskTeacherQuestion.run({ params: { questionId: 'stampCreatedAskTeacherQuestion-record' }, data: await db.doc(where).get() }), 'stamped');
+  } finally {
+    restore();
+  }
+  // The app's later writes to a question are updates (askTeacherStore.js: an edit, the teacher's answer, a follow-up).
+  await db.doc(where).update({ text: 'Why, again?', updatedAt: 2 });
+  await db.doc(where).update({ status: 'answered', answer: 'Because.', answeredBy: 'teacher@example.org', updatedAt: 3 });
+  assert.equal((await db.doc(where).get()).get(DISTRICT_FIELD), A, 'the stamp lasts through every update the app makes');
+  // A whole save, as presence, checkpoints and spotlight frames are written on every heartbeat, revision or frame.
+  await db.doc(where).set({ ...askTeacherQuestion('stamp-student'), updatedAt: 4 });
+  assert.equal((await db.doc(where).get()).get(DISTRICT_FIELD), undefined, 'a whole save takes the stamp off: a creation stamp on those three would not last');
 });
