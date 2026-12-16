@@ -119,6 +119,7 @@ export const EMULATOR_ONLY_THROUGH_A_HARNESS = Object.freeze({
  * gives is googleapis loaded by a file under functions/: anything else it reaches fails as for any tool.
  */
 export const REACHES_GOOGLEAPIS_ONLY_THROUGH_DEPLOYED_CODE = Object.freeze({
+  'scripts/purge-students.mjs': 'runs the deletion rule (functions/lib/studentDeletionBatch.js), which loads functions/accountsFunctions.js and so functions/lib/classroom.js; it opens Firestore and Auth through the opener',
 });
 const ONLY_GOOGLEAPIS_FROM_DEPLOYED_CODE = (why) => why.length > 0 && why.every((reason) => /^functions(?:-path-admin)?\/[^:]+: googleapis(?:\/|$)/.test(reason));
 /** Whether a file the walk says reaches the SDK (for `why`) is one of the listed exceptions. */
@@ -175,6 +176,8 @@ test('no file under scripts/ can reach an initialised Admin SDK but through the 
   assert.equal(ONLY_GOOGLEAPIS_FROM_DEPLOYED_CODE(['functions/lib/x.js: google-auth-library']), false);
   assert.equal(ONLY_GOOGLEAPIS_FROM_DEPLOYED_CODE(['functions/index.js (initialises the SDK when loaded)']), false);
   assert.equal(ONLY_GOOGLEAPIS_FROM_DEPLOYED_CODE([]), false);
+  assert.equal(acceptedAsListed('scripts/purge-students.mjs', ['functions/lib/classroom.js: googleapis/build/src/apis/drive']), true);
+  assert.equal(acceptedAsListed('scripts/purge-students.mjs', ['functions/lib/classroom.js: googleapis', 'scripts/purge-students.mjs: firebase-admin/app']), false, 'a listed tool that reaches anything more fails');
   assert.equal(acceptedAsListed('scripts/another-tool.mjs', ['functions/lib/classroom.js: googleapis']), false, 'an unlisted tool fails');
 });
 
@@ -352,7 +355,7 @@ test('the re-check of c64d500b: each way round the literal scan is seen', () => 
 });
 
 test('the re-check of 1afd2ede: the lists are pinned by number, so one grows only with this test', () => {
-  assert.deepEqual([OLDER_TOOLS_THAT_OPEN_THE_SDK, EMULATOR_ONLY_THROUGH_A_HARNESS, LOADS_BY_A_COMPUTED_NAME, REACHES_A_COMPUTED_LOADER, REACHES_GOOGLEAPIS_ONLY_THROUGH_DEPLOYED_CODE].map((list) => Object.keys(list).length), [25, 7, 23, 15, 0]);
+  assert.deepEqual([OLDER_TOOLS_THAT_OPEN_THE_SDK, EMULATOR_ONLY_THROUGH_A_HARNESS, LOADS_BY_A_COMPUTED_NAME, REACHES_A_COMPUTED_LOADER, REACHES_GOOGLEAPIS_ONLY_THROUGH_DEPLOYED_CODE].map((list) => Object.keys(list).length), [25, 7, 23, 15, 1]);
 });
 
 test('every relative load from a file under scripts/ resolves, by Node\'s own resolver: none is left unread', () => {
