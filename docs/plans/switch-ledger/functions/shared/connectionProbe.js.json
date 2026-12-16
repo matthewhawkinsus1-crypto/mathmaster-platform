@@ -1,3 +1,0 @@
-[
-{"key":"90dc4488c025bd3d","at":"+1,18 (added)","box":"b","what":"new module, loaded by no deployed function and no browser file: the one place that names grades/test_connection, asked only by operator scripts (the student purge, readiness, the completeness count, the backfill); KG20. Test: tests/platform/districtBackfill.test.mjs (KG20), districtCompleteness, districtReadiness."}
-]

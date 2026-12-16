@@ -1,0 +1,151 @@
+diff --git a/scripts/lib/districtReadiness.mjs b/scripts/lib/districtReadiness.mjs
+index 201301a02..b34133c93 100644
+--- a/scripts/lib/districtReadiness.mjs
++++ b/scripts/lib/districtReadiness.mjs
+@@ -73,7 +73,7 @@ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
+ import { DISTRICT_FIELD, DISTRICT_TENANCY, JOB_WALKED_COLLECTIONS, callerDistrictId, districtTenancy, jobWalksReadiness, setDistrictRecordProfiles } from '../../functions/shared/districtTenancy.mjs';
+-import { districtRecordProblems } from '../../functions/shared/districtRecord.mjs';
++import { districtRecordProblems, unstoredDistrictFeatures } from '../../functions/shared/districtRecord.mjs';
+ import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
+ import { classIdsOfStudent } from '../../functions/shared/rosterMembership.mjs';
+ import { countClaims } from './districtClaimsBackfill.mjs';
+@@ -146,7 +146,11 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
+   const recordFacts = async (id) => {
+     const found = await reader.readDistrictRecord(id);
+     if (!found) return { id, found: false };
+-    return { id, found: true, status: found.record?.status ?? null, problems: districtRecordProblems({ record: found.record, settings: found.settings }) };
++    return {
++      id, found: true, status: found.record?.status ?? null,
++      problems: districtRecordProblems({ record: found.record, settings: found.settings }),
++      unstoredFeatures: unstoredDistrictFeatures(found.record),
++    };
+   };
+   const ids = (await db.collection(districtRecords.DISTRICT_RECORDS_COLLECTION).listDocuments()).map((ref) => ref.id).sort();
+   const record = { ...(await recordFacts(district)), signIn: await reader.districtAllowsSignIn(district) };
+@@ -191,7 +195,7 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
+   };
+ };
+ 
+-const line = (number, topic, status, why, code = null) => ({ number, topic, status, why, ...(code ? { code } : {}) });
++const line = (number, topic, status, why, code = null, info = null) => ({ number, topic, status, why, ...(code ? { code } : {}), ...(info ? { info } : {}) });
+ 
+ /**
+  * The machine-readable reason of line 1 and of each line 6 (`code`), beside
+@@ -213,19 +217,27 @@ export const readinessLines = (facts) => {
+       : line(0, 'profile file', READINESS.READY, 'the file is a sound profile'));
+   }
+ 
++  // A feature the record does not store reads as off and leaves it valid (a feature added after the record was
++  // written). It is information on the record's own line (`info`), never a line of its own: line 1 stays one
++  // line, as the rules-flag tool that comes with the two-district rules requires.
++  const unstoredInfo = (entry) => (entry.found && entry.unstoredFeatures?.length
++    ? `features not stored, read as off: ${entry.unstoredFeatures.join(', ')}. Rewrite the record to store ${entry.unstoredFeatures.length === 1 ? 'it' : 'each'} when convenient.`
++    : null);
++
+   // 1. The district's record.
+   const { record } = facts;
++  const recordInfo = unstoredInfo(record);
+   if (!record.found) lines.push(line(1, 'record', READINESS.NOT_READY, `no record for "${facts.district}"`, RECORD_CODES.NO_RECORD));
+-  else if (record.problems.length) lines.push(line(1, 'record', READINESS.NOT_READY, `the record is not valid: ${record.problems.join(' ')}`, RECORD_CODES.NOT_VALID));
+-  else if (!record.signIn?.allowed) lines.push(line(1, 'record', READINESS.NOT_READY, `the record says "${record.status}": ${record.signIn?.reason ?? 'it is not active'}`, RECORD_CODES.NOT_ACTIVE));
+-  else lines.push(line(1, 'record', READINESS.READY, 'the record exists, is valid and is active', RECORD_CODES.ACTIVE));
++  else if (record.problems.length) lines.push(line(1, 'record', READINESS.NOT_READY, `the record is not valid: ${record.problems.join(' ')}`, RECORD_CODES.NOT_VALID, recordInfo));
++  else if (!record.signIn?.allowed) lines.push(line(1, 'record', READINESS.NOT_READY, `the record says "${record.status}": ${record.signIn?.reason ?? 'it is not active'}`, RECORD_CODES.NOT_ACTIVE, recordInfo));
++  else lines.push(line(1, 'record', READINESS.READY, 'the record exists, is valid and is active', RECORD_CODES.ACTIVE, recordInfo));
+ 
+   // 2. Other districts' records.
+   if (!facts.others.length) lines.push(line(2, 'other records', READINESS.READY, 'no other district has a record'));
+   for (const other of facts.others) {
+     if (!other.found) lines.push(line(2, `other record ${other.id}`, READINESS.NOT_READY, 'listed, but its record cannot be read'));
+-    else if (other.problems.length) lines.push(line(2, `other record ${other.id}`, READINESS.NOT_READY, `not valid: ${other.problems.join(' ')}`));
+-    else lines.push(line(2, `other record ${other.id}`, READINESS.READY, `valid, "${other.status}"`));
++    else if (other.problems.length) lines.push(line(2, `other record ${other.id}`, READINESS.NOT_READY, `not valid: ${other.problems.join(' ')}`, null, unstoredInfo(other)));
++    else lines.push(line(2, `other record ${other.id}`, READINESS.READY, `valid, "${other.status}"`, null, unstoredInfo(other)));
+   }
+ 
+   // 3. Backfill completeness, per collection, with the count's age.
+@@ -429,7 +441,7 @@ export const readinessReport = (facts) => {
+ /** The report as an operator reads it, one line each. */
+ export const readinessText = (report) => [
+   `Readiness of district "${report.district}" in project "${report.project}", ${report.checkedAt}. READS ONLY: nothing was written.`,
+-  ...report.lines.map((entry) => `${entry.status.toUpperCase().padEnd(9)} ${entry.number}. ${entry.topic}: ${entry.why}`),
++  ...report.lines.map((entry) => `${entry.status.toUpperCase().padEnd(9)} ${entry.number}. ${entry.topic}: ${entry.why}${entry.info ? ` (note: ${entry.info})` : ''}`),
+   report.ready ? 'READY: no line is not ready.' : `NOT READY: ${plural(report.lines.filter((entry) => entry.status === READINESS.NOT_READY).length, 'line')} not ready.`,
+   '',
+ ].join('\n');
+diff --git a/tests/integration/districtReadiness/districtReadiness.test.mjs b/tests/integration/districtReadiness/districtReadiness.test.mjs
+index 639c49b4f..e7b6906fa 100644
+--- a/tests/integration/districtReadiness/districtReadiness.test.mjs
++++ b/tests/integration/districtReadiness/districtReadiness.test.mjs
+@@ -42,7 +42,7 @@ assert.ok(isEmulatorOnlyProject(PROJECT), `"${PROJECT}" is not a demo- project.`
+ 
+ const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
+ const { initializeApp } = functionsRequire('firebase-admin/app');
+-const { getFirestore } = functionsRequire('firebase-admin/firestore');
++const { FieldValue, getFirestore } = functionsRequire('firebase-admin/firestore');
+ const { getAuth } = functionsRequire('firebase-admin/auth');
+ const app = initializeApp({ projectId: PROJECT }, 'district-readiness-emulator-test');
+ const db = getFirestore(app);
+@@ -166,6 +166,26 @@ test('2. the same district made ready: exit 0, every line ready or noted', async
+   assert.equal(unmet.status, 1);
+   assert.match(unmet.stdout, /^NOT READY 7\. rules flag: platformFlags\/districtTenancy\.enforced is false, expected true$/m);
+   assert.deepEqual(await everything(), before, 'nothing was written');
++
++  // A record written before a feature was added (the audit's case: no aiAssist, the newest): still valid, still ready,
++  // with a note naming the feature, read as off, on line 1 itself.
++  const record = db.doc(`districts/${CURRENT}`);
++  const stored = (await record.get()).data().features.aiAssist;
++  await record.update({ 'features.aiAssist': FieldValue.delete() });
++  try {
++    const older = json(['--district', CURRENT, '--project', PROJECT]);
++    assert.equal(older.status, 0, older.stdout);
++    assert.equal(older.report.ready, true);
++    const NOTE = 'features not stored, read as off: aiAssist. Rewrite the record to store it when convenient.';
++    // Line 1 stays one line, the note its information: no line is added for it.
++    assert.deepEqual(older.report.lines.filter((entry) => entry.number === 1),
++      [{ number: 1, topic: 'record', status: 'ready', why: 'the record exists, is valid and is active', code: 'active', info: NOTE }]);
++    assert.equal(older.report.lines.length, report.lines.length);
++    assert.ok(run(['--district', CURRENT, '--project', PROJECT]).stdout.includes(`READY     1. record: the record exists, is valid and is active (note: ${NOTE})`));
++  } finally {
++    await record.update({ 'features.aiAssist': stored });
++  }
++  assert.deepEqual(await everything(), before, 'put back as it was');
+ });
+ 
+ test('3. a district named by its profile file, with no record: exit 1, with its own reasons', async () => {
+diff --git a/tests/platform/districtReadiness.test.mjs b/tests/platform/districtReadiness.test.mjs
+index 61f02aa08..2e672e3f1 100644
+--- a/tests/platform/districtReadiness.test.mjs
++++ b/tests/platform/districtReadiness.test.mjs
+@@ -81,6 +81,29 @@ test('1. the record: none, not valid, not active', () => {
+   assert.equal(lines(READY_FACTS().record).code, 'active');
+ });
+ 
++test('1 and 2. a feature a record does not store is information on the record\'s own line (read as off), never a line of its own or a failure', () => {
++  const NOTE_ONE = 'features not stored, read as off: aiAssist. Rewrite the record to store it when convenient.';
++  const NOTE_TWO = 'features not stored, read as off: aiAssist, lmsSync. Rewrite the record to store each when convenient.';
++  const facts = { ...READY_FACTS(), record: { ...READY_FACTS().record, unstoredFeatures: ['aiAssist'] },
++    others: [{ id: 'district-b', found: true, status: 'setup', problems: [], unstoredFeatures: ['aiAssist', 'lmsSync'] }, { id: 'district-c', found: true, status: 'active', problems: [], unstoredFeatures: [] }] };
++  const report = readinessReport(facts);
++  assert.equal(report.ready, true);
++  // Line 1 is still one line, READY, with its code: the rules-flag tool reads exactly one line 1 with a code.
++  assert.deepEqual(report.lines.filter((entry) => entry.number === 1),
++    [{ number: 1, topic: 'record', status: 'ready', why: 'the record exists, is valid and is active', code: RECORD_CODES.ACTIVE, info: NOTE_ONE }]);
++  assert.deepEqual(report.lines.filter((entry) => entry.number === 2).map((entry) => [entry.topic, entry.status, entry.info]),
++    [['other record district-b', 'ready', NOTE_TWO], ['other record district-c', 'ready', undefined]], 'line 2: one line a record, the note on it; none for a record that stores every feature');
++  const storedAll = { ...facts, record: { ...facts.record, unstoredFeatures: [] }, others: facts.others.map((other) => ({ ...other, unstoredFeatures: [] })) };
++  assert.deepEqual(report.lines.map(({ info, ...rest }) => rest), readinessLines(storedAll), 'the same lines as a record that stores every feature, with only the note added to them');
++  assert.ok(readinessText(report).includes(`READY     1. record: the record exists, is valid and is active (note: ${NOTE_ONE})`), 'the text shows the note');
++  assert.ok(readinessText(report).includes(`(note: ${NOTE_TWO})`));
++  // A record not active keeps its note too; no note without a record, or when none is unstored.
++  const notActive = readinessLines({ ...facts, record: { ...facts.record, signIn: { allowed: false, reason: 'set up' }, status: 'setup' } }).find((entry) => entry.number === 1);
++  assert.deepEqual([notActive.status, notActive.info], ['not ready', NOTE_ONE]);
++  assert.equal(readinessLines(READY_FACTS()).find((entry) => entry.number === 1).info, undefined, 'no note when the facts name none');
++  assert.equal(readinessLines({ ...READY_FACTS(), record: { found: false, unstoredFeatures: ['aiAssist'] } }).find((entry) => entry.number === 1).info, undefined, 'no note without a record');
++});
++
+ test('2. other records: each valid, with its status, or its problems', () => {
+   const lines = readinessLines({ ...READY_FACTS(), others: [
+     { id: 'district-b', found: true, status: 'setup', problems: [] },
