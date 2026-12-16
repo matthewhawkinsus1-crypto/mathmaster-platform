@@ -11,7 +11,11 @@
   - all 32 emulator suites in `package.json`: break rehearsal 31/31, two-district rehearsal 28/28, student-purge 29, student-deletion 50, record-district 13, district-jobs 15, callable-boundaries 73;
   - `live-challenge-launch` 6/4 under load inside the gate, then 10/10 alone on the same head;
   - shards 5304 / 5230 / 5319 / 5516, 0 failed.
-- **In progress, not gated:** integration G against the current main, `bb371248e` (#796 class-joined rules, #795 O). Nothing above `8289af8ed` is gated yet.
+- **In progress, not gated:** integration G against the current main, `bb371248e` (#796 class-joined rules, #795 O), on top of `8289af8ed`. Done and pushed, gate running:
+  - `3368a60d1`: main merged. Two documents conflicted, both resolved: the rules table was regenerated with its script (its test passes), and both sections of the switch-off document were kept.
+  - `69e2eb765`: #795's five ledger entries moved to `on-main/pr795.json` and hashed. #796 carried none.
+  - The ledger is clean, and the duplicate scan over the 12 files both sides changed found nothing.
+  - `69e2eb765` is the candidate head; it is not gated until this line says so.
 - **Owed:**
   1. When the report lane's `bd862504f` reaches the spine: in that merge, G 29's expected list becomes `['5 switch scopeJobWalks (this checkout)', '6 accounts: staff']` (readiness line 6 judges unlabelled staff NOT READY when scopeJobWalks is on or expected). Not before.
   2. A measured stamp of a staff record at a step where `claimRequired` is on (with A2 the record is stamped there, not at sign-in while it is off).
