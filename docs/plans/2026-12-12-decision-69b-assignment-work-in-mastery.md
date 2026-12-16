@@ -1,5 +1,7 @@
 # Decision 69 (B): should assignment work count toward mastery everywhere? (for the owner)
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 **Decided so far (decision 69, (A)):** only the TEKS & Mastery screen reads today's lessons' questions, so its Student Matrix and Item Analysis fill. Nothing else changes. This page is about (B), which is not decided.
 
 ## What (B) is

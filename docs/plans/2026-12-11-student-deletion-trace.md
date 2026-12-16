@@ -1,5 +1,7 @@
 # Per-student deletion: what is left behind
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 **Date:** 2026-12-11, on the spine's `f2d40398d`.
 **For:** the lead. Gap 6 of `docs/commercial/2026-12-11-site-claims-ledger.md` (claim P9: "a student's records can be deleted when the district asks"). Measured, not fixed: no product code is changed.
 **Pinned by:** `tests/integration/studentDeletion/studentDeletion.test.mjs` (`npm run test:student-deletion:emulator`, a step of `full-platform-suite.yml`).

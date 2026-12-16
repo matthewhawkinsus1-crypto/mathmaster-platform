@@ -13,7 +13,10 @@
 //      was asked for again on every render that rebuilt the proposal (22 times in 6 seconds), and failed again.
 //   2. The failure is reported once, and nothing else is: no "Maximum update depth exceeded", no page error.
 //   3. The page shows its normal week: "Your Weekly Math Path", unfrozen when the freeze failed.
-//   4. A failing freeze makes the page render no more often than an answering one.
+//   4. A failing freeze makes the page render no more often than an answering one. With the parent rendering
+//      again, the two pages are compared at the same tick of the parent (the page records its commits when tick
+//      15 begins), not after the same wall-clock wait: a slow machine fits a different number of 300ms ticks
+//      into 6 seconds on each page, and each tick is two commits.
 //
 // NO PRODUCTION CONTACT: every request off this origin is aborted.
 import { createRequire } from 'node:module';
@@ -37,8 +40,12 @@ try {
       await page.goto(`${ORIGIN}/tests/browser/myPathFreezeFailure.html?resolve=${mode}${churn ? '&churn=1' : ''}`);
       await page.getByText('Your Weekly Math Path').waitFor({ timeout: 60000 });
       await page.waitForTimeout(WATCH_MS);
+      // A machine too slow to reach the snapshot tick inside the watch is waited for, not failed: the comparison
+      // is by tick. One that never reaches it fails below.
+      if (churn) await page.waitForFunction(() => window.__mmFreeze.commitsAtTick !== null, null, { timeout: 30000 }).catch(() => {});
       const counts = await page.evaluate(() => ({ ...window.__mmFreeze }));
-      commitsByScene[scene] = counts.commits;
+      if (churn) check(Number.isInteger(counts.commitsAtTick), `${scene}: the parent did not reach tick ${counts.snapshotTick} (${counts.ticks} ticks)`);
+      commitsByScene[scene] = churn ? counts.commitsAtTick : counts.commits;
       check(counts.resolve === 1, `${scene}: the freeze was asked for ${counts.resolve} times in ${WATCH_MS}ms, not once`);
       check(!errors.some((text) => /Maximum update depth/.test(text)), `${scene}: React reported "Maximum update depth exceeded"`);
       const expected = mode === 'fails' ? ['Could not freeze Weekly Path goal'] : [];
@@ -51,7 +58,7 @@ try {
       await page.close();
     }
   }
-  // An answering page and a failing one render alike (allowing for where a 300ms tick falls).
+  // An answering page and a failing one render alike: at rest over the whole watch, and at the same tick when the parent churns.
   for (const churn of ['', ', parent rendering again']) {
     const ok = commitsByScene[`ok${churn}`];
     const fails = commitsByScene[`fails${churn}`];

@@ -1,5 +1,7 @@
 # Lane: the district isolation matrix, run against today's rules
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 Branch `claude/lane-rules-matrix`, cut from `claude/district-platform-phase2` (the spine). Approved by the owner 2026-12-10; lead: the district-platform lead session ("the spine").
 Enforcement design `docs/plans/2026-12-10-district-rules-enforcement-design.md` ("the matrix"); priorities item 12. Findings: **`docs/plans/2026-12-10-rules-isolation-today.md`**.
 

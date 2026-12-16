@@ -1,5 +1,7 @@
 # The permanent deletion learns the outside-ids lookup: the design
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 **Why now.** The break rehearsal's KG3 (`docs/plans/2026-12-13-break-rehearsal-findings.md`): after a deletion or the purge, the one thing left naming a student is their entry in `outsideIds/`. Today nothing in production writes an entry, so it bites nobody. The roster import (the connectors lane's `docs/plans/2026-12-13-roster-import-design.md`) will be the first writer. **The deletion must learn entries before the import ships.**
 
 **Already decided, and kept.**

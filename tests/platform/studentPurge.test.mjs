@@ -15,7 +15,7 @@ import { createHash } from 'node:crypto';
 import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 import {
   MANAGED_EXPORT_KEPT_UNTIL, MANAGED_EXPORT_NOTE, STUDENT_PURGE_DRY_RUN_FILE, STUDENT_PURGE_JOURNAL_FILE, STUDENT_PURGE_PLAN_FILE, STUDENT_PURGE_RECEIPT_FILE,
-  StudentPurgeRefused, VERIFY, collectionsThePlanWrites, keptRecordsConfirmation, planSha256, runStudentPurge, verifyStudentPurge,
+  StudentPurgeRefused, VERIFY, checkedAgainstLine, collectionsThePlanWrites, keptRecordsConfirmation, planSha256, runStudentPurge, verifyStudentPurge,
 } from '../../scripts/lib/studentPurge.mjs';
 
 const DISTRICT = CURRENT_DISTRICT_ID;
@@ -901,6 +901,52 @@ test('the lead\'s follow-up 2: the plan gives its dry-run file\'s sha256; a run 
   const done = await runStudentPurge(base(w, executeArgs(outDir, planned.planSha256, { dryRunSha256Typed: planned.dryRunSha256 })));
   assert.deepEqual([done.outcome, done.dryRunSha256], ['done', planned.dryRunSha256]);
   assert.equal(JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8')).dryRunSha256, planned.dryRunSha256);
+});
+
+test('the audit\'s low, carried twice: --verify given --dry-run-sha256 holds the dry-run file to the ticket, as the run does', async () => {
+  const w = world();
+  const outDir = newDir();
+  const planned = await runStudentPurge(base(w, { outDir }));
+  const dryFile = path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE);
+  const original = fs.readFileSync(dryFile, 'utf8');
+  const refusal = /^student-purge-dry-run\.json is not the file the plan printed \(its sha256 is not the --dry-run-sha256 typed\): it was changed after the plan, or is not there\. Nothing was read\.$/;
+  const refusedWith = async (typed) => {
+    const before = w.calls.length;
+    await assert.rejects(verifyStudentPurge(verifyArgs(w, outDir, planned.planSha256, { dryRunSha256Typed: typed })), (error) => error instanceof StudentPurgeRefused && refusal.test(error.reasons[0]));
+    assert.equal(w.calls.length, before, 'nothing was read: the rule is not asked');
+  };
+  // As printed, before the run: the check reads, and says which file it judged by.
+  const unrun = await verifyStudentPurge(verifyArgs(w, outDir, planned.planSha256, { dryRunSha256Typed: planned.dryRunSha256 }));
+  assert.equal(unrun.dryRunSha256, planned.dryRunSha256);
+  // Edited before the run, and the run made without --dry-run-sha256: the receipt records the edited file, so the
+  // receipt's own check (C) passes it; the ticket's sha256 does not.
+  fs.writeFileSync(dryFile, original.replace('"collectionsAtPlan"', '"edited": true, "collectionsAtPlan"'));
+  await refusedWith(planned.dryRunSha256);
+  const done = await runStudentPurge(base(w, executeArgs(outDir, planned.planSha256)));
+  assert.equal(done.outcome, 'done');
+  assert.notEqual(done.dryRunSha256, planned.dryRunSha256, 'the run recorded the edited file');
+  const untyped = await verifyStudentPurge(verifyArgs(w, outDir, planned.planSha256));
+  assert.equal(untyped.dryRunSha256, done.dryRunSha256, 'without the ticket, the check reads the file the run recorded');
+  await refusedWith(planned.dryRunSha256);
+  // Not there at all: refused, not read as no file to check.
+  fs.rmSync(dryFile);
+  await refusedWith(planned.dryRunSha256);
+});
+
+test('the audit\'s nit on I4: an untyped --verify with the dry-run file missing says "no dry-run file", never "sha256 null"', async () => {
+  const w = world();
+  const outDir = newDir();
+  const planned = await runStudentPurge(base(w, { outDir }));
+  fs.rmSync(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE));
+  const checked = await verifyStudentPurge(verifyArgs(w, outDir, planned.planSha256));
+  assert.equal(checked.dryRunSha256, null);
+  const line = checkedAgainstLine(checked.dryRunSha256, false);
+  assert.equal(line, 'The dry-run file checked against: none (no dry-run file) (no --dry-run-sha256 was typed: compare it with the ticket).');
+  assert.doesNotMatch(line, /null/);
+  // With the file there, the line names its sha256, typed or not.
+  const sha = 'a'.repeat(64);
+  assert.equal(checkedAgainstLine(sha, true), `The dry-run file checked against: sha256 ${sha} (the one typed).`);
+  assert.equal(checkedAgainstLine(sha, false), `The dry-run file checked against: sha256 ${sha} (no --dry-run-sha256 was typed: compare it with the ticket).`);
 });
 
 test('the audit\'s re-read of KG23: a failed run counts only what it deleted (X3); a plan is counted once however many copies (X1); a dry-run file and a receipt without the plan are not enough (X2)', async () => {
