@@ -118,13 +118,18 @@ const KINDS = Object.freeze({ callable: 'withCallerDistrict', event: 'withRecord
 
 /**
  * THE FUNCTIONS LEFT OUTSIDE THE WRAPPER ON PURPOSE, each with its reason (the lead's decision of
- * 2026-12-11). Both are a student's Classroom link: they decrypt the link's token and redirect to the
+ * 2026-12-11), and the four creation stamps (the owner's yes of 2026-12-12, below). The first two are a student's Classroom link: they decrypt the link's token and redirect to the
  * app, before anyone signs in, reading and writing nothing and calling no sign-in service, so there
  * is no district for them to run in. tests/platform/launchRedirectsTouchNothing.test.mjs pins it.
  */
 export const UNWRAPPED_BY_DESIGN = Object.freeze({
   resolveLaunchToken: 'a redirect from the link\'s own token: no database, no sign-in service, no district',
   resolveClassroomSectionLaunchToken: 'a redirect from the link\'s own token: no database, no sign-in service, no district',
+  // The creation stamp (the owner's yes of 2026-12-12, cut to ask-teacher questions on 2026-12-16;
+  // functions/platformFunctions.js). withRecordDistrict refuses a record naming an unknown district, and correcting that
+  // record is its work: it takes its district from the student's class, never from the record
+  // (tests/integration/recordDistrict proves it runs outside the wrapper and corrects it).
+  stampCreatedAskTeacherQuestion: 'stamps a new record from its student\'s class: the record\'s own district is what it corrects',
 });
 
 /**
@@ -182,7 +187,7 @@ test('every deployed function, its kind, and whether it runs under the request w
   });
   assert.deepEqual(byKind, {
     callable: { functions: 242, wrapped: 242 },
-    event: { functions: 8, wrapped: 8 },
+    event: { functions: 9, wrapped: 8 },
     schedule: { functions: 14, wrapped: 14 },
     https: { functions: 3, wrapped: 1 },
   });
@@ -240,7 +245,8 @@ test('the functions not yet wrapped, counted by kind; claimRequired stays off wh
   console.log(`Not yet under the request wrapper: ${unwrapped.length} (${Object.entries(byKind).map(([kind, count]) => `${kind} ${count}`).join(', ')}).`);
   // Every function outside the wrapper is one left out on purpose, with its reason.
   assert.deepEqual(unwrapped.map(({ name }) => name).sort(), Object.keys(UNWRAPPED_BY_DESIGN).sort(), 'only the functions left out on purpose run outside the wrapper');
-  // Those never ask for a district (pinned by launchRedirectsTouchNothing.test.mjs), so claimRequired cannot refuse them.
+  // Those never ask the wrapper for a district (the redirects: launchRedirectsTouchNothing.test.mjs; the creation stamps take
+  // theirs from the student's class), so claimRequired cannot refuse them.
   const pending = unwrapped.filter(({ name }) => !Object.hasOwn(UNWRAPPED_BY_DESIGN, name));
   assert.ok(pending.length === 0 || DISTRICT_TENANCY.claimRequired === false,
     `claimRequired is on while ${pending.length} function(s) run outside the wrapper, where every caller with no label, and every trigger and job, would be refused.`);
