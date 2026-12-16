@@ -392,7 +392,8 @@ export const placeIsStamped = (place) => {
  * document snapshot (exists or not), the record's data, or nothing (null or
  * undefined: none stored). undefined when it says none.
  */
-const storedDistrictOf = (stored) => {
+/** The `district` of a stored record (a snapshot or its data), or undefined when it names none. */
+export const storedDistrictOf = (stored) => {
   if (stored === null || stored === undefined) return undefined;
   const data = typeof stored.data === 'function' ? (stored.exists === false ? undefined : stored.data()) : stored;
   const found = data?.[DISTRICT_FIELD];
