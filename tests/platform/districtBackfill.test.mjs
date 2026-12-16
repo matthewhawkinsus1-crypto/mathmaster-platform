@@ -18,7 +18,7 @@ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.m
 import {
   BACKFILL_JOURNAL_FILE, BACKFILL_REPORT_FILE, BACKFILL_STAMPED_LIST_FILE, BACKFILL_REPORT_TEXT_FILE, BROWSER_WRITES_WHOLE, COUNTERS, DEFAULT_PACING,
   DistrictBackfillRefused, EMULATOR_STAMPING_VARIABLE, TRIGGERED_COLLECTIONS, TRIGGERED_PACING,
-  backfillCollection, backfillPlan, collectionProblem, countCollection, districtRecordReasons, stampingForRun,
+  backfillCollection, backfillPlan, collectionProblem, countCollection, districtRecordReasons, sameStoredValue, stampingForRun,
 } from '../../scripts/lib/districtBackfill.mjs';
 import { readRunForUndo, undoBackfill } from '../../scripts/lib/districtBackfillUndo.mjs';
 import { testDistrictRecord } from '../../scripts/lib/districtTestFixture.mjs';
@@ -462,6 +462,50 @@ test('a stamp that committed and lost its answer is counted stamped with its sta
   };
   const elsewhere = await run(changedElse);
   assert.deepEqual([elsewhere.counters.stamped, elsewhere.counters.couldNotBeStamped], [0, 1], 'newer, without the district: not this write');
+});
+
+test('K2: a lost answer is counted stamped only when the record read again is the record as read plus its district', async () => {
+  // The write commits and its answer is lost, then a teacher edits the record before it is read again: newer, it
+  // carries the district, but it is not the record this write left. Not shown to be this write: listed.
+  const edited = school({ classes: 1 });
+  edited.loseAnswer = { 'classes/c-01': { code: 4, message: 'DEADLINE_EXCEEDED: the answer was lost' } };
+  edited.afterUpdate = (documentPath, database) => {
+    database.put(documentPath, { ...database.documents.get(documentPath).data, name: 'Renamed by the teacher' });
+  };
+  const outDir = newDirectory();
+  const afterEdit = await run(edited, { outDir });
+  assert.equal(edited.documents.get('classes/c-01').data[DISTRICT_FIELD], CURRENT, 'the write did commit');
+  assert.deepEqual([afterEdit.counters.stamped, afterEdit.counters.couldNotBeStamped], [0, 1]);
+  assert.deepEqual(afterEdit.couldNotBeStamped.map((entry) => entry.path), ['classes/c-01']);
+  const stampLines = fs.readFileSync(path.join(outDir, BACKFILL_STAMPED_LIST_FILE), 'utf8').trim().split('\n').map((line) => JSON.parse(line)).filter((line) => !line.intent);
+  assert.deepEqual(stampLines, [], 'no stamp line: the undo leaves it');
+
+  // The write never commits, and another writer saves the record with the same district and a change of its
+  // own (newer, carrying the district): not this write.
+  const other = school({ classes: 1 });
+  other.rejectUpdate = { 'classes/c-01': { code: 14, message: 'UNAVAILABLE' } };
+  other.beforeUpdate = (documentPath, database) => {
+    database.put(documentPath, { ...database.documents.get(documentPath).data, name: 'Saved whole', [DISTRICT_FIELD]: CURRENT });
+  };
+  const notThisWrite = await run(other);
+  assert.deepEqual([notThisWrite.counters.stamped, notThisWrite.counters.couldNotBeStamped], [0, 1]);
+
+  // And the lost answer alone (the record as read plus its district) is still counted stamped, at its time.
+  const lost = school({ classes: 1 });
+  lost.loseAnswer = { 'classes/c-01': { code: 14, message: 'UNAVAILABLE: the answer was lost' } };
+  const stamped = await run(lost);
+  assert.deepEqual([stamped.counters.stamped, stamped.counters.couldNotBeStamped], [1, 0]);
+});
+
+test('K2: sameStoredValue compares stored values exactly', () => {
+  assert.equal(sameStoredValue({ a: [1, { b: 'x' }], when: new Date(5), bytes: Buffer.from('ab') }, { a: [1, { b: 'x' }], when: new Date(5), bytes: Buffer.from('ab') }), true);
+  for (const [a, b] of [[{ a: 1 }, { a: 1, b: 2 }], [{ a: [1, 2] }, { a: [2, 1] }], [{ when: new Date(5) }, { when: new Date(6) }], [{ bytes: Buffer.from('ab') }, { bytes: Buffer.from('ac') }], [{ a: null }, { a: {} }], [{ a: '1' }, { a: 1 }], [[1], { 0: 1 }]]) {
+    assert.equal(sameStoredValue(a, b), false, JSON.stringify([a, b]));
+  }
+  const left = Object.assign(Object.create({ isEqual(other) { return other.seconds === this.seconds; } }), { seconds: 1 });
+  const right = Object.assign(Object.create(Object.getPrototypeOf(left)), { seconds: 1 });
+  assert.equal(sameStoredValue(left, right), true, 'Firestore\'s own types by isEqual');
+  assert.equal(sameStoredValue(left, Object.assign(Object.create(Object.getPrototypeOf(left)), { seconds: 2 })), false);
 });
 
 test('the re-check of 1afd2ede: a link planted at the journal\'s or the list\'s name is never written through', async () => {
