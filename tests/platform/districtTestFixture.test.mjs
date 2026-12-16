@@ -20,7 +20,8 @@ import { DISTRICT_FIELD } from '../../functions/shared/districtScope.mjs';
 import { collectionPathOf, exportDistrictData } from '../../scripts/lib/districtExport.mjs';
 import { verifyDistrictExport } from '../../scripts/lib/districtExportVerify.mjs';
 import { keptByPurge, purgeDistrictData, purgePathProblem } from '../../scripts/lib/districtPurge.mjs';
-import { isEmulatorOnlyProject, platformFixture, seedEmulator, testDistrictFixture, testDistrictRecord } from '../../scripts/lib/districtTestFixture.mjs';
+import { FIXTURE_ADMINISTRATOR_UID, isEmulatorOnlyProject, platformFixture, seedEmulator, testDistrictFixture, testDistrictRecord } from '../../scripts/lib/districtTestFixture.mjs';
+import { assignmentKeysFor, classRecord, closeShapes, publishedAssignment, shapeOf, teacherRecord, typedQuestion } from '../integration/breakRehearsal/realShapes.mjs';
 import { TENANCY_COLLECTIONS } from './tenancy/tenancyInventory.mjs';
 import { FakeDistrictDatabase } from './helpers/fakeDistrictDatabase.mjs';
 
@@ -93,4 +94,40 @@ test('two made-up districts side by side: one is exported and purged; the other 
   const kept = keptByPurge('north-test').map((entry) => entry.path);
   assert.deepEqual(Object.keys(after).sort(), [...Object.keys(south), ...Object.keys(platform), ...kept].sort());
   [...Object.keys(south), ...Object.keys(platform), ...kept].forEach((place) => assert.deepEqual(after[place], before[place], place));
+});
+
+// THE FIXTURE IN ITS WRITERS' SHAPES (the lead's #62, option a). The fixture lives in scripts/lib and may not import
+// from tests/, so it keeps its own copies; here they are held to the rehearsals' shared builders
+// (tests/integration/breakRehearsal/realShapes.mjs). `typeProbe…` fields are the fixture's own value-type probes for
+// the export, not the app's, and are left out of every comparison; so is the district stamp.
+const appFields = (record) => Object.fromEntries(Object.entries(record).filter(([key]) => key !== DISTRICT_FIELD && !key.startsWith('typeProbe')));
+const FIXTURE_DISTRICT = 'shape-test';
+const FIXTURE_TEACHER = `teacher@${FIXTURE_DISTRICT}.example.org`;
+const FIXTURE_CLASS = `${FIXTURE_DISTRICT}-class-1`;
+const FIXTURE_WHEN = new Date('2026-09-15T14:30:00.000Z');
+const fixtureRecord = (documentPath) => appFields(testDistrictFixture({ district: FIXTURE_DISTRICT, students: 1 })[documentPath]);
+
+test('the fixture\'s class and staff record are saveClass\'s and setTeacherAccess\'s, value for value (realShapes classRecord, teacherRecord)', () => {
+  const at = FIXTURE_WHEN;
+  assert.deepEqual(
+    fixtureRecord(`classes/${FIXTURE_CLASS}`),
+    classRecord({ name: 'Algebra 1, period 1', course: 'algebra1', courseLevel: 'standard', period: '1', teacherOfRecord: FIXTURE_TEACHER }, { at, by: FIXTURE_ADMINISTRATOR_UID }),
+  );
+  assert.deepEqual(fixtureRecord(`teacherDirectory/${FIXTURE_TEACHER}`), teacherRecord(FIXTURE_TEACHER, { at, by: FIXTURE_ADMINISTRATOR_UID }));
+});
+
+test('the fixture\'s assignment and its key record carry the field names of the teacher\'s publish and of the key shadow (realShapes publishedAssignment, assignmentKeysFor)', async (t) => {
+  t.after(closeShapes);
+  const published = await publishedAssignment({
+    title: 'Slope from two points',
+    classes: [{ classId: FIXTURE_CLASS, period: '1', name: 'Algebra 1, period 1', course: 'algebra1', courseLevel: 'standard', status: 'active', teacherOfRecord: FIXTURE_TEACHER }],
+    questions: [typedQuestion('Find the slope.', '2/3')],
+    teacherEmail: FIXTURE_TEACHER,
+  });
+  assert.deepEqual(shapeOf(fixtureRecord(`assignments/${FIXTURE_DISTRICT}-assignment-1`)), shapeOf(published), 'assignments/{id}: the publish\'s fields, no more and no fewer');
+  assert.deepEqual(shapeOf(fixtureRecord(`assignmentKeys/${FIXTURE_DISTRICT}-assignment-1`)), shapeOf(await assignmentKeysFor(published, FIXTURE_WHEN)), 'assignmentKeys/{id}: the key shadow\'s fields');
+  // The question the key names is the one the publish compiled.
+  const question = published.sections[0].questions[0];
+  assert.deepEqual(Object.keys(fixtureRecord(`assignmentKeys/${FIXTURE_DISTRICT}-assignment-1`).keysByQuestionId), [question.questionId]);
+  assert.deepEqual(published.assignedClassIds, [FIXTURE_CLASS]);
 });
