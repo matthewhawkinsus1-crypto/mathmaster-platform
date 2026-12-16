@@ -9,24 +9,24 @@ Continued by a successor session (2026-12-10).
 
 **State at handover (2026-12-10): all six backlog items are built, tested and pushed.** What is left is verification of the last commits by the full suite, and decisions that are not this lane's to make. A successor should not redesign anything below.
 
-## Where this lane stands (16 December, for a successor)
+## Where this lane stands (16 December, evening, for a successor)
 
-- **Last gated head: e12b1435a** (D4 3e899117e, its wording fixes 65d416c0e, spine 361ab6690 merged). Lint, the four
-  shards (every failure a load-timing test or the KG24 agent's worktree inside the checkout, each green on rerun),
-  tools 2001/2001, ledger, text pins (nothing beyond the baseline) and the eight emulator suites (district-backfill
-  11, backfill-undo 3, export-purge 6, record-district 13, district-jobs 15, two-district 28, break-rehearsal 30,
-  student-purge 29) all pass.
-- **Above it, not code:** the merge of the spine's docs-only commits up to c538f222c, `slice-patches/J.patch` and
-  `slice-patches/KG24.patch` with their README rows, and this section.
-- **J on main 9865dcece:** commit 10b8a53e9 (branch slice-j-on-main, worktree /home/user/wt-j5, not pushed); full
-  gate green (two shard-4 timing tests green on rerun), manifest +1 (stampCreatedAskTeacherQuestion), first-load
-  bytes equal main's exactly. The patch in `slice-patches/` is the record.
-- **KG24** (a literal question keyed only by its authored `answer` was never graded right): built on branch
-  kg24-literal-keys, delivered only as `slice-patches/KG24.patch`. Platform shards, tools and build green; no
-  emulator suite run on it; first-load gzip +10/+11 bytes (student/teacher home), raw +107. Read-only count:
-  `scripts/report-literal-questions-without-accepted-answers.mjs`.
-- **In flight:** nothing. Next, once integration G is on the spine: switch four `districtTestFixture` records to the
-  rehearsal lane's `realShapes.mjs` builders.
+- **Last gated head: b493201ce** (#62 on integration G). Lint, the four shards (5307, 5230, 5321 + 2 skipped, 5516;
+  none failing, no rerun), tools 2001/2001, ledger, text pins (nothing beyond the baseline), and the 17 emulator
+  suites that use the made-up district or the two rehearsals: district-backfill 11, backfill-undo 3, end-mark 7,
+  export-purge 6, district-jobs 15, readiness 8, district-records 6, settings-copy 9, settings-read 8, outside-ids
+  11, pilot-report 32, record-district 13, schools 6, teacher-tokens 4, break-rehearsal 31, two-district 28,
+  student-purge 29. All pass. Above it: only this status section.
+- **Integration G** (spine fba6151e0, main 88f2b6c1a inside) is merged as a1faeaec9, gated and pushed alone first.
+- **#62, the lead's decision (option a):** the fixture (`scripts/lib/districtTestFixture.mjs`) may not import from
+  `tests/`, so it keeps its own copies, held to the rehearsals' builders by `tests/platform/districtTestFixture.test.mjs`:
+  classes and teacherDirectory equal `classRecord` and `teacherRecord` value for value; assignments and
+  assignmentKeys carry exactly the field names of `publishedAssignment` and `assignmentKeysFor`. Nine mutations, each
+  red. The fixture stays synchronous; no caller changed.
+- **slice-patches/** stays on the lane (J on main 9865dcece; KG24 review only); the lead leaves it out when taking
+  the lane.
+- **Delivered earlier and gated:** D4 with its wording fixes (65d416c0e), J on main, KG24 as a patch.
+- **In flight:** nothing.
 
 ## Done
 
