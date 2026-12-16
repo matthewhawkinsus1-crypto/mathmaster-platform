@@ -154,7 +154,7 @@ test('the written run does exactly what the dry run said: each record its own di
 test('the screenshot taken before its assignment: stamped from its owner, counted ownerOnly; one with no owner: left', async () => {
   const run = execute('assignmentReviewScreenshots');
   assert.equal(run.status, 1, `${run.stdout}\n${run.stderr}`);
-  assert.deepEqual(run.report.byDistrict, { [EAST]: { stamped: 1, alreadyStamped: 0, ownerOnly: 0, classOnly: 0 }, [WEST]: { stamped: 1, alreadyStamped: 0, ownerOnly: 1, classOnly: 0 } });
+  assert.deepEqual(run.report.byDistrict, { [EAST]: { stamped: 1, alreadyStamped: 0, ownerOnly: 0, classOnly: 0, studentUnplaced: 0 }, [WEST]: { stamped: 1, alreadyStamped: 0, ownerOnly: 1, classOnly: 0, studentUnplaced: 0 } });
   assert.deepEqual(run.report.listed.missingAnchor, [{ path: 'assignmentReviewScreenshots/p-nobody', reason: 'noAccount', field: 'ownerUid' }]);
   assert.deepEqual(await districtsOf(Object.keys(SCREENSHOTS)), {
     'assignmentReviewScreenshots/p-before': WEST, 'assignmentReviewScreenshots/p-east': EAST, 'assignmentReviewScreenshots/p-nobody': null,

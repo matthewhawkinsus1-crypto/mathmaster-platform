@@ -76,6 +76,14 @@ export const assignmentTeachers = (data) => {
 };
 
 /**
+ * A STUDENT IN NO CLASS (the real-shape sweep's D5; the lead's rule of 2026-12-16). A student anchor whose roster
+ * row exists but names no class (removed from their class, retired by a merge, not yet placed, period-only) is set
+ * aside, and the record is decided by its row's other anchors: at least one must be present and give a district,
+ * and all present must agree. A class id the student's own browser writes on the record (notAlone: checkpoints,
+ * workspace drafts, presence; the rules do not hold it to the roster) never decides alone. Counted apart as
+ * studentUnplaced. A student whose row is not found stays missing.
+ */
+/**
  * collection -> its anchors, in the order they are read (the design's §2). Every other collection the backfill
  * plans is written by the server, which stamps on write: it has no row, and the run refuses it.
  */
@@ -84,9 +92,9 @@ export const ANCHOR_ROWS = Object.freeze({
   // The classes, then every teacher it names (assignmentTeachers). With classes and no teacher named it is
   // stamped from its classes alone and counted classOnly (the lead's decision F1, 2026-12-14).
   assignments: [field('assignedClassIds', CLASS, { list: true, pointerOnly: true }), Object.freeze({ field: '(teachers named)', kind: 'teachers', optional: true, people: assignmentTeachers })],
-  studentResponseCheckpoints: [field('studentId', STUDENT), optional('classId', CLASS), field('assignmentId', ASSIGNMENT, { map: recoveryAssignment })],
-  studentWorkspaceDrafts: [field('studentId', STUDENT), optional('classId', CLASS), field('assignmentId', ASSIGNMENT, { map: recoveryAssignment })],
-  presence: [documentId(STUDENT), optional('classId', CLASS)],
+  studentResponseCheckpoints: [field('studentId', STUDENT), optional('classId', CLASS, { notAlone: true }), field('assignmentId', ASSIGNMENT, { map: recoveryAssignment })],
+  studentWorkspaceDrafts: [field('studentId', STUDENT), optional('classId', CLASS, { notAlone: true }), field('assignmentId', ASSIGNMENT, { map: recoveryAssignment })],
+  presence: [documentId(STUDENT), optional('classId', CLASS, { notAlone: true })],
   askTeacherQuestions: [field('studentId', STUDENT), field('teacherEmail', STAFF), optional('classId', CLASS)],
   helpAcknowledgements: [documentId(STUDENT), field('teacherEmail', STAFF)],
   liveSpotlightFrames: [field('studentId', STUDENT), field('assignmentId', ASSIGNMENT)],
@@ -209,8 +217,9 @@ export const accountsNamed = (collection, docs) => {
 
 /**
  * One record's district from its anchors. Answers one of:
- *   { district, ownerOnly, classOnly }            every anchor present gives `district`; classOnly when all it
- *                                                 rests on is an assignment's assignedClassIds (no teacher named)
+ *   { district, ownerOnly, classOnly,             every anchor present gives `district`; classOnly when all it
+ *     studentUnplaced }                           rests on is an assignment's assignedClassIds (no teacher named);
+ *                                                 studentUnplaced when its student is in no class and the others decided
  *   { missing, field }                            an anchor it must have is absent, or gives no district
  *   { disagree: [districts, sorted], fields }     its anchors give different districts
  */
@@ -219,6 +228,7 @@ export const resolveRecord = async ({ collection, id, data, resolver }) => {
   if (!row) throw new Error(anchorRowProblem(collection));
   const found = [];
   let ownerOnly = false;
+  let studentUnplaced = null;
   for (const anchor of row) {
     if (anchor.unless && !isAbsent(data?.[anchor.unless])) continue;
     if (anchor.people) {
@@ -259,13 +269,19 @@ export const resolveRecord = async ({ collection, id, data, resolver }) => {
       ownerOnly = true;
       continue;
     }
+    if (answer.missing === MISSING.NO_CLASSES && anchor.kind === STUDENT) {
+      studentUnplaced = anchor.field;
+      continue;
+    }
     if (answer.missing) return { missing: answer.missing, field: anchor.field };
-    found.push({ field: anchor.field, answer });
+    found.push({ field: anchor.field, answer, notAlone: anchor.notAlone === true });
   }
+  // A student in no class: the other anchors decide, unless none is left that may decide alone.
+  if (studentUnplaced && !found.some((entry) => !entry.notAlone)) return { missing: MISSING.NO_CLASSES, field: studentUnplaced };
   if (!found.length) return { missing: MISSING.NO_FIELD, field: null };
   const together = combine(found.map((entry) => entry.answer));
   if (together.disagree) {
     return { disagree: together.disagree, fields: Object.fromEntries(found.map((entry) => [entry.field, entry.answer.disagree ?? entry.answer.district])) };
   }
-  return { district: together.district, ownerOnly, classOnly: found.every((entry) => entry.answer.classOnly === true) };
+  return { district: together.district, ownerOnly, classOnly: found.every((entry) => entry.answer.classOnly === true), studentUnplaced: studentUnplaced !== null };
 };

@@ -13,10 +13,12 @@ import path from 'node:path';
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { ANCHOR_KIND, ANCHOR_ROWS, MISSING, accountsNamed, anchorResolver, resolveRecord } from '../../scripts/lib/districtAnchors.mjs';
 import { buildIncompleteAssignmentDraftRecord } from '../../src/platform/preflight/incompleteAssignmentDraft.js';
+import { buildHelpAcknowledgement, buildTeacherQuestion } from '../../src/platform/supports/askTeacher.js';
+import { membershipFieldsFor } from '../../functions/shared/classModel.mjs';
 import {
   BACKFILL_REPORT_FILE, BACKFILL_REPORT_KIND, BACKFILL_STAMPED_LIST_FILE, DistrictBackfillRefused, backfillCollection, backfillPlan, collectionProblem,
 } from '../../scripts/lib/districtBackfill.mjs';
-import { ANCHORS_DRY_RUN_FILE, anchorsDryRun, anchorsSummaryLines, backfillFromAnchors, parseExpectedDistricts } from '../../scripts/lib/districtBackfillAnchors.mjs';
+import { ANCHORS_DRY_RUN_FILE, anchorsDryRun, anchorsSummaryLines, backfillFromAnchors, fallbackWords, parseExpectedDistricts } from '../../scripts/lib/districtBackfillAnchors.mjs';
 import { BackfillUndoRefused, readRunForUndo, typedUndoProblems, undoBackfill } from '../../scripts/lib/districtBackfillUndo.mjs';
 import { testDistrictRecord } from '../../scripts/lib/districtTestFixture.mjs';
 import { FakeDistrictDatabase } from './helpers/fakeDistrictDatabase.mjs';
@@ -125,9 +127,9 @@ test('every anchor row: all anchors of one district give it; the row covers the 
     assert.ok(planned.has(collection), `${collection} is one the backfill plans`);
     assert.equal(collectionProblem(collection, { browserCarriesDistrict: true }), null);
     // eslint-disable-next-line no-await-in-loop
-    assert.deepEqual(await answerOf(collection, recordFor(collection, 'east')), { district: EAST, ownerOnly: false, classOnly: CLASS_ONLY.has(collection) }, collection);
+    assert.deepEqual(await answerOf(collection, recordFor(collection, 'east')), { district: EAST, ownerOnly: false, classOnly: CLASS_ONLY.has(collection), studentUnplaced: false }, collection);
     // eslint-disable-next-line no-await-in-loop
-    assert.deepEqual(await answerOf(collection, recordFor(collection, 'west')), { district: WEST, ownerOnly: false, classOnly: CLASS_ONLY.has(collection) }, collection);
+    assert.deepEqual(await answerOf(collection, recordFor(collection, 'west')), { district: WEST, ownerOnly: false, classOnly: CLASS_ONLY.has(collection), studentUnplaced: false }, collection);
   }
 });
 
@@ -143,13 +145,13 @@ test('every anchor of every row: one of another district disagrees; absent, it i
       const swap = (which) => (anchor.fromId ? { id: VALUE[which][anchor.kind], data: base.data } : { id: base.id, data: withAt(base.data, anchor, anchor.list ? [VALUE[which][anchor.kind]] : VALUE[which][anchor.kind]) });
       // eslint-disable-next-line no-await-in-loop
       const west = await answerOf(collection, swap('west'));
-      if (skipped) assert.deepEqual(west, { district: EAST, ownerOnly: false, classOnly: false }, `${label} is not read while ${anchor.unless} is there`);
+      if (skipped) assert.deepEqual(west, { district: EAST, ownerOnly: false, classOnly: false, studentUnplaced: false }, `${label} is not read while ${anchor.unless} is there`);
       else if (others.length) assert.deepEqual(west.disagree, [EAST, WEST].sort(), label);
       else assert.equal(west.district, WEST, label);
       // eslint-disable-next-line no-await-in-loop
       const ghost = await answerOf(collection, swap('notFound'));
       if (skipped) assert.equal(ghost.district, EAST, label);
-      else if (anchor.ownerOnlyWhenNotFound) assert.deepEqual(ghost, { district: EAST, ownerOnly: true, classOnly: false }, `${label}: the owner alone`);
+      else if (anchor.ownerOnlyWhenNotFound) assert.deepEqual(ghost, { district: EAST, ownerOnly: true, classOnly: false, studentUnplaced: false }, `${label}: the owner alone`);
       else assert.deepEqual(ghost, { missing: anchor.roster ? MISSING.NOT_FOUND : NOT_FOUND_IS[anchor.kind], field: anchor.field }, label);
       if (anchor.fromId) continue;
       const without = withoutAt(base.data, anchor);
@@ -157,7 +159,7 @@ test('every anchor of every row: one of another district disagrees; absent, it i
       const absent = await answerOf(collection, { id: base.id, data: without });
       if (anchor.optional) {
         const remaining = others.length || (anchor.field === 'teacherEmail' && row.some((other) => other.unless === 'teacherEmail'));
-        assert.deepEqual(absent, remaining ? { district: EAST, ownerOnly: false, classOnly: false } : { missing: MISSING.NO_FIELD, field: null }, `${label} absent`);
+        assert.deepEqual(absent, remaining ? { district: EAST, ownerOnly: false, classOnly: false, studentUnplaced: false } : { missing: MISSING.NO_FIELD, field: null }, `${label} absent`);
       } else {
         assert.deepEqual(absent, { missing: anchor.list || anchor.roster ? MISSING.NO_CLASSES : MISSING.NO_FIELD, field: anchor.field }, `${label} absent`);
       }
@@ -196,7 +198,7 @@ test('D3: an incomplete assignment draft as the app saves it (buildIncompleteAss
   const east = draft('u-east', 't.east@school.example');
   // The writer puts the owner in authoringReview and nowhere else: no top-level ownerEmail or ownerUid.
   assert.deepEqual([east.ownerEmail, east.ownerUid, east.authoringReview.ownerEmail, east.authoringReview.ownerUid], [undefined, undefined, 't.east@school.example', 'u-east']);
-  assert.deepEqual(await answerOf('assignmentAuthoringDrafts', { id: 'd-1', data: east }), { district: EAST, ownerOnly: false, classOnly: false });
+  assert.deepEqual(await answerOf('assignmentAuthoringDrafts', { id: 'd-1', data: east }), { district: EAST, ownerOnly: false, classOnly: false, studentUnplaced: false });
   assert.equal((await answerOf('assignmentAuthoringDrafts', { id: 'd-2', data: draft('u-west', 't.west@school.example') })).district, WEST);
   // Its email and its account name one teacher; two teachers of two districts disagree.
   assert.deepEqual((await answerOf('assignmentAuthoringDrafts', { id: 'd-3', data: draft('u-west', 't.east@school.example') })).disagree, [EAST, WEST]);
@@ -206,6 +208,51 @@ test('D3: an incomplete assignment draft as the app saves it (buildIncompleteAss
   assert.deepEqual(await answerOf('assignmentAuthoringDrafts', { id: 'd-5', data: { ownerEmail: 't.east@school.example', ownerUid: 'u-east' } }), { missing: MISSING.NO_FIELD, field: 'authoringReview.ownerEmail' });
   // The account is asked of Auth with the page's others.
   assert.deepEqual(accountsNamed('assignmentAuthoringDrafts', [{ id: 'd-1', data: () => east }]), ['u-east']);
+});
+
+// D5: A STUDENT IN NO CLASS (the lead's rule of 2026-12-16). The roster row is the one the server leaves when a student
+// is taken out of their class (functions/shared/classModel.mjs membershipFieldsFor(null)); the records are as their
+// writers make them (askTeacher.js buildTeacherQuestion and buildHelpAcknowledgement; a checkpoint, a support event and
+// presence in the shapes studentOutbox.js, studentSupportStore.js and App.jsx write).
+const withUnplaced = () => new FakeDistrictDatabase({ ...anchorsOfTwo(), 'grades/s-left': { ...membershipFieldsFor(null), studentName: 'Left' } });
+const checkpointOf = (studentId, assignmentId, classId) => ({ studentId, assignmentId, questionIndex: 0, classId, status: 'active', answer: 'x' });
+
+test('D5: a student in no class sets the student aside; the record\'s other anchors decide, counted studentUnplaced; a class id the student\'s browser writes never decides alone', async () => {
+  const db = withUnplaced;
+  const leftRow = membershipFieldsFor(null);
+  assert.deepEqual([leftRow.classId, leftRow.assignedTeacherEmail], [null, null], 'the writer leaves no class and no teacher');
+  const question = buildTeacherQuestion({ studentId: 's-left', teacherEmail: 't.west@school.example', assignmentId: 'as-west', questionIndex: 0, text: 'Why?', timestamp: 1 });
+  assert.deepEqual(await answerOf('askTeacherQuestions', { id: question.id, data: question.data }, db()), { district: WEST, ownerOnly: false, classOnly: false, studentUnplaced: true });
+  const acknowledged = buildHelpAcknowledgement({ studentId: 's-left', assignmentId: 'as-east', helpRequestedAt: 5, status: 'seen', teacherEmail: 't.east@school.example', timestamp: 6 });
+  assert.deepEqual(await answerOf('helpAcknowledgements', { id: 's-left', data: acknowledged }, db()), { district: EAST, ownerOnly: false, classOnly: false, studentUnplaced: true });
+  // A support event the teacher wrote: its class and the teacher who wrote it decide.
+  const support = { schemaVersion: 1, kind: 'note', studentId: 's-left', classId: 'c-west', originClassId: 'c-west', originTeacherEmail: 't.west@school.example' };
+  assert.deepEqual(await answerOf('studentSupportEvents', { id: 'e', data: support }, db()), { district: WEST, ownerOnly: false, classOnly: false, studentUnplaced: true });
+  // A checkpoint: its assignment decides; the class id the browser wrote on it (none, for a student in no class) never alone.
+  // That assignment names no teacher, so the record now rests on assignedClassIds alone: classOnly as well, counted as such.
+  assert.deepEqual(await answerOf('studentResponseCheckpoints', { id: 'k', data: checkpointOf('s-left', 'as-east', null) }, db()), { district: EAST, ownerOnly: false, classOnly: true, studentUnplaced: true });
+  // Condition (b): what is present must agree; a fallback never overrides it.
+  assert.deepEqual((await answerOf('studentResponseCheckpoints', { id: 'k', data: checkpointOf('s-left', 'as-east', 'c-west') }, db())).disagree, [EAST, WEST]);
+  assert.deepEqual((await answerOf('studentSupportEvents', { id: 'e', data: { ...support, originTeacherEmail: 't.east@school.example' } }, db())).disagree, [EAST, WEST]);
+  // Presence and Path history have nothing but the student (and presence a class id its browser wrote): still listed.
+  assert.deepEqual(await answerOf('presence', { id: 's-left', data: { studentId: 's-left', classId: 'c-east', status: 'active' } }, db()), { missing: MISSING.NO_CLASSES, field: '(document id)' });
+  assert.deepEqual(await answerOf('pathHistory', { id: 's-left', data: {} }, db()), { missing: MISSING.NO_CLASSES, field: '(document id)' });
+  // A student whose row is not there stays missing; a placed student is decided as before, and not counted.
+  assert.deepEqual(await answerOf('askTeacherQuestions', { id: 'q', data: { ...question.data, studentId: 's-ghost' } }, db()), { missing: MISSING.NOT_FOUND, field: 'studentId' });
+  assert.deepEqual(await answerOf('askTeacherQuestions', { id: 'q', data: { ...question.data, studentId: 's-west' } }, db()), { district: WEST, ownerOnly: false, classOnly: false, studentUnplaced: false });
+});
+
+test('D5: the dry run counts studentUnplaced per district, and says in words how many records a fallback decided', async () => {
+  const db = withUnplaced();
+  const asked = (studentId, teacherEmail) => buildTeacherQuestion({ studentId, teacherEmail, assignmentId: 'as-x', questionIndex: 0, text: 'Why?', timestamp: 1 });
+  for (const question of [asked('s-east', 't.east@school.example'), asked('s-left', 't.west@school.example')]) db.put(`askTeacherQuestions/${question.id}`, question.data);
+  const found = await anchorsDryRun({ db, auth: fakeAuth(ACCOUNTS), collection: 'askTeacherQuestions', project: PROJECT, outDir: newDirectory(), expectDistricts: [EAST, WEST] });
+  assert.equal(found.outcome, 'complete');
+  assert.equal(found.counters.studentUnplaced, 1);
+  assert.deepEqual(found.byDistrict, { [EAST]: { stamped: 1, alreadyStamped: 0, ownerOnly: 0, classOnly: 0, studentUnplaced: 0 }, [WEST]: { stamped: 1, alreadyStamped: 0, ownerOnly: 0, classOnly: 0, studentUnplaced: 1 } });
+  assert.equal(fallbackWords(found), '1 record was decided by a fallback: 1 by the record\'s other anchors, its student in no class.');
+  assert.ok(anchorsSummaryLines(found).some((line) => line.includes(`${WEST}: would stamp 1 (1 with their student in no class, from the record's other anchors)`)));
+  assert.equal(fallbackWords({ counters: { ownerOnly: 0, studentUnplaced: 0 } }), 'No record was decided by a fallback.');
 });
 
 test('the chains: a student by its class, an assignment by every class, an account by its email, never a record\'s own district', async () => {
@@ -226,7 +273,7 @@ test('the chains: a student by its class, an assignment by every class, an accou
   assert.deepEqual(await answerOf('walkthroughSessions', { id: 'w', data: { teacherEmail: null, ownerUid: null, classId: null } }), { missing: MISSING.NO_FIELD, field: null });
   assert.equal((await answerOf('walkthroughSessions', { id: 'w', data: { ownerUid: 'u-west' } })).district, WEST);
   // A screenshot: its assignment not there yet, the owner alone; the owner missing too, left; an assignment that exists must agree.
-  assert.deepEqual(await answerOf('assignmentReviewScreenshots', { id: 'p', data: { ownerUid: 'u-west', assignmentId: 'as-not-yet' } }), { district: WEST, ownerOnly: true, classOnly: false });
+  assert.deepEqual(await answerOf('assignmentReviewScreenshots', { id: 'p', data: { ownerUid: 'u-west', assignmentId: 'as-not-yet' } }), { district: WEST, ownerOnly: true, classOnly: false, studentUnplaced: false });
   assert.deepEqual(await answerOf('assignmentReviewScreenshots', { id: 'p', data: { ownerUid: 'u-ghost', assignmentId: 'as-not-yet' } }), { missing: MISSING.NO_ACCOUNT, field: 'ownerUid' });
   assert.deepEqual((await answerOf('assignmentReviewScreenshots', { id: 'p', data: { ownerUid: 'u-west', assignmentId: 'as-east' } })).disagree, [EAST, WEST]);
   // A collection with no row is never guessed.
@@ -237,8 +284,8 @@ test('an assignment: every teacher it names must agree with its classes; with no
   const of = (data) => answerOf('assignments', { id: 'as-x', data });
   // The probe: east's teacher, a class of west's. Never west: listed as disagreeing.
   assert.deepEqual(await of({ teacherEmail: 't.east@school.example', assignedClassIds: ['c-west'] }), { disagree: [EAST, WEST], fields: { assignedClassIds: WEST, teacherEmail: EAST } });
-  assert.deepEqual(await of({ teacherEmail: 'T.East@School.example ', assignedClassIds: ['c-east'] }), { district: EAST, ownerOnly: false, classOnly: false });
-  assert.deepEqual(await of({ assignedClassIds: ['c-east'] }), { district: EAST, ownerOnly: false, classOnly: true });
+  assert.deepEqual(await of({ teacherEmail: 'T.East@School.example ', assignedClassIds: ['c-east'] }), { district: EAST, ownerOnly: false, classOnly: false, studentUnplaced: false });
+  assert.deepEqual(await of({ assignedClassIds: ['c-east'] }), { district: EAST, ownerOnly: false, classOnly: true, studentUnplaced: false });
   assert.deepEqual((await of({ assignedClassIds: ['c-east', 'c-west'], teacherEmail: 't.east@school.example' })).disagree, [EAST, WEST], 'classes of two districts: listed');
   // Every identity the code stores is an anchor: an email, or a uid by its account.
   for (const [label, data] of [
@@ -253,7 +300,7 @@ test('an assignment: every teacher it names must agree with its classes; with no
     assert.deepEqual(answer.disagree, [EAST, WEST], label);
     assert.equal(answer.fields[label], WEST, label);
     // eslint-disable-next-line no-await-in-loop
-    assert.deepEqual(await of({ assignedClassIds: ['c-west'], ...data }), { district: WEST, ownerOnly: false, classOnly: false }, `${label} agrees`);
+    assert.deepEqual(await of({ assignedClassIds: ['c-west'], ...data }), { district: WEST, ownerOnly: false, classOnly: false, studentUnplaced: false }, `${label} agrees`);
   }
   // A teacher named who gives no district: listed, never stamped from the classes alone.
   assert.deepEqual(await of({ assignedClassIds: ['c-east'], recoveryContent: { history: [{ by: 'u-ghost' }] } }), { missing: MISSING.NO_ACCOUNT, field: 'recoveryContent.history[0].by' });
@@ -268,10 +315,10 @@ test('an assignment: every teacher it names must agree with its classes; with no
   });
   const lab = (assignmentId) => answerOf('modelingLabDefinitions', { id: 'm', data: { assignmentId } }, labs);
   assert.deepEqual((await lab('as-probe')).disagree, [EAST, WEST]);
-  assert.deepEqual(await lab('as-named'), { district: WEST, ownerOnly: false, classOnly: false });
-  assert.deepEqual(await lab('as-west'), { district: WEST, ownerOnly: false, classOnly: true });
+  assert.deepEqual(await lab('as-named'), { district: WEST, ownerOnly: false, classOnly: false, studentUnplaced: false });
+  assert.deepEqual(await lab('as-west'), { district: WEST, ownerOnly: false, classOnly: true, studentUnplaced: false });
   // With another anchor of its own (a student), a record does not rest on the classes alone.
-  assert.deepEqual(await answerOf('studentWorkspaceDrafts', { id: 'd', data: { studentId: 's-west', assignmentId: 'as-west' } }, labs), { district: WEST, ownerOnly: false, classOnly: false });
+  assert.deepEqual(await answerOf('studentWorkspaceDrafts', { id: 'd', data: { studentId: 's-west', assignmentId: 'as-west' } }, labs), { district: WEST, ownerOnly: false, classOnly: false, studentUnplaced: false });
 
   // The runs: the probe listed and never written; classOnly counted, and every path of it kept; the dry run
   // says so first, and the run does what it said.
@@ -365,7 +412,7 @@ test('the dry run reads only, and says what the run then does: per district, and
   const found = await anchorsDryRun({ db, auth: fakeAuth(ACCOUNTS), collection: 'presence', project: PROJECT, outDir, expectDistricts: [EAST, WEST], pageSize: 3 });
   assert.deepEqual(db.dump(), before, 'nothing written');
   assert.deepEqual(written(db), []);
-  assert.deepEqual(found.byDistrict, { [EAST]: { stamped: 1, alreadyStamped: 1, ownerOnly: 0, classOnly: 0 }, [WEST]: { stamped: 1, alreadyStamped: 0, ownerOnly: 0, classOnly: 0 } });
+  assert.deepEqual(found.byDistrict, { [EAST]: { stamped: 1, alreadyStamped: 1, ownerOnly: 0, classOnly: 0, studentUnplaced: 0 }, [WEST]: { stamped: 1, alreadyStamped: 0, ownerOnly: 0, classOnly: 0, studentUnplaced: 0 } });
   assert.deepEqual(found.missingByReason, { noField: 0, noClasses: 1, notFound: 1, noDistrict: 0, noAccount: 0 });
   assert.deepEqual(found.listed.anchorsDisagree, [{ path: 'presence/s-west-2', districts: [EAST, WEST], fields: { '(document id)': WEST, classId: EAST } }]);
   assert.deepEqual(found.listed.recordDisagrees, [{ path: 'presence/s-east-wrong', carries: WEST, anchorsGive: EAST }]);
@@ -521,7 +568,7 @@ test('the screenshot taken before its assignment: stamped from its owner and cou
     'assignmentReviewScreenshots/p-3': { ownerUid: 'u-east', assignmentId: 'as-east' },
   });
   const report = await runAnchors(db, { collection: 'assignmentReviewScreenshots', browserCarriesDistrict: false });
-  assert.deepEqual(report.byDistrict, { [EAST]: { stamped: 1, alreadyStamped: 0, ownerOnly: 0, classOnly: 0 }, [WEST]: { stamped: 1, alreadyStamped: 0, ownerOnly: 1, classOnly: 0 } });
+  assert.deepEqual(report.byDistrict, { [EAST]: { stamped: 1, alreadyStamped: 0, ownerOnly: 0, classOnly: 0, studentUnplaced: 0 }, [WEST]: { stamped: 1, alreadyStamped: 0, ownerOnly: 1, classOnly: 0, studentUnplaced: 0 } });
   assert.equal(report.counters.ownerOnly, 1);
   assert.deepEqual(report.listed.missingAnchor, [{ path: 'assignmentReviewScreenshots/p-2', reason: MISSING.NO_ACCOUNT, field: 'ownerUid' }]);
   assert.equal(db.dump()['assignmentReviewScreenshots/p-1'][DISTRICT_FIELD], WEST);

@@ -23,6 +23,9 @@
 //   unexpectedDistrict   the anchors agree on a sound district the operator did not name, listed
 //   ownerOnly            (counted as well as stamped) a screenshot whose assignment does not exist yet,
 //                        stamped from its owner alone (the lead's decision, 2026-12-13)
+//   studentUnplaced      (counted as well as stamped) a record whose student is in no class (the roster row
+//                        exists but names none), decided by its row's other anchors (the real-shape sweep's D5;
+//                        scripts/lib/districtAnchors.mjs says which may decide alone)
 //   classOnly            (counted as well as stamped, and every path kept in `classOnly`) an assignment with
 //                        classes and no teacher named, or a record that rests on one alone (a modeling lab):
 //                        its district rests on assignedClassIds, a field a teacher's browser can write (the
@@ -57,7 +60,7 @@ export const ANCHORS_DRY_RUN_FILE = 'anchors-dry-run.json';
 export const ANCHORS_DRY_RUN_KIND = 'mathmaster-district-backfill-anchors-dry-run';
 /** The counters of both the dry run and the written run (the dry run's `stamped` is what it would stamp). */
 export const ANCHOR_COUNTERS = Object.freeze([
-  'seen', 'stamped', 'alreadyStamped', 'ownerOnly', 'classOnly', 'recordDisagrees', 'missingAnchor', 'anchorsDisagree', 'unknownDistrict', 'unexpectedDistrict',
+  'seen', 'stamped', 'alreadyStamped', 'ownerOnly', 'classOnly', 'studentUnplaced', 'recordDisagrees', 'missingAnchor', 'anchorsDisagree', 'unknownDistrict', 'unexpectedDistrict',
   'changedAndReread', 'gone', 'couldNotBeStamped',
 ]);
 /** The outcomes that leave a record for a person, listed with their paths. */
@@ -94,7 +97,7 @@ const emptyTally = () => ({
   classOnly: [],
 });
 const perDistrict = (tally, district, counter) => {
-  tally.byDistrict[district] ??= { stamped: 0, alreadyStamped: 0, ownerOnly: 0, classOnly: 0 };
+  tally.byDistrict[district] ??= { stamped: 0, alreadyStamped: 0, ownerOnly: 0, classOnly: 0, studentUnplaced: 0 };
   tally.byDistrict[district][counter] += 1;
 };
 
@@ -108,13 +111,13 @@ const judge = async ({ collection, doc, resolver, sound, expected }) => {
   const carried = data[DISTRICT_FIELD];
   if (carried !== undefined) {
     if (answer.district && answer.district !== carried) return { outcome: 'recordDisagrees', entry: { path: doc.ref.path, carries: carried, anchorsGive: answer.district } };
-    return { outcome: 'alreadyStamped', district: String(carried), ownerOnly: answer.ownerOnly === true, classOnly: answer.classOnly === true };
+    return { outcome: 'alreadyStamped', district: String(carried), ownerOnly: answer.ownerOnly === true, classOnly: answer.classOnly === true, studentUnplaced: answer.studentUnplaced === true };
   }
   if (answer.missing) return { outcome: 'missingAnchor', reason: answer.missing, entry: { path: doc.ref.path, reason: answer.missing, field: answer.field } };
   if (answer.disagree) return { outcome: 'anchorsDisagree', entry: { path: doc.ref.path, districts: answer.disagree, fields: answer.fields } };
   if (!sound.has(answer.district)) return { outcome: 'unknownDistrict', entry: { path: doc.ref.path, district: answer.district } };
   if (expected && !expected.includes(answer.district)) return { outcome: 'unexpectedDistrict', entry: { path: doc.ref.path, district: answer.district } };
-  return { outcome: 'stamp', district: answer.district, ownerOnly: answer.ownerOnly, classOnly: answer.classOnly === true };
+  return { outcome: 'stamp', district: answer.district, ownerOnly: answer.ownerOnly, classOnly: answer.classOnly === true, studentUnplaced: answer.studentUnplaced === true };
 };
 
 const count = (tally, verdict) => {
@@ -130,6 +133,10 @@ const counted = (tally, verdict, documentPath) => {
   if (verdict.ownerOnly) {
     tally.counters.ownerOnly += 1;
     perDistrict(tally, verdict.district, 'ownerOnly');
+  }
+  if (verdict.studentUnplaced) {
+    tally.counters.studentUnplaced += 1;
+    perDistrict(tally, verdict.district, 'studentUnplaced');
   }
   if (verdict.classOnly) {
     tally.counters.classOnly += 1;
@@ -203,9 +210,17 @@ export const anchorsDryRun = async ({ db, auth = null, collection, project = '',
   return findings;
 };
 
+/** The records decided by a fallback (the owner alone, or the other anchors of a student in no class), in words. */
+const FALLBACKS = Object.freeze({ ownerOnly: 'from the owner alone', studentUnplaced: 'by the record\'s other anchors, its student in no class' });
+export const fallbackWords = (report) => {
+  const parts = Object.entries(FALLBACKS).filter(([name]) => report.counters?.[name]).map(([name, words]) => `${report.counters[name]} ${words}`);
+  const total = Object.keys(FALLBACKS).reduce((sum, name) => sum + (report.counters?.[name] ?? 0), 0);
+  return total ? `${total} ${total === 1 ? 'record was' : 'records were'} decided by a fallback: ${parts.join('; ')}.` : 'No record was decided by a fallback.';
+};
+
 /** What a person reads of a run or a dry run: the counts, and the first 20 paths of each listed outcome. */
 export const anchorsSummaryLines = (report) => [
-  ...Object.entries(report.byDistrict).sort().map(([district, numbers]) => `  ${district}: ${report.dryRun ? 'would stamp' : 'stamped'} ${numbers.stamped}${numbers.ownerOnly ? ` (${numbers.ownerOnly} from the owner alone)` : ''}${numbers.classOnly ? ` (${numbers.classOnly} from assignedClassIds alone, no teacher named)` : ''}, already stamped ${numbers.alreadyStamped}`),
+  ...Object.entries(report.byDistrict).sort().map(([district, numbers]) => `  ${district}: ${report.dryRun ? 'would stamp' : 'stamped'} ${numbers.stamped}${numbers.ownerOnly ? ` (${numbers.ownerOnly} from the owner alone)` : ''}${numbers.classOnly ? ` (${numbers.classOnly} from assignedClassIds alone, no teacher named)` : ''}${numbers.studentUnplaced ? ` (${numbers.studentUnplaced} with their student in no class, from the record's other anchors)` : ''}, already stamped ${numbers.alreadyStamped}`),
   ...(report.classOnly?.length ? [
     `  classOnly: ${report.classOnly.length}, ${report.dryRun ? 'would be ' : ''}stamped from assignedClassIds alone (a field a teacher's browser can write; no teacher named on the assignment)`,
     ...report.classOnly.slice(0, ON_SCREEN).map((entry) => `    ${entry.path}: ${entry.district}`),
@@ -223,7 +238,7 @@ const reportText = (report) => [
   `# District backfill from anchors: ${report.collection}`,
   '',
   report.outcome === 'complete'
-    ? `Every record of "${report.collection}" carries the district its anchors give (project "${report.project}").`
+    ? `Every record of "${report.collection}" carries the district its anchors give (project "${report.project}"). ${fallbackWords(report)}`
     : '**NOT COMPLETE.** Some records were left; they are listed below and in the report.',
   '',
   `- Mode: each record's district from its anchors; expected districts: ${report.expectDistricts.join(', ')}`,
