@@ -325,7 +325,7 @@ test('2a. runbook step 12: the district\'s record, dry run then --execute with t
   saw('2a record', { dryRun: 'printed, wrote nothing', execute: 'written', secondRun: 'unchanged', teacherView: 'unchanged' });
 });
 
-test('2b. runbook step 11: stamping on; a new record carries the district; so does an EXISTING record the server rewrites with a merge (the runbook says existing records are not touched)', async () => {
+test('2b. runbook step 11: stamping on; a new record carries the district; an EXISTING staff record that names none is not stamped at sign-in (finding A2: its district is never decided by its absence)', async () => {
   switches({ stampNewWrites: true });
   // A new record: the administrator makes a class (saveClass, a set with merge on a new id).
   const made = await S.admin.call('saveClass', { name: 'Algebra I, period 2', period: '2', teacherOfRecord: PEOPLE.teacherA });
@@ -334,15 +334,17 @@ test('2b. runbook step 11: stamping on; a new record carries the district; so do
   assert.equal(await districtOf(`classes/${S.newClassA}`), A, 'a new record carries the district');
 
   // An existing record: the teacher's own staff record, rewritten with a merge at every sign-in (resolveSignedInRole).
+  // With claimRequired off, a record that names no district is the current district's only because it names none,
+  // so the sign-in leaves it as it is (finding A2); a set with merge on other records still stamps them (2b2).
   assert.equal(await districtOf(`teacherDirectory/${PEOPLE.teacherA}`), null);
   S.teacherA2 = await signInAgain('teacher-a-2', PEOPLE.teacherA);
   assert.equal(S.teacherA2.refusal, null);
-  assert.equal(await districtOf(`teacherDirectory/${PEOPLE.teacherA}`), A, 'MEASURED: an existing record is stamped when the server next sets it with a merge');
+  assert.equal(await districtOf(`teacherDirectory/${PEOPLE.teacherA}`), null, 'MEASURED (finding A2): the staff record is not stamped from its absence at sign-in');
   // Records nobody wrote since stay as they were.
   assert.equal(await districtOf(`classes/${A_CLASS}`), null);
   assert.equal(await districtOf(`grades/${A_STUDENTS[0]}`), null);
   assert.deepEqual(visibleClasses(await S.teacherA.call('listClasses', {})).filter((entry) => (entry.id ?? entry.classId) === A_CLASS), S.classesToday);
-  saw('2b stamping', { newRecord: A, existingRecordSetWithMerge: A, untouchedRecords: 'none' });
+  saw('2b stamping', { newRecord: A, existingStaffRecordAtSignIn: 'none', untouchedRecords: 'none' });
 });
 
 test('2b2. stamping on, ONE district: what a merge and an update do to an existing record with no district, and to one that already carries it', async () => {
