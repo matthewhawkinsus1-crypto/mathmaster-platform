@@ -197,6 +197,20 @@ exactly.**
 - **Proposed fix:** where the row carries an owner, take an assignment's no-classes or not-found as owner-only;
   report library labs as their own category.
 
+**D4, as written (the lead's rules and option 2, 2026-12-16).** In `scripts/lib/districtAnchors.mjs`:
+- **Library or deleted assignments:** such an assignment, carrying no district of its own, is set aside.
+  - Reviews and screenshots are decided by their owner (`ownerOnly`).
+  - Checkpoints, drafts and frames are decided by their student (`assignmentGone`).
+  - Labs are listed apart (`labWithoutClasses`), never stamped and never failing the run.
+- **A library assignment that carries its own district** decides with it (`libraryOwnDistrict`).
+  - This rests on the rules holding a browser to its own district on that field, on create and on update:
+    `firestore.rules`, `match /assignments/{assignmentId}`, `allow create` and `allow update` each end in
+    `browserDistrictKeyAllowed()`. That check takes the caller's claim (`callerDistrict()`) and lets an update keep
+    only the stored value; enforcement freezes it.
+  - It never overrides an owner or a placed student who disagrees.
+- **The fallbacks never chain:** a student in no class with a gone assignment, or one following only a library
+  district, is listed with a note.
+
 **D5. A student in no class lists every one of their records in all ten student-anchored rows.**
 - **What it reads:** the student anchor is the roster row's current `classId` only
   (`functions/shared/rosterMembership.mjs:22-25`, `districtAnchors.mjs:146-151`). It returns before the record's

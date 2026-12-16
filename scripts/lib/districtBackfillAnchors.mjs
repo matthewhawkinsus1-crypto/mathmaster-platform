@@ -25,6 +25,12 @@
 //   unexpectedDistrict   the anchors agree on a sound district the operator did not name, listed
 //   ownerOnly            (counted as well as stamped) a screenshot whose assignment does not exist yet,
 //                        stamped from its owner alone (the lead's decision, 2026-12-13)
+//   assignmentGone       (counted as well as stamped) a record whose assignment is a library one with no district
+//                        of its own, or deleted, decided by its student and other anchors (D4)
+//   libraryOwnDistrict   (counted as well as stamped) a record decided by a library assignment's own district, a
+//                        rules-held value (D4, the lead's option 2)
+//   labWithoutClasses    (counted, and every path kept in `labWithoutClasses`) a modeling lab whose assignment is a
+//                        library one with no district of its own, or deleted: never stamped, and not a failure (D4)
 //   classOnlyStamped,    (counted as well as classOnly) a classOnly record whose assignment carries the same
 //   classOnlyUnstamped   district itself (a rules-held value), or carries none (the audit, 2026-12-16)
 //   unplacedClassOnly    (counted as well as missingAnchor, and noted on its line) a record of a student in no class
@@ -66,7 +72,7 @@ export const ANCHORS_DRY_RUN_FILE = 'anchors-dry-run.json';
 export const ANCHORS_DRY_RUN_KIND = 'mathmaster-district-backfill-anchors-dry-run';
 /** The counters of both the dry run and the written run (the dry run's `stamped` is what it would stamp). */
 export const ANCHOR_COUNTERS = Object.freeze([
-  'seen', 'stamped', 'alreadyStamped', 'ownerOnly', 'classOnly', 'classOnlyStamped', 'classOnlyUnstamped', 'studentUnplaced', 'unplacedClassOnly', 'recordDisagrees', 'missingAnchor', 'anchorsDisagree', 'unknownDistrict', 'unexpectedDistrict',
+  'seen', 'stamped', 'alreadyStamped', 'ownerOnly', 'classOnly', 'classOnlyStamped', 'classOnlyUnstamped', 'studentUnplaced', 'unplacedClassOnly', 'assignmentGone', 'libraryOwnDistrict', 'labWithoutClasses', 'recordDisagrees', 'missingAnchor', 'anchorsDisagree', 'unknownDistrict', 'unexpectedDistrict',
   'changedAndReread', 'gone', 'couldNotBeStamped',
 ]);
 /** The outcomes that leave a record for a person, listed with their paths. */
@@ -101,9 +107,10 @@ const emptyTally = () => ({
   missingByReason: Object.fromEntries(Object.values(MISSING).map((reason) => [reason, 0])),
   listed: Object.fromEntries(LISTED_OUTCOMES.map((name) => [name, []])),
   classOnly: [],
+  labWithoutClasses: [],
 });
 const perDistrict = (tally, district, counter) => {
-  tally.byDistrict[district] ??= { stamped: 0, alreadyStamped: 0, ownerOnly: 0, classOnly: 0, studentUnplaced: 0 };
+  tally.byDistrict[district] ??= { stamped: 0, alreadyStamped: 0, ownerOnly: 0, classOnly: 0, studentUnplaced: 0, assignmentGone: 0, libraryOwnDistrict: 0 };
   tally.byDistrict[district][counter] += 1;
 };
 
@@ -115,6 +122,8 @@ const judge = async ({ collection, doc, resolver, sound, expected }) => {
   const data = doc.data() ?? {};
   const answer = await resolveRecord({ collection, id: doc.id, data, resolver });
   const carried = data[DISTRICT_FIELD];
+  // A lab whose assignment is gone: neither stamped nor missing; listed apart, whatever it carries (D4).
+  if (answer.labWithoutClasses) return { outcome: 'labWithoutClasses', entry: { path: doc.ref.path, reason: answer.reason, field: answer.field, ...(carried === undefined ? {} : { carries: carried }) } };
   if (carried !== undefined) {
     // What it carries is never taken as its anchors' answer: anchors that disagree, or one missing, are listed (K2).
     if (answer.disagree) return { outcome: 'anchorsDisagree', entry: { path: doc.ref.path, carries: carried, districts: answer.disagree, fields: answer.fields } };
@@ -126,13 +135,14 @@ const judge = async ({ collection, doc, resolver, sound, expected }) => {
   if (answer.disagree) return { outcome: 'anchorsDisagree', entry: { path: doc.ref.path, districts: answer.disagree, fields: answer.fields } };
   if (!sound.has(answer.district)) return { outcome: 'unknownDistrict', entry: { path: doc.ref.path, district: answer.district } };
   if (expected && !expected.includes(answer.district)) return { outcome: 'unexpectedDistrict', entry: { path: doc.ref.path, district: answer.district } };
-  return { outcome: 'stamp', district: answer.district, ownerOnly: answer.ownerOnly, classOnly: answer.classOnly === true, classOnlyBacked: answer.classOnlyBacked === true, studentUnplaced: answer.studentUnplaced === true };
+  return { outcome: 'stamp', district: answer.district, ownerOnly: answer.ownerOnly, classOnly: answer.classOnly === true, classOnlyBacked: answer.classOnlyBacked === true, studentUnplaced: answer.studentUnplaced === true, assignmentGone: answer.assignmentGone === true, libraryOwnDistrict: answer.libraryOwnDistrict === true };
 };
 
 const count = (tally, verdict) => {
   if (verdict.outcome === 'stamp') return;
   tally.counters[verdict.outcome] += 1;
   if (verdict.outcome === 'alreadyStamped') perDistrict(tally, verdict.district, 'alreadyStamped');
+  if (verdict.outcome === 'labWithoutClasses') { tally.labWithoutClasses.push(verdict.entry); return; }
   if (verdict.outcome === 'missingAnchor') tally.missingByReason[verdict.reason] += 1;
   if (verdict.outcome === 'missingAnchor' && verdict.note === UNPLACED_CLASS_ONLY) tally.counters.unplacedClassOnly += 1;
   if (verdict.entry) tally.listed[verdict.outcome].push(verdict.entry);
@@ -144,9 +154,10 @@ const counted = (tally, verdict, documentPath) => {
     tally.counters.ownerOnly += 1;
     perDistrict(tally, verdict.district, 'ownerOnly');
   }
-  if (verdict.studentUnplaced) {
-    tally.counters.studentUnplaced += 1;
-    perDistrict(tally, verdict.district, 'studentUnplaced');
+  for (const fallback of ['studentUnplaced', 'assignmentGone', 'libraryOwnDistrict']) {
+    if (!verdict[fallback]) continue;
+    tally.counters[fallback] += 1;
+    perDistrict(tally, verdict.district, fallback);
   }
   if (verdict.classOnly) {
     tally.counters.classOnly += 1;
@@ -214,7 +225,7 @@ export const anchorsDryRun = async ({ db, auth = null, collection, project = '',
     kind: ANCHORS_DRY_RUN_KIND, mode: ANCHORS_MODE, dryRun: true, project, collection, countedAt: now().toISOString(),
     soundActiveDistricts: [...sound].sort(), expectDistricts: expected ?? [],
     outcome: outcomeOf(tally), counters: tally.counters, byDistrict: tally.byDistrict, missingByReason: tally.missingByReason,
-    anchorReads: { ...resolver.reads }, listed: tally.listed, classOnly: tally.classOnly,
+    anchorReads: { ...resolver.reads }, listed: tally.listed, classOnly: tally.classOnly, labWithoutClasses: tally.labWithoutClasses,
   };
   fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
   fs.writeFileSync(path.join(outDir, ANCHORS_DRY_RUN_FILE), `${JSON.stringify(findings, null, 2)}\n`, { flag: 'wx', mode: 0o600 });
@@ -222,20 +233,30 @@ export const anchorsDryRun = async ({ db, auth = null, collection, project = '',
 };
 
 /** The records decided by a fallback (the owner alone, or the other anchors of a student in no class), in words. */
-const FALLBACKS = Object.freeze({ ownerOnly: 'from the owner alone', studentUnplaced: 'by the record\'s other anchors, its student in no class' });
+const FALLBACKS = Object.freeze({
+  ownerOnly: 'from the owner alone', studentUnplaced: 'by the record\'s other anchors, its student in no class',
+  assignmentGone: 'by the student, its assignment a library one with no district or deleted', libraryOwnDistrict: 'by a library assignment\'s own district',
+});
 export const fallbackWords = (report) => {
   const parts = Object.entries(FALLBACKS).filter(([name]) => report.counters?.[name]).map(([name, words]) => `${report.counters[name]} ${words}`);
   const total = Object.keys(FALLBACKS).reduce((sum, name) => sum + (report.counters?.[name] ?? 0), 0);
-  return total ? `${total} ${total === 1 ? 'record was' : 'records were'} decided by a fallback: ${parts.join('; ')}.` : 'No record was decided by a fallback.';
+  const decided = total ? `${total} ${total === 1 ? 'record was' : 'records were'} decided by a fallback: ${parts.join('; ')}.` : 'No record was decided by a fallback.';
+  const labs = report.counters?.labWithoutClasses ?? 0;
+  return labs ? `${decided} ${labs} modeling ${labs === 1 ? 'lab was' : 'labs were'} left unstamped, listed: ${labs === 1 ? 'its' : 'their'} assignment has no classes and no district, or is deleted.` : decided;
 };
 
 /** What a person reads of a run or a dry run: the counts, and the first 20 paths of each listed outcome. */
 export const anchorsSummaryLines = (report) => [
-  ...Object.entries(report.byDistrict).sort().map(([district, numbers]) => `  ${district}: ${report.dryRun ? 'would stamp' : 'stamped'} ${numbers.stamped}${numbers.ownerOnly ? ` (${numbers.ownerOnly} from the owner alone)` : ''}${numbers.classOnly ? ` (${numbers.classOnly} from assignedClassIds alone, no teacher named)` : ''}${numbers.studentUnplaced ? ` (${numbers.studentUnplaced} with their student in no class, from the record's other anchors)` : ''}, already stamped ${numbers.alreadyStamped}`),
+  ...Object.entries(report.byDistrict).sort().map(([district, numbers]) => `  ${district}: ${report.dryRun ? 'would stamp' : 'stamped'} ${numbers.stamped}${numbers.ownerOnly ? ` (${numbers.ownerOnly} from the owner alone)` : ''}${numbers.classOnly ? ` (${numbers.classOnly} from assignedClassIds alone, no teacher named)` : ''}${numbers.studentUnplaced ? ` (${numbers.studentUnplaced} with their student in no class, from the record's other anchors)` : ''}${numbers.assignmentGone ? ` (${numbers.assignmentGone} with their assignment library or deleted, from the student)` : ''}${numbers.libraryOwnDistrict ? ` (${numbers.libraryOwnDistrict} from a library assignment's own district)` : ''}, already stamped ${numbers.alreadyStamped}`),
   ...(report.classOnly?.length ? [
     `  classOnly: ${report.classOnly.length}, ${report.dryRun ? 'would be ' : ''}stamped from assignedClassIds alone (a field a teacher's browser can write; no teacher named on the assignment): ${report.counters?.classOnlyStamped ?? 0} from an assignment carrying that district itself, ${report.counters?.classOnlyUnstamped ?? 0} from one carrying none`,
     ...report.classOnly.slice(0, ON_SCREEN).map((entry) => `    ${entry.path}: ${entry.district}`),
     ...(report.classOnly.length > ON_SCREEN ? [`    ... and ${report.classOnly.length - ON_SCREEN} more, every one in the file`] : []),
+  ] : []),
+  ...(report.labWithoutClasses?.length ? [
+    `  labWithoutClasses: ${report.labWithoutClasses.length}, modeling labs whose assignment has no classes and no district, or is deleted: never stamped, not a failure`,
+    ...report.labWithoutClasses.slice(0, ON_SCREEN).map((entry) => `    ${entry.path}: ${entry.reason} (${entry.field})`),
+    ...(report.labWithoutClasses.length > ON_SCREEN ? [`    ... and ${report.labWithoutClasses.length - ON_SCREEN} more, every one in the file`] : []),
   ] : []),
   ...LISTED_OUTCOMES.filter((name) => report.counters[name] > 0).flatMap((name) => [
     `  ${name}: ${report.counters[name]}${name === 'missingAnchor' ? ` (${Object.entries(report.missingByReason).filter(([, number]) => number).map(([reason, number]) => `${reason} ${number}`).join(', ')}${report.counters.unplacedClassOnly ? `; ${report.counters.unplacedClassOnly} of them a student in no class on an assignment with no teacher and no district` : ''})` : ''}`,
@@ -330,13 +351,14 @@ export const backfillFromAnchors = async ({
     tally.byDistrict = { ...journal.byDistrict };
     LISTED_OUTCOMES.forEach((name) => { tally.listed[name] = [...(journal.listed?.[name] ?? [])]; });
     tally.classOnly = [...(journal.classOnly ?? [])];
+    tally.labWithoutClasses = [...(journal.labWithoutClasses ?? [])];
   }
   let cursor = journal?.lastId ?? null;
   const resolver = resolverFor(db, auth);
   const writeJournal = () => {
     journal = {
       mode: ANCHORS_MODE, project, collection, expectDistricts, operator, startedAt: journal?.startedAt ?? startedAt.toISOString(), lastId: cursor,
-      counters: tally.counters, byDistrict: tally.byDistrict, missingByReason: tally.missingByReason, listed: tally.listed, classOnly: tally.classOnly,
+      counters: tally.counters, byDistrict: tally.byDistrict, missingByReason: tally.missingByReason, listed: tally.listed, classOnly: tally.classOnly, labWithoutClasses: tally.labWithoutClasses,
     };
     // Never through a link planted at the journal's name: a new file (wx), then renamed over the journal.
     const next = `${journalFile}.next`;
@@ -445,7 +467,7 @@ export const backfillFromAnchors = async ({
     kind: BACKFILL_REPORT_KIND, schemaVersion: 1, mode: ANCHORS_MODE, dryRun: false, outcome: outcomeOf(tally), stoppedAt: null,
     project, district: null, expectDistricts, collection, operator, tool, pacing,
     startedAt: journal.startedAt, completedAt: now().toISOString(), resumed: resume === true,
-    counters: { ...tally.counters }, byDistrict: tally.byDistrict, missingByReason: tally.missingByReason, anchorReads: { ...resolver.reads }, listed: tally.listed, classOnly: tally.classOnly,
+    counters: { ...tally.counters }, byDistrict: tally.byDistrict, missingByReason: tally.missingByReason, anchorReads: { ...resolver.reads }, listed: tally.listed, classOnly: tally.classOnly, labWithoutClasses: tally.labWithoutClasses,
     couldNotBeStamped: tally.listed.couldNotBeStamped, otherDistricts: {},
     stampedList: { file: BACKFILL_STAMPED_LIST_FILE, lines: listText ? listText.split('\n').length - 1 : 0, sha256: createHash('sha256').update(listText).digest('hex') },
   };
