@@ -327,6 +327,7 @@
    "dateKey": "2026-12-11",
    "detail": "",
    "form": {
+    "attempts": 0,
     "state": "pending"
    },
    "occurredAt": "h2a8601d22b906440cae8",
@@ -471,6 +472,7 @@
  "familyMessages/hc9f6020eed9dc9abce8e_1": {
   "collection": "familyMessages",
   "data": {
+   "attempt": null,
    "body": "Hello, Quillon Vantress was tardy today...",
    "classId": "zzp-class-1",
    "classLabel": "Algebra 1 - P3",
@@ -491,6 +493,7 @@
    "mode": "test",
    "queuedAtMs": 1765400000000,
    "queuedByEmail": "zzp.teacher@district.example.test",
+   "reason": null,
    "schemaVersion": 1,
    "sequence": 1,
    "sisStudentId": "h6ce5d1b0901fb6e6608f",
@@ -498,7 +501,8 @@
    "studentId": "zz-probe-7731",
    "studentName": "Quillon Vantress",
    "subject": "Note from Algebra 1",
-   "teacherOfRecord": "zzp.teacher@district.example.test"
+   "teacherOfRecord": "zzp.teacher@district.example.test",
+   "unknownFromLease": false
   }
  },
  "gradeTransferSnapshots/h157622fd7e470a819146": {
@@ -538,6 +542,7 @@
    "assignedTeacherEmail": "zzp.teacher@district.example.test",
    "assignmentActivity": {},
    "classId": "zzp-class-1",
+   "classJoinedAt": "h4c1e7a90b35d2f6e8a17",
    "classPeriod": "3",
    "classworkGradesByAssignment": {},
    "createdAt": "h7d437eda61a207f50156",
@@ -550,6 +555,8 @@
    "linkedEmail": "quillon.vantress@student.example.test",
    "profile": {},
    "sisStudentId": "990077311",
+   "sisStudentIdVerifiedAt": "h9b02d6f4e1a73c5580de",
+   "sisStudentIdVerifiedBy": "principal@school.example.test",
    "status": "active",
    "supportUsageByAssignment": {}
   }
@@ -619,14 +626,16 @@
    "activityRole": "practice",
    "assignmentId": "zzp-assign-1",
    "attemptNumber": 1,
+   "difficultyBand": 3,
    "duringClass": true,
    "kind": "hardFirstTry",
+   "partCount": 1,
    "questionIndex": 2,
    "recordedAt": "h321f10be675ffe681b5a",
    "schemaVersion": 1,
    "studentId": "zz-probe-7731",
    "supports": [
-    "extendedTime"
+    "extra-time"
    ]
   }
  },
@@ -695,17 +704,11 @@
    "alignmentKeys": [
     "A.5A"
    ],
-   "authorizedTeacherEmails": [
-    "zzp.teacher@district.example.test"
-   ],
-   "classId": "zzp-class-1",
    "eventKey": "ev_hb6a86070a8cb3bf27817",
    "masteryEvidenceKeys": [
     "A.5A"
    ],
    "occurredAt": "h3aaafa16260601c5f8a1",
-   "originClassId": "zzp-class-1",
-   "originTeacherEmail": "zzp.teacher@district.example.test",
    "performance": {
     "attemptNumber": 1,
     "isCorrect": true,
@@ -1663,7 +1666,8 @@
    "createdAt": 1765400000000,
    "goals": [
     {
-     "framework": "tsia2"
+     "framework": "tsia2",
+     "since": 1765400000000
     }
    ],
    "lastChangeSource": "student",
@@ -1679,12 +1683,14 @@
  "studentCredentials/ZZ-PROBE-7731": {
   "collection": "studentCredentials",
   "data": {
+   "algorithm": "scrypt",
    "createdAt": "h74c1bf6a60828fd35cd0",
    "hash": "h5e80002795e2f480ac56",
    "resetRequired": false,
    "salt": "h324751bdebf2a278b568",
    "studentIdKey": "ZZ-PROBE-7731",
-   "updatedAt": "h74c1bf6a60828fd35cd0"
+   "updatedAt": "h74c1bf6a60828fd35cd0",
+   "version": 1
   }
  },
  "studentDevicePersistenceReports/zz-probe-7731__DEVICE_ID": {
@@ -2306,20 +2312,64 @@
    "ccmr": null,
    "classId": "zzp-class-1",
    "courseId": "algebra1",
-   "createdAt": 1765400000000,
-   "dueAt": 1765900000000,
+   "createdAt": 1796605200000,
+   "dueAt": 1797033599999,
    "goalSessions": 3,
-   "requestedSessions": 4,
-   "schemaVersion": 1,
+   "requestedSessions": 3,
+   "schemaVersion": 2,
    "sessions": [
     {
-     "teks": "A.5A",
-     "weeklySlotKey": "s1"
+     "alternatives": [],
+     "context": "course",
+     "difficultyBand": 3,
+     "dok": 2,
+     "purpose": "practice",
+     "purposeLabel": null,
+     "skillId": "A.5A",
+     "slot": 1,
+     "status": "notStarted",
+     "studentExplanation": null,
+     "studentLabel": null,
+     "targetReason": null,
+     "teksCode": "A.5A",
+     "weeklySlotKey": "1|A.5A|A.5A|practice|course|2|3"
+    },
+    {
+     "alternatives": [],
+     "context": "course",
+     "difficultyBand": 3,
+     "dok": 2,
+     "purpose": "practice",
+     "purposeLabel": null,
+     "skillId": "A.2A",
+     "slot": 2,
+     "status": "notStarted",
+     "studentExplanation": null,
+     "studentLabel": null,
+     "targetReason": null,
+     "teksCode": "A.2A",
+     "weeklySlotKey": "2|A.2A|A.2A|practice|course|2|3"
+    },
+    {
+     "alternatives": [],
+     "context": "course",
+     "difficultyBand": 3,
+     "dok": 2,
+     "purpose": "practice",
+     "purposeLabel": null,
+     "skillId": "A.3B",
+     "slot": 3,
+     "status": "notStarted",
+     "studentExplanation": null,
+     "studentLabel": null,
+     "targetReason": null,
+     "teksCode": "A.3B",
+     "weeklySlotKey": "3|A.3B|A.3B|practice|course|2|3"
     }
    ],
-   "shortWeekReason": "plannerShortfall",
+   "shortWeekReason": null,
    "studentId": "zz-probe-7731",
-   "updatedAt": 1765400000000,
+   "updatedAt": 1796605200000,
    "weekKey": "2026-12-07"
   }
  }
