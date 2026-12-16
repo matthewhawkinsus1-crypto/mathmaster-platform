@@ -1,0 +1,6 @@
+[
+{"key":"4bf7267fe9f19dd7","at":"+25,20","box":"b","what":"KG14 (re-cut by SI1): districtStampFor, for a request awaiting its district, decides the stamp when it is used (refused before it is settled); a guess counter (guessCounter) is written unstamped while it awaits (the audit's SI1); no other request awaits"},
+{"key":"8d0d9266800ab107","at":"+23","box":"c","what":"SI1: districtStampFor takes { guessCounter }, false unless the guess counter asks; the signature only"},
+{"key":"a4cf40782d2290be","at":"+25,13","box":"b","what":"finding A2: with storedDecides, a record is stamped only when the stored record or the record written names a district, or claimRequired is on; else written as given (with stampNewWrites off, as shipped, the stamp returns it as given anyway); asked only by resolveSignedInRole's staff record write"},
+{"key":"f20e03d10e829820","at":"+23","box":"c","what":"finding A2: districtStampFor takes { storedDecides } beside { guessCounter }, false unless the sign-in's staff record write asks; the signature only"}
+]
