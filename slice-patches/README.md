@@ -4,49 +4,49 @@ Each patch is one commit, made with `git format-patch --binary` against the base
 
 ## D1.patch: the student purge's --assume-current-district, checked (the real-shape sweep's D1)
 
-One commit on `main`, for a small pull request. It needs the owner's yes to open. The same change is on the spine as `47c8a6732` (this lane's `9ce54d54e`, merged).
+One commit on `main`, for a small pull request. It needs the owner's yes to open. The same change is on the spine as `47c8a6732` (this lane's `9ce54d54e`, merged). This is the third cut: K (#791) brought `programDistrictIds()` and its ledger record to main, so the slice is now the purge files and their tests only.
 
 | | |
 |---|---|
-| Base: `main` | `ae250b639` |
-| Slice commit (local, never pushed) | `e01b16866` |
-| Slice head's tree | `b0caeefb7214a4693fdfe6bff08d8036ebf46121` |
-| `D1.patch` sha256 | `8cacacaa0e3243b36b7019694f9d3fad8a93d8b6ff4c52b59ed86d109eaff03f` |
+| Base: `main` | `9865dcece` |
+| Slice commit (local, never pushed) | `e2034457b` |
+| Slice head's tree | `20b4c3fbf2d5eb2f2b58639a6894450d9b4969d0` |
+| `D1.patch` sha256 | `c17045cc67c2ca4b19a8f82906302c89afd3564cd7f2c0a8bf452b3fee4ede43` |
 
 ```
-git checkout -b <pull-request branch> ae250b639
-sha256sum slice-patches/D1.patch                    # must be 8cacacaa…9eaff03f
+git checkout -b <pull-request branch> 9865dcece
+sha256sum slice-patches/D1.patch                    # must be c17045cc…fee4ede43
 git am slice-patches/D1.patch
-git rev-parse HEAD^{tree}                           # must be b0caeefb7214a4693fdfe6bff08d8036ebf46121
+git rev-parse HEAD^{tree}                           # must be 20b4c3fbf2d5eb2f2b58639a6894450d9b4969d0
 ```
 
-Checked: `git am` of this file onto a fresh checkout of `ae250b639` gives tree `b0caeefb…`.
+Checked: `git am` of this file onto a fresh checkout of `9865dcece` gives tree `20b4c3fb…`.
 
 ### What it changes
 
+These three files, each byte-identical to the spine's:
 - `scripts/lib/studentPurge.mjs`: `assumeCurrentCheck`, called by the plan, the run (and resume) and `--verify` before anything else. Under `--assume-current-district`, it refuses unless:
   - the named district is `resolveDistrictProfile().id`;
   - `programDistrictIds()` has no other id;
-  - nothing else is under `districts/` (`listDocuments`, as the district purge).
+  - nothing else is under `districts/`.
 
-  The refusal names districts only, and ends "Nothing was planned or deleted." Without the flag, nothing new is asked. This file is byte-identical to the spine's.
-- `functions/shared/districtProfile.mjs`: `programDistrictIds()`, the spine's one-line function, taken whole: main had none. Nothing in the browser calls it, so the exact first load is unchanged (below). Ledger box c, key `4443e82781979fcc`; the reason is in `docs/plans/switch-ledger/notes/purge-assume-current.md`.
-- Tests:
-  - the unit test "the real-shape sweep's D1": each condition alone, `--verify`, and the flag's absence;
-  - purge emulator test 29: another district's record refuses the plan, the run and `--verify`, writes nothing and puts no student on screen; once the record is gone, the plan's sha is the same as before.
-- Mutation-checked on this slice, each caught: each of the three conditions off; the run's call removed; verify's call removed; the check asked without the flag.
+  The refusal names districts only.
+- `tests/platform/studentPurge.test.mjs`: the unit test "the real-shape sweep's D1".
+- `tests/integration/studentPurge/studentPurge.test.mjs`: test 29.
+
+No ledger record and no notes: the purge files are outside the ledger's scope.
+
+Mutation-checked on this slice, each caught: each of the three conditions off; the run's call removed; verify's call removed; the check asked without the flag.
 
 ### Checked on the slice head
 
-- `npm run lint`: 0.
-- `npm run test:rules`: 345 pass, 0 fail.
-- `npm run test:platform`, 4 shards: 5471, 5372, 5320, 4907 tests, 0 fail.
+- `npm run lint`: 0. `npm run ledger:switches`: OK.
+- `node --test tests/platform/studentPurge.test.mjs tests/platform/districtNameGuard.test.mjs`: 50 pass, 0 fail.
+- `npm run test:student-purge:emulator`: 29 pass, 0 fail.
 - `npm run test:student-deletion:emulator`: 46 pass, 0 fail.
-- `npm run test:student-purge:emulator`: 29 pass, 0 fail (test 29 is new).
-- `npm run budget:exact`: within the baseline. Exact first load, fixed-stamp build: signIn 136,821, studentHome 706,540, teacherHome 821,372 bytes, equal to `ae250b639`'s own build, measured the same way.
-- `node scripts/functions-manifest.mjs --compare origin/main`: 267 and 267, identical. With `--dir functions-path-admin`: 4 and 4, identical.
-- `node scripts/check-text-pinned-tests.mjs`: 26 findings, all in the baseline.
-- `npm run ledger:switches`: OK.
+- `npm run test:two-district-rehearsal:emulator`: 27 pass, 0 fail (main's version of the suite).
+- The break rehearsal is not on main (its suite is the spine's), so it was not run here. It is green on the spine with D1 (30/0).
+- No file under `src/` or `functions/` changes, so the built site is main's own.
 
 ## I5.patch: an untyped --verify with no dry-run file says "(no dry-run file)"
 
