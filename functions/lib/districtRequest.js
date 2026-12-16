@@ -401,6 +401,11 @@ const districtOn = (snapshot) => {
  *                              has no anchor and is refused (there is no
  *                              fallback to its teacher: the single-class guard
  *                              lets no new file name that field).
+ *   grades/{studentId}/**      a record under a student's row (its evidence events):
+ *                              that row's classes, read afresh (C1 of the
+ *                              real-shape sweep; no writer stamps a record
+ *                              under the row). No row, or a row in no class,
+ *                              has no anchor and is refused.
  *   assignments/{assignmentId} the backfill's own rule (the lead's decision F1;
  *                              functions/shared/assignmentAnchors.mjs, which
  *                              scripts/lib/districtAnchors.mjs reads too): its
@@ -472,6 +477,14 @@ let assignmentAnchors = null;
  */
 async function anchorsOf(where, data) {
   const segments = String(where || "").split("/");
+  // A record under a student's row (grades/{id}/evidenceEvents/{eventId}, ...): no writer stamps a subcollection
+  // record, so it follows its row's classes, as the row does (C1 of the real-shape sweep). No row, or a row in no
+  // class, is no anchor.
+  if (segments.length > 2 && segments[0] === "grades" && segments[1]) {
+    if (!rosterMembership) rosterMembership = await import("../shared/rosterMembership.mjs");
+    const row = await readRecordAnchor(`grades/${segments[1]}`);
+    return row ? rosterMembership.classIdsOfStudent(row).map((classId) => `classes/${classId}`) : [];
+  }
   if (segments.length !== 2) return undefined;
   if (segments[0] === "grades") {
     if (!rosterMembership) rosterMembership = await import("../shared/rosterMembership.mjs");

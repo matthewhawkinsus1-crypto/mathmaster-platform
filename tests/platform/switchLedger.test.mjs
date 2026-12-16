@@ -187,6 +187,13 @@ const ON_MAIN_SHA256 = Object.freeze({
   'pr778.json': '775873bf38820c0b5d820005492b00c838c919c1255a4bd4eae1939054354506',
   'pr784.json': 'ea11258bc2d6d0a59a4b4d6d6c8b7825cfe32e0e05901f33cec27ebed115f1ff',
   'pr785.json': 'd93680243ae1f4786fa9ca175be3b78f59dfa8834c3bbcdba48f65cc34f2838f',
+  'pr786.json': '0f821f6f48c9105c65718b81d3c45dc5cb504214db20f41e96e166b22355ee6c',
+  'pr787.json': '92b4a114c0b433d9ec2960d4df2f79b39a04abde2e00cbae8abe251138ddc448',
+  'pr788.json': 'fa49d845c3d88f8afbee7a144882ac5a5129c861582bc54523dd121dcc27e502',
+  'pr789.json': 'd0f481fc4791a26be63992a216e386b9b30c29a456bab00a393916d4cfd8bf88',
+  'pr791.json': 'ecafbdc60315da06d3102c800cd774b41d84c781549ec608584e8c7f6d4eb3be',
+  'pr792.json': '6b7c43988795faba3d906646b8abaa992561c983cd9805b2d1e687e6acbcdbc5',
+  'pr795.json': '4b184c59caeefd742050bd168e390890b3052f6d3c441248f7138c8b2d6a0e34',
 });
 
 test('the records of pull requests already on main are byte for byte what was recorded when each merged', () => {

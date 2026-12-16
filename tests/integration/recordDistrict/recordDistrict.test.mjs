@@ -151,10 +151,15 @@ const assignmentEvent = async (value) => {
   await ref.set(withDistrict({ ...was, title: `${was.title} (edited)` }, value));
   return { params: { assignmentId: ISO.classroomAssignment }, data: { before: heldSnapshot(assignmentPath, withDistrict(was, value)), after: await ref.get() } };
 };
-/** A piece of evidence the server records for A's student. */
+/**
+ * A piece of evidence the server records for A's student. Its writers leave it with no district (a record under the
+ * student's row is never stamped: C1 of the real-shape sweep), so the case's district goes on the student's class,
+ * which is what decides it with the request's district on.
+ */
 const evidenceEvent = async (value, nowMs) => {
+  await db.doc(`classes/${ISO.class}`).update({ [DISTRICT_FIELD]: value === undefined ? FieldValue.delete() : value });
   const ref = db.doc(evidencePath);
-  await ref.set(withDistrict({ studentId: ISO.student, assignmentId: ISO.assignment, kind: 'answer', correct: true, alignmentKey: 'texas:A.2A', recordedAtMs: nowMs, [DISTRICT_FIELD]: null }, value));
+  await ref.set({ studentId: ISO.student, assignmentId: ISO.assignment, kind: 'answer', correct: true, alignmentKey: 'texas:A.2A', recordedAtMs: nowMs });
   return { params: { studentId: ISO.student, eventId: 'record-district-evidence' }, data: await ref.get() };
 };
 /** A's student's presence, deleted (the tab closed). */
@@ -178,6 +183,8 @@ const MODES = Object.freeze({ shipped: null, requestDistrictOn: { requestDistric
 
 const runCase = async (name, value, switches) => {
   await clearEmulator();
+  // Each case reads its anchors afresh: a class's district is kept a minute per instance, and a case changes it.
+  realRequest.standInRecordAnchorReaderForTest(async () => null)();
   const nowMs = Date.now();
   await seedWorld(nowMs);
   const event = await TRIGGERS[name].event(value, nowMs);
@@ -311,15 +318,17 @@ const OUTCOMES = {
       otherKnown: { ranAs: "not run", error: null, wrote: [] },
     },
   },
+  // C1: the event carries no district; the case is its student's class. As shipped, the current district always;
+  // with the request's district on, the class's (none, unknown or other letters: refused).
   updateMyMathPathMasteryFromEvidence: {
     shipped: {
       absent: { ranAs: "A", error: null, wrote: [] },
-      unknown: { ranAs: "unknown", error: null, wrote: [] },
-      misCased: { ranAs: "A in capitals", error: null, wrote: [] },
-      otherKnown: { ranAs: "B", error: null, wrote: [] },
+      unknown: { ranAs: "A", error: null, wrote: [] },
+      misCased: { ranAs: "A", error: null, wrote: [] },
+      otherKnown: { ranAs: "A", error: null, wrote: [] },
     },
     requestDistrictOn: {
-      absent: { ranAs: "A", error: null, wrote: [] },
+      absent: { ranAs: "not run", error: null, wrote: [] },
       unknown: { ranAs: "not run", error: null, wrote: [] },
       misCased: { ranAs: "not run", error: null, wrote: [] },
       otherKnown: { ranAs: "B", error: null, wrote: [] },

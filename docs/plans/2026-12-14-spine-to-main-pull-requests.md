@@ -6,6 +6,24 @@
 
 **Where the series stands (2026-12-16, 03:30 UTC):** `main` is `0bc715219`, and nothing is deployed. The spine is `027cf6885` (decisions notes and documents on `a3c0fa87f`). The spine's merge of `main` conflicts in 15 files. The rehearsal lane is doing it as integration F, for the audit. Until it lands, the lanes work on the spine as it is.
 
+**Must be fixed before** (the lead, 2026-12-16, from the connectors lane's outage hunt and the export lane's real-shape sweep, each confirmed by the audit):
+
+| Before | Item | What | Who | Where it stands |
+|---|---|---|---|---|
+| Break step G 26 | A1 | Readiness refuses `requestDistrictFromAccount` while classes, class codes or staff records carry no district (line 14) | switches lane | On the spine lane (`c6f1086b6`) |
+| Break step G 26 | J's cut | J is one function, `stampCreatedAskTeacherQuestion` | export lane | On the spine |
+| Break step G 26 | J1 | `scopeJobWalks` waits for `BROWSER_CARRIES_DISTRICT` and `issueDistrictClaim`: it moves from G 28 to January step 4a | report lane (`jobWalksReadiness` and its comment, in `districtTenancy.mjs`); switches lane (the January order, the break plan) | Documents on the spine lane (`886b57706`); the readiness rule with the report lane |
+| January step 8 | D1 | `purge-students --assume-current-district` no longer takes every unstamped roster row as the named district's | connectors lane | Being written |
+| January step 8 | A2 | A teacher's own staff record is no longer stamped from its own absence | report lane | With the report lane |
+| January step 8 | C1 | A record under a student's row follows the row's classes | switches lane | On the spine lane (`20b19165c`) |
+| January step 8 | D3, D4, D5 | The backfill from anchors: authoring drafts (D3), rows pointing at library or deleted assignments (D4), a student in no class (D5); and the fixtures rebuilt in real writers' shapes | export lane | D3 and D5 on the spine; D4 with the export lane |
+| January step 8 | D6 | `classes` and `teacherDirectory` backfilled (typed) to zero before a second district's record: readiness line 14 READY | switches lane | Line 14 on the spine lane; step 8 of the January order says so |
+| January step 8 | D2 | The record writer refuses an active second district while `stampNewWrites` is on and `requestDistrictFromAccount` off | switches lane | On the spine lane |
+| January step 8 | P1 | `recordWeeklyPathClassWeekGoals` stamps from the class's district | report lane | Being placed |
+| January step 8 | the rules flag | Readiness with `--expect enforced=true`, line 7 READY, before the second district's record | the owner, at step 8 | A step of the January order |
+| Closed by step 6 | C3 | No code for January: the draft rules close it when enforcement goes on | — | — |
+| Parked | D7, D8 | Until before any district purge | — | — |
+
 **Merged:**
 - **#779**: its rules are not deployed, so merging changed nothing in production.
 - **A**, as #780.
@@ -37,7 +55,7 @@
 **What can be cut next** (checked end to end against the dependency lines below, 2026-12-15, 07:30 UTC). On `main`: #779, A, B, C. Open: D, E, F, G, H, U. In order:
 1. **T** (documents): ready. It depends on nothing.
 2. **O** (decision 69): ready, on C (merged). The owner's yes is needed to merge it, not to cut it.
-3. **J** (the four creation stamps, list 1): ready, on C. Cut it now and open it last before the break, because of its per-record cost.
+3. **J** (the creation stamp, list 1: one function since 2026-12-16): ready, on C. Cut it now and open it last before the break, because of its per-record cost.
 4. **I** (deletion and the purge tool): ready on C plus H. H is open but red, with H2 coming, so I is cut on H's branch.
 5. **K** (district wiring, part 1): ready on C plus H, the same as I.
 6. **P**:
@@ -112,7 +130,7 @@ Merging a pull request changes nothing in production. Code reaches teachers and 
 | **K** (**open, #791**) | District groundwork, part 1 | Nothing | Your yes | Before the break |
 | **L** (**open, #792**) | District groundwork, part 2 | Nothing | Your yes | Before the break |
 | **U** (**merged, #787**) | A district record stays valid when a feature is added later | Nothing | Your yes | Before the break |
-| **J** | The four creation stamps | Nothing | Your yes (your yes to the list was given on 12 Dec). From its release, a small charge for each new record | Last before the break |
+| **J** | The creation stamp (one function) | Nothing | Your yes (your yes to the list was given on 12 Dec). From its release, a small charge for each new record | Last before the break |
 | **M** | The finished two-district rules, and the tool that turns them on | Nothing | Your yes. In January step 6, **you deploy these rules** and run the tool | Before 12 Jan |
 | **N** | The browser labels what it saves with its district | Nothing | Your yes | Before January step 2 |
 | **O** | TEKS & Mastery uses today's lessons (decision 69) | **Yes.** The Student Matrix and Item Analysis show my class's graded TEKS lessons where they said "0 question records" | Your yes | When you say |
@@ -152,7 +170,7 @@ Merging a pull request changes nothing in production. Code reaches teachers and 
 | **K** (open as #791) | District wiring, part 1: scheduled jobs, each record's own district, readiness and backfill tools | Break steps C, F, G | Nothing behind its switches; **one fix:** a district list that cannot be read is logged before the job fails | None | No | Before the break's step C |
 | **L** (open as #792) | District wiring, part 2: first sign-ins, class lists, Live Challenge | Break step G 26 | **One fix:** a mistyped student id at a Google link leaves no stray alias. The rest is behind switches | None | No | Before break step G |
 | **U** (merged as #787) | A district record without a newly added feature stays valid (from the pilot lane; not on the spine yet) | Before any district record is written in production (break step F 21) | **A fix:** a missing feature reads as off | None | No | Before break step F |
-| **J** | The four creation stamps | Break plan P5. Last before the break, since they cost a billed call per new record and do nothing until then | **A cost, no change:** each new checkpoint, presence, question and spotlight frame fires a trigger that returns at once | **List 1:** the 4 `stampCreated*` | No | Last before the break |
+| **J** | The creation stamp (one function: `stampCreatedAskTeacherQuestion`) | Break plan P5. Last before the break, since it costs a billed call per new question and does nothing until then | **A cost, no change:** each new question to a teacher fires a trigger that returns at once | **List 1:** `stampCreatedAskTeacherQuestion` alone | No | Last before the break |
 | **M** | The two-district draft rules as finished, and the tool that turns them on | January step 6 | Nothing (the draft is deployed by nothing yet) | None | No (draft only) | Before 12 Jan |
 | **N** | The browser carries its district, and its lists ask by district | January steps 2 and 5 | Nothing (switches off) | None | No | Before January step 2 |
 | **O** | TEKS & Mastery fills from today's lessons (decision 69) | The owner's decision | **Visible to teachers:** the Student Matrix and Item Analysis fill from today's lessons | None | No | When the owner says |
@@ -373,7 +391,7 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
 - **Paths:** to be listed when the pilot lane's change reaches the spine.
 - **Today's district:** nothing, while no district record exists in production. **When:** before break step F.
 
-### J: the four creation stamps (list 1)
+### J: the creation stamp (list 1)
 
 - **Paths:**
   - `functions/lib/creationStamp.js` (new);
@@ -381,11 +399,11 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
   - `tests/platform/creationStamp.test.mjs` (new);
   - shared files: `districtStampTriggers.test.mjs`, `districtRequestCoverage.test.mjs` (pins every deployed function by name), `tenancy/tenancyInventory.mjs`, `tests/integration/recordDistrict/recordDistrict.test.mjs` (arrives with K, so its stamp cases ride there), and `tests/integration/districtJobs/districtJobs.test.mjs` (its stamp case);
   - commits `5560e9e5a` and `475eec5be`.
-- **New server functions (list 1):** `stampCreatedAskTeacherQuestion`, `stampCreatedPresence`, `stampCreatedResponseCheckpoint`, `stampCreatedSpotlightFrame`. These are Firestore triggers on creates, not callables, so no browser gets a new function to call. They return before reading anything while `requestDistrictFromAccount` or `stampNewWrites` is off. Each fires once per new record of its collection, and the owner was shown the invocations a day (`79b10dfbd`).
-- **Today's district:** nothing it does, but **a cost**. With every switch off, each trigger still fires on every create in its collection (`studentResponseCheckpoints`, `presence`, `askTeacherQuestions`, `liveSpotlightFrames`) and returns "off" with no read and no write. That is one billed call per created document, frequent for checkpoints and presence, for no benefit until break step F 22 turns stamping on.
+- **New server functions (list 1):** one, `stampCreatedAskTeacherQuestion` (the lead, 2026-12-16; the export lane is cutting J down to it). The other three of the first list (`stampCreatedPresence`, `stampCreatedResponseCheckpoint`, `stampCreatedSpotlightFrame`) are left out: the browser rewrites those collections whole, so a server stamp does not survive the next save, and only `BROWSER_CARRIES_DISTRICT` with labelled tokens keeps their district (the connectors lane's outage hunt, finding J1). It is a Firestore trigger on creates, not a callable, so no browser gets a new function to call. It returns before reading anything while `requestDistrictFromAccount` or `stampNewWrites` is off. It fires once per new question, and the owner was shown the invocations a day for the first list (`79b10dfbd`).
+- **Today's district:** nothing it does, but **a small cost**. With every switch off, the trigger still fires on every new `askTeacherQuestions` document and returns "off" with no read and no write: one billed call per question asked, for no benefit until break step F 22 turns stamping on. (The three left out were the frequent ones, checkpoints and presence.)
 - **When:** the last pull request before the break, after L and U, not an early one. Break plan P5 needs it on `main` by the start of the break.
-- **Boxes:** b 4.
-- **Rules, indexes, workflow, first load:** no. **Function list:** exactly the four `added`. **Depends on:** C.
+- **Boxes:** counted again by the export lane on its one-function cut (the four-function cut was b 4).
+- **Rules, indexes, workflow, first load:** no. **Function list:** exactly one `added`. **Depends on:** C.
 - `creationStamp.js` needs only what `main`'s `districtTenancy.mjs` already has.
 
 ### K: district wiring, part 1: scheduled jobs and each record's own district

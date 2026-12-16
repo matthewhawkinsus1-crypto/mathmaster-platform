@@ -488,6 +488,48 @@ test('withRecordDistrict, switch on: a grade or an assignment is decided by what
  * K2 the server's anchor was the owner's staff record alone, so with requestDistrictFromAccount on every
  * published assignment's triggers were refused, stamped or not. These are built from that payload's shape.
  */
+test('C1, switch on: a record under a student\'s row (an evidence event) follows the row\'s classes; no row, a row in no class, or classes that disagree refuse; off, nothing is read', async () => {
+  const { standInRecordAnchorReaderForTest } = require('../../functions/lib/districtRequest.js');
+  // The row as the server keeps it, and the event as its writers leave it: no district (a subcollection record is never stamped).
+  const anchors = {
+    'grades/s-a': { classId: 'c-a', firstName: 'Ada', lastName: 'Lovelace' },
+    'grades/s-b': { classId: 'c-b', firstName: 'Ben', lastName: 'Okafor' },
+    'grades/s-none': { firstName: 'Cleo', lastName: 'Diaz' },
+    'classes/c-a': { [DISTRICT_FIELD]: 'district-a' },
+    'classes/c-b': { [DISTRICT_FIELD]: 'district-b' },
+  };
+  const asked = [];
+  const restoreReader = standInRecordAnchorReaderForTest(async (where) => { asked.push(where); return anchors[where] ?? null; });
+  const restore = standInDistrictTenancyForTest({ requestDistrictFromAccount: true });
+  const trigger = withRecordDistrict('updateMyMathPathMasteryFromEvidence', async () => currentDistrictRequest().district);
+  const evidence = (studentId, extra = {}) => ({ document: `grades/${studentId}/evidenceEvents/e1`, data: snapshot({ studentId, eventKey: 'e1', alignmentKeys: ['texas:A.2A'], performance: { score: 1 }, ...extra }) });
+  try {
+    assert.equal(await trigger(evidence('s-a')), 'district-a', 'its student\'s class');
+    assert.equal(await trigger(evidence('s-b')), 'district-b', 'another district\'s student: that district, never the current one');
+    for (const [studentId, anchor] of [['s-none', null], ['s-gone', null]]) {
+      // eslint-disable-next-line no-await-in-loop
+      const logged = await loggedErrors(async () => assert.equal(await trigger(evidence(studentId)), undefined, studentId));
+      assert.deepEqual(logged.map(([message, details]) => [message, details.anchor]), [["updateMyMathPathMasteryFromEvidence: nothing the browser cannot write gives this record's district (no class); the trigger did not run.", anchor]]);
+    }
+    // A value on the event that disagrees with the class is refused (none is written today; never trusted).
+    const logged = await loggedErrors(async () => assert.equal(await trigger(evidence('s-a', { [DISTRICT_FIELD]: 'district-b' })), undefined));
+    assert.equal(logged.length, 1);
+    assert.ok(asked.includes('grades/s-a') && asked.includes('classes/c-a'));
+  } finally {
+    restore();
+    restoreReader();
+  }
+  // Off (as shipped): nothing is read, and it runs as the current district.
+  asked.length = 0;
+  const restoreOff = standInRecordAnchorReaderForTest(async (where) => { asked.push(where); return anchors[where] ?? null; });
+  try {
+    assert.equal(await withRecordDistrict('updateMyMathPathMasteryFromEvidence', async () => currentDistrictRequest().district)(evidence('s-b')), CURRENT);
+    assert.deepEqual(asked, []);
+  } finally {
+    restoreOff();
+  }
+});
+
 const PUBLISH_SOURCE = 'src/app/teacher/workspaceAssignmentActions.js';
 /** An assignment as the browser's publish writes it (the keys of assignmentPayloadBase and of each destination's payload). */
 const publishedAssignment = (classIds, extra = {}) => ({

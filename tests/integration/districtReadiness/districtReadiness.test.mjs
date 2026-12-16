@@ -217,6 +217,40 @@ test('2. the same district made ready: exit 0, every line ready or noted', async
   assert.deepEqual(await everything(), before, 'put back as it was');
 });
 
+test('14. A1: with a class and a staff record as the server writes them with stamping off, --expect requestDistrictFromAccount=true is refused; noted without it', async () => {
+  // The real writers' shapes (functions/accountsFunctions.js): saveClass writes normalizeClassInput's record with
+  // its created and updated fields, setTeacherAccess writes { email, active, accessLevel, updatedAt, updatedBy };
+  // each through districtStampFor, which adds nothing while stampNewWrites is off (as shipped).
+  const { normalizeClassInput } = await import('../../../functions/shared/classModel.mjs');
+  const classRecord = normalizeClassInput({ name: 'Algebra 1', period: '2' }, { existing: null });
+  assert.equal(classRecord.district, undefined, 'the class normalizer names no district');
+  const staffEmail = 'new.teacher@district.example.test';
+  await db.doc('classes/readiness-a1-class').set({ ...classRecord, createdAt: FieldValue.serverTimestamp(), createdBy: 'root-admin-uid', updatedAt: FieldValue.serverTimestamp(), updatedBy: 'root-admin-uid' });
+  await db.doc(`teacherDirectory/${staffEmail}`).set({ email: staffEmail, active: true, accessLevel: 'teacher', updatedAt: FieldValue.serverTimestamp(), updatedBy: 'root-admin-uid' });
+  try {
+    const before = await everything();
+    const TOPIC = 'anchors: classes, class codes and staff records';
+    const expected = json(['--district', CURRENT, '--project', PROJECT, '--expect', 'requestDistrictFromAccount=true']);
+    assert.equal(expected.status, 1, expected.stdout);
+    const line = byTopic(expected.report)[TOPIC];
+    assert.equal(line.status, 'not ready');
+    assert.match(line.why, /^classes: 1 record without a district; teacherDirectory: 1 record without a district\. With requestDistrictFromAccount on, /);
+    assert.deepEqual(expected.report.lines.filter((entry) => entry.status === 'not ready').map((entry) => entry.topic).sort(),
+      // (the student seeded in no class is line 12's, as case 1 says)
+      ['backfill classes', 'backfill teacherDirectory', 'switch requestDistrictFromAccount (this checkout)', 'grades in no class', TOPIC].sort());
+    // Without the --expect (the switch is off in this checkout): noted, and the report stays as line 3 makes it.
+    const plain = json(['--district', CURRENT, '--project', PROJECT]);
+    assert.equal(byTopic(plain.report)[TOPIC].status, 'noted');
+    assertNoPerson(JSON.stringify(expected.report) + JSON.stringify(plain.report));
+    assert.deepEqual(await everything(), before, 'nothing was written');
+  } finally {
+    await db.doc('classes/readiness-a1-class').delete();
+    await db.doc(`teacherDirectory/${staffEmail}`).delete();
+  }
+  // Stamped again: line 14 ready with the switch expected.
+  assert.equal(byTopic(json(['--district', CURRENT, '--project', PROJECT, '--expect', 'requestDistrictFromAccount=true']).report)['anchors: classes, class codes and staff records'].status, 'ready');
+});
+
 test('3. a district named by its profile file, with no record: exit 1, with its own reasons', async () => {
   const before = await everything();
   const { status, report } = json(['--profile', FIXTURE, '--project', PROJECT]);
