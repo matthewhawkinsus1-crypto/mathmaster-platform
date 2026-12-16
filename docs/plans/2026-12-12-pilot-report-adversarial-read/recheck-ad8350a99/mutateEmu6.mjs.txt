@@ -1,0 +1,43 @@
+// Sixth pass: one mutation at a time to the pilot store, gatherer or report at ad8350a99; run the lane's pilot emulator
+// suites on private ports; if nothing notices, run again with this pass's probe (zzrace6.probe.mjs). Restore byte for byte.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import path from 'node:path';
+const ROOT = process.argv[2];
+const F = { store: 'functions/lib/pilotSnapshotStore.js', gather: 'functions/lib/pilotReportGatherer.js', report: 'functions/shared/pilotReport.mjs' };
+const ORIGINAL = Object.fromEntries(Object.entries(F).map(([k, f]) => [k, readFileSync(path.join(ROOT, f), 'utf8')]));
+const M = [
+  ['X0 control: no change', 'store', [['const STUDENT_DELETION_MARK', 'const STUDENT_DELETION_MARK']]],
+  ['S4 the rows re-read OUTSIDE the transaction', 'store', [['fresh.map((id) => read(db.collection("grades").doc(id)))', 'fresh.map((id) => db.collection("grades").doc(id).get())']]],
+  ['S7 forgetStudent skips a pilot with no pilot document', 'store', [['(await db.collection(`districts/${district}/pilots`).listDocuments()).map((ref) => ref.id)', '(await db.collection(`districts/${district}/pilots`).get()).docs.map((doc) => doc.id)']]],
+  ['S8 a row of another district is accepted', 'store', [[' || (Boolean(text(data.district)) && text(data.district) !== text(district))', '']]],
+  ['SE1 forgetStudent leaves the id in everIncluded', 'store', [['everIncluded: everIncluded.filter((entry) => entry !== id)', 'everIncluded']]],
+  ['SE2 forgetStudent does not see an id held in everIncluded only', 'store', [[' || everIncluded.includes(id);', ';']]],
+  ['GA1 no audience gets the whole report', 'gather', [['calc.reportFor(full, { role, ownClassIds }) : calc.pilotOnly(full);', 'calc.reportFor(full, { role, ownClassIds }) : full;']]],
+  ['GA2 a teacher also gets the classes the request names', 'gather', [['const namesFor = role === "teacher" ? ownClassIds :', 'const namesFor = role === "teacher" ? [...ownClassIds, ...teacherClassIds] :'], ['calc.reportFor(full, { role, ownClassIds })', 'calc.reportFor(full, { role, ownClassIds: [...ownClassIds, ...teacherClassIds] })']]],
+  ['GA3 an unknown role is not refused (gets the pilot alone)', 'gather', [['if (audience !== null && !calc.isPilotReportRole(audience?.role)) {', 'if (false) {']]],
+  ['GA4 an administrator naming no class gets every teacher\'s version (the old default)', 'gather', [['(Array.isArray(teacherClassIds) ? teacherClassIds : [])', '(Array.isArray(teacherClassIds) && teacherClassIds.length ? teacherClassIds : pilotClassIds)']]],
+  ['GA5 no audience is taken as an administrator', 'gather', [['const role = audience?.role || null;', 'const role = audience?.role || "districtAdministrator";']]],
+  ['F5a pilotOnly carries the class versions too', 'report', [['pilot: report.pilot });', 'pilot: report.pilot, class: report.class });']]],
+];
+const run = (extra) => spawnSync('bash', ['-c', `timeout 900 npx firebase emulators:exec --only firestore --project demo-pilot-report --config <scratch>/p5/firebase.p5.json "node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/pilotReport/*.test.mjs ${extra}"`], { cwd: ROOT, encoding: 'utf8' }).stdout;
+const verdict = (out) => { const fails = Number((out.match(/# fail (\d+)/) || [0, -1])[1]); return { fails, which: [...out.matchAll(/^not ok \d+ - (.*)$/gm)].map((m) => m[1]).slice(0, 2) }; };
+const restoreAll = () => Object.entries(F).forEach(([k, f]) => writeFileSync(path.join(ROOT, f), ORIGINAL[k]));
+try {
+  for (const [name, file, pairs] of M) {
+    let text = ORIGINAL[file];
+    if (pairs.some(([from]) => text.split(from).length !== 2)) { console.log(`ANCHOR MISSING  ${name}`); continue; }
+    for (const [from, to] of pairs) text = text.replace(from, to);
+    restoreAll(); writeFileSync(path.join(ROOT, F[file]), text);
+    const lane = verdict(run(''));
+    let line = `${lane.fails === 0 ? 'NOT NOTICED by the lane' : lane.fails < 0 ? 'RUN FAILED' : `caught by the lane (${lane.fails})`}  ${name}${lane.which.length ? `\n      by: ${lane.which.join(' | ')}` : ''}`;
+    if (lane.fails === 0 && !name.startsWith('X0')) {
+      const mine = verdict(run('tests/integration/pilotReport/zzrace6.probe.mjs'));
+      line += `\n      with this pass's probe: ${mine.fails === 0 ? 'not noticed either' : mine.fails < 0 ? 'run failed' : `caught (${mine.which.join(' | ')})`}`;
+    }
+    console.log(line);
+  }
+} finally {
+  restoreAll();
+  console.log('restored byte for byte:', Object.entries(F).every(([k, f]) => readFileSync(path.join(ROOT, f), 'utf8') === ORIGINAL[k]));
+}

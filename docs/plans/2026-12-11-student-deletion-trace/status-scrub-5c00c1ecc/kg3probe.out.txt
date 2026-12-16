@@ -1,0 +1,4 @@
+# PROBE KG3 A's list: ["2002"] (the student's own district)
+# PROBE KG3 B's list: ["3003"] (B's own student 1001, not the deleted one)
+# PROBE KG3 a non-district status doc: []
+# PROBE KG3 counts: {"districtStatusScrubbed":3}; query reads in the whole scrub: 27

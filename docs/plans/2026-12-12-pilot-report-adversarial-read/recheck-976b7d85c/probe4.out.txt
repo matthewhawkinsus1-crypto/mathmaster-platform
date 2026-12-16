@@ -1,0 +1,6 @@
+P1 one student moves from c (10) into a (20); nobody leaves any class roster of the pilot
+   stored pilot left by week: 0, 0, 9, 0 | joined: 30, 0, 0, 0
+   pilot leftDuringPilot printed: "fewer than 10" | studentsInSmallClassesNotIncluded: "fewer than 10"
+   class c enrolledByWeek: [10,10,"fewer than 5","fewer than 5"]
+P2 class of 10, then 9, then 15, 15: enrolledByWeek [10,"fewer than 5","fewer than 5","fewer than 5"] activeShareByWeek [100,"too few to show","too few to show","too few to show"]
+P3 two printing classes, a teacher of A with B's class version and the pilot version: B's enrolled count pinned exactly in 2672/34804 weeks (7.7%), B's active count in 3122/34804 (9.0%)

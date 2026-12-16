@@ -496,7 +496,7 @@ const MEASURED = {
     ],
     twoDistricts: [
       { pass: 'B', readOther: [], unplaced: ['assignments','classroomLinks','grades'], wroteOther: ['created classroomGradeCheckpointState/{p}-classroom-assignment','created classroomPushQueue/{p}-classroom-assignment__{p}-student__initial-reconcile'], stampedWrong: ['classroomGradeCheckpointState/{p}-classroom-assignment (of A, stamped B)','classroomPushQueue/{p}-classroom-assignment__{p}-student__initial-reconcile (of A, stamped B)'], network: 0, error: null },
-      { pass: 'A', readOther: ['classroomGradeCheckpointState'], unplaced: ['assignments','classroomLinks'], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: ['classroomGradeCheckpointState'], unplaced: ['assignments','classroomLinks'], wroteOther: [], stampedWrong: [], network: 0, error: 'queueClassroomGradeCheckpoints: not checkpointed: iso-a-clas' },
     ],
   },
   queueClassroomSectionGradeCheckpoints: {
@@ -506,7 +506,7 @@ const MEASURED = {
     ],
     twoDistricts: [
       { pass: 'B', readOther: [], unplaced: ['assignments','classroomLinks','grades'], wroteOther: ['created classroomPushQueue/{p}-classroom-assignment__{p}-student__initial-reconcile','created classroomSectionGradeCheckpointState/{p}-classroom-assignment'], stampedWrong: ['classroomPushQueue/{p}-classroom-assignment__{p}-student__initial-reconcile (of A, stamped B)','classroomSectionGradeCheckpointState/{p}-classroom-assignment (of A, stamped B)'], network: 0, error: null },
-      { pass: 'A', readOther: ['classroomSectionGradeCheckpointState'], unplaced: ['assignments','classroomLinks'], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: ['classroomSectionGradeCheckpointState'], unplaced: ['assignments','classroomLinks'], wroteOther: [], stampedWrong: [], network: 0, error: 'queueClassroomSectionGradeCheckpoints: not checkpointed: iso' },
     ],
   },
   expireStaleStudentPresence: {

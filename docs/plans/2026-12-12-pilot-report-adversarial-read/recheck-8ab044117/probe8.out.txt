@@ -1,0 +1,8 @@
+# PROBE missing pilot: code=not-found keys=code,details,httpErrorCode details=null http=404 reads=2 median_ms=11.0 message=This district has no pilot no-such-pilot.
+# PROBE stranger, 1 class: code=not-found keys=code,details,httpErrorCode details=null http=404 reads=3 median_ms=16.2 message=This district has no pilot p1.
+# PROBE stranger, 50 classes: code=not-found keys=code,details,httpErrorCode details=null http=404 reads=52 median_ms=17.2 message=This district has no pilot p50.
+# PROBE stranger, 200 classes: code=not-found keys=code,details,httpErrorCode details=null http=404 reads=202 median_ms=35.2 message=This district has no pilot p200.
+# PROBE unverified, missing pilot: code=not-found keys=code,details,httpErrorCode details=null http=404 reads=0 median_ms=0.1 message=This district has no pilot no-such-pilot.
+# PROBE unverified, 200 classes: code=not-found keys=code,details,httpErrorCode details=null http=404 reads=0 median_ms=0.0 message=This district has no pilot p200.
+# pass 1
+# fail 0
