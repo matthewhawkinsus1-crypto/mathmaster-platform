@@ -17,9 +17,9 @@
 
 | ID | Question | Answer |
 | --- | --- | --- |
-| GNRL-01 to 03 | Vendor, product, description | **OWNER** for the legal company name. Product: MathMaster, a web platform for secondary mathematics: lessons and practice, an adaptive practice path, secure tests, grading, live class games, and teacher tools. |
+| GNRL-01 to 03 | Vendor, product, description | Vendor: MathMaster Learning LLC. Product: MathMaster, a web platform for secondary mathematics: lessons and practice, an adaptive practice path, secure tests, grading, live class games, and teacher tools. |
 | GNRL-04 | Link to the product privacy notice | **No.** None is published. A plain-language draft is in `docs/commercial/privacy-at-a-glance-draft.md`. |
-| GNRL-05 to 08 | Vendor contact | **OWNER.** No security or privacy contact address exists yet. |
+| GNRL-05 to 08 | Vendor contact | `contact@mathmasterlearning.org`, one address for privacy, security and accessibility (decision 16). **OWNER:** a contact name, title and phone number where a form asks for them. |
 | GNRL-09 | Vendor data zone | United States. Server code runs in Google Cloud `us-central1`. **OWNER:** confirm the database's region in the Firebase console. |
 
 ### Documentation
