@@ -25,8 +25,17 @@
 //          ls-tree -r HEAD`), and the two lists name the same files;
 //        - nothing ignored is there but the exact places this repository's
 //          own .gitignore files expect (IGNORED_PLACES: node_modules, the
-//          synced vendor folders, build output, logs), so no module planted
-//          beside the code under an ignored name can be loaded.
+//          synced vendor folders, build output, logs) and the deployment's
+//          env files (DEPLOYMENT_ENV_FILE: functions/.env and
+//          functions/.env.<project id>, which docs/google-classroom-multi-
+//          course-setup.md requires in a deployment checkout), so no module
+//          planted beside the code under an ignored name can be loaded. An
+//          env file is not a module: nothing loads it but firebase deploy,
+//          which sends its values to the functions it deploys. No switch
+//          this check stands for is in one (SEAL_TEACHER_TOKENS is a line of
+//          functions/lib/classroom.js). This check does not, and cannot,
+//          vouch for env values: the deployed functions name a commit, and
+//          env values are in no commit.
 //      An uncommitted switch is in no commit, so no deployment can have it,
 //      whatever commit HEAD names (the re-attacks of 6e60d81b and 1afd2ede);
 //   2. the deployed FUNCTIONS, not Hosting, name exactly this commit: their
@@ -54,11 +63,18 @@ export const IGNORED_PLACES = Object.freeze([
 ]);
 
 /**
- * Whether git's name for an ignored path is one of IGNORED_PLACES. A node_modules that is a symbolic link (an
+ * The deployment's env files, as git names them: functions/.env, and functions/.env.<project id> (a Firebase project
+ * id: 6 to 30 lower-case letters, digits and hyphens, starting with a letter, not ending with a hyphen). Nothing
+ * broader: not .env.local (the emulators'), not a name with a further dot (.env.x.js is a module), not another folder.
+ */
+export const DEPLOYMENT_ENV_FILE = /^functions\/\.env(?:\.[a-z][a-z0-9-]{4,28}[a-z0-9])?$/;
+
+/**
+ * Whether git's name for an ignored path is one of IGNORED_PLACES, or a deployment env file. A node_modules that is a symbolic link (an
  * install shared between checkouts) is a file to git, named with no trailing slash: it is the same place (the
  * fourth pass on 393ab921, N7). Only node_modules places are read so.
  */
-const isAnIgnoredPlace = (place) => IGNORED_PLACES.includes(place) || (/(?:^|\/)node_modules$/.test(place) && IGNORED_PLACES.includes(`${place}/`));
+const isAnIgnoredPlace = (place) => IGNORED_PLACES.includes(place) || DEPLOYMENT_ENV_FILE.test(place) || (/(?:^|\/)node_modules$/.test(place) && IGNORED_PLACES.includes(`${place}/`));
 
 /** The environment git is run with: none of the caller's GIT_* variables, replace objects off, and what is asked. */
 const gitEnvironment = (extra = {}) => ({

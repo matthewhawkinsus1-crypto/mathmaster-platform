@@ -674,6 +674,15 @@ export const runStudentPurge = async ({
 };
 
 export const VERIFY = Object.freeze({ PASS: 'PASS', FAIL: 'FAIL' });
+/**
+ * --verify's line naming the dry-run file it checked against. A missing file is said as
+ * "(no dry-run file)", never "sha256 null" (the audit's nit on I4).
+ */
+export const checkedAgainstLine = (dryRunSha256, typed) => {
+  const which = typed ? ' (the one typed)' : ' (no --dry-run-sha256 was typed: compare it with the ticket)';
+  if (!dryRunSha256) return `The dry-run file checked against: none (no dry-run file)${which}.`;
+  return `The dry-run file checked against: sha256 ${dryRunSha256}${which}.`;
+};
 
 /**
  * --verify <plan>: READS ONLY, writes nothing (the lead's KG21 design). Whether the plan's purge is complete, judged
@@ -689,7 +698,7 @@ export const VERIFY = Object.freeze({ PASS: 'PASS', FAIL: 'FAIL' });
  */
 export const verifyStudentPurge = async ({
   db, auth, permanentlyDeleteStudents, findStudentTraces, runInDistrict, actor, project, district, assumeCurrent = false,
-  classId = null, studentIds = null, outDir, plan,
+  classId = null, studentIds = null, outDir, plan, dryRunSha256Typed = null,
 }) => {
   if (typeof permanentlyDeleteStudents !== 'function') throw new StudentPurgeRefused(['The rule\'s batch deletion (permanentlyDeleteStudents) is not in this checkout. Nothing was read.']);
   if (typeof findStudentTraces !== 'function') throw new StudentPurgeRefused(['The deletion\'s search (findStudentTraces, functions/lib/studentTraces.js) is not in this checkout. Nothing was read.']);
@@ -708,6 +717,11 @@ export const verifyStudentPurge = async ({
   const journalFile = path.join(outDir, STUDENT_PURGE_JOURNAL_FILE);
   const journal = fs.existsSync(journalFile) ? JSON.parse(fs.readFileSync(journalFile, 'utf8')) : null;
   if (journal && journal.planSha256 !== plan) throw new StudentPurgeRefused(['The journal there is of another plan. Nothing was read.']);
+  // The dry-run file must be the one the plan printed, when the operator types its sha256 back from the ticket: the
+  // ticket anchors the check as it anchors the run (the audit's low, carried twice).
+  if (dryRunSha256Typed !== null && dryRunSha256Typed !== dryRunFileSha256(outDir)) {
+    throw new StudentPurgeRefused([`${STUDENT_PURGE_DRY_RUN_FILE} is not the file the plan printed (its sha256 is not the --dry-run-sha256 typed): it was changed after the plan, or is not there. Nothing was read.`]);
+  }
   // The dry-run file must be the one the run recorded (C): it is what lines 4's counts are judged against.
   const receiptFile = path.join(outDir, STUDENT_PURGE_RECEIPT_FILE);
   const receipt = fs.existsSync(receiptFile) ? JSON.parse(fs.readFileSync(receiptFile, 'utf8')) : null;
@@ -827,5 +841,5 @@ export const verifyStudentPurge = async ({
     }
     lines.at(-1).info = info;
   }
-  return { lines, pass: lines.every((entry) => entry.status === VERIFY.PASS) };
+  return { lines, pass: lines.every((entry) => entry.status === VERIFY.PASS), dryRunSha256: dryRunFileSha256(outDir) };
 };

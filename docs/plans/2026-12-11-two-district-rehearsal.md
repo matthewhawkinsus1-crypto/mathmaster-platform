@@ -1,5 +1,7 @@
 # A dress rehearsal of two districts, in the emulators
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 **Date:** 2026-12-11
 **What this is:** every piece of the district work was built on its own, behind switches that are off. This rehearsal runs them together, in the order the runbooks give, on a practice copy of the database and the sign-in service on one machine (the Firestore and Auth emulators). Nothing touched a real project. Nothing in the program, the rules, the tools or the switches was changed to make it pass.
 **How to run it:** `npm run test:two-district-rehearsal:emulator` (about one minute). The file is `tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs`. It is not part of the required checks: CI runs every `*.test.mjs` under `tests/integration` (`tests/platform/integrationSuiteCoverage.test.mjs`), so this file is named differently and run only by its own npm script. Whether it should join CI is the lead's call.

@@ -1,5 +1,7 @@
 # From the working branch to main: the pull requests, in order
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 **Date:** 2026-12-14. **For:** the owner, who approves each pull request himself, and the lead, who cuts them. **Status:** a plan, in use. This page itself opened nothing.
 
 **Where the series stands (2026-12-16, 03:30 UTC):** `main` is `0bc715219`, and nothing is deployed. The spine is `027cf6885` (decisions notes and documents on `a3c0fa87f`). The spine's merge of `main` conflicts in 15 files. The rehearsal lane is doing it as integration F, for the audit. Until it lands, the lanes work on the spine as it is.
