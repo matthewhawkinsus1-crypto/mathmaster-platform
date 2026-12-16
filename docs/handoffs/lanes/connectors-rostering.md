@@ -14,7 +14,7 @@
 - **Pushed above it, docs only, not code** (lint 0, ledger OK):
   - `32e243e1d`: the D1 slice's patch on main `ae250b639`;
   - this commit: `slice-patches/D1.patch`, re-cut on main `9865dcece`. Slice commit `e2034457b`, tree `20b4c3fb…`, sha256 `c17045cc…`; purge 29, deletion 46, two-district 27 on the slice.
-- **Not pushed, in flight:** `8b6852fc2`, the real-shape sweep's D8 (the account purge reads `studentAliases`, and claims naming a district student are never "other"; `--class` counts rows with no class). Its full gate g47 is running. It is pushed only when green, per this lane's rule (full gates before pushing code). If this container is lost, it is redone from the lead's message of 2026-12-16 ("D8 … write the fix on your lane for review").
+- **D8, gated and pushed:** `3883e0139` (the same change as local `8b6852fc2`, put on `d6892d721`): the account purge reads `studentAliases`, and claims naming a district student are never "other"; `--class` counts rows with no class. Full gate g47 was run on its tree, which differs from `3883e0139` only by this status note: purge 29, deletion 50, break rehearsal 30, two-district 28, rules 406, shards 0 fail. It is for review, not for the spine yet.
 - **Waiting on the lead:** check the purge suite against the rehearsal lane's `realShapes.mjs` once it is on the spine.
 
 ## Where it stands, in one paragraph
