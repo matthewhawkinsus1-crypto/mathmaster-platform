@@ -74,10 +74,30 @@ export const writeTimeText = (time) => (time && Number.isInteger(time.seconds) &
   : null);
 
 /**
+ * Two stored values the same: Firestore's own types (Timestamp, GeoPoint, a reference) by their isEqual, a date
+ * by its time, bytes by their content, lists and maps entry by entry.
+ */
+export const sameStoredValue = (a, b) => {
+  if (a === b) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return Number.isNaN(a) && Number.isNaN(b);
+  if (Object.getPrototypeOf(a) !== Object.getPrototypeOf(b)) return false;
+  if (typeof a.isEqual === 'function') return a.isEqual(b);
+  if (a instanceof Date) return a.getTime() === b.getTime();
+  if (ArrayBuffer.isView(a)) return Buffer.compare(Buffer.from(a.buffer, a.byteOffset, a.byteLength), Buffer.from(b.buffer, b.byteOffset, b.byteLength)) === 0;
+  if (Array.isArray(a)) return a.length === b.length && a.every((value, index) => sameStoredValue(value, b[index]));
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((key) => Object.hasOwn(b, key) && sameStoredValue(a[key], b[key]));
+};
+
+/**
  * A stamp write that failed with an error other than failed-precondition or not-found may have committed with its
- * answer lost (DEADLINE_EXCEEDED, UNAVAILABLE). The record is read again: if it now carries `district` and its
- * update time is newer than the time it was read at, this write committed. Answers the new update time (the
- * stamp line's stampedAt, which the undo matches), or null when that cannot be shown: then it is couldNotBeStamped.
+ * answer lost (DEADLINE_EXCEEDED, UNAVAILABLE). The record is read again: this write committed only if it now
+ * carries `district`, its update time is newer than the time it was read at, AND, with `district` taken off, it
+ * is exactly the record as read (K2: a record someone else changed afterwards, or one another writer gave the
+ * same district with a change of its own, is not shown to be this write's). Answers the new update time (the
+ * stamp line's stampedAt, which the undo matches), or null when that cannot be shown: then it is
+ * couldNotBeStamped, and listed. What it cannot tell apart: another writer that added this same district and
+ * nothing else, after the read; then the record carries the district it would have been given.
  */
 export const committedDespiteError = async (doc, district) => {
   const before = doc.updateTime;
@@ -89,6 +109,8 @@ export const committedDespiteError = async (doc, district) => {
     return null;
   }
   if (!again?.exists || again.data()?.[DISTRICT_FIELD] !== district) return null;
+  const { [DISTRICT_FIELD]: _stamped, ...rest } = again.data();
+  if (!sameStoredValue(rest, doc.data() ?? {})) return null;
   const after = again.updateTime;
   if (!after || !Number.isInteger(after.seconds) || !Number.isInteger(after.nanoseconds)) return null;
   const newer = after.seconds > before.seconds || (after.seconds === before.seconds && after.nanoseconds > before.nanoseconds);

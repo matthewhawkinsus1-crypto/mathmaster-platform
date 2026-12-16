@@ -3,6 +3,9 @@
     "firestore": {
       "port": 8177
     },
+    "auth": {
+      "port": 9177
+    },
     "ui": {
       "enabled": false
     },
