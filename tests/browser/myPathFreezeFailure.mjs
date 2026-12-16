@@ -40,8 +40,11 @@ try {
       await page.goto(`${ORIGIN}/tests/browser/myPathFreezeFailure.html?resolve=${mode}${churn ? '&churn=1' : ''}`);
       await page.getByText('Your Weekly Math Path').waitFor({ timeout: 60000 });
       await page.waitForTimeout(WATCH_MS);
+      // A machine too slow to reach the snapshot tick inside the watch is waited for, not failed: the comparison
+      // is by tick. One that never reaches it fails below.
+      if (churn) await page.waitForFunction(() => window.__mmFreeze.commitsAtTick !== null, null, { timeout: 30000 }).catch(() => {});
       const counts = await page.evaluate(() => ({ ...window.__mmFreeze }));
-      if (churn) check(Number.isInteger(counts.commitsAtTick), `${scene}: the parent did not reach tick 15 in ${WATCH_MS}ms (${counts.ticks} ticks)`);
+      if (churn) check(Number.isInteger(counts.commitsAtTick), `${scene}: the parent did not reach tick ${counts.snapshotTick} (${counts.ticks} ticks)`);
       commitsByScene[scene] = churn ? counts.commitsAtTick : counts.commits;
       check(counts.resolve === 1, `${scene}: the freeze was asked for ${counts.resolve} times in ${WATCH_MS}ms, not once`);
       check(!errors.some((text) => /Maximum update depth/.test(text)), `${scene}: React reported "Maximum update depth exceeded"`);

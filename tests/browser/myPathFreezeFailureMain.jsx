@@ -27,7 +27,7 @@ const churn = params.get('churn') === '1';
 // `ticks`: how many times the churning parent has asked to render again. `commitsAtTick`: the commits counted when
 // the tick numbered SNAPSHOT_TICK began, so two pages are compared at the same tick, not at the same wall-clock time.
 const SNAPSHOT_TICK = 15;
-const counts = { commits: 0, resolve: 0, completions: 0, goal: 0, history: 0, ticks: 0, commitsAtTick: null };
+const counts = { commits: 0, resolve: 0, completions: 0, goal: 0, history: 0, ticks: 0, snapshotTick: SNAPSHOT_TICK, commitsAtTick: null };
 window.__mmFreeze = counts;
 
 const client = {
