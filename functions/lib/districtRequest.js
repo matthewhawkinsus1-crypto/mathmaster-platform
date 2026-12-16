@@ -105,13 +105,33 @@ function currentDistrictRequest() {
  * here: the handler runs with district null and unknownDistrict true, and its
  * own checks decide, as before it was wrapped.
  */
+/**
+ * THE FIRST SIGN-IN'S TWO CALLABLES (the break rehearsal's KG14). With
+ * requestDistrictFromAccount on, a sign-in that carries no district and no
+ * role (its account's record cannot be found from the sign-in: a teacher's
+ * or a Google student's first sign-in) is not decided here for these two:
+ * the request is "awaiting its district". It acts in no district (every
+ * stamp is refused, functions/shared/districtTenancy.mjs requestDistrict)
+ * until the handler settles it from a SERVER record it reads, the caller's
+ * own staff record or roster row (settleRequestDistrictFromRecord). Exactly
+ * these two; a test holds the list, and that no other callable is awaited.
+ */
+const FIRST_SIGN_IN_CALLABLES = Object.freeze(["resolveSignedInRole", "linkGoogleAccount"]);
+const awaitsItsDistrict = (loaded, name, auth) => FIRST_SIGN_IN_CALLABLES.includes(name)
+  && loaded.districtTenancy().requestDistrictFromAccount === true
+  && (auth?.token?.[DISTRICT_FIELD] === undefined || auth?.token?.[DISTRICT_FIELD] === null)
+  && loaded.accountRecordPathFor(auth) === null;
+
 function withCallerDistrict(name, handler) {
   if (typeof handler !== "function") throw new Error("withCallerDistrict needs the handler it wraps.");
   return async function callerDistrictHandler(request, ...rest) {
     let district = null;
     let unknownDistrict = false;
+    let awaitingDistrict = false;
     const loaded = await loadTenancy();
-    if (request?.auth) {
+    if (request?.auth && awaitsItsDistrict(loaded, name, request.auth)) {
+      awaitingDistrict = true;
+    } else if (request?.auth) {
       try {
         // The one decision for this request (docs/plans/2026-12-11-callers-district-design.md).
         // With requestDistrictFromAccount off, or a label on the sign-in, nothing is read and
@@ -141,7 +161,7 @@ function withCallerDistrict(name, handler) {
     };
     let answer;
     try {
-      answer = runWithDistrictRequest({ district, name, unknownDistrict }, () => handler.call(this, request, ...rest));
+      answer = runWithDistrictRequest({ district, name, unknownDistrict, awaitingDistrict }, () => handler.call(this, request, ...rest));
     } catch (error) {
       // A handler that throws before it returns a promise.
       return asRefusal(error);
@@ -229,6 +249,74 @@ async function settleRequestDistrictFromRecord(record) {
   }
   settleRequestDistrict(district);
   return district;
+}
+
+/**
+ * THE FIRST SIGN-IN'S DECISION (KG14), with requestDistrictFromAccount on,
+ * from `record`: the caller's own staff record or roster row, read by the
+ * handler from the server. A request awaiting its district
+ * (FIRST_SIGN_IN_CALLABLES) is settled in the record's district; a record
+ * with no district is the current district, refused once claimRequired is on;
+ * a record naming a district the platform does not know is refused. A
+ * request that already has a district is refused a record that names
+ * ANOTHER (a sign-in never moves an account between districts), and is
+ * otherwise left as it is. Switch off: nothing, and nothing is read.
+ */
+async function settleFirstSignInFromRecord(record) {
+  const loaded = await loadTenancy();
+  if (!loaded.districtTenancy().requestDistrictFromAccount) return null;
+  const current = currentRequestIdentity();
+  if (!current) return null;
+  if (current.awaitingDistrict === true) {
+    const settled = await settleRequestDistrictFromRecord(record);
+    // The wrapper's gap-12 refusal, which a first sign-in could not be given before its district was known.
+    if (loaded.districtTenancy().refuseInactiveDistrict && await districtIsInactive(settled)) {
+      throw new HttpsError("permission-denied", INACTIVE_DISTRICT_REFUSAL);
+    }
+    return settled;
+  }
+  const named = record?.[DISTRICT_FIELD];
+  if (typeof current.district !== "string" || named === undefined || named === null) return null;
+  let district;
+  try {
+    district = loaded.accountDistrictId(record);
+  } catch (error) {
+    if (error instanceof loaded.DistrictTenancyError) throw new HttpsError(error.code, error.message);
+    throw error;
+  }
+  if (district !== current.district) throw new HttpsError("permission-denied", "That record belongs to another district.");
+  return null;
+}
+
+/**
+ * WHETHER A RECORD IS ANOTHER DISTRICT'S than the one this request has decided (the audit's SI2), with
+ * requestDistrictFromAccount on: a record naming a district (one the platform does not know included) that
+ * is not the request's. A record naming none: false. Off: false, and nothing is read. linkGoogleAccount
+ * answers such a row as an id not on the roster, so a guess learns nothing about another district.
+ *
+ * A request awaiting its district (a first sign-in, KG14) has none of its own yet: it is judged by
+ * `awaitingJudgedBy`, a record only the server writes that the caller named alongside (linkGoogleAccount:
+ * the class code's class), and the row is another district's unless that record proves the same one (the
+ * audit's SI2b). Without `awaitingJudgedBy`, or for a request with no district that is not awaiting one:
+ * false (it is settled from the record once proved, settleFirstSignInFromRecord).
+ */
+async function recordOfAnotherDistrict(record, { awaitingJudgedBy } = {}) {
+  const loaded = await loadTenancy();
+  if (!loaded.districtTenancy().requestDistrictFromAccount) return false;
+  const named = record?.[DISTRICT_FIELD];
+  if (named === undefined || named === null) return false;
+  const current = currentRequestIdentity();
+  try {
+    let district = current && typeof current.district === "string" ? current.district : null;
+    if (district === null) {
+      if (awaitingJudgedBy === undefined || !loaded.requestAwaitsDistrict()) return false;
+      district = loaded.accountDistrictId(awaitingJudgedBy);
+    }
+    return loaded.accountDistrictId(record) !== district;
+  } catch (error) {
+    if (error instanceof loaded.DistrictTenancyError) return true;
+    throw error;
+  }
 }
 
 /**
@@ -643,11 +731,14 @@ function withEachDistrict(name, listDistricts, handler) {
 module.exports = {
   ACCOUNT_RECORD_CACHE_LIMIT,
   ACCOUNT_RECORD_CACHE_MS,
+  FIRST_SIGN_IN_CALLABLES,
   accountRecordsKeptForTest,
   INACTIVE_DISTRICT_REFUSAL,
   currentDistrictRequest,
+  recordOfAnotherDistrict,
   refuseInactiveSignIn,
   requestDistrictFromAccountOn,
+  settleFirstSignInFromRecord,
   settleRequestDistrictFromRecord,
   standInAccountRecordReaderForTest,
   standInDistrictAnswerReaderForTest,

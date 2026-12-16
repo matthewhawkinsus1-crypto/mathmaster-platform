@@ -642,8 +642,10 @@ async function authorizationContext() {
 const CLASS_COLLECTION = "classes";
 
 /** Every class, as plain objects. Small collection, read whole. */
-async function loadClasses(db) {
-  const snapshot = await db.collection(CLASS_COLLECTION).get();
+/** Every class; with `district` (functions/lib/districtReads.js listingDistrictFor), only that district's, by a where. */
+async function loadClasses(db, district = null) {
+  const classes = db.collection(CLASS_COLLECTION);
+  const snapshot = await (district ? classes.where("district", "==", district) : classes).get();
   return snapshot.docs.map((classDoc) => ({ classId: classDoc.id, ...classDoc.data() }));
 }
 
