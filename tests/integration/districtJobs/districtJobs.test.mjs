@@ -853,42 +853,73 @@ test('the discipline form is the pass\'s own district\'s: with the request\'s di
 
 /*
  * A RECORD THE BROWSER CREATES, AS THE APP CREATES IT TODAY (no district), WITH scopeJobWalks ON (the lead's
- * order of 2026-12-12). The creation stamp (functions/lib/creationStamp.js, deployed as triggers only with
- * the owner's yes) stamps it from the student's class; the job's pass of that district then finalizes,
- * archives, expires or deletes it, and the other district's pass leaves it alone. A record a student wrote
- * with another district is restamped first.
+ * order of 2026-12-12; cut to ask-teacher questions by the lead's decision of 2026-12-16).
+ *
+ * An ask-teacher question is created once and then only updated (src/platform/supports/askTeacherStore.js), so
+ * the creation stamp (functions/lib/creationStamp.js, deployed as stampCreatedAskTeacherQuestion) lasts: it is
+ * stamped from the student's class, the job's pass of that district expires it, and the other district's pass
+ * leaves it alone. A question a student wrote with another district is restamped first.
+ *
+ * Checkpoints, presence and spotlight frames are rewritten whole by the browser (studentOutbox.js
+ * transaction.set, App.jsx's heartbeat setDoc, useStudentSpotlight.js setDoc), with no district while the
+ * browser does not carry it, so they have no creation stamp: one would be gone at the next save. Pinned below as
+ * what scopeJobWalks would do to them today: no pass acts on them. That is why the switch waits for the browser to
+ * carry its district (the switches lane's readiness rule and January order).
  */
 const creationStamp = functionsRequire('./lib/creationStamp.js');
-const BROWSER_CREATED = Object.freeze({
+
+test('with scopeJobWalks on, expireAskTeacherQuestions: a question the browser creates with no district (or another) is stamped from its student\'s class, and only its own district\'s pass acts on it', async () => {
+  const name = 'expireAskTeacherQuestions';
+  const outcomes = [];
+  const run = await runJob(name, {
+    switches: SCOPED,
+    prepare: async () => {
+      for (const [p, written] of [['iso-a', undefined], ['iso-bb', A]]) {
+        const id = `${p}-question`;
+        // As the app creates it: no district (A's), or a district the student wrote that is not theirs (B's).
+        // eslint-disable-next-line no-await-in-loop
+        await db.collection('askTeacherQuestions').doc(id).update({ [DISTRICT_FIELD]: written === undefined ? FieldValue.delete() : written });
+        const restore = standInDistrictTenancyForTest(SCOPED);
+        try {
+          // eslint-disable-next-line no-await-in-loop
+          outcomes.push([p, (await creationStamp.stampCreatedRecord({ db, collection: 'askTeacherQuestions', id })).outcome]);
+        } finally {
+          restore();
+        }
+      }
+    },
+  });
+  assert.deepEqual(outcomes, [['iso-a', 'stamped'], ['iso-bb', 'corrected']]);
+  assert.deepEqual(crossingOf(run), NO_CROSSING, `${name}: no pass acts on the other district's record`);
+  run.passes.forEach((pass) => assert.ok(measured(pass).changedThisDistrict > 0, `${name}: ${pass.district}'s pass acts on its own record`));
+});
+
+const REWRITTEN_WHOLE = Object.freeze({
   finalizeStudentResponseCheckpoints: (p) => ['studentResponseCheckpoints', `${p}-student__${p}-assignment__w1`],
   expireStaleStudentPresence: (p) => ['presence', `${p}-student`],
-  expireAskTeacherQuestions: (p) => ['askTeacherQuestions', `${p}-question`],
   deleteExpiredStudentSpotlightFrames: (p) => ['liveSpotlightFrames', `${p}-frame`],
 });
 
-for (const [name, recordOf] of Object.entries(BROWSER_CREATED)) {
-  test(`with scopeJobWalks on, ${name}: a record the browser creates with no district (or another) is stamped from its student's class, and only its own district's pass acts on it`, async () => {
-    const outcomes = [];
+for (const [name, recordOf] of Object.entries(REWRITTEN_WHOLE)) {
+  test(`with scopeJobWalks on, ${name}: a record the browser has rewritten whole (no district, and no creation stamp) is acted on by no pass, so the switch waits for the browser to carry its district`, async () => {
     const run = await runJob(name, {
       switches: SCOPED,
       prepare: async () => {
-        for (const [p, written] of [['iso-a', undefined], ['iso-bb', A]]) {
+        for (const p of ['iso-a', 'iso-bb']) {
           const [collection, id] = recordOf(p);
-          // As the app creates it: no district (A's), or a district the student wrote that is not theirs (B's).
+          // As the browser leaves it after its next whole save: the same record, with no district.
           // eslint-disable-next-line no-await-in-loop
-          await db.collection(collection).doc(id).update({ [DISTRICT_FIELD]: written === undefined ? FieldValue.delete() : written });
-          const restore = standInDistrictTenancyForTest(SCOPED);
-          try {
-            // eslint-disable-next-line no-await-in-loop
-            outcomes.push([p, (await creationStamp.stampCreatedRecord({ db, collection, id })).outcome]);
-          } finally {
-            restore();
-          }
+          await db.collection(collection).doc(id).update({ [DISTRICT_FIELD]: FieldValue.delete() });
         }
       },
     });
-    assert.deepEqual(outcomes, [['iso-a', 'stamped'], ['iso-bb', 'corrected']]);
-    assert.deepEqual(crossingOf(run), NO_CROSSING, `${name}: no pass acts on the other district's record`);
-    run.passes.forEach((pass) => assert.ok(measured(pass).changedThisDistrict > 0, `${name}: ${pass.district}'s pass acts on its own record`));
+    assert.deepEqual(crossingOf(run), NO_CROSSING, `${name}: no pass acts on another district's record`);
+    run.passes.forEach((pass) => assert.equal(measured(pass).changedThisDistrict, 0, `${name}: ${pass.district}'s pass finds nothing of its own to act on`));
+    for (const p of ['iso-a', 'iso-bb']) {
+      const [collection, id] = recordOf(p);
+      // eslint-disable-next-line no-await-in-loop
+      const left = await db.collection(collection).doc(id).get();
+      assert.equal(left.exists && left.get(DISTRICT_FIELD) === undefined, true, `${name}: ${collection}/${id} is left as it was, unstamped`);
+    }
   });
 }

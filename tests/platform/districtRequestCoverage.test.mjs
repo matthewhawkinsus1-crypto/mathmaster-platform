@@ -128,13 +128,11 @@ const KINDS = Object.freeze({ callable: 'withCallerDistrict', event: 'withRecord
 export const UNWRAPPED_BY_DESIGN = Object.freeze({
   resolveLaunchToken: 'a redirect from the link\'s own token: no database, no sign-in service, no district',
   resolveClassroomSectionLaunchToken: 'a redirect from the link\'s own token: no database, no sign-in service, no district',
-  // The creation stamps (the owner's yes of 2026-12-12; functions/platformFunctions.js). withRecordDistrict refuses a record
-  // naming an unknown district, and correcting that record is their work: each takes its district from the student's class,
-  // never from the record (tests/integration/recordDistrict proves each runs outside the wrapper and corrects it).
-  stampCreatedResponseCheckpoint: 'stamps a new record from its student\'s class: the record\'s own district is what it corrects',
-  stampCreatedPresence: 'stamps a new record from its student\'s class: the record\'s own district is what it corrects',
+  // The creation stamp (the owner's yes of 2026-12-12, cut to ask-teacher questions on 2026-12-16;
+  // functions/platformFunctions.js). withRecordDistrict refuses a record naming an unknown district, and correcting that
+  // record is its work: it takes its district from the student's class, never from the record
+  // (tests/integration/recordDistrict proves it runs outside the wrapper and corrects it).
   stampCreatedAskTeacherQuestion: 'stamps a new record from its student\'s class: the record\'s own district is what it corrects',
-  stampCreatedSpotlightFrame: 'stamps a new record from its student\'s class: the record\'s own district is what it corrects',
 });
 
 /**
@@ -192,7 +190,7 @@ test('every deployed function, its kind, and whether it runs under the request w
   });
   assert.deepEqual(byKind, {
     callable: { functions: 245, wrapped: 245 },
-    event: { functions: 13, wrapped: 9 },
+    event: { functions: 10, wrapped: 9 },
     schedule: { functions: 14, wrapped: 14 },
     https: { functions: 3, wrapped: 1 },
   });
