@@ -205,6 +205,19 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 20:10 UTC on 2026-12-16: #798 (J) and #799 (A2) open; five successor lanes running
+- **`main` is `88f2b6c1a`.** Opened by this lead on the owner's "Open J and A2" (words and times on the decisions page): **#798**, slice J, `claude/pr-j-ask-teacher-stamp` at `c1c013899`; **#799**, slice A2, `claude/pr-a2-staff-record-stamp` at `f8e1da493`. Neither is merged; nothing deployed. Each merge is the owner's own yes; after one merges, trial-merge the other with the new `main` first (they merge cleanly with each other today).
+- **This branch is `fba6151e9` plus this note.** Nothing else was merged into it.
+- **The earlier lane sessions are out of usage until Saturday 19 December.** On the owner's word the lead started one successor session per lane with work owed, each on the lane's own branch, briefed to read its status file and repeat nothing recorded as done. They report in their status files and by message to the lead:
+  - audit (`claude/lane-rostering-designs`): D1 and S6 re-cuts read, TAKE for both (`03b2f6649`); report lane interim; then the deletion seed from `realShapes.mjs`.
+  - export (`claude/lane-district-export-purge`): spine merged, four fixture records on the real-shape builders, full gate running; owes one final head with D4.
+  - switches (`claude/lane-district-switches`): spine merged; applies only what #797 and integration G did not already carry; owes one final head and the coverage-test follow-up as a slice.
+  - rules (`claude/lane-rules-matrix`): spine merged; re-cutting M on `main` `88f2b6c1a`.
+  - pilot report (`claude/lane-report-a-question-design`): spine merged; break rehearsal G 29's expected list and the staff-record stamp measurement; owes one final head.
+  The rehearsal, connectors, accessibility, privacy and student-view lanes have nothing owed now and have no successor.
+- **Taking a lane's head is unchanged:** the lane names one gated head, the audit reads it, the lead reproduces the tree, runs lint, the ledger, both rehearsals and the platform suite, and fast-forwards on green.
+- **Open with the owner:** his yes to merge #798 and #799 (each when its checks are green); his yes to open D1 and S6.
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
