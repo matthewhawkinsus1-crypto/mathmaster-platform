@@ -106,16 +106,16 @@ test('1 and 2. a feature a record does not store is information on the record\'s
   assert.equal(readinessLines({ ...READY_FACTS(), record: { found: false, unstoredFeatures: ['pilotReport'] } }).find((entry) => entry.number === 1).info, undefined, 'no note without a record');
 });
 
-test('1 and 2. a feature a record does not store is information on the record\'s own line (read as off), never a line of its own or a failure', () => {
+test('1 and 2. a feature a record does not store is information on the record\'s own line (read as off), never a line of its own or a failure (aiAssist, main\'s case)', () => {
   const NOTE_ONE = 'features not stored, read as off: aiAssist. Rewrite the record to store it when convenient.';
   const NOTE_TWO = 'features not stored, read as off: aiAssist, lmsSync. Rewrite the record to store each when convenient.';
   const facts = { ...READY_FACTS(), record: { ...READY_FACTS().record, unstoredFeatures: ['aiAssist'] },
     others: [{ id: 'district-b', found: true, status: 'setup', problems: [], unstoredFeatures: ['aiAssist', 'lmsSync'] }, { id: 'district-c', found: true, status: 'active', problems: [], unstoredFeatures: [] }] };
   const report = readinessReport(facts);
   assert.equal(report.ready, true);
-  // Line 1 is still one line, READY: the rules-flag tool (with the two-district rules) reads exactly one line 1.
+  // Line 1 is still one line, READY, with its code: the rules-flag tool reads exactly one line 1 with a code.
   assert.deepEqual(report.lines.filter((entry) => entry.number === 1),
-    [{ number: 1, topic: 'record', status: 'ready', why: 'the record exists, is valid and is active', info: NOTE_ONE }]);
+    [{ number: 1, topic: 'record', status: 'ready', why: 'the record exists, is valid and is active', code: 'active', info: NOTE_ONE }]);
   assert.deepEqual(report.lines.filter((entry) => entry.number === 2).map((entry) => [entry.topic, entry.status, entry.info]),
     [['other record district-b', 'ready', NOTE_TWO], ['other record district-c', 'ready', undefined]], 'line 2: one line a record, the note on it; none for a record that stores every feature');
   const storedAll = { ...facts, record: { ...facts.record, unstoredFeatures: [] }, others: facts.others.map((other) => ({ ...other, unstoredFeatures: [] })) };
