@@ -1,24 +1,31 @@
 "use strict";
 
 /*
- * THE DISTRICT OF A RECORD THE BROWSER CREATES (the lead's order of
- * 2026-12-12, from the audit lane's finding; the design is in the lane's status
- * file). Four collections a scheduled job walks are created by a student's
- * browser, and the app writes no `district` on them:
+ * THE DISTRICT OF AN ASK-TEACHER QUESTION THE BROWSER CREATES (the lead's
+ * order of 2026-12-12, from the audit lane's finding; cut to this one
+ * collection by the lead's decision of 2026-12-16). A student's browser
+ * creates askTeacherQuestions/{id} with no `district`, and
+ * expireAskTeacherQuestions walks it: a walk scoped by district
+ * (scopeJobWalks) never finds a record with none. Every later change the app
+ * makes to a question is an update (src/platform/supports/askTeacherStore.js:
+ * updateDoc), so a stamp put on at creation stays.
  *
- *   studentResponseCheckpoints   finalizeStudentResponseCheckpoints
- *   presence                     expireStaleStudentPresence (and its archive)
- *   askTeacherQuestions          expireAskTeacherQuestions
- *   liveSpotlightFrames          deleteExpiredStudentSpotlightFrames
+ * Not the three other collections a job walks that the browser creates:
+ * studentResponseCheckpoints (transaction.set on every revision), presence
+ * (setDoc on every heartbeat) and liveSpotlightFrames (setDoc on every frame)
+ * are rewritten whole, and the rules accept a whole save with no `district`,
+ * so a stamp put on at creation is gone at the next save (the connectors
+ * lane's outage hunt and docs/plans/2026-12-16-real-shape-sweep.md, B1). They
+ * carry a district only once the browser writes it itself
+ * (BROWSER_CARRIES_DISTRICT, with labelled tokens).
  *
- * A walk scoped by district (scopeJobWalks) never finds a record with none, so
- * each must be stamped right after it is created. stampCreatedRecord does it
- * from what the student cannot write: their roster row's class
- * (grades/{studentId}.classId; a student cannot change it, the rules'
+ * The stamp is taken from what the student cannot write: their roster row's
+ * class (grades/{studentId}.classId; a student cannot change it, the rules'
  * rosterAuthorizationUnchanged) and that class's district (classes/{classId},
- * written by the server only). Two reads, each kept a minute per instance (a
- * student's class and a class's district do not move in normal use; a move is
- * seen within that minute), and one transaction:
+ * written by the server only). Two reads, each kept a minute per instance
+ * once found (a student's class and a class's district do not move in normal
+ * use; a move is seen within that minute; a row with no class yet, or a
+ * class with no district yet, is read again next time), and one transaction:
  *   the record already carries the anchor's district   nothing written
  *   it carries none                                    stamped
  *   it carries another (a student can write it while   overwritten, and logged:
@@ -27,19 +34,15 @@
  *   no anchor (no roster row, no class, no district)   nothing written, logged
  *
  * Only with requestDistrictFromAccount and stampNewWrites on; off, it reads
- * and writes nothing. Called by the four onDocumentCreated triggers in
- * functions/platformFunctions.js (stampCreated*; the owner's yes of
- * 2026-12-12), one per collection.
+ * and writes nothing. Called by the onDocumentCreated trigger
+ * stampCreatedAskTeacherQuestion in functions/platformFunctions.js.
  */
 
 const logger = require("firebase-functions/logger");
 
 const DISTRICT_FIELD = "district";
 const CREATION_STAMPED = Object.freeze({
-  studentResponseCheckpoints: (id, data) => data?.studentId,
-  presence: (id) => id,
   askTeacherQuestions: (id, data) => data?.studentId,
-  liveSpotlightFrames: (id, data) => data?.studentId,
 });
 
 const ANCHOR_CACHE_MS = 60 * 1000;
@@ -54,6 +57,9 @@ async function keptRead(db, where, pick) {
   const held = kept.get(where);
   if (held && Date.now() < held.expiresAt) return held.value;
   const value = pick(await readDocument(db, where));
+  // Only what was found is kept: a student placed in a class, or a class given its district, a moment after a
+  // first read is stamped at once, not a minute later (the audit's J3).
+  if (value === null) return value;
   while (kept.size >= ANCHOR_CACHE_LIMIT) kept.delete(kept.keys().next().value);
   kept.set(where, { value, expiresAt: Date.now() + ANCHOR_CACHE_MS });
   return value;
@@ -70,7 +76,7 @@ async function studentAnchorDistrict(db, studentId) {
 }
 
 /**
- * Stamps one newly created record of the four. Answers what it did: "off",
+ * Stamps one newly created ask-teacher question. Answers what it did: "off",
  * "gone", "kept", "stamped", "corrected" or "no-anchor".
  */
 async function stampCreatedRecord({ db, collection, id }) {

@@ -1,0 +1,90 @@
+// SCRATCH reproduction for the switch-on outage hunt (slice J). Never committed.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../../functions/shared/districtProfileData.mjs';
+import { seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-jobs';
+const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
+const { initializeApp } = functionsRequire('firebase-admin/app');
+const { getFirestore, FieldValue } = functionsRequire('firebase-admin/firestore');
+const db = getFirestore(initializeApp({ projectId: PROJECT }, 'hunt-j'));
+const creationStamp = functionsRequire('./lib/creationStamp.js');
+const request = functionsRequire('./lib/districtRequest.js');
+
+const A = CURRENT_DISTRICT_ID;
+const B = 'rehearsal-b';
+standInDistrictProfilesForTest({ [B]: { ...DISTRICT_PROFILE_DATA[A], name: 'Rehearsal District B', shortName: 'Rehearsal B' } });
+const ON = { requestDistrictFromAccount: true, stampNewWrites: true };
+
+const seed = () => seedEmulator(db, {
+  'grades/stu-b': { classId: 'cls-b', firstName: 'Made', lastName: 'Up' },
+  'classes/cls-b': { district: B, teacherEmail: 'teacher-b@example.test' },
+}, { project: PROJECT });
+
+const stamp = async (collection, id) => {
+  const restore = standInDistrictTenancyForTest(ON);
+  try { return (await creationStamp.stampCreatedRecord({ db, collection, id })).outcome; } finally { restore(); }
+};
+
+// The browser's own write shapes, with BROWSER_CARRIES_DISTRICT off (as shipped): src/App.jsx publishLatest,
+// src/app/student/studentOutbox.js reconcileThroughClientTransaction, src/app/student/useStudentSpotlight.js publish.
+const SHAPES = {
+  presence: { id: 'stu-b', first: { studentId: 'stu-b', assignmentId: 'as-1', updatedAt: Date.now() }, next: { studentId: 'stu-b', assignmentId: 'as-1', updatedAt: Date.now() + 20000 } },
+  studentResponseCheckpoints: { id: 'stu-b__as-1__q0', first: { studentId: 'stu-b', assignmentId: 'as-1', questionIndex: 0, status: 'active', response: 'x' }, next: { studentId: 'stu-b', assignmentId: 'as-1', questionIndex: 0, status: 'active', response: 'xy' } },
+  liveSpotlightFrames: { id: 'req-1', first: { requestId: 'req-1', studentId: 'stu-b', frame: 1 }, next: { requestId: 'req-1', studentId: 'stu-b', frame: 2 } },
+};
+
+for (const [collection, shape] of Object.entries(SHAPES)) {
+  test(`J1 ${collection}: the stamp is undone by the browser's next whole-document write`, async () => {
+    await seed();
+    const ref = db.collection(collection).doc(shape.id);
+    await ref.set(shape.first);
+    assert.equal(await stamp(collection, shape.id), 'stamped');
+    assert.equal((await ref.get()).data().district, B);
+    // The browser's next write: setDoc / transaction.set with no merge. An update, so no create trigger fires again.
+    await ref.set(shape.next);
+    assert.equal((await ref.get()).data().district, undefined, 'the stamp is gone');
+    const scoped = await db.collection(collection).where('district', '==', B).get();
+    assert.equal(scoped.size, 0, 'a walk scoped to B no longer finds it');
+  });
+}
+
+test('J1 control: askTeacherQuestions keeps its stamp (later writes are updateDoc)', async () => {
+  await seed();
+  const ref = db.collection('askTeacherQuestions').doc('stu-b__as-1__0');
+  await ref.set({ studentId: 'stu-b', status: 'open', text: 'help' });
+  assert.equal(await stamp('askTeacherQuestions', 'stu-b__as-1__0'), 'stamped');
+  await ref.update({ text: 'help please', updatedAt: FieldValue.serverTimestamp() });
+  assert.equal((await ref.get()).data().district, B);
+});
+
+test('J2 the presence archive of a district-B student, once a heartbeat has taken the stamp off, runs as the current district', async () => {
+  await seed();
+  const restore = standInDistrictTenancyForTest({ ...ON, knownDistrictsFromRecords: false });
+  let ranAs = 'not run';
+  try {
+    const handler = request.withRecordDistrict('archiveStudentPresenceSession', async () => { ranAs = request.currentDistrictRequest()?.district ?? null; });
+    const snapshot = { data: () => SHAPES.presence.next, ref: { path: 'presence/stu-b' } };
+    await handler({ data: snapshot, document: 'presence/stu-b' });
+  } finally { restore(); }
+  assert.equal(ranAs, A, `ran as ${ranAs}; the student's class is in ${B}`);
+});
+
+test('P1 a goal change for a district-B class is kept as the current district\'s record', async () => {
+  await seed();
+  const { recordClassWeekGoals } = functionsRequire('./lib/weeklyPathClassWeekGoals.js');
+  const restore = standInDistrictTenancyForTest({ ...ON });
+  let outcome;
+  try {
+    outcome = await recordClassWeekGoals({ db, before: { byClass: { 'cls-b': { goal: 3 } } }, after: { byClass: { 'cls-b': { goal: 5 } } }, now: Date.parse('2026-12-16T15:00:00Z') });
+  } finally { restore(); }
+  assert.equal(outcome.kept.length, 1);
+  const kept = (await db.collection('weeklyPathClassWeekGoals').doc(outcome.kept[0]).get()).data();
+  assert.equal(kept.district, A, `stamped ${kept.district}; cls-b is in ${B}`);
+});

@@ -199,26 +199,24 @@ exports.deleteExpiredStudentSpotlightFrames = onSchedule({
   if (result.deleted) logger.info("Deleted expired Student Spotlight frames", result);
 }));
 
-// THE SERVER DECIDES THE DISTRICT OF WHAT A STUDENT'S BROWSER CREATES (the
-// owner's yes of 2026-12-12; the design is in functions/lib/creationStamp.js).
-// Four collections a scheduled job walks are created by the browser with no
-// `district`. Each new record is stamped from what the student cannot write:
-// their roster row's class, and that class's district. A district the browser
-// wrote is never trusted: a different one is overwritten and logged.
+// THE SERVER DECIDES THE DISTRICT OF AN ASK-TEACHER QUESTION A STUDENT'S
+// BROWSER CREATES (the owner's yes of 2026-12-12, cut to this one by the
+// lead's decision of 2026-12-16; the design is in functions/lib/creationStamp.js).
+// The browser creates the question with no `district`; it is stamped from
+// what the student cannot write: their roster row's class, and that class's
+// district. A district the browser wrote is never trusted: a different one is
+// overwritten and logged. Checkpoints, presence and spotlight frames have no
+// such stamp: the browser rewrites them whole, so it would not survive.
 //
-// While requestDistrictFromAccount or stampNewWrites is off (as shipped), each
+// While requestDistrictFromAccount or stampNewWrites is off (as shipped), it
 // returns at once: nothing is read and nothing is written.
 //
 // NOT under the record-district wrapper, on purpose. It refuses a record that
 // names no known active district, and correcting such a record is this
 // trigger's work. The stamp reads its district from the anchor, never from the
 // record.
-const stampCreated = (collection, idParam) => async (event) => {
-  const result = await stampCreatedRecord({ db: getFirestore(), collection, id: event.params[idParam] });
-  if (result.outcome === "stamped" || result.outcome === "corrected") logger.info(`${collection}: stamped from its student's class`, { outcome: result.outcome, district: result.district });
+exports.stampCreatedAskTeacherQuestion = onDocumentCreated("askTeacherQuestions/{questionId}", async (event) => {
+  const result = await stampCreatedRecord({ db: getFirestore(), collection: "askTeacherQuestions", id: event.params.questionId });
+  if (result.outcome === "stamped" || result.outcome === "corrected") logger.info("askTeacherQuestions: stamped from its student's class", { outcome: result.outcome, district: result.district });
   return result.outcome;
-};
-exports.stampCreatedResponseCheckpoint = onDocumentCreated("studentResponseCheckpoints/{checkpointId}", stampCreated("studentResponseCheckpoints", "checkpointId"));
-exports.stampCreatedPresence = onDocumentCreated("presence/{studentId}", stampCreated("presence", "studentId"));
-exports.stampCreatedAskTeacherQuestion = onDocumentCreated("askTeacherQuestions/{questionId}", stampCreated("askTeacherQuestions", "questionId"));
-exports.stampCreatedSpotlightFrame = onDocumentCreated("liveSpotlightFrames/{requestId}", stampCreated("liveSpotlightFrames", "requestId"));
+});
