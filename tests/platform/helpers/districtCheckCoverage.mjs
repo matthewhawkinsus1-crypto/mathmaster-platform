@@ -13,11 +13,18 @@
 //
 // So a permission is guarded only when no alternative reaches the record
 // without the check. Pure.
+//
+// One check guards every method but a list: ownerTiedInCallerDistrict(), the
+// owner branch's (the lead, 2026-12-13; docs/plans/2026-12-13-owner-tied-lists.md).
+// A statement that grants a list is walked twice, with and without it as a
+// guard: where only it guards, the statement is "checked, list by owner".
 
 import { expandCondition, maskRules, parseRules } from '../../../scripts/lib/rulesPermissions.mjs';
 
 /** The helpers that carry the district check: a call to any of them guards its alternative. */
-export const DISTRICT_CHECKS = Object.freeze(['recordInCallerDistrict', 'rosterInCallerDistrict', 'classInCallerDistrict', 'roomInCallerDistrict', 'districtUnchanged']);
+export const DISTRICT_CHECKS = Object.freeze(['recordInCallerDistrict', 'rosterInCallerDistrict', 'classInCallerDistrict', 'roomInCallerDistrict', 'districtUnchanged', 'ownerTiedInCallerDistrict']);
+/** The checks that pass a list without asking the district: the owner tie stands in for it. */
+export const OWNER_TIED_CHECKS = Object.freeze(['ownerTiedInCallerDistrict']);
 /** The helpers the checks are built from: never expanded, never a guard on their own. */
 const CHECK_PARTS = Object.freeze(['callerDistrict', 'districtEnforced', 'isCallerDistrict', ...DISTRICT_CHECKS]);
 
@@ -74,24 +81,34 @@ const ternary = (text) => {
   return null;
 };
 
-const CHECK_CALL = new RegExp(`^(?:${DISTRICT_CHECKS.join('|')})\\s*\\(`);
+const callOf = (names) => new RegExp(`^(?:${names.join('|')})\\s*\\(`);
+const CHECK_CALL = callOf(DISTRICT_CHECKS);
+const LIST_CHECK_CALL = callOf(DISTRICT_CHECKS.filter((name) => !OWNER_TIED_CHECKS.includes(name)));
 
-/** Is every way an expression can be true guarded by a district check? */
-export const guarded = (expression) => {
-  const t = stripParens(expression);
-  const ors = split(t, '||');
-  if (ors.length > 1) return ors.every(guarded);
-  const branches = ternary(t);
-  if (branches) return guarded(branches[1]) && guarded(branches[2]);
-  const ands = split(t, '&&');
-  if (ands.length > 1) return ands.some(guarded);
-  return t === 'false' || CHECK_CALL.test(t);
+/**
+ * Is every way an expression can be true guarded by a district check?
+ * `{ list: true }`: for a list, where the owner tie is no check.
+ */
+export const guarded = (expression, { list = false } = {}) => {
+  const walk = (text) => {
+    const t = stripParens(text);
+    const ors = split(t, '||');
+    if (ors.length > 1) return ors.every(walk);
+    const branches = ternary(t);
+    if (branches) return walk(branches[1]) && walk(branches[2]);
+    const ands = split(t, '&&');
+    if (ands.length > 1) return ands.some(walk);
+    return t === 'false' || (list ? LIST_CHECK_CALL : CHECK_CALL).test(t);
+  };
+  return walk(expression);
 };
 
 /**
  * Every granting allow statement whose path is in `paths` (inventory keys,
- * `grades/scratchpads`), with whether it is guarded.
- * Returns [{ line, path, key, operations, guarded }].
+ * `grades/scratchpads`), with whether it is guarded: every way in, a list
+ * included, passes a check. `listByOwner`: every way in passes a check, but a
+ * list only by its owner tie.
+ * Returns [{ line, path, key, operations, guarded, listByOwner }].
  */
 export const districtCheckCoverage = (rulesText, paths) => {
   const { allows, functions } = parseRules(rulesText);
@@ -99,13 +116,20 @@ export const districtCheckCoverage = (rulesText, paths) => {
   const keyOf = (path) => path.replace(/^\/databases\/\{database\}\/documents/, '').split('/').filter(Boolean).filter((s) => !s.startsWith('{')).join('/');
   return allows
     .filter(({ granted, path }) => granted && paths.includes(keyOf(path)))
-    .map((allow) => ({
-      line: allow.line,
-      path: allow.path.replace(/^\/databases\/\{database\}\/documents/, ''),
-      key: keyOf(allow.path),
-      operations: allow.operations,
-      guarded: guarded(expandCondition(allow.condition, expandable, allow.path)),
-    }));
+    .map((allow) => {
+      const condition = expandCondition(allow.condition, expandable, allow.path);
+      const everyWayIn = guarded(condition);
+      const lists = allow.operations.includes('list');
+      const listChecked = !lists || guarded(condition, { list: true });
+      return {
+        line: allow.line,
+        path: allow.path.replace(/^\/databases\/\{database\}\/documents/, ''),
+        key: keyOf(allow.path),
+        operations: allow.operations,
+        guarded: everyWayIn && listChecked,
+        listByOwner: everyWayIn && !listChecked,
+      };
+    });
 };
 
 /** The documents an expression reads (get, exists, getAfter), as normalised path expressions. */
@@ -153,6 +177,7 @@ export const statementReads = (rulesText) => {
  * How the rules-enforcement draft accounts for every `allow` in a rules file,
  * as sorted lines `<path> <operations>: <how>`, where how is
  *   checked     a district's collection, every way in passing the check;
+ *   checkedListByOwner  the same, but a list passes by its owner tie alone;
  *   UNCHECKED   a district's collection with a way in that skips it;
  *   reviewed    not a district's collection (the reviewed list);
  *   nobody      `if false`.
@@ -161,13 +186,14 @@ export const statementReads = (rulesText) => {
  */
 export const draftManifest = (rulesText, districtPaths) => {
   const { allows } = parseRules(rulesText);
-  const checked = new Map(districtCheckCoverage(rulesText, districtPaths).map((row) => [`${row.line}`, row.guarded]));
+  const checked = new Map(districtCheckCoverage(rulesText, districtPaths)
+    .map((row) => [`${row.line}`, (row.guarded && 'checked') || (row.listByOwner && 'checkedListByOwner') || 'UNCHECKED']));
   const keyOf = (path) => path.replace(/^\/databases\/\{database\}\/documents/, '');
   const inventoryKeyOf = (path) => keyOf(path).split('/').filter(Boolean).filter((s) => !s.startsWith('{')).join('/');
   return allows.filter(({ path }) => keyOf(path) !== '/{document=**}').map((allow) => {
     let how = 'reviewed';
     if (!allow.granted) how = 'nobody';
-    else if (districtPaths.includes(inventoryKeyOf(allow.path))) how = checked.get(`${allow.line}`) ? 'checked' : 'UNCHECKED';
+    else if (districtPaths.includes(inventoryKeyOf(allow.path))) how = checked.get(`${allow.line}`);
     return `${keyOf(allow.path)} ${allow.operations.join(',')}: ${how}`;
   }).sort();
 };
