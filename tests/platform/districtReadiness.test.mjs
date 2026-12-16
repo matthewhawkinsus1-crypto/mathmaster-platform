@@ -106,6 +106,29 @@ test('1 and 2. a feature a record does not store is information on the record\'s
   assert.equal(readinessLines({ ...READY_FACTS(), record: { found: false, unstoredFeatures: ['pilotReport'] } }).find((entry) => entry.number === 1).info, undefined, 'no note without a record');
 });
 
+test('1 and 2. a feature a record does not store is information on the record\'s own line (read as off), never a line of its own or a failure', () => {
+  const NOTE_ONE = 'features not stored, read as off: aiAssist. Rewrite the record to store it when convenient.';
+  const NOTE_TWO = 'features not stored, read as off: aiAssist, lmsSync. Rewrite the record to store each when convenient.';
+  const facts = { ...READY_FACTS(), record: { ...READY_FACTS().record, unstoredFeatures: ['aiAssist'] },
+    others: [{ id: 'district-b', found: true, status: 'setup', problems: [], unstoredFeatures: ['aiAssist', 'lmsSync'] }, { id: 'district-c', found: true, status: 'active', problems: [], unstoredFeatures: [] }] };
+  const report = readinessReport(facts);
+  assert.equal(report.ready, true);
+  // Line 1 is still one line, READY: the rules-flag tool (with the two-district rules) reads exactly one line 1.
+  assert.deepEqual(report.lines.filter((entry) => entry.number === 1),
+    [{ number: 1, topic: 'record', status: 'ready', why: 'the record exists, is valid and is active', info: NOTE_ONE }]);
+  assert.deepEqual(report.lines.filter((entry) => entry.number === 2).map((entry) => [entry.topic, entry.status, entry.info]),
+    [['other record district-b', 'ready', NOTE_TWO], ['other record district-c', 'ready', undefined]], 'line 2: one line a record, the note on it; none for a record that stores every feature');
+  const storedAll = { ...facts, record: { ...facts.record, unstoredFeatures: [] }, others: facts.others.map((other) => ({ ...other, unstoredFeatures: [] })) };
+  assert.deepEqual(report.lines.map(({ info, ...rest }) => rest), readinessLines(storedAll), 'the same lines as a record that stores every feature, with only the note added to them');
+  assert.ok(readinessText(report).includes(`READY     1. record: the record exists, is valid and is active (note: ${NOTE_ONE})`), 'the text shows the note');
+  assert.ok(readinessText(report).includes(`(note: ${NOTE_TWO})`));
+  // A record not active keeps its note too; no note without a record, or when none is unstored.
+  const notActive = readinessLines({ ...facts, record: { ...facts.record, signIn: { allowed: false, reason: 'set up' }, status: 'setup' } }).find((entry) => entry.number === 1);
+  assert.deepEqual([notActive.status, notActive.info], ['not ready', NOTE_ONE]);
+  assert.equal(readinessLines(READY_FACTS()).find((entry) => entry.number === 1).info, undefined, 'no note when the facts name none');
+  assert.equal(readinessLines({ ...READY_FACTS(), record: { found: false, unstoredFeatures: ['aiAssist'] } }).find((entry) => entry.number === 1).info, undefined, 'no note without a record');
+});
+
 test('2. other records: each valid, with its status, or its problems', () => {
   const lines = readinessLines({ ...READY_FACTS(), others: [
     { id: 'district-b', found: true, status: 'setup', problems: [] },
