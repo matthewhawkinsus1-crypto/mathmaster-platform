@@ -46,7 +46,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { isConnectionProbe } from '../../functions/shared/connectionProbe.js';
-import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { programDistrictIds, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { classIdsOfStudent } from '../../functions/shared/rosterMembership.mjs';
 
 export const STUDENT_PURGE_PLAN_FILE = 'student-purge-plan.json';
@@ -187,6 +187,24 @@ export const districtCheck = async ({ db, district }) => {
   const status = record.data()?.status;
   if (status !== 'active') throw new StudentPurgeRefused([`The record of ${district} says "${status}", not "active". A district that is ending is deleted by its own purge (scripts/purge-district-data.mjs). Nothing was planned or deleted.`]);
   return 'active';
+};
+
+/**
+ * --assume-current-district, checked (the export lane's real-shape sweep, D1; the district purge's rule,
+ * scripts/lib/districtPurge.mjs): a roster row with no district is taken as the named district's only while that
+ * is true of every such row. So the flag is refused unless the named district is the program's current one, no
+ * other district is in the program's own list, and no other district has a record. `programIds` is the program's
+ * list (programDistrictIds; a test stands in a second id). Nothing is read but the district records' ids.
+ */
+export const assumeCurrentCheck = async ({ db, district, assumeCurrent, programIds = programDistrictIds() }) => {
+  if (!assumeCurrent) return;
+  const reasons = [];
+  if (district !== resolveDistrictProfile().id) reasons.push(`--assume-current-district: --district ${district} is not the program's current district, so a roster row with no district is not taken as its.`);
+  const listed = [...programIds].filter((id) => id !== district).sort();
+  if (listed.length) reasons.push(`--assume-current-district: the program's own list has other districts (${listed.join(', ')}), so a roster row with no district may be theirs.`);
+  const recorded = (await db.collection(DISTRICT_RECORDS).listDocuments()).map((ref) => ref.id).filter((id) => id !== district).sort();
+  if (recorded.length) reasons.push(`--assume-current-district: other districts have records (${recorded.join(', ')}), so a roster row with no district may be theirs.`);
+  if (reasons.length) throw new StudentPurgeRefused([...reasons, 'Nothing was planned or deleted.']);
 };
 
 /** Counts only, for the screen: never a student's id or name. */
@@ -348,11 +366,13 @@ export const runStudentPurge = async ({
   db, auth, permanentlyDeleteStudents, runInDistrict, actor, project, district, assumeCurrent = false, classId = null, studentIds = null,
   outDir, execute = false, plan = null, operator = '', managedExport = '', deleteKeptRecords = false,
   keptRecordsTyped = '', resume = false, tool = {}, now = () => new Date(), checkoutVouchedBy = null, dryRunSha256Typed = null,
+  programIds = programDistrictIds(),
 }) => {
   if (typeof permanentlyDeleteStudents !== 'function') throw new StudentPurgeRefused(['The rule\'s batch deletion (permanentlyDeleteStudents) is not in this checkout. Nothing was planned or deleted.']);
   if (typeof runInDistrict !== 'function') throw new StudentPurgeRefused(['No district helper was handed in. Nothing was planned or deleted.']);
   if (!actor?.uid || !actor?.email) throw new StudentPurgeRefused(['No actor { uid, email } for the audit entries. Nothing was planned or deleted.']);
   if (!outDir) throw new StudentPurgeRefused(['--out <new-directory> is needed: the plan, and later the journal and the receipt, are written there.']);
+  await assumeCurrentCheck({ db, district, assumeCurrent, programIds });
   const districtRecord = await districtCheck({ db, district });
   const scope = { classId, studentIdsFromFile: studentIds !== null };
   // The plan's scope goes to the rule too, so the rule can refuse a student whose roster row is there but outside it
@@ -698,12 +718,13 @@ export const checkedAgainstLine = (dryRunSha256, typed) => {
  */
 export const verifyStudentPurge = async ({
   db, auth, permanentlyDeleteStudents, findStudentTraces, runInDistrict, actor, project, district, assumeCurrent = false,
-  classId = null, studentIds = null, outDir, plan, dryRunSha256Typed = null,
+  classId = null, studentIds = null, outDir, plan, dryRunSha256Typed = null, programIds = programDistrictIds(),
 }) => {
   if (typeof permanentlyDeleteStudents !== 'function') throw new StudentPurgeRefused(['The rule\'s batch deletion (permanentlyDeleteStudents) is not in this checkout. Nothing was read.']);
   if (typeof findStudentTraces !== 'function') throw new StudentPurgeRefused(['The deletion\'s search (findStudentTraces, functions/lib/studentTraces.js) is not in this checkout. Nothing was read.']);
   if (typeof runInDistrict !== 'function') throw new StudentPurgeRefused(['No district helper was handed in. Nothing was read.']);
   if (!plan) throw new StudentPurgeRefused(['--verify needs --plan <sha256>, the plan\'s, typed back.']);
+  await assumeCurrentCheck({ db, district, assumeCurrent, programIds });
   const reviewed = reviewedPlan(outDir, plan);
   if (reviewed.project !== project || reviewed.district !== district) {
     throw new StudentPurgeRefused([`The plan is for project ${reviewed.project}, district ${reviewed.district}; this check is for ${project}, ${district}. Nothing was read.`]);
