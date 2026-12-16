@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-14. **For:** the owner, who approves each pull request himself, and the lead, who cuts them. **Status:** a plan, in use. This page itself opened nothing.
 
-**Where the series stands (2026-12-15, 22:05 UTC):** `main` is `3170010e9`, and nothing is deployed. The spine is `a3c0fa87f`, plus a decisions note; the rules lane's measurement fix-up is merged into it. The spine had `main` merged in at `eae8d99bc`: the ledger document's generated blocks are gone and the spine's live records are kept (347 hunks: a 26, b 104, c 26, d 191, e 0).
+**Where the series stands (2026-12-16, 00:10 UTC):** `main` is `3170010e9`, and nothing is deployed. The spine is `92b450059` (a decisions note on `a3c0fa87f`, which has the rules lane's measurement fix-up merged into it). The spine had `main` merged in at `eae8d99bc`: the ledger document's generated blocks are gone and the spine's live records are kept (347 hunks: a 26, b 104, c 26, d 191, e 0).
 
 **Merged:**
 - **#779**: its rules are not deployed, so merging changed nothing in production.
@@ -18,10 +18,11 @@
 - **G, #786: green** (87) on its refreshed head `53b787755`. G2 (its ledger notes) and G3 (CI runs its browser driver) are in.
 - **U, #787: green** (51) on its refreshed head `31902e52c`. The owner's yes is recorded.
 - **E, #788: green** (18) on its refreshed head `f82c96eef`. E2 (the jobs suite's two pass-A expectations) is in.
-- **I, #789:** refreshed at `9387c205b`; GitHub checks running.
-- **K, #791:** open at `f4414c760`; the lead's full gate is green.
+- **I, #789: green** (87) at `9387c205b`. The audit has taken I5, which is held for its next push.
+- **K, #791: green** (87) at `f4414c760`. K2 is being cut from it: three fixes from the bot review (an assignment's district by its classes and the teachers it names; the backfill's lost-answer check; a stamped record's anchors judged). They are written and gated on the lane, and wait on the audit.
+- **L, #792:** open at `0e8c7c332` (`claude/pr-l-sign-ins-per-district`, K plus L). The lead's full gate and the audit's are green. L goes before K2. K2 is cut on K's head, and the lead merges it forward into L.
 - **The refresh after W is done** for G, U, E, I and K. Each has `main` merged in, is ledger-clean with only its own records, and carries `main`'s ledger document. #783, #786, #787 and #788 are clean against `main`.
-- Four await the owner's yes. The owner has been asked about #786, #787 and #788.
+- Each awaits the owner's yes. The owner has been asked about #786, #787 and #788.
 
 **Taken by the audit and pushed, waiting on the owner to be opened:**
 - **T**, at `f6a9af553` (`claude/pr-t-documents`), with the audit's two fixes: the repository's owner is not named, and scratch paths read `<scratch>`.
@@ -30,7 +31,6 @@
 
 **Cut, not yet taken:**
 - **J**: its function list has been shown to the owner.
-- **L**: to be re-cut once K has taken `main`.
 
 **Not yet open:** the rest, being cut by their lanes.
 
@@ -110,7 +110,7 @@ Merging a pull request changes nothing in production. Code reaches teachers and 
 | **H** (**open, #783, green**) | Safety guard on the tools run by hand | Nothing | Your yes | Before the break |
 | **I** (**open, #789**) | Deleting students safely, and the purge tool | Nothing until a student is deleted. Then a deletion that stops partway finishes when it is run again | Your yes | Before the break |
 | **K** (**open, #791**) | District groundwork, part 1 | Nothing | Your yes | Before the break |
-| **L** | District groundwork, part 2 | Nothing | Your yes | Before the break |
+| **L** (**open, #792**) | District groundwork, part 2 | Nothing | Your yes | Before the break |
 | **U** (**open, #787, green; your yes recorded**) | A district record stays valid when a feature is added later | Nothing | Your yes | Before the break |
 | **J** | The four creation stamps | Nothing | Your yes (your yes to the list was given on 12 Dec). From its release, a small charge for each new record | Last before the break |
 | **M** | The finished two-district rules, and the tool that turns them on | Nothing | Your yes. In January step 6, **you deploy these rules** and run the tool | Before 12 Jan |
@@ -150,7 +150,7 @@ Merging a pull request changes nothing in production. Code reaches teachers and 
 | **H** (open as #783) | The operator tools' safety guard, and the tools' audit fixes | Break plan P1 | Nothing (tools, not the app) | None | No | Before ~20 Dec |
 | **I** (open as #789) | Deleting students: re-runnable, a dry run, many at once; and the purge tool | Break plan P2, P3 | **Fixes**, seen only when a student is deleted: a stopped deletion finishes when run again; a dry run first | None | No | Before ~20 Dec |
 | **K** (open as #791) | District wiring, part 1: scheduled jobs, each record's own district, readiness and backfill tools | Break steps C, F, G | Nothing behind its switches; **one fix:** a district list that cannot be read is logged before the job fails | None | No | Before the break's step C |
-| **L** | District wiring, part 2: first sign-ins, class lists, Live Challenge | Break step G 26 | **One fix:** a mistyped student id at a Google link leaves no stray alias. The rest is behind switches | None | No | Before break step G |
+| **L** (open as #792) | District wiring, part 2: first sign-ins, class lists, Live Challenge | Break step G 26 | **One fix:** a mistyped student id at a Google link leaves no stray alias. The rest is behind switches | None | No | Before break step G |
 | **U** (open as #787) | A district record without a newly added feature stays valid (from the pilot lane; not on the spine yet) | Before any district record is written in production (break step F 21) | **A fix:** a missing feature reads as off | None | No | Before break step F |
 | **J** | The four creation stamps | Break plan P5. Last before the break, since they cost a billed call per new record and do nothing until then | **A cost, no change:** each new checkpoint, presence, question and spotlight frame fires a trigger that returns at once | **List 1:** the 4 `stampCreated*` | No | Last before the break |
 | **M** | The two-district draft rules as finished, and the tool that turns them on | January step 6 | Nothing (the draft is deployed by nothing yet) | None | No (draft only) | Before 12 Jan |
