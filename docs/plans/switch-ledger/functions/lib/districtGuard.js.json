@@ -1,8 +1,0 @@
-[
-{"key":"0a7c09d92a6efbfb","at":"+130","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): settling ends the awaiting"},
-{"key":"188166998a7f4649","at":"+112,3","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): currentRequestIdentity carries awaitingDistrict: true only while awaiting; every other request's identity is the same object as before"},
-{"key":"941a0d5267b35d7e","at":"+86,7","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): the guard keeps awaitingDistrict with the request"},
-{"key":"94e5a50c832b2301","at":"+120,2","box":"c","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): a comment only"},
-{"key":"c9a07e036b635c5d","at":"+105,4","box":"c","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): a comment only"},
-{"key":"e9134179a383f18a","at":"+84","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): runWithDistrictRequest takes awaitingDistrict"}
-]

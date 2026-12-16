@@ -1,5 +1,8 @@
-// Every integration suite runs in CI. Each file under tests/integration is
-// matched by the test pattern of an npm script that a workflow step runs, so
+// Every integration suite runs in CI. Each file under tests/integration that
+// is a test (a .test.mjs, or any other .mjs that imports node:test, such as the
+// two-district rehearsal's .rehearsal.mjs, which no workflow ran until
+// 2026-12-16) is matched by the test pattern of an npm script that a workflow
+// step runs, so
 // moving a suite into its own folder (and its own emulator) cannot quietly take
 // it out of CI. The Live Challenge launch certification keeps an emulator to
 // itself: the parallel suites' load failed its class-scale budgets and waits.
@@ -20,14 +23,14 @@ const runInCi = new Set([...workflows.matchAll(/npm run ([\w:.-]+)/g)].map((matc
 const escape = (text) => text.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
 const globPattern = (glob) => new RegExp(`^${glob.split('**/').map((part) => part.split('*').map(escape).join('[^/]*')).join('(?:.*/)?')}$`);
 const suites = Object.entries(scripts)
-  .map(([name, command]) => ({ name, patterns: (command.match(/tests\/integration\/[^\s"'\\]+\.test\.mjs/g) || []).map(globPattern) }))
+  .map(([name, command]) => ({ name, patterns: (command.match(/tests\/integration\/[^\s"'\\]+\.mjs/g) || []).map(globPattern) }))
   .filter((suite) => suite.patterns.length);
 const runnersOf = (file) => suites.filter((suite) => suite.patterns.some((pattern) => pattern.test(file))).map((suite) => suite.name);
 
 const files = readdirSync(path.join(repo, 'tests/integration'), { recursive: true })
   .map((file) => String(file).split(path.sep).join('/'))
-  .filter((file) => file.endsWith('.test.mjs'))
-  .map((file) => `tests/integration/${file}`);
+  .map((file) => `tests/integration/${file}`)
+  .filter((file) => file.endsWith('.test.mjs') || (file.endsWith('.mjs') && /from ['"]node:test['"]/.test(readFileSync(path.join(repo, file), 'utf8'))));
 
 test('every integration suite file is run by an npm script that CI runs', () => {
   assert.ok(files.length >= 20, `found ${files.length} integration suite files`);
