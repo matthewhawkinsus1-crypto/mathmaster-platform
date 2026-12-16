@@ -15,6 +15,7 @@ Each patch is `git format-patch --binary` of one slice against `main` at `644199
 | E2 | `22639a638` (the lead's E branch) | `05160d4f401af70c3e83dd048a7640b0a49a4568` | `288325a576537ce2b2b7f627e89f99b6f99eadf5` | `ec7b4a15fb7421dab9615c80f7f1169292687e33395ebeee78d2ec2e562aa402` | one commit: the jobs suite's two pass-A expectations |
 | W | `53943fb2b` | `346f9491810875127448ffc7c0b1d486aa345d31` | `72325b2b7226c82fdf150e19a3d16c8a0370f4a5` | `7e508d9b437f489c8da7a6364eadde4a143cb8df3d5c94af2c364010315e323d` | one commit, re-cut on `main` after #785 (earlier cuts: `24d6dd022` on `7309f4dc9`, `b6fb8655c` on `5e38fb903`): the ledger check prints the answer, and counts only a branch's own entries; also moves the records of #784 and #785 to `on-main/pr784.json` and `pr785.json`, with their hashes. No `functions/` or `src/` hunk, so no records and no notes file. Needs the audit's review and the owner's yes |
 | T | `7309f4dc9` | `e1e32e73ab0a671a7fc8e8cfac1b7d78e024081a` | `7392def01da365a1275774052072defaecade371` | `0e970d45ab5c18399d00e09f2bae39f4d986706cd693659db203b598a91c6a24` | one commit, the tree of the pushed `claude/pr-t-documents` at `f6a9af553` (the audit's TAKE, with its two fixes); documents only, 106 added and 14 updated; 32 carry the "not all on main" line. Needs the owner's yes |
+| K2 | `f4414c760` (#791's head) | `0c83f6fc0d426037c6a9a4cb06a616ac21dc4e1` | `36b0fd50bfe8ea6fa67892bc393267f3567de808` | `61c71591485d4f79160e2ec5bcf91d970e38cfcb5efbf7210916048cbcf2da65` | one commit (K2), then main merged in by the steps in the K2 section: merge commit `01894ea8a`, tree `fd76c025f08fd2b63cedb7ef8de592c0038ab24d` |
 
 ## W: the ledger's answer is printed, not tracked
 
@@ -181,3 +182,30 @@ The evidence files under `docs/` (transcripts `.txt`, scripts kept as `.mjs.txt`
 | Project ids and hosts | `*.firebaseapp.com`, `*.web.app`, `*.cloudfunctions.net`, `*.run.app`, `--project <id>`, `projects/<id>` | 22 (and 12 where `--project` is followed by another option) | Emulator ids only (`demo-pilot-report`, `demo-student-deletion`, `demo-pilot3`, `demo-pilot-attack`, `projects/demo`) and the placeholder `mm-prod-x` |
 | Model names and identifiers | `claude\|anthropic\|opus\|sonnet\|haiku\|fable\|gpt-?[0-9]\|chatgpt\|openai\|gemini\|llama\|mistral` | 125 | No model identifier and no model that wrote anything. `claude` (100): branch names `claude/…` and session scratch paths, which now read `<scratch>` (below). `anthropic` (8), `openai` (9), `gemini` (8): the owner's decision on the platform's AI provider (question 46), naming vendors; the lead kept them as a recorded business decision |
 | Attribution lines | `co-authored-by` | 0 | |
+
+## K2: an assignment's district by its classes and the teachers it names (on #791)
+
+Three fixes from the bot review of #791, with the audit's two notes folded in. The audit said TAKE. Behind switches that are off, or in hand-run tools that default to a dry run: nothing changes as shipped.
+
+**1. K2.** Apply `K2.patch` with `git am` on `f4414c760`. The tree is `36b0fd50b…`, commit `0c83f6fc0`. The ledger is 23 hunks: b 15, c 7, d 1, e 0.
+
+**2. Main into it.** On that commit:
+
+```
+git merge --no-commit 0bc715219        # one conflict: scripts/lib/districtReadiness.mjs
+git checkout 0c83f6fc0 -- scripts/lib/districtReadiness.mjs
+git apply K2-merge-readiness.patch      # sha256 c709f9b043a1e6dd6f626282dbe3ba2f687d4ca895abad111d7b30023f924b50
+git add scripts/lib/districtReadiness.mjs
+git commit                              # tree fd76c025f08fd2b63cedb7ef8de592c0038ab24d
+```
+
+**The resolution** is the spine's: K's line codes and U's note of unstored features together. `line()` takes a code and a note, and line 2 passes no code. **The ledger** on the merged head, against `main` `0bc715219`, exits 0 with the same 23 hunks. No entry needed a new box, so the merge carries no change to any record: no re-box commit. Main's own entries (E, G, H, U) are listed as the base's, to be moved to `on-main/` as usual.
+
+**Checks.** K2's commit, full gate:
+- lint 0; builds 0; first-load within baseline;
+- shards 5513 / 5135 (+2 skipped) / 5164 / 5238, 0 fail;
+- rules 345/345; record-district 10/10; every emulator suite exit 0;
+- text-pinned OK; ledger 0;
+- functions 267 = 267 against `f4414c760`, every definition identical.
+
+`git am` on `f4414c760` reproduces the tree. The merge steps reproduce `fd76c025f`.
