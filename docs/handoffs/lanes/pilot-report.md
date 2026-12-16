@@ -6,15 +6,15 @@ Branch `claude/lane-report-a-question-design`. Design: `docs/plans/2026-12-11-pi
 
 ## Status (2026-12-16), kept current: read this first
 
-**Last GATED head: `9c3976018`** (gatelogs50: lint, builds, four shards, rules, text-pinned, ledger, manifest against the spine, every emulator suite the workflows run, the last six steps run after the 2-hour cap on the same commit). **Not in that gate: `test:two-district-rehearsal:emulator`** (in no workflow; the gate lists every `*:emulator` script from `package.json` from now on). With A2 in, that rehearsal fails step 2b on `9c3976018` and on `5005bd61f`.
+**Last GATED head: `39128fcaa`**: this lane merged with the spine `fba6151e0` (integration G: main `88f2b6c1a` and the rehearsal lane's `00249cc83`). Gate gatelogs52, with every `*:emulator` script in `package.json`, both rehearsals included:
+- green: lint, both builds, first-load budget, ledger (exit 0), text-pinned (nothing beyond the baseline), manifest against the spine, four shards (5404, 5308, 5249, 5426; 0 failing), rules, tools (2001), every emulator suite but the break rehearsal, among them the two-district rehearsal 28/28, district-readiness, record-district;
+- **ONE expected red: break rehearsal G 29** (30 of 31 pass). G 29 expects a clean readiness report; readiness line 6 now says `accounts: staff` is NOT READY ("1 carry the district's label; 1 belong to it by their record and do not"), because with `scopeJobWalks` on an account without the label is judged (`bd862504f`, the audit's item 3 on `5d8273552`). Decided by the lead with the audit: line 6 is right; it is the rehearsal's own KG11. G 29's expected list becomes `['5 switch scopeJobWalks (this checkout)', '6 accounts: staff']` (G 28 already expects lines 5 and 6). That one-line edit belongs to the break rehearsal's editor and is recorded as owed in the rehearsal lane's status file, to be made in the merge that brings this lane in: with it, 31 of 31.
+- The run reached the 2-hour background limit before seven steps (student-purge, teacher-tokens, test-cycle-certification, the two-district rehearsal, warmup-reopen, validate:authoring-v5, tools); each was run on the same commit and passed.
+- The merge: the two-district rehearsal file merged cleanly (no side taken). The spine had removed two record files (`functions/lib/districtStamp.js.json`, `functions/shared/districtTenancy.mjs.json`: their entries are history now that K and L are on `main`); this lane's own 8 hunks are recorded in them again, with their boxes and reasons (A2's two in districtStamp; in districtTenancy: knownDistrictIds and its import (P1), the scoped walks' two conditions, two comments, and the storedDistrictOf export (A2)).
 
-Above it, **not gated**:
-- `5005bd61f`: merge of spine `361ab6690` (two documents only). Re-run on it: ledger, four shards (5401, 5308, 5249, 5425, 0 failing), tools (2001). No emulator suite.
-- `d89b43a0f`: two-district rehearsal step 2b measures A2 (an existing staff record is not stamped from its absence at sign-in). The rehearsal on this head: 28 pass. Red against the code before A2.
-- `bd862504f`: from the audit of `5d8273552`: readiness line 6 judges unlabelled accounts when the walks are scoped (on or expected); an emulator readiness case for line 9's `BROWSER_CARRIES_DISTRICT` (district-readiness emulator suite: 8 pass on this head; red when the gatherer hands in `true`); the switch module's comment and every importer outside `src/` pinned. Mutations checked, each red. Built files unchanged.
-- This status commit, and `slice-patches/A2.patch`.
+What this lane holds above `main`: P1 (`8920ba322`, rides with P-server), A2 (also as `slice-patches/A2.patch` on `main`), the jobWalksReadiness change (`5d8273552`, the audit's TAKE), the audit's items 1 to 3 (`bd862504f`), the two-district rehearsal's step 2b (`d89b43a0f`), Q (`slice-patches/Q.patch`, not wired into this lane's tree beyond what the spine holds).
 
-Rehearsals on `9c3976018`: break rehearsal 30/30. Two-district rehearsal: not run there (see above); 28/28 on `d89b43a0f`.
+**For the break rehearsal's editor** (not mine to edit): besides G 29 above, the audit asks for a measured stamp of the staff record at a step with `claimRequired` on. The two-district rehearsal never turns `claimRequired` on; the break rehearsal does. With A2, a staff record there IS stamped (claimRequired on decides it).
 
 **Slices for `main`** (patch route; the lead opens them):
 - **A2** (finding A2: a staff record is not stamped from a district decided by its own absence): `slice-patches/A2.patch`, cut on main `9865dcece` (K and L merged). Commit `dc27b9a7c`, tree `42929fc93afcddbbbdd12c13bb18d8a2125ae82d`, patch sha256 `1d9f913cc7413881a05a4bfddf961fb9cf5d1019c06d63a6817776002f0c045c`. 8 files. **Checked, all green, on `9865dcece`:** lint and both builds; ledger exit 0; text-pinned nothing beyond the baseline; manifest 267 functions, all identical; a fixed-stamp build identical to main, every file (signIn 136,821 / 430,811; studentHome 706,540 / 2,170,814; teacherHome 821,372 / 2,519,866); shards 5404, 5476, 5056, 5212 (0 failing; 2 skips, main's own); rules 345; every `*:emulator` suite in `package.json` and challenge-finish (30), the two-district rehearsal 27 (step 2b red with main's code). Needs the owner's yes to open.
@@ -22,16 +22,8 @@ Rehearsals on `9c3976018`: break rehearsal 30/30. Two-district rehearsal: not ru
 - **P1** rides with P-server (`8920ba322` on this lane; the audit's TAKE).
 - **jobWalksReadiness** (`5d8273552`): the audit's TAKE as switch code.
 
-**For the break rehearsal's editor** (not mine to edit): the audit asks for a measured stamp of the staff record at a step with `claimRequired` on. The two-district rehearsal never turns `claimRequired` on; the break rehearsal does (`switches({ ...G_SWITCHES, scopeJobWalks: true, claimRequired: true })`). With A2, a staff record there IS stamped (claimRequired on decides it).
 
-**Gate on `5b40def4e` (gatelogs51, every `*:emulator` script in `package.json`, both rehearsals included): green except ONE test of the break rehearsal.**
-- Green: lint, builds, four shards (5402, 5308, 5249, 5425, 0 failing), rules, text-pinned, ledger, manifest against the spine; every emulator suite but one, including the two-district rehearsal 28/28, district-readiness 8/8 and record-district 14/14; the rest of the break rehearsal 29/30.
-- **Red: break rehearsal G 29**, "the readiness report is clean": readiness line 6 says `accounts: staff` is NOT READY, "1 carry the district's label; 1 belong to it by their record and do not". The cause is `bd862504f` (the audit's item 3): with `scopeJobWalks` on, as in step G, an account without the label is now judged, and the rehearsal has one staff account that belongs by its record and does not carry the label. On `9c3976018` (no line 6 change, A2 already in) the same step was green, 30/30.
-- The break rehearsal has one editor; this lane does not edit it. For its editor or the lead to decide: either give that account its label before G 29 (the claims tool), or record it as a finding the new rule is right to raise. Until then, **`5b40def4e` is not a gated head**; the last gated head stays `9c3976018`.
-
-**In flight:** nothing. This lane is idle until the lead answers on G 29, or integration G lands (then: re-merge, and re-run the two-district rehearsal; never resolve its file by taking one side).
-
-**After integration G lands on the spine:** re-merge, and re-run the two-district rehearsal; its file is also edited by the rehearsal lane (steps 5a2/3a, section 6): never resolved by taking one side.
+**Integration G has landed and is merged (`39128fcaa`).** In flight: nothing. This lane is idle.
 
 Libraries only: `functions/shared/pilotReport.mjs` (the calculation), `functions/lib/pilotReportGatherer.js` (what it reads), `functions/lib/pilotSnapshotStore.js` (the stored weeks). Nothing loads them; the functions manifest is main's. The owner's yes to `createPilot`, `storePilotWeeks`, `getPilotReport` and the deletion step waits for a clean audit (design section 13).
 
