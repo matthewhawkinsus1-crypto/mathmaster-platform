@@ -132,23 +132,27 @@ test('mathPathFunctions: the two scheduled jobs and the evidence trigger, wrappe
     const ran = await compareCase(MATH_PATH, name, event, setup, asJob(name), `${name}, ${label}`);
     outcomes.push([name, label, ran.outcome.failed ? (ran.outcome.failed.theSharedFailure ? 'the database\'s own error' : 'failed') : 'done']);
   }
-  // The evidence trigger runs when an evidence event is created: as the district of that event, else the current one.
+  // The evidence trigger runs when an evidence event is created. No writer stamps an evidence event (a record under
+  // the student's row: functions/gradingFunctions.js and liveChallengeFunctions.js write it through stamp(), which
+  // skips it), so the fixtures carry none (C1 of the real-shape sweep). As shipped it runs as the current district,
+  // whatever its student's class says; with requestDistrictFromAccount on, it follows that class
+  // (tests/platform/districtRequest.test.mjs, tests/integration/recordDistrict).
   const name = 'updateMyMathPathMasteryFromEvidence';
   const created = (data) => ({ params: { studentId: 'u-ada', eventId: 'e1' }, data: { exists: true, id: 'e1', data: () => structuredClone(data) } });
   const evidence = { studentId: 'u-ada', eventKey: 'e1', alignmentKeys: ['texas:A.2A'], source: { activityRole: 'practice', masteryEligible: true }, performance: { score: 1 }, occurredAtMs: NOW - 60_000 };
-  for (const [label, data, district] of [
+  for (const [label, data, district, world = {}] of [
     ['an unstamped event', evidence, CURRENT],
-    ['an event of this district', { ...evidence, [DISTRICT_FIELD]: CURRENT }, CURRENT],
-    ['an event of another district', { ...evidence, [DISTRICT_FIELD]: 'north-district' }, 'north-district'],
+    ['an event of a student in this district\'s class', evidence, CURRENT, { 'classes/c1': { ...BASE['classes/c1'], [DISTRICT_FIELD]: CURRENT } }],
+    ['an event of a student in another district\'s class', evidence, CURRENT, { 'classes/c1': { ...BASE['classes/c1'], [DISTRICT_FIELD]: 'north-district' } }],
     ['another student\'s event', { ...evidence, studentId: 'u-ben' }, CURRENT],
   ]) {
     // eslint-disable-next-line no-await-in-loop
-    const ran = await compareCase(MATH_PATH, name, created(data), () => documentDb(BASE), { district, name, unknownDistrict: false }, `${name}, ${label}`);
+    const ran = await compareCase(MATH_PATH, name, created(data), () => documentDb({ ...BASE, ...world }), { district, name, unknownDistrict: false }, `${name}, ${label}`);
     outcomes.push([name, label, ran.outcome.failed ? 'failed' : 'done', ran.requests.length > 0 ? 'ran as its district' : 'touched nothing']);
   }
   // The jobs run as the current district (one district: nothing caught or
   // logged by the wrapper; the database's own error reaches the platform).
-  // The trigger records the evidence as the event's own district, and a
+  // The trigger records the evidence as the current district (its class decides only with the switch on), and a
   // stray event (another student's) touches nothing, as before.
   assert.deepEqual(outcomes, [
     ['expireAskTeacherQuestions', 'a question asked long ago', 'done'],
@@ -156,8 +160,8 @@ test('mathPathFunctions: the two scheduled jobs and the evidence trigger, wrappe
     ['publishWeeklyPathGrades', 'a class that syncs', 'done'],
     ['publishWeeklyPathGrades', 'the database down', 'the database\'s own error'],
     ['updateMyMathPathMasteryFromEvidence', 'an unstamped event', 'done', 'ran as its district'],
-    ['updateMyMathPathMasteryFromEvidence', 'an event of this district', 'done', 'ran as its district'],
-    ['updateMyMathPathMasteryFromEvidence', 'an event of another district', 'done', 'ran as its district'],
+    ['updateMyMathPathMasteryFromEvidence', 'an event of a student in this district\'s class', 'done', 'ran as its district'],
+    ['updateMyMathPathMasteryFromEvidence', 'an event of a student in another district\'s class', 'done', 'ran as its district'],
     ['updateMyMathPathMasteryFromEvidence', 'another student\'s event', 'done', 'touched nothing'],
   ]);
 });
