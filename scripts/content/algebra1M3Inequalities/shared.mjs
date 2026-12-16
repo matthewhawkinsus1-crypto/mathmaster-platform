@@ -9,6 +9,7 @@
  * model's coefficients, symbol and constant in the tool before graphing it.
  * Nothing is drawn, placed or chosen for the student.
  */
+import '../../lib/operatorLoadGuard.mjs';
 import { teks } from '../lib/lessonKit.mjs';
 import { parsePolynomial } from '../../../functions/shared/algebraicForm.mjs';
 

@@ -23,6 +23,7 @@
  * slide after it says what is left, in green, because a strike drawn by
  * MathLive is thin.
  */
+import '../../lib/operatorLoadGuard.mjs';
 import { backUp, guidedNotes, teks } from '../lib/lessonKit.mjs';
 
 export { teks };

@@ -22,6 +22,7 @@
 // The report prints one line per standard, so "97 standards ready" can never
 // again mean "97 standards have five text boxes".
 
+import './lib/operatorLoadGuard.mjs';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -8,6 +8,7 @@
  * algebra2HonorsPolynomialsRadicalsTest.test.mjs) checks each key against the
  * prompt with the platform's own value comparison, never with this file.
  */
+import '../../lib/operatorLoadGuard.mjs';
 import {
   choiceField, evaluate, expressionField, factor, factoredField, family, frac, gcd, multiply, multiplyAll, num,
   numberField, poly, range, setField, setKey, setPlain, synthetic, terms, version, xMinus, add, power,

@@ -18,6 +18,7 @@
  * The purge counts the retention period from endedAt, so the day matters.
  * The undo is for a mistaken mark, before any purge.
  */
+import './lib/operatorLoadGuard.mjs';
 import fs from 'node:fs';
 
 import { keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';

@@ -6,6 +6,7 @@
  * one command in CI and one command for a person, instead of two terminals and
  * a remembered port.
  */
+import './lib/operatorLoadGuard.mjs';
 import { spawn } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 

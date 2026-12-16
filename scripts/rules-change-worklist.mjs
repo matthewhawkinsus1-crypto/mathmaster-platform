@@ -23,6 +23,7 @@
  * The emulator only (it refuses without FIRESTORE_EMULATOR_HOST). Dry by
  * default: prints the page. --write writes it.
  */
+import './lib/operatorLoadGuard.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

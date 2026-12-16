@@ -39,6 +39,7 @@
 // Output: PROFILE_OUT (default: a JSON file in the system temp dir) and a
 // markdown summary on stdout.
 
+import './lib/operatorLoadGuard.mjs';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';

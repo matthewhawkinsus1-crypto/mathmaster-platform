@@ -19,6 +19,7 @@
 // supported that field all along. Nothing uses it yet, so every pathway today
 // routes to an ordinary course question with an exam's name on the button.
 
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';

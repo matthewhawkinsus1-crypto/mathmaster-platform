@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import './lib/operatorLoadGuard.mjs';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { browserCallableServiceIds } from './response-inspector-deploy-surface.mjs';

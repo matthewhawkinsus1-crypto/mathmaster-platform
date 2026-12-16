@@ -1,3 +1,4 @@
+import './lib/operatorLoadGuard.mjs';
 export const RELEASE_TARGET = 'ccmr-fidelity-v2.1-authentic-language';
 
 export const OFFICIAL_SCOPE = Object.freeze({

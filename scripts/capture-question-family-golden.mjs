@@ -18,6 +18,7 @@
  * and says when and with what it was recorded under `recordedLater`);
  * changing a recorded one is never done here.
  */
+import './lib/operatorLoadGuard.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

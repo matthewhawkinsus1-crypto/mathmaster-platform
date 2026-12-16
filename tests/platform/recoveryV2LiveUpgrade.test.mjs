@@ -301,6 +301,11 @@ const fixtureDatabase = () => {
   });
 };
 
+// Firestore's FieldValue, standing in for firebase-admin's: the stand-in database has no Admin SDK behind it, and an
+// operator script pulled into a test may not load one (the operator load guard, in test mode).
+const SERVER_TIMESTAMP = Object.freeze({ standsInFor: 'FieldValue.serverTimestamp()' });
+const FIELD_VALUE = Object.freeze({ serverTimestamp: () => SERVER_TIMESTAMP });
+
 test('the prepared migration: a dry run writes nothing; execute writes exactly the approved copies; a repeat writes nothing', async () => {
   const db = fixtureDatabase();
   const gradesBefore = structuredClone(db.data.grades);
@@ -318,7 +323,7 @@ test('the prepared migration: a dry run writes nothing; execute writes exactly t
   // Execute needs an approved hash per copy; a wrong one is refused.
   const expect = Object.fromEntries(live.map((copy) => [copy.assignmentId, copy.planHash]));
   const wrongHash = await runRecoveryV2Upgrade({
-    db, migration: MIGRATION, now, execute: true, actor: 'operator@school.org', approvedBy: 'teacher@school.org',
+    db, migration: MIGRATION, now, execute: true, actor: 'operator@school.org', approvedBy: 'teacher@school.org', fieldValue: FIELD_VALUE,
     expect: { 'live-l2-standard': 'rup1:00000000000000000000000000000000' },
     confirm: async () => true,
   });
@@ -327,11 +332,11 @@ test('the prepared migration: a dry run writes nothing; execute writes exactly t
   assert.deepEqual(db.writes, []);
 
   // A declined confirmation writes nothing either.
-  const declined = await runRecoveryV2Upgrade({ db, migration: MIGRATION, now, execute: true, actor: 'operator@school.org', approvedBy: 'teacher@school.org', expect, confirm: async () => false });
+  const declined = await runRecoveryV2Upgrade({ db, migration: MIGRATION, now, execute: true, actor: 'operator@school.org', approvedBy: 'teacher@school.org', fieldValue: FIELD_VALUE, expect, confirm: async () => false });
   assert.equal(declined.aborted, true);
   assert.deepEqual(db.writes, []);
 
-  const executed = await runRecoveryV2Upgrade({ db, migration: MIGRATION, now, execute: true, actor: 'operator@school.org', approvedBy: 'teacher@school.org', expect, confirm: async () => true });
+  const executed = await runRecoveryV2Upgrade({ db, migration: MIGRATION, now, execute: true, actor: 'operator@school.org', approvedBy: 'teacher@school.org', fieldValue: FIELD_VALUE, expect, confirm: async () => true });
   assert.deepEqual(executed.execution.applied.map((entry) => entry.assignmentId).sort(), ['live-l2-honors', 'live-l2-standard']);
   // Per copy: the recoveryContent field, and one audit event. Nothing else.
   const updates = db.writes.filter((write) => write.op === 'update');
@@ -346,12 +351,13 @@ test('the prepared migration: a dry run writes nothing; execute writes exactly t
   assert.equal(event.eventType, 'recoveryUpgrade');
   assert.equal(event.actorAuthorizationType, 'operatorWithTeacherApproval');
   assert.equal(event.approvedBy, 'teacher@school.org');
+  assert.equal(event.createdAt, SERVER_TIMESTAMP, 'the audit event is stamped with the server\'s time');
 
   // Running it again with the same approval (a retry after a network failure,
   // say): the copies are current, so their plan is no longer the approved one
   // and nothing is written — no second version, no second audit event.
   const writesSoFar = db.writes.length;
-  const repeat = await runRecoveryV2Upgrade({ db, migration: MIGRATION, now, execute: true, actor: 'operator@school.org', approvedBy: 'teacher@school.org', expect, confirm: async () => true });
+  const repeat = await runRecoveryV2Upgrade({ db, migration: MIGRATION, now, execute: true, actor: 'operator@school.org', approvedBy: 'teacher@school.org', fieldValue: FIELD_VALUE, expect, confirm: async () => true });
   assert.deepEqual(repeat.execution.applied, []);
   assert.deepEqual(repeat.execution.refused.map((entry) => `${entry.assignmentId}:${entry.reason}`).sort(), [
     'live-l2-honors:plan-hash-differs-from-approval',

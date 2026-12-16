@@ -12,6 +12,7 @@
  * step card once the step-through player ships
  * (docs/platform/WORKED_EXAMPLES.md).
  */
+import '../../lib/operatorLoadGuard.mjs';
 import { backUp, review, teks } from '../lib/lessonKit.mjs';
 
 const fail = (id, message) => { throw new Error(`${id}: ${message}`); };

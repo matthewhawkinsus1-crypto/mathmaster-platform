@@ -14,6 +14,7 @@
 // distinction needs a human. The script reports; it does not judge.
 //
 //   node scripts/digital-sat-spr-stem-probe.mjs [--draws 200] [--source <file>]
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

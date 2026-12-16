@@ -10,6 +10,7 @@
 // What data each service receives is written by hand, with file and line, in
 // docs/commercial/subprocessors-and-data-flows.md.
 
+import './lib/operatorLoadGuard.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
