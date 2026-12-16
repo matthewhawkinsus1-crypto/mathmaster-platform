@@ -1,0 +1,37 @@
+import { readCheckout } from '<scratch>/conn5/scripts/lib/deploymentVouches.mjs';
+import { writableByOthersProblem } from '<scratch>/conn5/scripts/lib/districtDataCli.mjs';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+const V = process.argv[2];
+const g = (...a) => execFileSync('git', a, { cwd: V, encoding: 'utf8' });
+const show = (label) => { const r = readCheckout(V); console.log(`${label}: porcelain=${JSON.stringify((r.porcelain || '').trim().split('\n').filter(Boolean))} untracked=${JSON.stringify(r.untracked)} unexpectedIgnored=${JSON.stringify(r.unexpectedIgnored)}`); };
+show('clean');
+// N5 original: an untracked module the checkout's own config hides from git status.
+g('config', 'status.showUntrackedFiles', 'no'); fs.writeFileSync(`${V}/functions/lib/zz5.js`, 'module.exports = 1;\n');
+show('N5 original (showUntrackedFiles=no, untracked functions/lib/zz5.js)');
+g('config', '--unset', 'status.showUntrackedFiles');
+// N5 new: hidden by the repository's own exclude file and by a local core.excludesFile.
+const common = g('rev-parse', '--git-common-dir').trim();
+fs.appendFileSync(`${common}/info/exclude`, '\nfunctions/lib/zz5.js\n');
+show('N5 new (info/exclude names it)');
+fs.writeFileSync(`${common}/info/exclude`, fs.readFileSync(`${common}/info/exclude`, 'utf8').replace('\nfunctions/lib/zz5.js\n', '\n'));
+fs.writeFileSync('<scratch>/p5c/excl', 'zz5.js\n'); g('config', 'core.excludesFile', '<scratch>/p5c/excl');
+show('N5 new (local core.excludesFile names it)');
+g('config', '--unset', 'core.excludesFile');
+fs.mkdirSync(`${V}/functions/node_modules/zz5pkg`, { recursive: true }); fs.writeFileSync(`${V}/functions/node_modules/zz5pkg/index.js`, 'module.exports = 1;\n');
+fs.rmSync(`${V}/functions/lib/zz5.js`);
+show('N5 new (a file inside an allowed ignored place: functions/node_modules/zz5pkg)');
+fs.rmSync(`${V}/functions/node_modules`, { recursive: true });
+// N7 original: node_modules linked; new: a node_modules link where none is expected.
+fs.symlinkSync('/home/user/mathmaster-platform/node_modules', `${V}/node_modules`);
+fs.symlinkSync('/home/user/mathmaster-platform/functions/node_modules', `${V}/functions/node_modules`);
+show('N7 original (node_modules and functions/node_modules are links)');
+fs.symlinkSync('/home/user/mathmaster-platform/node_modules', `${V}/scripts/node_modules`);
+show('N7 new (a node_modules link under scripts/)');
+fs.rmSync(`${V}/scripts/node_modules`);
+// N6.
+const dir = fs.mkdtempSync('<scratch>/p5c/out-'); fs.chmodSync(dir, 0o700);
+console.log('N6 original (0700, owned by another uid):', writableByOthersProblem(dir, '--out', 4242).slice(0, 60) || 'ALLOWED');
+fs.symlinkSync(dir, `${dir}-link`);
+console.log('N6 new (a link to it, owned by another uid):', writableByOthersProblem(`${dir}-link`, '--out', 4242).slice(0, 60) || 'ALLOWED');
+console.log('N6 control (mine):', writableByOthersProblem(dir, '--out', process.getuid()) || 'ALLOWED');

@@ -1,0 +1,197 @@
+// Audit lane, seventh pass (wired head): probes of the three callables. Not part of the repository.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { standInDistrictFeaturesForTest } from '../../../functions/shared/districtFeatureGate.mjs';
+import { currentDistrictFeatures } from '../../../functions/shared/districtFeatures.mjs';
+import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+import { pilotWeeks, weekRange } from '../../../functions/shared/pilotReport.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+const PROJECT = process.env.GCLOUD_PROJECT || 'demo-pilot-report';
+assert.ok(process.env.FIRESTORE_EMULATOR_HOST);
+const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
+const { getApps, initializeApp } = functionsRequire('firebase-admin/app');
+const { getFirestore } = functionsRequire('firebase-admin/firestore');
+const db = getFirestore(getApps()[0] || initializeApp({ projectId: PROJECT }));
+const fns = functionsRequire('./pilotReportFunctions.js');
+const { ROOT_ADMIN_EMAIL } = functionsRequire('./lib/auth.js');
+
+const DISTRICT = resolveDistrictProfile().id;
+const PILOT = 'fall-pilot';
+const RECORD = Object.freeze({ firstWeek: '2026-11-02', lastWeek: '2026-11-16', classIds: ['class-a', 'class-b'] });
+const WEEKS = pilotWeeks(RECORD);
+const inWeek = (week) => weekRange(week).startMs + 2 * 24 * 3600 * 1000 + 15 * 3600 * 1000;
+const caller = (email, extra = {}) => ({ uid: `uid-${email}`, token: { role: 'teacher', email, email_verified: true, ...extra } });
+const ROOT = { uid: 'uid-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } };
+const call = (name, auth, data) => fns[name].run({ auth, data });
+const pilotOn = () => standInDistrictFeaturesForTest({ ...currentDistrictFeatures(), pilotReport: true });
+const outcome = async (run) => { try { return { ok: await run() }; } catch (error) { return { code: error.code, message: error.message }; } };
+
+async function clearDatabase() {
+  const r = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
+  assert.ok(r.ok);
+}
+async function everything() {
+  const found = {};
+  const walk = async (cols) => { for (const c of cols) for (const ref of await c.listDocuments()) { const s = await ref.get(); if (s.exists) found[ref.path] = JSON.stringify(s.data()); await walk(await ref.listCollections()); } };
+  await walk(await db.listCollections());
+  return found;
+}
+async function seed({ teacherA = '<email>', teacherB = '<email>', extra = {} } = {}) {
+  const batch = db.batch();
+  for (const [classId, teacher] of [['class-a', teacherA], ['class-b', teacherB]]) {
+    batch.set(db.doc(`classes/${classId}`), { classId, name: `Made-up ${classId}`, teacherOfRecord: teacher, status: 'active', ...(extra[classId] || {}) });
+    for (let i = 0; i < 12; i += 1) {
+      const studentId = `${classId.slice(-1)}-${String(i).padStart(2, '0')}`;
+      batch.set(db.doc(`grades/${studentId}`), { studentId, classId, firstName: 'Made', lastName: `Up ${studentId}` });
+      WEEKS.forEach((week, w) => batch.set(db.doc(`grades/${studentId}/evidenceEvents/e${w}`), { studentId, occurredAt: inWeek(week) }));
+    }
+  }
+  // A class outside the pilot, with names.
+  batch.set(db.doc('classes/class-z'), { classId: 'class-z', name: 'Outside', teacherOfRecord: '<email>', status: 'active' });
+  for (let i = 0; i < 12; i += 1) batch.set(db.doc(`grades/z-${i}`), { studentId: `z-${i}`, classId: 'class-z', firstName: 'Outside', lastName: `Z${i}` });
+  await batch.commit();
+}
+
+test('P1 switch off: refusal is the same whether or not the pilot exists; nothing written', async () => {
+  await clearDatabase();
+  await seed();
+  const restore = pilotOn();
+  await call('createPilot', ROOT, { pilotId: PILOT, record: RECORD });
+  restore();
+  const before = await everything();
+  const answers = {};
+  for (const name of ['createPilot', 'storePilotWeeks', 'getPilotReport']) {
+    for (const [who, auth] of [['root', ROOT], ['teacher', caller('<email>')], ['student', { uid: 's', token: { role: 'student' } }], ['none', undefined]]) {
+      for (const pilotId of [PILOT, 'no-such-pilot', 'BAD ID']) {
+        // eslint-disable-next-line no-await-in-loop
+        const o = await outcome(() => call(name, auth, { pilotId, record: RECORD }));
+        answers[`${name}/${who}/${pilotId}`] = `${o.code}:${o.message}`;
+      }
+      assert.equal(answers[`${name}/${who}/${PILOT}`], answers[`${name}/${who}/no-such-pilot`], `${name}/${who}`);
+      assert.equal(answers[`${name}/${who}/${PILOT}`], answers[`${name}/${who}/BAD ID`], `${name}/${who} bad id`);
+    }
+  }
+  console.log('P1', JSON.stringify(answers, null, 1));
+  assert.deepEqual(await everything(), before);
+});
+
+test('P2 teacher of record: case, whitespace, unverified, missing verified flag, co-teacher, moved class', async () => {
+  await clearDatabase();
+  await seed({ teacherA: '  <email>ORG ', extra: { 'class-b': { coTeachers: ['<email>'], teachers: ['<email>'] } } });
+  const restore = pilotOn();
+  try {
+    await call('createPilot', ROOT, { pilotId: PILOT, record: RECORD });
+    await call('storePilotWeeks', ROOT, { pilotId: PILOT });
+    const keys = async (auth) => Object.keys((await call('getPilotReport', auth, { pilotId: PILOT })).report.teacher || {});
+    assert.deepEqual(await keys(caller('<email>')), ['class-a'], 'record mixed case and spaces');
+    assert.deepEqual(await keys(caller('<email>ORG ')), ['class-a'], 'token upper case');
+    assert.deepEqual(await keys({ uid: 'u', token: { role: 'teacher', email: '<email>', email_verified: false } }), [], 'unverified');
+    const noFlag = await keys({ uid: 'u', token: { role: 'teacher', email: '<email>' } });
+    console.log('P2 email_verified absent ->', JSON.stringify(noFlag));
+    assert.deepEqual(await keys(caller('<email>')), [], 'co-teacher gets nothing');
+    assert.deepEqual(await keys(caller('<email>', { district: 'district-other' })).catch((e) => `refused ${e.code}`), 'refused permission-denied', 'a claim to an unknown district');
+    // The class moves to a new teacher mid-pilot: the new teacher gets every stored week of it, the old one nothing.
+    await db.doc('classes/class-a').update({ teacherOfRecord: '<email>' });
+    const moved = (await call('getPilotReport', caller('<email>'), { pilotId: PILOT })).report.teacher;
+    console.log('P2 moved class: new teacher keys', Object.keys(moved), 'weeks', JSON.stringify(Object.keys(moved['class-a'] || {})), 'students', moved['class-a']?.students?.length);
+    assert.deepEqual(await keys(caller('<email>')), [], 'old teacher loses it');
+    // A teacher who teaches no pilot class learns the pilot exists, and its weeks.
+    const stranger = (await call('getPilotReport', caller('<email>'), { pilotId: PILOT })).report;
+    console.log('P2 a teacher of no class sees', JSON.stringify(stranger));
+    const missing = await outcome(() => call('getPilotReport', caller('<email>'), { pilotId: 'no-such' }));
+    console.log('P2 a teacher, no such pilot:', missing.code);
+  } finally {
+    restore();
+  }
+});
+
+test('P3 root admin naming classes outside the pilot, another district\'s, odd values, a big list', async () => {
+  await clearDatabase();
+  await seed();
+  const restore = pilotOn();
+  try {
+    await call('createPilot', ROOT, { pilotId: PILOT, record: RECORD });
+    await call('storePilotWeeks', ROOT, { pilotId: PILOT });
+    for (const ids of [['class-z'], ['class-a', 'class-z'], [' class-a '], ['class-a', 'class-a'], [{}, 7, null, 'class-b'], 'class-a', { 0: 'class-a', length: 1 }, Array.from({ length: 5000 }, (_, i) => `x-${i}`)]) {
+      // eslint-disable-next-line no-await-in-loop
+      const o = await outcome(() => call('getPilotReport', ROOT, { pilotId: PILOT, teacherClassIds: ids }));
+      const label = JSON.stringify(ids).slice(0, 60);
+      const teacher = o.ok?.report?.teacher;
+      console.log('P3', label, '->', o.code || JSON.stringify(Object.keys(teacher || {})));
+      assert.ok(!JSON.stringify(o.ok || {}).includes('Outside'), `${label}: a class outside the pilot gives names`);
+      if (teacher) assert.ok(Object.keys(teacher).every((k) => RECORD.classIds.includes(k)), label);
+    }
+    // A district named in the request is ignored: the token's.
+    const other = await outcome(() => call('getPilotReport', ROOT, { pilotId: PILOT, district: 'district-other' }));
+    assert.ok(other.ok, 'request district ignored');
+  } finally {
+    restore();
+  }
+});
+
+test('P4 storePilotWeeks: two runs at once, a dry run, a re-run; writes only under the pilot', async () => {
+  await clearDatabase();
+  await seed();
+  const restore = pilotOn();
+  try {
+    await call('createPilot', ROOT, { pilotId: PILOT, record: RECORD });
+    const base = await everything();
+    const dry = await call('storePilotWeeks', ROOT, { pilotId: PILOT, dryRun: true });
+    console.log('P4 dry', JSON.stringify(dry));
+    assert.deepEqual(await everything(), base, 'a dry run writes nothing');
+    const both = await Promise.all([outcome(() => call('storePilotWeeks', ROOT, { pilotId: PILOT })), outcome(() => call('storePilotWeeks', ROOT, { pilotId: PILOT }))]);
+    console.log('P4 two at once', JSON.stringify(both));
+    const after = await everything();
+    const changed = Object.keys(after).filter((p) => after[p] !== base[p]);
+    assert.deepEqual(changed.filter((p) => !p.startsWith(`districts/${DISTRICT}/pilots/${PILOT}/`)), []);
+    const weeks = Object.keys(after).filter((p) => p.includes('/weeks/'));
+    assert.equal(weeks.length, WEEKS.length, 'each week once');
+    const sequential = { ...after };
+    // The same, one after another, from a clean start: the stored weeks and members record must be the same.
+    await clearDatabase();
+    await seed();
+    await call('createPilot', ROOT, { pilotId: PILOT, record: RECORD });
+    await call('storePilotWeeks', ROOT, { pilotId: PILOT });
+    const one = await everything();
+    const strip = (o) => Object.fromEntries(Object.entries(o).filter(([p]) => p.startsWith(`districts/${DISTRICT}/pilots/`)).map(([p, v]) => [p, v.replace(/"(storedAt|countedAt|writtenAt|at)":[^,}]*/g, '')]));
+    const a = strip(sequential); const b = strip(one);
+    for (const p of Object.keys({ ...a, ...b })) if (a[p] !== b[p]) console.log('P4 DIFF', p, '\n  both:', (a[p] || '').slice(0, 300), '\n  one :', (b[p] || '').slice(0, 300));
+    const again = await call('storePilotWeeks', ROOT, { pilotId: PILOT });
+    assert.deepEqual(again.stored, []);
+    // pilotId shapes
+    for (const pilotId of ['../x', 'a/b', 'A', '', ' fall-pilot ', 'x'.repeat(2000)]) {
+      // eslint-disable-next-line no-await-in-loop
+      const o = await outcome(() => call('storePilotWeeks', ROOT, { pilotId }));
+      console.log('P4 pilotId', JSON.stringify(pilotId.slice(0, 20)), '->', o.code || 'ok');
+    }
+  } finally {
+    restore();
+  }
+});
+
+test('P5 createPilot: record size and fields', async () => {
+  await clearDatabase();
+  await seed();
+  const restore = pilotOn();
+  try {
+    for (const [label, record] of [
+      ['10k classes', { ...RECORD, classIds: Array.from({ length: 10000 }, (_, i) => `c-${i}`) }],
+      ['an odd field', { ...RECORD, notes: 'x' }],
+      ['classIds not array', { ...RECORD, classIds: 'class-a' }],
+      ['classIds objects', { ...RECORD, classIds: [{ a: 1 }] }],
+      ['52 weeks', { ...RECORD, lastWeek: '2027-10-25' }],
+      ['a 600-week pilot', { ...RECORD, lastWeek: '2038-06-14' }],
+    ]) {
+      // eslint-disable-next-line no-await-in-loop
+      const o = await outcome(() => call('createPilot', ROOT, { pilotId: `p-${label.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`, record, dryRun: true }));
+      console.log('P5', label, '->', o.code ? `${o.code}: ${o.message.slice(0, 100)}` : 'accepted (dry)');
+    }
+  } finally {
+    restore();
+  }
+});

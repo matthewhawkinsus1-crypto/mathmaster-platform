@@ -1,0 +1,59 @@
+caught (5)  M1 every share from unrounded counts
+      by: a joiner counts from the week their account was made; an account made before the pilot counts from week 1; leavers are in no week | completion: complete over assigned, per class and once per student and assignment for the pilot; the median per assignment | a student in two classes counts in each class and once in the pilot
+caught (6)  M2 small classes not left out of the pilot
+      by: a class of 4 shows no student number at all, and is left out of the pilot's figures (decision D2) | a class that drops under 10 stops printing from that week on; its past weeks, and the pilot's, stay as they were (decision D9) | a student who moves into a class that prints is no pilot leaver, and a stopped class's students are not leavers either (audit, fourth pass, F1)
+NOT NOTICED  M3 completion counted from hidden weeks too
+caught (2)  M4 each assignment's share (the median) from unrounded counts
+      by: completion: complete over assigned, per class and once per student and assignment for the pilot; the median per assignment | every figure of every class and pilot version is what the decisions say, from the stored weeks: four seeds, 120 worlds each (D1, D2, D9, D11)
+caught (5)  M5 every week judged by the latest week's enrolled count
+      by: two exports either side of a leave, a move or a deletion: every figure of a week in both is byte-identical (decision D7) | a class that drops under 10 stops printing from that week on; its past weeks, and the pilot's, stay as they were (decision D9) | a week that does not print says "not shown", never "fewer than 5": a class running 10, 9, 15, 15 (audit, fourth pass, F2)
+caught (7)  M6 a stored week prints its enrolled count exactly
+      by: a joiner counts from the week their account was made; an account made before the pilot counts from week 1; leavers are in no week | a real joiner counts from the week their record was made, and a record with no date from week 1 | a student in two classes counts in each class and once in the pilot
+caught (2)  M7 weeksAtOrAboveTarget from the raw ratio of every stored week
+      by: weeks at target are counted from the PRINTED shares, over printed weeks only (decision D9) | every figure of every class and pilot version is what the decisions say, from the stored weeks: four seeds, 120 worlds each (D1, D2, D9, D11)
+caught (1)  M8 grading counts summed over hidden weeks too
+      by: grading counts are summed over printed weeks only, whatever a stored week that does not print holds (audit M8, second test)
+caught (2)  M9 control: grading counts not rounded
+      by: in a class of 10 or more, a week with fewer than 10 enrolled prints nothing; the other figures print rounded | every figure of every class and pilot version is what the decisions say, from the stored weeks: four seeds, 120 worlds each (D1, D2, D9, D11)
+caught (5)  M10 control: the small-group threshold 10 -> 5
+      by: a class that drops under 10 stops printing from that week on; its past weeks, and the pilot's, stay as they were (decision D9) | a student who moves into a class that prints is no pilot leaver, and a stopped class's students are not leavers either (audit, fourth pass, F1) | a week that does not print says "not shown", never "fewer than 5": a class running 10, 9, 15, 15 (audit, fourth pass, F2)
+caught (5)  M11 the small-group threshold 10 -> 9
+      by: a class that drops under 10 stops printing from that week on; its past weeks, and the pilot's, stay as they were (decision D9) | a student who moves into a class that prints is no pilot leaver, and a stopped class's students are not leavers either (audit, fourth pass, F1) | a week that does not print says "not shown", never "fewer than 5": a class running 10, 9, 15, 15 (audit, fourth pass, F2)
+caught (3)  M12 a class that drops under 10 and comes back prints again (the stop rule gone)
+      by: a class that drops under 10 stops printing from that week on; its past weeks, and the pilot's, stay as they were (decision D9) | a week that does not print says "not shown", never "fewer than 5": a class running 10, 9, 15, 15 (audit, fourth pass, F2) | every figure of every class and pilot version is what the decisions say, from the stored weeks: four seeds, 120 worlds each (D1, D2, D9, D11)
+caught (3)  M13 a count of students under 10 printed rounded
+      by: a class of 4 shows no student number at all, and is left out of the pilot's figures (decision D2) | a count OF students under 10 prints as "fewer than 10": the leavers, and the students in small classes not included (decision D9) | every figure of every class and pilot version is what the decisions say, from the stored weeks: four seeds, 120 worlds each (D1, D2, D9, D11)
+caught (2)  M14 the teacher's version counts a moved-in student from the pilot's first week
+      by: the teacher's version shows a student who moved in only from the week they joined this class, and says the earlier weeks are not shown (decision D10) | a student who moved in is counted from the week the rolling record gives, not from week 1, nor from their account's week (audit M14, second test)
+caught (2)  M15 the rolling record restarts every student's "since" each week
+      by: the teacher's version shows a student who moved in only from the week they joined this class, and says the earlier weeks are not shown (decision D10) | the rolling record keeps the week each student has been in a class since: not reset each week; a student who leaves and comes back starts again (audit M15, second test)
+caught (3)  M16 studentsInSmallClassesNotIncluded printed exactly
+      by: a class of 4 shows no student number at all, and is left out of the pilot's figures (decision D2) | a count OF students under 10 prints as "fewer than 10": the leavers, and the students in small classes not included (decision D9) | every figure of every class and pilot version is what the decisions say, from the stored weeks: four seeds, 120 worlds each (D1, D2, D9, D11)
+caught (1)  N1 F1 undone: the pilot's leavers are those not in a printing class now
+      by: a student who moves into a class that prints is no pilot leaver, and a stopped class's students are not leavers either (audit, fourth pass, F1)
+caught (2)  N2 F1 overdone: nobody is ever a pilot leaver
+      by: a count OF students under 10 prints as "fewer than 10": the leavers, and the students in small classes not included (decision D9) | a student who moves into a class that prints is no pilot leaver, and a stopped class's students are not leavers either (audit, fourth pass, F1)
+caught (1)  N3 F2 undone: the word is "fewer than 5" again
+      by: a week that does not print says "not shown", never "fewer than 5": a class running 10, 9, 15, 15 (audit, fourth pass, F2)
+caught (5)  N4 F2: a week not shown says "too few to show" (the share word)
+      by: in a class of 10 or more, a week with fewer than 10 enrolled prints nothing; the other figures print rounded | a class that drops under 10 stops printing from that week on; its past weeks, and the pilot's, stay as they were (decision D9) | a week that does not print says "not shown", never "fewer than 5": a class running 10, 9, 15, 15 (audit, fourth pass, F2)
+caught (1)  N5 F4 undone: a non-printing class-week stores its counts
+      by: a class-week that does not print stores { prints: false } and nothing else: a class of 1's stored week does not differ with that student's activity (audit, fourth pass, F4)
+caught (1)  N6 F4: a non-printing class-week stores its enrolled count only
+      by: a class-week that does not print stores { prints: false } and nothing else: a class of 1's stored week does not differ with that student's activity (audit, fourth pass, F4)
+caught (3)  N7 F4: nothing due and a week not shown gives null (the old "nothing due" answer)
+      by: a class of 4 shows no student number at all, and is left out of the pilot's figures (decision D2) | a class-week that does not print stores { prints: false } and nothing else: a class of 1's stored week does not differ with that student's activity (audit, fourth pass, F4) | every figure of every class and pilot version is what the decisions say, from the stored weeks: four seeds, 120 worlds each (D1, D2, D9, D11)
+caught (1)  N8 F5: a teacher keeps the class key
+      by: who may ask for which version: a teacher gets only their own class's version; the class-by-class and pilot versions stay with the district's administrators (audit, fourth pass, F5)
+caught (1)  N9 F5: a teacher gets every class's teacher version
+      by: who may ask for which version: a teacher gets only their own class's version; the class-by-class and pilot versions stay with the district's administrators (audit, fourth pass, F5)
+caught (1)  N10 F5: a teacher also gets the pilot version
+      by: who may ask for which version: a teacher gets only their own class's version; the class-by-class and pilot versions stay with the district's administrators (audit, fourth pass, F5)
+caught (1)  N11 F5: an unknown role is served as a teacher
+      by: who may ask for which version: a teacher gets only their own class's version; the class-by-class and pilot versions stay with the district's administrators (audit, fourth pass, F5)
+NOT NOTICED  N12 F5: any role but "teacher" is an administrator
+caught (3)  N13 F2 share: a non-printing week's share says "not shown" (the fix this pass recommends; expected NOT NOTICED or caught only by pinned wording)
+      by: in a class of 10 or more, a week with fewer than 10 enrolled prints nothing; the other figures print rounded | one hidden week does not hide "weeks at target": it counts the printed weeks and says how many were not shown (audit finding 11) | every figure of every class and pilot version is what the decisions say, from the stored weeks: four seeds, 120 worlds each (D1, D2, D9, D11)
+caught (1)  N14 studentsInSmallClassesNotIncluded counts printing-class students too
+      by: every figure of every class and pilot version is what the decisions say, from the stored weeks: four seeds, 120 worlds each (D1, D2, D9, D11)
+restored byte for byte: true
