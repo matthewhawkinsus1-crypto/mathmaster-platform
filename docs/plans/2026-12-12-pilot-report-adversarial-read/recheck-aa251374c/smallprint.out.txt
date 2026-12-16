@@ -1,0 +1,6 @@
+class of 2 left out -> pilot.studentsInSmallClassesNotIncluded = 0
+class of 3 left out -> pilot.studentsInSmallClassesNotIncluded = 5
+class of 7 left out -> pilot.studentsInSmallClassesNotIncluded = 5
+class of 8 left out -> pilot.studentsInSmallClassesNotIncluded = 10
+2 leavers from a class of 15 (stored weeks) -> class leftDuringPilot = 0 | pilot 0
+3 leavers from a class of 15 (stored weeks) -> class leftDuringPilot = 5 | pilot 5

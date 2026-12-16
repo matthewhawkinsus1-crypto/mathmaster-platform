@@ -1,0 +1,34 @@
+// Fifth pass: one mutation at a time to functions/lib/pilotSnapshotStore.js at dc1d221c5; run the lane's pilot
+// emulator suites plus this pass's race probes (zzrace5*.test.mjs) on private ports; restore byte for byte.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import path from 'node:path';
+const ROOT = process.argv[2];
+const FILE = path.join(ROOT, 'functions/lib/pilotSnapshotStore.js');
+const ORIGINAL = readFileSync(FILE, 'utf8');
+const M = [
+  ['S0 control: no change', 'const STUDENT_DELETION_MARK', 'const STUDENT_DELETION_MARK'],
+  ['S1 F3 undone: no re-read inside the transaction', 'const gone = new Set(fresh.filter(', 'const gone = new Set([].filter('],
+  ['S2 F3: the deletion mark is ignored', ' || Boolean(data[STUDENT_DELETION_MARK])', ''],
+  ['S3 F3: a roster row that is gone is accepted', 'return !row.exists || Boolean', 'return Boolean'],
+  ['S4 F3: the rows re-read OUTSIDE the transaction', 'fresh.map((id) => read(db.collection("grades").doc(id)))', 'fresh.map((id) => db.collection("grades").doc(id).get())'],
+  ['S5 F3: a student known in ANY class of last week is not re-read', 'const known = (m) => Object.hasOwn(previous?.classes?.[text(m.classId)] || {}, text(m.studentId));', 'const known = (m) => Object.values(previous?.classes || {}).some((c) => Object.hasOwn(c, text(m.studentId)));'],
+  ['S6 F3: forgetStudent forgets in the first pilot only', 'for (const pilotId of pilots) {', 'for (const pilotId of pilots.slice(0, 1)) {'],
+  ['S7 F3: forgetStudent skips a pilot with no pilot document', '(await db.collection(`districts/${district}/pilots`).listDocuments()).map((ref) => ref.id)', '(await db.collection(`districts/${district}/pilots`).get()).docs.map((doc) => doc.id)'],
+  ['S8 F3: a row of another district is accepted', ' || (Boolean(text(data.district)) && text(data.district) !== text(district))', ''],
+  ['S9 F3: the gone student left in the memberships (students filtered only)', 'memberships: memberships.filter((m) => !gone.has(text(m.studentId))), week, previous', 'memberships, week, previous'],
+];
+const run = () => spawnSync('bash', ['-c', `timeout 900 npx firebase emulators:exec --only firestore --project demo-pilot-report --config <scratch>/p5/firebase.p5.json "node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/pilotReport/*.test.mjs"`], { cwd: ROOT, encoding: 'utf8' });
+try {
+  for (const [name, from, to] of M) {
+    if (ORIGINAL.split(from).length !== 2) { console.log(`ANCHOR MISSING  ${name}`); continue; }
+    writeFileSync(FILE, ORIGINAL.replace(from, to));
+    const out = run().stdout;
+    const fails = Number((out.match(/# fail (\d+)/) || [0, -1])[1]);
+    const which = [...out.matchAll(/^not ok \d+ - (.*)$/gm)].map((m) => m[1]).slice(0, 3);
+    console.log(`${fails === 0 ? 'NOT NOTICED' : fails < 0 ? 'RUN FAILED' : `caught (${fails})`}  ${name}${which.length ? `\n      by: ${which.join(' | ')}` : ''}`);
+  }
+} finally {
+  writeFileSync(FILE, ORIGINAL);
+  console.log('restored byte for byte:', readFileSync(FILE, 'utf8') === ORIGINAL);
+}

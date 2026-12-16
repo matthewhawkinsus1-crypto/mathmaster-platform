@@ -1,0 +1,74 @@
+// Audit probe (eighth pass, not for the repository's suite): does "no such pilot" for a teacher of no pilot
+// class differ from a missing pilot in anything but its words: the error's shape, the reads made, the time?
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { standInDistrictFeaturesForTest } from '../../../functions/shared/districtFeatureGate.mjs';
+import { currentDistrictFeatures } from '../../../functions/shared/districtFeatures.mjs';
+import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+const PROJECT = process.env.GCLOUD_PROJECT || 'demo-pilot-report';
+const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
+const { getApps, initializeApp } = functionsRequire('firebase-admin/app');
+const firestoreLib = functionsRequire('firebase-admin/firestore');
+const db = firestoreLib.getFirestore(getApps()[0] || initializeApp({ projectId: PROJECT }));
+const fns = functionsRequire('./pilotReportFunctions.js');
+const DISTRICT = resolveDistrictProfile().id;
+
+const teacher = (email, verified = true) => ({ uid: `uid-${email}`, token: { role: 'teacher', email, email_verified: verified } });
+const STRANGER = teacher('stranger@example.org');
+const UNVERIFIED = teacher('stranger@example.org', false);
+
+// Count the reads a call makes (document gets and getAll entries).
+let reads = 0;
+const proto = firestoreLib.DocumentReference.prototype;
+const originalGet = proto.get;
+proto.get = function counted(...args) { reads += 1; return originalGet.apply(this, args); };
+const originalGetAll = firestoreLib.Firestore.prototype.getAll;
+firestoreLib.Firestore.prototype.getAll = function counted(...refs) { reads += refs.filter((ref) => ref && ref.path).length; return originalGetAll.apply(this, refs); };
+
+const refusal = async (auth, pilotId) => {
+  reads = 0;
+  const started = process.hrtime.bigint();
+  const error = await fns.getPilotReport.run({ auth, data: { pilotId } }).then(() => null, (caught) => caught);
+  const ms = Number(process.hrtime.bigint() - started) / 1e6;
+  return { code: error?.code, message: error?.message, keys: error ? Object.keys(error).sort().join(',') : null, details: error?.details ?? null, httpStatus: error?.httpErrorCode?.status ?? null, reads, ms };
+};
+const median = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
+
+test('a stranger teacher and a missing pilot: shape, reads and time', async () => {
+  const restore = standInDistrictFeaturesForTest({ ...currentDistrictFeatures(), pilotReport: true });
+  try {
+    for (const size of [1, 50, 200]) {
+      const classIds = Array.from({ length: size }, (unused, k) => `zz-class-${size}-${k}`);
+      await db.doc(`districts/${DISTRICT}/pilots/p${size}`).set({ district: DISTRICT, firstWeek: '2026-11-02', lastWeek: '2026-11-16', classIds });
+      for (const id of classIds) await db.doc(`classes/${id}`).set({ district: DISTRICT, teacherOfRecord: 'someone.else@example.org' });
+    }
+    const rows = {};
+    const cases = [
+      ['missing pilot', STRANGER, 'no-such-pilot'],
+      ['stranger, 1 class', STRANGER, 'p1'],
+      ['stranger, 50 classes', STRANGER, 'p50'],
+      ['stranger, 200 classes', STRANGER, 'p200'],
+      ['unverified, missing pilot', UNVERIFIED, 'no-such-pilot'],
+      ['unverified, 200 classes', UNVERIFIED, 'p200'],
+    ];
+    for (let round = 0; round < 15; round += 1) {
+      for (const [label, auth, pilotId] of cases) {
+        const result = await refusal(auth, pilotId);
+        rows[label] ??= { ...result, times: [] };
+        rows[label].times.push(result.ms);
+        assert.equal(result.code, rows[label].code);
+      }
+    }
+    for (const [label, row] of Object.entries(rows)) {
+      console.log(`PROBE ${label}: code=${row.code} keys=${row.keys} details=${JSON.stringify(row.details)} http=${row.httpStatus} reads=${row.reads} median_ms=${median(row.times).toFixed(1)} message=${row.message.replace(/p\d+$|no-such-pilot$/, '<id>')}`);
+    }
+  } finally {
+    restore();
+  }
+});

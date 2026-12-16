@@ -1,0 +1,33 @@
+// A deletion that failed after the roster row, directory and aliases were deleted: is it finished by running it again?
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const here = path.dirname(fileURLToPath(import.meta.url));
+const repo = path.resolve(here, '../..');
+const require = createRequire(import.meta.url);
+const SEED = JSON.parse(fs.readFileSync(path.join(repo, 'tests/integration/studentDeletion/studentDeletionSeed.json'), 'utf8'));
+const STUDENT = 'zz-probe-7731';
+const fns = require(path.join(repo, 'functions/index.js'));
+const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
+const db = admin.firestore();
+const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
+const rootRequest = (data) => ({ auth: { uid: 'root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } }, data, rawRequest: { headers: {} } });
+test('a retry after the identity records were deleted', async () => {
+  const gone = (place, { collection }) => (collection === 'grades' && place === `grades/${STUDENT}`) || collection === 'studentDirectory' || collection === 'studentAliases';
+  const left = Object.entries(SEED).filter(([place, entry]) => !gone(place, entry));
+  for (const [place, { data }] of left) await db.doc(place).set(data);
+  console.log(`seeded ${left.length} of ${Object.keys(SEED).length} documents (roster row, directory and aliases already deleted by the first run)`);
+  let outcome;
+  try {
+    const result = await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}` }));
+    outcome = `finished: ${JSON.stringify(Object.keys(result.deletedRecords).length)} kinds deleted`;
+  } catch (error) { outcome = `REFUSED: ${error.code} ${error.message}`; }
+  console.log(`retry: ${outcome}`);
+  const still = (await Promise.all(['testCycleRecords', 'latePassUses', 'studentResponseCheckpoints'].map(async (c) => [c, (await db.collection(c).where('studentId', '==', STUDENT).get()).size]))).filter(([, n]) => n);
+  console.log(`still naming the student afterwards: ${JSON.stringify(still)}`);
+  const audits = (await db.collection('adminAuditLog').where('action', '==', 'student_permanently_deleted').get()).size;
+  console.log(`deletion audit entries: ${audits}`);
+});

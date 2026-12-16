@@ -1,0 +1,11 @@
+// SCRATCH: two counts about 1-9 students that print (rounded) under the current code.
+import { buildPilotReport, buildWeekSnapshot, pilotWeeks } from '../../functions/shared/pilotReport.mjs';
+const W = pilotWeeks({ firstWeek: '2027-01-11', lastWeek: '2027-01-18' });
+const mk = (spec) => { const classes = []; const memberships = []; const students = {}; for (const [cid, n] of spec) { classes.push({ classId: cid, course: 'Algebra I', teachers: [`${cid}@example.org`] }); for (let i = 0; i < n; i += 1) { const id = `${cid}${i}`; students[id] = { recordCreatedWeek: null, activeWeeks: W, grading: { answersRecorded: 5, gradesSentToGradebook: 0, gradesChangedByHand: 0 } }; memberships.push({ studentId: id, classId: cid }); } } return { classes, memberships, students, assignments: [], completion: {} }; };
+for (const small of [2, 3, 7, 8]) { const r = buildPilotReport({ pilot: { weeks: W }, ...mk([['a', 12], ['s', small]]) }); console.log(`class of ${small} left out -> pilot.studentsInSmallClassesNotIncluded =`, r.pilot.studentsInSmallClassesNotIncluded); }
+for (const leavers of [2, 3]) {
+  const w = mk([['a', 15]]); const snaps = Object.fromEntries(W.map((week) => [week, buildWeekSnapshot({ week, ...w })]));
+  const gone = new Set(Array.from({ length: leavers }, (_, i) => `a${i}`));
+  const r = buildPilotReport({ pilot: { weeks: W }, ...w, memberships: w.memberships.filter((m) => !gone.has(m.studentId)), weekSnapshots: snaps });
+  console.log(`${leavers} leavers from a class of 15 (stored weeks) -> class leftDuringPilot =`, r.class['class-1'].leftDuringPilot, '| pilot', r.pilot.leftDuringPilot);
+}
