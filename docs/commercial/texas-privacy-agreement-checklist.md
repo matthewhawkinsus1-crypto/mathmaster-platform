@@ -57,7 +57,7 @@ Clause numbers are the national version 2.2's unless marked "TX v1r6".
 ## The order to do it in
 
 1. Owner decides Q11, Q1 and Q4.
-2. Gather the facts only the owner has: company name and signer, contact address, database region, backups, provider terms, insurance.
+2. Gather the facts only the owner has: company name (MathMaster Learning LLC, known since 2026-12-16) and signer, contact address (`contact@mathmasterlearning.org`, known since 2026-12-16), database region, backups, provider terms, insurance.
 3. Draft Exhibits A and B from the documents in this folder.
 4. Choose the security framework; write the self-assessment.
 5. Adopt the four policies.

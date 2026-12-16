@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-14. **For:** the owner, who approves each pull request himself, and the lead, who cuts them. **Status:** a plan, in use. This page itself opened nothing.
 
-**Where the series stands (2026-12-15, 16:40 UTC):** `main` is `53943fb2b`, and nothing is deployed. The spine is `a4029b51f`.
+**Where the series stands (2026-12-15, 18:35 UTC):** `main` is `3170010e9`, and nothing is deployed. The spine is `eae8d99bc`, with `main` merged in: the ledger document's generated blocks are gone and the spine's live records are kept (347 hunks: a 26, b 104, c 26, d 191, e 0).
 
 **Merged:**
 - **#779**: its rules are not deployed, so merging changed nothing in production.
@@ -11,21 +11,22 @@
 - **B**, as #782, with the owner's yes. Its rules are not deployed.
 - **D**, as #784 (`5e38fb903`, 2026-12-15), with the owner's yes. Its rules are not deployed.
 - **F**, as #785 (`53943fb2b`, 2026-12-15), with the owner's yes.
+- **W**, as #790 (`3170010e9`, 2026-12-15), with the owner's yes. From here the ledger's answer is printed, and a merged pull request's records fail nothing in the next one.
 
 **Open, none merged:**
 - **H, #783: red**, on one machine-dependent test, plus the automated reviewer's P2. H2 is coming from the export lane.
 - **G, #786: green.** G2 (its ledger notes) and G3 (CI runs its browser driver) are in.
 - **U, #787: green.** The owner's yes is recorded.
 - **E, #788: green.** E2 (the jobs suite's two pass-A expectations) is in.
-- **W, #790: open and green** (87 checks pass). The owner said yes; it merges next, before anything else.
-- #786, #787, #788 and #789 show a conflict with `main` (the ledger document, after F), so CI does not run on them until they take `main`. The lead does that once W is on `main`. #783 has no conflict.
+- **The refresh after W is under way.** The lead has merged `main` into G, U, E, I and K: each is ledger-clean with only its own records, and its document is `main`'s. Their full gates run one after another, and each is pushed when green. Until then #786, #787, #788 and #789 show a conflict with `main` and CI does not run on them. #783 has no conflict.
 - The owner has been asked about #786, #787 and #788.
-- Every open pull request with records (E, G, U, and later I, O…) hits the same two failures when it takes `main`, until W is on `main`.
 
-**Taken by the audit, not yet open:**
+**Taken by the audit and pushed, waiting on the owner to be opened:**
 - **T**, at `f6a9af553` (`claude/pr-t-documents`), with the audit's two fixes: the repository's owner is not named, and scratch paths read `<scratch>`.
 - **O**, at `b6054d704`.
-- **K**: it opens after W.
+- **P-rules**.
+
+**Taken by the audit, opening after the refresh:** **K** (W is on `main`).
 
 **Cut, not yet taken:**
 - **J**: its function list has been shown to the owner.
@@ -58,12 +59,12 @@ So the queue does not stall behind K: T, O, J, I and the P server part can all b
 3. The audit verifies it and says take.
 4. The lead opens the pull request; it is never merged without the owner's yes.
 
-**Merges go one at a time** (the lead, 2026-12-15). Every open slice with ledger records (D, E, F, G, U) conflicts with every other in one file: the generated blocks of `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`. A slice with no records (H) conflicts with none. So after each merge, before the next:
+**Merges went one at a time, until W** (the lead, 2026-12-15; ended by #790). Every open slice with ledger records (D, E, F, G, U) conflicts with every other in one file: the generated blocks of `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`. A slice with no records (H) conflicts with none. So after each merge, before the next:
 1. The lead merges `main` into the next pull request, takes that pull request's side of the generated blocks, and runs `npm run ledger:switches -- --write`.
 2. The merged slice's records are now on `main`, so the next pull request's check reports them gone. It runs `--write-pending --prune` too.
 3. The lead re-runs the ledger, pushes, and waits for the whole suite to pass again before merging.
 
-Two merges are never queued on the same `main`. **Slice W ends this.** It is the ledger check itself, so the audit reviews it, and it needs the owner's yes. Once W is on `main`:
+Two merges were never queued on the same `main`. **Slice W ended this (#790, 2026-12-15).** It is the ledger check itself, so the audit reviews it, and it needs the owner's yes. Once W is on `main`:
 - the answer is printed by the check and shown in the CI job's summary, not kept in the document;
 - a merged pull request's records are `main`'s own, so they fail nothing in the next pull request;
 - after W merges, each open slice merges `main` once and takes `main`'s document. That is the last conflict of this kind.
@@ -212,7 +213,7 @@ The rules lane's method, for every pull request, before it is opened:
 7. The emulator suites the slice adds or changes, each named below. **And a slice that touches deployed functions runs every emulator suite that exercises them, on `main` + the slice, before it is sent** (the lead, 2026-12-15, after E). Shards and rules alone are not enough: E passed both and still broke `test:district-jobs:emulator`.
 8. For a rules change: the isolation tables (`tests/rules/districtIsolationMatrix*.expected.json`) are regenerated, and the cells that move are exactly the slice's.
 
-**After each merge,** the spine merges `main`. The ledger records of that pull request then move to `docs/plans/switch-ledger/on-main/pr<N>.json` (`--write-pending --prune`, with the file's sha256 added to `ON_MAIN_SHA256` in `tests/platform/switchLedger.test.mjs`), as `AGENTS.md` says.
+**After each merge,** the spine merges `main`. Since W, the ledger records of that pull request stay live on `main` (listed as the base's, failing nothing) until a documents-only commit moves them to `docs/plans/switch-ledger/on-main/pr<N>.json`, with the file's sha256 added to `ON_MAIN_SHA256` in `tests/platform/switchLedger.test.mjs`, as `AGENTS.md` says. #784 and #785 were moved inside W.
 
 **Where the spine and a slice disagree on a shared file,** the earlier pull request takes only its own lines, and the last pull request that touches the file takes the spine's text whole. The shared files are listed in each section, and the full list is under "What cannot be separated". A test-file edit that only makes sense once a later pull request has brought the file rides with that later pull request.
 
