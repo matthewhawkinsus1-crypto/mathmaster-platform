@@ -1,7 +1,22 @@
 # Lane: two-district rehearsal
 
 **Branch:** `claude/lane-two-district-rehearsal`. **Reports to:** the district platform lead.
-**Updated:** 2026-12-11.
+**Updated:** 2026-12-16.
+
+## Status, 2026-12-16 (for whoever leads next)
+
+- **Last gated spine-based head: `8289af8ed`** (tree `fff4195be03587ad82273765d7942bcb4fd41557`). It is integration G on main `9865dcece`: the rehearsals' real shapes, the spine `361ab6690` (this lane's merge leaves `slice-patches/` out), the switches lane's `9ce5083a7`, 5a2 following the plan (D2), and the audit's last gap closed (section 6's kept records written by `recordDisciplineIncident` and `queueFamilyMessages`, both copies pinned against them). Gate on it, in a separate worktree:
+  - lint, build, build:firebase, ledger and text-pinned: all 0; first-load budget within baseline (exact gzip bytes +3 / +12 / +11 over main);
+  - manifest vs `9865dcece`: 5 added; the audits and rules 406;
+  - all 32 emulator suites in `package.json`: break rehearsal 31/31, two-district rehearsal 28/28, student-purge 29, student-deletion 50, record-district 13, district-jobs 15, callable-boundaries 73;
+  - `live-challenge-launch` 6/4 under load inside the gate, then 10/10 alone on the same head;
+  - shards 5304 / 5230 / 5319 / 5516, 0 failed.
+- **In progress, not gated:** integration G against the current main, `bb371248e` (#796 class-joined rules, #795 O). Nothing above `8289af8ed` is gated yet.
+- **Owed:**
+  1. When the report lane's `bd862504f` reaches the spine: in that merge, G 29's expected list becomes `['5 switch scopeJobWalks (this checkout)', '6 accounts: staff']` (readiness line 6 judges unlabelled staff NOT READY when scopeJobWalks is on or expected). Not before.
+  2. A measured stamp of a staff record at a step where `claimRequired` is on (with A2 the record is stamped there, not at sign-in while it is off).
+  3. When the switches lane's new January order and the report lane's jobWalksReadiness refusal reach the spine: G 28 ("per-district jobs on") either moves to step 4a with `BROWSER_CARRIES_DISTRICT` and `issueDistrictClaim` in its stand-in, or pins why scopeJobWalks is not ready at the break.
+- KNOWN GAP KG24 (a typed answer published as a literal is graded by the device, never by the server) is with the owner.
 
 ## What this lane does
 
