@@ -31,7 +31,7 @@ import { A as ISO, isolationWorld } from '../callableIsolation/callableIsolation
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PROJECT = process.env.GCLOUD_PROJECT || 'demo-record-district';
 const HOST = process.env.FIRESTORE_EMULATOR_HOST;
-assert.ok(HOST, 'This test runs only inside the Firestore emulator (npm run test:record-district:emulator).');
+assert.ok(HOST && process.env.FIREBASE_AUTH_EMULATOR_HOST, 'This test runs only inside the Firestore and Auth emulators (npm run test:record-district:emulator).');
 assert.match(PROJECT, /^demo-/);
 
 const A = CURRENT_DISTRICT_ID;
@@ -78,7 +78,8 @@ const fns = functionsRequire('./index.js');
 const sectionEntry = functionsRequire('./classroomSectionEntry.js').cloudFunctions;
 const { initializeApp } = functionsRequire('firebase-admin/app');
 const { FieldValue, getFirestore } = functionsRequire('firebase-admin/firestore');
-const db = getFirestore(initializeApp({ projectId: PROJECT }, 'record-district-test'));
+const testApp = initializeApp({ projectId: PROJECT }, 'record-district-test');
+const db = getFirestore(testApp);
 const { publicationDocumentId } = functionsRequire('./lib/publication.js');
 
 /* --- The world, and what a trigger changed ----------------------------------------------------- */
@@ -458,6 +459,38 @@ test('K2: a published assignment (its classes, no owner) runs as its classes\' d
     assert.equal(await ranAsWith(ON, fn, await assignmentEvent(undefined)), undefined, `${name} refused`);
   }
   assert.equal((await ref.get()).get(DISTRICT_FIELD), undefined, 'nothing stamped');
+});
+
+/*
+ * K2, the audit's case: a teacher named on an assignment by uid is its Auth account's email's staff record,
+ * read from Auth itself (no stand-in). Each named by uid on an assignment in A's class: an enabled account
+ * with A's teacher's email runs; a disabled one, one with no email, and a uid with no account are refused,
+ * and nothing is stamped. Both accounts with an email name a staff record of A, so a refusal can only be the
+ * account's.
+ */
+test('K2: a teacher named by uid is read from Auth: an enabled account runs; disabled, no email, or no account is refused', async () => {
+  await clearEmulator();
+  const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST;
+  assert.equal((await fetchEmulator(`http://${authHost}/emulator/v1/projects/${PROJECT}/accounts`, { method: 'DELETE' })).ok, true);
+  const auth = functionsRequire('firebase-admin/auth').getAuth(testApp);
+  const nowMs = Date.now();
+  await seedWorld(nowMs);
+  await auth.createUser({ uid: 'k2-enabled', email: ISO.teacherEmail });
+  // A's second teacher (an email can belong to one account only): a staff record of A too.
+  await auth.createUser({ uid: 'k2-disabled', email: ISO.secondTeacherEmail, disabled: true });
+  await auth.createUser({ uid: 'k2-no-email' });
+  const ref = db.doc(assignmentPath);
+  const { ownerEmail: _owner, teacherEmail: _teacher, [DISTRICT_FIELD]: _district, ...published } = (await ref.get()).data();
+  const trigger = TRIGGERS.absorbSharedStudentControls.fn();
+  const outcome = async (uid) => {
+    await ref.set({ ...published, archivedBy: uid });
+    const ranAs = await ranAsWith(ON, trigger, await assignmentEvent(undefined));
+    return [ranAs, (await ref.get()).get(DISTRICT_FIELD)];
+  };
+  assert.deepEqual(await outcome('k2-enabled'), [A, A], 'enabled, A\'s teacher: runs as A, stamped A');
+  assert.deepEqual(await outcome('k2-disabled'), [undefined, undefined], 'disabled: refused, nothing stamped');
+  assert.deepEqual(await outcome('k2-no-email'), [undefined, undefined], 'no email: refused, nothing stamped');
+  assert.deepEqual(await outcome('k2-no-such-account'), [undefined, undefined], 'no account: refused, nothing stamped');
 });
 
 /*

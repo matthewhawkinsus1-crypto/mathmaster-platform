@@ -225,14 +225,16 @@ Each was reproduced by the audit on K (`f4414c760`) and on the spine (`a3c0fa87f
   - **Held by** `tests/platform/districtRequest.test.mjs` and `tests/integration/recordDistrict`.
     - The unit fixture is built from the publish payload's shape, and a test pins that payload's premise: classes, no teacher.
     - The emulator suite runs the real four triggers on the seeded assignment with its owner taken off. Each runs as its classes' district, and the assignment is stamped with it. With its classes in two districts, each trigger is refused.
+    - A teacher named by uid is read from Auth itself in the emulator suite, which now runs the Auth emulator too (the audit's take). An enabled account with A's teacher's email runs and is stamped A. A disabled account, an account with no email, and a uid with no account are each refused, and nothing is stamped.
 - **A lost answer** (`scripts/lib/districtBackfill.mjs`, `committedDespiteError`). The stamp counts as committed only when the record read again, without `district`, equals the record as read. Otherwise it is `couldNotBeStamped`, listed, and gets no stamp line.
 - **A stamped record's anchors** (`scripts/lib/districtBackfillAnchors.mjs`, `judge`). A record that carries a district whose anchors disagree is listed `anchorsDisagree`, with what it carries (the audit's `as-probe-stamped`). One whose anchor is missing is listed `missingAnchor`, with what it carries. Neither is counted `alreadyStamped` again; this includes a `district: null` library assignment, which used to be counted under "null".
 - **Residuals.**
   - `assignedClassIds` is a field the browser can write. The rules must keep a teacher to their own district's classes (the F1 position), or a teacher who names no one elsewhere can point an assignment at another district's class.
   - `committedDespiteError` cannot tell its own write apart from another writer that added the same district and nothing else after the read.
-  - `requestDistrictFromAccount` (G 26) must not go on before K2 is deployed. This is now a line in `docs/plans/2026-12-14-january-switch-order.md`.
+  - `requestDistrictFromAccount` (G 26) must not go on before K2 is deployed. This is now a line in `docs/plans/2026-12-14-january-switch-order.md`. Beside it is the F1 gap: no second district's classes or staff records are created before rules enforcement is on.
 - **Mutation-checked.**
   - The owner-only anchor is put back, the teachers are dropped, or an assignment in no class is accepted for a named teacher: each fails the server's tests. The owner-only anchor also fails the emulator case.
+  - A disabled account is treated as active: this fails the Auth case. An account anchor with no email, or no account, is skipped instead of refused: this fails it too, at the no-email check when the disabled check is taken out.
   - The equality check is dropped: this fails the lost-answer test.
   - Either new branch of `judge` is dropped: this fails the probe test.
 
