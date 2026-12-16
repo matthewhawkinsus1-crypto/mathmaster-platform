@@ -19,7 +19,8 @@
  *                                  (refuseInactiveDistrict is a DISTRICT_TENANCY switch since the rehearsal lane's
  *                                  piece 5 moved it from districtRecords.js)
  *   6. accounts                    the claims tool's own count (scripts/lib/districtClaimsBackfill.mjs countClaims),
- *                                  staff and students apart; COUNTS ONLY
+ *                                  staff and students apart; COUNTS ONLY. An account without the label is NOT READY
+ *                                  when the claim is expected, or the jobs' walks are scoped (on, or expected)
  *   7. the rules' district flag    platformFlags/districtTenancy.enforced, read
  *   8. known to the server         the server's own decision for a sign-in labelled with the district
  *                                  (callerDistrictId), as the CODE IN THIS CHECKOUT makes it: a district with a
@@ -292,7 +293,10 @@ export const readinessLines = (facts) => {
       `${onOff(actual)} in this checkout's code, expected ${onOff(expected)}. This is the code in this checkout, NOT what is deployed.`));
   }
 
-  // 6. Accounts: counts only.
+  // 6. Accounts: counts only. An account without the label is judged when the claim is expected, and when the
+  // jobs' walks are scoped (on in this checkout, or expected): a browser keeps the district on what it saves whole
+  // only from a token that carries one.
+  const labelsJudged = expect.issueDistrictClaim === true || expect.scopeJobWalks === true || facts.switches.tenancy?.scopeJobWalks === true;
   for (const [kind, counts] of Object.entries({ staff: facts.accounts.staff, students: facts.accounts.students })) {
     const missing = counts.wouldClaim + counts.couldNotBeClaimed;
     const why = `${counts.alreadyThisDistrict} carry the district's label; ${counts.wouldClaim} belong to it by their record and do not; `
@@ -304,7 +308,7 @@ export const readinessLines = (facts) => {
       status = READINESS.NOTED;
       note = 'no accounts yet: ';
       code = ACCOUNTS_CODES.NO_ACCOUNTS;
-    } else if (missing && expect.issueDistrictClaim !== true) {
+    } else if (missing && !labelsJudged) {
       status = READINESS.NOTED;
       note = 'some lack the label, not judged without --expect issueDistrictClaim=true: ';
       code = ACCOUNTS_CODES.NOT_JUDGED;

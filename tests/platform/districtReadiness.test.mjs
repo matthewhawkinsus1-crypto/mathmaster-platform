@@ -549,3 +549,19 @@ test('9. the scheduled jobs: with the walks scoped, the browser\'s own switch (B
   facts.switches.browser = { BROWSER_CARRIES_DISTRICT: false };
   assert.equal(topic(readinessLines(facts), 'scheduled jobs').why.includes(BROWSER), false);
 });
+
+test('6. accounts: with the jobs\' walks scoped (on in this checkout, or expected), an account without the label is not ready', () => {
+  const facts = READY_FACTS();
+  facts.accounts = { staff: counts({ alreadyThisDistrict: 2, wouldClaim: 1 }), students: counts({ alreadyThisDistrict: 5, couldNotBeClaimed: 1 }) };
+  facts.expect = {};
+  const statuses = () => ['accounts: staff', 'accounts: students'].map((name) => topic(readinessLines(facts), name).status);
+  assert.deepEqual(statuses(), ['noted', 'noted'], 'neither expected nor scoped: noted');
+  facts.expect = { scopeJobWalks: true };
+  assert.deepEqual(statuses(), ['not ready', 'not ready'], 'scoped walks expected');
+  facts.expect = {};
+  facts.switches.tenancy = { ...facts.switches.tenancy, scopeJobWalks: true };
+  assert.deepEqual(statuses(), ['not ready', 'not ready'], 'scoped walks on in this checkout');
+  // Every account labelled: ready, scoped or not.
+  facts.accounts = { staff: counts({ alreadyThisDistrict: 3 }), students: counts({ alreadyThisDistrict: 6 }) };
+  assert.deepEqual(statuses(), ['ready', 'ready']);
+});
