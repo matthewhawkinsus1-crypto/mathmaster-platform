@@ -216,7 +216,9 @@ test('whose an account is: only what the export proves; the administrator never'
     'student:NORTH-7': 'other',
     'student:STU-1': 'district',
     'student:STU-2': 'district',
-    'student:STU-9': 'other',
+    // Its claims name the district's student stu-1, and its key is neither stu-1's nor an alias the export records:
+    // reported, never read as no sign of the district (the real-shape sweep's D8; it read 'other' before).
+    'student:STU-9': 'unproven',
   });
   // Each condition of a student account's proof, broken one at a time.
   const student = { uid: 'student:STU-1', customClaims: { role: 'student', studentId: 'stu-1' } };
@@ -277,6 +279,29 @@ test('it deletes exactly what the export proves is the district\'s, revoking eac
   assert.deepEqual(services.bucket.writes().map((call) => call.name), OUR_FILES);
 });
 
+test('the real-shape sweep\'s D8: a student who signs in with an alias is matched through the export\'s studentAliases, and an account claiming a district student is never "other"', async () => {
+  // The real shapes: resolveCanonicalStudentId (functions/accountsFunctions.js) writes studentAliases/{KEY} =
+  // { key, studentId, createdAt } and signs the student in as `student:KEY` with claims { role, studentId }.
+  const db = school();
+  db.put('studentAliases/0012345', { key: '0012345', studentId: 'stu-1', createdAt: '2026-09-02T15:00:00.000Z' });
+  db.put('studentAliases/NORTH-7', { key: 'NORTH-7', studentId: 'north-7', createdAt: '2026-09-02T15:00:00.000Z' });
+  const exportDir = await exportOf(db);
+  const identities = districtIdentitiesFromExport(exportDir, verifyDistrictExport(exportDir).manifest);
+  assert.deepEqual([...identities.aliasesByKey], [['0012345', ['stu-1']]], 'only an alias of one of the export\'s students counts');
+  const alias = { uid: 'student:0012345', customClaims: { role: 'student', studentId: 'stu-1' } };
+  assert.deepEqual(accountVerdict(alias, identities), { verdict: 'district', kind: 'student' });
+  // Each condition of an alias account's proof, broken one at a time.
+  assert.match(accountVerdict({ ...alias, customClaims: { role: 'student', studentId: 'Stu-2' } }, identities).why, /alias of "stu-1", but its claims do not say it is that student/);
+  assert.equal(accountVerdict({ ...alias, customClaims: { role: 'teacher', studentId: 'stu-1' } }, identities).verdict, 'unproven');
+  assert.equal(accountVerdict({ ...alias, customClaims: undefined }, identities).verdict, 'unproven');
+  assert.match(accountVerdict({ ...alias, email: 'ada@example.org' }, identities).why, /has one/);
+  assert.match(accountVerdict(alias, { ...identities, aliasesByKey: new Map([['0012345', ['stu-1', 'Stu-2']]]) }).why, /alias of more than one student/);
+  // No alias, but claims naming the district's student: unproven, never 'other'.
+  assert.match(accountVerdict({ uid: 'student:OLD-ID', customClaims: { role: 'student', studentId: 'Stu-2' } }, identities).why, /neither that student's id nor an alias the export records/);
+  // An alias of a student the export does not have, and claims of no district student: nothing to do with the district.
+  assert.deepEqual(accountVerdict({ uid: 'student:NORTH-7', customClaims: { role: 'student', studentId: 'north-7' } }, identities), { verdict: 'other' });
+});
+
 test('it stops before deleting an account that changed after it was listed and is no longer provably the district\'s', async () => {
   const services = world();
   const exportDir = await exportOf(services.db);
@@ -301,10 +326,10 @@ test('the certificate: counts, when, by whom, what was not proven and why, and w
   assert.deepEqual(certificate.record, { status: 'ended', endedAt: ENDED_AT, purgeAfterEndDays: DEFAULT_PURGE_AFTER_END_DAYS, purgeAllowedFrom: new Date(Date.parse(ENDED_AT) + DEFAULT_PURGE_AFTER_END_DAYS * 86400000).toISOString() });
   assert.equal(certificate.record.purgeAllowedFrom, '2026-10-01T00:00:00.000Z');
   assert.deepEqual(certificate.notDeleted.unproven.map((entry) => entry.what).sort(), [
-    'account google-uid-other', 'account legacy-uid-ada',
+    'account google-uid-other', 'account legacy-uid-ada', 'account student:STU-9',
     `file classroomResources/${TEACHER.uid}/a-1/Moved.pdf`, `file classroomResources/${TEACHER.uid}/a-gone/Old notes.pdf`,
   ]);
-  assert.deepEqual([certificate.notDeleted.protectedAccounts, certificate.notDeleted.otherAccounts, certificate.notDeleted.otherFiles], [1, 3, 2]);
+  assert.deepEqual([certificate.notDeleted.protectedAccounts, certificate.notDeleted.otherAccounts, certificate.notDeleted.otherFiles], [1, 2, 2]); // student:STU-9 is unproven now (D8), not other
   assert.deepEqual(certificate.proofGaps, PROOF_GAPS);
   assert.equal(certificate.certificateSha256, accountCertificateChecksum(certificate));
   const journal = JSON.parse(fs.readFileSync(path.join(outDir, ACCOUNT_PURGE_JOURNAL_FILE), 'utf8'));

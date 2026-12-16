@@ -121,7 +121,18 @@ export const districtIdentitiesFromExport = (exportDir, manifest) => {
   });
   const teacherEmails = new Set([...teachersByUid.values()].flat().map((entry) => entry.email));
   const assignments = new Set(topRecords('assignments').map((record) => record.id));
-  return { studentsByKey, teachersByUid, teacherEmails, assignments };
+  // The district's sign-in aliases (studentAliases/{key} = { key, studentId }, written at sign-in by
+  // resolveCanonicalStudentId, functions/accountsFunctions.js): a key the student signs in with that is not their
+  // roster id (the sweep's D8). Only an alias to one of the export's students counts.
+  const studentIds = new Set([...studentsByKey.values()].flat());
+  const aliasesByKey = new Map();
+  topRecords('studentAliases').forEach((record) => {
+    const studentId = typeof record.data?.studentId === 'string' ? record.data.studentId : '';
+    if (!studentIds.has(studentId)) return;
+    const key = studentSignInKey(record.id);
+    aliasesByKey.set(key, [...new Set([...(aliasesByKey.get(key) ?? []), studentId])]);
+  });
+  return { studentsByKey, teachersByUid, teacherEmails, assignments, aliasesByKey };
 };
 
 /**
@@ -136,8 +147,20 @@ export const accountVerdict = (user, identities) => {
   const claims = user?.customClaims ?? {};
   if (isRootAdminEmail(email) || claims.rootAdmin === true || claims.admin === true) return { verdict: 'protected', why: 'The platform administrator\'s account is never deleted.' };
   if (uid.startsWith(STUDENT_UID_PREFIX)) {
-    const ids = identities.studentsByKey.get(uid.slice(STUDENT_UID_PREFIX.length)) ?? [];
-    if (!ids.length) return { verdict: 'other' };
+    const key = uid.slice(STUDENT_UID_PREFIX.length);
+    const ids = identities.studentsByKey.get(key) ?? [];
+    if (!ids.length) {
+      // Not a roster id's key (the sweep's D8): an alias the export records, or claims naming one of the
+      // district's students, is never read as no sign of the district.
+      const aliased = identities.aliasesByKey?.get(key) ?? [];
+      const claimsDistrictStudent = claims.role === 'student' && [...identities.studentsByKey.values()].flat().includes(claims.studentId);
+      if (!aliased.length && !claimsDistrictStudent) return { verdict: 'other' };
+      if (aliased.length > 1) return { verdict: 'unproven', why: `This sign-in key is the district's alias of more than one student (${aliased.join(', ')}).` };
+      if (!aliased.length) return { verdict: 'unproven', why: `Its claims name the district's student "${claims.studentId}", but its sign-in key is neither that student's id nor an alias the export records.` };
+      if (claims.role !== 'student' || claims.studentId !== aliased[0]) return { verdict: 'unproven', why: `Its sign-in key is the district's alias of "${aliased[0]}", but its claims do not say it is that student.` };
+      if (email) return { verdict: 'unproven', why: 'A student account has no email, and this one has one.' };
+      return { verdict: 'district', kind: 'student' };
+    }
     if (ids.length > 1) return { verdict: 'unproven', why: `More than one student in the export signs in with this key (${ids.join(', ')}).` };
     if (claims.role !== 'student' || claims.studentId !== ids[0]) return { verdict: 'unproven', why: `Its claims do not say it is the student "${ids[0]}".` };
     if (email) return { verdict: 'unproven', why: 'A student account has no email, and this one has one.' };

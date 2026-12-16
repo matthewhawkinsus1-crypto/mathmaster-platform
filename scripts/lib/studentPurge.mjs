@@ -131,8 +131,9 @@ export const studentsInScope = async ({
   db, district, assumeCurrent = false, classId = null, studentIds = null, listMayBeShort = false, checkClasses = false, excludeIds = null,
 }) => {
   const snapshot = await db.collection(ROSTER_COLLECTION).get();
-  const leftOut = { otherDistrict: 0, noDistrict: 0, testConnection: 0, classOfAnotherDistrict: 0 };
+  const leftOut = { otherDistrict: 0, noDistrict: 0, testConnection: 0, classOfAnotherDistrict: 0, ...(classId !== null ? { noClass: 0 } : {}) };
   const leftOutForClass = [];
+  const leftOutNoClass = [];
   const candidates = [];
   for (const doc of snapshot.docs) {
     // The connection check's own document (functions/shared/connectionProbe.js): not a student (the audit's P2).
@@ -142,6 +143,9 @@ export const studentsInScope = async ({
     if (stamped) {
       if (data.district !== district) { leftOut.otherDistrict += 1; continue; }
     } else if (!assumeCurrent) { leftOut.noDistrict += 1; continue; }
+    // The sweep's D8: under --class, a row of the district with no class at all is not silently passed over. It
+    // may be one of the class's students (removed, retired, unplaced, period-only): counted, and listed in the plan.
+    if (classId !== null && !classIdsOfStudent(data).length) { leftOut.noClass += 1; leftOutNoClass.push(doc.id); continue; }
     if (classId !== null && data.classId !== classId) continue;
     candidates.push({ doc, data, stamped });
   }
@@ -168,7 +172,7 @@ export const studentsInScope = async ({
     students = rows.filter((row) => wanted.has(row.studentId));
   }
   students.sort((a, b) => (a.studentId < b.studentId ? -1 : a.studentId > b.studentId ? 1 : 0));
-  return { students, leftOut, leftOutForClass: leftOutForClass.sort() };
+  return { students, leftOut, leftOutForClass: leftOutForClass.sort(), ...(classId !== null ? { leftOutNoClass: leftOutNoClass.sort() } : {}) };
 };
 
 /**
@@ -394,7 +398,7 @@ export const runStudentPurge = async ({
     const madeTheDirectory = !fs.existsSync(outDir);
     // A run whose checkout another project's deployment vouches for (a restored copy has no functions) says so in its
     // plan, under the sha256 typed back: the run must name the same project, and the receipt records it.
-    const planned = { kind: STUDENT_PURGE_PLAN_KIND, project, district, scope, deleteKeptRecords: Boolean(deleteKeptRecords), checkoutVouchedBy: checkoutVouchedBy || null, students: current.students, leftOutForClass: current.leftOutForClass };
+    const planned = { kind: STUDENT_PURGE_PLAN_KIND, project, district, scope, deleteKeptRecords: Boolean(deleteKeptRecords), checkoutVouchedBy: checkoutVouchedBy || null, students: current.students, leftOutForClass: current.leftOutForClass, ...(current.leftOutNoClass ? { leftOutNoClass: current.leftOutNoClass } : {}) };
     const sha = planSha256(planned);
     fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
     writeNew(path.join(outDir, STUDENT_PURGE_PLAN_FILE), `${JSON.stringify({ ...planned, planSha256: sha }, null, 2)}\n`);

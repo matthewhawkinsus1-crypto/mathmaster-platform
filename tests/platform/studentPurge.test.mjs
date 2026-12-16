@@ -970,6 +970,31 @@ test('the real-shape sweep\'s D1: --assume-current-district only for the program
   await assert.doesNotReject(runStudentPurge(base(world(roster(), { otherRecords: [OTHER] }), { outDir: newDir(), programIds: [DISTRICT, OTHER] })));
 });
 
+test('the real-shape sweep\'s D8: under --class, a row of the district with no class is counted and recorded in the plan, never passed over silently', async () => {
+  // Real roster shapes with no class: a period-only row (classPeriod, no classId) and an unplaced one (classId '').
+  const rows = {
+    ...roster(),
+    'stu-4': { firstName: 'Dee', lastName: 'Made-Up', classPeriod: '3', district: DISTRICT },
+    'stu-5': { firstName: 'Eli', lastName: 'Made-Up', classId: '', district: DISTRICT },
+  };
+  const w = world(rows);
+  const outDir = newDir();
+  const planned = await runStudentPurge(base(w, { outDir, classId: 'alg1-p1' }));
+  assert.deepEqual(planned.counts, { students: 2, classes: 1 }, 'the class\'s own two students, as before');
+  assert.equal(planned.leftOut.noClass, 2, 'the two rows with no class are counted');
+  const plan = JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_PLAN_FILE), 'utf8'));
+  assert.deepEqual(plan.leftOutNoClass, ['stu-4', 'stu-5'], 'and named in the plan\'s private file');
+  assert.deepEqual(plan.students.map((row) => row.studentId), ['stu-1', 'stu-2']);
+  assert.ok(!JSON.stringify(planned).includes('stu-4'), 'the answer to the caller names nobody');
+  // Another district's row with no class is that district's: not counted here.
+  const other = world({ ...rows, 'stu-x': { firstName: 'Fay', lastName: 'Elsewhere', district: 'another-district' } });
+  assert.equal((await runStudentPurge(base(other, { outDir: newDir(), classId: 'alg1-p1' }))).leftOut.noClass, 2);
+  // Without --class, nothing changes: the rows are the district's students, planned, and no count is added.
+  const whole = await runStudentPurge(base(world(rows), { outDir: newDir() }));
+  assert.equal(whole.counts.students, 5);
+  assert.equal(Object.hasOwn(whole.leftOut, 'noClass'), false);
+});
+
 test('the audit\'s nit on I4: an untyped --verify with the dry-run file missing says "no dry-run file", never "sha256 null"', async () => {
   const w = world();
   const outDir = newDir();
