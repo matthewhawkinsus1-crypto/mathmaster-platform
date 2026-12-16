@@ -67,6 +67,12 @@ import { saveTeacherTopicStyle } from '../../../src/platform/classroom/teacherTo
 import { teacherClassControlsQuery } from '../../../src/platform/teacher/teacherClassControls.js';
 import { studentClassAssignmentsQuery } from '../../../src/platform/assignments/studentAssignmentScope.js';
 import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
+import { buildResponseCheckpointPayload } from '../../../functions/shared/responseCheckpointSchema.mjs';
+import { buildWorkspaceDraftPatch, mergeWorkspaceDraftDocumentReport } from '../../../functions/shared/workspaceDraftSchema.mjs';
+import { freezeWeeklyPathGoalProposal } from '../../../functions/shared/weeklyPathSlotAuthority.mjs';
+import { buildLiveStatus } from '../../../src/livePresence.js';
+import { helpRequestFields } from '../../../src/platform/supports/helpRequest.js';
+import { buildTeacherQuestion } from '../../../src/platform/supports/askTeacher.js';
 import { buildDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import {
   keptRecordsConfirmation, runStudentPurge, STUDENT_PURGE_DRY_RUN_FILE, STUDENT_PURGE_JOURNAL_FILE, STUDENT_PURGE_PLAN_FILE, STUDENT_PURGE_RECEIPT_FILE,
@@ -74,6 +80,10 @@ import {
 import {
   ALL_STUDENTS, CLASSES, fallWorld, SEED_CLASS, SEED_TEACHER, TEACHER, TEACHER_CONTENT, TEACHER_UID, tracesIn,
 } from './breakRehearsalFall.mjs';
+import {
+  classRecord, classroomMapping, closeShapes, credentialRecord, pathBankRecord, fieldsResponse, publishedAssignment, questionsOf, rosterRow, shapeOf,
+  studentDirectoryRecord, teacherRecord, typedFieldQuestion, typedQuestion,
+} from './realShapes.mjs';
 
 const requireFunctions = createRequire(path.join(repo, 'functions/package.json'));
 const { permanentlyDeleteStudents } = requireFunctions('./lib/studentDeletionBatch.js');
@@ -206,7 +216,7 @@ after(async () => {
 const seedFall = async (extra = {}) => {
   assert.equal((await fetch(`http://${FIRESTORE}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' })).status, 200);
   assert.equal((await fetch(`http://${AUTH}/emulator/v1/projects/${PROJECT}/accounts`, { method: 'DELETE' })).status, 200);
-  const fall = { ...fallWorld(), ...extra };
+  const fall = { ...(await fallWorld()), ...extra };
   const entries = Object.entries(fall);
   for (let start = 0; start < entries.length; start += 400) {
     const batch = db.batch();
@@ -267,6 +277,30 @@ const runInDistrict = (district, work) => withEachDistrict('studentPurge', () =>
 const purge = (extra) => runStudentPurge({
   db, auth: adminAuth, permanentlyDeleteStudents: ruleAsCalled, runInDistrict, actor: ACTOR, project: PROJECT, district: A,
   assumeCurrent: true, deleteKeptRecords: true, tool: { name: 'break rehearsal' }, ...extra,
+});
+
+test('the fall\'s records that browsers and the server write as students work, against their writers\' own builders', async () => {
+  // The deletion seed's copies (breakRehearsalFall.mjs), one of each: every field a record carries is one its writer
+  // gives it. (A writer adds a few fields of its own beside its builder's; they are named with each.)
+  const one = (pattern) => Object.entries(S.fall).find(([place]) => pattern.test(place))?.[1];
+  const extra = (record, built, writerAdds = []) => shapeOf(record).filter((key) => !new Set([...shapeOf(built), ...writerAdds]).has(key));
+  const presence = one(/^presence\//);
+  assert.deepEqual(extra(presence, { ...buildLiveStatus({ assignmentId: presence.assignmentId }), ...helpRequestFields({}) },
+    ['studentId', 'name', 'classId', 'classPeriod', 'currentTeksCode', 'attemptSignalCount', 'pageVisible', 'updatedAt']), [], 'presence: src/App.jsx (buildLiveStatus)');
+  const checkpoint = one(/^studentResponseCheckpoints\//);
+  assert.deepEqual(extra(checkpoint, buildResponseCheckpointPayload({
+    identity: { studentId: checkpoint.studentId, assignmentId: checkpoint.assignmentId, questionIndex: checkpoint.questionIndex, questionId: checkpoint.questionId, variantIndex: checkpoint.variantIndex, generationKey: checkpoint.generationKey, classId: checkpoint.classId },
+    activityRole: checkpoint.activityRole, response: checkpoint.response, isComplete: checkpoint.isComplete, revision: checkpoint.revision,
+  }), ['serverAcknowledgedAt', 'status', 'candidateFinalizeAt']), [], 'a response checkpoint: src/app/student/studentOutbox.js (buildResponseCheckpointPayload)');
+  const question = one(/^askTeacherQuestions\//);
+  assert.deepEqual(extra(question, buildTeacherQuestion({ ...question, timestamp: Date.now() })?.data), [], 'an Ask Teacher question: askTeacherStore.js (buildTeacherQuestion)');
+  const draft = one(/^studentWorkspaceDrafts\//);
+  assert.deepEqual(extra(draft, mergeWorkspaceDraftDocumentReport({ patch: buildWorkspaceDraftPatch({ studentId: draft.studentId, assignmentId: draft.assignmentId, classId: draft.classId }) }).document, ['updatedAt']), [],
+    'a workspace draft: workspaceDraftStore.js (buildWorkspaceDraftPatch)');
+  const week = one(/^weeklyPathGoalSnapshots\//);
+  const frozen = freezeWeeklyPathGoalProposal(week, { studentId: week.studentId, classId: week.classId, courseId: week.courseId, now: Number(week.dueAt) - 3_600_000, requestedSessions: week.requestedSessions });
+  assert.deepEqual(extra(week, frozen, ['createdAt', 'updatedAt', 'assignmentState']), [], 'a weekly goal: resolveWeeklyPathGoalSnapshot (freezeWeeklyPathGoalProposal)');
+  saw('the fall\'s student-work records', { presence: 'as written', checkpoint: 'as written', askTeacher: 'as written', draft: 'as written', weeklyGoal: 'as written' });
 });
 
 test('D, the batch case (the library the tool wraps), C 8 / D 12: the dry run: how many students, and what would be deleted, anonymised and kept; nothing written', async () => {
@@ -373,6 +407,8 @@ const PROBE = 'grades/test_connection';
 const studentIds = () => ALL_STUDENTS.map((student) => student.id).sort();
 
 test('the fall again, for the plan\'s own tool: seeded afresh, with the roster\'s connection probe', async () => {
+  // No code writes the probe (functions/shared/connectionProbe.js: it dates from the first commit), so no writer gives it
+  // a shape; every tool knows it by its id alone, which is what this record has.
   await seedFall({ [PROBE]: { probe: true } });
   S.fall = await everything();
   S.teacherContentBefore = teacherContent(S.fall);
@@ -957,12 +993,9 @@ const jobPass = async () => {
   }
   return outcome;
 };
-const literal = (index, accepted) => ({
-  questionId: `g-q${index}`, id: `g-q${index}`, type: 'literal', activityRole: 'classwork', prompt: `Practice question ${index}`, solveFor: 'x', acceptedAnswers: [accepted],
-});
 const literalResponse = (value) => ({ kind: 'scalar', type: 'literal', value, fields: [] });
 const envelope = ({ actionId, questionIndex, response }) => ({
-  schemaVersion: 1, actionId, kind: 'ordinarySubmission', assignmentId: G_ASSIGNMENT, questionIndex, questionId: `g-q${questionIndex}`, variantIndex: 0,
+  schemaVersion: 1, actionId, kind: 'ordinarySubmission', assignmentId: G_ASSIGNMENT, questionIndex, questionId: S.gQuestionIds[questionIndex], variantIndex: 0,
   activityRole: 'classwork', capturedAt: Date.now(), previousTotalAttempts: 0, record: { totalAttempts: 1, attemptCount: 1, status: 'attempted' },
   response, capturedSectionAccess: null, hasClassworkGrade: true, hasDolGrade: false,
 });
@@ -986,6 +1019,14 @@ test('G 27: a made-up class: made, PIN and Google sign-in, assigned, answered, g
     // eslint-disable-next-line no-await-in-loop
     seen[`create ${student.id}`] = (await refusalOf(S.admin.call('createStudentAccount', { studentId: student.id, firstName: student.first, lastName: student.last, classId: S.gClass }))) ?? (await data(`grades/${student.id}`))?.[DISTRICT_FIELD] ?? null;
   }
+  // The seeds' classes and roster rows (realShapes.mjs classRecord, rosterRow) are these callables' literals: pinned
+  // against what saveClass and createStudentAccount wrote here.
+  const madeClass = await data(`classes/${S.gClass}`);
+  assert.deepEqual(shapeOf(classRecord({ name: 'Pin', teacherOfRecord: TEACHER }, { at: new Date(), by: 'u' })), shapeOf(madeClass), 'a class as saveClass writes one');
+  assert.deepEqual(
+    shapeOf(rosterRow({ studentId: '1', firstName: 'P', lastName: 'Q', klass: { classId: S.gClass, ...madeClass } }, { at: new Date(), by: 'u', byEmail: 'e@x.test' })),
+    shapeOf(await data(`grades/${MADE_UP.pin[0].id}`)), 'a roster row as createStudentAccount writes one',
+  );
   const code = await S.teacherG.call('issueClassJoinCode', { classId: S.gClass });
   S.joinCode = code.code ?? code.joinCode ?? code;
   seen.joinCode = typeof S.joinCode === 'string' ? 'issued' : JSON.stringify(code);
@@ -1008,6 +1049,10 @@ test('G 27: a made-up class: made, PIN and Google sign-in, assigned, answered, g
   seen.googleFirst = google.role;
   seen.googleLink = (await refusalOf(google.call('linkGoogleAccount', { studentId: MADE_UP.google.id, classCode: S.joinCode }))) ?? 'linked';
   S.googleStudent = await signInAgain('google-student-2', MADE_UP.google.email);
+  // The seeds' Google links and PIN credentials (realShapes.mjs studentDirectoryRecord, credentialRecord): pinned against
+  // what linkGoogleAccount and the first PIN sign-in wrote here.
+  assert.deepEqual(shapeOf(studentDirectoryRecord({ email: 'p@x.test', studentId: '1', uid: 'u' }, new Date())), shapeOf(await data(`studentDirectory/${MADE_UP.google.email}`)), 'a Google link as linkGoogleAccount writes one');
+  assert.deepEqual(shapeOf(credentialRecord('1', '0000', new Date())), shapeOf(await data(`studentCredentials/${MADE_UP.pin[0].id}`)), 'a PIN credential as studentSignIn writes one');
   seen.googleAfterLink = { role: S.googleStudent.claims.role, studentId: S.googleStudent.claims.studentId, district: S.googleStudent.claims[DISTRICT_FIELD] ?? null };
   assert.deepEqual(seen, {
     class: A, 'create 74101': A, 'create 74102': A, 'create 74103': A, joinCode: 'issued',
@@ -1019,13 +1064,17 @@ test('G 27: a made-up class: made, PIN and Google sign-in, assigned, answered, g
 
 test('G 27: assign (the teacher\'s browser), answer (the students), grade (the teacher), push a grade to a test Classroom course', async () => {
   const seen = {};
-  // The teacher creates the assignment from the browser, as the workspace publishes one, under the deployed rules.
-  const assignment = {
-    schemaVersion: 5, title: 'Practice check', assignment: { title: 'Practice check', courseId: 'algebra1' }, teacherEmail: TEACHER, assignedClassIds: [S.gClass],
-    status: 'published', activityRole: 'lesson', releaseAt: new Date(Date.now() - 86_400_000).toISOString(), dueAt: new Date(Date.now() + 86_400_000).toISOString(),
-    sections: [{ id: 'g-classwork', role: 'classwork', title: 'Classwork', questions: [literal(0, '4'), literal(1, '7')] }],
-    sectionAccess: { classwork: { defaultState: 'open', overridesByClassId: {} } },
-  };
+  // The teacher creates the assignment from the browser, under the deployed rules: the record the workspace's own
+  // publish builds for the class (realShapes.mjs publishedAssignment). It names no teacher.
+  const gClassRecord = { classId: S.gClass, ...(await data(`classes/${S.gClass}`)) };
+  const assignment = await publishedAssignment({
+    title: 'Practice check', classes: [gClassRecord], teacherEmail: TEACHER, teacherUid: S.teacherG.uid,
+    // Two typed answers in a field (the server regrades them) and one typed answer as a plain literal (KG24).
+    questions: [typedFieldQuestion('Practice question 0', '4'), typedFieldQuestion('Practice question 1', '7'), typedQuestion('Practice question 2', '9')],
+  });
+  await closeShapes();
+  S.gQuestionIds = questionsOf(assignment).map((question) => question.questionId);
+  assert.deepEqual([assignment.teacherEmail, assignment.ownerEmail, assignment.assignedClassIds], [undefined, undefined, [S.gClass]], 'the publish names the class and no teacher');
   seen.browserCreate = await browserWritesAssignment(S.teacherG, G_ASSIGNMENT, assignment).then(() => 'written', (error) => `refused (${error.code})`);
   seen.assignmentDistrict = (await data(`assignments/${G_ASSIGNMENT}`))?.[DISTRICT_FIELD] ?? null;
   // The server's own trigger on every assignment write (absorbSharedStudentControls, under the record-district
@@ -1043,11 +1092,21 @@ test('G 27: assign (the teacher\'s browser), answer (the students), grade (the t
   // The students answer, through the ingestion a Chromebook uses.
   for (const [index, student] of S.pinStudents.entries()) {
     // eslint-disable-next-line no-await-in-loop
-    seen[`answer ${student.student.id}`] = await student.call('ingestStudentSubmissions', { submissions: [envelope({ actionId: `g-${student.student.id}-0`, questionIndex: 0, response: literalResponse(index === 0 ? '4' : '5') })] })
+    seen[`answer ${student.student.id}`] = await student.call('ingestStudentSubmissions', { submissions: [envelope({ actionId: `g-${student.student.id}-0`, questionIndex: 0, response: fieldsResponse(index === 0 ? '4' : '5') })] })
       .then((result) => JSON.stringify(result.receipts).slice(0, 200), (error) => `refused (${error.code}: ${error.message})`);
   }
-  seen.answerGoogle = await S.googleStudent.call('ingestStudentSubmissions', { submissions: [envelope({ actionId: 'g-google-0', questionIndex: 0, response: literalResponse('4') })] })
+  seen.answerGoogle = await S.googleStudent.call('ingestStudentSubmissions', { submissions: [envelope({ actionId: 'g-google-0', questionIndex: 0, response: fieldsResponse('4') })] })
     .then((result) => JSON.stringify(result.receipts).slice(0, 200), (error) => `refused (${error.code}: ${error.message})`);
+  // KG24: the plain typed answer (a literal question as the workspace publishes it) is graded by the device, not the server.
+  seen.answerGoogleLiteral = await S.googleStudent.call('ingestStudentSubmissions', { submissions: [envelope({ actionId: 'g-google-2', questionIndex: 2, response: literalResponse('9') })] })
+    .then((result) => JSON.stringify(result.receipts).slice(0, 200), (error) => `refused (${error.code}: ${error.message})`);
+  seen.gradedLiteral = (await data(`grades/${MADE_UP.google.id}`))?.gradesByAssignment?.[G_ASSIGNMENT]?.['2'] ?? null;
+  // The fall's evidence events (from the deletion seed, breakRehearsalFall.mjs) against one the server's grading wrote
+  // here: every field the fall's carries is one the writer writes.
+  const realEvents = await db.collection(`grades/${MADE_UP.pin[0].id}/evidenceEvents`).get();
+  const fallEvent = Object.entries(S.fall).find(([place]) => /^grades\/[^/]+\/evidenceEvents\//.test(place))?.[1];
+  assert.ok(realEvents.size > 0 && fallEvent, 'the grading wrote an evidence event, and the fall holds one');
+  assert.deepEqual(shapeOf(fallEvent).filter((key) => !shapeOf(realEvents.docs[0].data()).includes(key)), [], 'the fall\'s evidence event has only fields the grading writes');
   const graded = await data(`grades/${MADE_UP.pin[0].id}`);
   seen.gradedQ0 = graded?.gradesByAssignment?.[G_ASSIGNMENT]?.['0'] ?? null;
   // The teacher grades: full credit on the second student's answer, through the Response Inspector's callable.
@@ -1061,6 +1120,10 @@ test('G 27: assign (the teacher\'s browser), answer (the students), grade (the t
   answerGoogle('findCourseWorkByPublicationMarker', async () => null);
   answerGoogle('createCourseWork', async () => ({ id: 'g-coursework', alternateLink: 'https://classroom.invalid/g-coursework' }));
   seen.courseMapping = await S.teacherG.call('saveClassroomCourseMapping', { courseId: 'g-test-course', courseName: 'Test course', classId: S.gClass }).then(() => 'saved', (error) => `refused (${error.code}: ${error.message})`);
+  // The fall's Classroom mappings (realShapes.mjs classroomMapping) are this callable's literal and id: pinned against what it wrote.
+  const pinMapping = classroomMapping({ teacherUid: S.teacherG.uid, teacherEmail: TEACHER, courseId: 'g-test-course', courseName: 'Test course', klass: { classId: S.gClass, ...(await data(`classes/${S.gClass}`)) } }, new Date());
+  const madeMapping = await data(`classroomCourseMappings/${pinMapping.mappingId}`);
+  assert.deepEqual([shapeOf(pinMapping), madeMapping?.teacherUid], [shapeOf(madeMapping), S.teacherG.uid], 'a Classroom mapping as saveClassroomCourseMapping writes one, at its id');
   seen.publish = await S.teacherG.call('publishAssignmentToClassroom', { assignmentId: G_ASSIGNMENT, courseId: 'g-test-course' }).then(() => 'published', (error) => `refused (${error.code}: ${String(error.message).slice(0, 200)})`);
   const links = await db.collection('classroomLinks').where('assignmentId', '==', G_ASSIGNMENT).get();
   seen.classroomLinks = links.docs.map((entry) => ({ id: entry.id, district: entry.data()[DISTRICT_FIELD] ?? null }));
@@ -1068,8 +1131,13 @@ test('G 27: assign (the teacher\'s browser), answer (the students), grade (the t
   answerGoogle('patchGrade', async () => ({ state: 'CREATED' }));
   answerGoogle('returnSubmission', async () => ({ state: 'RETURNED' }));
   const { rosterLinkDocumentId } = requireFunctions('./lib/publication.js');
-  // The student's Classroom roster link, as the server's roster sync writes it (with stamping on, carrying the district).
-  await db.doc(`classroomRosterLinks/${rosterLinkDocumentId('g-test-course', MADE_UP.pin[1].id)}`).set({ courseId: 'g-test-course', studentId: MADE_UP.pin[1].id, googleUserId: 'google-g-1', [DISTRICT_FIELD]: A });
+  // The student's Classroom roster link, as the server's roster sync writes it (functions/classroomFunctions.js
+  // linkStudentToClassroom, its literal copied; with stamping on, carrying the district).
+  const rosterLinkId = rosterLinkDocumentId('g-test-course', MADE_UP.pin[1].id);
+  await db.doc(`classroomRosterLinks/${rosterLinkId}`).set({
+    rosterLinkId, teacherUid: S.teacherG.uid, classId: S.gClass, courseId: 'g-test-course', studentId: MADE_UP.pin[1].id, googleUserId: 'google-g-1',
+    name: `${MADE_UP.pin[1].first} ${MADE_UP.pin[1].last}`, email: null, updatedAt: new Date(), [DISTRICT_FIELD]: A,
+  });
   const mark = googleCallsSince().length;
   const afterOverride = await db.doc(`grades/${MADE_UP.pin[1].id}`).get();
   seen.classroomSync = await fns.syncGradeToClassroom.run({ params: { studentId: MADE_UP.pin[1].id }, data: { before: { exists: true, data: () => beforeOverride }, after: afterOverride } })
@@ -1081,6 +1149,9 @@ test('G 27: assign (the teacher\'s browser), answer (the students), grade (the t
   assert.deepEqual([seen.key, seen.keyDistrict], ['written', A], 'its answer key, written by the server, does');
   assert.equal(seen.gradedQ0.gradedBy, 'server');
   assert.equal(seen.gradedQ0.status, 'correct');
+  assert.equal(seen.gradedLiteral?.gradedBy, 'client', 'KNOWN GAP KG24: a typed answer published as a literal question is graded by the device, never by the server');
+  finding('KG24', 'G 27 (any assignment, any day)', '"answered, graded" (the server grades what a student submits)',
+    'Not for a plain typed answer. A literal question as the workspace publishes it carries its key in `answer` (Preflight refuses `acceptedAnswers`: "needs the expected expression in `answer`"); the server\'s grader marks a literal only by `acceptedAnswers` (functions/shared/ordinaryResponseGrading.mjs hasAnswerKey: "no-answer-key"). So ingestStudentSubmissions records it from the browser\'s sanitized record (gradedBy client). Measured with the real publish; the rehearsal\'s old hand-made question carried `acceptedAnswers`, which no publish writes, and so passed. A typed answer in a field (multiAnswer) is server-graded.');
   assert.equal(seen.teacherOverride, 'granted');
   assert.deepEqual([seen.courseMapping, seen.publish, seen.classroomLinks.map((entry) => entry.district)], ['saved', 'published', [A]]);
   assert.deepEqual([seen.classroomSync, seen.googleCalls], ['ran', ['getClassroomClient', 'findSubmissionForStudent', 'patchGrade']], 'the grade reached the test course');
@@ -1196,7 +1267,7 @@ test('G 30: the way back, once: each switch off is a release; the class goes on 
   assert.ok(classes.classes.some((entry) => (entry.id ?? entry.classId) === S.gClass), 'the teacher still sees the class');
   const again = await browser('pin-again').call('studentSignIn', { studentId: MADE_UP.pin[0].id, passcode: MADE_UP.pin_ });
   assert.ok(again.token, 'a PIN student still signs in');
-  const answer = await S.pinStudents[0].call('ingestStudentSubmissions', { submissions: [envelope({ actionId: 'g-74101-1', questionIndex: 1, response: literalResponse('7') })] });
+  const answer = await S.pinStudents[0].call('ingestStudentSubmissions', { submissions: [envelope({ actionId: 'g-74101-1', questionIndex: 1, response: fieldsResponse('7') })] });
   assert.equal(answer.receipts[0].disposition, 'accepted');
   const made = await S.admin.call('saveClass', { name: 'After the way back', period: '9', teacherOfRecord: TEACHER });
   assert.equal((await data(`classes/${made.classId ?? made.class?.id ?? made.id}`))?.[DISTRICT_FIELD], undefined, 'a new record carries no district again');
@@ -1221,10 +1292,18 @@ const assignmentTrigger = async (id) => {
   const written = await db.doc(`assignments/${id}`).get();
   if (written.exists) await fns.absorbSharedStudentControls.run({ params: { assignmentId: id }, data: { before: { exists: false, data: () => undefined }, after: written } });
 };
-const browserCreateAssignment = (client, id) => browserWritesAssignment(client, id, {
-  schemaVersion: 5, title: 'January practice', assignment: { title: 'January practice', courseId: 'algebra1' }, teacherEmail: TEACHER, assignedClassIds: [S.gClass],
-  status: 'published', activityRole: 'lesson', sections: [{ id: 'j-classwork', role: 'classwork', title: 'Classwork', questions: [literal(0, '3')] }],
-}).then(async () => { await assignmentTrigger(id); return 'written'; }, (error) => `refused (${error.code})`);
+/** The January practice assignment, as the workspace's publish builds it for the made-up class (built once). */
+let januaryAssignment = null;
+const browserCreateAssignment = async (client, id) => {
+  if (!januaryAssignment) {
+    januaryAssignment = await publishedAssignment({
+      title: 'January practice', classes: [{ classId: S.gClass, ...(await data(`classes/${S.gClass}`)) }], questions: [typedQuestion('Practice question 0', '3')], teacherEmail: TEACHER, teacherUid: S.teacherG.uid,
+    });
+    await closeShapes();
+  }
+  const { [DISTRICT_FIELD]: _district, ...asPublished } = januaryAssignment;
+  return browserWritesAssignment(client, id, asPublished).then(async () => { await assignmentTrigger(id); return 'written'; }, (error) => `refused (${error.code})`);
+};
 
 test('January, week of 12: the two-district security rules', async () => {
   const seen = {};
@@ -1288,7 +1367,7 @@ test('January, week of 19: the sign-in claim required', async () => {
   seen.returningTeacherSignsIn = returning.refused ?? { role: returning.claims.role, district: returning.claims[DISTRICT_FIELD] ?? null };
   const pin = await browser('pin-claim-required').call('studentSignIn', { studentId: MADE_UP.pin[1].id, passcode: MADE_UP.pin_ }).then(() => 'served', (error) => `refused (${error.code}: ${error.message})`);
   seen.pinSignIn = pin;
-  seen.googleStudent = (await refusalOf(S.googleStudent.call('ingestStudentSubmissions', { submissions: [envelope({ actionId: 'j-google-1', questionIndex: 1, response: literalResponse('7') })] }))) ?? 'served';
+  seen.googleStudent = (await refusalOf(S.googleStudent.call('ingestStudentSubmissions', { submissions: [envelope({ actionId: 'j-google-1', questionIndex: 1, response: fieldsResponse('7') })] }))) ?? 'served';
   // The platform's administrator signs in again (their account as step F left it).
   S.adminAccountBefore19 = (await adminAuth.getUserByEmail(ROOT_ADMIN_EMAIL)).customClaims ?? null;
   S.adminRecordBefore19 = (await data(`teacherDirectory/${ROOT_ADMIN_EMAIL}`))?.[DISTRICT_FIELD] ?? null;
@@ -1296,6 +1375,8 @@ test('January, week of 19: the sign-in claim required', async () => {
   seen.administratorSignsInAgain = administrator.refused ?? { role: administrator.claims.role, district: administrator.claims[DISTRICT_FIELD] ?? null };
   // A new teacher, added in January by the administrator, signs in for the first time (an account with no role yet).
   await S.admin.call('setTeacherAccess', { email: 'new.teacher@fall-district.test', active: true });
+  // The seeds' staff records (realShapes.mjs teacherRecord) are this callable's literal: pinned against what it wrote.
+  assert.deepEqual(shapeOf(teacherRecord('x@y.test', { at: new Date(), by: 'u' })), shapeOf(await data('teacherDirectory/new.teacher@fall-district.test')), 'a staff record as setTeacherAccess writes one');
   const newTeacher = await signedIn({ label: 'new-teacher', email: 'new.teacher@fall-district.test' }).catch((error) => ({ refused: `${error.code}: ${error.message}` }));
   seen.newTeacherFirstSignIn = newTeacher.refused ?? { role: newTeacher.claims.role ?? null, district: newTeacher.claims[DISTRICT_FIELD] ?? null };
   // A new student, added to the class, whose first Google sign-in links with the class code.
@@ -1421,10 +1502,13 @@ test('January, late: a second district: its record, a made-up roster; its teache
   if (toolClass) await db.doc(`classes/${toolClass}`).delete();
   // Written as a rostering connector would write it, carrying B (no tool writes a roster: report-roster-file.mjs only reads).
   const batch = db.batch();
-  batch.set(db.doc(`teacherDirectory/${B_PEOPLE.teacher}`), { email: B_PEOPLE.teacher, active: true, accessLevel: 'teacher', [DISTRICT_FIELD]: B });
-  batch.set(db.doc(`classes/${B_PEOPLE.class}`), { name: 'District B Algebra', course: 'algebra1', courseLevel: 'standard', period: '1', status: 'active', teacherOfRecord: B_PEOPLE.teacher, [DISTRICT_FIELD]: B });
+  // The records are the app's own shapes (realShapes.mjs: setTeacherAccess, saveClass, createStudentAccount), each with B.
+  const bAt = new Date();
+  const bClass = { classId: B_PEOPLE.class, ...classRecord({ name: 'District B Algebra', course: 'algebra1', courseLevel: 'standard', period: '1', teacherOfRecord: B_PEOPLE.teacher }, { at: bAt, by: 'connector-b' }) };
+  batch.set(db.doc(`teacherDirectory/${B_PEOPLE.teacher}`), { ...teacherRecord(B_PEOPLE.teacher, { at: bAt, by: 'connector-b' }), [DISTRICT_FIELD]: B });
+  batch.set(db.doc(`classes/${B_PEOPLE.class}`), { ...classRecord(bClass, { at: bAt, by: 'connector-b' }), [DISTRICT_FIELD]: B });
   for (const id of [B_PEOPLE.student, B_PEOPLE.googleStudent.id]) {
-    batch.set(db.doc(`grades/${id}`), { firstName: 'Bea', lastName: `Example${id}`, displayName: `Bea Example${id}`, status: 'active', classId: B_PEOPLE.class, classPeriod: '1', assignedTeacherEmail: B_PEOPLE.teacher, [DISTRICT_FIELD]: B });
+    batch.set(db.doc(`grades/${id}`), { ...rosterRow({ studentId: id, firstName: 'Bea', lastName: `Example${id}`, klass: bClass }, { at: bAt, by: 'connector-b', byEmail: 'connector@district-b.test' }), [DISTRICT_FIELD]: B });
   }
   await batch.commit();
   await adminAuth.createUser({ email: B_PEOPLE.teacher, password: PASSWORD, emailVerified: true });
@@ -1476,7 +1560,7 @@ test('January, late: a second district: its record, a made-up roster; its teache
   };
   // B's teacher: a session the server cannot issue today (above), its claims set by hand as enforcement would see them.
   const bTeacherSession = await signedIn({ label: 'teacher-b-claimed', email: 'teacher.b2@district-b.test', claims: { role: 'teacher', [DISTRICT_FIELD]: B } });
-  await db.doc('teacherDirectory/teacher.b2@district-b.test').set({ email: 'teacher.b2@district-b.test', active: true, accessLevel: 'teacher', [DISTRICT_FIELD]: B });
+  await db.doc('teacherDirectory/teacher.b2@district-b.test').set({ ...teacherRecord('teacher.b2@district-b.test', { at: new Date(), by: 'connector-b' }), [DISTRICT_FIELD]: B });
   const fallAssignment = 'fall-assign-slope';
   seen.isolation = {
     bPinStudent: S.bPinStudent ? {
@@ -1555,8 +1639,10 @@ const seedLiveChallengeBank = async () => {
     if (bank.length >= 4) break;
   }
   assert.ok(bank.length >= 3, 'the seed bank holds at least three gradable choice questions');
+  // Stored as the bank's seed import stores an item (realShapes.mjs pathBankRecord: the Path compiler's document).
+  const seededAt = new Date();
   await Promise.all(bank.map((item) => db.doc(`pathQuestionBank/${item.id}${LC_SUFFIX}`)
-    .set({ ...item, id: `${item.id}${LC_SUFFIX}`, courseId: 'algebra1', active: true, alignmentKeys: [...item.alignmentKeys, `texas:${LC_STANDARD}`] })));
+    .set(pathBankRecord({ ...item, id: `${item.id}${LC_SUFFIX}`, courseId: 'algebra1', active: true, alignmentKeys: [...item.alignmentKeys, `texas:${LC_STANDARD}`] }, seededAt))));
 };
 /** The server's own answer key for the open round, regenerated as submit does. */
 const lcAnswer = async (roomId, roundIndex, correct) => {
