@@ -102,6 +102,9 @@ index 8f8f5b8..18881b6 100644
  
 ```
 
+**Superseded (2026-12-16):** step 28 above is no longer in the break. Per-district jobs go on at step 4a of [the January order](2026-12-14-january-switch-order.md), after the browser carries its district (finding J1).
+
+
 ## Only if the purge tool's fixes are not on main by the break
 
 The connectors lane is fixing four faults in the purge tool (KG17 to KG19 and KG5's names). If the break starts before those fixes are released, steps 12 and 14 need these words too. All of them were measured through the tool in the rehearsal.
