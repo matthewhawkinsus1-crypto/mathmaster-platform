@@ -11,7 +11,7 @@ You accepted these on 2026-12-10, and they need your own hands. Nobody else can 
 | --- | --- | --- |
 | 1 | Name who may run a deletion (and the second person who reads the trial run). | 4 |
 | 2 | Create the company account, the company's web address and the hardware key. | 13 |
-| 3 | Choose one contact email for privacy, security and accessibility. | 16 |
+| 3 | ~~Choose one contact email for privacy, security and accessibility.~~ Done 2026-12-16: `contact@mathmasterlearning.org`. | 16 |
 | 4 | Look up which backups are switched on today (Google Cloud console, Firestore, "Disaster recovery"). | 17 |
 | 5 | Look up where the database and the stored files are located (Firebase console). | 18 |
 | 6 | Confirm both AI accounts are on paid terms that do not train on our content, and keep dated copies. When Claude replaces them (question 46), the same for the Anthropic account, including which retention arrangement it has. | 25, 46 |
@@ -194,7 +194,7 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 - Why: every questionnaire, the accessibility report and the privacy notice need one. None exists today.
 - Recommended: one address, read by you or someone you name.
 - Blocks: publishing a privacy notice and the accessibility report. Needs: an address.
-- **Answer (accepted by the owner, 2026-12-10):** one address, read by you or someone you name. **Still with you:** choose the address.
+- **Answer (accepted by the owner, 2026-12-10):** one address, read by you or someone you name. **Chosen by the owner, 2026-12-16** (sent to the lead's session at 01:47 UTC): `contact@mathmasterlearning.org`, the company being MathMaster Learning LLC. Only this address is published; no person's own mailbox is.
 
 **17. Are database backups switched on, and how long should they be kept?**
 - Why: a backup still holds a deleted district's data, so a deletion promise needs a stated backup lifetime. Every questionnaire also asks about backups and disaster recovery. The repository cannot show what is switched on.
