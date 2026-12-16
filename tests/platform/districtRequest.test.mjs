@@ -11,6 +11,10 @@
 //     not have runs the handler, flagged, with district null;
 //   - a scheduled job runs once per district in turn, and a failure in one
 //     does not skip the next; with one district, nothing is caught or logged;
+//   - a job told no list runs for the current district alone (as shipped), or,
+//     with knownDistrictsFromRecords on, for every district whose record is
+//     active, sorted; a list that cannot be read, or is empty, fails the run,
+//     logged, and no pass runs;
 //   - only the named modules require it.
 
 import test from 'node:test';
@@ -21,12 +25,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
-const { currentDistrictRequest, withCallerDistrict, withEachDistrict, withRecordDistrict } = require('../../functions/lib/districtRequest.js');
+// The made-up districts the jobs below run for: a pass runs only for a district the server knows.
+standInDistrictProfilesForTest(Object.fromEntries(['district-a', 'district-b'].map((id) => [id, { name: `District ${id}`, shortName: id, state: 'TX' }])));
+const { currentDistrictRequest, standInDistrictRecordProblemsForTest, standInDistrictRecordProfilesForTest, standInProgramDistrictIdsForTest, withCallerDistrict, withEachDistrict, withRecordDistrict } = require('../../functions/lib/districtRequest.js');
 const logger = createRequire(path.join(repoRoot, 'functions/lib/districtRequest.js'))('firebase-functions/logger');
 const CURRENT = resolveDistrictProfile().id;
 /** Whose request it is, as currentDistrictRequest() gives it. */
@@ -185,6 +191,169 @@ test('withEachDistrict: an empty list of districts is a logged error and a faile
   assert.deepEqual(quiet, []);
 });
 
+test('withEachDistrict told no list: the current district as shipped; with knownDistrictsFromRecords on, every active record\'s district, sorted', async () => {
+  const event = { scheduleTime: '2026-12-11T00:00:00Z' };
+  const ranFor = async () => {
+    const ran = [];
+    await withEachDistrict('nightly', undefined, async () => { ran.push(currentDistrictRequest().district); })(event);
+    return ran;
+  };
+  // The records name B, A and the current district as active (the reader answers only active, valid records).
+  let reads = 0;
+  let problemReads = 0;
+  const restoreReader = standInDistrictRecordProfilesForTest(async () => { reads += 1; return { 'district-b': {}, [CURRENT]: {}, 'district-a': {} }; });
+  const restoreProblems = standInDistrictRecordProblemsForTest(async () => { problemReads += 1; return []; });
+  try {
+    assert.deepEqual(await ranFor(), [CURRENT], 'as shipped: the current district alone, whatever the records say');
+    assert.equal(reads, 0, 'as shipped: the records are not read');
+    assert.equal(problemReads, 0, 'as shipped: the records\' problems are not read');
+    const restore = standInDistrictTenancyForTest({ knownDistrictsFromRecords: true });
+    try {
+      let ran;
+      const logged = await loggedErrors(async () => { ran = await ranFor(); });
+      assert.deepEqual(ran, ['district-a', 'district-b', CURRENT].sort(), 'switch on: each active record\'s district, in order');
+      assert.ok(reads >= 1, 'switch on: the records were read');
+      assert.deepEqual(logged, [], 'no problem, nothing logged');
+    } finally {
+      restore();
+    }
+  } finally {
+    restoreProblems();
+    restoreReader();
+  }
+});
+
+test('withEachDistrict told no list, switch on: records that cannot be read, or no active record, fail the run, logged, and no pass runs', async () => {
+  const event = { scheduleTime: '2026-12-11T00:00:00Z' };
+  const restore = standInDistrictTenancyForTest({ knownDistrictsFromRecords: true });
+  const restoreProblems = standInDistrictRecordProblemsForTest(async () => []);
+  let ran = 0;
+  try {
+    const unreadable = new Error('the records could not be read');
+    let restoreReader = standInDistrictRecordProfilesForTest(async () => { throw unreadable; });
+    try {
+      const logged = await loggedErrors(() => assert.rejects(withEachDistrict('nightly', undefined, async () => { ran += 1; })(event), (error) => error === unreadable));
+      assert.deepEqual(logged, [['nightly: the list of districts could not be read; nothing was done.', { name: 'nightly', message: 'the records could not be read' }]]);
+    } finally {
+      restoreReader();
+    }
+    // No active record at all: the program's own district has none, so the run fails before any pass.
+    restoreReader = standInDistrictRecordProfilesForTest(async () => ({}));
+    try {
+      const missing = `No active, valid district record for ${CURRENT}, of the program's own list; no district's pass was run.`;
+      const logged = await loggedErrors(() => assert.rejects(withEachDistrict('nightly', undefined, async () => { ran += 1; })(event), (error) => error.message === missing));
+      assert.deepEqual(logged, [['nightly: the list of districts could not be read; nothing was done.', { name: 'nightly', message: missing }]]);
+    } finally {
+      restoreReader();
+    }
+  } finally {
+    restoreProblems();
+    restore();
+  }
+  assert.equal(ran, 0, 'no pass ran');
+  // A list a job hands in that cannot be read is logged the same way.
+  const logged = await loggedErrors(() => assert.rejects(withEachDistrict('nightly', () => { throw new Error('no list'); }, async () => { ran += 1; })(event), /no list/));
+  assert.equal(logged.length, 1);
+  assert.equal(ran, 0);
+});
+
+test('withEachDistrict told no list, switch on: the program\'s own district missing from the active records (B active) fails the run, logged with the records\' problems; no pass runs, not even B\'s', async () => {
+  const event = { scheduleTime: '2026-12-11T00:00:00Z' };
+  const restore = standInDistrictTenancyForTest({ knownDistrictsFromRecords: true });
+  // The current district's record is marked active but malformed, so the reader leaves it out; B is active.
+  const problems = [{ id: CURRENT, code: 'malformed', reason: 'The district record is not valid.', problems: ['status is missing'] }];
+  const restoreReader = standInDistrictRecordProfilesForTest(async () => ({ 'district-b': {} }));
+  let restoreProblems = standInDistrictRecordProblemsForTest(async () => problems);
+  let ran = 0;
+  try {
+    const missing = `No active, valid district record for ${CURRENT}, of the program's own list; no district's pass was run.`;
+    const logged = await loggedErrors(() => assert.rejects(withEachDistrict('nightly', undefined, async () => { ran += 1; })(event), (error) => error.message === missing));
+    assert.deepEqual(logged, [
+      ["District records marked active are left out of the scheduled jobs' districts.", { problems: [{ id: CURRENT, code: 'malformed', reason: 'The district record is not valid.' }] }],
+      ['nightly: the list of districts could not be read; nothing was done.', { name: 'nightly', message: missing }],
+    ]);
+    assert.equal(ran, 0, 'no pass ran, not even B\'s');
+    // The same with the record simply absent (no problem to report): the run still fails, logged once.
+    restoreProblems();
+    restoreProblems = standInDistrictRecordProblemsForTest(async () => []);
+    const absent = await loggedErrors(() => assert.rejects(withEachDistrict('nightly', undefined, async () => { ran += 1; })(event), (error) => error.message === missing));
+    assert.deepEqual(absent, [['nightly: the list of districts could not be read; nothing was done.', { name: 'nightly', message: missing }]]);
+    assert.equal(ran, 0);
+  } finally {
+    restoreProblems();
+    restoreReader();
+    restore();
+  }
+});
+
+test('withEachDistrict told no list, switch on: with two districts in the program\'s own list, the one that is not current missing its active record fails the run; the current one present is not enough', async () => {
+  const event = { scheduleTime: '2026-12-11T00:00:00Z' };
+  const restore = standInDistrictTenancyForTest({ knownDistrictsFromRecords: true });
+  const restoreProgram = standInProgramDistrictIdsForTest(async () => [CURRENT, 'district-p']);
+  // The current district and B are active; district-p, also of the program's list, has no active record.
+  const restoreReader = standInDistrictRecordProfilesForTest(async () => ({ [CURRENT]: {}, 'district-b': {} }));
+  const restoreProblems = standInDistrictRecordProblemsForTest(async () => []);
+  let ran = 0;
+  try {
+    const missing = "No active, valid district record for district-p, of the program's own list; no district's pass was run.";
+    const logged = await loggedErrors(() => assert.rejects(withEachDistrict('nightly', undefined, async () => { ran += 1; })(event), (error) => error.message === missing));
+    assert.deepEqual(logged, [['nightly: the list of districts could not be read; nothing was done.', { name: 'nightly', message: missing }]]);
+    assert.equal(ran, 0, 'no pass ran, not even the current district\'s');
+  } finally {
+    restoreProblems();
+    restoreReader();
+    restoreProgram();
+    restore();
+  }
+});
+
+test('withEachDistrict told no list, switch on: a record marked active but left out is logged, and the others still run', async () => {
+  const event = { scheduleTime: '2026-12-11T00:00:00Z' };
+  const restore = standInDistrictTenancyForTest({ knownDistrictsFromRecords: true });
+  const restoreReader = standInDistrictRecordProfilesForTest(async () => ({ [CURRENT]: {} }));
+  const restoreProblems = standInDistrictRecordProblemsForTest(async () => [{ id: 'district-b', code: 'malformed', reason: 'The district record is not valid.', problems: ['x'] }]);
+  try {
+    const ran = [];
+    const logged = await loggedErrors(() => withEachDistrict('nightly', undefined, async () => { ran.push(currentDistrictRequest().district); })(event));
+    assert.deepEqual(ran, [CURRENT]);
+    assert.deepEqual(logged, [["District records marked active are left out of the scheduled jobs' districts.", { problems: [{ id: 'district-b', code: 'malformed', reason: 'The district record is not valid.' }] }]]);
+  } finally {
+    restoreProblems();
+    restoreReader();
+    restore();
+  }
+});
+
+test('withEachDistrict: a district listed twice runs once, in the order first listed', async () => {
+  const ran = [];
+  await withEachDistrict('nightly', () => ['district-b', 'district-a', 'district-b', 'district-a'], async () => { ran.push(currentDistrictRequest().district); })({});
+  assert.deepEqual(ran, ['district-b', 'district-a']);
+  // One district named twice is one district: its own value, no log line.
+  const value = { swept: 2 };
+  const quiet = await loggedErrors(async () => assert.equal(await withEachDistrict('nightly', () => ['district-a', 'district-a'], async () => value)({}), value));
+  assert.deepEqual(quiet, []);
+});
+
+test('withEachDistrict: a district the server does not know gets no pass; the others run, and the job fails naming it', async () => {
+  const ran = [];
+  const logged = await loggedErrors(() => assert.rejects(
+    withEachDistrict('nightly', () => ['nowhere-district', 'district-a'], async () => { ran.push(currentDistrictRequest().district); })({}),
+    (error) => {
+      assert.match(error.message, /nightly failed for 1 of 2 district\(s\): nowhere-district\./);
+      assert.match(error.failures[0].error.message, /^nightly: nowhere-district is not a known district; its pass was not run/);
+      return true;
+    },
+  ));
+  assert.deepEqual(ran, ['district-a']);
+  assert.deepEqual(logged.map(([, details]) => details.district), ['nowhere-district']);
+  // Alone in the list: refused, logged, and the handler never runs.
+  let alone = 0;
+  const loggedAlone = await loggedErrors(() => assert.rejects(withEachDistrict('nightly', () => ['nowhere-district'], async () => { alone += 1; })({}), /^Error: nightly: nowhere-district is not a known district/));
+  assert.equal(alone, 0);
+  assert.equal(loggedAlone.length, 1);
+  assert.equal(currentDistrictRequest(), null);
+});
+
 test('two requests at once are kept apart; a nested call keeps the outer request', async () => {
   const handler = async () => {
     const seen = [];
@@ -231,4 +400,202 @@ test('APPLIED ONLY WHERE NAMED: the modules that require the wrapper are the nam
   assert.deepEqual(found.sort(), [...WRAPPING_MODULES].sort(), 'wrapping more is the lead\'s order, one module per commit');
   // And it does not install the guard.
   assert.doesNotMatch(executableSource(fs.readFileSync(path.join(repoRoot, 'functions/lib/districtRequest.js'), 'utf8')), /installDistrictGuard/);
+});
+
+test('withRecordDistrict, with the request\'s district from the account on: a record naming no known active district is refused, logged, and its trigger does not run', async () => {
+  const { standInDistrictTenancyForTest } = await import('../../functions/shared/districtTenancy.mjs');
+  let ran = 0;
+  const trigger = withRecordDistrict('onGrade', async () => { ran += 1; return currentDistrictRequest().district; });
+  // A presence record: decided by its own value (a grade or an assignment is decided by its anchor, below).
+  const event = (district) => ({ data: { before: snapshot(null), after: { ...snapshot({ [DISTRICT_FIELD]: district }), ref: { path: 'presence/s1' } } } });
+  // Off (as shipped): every value runs, as today.
+  assert.equal(await trigger(event('nowhere-district')), 'nowhere-district');
+  assert.equal(ran, 1);
+  const restore = standInDistrictTenancyForTest({ requestDistrictFromAccount: true });
+  try {
+    for (const district of ['nowhere-district', CURRENT.toUpperCase(), ` ${CURRENT}`]) {
+      // eslint-disable-next-line no-await-in-loop
+      const logged = await loggedErrors(async () => assert.equal(await trigger(event(district)), undefined));
+      assert.deepEqual(logged, [[`onGrade: the record names "${district}", which is not a known active district; the trigger did not run.`, { name: 'onGrade', district, path: 'presence/s1' }]]);
+    }
+    assert.equal(ran, 1, 'none of them ran');
+    // A known district, and none at all, still run.
+    assert.equal(await trigger(event('district-a')), 'district-a');
+    assert.equal(await trigger({ data: { before: snapshot(null), after: snapshot({}) } }), CURRENT);
+    assert.equal(ran, 3);
+  } finally {
+    restore();
+  }
+});
+
+test('withRecordDistrict, switch on: a grade or an assignment is decided by what the browser cannot write (its class; an assignment\'s classes and the teachers it names), kept a minute; a mismatch or a missing anchor is refused', async () => {
+  const { standInDistrictTenancyForTest } = await import('../../functions/shared/districtTenancy.mjs');
+  const { standInRecordAnchorReaderForTest } = require('../../functions/lib/districtRequest.js');
+  const anchors = { 'classes/c1': { [DISTRICT_FIELD]: 'district-a' }, 'classes/c-none': { name: 'no district yet' }, 'teacherDirectory/t@example.test': { [DISTRICT_FIELD]: 'district-a' } };
+  const asked = [];
+  const restoreReader = standInRecordAnchorReaderForTest(async (where) => { asked.push(where); return anchors[where] ?? null; });
+  const restore = standInDistrictTenancyForTest({ requestDistrictFromAccount: true });
+  const trigger = withRecordDistrict('onRecord', async () => currentDistrictRequest().district);
+  const event = (document, data) => ({ document, data: { before: snapshot(null), after: snapshot(data) } });
+  try {
+    // A grade: its class decides. Its own value must agree; none takes the class's.
+    assert.equal(await trigger(event('grades/s1', { classId: 'c1', [DISTRICT_FIELD]: 'district-a' })), 'district-a');
+    assert.equal(await trigger(event('grades/s1', { classId: 'c1' })), 'district-a', 'no district of its own: its class\'s');
+    let logged = await loggedErrors(async () => assert.equal(await trigger(event('grades/s1', { classId: 'c1', [DISTRICT_FIELD]: 'district-b' })), undefined));
+    assert.deepEqual(logged, [['onRecord: the record names "district-b", but what the browser cannot write (classes/c1) says "district-a"; the trigger did not run.', { name: 'onRecord', district: 'district-b', anchor: 'classes/c1', anchorDistrict: 'district-a', path: 'grades/s1' }]]);
+    // Missing anchors refuse: no class record, a class with no district, no class and no teacher.
+    for (const [data, anchor] of [[{ classId: 'c-gone' }, 'classes/c-gone'], [{ classId: 'c-none' }, 'classes/c-none'], [{}, null]]) {
+      // eslint-disable-next-line no-await-in-loop
+      logged = await loggedErrors(async () => assert.equal(await trigger(event('grades/s2', data)), undefined));
+      assert.deepEqual(logged.map(([message, details]) => [message, details.anchor]), [[`onRecord: nothing the browser cannot write gives this record's district (${anchor ?? 'no class'}); the trigger did not run.`, anchor]]);
+    }
+    // No class is no anchor, whoever its teacher of record: never that teacher's staff record (the
+    // single-class guard: a grade's classes are asked of rosterMembership, as a list).
+    logged = await loggedErrors(async () => assert.equal(await trigger(event('grades/s3', { assignedTeacherEmail: 'T@example.test' })), undefined));
+    assert.deepEqual(logged.map(([message, details]) => [message, details.anchor]), [["onRecord: nothing the browser cannot write gives this record's district (no class); the trigger did not run.", null]]);
+    // An assignment in no class: no anchor either, and an owner named alone is none (K2: the backfill's rule).
+    for (const data of [{}, { ownerEmail: 't@example.test' }]) {
+      // eslint-disable-next-line no-await-in-loop
+      logged = await loggedErrors(async () => assert.equal(await trigger(event('assignments/a0', data)), undefined));
+      assert.deepEqual(logged.map(([message, details]) => [message, details.anchor]), [["onRecord: nothing the browser cannot write gives this record's district (no class); the trigger did not run.", null]]);
+    }
+    // An assignment: its classes, and its owner's staff record when it names one.
+    assert.equal(await trigger(event('assignments/a1', { assignedClassIds: ['c1'], ownerEmail: 't@example.test' })), 'district-a');
+    logged = await loggedErrors(async () => assert.equal(await trigger(event('assignments/a1', { assignedClassIds: ['c1'], teacherEmail: 't@example.test', [DISTRICT_FIELD]: 'district-b' })), undefined));
+    assert.equal(logged.length, 1);
+    // Kept a minute: each anchor was read once.
+    assert.deepEqual(asked.sort(), ['classes/c-gone', 'classes/c-none', 'classes/c1', 'teacherDirectory/t@example.test']);
+    // Any other record is decided as before (its own value, known and active).
+    assert.equal(await trigger(event('presence/s1', { [DISTRICT_FIELD]: 'district-b' })), 'district-b');
+  } finally {
+    restore();
+    restoreReader();
+  }
+  // Off (as shipped): no anchor is read, and every record runs as today.
+  asked.length = 0;
+  const restoreOff = standInRecordAnchorReaderForTest(async (where) => { asked.push(where); return null; });
+  try {
+    assert.equal(await withRecordDistrict('onRecord', async () => currentDistrictRequest().district)(event('grades/s1', { classId: 'c1', [DISTRICT_FIELD]: 'district-b' })), 'district-b');
+    assert.deepEqual(asked, []);
+  } finally {
+    restoreOff();
+  }
+});
+
+/*
+ * K2 (the bot review of #791, reproduced by the audit): a PUBLISHED assignment is written by the browser's
+ * publish (src/app/teacher/workspaceAssignmentActions.js), whose payload names its classes and no owner. Until
+ * K2 the server's anchor was the owner's staff record alone, so with requestDistrictFromAccount on every
+ * published assignment's triggers were refused, stamped or not. These are built from that payload's shape.
+ */
+const PUBLISH_SOURCE = 'src/app/teacher/workspaceAssignmentActions.js';
+/** An assignment as the browser's publish writes it (the keys of assignmentPayloadBase and of each destination's payload). */
+const publishedAssignment = (classIds, extra = {}) => ({
+  schemaVersion: 5, title: 'Solving Linear Equations', courseId: null, dueAt: null, lateDueAt: null, dueDate: null,
+  sectionAccess: { classwork: { defaultState: 'open', overridesByClassId: {}, overridesByClassPeriod: {} }, practice: { defaultState: 'open', overridesByClassId: {}, overridesByClassPeriod: {} } },
+  guidedNotesBySection: { classwork: 'automatic', practice: 'off' }, releaseAt: null, prerequisiteAssignmentId: null, completionRule: null,
+  warmup: { enabled: false }, dol: { enabled: false }, folder: null, publicationSettings: { strategy: 'hybrid', includeWarmupInClassroom: false, homeworkDueAt: null },
+  instructionalPurpose: 'lesson', gradingPurpose: null, preflight: { required: true }, createdAt: new Date(0),
+  assignedClassPeriods: classIds.map((_, index) => String(index + 1)), assignedClassIds: classIds, sections: [],
+  courseProfile: { course: 'algebra1', courseLevel: 'standard' }, rigorVariant: 'standard', rigorVariantGroupId: null, assignmentKey: 'k-1',
+  honorsContractVersion: null, honorsContractScope: null,
+  ...extra,
+});
+
+test('K2: the browser\'s publish names its classes and no owner (what the assignment fixture below rests on)', () => {
+  const source = executableSource(fs.readFileSync(path.join(repoRoot, PUBLISH_SOURCE), 'utf8'));
+  const base = source.slice(source.indexOf('const assignmentPayloadBase = {'), source.indexOf('createdAt: new Date(),', source.indexOf('const assignmentPayloadBase = {')));
+  const payload = source.slice(source.indexOf('const payload = {', source.indexOf('planAssignmentVariantWrite')), source.indexOf('};', source.indexOf('const payload = {', source.indexOf('planAssignmentVariantWrite'))));
+  assert.ok(base.length > 0 && payload.length > 0, 'both payloads are found');
+  assert.match(payload, /assignedClassIds: destination\.classIds \|\| \[\]/);
+  for (const part of [base, payload]) assert.doesNotMatch(part, /\b(ownerEmail|teacherEmail|archivedBy|unpublishedBy)\b/, 'a published assignment names no teacher');
+});
+
+test('K2, switch on: a published assignment is decided by its classes (and every teacher it names), stamped from them when it has none; classes in two districts, or no class, refuse', async () => {
+  const { standInRecordAnchorReaderForTest, standInAccountEmailReaderForTest, standInStampFromAnchorForTest } = require('../../functions/lib/districtRequest.js');
+  const anchors = {
+    'classes/c-a1': { [DISTRICT_FIELD]: 'district-a' },
+    'classes/c-a2': { [DISTRICT_FIELD]: 'district-a' },
+    'classes/c-b1': { [DISTRICT_FIELD]: 'district-b' },
+    'teacherDirectory/t-a@example.test': { [DISTRICT_FIELD]: 'district-a' },
+    'teacherDirectory/t-b@example.test': { [DISTRICT_FIELD]: 'district-b' },
+  };
+  const asked = [];
+  const stamped = [];
+  const restoreReader = standInRecordAnchorReaderForTest(async (where) => { asked.push(where); return anchors[where] ?? null; });
+  const restoreEmails = standInAccountEmailReaderForTest(async (uid) => ({ 'u-a': 'T-A@example.test', 'u-b': 't-b@example.test' })[uid] ?? null);
+  const restoreStamp = standInStampFromAnchorForTest(async (where, district) => { stamped.push([where, district]); return true; });
+  const restore = standInDistrictTenancyForTest({ requestDistrictFromAccount: true, stampNewWrites: true });
+  const event = (data) => ({ document: 'assignments/p1', data: { before: snapshot(null), after: snapshot(data) } });
+  const STAMPING = 'absorbSharedStudentControls';
+  const OTHERS = ['queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'shadowAssignmentKeys'];
+  const runs = (name) => withRecordDistrict(name, async () => currentDistrictRequest().district);
+  try {
+    for (const name of [STAMPING, ...OTHERS]) {
+      // Stamped and agreeing: runs as its district; nothing is stamped.
+      // eslint-disable-next-line no-await-in-loop
+      assert.equal(await runs(name)(event(publishedAssignment(['c-a1', 'c-a2'], { [DISTRICT_FIELD]: 'district-a' }))), 'district-a', `${name}: stamped and agreeing`);
+      // Unstamped: runs as its classes' district.
+      // eslint-disable-next-line no-await-in-loop
+      assert.equal(await runs(name)(event(publishedAssignment(['c-a1']))), 'district-a', `${name}: unstamped, its classes' district`);
+    }
+    // Only the trigger that stamps an assignment stamped it, once, with its classes' district.
+    assert.deepEqual(stamped, [['assignments/p1', 'district-a']]);
+    // A teacher it names must agree (an email, or a uid through its account's email): one who does runs.
+    assert.equal(await runs(STAMPING)(event(publishedAssignment(['c-a1'], { archivedBy: 'u-a', lifecycleHistory: [{ by: 'T-A@example.test' }] }))), 'district-a');
+    // Refused, logged, the handler not run, nothing stamped: classes in two districts; a named teacher of
+    // another district (email or uid); a uid with no account; no class (a library assignment) whoever it names.
+    stamped.length = 0;
+    const refused = [
+      [publishedAssignment(['c-a1', 'c-b1']), 'classes/c-a1, classes/c-b1'],
+      [publishedAssignment(['c-a1'], { unpublishedBy: 't-b@example.test' }), 'classes/c-a1, teacherDirectory/t-b@example.test'],
+      [publishedAssignment(['c-a1'], { recoveryContent: { history: [{ by: 'u-b' }] } }), 'classes/c-a1, account:u-b'],
+      [publishedAssignment(['c-a1'], { archivedBy: 'u-gone' }), 'classes/c-a1, account:u-gone'],
+      [publishedAssignment([]), null],
+      [publishedAssignment([], { ownerEmail: 't-a@example.test' }), null],
+    ];
+    for (const [data, anchor] of refused) {
+      for (const name of [STAMPING, ...OTHERS]) {
+        // eslint-disable-next-line no-await-in-loop
+        const logged = await loggedErrors(async () => assert.equal(await runs(name)(event(data)), undefined, `${name}: ${anchor}`));
+        assert.deepEqual(logged.map(([message, details]) => [message, details.anchor]), [[`${name}: nothing the browser cannot write gives this record's district (${anchor ?? 'no class'}); the trigger did not run.`, anchor]]);
+      }
+    }
+    assert.deepEqual(stamped, [], 'nothing refused was stamped');
+    // An anchor naming no known active district (a console edit, a script): refused, logged, nothing stamped,
+    // whether the record carries that value too or nothing.
+    anchors['classes/c-unknown'] = { [DISTRICT_FIELD]: 'nowhere-district' };
+    anchors['classes/c-capitals'] = { [DISTRICT_FIELD]: 'DISTRICT-A' };
+    for (const [classId, district, data] of [['c-unknown', 'nowhere-district', {}], ['c-unknown', 'nowhere-district', { [DISTRICT_FIELD]: 'nowhere-district' }], ['c-capitals', 'DISTRICT-A', {}]]) {
+      for (const name of [STAMPING, ...OTHERS]) {
+        // eslint-disable-next-line no-await-in-loop
+        const unknown = await loggedErrors(async () => assert.equal(await runs(name)(event(publishedAssignment([classId], data))), undefined, `${name}: ${district}`));
+        const expected = data[DISTRICT_FIELD] !== undefined
+          ? `${name}: the record names "${district}", which is not a known active district; the trigger did not run.`
+          : `${name}: what the browser cannot write (classes/${classId}) names "${district}", which is not a known active district; the trigger did not run.`;
+        assert.deepEqual(unknown.map(([message]) => message), [expected]);
+      }
+    }
+    assert.deepEqual(stamped, [], 'nothing naming an unknown district was stamped');
+    // A stamp other than its classes' is refused too.
+    const logged = await loggedErrors(async () => assert.equal(await runs(STAMPING)(event(publishedAssignment(['c-a1'], { [DISTRICT_FIELD]: 'district-b' }))), undefined));
+    assert.equal(logged.length, 1);
+  } finally {
+    restore();
+    restoreStamp();
+    restoreEmails();
+    restoreReader();
+  }
+  // Off (as shipped): nothing is read, nothing stamped, and it runs as its own value or the current district.
+  asked.length = 0;
+  const restoreOff = standInRecordAnchorReaderForTest(async (where) => { asked.push(where); return null; });
+  const restoreEmailsOff = standInAccountEmailReaderForTest(async (uid) => { asked.push(`account:${uid}`); return null; });
+  try {
+    assert.equal(await withRecordDistrict(STAMPING, async () => currentDistrictRequest().district)(event(publishedAssignment(['c-b1'], { archivedBy: 'u-a' }))), CURRENT);
+    assert.equal(await withRecordDistrict(STAMPING, async () => currentDistrictRequest().district)(event(publishedAssignment([], { [DISTRICT_FIELD]: 'district-b' }))), 'district-b');
+    assert.deepEqual(asked, []);
+  } finally {
+    restoreEmailsOff();
+    restoreOff();
+  }
 });

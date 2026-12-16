@@ -88,6 +88,7 @@ test.before(async () => {
     'classes/readiness-class-2': { name: 'A class with no district yet' },
     [`teacherDirectory/${PEOPLE.teacher.email}`]: { email: PEOPLE.teacher.email, displayName: PEOPLE.teacher.name, active: true, district: CURRENT },
     [`grades/${PEOPLE.student.studentId}`]: { firstName: 'Studently', lastName: 'Person', district: CURRENT },
+    'grades/readiness-student-in-a-class': { classId: 'readiness-class-1', district: CURRENT },
   }, { project: PROJECT });
   await auth.createUser({ uid: PEOPLE.teacher.uid, email: PEOPLE.teacher.email, displayName: PEOPLE.teacher.name });
   await auth.setCustomUserClaims(PEOPLE.teacher.uid, { role: 'teacher' });
@@ -107,7 +108,8 @@ test('1. the current district before it is ready: exit 1, and each line says exa
   assert.deepEqual([lines['other records'].status, lines['other records'].why], ['ready', 'no other district has a record']);
   assert.deepEqual([lines['backfill classes'].status, lines['backfill classes'].why], ['not ready', '1 record without a district (counted now)']);
   assert.equal(lines['settings copy'].status, 'not ready');
-  assert.equal(lines['settings copy'].why, `not copied: ${Object.keys(DISTRICT_SETTINGS_PLACES).join(', ')}`);
+  // This checkout has dualWriteDistrictSettings off, as shipped: the line says the order too (KG16).
+  assert.equal(lines['settings copy'].why, `not copied: ${Object.keys(DISTRICT_SETTINGS_PLACES).join(', ')}; and dualWriteDistrictSettings is off: copy only once the server writes both copies`);
   assert.equal(lines['accounts: staff'].status, 'noted', 'lacking the label is noted without --expect issueDistrictClaim=true');
   assert.match(lines['accounts: staff'].why, /^some lack the label, not judged without --expect issueDistrictClaim=true: 0 carry the district's label; 1 belong to it by their record and do not;/);
   assert.deepEqual([lines['accounts: students'].status], ['ready']);
@@ -116,6 +118,9 @@ test('1. the current district before it is ready: exit 1, and each line says exa
   assert.match(lines['switches (this checkout)'].why, /DISTRICT_TENANCY: .*stampNewWrites off.*refuseInactiveDistrict off[^.]*\. OUTSIDE_ID_SWITCHES: lookup off\. SCHOOL_SWITCHES: records off\. This is the code in this checkout, NOT what is deployed\./);
   assert.deepEqual([lines['rules flag'].status, lines['rules flag'].why], ['noted', 'platformFlags/districtTenancy does not exist (the rules do not enforce districts)']);
   assert.equal(lines['known to the server'].status, 'ready');
+  // 12: of the two student records, the one in no class; noted while requestDistrictFromAccount is not to go on.
+  assert.deepEqual([lines['grades in no class'].status, lines['grades in no class'].why], ['noted', '1 student record is in no class: it will be refused by the grade triggers (syncGradeToClassroom, syncSectionGradeToClassroom) while requestDistrictFromAccount is on, since a grade\'s district is decided by its class']);
+  assert.equal(byTopic(json(['--district', CURRENT, '--project', PROJECT, '--expect', 'requestDistrictFromAccount=true']).report)['grades in no class'].status, 'not ready');
   assert.match(text.stdout, /^NOT READY 3\. backfill classes: 1 record without a district \(counted now\)$/m);
   assert.match(text.stdout, /NOT READY: 2 lines not ready\.\n$/);
   assertNoPerson(text.stdout + text.stderr);
@@ -174,7 +179,7 @@ test('2. the same district made ready: exit 0, every line ready or noted', async
     const NOTE = 'features not stored, read as off: aiAssist. Rewrite the record to store it when convenient.';
     // Line 1 stays one line, the note its information: no line is added for it.
     assert.deepEqual(older.report.lines.filter((entry) => entry.number === 1),
-      [{ number: 1, topic: 'record', status: 'ready', why: 'the record exists, is valid and is active', info: NOTE }]);
+      [{ number: 1, topic: 'record', status: 'ready', why: 'the record exists, is valid and is active', code: 'active', info: NOTE }]);
     assert.equal(older.report.lines.length, report.lines.length);
     assert.ok(run(['--district', CURRENT, '--project', PROJECT]).stdout.includes(`READY     1. record: the record exists, is valid and is active (note: ${NOTE})`));
   } finally {
