@@ -6,6 +6,24 @@
 
 **Where the series stands (2026-12-16, 03:30 UTC):** `main` is `0bc715219`, and nothing is deployed. The spine is `027cf6885` (decisions notes and documents on `a3c0fa87f`). The spine's merge of `main` conflicts in 15 files. The rehearsal lane is doing it as integration F, for the audit. Until it lands, the lanes work on the spine as it is.
 
+**Must be fixed before** (the lead, 2026-12-16, from the connectors lane's outage hunt and the export lane's real-shape sweep, each confirmed by the audit):
+
+| Before | Item | What | Who | Where it stands |
+|---|---|---|---|---|
+| Break step G 26 | A1 | Readiness refuses `requestDistrictFromAccount` while classes, class codes or staff records carry no district (line 14) | switches lane | On the spine lane (`c6f1086b6`) |
+| Break step G 26 | J's cut | J is one function, `stampCreatedAskTeacherQuestion` | export lane | On the spine |
+| Break step G 26 | J1 | `scopeJobWalks` waits for `BROWSER_CARRIES_DISTRICT` and `issueDistrictClaim`: it moves from G 28 to January step 4a | report lane (`jobWalksReadiness` and its comment, in `districtTenancy.mjs`); switches lane (the January order, the break plan) | Documents on the spine lane (`886b57706`); the readiness rule with the report lane |
+| January step 8 | D1 | `purge-students --assume-current-district` no longer takes every unstamped roster row as the named district's | connectors lane | Being written |
+| January step 8 | A2 | A teacher's own staff record is no longer stamped from its own absence | report lane | With the report lane |
+| January step 8 | C1 | A record under a student's row follows the row's classes | switches lane | On the spine lane (`20b19165c`) |
+| January step 8 | D3, D4, D5 | The backfill from anchors: authoring drafts (D3), rows pointing at library or deleted assignments (D4), a student in no class (D5); and the fixtures rebuilt in real writers' shapes | export lane | D3 and D5 on the spine; D4 with the export lane |
+| January step 8 | D6 | `classes` and `teacherDirectory` backfilled (typed) to zero before a second district's record: readiness line 14 READY | switches lane | Line 14 on the spine lane; step 8 of the January order says so |
+| January step 8 | D2 | The record writer refuses an active second district while `stampNewWrites` is on and `requestDistrictFromAccount` off | switches lane | On the spine lane |
+| January step 8 | P1 | `recordWeeklyPathClassWeekGoals` stamps from the class's district | report lane | Being placed |
+| January step 8 | the rules flag | Readiness with `--expect enforced=true`, line 7 READY, before the second district's record | the owner, at step 8 | A step of the January order |
+| Closed by step 6 | C3 | No code for January: the draft rules close it when enforcement goes on | — | — |
+| Parked | D7, D8 | Until before any district purge | — | — |
+
 **Merged:**
 - **#779**: its rules are not deployed, so merging changed nothing in production.
 - **A**, as #780.

@@ -240,6 +240,28 @@ Each was reproduced by the audit on K (`f4414c760`) and on the spine (`a3c0fa87f
   - Either new branch of `judge` is dropped: this fails the probe test.
   - The check of an anchor's district is dropped: this fails the server's test.
 
+## From the real-shape sweep: A1, C1, D2, D6 (the lead, 2026-12-16)
+
+Each item was confirmed by the audit. All are behind switches that are off, or in tools run by hand: nothing changes as shipped.
+- **A1** (due before break step G 26): readiness line 14, "anchors: classes, class codes and staff records". It reads line 3's count of `classes`, `classJoinCodes` and `teacherDirectory`.
+  - READY when none lacks a district. NOT READY once `requestDistrictFromAccount` is on or expected. Otherwise NOTED.
+  - Under that switch, an unstamped class drops out of `listClasses` and refuses its grade triggers. An unstamped class code refuses the join, and an unstamped staff record refuses its teacher.
+  - Nothing stamps them but the typed backfill.
+  - The scripts only, so no ledger hunk.
+  - Held by `tests/platform/districtReadiness.test.mjs`, and by the readiness emulator suite with a class and a staff record in the shapes `saveClass` and `setTeacherAccess` write with stamping off.
+- **C1** (before step 8): `anchorsOf` answers `grades/{id}/**`, a record under a student's row such as an evidence event, with that row's classes.
+  - Before, it answered only two-segment paths, so with the switch on `updateMyMathPathMasteryFromEvidence` ran as the current district for every student. No writer stamps a record under the row.
+  - Off: nothing is read.
+  - The two fixtures that seeded a district on the event are rebuilt without it (the record-district suite and `districtWrappedMathPath.test.mjs`). The record-district suite now reads each case's anchors afresh.
+- **D2** (before step 8): `scripts/lib/districtRecordWriter.mjs` refuses an ACTIVE second district's record while this checkout has `stampNewWrites` on and `requestDistrictFromAccount` off. With those switches, every server write would be stamped as the current district. A record written as "setup" is not refused. Held by `tests/platform/districtCompleteness.test.mjs`.
+- **D6** (before step 8): line 14 judges it. Step 8 of the January order says `classes` and `teacherDirectory` are backfilled to zero, line 14 READY, before a second district's record.
+- **Mutation-checked.** Each of the following fails its tests:
+  - line 14 without `teacherDirectory`;
+  - line 14 ignoring `--expect`;
+  - the C1 branch removed (fails both the unit test and the suite);
+  - D2's refusal removed;
+  - D2 ignoring the record's status.
+
 ## Later
 
 The design's section 2 queries were built behind `QUERIES_ASK_BY_DISTRICT` (above). Still open: confirming `assignmentReadScope.studentListScoped` in production.
