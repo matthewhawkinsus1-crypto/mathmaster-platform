@@ -89,6 +89,9 @@ Everything here is on `main` since 2026-12-12: the items marked "round 31" or "r
 
 Every (a) hunk, said the way the person who sees it would say it, with the owner's decision number. "Today's district" means every switch as shipped. The list ends with three (d) fixes a person could notice, and with the (a) decisions nobody in today's district sees.
 
+**Not yet on `main`: decision 69 (the owner, 2026-12-12, choice (A))**
+- **A teacher:** the TEKS & Mastery screen counts graded work on today's TEKS-tagged lessons. Its Student Matrix and Item Analysis, and their exports, fill where they read "0 question records". Nothing a student sees changes, and nothing that feeds My Path, mastery bands or learning paths changes.
+
 **Everyone (the sign-in page)**
 - The blue panel beside the sign-in form is a slightly deeper blue, and its smaller text is full white instead of faded white, so it is easier to read. Four colour values change (decision 47).
 
