@@ -334,6 +334,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **#804** (rush driver fix): 87 checks passed, 3 skipped, none failed, no re-run; clean. The owner has been asked "Merge 804?". **Slice N:** audit CONFIRMED on the third cut (patch sha256 d16d3553…, tree 2793da8b7 on dc69e97c5), second reader TAKE, gate runner all green (platform 21,197 tests, 0 failed; rules 258 and 389; two-district 28; manifest identical); the owner has been asked whether to open it. Neither is answered.
 - **Option A** (the owner's choice, on the decisions page): the roles lane is building A1; the audit's seven changes to its work list are ruled on (R keeps `rootAdmin() ||`; the messaging script needs an explicit district and refusals; A2 split).
 
+### State, 05:25 UTC on 2026-12-17: #804 merged; #805 (slice N) open
+
+- **`main` is `a35d81551`** (tree a82b717b0; holds #798 to #804). Its own run on that commit had just started.
+- **#805 is open** (`claude/pr-n-browser-carries-district`, head 35eb069a8 = the audited slice N commit a5778a582 plus a merge of `main` a35d81551), the only open pull request of this work. The lead is subscribed to it. Merging is asked by number.
+- The working branch (80e719f37 before this push) does not yet hold `main` a35d81551: #804's five files are tests and one workflow step. A later integration round carries them.
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
