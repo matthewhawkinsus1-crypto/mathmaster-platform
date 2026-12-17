@@ -1,4 +1,4 @@
-From dc087bcdfe911ba05b0b013775d1afb470c0395d Mon Sep 17 00:00:00 2001
+From e6e1dd3b1cdd265f185fea931fbd716d2b31bc23 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 14:25:20 +0000
 Subject: [PATCH] Calculator drivers: wait for the new row to have the focus
@@ -32,8 +32,8 @@ known; this is what the next failure needs to say.
  tests/browser/afterLastMiss.mjs               | 22 ++++++-
  .../browser/assignmentGraphingCalculator.mjs  |  6 ++
  tests/browser/graphingCalculatorDesmos.mjs    | 15 ++++-
- .../calculatorDriversWaitForFocus.test.mjs    | 57 +++++++++++++++++++
- 4 files changed, 96 insertions(+), 4 deletions(-)
+ .../calculatorDriversWaitForFocus.test.mjs    | 61 +++++++++++++++++++
+ 4 files changed, 100 insertions(+), 4 deletions(-)
  create mode 100644 tests/platform/calculatorDriversWaitForFocus.test.mjs
 
 diff --git a/tests/browser/afterLastMiss.mjs b/tests/browser/afterLastMiss.mjs
@@ -161,10 +161,10 @@ index a9baa648..f51a5f6f 100644
    assert.equal(await page.locator('[data-graphing-add]').isDisabled(), true, 'twenty lines at most');
 diff --git a/tests/platform/calculatorDriversWaitForFocus.test.mjs b/tests/platform/calculatorDriversWaitForFocus.test.mjs
 new file mode 100644
-index 00000000..d104183a
+index 00000000..4752efbb
 --- /dev/null
 +++ b/tests/platform/calculatorDriversWaitForFocus.test.mjs
-@@ -0,0 +1,57 @@
+@@ -0,0 +1,61 @@
 +/*
 + * THE CALCULATOR DRIVERS WAIT FOR THE FOCUS BEFORE THEY TYPE INTO A NEW ROW.
 + *
@@ -221,6 +221,10 @@ index 00000000..d104183a
 +      assert.fail(`assignmentGraphingCalculator.mjs: "${line.trim()}" follows the panel opening with no wait for the focus`);
 +    }
 +  });
++});
++
++test('the focus read after Remove line waits a frame first (the list hands the focus on at the next frame)', () => {
++  assert.match(desmos, /await page\.locator\('\[data-graphing-line\]'\)\.count\(\), 2\);\s*\/\/[^\n]*\n\s*await settle\(page\);\s*assert\.equal\(await page\.evaluate\(\(\) => document\.activeElement\?\.getAttribute\('aria-label'\)\), 'Line 2', `\$\{at\}: focus stays in the list`\);/);
 +});
 -- 
 2.43.0
