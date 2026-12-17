@@ -9,6 +9,17 @@ Enforcement design `docs/plans/2026-12-10-district-rules-enforcement-design.md` 
 
 Tests, test helpers, scripts and documents only: `firestore.rules`, `functions/` and `src/` are the spine's.
 
+## Update, 2026-12-17, 04:00 UTC: the owner's page on deploying the two-district rules (the lead's go)
+
+`docs/plans/2026-12-17-two-district-rules-deploy-and-what-is-live.md`: one page, plain words, procedure only, no code. Checked against `main` `dc69e97c5`. It waits for the audit's read before the lead takes it.
+
+- **Its main finding:** step 6's "release the draft rules" cannot be done by the normal route today. `firebase.json` names `firestore.rules` only, and every deploy path refuses a checkout that differs from `main`. So a further pull request is needed, not cut yet: the **promotion slice**, which puts the draft's text into `firestore.rules`. Its contents, what must be true first (decision 74's `modelingLabDefinitions` rule in both files) and one decision for the lead (delete the draft file afterwards, or keep it held identical by a test; this lane recommends deleting) are on the page.
+- **A cost the page states:** the promoted rules read the flag document on every decision about a district's records, flag on or off, so the bill changes at the rules deploy, not at the flag.
+- **Reading what is live:** the console's Rules tab and its history; a search for `function districtEnforced` tells the two-district rules from today's; a copy and `diff` against `git show <commit>:firestore.rules` compares exactly. No tool here reads the live rules, and `--whats-live` does not report them. A small read-only tool for it is proposed, not built.
+- **What one rules deploy from `main` carries today, verified:** #777, #779, #782, #784 and #796 are the five pull requests that changed `firestore.rules` since 8 December (`git log` on the file, each mapped to its pull request). #803 (M) changed the draft only. Whether all five are still undeployed is not recorded in the repository: only the console's history shows the last rules deploy.
+- **Run for this commit:** the 330 platform test files that read documents or directories, 3,671 of 3,671, in this checkout. Documents only; the lane's last gated head is still `0e0e0a84b`.
+- **Not started, and nobody has asked:** the promotion slice itself, and the read-only live-rules tool.
+
 ## Update, 2026-12-17, 03:20 UTC: slice X is WITHDRAWN (the lead's ruling)
 
 Slice N carries the two indexes, with the test that proves the real builders. `slice-patches/X.patch` is deleted; the README keeps a short record of X and, under "The indexes, whichever slice carries them", the findings that still hold (the release tool plans `firestore:indexes` as step 1 of the first release after the merge; both must show Enabled before step 5; undoing needs the console or `--force`). The section below is what was done before the ruling: read it as history, and do not redo or apply X.
