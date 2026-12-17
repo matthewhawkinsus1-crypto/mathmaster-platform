@@ -21,6 +21,36 @@ What does not change: the callable's request and response, its error codes and w
 `node scripts/functions-manifest.mjs --compare origin/main`: every function's deploy definition is identical (268); only
 createStudentAccount's code changes.
 
+**No path through the function legitimately writes onto an existing sign-in key.** The refusal
+`if (aliasSnapshot.exists || caseInsensitiveExisting)` comes before the only write to the key (`batch.create`), and
+nothing else in the function writes it. `tests/platform/createStudentAccountLock.test.mjs` holds this both by the
+function's source and by running it:
+- an existing key with no roster record, a key that points at another student, and a roster record with no key are
+  each refused with nothing written and no invite sent;
+- a call that loses the race, when the key and record are created after its checks, writes none of its three
+  documents and sends no Live Challenge invite (the harness records every invite);
+- the control: a winner writes the three documents in one commit, then invites.
+
+When the fix is undone (set with merge), three of the four tests fail. With the existing-key refusal removed, only
+the source test fails, because the create still refuses at commit: the lock is the backstop.
+
+**Other writers of a new student's `grades/{id}` that do not go through this key** (the lead's residual check; named,
+not fixed):
+- **No other server function creates a new student's roster record.** The only whole roster write in `functions/` is
+  this function's `batch.set(rosterRef, …)`. `linkGoogleAccount` (`classroomFunctions.js`) writes the key with merge
+  and merges `linkedEmail` into `grades/{id}`, but only after reading that the roster record exists (it refuses
+  otherwise), so it cannot race the creation of a new ID. `combineStudentAccounts` writes into an account that
+  already exists. `saveClass` and `migrateClassesFromPeriods` create classes, not students. Every other server write
+  to `grades/{id}` updates or merges into a student who already exists.
+- **The Firestore rules still allow a browser to create `grades/{id}`** (`match /grades/{studentId}`: `allow create`
+  for any `teacher()`, or for `ownsStudent(studentId)`), with no key. No code in `src/` does it today: every browser
+  write found updates an existing record or reads one in a transaction. If one did, and raced this function, this
+  function's `batch.set(rosterRef)` would overwrite that bare record, as it always has. This change neither widens nor
+  narrows that.
+- **The pasted-list screen (slice P)** calls this function once per row, so it goes through the lock.
+- **There is no bulk import or transfer-in path in this repository.** The operator script `student-identity-repair.mjs`
+  adds names to existing records; the district fixtures under `scripts/lib/` are for the emulator.
+
 **A residual, named and not fixed:** the leading-zero rule ("0015" and "15" are one district number) is still a plain
 read (a query over `sisStudentId`). Two different spellings of one number sent at the same instant could both pass.
 Locking that would need a query inside a transaction over `grades`, which would contend with every grade write, or a
