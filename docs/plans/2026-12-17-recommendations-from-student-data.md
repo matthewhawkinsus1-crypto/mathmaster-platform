@@ -65,7 +65,7 @@ Runs once per assignment, on the server, after it closes (a scheduled job finds 
 
 1. **Read** each student's first attempt per question (capture C1 and C2), the misconception codes (C4, C5), TEKS (C3), and whether hints were used (C10).
 2. **Per question:** first-try miss rate; the wrong answers grouped by **mathematical equivalence** (the math engine, so "x=4,y=7" and "(4, 7)" count as one); the share of the class giving the most common one; the misconception code where known.
-3. **Key check:** a question where 80% or more give the same wrong answer, or the teacher's own top students all miss it, is flagged "check the key" and **no reteach is suggested for it**.
+3. **Key check:** a question where 80% or more give the same wrong answer, or **every student who answered all the other questions of this assignment correctly on the first try** misses it (at least 3 such students; worked out afresh for this assignment only, never stored and never a label on a student), is flagged "check the key" and **no reteach is suggested for it**.
 4. **Suggest**, by fixed rules a teacher can read:
    - whole-class: one mistake shared by at least 35% of those who answered, on a question at least 8 students answered;
    - small group: one mistake shared by at least the minimum group size (default 3, section 6), on two or more questions or repeated from an earlier assignment;
@@ -73,6 +73,7 @@ Runs once per assignment, on the server, after it closes (a scheduled job finds 
    The thresholds are settings, shown in *Why this?*, and tuned from the pilot, not guessed forever.
 5. **Pick bank items** by TEKS, then by the misconception their wrong choices carry, then not seen by these students.
 6. **Store** the result as one record per assignment and class (section 8), so the teacher's card opens instantly and nothing is recomputed on each view.
+7. **Late work, extensions and reopenings.** A card describes the work in at the time it was computed, and says so ("27 of 29 students, as of Tuesday"). It is **recomputed** when: a late submission, an extended student's work or a reopened assignment's new work is recorded for that assignment and class (the capture write marks the card stale; `computeAssignmentInsights` picks up stale cards on its next hourly run), or the assignment is reopened (the card is marked "reopened: will update when it closes again"). A suggestion the teacher already acted on is never rewritten: the decision record keeps what the teacher saw then.
 
 **Before the captures exist** (the smallest first slice, section 10), the same steps run on what is stored today: first-try correctness (evidence events), the latest answer, and TEKS where present. That gives "most missed" and a weaker "most common wrong answer". The card says so: "based on latest answers".
 
@@ -137,7 +138,7 @@ These are estimates; the pilot should time three teachers doing both.
 | **Students labelled unfairly** | No persistent label, level or risk score. A small group exists **for one reteach** and dissolves; it is never shown to students, never shown to other students, never written to the gradebook, never sent to a family. The word is "group for this reteach", not a level. |
 | **Language, not math** | When a student's misses cluster on word problems only, the reason says "may be reading load" rather than naming a math mistake. English learner status is **never read** to decide this. |
 | **Accommodations and plans** | Never read into grouping or reasons. A student's supports apply as usual inside whatever they are assigned. |
-| **A small group revealing a student** | **Minimum group size 3** for any group the teacher is shown as a group (a group of 1 or 2 is shown as "individual follow-up", which is the teacher's own students and fine for the teacher). **Minimum 5 for any view above the teacher** (department, campus, district), and counts below 5 are suppressed, not rounded. Free text (students' typed answers) never appears above the teacher's own class. |
+| **A small group revealing a student** | **Minimum group size 3** for any group the teacher is shown as a group (a group of 1 or 2 is shown as "individual follow-up", which is the teacher's own students and fine for the teacher). **Any view above the teacher** (department, campus, district) uses the platform's **existing small-numbers rule**, the one the pilot results report already applies (`functions/shared/pilotReport.mjs`: every printed count rounded to the nearest 5, shares computed from the rounded counts, a figure about fewer than 10 students printed as nothing). No third rule is invented here. Free text (students' typed answers) never appears above the teacher's own class. |
 | **Teachers trusting it too much** | Facts before suggestions; the reason in checkable numbers; "no action needed" when true; the follow-up check that can show a suggestion did not work; and no score of acceptance anywhere. |
 | **Administrators using it to rank teachers** | No view of "suggestions accepted per teacher". The monitor-and-adjust record is the teacher's; it is shared only when the teacher downloads it. Whether a district may see it is the owner's to decide and the district's policy (section 11). |
 | **Students gaming it** | Nothing a student does is rewarded by the suggestions. |
@@ -171,7 +172,11 @@ These are estimates; the pilot should time three teachers doing both.
 8. `getMonitorAdjustRecord`: the teacher's own record.
 9. `explainInsightInWords` (optional, off by default): *Say it differently*.
 
-**Changed** (the captures, from the inventory, each its own yes): `ingestStudentSubmissions`, `finalizeStudentResponseCheckpoints`, `submitPathResponse`, `submitSecureExamResponse` and `finalizeSecureExam`, the Live Challenge match finalization, `submitModelingLab`, and room creation for Rush and Solver Race (standards).
+10. `purgeExpiredAssignmentInsights` (scheduled, daily): deletes `assignmentInsights` past the school year.
+11. `purgeExpiredInsightDecisions` (scheduled, daily): deletes `insightDecisions` past their retention.
+12. `deleteTeacherInsightRecords`: removes a teacher's `insightDecisions` on request or when the teacher's account is deleted. **No teacher-deletion path exists in the platform today** (third audit; I found none either), so this is a new function, and the wider teacher-deletion path is owed by the district work, not by this design.
+
+**Changed** (the captures, from the inventory, each its own yes, with the complete C1 list): `ingestStudentSubmissions`, `finalizeStudentResponseCheckpoints`, the bell-time submission path, Recovery and Section Recovery (`advanceSectionRecovery`, `resolveHeldSectionRecovery`, Recovery Practice), the grade overrides (`overrideStudentResponseGrade`, `overrideStudentAssignmentGrade`), `submitPathResponse`, `submitSecureExamResponse` and `finalizeSecureExam`, the Live Challenge match finalization, `submitModelingLab`, and room creation for Rush and Solver Race (standards). The capture switches' writer `setStudentDataCaptureSwitch` and the yearly `reduceStudentAnswerHistory` (inventory, part 3). **Before any of it: the step-overwrite fault (C13) fixed by the separate MASTERYSTEP lane, with its repair of mastery records**, since the analysis reads first attempts that the fault corrupts. The student-record paths that must cover the new records: `combineStudentAccounts`, `reauthorizeStudentRecords` (class moves) and the per-student deletion (8.2).
 
 **Not changed:** assigning. The teacher assigns a draft with today's assign screens.
 
@@ -180,6 +185,7 @@ These are estimates; the pilot should time three teachers doing both.
 All server-written, top level, stamped with the district at the first write, registered in the tenancy inventory, data map, deletion suite and export (the inventory, part 3, lists each path):
 - `assignmentInsights/{assignment}__{class}`: the computed card (counts, grouped wrong answers with counts, suggested actions, student ids for the teacher's groups). Retention: the school year.
 - `insightDecisions/{id}`: the teacher's decisions and follow-up results (the monitor-and-adjust record). Retention: three school years, or as the district sets, since appraisal evidence may be needed later; deleted with the teacher's account on request.
+**Student ids inside records not keyed by a student.** `assignmentInsights` (the teacher's groups) and `insightDecisions` (who was in a reteach and their follow-up) hold student ids inside documents keyed by assignment, class or decision. So they are not reached by a per-student delete by key. Each needs: **a scrub in the per-student deletion** (`functions/lib/studentSharedRecordScrub.js`, which already scrubs a student from shared records, with a seed in `tests/integration/studentDeletion/studentDeletionSeed.json`), so the student's id is removed and counts are kept; **combining** (`combineStudentAccounts`) rewrites the old id to the kept one; **class moves** (`reauthorizeStudentRecords`) leave the old class's card as it was (it describes that class's work) but stop the new teacher's card from listing the student's old-class answers.
 - `reteachQuestionCache/{district}__{key}`: drafted questions keyed by TEKS, mistake and type. **Holds no student data.** Whether it may be shared across districts is section 9.
 
 ### 8.3 Switches
@@ -187,7 +193,7 @@ All server-written, top level, stamped with the district at the first write, reg
 | Switch | Level | Default |
 | --- | --- | --- |
 | Capture switches C1 to C12 | platform setting | off; each on by the owner's yes |
-| `recommendations` (new district feature) | district | **off**, including the current district |
+| `recommendations` (new district feature) | district | **off**, including the current district; **may be turned on only once stamping is on** (`DISTRICT_TENANCY.stampNewWrites`), since its records must carry their district from the first write |
 | AI drafting inside recommendations | follows the district's AI budget and its `aiLessonImport` switch | off unless both are on |
 | *Say it differently* | district setting | off |
 | Weekly digest | teacher | off |
@@ -196,7 +202,7 @@ A district record that predates `recommendations` reads it as off and stays vali
 
 ### 8.4 Nothing on the first load: every static module touched, honestly
 
-- **The card's entry point** is one line in the teacher's To Review list. That list is part of a teacher's first load: `src/components/teacher/next/ToReview.jsx` and `src/components/teacher/next/NewTeacherHome.jsx` (new view), or `src/TeacherHome.jsx` (current view, listed in `scripts/lib/firstLoadBudget.mjs`). Adding a line there **adds bytes to the first load**. To keep it near zero: the new view's waiting items are asked of the server when the screen opens (`src/components/teacher/next/useWaitingRead.js`, through `src/platform/teacher/nextView/waitingReads.js` and `waitingModel.js`; the list itself is shaped in `toReviewModel.js`). The insight count would arrive as one more waiting source there, drawn as a line of an existing kind, with no new component in the first load. Those three modules are static and would change by a few lines; that is the honest cost. If that is not possible, the line is measured with `npm run budget:exact` and the owner is told the bytes.
+- **The card's entry point** is one line in the teacher's To Review list. **In the new teacher view this costs no first-load bytes:** `ToReview.jsx`, `NewTeacherHome.jsx`, `useWaitingRead.js`, `waitingReads.js`, `waitingModel.js` and `toReviewModel.js` are all behind a dynamic import (`src/app/teacher/nextViewPanels.js:25` loads `newViewScreens.jsx`), and none is among the first load's teacher Home entries (third audit; I checked the import). The first version of this page said otherwise; that was wrong in the cautious direction. The insight count arrives as one more waiting source there. **Only the classic view's `src/TeacherHome.jsx` is on the first load**: the recommendation is to offer the entry in the new view only, so nothing is added to the first load; if the classic view must have it too, that line is measured with `npm run budget:exact` and the owner is told the bytes.
 - **The switch gate** goes in `src/platform/district/districtLaterScreens.js` (later-loaded screens), not `districtProfile.js` (first load), so the gate itself costs nothing at first load.
 - **Everything else** (the card, *Why this?*, Create, test item analysis, the record) is a later-loaded screen added to `src/app/lazyScreens.js`.
 - **Server-side shared code** (`functions/shared/…` for the rules of section 2) is not in any browser bundle unless a browser module imports it; none would.
@@ -211,7 +217,7 @@ A district record that predates `recommendations` reads it as off and stays vali
 
 - **No direct identifiers:** no name, student id, email, account id, class name, teacher name, school name.
 - **No free text from students** in anything shared: typed answers are reduced to their mathematical form (an expression, a number, a choice id) and only when that form is common.
-- **Small-cell suppression:** any count drawn from fewer than **10 students** (a stricter number than inside a district) is suppressed before it leaves a district; and no combination of fields (district, grade, course, week) may narrow a count to fewer than 10.
+- **Small-cell suppression:** any count drawn from fewer than **10 students** is suppressed and every printed count is rounded to the nearest 5 (the platform's existing rule in `functions/shared/pilotReport.mjs`, not a new one) before it leaves a district; and no combination of fields (district, grade, course, week) may narrow a count to fewer than 10.
 - **No linkage back:** no stable per-student key across records that leave a district; aggregates only, or per-question records stripped of any student key.
 - **District identity:** results are combined so that one district's results cannot be read off (at least three districts in any combined figure, or the district is dropped from it).
 - **Is it still student data?** Agreements commonly allow de-identified data to be used to improve the vendor's products, sometimes with conditions (no attempt to re-identify, no sale, no marketing use). **Lawyer:** whether the Texas agreement in use permits this, in what words, and whether a district's addendum may forbid it.
@@ -251,7 +257,7 @@ After district separation is finished and the owner's yes:
 
 1. Approve this design, or which parts.
 2. Each capture C1 to C13, by name (the inventory), and its retention.
-3. The thresholds' starting values and the minimum group sizes (3 for the teacher, 5 above the teacher, 10 across districts recommended).
+3. The thresholds' starting values and the minimum group sizes (3 for the teacher's own groups; above the teacher and across districts, the existing pilot-report rule: round to 5, nothing under 10).
 4. Whether district administrators may see the monitor-and-adjust record, or only the teacher.
 5. The shared-learning option (A to D), with counsel, and the contract wording.
 6. The marketing wording about T-TESS, after checking the rubric's current text.
