@@ -427,6 +427,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Waiting, each to be asked by name:** A2a (after R merges), VERIFY, CSA, the Live Challenge and solver faults, NOCALC, INEQSOLVED, DEADFN, MASTERYSTEP, A4S2, the demo writer.
 - Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
 
+### State, 18:05 UTC on 2026-12-17: #810 and #811 (slice R) open; `main` is `ab041bd72`
+
+- **Open:** #810 (calculator focus fix), head 369df3012; #811 (slice R), head a7e73bb72 = slice commit 9efb578e2 plus a merge of `main` ab041bd72, tree ed86c8bc7. Both opened on the owner's yes to open; **neither merge is given; each is asked by number.**
+- **Timing of R:** merge #811 the day before a planned release, not earlier; rules ride the next release after they merge. A2a opens only after R has merged, by name.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
