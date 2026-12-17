@@ -313,6 +313,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **A ruling of the lead's reversed after the audit:** the rules are never deployed alone or by the raw command; they go out inside a full release through the release tool, in the AGENTS order, after the provenance check, outside class hours. **Not known and needed before that release:** whether the build live today makes any browser write that #782 or #784 now refuse; only the owner can see which commit is live.
 - Slice X withdrawn by the rules lane (N carries the indexes); the rules lane is writing a page on how the draft rules get deployed and how to read which rules are live.
 
+### State, 03:55 UTC on 2026-12-17: #804 (the rush driver fix) open on the owner's yes; the purge is planned, not approved to run
+
+- **#804 is open** (`claude/pr-rush-driver-refused-calls`, ee348774f on `main` dc69e97c5), the only open pull request of this work. Audit TAKE (rows on `claude/lane-rostering-designs`, last 05674ea87); the lead reproduced the tree and ran lint 0, ledger 0 and its test 6 of 6. The lead is subscribed to it. Merging is asked by number.
+- **The owner said the production purge has not started and is not approved to run** (his words are on the decisions page). Every plan treats it as a step awaiting his yes.
+- `main`'s run on 883f57fd6 failed once in `pass3-student-screens-2` ("phone products: 1 formula blank"); the one re-run was used at 03:16 UTC. The run on dc69e97c5 was still going.
+- Rules lane: the deploy-and-what-is-live page CONFIRMED by the audit and the promotion-slice proposal TAKE as a design (head 3f642a8a6 plus two additions asked); to be copied in. Integration H: one more round asked (current `main` and working branch); the audit is reading bd525109e meanwhile. Slice N: being re-cut once on dc69e97c5.
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
