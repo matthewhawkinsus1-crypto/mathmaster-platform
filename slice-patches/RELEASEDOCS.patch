@@ -1,6 +1,6 @@
-From 67bb70a3edfdd8d36fc95518c954c9a44bc68573 Mon Sep 17 00:00:00 2001
+From 1248199fc84bbf45b2711e56d0811398aae8167c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 17 Dec 2026 21:27:40 +0000
+Date: Thu, 17 Dec 2026 22:29:37 +0000
 Subject: [PATCH] Release documents name one route: the release tool
 
 AGENTS.md's normal release and the Deploy guide's Block 2 now run
@@ -10,9 +10,9 @@ AGENTS.md names every script that still deploys rules or indexes raw as
 not a release route. tests/platform/releaseDocsRoute.test.mjs pins all four.
 ---
  AGENTS.md                                | 23 +++---
- docs/DEPLOY_FROM_CLOUD_SHELL.md          | 81 ++++++++++++++++----
- tests/platform/releaseDocsRoute.test.mjs | 94 ++++++++++++++++++++++++
- 3 files changed, 172 insertions(+), 26 deletions(-)
+ docs/DEPLOY_FROM_CLOUD_SHELL.md          | 81 +++++++++++++++++----
+ tests/platform/releaseDocsRoute.test.mjs | 93 ++++++++++++++++++++++++
+ 3 files changed, 171 insertions(+), 26 deletions(-)
  create mode 100644 tests/platform/releaseDocsRoute.test.mjs
 
 diff --git a/AGENTS.md b/AGENTS.md
@@ -57,7 +57,7 @@ index a0be8a89..2fbcaab1 100644
  - Default Hosting upload concurrency is intentionally low for Cloud Shell.
  - If Hosting times out, rerun only `npm run deploy:hosting`; do not rebuild or
 diff --git a/docs/DEPLOY_FROM_CLOUD_SHELL.md b/docs/DEPLOY_FROM_CLOUD_SHELL.md
-index daa9a028..9afa675f 100644
+index daa9a028..8d62090c 100644
 --- a/docs/DEPLOY_FROM_CLOUD_SHELL.md
 +++ b/docs/DEPLOY_FROM_CLOUD_SHELL.md
 @@ -47,18 +47,14 @@ instead of a full deploy — it pushes Hosting plus `authorAssignmentWithAI`,
@@ -148,12 +148,12 @@ index daa9a028..9afa675f 100644
 +Release complete: firestore:indexes, functions, functions:path-admin, firestore:rules, hosting.
 +Functions verified: platformBuildInfo serves <commit>.
 +Browser access verified: ...
-+Live site started cleanly: https://mathmaster-aleks.web.app
++Live site started cleanly.
 +```
 +
-+The tool exits 0 only when every step passed. If the last line says the
-+live-site check was skipped (Playwright is not installed in Cloud Shell), open
-+the site and sign in by hand.
++The tool exits 0 only when every step passed. If the live-site line reads
++`Live-site check skipped: ...` instead (Playwright is not installed in Cloud
++Shell), open the site and sign in by hand.
 +
  The Functions-first order is intentional. Digital SAT / ACT / TSIA2 and ASVAB
  now use release-aware Path sessions, so the new callable/runtime protections
@@ -174,10 +174,10 @@ index daa9a028..9afa675f 100644
  ---
 diff --git a/tests/platform/releaseDocsRoute.test.mjs b/tests/platform/releaseDocsRoute.test.mjs
 new file mode 100644
-index 00000000..07dfc00f
+index 00000000..47bdaeb7
 --- /dev/null
 +++ b/tests/platform/releaseDocsRoute.test.mjs
-@@ -0,0 +1,94 @@
+@@ -0,0 +1,93 @@
 +// The release documents name one release route: scripts/release-firebase.mjs.
 +//
 +// Pins, against the files themselves:
@@ -196,7 +196,6 @@ index 00000000..07dfc00f
 +const agents = read('AGENTS.md');
 +const guide = read('docs/DEPLOY_FROM_CLOUD_SHELL.md');
 +const releaseScript = read('scripts/release-firebase.mjs');
-+const liveSiteScript = read('scripts/check-live-site.mjs');
 +const hostingWrapper = read('scripts/deploy-hosting-resilient.sh');
 +const packageScripts = JSON.parse(read('package.json')).scripts;
 +
@@ -242,7 +241,7 @@ index 00000000..07dfc00f
 +    [/^Release complete: /, /`Release complete: \$\{report\.targets\.join\(', '\)\}\.`/, releaseScript],
 +    [/^Functions verified: platformBuildInfo serves /, /`Functions verified: \$\{outcome\.verification\.function\} serves /, releaseScript],
 +    [/^Browser access verified: /, /`Browser access verified: \$\{outcome\.access\.detail\}\.`/, releaseScript],
-+    [/^Live site started cleanly: /, /`Live site started cleanly: \$\{origin\}`/, liveSiteScript],
++    [/^Live site started cleanly\.$/, /console\.log\('Live site started cleanly\.'\)/, releaseScript],
 +  ];
 +  for (const line of lines) {
 +    const match = printed.find(([quoted]) => quoted.test(line));
