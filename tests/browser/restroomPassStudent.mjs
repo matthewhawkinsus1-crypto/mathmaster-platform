@@ -24,6 +24,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { auditAccessibility } from './accessibilityAudit.mjs';
+import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
 
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -87,7 +88,8 @@ const holds = async (page, device, label, { fullPage = false } = {}) => {
     const wanted = await buttons.evaluateAll((list) => list.map((button) => button.getAttribute('data-restroom-pass-action')));
     check(wanted.every((id) => reached.includes(id)), `${device.name} ${label} (${state}): every button is reached by Tab`, `${reached.join(',')}`);
   }
-  await page.screenshot({ path: path.join(ARTIFACTS, `${state}-${label}-${device.name}.png`), fullPage });
+  // A full-page picture resizes the page, which drops the phone's touch emulation; the helper puts it back.
+  await screenshotKeepingTouch(page, { path: path.join(ARTIFACTS, `${state}-${label}-${device.name}.png`), fullPage });
   return state;
 };
 
