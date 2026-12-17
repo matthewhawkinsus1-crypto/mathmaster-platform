@@ -43,6 +43,14 @@
 
 **One deviation from the plan, reported to the lead:** `PLATFORM_ADMIN_EMAILS` ships **empty**, not holding today's address. Today's account teaches and carries a district, and the platform account may have neither (decision 5). Today's account keeps `admin`/`rootAdmin` until step 5c, and the company address is added at A5.
 
+## 2026-12-17, after the lead's stop
+
+- **A1 re-cut on `main` `a35d81551`,** with the audit's changes: commit `143c2d19a`, tree `606ef1bf4`, `slice-patches/A1.patch`. Gated as listed in the patch README.
+- **R:** the first cut is superseded (it changed an existing person's cells). It is being re-cut on the corrected A1, with a new "districtAdministrator" person in the matrix.
+- **A2a:** on hold. It is committed only on local branches, not pushed.
+- **For step 3, from the audit:** every entry sign-in must carry `districtEntryUntil`. One without it never expires, so step 3's tests must hold that every minted entry has it.
+- **A4 script 2** is on paper in the work list.
+
 ## Not done, on purpose
 
 - No step 1 to 6 code. No new function, no rules draft, no new test.

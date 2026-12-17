@@ -1,6 +1,6 @@
-From 83443d80630587aedff4f6e5d9f32a4ccf3f708e Mon Sep 17 00:00:00 2001
+From 143c2d19a4a7b65a8835fcd9e0a9f345bd73f315 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 17 Dec 2026 04:47:40 +0000
+Date: Thu, 17 Dec 2026 08:26:09 +0000
 Subject: [PATCH] District administrators, step 1 (A1): the platform's list,
  the predicates and the two role labels, behind ROLE_SWITCHES.issueRoleClaims
  (off)
@@ -9,11 +9,14 @@ A new server-only module, functions/shared/platformRoles.mjs: the switch
 (off), PLATFORM_ADMIN_EMAILS (empty), isPlatformAdmin, isDistrictAdmin
 (the sign-in's own district label, never callerDistrictId), staffRolesOf
 and signInRoleClaims. signInClaims applies the role labels only with the
-switch on; resolveSignedInRole gives an address on the list exactly
-{ platformAdmin: true } (no role, no district, no staff record). Off,
+switch on; districtAdmin is given only for a staff record that names its
+own district, with the district label issued from the same record.
+resolveSignedInRole gives an address on the list exactly
+{ platformAdmin: true } (no role, no district, no staff record);
+refuseInactiveSignIn skips those claims only with the switch on. Off,
 every sign-in's labels are the very object given. Nothing in src/ imports
-the module. Plan: docs/plans/2026-12-17-district-admin-build-plan.md,
-step 1.
+the module or districtTenancy.mjs. Plan:
+docs/plans/2026-12-17-district-admin-build-plan.md, step 1.
 ---
  ...2-11-what-changes-with-every-switch-off.md |   1 +
  .../functions/accountsFunctions.js.json       |   3 +
@@ -21,16 +24,16 @@ step 1.
  .../functions/lib/districtRequest.js.json     |   2 +
  .../functions/shared/districtTenancy.mjs.json |   5 +-
  .../functions/shared/platformRoles.mjs.json   |   3 +
- .../notes/roles-district-admins.md            |  17 ++
+ .../notes/roles-district-admins.md            |  21 ++
  functions/accountsFunctions.js                |  16 ++
  functions/functionsCommon.js                  |   9 +
- functions/lib/districtRequest.js              |   7 +
+ functions/lib/districtRequest.js              |   8 +
  functions/shared/districtTenancy.mjs          |  12 +-
- functions/shared/platformRoles.mjs            | 164 +++++++++++++
+ functions/shared/platformRoles.mjs            | 168 +++++++++++++
  tests/platform/districtSignInClaims.test.mjs  |   8 +-
  .../helpers/serverCallableHarness.mjs         |   1 +
- tests/platform/platformRoles.test.mjs         | 223 ++++++++++++++++++
- 15 files changed, 469 insertions(+), 4 deletions(-)
+ tests/platform/platformRoles.test.mjs         | 235 ++++++++++++++++++
+ 15 files changed, 490 insertions(+), 4 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/platformRoles.mjs.json
  create mode 100644 docs/plans/switch-ledger/notes/roles-district-admins.md
  create mode 100644 functions/shared/platformRoles.mjs
@@ -87,19 +90,14 @@ index 4edea29bb..f193c3b0b 100644
  {"key":"d1b577d783bc1b6e","at":"+644,4","box":"b","what":"Finding 4a (the lead's item 3 of 2026-12-13): loadClasses takes a district and then reads that district's classes by a where; with none (every caller but listClasses, and listClasses with the switch off) it reads every class as before"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
-index 81f7798c9..41dbaa132 100644
+index 81f7798c9..6a187a7b5 100644
 --- a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
-@@ -12,12 +12,14 @@
- {"key":"5dbca0112e1c7f51","at":"+479,45","box":"b","what":"record district (the lead's order of 2026-12-12) and K2: withRecordDistrict refuses a record of no known active district, or a grade or an assignment whose anchors are missing, disagree, name no known active district (the audit's second note), or disagree with its own value, and stamps an unstamped one from its anchors; only with requestDistrictFromAccount (and, for the stamp, stampNewWrites) on; off, nothing is read; tests/platform/districtRequest.test.mjs, tests/integration/recordDistrict"},
- {"key":"67da66c9ff58cb00","at":"+130","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): the wrapper's awaitingDistrict, false unless awaited"},
- {"key":"6a868dce0f86af83","at":"+467,10","box":"b","what":"the audit of 2026-12-14: with knownDistrictsFromRecords on, currentDistrictOnly logs the records marked active but left out, and fails the run when a district of the program's own list (programDistrictIds()) has no active, valid record; off as shipped; here: `+let readDistrictRecordProblems = async () => require(\"./districtRecords\").listD`"},
-+{"key":"7ad6e2ee1c14e4d4","at":"+371,2","box":"b","what":"A1 (roles lane): refuseInactiveSignIn does not check a district for a platform administrator's claims, which exist only with ROLE_SWITCHES.issueRoleClaims on (and refuseInactiveDistrict is itself off); platformRoles.test.mjs (\"a platform sign-in is never refused\")"},
- {"key":"8814d00b1b872f72","at":"+478,23","box":"b","what":"the audit of 2026-12-14 (N2): currentDistrictOnly reads the program's own list through a test-only stand-in (standInProgramDistrictIdsForTest), so a two-district list can be proved; with knownDistrictsFromRecords on (off as shipped); here: `-  return [(await loadProfiles()).resolveDistrictProfile().id];`"},
- {"key":"8cf6c59fda315511","at":"+677","box":"b","what":"SI2: recordOfAnotherDistrict exported"},
+@@ -17,7 +17,9 @@
  {"key":"9b4c388045f68929","at":"+506,2","box":"b","what":"LC1/LC2: withEachDistrict's comment, naming the default list; comment only; here: `- * left out, the one current district. Reading the `districts` collection is a`"},
  {"key":"b8362f38999b4fc6","at":"+551,5","box":"c","what":"audit items 8 and 9: a district listed twice runs once; a district the server does not know gets no pass. As shipped every job's list is the one current district, known and listed once: nothing changes; districtRequest.test.mjs"},
  {"key":"c4f465a7b9911875","at":"+560,6","box":"c","what":"audit items 8 and 9: a district listed twice runs once; a district the server does not know gets no pass. As shipped every job's list is the one current district, known and listed once: nothing changes; districtRequest.test.mjs"},
++{"key":"d4426419a6465886","at":"+371,3","box":"b","what":"A1 (roles lane): refuseInactiveSignIn skips a platform administrator's claims only with ROLE_SWITCHES.issueRoleClaims on (and refuseInactiveDistrict is itself off); platformRoles.test.mjs (\"a platform sign-in is never refused\")"},
  {"key":"e8838ea8486fbd48","at":"+304,161","box":"b","what":"record district (the lead's order of 2026-12-12) and K2 (the bot review of #791): the anchors of a grade (its classes, asked of rosterMembership as a list; no class refuses) and of an assignment (the backfill's rule, decision F1, from functions/shared/assignmentAnchors.mjs: its classes and every teacher it names, a uid through its Auth account's email; no class refuses), kept a minute, and the stamp from them; only with requestDistrictFromAccount (and, for the stamp, stampNewWrites) on; tests/platform/districtRequest.test.mjs, tests/integration/recordDistrict"},
 +{"key":"f30a5ffdd7d07190","at":"+47,5","box":"b","what":"A1 (roles lane): the lazy loader of platformRoles.mjs for refuseInactiveSignIn; reached only with refuseInactiveDistrict on"},
  {"key":"f993d02ed0064389","at":"+524,6","box":"d","what":"LC1/LC2: a district list that cannot be read is logged before the run fails (it failed unlogged before); with the switches as shipped the list is the current district, which is always read; districtRequest.test.mjs; here: `-    const districts = await list();`"},
@@ -124,19 +122,19 @@ index 15ab0b78d..46bea2a95 100644
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/platformRoles.mjs.json b/docs/plans/switch-ledger/functions/shared/platformRoles.mjs.json
 new file mode 100644
-index 000000000..3cf68efcf
+index 000000000..9b5de2db6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/platformRoles.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"d8d729af4a50fcac","at":"+1,164 (added)","box":"b","what":"A1 (roles lane): the new server-only module platformRoles.mjs: ROLE_SWITCHES.issueRoleClaims (off), PLATFORM_ADMIN_EMAILS (empty), the pure predicates; imported by nothing in src/; platformRoles.test.mjs"}
++{"key":"71c7327b24f82921","at":"+1,168 (added)","box":"b","what":"A1 (roles lane): the new server-only module platformRoles.mjs: ROLE_SWITCHES.issueRoleClaims (off), PLATFORM_ADMIN_EMAILS (empty), the pure predicates; districtAdmin only for a staff record naming its own district; imported by nothing in src/; platformRoles.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/roles-district-admins.md b/docs/plans/switch-ledger/notes/roles-district-admins.md
 new file mode 100644
-index 000000000..817ddb2c5
+index 000000000..9dedee37a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/roles-district-admins.md
-@@ -0,0 +1,17 @@
+@@ -0,0 +1,21 @@
 +# Roles and district administrators: why each hunk has its box
 +
 +Lane `claude/lane-roles-district-admins`. Plan: `docs/plans/2026-12-17-district-admin-build-plan.md`; work list: `docs/plans/2026-12-17-district-admin-option-a-work-list.md`.
@@ -153,6 +151,10 @@ index 000000000..817ddb2c5
 +
 +  Off, `signInClaims` returns the very object it was given. `resolveSignedInRole` reads nothing new and writes exactly what it wrote: `platformRoles.test.mjs` ("resolveSignedInRole off"), and `districtSignInClaims.test.mjs` ("off, as shipped: every sign-in path writes exactly the claims it wrote before"). `PLATFORM_ADMIN_EMAILS` is empty as shipped, so even with the switch on no account is a platform administrator until the owner's account is added (step 4).
 +- **(c), no behaviour change:** the lazy `platformRoles()` loader in `functionsCommon.js`, its export and its import in `accountsFunctions.js`. It is a dynamic import of a pure module, as `classModel()` is.
++- **The audit's take (row `e2128ea72`), applied in the re-cut on `a35d81551`:**
++  - `districtAdmin` is given only when the staff record names its own district, a non-empty text. A record naming none would otherwise be read as the current district's, a guess.
++  - The skip in `refuseInactiveSignIn` is gated on the switch.
++  - The import test also forbids `src/` from importing `districtTenancy.mjs`.
 +- **The one test assertion changed:** `districtSignInClaims.test.mjs` ("every caller hands assignClaims the account's own record, or clears the account"). It counts 11 claim-writing calls (was 10), with one named exception: `assignClaims(uid, roles.platformAdminClaims(), null)` in `accountsFunctions.js`. Its claims are exactly `{ platformAdmin: true }`, which `signInClaims` hands back with no district. That is the behaviour the assertion protects (no call gives an account the current district without its record), and it holds. Mutation-checked: see the lane's status file.
 diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
 index 69611232a..d85d1a41a 100644
@@ -223,7 +225,7 @@ index 280b432dd..7f3b410e0 100644
    classPoints,
    classroomLib,
 diff --git a/functions/lib/districtRequest.js b/functions/lib/districtRequest.js
-index 62e801976..3fd83c549 100644
+index 62e801976..467944369 100644
 --- a/functions/lib/districtRequest.js
 +++ b/functions/lib/districtRequest.js
 @@ -44,6 +44,11 @@ const { HttpsError } = require("firebase-functions/v2/https");
@@ -238,12 +240,13 @@ index 62e801976..3fd83c549 100644
  let tenancy = null;
  let profiles = null;
  const loadTenancy = async () => {
-@@ -363,6 +368,8 @@ async function refuseInactiveSignIn(claims, record = null) {
+@@ -363,6 +368,9 @@ async function refuseInactiveSignIn(claims, record = null) {
    if (!loaded.districtTenancy().refuseInactiveDistrict) return;
    // Claims being cleared (an empty object) are not a sign-in.
    if (!claims || typeof claims !== "object" || Object.keys(claims).length === 0) return;
-+  // A platform administrator's sign-in is in no district (issueRoleClaims; such claims exist only with it on).
-+  if ((await loadPlatformRoles()).isPlatformAdminClaims(claims)) return;
++  // A platform administrator's sign-in is in no district: skipped only with issueRoleClaims on, as signInClaims does.
++  const roles = await loadPlatformRoles();
++  if (roles.roleSwitches().issueRoleClaims && roles.isPlatformAdminClaims(claims)) return;
    const recorded = record?.[DISTRICT_FIELD];
    const named = typeof recorded === "string" && recorded !== ""
      ? recorded
@@ -282,10 +285,10 @@ index 1bc3ceb57..a53f02468 100644
    if (already !== undefined && already !== districtId) {
 diff --git a/functions/shared/platformRoles.mjs b/functions/shared/platformRoles.mjs
 new file mode 100644
-index 000000000..eb8ec1416
+index 000000000..4bc03a6aa
 --- /dev/null
 +++ b/functions/shared/platformRoles.mjs
-@@ -0,0 +1,164 @@
+@@ -0,0 +1,168 @@
 +// THE PLATFORM'S ADMINISTRATORS AND A DISTRICT'S ADMINISTRATORS: who they
 +// are, as pure functions of a verified sign-in and of an account's own record
 +// (the roles design, docs/plans/2026-12-10-roles-and-staff-access-design.md,
@@ -435,9 +438,12 @@ index 000000000..eb8ec1416
 + * - Cleared claims (an empty object) stay empty.
 + * - A platform administrator's claims are returned as they are.
 + * - Any other claims lose platformAdmin and districtAdmin, and a teacher's
-+ *   gain districtAdmin when their staff record lists it AND the district label
-+ *   is being issued with it. So the label is never carried from an account's
-+ *   old claims, and never without its district.
++ *   gain districtAdmin when their staff record lists it, the record names its
++ *   OWN district (a non-empty text), and the district label is being issued
++ *   with it. So the label is never carried from an account's old claims, never
++ *   without its district, and never for a district guessed for a record that
++ *   names none (with claimRequired off, such a record is read as the current
++ *   district's: the audit's A1 finding).
 + */
 +export const signInRoleClaims = (claims, record = null, { districtLabelIssued = false } = {}) => {
 +  if (!isPlainObject(claims) || Object.keys(claims).length === 0) return claims;
@@ -445,7 +451,8 @@ index 000000000..eb8ec1416
 +  const next = { ...claims };
 +  delete next[PLATFORM_ADMIN_LABEL];
 +  delete next[DISTRICT_ADMIN_LABEL];
-+  if (next.role === 'teacher' && districtLabelIssued === true && staffRolesOf(record).includes('districtAdmin')) {
++  const ownDistrict = isPlainObject(record) && typeof record.district === 'string' && record.district !== '';
++  if (next.role === 'teacher' && districtLabelIssued === true && ownDistrict && staffRolesOf(record).includes('districtAdmin')) {
 +    next[DISTRICT_ADMIN_LABEL] = true;
 +  }
 +  return next;
@@ -486,10 +493,10 @@ index 04784e356..2802a2bed 100644
      serializableDate: (value) => value ?? null,
 diff --git a/tests/platform/platformRoles.test.mjs b/tests/platform/platformRoles.test.mjs
 new file mode 100644
-index 000000000..e7aaa7f1a
+index 000000000..d761af634
 --- /dev/null
 +++ b/tests/platform/platformRoles.test.mjs
-@@ -0,0 +1,223 @@
+@@ -0,0 +1,235 @@
 +// THE PLATFORM'S AND A DISTRICT'S ADMINISTRATORS, STEP 1 OF THE BUILD PLAN
 +// (docs/plans/2026-12-17-district-admin-build-plan.md, step 1; the work list's A1).
 +//
@@ -606,8 +613,12 @@ index 000000000..e7aaa7f1a
 +});
 +
 +test('the role labels, from the record: a teacher\'s districtAdmin only with the district label; old labels never carried', () => {
-+  const admin = { roles: ['districtAdmin'] };
++  const admin = { roles: ['districtAdmin'], [DISTRICT_FIELD]: HERE };
 +  assert.deepEqual(signInRoleClaims({ role: 'teacher' }, admin, { districtLabelIssued: true }), { role: 'teacher', districtAdmin: true });
++  // The audit's A1 finding: a record that names no district of its own is never an administrator of a guessed one.
++  for (const district of [undefined, null, '', 42]) {
++    assert.deepEqual(signInRoleClaims({ role: 'teacher' }, { roles: ['districtAdmin'], [DISTRICT_FIELD]: district }, { districtLabelIssued: true }), { role: 'teacher' }, `district ${JSON.stringify(district)}`);
++  }
 +  assert.deepEqual(signInRoleClaims({ role: 'teacher' }, admin, { districtLabelIssued: false }), { role: 'teacher' }, 'never without its district');
 +  assert.deepEqual(signInRoleClaims({ role: 'teacher', districtAdmin: true, platformAdmin: true }, {}, { districtLabelIssued: true }), { role: 'teacher' }, 'an account\'s old labels are not carried');
 +  assert.deepEqual(signInRoleClaims({ role: 'student', studentId: 'S1' }, admin, { districtLabelIssued: true }), { role: 'student', studentId: 'S1' }, 'never a student');
@@ -638,7 +649,7 @@ index 000000000..e7aaa7f1a
 +      assert.deepEqual(signInClaims(platformAdminClaims(), null), { platformAdmin: true }, 'no district for the platform');
 +    });
 +    await withTenancy({ issueDistrictClaim: false }, () => {
-+      assert.deepEqual(signInClaims({ role: 'teacher' }, { roles: ['districtAdmin'] }), { role: 'teacher' }, 'no district label, no districtAdmin');
++      assert.deepEqual(signInClaims({ role: 'teacher' }, { roles: ['districtAdmin'], [DISTRICT_FIELD]: HERE }), { role: 'teacher' }, 'no district label, no districtAdmin');
 +    });
 +  });
 +});
@@ -683,6 +694,12 @@ index 000000000..e7aaa7f1a
 +    // The role leaves the record: the next start of the app takes the label away.
 +    await resolve(school({}), auth, 'uid-teacher', { email: TEACHER, email_verified: true, ...auth.claims.get('uid-teacher') });
 +    assert.deepEqual(auth.claims.get('uid-teacher'), { role: 'teacher', assignmentRepairer: false, [DISTRICT_FIELD]: HERE });
++    // A staff record that lists the role and names NO district: the sign-in is the current district's (claimRequired off),
++    // but the label is not given for a guessed district.
++    const unstamped = new FakeFirestore({ teacherDirectory: { [TEACHER]: { email: TEACHER, active: true, roles: ['districtAdmin'] } } });
++    const fresh = fakeAdminAuth();
++    await resolve(unstamped, fresh, 'uid-unstamped', { email: TEACHER, email_verified: true });
++    assert.deepEqual(fresh.claims.get('uid-unstamped'), { role: 'teacher', assignmentRepairer: false, [DISTRICT_FIELD]: HERE });
 +    // A teacher whose labels are right is not written again.
 +    auth.claims.delete('uid-teacher');
 +    await resolve(school({}), auth, 'uid-teacher', { email: TEACHER, email_verified: true, role: 'teacher', assignmentRepairer: false, [DISTRICT_FIELD]: HERE });
@@ -695,13 +712,15 @@ index 000000000..e7aaa7f1a
 +  const restoreReader = standInDistrictAnswerReaderForTest(async () => ({ code: 'suspended' }));
 +  try {
 +    await withTenancy({ refuseInactiveDistrict: true }, async () => {
-+      await refuseInactiveSignIn(platformAdminClaims(), null);
++      // Off: such claims never exist, and if they did they would be checked as any sign-in is (the skip is the switch's).
++      await assert.rejects(() => refuseInactiveSignIn(platformAdminClaims(), null), /./, 'off: no skip');
++      await withRoles({ issueRoleClaims: true }, () => refuseInactiveSignIn(platformAdminClaims(), null));
 +      await assert.rejects(() => refuseInactiveSignIn({ role: 'teacher' }, { [DISTRICT_FIELD]: HERE }), /./, 'a teacher of a suspended district is refused as before');
 +    });
 +  } finally { restoreReader(); }
 +});
 +
-+test('nothing in the browser imports the module, so it adds nothing to the first load', () => {
++test('nothing in the browser imports the module or districtTenancy.mjs, so it adds nothing to the first load', () => {
 +  const files = [];
 +  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
 +    const full = path.join(dir, entry.name);
@@ -710,8 +729,8 @@ index 000000000..e7aaa7f1a
 +  });
 +  walk(path.join(repoRoot, 'src'));
 +  assert.ok(files.length > 100);
-+  const importers = files.filter((file) => readFileSync(file, 'utf8').includes('platformRoles'));
-+  assert.deepEqual(importers, []);
++  const importers = files.filter((file) => /platformRoles|districtTenancy\.mjs/.test(readFileSync(file, 'utf8')));
++  assert.deepEqual(importers, [], 'neither the module nor districtTenancy.mjs, which reads it');
 +});
 -- 
 2.43.0

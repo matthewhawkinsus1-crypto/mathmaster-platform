@@ -4,10 +4,33 @@ Each patch is `git format-patch --binary` of one slice against the base named. A
 
 | Slice | Base | Slice head commit | Tree of the slice head | sha256 of the patch | Contains |
 |---|---|---|---|---|---|
-| A1 | `dc69e97c5` | `83443d80630587aedff4f6e5d9f32a4ccf3f708e` | `a586b557b526dbd88bdfba98580372aae50a9c50` | `6d320def6ad2a95bcea88e1d7dad686a863d0f62472a0903d8f616979484de65` | One commit: step 1 of the district-admin plan, behind `ROLE_SWITCHES.issueRoleClaims` (off). Its ledger records and the lane's notes file are in the same commit. |
-| R | `83443d806` (A1's slice head, on `dc69e97c5`) | `6cf9901b64c656127161f8e271a53f2e7306c1f3` | `5889702797e748bd2e8db44158c213a00182baf9` | `be5f9aea80d9f8d38c7c3a1d4f6f3dd2318904928e67fd51f5bb703a55bd0119` | One commit: slice R, the rules learn the district administrator, in both rules files. Apply A1.patch first, then this one. |
+| A1 | `a35d81551` | `143c2d19a4a7b65a8835fcd9e0a9f345bd73f315` | `606ef1bf4fe2f500797ea9f376ae7762dd02a5c2` | `1ecfc90a31d7bf9fe14c4d30e8bd7c3226009fc7ea9ee83859f88183c7d38e60` | One commit: step 1, behind `ROLE_SWITCHES.issueRoleClaims` (off). **Re-cut on `a35d81551` with the audit's changes (row `e2128ea72`).** Replaces the first cut (base `dc69e97c5`, commit `83443d806`). |
+| R | (superseded) | `6cf9901b6` | | | **Superseded: built on the first A1, and its tables changed cells of an existing person. Being re-cut on the corrected A1, with the tables' people restructured. Do not apply.** |
 
-## A1: what was run on the slice alone
+## A1 re-cut on `a35d81551` (the audit's take, row `e2128ea72`): the delta from the first cut
+
+- `functions/shared/platformRoles.mjs` (`signInRoleClaims`): `districtAdmin` is given only when the staff record names its OWN district, a non-empty text. Before, a record naming none got the label with the current district, guessed.
+- `functions/lib/districtRequest.js` (`refuseInactiveSignIn`): the skip of a platform administrator's claims happens only with `issueRoleClaims` on, as in `signInClaims`.
+- `tests/platform/platformRoles.test.mjs`:
+  - a record naming no district (undefined, null, empty, a number) gets no label;
+  - `resolveSignedInRole` with such a record gives the teacher and the district, and no label;
+  - off, the platform claims are not skipped;
+  - the import test also forbids `src/` from importing `districtTenancy.mjs`.
+- The ledger's two changed boxes, and the notes.
+
+**Run on `a35d81551` plus the slice:**
+- lint 0; ledger 0;
+- the manifest identical;
+- `platformRoles` and `districtSignInClaims`, 23 of 23;
+- `test:platform` whole: 21,189 tests, 21,187 passed, 0 failed, 2 skipped;
+- callable boundaries 73 of 73.
+
+**New mutations, each red:**
+- M11: the label given for a record naming no district;
+- M12: the platform skip not gated on the switch;
+- M13: a `src/` file importing `districtTenancy.mjs`.
+
+## A1: what was run on the first cut
 
 On `dc69e97c5` plus the slice, in its own worktree:
 - `npm ci`, at the root and in `functions/`;
