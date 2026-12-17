@@ -1,0 +1,78 @@
+/*
+ * Design mock-ups for the 2026-12-17 learning design pages (docs/plans/2026-12-17-*.md).
+ * Static pictures only: NOT part of the app, loaded by nothing in it.
+ * Colours copied from src/theme/tokens.css (light). Every name is made up.
+ */
+:root {
+  --bg:#fff; --sunken:#f8f9fa; --muted-bg:#f4f7fb; --control:#f1f3f4;
+  --strong:#202124; --text:#3c4043; --muted:#5f6368;
+  --border-soft:#e8eaed; --border:#dadce0; --border-strong:#9aa0a6;
+  --primary:#1a73e8; --primary-text:#174ea6; --primary-soft:#e8f0fe; --primary-border:#aecbfa;
+  --ok-bg:#e6f4ea; --ok:#137333; --ok-border:#81c995;
+  --warn-bg:#fef7e0; --warn:#7a4f00; --warn-border:#f4b400;
+  --err-bg:#fce8e6; --err:#a50e0e; --danger:#d93025;
+  --r-sm:7px; --r:10px; --r-lg:16px;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif; color: var(--text);
+}
+* { box-sizing: border-box; }
+html, body { margin:0; background:var(--bg); }
+body { font-size:15px; line-height:1.45; }
+h1,h2,h3 { color:var(--strong); margin:0 0 6px; }
+h1 { font-size:20px; } h2 { font-size:17px; } h3 { font-size:15px; }
+p { margin:6px 0; }
+.btn { display:inline-block; font:inherit; font-weight:600; font-size:14px; border-radius:var(--r-sm); border:1px solid var(--border); background:#fff; color:var(--strong); padding:7px 14px; white-space:nowrap; }
+.btn.primary { background:var(--primary); border-color:var(--primary); color:#fff; }
+.btn.quiet { border-color:transparent; background:transparent; color:var(--primary-text); }
+.btn.small { padding:4px 10px; font-size:13px; }
+.muted { color:var(--muted); } .small { font-size:13px; }
+.mock-tag { position:fixed; right:8px; bottom:6px; font-size:11px; color:#80868b; background:rgba(255,255,255,.9); padding:1px 6px; border-radius:4px; }
+.top { height:56px; display:flex; align-items:center; gap:12px; padding:0 20px; border-bottom:1px solid var(--border-soft); }
+.top .logo { width:30px; height:30px; border-radius:8px; background:var(--primary); color:#fff; font-weight:800; display:grid; place-items:center; }
+.top .grow { flex:1; } .top .cls { font-weight:700; color:var(--strong); }
+.page { max-width:980px; margin:0 auto; padding:18px 20px 40px; }
+.card { border:1px solid var(--border); border-radius:var(--r-lg); padding:16px; background:#fff; margin-bottom:14px; }
+.card.soft { background:var(--muted-bg); border-color:var(--border-soft); }
+.kicker { font-size:12px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+.row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.grow { flex:1; }
+.pill { display:inline-block; border-radius:999px; padding:2px 10px; font-size:12px; font-weight:700; border:1px solid var(--border); background:#fff; }
+.pill.ok { background:var(--ok-bg); color:var(--ok); border-color:var(--ok-border); }
+.pill.warn { background:var(--warn-bg); color:var(--warn); border-color:var(--warn-border); }
+.pill.info { background:var(--primary-soft); color:var(--primary-text); border-color:var(--primary-border); }
+.pill.err { background:var(--err-bg); color:var(--err); border-color:#f1a5a0; }
+.msg { border-radius:var(--r); padding:10px 12px; margin:10px 0; font-size:14px; }
+.msg.ok { background:var(--ok-bg); color:var(--ok); }
+.msg.warn { background:var(--warn-bg); color:var(--warn); }
+.msg.info { background:var(--primary-soft); color:var(--primary-text); }
+.msg.err { background:var(--err-bg); color:var(--err); }
+/* Equation board */
+.board { font-family: 'Cambria Math', 'STIX Two Math', Georgia, serif; font-size:30px; color:var(--strong); display:flex; align-items:center; justify-content:center; gap:14px; padding:22px 10px; background:var(--sunken); border-radius:var(--r); flex-wrap:wrap; }
+.board .var { border:2px dashed var(--primary); border-radius:8px; padding:0 8px; background:var(--primary-soft); }
+.board .var.sel { border-style:solid; box-shadow:0 0 0 4px rgba(26,115,232,.18); }
+.board .typed { border:2px solid var(--primary); border-radius:8px; padding:0 8px; background:#fff; min-width:120px; display:inline-flex; align-items:center; }
+.board .typed .caret { width:2px; height:30px; background:var(--primary); margin-left:2px; }
+.board .done { background:var(--ok-bg); border-radius:8px; padding:0 6px; }
+.steps { font-family: 'Cambria Math', Georgia, serif; font-size:18px; }
+.steps li { margin:4px 0; }
+.steps .lbl { font-family:system-ui, sans-serif; font-size:12px; color:var(--muted); margin-left:8px; }
+.tools { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+.token { display:inline-flex; gap:8px; align-items:center; border:1px solid var(--primary-border); background:#fff; border-radius:999px; padding:4px 12px; font-family:'Cambria Math', Georgia, serif; font-size:18px; }
+.keypad { display:grid; grid-template-columns:repeat(8, 1fr); gap:6px; margin-top:10px; }
+.keypad span { border:1px solid var(--border); border-radius:6px; text-align:center; padding:8px 0; font-weight:600; background:var(--control); }
+table.t { border-collapse:collapse; width:100%; font-size:14px; }
+table.t th, table.t td { border-bottom:1px solid var(--border-soft); padding:8px 6px; text-align:left; vertical-align:top; }
+table.t th { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
+.toggle { width:34px; height:20px; border-radius:10px; background:var(--border-strong); position:relative; display:inline-block; vertical-align:middle; }
+.toggle::after { content:''; position:absolute; left:3px; top:3px; width:14px; height:14px; border-radius:50%; background:#fff; }
+.toggle.on { background:var(--primary); } .toggle.on::after { left:17px; }
+.cols { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.bar { height:10px; border-radius:5px; background:var(--control); overflow:hidden; }
+.bar > i { display:block; height:100%; background:var(--primary); }
+@media (max-width: 640px) {
+  .cols { grid-template-columns:1fr; }
+  .board { font-size:22px; gap:8px; padding:16px 6px; }
+  .board .typed { min-width:80px; }
+  .page { padding:12px 12px 40px; }
+  .hide-phone { display:none; }
+  .keypad { grid-template-columns:repeat(6, 1fr); }
+}
