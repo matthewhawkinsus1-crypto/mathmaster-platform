@@ -21,7 +21,7 @@ On T-TESS: from what this lane knows, the rubric's Instruction domain expects st
 
 - **Recommended: Model A, "one skill, three weeks".** The student picks one standard they are close to, from a short list built from their own mastery data. MathMaster tracks it from their ordinary work. A three-tap Friday look-back asks what helped and whether to keep, raise or switch. The teacher's only task is to look; a printable page serves the appraisal.
 - **Two alternatives** are laid out with their weaknesses: Model B (habit goals) and Model C (a test target with a plan).
-- **Two new kinds of record,** both top-level, both stamped with their district at their first write, both written only by the server.
+- **Two new kinds of record** (a third, `studentGoalSuggestions`, only if D17 is yes), all top-level, both stamped with their district at their first write, both written only by the server.
 - **Five new server functions** (section 7), a sixth for district counts if you want that view, and a seventh if a teacher may end or edit a goal (D11).
 - **Off switch:** a district feature, `studentGoals`, off for every district; and a build constant.
 - **Your decisions:** section 9. The smallest first slice is in section 10.
@@ -178,7 +178,7 @@ The audit confirmed this holds as a plan; it is kept, with the one condition mad
 5. `listClassGoals`: for the class's teacher, the class's goals, look-backs and the "stalled" flags; also feeds the printable appraisal page (rendered in the browser from this answer, no separate function). **The printable page leaves out the student's own words by default** (D15); it shows the standard, start, now and the plan's menu choice.
 6. *(Only if you want the administrator view now, decision D5)* `getGoalDistrictCounts`: counts with no names, by campus and course, with the small-numbers rule; settles every ended goal it counts (section 4).
 7. *(Only if D11 lets a teacher end or edit a goal)* `updateClassGoal`: the class's teacher ends a goal, or clears the student's own words; written with an audit field (who, when).
-8. *(Only if D17 says yes)* `suggestClassGoal`: the class's teacher suggests one standard to one student with one tap; the student sees it first in their list and still chooses. Stored on the student's next `suggestMyGoals` answer only, not as a goal.
+8. *(Only if D17 says yes)* `suggestClassGoal`: the class's teacher suggests one standard to one student with one tap; the student sees it first in their list and still chooses. **Kept until the student's next `suggestMyGoals` call** in a third small record, `studentGoalSuggestions/{classId}__{studentId}` (one per student per class: the standard, who suggested it, when), stamped with its district at its first write by `districtStampFor`, listed `'district'` in the tenancy inventory, in `STUDENT_QUERY_COLLECTIONS` and `PREPRODUCTION_RESET_COLLECTIONS`, refused to every browser by the rules, and deleted when the student sets a goal or after 21 days, whichever is first (checked at read, like a goal's end).
 
 Changed, not new:
 - `permanentlyDeleteStudent`: through the lists in `functions/lib/admin.js` (section 4).
@@ -218,13 +218,13 @@ While off: no card, no panel, every function refuses, nothing is written.
 - **D6. Families.** Tell families when a goal is met (through the family message feature, when that is on)? *Recommended: later, opt-in by the teacher.*
 - **D7. The T-TESS wording** on the appraisal page: the owner checks the dimension names against the current rubric.
 - **D8. Paid or core?** A district switch either way.
-- **D9. A class move:** the active goal follows the student to the new class and teacher, or ends as `switched`? *Recommended: it follows.*
+- **D9. A class move:** the active goal follows the student to the new class and teacher, or ends as `switched`? *Recommended: it follows, and the new teacher sees a "moved from another class" note.*
 - **D10. Merging two accounts:** goals stay with the retired account (as mastery and CCMR plans do), or move? *Recommended: stay; the kept account sets a new goal at the next cycle.*
 - **D11. May a teacher end or edit a goal,** and is the student's own plan text (140 characters) checked? *Recommended: the teacher may end a goal and clear the text, with an audit field; the text passes the platform's existing typed-entry guard and is shown only to the student and their teacher.*
-- **D12. How long an ended goal is kept.** *Recommended: as long as the student's other records for now (no yearly deletion exists); a yearly clean-up, `tidyStudentGoals`, only if you want one.*
-- **D14. Retention of a minor's goals, own words and look-backs.** Today "with the student's other records" means until the student is deleted. *Recommended: the student's own words cleared when the goal ends (by the first read after `endsAt`); the rest as D12.*
+- **D12. How long an ended goal is kept** (one decision with retention of a minor's words and look-backs, which the first revision listed again as D14). *Recommended: as long as the student's other records for now, since no yearly deletion exists; the student's own words cleared when the goal ends (by the first read after `endsAt`); a yearly clean-up, a new scheduled function `tidyStudentGoals`, only if you want one.*
+- **D14.** *(Merged into D12.)*
 - **D15. The student's own words on the printable appraisal page.** *Recommended: left out by default; the page shows the standard, start, now and the plan's menu id only.*
-- **D16. A class move** (as D9): the goal follows the student. *Recommended: yes, and the new teacher sees a "moved from another class" note.*
+- **D16.** *(Merged into D9.)*
 - **D17. A one-tap teacher suggestion** of a goal to a student. *Recommended: yes, later; it keeps the teacher's effort near zero while letting them steer.*
 - **D13. What the end verdict is measured against:** the mastery history's week at `endsAt` (this design), or the moment it is read? *Recommended: the history, so a late reader gets the same verdict.*
 
