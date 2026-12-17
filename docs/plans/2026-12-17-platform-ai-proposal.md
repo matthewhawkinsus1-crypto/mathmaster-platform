@@ -13,7 +13,7 @@ In this page, **"the AI provider"** is the outside company whose service writes 
 ## The short version
 
 1. **Create from my lesson (A).** A teacher uploads a PDF or PowerPoint they already teach from. The platform reads it on its own server, the model drafts the assignment **in the platform's own question types**, and **the platform's own code checks every question**: it must fit the question schema, and its answer key must pass the math engine. Anything the code cannot check is shown as **"needs your look"**, never passed silently. The teacher reviews it beside the slide it came from and can ask for changes in plain words; each change is shown as a proposal to keep or undo. The AI never publishes, assigns or grades. This becomes the first, recommended choice on the Create screen. The plan form, the paste route, Preflight, the question editor and the whole V5 format stay.
-2. **Help (B).** A Help button on teacher screens. Answers come only from MathMaster's own help pages. Those pages are written from the real screens and **checked against the platform at every release**, so an answer cannot describe a button that no longer exists. If the pages do not cover the question, Help says so and offers to pass it on.
+2. **Help (B).** A Help button on teacher screens. Answers come only from MathMaster's own help pages. Those pages are written from the real screens and **checked against the platform at every release**, so an answer cannot describe a button that no longer exists. If the pages do not cover the question, Help says so and offers to pass it on. Students get Help by buttons only at first, so no student-typed text goes to the model.
 3. **The student helper (C), the part the owner is most concerned about.** I recommend **not starting with a chat box.** Start with **version 1**: buttons only ("Where do I start?", "What does this word mean?", "Check my step", "Next hint"), showing **hints the teacher approved for that question**, with "Check my step" answered by the math engine, not the AI. Version 1 sends **no student text to any outside provider**, so it needs no new agreement with a district. Typed questions (version 2) and a guided conversation (version 3) come later, each with its own switch, and only in a district that has signed a written agreement. In every version: **off during secure tests, retests, corrections and Live Challenge** (not even loaded), never sees the answer key, never sees a name, grade or accommodation, and every conversation is readable by the teacher. Section C lists honestly what can still go wrong.
 4. **Suggestions (D).** Questions and suggestions from A, B and C are kept inside the district without names, grouped and counted within and across districts. A weekly "project manager" step writes what is asked, how it could work, whether it would help, and **for a popular idea it judges poor, why so many people ask**. It recommends. The owner decides. It starts no work.
 5. **Usage and money (E).** One platform account with the AI provider, and MathMaster's own ledger meters **every request by district**. Each district has a monthly budget; past it, features slow down to cheaper forms rather than stop or overspend. Teacher and student limits, caching, and a cheaper model for simple jobs. Rough cost: **about $3.50 per teacher per month**, and **under $0.10 per student per month for version 1 of the helper** (about $0.20 for version 2). Assumptions are in section E.
@@ -39,10 +39,18 @@ This matters because the platform **already has AI authoring**, and the proposal
 | In-app help for teachers | none | No help centre, tour or help button exists. Teacher guidance is markdown in the repository and words written into screens. |
 | PDF or PowerPoint reading | none | The platform only *makes* PDFs. |
 
-**Three things found while reading that the build must fix first:**
-1. **The server forwards whatever request text the browser sends** (up to 240,000 characters) to the provider. The browser builds the request. So any signed-in teacher in a district with `aiAssist` on can send any text, of any kind, at MathMaster's cost, 50 times a day. The new design builds every request **on the server** from structured choices (file, course, kind of assignment, a short note).
-2. **The audit log stores the teacher's email.** The new ledger stores the account id and the district; a name is looked up only when a district administrator opens their own district's report.
-3. **There are two copies of the question-type catalogue that differ** (`src/platform/contract/questionTypeCatalog.js` and `functions/shared/questionTypeCatalog.mjs`). The server will validate drafts, so there must be one source of truth before the import is built.
+**Two things found while reading that should be fixed on today's code** (confirmed by the third audit, which found the first wider than first written; section 0.1 gives the smallest fix for each):
+1. **The server forwards whatever request text the browser sends.** Both callables (`authorAssignmentWithAI` and `repairAssignmentQuestionWithAI`) send `request.data.prompt` to the provider, up to 240,000 characters (`functions/lib/assignmentAi.js:8`), asking for up to 30,000 output tokens (:9), with an output schema that is not strict (`strict: false`, :149) and open objects. The browser builds the request. So any signed-in teacher in a district with `aiAssist` on can send any text, of any kind, at MathMaster's cost. The 50 a day is **one counter**, `assignmentAiUsage/{teacher}`, shared with the Honors callable (`functions/entry.js:187-194`), so it is 50 across all three, not 50 each.
+2. **The AI audit record stores the teacher's email** (`functions/authoringFunctions.js:284`, `:308`; `functions/entry.js:256`, `:317`). The new ledger stores the account id and the district; a name is looked up only when a district administrator opens their own district's report.
+
+*Withdrawn:* the first version of this page said the two copies of the question-type catalogue differ. **That was wrong**: they are identical apart from their import lines, and `tests/platform/questionTypeCatalogParity.test.mjs` holds them equal (third audit).
+
+### 0.1 Fixes owed on today's code (each a small slice for the owner, before and apart from anything in this proposal)
+
+| Finding | Smallest fix | What it changes |
+| --- | --- | --- |
+| 1. Request text from the browser, large and unbounded in kind | **Step 1 (smallest):** bound it on the server: a much lower character cap per callable (the size of a real request today, measured from the audit's `promptCharacters`, with margin), a lower output cap, the request must begin with the platform's own fixed heading (as the Honors callable already requires, `functions/entry.js`), and **one counter per callable** instead of one shared. **Step 2 (proper):** the server builds the request from structured fields (assignment id, question id, the Preflight findings, the teacher's short note capped at about 500 characters); the browser sends no request text. Make the output schema strict where the provider allows it. | `authorAssignmentWithAI`, `repairAssignmentQuestionWithAI`, the Honors callable; `functions/lib/assignmentAi.js`; the browser's request builders for step 2 |
+| 2. Teacher's email in `assignmentAiAudit` | Stop writing `teacherEmail` (the account id `teacherUid` is already there); a district administrator's view looks the name up when it reads. Existing records keep theirs until the retention decision (F7) removes or blanks them. | the four write sites named above |
 
 ---
 
@@ -130,7 +138,6 @@ The owner used the word "trained". To be straight about it: **we would not train
 | **Revamped** | Preflight | Gains the "from your file" column and the conversation panel, for drafts that came from a file. |
 | **Revamped** | `assignmentAiUsage`, `assignmentAiAudit` | Replaced by one ledger metered by district, money as well as counts, no email (finding 2). Old records kept until the retention period ends, then removed. |
 | **Retired** | The second provider's Honors-depth callable (`functions/entry.js`; its name is in the owner's section at the end) | Decision 46: one provider. Honors depth becomes a request type of the one pipeline. |
-| **Retired** | The duplicate question-type catalogue | One source of truth (finding 3). |
 
 ### A6. What can go wrong with import, honestly
 
@@ -159,7 +166,7 @@ The owner used the word "trained". To be straight about it: **we would not train
 
 **Cost control.** A small, cheap model; the same question on the same help version is answered from a cache with no AI call; answers are short.
 
-**Students.** Students get the same kind of Help for "how do I use this" questions (where are my grades, how do I submit), from student help pages. This is separate from the math helper in C and sends no student work.
+**Students.** Students get Help for "how do I use this" questions (where are my grades, how do I submit), from student help pages, separate from the math helper in C. **At first, student Help is buttons only**: the student picks from a short list of topics for the screen they are on, and the help page is shown as written. **No student-typed text goes to the model**, so it needs no signed agreement. Letting students *type* a Help question sends student text to the provider, exactly like the helper's version 2: it is the owner's decision (F7) and, if yes, it needs the same district agreement and the same `recordStudentAiAgreement` check.
 
 ---
 
@@ -229,7 +236,7 @@ These apply to versions 2 and 3. Version 1 needs only layers 1 to 3 and 8.
 
 ![Weekly report for the owner: themes with counts, districts, how it could work, and a recommendation including one popular idea judged poor, with why so many ask](../design/platform-ai-2026-12/pictures/07-suggestions.png)
 
-1. **What is collected.** Questions asked in Help, *Not what I see* and *Suggest a feature* presses, the teacher's requests in the import conversation that the platform could not do ("can it make a matching question?"), and suggestions from students (a *Suggest* button on student Help only, not in the math helper).
+1. **What is collected.** Questions asked in Help, *Not what I see* and *Suggest a feature* presses, the teacher's requests in the import conversation that the platform could not do ("can it make a matching question?"), and suggestions from students (a *Suggest* button on student Help only, not in the math helper). **Student suggestions are kept out of the model:** a student picks a category ("something is hard to find", "I wish I could…", "something is broken") and may type a line that stays inside the district for the teacher and district administrator to read; only the **category counts** reach the grouping and the weekly report. Sending student-typed suggestions to the model is the owner's decision (F7) and needs a district's signed agreement.
 2. **Kept inside the district, without names.** Each item is stored with its **district**, the role (teacher or student), the screen and the time. **No name and no account id.** Text is passed through the same name-removal as A before it is stored. Raw text stays inside the district, kept 180 days.
 3. **Grouped and counted.** Weekly, similar items are grouped into themes. Counts within each district, and across districts (how many districts ask). **Across districts, only counts and theme titles leave a district** (as in the report-a-bad-question design). Example words go into the owner's report only from districts whose administrator has chosen to share them.
 4. **The "project manager" step.** For each theme, the larger model writes: what is being asked, how it might work in MathMaster (with the screens it would touch), whether it would improve the platform and for whom, a rough size, and **for an idea it judges poor but that many ask for, why so many ask** (what need lies under it, and a better way to meet it). It is given the help pages and this repository's plan list so it can say "this already exists" when it does.
@@ -257,7 +264,7 @@ These apply to versions 2 and 3. Version 1 needs only layers 1 to 3 and 8.
 
 ### E2. How metering works
 
-- **Every request goes through one server helper** that: reads the caller's district (never from the browser), checks the district's switch for that part, checks the district's budget and the person's limit, sends the request, and writes **one ledger line** with district, part (import, help, helper, report), model tier, tokens in and out, cached tokens, cost, outcome, and the account id (teachers) or nothing (students: counted per class, never per student in the cost view).
+- **Every request goes through one server helper** that **reserves, then settles**: it reads the caller's district (never from the browser), checks the district's switch for that part, then **in one transaction reserves** the request's maximum possible cost (its input size plus its output cap, at the model's price) against the district's monthly budget and the person's limit, refusing if the reservation does not fit; only then sends the request; and afterwards **settles** the reservation to the real cost from the provider's usage figures (refunding the difference, or the whole of it for a failure that never reached the model). Check-then-send would let many requests that each fit pass at once and overspend together; reserving first cannot. It writes **one ledger line** with district, part (import, help, helper, report), model tier, tokens in and out, cached tokens, cost, outcome, and the account id (teachers) or nothing (students: counted per class, never per student in the cost view).
 - **Budgets and throttles, per district**, set by the root administrator, visible to the district administrator:
   - at 80% of the monthly budget, the district administrator is emailed;
   - at 100%: drafting slows to 5 a day per teacher, the helper drops to version 1 (no AI), Help keeps working on the cheap model; **nothing is spent past the budget** without the root administrator raising it.
@@ -265,6 +272,8 @@ These apply to versions 2 and 3. Version 1 needs only layers 1 to 3 and 8.
 - **Per teacher:** 20 drafts a week, 60 conversation edits a day. **Per student:** 30 helper messages a day, 10 per question.
 - **No waste:** the fixed instructions and examples are sent with the provider's prompt caching (charged at a fraction); a file that was already read (same file fingerprint) is not read again; Help answers for the same question and help version come from a cache; the **cheap model** does Help, classification and the student checks, and the **larger model** only drafts assignments and writes the weekly report; overnight work (the weekly report, drafting hints for bank questions) uses the provider's discounted batch service if it has one; every request has a maximum reply length; an abandoned draft is not finished.
 - **What the district administrator sees:** spend against budget this month, by part, by school and by teacher; requests and refusals; the switches and limits. **Never per student**, and never the text of a conversation from this page (conversations are read from the class view, C2 layer 8).
+
+- **Ledger retention:** recommended two years for the money lines (district, part, tokens, cost, outcome, account id for teachers), which hold no request text; the owner decides (F7).
 
 ### E3. Rough cost per month (assumptions stated)
 
@@ -281,6 +290,17 @@ These apply to versions 2 and 3. Version 1 needs only layers 1 to 3 and 8.
 
 **For a district of 100 teachers and 3,000 students:** about $330 a month for teachers; students $0 with version 1, about $300 with version 2, about $600 with version 3. These are estimates for planning, to be checked against the first month of the demo district's ledger.
 
+**The full-version case** (the third audit asked for it; the planning figure above is typical use, this is the ceiling the budget must be set against):
+
+| Part | Full-version assumption | Per month |
+| --- | --- | --- |
+| Import with slide pictures | 40-slide decks, 15 picture slides at about 1,500 tokens each (about 22,000 more tokens read), two repair rounds, 6 edits: about $0.80 a draft; at the cap of 20 drafts a week | **about $65 per teacher at the cap** (about $6.50 at 8 drafts) |
+| Student helper v2 at its daily cap | 30 messages a day on 20 school days; **three calls a message** (the message check, the reply, the reply check), about $0.003 together | **about $1.80 per student at the cap** |
+| Student helper v3 at its daily cap | same, longer context, about $0.006 a message | **about $3.60 per student at the cap** |
+| Evaluation runs | import set of 100 files on the larger model, about $40 a run; helper set of 300 messages, about $1 a run; run on every change of instructions or model, say 4 a month | **about $165 a month for the platform**, not per district |
+
+So a district of 3,000 students all at version 3's daily cap would be about $10,800 a month: the reason the per-student daily cap, the district budget and reserve-then-settle exist. Real use is a small fraction of the cap; the budget, not the cap, is what limits spend.
+
 ---
 
 ## F. How it is built, and what the owner decides
@@ -289,14 +309,18 @@ These apply to versions 2 and 3. Version 1 needs only layers 1 to 3 and 8.
 
 Every new collection is written only by the server, through the same district stamp every backend writer uses (`stamp(place, record)` in `functions/shared/districtTenancy.mjs`), and goes into the tenancy inventory with its scope **before** its first writer exists, so the inventory's fail-closed tests refuse an unclassified collection. The rules give browsers no write access to any of them. Reads: a teacher reads their own imports; a teacher reads their class's helper conversations; a district administrator reads their district's usage and themes; the root administrator reads the cross-district report. Each gets emulator cases in `tests/rules/`. Because the build waits for district separation to finish, stamping is on by then; the design does not depend on a backfill (every record is new).
 
-New collections: `aiLessonImports` (the file's metadata, status and the draft; the file itself in storage under the district's path, deleted after 30 days), `aiUsageLedger` (one line per request), `aiUsageBudgets` (per district, root administrator only), `helperConversations` (90 days), `helpPages` (or a file shipped with the release), `aiSuggestions` (180 days, no names), `aiSuggestionThemes` (counts), `aiSuggestionReports` (the owner's weekly page).
+New collections: `aiLessonImports` (the file's metadata, status and the draft; the file itself in storage under the district's path, deleted after 30 days), `aiUsageLedger` (one line per request), `aiUsageBudgets` (per district, root administrator only), `helperConversations` (90 days), `studentHelperUsage/{student}` (the per-student daily counter), `helperFlags` (distress and abuse flags, for the teacher), `helpPages` (or a file shipped with the release), `aiSuggestions` (180 days, no names), `aiSuggestionThemes` (counts), `aiSuggestionReports` (the owner's weekly page), and a platform settings document for the kill switch.
+
+**Every path that handles a student's records must cover the new student collections** (`helperConversations`, `studentHelperUsage`, `helperFlags`): per-student deletion (`STUDENT_QUERY_COLLECTIONS` or `STUDENT_DIRECT_COLLECTIONS` in `functions/lib/admin.js`, and a seed in `tests/integration/studentDeletion/studentDeletionSeed.json`); combining two accounts (`combineStudentAccounts`, `functions/accountsFunctions.js:3741`); moving a student between classes (`reauthorizeStudentRecords`, `functions/accountsFunctions.js:120`, so a teacher who loses the student loses the conversations); the pre-production reset (`preproductionResetPreview` and its control, `functions/accountsFunctions.js:2248-2341`); the district export and purge (automatic from the tenancy inventory); and the data map.
+
+**The upload.** The repository has **no Storage rules file and no storage target in `firebase.json`**, so nothing checked in says who may write to Storage from a browser; the bucket's live rules are whatever the console holds (the owner should look). Recommended: **signed upload URLs** issued by `startLessonImport` (one file, one path under the district and the import id, a size and type limit, valid for 10 minutes), so no browser Storage rule is needed; **and** a `storage.rules` file that refuses every browser read and write, added as a deploy target, so the bucket is closed by a checked-in rule. Both are part of the first slice.
 
 ### F2. Every new server function, as a named list
 
-Shown to the owner before any is built (his standing rule). Every one checks the caller, then the district's switch, then the budget, before reading anything.
+Shown to the owner before any is built (his standing rule). Every one checks the caller, the platform kill switch and the district's switch, then reserves against the budget (E2), before reading anything.
 
 **New**
-1. `startLessonImport`: a teacher starts an import; returns an upload place in the district's storage path; creates the `aiLessonImports` record. Switch `aiLessonImport`.
+1. `startLessonImport`: a teacher starts an import; returns a **signed upload URL** for one file in the district's storage path; creates the `aiLessonImports` record. Switch `aiLessonImport`.
 2. `draftAssignmentFromLesson`: reads the uploaded file, removes names, asks the model, compiles, validates, checks keys with the engine, runs at most two repair rounds, stores the draft. Switch `aiLessonImport`.
 3. `reviseLessonDraft`: one conversation edit; returns a checked proposal; never saves the assignment. Switch `aiLessonImport`.
 4. `discardLessonImport`: the teacher deletes a draft and its file now.
@@ -310,15 +334,23 @@ Shown to the owner before any is built (his standing rule). Every one checks the
 12. `summariseSuggestions` (scheduled, weekly): groups, counts, writes the report. Starts no work.
 13. `readDistrictAiUsage`: the district administrator's usage page.
 14. `setDistrictAiBudget`: the root administrator sets a district's budget and limits.
-15. `recordStudentAiAgreement`: the root administrator records a district's signed agreement (date, document reference); without it, `aiStudentHelper` cannot go above level 1.
+15. `recordStudentAiAgreement`: the root administrator records a district's signed agreement (date, document reference); without it, `aiStudentHelper` cannot go above level 1, and student-typed Help cannot be turned on.
+16. `setDistrictStudentHelperLevel`: the root administrator sets a district's helper level (off, 1, 2, 3); **refuses 2 or 3 unless an agreement is recorded** for that district; `askStudentHelper` reads the level again on every message, so a withdrawn agreement takes effect at once.
+17. `setPlatformAiKillSwitch`: the root administrator turns all platform AI off or on; writes the platform settings document with an audit entry; every AI function reads it first.
+18. `notifyTeacherOfHelperFlag` (trigger on a new `helperFlags` record): puts the flag in the class teacher's To Review list at once and sends the district's chosen notice (email to the teacher by default; a district may add its counsellor contact). A distress flag does not wait for the teacher to happen to open the log.
+19. `approveQuestionHints`: the teacher approves the hints of one question or a whole assignment; the server records the approval and only then copies the hints into what students can read (below).
 
 **Changed**
-16. `authorAssignmentWithAI`: builds its request on the server from structured choices; metered; one provider. Becomes the no-file case of `draftAssignmentFromLesson` and is then retired.
-17. `repairAssignmentQuestionWithAI`: request built on the server from the question's id and the Preflight findings; metered.
-18. `assignmentAiSelfTest`: checks the one provider; writes no teacher's email.
+20. `authorAssignmentWithAI`: builds its request on the server from structured choices; metered; one provider. Becomes the no-file case of `draftAssignmentFromLesson` and is then retired.
+21. `repairAssignmentQuestionWithAI`: request built on the server from the question's id and the Preflight findings; metered.
+22. `assignmentAiSelfTest`: checks the one provider; writes no teacher's email.
+
+23. `combineStudentAccounts`, `reauthorizeStudentRecords` (a helper inside class moves) and the pre-production reset: cover the new student collections (F1).
 
 **Retired**
-19. The second provider's Honors-depth callable in `functions/entry.js` (named in the owner's section at the end): folded into the one pipeline (decision 46).
+24. The second provider's Honors-depth callable in `functions/entry.js` (named in the owner's section at the end): folded into the one pipeline (decision 46).
+
+**Hint approval is enforced on the server, not by the screen.** Drafted hints are stored in a teacher-only part of the assignment that students' reads never return. Only `approveQuestionHints` copies a hint into the student-readable question, with the approver and time. The helper (every version) serves only approved hints, read on the server. A test holds that an unapproved hint is absent from every student read and every helper reply.
 
 ### F3. Switches and their levels
 
@@ -327,8 +359,8 @@ Shown to the owner before any is built (his standing rule). Every one checks the
 | Platform AI kill switch | platform | on (AI allowed) | root administrator | Off stops every AI request in every district at once. A setting, not a code change. |
 | `aiAssist` (existing) | district | off for new districts | root administrator | Keeps today's meaning: repair and plan-based building. |
 | `aiLessonImport` (new) | district | **off, including the current district** | root administrator | A new capability ships off even where `aiAssist` is on. |
-| `aiHelp` (new) | district | off | root administrator | Teacher and student Help. |
-| `aiStudentHelper` (new) | district, with a **level**: off, 1, 2, 3 | **off** | root administrator; above 1 only after `recordStudentAiAgreement` | Levels are a district setting; the switch is on/off as every switch is. |
+| `aiHelp` (new) | district | off | root administrator | Teacher Help, and student Help by buttons only. Student-typed Help is a further setting, possible only after `recordStudentAiAgreement`. |
+| `aiStudentHelper` (new) | district, with a **level**: off, 1, 2, 3 | **off** | root administrator; the level by `setDistrictStudentHelperLevel`, which refuses 2 or 3 without a recorded agreement | Levels are a district setting; the switch is on/off as every switch is. |
 | Helper for a class | class | off | the teacher | Within the district's level. |
 | Helper for a student | student | on when the class is on | the teacher | To turn one student off. |
 | Budget | district | set at switch-on | root administrator | Section E2. |
@@ -343,7 +375,7 @@ Every screen in this proposal loads on demand. The first-load budget (`npm run c
 
 **Before anything: district separation is finished, and the owner approves this page** (or the parts he picks).
 
-0. **Foundation:** one provider (decision 46); every request built on the server; the metering ledger and budgets; one question-type catalogue; the audit stops storing email. Changes no screen.
+0. **Foundation:** one provider (decision 46); every request built on the server (section 0.1, step 2); the metering ledger and budgets; the audit stops storing email. Changes no screen.
 1. **Create from my lesson** (A). First slice below; then PowerPoint, pictures, the conversation, then making it the recommended tab.
 2. **Help** (B): the help pages and their test first (useful without any AI), then `askPlatformHelp`.
 3. **Suggestions** (D): collected from the start of 1 and 2; the weekly report once there is enough to group.
@@ -356,7 +388,12 @@ This is the lead's order (import, help, student helper last), with step 0 put fi
 
 ### F6. Tests that will hold it (when built)
 
-- No student record, name or accommodation reaches any AI request (extending `assignmentAiStudentDataBoundary.test.mjs` to every new function).
+- No student record, name or accommodation reaches any AI request (extending `assignmentAiStudentDataBoundary.test.mjs` to every new function), and no student-typed text reaches one from Help or suggestions unless the district's agreement is recorded.
+- Reserve-then-settle: many requests at once cannot together pass the district's budget (a concurrency test in the emulator).
+- An unapproved hint is never in a student read or a helper reply.
+- A distress flag reaches the teacher's To Review list and notice without the teacher opening the log.
+- Storage refuses every browser read and write; only a signed URL uploads.
+- Deletion, combining, class moves and the pre-production reset cover every new student collection.
 - `askStudentHelper` refuses every secure mode, an unknown mode, and Live Challenge, reading the mode from the stored assignment; the helper's screen code is absent from the secure exam and Live Challenge bundles.
 - The answer check: a reply containing the key, or an equivalent form, never reaches the student.
 - Every new collection is in the tenancy inventory, stamped, with rules cases.
@@ -378,7 +415,11 @@ This is the lead's order (import, help, student helper last), with step 0 put fi
 9. **One account or one per district** (recommended: one, with a key per district if possible).
 10. **Whether distress flags go beyond the teacher** (district policy; MathMaster only carries it out).
 11. **Whether district administrators see their district's suggestion themes** (recommended: yes).
-12. **The provider and the model**, below.
+12. **Whether students may type in Help** (recommended: not at first; buttons only). Typed Help sends student text to the provider.
+13. **Whether student suggestions may go to the model** (recommended: no; categories only).
+14. **Whether district administrators may read students' helper conversations**, or only class teachers (recommended: teachers, and administrators only for a flagged conversation; a district may ask for more by its own policy).
+15. **How long the usage ledger is kept** (recommended: two years; it holds no request text).
+16. **The provider and the model**, below.
 
 ### For the owner only: the provider and the model
 
