@@ -431,9 +431,10 @@ test('the rules that list a document\'s keys on update are these four, and the b
   const browser = (file) => executableSource(readFileSync(path.join(repoRoot, file), 'utf8'));
   const WHOLE = [
     ['presence', 'src/App.jsx', /setDoc\(presenceRef, \{[\s\S]{0,900}?\}\)\.catch\(/, /updateDoc\(presenceRef\b/],
-    ['helpAcknowledgements', 'src/platform/supports/askTeacherStore.js', /await setDoc\(helpAcknowledgementRef\(db, studentId\), data\);/, /updateDoc\(helpAcknowledgementRef\b/],
+    // With the browser's district switch (src/platform/district/browserCarriesDistrict.js), off as shipped: still one whole setDoc.
+    ['helpAcknowledgements', 'src/platform/supports/askTeacherStore.js', /await setDoc\(helpAcknowledgementRef\(db, studentId\), globalThis\.__BROWSER_CARRIES_DISTRICT__ \? db\.withCallerDistrict\(data\) : data\);/, /updateDoc\(helpAcknowledgementRef\b/],
     ['liveSpotlightFrames', 'src/app/student/useStudentSpotlight.js', /publish: \(frame\) => setDoc\(frameRef, \{[\s\S]{0,400}?\}\)\.catch\(/, /updateDoc\(frameRef\b/],
-    ['teacherPreferences', 'src/platform/classroom/teacherTopicStyle.js', /setDoc\(teacherPreferencesRef\(db, uid\), \{ classroomTopicStyle: style, updatedAt: serverTimestamp\(\) \}\);/, /updateDoc\(teacherPreferencesRef\b/],
+    ['teacherPreferences', 'src/platform/classroom/teacherTopicStyle.js', /setDoc\(teacherPreferencesRef\(db, uid\), \{ classroomTopicStyle: style, updatedAt: serverTimestamp\(\), \.\.\.\(globalThis\.__BROWSER_CARRIES_DISTRICT__ \? db\.callerDistrictField\(\) : null\) \}\);/, /updateDoc\(teacherPreferencesRef\b/],
   ];
   assert.deepEqual(WHOLE.map(([name]) => name).sort(), listed);
   WHOLE.forEach(([name, file, save, partial]) => {
