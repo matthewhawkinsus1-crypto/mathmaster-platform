@@ -9,6 +9,15 @@ Enforcement design `docs/plans/2026-12-10-district-rules-enforcement-design.md` 
 
 Tests, test helpers, scripts and documents only: `firestore.rules`, `functions/` and `src/` are the spine's.
 
+## Update, 2026-12-17, 16:30 UTC: the promotion rehearsed (the lead's ask; no head, no patch, no branch)
+
+`docs/plans/2026-12-17-rules-promotion-trial-cut.md`. A trial cut on `main` `95d3880e8` + the roles lane's `A1.patch` and `R.patch` (from `3e1591b1c`), in a scratch worktree that was then removed. **Nothing of it is committed but that page.** The real cut is for about 11 January and redoes everything.
+
+- **It works as designed:** the byte comparison holds (the draft-only comment is three lines, not two); the three isolation tables (no flag, off, on) and the manifest regenerate with no difference; no permission changes kind; `tests/firestore-rules.test.mjs` 258 of 258; `tests/rules` 392 of 393.
+- **Nine platform tests fail on wording** (of 971 in the 69 files that read the rules): seven to re-anchor to behaviour, the work list's own check, and R's `districtAdminRules` test, which is about both files and needs the roles lane's rewrite.
+- **Two findings that are not the promotion's:** `A1.patch` no longer applies on `main` (N landed; one document conflicts); and on `main` + A1 + R, before any promotion, N's `browserCarriesDistrictRules` test fails for the district administrator's `pathHistory` create with no district. Both are for the roles lane's re-cut.
+- **Not run:** the whole platform suite, lint, the ledger, the callable suites, the builds.
+
 ## Update, 2026-12-17, 14:40 UTC: the live build against `main`'s rules (the lead's read-only task)
 
 `docs/plans/2026-12-17-live-build-against-main-rules.md`. Live is `7a5d4732a` (the owner's word, through the lead); `main` was `95d3880e8`.
