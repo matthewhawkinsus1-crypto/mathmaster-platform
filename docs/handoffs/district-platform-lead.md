@@ -472,6 +472,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Mastery fault:** the owner's position is that the repair is redundant because the old data is purged. No repair tool and no production count for now. The fix (MASTERYSTEP) is to be in a release before the fresh start; it is with the lane for one added test.
 - Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
 
+### State, 19:34 UTC on 2026-12-17: #812 merged; `main` is `92258ee18`
+
+- **`main`:** 92258ee18, tree 527491e72; holds #798 to #810 and #812.
+- **Open:** #811 (slice R; green; hold until the day before a planned release) and #813 (sign-in report tool; merge not given).
+- **Owed:** integration K must now take `main` 92258ee18; MASTERYSTEP re-cut on current `main`.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
