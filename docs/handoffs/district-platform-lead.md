@@ -387,6 +387,16 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Restroom pass**: build step 1 in progress on the spine.
 - **Owed**: an integration round bringing `main` (#804 to #807) into the spine, by a lane.
 
+### State, 16:00 UTC on 2026-12-17: #808 and #809 open and in their checks; the owner's steps page rewritten for Path 3
+
+- **Open on the owner's yes** (decisions page): #808 (pasted-list screen, switch off; head `d21770b68`, tree `ba085f739`, second audit CONFIRMED) and #809 (calculator test drivers wait for focus, tests only; head `d22ece48b`, tree `1f8240273`, first audit CONFIRMED). Both on `main` `62d65bd54`. His "Merge 808 and 809 when green and you find optimal" is recorded; each merges only fully green, the second re-checked after the first. Nothing deployed; nothing written to production.
+- **The owner's steps page** (`docs/plans/2026-12-17-owner-steps-to-two-districts.md`) is rewritten for Path 3 and option A, 34 steps, copied here from `e7113db9d` on `claude/lane-owner-steps-page` after the first audit's CONFIRMED (row at `85289c71a` on `claude/lane-rostering-designs`). It sets a latest day for the first release, about Mon 21 Dec, so the backup, restore test and rehearsal fit before the purge yes on Wed 23 Dec. The address move (decision 66) has no written steps; the same lane is writing `docs/plans/2026-12-17-address-move-steps.md`, draft by Mon 21 Dec.
+- **Slice R**: the roles lane is re-cutting on `62d65bd54`; then A2a re-based; both to the first audit.
+- **Demo people writer** (`DP.patch`) and the **Path 3 runbook**: first audit TAKE WITH CHANGES (row at `a2e61c334`). The one that matters: the writer must refuse at `--execute` unless the checkout is exactly the deployed commit, clean (`scripts/lib/deploymentVouches.mjs`). The demo lane is re-cutting; then option A's two operator scripts (design first).
+- **`createStudentAccount` race** (`CSA.patch`, pasted-list lane): the alias document becomes a create inside the existing batch, so of two writers for one ID one wins; no new function. Named and not fixed: the leading-zero check, and other writers of a new roster record. Second audit reads it.
+- **Also running**: `CALCFOCUS.patch` (Rush lane); `VERIFY.patch`, read-only (rules lane; running it is the owner's yes); restroom pass step 2 (step 1 with the second audit); integration round I on `62d65bd54` (will need `main`'s later merges too).
+- **Audit queues**: first audit holds R, A2a, the demo writer, the runbook; second audit holds the restroom pass and the pasted-list lane's slices.
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
