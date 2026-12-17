@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
-import { studentPassCard } from '../../../platform/restroomPass/studentPassModel.js';
+import { HISTORY_WORDS, studentPassCard } from '../../../platform/restroomPass/studentPassModel.js';
 
 /*
  * THE STUDENT'S RESTROOM PASS CARD ON HOME (docs/plans/2026-12-16-restroom-pass-district-design.md, 2.2 to 2.4;
@@ -9,11 +9,14 @@ import { studentPassCard } from '../../../platform/restroomPass/studentPassModel
  * It asks the server for the state once, then follows the student's own ticket and the class's line live (numbers
  * only), and works out the window's changes from the answer's times on the server's clock. Every change is a
  * callable; the server decides again each time. The large timer is its own chunk, fetched when the student goes.
+ * The student's own list of passes this year is its own chunk too, fetched when the student asks for it.
  *
  * `client` is restroomPassClient's shape (src/platform/restroomPass/restroomPassClient.js); `answer`, when given,
  * is the starter's answer, so the card does not ask twice.
  */
 const RestroomPassTimer = lazy(() => import('./RestroomPassTimer.jsx'));
+// The student's own passes this year (item 4): its own chunk, fetched and asked for only when the student presses.
+const RestroomPassHistory = lazy(() => import('./RestroomPassHistory.jsx'));
 
 const TONES = {
   primary: { background: 'var(--mm-primary)', color: '#fff', border: '2px solid var(--mm-primary)' },
@@ -34,6 +37,7 @@ export default function RestroomPassCard({ client, answer: firstAnswer = null })
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [historyOpen, setHistoryOpen] = useState(false);
   const lastStatus = useRef(firstAnswer?.ticket?.status ?? null);
 
   const take = useCallback((next) => {
@@ -148,6 +152,16 @@ export default function RestroomPassCard({ client, answer: firstAnswer = null })
             }}>{action.label}</button>
           ))}
         </div>
+      )}
+      <button type="button" data-restroom-pass-action="history" aria-expanded={historyOpen} aria-controls={historyOpen ? 'mm-restroom-pass-history' : undefined}
+        onClick={() => setHistoryOpen((open) => !open)} style={{
+          ...TONES.plain, marginTop: 10, minHeight: 48, padding: '10px 18px', borderRadius: 10, fontWeight: 800,
+          fontSize: 'calc(15 * var(--mm-px))', fontFamily: 'inherit', cursor: 'pointer',
+        }}>{historyOpen ? HISTORY_WORDS.hide : HISTORY_WORDS.open}</button>
+      {historyOpen && (
+        <Suspense fallback={<p style={{ margin: '8px 0' }}>{HISTORY_WORDS.loading}</p>}>
+          <RestroomPassHistory client={client} />
+        </Suspense>
       )}
       <p style={{ margin: '14px 0 0', paddingTop: 12, borderTop: '1px solid var(--mm-border, #dadce0)', fontSize: 'calc(15 * var(--mm-px))' }}>{shown.lines[shown.lines.length - 1]}</p>
     </section>

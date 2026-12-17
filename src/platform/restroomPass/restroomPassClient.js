@@ -43,6 +43,8 @@ export const restroomPassClient = Object.freeze({
   request: ({ kind = 'regular', tier = null } = {}) => call('requestRestroomPass', { kind, ...(tier ? { tier } : {}) }),
   leave: (requestId) => call('leaveRestroomPassLine', { requestId: clean(requestId, 80) }),
   back: (requestId) => call('markRestroomPassBack', { requestId: clean(requestId, 80) }),
+  /** The student's own passes this school year (listMyRestroomPasses): { passes: [{ date, period, start, end, minutes, emergency }] }. */
+  history: () => call('listMyRestroomPasses'),
   watchTicket: watchRestroomPassTicket,
   watchBoard: watchRestroomPassBoard,
 });

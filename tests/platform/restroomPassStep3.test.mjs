@@ -8,6 +8,9 @@
 //   3. Each state's model (src/platform/restroomPass/studentPassModel.js): from the server's answer, the live ticket
 //      and line, and what the student is doing, the card shows #775's state with its words, ending with the in-person
 //      line, and the buttons that do what they say.
+//   4. The student's own passes this school year (item 4; the owner's answer to N10): through listMyRestroomPasses,
+//      which step 2 built, in its own chunk fetched only when the student asks; date, period, time out and pass or
+//      emergency; no total, no count and no comparison.
 // The browser journeys, the pictures and the accessibility checks are tests/browser/restroomPassStudent.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,7 +18,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { IN_PERSON_LINE, STUDENT_STATES, studentPassWords } from '../../functions/shared/restroomPass.mjs';
-import { studentPassCard, windowNow } from '../../src/platform/restroomPass/studentPassModel.js';
+import { HISTORY_WORDS, studentPassCard, studentPassHistory, windowNow } from '../../src/platform/restroomPass/studentPassModel.js';
 import { firstLoadGraph, repo, signInGraph, teacherFirstLoadGraph } from './helpers/firstLoadGraph.mjs';
 
 /* ------------------------------------------------------------------ 1. nothing in a first load */
@@ -162,4 +165,50 @@ test('the window follows the server\'s clock: passes open, close and class ends 
 test('no card when the pass is not on for the student', () => {
   assert.equal(studentPassCard({ answer: null }), null);
   assert.equal(studentPassCard({ answer: { on: false } }), null);
+});
+
+/* ------------------------------------------------------------------ 4. the student's own passes */
+
+const PASSES = [
+  { date: '2027-01-11', period: 'Period 3', start: '2027-01-11T15:20:00.000Z', end: '2027-01-11T15:24:00.000Z', minutes: 4, emergency: false },
+  { date: '2027-01-08', period: 'Period 3', start: '2027-01-08T15:20:00.000Z', end: '2027-01-08T15:21:00.000Z', minutes: 1, emergency: true },
+  { date: '2027-01-07', period: 'Period 5', start: '2027-01-07T18:00:00.000Z', end: '2027-01-07T18:00:20.000Z', minutes: 0, emergency: false },
+  { date: '2027-01-11', period: 'Period 6', start: '2027-01-11T19:00:00.000Z', end: null, minutes: null, emergency: false },
+];
+
+test('the student\'s own passes: one row a pass, in the server\'s order, date, period, time out and type only', () => {
+  const shown = studentPassHistory(PASSES);
+  assert.equal(shown.title, 'My passes this school year');
+  assert.equal(shown.empty, null);
+  assert.deepEqual(shown.rows.map(({ key, ...row }) => row), [
+    { date: 'Mon, Jan 11', period: 'Period 3', minutes: '4 minutes', kind: 'Pass' },
+    { date: 'Fri, Jan 8', period: 'Period 3', minutes: '1 minute', kind: 'Emergency' },
+    { date: 'Thu, Jan 7', period: 'Period 5', minutes: 'Under 1 minute', kind: 'Pass' },
+    { date: 'Mon, Jan 11', period: 'Period 6', minutes: 'Still open', kind: 'Pass' },
+  ]);
+  assert.equal(new Set(shown.rows.map((row) => row.key)).size, PASSES.length, 'each row its own key');
+  // Nothing measured: no total, count, average, limit or comparison anywhere in what is shown.
+  assert.deepEqual(Object.keys(shown).sort(), ['empty', 'rows', 'title']);
+  const words = JSON.stringify({ shown, HISTORY_WORDS });
+  assert.doesNotMatch(words, /total|average|count|limit|left|more than|less than|others|class/i);
+  // No pass, and odd rows, still read plainly.
+  assert.deepEqual(studentPassHistory([]), { title: 'My passes this school year', empty: 'You have no passes this school year.', rows: [] });
+  assert.equal(studentPassHistory(undefined).empty, 'You have no passes this school year.');
+  assert.deepEqual(studentPassHistory([{ date: 'x', period: '', end: 'y', minutes: null }]).rows.map(({ key, ...row }) => row),
+    [{ date: 'Date not recorded', period: 'Period not recorded', minutes: 'Time not recorded', kind: 'Pass' }]);
+});
+
+test('the list comes through listMyRestroomPasses, in its own chunk, asked for only when the student presses', () => {
+  const read = (file) => readFileSync(path.join(repo, file), 'utf8');
+  assert.match(read('src/platform/restroomPass/restroomPassClient.js'), /history: \(\) => call\('listMyRestroomPasses'\)/);
+  const card = read('src/components/student/restroomPass/RestroomPassCard.jsx');
+  assert.match(card, /const RestroomPassHistory = lazy\(\(\) => import\('\.\/RestroomPassHistory\.jsx'\)\);/);
+  assert.doesNotMatch(card, /^import[^;]*RestroomPassHistory/m, 'never a static import');
+  assert.doesNotMatch(card, /client\.history/, 'the card itself never asks');
+  assert.match(card, /\{historyOpen && \(\s*<Suspense fallback=\{[^\n]*\}>\s*<RestroomPassHistory client=\{client\} \/>/, 'drawn only when opened');
+  assert.match(card, /const \[historyOpen, setHistoryOpen\] = useState\(false\);/, 'closed until pressed');
+  const history = read('src/components/student/restroomPass/RestroomPassHistory.jsx');
+  assert.equal(history.match(/client\.history\(\)/g).length, 1, 'one ask, when shown');
+  // No other function, rule or index: step 2's function 5 serves it.
+  assert.match(read('functions/restroomPassFunctions.js'), /exports\.listMyRestroomPasses = onCall/);
 });

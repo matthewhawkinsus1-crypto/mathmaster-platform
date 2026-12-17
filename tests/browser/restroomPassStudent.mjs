@@ -10,7 +10,9 @@
 //   journeys   Ask to go -> in line (number 4) -> the teacher approves -> the timer counts up from 0:00 -> I'm back ->
 //              "Welcome back" -> the teacher clears it -> "Your pass is closed." -> the class's state again;
 //              Emergency asks once (Cancel goes back, Go now goes) and the timer says the teacher has been told;
-//              Leave the line; two passes open "Which pass?" and the chosen one is the one asked with.
+//              Leave the line; two passes open "Which pass?" and the chosen one is the one asked with;
+//              "My passes this year" asks listMyRestroomPasses only when pressed and lists date, period, time out and
+//              type, with no total or count; an empty year and a failed load each say so plainly.
 //   every state  its words end with "You can always ask your teacher in person.", axe finds nothing (WCAG 2.1 A and
 //              AA), every button is reached by Tab and pressed with Enter, nothing scrolls sideways, and a picture.
 //   the timer  a role="timer" that is not announced (aria-live off); the card's words are in a polite live region.
@@ -57,7 +59,7 @@ const waitState = async (page, state) => page.locator(`[data-restroom-pass="${st
 const press = async (page, id) => { await page.locator(`[data-restroom-pass-action="${id}"]`).first().click(); };
 
 /** Everything every state must hold, and its picture. */
-const holds = async (page, device, label) => {
+const holds = async (page, device, label, { fullPage = false } = {}) => {
   const state = await stateOf(page);
   const text = await page.locator('[data-restroom-pass]').first().innerText();
   check(text.trim().endsWith(IN_PERSON), `${device.name} ${label} (${state}): ends with the in-person line`);
@@ -85,7 +87,7 @@ const holds = async (page, device, label) => {
     const wanted = await buttons.evaluateAll((list) => list.map((button) => button.getAttribute('data-restroom-pass-action')));
     check(wanted.every((id) => reached.includes(id)), `${device.name} ${label} (${state}): every button is reached by Tab`, `${reached.join(',')}`);
   }
-  await page.screenshot({ path: path.join(ARTIFACTS, `${state}-${label}-${device.name}.png`), fullPage: false });
+  await page.screenshot({ path: path.join(ARTIFACTS, `${state}-${label}-${device.name}.png`), fullPage });
   return state;
 };
 
@@ -181,6 +183,45 @@ for (const device of DEVICES) {
     await page.getByRole('button', { name: 'Use Bronze' }).click();
     await waitState(page, 'S9');
     check((await page.evaluate(() => window.__calls)).includes('requestRestroomPass:regular:bronze'), `${device.name} the chosen pass is the one asked with`);
+    await context.close();
+  }
+
+  // The student's own passes this year (item 4): asked for only when pressed; a list with no total and no count.
+  {
+    const { page, context } = await open(device, 'scenario=open&history=some');
+    await waitState(page, 'S6');
+    check(!(await page.evaluate(() => window.__calls)).includes('listMyRestroomPasses'), `${device.name} history: nothing asked before the press`);
+    const toggle = page.locator('[data-restroom-pass-action="history"]');
+    check(await toggle.getAttribute('aria-expanded') === 'false', `${device.name} history: closed at first`);
+    check((await toggle.innerText()).trim() === 'My passes this year', `${device.name} history: the button's words`);
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await page.locator('[data-restroom-pass-history="list"]').waitFor();
+    check(await toggle.getAttribute('aria-expanded') === 'true', `${device.name} history: open after the press`);
+    check(await toggle.getAttribute('aria-controls') === 'mm-restroom-pass-history', `${device.name} history: the button names the list`);
+    const rows = await page.locator('[data-restroom-pass-history-row]').evaluateAll((list) => list.map((row) => [...row.cells].map((cell) => cell.innerText.trim())));
+    check(JSON.stringify(rows) === JSON.stringify([
+      ['Mon, Jan 11', 'Period 3', '4 minutes', 'Pass'], ['Fri, Jan 8', 'Period 3', '1 minute', 'Emergency'],
+      ['Thu, Jan 7', 'Period 5', 'Under 1 minute', 'Pass'], ['Tue, Dec 15', 'Period 3', '7 minutes', 'Pass'],
+    ]), `${device.name} history: one row a pass, newest first`, JSON.stringify(rows));
+    const headers = await page.locator('#mm-restroom-pass-history th').allInnerTexts();
+    check(JSON.stringify(headers.map((text) => text.trim())) === JSON.stringify(['Date', 'Period', 'Time out', 'Type']), `${device.name} history: the columns`, headers.join(','));
+    const listText = await page.locator('#mm-restroom-pass-history').innerText();
+    check(!/total|average|count|limit|left this week|class/i.test(listText), `${device.name} history: no total, count or comparison`, listText.replace(/\s+/g, ' ').slice(0, 160));
+    await holds(page, device, 'history-list', { fullPage: true });
+    check((await page.evaluate(() => window.__calls)).filter((call) => call === 'listMyRestroomPasses').length === 1, `${device.name} history: asked once`);
+    await toggle.click();
+    await page.locator('#mm-restroom-pass-history').waitFor({ state: 'detached' });
+    check((await toggle.innerText()).trim() === 'My passes this year', `${device.name} history: closes again`);
+    await context.close();
+  }
+  for (const [history, shownAs, words] of [['empty', 'empty', 'You have no passes this school year.'], ['broken', 'problem', 'Your passes could not load. Try again later.']]) {
+    const { page, context } = await open(device, `scenario=open&history=${history}`);
+    await waitState(page, 'S6');
+    await press(page, 'history');
+    await page.locator(`[data-restroom-pass-history="${shownAs}"]`).waitFor();
+    check((await page.locator('#mm-restroom-pass-history').innerText()).includes(words), `${device.name} history ${history}: says so plainly`);
+    await holds(page, device, `history-${history}`, { fullPage: true });
     await context.close();
   }
 

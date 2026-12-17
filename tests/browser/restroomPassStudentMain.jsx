@@ -3,6 +3,7 @@
 // what the driver pushes. Driven by tests/browser/restroomPassStudent.mjs.
 //
 //   ?scenario=open|line|beforeOpen|notInSession|afterClose|lunch|short|closedToday|unknownTimes|broken|limit
+//   &history=some|empty|broken (the student's own passes this year)
 //             |twoPasses|noPasses|passUsed|inLine|next|notNow|out|back
 // window.__push({ ticket, board }) changes the live ticket or line, as the teacher's actions would;
 // window.__calls lists the callables the card made.
@@ -43,6 +44,18 @@ const SCENARIOS = {
 };
 const BOARDS = { line: ['t1', 't2', 't3'], inLine: ['t1', 't2', 't3'], next: ['t1', 't2'], notNow: ['t1', 't2'], inLineBeforeOpen: ['t1'] };
 
+// The student's own passes this year, as listMyRestroomPasses answers (?history=some|empty|broken).
+const history = params.get('history') || 'some';
+const HISTORIES = {
+  some: [
+    { date: '2027-01-11', period: 'Period 3', start: '2027-01-11T15:20:00.000Z', end: '2027-01-11T15:24:00.000Z', minutes: 4, emergency: false },
+    { date: '2027-01-08', period: 'Period 3', start: '2027-01-08T15:20:00.000Z', end: '2027-01-08T15:21:00.000Z', minutes: 1, emergency: true },
+    { date: '2027-01-07', period: 'Period 5', start: '2027-01-07T18:00:00.000Z', end: '2027-01-07T18:00:20.000Z', minutes: 0, emergency: false },
+    { date: '2026-12-15', period: 'Period 3', start: '2026-12-15T15:40:00.000Z', end: '2026-12-15T15:47:00.000Z', minutes: 7, emergency: false },
+  ],
+  empty: [],
+};
+
 // The stand-in server.
 const listeners = { ticket: null, board: null };
 let board = { waiting: BOARDS[scenario] || [], outCount: 0 };
@@ -70,6 +83,11 @@ const stand = {
     ticket = { ...ticket, status: 'backClaimed' };
     listeners.ticket?.(ticket);
     return { status: 'backClaimed' };
+  },
+  history: async () => {
+    window.__calls.push('listMyRestroomPasses');
+    if (history === 'broken') throw new Error('stand-in: the history could not load');
+    return { passes: HISTORIES[history] || [] };
   },
   watchTicket: (requestId, onValue) => { listeners.ticket = onValue; onValue(ticket); return () => { listeners.ticket = null; }; },
   watchBoard: (classId, onValue) => { listeners.board = onValue; onValue(board); return () => { listeners.board = null; }; },

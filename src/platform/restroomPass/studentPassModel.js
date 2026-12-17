@@ -109,3 +109,44 @@ export const studentPassCard = ({ answer = null, ticket = null, board = null, ui
   const choose = Array.isArray(answer.usableTiers) && answer.usableTiers.length > 1;
   return Object.freeze({ ...shown, actions: shown.actions.map((action) => (action.id === 'request' ? { ...action, ...(choose ? { id: 'chooseTier' } : { tier }) } : action)) });
 };
+
+/*
+ * THE STUDENT'S OWN PASSES THIS SCHOOL YEAR (step 3 item 4; the owner's answer to N10, 2026-12-17). From
+ * listMyRestroomPasses (function 5), which returns per pass only date, period, start, end, minutes and emergency yes
+ * or no, newest first. One row a pass, in the server's order. No total, no count, no average and no comparison with
+ * anyone: a list of what happened, nothing measured against a limit.
+ */
+const historyDate = (dateKey) => (/^\d{4}-\d{2}-\d{2}$/.test(String(dateKey))
+  ? new Date(`${dateKey}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
+  : 'Date not recorded');
+const historyMinutes = (pass) => {
+  if (!pass.end) return 'Still open';
+  if (!Number.isFinite(pass.minutes)) return 'Time not recorded';
+  if (pass.minutes < 1) return 'Under 1 minute';
+  return pass.minutes === 1 ? '1 minute' : `${pass.minutes} minutes`;
+};
+
+export const HISTORY_WORDS = Object.freeze({
+  open: 'My passes this year',
+  hide: 'Hide my passes',
+  title: 'My passes this school year',
+  empty: 'You have no passes this school year.',
+  loading: 'Loading your passes…',
+  problem: 'Your passes could not load. Try again later.',
+});
+
+/** The rows of the student's own list: { key, date, period, minutes, kind } each, words only. */
+export const studentPassHistory = (passes) => {
+  const list = Array.isArray(passes) ? passes.filter((pass) => pass && typeof pass === 'object') : [];
+  return Object.freeze({
+    title: HISTORY_WORDS.title,
+    empty: list.length === 0 ? HISTORY_WORDS.empty : null,
+    rows: Object.freeze(list.map((pass, index) => Object.freeze({
+      key: `${pass.start ?? pass.date ?? 'pass'}-${index}`,
+      date: historyDate(pass.date),
+      period: String(pass.period ?? '').trim() || 'Period not recorded',
+      minutes: historyMinutes(pass),
+      kind: pass.emergency === true ? 'Emergency' : 'Pass',
+    }))),
+  });
+};
