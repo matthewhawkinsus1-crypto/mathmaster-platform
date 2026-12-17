@@ -34,6 +34,8 @@ import { countAllCollections } from '../../../scripts/lib/districtCompleteness.m
 import { writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
 import { isEmulatorOnlyProject, seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
 import { assertBackendRefused, mixedBackendCases } from '../support/backendRefusal.mjs';
+import { gatherReadiness, readinessLines } from '../../../scripts/lib/districtReadiness.mjs';
+import { BROWSER_CARRIES_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-readiness';
@@ -326,4 +328,17 @@ test('against the emulators a tool reaches nothing off this machine: no metadata
   assert.deepEqual(notes.filter((entry) => entry.kind !== 'initializeApp'), [], 'no request left the machine');
   assert.ok(notes.some((entry) => entry.kind === 'initializeApp'), 'the app was opened, on the emulators');
   assert.doesNotMatch(ran.stderr, /MetadataLookupWarning/);
+});
+
+// The scheduled jobs' rule judges the browser's own switch (BROWSER_CARRIES_DISTRICT) beside the tenancy's. The
+// facts come from the real gatherer, against the emulator; only the tenancy's scopeJobWalks is set on, as a checkout
+// with it on would have it. A gatherer that handed in anything but the module's own value would pass line 9 here.
+test('9. with scopeJobWalks on in the checkout, line 9 names BROWSER_CARRIES_DISTRICT while the browser\'s module has it off', async () => {
+  const facts = await gatherReadiness({ db, auth, district: CURRENT, project: PROJECT });
+  assert.deepEqual(facts.switches.browser, { BROWSER_CARRIES_DISTRICT }, 'the gatherer hands in the browser module\'s own value');
+  assert.equal(BROWSER_CARRIES_DISTRICT, false, 'off as shipped');
+  facts.switches.tenancy = { ...facts.switches.tenancy, scopeJobWalks: true, stampNewWrites: true, requestDistrictFromAccount: true, issueDistrictClaim: true };
+  const line = readinessLines(facts).find((entry) => entry.topic === 'scheduled jobs');
+  assert.equal(line.status, 'not ready');
+  assert.match(line.why, /scopeJobWalks is on, and BROWSER_CARRIES_DISTRICT is off/);
 });

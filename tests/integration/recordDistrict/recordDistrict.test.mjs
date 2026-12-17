@@ -591,6 +591,47 @@ test('each creation stamp, fired as deployed and not under withRecordDistrict (a
   assert.deepEqual(outcomes, expected);
 });
 
+// Finding P1 of the switch-on outage hunt: settings/weeklyPathGoals is one document for every district, and its
+// trigger runs as the current district. Each week's opening-goal record takes its own class's district; a period
+// key, the current district's only while it is the one district known (functions/lib/weeklyPathClassWeekGoals.js).
+test('recordWeeklyPathClassWeekGoals: one shared settings write, an A class, a B class and a period; as shipped no district on any; stamping on, each class\'s own district, and a period only while one district is known', async () => {
+  const goals = functionsRequire('./lib/weeklyPathClassWeekGoals.js');
+  const goal = (sessions) => ({ sessionsPerWeek: sessions, weekStartsOn: 1, dueDayOfWeek: 0 });
+  const before = { byClass: { 'goal-class-a': goal(2), 'goal-class-b': goal(3), 3: goal(4) } };
+  const after = { byClass: { 'goal-class-a': goal(6), 'goal-class-b': goal(6), 3: goal(6) } };
+  const outcomes = {};
+  // This suite stands B in for the whole file, so the real list knows two districts; the one-district case is A's list alone.
+  for (const [mode, switches, known] of [['shipped', MODES.shipped, null], ['on, one district', { stampNewWrites: true }, [A]], ['on, two districts', { stampNewWrites: true }, null]]) {
+    /* eslint-disable no-await-in-loop */
+    await clearEmulator();
+    await seedEmulator(db, {
+      'classes/goal-class-a': { name: 'An A class', [DISTRICT_FIELD]: A },
+      'classes/goal-class-b': { name: 'A B class', [DISTRICT_FIELD]: B },
+      'settings/weeklyPathGoals': after,
+    }, { project: PROJECT });
+    const event = { data: { before: heldSnapshot('settings/weeklyPathGoals', before), after: await db.doc('settings/weeklyPathGoals').get() } };
+    const restore = standInDistrictTenancyForTest(switches);
+    const restoreKnown = known ? goals.standInKnownDistrictsForTest(async () => known) : () => {};
+    observed = { ranAs: undefined };
+    try {
+      await fns.recordWeeklyPathClassWeekGoals.run(event);
+    } finally {
+      restoreKnown();
+      restore();
+    }
+    outcomes[mode] = { ranAs: named(observed.ranAs) };
+    observed = null;
+    const records = await db.collection('weeklyPathClassWeekGoals').get();
+    for (const record of records.docs) outcomes[mode][record.get('classKey')] = named(record.get(DISTRICT_FIELD));
+    /* eslint-enable no-await-in-loop */
+  }
+  assert.deepEqual(outcomes, {
+    shipped: { ranAs: 'A', 'goal-class-a': 'none', 'goal-class-b': 'none', 3: 'none' },
+    'on, one district': { ranAs: 'A', 'goal-class-a': 'A', 'goal-class-b': 'B', 3: 'A' },
+    'on, two districts': { ranAs: 'A', 'goal-class-a': 'A', 'goal-class-b': 'B' },
+  });
+});
+
 test('why the stamp is on ask-teacher questions alone: it lasts through the app\'s own later writes to a question (updates), and a whole save like a heartbeat\'s takes it off', async () => {
   await clearEmulator();
   await seedEmulator(db, {
