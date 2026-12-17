@@ -78,3 +78,14 @@ Branch `claude/lane-demo-district-early`, from the spine `claude/district-platfo
   - the expected lists are given whole, and the missing steps are added;
   - "the record writer refuses a second active record while not enforced" is listed as a separate proposed change for the owner, not made here.
 - **The page's top** now holds the three paths, each with what the owner gets, earliest and realistic dates, owner-days, counts of releases, rules changes and tool runs, and the main risk.
+
+## Fifth push (2026-12-17): the audit's delta read (`ca1492cce`), edits E1 to E4. Final for copying
+
+- **E1:** row 0b. Slice X no longer exists; its two indexes are inside slice N.
+- **E2:** the condition now reads "no switch changes while classes are in session, Tue 5 to Fri 8 January; R4 after the last class on Friday 8 (or Saturday 9)", everywhere it appears.
+- **E3:** Mon 18 January is a holiday. `claimRequired` goes on Tue 19 January, and the demo record moves to about Mon 25 January, including the Path 3 date at the top.
+- **E4:** from R4 until enforcement, readiness line 3 is read every school day, and the page says why.
+- **Also added:**
+  - at the top of Path 1: a training teacher can read every real teacher's assignments and answer keys, so Path 1 accounts go to district staff only;
+  - in "every path": the pasted-list re-rostering screen, as a proposal for the owner, not built and with no new server function.
+- The lead's earlier "20 January" in this file is superseded by about 25 January.

@@ -17,8 +17,8 @@
 | | **Path 1: the demo inside the first district** | **Path 2: a separate demo district before January** | **Path 3: Path 1 now, the separate district in January (recommended)** |
 |---|---|---|---|
 | **What you get** | Training classes of made-up students inside the real district. Teachers practise teaching, grading and Live Challenge; trainees practise being students. Not a second district | A real second district of made-up people, separate from the real one, before school returns | Path 1's training from late December. Then the real separate demo district in January, after the switches have met a week of real classes |
-| **Earliest date** | Tue 22 December | Thu 31 December | Training Tue 22 December; separate district about Wed 20 January |
-| **Realistic date** | **Mon 28 December** | **The week of 12 January** (so not before January) | **Mon 28 December** for training; about **Wed 20 January** for the separate district |
+| **Earliest date** | Tue 22 December | Thu 31 December | Training Tue 22 December; separate district about Mon 25 January |
+| **Realistic date** | **Mon 28 December** | **The week of 12 January** (so not before January) | **Mon 28 December** for training; about **Mon 25 January** for the separate district (`claimRequired` gets two or three school days first; Mon 18 January is a holiday) |
 | **Your days in December** | About 4: one release, the backup and its proof, the purge rehearsal and the purge, then half a day of setup. Plus re-rostering | About 10: Path 1's first four, then six more of switches, rules and the demo itself. Plus re-rostering | About 7: Path 1's, plus about three of early switches. Plus re-rostering |
 | **Releases / rules changes / tool runs in December** | 1 release (which carries the rules already merged) / 1 / about 8 (export, import, purge plan, run and check on the copy and on production) | 8 releases / 2 (the merged rules, then the two-district rules and their switch) / about 35 (record, settings copy, backfills one collection at a time, labels, readiness before each step, the switch tool, the demo record, the people writer) | 4 releases / 1 / about 20. In January: 4 more releases, the two-district rules and their switch, the demo record and the people writer |
 | **The main risk** | Small. Made-up students sit inside the real district until removed. Training teachers' assignments stay behind. It proves nothing about two districts | Every safety switch meets real classes for the first time in the same week, after a December with no slack. Eleven pieces of work that are not yours must be finished first, and none has started | A switch put on in the break that misbehaves when classes return. Only the switches that refuse nobody are put on early, and each goes back with a release |
@@ -26,6 +26,8 @@
 **The same in every path:** the backup, proving it, the purge on your yes, and **re-rostering** the first district by hand. All three paths wait on the purge, so it is what is most likely to slip any of them.
 
 **Re-rostering the first district is a step in every path** (the audit's D2). The purge removes every fall student. Before 5 January, the administrator must create each student again, one at a time, in **Sign-in access → "Create student account"** (`src/SignInAccess.jsx:303`; the callable `createStudentAccount`). No bulk tool exists: the roster import is not built, and Google Classroom's roster link only attaches students to rows that already exist (`linkClassroomRosterBatch`, `functions/classroomFunctions.js:916`, behind `lmsSync`). For hundreds of students this is **days of the administrator's time**, and it is the one job in every path that no lane can do for you. Every re-rostered student signs in for the first time on 5 January.
+
+**A proposal for you, not built (the audit's smallest remedy):** the administrator's Sign-in access screen takes a pasted list (id, first name, last name, class), shows exactly what it will create, and on your confirmation calls the **existing** `createStudentAccount` once per row, reporting each row's outcome. Every check the callable makes today (a real name, digits only, no id taken, an active class with a teacher) still applies row by row. **No new server function.** It is browser code under the first-load rule, so it would sit in a lazily loaded part of the admin screen.
 
 **Path 3 is recommended**, the lead's proposal, tested in its section below. One point of disagreement with the lead's list of candidates: **the draft rules and the flag should NOT go on in the break.** Their failure is a refused save in a real class. The only reason to hurry them is a separate demo district, which Path 3 puts after the first school week anyway.
 
@@ -39,6 +41,8 @@
 ---
 
 ## Path 1: the demo inside the first district (the audit's D9)
+
+**In plain words, first:** a training teacher inside the first district can read every real teacher's assignments and answer keys, as any teacher can today (the demo design, section 6, "Today, with every switch off"). So **Path 1 accounts go only to the district's own staff**, never to anyone outside it, such as a prospect or a visitor.
 
 **Why it is allowed.**
 - Decision 72: the demo "counts as the first or second district".
@@ -119,13 +123,13 @@
 | When | What | Notes |
 |---|---|---|
 | Week of 5 Jan | No switch changes. Watch | The January page's step 1 |
-| Friday 8 Jan, after three school days (5 January is a Tuesday) | R4 (lists by district), with line 3 READY for the four collections | January step 5 |
+| After the last class on Friday 8 Jan (or Saturday 9), after four school days (5 January is a Tuesday) | R4 (lists by district), with line 3 READY for the four collections | January step 5. **From the day R4 goes on until enforcement, readiness line 3 is read every school day** (E4): with R4 on, a record without a district silently drops out of a list (`browserCarriesDistrict.js`, second header), and the five browser writes that run before the token is read can still make one. Line 3 is the only thing that shows it before a teacher notices a missing assignment; any count above zero is backfilled that day |
 | Week of 12 Jan | Draft rules, then the flag | January step 6 |
-| Week of 12 Jan, midweek | `scopeJobWalks` alone (after line 11 READY over real school days) | January step 4a. `publishWeeklyPathGrades` (Mondays 07:00 Chicago, `functions/mathPathFunctions.js:1968-1969`) then first runs scoped on Monday 18 January, with days of the other jobs scoped behind it (D2) |
-| Week of 19 Jan | `claimRequired` | January step 7 |
-| About Wednesday 20 Jan | `knownDistrictsFromRecords` (and `refuseInactiveDistrict`, D3, on your yes); the demo record after enforcement; the people writer; the demo opens | January step 8, a week early. The people writer is audited by then |
+| Week of 12 Jan, midweek | `scopeJobWalks` alone (after line 11 READY over real school days) | January step 4a. `publishWeeklyPathGrades` (Mondays 07:00 Chicago, `functions/mathPathFunctions.js:1968-1969`) then first runs scoped on Monday 18 January (a holiday; it publishes the week of 12 January), with days of the other jobs scoped behind it (D2) |
+| Tuesday 19 Jan (Monday 18 is a holiday) | `claimRequired` | January step 7. It gets two or three school days with real sign-ins before a second district exists (E3) |
+| About Monday 25 Jan | `knownDistrictsFromRecords` (and `refuseInactiveDistrict`, D3, on your yes); the demo record after enforcement; the people writer; the demo opens | January step 8, a week early. The people writer is audited by then |
 
-- **Date:** training from **28 December** (Path 1); the separate demo district about **20 January**.
+- **Date:** training from **28 December** (Path 1); the separate demo district about **25 January**.
 - **Your days in the break:** the purge chain, re-rostering, about 3 days of switches (days 1, 4, 5 and 6 of Path 2's table).
 - **What could go wrong on 5 January:**
   - a re-rostered student's first sign-in under the label (R2): the break rehearsal proves this for PIN and Google students (G 27);
@@ -133,7 +137,7 @@
   - the stamp trigger's billed call per new question (slice J).
 
   None of them refuses a save.
-- **What it proves:** January's order at January's pace, with a week of real use before enforcement. Two districts follow on 20 January, with the people writer audited and the rehearsal section run.
+- **What it proves:** January's order at January's pace, with a week of real use before enforcement. Two districts follow about 25 January, with the people writer audited and the rehearsal section run.
 - **Where the training teachers go when the demo district opens:** Path 1's training addresses stay in the first district (P1.3). The demo district gets its own, from the demo domain.
 
 ---
@@ -142,7 +146,7 @@
 
 The rest of this page, sections 1 to 5, is Path 2 as first written, corrected by the audit's findings D1 to D8.
 - **Its realistic date is the week of 12 January, not 2 January.** The blocking work (section 1, "Before day 1") is at least eleven pieces, none started.
-- **The condition stands** (D2): no switch changes during 5 to 9 January. If day 9 is not done by Monday 4 January, R5 to R7 and the demo wait until the week of 12 January.
+- **The condition stands** (D2): no switch changes while classes are in session, Tuesday 5 to Friday 8 January; R4 goes on after the last class on Friday 8 (or on Saturday 9). If day 9 is not done by Monday 4 January, R5 to R7 and the demo wait until the week of 12 January.
 - **Earliest: Thursday 31 December**, only if every piece is merged by 28 December and every step passes the first time.
 - **Your days:** about 9 (the releases now number seven, D8), plus the purge chain and re-rostering.
 - **What could go wrong on 5 January:** every switch meets real classes at once (3(a)). Then, on Monday 11 January, `publishWeeklyPathGrades` runs scoped for the first time over a real week (D2).
@@ -172,7 +176,7 @@ At least eleven pieces, none started (D1). **Your days 4 to 8 start when they ar
 | # | What | Who | Why it is needed | State today |
 |---|---|---|---|---|
 | 0a | **Slice N** on `main`: the browser carries its district, and its lists ask by district. The two switches ship off | Merge | January steps 2 and 5. `src/platform/district/browserCarriesDistrict.js` is not on `main` | Being cut on `claude/lane-slice-n` |
-| 0b | **Slice X** on `main`: the two composite indexes in `firestore.indexes.json` | Merge | January step 5: "a list whose index is missing or still building fails" | Being cut by the rules lane |
+| 0b | **The two composite indexes** in `firestore.indexes.json` | Merge (with 0a) | January step 5: "a list whose index is missing or still building fails" | **Slice X no longer exists:** its two indexes are inside slice N (both readers TAKE; awaiting your yes) (E1) |
 | 0c | The spine's `jobWalksReadiness` refusing `scopeJobWalks` without `BROWSER_CARRIES_DISTRICT` and `issueDistrictClaim`, on `main` | Merge | Without it, readiness does not refuse the wrong order (January step 4a: "until it lands, check both by hand") | On the spine only (the audit counted 0 mentions on `main`). The audit found everything else the order runs already on `main`; my first version also listed D2 and C1 here, and that check was too narrow (D8) |
 | 0d | **The demo people writer** (section 2, item 1; design: `2026-12-17-demo-people-writer-design.md`), with its way back written and rehearsed **before** it is run (D7) | A lane, then the audit, then a merge, after your yes to build it | Nothing else can put a teacher, class or student into the demo district | Designed, not built. Day: by 28 Dec at the earliest |
 | 0f–0l | **Seven switch-on pull requests, R1 to R7** (D1, D8): R1 `stampNewWrites` + `dualWriteDistrictSettings`; R2 `issueDistrictClaim` + `requestDistrictFromAccount`; R3 `BROWSER_CARRIES_DISTRICT`; R4 `QUERIES_ASK_BY_DISTRICT`; R5 `claimRequired`; R6 `scopeJobWalks`; R7 `knownDistrictsFromRecords` (+ `refuseInactiveDistrict` on your yes, D3). Each changes the tests that pin the switch off by name (`tests/platform/districtStamping.test.mjs:55-62` holds every tenancy switch off; `districtSignInClaims.test.mjs:47` calls the label "the owner's go-ahead, in a change of its own"; `browserCarriesDistrict.test.mjs` and `queriesAskByDistrict.test.mjs` for R3 and R4), the switch ledger's rows, and for R3 and R4 the first-load budget | A lane each (the switches lane), the gate, the audit's read, then a merge on your yes | One per release | **None cut.** Owner: the lead assigns. Day: R1 and R2 by 21 Dec; R3, R4 by 22 Dec; R5 to R7 by 28 Dec |
@@ -301,7 +305,7 @@ On 5 January, real teachers and **newly re-rostered students** (the purge remove
 - Every way back costs a release of 2 to 3 hours while classes are running.
 - Any spell with switches off leaves records without a district, which must be backfilled again before the flag is used again (break plan step 30).
 
-**Recommendation:** keep 5–9 January as a week in which no further switch changes. Have the previous commit's rollback ready to run.
+**Recommendation:** No switch changes while classes are in session, Tuesday 5 to Friday 8 January; R4 goes on after the last class on Friday 8 (or on Saturday 9). Have the previous commit's rollback ready to run.
 
 ### (b) The F1 gap
 
@@ -440,14 +444,14 @@ This lane does not write it. The exact steps are below.
 
 | | Path 1 | Path 2 | Path 3 |
 |---|---|---|---|
-| **Date trainees sign in** | Earliest Tue 22 Dec; **realistic Mon 28 Dec** | Earliest **Thu 31 Dec**; **realistic: the week of 12 January** | Training **Mon 28 Dec** (Path 1); the separate demo district about **Wed 20 Jan** |
+| **Date trainees sign in** | Earliest Tue 22 Dec; **realistic Mon 28 Dec** | Earliest **Thu 31 Dec**; **realistic: the week of 12 January** | Training **Mon 28 Dec** (Path 1); the separate demo district about **Mon 25 Jan** |
 | **What it assumes** | The purge chain on time; training accounts exist on a domain you control | All eleven blocking pieces (section 1, 0a to 0n) merged by 28 Dec, every step passing first time, you working 28 Dec to 2 Jan, including 31 Dec | Path 1's; the break switches (R1 to R3) on 28 to 30 Dec; the January page's pace after 5 Jan, a week earlier at its end |
 | **Your days in the break** | The chain (3 to 4) + setup (half a day) + re-rostering | The chain + about 6 more (days 4 to 9) + re-rostering. Seven releases and the draft rules, all first-time | The chain + about 3 more (days 4 to 6) + re-rostering |
 | **Releases you run in the break** | 1 (day 1) | 8 (day 1, R1 to R7) + the draft rules | 4 (day 1, R1 to R3) |
 | **The one thing most likely to slip it** | The purge chain | The eleven pieces of blocking work (D1), with the earlier lanes out of usage until 19 Dec | The purge chain |
 | **What could go wrong on 5 January** | Only today's code, and first sign-ins of re-rostered students | Every switch at once; on 11 January, `publishWeeklyPathGrades`' first scoped run over a real week; stale tabs refused under enforcement | First sign-ins under the label (rehearsed, G 27); stale tabs dropping a field (mended by backfill; refuses nothing) |
 
-**Why Path 2's realistic date is the week of 12 January.** The condition (D2) is: no switch changes during 5 to 9 January. If day 9 (R7, the demo record, the people) is not done by Monday 4 January, the last day before classes,, it waits until the week of 12 January. On the honest count of the blocking work, it is not done by then.
+**Why Path 2's realistic date is the week of 12 January.** The condition (D2) is: no switch changes while classes are in session, Tuesday 5 to Friday 8 January; R4 goes on after the last class on Friday 8 (or on Saturday 9). If day 9 (R7, the demo record, the people) is not done by Monday 4 January, the last day before classes,, it waits until the week of 12 January. On the honest count of the blocking work, it is not done by then.
 
 ---
 
@@ -455,12 +459,12 @@ This lane does not write it. The exact steps are below.
 
 | # | Decision | Recommended default |
 |---|---|---|
-| 0 | **Which path** | **Path 3**: Path 1 for training before January; R1 to R3 in the break; the separate demo district about 20 January |
+| 0 | **Which path** | **Path 3**: Path 1 for training before January; R1 to R3 in the break; the separate demo district about 25 January |
 | 1 | The demo district's id and names (Paths 2 and 3) | `mathmaster-demo`, "MathMaster Demo District" (the harness's stand-ins) |
 | 2 | The domain and seats for training accounts | A subdomain of yours, `demo.mathmasterlearning.org`, with Google seats (Workspace or Cloud Identity) you control, one per training teacher. **Path 1's training addresses are never reused for the separate demo district** (one account, one district). Trainees "as students" need no seat: they use a spare id and a PIN |
 | 3 | Who gets them | The teachers you name for training, a short list you keep privately (the design, section 3), plus your own test accounts. Nobody outside staff until a demo for a prospect |
 | 4 | The made-up student id range (all paths) | A block confirmed unused by whoever issues the first district's student ids. A 9-digit block such as 900000000–900009999 (the people writer's design, section 5) |
 | 5 | Does the company-account precondition (question 13) apply to a demo district of made-up people? (Paths 2 and 3) | **No, for the demo** on the conditions of 3(d). **Yes** for any real second district |
 | 6 | `refuseInactiveDistrict` in R7, so ending the demo district stops its sign-ins (D3) | Yes, with readiness line 1 READY for the first district in the same release |
-| 7 | The date | Path 3: training from 28 December. No switch changes during 5–9 January |
+| 7 | The date | Path 3: training from 28 December; no switch changes while classes are in session, Tuesday 5 to Friday 8 January; R4 goes on after the last class on Friday 8 (or on Saturday 9); the separate demo district about 25 January |
 | 8 | The demo people writer may be built and audited (Paths 2 and 3) | Yes: no new server function |
