@@ -88,6 +88,27 @@
     ],
     "rewrites": [
       {
+        "source": "/oauthCallback",
+        "function": {
+          "functionId": "oauthCallback",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/resolveLaunchToken",
+        "function": {
+          "functionId": "resolveLaunchToken",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/resolveClassroomSectionLaunchToken",
+        "function": {
+          "functionId": "resolveClassroomSectionLaunchToken",
+          "region": "us-central1"
+        }
+      },
+      {
         "regex": "^/(?:[^a].*|a(?:[^s].*)?|as(?:[^s].*)?|ass(?:[^e].*)?|asse(?:[^t].*)?|asset(?:[^s].*)?|assets(?:[^/].*)?)?$",
         "destination": "/index.html"
       }

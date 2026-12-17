@@ -1,0 +1,30 @@
+{
+ "about": "ON MAIN SINCE 2026-12-16. The box of every hunk pull request #799 changed (merged as c0801f902, its head f8e1da493), against the main it was merged into (f1804bbb2), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "f8e1da493",
+ "base": "f1804bbb2",
+ "files": {
+  "functions/lib/districtStamp.js": [
+   {
+    "key": "a4cf40782d2290be",
+    "at": "+25,13",
+    "box": "b",
+    "what": "finding A2: with storedDecides, a record is stamped only when the stored record or the record written names a district, or claimRequired is on; else written as given (with stampNewWrites off, as shipped, the stamp returns it as given anyway); asked only by resolveSignedInRole's staff record write"
+   },
+   {
+    "key": "f20e03d10e829820",
+    "at": "+23",
+    "box": "c",
+    "what": "finding A2: districtStampFor takes { storedDecides } beside { guessCounter }, false unless the sign-in's staff record write asks; the signature only"
+   }
+  ],
+  "functions/shared/districtTenancy.mjs": [
+   {
+    "key": "2ab1c1c725929016",
+    "at": "+384,2",
+    "box": "c",
+    "what": "finding A2: storedDistrictOf is exported for districtStampFor's storedDecides; the export only"
+   }
+  ]
+ }
+}

@@ -1,0 +1,7 @@
+[
+{"key":"0b5a3228bd172eb1","at":"+44","box":"a","what":"decision 66 (the owner's, 2026-12-12 13:52 UTC: the platform's main address): comment: the pin is to MathMaster's own address"},
+{"key":"4315366fc2fc8f13","at":"+63,12","box":"a","what":"decision 66 (the owner's, 2026-12-12 13:52 UTC: the platform's main address): readFunctionsBaseUrl: in production always the new address, whatever FUNCTIONS_BASE_URL says; the emulator may use its own"},
+{"key":"645e7a27df37b1e5","at":"+92","box":"a","what":"decision 66 (the owner's, 2026-12-12 13:52 UTC: the platform's main address): exports readFunctionsBaseUrl"},
+{"key":"70e6fea3b6c4c8b9","at":"+9,10","box":"a","what":"decision 66 (the owner's, 2026-12-12 13:52 UTC: the platform's main address): VISIBLE to every student and teacher: every link and redirect the server writes (the Classroom return, both launch landings, the weekly path post) opens https://app.mathmasterlearning.org; CANONICAL_FUNCTIONS_BASE_URL is that address"},
+{"key":"e1b2fc7970c099c3","at":"+94","box":"a","what":"decision 66 (the owner's, 2026-12-12 13:52 UTC: the platform's main address): exports CANONICAL_FUNCTIONS_BASE_URL"}
+]
