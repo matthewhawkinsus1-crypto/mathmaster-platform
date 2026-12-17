@@ -1,6 +1,6 @@
-From 34afa2798990bc57b8470736abcad10579c1e8c2 Mon Sep 17 00:00:00 2001
+From 78fe45553cb1ec164d40d801c113701ca6d2d9b7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 17 Dec 2026 16:13:21 +0000
+Date: Thu, 17 Dec 2026 16:58:08 +0000
 Subject: [PATCH] Graphing calculator: a new row takes the focus when it is
  drawn, not at the next frame
 
@@ -25,14 +25,14 @@ same behaviour in the new.
 
 The focus-wait guard (calculatorDriversWaitForFocus.test.mjs) forbids Enter followed at once by typing in the drivers; it now exempts this one phase, and checks that the phase really holds every frame back 250 ms and does not wait for the focus itself.
 ---
- .../switch-ledger/notes/calculator-focus.md   |  9 ++++
- .../GraphingCalculatorPanel.jsx.json          |  6 +++
- .../assessment/GraphingCalculatorPanel.jsx    | 40 +++++++++++---
- tests/browser/graphingCalculatorDesmos.mjs    | 51 ++++++++++++++++++
+ .../switch-ledger/notes/calculator-focus.md   |  9 +++
+ .../GraphingCalculatorPanel.jsx.json          |  6 ++
+ .../assessment/GraphingCalculatorPanel.jsx    | 40 ++++++++++---
+ tests/browser/graphingCalculatorDesmos.mjs    | 51 +++++++++++++++++
  .../calculatorDriversWaitForFocus.test.mjs    | 16 +++++-
- .../graphingCalculatorFocusOnMount.test.mjs   | 53 +++++++++++++++++++
+ .../graphingCalculatorFocusOnMount.test.mjs   | 57 +++++++++++++++++++
  .../platform/secureAccessComponents.test.mjs  |  5 +-
- 7 files changed, 170 insertions(+), 10 deletions(-)
+ 7 files changed, 174 insertions(+), 10 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/calculator-focus.md
  create mode 100644 docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
  create mode 100644 tests/platform/graphingCalculatorFocusOnMount.test.mjs
@@ -227,10 +227,10 @@ index 4752efbb..c0989e10 100644
 +});
 diff --git a/tests/platform/graphingCalculatorFocusOnMount.test.mjs b/tests/platform/graphingCalculatorFocusOnMount.test.mjs
 new file mode 100644
-index 00000000..feb4ee34
+index 00000000..f4968379
 --- /dev/null
 +++ b/tests/platform/graphingCalculatorFocusOnMount.test.mjs
-@@ -0,0 +1,53 @@
+@@ -0,0 +1,57 @@
 +/*
 + * THE GRAPHING CALCULATOR GIVES THE FOCUS TO A NEW ROW WHEN IT IS DRAWN.
 + *
@@ -262,6 +262,10 @@ index 00000000..feb4ee34
 +  const carry = region(source, 'const carryOutFocus = useCallback((final) => {', '\n  // After every drawing of the panel', 'carryOutFocus');
 +  assert.match(executableSource(carry), /lineHandles\.current\.get\(want\.id\)/);
 +  assert.match(executableSource(carry), /\[data-cell="\$\{want\.cell\}"\]/);
++  // A table's first cell is looked up inside this panel, never in the whole page: another calculator (or a
++  // table elsewhere) on the page could hold a row with the same id.
++  assert.match(executableSource(carry), /want\.cell\s*\?\s*panelRef\.current\?\.querySelector\(`\[data-graphing-row-id="\$\{want\.id\}"\] \[data-cell="\$\{want\.cell\}"\]`\)/);
++  assert.doesNotMatch(executableSource(carry), /document\.querySelector/);
 +  assert.match(executableSource(carry), /target\.focus\(\)/);
 +});
 +
