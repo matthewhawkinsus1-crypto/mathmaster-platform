@@ -340,6 +340,11 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **#805 is open** (`claude/pr-n-browser-carries-district`, head 35eb069a8 = the audited slice N commit a5778a582 plus a merge of `main` a35d81551), the only open pull request of this work. The lead is subscribed to it. Merging is asked by number.
 - The working branch (80e719f37 before this push) does not yet hold `main` a35d81551: #804's five files are tests and one workflow step. A later integration round carries them.
 
+### State, 05:50 UTC on 2026-12-17: the break rehearsal's two workarounds removed
+
+- Taken from `claude/lane-two-district-rehearsal` at 0a0612131 by a plain merge (tree before this note 14b281a08): one code change, `tests/integration/breakRehearsal/breakRehearsalFall.mjs`, 25 lines out (the evidence-event strip, the weekly-goal rebuild and the import only that loop used), because the audit's seed now writes both in their real shapes. Audit: TAKE (row a5b6faae8), with its own mutation red. Lane: lint 0, ledger 0, break rehearsal 31 of 31, two-district 28 of 28, student deletion 0, a mutation red. Lead, on the merged tree: lint 0, break rehearsal 31 of 31, ledger 0.
+- Option A: slice A1 (`slice-patches/A1.patch` on `claude/lane-roles-district-admins`, sha256 6d320def…, tree a586b557b on dc69e97c5) is with the audit. Slice R is held by the lead until the lane states each rules helper's definition and confirms no existing person's cell changes.
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
