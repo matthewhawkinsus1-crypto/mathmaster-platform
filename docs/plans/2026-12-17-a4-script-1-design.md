@@ -66,7 +66,7 @@ Every refusal is reported at once, and nothing is written.
 | 3 | The district has no record, its record is not valid, or its status is `ended` or `suspended` | `setup` and `active` are allowed: a district being set up needs its first administrator before it opens |
 | 4 | The staff record does not exist, is not active (`active === false`), is not a teacher's (`accessLevel` not `teacher`), or names a district other than `--district`, **or names none** | `signInRoleClaims` gives the label only to a teacher whose record names its own district. A record with no district is read as the current district's with `claimRequired` off (the audit's A1 finding). The script never stamps or moves a staff record |
 | 5 | `--remove` would leave the district with no active administrator | The A4 row. The count is all active staff records of the named district whose `roles` hold `districtAdmin`, read **in the same transaction** as the write |
-| 6 | Nothing to do: `--add` and the role is already there, or `--remove` and it is not | Says so and writes nothing, not even the log line |
+| 6 | Nothing to do: `--add` and the role is already there, or `--remove` and it is not, **and** (for `--remove`) the account's stored labels no longer carry `districtAdmin` | Says so and writes nothing, not even the log line. **A half-done removal is not "nothing to do"** (the audit's last read, `ce72a1416`): see below |
 | 7 | A missing confirmation, a fingerprint that does not match, an `--out` that is not new and private, or an `--out` inside the repository | As every operator tool |
 
 ## Writes
@@ -99,6 +99,11 @@ Revoking alone is not enough. It ends the refresh, but the labels stored on the 
 - **Without the rewrite:** unbounded, as above.
 - **With it:** a token already issued before the removal is still honoured by the security rules until it expires, **up to an hour**, whatever is revoked. The rules check a token's labels and expiry, not whether its sessions were revoked.
 - The server's own callables check the same token, so for that hour they see `districtAdmin` too, once A2's gates read it.
+
+**A half-done removal is finished by running `--remove` again** (the audit's last read, `ce72a1416`).
+- The rewrite and the revoke come after the record's transaction. If either fails, the role is gone from the record but `districtAdmin` may still be among the account's stored labels.
+- A repeat `--remove` that finds the role gone from the record, but `districtAdmin` still stored on the account, does **only** the rewrite and the revoke. It writes no record and no new log line, and it says so: "the record was already changed; finishing the sign-in account".
+- **A failure of either step is never swallowed.** `setTeacherAccess` and `setAssignmentRepairerAccess` on `main` swallow a failed revoke (`.catch(() => {})`); this script does not. The run exits as a failure, the receipt names the step that failed (`rewriteFailed` or `revokeFailed`, with the error's message), and the message says to run the same `--remove` again.
 
 **Nothing on `--add` touches the sign-in account.** The label arrives at the person's next sign-in or token refresh, computed from the record by `signInClaims`. It is never written onto the account by this script.
 
@@ -167,6 +172,8 @@ Proposed, in script 2's terms, for the audit to amend:
    - its refresh tokens revoked.
 
    An addition writes nothing to the sign-in account. A record with no `uid` writes nothing to Auth, and says so.
+
+   **And a half-done removal:** with the revoke made to fail once (an Auth stand-in), the run exits as a failure, and the receipt names `revokeFailed`. A second `--remove` finds the role gone from the record and `districtAdmin` still stored, finishes the rewrite and the revoke, writes no record and no log line, and says so. A third `--remove` is "nothing to do".
 6. **The way back** restores `roles` byte for byte. It refuses after a change since the receipt, and refuses to leave a district with no administrator that had one.
 7. **The effect, end to end, with `issueRoleClaims` and `issueDistrictClaim` stood in on:** after an addition, the teacher's next sign-in carries `districtAdmin: true` and its district. After a removal and a fresh sign-in, it does not. Another district's teacher with the same addition gets nothing for this district.
 8. **The current district's run** writes the same as a second district's, apart from the district named. No path asks `requestDistrict()` or `districtStampFor()`. A static test holds that the script's module graph never imports `functions/lib/districtStamp.js`.
