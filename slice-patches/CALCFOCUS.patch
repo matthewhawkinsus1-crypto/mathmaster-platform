@@ -1,6 +1,6 @@
-From b37d874cddbea6f6c80bc21f0b2a59704f60be56 Mon Sep 17 00:00:00 2001
+From 34afa2798990bc57b8470736abcad10579c1e8c2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 17 Dec 2026 14:51:05 +0000
+Date: Thu, 17 Dec 2026 16:13:21 +0000
 Subject: [PATCH] Graphing calculator: a new row takes the focus when it is
  drawn, not at the next frame
 
@@ -22,14 +22,17 @@ all, at 1440x900 and 390x844, light and dark: red without this change, green
 with it. The other phases keep their waits for the focus. A platform test keeps
 the wiring, and the one test that pinned the old removal code now pins the
 same behaviour in the new.
+
+The focus-wait guard (calculatorDriversWaitForFocus.test.mjs) forbids Enter followed at once by typing in the drivers; it now exempts this one phase, and checks that the phase really holds every frame back 250 ms and does not wait for the focus itself.
 ---
  .../switch-ledger/notes/calculator-focus.md   |  9 ++++
  .../GraphingCalculatorPanel.jsx.json          |  6 +++
  .../assessment/GraphingCalculatorPanel.jsx    | 40 +++++++++++---
  tests/browser/graphingCalculatorDesmos.mjs    | 51 ++++++++++++++++++
+ .../calculatorDriversWaitForFocus.test.mjs    | 16 +++++-
  .../graphingCalculatorFocusOnMount.test.mjs   | 53 +++++++++++++++++++
  .../platform/secureAccessComponents.test.mjs  |  5 +-
- 6 files changed, 155 insertions(+), 9 deletions(-)
+ 7 files changed, 170 insertions(+), 10 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/calculator-focus.md
  create mode 100644 docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
  create mode 100644 tests/platform/graphingCalculatorFocusOnMount.test.mjs
@@ -131,10 +134,10 @@ index ab188aaf..24a5efa2 100644
  
    const undo = () => {
 diff --git a/tests/browser/graphingCalculatorDesmos.mjs b/tests/browser/graphingCalculatorDesmos.mjs
-index a9baa648..b389d2c5 100644
+index f51a5f6f..63e971da 100644
 --- a/tests/browser/graphingCalculatorDesmos.mjs
 +++ b/tests/browser/graphingCalculatorDesmos.mjs
-@@ -840,5 +840,56 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
+@@ -851,5 +851,56 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
    await page.close();
  }
  
@@ -191,6 +194,37 @@ index a9baa648..b389d2c5 100644
 +
  await browser.close();
  console.log(results.slice(4).join('\n'));
+diff --git a/tests/platform/calculatorDriversWaitForFocus.test.mjs b/tests/platform/calculatorDriversWaitForFocus.test.mjs
+index 4752efbb..c0989e10 100644
+--- a/tests/platform/calculatorDriversWaitForFocus.test.mjs
++++ b/tests/platform/calculatorDriversWaitForFocus.test.mjs
+@@ -22,7 +22,12 @@ const read = (name) => readFileSync(new URL(`../browser/${name}`, import.meta.ur
+ const desmos = read('graphingCalculatorDesmos.mjs');
+ const assigned = read('assignmentGraphingCalculator.mjs');
+ 
+-const code = (source) => source.split('\n').map((line) => line.replace(/^\s*\/\/.*$/, '')).filter((line) => line.trim());
++// The one phase that types at once on purpose: it holds every animation frame back 250 ms to prove the
++// product gives the new row the focus when it is drawn (GraphingCalculatorPanel.jsx), so the drivers need
++// not wait. It is cut out below, and the test after this one checks it really does hold the frames back.
++const LATE_FRAME_PHASE = /\/\/ THE FOCUS GOES TO A NEW ROW WHEN IT IS DRAWN[\s\S]*?(?=await browser\.close\(\);)/;
++const withoutLateFramePhase = (source) => source.replace(LATE_FRAME_PHASE, '');
++const code = (source) => withoutLateFramePhase(source).split('\n').map((line) => line.replace(/^\s*\/\/.*$/, '')).filter((line) => line.trim());
+ 
+ test('no driver presses Enter and types at once: the new row must have the focus first', () => {
+   for (const [name, source] of [['graphingCalculatorDesmos.mjs', desmos], ['assignmentGraphingCalculator.mjs', assigned]]) {
+@@ -59,3 +64,12 @@ test('every place the assignment driver opens the panel and types waits for Line
+ test('the focus read after Remove line waits a frame first (the list hands the focus on at the next frame)', () => {
+   assert.match(desmos, /await page\.locator\('\[data-graphing-line\]'\)\.count\(\), 2\);\s*\/\/[^\n]*\n\s*await settle\(page\);\s*assert\.equal\(await page\.evaluate\(\(\) => document\.activeElement\?\.getAttribute\('aria-label'\)\), 'Line 2', `\$\{at\}: focus stays in the list`\);/);
+ });
++
++test('the phase that types at once does so only with every animation frame held back', () => {
++  const phase = desmos.match(LATE_FRAME_PHASE)?.[0] || '';
++  assert.ok(phase, 'the late-frame phase is in the driver');
++  assert.match(phase, /context\.addInitScript\(\(delay\) => \{[\s\S]*window\.requestAnimationFrame = \(callback\) => window\.setTimeout\(\(\) => frame\(callback\), delay\);[\s\S]*\}, 250\);/);
++  // It is the phase that tests the product, so it must not wait for the focus itself.
++  assert.doesNotMatch(phase, /document\.activeElement\?\.getAttribute\('aria-label'\) === `Line \$\{/);
++  assert.match(phase, /keyboard\.press\('Enter'\);\s*await page\.keyboard\.type\('y=2x'\);/);
++});
 diff --git a/tests/platform/graphingCalculatorFocusOnMount.test.mjs b/tests/platform/graphingCalculatorFocusOnMount.test.mjs
 new file mode 100644
 index 00000000..feb4ee34
