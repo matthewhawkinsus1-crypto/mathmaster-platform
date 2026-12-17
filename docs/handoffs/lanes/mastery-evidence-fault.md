@@ -49,3 +49,7 @@ Only an `ordinarySubmission` builds an evidence event. Not re-keyed: a step is n
 ## After the third audit's read of 8e933f43 (2026-12-17)
 
 The audit confirmed both pages' facts and asked for changes, now made: the reset is the DOL replacement only; no classifier of any kind covers the step types; the repair must make the rescoring backfill honour it (rows have three writers); two owner decisions added (deploying the fix; the overwritten evidence documents); Option A's registry list completed (tenancy inventory, deletion seed and coverage, rules coverage, `PREPRODUCTION_RESET_COLLECTIONS`).
+
+## Re-cut on the first audit's verdicts (2026-12-17, in progress)
+
+Both slices re-cut on `main` `ab041bd72`, one commit each: MASTERYSTEP `44ebac2ce` (+ the Modeling Lab pin), MASTERYCOUNT `659ed4323` (stdout names no id; existing `--out` refused; checkout and deployed commits printed; every district, no filter; and paging by document id, a defect the whole suite found). `slice-patches/` holds the re-cut patches; the first cut (`8bfe5d5d8`, `0413ac045`) is superseded. The repair page adds the question in flight at deploy. **The gate on the stacked re-cut is running; its results are not yet recorded here.**

@@ -1,6 +1,6 @@
-From 8bfe5d5d86f6534f953a1b2c4a42a9630e67fead Mon Sep 17 00:00:00 2001
+From 44ebac2cee6b11f4cc22433b9d7cfec1c4f08c67 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 17 Dec 2026 18:18:55 +0000
+Date: Thu, 17 Dec 2026 18:47:58 +0000
 Subject: [PATCH] Only an answer builds an evidence event: a step or a
  replacement no longer takes an attempt's place in mastery
 
@@ -27,15 +27,18 @@ emulator suite tests/integration/stepEvidenceMastery.test.mjs (the real
 ingestStudentSubmissions callable and the real mastery trigger). The
 source-text assertion in misconceptionEvidencePhase2 test 22 is rewritten
 against what it protects: ingestion builds its event through the shared
-builder. Switch ledger: one hunk, box d (a fix).
+builder, and a new test in modelingLabServerAuthority.test.mjs pins the
+Modeling Lab's own exclusion (an answered lab builds no event here: the lab
+writes its own). Switch ledger: one hunk, box d (a fix).
 ---
  .../shared/submissionIngestion.mjs.json       |   3 +
  .../notes/mastery-evidence-fault.md           |   5 +
  functions/shared/submissionIngestion.mjs      |  12 +-
  .../integration/stepEvidenceMastery.test.mjs  | 279 ++++++++++++++++++
  .../misconceptionEvidencePhase2.test.mjs      |   5 +-
+ .../modelingLabServerAuthority.test.mjs       |  15 +
  tests/platform/stepEvidenceIngestion.test.mjs | 205 +++++++++++++
- 6 files changed, 506 insertions(+), 3 deletions(-)
+ 7 files changed, 521 insertions(+), 3 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
  create mode 100644 docs/plans/switch-ledger/notes/mastery-evidence-fault.md
  create mode 100644 tests/integration/stepEvidenceMastery.test.mjs
@@ -386,6 +389,32 @@ index 452fda3ef..4cafd4e59 100644
  });
  
  /* ===========================================================================
+diff --git a/tests/platform/modelingLabServerAuthority.test.mjs b/tests/platform/modelingLabServerAuthority.test.mjs
+index 99c1e5b0e..6609cade7 100644
+--- a/tests/platform/modelingLabServerAuthority.test.mjs
++++ b/tests/platform/modelingLabServerAuthority.test.mjs
+@@ -64,6 +64,21 @@ test('ingestion records the attempt from the server marker, not from the forged
+   assert.equal(built.gradingEvidence.graderVersion, 'modeling-lab-server-evaluation-v1');
+ });
+ 
++test('an answered Modeling Lab builds no evidence event: the lab wrote its own when it was evaluated', () => {
++  // submitModelingLab writes the lab's event (evlab_..., source kind
++  // modelingLab) in the transaction that evaluates it. A second event built
++  // here would count the same lab twice in mastery, under another key. An
++  // ordinary submission is the one kind that builds events at all
++  // (stepEvidenceIngestion.test.mjs), so this is the lab's own exclusion.
++  const built = ingest({
++    response: buildModelingLabResponse({ question: { ...QUESTION, teks: ['A.2C'] }, labId: 'lab-1', submissionId: 'sub-1' }),
++    modelingLabMarker: marker(),
++  });
++  assert.equal(built.blocked, false);
++  assert.equal(built.gradedBy, 'server');
++  assert.equal(built.evidenceEvent, null);
++});
++
+ test('the browser shows exactly what the gradebook records, from the same evaluation', () => {
+   const browserInputs = attemptInputsFromGrading(gradeModelingLabEvaluation(EVALUATION));
+   const browserRecord = recordQuestionAttempt({ record: null, ...browserInputs, maximumAttempts: 3 }).record;
 diff --git a/tests/platform/stepEvidenceIngestion.test.mjs b/tests/platform/stepEvidenceIngestion.test.mjs
 new file mode 100644
 index 000000000..81a3dc8b5

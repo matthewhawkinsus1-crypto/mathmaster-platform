@@ -1,6 +1,6 @@
-From 0413ac045b7e7e37726b39adda479891bada44d0 Mon Sep 17 00:00:00 2001
+From 659ed4323883cb904d4075e8fe9407a5605e58de Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 17 Dec 2026 17:59:36 +0000
+Date: Thu, 17 Dec 2026 19:04:33 +0000
 Subject: [PATCH] A read-only count of the server mastery rows a step or a
  replacement took over
 
@@ -20,23 +20,35 @@ opens Firestore alone through the one opener, and the test runs it against a
 database on which every member but the read path throws, and scans both files
 for any write member. Listed in the operator tool inventory as "refuses" and
 among the --out writers.
+
+It reads every student of the project, across all districts, and says so on
+its output: there is no --district filter, because grades documents and
+their evidence carry no district until stamping is on. It prints this
+checkout's commit and the deployed Hosting build's (public manifest; none for
+the emulators) and says plainly when they differ: rows are looked up as this
+checkout keys them, and any keyed otherwise read "cannot tell". Standard
+output is one function's lines (reportLines), held by a test to name no
+student, assignment or question; an existing --out is refused before
+anything opens, and the list is written with flag wx. The grades are paged
+by the document id (FieldPath.documentId()), never by a field of the grades
+document, whose maps are exempt from indexing.
 ---
- scripts/lib/stepEvidenceMasteryCount.mjs      | 184 ++++++++++++++++
- scripts/report-step-evidence-mastery.mjs      |  82 ++++++++
+ scripts/lib/stepEvidenceMasteryCount.mjs      | 228 ++++++++++++++++
+ scripts/report-step-evidence-mastery.mjs      | 107 ++++++++
  tests/platform/operatorToolDefaults.test.mjs  |   1 +
  tests/platform/operatorToolPrivacy.test.mjs   |   1 +
- .../stepEvidenceMasteryCount.test.mjs         | 198 ++++++++++++++++++
- 5 files changed, 466 insertions(+)
+ .../stepEvidenceMasteryCount.test.mjs         | 245 ++++++++++++++++++
+ 5 files changed, 582 insertions(+)
  create mode 100644 scripts/lib/stepEvidenceMasteryCount.mjs
  create mode 100644 scripts/report-step-evidence-mastery.mjs
  create mode 100644 tests/platform/stepEvidenceMasteryCount.test.mjs
 
 diff --git a/scripts/lib/stepEvidenceMasteryCount.mjs b/scripts/lib/stepEvidenceMasteryCount.mjs
 new file mode 100644
-index 000000000..cb22d4496
+index 000000000..219d3d47d
 --- /dev/null
 +++ b/scripts/lib/stepEvidenceMasteryCount.mjs
-@@ -0,0 +1,184 @@
+@@ -0,0 +1,228 @@
 +/*
 + * WHICH SERVER MASTERY ROWS A STEP OR A REPLACEMENT TOOK OVER. PURE, READ ONLY.
 + *
@@ -165,7 +177,7 @@ index 000000000..cb22d4496
 +  return { ...total, studentsRead, studentsHarmed };
 +};
 +
-+/** What standard output says: counts only, never a student id. */
++/** The counts, in words. Counts only, never a student id. */
 +export const countLines = (totals) => [
 +  `Students read: ${totals.studentsRead}. Students with a mastery row taken over (a correct first try not counted, or an unanswered question counted): ${totals.studentsHarmed}.`,
 +  `Assignment questions exposed (steps earned credit, or a replacement variant): ${totals.exposed}.`,
@@ -176,6 +188,47 @@ index 000000000..cb22d4496
 +  `  agreeing with the assignment record: ${totals.consistent}`,
 +  `  cannot tell (no row kept, a later attempt not applied, or modified work): ${totals.cannotTell}`,
 +  `Evidence documents of a final answer written over by a later step: ${totals.overwrittenFinal}`,
++];
++
++/*
++ * WHICH CODE. The rows are looked up the way THIS checkout's trigger keys them
++ * (masteryScoring.mjs questionKeyFor, mathPath.opaqueId). If the deployed
++ * functions keyed them otherwise, a row is not found and reads "cannot tell":
++ * the count is not refused, it says so. The deployed commit is the Hosting
++ * build's (mathmaster-build.json, public): the functions are deployed with it
++ * by the release tool, but a functions-only deploy can differ.
++ */
++export const commitLines = ({ checkout = '', deployed = '', deployedProblem = '' } = {}) => {
++  const short = (sha) => String(sha || '').slice(0, 12);
++  const lines = [
++    `This checkout: ${short(checkout) || 'unknown'}.`,
++    `Deployed (the Hosting build of this project): ${short(deployed) || `unknown${deployedProblem ? ` (${deployedProblem})` : ''}`}.`,
++  ];
++  if (checkout && deployed && !String(checkout).startsWith(String(deployed)) && !String(deployed).startsWith(String(checkout))) {
++    lines.push('THEY DIFFER. The rows are looked up as this checkout keys them; any the deployed code keyed otherwise read "cannot tell". Run the count from the deployed commit to be sure.');
++  } else if (!checkout || !deployed) {
++    lines.push('Whether they match is not known. The rows are looked up as this checkout keys them; any the deployed code keyed otherwise read "cannot tell".');
++  }
++  return lines;
++};
++
++/*
++ * WHOSE DATA. Every grades document of the project, every district. There is
++ * no --district filter: grades documents and their evidence carry no district
++ * until stamping is on (DISTRICT_TENANCY.stampNewWrites is false as shipped),
++ * so a filter would find nothing, or only what a backfill stamped.
++ */
++export const SCOPE_LINE = 'It read every student\'s grades, evidence documents and mastery profile in this project, across all districts (no district filter: these records carry no district until stamping is on).';
++
++/** Everything the command prints on standard output, in order. */
++export const reportLines = ({ project, totals, commits = {}, listPath = '', moreAvailable = false }) => [
++  `READ ONLY. Project "${project}". Nothing was written to the database.`,
++  SCOPE_LINE,
++  ...commitLines(commits),
++  '',
++  ...countLines(totals),
++  ...(listPath ? ['', `The list, private to you: ${listPath}. It names students by id: delete it when settled.`]
++    : moreAvailable ? ['', 'To see which rows: the same command with --out <new-directory>.'] : []),
 +];
 +
 +/** The --out file: one line per row that is not consistent. Ids only, no names. */
@@ -189,16 +242,19 @@ index 000000000..cb22d4496
 +/*
 + * The reads, against a Firestore handle. ONLY these members are used:
 + * collection, doc, getAll, and on a query orderBy, limit, startAfter, get.
++ * The page is ordered by the document id (`documentIdField`: the CLI passes
++ * FieldPath.documentId()), never by a field of the grades document, whose
++ * maps are exempt from indexing (tests/platform/gradesIndexExemptions.test.mjs).
 + * No write member is named in this file (tests/platform/
 + * stepEvidenceMasteryCount.test.mjs holds that, and runs this against a
 + * database on which every other member throws).
 + */
-+export const gatherStepEvidenceCounts = async ({ db, helpers, pageSize = DEFAULT_PAGE_SIZE, keepRows = false }) => {
++export const gatherStepEvidenceCounts = async ({ db, helpers, documentIdField = '__name__', pageSize = DEFAULT_PAGE_SIZE, keepRows = false }) => {
 +  const results = [];
 +  const kept = [];
 +  let last = null;
 +  for (;;) {
-+    let query = db.collection('grades').orderBy('__name__').limit(pageSize);
++    let query = db.collection('grades').orderBy(documentIdField).limit(pageSize);
 +    if (last) query = query.startAfter(last);
 +    // eslint-disable-next-line no-await-in-loop
 +    const page = await query.get();
@@ -223,10 +279,10 @@ index 000000000..cb22d4496
 +};
 diff --git a/scripts/report-step-evidence-mastery.mjs b/scripts/report-step-evidence-mastery.mjs
 new file mode 100644
-index 000000000..746ce144a
+index 000000000..9a6ebd112
 --- /dev/null
 +++ b/scripts/report-step-evidence-mastery.mjs
-@@ -0,0 +1,82 @@
+@@ -0,0 +1,107 @@
 +#!/usr/bin/env node
 +/*
 + * COUNT THE SERVER MASTERY ROWS A STEP OR A REPLACEMENT TOOK OVER. READ ONLY.
@@ -251,16 +307,23 @@ index 000000000..746ce144a
 + *
 + *   [--page-size <n>]   grades documents read at a time (default 100, at most 500)
 + *
++ * It reads EVERY student of the project, across all districts: there is no
++ * --district filter, because these records carry no district until stamping
++ * is on. It prints this checkout's commit and the deployed Hosting build's,
++ * and says plainly when they differ (rows are looked up as this checkout
++ * keys them; any keyed otherwise read "cannot tell"). It is not refused.
++ *
 + * It writes nothing to the database, in any form of the command: there is no
 + * --execute. Run only by the owner, or the one person the owner names.
 + */
 +import './lib/operatorLoadGuard.mjs';
++import { spawnSync } from 'node:child_process';
 +import fs from 'node:fs';
 +import { createRequire } from 'node:module';
 +import path from 'node:path';
 +
-+import { keepOutputPrivate, openDatabase, outputPlaceProblem, readArguments } from './lib/districtDataCli.mjs';
-+import { DEFAULT_PAGE_SIZE, REPORT_FILE, countLines, gatherStepEvidenceCounts, listText } from './lib/stepEvidenceMasteryCount.mjs';
++import { firestoreValues, keepOutputPrivate, openDatabase, outputPlaceProblem, readArguments } from './lib/districtDataCli.mjs';
++import { DEFAULT_PAGE_SIZE, REPORT_FILE, gatherStepEvidenceCounts, listText, reportLines } from './lib/stepEvidenceMasteryCount.mjs';
 +
 +const HELP = 'See the top of scripts/report-step-evidence-mastery.mjs for the two forms of this command. It only reads.';
 +if (process.argv.includes('--help')) {
@@ -291,18 +354,36 @@ index 000000000..746ce144a
 +// The trigger's own helpers, so a row is looked up exactly as it was keyed.
 +const helpers = createRequire(new URL('../functions/package.json', import.meta.url))('./lib/mathPath.js');
 +
++// This checkout's commit, and the deployed build's (public, read only; none
++// for the emulators).
++const checkoutCommit = () => {
++  const run = spawnSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' });
++  return run.status === 0 ? run.stdout.trim() : '';
++};
++const deployedCommit = async (emulator) => {
++  if (emulator) return { deployed: '', deployedProblem: 'the emulators have no deployed build' };
++  try {
++    const response = await fetch(`https://${project}.web.app/mathmaster-build.json?v=${Date.now()}`, { headers: { 'Cache-Control': 'no-cache' } });
++    if (!response.ok) return { deployed: '', deployedProblem: `HTTP ${response.status}` };
++    return { deployed: String((await response.json())?.gitSha || ''), deployedProblem: '' };
++  } catch (error) {
++    return { deployed: '', deployedProblem: String(error?.message || error) };
++  }
++};
++
 +try {
-+  const { db } = openDatabase(project);
-+  const { totals, rows } = await gatherStepEvidenceCounts({ db, helpers, pageSize, keepRows: Boolean(outDir) });
-+  console.log(`READ ONLY. Project "${project}". Nothing was written to the database.\n`);
-+  countLines(totals).forEach((line) => console.log(line));
++  const { db, emulator } = openDatabase(project);
++  const commits = { checkout: checkoutCommit(), ...await deployedCommit(emulator) };
++  const { totals, rows } = await gatherStepEvidenceCounts({ db, helpers, documentIdField: firestoreValues().FieldPath.documentId(), pageSize, keepRows: Boolean(outDir) });
++  let listPath = '';
 +  if (outDir) {
 +    fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
-+    fs.writeFileSync(path.join(outDir, REPORT_FILE), listText(rows, { project, checkedAt: new Date().toISOString() }), { flag: 'wx', mode: 0o600 });
-+    console.log(`\nThe list, private to you: ${path.join(outDir, REPORT_FILE)}. It names students by id: delete it when settled.`);
-+  } else if (rows.length || totals.wrongFirstTry || totals.phantom || totals.firstTryUnsure) {
-+    console.log('\nTo see which rows: the same command with --out <new-directory>.');
++    listPath = path.join(outDir, REPORT_FILE);
++    fs.writeFileSync(listPath, listText(rows, { project, checkedAt: new Date().toISOString() }), { flag: 'wx', mode: 0o600 });
 +  }
++  // Standard output is reportLines and nothing else: counts, never an id.
++  const moreAvailable = Boolean(totals.wrongFirstTry || totals.phantom || totals.firstTryUnsure);
++  reportLines({ project, totals, commits, listPath, moreAvailable }).forEach((line) => console.log(line));
 +  process.exit(0);
 +} catch (error) {
 +  console.error(`Stopped: ${error.message}`);
@@ -335,10 +416,10 @@ index 42f3535f0..dff931c56 100644
  test('every tool that writes an --out refuses one inside the repository, before anything opens or is written', () => {
 diff --git a/tests/platform/stepEvidenceMasteryCount.test.mjs b/tests/platform/stepEvidenceMasteryCount.test.mjs
 new file mode 100644
-index 000000000..4ba7a29c0
+index 000000000..f288e1fc9
 --- /dev/null
 +++ b/tests/platform/stepEvidenceMasteryCount.test.mjs
-@@ -0,0 +1,198 @@
+@@ -0,0 +1,245 @@
 +/*
 + * THE STEP EVIDENCE MASTERY COUNT: WHAT IT CALLS A TAKEN-OVER ROW, AND THAT IT
 + * ONLY READS (scripts/report-step-evidence-mastery.mjs,
@@ -353,13 +434,14 @@ index 000000000..4ba7a29c0
 +import assert from 'node:assert/strict';
 +import { spawnSync } from 'node:child_process';
 +import fs from 'node:fs';
++import os from 'node:os';
 +import { createRequire } from 'node:module';
 +import path from 'node:path';
 +import { fileURLToPath } from 'node:url';
 +
 +import { buildAttemptEvidenceEvent } from '../../functions/shared/attemptEvidenceEvent.mjs';
 +import { applyMasteryEvent, masteryEventFacts } from '../../functions/shared/masteryScoring.mjs';
-+import { classifyStudent, countLines, gatherStepEvidenceCounts, listText, sumCounts } from '../../scripts/lib/stepEvidenceMasteryCount.mjs';
++import { SCOPE_LINE, classifyStudent, commitLines, gatherStepEvidenceCounts, listText, reportLines, sumCounts } from '../../scripts/lib/stepEvidenceMasteryCount.mjs';
 +import { executableSource } from './helpers/sourceContract.mjs';
 +
 +const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -436,17 +518,43 @@ index 000000000..4ba7a29c0
 +  assert.equal(counts.consistent + counts.firstTryUnsure, 1, 'the row came from the real answer; the record now carries the step credit, so it may read as unsure');
 +});
 +
-+test('totals and output: counts only on standard output, ids only in the private list', () => {
-+  const harmed = student('S-1');
++test('standard output holds no student, assignment or question id; the private list holds them', () => {
++  const harmed = student('S-ID-7731');
 +  harmed.store(0, stepRecord(0, 33), { at: T0 });
 +  harmed.store(0, { status: 'correct', totalAttempts: 1, attemptCount: 1, partialCredit: 100, stepCredit: 33, lastAttemptAt: iso(T0 + 1) }, { isCorrect: true, at: T0 + 1 });
 +  const results = [harmed.classify(), { counts: {} }];
 +  const totals = sumCounts(results);
 +  assert.equal(totals.studentsRead, 2);
 +  assert.equal(totals.studentsHarmed, 1);
-+  const lines = countLines(totals).join('\n');
-+  assert.doesNotMatch(lines, /S-1|A1/);
-+  assert.match(listText(results[0].rows, { project: 'demo-x', checkedAt: 'now' }), /^S-1\tA1\t0\tA\.5A\twrongFirstTry$/m);
++  for (const listPath of ['', '/elsewhere/run/step-evidence-mastery.txt']) {
++    const printed = reportLines({ project: 'demo-x', totals, commits: { checkout: 'a'.repeat(40), deployed: 'a'.repeat(12) }, listPath, moreAvailable: true }).join('\n');
++    assert.doesNotMatch(printed, /S-ID-7731|\bA1\b|\bq0\b/, 'no id on standard output');
++    assert.match(printed, /a correct first try the server did not count as correct: 1/);
++  }
++  assert.match(listText(results[0].rows, { project: 'demo-x', checkedAt: 'now' }), /^S-ID-7731\tA1\t0\tA\.5A\twrongFirstTry$/m);
++  // And the command prints reportLines and nothing else on standard output.
++  const command = executableSource(fs.readFileSync(path.join(repoRoot, 'scripts/report-step-evidence-mastery.mjs'), 'utf8'));
++  const printing = [...command.matchAll(/console\.log\(([^;()]*)\)/g)].map((match) => match[1]);
++  assert.deepEqual(printing, ['HELP', 'line'], 'console.log prints the help text, or a line of reportLines');
++  assert.match(command, /reportLines\(\{[^}]*\}\)\.forEach\(\(line\) => console\.log\(line\)\)/);
++});
++
++test('it says whose data it read: every student of the project, across all districts', () => {
++  const printed = reportLines({ project: 'demo-x', totals: sumCounts([]) });
++  assert.ok(printed.includes(SCOPE_LINE));
++  assert.match(SCOPE_LINE, /every student.*across all districts/);
++});
++
++test('it prints this checkout\'s commit and the deployed one, and says plainly when they differ (never refuses)', () => {
++  const same = commitLines({ checkout: 'abc123def4567890', deployed: 'abc123def456' });
++  assert.equal(same.length, 2);
++  assert.match(same[0], /This checkout: abc123def456/);
++  assert.match(same[1], /Deployed .*: abc123def456/);
++  const differ = commitLines({ checkout: 'abc123def4567890', deployed: '999999999999' });
++  assert.match(differ[2], /^THEY DIFFER\..*"cannot tell"/);
++  const unknown = commitLines({ checkout: 'abc123def4567890', deployed: '', deployedProblem: 'HTTP 404' });
++  assert.match(unknown[1], /unknown \(HTTP 404\)/);
++  assert.match(unknown[2], /not known/);
 +});
 +
 +/*
@@ -525,7 +633,27 @@ index 000000000..4ba7a29c0
 +  const members = [...library.matchAll(/\b(?:db|query|eventsPage|page)\.(\w+)/g)].map((match) => match[1]);
 +  assert.deepEqual([...new Set(members)].sort(), ['collection', 'docs', 'empty', 'get', 'getAll', 'startAfter']);
 +  // and the one chained query: ordered by id, a page at a time.
-+  assert.match(library, /db\.collection\('grades'\)\.orderBy\('__name__'\)\.limit\(pageSize\)/);
++  assert.match(library, /db\.collection\('grades'\)\.orderBy\(documentIdField\)\.limit\(pageSize\)/);
++  const command = executableSource(fs.readFileSync(path.join(repoRoot, 'scripts/report-step-evidence-mastery.mjs'), 'utf8'));
++  assert.match(command, /documentIdField: firestoreValues\(\)\.FieldPath\.documentId\(\)/, 'paged by the document id, never by a field of grades');
++});
++
++test('the command refuses an --out that already exists, before anything opens, and leaves it as it was', () => {
++  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.endsWith('EMULATOR_HOST')));
++  const existing = fs.mkdtempSync(path.join(os.tmpdir(), 'step-evidence-out-'));
++  fs.writeFileSync(path.join(existing, 'keep.txt'), 'mine');
++  try {
++    const run = spawnSync(process.execPath, ['scripts/report-step-evidence-mastery.mjs', '--project', 'demo-x', '--confirm-project', 'demo-x', '--out', existing], { cwd: repoRoot, encoding: 'utf8', env });
++    assert.equal(run.status, 2);
++    assert.match(run.stderr, /already exists\. Give a new directory: nothing is written over\./);
++    assert.doesNotMatch(run.stdout + run.stderr, /^Backend: /m, 'nothing was opened');
++    assert.deepEqual(fs.readdirSync(existing), ['keep.txt']);
++    assert.equal(fs.readFileSync(path.join(existing, 'keep.txt'), 'utf8'), 'mine');
++  } finally {
++    fs.rmSync(existing, { recursive: true, force: true });
++  }
++  // and the write itself never replaces a file.
++  assert.match(fs.readFileSync(path.join(repoRoot, 'scripts/report-step-evidence-mastery.mjs'), 'utf8'), /writeFileSync\(listPath, [^\n]*\{ flag: 'wx', mode: 0o600 \}\)/);
 +});
 +
 +test('the command refuses without the project typed twice, before anything opens', () => {

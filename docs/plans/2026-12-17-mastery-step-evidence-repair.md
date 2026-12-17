@@ -22,6 +22,7 @@ The browser's own screens for the student (the wheel, skill card, Path map, Reco
 ## Step 0, before any repair
 
 1. **Owner decision 0.1:** deploy the fix (MASTERYSTEP, functions only). Until then, new damage keeps arriving, and a repair would be undone by the next step a student takes.
+   **A question in flight at the deploy stays wrong, and belongs to the repair.** A student who took a step before the deploy (its snapshot already created attempt 1's key and was applied) and answers after it: the fix builds the answer's event with that same key, the document already exists, the trigger is not run, and the answer is never applied. The fix stops new cases; it does not reach these. So the count must run after the deploy (not before), and the repair covers every row it finds, whenever the step was taken.
 2. The owner runs the count (slice MASTERYCOUNT, `scripts/report-step-evidence-mastery.mjs --project <id> --confirm-project <id>`): counts only, and with `--out` a private list of student id, assignment id, question index, skill and verdict. It is provably read only (no write member is named, a database that throws on every write is used in its test, and the emulator run compared every document before and after).
 3. Decide on the numbers. If `wrongFirstTry + phantom` is small, a hand repair of named students is an option; the design below is for any size.
 
