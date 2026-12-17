@@ -38,7 +38,8 @@
 | Item | State | Gated head |
 | --- | --- | --- |
 | A1 (step 1) | **Gated.** Lane branch: `d294f0309` (tree `3db29f6b6`). Slice on `main`: `slice-patches/A1.patch` (README). On the lane: lint 0, ledger 0, the manifest identical (272), `test:platform` 21,410 of 21,412 (2 skipped, 0 failed), callable boundaries 73 of 73. On `main` alone: the same, with 21,181 of 21,183 and 268 functions. Ten mutations, each red. | lane `d294f0309`; main slice `83443d806` |
-| R (rules) | In progress, stacked on A1 (its test ties the rules' platform list to `PLATFORM_ADMIN_EMAILS`) | not yet |
+| R (rules) | **Gated.** On `main`: `slice-patches/R.patch` on A1 (README: what was run, mutations). On the lane: test:rules 412/412, test:platform 21,415/21,417 (2 skipped), both rehearsals green. Seven owner-tied creates and a roster row's creator keep rootAdmin() alone (the rules lane's 2026-12-13 rule). | lane `532f91c87`; main slice `6cf9901b6` |
+| A2 (step 2) | Next. Split into A2a (gates, named lists, no-district set, `platformAuditLog`) and A2b (the 52 address checks, `repairAuthority`, `setTeacherAccess` roles) | not yet |
 
 **One deviation from the plan, reported to the lead:** `PLATFORM_ADMIN_EMAILS` ships **empty**, not holding today's address. Today's account teaches and carries a district, and the platform account may have neither (decision 5). Today's account keeps `admin`/`rootAdmin` until step 5c, and the company address is added at A5.
 
