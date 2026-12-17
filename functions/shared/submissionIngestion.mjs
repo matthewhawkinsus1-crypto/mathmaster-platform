@@ -911,7 +911,17 @@ export const buildIngestedAttempt = ({
     })
     : null;
 
-  const evidenceEvent = question?.type === 'modelingLab' ? null : buildAttemptEvidenceEvent({
+  // AN EVIDENCE EVENT IS ONE ATTEMPT, SO ONLY AN ANSWER BUILDS ONE.
+  // Its key is the question instance and the record's attempt number. A step
+  // never adds an attempt (stepActionCountsAttempt) and an authorized
+  // replacement resets the count on a new variant, so an event built for
+  // either took the key of an attempt: the mastery trigger (create only, each
+  // key applied once) then applied the step's or the replacement's snapshot
+  // as that attempt, and the real answer, written over it, never counted. A
+  // step after an answer overwrote the answer's event. Neither is an answer:
+  // they build none (third audit, C13; tests/integration/
+  // stepEvidenceMastery.test.mjs). A Modeling Lab writes its own event.
+  const evidenceEvent = envelope.kind !== 'ordinarySubmission' || question?.type === 'modelingLab' ? null : buildAttemptEvidenceEvent({
     studentId: trimmed(envelope.studentId),
     assignment,
     // The delivered instance, so the event names the family and the exact
