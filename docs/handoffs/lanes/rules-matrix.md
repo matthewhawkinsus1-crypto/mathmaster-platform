@@ -9,6 +9,16 @@ Enforcement design `docs/plans/2026-12-10-district-rules-enforcement-design.md` 
 
 Tests, test helpers, scripts and documents only: `firestore.rules`, `functions/` and `src/` are the spine's.
 
+## Update, 2026-12-17, 20:57 UTC: slice ROSTERCREATE filed (the lead's go): no browser creates a roster row
+
+- **Filed:** `slice-patches/ROSTERCREATE.patch`, base `a7e73bb72a4a090add2c1b01014075a1cf849d9b` (the head of pull request #811: slice R with `main` `ab041bd72` merged; tree `ed86c8bc7`), commit `0fdd5e9fc64a9446250171febc212054a79d5f87`, tree `86fc32b9613554af15773e47507c3ffb6d490f3c` (both as `git am --committer-date-is-author-date` gives them), sha256 `7d96d960daa4bb014ab5874e9122a5e12bea74a4a8460087b99cd6ca3d767b05`. 25 files; nothing under `src/` or `functions/`. Everything is in `slice-patches/README.md`, "ROSTERCREATE".
+- **What it does:** `allow create` on `grades/{studentId}` is `if false` in `firestore.rules` and the draft. Nine helpers that only the create used are removed. It changes the deployed rules file: effective only at the owner's rules deploy.
+- **Done first, as asked:** both harms shown in the emulator on the rules as they were (4 of the new file's 5 tests red before, 5 of 5 after): a teacher minting a row, and a student with a live token writing their row back after it was deleted. And no browser code creates a row: fourteen references to a row in `src/` at the base and in the live build, all reads or updates. No real client create was found.
+- **What moved, and only that:** today's isolation table 11 cells, the enforced table 2, every one a `grades` create from allowed to refused (every leaf of both files compared with the base's). The manifest one line, the sorted page one statement. Twelve rules tests in ten files and seven platform assertions in six files rewritten, none loosened.
+- **Gate on the slice alone, every step exit 0:** four shards (21,275 tests, 0 failed) and all 54 `run:` steps; text-pinned baseline; function manifest identical. Two mutations (the create re-opened in each file), each red.
+- **To know:** it sits on R's pull request head; if that head moves before R merges, this is re-cut. `main` moved during the gate (#810, #812), touching none of its files. A stale comment and one unused list in `functions/shared/gradeDocumentAuthority.mjs` are left for a slice that touches `functions/`.
+- **Waiting, not this lane's:** the audit's read, R's merge, the owner's yes. No branch, no pull request.
+
 ## Update, 2026-12-17, 18:42 UTC: VERIFY re-cut on `main` `ab041bd72` and filed; the roster-row create question answered
 
 - **VERIFY, the re-cut (the only one owed):** `slice-patches/VERIFY.patch`, base `main` `ab041bd724fc95d716d1c5e3203e5dce07be4168` (tree `659f38c08`), commit `2fd1f99032fbe9e5360dbad47e816b8647409a61`, tree `163be582db1ad407ff34033c056f14d014daeade`, sha256 `064c15d7118a283d3035651a708170001a565dc2aeaeaea915aedc09a7fad0b0`. The first cut with the audit's one wording fix ("keeps and prints none"); a comment only. The whole gate on it, every step exit 0: four shards (21,283 tests, 0 failed) and all 55 `run:` steps; text-pinned baseline; function manifest identical. It replaces the first cut on this branch. Sent to the audit for its confirm and to the lead. **Nothing more is owed on VERIFY** unless the audit asks; opening it is the owner's yes by name.
@@ -185,7 +195,7 @@ Earlier runs: `04d5a1f0` (the lane with the third column and the work list, on t
 ## Next
 
 - **Open item, parked for a later rules slice (not M; the audit, 2026-12-16):** the browser's assignment create rule could refuse `archivedBy`, `unpublishedBy` and `lifecycleHistory` (and `archived`, `archivedAt`, `unpublished`, `unpublishedAt`) without breaking anything, since Duplicate destructures them out. Never `recoveryContent`. No code until that slice is cut.
-- **Slice M** is on `main` (#803). **Slice X** (the two indexes) is withdrawn: N carries them. **Slice VERIFY** (the read-only report of unverified teacher sign-ins) is on this lane by the patch route and waits for the audit and the owner's yes.
+- **Slice M** is on `main` (#803). **Slice X** (the two indexes) is withdrawn: N carries them. **Slice VERIFY** (the read-only report of unverified teacher sign-ins) and **slice ROSTERCREATE** (no browser creates a roster row; after R) are on this lane by the patch route and wait for the audit and the owner's yes.
 - When the privacy lane's sort reaches the spine, regenerate the work list against it with the default path (it was made from the copy on `claude/lane-privacy-security-docs`, generated at commit f4893f1d).
 - The work list's step 9 holds 25 allow statements whose check is needed only for the root administrator's branch: settled by how the administrator enters a district (decision Q4).
 

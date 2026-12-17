@@ -1,6 +1,6 @@
 # Slice patches, for the lead to apply
 
-**M is on `main`** (#803, merged 2026-12-17 at 02:19 UTC; `main` `dc69e97c5`). Its row and section stay below as the record of the cut. **X is WITHDRAWN** (the lead's ruling, 2026-12-17). **VERIFY is the open one.**
+**M is on `main`** (#803, merged 2026-12-17 at 02:19 UTC; `main` `dc69e97c5`). Its row and section stay below as the record of the cut. **X is WITHDRAWN** (the lead's ruling, 2026-12-17). **VERIFY and ROSTERCREATE are the open ones.**
 
 Apply a patch with `git am` on a checkout of its base, then confirm that `git rev-parse HEAD^{tree}` equals the tree below. This folder is not for the spine; remove it once the slices are open. No pull-request branch is pushed for M until the owner says yes: M is outside his standing yes.
 
@@ -8,6 +8,7 @@ Apply a patch with `git am` on a checkout of its base, then confirm that `git re
 |---|---|---|---|---|---|
 | M | `88f2b6c1ae26c0372550ab98afd3a92b3337e1ad`: `main` alone (it holds K, K2, L, #796 the class-joined rules and #797) | `a821f6e2c6a5eb9a941545d1559ad7832b193c2b` | `405bb24e35f1029eeb82c86cb5cd1472450213f5` | `be58a68e5a9b4eb267b6b331bd8d87a00ab3b0b7fec5a022028a9fe32de8da54` | one commit, made with `git format-patch --binary`: the two-district draft rules and the flag tool (below) |
 | VERIFY | `ab041bd724fc95d716d1c5e3203e5dce07be4168` (tree `659f38c08`): `main` alone, after #808 and #809 | `2fd1f99032fbe9e5360dbad47e816b8647409a61` (what `git am --committer-date-is-author-date` gives, the committer being `Claude <noreply@anthropic.com>`) | `163be582db1ad407ff34033c056f14d014daeade` | `064c15d7118a283d3035651a708170001a565dc2aeaeaea915aedc09a7fad0b0` | one commit, made with `git format-patch --binary`: the read-only report of unverified teacher sign-ins (below). **The re-cut of 2026-12-17; it replaces `8f3bd1f09` on `120151091`** |
+| ROSTERCREATE | `a7e73bb72a4a090add2c1b01014075a1cf849d9b` (tree `ed86c8bc7`): the head of pull request #811, which is slice R (`9efb578e2`) with `main` `ab041bd72` merged in. **Not `main` alone: it follows R** | `0fdd5e9fc64a9446250171febc212054a79d5f87` (what `git am --committer-date-is-author-date` gives, the committer being `Claude <noreply@anthropic.com>`) | `86fc32b9613554af15773e47507c3ffb6d490f3c` | `7d96d960daa4bb014ab5874e9122a5e12bea74a4a8460087b99cd6ca3d767b05` | one commit, made with `git format-patch --binary`: no browser creates a roster row (below) |
 
 ## M: the two-district draft rules and the flag tool
 
@@ -73,6 +74,82 @@ Apply a patch with `git am` on a checkout of its base, then confirm that `git re
 **Never run against a real project by this lane.** The owner's run is read-only, with his own credentials (a viewer role on Authentication and Firestore is enough).
 
 **Status (2026-12-17):** the audit took the first cut; this re-cut goes to it for a confirm. Opening it is the owner's yes by name. No branch is pushed and no pull request is opened for it.
+
+## ROSTERCREATE: no browser creates a roster row
+
+**What it is.** One rules change, in both rules files, and the tests and tables that move with it. 25 files, +543/−579. Nothing under `src/` or `functions/`, no ledger record. **It changes `firestore.rules`, the deployed file: it takes effect only when the owner deploys rules in a release.**
+
+`allow create` on `grades/{studentId}` goes to `if false` in `firestore.rules` and in `firestore.rules.district-draft`. Until now any teacher could create a row, and so could the student whose id it was.
+
+**Its place in the order:** after slice R (it is cut on R's pull request head, and R changes the same statement in both files), before the promotion. If R's head moves before it merges, this is re-cut on it.
+
+### First: the two harms, shown on the rules as they were
+
+`tests/rules/rosterRowCreateRules.test.mjs`, run against the base's rules before the change: 4 of its 5 tests fail with "Expected request to fail, but it succeeded", in today's rules and in the draft with its switch absent and on. With the change: 5 of 5.
+
+1. **A teacher mints a student.** A teacher's `setDoc` of a new `grades/<id>` naming themselves `assignedTeacherEmail` was accepted: a row on their roster that never went through `createStudentAccount`, so no duplicate-id check, no alias to sign in by, no district, no class-join time. The platform administrator's browser could do the same.
+2. **A deleted student writes themselves back.** With the row deleted and the same token, the student's `setDoc` of their own `grades/<id>` (empty, with a name, or as a merge) was accepted, and after it a write that asks only `studentRowExists` (a path-history entry) was accepted again. The rules' own comment on `studentRowExists` named this as its "known limit". The deletion itself is not run in the test: the rules see only a token that outlives the row, and that is what is tested.
+
+### Second: no shipped code creates a row from the browser
+
+Searched in `src/` at the base and in the live build `7a5d4732a`: every reference to a roster row itself (`doc(db, 'grades', <id>)`), fourteen in each.
+
+| How the row is used | Where |
+| --- | --- |
+| Read (`getDoc`, `onSnapshot`, a transaction's `get`) | `App.jsx` (the sign-in check), `useStudentGradeDocument.js`, `gradebookNavigation.js`, `useTeacherAnalytics.js`, `supportEvidenceStore.js`, `masteryStateService.js`, `studentOutbox.js`, `workspaceAssignmentActions.js` |
+| Update (`updateDoc`, a batch's or a transaction's `update`) | `assignmentActivity.js`, `workspaceAssignmentActions.js` (two), `responseDetailStore.js` (two), `supportEvidenceStore.js` |
+| Create (`setDoc`, `set`, `addDoc`) | **none**, in either build |
+
+`collection(db, 'grades')` appears only in queries. The app refuses to sign a student in when their row is missing ("Your student record is not available"). The server's writes (`createStudentAccount`, the roster import, the Classroom and Live Challenge merges) go through the Admin SDK, which the rules do not govern. **No real client create was found, so nothing stopped the slice.**
+
+**Suites that seeded a row as a signed-in client, and how they seed now.** Only rules tests did; each made the row as the control of a "cannot smuggle a field in on create" test. Every other suite seeds rows with the Admin SDK or with rules switched off (the emulator integration suites), or in an in-memory store (the browser drivers' harness), and none changed.
+
+| Rules test | Before | Now |
+| --- | --- | --- |
+| `assignmentPrivacyRules` (a student with no row placing itself in a class) | the bare row created by the student | the bare create is refused too; the bare row is then made as the server makes it, and the rest of the test runs on that |
+| `classJoinedAtRules`, `studentDistrictIdRules`, `studentIdentityRules`, `supportEvidenceRules`, `gradeAuthorityRules`, `securityRules` (three tests) | the forged create refused, the same create without the forged field accepted | every forged create still refused, exactly as asserted before; the create without it refused as well. Renamed "…or not" |
+| `districtListQueries` (the owner tie) | a row naming another teacher refused, one naming its creator or no one accepted | all three refused; the row with no teacher that a later list check needs is made as the server makes it. `grades create` leaves the pinned list of owner-field writes |
+| `districtIsolationMatrix`, `districtIsolationMatrixEnforced` | counts and named cells | 110 becomes 108 open district-B cells for the district administrator in today's table; the two `grades create` entries leave the list of cells the switch moves |
+
+No assertion was loosened: every `assertFails` that was there is still there, and each `assertSucceeds` that created a row is now an `assertFails`.
+
+### The rules, exactly
+
+- The create statement and its comment are replaced by `allow create: if false;` with a comment saying why.
+- Removed as dead, from both files: `supportProfileAbsentOnStudentCreate`, `serverOwnedGradeStateAbsentOnStudentCreate`, `sisIdentityAbsentOnClientCreate`, `studentIdentityAbsentOnClientCreate`, `testCycleGradesAbsentOnCreate`, `teacherGradeOverridesAbsentOnCreate`, `classJoinedAtAbsentOnClientCreate`, `serverRecoveryFieldsAbsentOnCreate`, and the field list `studentCreateFields`. From the draft also `rosterCreateNamesOnlyItsCreator`. Each was used once, by the create.
+- Two comments updated: the "known limit" of `studentRowExists` (closed), and the assignment rule's note that a student cannot create their own row with a class in it (they cannot create it at all).
+- The two files' changes are the same line for line, apart from the draft-only helper.
+
+### Regenerated, each by its own script
+
+- **Today's table** (`districtIsolationMatrix.expected.json`): **11 cells, all `grades` create, allowed to refused**: the teacher, the administrator and the district administrator in all three columns (district A, the same sign-in in district B, a different person of district B), and the platform administrator in its two. Checked by comparing every leaf of the file with the base's: nothing else differs.
+- **The enforced table**: **2 cells, both `grades` create in district A, allowed to refused**: the teacher and the platform administrator. Nothing else differs. The draft with its switch off still equals today's table.
+- **The draft manifest**: one line, `/grades/{studentId} create: checked` becomes `nobody`.
+- **The sorted permissions page**: one statement moves from MIXED to NOBODY (129 and 83, from 128 and 84); the other changed lines are line numbers.
+
+### The platform tests that read the helpers' wording
+
+Seven assertions in six files named a removed helper: `gradeDocumentAuthority` (two), `studentAccountGradebookWiring`, `studentIdentityServerContract`, `studentResponseInspector`, `supportEvidenceRulesParity`, and R's `districtAdminRules`. Each now holds that the `grades` create statement is exactly `allow create: if false`, bound to that statement, and names the emulator test that holds the behaviour. `districtRulesCheckCoverage`'s written reason for the roster's owner tie says "only the server writes it".
+
+### Mutation-checked, each red and restored
+
+- The create re-opened to any teacher in `firestore.rules`: 6 platform tests and 9 rules tests fail.
+- The create re-opened to the student in the draft: 2 platform tests and 6 rules tests fail.
+
+### Left alone, on purpose
+
+`functions/shared/gradeDocumentAuthority.mjs` still exports `STUDENT_CREATE_FIELDS` and `GRADE_FIELDS_EMPTY_ON_STUDENT_CREATE`, and its comment says the rules mirror the first. The rules no longer hold that list. Changing the module is a change under `functions/` with its own ledger record, so it is not in this slice; the second list is still used (the emulator test attacks every field in it). A one-line comment fix there is owed to whichever slice next touches that file.
+
+### Checked on the slice alone
+
+`0fdd5e9fc`, in its own worktree on the base `a7e73bb72`, root `npm ci` and `npm --prefix functions ci`:
+- **the whole gate, every step exit 0:** the four platform shards (5,487 / 5,168 / 5,411 / 5,206 passed, 0 failed, 3 skipped, the existing three; 21,275 tests) and all 54 `run:` steps of `.github/workflows/full-platform-suite.yml`: `npm run test:rules` (258 of 258 in the older file, 403 of 403 in `tests/rules`, this slice's five among them); every other emulator suite, the student deletion and purge suites, the callable suites and both rehearsals among them; the tool tests; the audits; `npm run build` and `npm run build:firebase`; the first load within baseline; `npm run lint` 0 errors; `npm run ledger:switches` (the slice adds no hunk);
+- `check-text-pinned-tests`: 26 findings, 26 in the baseline; the function manifest against the base: 268 and 268, every definition identical;
+- the tables and the manifest were regenerated before the commit; in the gate, the suite's own table tests (today's rules, the draft with its switch off, the draft with it on) and the manifest test compare the committed files with the rules and pass. The generator was not run a second time after the commit;
+- `git am --committer-date-is-author-date` of the patch on a fresh checkout of `a7e73bb72` gives commit `0fdd5e9fc` and tree `86fc32b96`.
+- **`main` moved during the gate** to `92258ee18` (#810 and #812: 13 files, none of this slice's, no rules file). R's pull request head is still `a7e73bb72`. Nothing was re-run for that.
+
+**Status (2026-12-17):** cut on the lead's go. It waits for the audit's read and the owner's yes, after R. No branch is pushed and no pull request is opened for it.
 
 ## X: the two district list indexes — WITHDRAWN
 
