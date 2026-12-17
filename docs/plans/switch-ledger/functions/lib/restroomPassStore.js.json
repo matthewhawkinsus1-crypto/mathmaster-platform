@@ -1,3 +1,3 @@
 [
-{"key":"c99c004899de5aa6","at":"+1,844 (added)","box":"b","what":"the restroom pass's store, loaded only by restroomPassFunctions.js: everything that starts something refuses unless restroomPass, stampNewWrites and claimRequired are all on (all off), and the district's setting passes its full check, so no pass record is ever written; closing and the nightly job find nothing (restroomPassStep2.test.mjs)"}
+{"key":"dfa88e14e6df623b","at":"+1,848 (added)","box":"b","what":"the restroom pass's store, loaded only by restroomPassFunctions.js: everything that starts something refuses unless restroomPass, stampNewWrites and claimRequired are all on (all off), and the district's setting passes its full check, so no pass record is ever written; closing and the nightly job find nothing (restroomPassStep2.test.mjs)"}
 ]

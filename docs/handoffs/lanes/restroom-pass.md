@@ -167,7 +167,7 @@ The first three were found by step 2's own tests before its push, and fixed in t
 1. **Closing a pass would always have failed in production.** Leaving the line, "I'm back", Back, Clear and Not back yet updated the records and then read the class's line in the same transaction, and Firestore refuses a read after a write. The line is now read first.
 2. **"Clear and approve next" left the line wrong.** It approved a copy of the next student's request, so the line still showed that student waiting and nobody out. It now approves the request itself.
 3. **The store and the feature gate could disagree about whether the pass is on.** The store read the switch from the district's profile; the gate reads its own answer. They agree in production, but the store now asks the gate.
-4. **Class history showed no student names** (audit two's B, above). Fixed in the commit that follows `38e6267c`.
+4. **Class history showed no student names** (audit two's B, above). Fixed in `bb567786`.
 
 ## Owed
 
