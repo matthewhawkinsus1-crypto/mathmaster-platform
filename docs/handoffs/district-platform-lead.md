@@ -413,6 +413,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **#808** (pasted-list screen, switch off) is still in its checks on `d21770b68`; it shares no file with #809 and is merged when green and still clean.
 - **Owed on the new `main`**: re-cuts of `CALCFOCUS.patch` and `VERIFY.patch` (both wait for #808 too); slice R's pull request is cut as R's commit plus a merge of `main`; the spine needs the next integration round after #808.
 
+### State, 17:20 UTC on 2026-12-17: #808 merged; `main` is `ab041bd72`; no pull request is open
+
+- **Merged on the owner's yes** (decisions page): #808 (pasted-list rostering, switch off) at 17:14 UTC; head `d21770b68`, 71 checks passed, 11 skipped, none failed. `main` is `ab041bd72` (tree `659f38c08`) and holds #798 to #809. Nothing deployed; nothing written to production. `main`'s own runs on `bf0c797f7` and `ab041bd72` are to be read.
+- **Next to open, each on a yes already recorded**: slice R (once the separate machine's full gate is green; cut as R's commit `9efb578e2` plus a merge of `main`); the calculator focus fix (once the first audit confirms the re-cut).
+- **Re-cuts owed on `ab041bd72`**: `VERIFY.patch`, `CSA.patch`, `CALCFOCUS.patch`, `FAULT1.patch`, `A4S2.patch`. The spine needs the next integration round (`main` #808, #809).
+- **The owner's decisions today on his additions** are on the decisions page: recommendations from student data (design only, inventory first); Live Challenge requires the solved form for inequalities.
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
