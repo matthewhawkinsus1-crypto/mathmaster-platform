@@ -43,6 +43,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { roundBarAtNarrowWidths, roundBarProblems } from './support/roundBarFit.mjs';
+import { explainLateBatches } from './support/lateRushBatches.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
@@ -252,6 +253,8 @@ const check = (scenario, condition, problem) => { if (!condition) finding(scenar
 
 const IGNORABLE_CONSOLE = /ERR_FAILED|net::|Failed to fetch|WebChannel|transport errored|Could not reach|math fonts could not be loaded|Download the React DevTools/i;
 
+// Every page a scenario opened, so one that throws can close them (see run).
+const openHandles = [];
 const openPage = async ({ device = 'chromebook', url, init = null, colorScheme = 'light', reducedMotion = 'no-preference' }) => {
   const context = await browser.newContext({ ...DEVICES[device], colorScheme, reducedMotion });
   await context.route('**/*', (route) => {
@@ -274,7 +277,9 @@ const openPage = async ({ device = 'chromebook', url, init = null, colorScheme =
   // of twelve opens its screens together: 30 s (Playwright's default) was not
   // always enough there.
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 120_000 });
-  return { page, context, errors, notices, device, touch: Boolean(DEVICES[device].hasTouch) };
+  const handle = { page, context, errors, notices, device, touch: Boolean(DEVICES[device].hasTouch) };
+  openHandles.push(handle);
+  return handle;
 };
 
 const openStudent = async (studentId, device, options = {}) => {
@@ -536,14 +541,43 @@ const roundPlaceText = async (roomId, roundIndex, playerKey) => {
   return `${row.tied ? 'T-' : ''}${ordinal(Number(row.rank) || 0)} of ${summary.fieldSize} this round`;
 };
 
+// When the running scenario began: a refusal from before it is not its own.
+let scenarioStartedAt = 0;
+
+// A page's console errors, judged. A 400 is excused only when the bridge refused
+// that student's batch of taps as late, one refusal for one 400
+// (support/lateRushBatches.mjs); every other error, and every other refusal,
+// is a finding and is named.
+const checkConsole = (scenario, handle) => {
+  const { kept, explained, refusals } = explainLateBatches({ errors: handle.errors, calls: bridgeCalls, studentId: handle.studentId, since: scenarioStartedAt });
+  if (explained) {
+    notes.push({ scenario, student: handle.studentId, device: handle.device, lateBatchesRefusedAsDesigned: explained, refusals });
+    log(`  ${handle.studentId} (${handle.device}): ${explained} late batch(es) of taps refused as time up, as designed: ${refusals.join(' | ')}`);
+  }
+  check(scenario, kept.length === 0, `console errors on ${handle.device}: ${kept.slice(0, 3).join(' | ')}${refusedNote()}`);
+};
+
 const run = async (name, scenario) => {
   if (ONLY.length && !ONLY.includes(name)) return;
   log(`▶ ${name}`);
   const before = findings.length;
+  scenarioStartedAt = Date.now();
+  const opened = openHandles.length;
   try {
     await scenario();
   } catch (error) {
     finding(name, `threw: ${error?.stack || error}`);
+    // The scenario stopped where it was. Left alone, its lobby stays the
+    // teacher's one active challenge and its pages stay open, so the next
+    // scenario's teacher opens on that lobby instead of "Create a challenge"
+    // and fails for a reason that is not its own. Cancel the lobby through the
+    // real callable and close what this scenario opened.
+    const roomId = await activeRoomId().catch(() => null);
+    if (roomId) {
+      await functionsIndex.cancelLiveChallenge.run({ auth: authFor({ as: 'teacher', email: TEACHER }), data: { roomId }, rawRequest: { headers: {} } })
+        .catch((cancelError) => log(`  could not cancel ${roomId} after ${name}: ${cancelError?.code || ''} ${cancelError?.message || cancelError}`));
+    }
+    await Promise.all(openHandles.slice(opened).map((handle) => handle.context.close().catch(() => {})));
   }
   log(`${findings.length === before ? '✓' : '✗'} ${name}`);
 };
@@ -811,7 +845,7 @@ await run('two-player-grand-prix', async () => {
     'the feature breakdown is not a heading and a table of rows',
   );
   await shot(teacher, 'gp-final-teacher-report');
-  for (const handle of [teacher, a, b]) check(S, handle.errors.length === 0, `console errors on ${handle.device}: ${handle.errors.slice(0, 3).join(' | ')}${refusedNote()}`);
+  for (const handle of [teacher, a, b]) checkConsole(S, handle);
   await Promise.all([teacher, a, b].map((handle) => handle.context.close()));
 });
 
@@ -889,7 +923,7 @@ await run('correct-count-devices', async () => {
   const cancelledBy = Date.now() + 15_000;
   while (Date.now() < cancelledBy && (await roomOf(nextRoom)).status === 'lobby') await wait(300);
   check(S, (await roomOf(nextRoom)).status !== 'lobby', 'the cancelled game stayed in its lobby');
-  for (const handle of [teacher, ...students]) check(S, handle.errors.length === 0, `console errors on ${handle.device}: ${handle.errors.slice(0, 3).join(' | ')}${refusedNote()}`);
+  for (const handle of [teacher, ...students]) checkConsole(S, handle);
   await Promise.all([teacher, ...students].map((handle) => handle.context.close()));
 });
 
@@ -949,7 +983,7 @@ await run('class-of-twelve', async () => {
   // room, and the next scenario's teacher page reopened it instead of "Create
   // a challenge" (once in 2 runs on a loaded machine).
   check(S, await finishedBy(roomId), 'Finish & Show Final Standings did not finish the game');
-  for (const handle of [teacher, ...students]) check(S, handle.errors.length === 0, `console errors on ${handle.device}: ${handle.errors.slice(0, 3).join(' | ')}${refusedNote()}`);
+  for (const handle of [teacher, ...students]) checkConsole(S, handle);
   await Promise.all([teacher, ...students].map((handle) => handle.context.close()));
 });
 
@@ -978,7 +1012,7 @@ await run('teacher-practice', async () => {
   check(S, (await db.collection('liveChallengeRooms').get()).size === practiceRooms, 'practice created a room');
   await practice.page.getByRole('button', { name: 'Close practice' }).click();
   check(S, await waitForText(teacher, 'Create a challenge', 5_000), 'closing practice did not return to setup');
-  check(S, teacher.errors.length === 0, `console errors: ${teacher.errors.slice(0, 3).join(' | ')}`);
+  checkConsole(S, teacher);
   await teacher.context.close();
 });
 
@@ -1159,7 +1193,7 @@ await run('inequality-phones', async () => {
   await waitForRoundClosed(roomId, 0, 60_000);
   await teacher.page.getByRole('button', { name: 'Finish & Show Final Standings' }).click();
   check(S, await finishedBy(roomId), 'Finish & Show Final Standings did not finish the game');
-  for (const handle of [teacher, ...phones]) check(S, handle.errors.length === 0, `console errors on ${handle.device}: ${handle.errors.slice(0, 3).join(' | ')}${refusedNote()}`);
+  for (const handle of [teacher, ...phones]) checkConsole(S, handle);
   await Promise.all([teacher, ...phones].map((handle) => handle.context.close()));
 });
 
@@ -1196,7 +1230,7 @@ await run('kinds-on-phones', async () => {
   await waitForRoundClosed(roomId, 0, 60_000);
   await teacher.page.getByRole('button', { name: 'Finish & Show Final Standings' }).click();
   check(S, await finishedBy(roomId), 'Finish & Show Final Standings did not finish the game');
-  for (const handle of [teacher, ...phones]) check(S, handle.errors.length === 0, `console errors on ${handle.device}: ${handle.errors.slice(0, 3).join(' | ')}${refusedNote()}`);
+  for (const handle of [teacher, ...phones]) checkConsole(S, handle);
   await Promise.all([teacher, ...phones].map((handle) => handle.context.close()));
 });
 
