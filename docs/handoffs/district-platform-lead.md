@@ -420,6 +420,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Re-cuts owed on `ab041bd72`**: `VERIFY.patch`, `CSA.patch`, `CALCFOCUS.patch`, `FAULT1.patch`, `A4S2.patch`. The spine needs the next integration round (`main` #808, #809).
 - **The owner's decisions today on his additions** are on the decisions page: recommendations from student data (design only, inventory first); Live Challenge requires the solved form for inequalities.
 
+### State, 17:55 UTC on 2026-12-17: #810 (calculator focus fix) open; `main` is `ab041bd72`
+
+- **Open:** #810, head 369df3012 (slice commit 78fe45553 plus a merge of `main` ab041bd72, tree 3fb096be7). Audit CONFIRMED, TAKE (row 2c4b1c838). Opened on the owner's yes to open; **the merge is asked by number and not yet given.**
+- **Slice R:** the owner has said "Open slice R"; it opens when the gate runner reports every gate green on the re-cut (commit 9efb578e2) and the lead's own checks pass on the merge with `main` ab041bd72. Not open yet.
+- **Waiting, each to be asked by name:** A2a (after R merges), VERIFY, CSA, the Live Challenge and solver faults, NOCALC, INEQSOLVED, DEADFN, MASTERYSTEP, A4S2, the demo writer.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
