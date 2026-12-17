@@ -1,579 +1,440 @@
-# What only the owner can do, in order, to get from today to two districts
+# What only the owner can do, in order, to get from today to two districts (Path 3)
 
-**Date:** 2026-12-17. **For:** the owner. **Status:** a reading guide, not a go-ahead. Nothing here has been run, and this page changes no code, rule or workflow. Every step that touches production is the owner's own yes at the time.
-**Written from:** `main` at `dc69e97c5` (read from the repository on 2026-12-17), which also holds #802 (S6) and #803 (M: the draft rules, the flag tool and the January page). `main`'s CI run on `119759fe8` finished green; its run on `dc69e97c5` was still pending when this page was refreshed (read from GitHub). A deploy waits for a green run on the commit deployed [AGENTS, "Deploy"].
-**Dates may move.** The owner has three paths before him for the demo district and has not chosen; the January page's dates may move with his choice (`docs/plans/2026-12-17-demo-district-before-january.md`).
-**Second pass, 2026-12-17:** the lead ruled the points in section 5 and this page applies them. The pages that were wrong (the PR plan, the break plan, the January page) were edited, each edit saying what changed and that the lead ruled it. Where the owner's decisions page speaks, it wins over any plan page, the later decision over the earlier.
+**Date:** Thursday 2026-12-17, refreshed after the owner's choices of the day. **For:** the owner. **Status:** a reading guide, not a go-ahead. Nothing here has been run, and this page changes no code, rule or workflow. Every step that touches production is the owner's own yes at the time.
+
+**The facts this page is true for** (each read from the repository or the decisions page on 2026-12-17):
+- `main` is `62d65bd54`. #804 to #807 are merged. #808 (the pasted-list screen, switched off) and #809 (the calculator tests) are open, with the owner's yes to merge each when its checks are green [Decisions, entries of 2026-12-17: "The owner's yes to merge #808 and #809"].
+- **Production runs `7a5d4732a` (Release 12, #778), Hosting and functions.** That is the owner's own word, from his check at about 13:21 UTC. `main` is 103 commits ahead of it, none deployed [Decisions, "The join fix and slice A1 opened as #806 and #807 on the owner's words"]. Nothing since has been deployed.
+- **Option A** is chosen for the real second district [Decisions, "Option A is chosen for the real second district"].
+- **Path 3** is the plan for the demo: training inside the first district from Monday 28 December; the separate demo district about Monday 25 January [Decisions, "#805 merged on the owner's words", item (1)]. The decisions page records this as the lead's reading of his "Go with your recommendations", "a planning choice he can change".
+- **The purge has not started and is not approved to run** [Decisions, "The purge is to be planned, not run"]. The latest day for his yes, for Path 3's training date, is Wednesday 23 December [Demo page, section 4, "The latest day for your purge yes"].
+- The restroom pass design is approved and is being built. It is not on the road to two districts [Decisions, "The restroom pass design is approved by the owner"].
 
 ## How to read this page
 
 - **Plain words.**
   - A **release** is the owner's deploy from Cloud Shell: `node scripts/release-firebase.mjs` (it prints the plan), then the same with `--execute` (it deploys) [AGENTS, "One command for a whole release"].
-  - A **switch** is one line of code that is off today. Turning it on is a release [January order, "How to read this page"].
+  - A **switch** is one line of code that is off today. Turning it on is a merge, then a release [Demo page, section 1, "How to read the table"].
   - The **rules** are the Firestore security rules. A merge changes nothing in production; the rules take effect only when the owner deploys them [PR plan, "For the owner"].
-  - **Readiness** is a report the owner runs from a clean checkout of the commit just released: `node scripts/district-readiness.mjs --district <district> --project <project>` [January order, "How to read this page"].
+  - **Readiness** is a report run from a clean checkout of the commit just released: `node scripts/district-readiness.mjs --district <district> --project <project>` [January order, "How to read this page"].
   - A **backfill** adds the district label to records saved before labelling began [Labelling page, "What this is"].
-- **Marks.** Each step carries one of four marks: *can be done today*, *before the break*, *January, week of ...*, *before a second district*. "Before the break" means: on the break plan's own days, 19 December to 4 January [Break plan, title]. The break plan's steps are done inside that window.
-- **Quotes.** Commands are copied as the named document gives them. Where no document gives one, the step says **not written down yet** and the item is listed in section 4.
-- **Source key.** AGENTS = `AGENTS.md`. Break plan = `docs/plans/2026-12-12-fresh-start-break-plan.md`. January order = `docs/plans/2026-12-14-january-switch-order.md`. Go-ahead runbooks = `docs/plans/2026-12-10-district-go-ahead-runbooks.md`. DRAFT runbooks = `docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md`. Purge runbook = `docs/plans/2026-12-12-fresh-start-runbook-DRAFT.md`. PR plan = `docs/plans/2026-12-14-spine-to-main-pull-requests.md`. Decisions = `docs/commercial/owner-decisions.md`. Shared banks = `docs/plans/2026-12-13-shared-banks.md`. Roles design = `docs/plans/2026-12-10-roles-and-staff-access-design.md`. Handoff = `docs/handoffs/district-platform-lead.md`. Deploy guide = `docs/DEPLOY_FROM_CLOUD_SHELL.md`. Labelling page = `docs/plans/2026-12-14-labelling-old-records-owner-page.md`. Address page = `docs/plans/2026-12-12-platform-address.md`.
-- **A caution that applies to every release step.** The January order says every switch flip is its own release [PR plan, "What should wait", last bullet]. For each, the lead prepares a one-line code change and the owner says yes to its merge [Go-ahead runbooks, "Step 11"]. None of those changes is a lettered pull request in the PR plan yet (section 4).
+- **Each step says:** *when* (a date, or "not before" and "not after"); *changes production?*; *can it be undone?*; *built?*; then what it is, what must be true first, what he does, and how he knows it worked. A step is marked **done** only where a document says he did it.
+- **A step that is "not built"** names what is missing. The list is in section 4.
+- **Quotes.** Commands are copied as the named document gives them. Where no document gives one, the step says **not written down yet** and section 5 lists it.
+- **Source key.** AGENTS = `AGENTS.md`. Break plan = `docs/plans/2026-12-12-fresh-start-break-plan.md`. January order = `docs/plans/2026-12-14-january-switch-order.md`. Go-ahead runbooks = `docs/plans/2026-12-10-district-go-ahead-runbooks.md`. DRAFT runbooks = `docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md`. Purge runbook = `docs/plans/2026-12-12-fresh-start-runbook-DRAFT.md`. PR plan = `docs/plans/2026-12-14-spine-to-main-pull-requests.md`. Decisions = `docs/commercial/owner-decisions.md`. Demo page = `docs/plans/2026-12-17-demo-district-before-january.md`. Path 3 runbook = `docs/plans/2026-12-17-path-3-training-step-runbook.md` on `claude/lane-demo-district-early` at `736c66182`. Live-build study = `docs/plans/2026-12-17-live-build-against-main-rules.md` on `claude/lane-rules-matrix` at `967d3ef52`. Promotion trial = `docs/plans/2026-12-17-rules-promotion-trial-cut.md` on `claude/lane-rules-matrix`. Rules deploy page = `docs/plans/2026-12-17-two-district-rules-deploy-and-what-is-live.md`. Roles plan = `docs/plans/2026-12-17-district-admin-build-plan.md` on `claude/lane-roles-district-admins`. Roles design = `docs/plans/2026-12-10-roles-and-staff-access-design.md`. Shared banks = `docs/plans/2026-12-13-shared-banks.md`. Deploy guide = `docs/DEPLOY_FROM_CLOUD_SHELL.md`. Labelling page = `docs/plans/2026-12-14-labelling-old-records-owner-page.md`. Address page = `docs/plans/2026-12-12-platform-address.md`. Handoff = `docs/handoffs/district-platform-lead.md`.
 
 ---
 
 ## 1. Can be done today, and nothing waits on engineering
 
-Each of these is the owner's own hands or yes. **Which of them change production:** item 5 changes production consoles (a mis-saved referrer restriction on the browser key stops every sign-in); item 2's remedy, if it is needed, switches a production setting on; item 7 writes nothing today, because it is the plan only (running it with `--execute` is production, and is not for today). Items 1, 2 (the look), 3, 6 and 9 only read or name someone. Item 4 is a repository setting.
+All of these only read, or only name someone, unless the line says otherwise.
 
-1. **Count `examQuestionBank`** in the Firebase console [Shared banks, "For the owner"]. Step 1 below.
-2. **Read `platformFlags` → `assignmentReadScope` → `studentListScoped`** and write down true, false or missing [Decisions, "Still with you", item 10]. Step 2.
-3. **Name the person who may run a deletion**, and the second person who reads the trial run [Decisions, "Still with you", item 1; question 4]. Step 3.
-4. **Turn on GitHub secret scanning and push protection** [Decisions, "Still with you", item 12]. Step 4.
-5. **Add `app.mathmasterlearning.org` to the sign-in allowed domains and to the browser key's website list** [Address page, "The owner's steps", 3 and 4]. Step 5.
-6. **Look up which teachers have automatic Classroom publishing ON** [Decisions, "Still with you", item 11]. Step 6.
-7. **Run the plan-only release** (`node scripts/release-firebase.mjs`, no `--execute`) to read what the merged fixes, and the merged rules, would ship [PR plan, "H"]. Step 8. The plan writes nothing. The rules are **not** deployed alone and not today: they ride in the first release, outside class hours (step 7).
-8. **Two console looks for the questionnaires:** where the database and stored files are located (item 5), and what backups are on (item 4) [Decisions, "Still with you"]. Section 6.
-9. **The three read-only modelling-lab counts** [Decisions, question 74 (c); Modeling lab page, section 2]. Section 6.
+1. **Read the console's rules history** (the live-build study's step A). Read-only. Step 1 below.
+2. **Check for password-sign-in teachers with an unverified address** (step B). Read-only, but see step 2: the one way written down today writes a file full of account details to his own computer.
+3. **Count `examQuestionBank`** in the console. Step 3.
+4. **Read `platformFlags` → `assignmentReadScope` → `studentListScoped`.** Step 4.
+5. **Name the person who may run a deletion, and the second person who reads the dry run.** Step 5.
+6. **Agree the made-up student id block, and who gets the training accounts and on which domain.** Step 6. These are choices, and they change nothing in production.
+7. **Add `app.mathmasterlearning.org` to the two sign-in consoles** (step 8). This one **changes production**: a mis-saved referrer restriction on the browser key stops every sign-in.
+8. **The questionnaire looks** (database location, backups) and the other items in section 6.
+
+Everything after these waits on the first release (step 9) or on the owner's yes at the time.
 
 ---
 
 ## 2. The road at a glance
 
-| # | Step | Mark | Owner's part |
-|---|---|---|---|
-| 1 | Count `examQuestionBank` | can be done today | console look |
-| 2 | Read the `studentListScoped` flag | can be done today | console look |
-| 3 | Name the deletion person and the second reader | can be done today | a name |
-| 4 | GitHub secret scanning on | can be done today | a repository setting |
-| 5 | Add the new address in two consoles | can be done today | console |
-| 6 | Look up teachers with automatic publishing ON | can be done today | console look |
-| 7 | **The rules, inside the first release** (not alone, not today) | before the break | his release (step 8) |
-| 8 | First release after the merges, plan first, carrying the rules | can be done today (plan only) / before the break (deploy) | his release |
-| 9 | Backup, then prove it by restoring (break A, B) | before the break | console / `gcloud` |
-| 10 | Rehearse the purge on the scratch copy (break C) | before the break | tool runs |
-| 11 | **The purge on production** (break D) | before the break | his explicit yes |
-| 12 | The address move (break E) | before the break | consoles, extensions, a release |
-| 13 | Write the district's record (break F 21) | before the break | tool run |
-| 14 | Release with stamping on (break F 22) | before the break | his release |
-| 15 | Copy the shared settings (break F 22a) | before the break | tool run, own yes |
-| 16 | Backfill teacher content, one collection a run (break F 23) | before the break | tool runs, each its own yes |
-| 17 | Release the sign-in label and one-district-per-request (break G 26 to 30) | before the break | his release |
-| 18 | The browser carries its district (January 2) | January, before 12 Jan | his release |
-| 19 | Give existing accounts the label (January 3) | January, before 12 Jan | tool run: **a production change** — writes a label onto every sign-in account; no undo |
-| 20 | Backfill the nine collections the browser rewrites whole (January 4) | January, before 12 Jan | tool runs |
-| 21 | Scheduled jobs walk their own district (January 4a) | January, week of 12 Jan at the earliest | his release |
-| 22 | Deploy the two indexes and wait for them | January, before step 23 | his deploy |
-| 23 | The browser's lists ask by district (January 5) | January, before 12 Jan | his release and wording |
-| 24 | **The two-district rules and the flag** (January 6) | January, week of 12 Jan | his deploy, tool run |
-| 25 | Sign-in requires the label (January 7) | January, week of 19 Jan | his release |
-| 26 | A second district can sign in (January 8) | January, late | releases, tool runs |
-| 27 | The company-owned master account and hardware key | before a second district | his hands |
-| 28 | Lawyer, agreement, insurance quote | before a second district | his hands |
-
-Merges still to come, each its own yes, are in section 3.
+| # | Step | When | Changes production? | Built? |
+|---|---|---|---|---|
+| 1 | Rules history in the console (check A) | today; before step 9 | no | yes |
+| 2 | Unverified password teachers (check B) | today; before step 9 | no (the export writes a local file) | the read-only tool is **not built** |
+| 3 | Count `examQuestionBank` | today; before step 9 | no | yes |
+| 4 | Read the `studentListScoped` flag | today; before step 9 | no | yes |
+| 5 | Name the deletion person | today; before step 13 | no | n/a |
+| 6 | Id block, training accounts, who gets them | today; before 28 Dec | no | n/a |
+| 7 | Merge #808 and #809 | his yes **already given**; the lead picks the moment | no | open |
+| 8 | Add the new address in two consoles | today or the break | **yes** (console settings) | yes |
+| 9 | **The first release, carrying the merged rules and the two indexes** | after steps 1 to 4 and CI green; outside class hours; not after step 14 | **yes** | yes |
+| 10 | Backup (break A) | after step 9 | no | yes (console) |
+| 11 | Restore test (break B) | after step 10 | no | yes |
+| 12 | Purge rehearsal on the scratch copy (break C) | after step 11 | no (scratch only) | yes |
+| 13 | **The production purge** (break D) | his yes **no later than Wed 23 Dec** for Path 3's date | **yes, no undo but the export** | yes; one open item |
+| 14 | Training inside the first district | from **Mon 28 Dec**; removed before about 25 Jan | **yes** (made-up people in the first district) | yes (existing screens) |
+| 15 | The first district's record (break F 21) | after steps 9 and 13; from about 28 Dec | **yes** | yes |
+| 16 | R1: stamping release | after step 15; before 5 Jan | **yes** | switch change **not cut** |
+| 17 | Settings copy and teacher-content backfill | after step 16 | **yes** | yes |
+| 18 | R2: the sign-in label and one district per request | after step 17; line 14 READY first; before 5 Jan | **yes** | switch change **not cut** |
+| 19 | **Re-roster the first district** | after step 18; **before Tue 5 Jan** | **yes** | by hand; the pasted-list screen is **not yet on** |
+| 20 | R3: the browser carries its district | after step 19; before 5 Jan | **yes** | switch change **not cut** |
+| 21 | Give existing accounts the label | after step 20 | **yes, no undo** | yes |
+| 22 | One hour later: backfill the nine collections | at least an hour after step 21 | **yes** | yes |
+| 23 | Tell teachers to reload | by Mon 4 Jan | no | n/a |
+| 24 | No switch changes while classes are in session | **Tue 5 to Fri 8 Jan** | n/a | n/a |
+| 25 | R4: the lists ask by district | **after the last class on Fri 8 Jan** (or Sat 9) | **yes** | switch change **not cut** |
+| 26 | The company account and hardware key | **by about 12 Jan** | no (the account); the allow-list change is code | the code change is **not built** |
+| 27 | The promotion slice, then the rules deploy and the flag | week of **12 Jan** | **yes** (two separate production changes) | the promotion slice is **not cut** |
+| 28 | `scopeJobWalks` | midweek, week of 12 Jan | **yes** | switch change **not cut** |
+| 29 | `claimRequired` | **Tue 19 Jan** (Mon 18 is a holiday) | **yes** | switch change **not cut** |
+| 30 | Option A step 5: his own account becomes a district administrator | week of 19 Jan | **yes** | slices **not built** |
+| 31 | The separate demo district | about **Mon 25 Jan** | **yes** | the people writer is **not built** |
+| 32 | The real second district | the week of **26 Jan**, with no slack | **yes** | several parts **not built** |
+| 33 | Lawyer, agreement, insurance quote | before the real second district signs | no | n/a |
+| 34 | Staff entry through the app (step 3 of the roles plan) | February | **yes** | **not built**; new server functions need his yes |
 
 ---
 
-## 3. The steps, one by one
+## 3. The steps
 
-### Step 1. Count `examQuestionBank` — *can be done today*
+### Step 1. Read the console's rules history — *today; before step 9*
 
-- **What it is.** A read-only look at one collection in the Firebase console.
-- **Why it matters.** Any teacher could read and rewrite exam answer keys there until the rules fix is deployed [Shared banks, "For the owner", "The problem"].
-- **True first.** Nothing.
-- **What he does.** [Shared banks, "One look for you in production"]:
-  - "Open the collection `examQuestionBank` and count its documents."
-  - "If there are any, note the newest by its timestamp field and whether it has `examTypes` and `responseFields` (an answer key)."
-  - The document names "Firebase console, Firestore" and no further clicks.
-- **How he knows it worked.** He has a number. If it is more than zero he also has the newest timestamp and whether an answer key is there. "Nothing in the app has read or written it, so anything there was written straight from a browser under the old rule" [Shared banks].
-- **Way back.** None needed: it only reads.
+- **Changes production?** No. Reading only.
+- **Can it be undone?** Nothing to undo. **Do not press Publish** in that editor: it replaces the live rules with whatever is in the box, with no checks [Live-build study, step A; Rules deploy page, Part 2].
+- **Built?** Yes, it is the console.
+- **What and why.** Production's Hosting and functions are `7a5d4732a`, by his own check. The rules are not covered by that check, and the repository cannot say which rules are live [Live-build study, "Step A"; Rules deploy page, Part 2, "What the repository cannot tell you today"].
+- **What he does.** [Live-build study, step A]:
+  1. Firebase console, the production project.
+  2. **Firestore Database**, then the **Rules** tab.
+  3. In the history beside the editor, the top entry is what is live. Read its date.
+  4. In the live text, search for `function callerDistrict`: expected present (it came with #777, 12 December). Search for `function verifiedEmail`: expected absent (it came with #779).
+- **How he knows it worked.** [Live-build study, step A]: a date of 12 December or later, `callerDistrict` present and `verifiedEmail` absent means the live rules are `7a5d4732a`'s and the study stands. If `callerDistrict` is absent, the first release also carries #777's rules and the rules lane measures from the commit the date points to. If `verifiedEmail` is present, newer rules are already live; compare the live text with `main`'s.
+- **To be exact.** Copy the live text to a file outside the repository and `diff` it with `git show 7a5d4732a:firestore.rules` [Live-build study, step A].
 
-### Step 2. Read the `studentListScoped` flag — *can be done today*
+### Step 2. Password-sign-in teachers with an unverified address — *today; before step 9*
 
-- **What it is.** A read-only look at one setting.
-- **Why it matters.** If it is off, "any signed-in student can still list every assignment", which has to be fixed before the database starts checking districts [Decisions, "What item 10's answer means"].
-- **True first.** Nothing.
+- **Changes production?** No, not by reading. The one written way writes a local file.
+- **Built?** The read-only tool is **not built**. It is the `VERIFY.patch` slice, being built; it would also count live sign-ins already carrying an administrator label [Handoff, "State, 14:40 UTC on 2026-12-17"; Live-build study, "Step B", "Proposed, not written"].
+- **What and why.** Under `main`'s rules (#779) a teacher sign-in whose email is not verified sees empty rosters and permission errors. A Google sign-in is always verified. For a password account given a teacher role earlier and never verified, the code does not prove it [Live-build study, "Step B"].
+- **What he does (today).** The console cannot show it. What exists: `firebase auth:export <file>.json --project <project-id>`. It reads only, but the file holds every account's details and password hashes: write it outside the repository, look for entries whose provider is `password` and whose `emailVerified` is `false` (a teacher role is in the custom claims in the same file), and delete the file afterwards [Live-build study, "Step B"]. Or wait for the tool.
+- **If any is found, before step 9.** Best: that teacher signs in with Google using the same address. Or the address is marked verified through the Admin SDK, which **is a production write** and his decision. Or, for an account nobody uses, nothing [Live-build study, "Step B"].
+- **How he knows it worked.** He has a count, or none found.
+
+### Step 3. Count `examQuestionBank` — *today; before step 9*
+
+- **Changes production?** No.
+- **What and why.** Any teacher could read and rewrite exam answer keys there until the rules fix is deployed [Shared banks, "For the owner"].
+- **What he does.** [Shared banks, "One look for you in production"]: "Open the collection `examQuestionBank` and count its documents. If there are any, note the newest by its timestamp field and whether it has `examTypes` and `responseFields` (an answer key)."
+- **How he knows it worked.** He has a number, and if above zero, the newest timestamp and whether an answer key is there. "Nothing in the app has read or written it, so anything there was written straight from a browser under the old rule" [Shared banks].
+
+### Step 4. Read the `studentListScoped` flag — *today; before step 9, and in any case before the lists ask by district (step 25)*
+
+- **Changes production?** Reading, no. The remedy, if needed, **yes**.
+- **What and why.** If it is off, "any signed-in student can still list every assignment" [Decisions, "What item 10's answer means"].
 - **What he does.** "Firestore Database → Data → the collection `platformFlags` → the document `assignmentReadScope` → the field `studentListScoped`. Write down whether it says `true`, `false`, or is not there" [Decisions, "Still with you", item 10].
-- **How he knows it worked.** He has written down true, false or missing. If true, "the district work needs nothing more here". If false or missing, either the platform administrator switches it on from inside MathMaster (`setAssignmentReadScope`), or the student's assignment list is changed to ask by district [Decisions, "What item 10's answer means"]. The Deploy guide says to wait a full school day after a release, then use "Class-scoped assignment lists → Turn on" [Deploy guide, the release block that ends "Open tabs from the previous release still list every assignment"].
-- **Way back.** Reading changes nothing. **The remedy, if the flag is off, changes production** (the switch is turned on from inside MathMaster, or the student list is changed). The switch, if used, goes off from the same card: "Turn off ... It takes effect at once and needs no deploy" [Deploy guide, same block, "Rollback"].
+- **If it is false or missing.** Either the platform administrator switches it on from inside MathMaster ("Class-scoped assignment lists → Turn on", after a full school day with the new release; `setAssignmentReadScope`), or the student's list is changed to ask by district [Decisions, same; Deploy guide, the release block that ends "Open tabs from the previous release still list every assignment"].
+- **Can it be undone?** The switch goes off from the same card, at once, with no deploy [Deploy guide, same block, "Rollback"].
 
-### Step 3. Name the person who may run a deletion — *can be done today*
+### Step 5. Name the person who may run a deletion — *today; before step 13*
 
-- **What it is.** A name, plus the name of a second person who reads each trial run first.
-- **Why it matters.** A deletion cannot be undone [Decisions, question 4]. It is needed before the purge (steps 10 and 11) and before any district's contract ends [Decisions, question 4: "needed before any district's contract ends"].
-- **True first.** Nothing.
-- **What he does.** "You, or one person you name, with a second person reading the trial run first. The tool records the name" [Decisions, question 4, answer]. Tell the lead the name. Where the name is written down: **not written down yet.**
-- **How he knows it worked.** Not written down yet. The tools take `--operator "<your full name>"` and record it [Go-ahead runbooks, "Step 12", "The run"].
-- **Way back.** Not written down yet.
+- **Changes production?** No. A name.
+- **What and why.** "You, or one person you name, with a second person reading the trial run first. The tool records the name" [Decisions, question 4, answer]. The purge is the next deletion.
+- **What he does.** Tell the lead the name, and the second reader. Where it is written: **not written down yet.**
 
-### Step 4. Turn on GitHub secret scanning — *can be done today*
+### Step 6. The id block, and who gets training accounts — *today; before Mon 28 Dec*
 
-- **What it is.** Two repository settings.
-- **Why it matters.** It "warns when a password or key is written into the code, and blocks the push", and a security questionnaire asks [Decisions, question 32].
-- **True first.** Nothing.
-- **What he does.** "in the repository's **Settings → Code security** (older name 'Code security and analysis'), enable **Secret scanning** and **Push protection**. Tell the lead when it is on" [Decisions, "Still with you", item 12].
-- **How he knows it worked.** The lead is told. Until he says it is on, the security answers keep it as planned [Decisions, question 32, answer]. How to see it is on: **not written down yet.**
-- **Way back.** Not written down yet.
+- **Changes production?** No. Decisions.
+- **What he decides** [Demo page, section 5; Path 3 runbook, "Before you start", B1 to B4]:
+  - **B1.** The made-up student id block, agreed "with whoever issues the first district's student ids", for example 900000000 to 900009999. A made-up id a real student later needs would be refused at re-rostering.
+  - **B2.** The training teachers' Google accounts exist on a domain he controls and are named for this step only (the page's own default: a subdomain of his such as `demo.mathmasterlearning.org`, one seat per training teacher). **These addresses are never reused for the separate demo district:** one account belongs to one district.
+  - **B4.** A short private list of who gets a training account and which made-up id each trainee "as a student" is handed. No PIN is ever on it (decision 71).
+  - **Later (Path 3):** the separate demo district's id and names. The recommended defaults are `mathmaster-demo` and "MathMaster Demo District" [Demo page, section 5, item 1].
+- **Built?** Not asked of anyone to build.
 
-### Step 5. Add the new address in two consoles — *can be done today*
+### Step 7. Merge #808 and #809 — *his yes is given; the lead picks the moment*
 
-- **What it is.** Two settings that only the owner can change. **This changes production**, and a mis-saved referrer restriction on the browser key stops every sign-in. Add the address; do not remove or retype the entries already there.
-- **Why it matters.** Without them, "Google sign-in by pop-up fails on the new address" and "nothing works on the new address" [Address page, "The owner's steps", 3 and 4].
-- **True first.** Nothing. Both only add an address.
-- **What he does.** [Address page, "The owner's steps"]:
+- **Done:** "Merge 808 and 809 when green and you find optimal" (15:43 UTC today). #808 is the pasted-list screen, root administrator only, switch `PASTED_LIST_ROSTERING` off as shipped; #809 is tests only [Decisions, "The owner's yes to merge #808 and #809"].
+- **Changes production?** No. Nothing is deployed by a merge.
+- **What it means for the road.** After #808 merges, the pasted-list screen reaches production only at a release, and **works only when its own switch is turned on**, which is a separate yes. Until then re-rostering (step 19) is by hand [Demo page, section 1, row 9a].
+- **A known limit, told to him:** `createStudentAccount` checks a taken ID by a read and then a batch write with no transaction. Closing that is a server change brought to him separately [Decisions, "The pasted-list screen opened as #808"].
+
+### Step 8. Add the new address in two consoles — *today or in the break*
+
+- **Changes production?** **Yes.** Two console settings. A mis-saved referrer restriction on the browser key stops every sign-in. Add the address; do not remove or retype the entries already there.
+- **Can it be undone?** "the console additions stay and harm nothing" [Break plan, step 20]. How to remove them: **not written down yet.**
+- **Built?** Console only.
+- **What he does.** [Address page, "The owner's steps", 3 and 4]:
   - "**Firebase console → Authentication → Settings → Authorized domains:** add `app.mathmasterlearning.org`".
   - "**Google Cloud console → APIs & Services → Credentials → the browser key** in `src/firebaseApp.js`: if it has website (HTTP referrer) restrictions, add `app.mathmasterlearning.org/*`".
-  - The rest of the address move is step 12.
-- **How he knows it worked.** Break plan step 19 says to check "sign-in on the new address, an old Classroom link landing on the same assignment, the extensions finding the tab" [Break plan, step 19].
-- **Way back.** "the console additions stay and harm nothing" [Break plan, step 20].
+- **The rest of the address move is not on this page's road.** The break plan puts it in the break (step E), but its numbered console steps "B1 to B6" and checks "A1 to A6" point at nothing: the address page has no such numbering [Break plan, steps 17 and 19, corrected 2026-12-17]. Republishing the three extensions waits until "the `.com` removal is released" [Decisions, question 64]. See section 7, item 1.
 
-### Step 6. Look up which teachers have automatic Classroom publishing ON — *can be done today*
+### Step 9. The first release — *after steps 1 to 4 and a green CI run; outside class hours; not after step 14*
 
-- **What it is.** A read-only look. It "can be someone else with console access" [Decisions, "Still with you", item 11].
-- **Why it matters.** "Those classes start receiving Classroom grades the Monday after the release" of the weekly Path fix, and a student who never opened My Path then gets a 0 in Google Classroom [Decisions, item 11; PR plan, "P"]. It must be done before that release.
-- **True first.** Nothing.
-- **What he does.** The look-up. The exact console clicks: **not written down yet.**
-- **How he knows it worked.** He has a list of teachers and classes. What he does with it: it is his item 11 in the PR plan's table for P: "Your yes to the two lines; your item 11" [PR plan, "For the owner", row P].
-- **Way back.** None needed: it only reads.
-
-### Step 7. The rules go out inside the first release, not alone — *before the break (not today)*
-
-**Lead-ruled, corrected after the audit (2026-12-17).** The first version of this page had the owner deploy the rules by themselves, today, with a raw `firebase deploy --only firestore:rules`. That is withdrawn. It would put the rules out days before the functions and Hosting, the reverse of the order in `AGENTS.md`. `firebase.json` has no predeploy step for Firestore, so the raw command checks nothing about the checkout. And today is a school day. The rules now ride in step 8's release.
-
-- **What it is.** The rules in force (`firestore.rules`), as they stand on `main`, going out with the first release. "A rules deploy sends the whole rules file as it is on `main`. So it carries every merged rules pull request at once" [PR plan, "Safe to merge today"].
-- **What one deploy carries today** (`git log origin/main -- firestore.rules`, read 2026-12-17):
-  - **#779.** "An unverified email decides nothing in the rules." It "fixes a hole open on `main` today": a teacher sign-in whose email was changed to another teacher's address, unverified, would be treated by the rules as that teacher. "In production, email enumeration protection closes the route (the owner checked on 2026-12-13); #779 makes the rules refuse it on their own" [PR plan, "What `main` should get first", 1].
-  - **B (#782).** No browser may write the shared question banks, and the exam bank is closed to browsers. "On `main`, any signed-in teacher may create, change or delete any question in `pathQuestionBank`" and read and rewrite `examQuestionBank`. "This is the widest exposure on the list" [PR plan, same section, 3]. Teachers still read the shared bank; the path simulator's read is kept [Shared banks, "For the owner"].
-  - **D (#784).** A browser may write only its own district on 11 kinds of record. It "must be in force before break step F stamps records, and before any of those tools runs against a second district" [PR plan, same section, 4].
-  - **The class-joined rules slice (#796).** `classJoinedAt` is kept on every update of `grades/{studentId}` and absent on a browser's create [PR plan, "P", "Paths, rules"]. It "takes effect only when the owner deploys the rules" [Decisions, "#796 merged; #795 to be merged when its checks are green"].
-  - **Also on `main`, from #777:** the rules "now name `districts` as server-only" [Go-ahead runbooks, "Step 12", "Before", 1].
-  - **Not in this deploy:** M (#803) **is on `main`**: the draft rules, the flag tool and the January page. The draft is not in the deploy because it is a different file (`firestore.rules.district-draft`), and `firebase.json` names `firestore.rules` only [Rules draft page, "Where the draft lives"]. The modelling-lab rules (V) are not on `main`.
-- **True first.**
-  - Everything step 8 needs. In particular a clean checkout of current `main` whose own CI run is green [AGENTS, "Deploy"]; `dc69e97c5`'s run was pending on 2026-12-17.
-  - Run `node scripts/check-deploy-provenance.mjs` first [AGENTS, "Deploy": the script every listed deploy path runs]. Use the release tool; **never the raw `firebase deploy ... --only firestore:rules`**: nothing in `firebase.json` checks it.
-  - Outside class hours, not today [Decisions, G7 uses the same rule for the rules' district check; the lead's ruling, 2026-12-17].
-  - **The stated check that the live build has no browser write the new rules refuse.** Today's live build is the one Hosting runs now: `node scripts/release-firebase.mjs --whats-live` names its commit [Deploy guide, "Which commit is live"]. The claims to hold against that build:
-    - #782: "No browser code writes either collection" (the shared and exam banks); the only browser read is the path simulator's [Shared banks, "For the owner"; "What it is"].
-    - #784: "No browser writes `district` on `main`: the code that would does not exist there" [PR plan, "D", "Today's district"].
-    - Whether those two claims also hold for the older commit that is live is **not written down yet**: the documents state them for `main`, and what is live is recorded nowhere in the repository.
-  - Step 1's console count is the one look the PR plan asks for before the rules go out [PR plan, "For the owner", row B].
-  - **Which rules are live now is recorded nowhere in the repository. Only the owner can see it, in the console.**
-- **What he does.** Nothing separate: step 8. The break plan's step 20a says the same [Break plan, step 20a, corrected 2026-12-17].
-- **How he knows it worked.**
-  - A teacher and a student each sign in and everything is as it was [Go-ahead runbooks, "Step 12", "Check it worked", the sign-in sentence]. "Normal sign-ins, the path simulator's read of the shared bank, and every save a browser makes today are decided as before" [PR plan, "Safe to merge today"].
-  - A teacher cannot rewrite a shared question from a browser. That is a test result, not a console check [Shared banks, "What it is", "Test"].
-- **Way back.** Redeploy the previous rules. The Deploy guide's general rollback is "Redeploy the previous release" [Deploy guide, rollback lines]. The release report lists rollback steps [AGENTS, "One command for a whole release"]. A written rollback for this deploy alone: **not written down yet.**
-
-### Step 8. The first release after the merges, plan first — *can be done today (the plan only); before the break (the deploy, with the rules)*
-
-- **What it is.** A release of the merged server fixes and the web build, with every switch still off.
-- **Why it matters.** Fixes E, F and G act with every switch off, on purpose [PR plan, "What 'no change' covers"]:
-  - E: "one refused assignment no longer stops the whole Classroom checkpoint pass";
-  - F: an assignment's read-scope change and its audit entry are written together, and the Honors repair names its teacher only by a verified email;
-  - G: My Path no longer retries a failing week's save on every redraw [PR plan, "What `main` should get first", 5].
-  - **Visible to teachers once released:** O (#795) fills the Student Matrix and Item Analysis from today's lessons [PR plan, "O"; Decisions, "#795 ... merged at 15:31 UTC"].
-  - **A small cost:** J's trigger "costs a billed call per new question" and does nothing until stamping is on [PR plan, "J", "Today's district"].
-- **True first.** A clean checkout of current `main` that has passed CI [AGENTS, "Deploy"]; run `node scripts/check-deploy-provenance.mjs` first. The deploy itself is outside class hours. This release **also carries the rules** (step 7).
-- **What he does.** "On the first release after H: start with the plan-only `node scripts/release-firebase.mjs` (no `--execute`), to see the guard let the Firebase CLI through" [PR plan, "H"]. Then, on his yes:
+- **Changes production?** **Yes.** It replaces the live functions, the live rules and the web build, and creates two indexes.
+- **Can it be undone?** The release writes "`release-reports/*.json` with the retry command and rollback steps ... each rollback step is runnable as written, or says it is not available (a functions rollback past the grades split, #561)" [AGENTS, "One command for a whole release"]. Hosting can go back alone: the rules and functions need not follow it [Live-build study, "The release's own minutes, and a rollback"]. Indexes stay; an added index changes no query [Live-build study, "What changed in the rules between the two commits"].
+- **Built?** Yes. The tool is on `main`. The rules lane's study says "At the first release there is nothing to hold and no order to change", under two checks (steps 1 and 2) [Live-build study, "For the owner, in plain words"].
+- **What it carries, from production's `7a5d4732a` to `main`:**
+  - **Rules (five pull requests, one file):** #777's `districts` rule (already in production's commit), #779 (an unverified email decides nothing), #782 (no browser writes the shared question banks; the exam bank is closed to browsers), #784 (a browser writes `district` only as its own), #796 (a browser cannot write when a student joined a class) [Rules deploy page, Part 4; Live-build study, "What changed in the rules between the two commits"]. **Why each matters:** #779 closes a hole where an unverified email changed to a teacher's address would be treated as that teacher; #782 is "the widest exposure on the list" (any teacher could rewrite every student's Path questions); #784 "must be in force before any record is stamped" [PR plan, "What `main` should get first", 1, 3 and 4].
+  - **Functions:** one added, `stampCreatedAskTeacherQuestion`, which "returns at once while its switches are off"; 267 become 268 [Live-build study, "The server functions"]. It costs "a billed call per new question" and does nothing until stamping is on [PR plan, "J"].
+  - **Visible to teachers:** O (#795) fills the Student Matrix and Item Analysis from today's lessons [PR plan, "O"]. #806 (the Live Challenge join fix) too [Decisions, "#806 merged"].
+  - **Indexes:** the two district list indexes (with slice N); "the first release after this merge creates two composite indexes in production" [Decisions, "#805 merged on the owner's words"].
+  - **Switches:** all off as shipped. `PASTED_LIST_ROSTERING` and `ROLE_SWITCHES.issueRoleClaims` ship off [Decisions, #807 and #808 entries].
+- **True first:**
+  - Steps 1 to 4 done, and the readings acceptable. The rules lane found "no" for a live tab, with those checks [Live-build study].
+  - "Only a clean checkout of current main that has passed CI is deployed" [AGENTS, "Deploy"]. `main`'s CI "takes about 45 minutes" after each merge [Demo page, section 1, "How to read the table"]. After #808 and #809 merge, wait for the run.
+  - `node scripts/check-deploy-provenance.mjs` first.
+  - **Outside class hours.** "18 December may still be a school day" [Demo page, section 1, day 1, step 2].
+  - **The rules go in this release, in the tool's order, never alone:** indexes, functions, path-admin, rules, Hosting [AGENTS, "One command for a whole release"]. Never by the raw `firebase deploy ... --only firestore:rules`; `firebase.json` has no Firestore predeploy, so the raw command checks nothing [lead's ruling, 2026-12-17; Rules deploy page, "Step 6a"].
+  - Time: a change to `functions/shared/districtTenancy.mjs` redeploys most functions: "about 81 minutes for all 267" [Demo page, section 1, "How to read the table"].
+- **What he does.**
   ```
+  node scripts/check-deploy-provenance.mjs
+  node scripts/release-firebase.mjs            # the plan: what changed since the live build, and every command
   node scripts/release-firebase.mjs --execute  # deploy it (asks for the project id)
   ```
-  [AGENTS, "One command for a whole release"]. The order it uses is "indexes → functions (exact names, groups of 8, paced, retried, split to isolate a broken one) → path-admin → rules → Hosting via the wrapper" [AGENTS, same section]. If a Hosting upload times out, "rerun only `npm run deploy:hosting`" [AGENTS, "Deploy", rules for every agent/operator].
+  [AGENTS, "One command for a whole release"; Demo page, day 1]. Read the plan before `--execute`. The Hosting step: "If Hosting times out, rerun only `npm run deploy:hosting`" [AGENTS, "Deploy"].
 - **How he knows it worked.**
-  - The finish line: `=== MathMaster production deploy completed ===` and `HTTP 200` [Deploy guide, Block 2 finish line].
-  - `node scripts/release-firebase.mjs --whats-live` "prints your local HEAD, the Hosting commit, the Functions commit" [Deploy guide, "Which commit is live"].
-  - The release calls `platformBuildInfo` and requires it to report HEAD; otherwise path-admin, rules and Hosting are held back [AGENTS, "Deploy"].
-- **Way back.** "`release-reports/*.json` with the retry command and rollback steps ... each rollback step is runnable as written, or says it is not available (a functions rollback past the grades split, #561)" [AGENTS, "One command for a whole release"].
+  - The finish line, `=== MathMaster production deploy completed ===` and `HTTP 200` [Deploy guide, Block 2]. `node scripts/release-firebase.mjs --whats-live` names the commit Hosting and the Functions run [Deploy guide, "Which commit is live"].
+  - A teacher and a student each sign in and everything is as it was [Go-ahead runbooks, "Step 12", "Check it worked"].
+  - The console's rules history shows a new version at the deploy's time. Two tells in the live text: `classJoinedAtAbsentOnClientCreate` came with #796, `browserDistrictKeyAllowed` with #784 [Rules deploy page, Part 2].
+  - Both new indexes show Enabled in the console, or the `gcloud firestore indexes composite list` command of the Deploy guide shows them READY [Deploy guide, the student-assignment-overrides release; January order, step 5]. Whether READY and Enabled are the same word in that output: **not written down yet.**
+- **After it.** Teachers reload once. A tab still running the old build is refused only when it duplicates an assignment that carries a district, which happens only after stamping (step 16): "stamping is not turned on in the same release that first carries these rules" [Live-build study, "After stamping"]. Step 16 is a later release.
 
-### Step 9. Back up, then prove the backup — *before the break (break days 1 and 2)*
+### Step 10. Back up — *after step 9; the purge chain's day 1* (break A)
 
-- **What it is.** A full managed export of the database, then a restore into a scratch project [Break plan, A and B, steps 1 to 7].
-- **Why it matters.** "An export nobody has restored is not a backup. Do not go on until this passes." After the purge, restoring from this export is the only way back [Break plan, steps 7 and 16].
-- **True first.** Nothing technical. The owner decided the export is kept until 30 June 2027 [Break plan, "Decided by the owner on 2026-12-12"].
-- **What he does.**
-  - Step 1 of the break plan: "Export the fall's usage numbers you want for marketing (counts only, no names)." The command: **not written down yet.**
-  - The managed export: "Taken in the Google Cloud console, or `gcloud firestore export gs://<bucket>/<folder> --project <live-project-id>`. Write down the operation name it prints, and the `gs://` path" [Purge runbook, "1. The managed export"].
-  - The sign-in accounts export [Break plan, step 2: "an export of sign-in accounts"]: **not written down yet.**
-  - Creating the scratch project: **not written down yet.**
-  - The restore: "`gcloud firestore import gs://<bucket>/<folder> --project <scratch-project-id>`" [Purge runbook, "2. The restore test into a scratch project"].
-  - "Put a dated reminder where you will see it; deleting [the export] is your step" [Break plan, "Decided by the owner on 2026-12-12"].
-- **How he knows it worked.** "the export finished without errors and the bucket holds it" (step 3), and "record counts in the scratch copy match production, collection by collection" (step 6) [Break plan]. The command that compares counts: **not written down yet.**
-- **Way back.** "this step changes nothing" [Break plan, step 4]. The scratch project can be discarded. How: **not written down yet.**
+- **Changes production?** No. The export reads.
+- **Built?** The console and `gcloud`.
+- **What he does.** [Break plan, steps 1 to 3]: export the fall's usage numbers you want (counts only; **the command is not written down yet**); a full managed export of the database to a storage bucket, `gcloud firestore export gs://<bucket>/<folder> --project <live-project-id>`, and write down the operation name and the `gs://` path [Purge runbook, "1. The managed export"]; an export of sign-in accounts (**not written down yet**).
+- **How he knows it worked.** "the export finished without errors and the bucket holds it" [Break plan, step 3].
+- **Keep it** until 30 June 2027. Put a dated reminder where he will see it; deleting it is his step [Break plan, "Decided by the owner on 2026-12-12"].
 
-### Step 10. Rehearse the purge on the scratch copy — *before the break (break days 2 and 3)*
+### Step 11. Prove the backup — *after step 10* (break B)
 
-- **What it is.** The whole purge run for real against the scratch copy, with every output read before the next step [Break plan, C, steps 8 to 11; Purge runbook, section 4].
-- **Why it matters.** The production purge cannot be undone except by restoring the export. The scratch copy is where each tool "touched a real project once before production" [Break plan, step 11].
-- **True first.** Step 9 passed. The operator tools' fixes are on `main` (H, I, D1 are merged). The break plan's P1 item still open: "the deletion learning the outside-ids lookup before anything writes one" [Break plan, step 12].
-- **What he does.** From the purge runbook (a DRAFT, "Not approved by anyone", "Every command below has run only against the emulators" [Purge runbook, header]):
-  - 4a, the plan, deletes nothing:
-    ```
-    node scripts/purge-students.mjs --project <scratch-project-id> --confirm-project <scratch-project-id> \
-      --checkout-vouched-by <live-project-id> \
-      --district <district> --assume-current-district --delete-kept-records --out <new-dir-scratch>
-    ```
-  - 4b, the purge: the same command with `--execute --plan <sha256 from 4a> --dry-run-sha256 <dry-run sha256 from 4a> --i-understand-this-deletes --operator "<you>" --operator-email <your email> --managed-export "<the operation name from step 1>" --kept-records-confirmation "DELETE KEPT RECORDS OF <n> STUDENTS"`.
-  - If it stops, "run the same command again WITH `--resume` added".
-  - 4b2, the check, which only reads: the plan command plus `--verify --plan <sha256 from 4a> --dry-run-sha256 <dry-run sha256 from 4a>` and without `--delete-kept-records`. "Every line must say PASS".
-  - Break step 11 adds the dry runs of the district record writer, the readiness report and the backfill against the scratch copy (commands in the Purge runbook, 3a to 3c).
-  - Where several plans are run, "check each plan right after its own run" [Purge runbook, 4b2].
-- **How he knows it worked.** "`PASS: the plan's purge is complete.` (exit 0)" from `--verify`, and no student record is left while classes, answer keys, question banks and settings are unchanged [Purge runbook, 4b2; Break plan, step 10]. The vouch flag (`--checkout-vouched-by`) "is **not rehearsed**: the tool refuses it against the emulators, so only step C, on the real scratch copy, exercises it" [Break plan, after step 16].
-- **Way back.** The scratch copy is disposable. Nothing on production changes.
+- **Changes production?** No.
+- **What he does.** Create a scratch project (**not written down yet**) and import: `gcloud firestore import gs://<bucket>/<folder> --project <scratch-project-id>` [Purge runbook, "2. The restore test into a scratch project"].
+- **How he knows it worked.** "record counts in the scratch copy match production, collection by collection". The comparison command: **not written down yet** [Break plan, step 6]. "An export nobody has restored is not a backup. Do not go on until this passes" [Break plan, step 7].
 
-### Step 11. The purge on production — *before the break (break D, his explicit yes)*
+### Step 12. Rehearse the purge on the scratch copy — *after step 11* (break C)
 
-- **What it is.** The fall's student records are deleted from production, "contact logs, family messages and discipline incidents" included [Break plan, "Decided by the owner on 2026-12-12"; Decisions, question 68].
-- **Why it matters.** It is the fresh start: after it "no student records remain on the platform, and the managed export is the copy" [Break plan, same section]. "Losing the fall's My Path and mastery history is accepted" [Decisions, question 68].
-- **True first.**
-  - Steps 9 and 10 passed. The scratch run's counts are the comparison [Break plan, step 12].
-  - Step 3: the named person and a second reader.
-  - "**The production purge happens only on the owner's explicit yes at the time, after he has seen the dry-run counts**" [Decisions, question 68].
-  - The outside-ids lookup is still open [Break plan, step 12].
-- **What he does.**
-  - 4d, the plan on the live project: "As 4a, with `--project <live-project-id> --confirm-project <live-project-id>`, WITHOUT `--checkout-vouched-by` ... and a new `--out`. Compare its counts with 4a's."
-  - 4e: "The owner's explicit yes, given on 4d's counts."
-  - 4f: "As 4b, with the live project, 4d's `--out` and `--plan`, and without `--checkout-vouched-by`; then 4b2's `--verify` the same way, every line PASS. Keep the receipt" [Purge runbook, 4d to 4f].
-  - Then the count: `node scripts/backfill-district.mjs --count-all --project <project> --district <id> --out <file>` shows every student collection at 0 [Break plan, step 15].
-- **How he knows it worked.** `--verify` says PASS on all four lines. "The audit log holds one `student_permanently_deleted` entry per student" [Break plan, step 15; Purge runbook, 4b].
-- **Way back.** "restore from the export of step 2. After this step that is the only way back, which is why B and C come first" [Break plan, step 16].
-
-### Step 12. The address move — *before the break (break E)*
-
-- **What it is.** The consoles, the republished extensions, and a release, so the platform answers at `app.mathmasterlearning.org` [Break plan, E, steps 17 to 20; Decisions, question 66].
-- **Why it matters.** "The new address is the main one, Google sign-in points at it, the server writes new links to it, the extensions are republished, and the old address keeps working" [Decisions, question 66]. The break plan lists it as precondition P4, with P6 to P8 the owner's to confirm [Break plan, "What must be true before it starts"].
-- **True first.** Step 5 done. The code for the new address is "held off `main` until his 'before' steps are done" [Decisions, question 66]. Whether it is on `main`: "Not checked here" [Break plan, P4].
-- **What he does.**
-  - Republish the three extensions: MathMaster 1.2.6, TEAMS Sync 0.8.4, SchoolStatus messages 0.1.4. **Timing follows decision 64, the later words: after the `.com` removal is released** [Decisions, question 64; Break plan, step 17, corrected 2026-12-17]. Also "Find out who holds `mathmasterlearning.com`, and register it if it is free" [Address page, "The owner's steps", 1 and 2].
-  - Ask DeSoto to whitelist the new address (P8): "owner is asking" [Break plan, 12 December table, P8]. Add `app.mathmasterlearning.org` to the sign-in service's allowed domains [Decisions, question 64].
-  - The other consoles Phase 2 needs: "the Google OAuth client's redirect and origin for the new domain; the consent screen's home page (the steps are in `docs/plans/2026-12-08-retire-aleks-name.md`, section 2)" [Address page, "Phase 2", 2].
-  - "Console steps B1 to B6 from [the address page], each with its five-minute test" [Break plan, step 17]. **The break plan's citation points at nothing: the address page has no steps numbered B1 to B6.** The numbered steps are **not written down yet** [Break plan, step 17, corrected 2026-12-17].
-  - The release goes in the release tool's order: indexes, functions, path-admin, rules, Hosting [AGENTS, "One command for a whole release"; Break plan, step 18, corrected 2026-12-17].
-- **How he knows it worked.** "A1 to A6 from the address page: sign-in on the new address, an old Classroom link landing on the same assignment, the extensions finding the tab" [Break plan, step 19]. The same citation points at nothing: A1 to A6 are not on the address page.
-- **Way back.** "release the previous version; the console additions stay and harm nothing" [Break plan, step 20].
-
-### Step 13. Write the district's record — *before the break (break F 21)*
-
-- **What it is.** Two records in the live database: `districts/tx-desoto` and `districts/tx-desoto/settings/policy`. "No student or teacher data" [Go-ahead runbooks, "Step 12", "What it is"].
-- **Why it matters.** "The backfill tool and the purge both refuse to act for a district that has no record" [Go-ahead runbooks, "Step 12", "What it unlocks"].
-- **True first.** The rules deploy (step 7) and a clean checkout of that `main` [Go-ahead runbooks, "Step 12", "Before"]. For the break, after the purge [Purge runbook, "5a"]. A second person reads the dry run [Go-ahead runbooks, header].
-- **What he does.** [Go-ahead runbooks, "Step 12"]:
-  - Dry run: `node scripts/write-district-record.mjs --project <the live project id, typed out>`. Keep the printed fingerprint. Check: the path is `districts/tx-desoto`; `"status": "active"`; `"purgeAfterEndDays": 30`; `"staffAccess": { "mode": "audited" }`; no person's name, email or secret appears.
-  - The run:
-    ```
-    node scripts/write-district-record.mjs --execute --project <the live project id> --confirm-project <the same id, typed again> \
-      --plan <the fingerprint from the dry run> --operator "<your full name>" --out <a new directory outside the repository>
-    ```
-  - "**Before anything else it prints its backend on the error stream: `Backend: the LIVE project <id> (Firestore), with your own Google credentials.` If it says EMULATORS, or names another project, stop.**"
-- **How he knows it worked.** It prints `"outcome": "written"`. In the Firebase console, "open `districts/tx-desoto` and its `settings/policy`: they match the dry run. Sign in to the platform as a teacher and as a student: everything is as it was."
-- **Way back.** "Delete the two records in the console. Nothing depends on them yet."
-
-### Step 14. Release with stamping on — *before the break (break F 22)*
-
-- **What it is.** One release that turns on `stampNewWrites`, `dualWriteDistrictSettings` and the creation-stamp trigger `stampCreatedAskTeacherQuestion` [Break plan, step 22].
-- **Why it matters.** Each new record then carries `district: "tx-desoto"`. "With one district this is harmless ... **With two districts it is not harmless**, so that must be closed before a second district's record is ever written" [Go-ahead runbooks, "Step 11", "What it is"].
-- **True first.**
-  - Step 13 done [Go-ahead runbooks, "Step 11", "It is a code change"].
-  - D's rules in force (step 7), "before any assignment is stamped" [PR plan, "D", "Order with stamping"].
-  - The lead's one-line change merged on his yes. No lettered pull request names it (section 4). It is "`stampNewWrites: true` in `functions/shared/districtTenancy.mjs`" [Go-ahead runbooks, "Step 11"].
-  - The preconditions "are checked again on the day, on the tree that will ship" [same section].
-- **What he does.** "An ordinary functions release from main (`node scripts/release-firebase.mjs`, then `--execute`), by whoever releases. No script is run against the database" [Go-ahead runbooks, "Step 11", "The run"].
-- **How he knows it worked.** Run readiness from the released checkout: `node scripts/district-readiness.mjs --district <district> --project <live-project-id> --expect stampNewWrites=true --expect dualWriteDistrictSettings=true`. "Line 4 (the settings copy) must read READY; without `--expect dualWriteDistrictSettings=true` it reads NOTED, not READY" [Purge runbook, "5b3"]. During the break readiness is the check, since there are no school hours. The go-ahead runbooks' "after a school hour" look at a new record's `district` field [Go-ahead runbooks, "Step 11", "Check it worked"] is the first school day's confirmation as well [Break plan, step 24, corrected 2026-12-17].
-- **Way back.** "Release the previous functions build (the release report gives the command). Stamps already written stay and are ignored" [Go-ahead runbooks, "Step 11", "Undo"].
-
-### Step 15. Copy the shared settings to the district's own place — *before the break (break F 22a), its own yes*
-
-- **What it is.** "Ten small documents, copied once ... The originals are only read: never changed, never deleted" [Go-ahead runbooks, "Settings copy"].
-- **Why it matters.** Without it the district's own settings are not in step with the shared ones, and break step 24 cannot read line 4 as READY [Break plan, steps 22a and 24].
-- **True first.** "**Not asked for yet, and not to be run until the owner says yes to this step by itself**" [Go-ahead runbooks, "Settings copy"]. Step 13 done; step 14 done: "without the server writing both copies, the next change makes the copy stale" [Break plan, step 22a]. The rules for the district's settings and status documents are deployed [Go-ahead runbooks, "Settings copy", "Before", 2].
-- **What he does.**
-  - Dry run (reads only): `node scripts/copy-district-settings.mjs --project <the live project id, typed out> --district tx-desoto`. Read it with a second person. "Check: ten lines; every `to` path is under `districts/tx-desoto/`; nothing says `differs`".
-  - The run:
-    ```
-    node scripts/copy-district-settings.mjs --execute --project <the live project id> --confirm-project <the same id, typed again> \
-      --district tx-desoto --plan <the fingerprint> --operator "<your full name>" --out <a new directory outside the repository>
-    ```
-- **How he knows it worked.** "Run the dry run again: all ten say `already equal` (or `no source`)." In the console, `districts/tx-desoto/settings` holds `policy` and the seven; `districts/tx-desoto/status` holds the three.
-- **Way back.** "Delete the ten copies in the console (never `policy`). The originals were never touched."
-
-### Step 16. Backfill teacher content, one collection per run — *before the break (break F 23), each run its own yes*
-
-- **What it is.** Adds `district: "tx-desoto"` to records saved before labelling began, one collection per run. "Nothing else on any record changes" [Labelling page, "What this is"].
-- **Why it matters.** Separating districts needs every record to carry its district [Decisions, question 11].
-- **True first.**
-  - Steps 13 and 14 done. "Only one district exists" [Labelling page, "Before the day"].
-  - A run folder outside the code folder.
-  - Not the nine collections the browser rewrites whole: "Do not run those over the break" [Labelling page, step 3]. They are step 20.
-  - Run `assignments` and `grades` last, outside class hours [Labelling page, "Before the day"].
-- **What he does.** Per collection [Labelling page, "On the day, for each collection"]:
-  1. `node scripts/backfill-district.mjs` (the plan; opens nothing). "If it says OFF, stop."
-  2. `node scripts/backfill-district.mjs --count --project <the live project id> --collection <name> --district tx-desoto` (reads only).
-  3. The run:
-     ```
-     node scripts/backfill-district.mjs --execute --project <the live project id> --confirm-project <the same id> \
-       --district tx-desoto --collection <name> --operator "<your full name>" --out <a new folder> --i-understand-this-writes
-     ```
-  4. When all are done: `node scripts/backfill-district.mjs --count-all --project <the live project id> --district tx-desoto --out <a new file>.json`.
-  - A run cut off: "run the same command again with `--resume` and the same `--out` folder."
-- **How he knows it worked.** `COMPLETE: <name>. seen N, stamped S, ...` and "Run the dry run (step 2) again: it should say `0 carry none`." The final count "should end with `COMPLETE: no record without a district in any collection.`" [Labelling page, steps 3 to 5].
-- **Way back.** "Undoing a run needs its own approval" and "only works once labelling of new records has been switched off again". Dry run: `node scripts/undo-district-backfill.mjs --from <the run's folder> --project <the live project id> --district tx-desoto --collection <name>`, then the same with `--execute --confirm-project ... --operator ... --out ... --i-understand-this-writes` [Labelling page, "Undoing a run"].
-- **Break check.** After step 16, readiness "shows every record carries the district and none is unknown, except line 3 for the nine of step 23" [Break plan, step 24].
-
-### Step 17. Release the sign-in label and one-district-per-request — *before the break (break G 26 to 30)*
-
-- **What it is.** One release that turns on `issueDistrictClaim` and `requestDistrictFromAccount`, then a made-up class to prove it [Break plan, steps 26 and 27].
-- **Why it matters.** Every sign-in carries the person's district. "Nobody is signed out; nothing visible changes" [Decisions, G4].
-- **True first.**
-  - **Before the release,** readiness with `--expect requestDistrictFromAccount=true` "reads line 14 READY". Otherwise a class, class code or staff record with no district would drop a class from its teacher's list or refuse a teacher [Break plan, step 26; January order, "Already on from the break", G 26].
-  - The release carries K2's `functions/shared/assignmentAnchors.mjs`. K2 is merged in #791 [January order, same section; Decisions, "Pull requests #791 and #792 were merged"].
-  - "Decide first who the platform administrator is: the label gives that account the current district" [DRAFT runbooks, "Runbook B", "Before you start"].
-  - The lead's one-line change merged (section 4).
-- **What he does.** A release (`node scripts/release-firebase.mjs`, then `--execute`). Then, as a teacher with a made-up class: "sign in by PIN and by Google, assign, answer, grade, push a grade to a test Classroom course, let the scheduled jobs run for a day" [Break plan, step 27].
-- **How he knows it worked.** Readiness is clean, with two exceptions: "Line 3 still names the nine of step 23. Line 6 names staff accounts that have not signed in since step 26; these are cleared in January, step 3. Nothing in the logs is refused that should not be" [Break plan, step 29].
-- **Way back.** "each switch off is a release". "Any spell with the switches off leaves records without a district, and they must be backfilled again before the rules' flag" [Break plan, step 30]. "Turning the label off does not take labels away" and "some accounts carry the label and some do not" meanwhile [DRAFT runbooks, "Runbook B", "Undo"]. `scopeJobWalks` is not part of this step: it moved to step 21 [Break plan, step 28].
-
-### Step 18. The browser carries its district — *January, before 12 Jan (January order step 2)*
-
-- **What it is.** A release with `BROWSER_CARRIES_DISTRICT` on [January order, step 2].
-- **Why it matters.** Without it, a record the browser rewrites whole loses its stamp at the next save [Go-ahead runbooks, "Step 11", "Known and accepted"].
-- **True first.** "G 26 is live, so new sign-ins carry the label" [January order, step 2]. Slice N is on `main` (to come; section 3 merges). The lead's one-line change.
-- **What he does.** A release (`node scripts/release-firebase.mjs`, then `--execute`).
-- **How he knows it worked.** "A teacher creates an assignment and saves a preference. In the console, both records have `district`. This holds only for a teacher who has signed in since G 26: anyone else's writes carry no district until step 3 (KG22)" [January order, step 2].
-- **Way back.** "A release with it off" [January order, step 2].
-
-### Step 19. Give existing accounts the label — *January, before 12 Jan, same day as step 18 (January order step 3)*
-
-- **What it is.** **This changes production: it writes to every sign-in account, and there is no undo.** "Gives every existing account its district label once, a few accounts a second" [Decisions, G5]. Runs `scripts/backfill-district-claims.mjs`, which refuses while `issueDistrictClaim` is off [January order, step 3].
-- **Why it matters.** Existing accounts that do not sign in again (Google students, "keep me signed in" PIN students, the administrator) would otherwise never carry the label [DRAFT runbooks, "Runbook C", "What it is"].
-- **True first.** Step 18 released [January order, step 3]. The district's record exists and is the only one [DRAFT runbooks, "Runbook C", "Before you start"].
-- **What he does.** [DRAFT runbooks, "Runbook C"]:
+- **Changes production?** No. Scratch only. **Built?** Yes, the tool is on `main`; proven only in emulators so far [Purge runbook, header].
+- **What he does.** From the purge runbook, section 4: 4a the plan (deletes nothing):
   ```
-  node scripts/backfill-district-claims.mjs --project <the live project id> --district tx-desoto
+  node scripts/purge-students.mjs --project <scratch-project-id> --confirm-project <scratch-project-id> \
+    --checkout-vouched-by <live-project-id> \
+    --district <district> --assume-current-district --delete-kept-records --out <new-dir-scratch>
   ```
-  "Read the counts. If 'anotherDistrict' is not 0, stop." Then:
-  ```
-  node scripts/backfill-district-claims.mjs --execute --project <the live project id> --confirm-project <the same id> \
-    --district tx-desoto --operator "<your full name>" --out <a new directory> --i-understand-this-writes
-  ```
-  "The rehearsal also passed `--pause-ms 0`. On the day, leave it out."
-- **How he knows it worked.** "Readiness with `--expect issueDistrictClaim=true`: line 6 READY (not rehearsed)" [January order, step 3]. "The report says COMPLETE" [DRAFT runbooks, "Runbook C", "Check it worked"].
-- **Way back.** "No undo tool. The labels stay, and turning G 26 off stops new ones" [January order, step 3]. The DRAFT says "NO TOOL YET (gap 11)" [DRAFT runbooks, "Runbook C", "Undo"].
+  4b the run (add `--execute --plan <sha256 from 4a> --dry-run-sha256 <dry-run sha256 from 4a> --i-understand-this-deletes --operator "<you>" --operator-email <your email> --managed-export "<the operation name from step 1>" --kept-records-confirmation "DELETE KEPT RECORDS OF <n> STUDENTS"`; if it stops, "run the same command again WITH `--resume` added"); 4b2 the check (`--verify --plan ... --dry-run-sha256 ...`, without `--delete-kept-records`). Break step 11 also runs the dry runs of the district record writer, readiness and the backfill on the scratch copy.
+- **How he knows it worked.** `--verify` ends `PASS: the plan's purge is complete.` [Purge runbook, 4b2].
 
-### Step 20. Backfill the nine collections the browser rewrites whole — *January, before 12 Jan, one hour after step 19 (January order step 4)*
+### Step 13. The production purge — *his explicit yes no later than **Wed 23 Dec** for Path 3's date* (break D)
 
-- **What it is.** The backfill of `teacherPreferences` and "anything else line 3 still names", one collection a run, with `--browser-carries-district` [January order, step 4].
-- **Why it matters.** Too early, and "a teacher's next save drops the district" [January order, step 4].
-- **True first.** "Every open tab's token has refreshed with the label (KG22)" [January order, step 4]. That is at least one hour after step 19.
-- **What he does.** The commands of step 16, each collection with `--browser-carries-district` added [Labelling page, step 3].
+- **Changes production?** **Yes.** It deletes the fall's student records, "contact logs, family messages and discipline incidents" included [Break plan, "Decided by the owner on 2026-12-12"].
+- **Can it be undone?** **Only by restoring the export of step 10.** "After this step that is the only way back, which is why B and C come first" [Break plan, step 16].
+- **When.** "The production purge has not started and is not approved to run" [Decisions, 03:49 UTC entry]. The latest day for his yes, with the backup proven and the copy rehearsed before he is asked: **Wed 23 Dec** for Path 3's training date; **Mon 28 Dec** for the break switches. "In every path, the hard limit is re-rostering": every real student must be created again before classes on Tue 5 Jan, by hand, and "the real number is not known here (hundreds of students)" [Demo page, section 4]. A yes that comes later means the fall's students stay into January or classes start without rosters. That choice is his.
+- **True first.** Steps 5, 10, 11 and 12. The scratch counts are the comparison. "The deletion learning the outside-ids lookup" is still open; it matters only once something writes an outside id, and that switch is off and not in this order [Break plan, step 12; Demo page, section 1, day 3 row].
+- **What he does.** [Purge runbook, 4d to 4f]: 4d, the plan on the live project, without `--checkout-vouched-by`; compare its counts with 4a's. **4e: the owner's explicit yes, given on 4d's counts.** 4f: the run, then `--verify`, every line PASS. Then `node scripts/backfill-district.mjs --count-all --project <project> --district <id> --out <file>` shows every student collection at 0 [Break plan, step 15].
+- **How he knows it worked.** `--verify` PASS; "The audit log holds one `student_permanently_deleted` entry per student" [Break plan, step 15].
+- **An observation, not read by the audit.** "Path 1 need not wait for the purge at all": the training classes can be set up before it, and the purge removes the made-up students too, to be created again [Demo page, section 4, last bullet].
+
+### Step 14. Training inside the first district — *from Mon 28 Dec; the training people removed before the separate demo district's record is written (about 25 Jan)*
+
+- **Changes production?** **Yes.** It writes made-up teachers, classes and students into the first district's real records, through the product's own screens.
+- **Can it be undone?** Yes, in the removal steps below (R1 to R4), with leftovers accepted: the training teachers' assignments, answer keys and settings, their inactive staff records, and the audit entries for classes and teachers [Path 3 runbook, "What stays after removal"].
+- **Built?** Yes: the existing screens. No new tool, switch or rules change. The demo people writer is **not** used here: it refuses every district but the separate demo district, and **it is not built** [Path 3 runbook, opening; Handoff, "State, 14:40 UTC on 2026-12-17"].
+- **True first.** Step 6. "The purge question is settled" (step 13 run, or he accepts that the training students sit beside the fall's until it does) [Path 3 runbook, B3].
+- **The plain warning.** "A training teacher inside the first district can read every real teacher's assignments and answer keys, as any teacher can today. So **training accounts go only to the district's own staff**, never to a prospect or a visitor" [Path 3 runbook, opening].
+- **What he does, as the administrator** [Path 3 runbook, "The steps"]:
+  - T1 **Sign-in access → "Teacher accounts" → "Grant teacher access"** for each training address (`setTeacherAccess`).
+  - T2 **Classes → "Create class"** (`saveClass`); the name begins "TRAINING — ".
+  - T3 **Sign-in access → "Create student account"** (`createStudentAccount`), ids from the agreed block, made-up names, the training class, no PIN.
+  - T4 the pasted-list screen, once it is on (see step 7).
+  - T5 the training teacher issues the class code (`issueClassJoinCode`). T6 a trainee signs in with the made-up id, the class code and a PIN they choose. T7 Live Challenge works today with every switch off.
+- **Never** [Path 3 runbook, "Never, in a training class"]: no real student or id; no family contact; no discipline record; no Google Classroom link; no account for anyone outside the district's staff.
+- **Where the made-up people show up, said plainly** [Path 3 runbook]: the administrator's lists and counts, the Classes list, the audit log, the readiness and backfill counts, any teacher's view of all assignments, and a whole-district purge.
+- **Removal, in order** [Path 3 runbook, "Removing them, step by step"]:
+  - **R1** `node scripts/purge-students.mjs --project <project> --confirm-project <project> --district <first district> --class <training class id> --delete-kept-records --out <new directory>` (the plan), read the counts, then the same with `--execute --plan <sha256> --i-understand-this-deletes --operator "<your full name>" --operator-email <your email> --managed-export "<the export's name>" --kept-records-confirmation "DELETE KEPT RECORDS OF <n> STUDENTS"`, then `--verify --plan <sha256>`. While the first district's rows carry no district, add `--assume-current-district`; "That flag is refused once any second district has a record (#800), so **remove the training students before the separate demo district's record is written**".
+  - **R2** Classes → the class → "Delete" (`setClassStatus` with `delete`). Refused while any student remains.
+  - **R3** Sign-in access → Teacher accounts → revoke access (`setTeacherAccess` with `active: false`).
+  - **R4** the lists show no made-up student and no "TRAINING — " class; `--verify` shows PASS.
+- **How he knows it worked.** Trainees sign in and Live Challenge runs.
+
+### Step 15. The first district's record — *after steps 9 and 13; from about Mon 28 Dec* (break F 21)
+
+- **Changes production?** **Yes.** Two records: `districts/tx-desoto` and `districts/tx-desoto/settings/policy`. "No student or teacher data" [Go-ahead runbooks, "Step 12"].
+- **Can it be undone?** "Delete the two records in the console. Nothing depends on them yet."
+- **Built?** Yes, on `main`.
+- **True first.** The rules deployed (step 9) and a clean checkout of that `main`. A second person reads the dry run [Go-ahead runbooks, "Step 12", "Before"].
+- **What he does.** [Go-ahead runbooks, "Step 12"]: dry run `node scripts/write-district-record.mjs --project <the live project id, typed out>`, keep the fingerprint; check the path is `districts/tx-desoto`, `"status": "active"`, `"purgeAfterEndDays": 30`, `"staffAccess": { "mode": "audited" }`. Then:
+  ```
+  node scripts/write-district-record.mjs --execute --project <the live project id> --confirm-project <the same id, typed again> \
+    --plan <the fingerprint from the dry run> --operator "<your full name>" --out <a new directory outside the repository>
+  ```
+  "**Before anything else it prints its backend on the error stream: `Backend: the LIVE project <id> (Firestore), with your own Google credentials.` If it says EMULATORS, or names another project, stop.**"
+- **How he knows it worked.** It prints `"outcome": "written"`; the console shows the two records matching the dry run; a teacher and a student sign in as before.
+
+### Step 16. R1: the stamping release — *after step 15; before Tue 5 Jan* (break F 22)
+
+- **Changes production?** **Yes.** Turns on `stampNewWrites`, `dualWriteDistrictSettings` and the creation-stamp trigger [Demo page, section 1, step 7].
+- **Built?** The tool and the trigger are. **The switch-on pull request (R1) is not cut** [Demo page, section 1, "0f–0l"].
+- **Can it be undone?** "A release with them off. Stamps already written stay and are ignored" [Go-ahead runbooks, "Step 11", "Undo"].
+- **True first.** Step 15. D's rules in force (step 9). The lead's one-line change merged on his yes, `stampNewWrites: true` in `functions/shared/districtTenancy.mjs` [Go-ahead runbooks, "Step 11"].
+- **What he does.** A release (the commands of step 9).
+- **How he knows it worked.** `node scripts/district-readiness.mjs --district <district> --project <live-project-id> --expect stampNewWrites=true --expect dualWriteDistrictSettings=true`: line 4 READY once the settings are copied (step 17) [Purge runbook, "5b3"]. With classes back, a new record has `district: "tx-desoto"`; the runbook's "after a school hour" look is the first school day's confirmation [Go-ahead runbooks, "Step 11"; Break plan, step 24].
+
+### Step 17. Settings copy and teacher-content backfill — *after step 16* (break F 22a and F 23)
+
+- **Changes production?** **Yes**, each run its own yes.
+- **Can it be undone?** The copy: "Delete the ten copies in the console (never `policy`)". The backfill: `scripts/undo-district-backfill.mjs`, its own go-ahead, only with stamping off [Go-ahead runbooks, "Settings copy"; Labelling page, "Undoing a run"].
+- **What he does.**
+  - The settings copy, "Not asked for yet ... until the owner says yes to this step by itself" [Go-ahead runbooks, "Settings copy"]: dry run `node scripts/copy-district-settings.mjs --project <the live project id, typed out> --district tx-desoto`, then `--execute --project ... --confirm-project ... --district tx-desoto --plan <the fingerprint> --operator "<your full name>" --out <a new directory outside the repository>`.
+  - The backfill, one collection per run [Labelling page]: `node scripts/backfill-district.mjs` (the plan); `... --count --project <the live project id> --collection <name> --district tx-desoto`; then `... --execute --project <the live project id> --confirm-project <the same id> --district tx-desoto --collection <name> --operator "<your full name>" --out <a new folder> --i-understand-this-writes`; at the end `--count-all`. Not the nine collections the browser rewrites whole (step 22). `assignments` and `grades` last, outside class hours.
+- **How he knows it worked.** `COMPLETE: <name>`; the dry run says `0 carry none`; at the end "`COMPLETE: no record without a district in any collection`". On an empty platform only teacher content is left to label [Demo page, section 1, day 4 row].
+
+### Step 18. R2: the sign-in label and one district per request — *after step 17; before Tue 5 Jan; the made-up class overnight* (break G 26 to 27)
+
+- **Changes production?** **Yes.** Turns on `issueDistrictClaim` and `requestDistrictFromAccount` [Break plan, step 26].
+- **Built?** The tools are. **The switch-on pull request (R2) is not cut.**
+- **Can it be undone?** "A release with them off. Records stay stamped" [Demo page, section 1, day 5 row]. "Turning the label off does not take labels away" [DRAFT runbooks, "Runbook B", "Undo"].
+- **True first.** Readiness with `--expect requestDistrictFromAccount=true` reads **line 14 READY**; otherwise a class, class code or staff record with no district would drop a class from its teacher's list or refuse a teacher [Break plan, step 26]. The release carries K2 (#791). He decides first who the platform administrator is: "the label gives that account the current district" [DRAFT runbooks, "Runbook B"].
+- **What he does.** A release. Then, as a teacher, with a made-up class: "sign in by PIN and by Google, assign, answer, grade, push a grade to a test Classroom course, let the scheduled jobs run for a day" [Break plan, step 27].
+- **How he knows it worked.** Readiness is clean, with two exceptions: line 3 still names the nine collections; line 6 names staff accounts that have not signed in since this step, cleared at step 21 [Break plan, step 29].
+
+### Step 19. Re-roster the first district — *after step 18; **before Tue 5 Jan***
+
+- **Changes production?** **Yes.** Every real student is created again.
+- **Can it be undone?** `purge-students.mjs --district <first> --students-file <file>` for a mistaken row [Demo page, section 1, step 9a].
+- **Built?** By hand today: "Days, by hand: no bulk tool exists (the roster import is not built)". The pasted-list screen (#808) ships off and works only after a switch is turned on, his yes by name [Demo page, step 9a; Decisions, #808 entry].
+- **What he does.** Sign-in access → "Create student account" (`createStudentAccount`), one student at a time, after step 18 so each row is stamped at creation and each first sign-in carries the label. Then a made-up class of a real class's size signs in first [Demo page, step 9a].
+- **How he knows it worked.** Readiness line 3 READY for `grades` and `studentAliases`; the made-up class's sign-ins all served.
+
+### Step 20. R3: the browser carries its district — *after step 19; before Tue 5 Jan* (January step 2)
+
+- **Changes production?** **Yes.** `BROWSER_CARRIES_DISTRICT` on.
+- **Built?** Slice N is on `main` (#805), both switches off. **The switch-on pull request (R3) is not cut.** The two indexes ride in step 9's release and must show Enabled by step 25 [Demo page, step 10].
+- **Can it be undone?** "A release with it off" [January order, step 2].
+- **True first.** Step 18 live, "so new sign-ins carry the label" [January order, step 2].
+- **How he knows it worked.** "A teacher creates an assignment and saves a preference. In the console, both records have `district`. This holds only for a teacher who has signed in since" step 18 [January order, step 2].
+
+### Step 21. Give existing accounts the label — *after step 20, the same day* (January step 3)
+
+- **Changes production?** **Yes: it writes to every sign-in account, and there is no undo** [January order, step 3].
+- **Can it be undone?** No: "The labels stay, and turning G 26 off stops new ones". The DRAFT says "NO TOOL YET (gap 11)" [DRAFT runbooks, "Runbook C", "Undo"].
+- **What he does.** [DRAFT runbooks, "Runbook C"]: `node scripts/backfill-district-claims.mjs --project <the live project id> --district tx-desoto`, read the counts ("If 'anotherDistrict' is not 0, stop"), then `... --execute --project <the live project id> --confirm-project <the same id> --district tx-desoto --operator "<your full name>" --out <a new directory> --i-understand-this-writes`.
+- **How he knows it worked.** Readiness with `--expect issueDistrictClaim=true`: line 6 READY (not rehearsed) [January order, step 3].
+
+### Step 22. One hour later: backfill the nine collections — *at least an hour after step 21* (January step 4)
+
+- **Changes production?** **Yes**, one collection a run.
+- **Can it be undone?** `scripts/undo-district-backfill.mjs` [January order, step 4].
+- **Why the hour.** "Tokens refresh within the hour (KG22). Too early, and a teacher's next save drops the district" [Demo page, step 12]. It does not fall away on an empty platform.
+- **What he does.** The backfill of step 17, each collection with `--browser-carries-district` added [Labelling page, step 3].
 - **How he knows it worked.** "Readiness line 3 READY for every collection" [January order, step 4].
-- **Way back.** "`scripts/undo-district-backfill.mjs`" [January order, step 4].
 
-### Step 21. Scheduled jobs walk their own district — *January, week of 12 Jan at the earliest (January order step 4a)*
+### Step 23. Tell teachers to reload — *by Mon 4 Jan*
 
-- **What it is.** A release with `scopeJobWalks` on [January order, step 4a].
-- **Why it matters.** Turned on earlier, "real classes from 5 January would have unstamped second drafts: the finalizer would not submit work at close, presence would not expire, and frames would stay" [Break plan, step 28].
-- **True first.** Steps 18, 19 and 20 done. At least one hour after step 19. "Line 11 at zero for a whole **school** day, not a break day". Readiness "will refuse `scopeJobWalks` without them once `jobWalksReadiness` requires them ... that is the report lane's change, pending; until it lands, check both by hand" [January order, step 4a].
-- **What he does.** A release.
-- **How he knows it worked.** "Readiness with `--expect scopeJobWalks=true` (not rehearsed). The next day: work open at a section's close was submitted, presence expired, old spotlight frames removed" [January order, step 4a].
-- **Way back.** "A release with it off" [January order, step 4a].
+- **Changes production?** No. **Why.** "A tab open from before R3 writes without its district"; after the rules and the lists ask by district, the rules refuse both. What a teacher sees then is **not written down yet**; the lead should check it before the message [Demo page, "Tell teachers to reload on 5 January (D2)"; Live-build study, "After stamping"].
 
-### Step 22. Deploy the two indexes and wait for them — *January, before step 23*
+### Step 24. No switch changes while classes are in session — *Tue 5 to Fri 8 Jan*
 
-- **What it is.** Two composite indexes: `assignments` (`assignedClassIds` CONTAINS, `district`) and `studentAssignmentOverrides` (`classId`, `district`) [January order, step 5].
-- **Why it matters.** "A list whose index is missing or still building fails" [January order, step 5]. They are "not deployed by CI, and the emulator does not check indexes. The owner deploys them" [January order, "The indexes before step 5"].
-- **True first.** The two entries are in `firestore.indexes.json` on the working branch only, not on `main`. No pull request carried them. They are now inside slice **N** (slice X was withdrawn; the lead, 2026-12-17). Precondition: N is on `main`; the first release after N merges creates the two indexes (`release-firebase` plans `firestore:indexes` as step 1 [AGENTS, "One command for a whole release"]); both must show Enabled before step 23 [January order, "The indexes before step 5"]. Until N merges the owner cannot deploy them from `main`.
-- **What he does.** Nothing separate. The release creates the indexes: the release tool "deploys only the targets that diff needs, in the order indexes → functions ..." [AGENTS, "One command for a whole release"], and the lead's ruling is that it plans `firestore:indexes` as step 1 of the first release after N merges. **The raw `firebase deploy --only firestore:indexes` command that the first version of this page quoted is removed** (lead-ruled after the audit; the release does it). To read their state afterwards the Deploy guide shows `gcloud firestore indexes composite list --project mathmaster-aleks --format="table(collectionGroup,state)"` [Deploy guide, the student-assignment-overrides release]; the January page says "state READY", the lead says both must show Enabled. Whether READY and Enabled are the same word in that output: **not written down yet.**
-- **How he knows it worked.** "state READY in `gcloud firestore indexes composite list`" for both [January order, step 5]. "`firebase deploy --only firestore:indexes` returns before the exemptions finish building" [`docs/reviews/2026-11-release-readiness.md`, "Index step"]: wait for READY.
-- **Way back.** Not written down yet.
+- **The rule:** "no switch changes while classes are in session, Tuesday 5 to Friday 8 January" [Demo page, section 4, "Why Path 2's realistic date"; section 5, item 7]. Watch sign-in, Classroom pushes, the TEAMS extension and the jobs [January order, step 1].
 
-### Step 23. The browser's lists ask by district — *January, before 12 Jan (January order step 5)*
+### Step 25. R4: the lists ask by district — *after the last class on Fri 8 Jan (or Sat 9)* (January step 5)
 
-- **What it is.** A release with `QUERIES_ASK_BY_DISTRICT` on; "the browser switch stays on with it" [January order, step 5].
-- **Why it matters.** "Under the rules of the 12th, without it every role-wide list a teacher, administrator or student screen reads is refused" [Break plan, January, "Before 12 January", 4].
-- **True first.** [January order, step 5]:
-  - Steps 19 and 20 done, "line 3 READY for `assignments`, `classes`, `grades` and `studentAssignmentOverrides`".
-  - Step 22: both indexes READY.
-  - "the owner's wording for a student's 'could not load' screen in this release". The wording: **not written down yet.**
-  - Step 2's flag is true, or the student list is changed to ask by district [Decisions, "What item 10's answer means"].
-- **What he does.** A release.
+- **Changes production?** **Yes.** `QUERIES_ASK_BY_DISTRICT` on.
+- **Built?** Slice N is. **The switch-on pull request (R4) is not cut.**
+- **Can it be undone?** "A release with it off" [January order, step 5].
+- **True first.** [January order, step 5]: line 3 READY for `assignments`, `classes`, `grades` and `studentAssignmentOverrides`; both indexes **Enabled** (step 9); "the owner's wording for a student's 'could not load' screen in this release" (**not written down yet**); step 4's flag true, or the student list changed to ask by district.
+- **After it, until enforcement:** readiness line 3 is read every school day, and any count above zero is backfilled that day [Demo page, Path 3 table].
 - **How he knows it worked.** "A teacher, the administrator and a student each see the same classes and assignments as the day before" [January order, step 5].
-- **Way back.** "A release with it off" [January order, step 5].
 
-### Step 24. The two-district rules and the flag — *January, week of 12 Jan (January order step 6)*
+### Step 26. The company account and hardware key — *by about Mon 12 Jan*
 
-- **What it is.** Release the draft rules (`firestore.rules.district-draft`), then write the flag `platformFlags/districtTenancy` with `scripts/set-district-rules-flag.mjs` [January order, step 6].
-- **Why it matters.** "The database itself refuses any request for another district's records. **This is the only step that can lock someone out by mistake**" [Decisions, G7].
-- **True first.**
-  - Slice M is merged (#803, `dc69e97c5`): the draft rules, `scripts/set-district-rules-flag.mjs` and its library are on `main` [PR plan, "Merged"; Decisions, "#803 (M) was opened"]. The tool needs a commit of `main` that has passed CI.
-  - Step 23 live. "Without it, under these rules, teachers' lists show nothing" [January order, step 6].
-  - A readiness report for each district with a record, under 30 minutes old: `node scripts/district-readiness.mjs --district <id> --project <the live project id> --expect issueDistrictClaim=true --json > <report.json>` [DRAFT runbooks, "Runbook F", step 2]. Lines 1, 3 and 6 READY. Before the run, read line 6's counts for staff and students [DRAFT runbooks, "Runbook F", step 2].
-  - Backfill again after any switch-off spell [January order, step 6].
-  - **Warning:** "releasing the draft rules while the flag is already true starts enforcement at that release, not at the tool's run. Read the flag first (readiness line 7, or the tool's dry run)" [January order, step 6].
-  - The lead's recommendation to the owner is "yes, only after the labels have been complete for five school days and the rehearsals pass", done "outside school hours" [Decisions, G7].
-- **What he does.** [DRAFT runbooks, "Runbook F"; January order, step 6]:
-  1. Release the draft rules and confirm they are the rules deployed. How the draft file becomes the deployed rules: **not written down yet.** (`firebase.json` names `firestore.rules` only [Rules draft page, "Where the draft lives"].)
-  2. The dry run: `node scripts/set-district-rules-flag.mjs --project <the live project id> --district <id> --readiness <report.json>`. Prints `DRY RUN. Nothing was written.` and a `PLAN FINGERPRINT`.
-  3. The write:
-     ```
-     node scripts/set-district-rules-flag.mjs --project <the live project id> --district <id> --readiness <report.json> \
-       --execute --confirm-project <the same id> --plan <the fingerprint> --operator "<your full name>" --out <a new directory> --i-understand-this-writes
-     ```
-  4. "**One tool at a time.**" Nothing else that writes district records runs meanwhile.
-- **How he knows it worked.** "Readiness with `--expect enforced=true`: line 7 READY (not rehearsed). A teacher creates an assignment, saves a preference and sees their lists. A student saves a draft" [January order, step 6]. It prints `TURNED ON: platformFlags/districtTenancy … -> …` and `Receipt: <directory>`. "Keep the receipt: it is the way back" [DRAFT runbooks, "Runbook F"].
-- **Way back.** "The same tool with `--turn-back --receipt <the run's receipt>`: the flag goes back to what it was, at once. Then, if needed, release the previous rules" [January order, step 6]. For the turn-back: dry run, then `--execute --confirm-project … --plan … --operator … --out … --i-understand-this-writes` [DRAFT runbooks, "Runbook F", "Way back"].
+- **Changes production?** No, the account. Adding its address to the platform list is a one-line code slice [Roles plan, "Step 4"].
+- **Built?** The account is his alone. The one-line slice is **not built**.
+- **What and why.** Option A asks him to create "the company account and its hardware key, by about 12 January" [Roles plan, section 6, Option A]. "No second district should start" without it, for a real district [Decisions, question 13]. For the **demo** district it does not apply, "on the conditions of 3(d)" [Demo page, section 5, item 5]; the conditions in the demo page's section 3(d) were not read for this refresh.
+- **What he does.** "Creating the company account with a hardware key (Q1, step 4), and choosing its domain" [Roles design, "What stays the owner's"]. The clicks, and a way back: **not written down yet.**
+- **How he knows it worked.** It signs in and runs one platform task (coverage) and sees no district's records [Roles plan, "Step 5", 5b].
 
-### Step 25. Sign-in requires the label — *January, week of 19 Jan (January order step 7)*
+### Step 27. The two-district rules and the flag — *week of Mon 12 Jan*
 
-- **What it is.** A release with `claimRequired` on [January order, step 7].
-- **Why it matters.** It makes the label mandatory at sign-in.
-- **True first.**
-  - "The sign-in fixes (KG13, KG14) are in the release. Readiness line 13 READY: every class and class code has a district" [January order, step 7].
-  - The audit's note, still to be carried to the January page: "with `claimRequired` on, a staff record that names no district means its teacher cannot sign in ... Unlabelled staff records must read zero before that switch" [Handoff, "State, 23:50 UTC on 2026-12-16"].
-- **What he does.** A release.
-- **How he knows it worked.** "Readiness with `--expect claimRequired=true`. The administrator, a returning teacher, a new teacher, a PIN student and a new Google student each sign in" [January order, step 7].
-- **Way back.** "A release with it off" [January order, step 7].
+Three parts. Each is a separate yes.
 
-### Step 26. A second district can sign in — *January, late; before a second district is real*
+- **27a. The promotion slice: his yes to cut, open and merge.** **Not cut.** It makes `firestore.rules` carry the draft's text and deletes the draft file. Merging "deploys nothing", but "from that merge on, **any** rules deploy from `main` carries the two-district rules" [Rules deploy page, "The promotion slice"]. The cut is planned for about **Mon 11 January**, "the day before its own release" [Promotion trial, header]. Two findings wait for the roles lane: on `main` + A1 + R one of N's rules tests fails before any promotion, and slice R is being re-cut on today's `main` [Promotion trial, "R and N together"; Handoff, "State, 14:40 UTC"].
+- **27b. The rules deploy, flag off.** **Changes production? Yes** (replaces the live rules). Through the release tool, never alone, outside class hours, after the provenance check [Rules deploy page, "Step 6a"]. **Read the flag first:** "releasing the draft rules while the flag is already true starts enforcement at that release" [January order, step 6]. The deploy adds "one more billed document read for each request to a district's records"; "it has not been measured" [Rules deploy page, "What the deploy costs"]. **Check:** the console shows a new version; the live text contains `function districtEnforced`. **Undo:** the release report's rollback steps.
+- **27c. The flag.** **Changes production? Yes**, at once, for everyone signed in. **Undo:** `node scripts/set-district-rules-flag.mjs --turn-back --receipt <the run's receipt> --project <project-id>` (dry run, then `--execute` with the same words); "Keep the receipt" [Rules deploy page, Part 3]. The steps: the readiness report under 30 minutes old (`node scripts/district-readiness.mjs --district <id> --project <the live project id> --expect issueDistrictClaim=true --json > <report.json>`); read line 6's counts; the dry run `node scripts/set-district-rules-flag.mjs --project <the live project id> --district <id> --readiness <report.json>`; then `--execute --confirm-project <the same id> --plan <the fingerprint> --operator "<your full name>" --out <a new directory> --i-understand-this-writes` [DRAFT runbooks, "Runbook F"]. **At least an hour after step 21** [Demo page, step 15]. **Check:** readiness with `--expect enforced=true`, line 7 READY; a teacher creates an assignment, saves a preference and sees their lists; a student saves a draft [January order, step 6].
+- **True first for 27b and 27c:** step 25 live; "Without it, under these rules, teachers' lists show nothing" [January order, step 6].
 
-- **What it is.** Five parts, in order [January order, step 8]:
-  - (a) `knownDistrictsFromRecords` on (a release);
-  - (b) backfill, then count, until no record lacks a district;
-  - (c) readiness for the first district with `--expect enforced=true` reads line 7 READY; then write the second district's record;
-  - (d) import a made-up roster;
-  - (e) one test teacher and one test student sign in.
-- **Why it matters.** It is the goal: "That is when a second district can safely sign in" [Break plan, "January, with classes running"].
-- **True first.** [January order, step 8, "Before it"]:
-  - Step 7 done. Steps 2 to 6 live.
-  - The second district's record "is refused while any record lacks a district (KG15)".
-  - "`classes` and `teacherDirectory` backfilled (typed) to zero, readiness line 14 READY, before the second district's record is written" (D6).
-  - The item P1 (`recordWeeklyPathClassWeekGoals` stamps from the class's district) "deployed before the second district's record exists". That function is on the report lane and not on `main` (section 3).
-  - D1 is merged (#800).
-  - **The company-owned master account with a hardware key exists** (step 27; decisions: no second district without it). The January page now says so in step 8 [January order, step 8, "Before it", added 2026-12-17]. How the district administrators are built is the owner's choice between options A and B in `docs/plans/2026-12-17-district-admin-build-plan.md` on `claude/lane-roles-district-admins` (not read for this page beyond its header); this page does not pre-empt it.
-  - The other items in step 28.
-- **What he does.**
-  - The completeness count, fresh: `node scripts/backfill-district.mjs --count-all --project <the live project id> --district tx-desoto --out <a new file>.json`. "It must end `COMPLETE`" [DRAFT runbooks, "Runbook G", step 1].
-  - The second district's record from a profile file: dry run `node scripts/write-district-record.mjs --profile <the profile file> --project <the live project id>`; then, within 30 minutes of the count:
-    ```
-    node scripts/write-district-record.mjs --profile <the profile file> --execute --project <the live project id> --confirm-project <the same id> \
-      --plan <the fingerprint> --completeness <the file from step 1> --operator "<your full name>" --out <a new directory>
-    ```
-    [DRAFT runbooks, "Runbook G", step 2]. "The record is INERT" until `knownDistrictsFromRecords` is on.
-  - From then on a backfill typed with `--district` is refused; "any later backfill uses `--district-from-anchors`" [January order, step 8 (c)].
-  - Importing the roster: **NO TOOL YET.** "the roster is written as a connector would write it, carrying the second district" [January order, step 8 (d); DRAFT runbooks, "Runbook G", step 4: "NO TOOL YET (gap 6)"].
+### Step 28. `scopeJobWalks` — *midweek, week of 12 Jan, after line 11 reads READY over real school days* (January step 4a)
+
+- **Changes production?** **Yes.** **Built?** The switch is; **the switch-on pull request (R6) is not cut.** Readiness refusing the wrong order lives on the spine only and is not on `main` [Demo page, "0c"]; until then check both switches by hand [January order, step 4a].
+- **Can it be undone?** "A release with it off".
+- **True first.** Steps 20, 21 and 22 done; line 11 at zero after real school days; the code forces no order between this and step 27 [January order, "Order of step 4a and step 6"]. `publishWeeklyPathGrades` first runs scoped on Monday 18 January, a holiday [Demo page, Path 3 table].
+- **How he knows it worked.** "Readiness with `--expect scopeJobWalks=true` (not rehearsed). The next day: work open at a section's close was submitted, presence expired, old spotlight frames removed" [January order, step 4a].
+
+### Step 29. `claimRequired` — *Tue 19 Jan* (January step 7)
+
+- **Changes production?** **Yes.** **Built?** The switch is; **R5 is not cut.**
+- **True first.** Line 13 READY, and staff records without a district at zero: "with `claimRequired` on, a staff record that names no district means its teacher cannot sign in" [January order, step 7 and "Staff records before step 7"]. "It gets two or three school days with real sign-ins before a second district exists" [Demo page, Path 3 table].
+- **How he knows it worked.** "The administrator, a returning teacher, a new teacher, a PIN student and a new Google student each sign in."
+- **Can it be undone?** "A release with it off".
+
+### Step 30. Option A, step 5: his own account becomes a district administrator — *week of 19 Jan*
+
+- **Changes production?** **Yes.** **Built?** **No.** It needs steps 1 and 2 of the roles plan released with their switches on, slice R deployed, and the browser change released [Roles plan, "Step 5"].
+- **His go-ahead.** "Gives the go-ahead for step 5" [Roles plan, section 6, Option A].
+- **What changes for him.** His own account loses the `ai`, `coverage` and `reset` tabs and `diagnosePathSkill`, until staff entry exists in February. "This is the first visible change, and it is his account" [Roles plan, "Step 5"; Decisions, option A entry].
+- **Sub-steps, each with its check and way back:** 5a his staff record gains `roles: ['districtAdmin']` (an operator script; undo removes the role); 5b the company account runs one platform task; 5c a release withdraws the old address's `admin` and `rootAdmin` (way back: a release putting both lines back) [Roles plan, "Step 5"].
+
+### Step 31. The separate demo district — *about Mon 25 Jan*
+
+- **Changes production?** **Yes.** **Built?** The record tool is. **The demo people writer is not built** (`DP.patch`, being built, demo district only, audited guards) and its first run against production is his separate yes [Handoff, "State, 14:40 UTC"; Decisions, "More work started on the owner's words"].
+- **True first.** The first district's training people removed (step 14, R1 to R4). Enforcement on (step 27): count again with `node scripts/backfill-district.mjs --count-all ...`, then readiness for the first district with `--expect enforced=true` reads line 7 READY, "then" `node scripts/write-district-record.mjs --profile <demo file> --execute ... --completeness <file>`, status active, every feature off [Demo page, step 18]. `knownDistrictsFromRecords` on; `refuseInactiveDistrict` "on your yes" [Demo page, step 17]. After this, a backfill typed with `--district` is refused.
+- **What he decides.** The demo district's id, names, domain and seats, and who signs in (step 6) [Demo page, section 5].
+- **Can it be undone?** `purge-students.mjs --district <demo>` for the students; staff records and classes by the end mark, export and data purge, written and rehearsed before the writer is first run [Demo page, step 19].
+
+### Step 32. The real second district — *the week of Mon 26 Jan, "no slack"*
+
+- **Changes production?** **Yes.** **Built?** Several parts are not.
+- **Before it** [Roles plan, Option A]: the company account (step 26); slices for steps 1 and 2, slice R and step 5's browser change; two operator scripts (appoint a district's first administrator; turn a district's two messaging switches); **no new server function**; his yes to each slice and to the first administrator's name. "Until step 3, no member of staff enters the second district through the app": support is by ticket and script. "A week's slip anywhere moves the district into early February" [Decisions, option A entry].
+- **The roster.** No tool writes a second district's roster, and the administrator's own tools put a new teacher and class in the first district. "NO TOOL YET (gap 6)" [January order, step 8 (d); DRAFT runbooks, "Runbook G", step 4]. The pasted-list screen calls `createStudentAccount` in the caller's district (step 7), so it is not that tool.
+- **The record.** From a profile file: the fresh completeness count, then `node scripts/write-district-record.mjs --profile <the profile file> --project <the live project id>` and `--execute ... --completeness <the file>` [DRAFT runbooks, "Runbook G"]. The January order's step 8 preconditions apply, including `classes` and `teacherDirectory` at zero and `recordWeeklyPathClassWeekGoals` stamping from the class's district (slice P1, not on `main`) [January order, step 8].
 - **How he knows it worked.** "Readiness for the second district: lines 1, 2 and 8 READY (not rehearsed). In the browser, neither district sees the other's" [January order, step 8].
-- **Way back.** "A release with (a) off: the server then refuses the second district again" [January order, step 8]. Ending a district entirely is Runbook H (`mark-district-ended.mjs`, export, purge), each its own yes [DRAFT runbooks, "Runbook H"].
 
-### Step 27. The company-owned master account and hardware key — *before a second district*
+### Step 33. Lawyer, agreement, insurance quote — *before the real second district signs*
 
-- **What it is.** A company-owned account for the platform's master login, protected by a hardware security key. "The current account becomes an ordinary admin of its own district" [Decisions, question 13].
-- **Why it matters.** Today the master account belongs to the current district's Google Workspace, and "its IT staff can reset or suspend it". "With two districts, that would be a way from one customer's IT department into another customer's student records" [Decisions, question 13]. "No: the platform keeps working for one district. No second district should start" [same].
-- **True first.**
-  - The owner is choosing between options A and B in `docs/plans/2026-12-17-district-admin-build-plan.md` on `claude/lane-roles-district-admins`. That page's header says "Nothing in it is built".
-  - Roles design steps 0 to 3 (the allow-list, the entry callable, the rules line). The page says "Nothing here is built" [Roles design, header]. Whether any of it is built: not stated in the documents given to this page.
-  - A purchase: "a web address the company owns, an account, a hardware key" [Decisions, question 13, "Cost"].
-- **What he does.**
-  - "Creating the company account with a hardware key (Q1, step 4), and choosing its domain. Recommendation: before any second district signs" [Roles design, "What stays the owner's"]. The clicks: **not written down yet.**
-  - Step 5, his own go-ahead: "moving the platform's tabs to the company account and making the current account its district's admin. Recommendation: the day after the company account has entered the current district once and done one support task end to end" [Roles design, same section]. The current account's `admin` and `rootAdmin` are withdrawn [Roles design, "5. The order", step 5].
-  - The allow-list change that adds the company account is a code change ("the company account is added when the owner has created it") [Roles design, section 2].
-- **How he knows it worked.** The company account enters the current district once and finishes one support task [Roles design, "What stays the owner's"]. A hardware-key sign-in "is the owner's account setting, not something a callable can check" [Roles design, section 3, point 1].
-- **Way back.** Not written down yet. Step 5 is "the first visible change, and it is the owner's own account" [Roles design, after the order table].
+- **Changes production?** No. The documents give no commands.
+- **Sources.** "Nothing here should go to a district before a lawyer has read it" (questions 20 to 24, 31); the standard agreement "Blocks: signing with a second district"; Google Cloud's terms "under the company account"; "get a cyber insurance quote before a second district"; "no start date earlier than the day separation is switched on and tested" [Decisions, "The conclusions first"; questions 21, 23, 24, 14].
 
-### Step 28. Lawyer, the agreement and the insurance quote — *before a second district*
+### Step 34. Staff entry through the app — *February; new server functions need his yes*
 
-- **What it is.** The owner's own conversations. Sources give no commands.
-- **Why it matters.**
-  - "Nothing here should go to a district before a lawyer has read it" (questions 20 to 24, 31) [Decisions, "The conclusions first"].
-  - The standard agreement: "Blocks: signing with a second district. Needs: a lawyer, then your yes" [Decisions, question 21].
-  - Google Cloud's data-processing terms "under the company account" need step 27's account [Decisions, question 23].
-  - "get a cyber insurance quote before a second district, and background-check anyone who can enter a district's data" [Decisions, question 24, answer].
-  - "no start date earlier than the day separation is switched on and tested" [Decisions, question 14].
-- **True first.** For the Google terms: step 27.
-- **What he does.** Find a lawyer, get the quote. The documents give no steps: **not written down yet.**
-- **How he knows it worked.** Not written down yet.
-- **Way back.** Not applicable.
+- **Built?** No. "F1 to F5 come with step 3, after" the second district. Each new server function "is shown to him as a named list before it is built" [Roles plan, Option A; Decisions, option A entry]. He answers O2 for the eight functions.
 
 ---
 
-## 3. Merges still to come, each its own yes
+## 4. Not yet built, and what each waits for
 
-None of these is merged by this page. "A general 'I accept your recommendations' is not a yes to a merge: ask for each by number" [Handoff, "TAKING OVER AS LEAD", first bullet]. After a merge, nothing is deployed.
-
-| Slice | What it is | Needed for | The owner's yes first |
-|---|---|---|---|
-| **N** | The browser carries its district and its lists ask by district, and (since 2026-12-17) the two district list indexes [PR plan, "N"] | Steps 18, 22 and 23 | A yes to open: the standing yes covers B to L only [Decisions, "Standing yes to OPEN pull requests B through L"]. A yes to merge. **N is cut and has been read by two readers** (tree `a7e097921` on `dc69e97c5`); it is being re-cut once for small fixes, and awaits the owner's yes to open (the lead, 2026-12-17). |
-| ~~X: the two district list indexes~~ | Withdrawn 2026-12-17: the two indexes are inside N | Steps 22 and 23 | See N. |
-| **P** (server and browser part; its rules part is #796, merged) | The weekly Path goal is fixed when the week starts (decision 65) [PR plan, "P"] | The `recordWeeklyPathClassWeekGoals` item in step 26 | "Your yes to the two lines; your item 11" [PR plan, "For the owner", row P]. Step 6 first. Also "you deploy the rules" [same]. Visible: a student who never opened My Path gets a 0 in Google Classroom where automatic publishing is on [PR plan, "P"]. |
-| **P1** (stamps from the class's district; report lane) | One of the second district's preconditions [PR plan, "Must be fixed before", P1] | Step 26 | "Being placed" [same table]. The lead's own change, with the audit's take. |
-| **S** | The break rehearsal as tests [PR plan, "S"] | Proof, not production | His yes. "Last". (S6 is merged.) |
-| **The switch-on changes** | One line each: F 22, G 26, January 2, 4a, 5, 7, 8 (a) [Go-ahead runbooks, "Step 11"; January order] | Steps 14, 17, 18, 21, 23, 25, 26 | Each merge, then each release. None has a lettered pull request in the PR plan. |
-| **Q** | The pilot report [PR plan, "Q"] | Not needed for two districts | "After January"; "Ships alone" [PR plan, "Q"]. |
-| **R** | The demo school and the demo district seeder [PR plan, "R"] | Not needed | "When wanted" [PR plan, "For the owner"]. |
-| **V** | Modelling labs keep their scoring targets (decision 74) [PR plan, "V"] | Not needed | "Your yes to the wording" [PR plan, "For the owner", row V]. |
-| **KG24** | The typed-answer grading fix | Not needed | "for review only, his decision whether it goes further" [Handoff, "Update, 16:45 UTC"]. |
-
-**Already merged** (not asking him again): #779, A (#780), C (#781), B (#782), D (#784), F (#785), W (#790), H (#783), G (#786), U (#787), E (#788), I (#789), #794, T (#793), K with K2 (#791), L (#792), the class-joined rules (#796), O (#795), #797, J (#798), A2 (#799), D1 (#800), #801, S6 (#802, `883f57fd6`) and M (#803, `dc69e97c5`) [PR plan, "Merged", brought up to date 2026-12-17; `git log origin/main`]. The lead's earlier brief said O was not on `main`; the lead has since confirmed #795 is.
-
----
-
-## 4. Not written down yet
-
-Every item the page could not quote from a document:
-
-1. The exact console clicks to look up teachers with automatic publishing ON (step 6).
-2. Where the deletion person's name is written, and how to see it took (step 3).
-3. How to see that GitHub secret scanning is on, and how to turn it off (step 4).
-4. (Withdrawn 2026-12-17: the rules go out through the release tool, never by a raw `firebase deploy ... --only firestore:rules`; see step 7.) AGENTS gives the raw `firebase deploy ... --only firestore:rules`, and says the provenance check is run by the listed deploy paths, a list the raw command is not on [AGENTS, "Deploy"].
-5. A written rollback for a rules deploy (step 7). Which rules are live now is not a gap in the documents: it is recorded nowhere, and only the owner can see it in the console.
-6. The command to export "the fall's usage numbers" (step 9, break step 1).
-7. The command to export the sign-in accounts (step 9, break step 2).
-8. How to create the scratch project, and the command that compares record counts between it and production (step 9, break steps 5 and 6).
-9. Console steps "B1 to B6" and checks "A1 to A6" of the address move. The break plan cites them; the address page has no such numbering; the break plan now says the citation points at nothing (step 12).
-10. The Google OAuth client and consent-screen clicks. The address page points to `docs/plans/2026-12-08-retire-aleks-name.md`, section 2, which this page did not read (step 12).
-11. The one-line switch changes for break F 22 and G 26 and January 2, 4a, 5, 7 and 8 (a): no lettered pull request carries them (section 3).
-12. How the draft rules file becomes the deployed rules (step 24).
-13. The `gcloud ... | grep` check for the `assignments` index (step 22). The Deploy guide gives it only for `studentAssignmentOverrides`.
-14. A way back for the two indexes (step 22). Slice X was withdrawn; **N carries the indexes**, and N is cut, read and awaiting the owner's yes.
-15. The owner's wording for a student's "could not load" screen (step 23).
-16. An undo for the claims backfill: "NO TOOL YET (gap 11)" (step 19).
-17. A tool to import a made-up roster: "NO TOOL YET (gap 6)" (step 26).
-18. How to create the company-owned account, domain and hardware key, and a way back (step 27).
-19. The lawyer, the quote and the other conversations (step 28 and section 6).
-20. (Was: the check that unlabelled staff records read zero before `claimRequired`. It is now written, in the January page's paragraph "Staff records before step 7": the count must read zero, and readiness line 6 lists them. Step 25 follows it.)
-
----
-
-## 5. Settled by the lead on 2026-12-17, and what is still open
-
-The first version of this page listed nine disagreements and picked neither side. The lead ruled on them on 2026-12-17. Each ruling is applied; where a page was wrong, the page was edited and the edit says what changed and that the lead ruled it.
-
-| # | The ruling | Where it is applied |
+| What | State on 2026-12-17 | Source |
 |---|---|---|
-| 1 | O (#795) is on `main`. The PR plan's lists and the owner's table are brought up to date from `git log origin/main` and the decisions page, each row with its pull request number and merge commit (through #803). | PR plan, header, "Merged", "Waiting", the owner's table and the lead's table |
-| 2 | No pull request carried the two composite indexes. Slice X was cut as an idea and then **withdrawn (lead, 2026-12-17)**: the indexes are inside slice N, and the first release after N merges creates them. Precondition for step 5: N on `main`, both indexes Enabled. | PR plan ("Waiting", the owner's table, "Files no pull request changes"); January page, "The indexes before step 5"; step 22 and section 3 of this page |
-| 3 | `AGENTS.md` wins: indexes, functions, path-admin, rules, Hosting. | Break plan, step 18; step 12 of this page |
-| 4 | The decisions page wins on the address move (decision 66; decision 64 for the extensions, "once the `.com` removal is released"). The break plan's "B1 to B6" and "A1 to A6" point at nothing; they stay "not written down yet". | Break plan, steps 17 and 19; step 12 and section 4 of this page |
-| 5 | (Lead-ruled, corrected after the audit.) The rules go out inside the first release, never as a separate deploy, never by the raw command, never today. The first version said a stand-alone rules deploy before F22. One deploy carries #779, #782, #784, #796's class-joined rules and #777's `districts` rule. Which rules are live now is recorded nowhere; only the owner can see it in the console. | Break plan, new step 20a; step 7 of this page |
-| 6 | Backups: three sources side by side, as one question for the owner. Not resolved. | Below |
-| 7 | January step 8 gains the precondition that the company-owned master account with a hardware key exists, with a pointer to the district-admin build plan, whose options A and B are the owner's choice. | January page, step 8; steps 26 and 27 of this page |
-| 8 | F22's check: readiness during the break (no school hours); the "after a school hour" look is the first school day's confirmation. Both are said. | Break plan, step 24; step 14 of this page |
-| 9 | Step 4a against step 6: read from the code. | Below |
+| **R1 to R7**, the switch-on pull requests (stamping; label and request district; browser; lists; claim required; scoped jobs; known districts) | None cut | Demo page, section 1, "0f–0l" |
+| **Slice R** (the rules learn the district administrator) | Goes back for a re-cut on today's `main`; the audit's CONFIRMED stands for the old base only | Handoff, "State, 14:40 UTC" |
+| **A2 to A5** (the roles lane's later slices) | Not cut. A2a follows R, its first cut "TAKE WITH CHANGES". I could not match A2 to A5 to the roles plan's text | Handoff, "State, 14:40 UTC"; the lead's message, 2026-12-17 |
+| **The promotion slice** (`firestore.rules` takes the draft's text) | Not cut. Planned about Mon 11 Jan | Promotion trial; Rules deploy page |
+| **The VERIFY tool** (read-only: password teachers with an unverified address; counts administrator labels) | Being built (`VERIFY.patch`) | Handoff, "State, 14:40 UTC" |
+| **The demo people writer** and its first run | Being built (`DP.patch`); first run is his separate yes | Handoff; Decisions |
+| **A per-teacher content removal** (the training teachers' assignments and answer keys stay after removal) | Not built | Path 3 runbook, "What stays after removal" |
+| **Slice P / P1** (the weekly Path goal) | P is not on `main` and stays unreleased until C4 is fixed. P1 not on `main` | Demo page, "0e"; January order, step 8 |
+| **The roster import for a second district** | No tool | January order, step 8 (d) |
+| **Operator scripts** (appoint a first administrator; messaging switches) | Not built | Roles plan, Option A |
+| **The rehearsal section in this order** | Not written | Demo page, "0m" |
+| **A way to read which rules are live** | A proposed read-only tool, not built | Rules deploy page, Part 2 |
 
-**The backups question for the owner (ruling 6, not resolved).** Three documents say different things about backups:
-- "Still with you", item 4: "Look up which backups are switched on today (Google Cloud console, Firestore, 'Disaster recovery')" [Decisions, "Still with you"].
-- Decision 64 (2026-12-12): "point-in-time recovery is on with 7-day retention (since 2026-12-11); scheduled backups are off. So a district can be told that backup copies of a deleted student's data are gone within 7 days" [Decisions, question 64].
-- Question 17's answer (2026-12-10): "daily backups kept 14 days, point-in-time recovery on, 'backups expire within 30 days' in agreements, server logs kept 30 days" [Decisions, question 17].
-- The one question: should daily scheduled backups, kept 14 days, be turned on, as question 17's answer says, given decision 64 says scheduled backups are off and the district is to be told "7 days"? The sentence in the agreement depends on the answer.
+---
 
-**Step 4a against step 6 (ruling 9, read from the code).** The code forces no order, so either order works.
-- `jobWalksReadiness` (`functions/shared/districtTenancy.mjs`) makes `scopeJobWalks` wait for `stampNewWrites`, `requestDistrictFromAccount`, `BROWSER_CARRIES_DISTRICT` and `issueDistrictClaim` all on, and for zero records without a district in each of the 14 walked collections. Readiness line 11 must also be at zero [`scripts/lib/districtReadiness.mjs`, lines 355 to 395].
-- The rules flag tool and readiness line 7 name neither `scopeJobWalks` nor job walks (`scripts/lib/districtRulesFlag.mjs`, `scripts/lib/districtReadiness.mjs`).
-- The only thing the two share is the same count: zero records without a district in the collections the browser rewrites whole (presence, checkpoints, spotlight frames among them).
-- The lead recommends 6 before 4a only if there is a reason outside the code. The January page now says "either order" and why [January order, "Order of step 4a and step 6"].
+## 5. Not written down yet
 
-**What this pass could not settle:**
-1. **How the draft rules file becomes the deployed rules** (step 24). M is merged and the tool is on `main`, but the January page still says only "release the draft rules and confirm they are the rules deployed", and the draft file is named by nothing in `firebase.json`.
-2. **`main`'s CI on `dc69e97c5` was pending** when this was written. No deploy until it is green [AGENTS, "Deploy"].
-3. **The district-admin build plan** is on `claude/lane-roles-district-admins`. Only its header and audit table were read for this page, so its options A and B are named but not described.
-4. **`scripts/report-mastery-readers-v5.mjs`** is still not on `main`, so the mastery measurement (section 6) cannot be run from `main` yet.
-5. **The switch-on one-line changes** still have no lettered pull request (section 4, item 11).
+1. Where the deletion person's name is written (step 5).
+2. The command to export "the fall's usage numbers" and the sign-in accounts; how to create the scratch project; the command that compares record counts (steps 10, 11).
+3. Whether READY and Enabled are the same word in the index listing; a way back for the two indexes (step 9).
+4. How to see that GitHub secret scanning is on, and how to turn it off (section 6).
+5. The clicks to look up teachers with automatic publishing ON (section 6).
+6. What a teacher sees on a stale tab after the rules and the lists change, before the reload message (step 23).
+7. The owner's wording for a student's "could not load" screen (step 25).
+8. Console steps "B1 to B6" and checks "A1 to A6" of the address move; the OAuth client and consent-screen clicks (the address page points to `docs/plans/2026-12-08-retire-aleks-name.md`, section 2, not read here) (step 8).
+9. How to remove the two address additions (step 8).
+10. An undo for the claims backfill: "NO TOOL YET (gap 11)" (step 21).
+11. How to create the company-owned account, domain and hardware key, and a way back (step 26).
+12. The conditions of "3(d)" in the demo page, for whether the company account applies to the demo district (step 26).
+13. A tool to import a second district's roster: "NO TOOL YET (gap 6)" (step 32).
+14. A written rollback for the first release's rules alone (step 9). The release report lists rollback steps.
+15. The lawyer, quote and other conversations (step 33; section 6).
 
 ---
 
@@ -581,16 +442,24 @@ The first version of this page listed nine disagreements and picked neither side
 
 Same source for all: Decisions, "Still with you", unless named.
 
-| Item | Mark | What it is, and what is written down |
+| Item | When | What is written down |
 |---|---|---|
-| Where the database and stored files are located (item 5, question 18) | can be done today | "read it in the Firebase console and tell the lead". The clicks: not written down yet. |
-| What backups are on today (item 4, question 17) | can be done today | The path given: "Google Cloud console, Firestore, 'Disaster recovery'". See section 5, "The backups question". |
-| Confirm both AI accounts are on paid terms that do not train on our content (item 6, question 25) | can be done today | Keep dated copies. When Claude replaces them, check the Anthropic account too. How: not written down yet. |
-| Start the ClassLink, Clever and Edlink conversations (item 7, question 26) | can be done today | "build none until a district asks". Not written down yet beyond that. |
-| Book the screen-reader reviewer and the report's signer (item 8, question 27) | can be done today | Not written down yet beyond that. |
-| A person checks a screen reader before the three hidden-text helpers change (item 14) | can be done today | Source: `docs/accessibility/2026-12-11-hidden-text-placement.md`, "Recommendation". |
-| The three modelling-lab counts (question 74 (c)) | can be done today | "counts in the Firebase console's Firestore query builder (the 'Count' result)". Collections: `modelingLabDefinitions` (all documents; those where `evaluation.objectiveExpression == null`) and `modelingLabSubmissions` where `result` exists [Modeling lab page, section 2]. Whether teachers are told is his, after he sees the counts. |
-| Read-only mastery measurement (the owner alone) | can be done today, but see note | `node scripts/report-mastery-readers-v5.mjs --project <project-id> --class <classId>` for one class, then without `--class` for the district [Mastery runbook, sections 1 and 2]. The script is still not on `main` (checked in git, 2026-12-17, after #803). |
-| Republish the extensions; the `.com` domain | before the break | Step 12 and section 5, ruling 4. |
-| A simple way for teachers to report a bad question (item 13) | not urgent | "decide ... nothing is built". |
-| The restroom pass design | not on this road | The owner has answered none of its questions yet [Handoff, "State, 00:15 UTC on 2026-12-17"]. |
+| GitHub secret scanning and push protection (item 12) | today | "Settings → Code security ... enable **Secret scanning** and **Push protection**. Tell the lead when it is on." Changes a repository setting, not production data |
+| Which teachers have automatic Classroom publishing ON (item 11) | before slice P is ever released; P is not on this road | The clicks: not written down yet |
+| Database and file location (item 5); backups (item 4) | today | Item 4's path: "Google Cloud console, Firestore, 'Disaster recovery'". Decision 64 records point-in-time recovery on, 7 days, scheduled backups off; question 17's answer says daily backups for 14 days. One question for him: turn on daily backups, or keep "7 days" in what a district is told? |
+| Both AI accounts on paid terms (item 6); ClassLink, Clever and Edlink conversations (item 7); screen-reader reviewer (item 8) | any time | Not written down beyond the item |
+| Modelling-lab counts (question 74 (c)) | any time | "counts in the Firebase console's Firestore query builder (the 'Count' result)": `modelingLabDefinitions`, and `modelingLabSubmissions` where `result` exists [`docs/plans/2026-12-13-modeling-lab-evaluation-lost.md`, section 2] |
+| Read-only mastery measurement | any time | `node scripts/report-mastery-readers-v5.mjs --project <project-id> --class <classId>`, then without `--class` [`docs/plans/2026-12-15-mastery-readers-measurement-runbook.md`]; the script is not on `main` |
+| Republish the three extensions; who holds the `.com` | after the `.com` removal is released | [Decisions, question 64; Address page, "The owner's steps"] |
+| The restroom pass | not on this road | Design approved 2026-12-17; his five conditions stand [Decisions, "The restroom pass design is approved"] |
+| Done: contact address; point-in-time recovery on; what is live; option A | done | [Decisions, question 16; question 64; "The join fix and slice A1 opened"; "Option A is chosen"] |
+
+---
+
+## 7. For the lead to settle
+
+1. **Is the address move still in the break?** The break plan has it (step E), decision 66 says "over the winter break", the address page says Phase 2 is "later", and the demo page's Path 3 never mentions it. Its numbered steps are not written down (section 5, item 8). This page lists step 8's two console additions only.
+2. **The company account and the demo district.** Option A needs the company account "by about 12 January". The demo page says it does not apply to the demo district "on the conditions of 3(d)"; those conditions were not read for this refresh (section 5, item 12).
+3. **A2 to A5** are named in the lead's message but not in the roles plan's text that this page read. Section 4 says so.
+4. **The first release's timing.** The demo page says day 1, "18 December may still be a school day"; the break plan has no rules-deploy step; the rules lane's study says nothing needs holding. The page puts it outside class hours and not after step 14 (training). The lead may want a fixed date.
+5. **Step 2's `firebase auth:export`** writes every account's password hash to the owner's computer. The study offers it as "what exists today" and offers the tool as a small slice. Whether to wait for the tool is the owner's call, which this page did not make.
