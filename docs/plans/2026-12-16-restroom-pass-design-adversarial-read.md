@@ -163,3 +163,47 @@ Use `classIdsOfStudent`, and do not delete on the first night: flag the mark "st
 - **A hand-over while a student is out** (F6's fix): the open pass names the old teacher, who is no longer the class's teacher, and the new teacher's history starts with passes taken under them. Say that an open pass is read and cleared by the class's current teacher whatever its `teacherEmail`.
 
 Nothing here reopens a condition of the owner's. S2 to S4 touch the mark, which is the part of this design with the most to lose.
+
+## Third read, against the owner's five conditions (2026-12-17)
+
+The design at `2640d7bce` on `claude/lane-restroom-pass`. A design only: the lane's own commits change files under `docs/` and nothing else. Nothing was run.
+
+**Verdict: APPROVE WITH CHANGES.** S1 to S7 and the three notes of the second read are closed in the text. The four changes below are about what has moved on `main` and the spine since the design was written, not about the pass itself.
+
+### The five conditions
+
+| # | The owner's condition | Does the design meet it | Where |
+| --- | --- | --- | --- |
+| 1 | Every pass record carries its district from its first write, through the existing district writer | Yes. Every one of the eight record kinds is written only by a server function, through `districtStampFor`, with three guards: the pass is unavailable while stamping is off or a district could be assumed; the class, the roster row and the stamp must name the same district; a record that comes back without a district is refused. With stamping off, nothing new is created (a close is an update, and the outbox entry waits) | 4.1, 5.3 |
+| 2 | Behind a switch that is off | Yes. Five levels, each off as shipped: the district's feature, a known district, the school list, the class, and a build constant that stops any device from even asking | 6.1 |
+| 3 | Nothing added to the first load | Yes by design, and proved at each build step, not estimated: both starters sit inside files that are already fetched later, and a test walks the first-load files for any pass file | 11 |
+| 4 | Any new server function shown as a named list first; rules take effect only on his deploy | Yes, with change 1 below. The list is in section 9 and is copied below. The rules are described, not written | 9, 10 |
+| 5 | No pull request, merge or deploy without his yes | Yes. The page says so and the branch holds documents only | 12, 14 |
+
+### The records (eight kinds, all new, all stamped with their district)
+
+1. `restroomPassClassPolicies`: one class's pass settings.
+2. `restroomPassBoards`: the live line for one class, numbers and random tokens only.
+3. `restroomPassRequests`: one request and the pass it became. This is the pass record.
+4. `restroomPassTickets`: what the student's own device reads while waiting or out.
+5. `restroomPassStudentStatus`: one student's weekly count in one class. Teacher only.
+6. `restroomPassMarks`: the "no limits apply" mark. Teacher only.
+7. `restroomPassShares`: an administrator sharing one class's history with one teacher until a date.
+8. `hallPassOutbox`: neutral records waiting to go to a connected hall pass system.
+
+No browser writes any of them.
+
+### The new server functions (fifteen names, for the owner's yes)
+
+For the first build, thirteen: `restroomPassState`, `requestRestroomPass`, `leaveRestroomPassLine`, `markRestroomPassBack`, `listMyRestroomPasses` (student); `decideRestroomPass`, `saveRestroomPassClassPolicy`, `setRestroomPassStudentStatus`, `listClassRestroomPasses` (teacher); `tidyRestroomPasses` (nightly job); `listSchoolRestroomPasses`, `shareRestroomPassClass` (school administrator); `getRestroomPassDistrictCounts` (district administrator).
+
+Later, each on its own condition, two: `sendHallPassRecords`, `loadStudentRestroomEvidence`.
+
+Also new and not a server function: the operator script `scripts/set-district-restroom-pass.mjs`. Existing functions that change: `permanentlyDeleteStudent`, `combineStudentAccounts`, `setTeacherAccess`.
+
+### The four changes
+
+1. **The rules go in two files, and ride the next release.** Section 10 names `firestore.rules` only. While the draft file exists, a rules change goes into both files in one pull request, with the draft's manifest and both isolation tables regenerated (the promotion proposal's rule, which slice R follows). And "takes effect only when you deploy the rules" needs one more sentence for the owner: the release script deploys the rules whenever they differ from what is live, so once the eight blocks are on `main` the next release of anything carries them. They grant nothing while no pass record exists, but he should hear it.
+2. **Line the administrator functions up with option A as it is now being built.** The owner chose option A on 17 December, after this design. Functions 11 to 13 and the change to `setTeacherAccess` should be gated by the roles lane's own gates (a district administrator of the request's own district, read from the sign-in's own label), each new administrator function should be on one of that lane's named lists, and `schoolAdmin` should be added to the staff roles there, not separately here. Step 6 already waits for the roles work; say which slices.
+3. **One line of the function list still has the old wording.** Row 10 says the nightly job runs "for every district with a record". Section 8.2 was corrected to "every district the server knows" (S5). The list is what the owner approves, so it should say the same.
+4. **The operator script should open the database the way the other operator tools do** (`scripts/lib/districtDataCli.mjs`, which checks the project first) and write the district's record through the existing district record writer. The design gives it a dry run, a fingerprint and a receipt, and does not say how it opens or writes.
