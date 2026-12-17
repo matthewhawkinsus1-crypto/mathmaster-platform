@@ -367,6 +367,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Slice A2a**: the audit read the first cut: TAKE WITH CHANGES (row `aef00da43`): pin the three lists by name; run the off test with an address on the platform list; hold `districtAdminGates` off by a test until the eleven district callables refuse another district's record. The lane's re-based head `313574a72` lacks these and was not sent; a re-cut is ordered.
 - **Now that `main` moved**: the join fix (`JOIN.patch`, on `a35d81551`) and A1 each need a merge of `95d3880e8` on their pull request branch; A1's later slices share `src/App.jsx` and `teacherClassControls.js` with N.
 
+### State, 13:25 UTC on 2026-12-17: #806 and #807 open; restroom pass build started; what is live is known
+
+- **`main` is `95d3880e8`** (its own run: 83 passed, 5 running, none failed at 13:08). **Open pull requests: #806** (join fix, head `6844f0385`) **and #807** (slice A1, head `987e3e32f`), both opened at 13:23 UTC on the owner's words (decisions page, same push); this session is subscribed to both. Merging each is asked by number.
+- **Live in production, on the owner's word:** `7a5d4732a` (#778), Hosting and functions. `main` is 103 commits ahead, none deployed. The rules-matrix lane (`session_01CM3eFk7u7n2SkyjbFYR8Dp`) is reading whether that live browser build makes any request the rules on `main` refuse.
+- **Slice R**: check machine green on A1 plus R at `a35d81551` (rules 377/377, platform 21,191 / 0 failed / 3 skipped, callable boundaries 73, two-district 28, record district 13, district jobs 15, deletion 46, purge 29; the break rehearsal is not on `main` and was wrongly on the list). Waits for #807 to merge, then a merge with `main`, then the day before a planned release.
+- **Restroom pass**: design approved by the owner at 13:16 (decisions page). The lane (`session_01CM3eFk1d6Y2b2yuwmash6g`) builds on the spine from `9db86548d`, step by step, switches off, one gated head per step, the audit reading each; functions 11 to 13 and the two later ones are held.
+- **Pasted-list screen**: lane `session_01CM3eFkmUp5aHsuyyQUoDx5` on `claude/lane-pasted-list-rostering` (design note `09bfd7fd8`), building; root administrator only, switch off, no server change.
+- **A2a**: re-cut with the audit's changes in progress in the roles lane.
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
