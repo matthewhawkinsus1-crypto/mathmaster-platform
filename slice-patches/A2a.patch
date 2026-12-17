@@ -1,0 +1,1916 @@
+From da159a926788bfa44477a3209fc892e8ef88e70c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 10:10:21 +0000
+Subject: [PATCH] District administrators, step 2 part A (A2a): the three gates
+ by named list, the no-district set, the platform's own log and stamp, behind
+ ROLE_SWITCHES.districtAdminGates (off)
+
+The 34 administrator-only callables of functions/ each await the gate of
+their named list (shared/platformRoles.mjs): requirePlatformAdmin (9 here,
+and the 4 of functions-path-admin), requireDistrictAdmin (11) and
+requireEnteredPlatformAdmin (12 here; 14 where the pilot report is). With
+the switch off each gate is requireRootAdmin exactly: the same decision and
+messages for every kind of caller. On, a platform administrator passes the
+platform's gate, a district administrator of the request's own, known
+district passes the district's, and today's administrator passes all three
+until step 5. The platform's own actions are logged in platformAuditLog
+(a platform collection, server only, refused to everyone in the rules) and
+their records are stamped with a stamp that asks for no district, so a
+sign-in in no district can use them once claimRequired is on; off, both are
+today's writeAdminAudit and districtStampFor exactly. No new server
+function. Plan: docs/plans/2026-12-17-district-admin-build-plan.md, step 2.
+---
+ docs/commercial/data-map.md                   |   5 +-
+ .../2026-12-10-rules-permissions-sorted.md    | 271 +++++++++---------
+ ...2-11-what-changes-with-every-switch-off.md |   1 +
+ .../functions/accountsFunctions.js.json       |  21 +-
+ .../functions/authoringFunctions.js.json      |   4 +
+ .../functions/disciplineFunctions.js.json     |   4 +
+ .../functions/functionsCommon.js.json         |   4 +-
+ .../functions/lib/districtStamp.js.json       |   1 +
+ .../functions/mathPathFunctions.js.json       |  17 ++
+ .../functions/parentNoticeFunctions.js.json   |   4 +
+ .../functions/platformFunctions.js.json       |   6 +-
+ .../functions/shared/districtTenancy.mjs.json |   1 +
+ .../functions/shared/platformRoles.mjs.json   |   2 +-
+ .../notes/roles-district-admins.md            |  26 ++
+ firestore.rules                               |   6 +
+ firestore.rules.district-draft                |   6 +
+ functions/accountsFunctions.js                |  41 +--
+ functions/authoringFunctions.js               |   4 +-
+ functions/disciplineFunctions.js              |   4 +-
+ functions/functionsCommon.js                  |  65 ++++-
+ functions/lib/districtStamp.js                |  28 +-
+ functions/mathPathFunctions.js                |  42 +--
+ functions/parentNoticeFunctions.js            |   4 +-
+ functions/platformFunctions.js                |   8 +-
+ functions/shared/districtTenancy.mjs          |   1 +
+ functions/shared/platformRoles.mjs            |  57 ++++
+ scripts/lib/districtDataMapNotes.mjs          |   8 +
+ tests/platform/adminAuthority.test.mjs        |   4 +-
+ .../assignmentIntegratedAiWiring.test.mjs     |   4 +-
+ tests/platform/disciplineCallables.test.mjs   |   4 +-
+ tests/platform/districtAdminGates.test.mjs    | 159 ++++++++++
+ .../platform/districtRulesDraft.manifest.json |   1 +
+ tests/platform/districtStamping.test.mjs      |   2 +-
+ .../helpers/functionsBackendSource.mjs        |   6 +-
+ .../helpers/serverCallableHarness.mjs         |   2 +-
+ .../pathCoverageArchitectureV2.test.mjs       |   4 +-
+ .../platform/phase8DemoAdminPractice.test.mjs |   5 +-
+ tests/platform/preproductionReset.test.mjs    |   8 +-
+ tests/platform/rolePolicy.test.mjs            |  10 +-
+ tests/platform/studentAccountMerge.test.mjs   |   4 +-
+ tests/platform/teamsNoticeCallables.test.mjs  |   4 +-
+ tests/platform/tenancy/tenancyInventory.mjs   |   2 +
+ tests/rules/districtAdminRules.test.mjs       |  11 +
+ ...rictIsolationMatrix.enforced.expected.json |  43 +++
+ .../districtIsolationMatrix.expected.json     |  43 +++
+ .../rules/helpers/districtIsolationSeeds.mjs  |   1 +
+ 46 files changed, 751 insertions(+), 207 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/authoringFunctions.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/disciplineFunctions.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/parentNoticeFunctions.js.json
+ create mode 100644 tests/platform/districtAdminGates.test.mjs
+
+diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
+index aa51a8a32..3ed63bcf8 100644
+--- a/docs/commercial/data-map.md
++++ b/docs/commercial/data-map.md
+@@ -6,7 +6,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ 
+ ## Summary
+ 
+-- **162 collections** in all: **148 belong to a district** and **14 belong to the platform**.
++- **163 collections** in all: **148 belong to a district** and **15 belong to the platform**.
+ - **105 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 102; student work or activity in 31; grades, scores or points in 51; messages or free-text notes in 17.
+ - **No platform collection holds a student's personal data.** A test fails if that stops being true.
+ - A district's collections are what a district export contains and what a district deletion removes. The platform's are in neither. See [data-export-and-deletion.md](data-export-and-deletion.md).
+@@ -173,7 +173,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ 
+ The `settings` collection is mostly a district's: its documents `assignmentFolders`, `classPacing`, `classSchedule`, `courseProfiles`, `gradingPeriods`, `skillOverrides`, `weeklyPathGoals` are the district's own. Its document `serverGrading` is the platform's and is in no district's export or deletion.
+ 
+-## The platform's collections (14)
++## The platform's collections (15)
+ 
+ The same for every district. Never part of a district's export or deletion.
+ 
+@@ -189,6 +189,7 @@ The same for every district. Never part of a district's export or deletion.
+ | `pathReleaseJobs/chunks` | One chunk of a release job's change plan (a batch of question documents to write). | Bookkeeping of a release of the shared question bank. | none | none | The platform's own. Not part of any district's export or deletion. |
+ | `pathReleaseState` | Which certified release of the question bank production is serving, whether it is active or updating, and the lock held while a release runs. | Which release of the shared question bank is live. | none | administrator ids of who started, activated or holds the release | The platform's own. Not part of any district's export or deletion. |
+ | `pathReleaseState/documentIndex` | One shard of the active release's index from question id to content hash. | Which release of the shared question bank is live. | none | none | The platform's own. Not part of any district's export or deletion. |
++| `platformAuditLog` | One line per action a platform administrator took on the platform's own records (the question bank, health reporting): who, what, when. | What platform administrators did to the platform's own records (the question bank, health): the platform's, not a district's. | none | the platform administrator's uid and email | The platform's own. Not part of any district's export or deletion. |
+ | `platformFlags` | An operational switch for the whole deployment (for example assignment read scope or crash reporting mode). | Operational switches for the whole deployment. | none | none | The platform's own. Not part of any district's export or deletion. |
+ | `platformHealthDaily` | One day's crash and health counters for the whole deployment. | Crash and health counters for the whole deployment. | none | no person; counters may be broken down by question or question family depending on the reporting mode | Kept 30 days, then deleted automatically (prunePlatformHealth). |
+ | `platformHealthReporters` | A per-day rate-limit record for one signed-in account that sent crash reports. | Who may report platform health. | none | pseudonymous: a one-way hash of the reporter's uid, which for a student embeds the student id | Kept 2 days, then deleted automatically (prunePlatformHealth). |
+diff --git a/docs/plans/2026-12-10-rules-permissions-sorted.md b/docs/plans/2026-12-10-rules-permissions-sorted.md
+index 896b2f92a..dbf2f0eba 100644
+--- a/docs/plans/2026-12-10-rules-permissions-sorted.md
++++ b/docs/plans/2026-12-10-rules-permissions-sorted.md
+@@ -48,17 +48,17 @@ The script expands every helper function a condition calls, with its arguments,
+ ## The generated tables
+ 
+ <!-- generated:rules-permissions:start -->
+-Generated by `node scripts/list-rules-permissions.mjs` at commit `ca490c764`. Do not edit by hand: run the script again.
++Generated by `node scripts/list-rules-permissions.mjs` at commit `059ec8d54`. Do not edit by hand: run the script again.
+ 
+ ### Totals
+ 
+ | Kind | Permissions (`allow` statements) |
+ | --- | ---: |
+-| NOBODY | 128 |
++| NOBODY | 129 |
+ | OWNER-TIED | 24 |
+ | ROLE-WIDE | 20 |
+ | MIXED | 84 |
+-| **All** | **256** |
++| **All** | **257** |
+ 
+ Granting permissions (not `if false`): 128. Role-wide reads or lists (a whole role, not the administrator alone, may read): 10, of which 6 are on a district's records. Browser query sites naming those collections: 6 in all, 5 on a district's records.
+ 
+@@ -68,14 +68,14 @@ Granting permissions (not `if false`): 128. Role-wide reads or lists (a whole ro
+ | ---: | --- | --- | --- | ---: | --- |
+ | 2101 | `/assignments/{assignmentId}` | get | district | 4 | `src/App.jsx`<br>`src/app/shell/useAssignmentListeners.js`<br>`src/platform/assignments/studentAssignmentScope.js` |
+ | 2107 | `/assignments/{assignmentId}` | list | district | 4 | `src/App.jsx`<br>`src/app/shell/useAssignmentListeners.js`<br>`src/platform/assignments/studentAssignmentScope.js` |
+-| 2176 | `/assignmentKeys/{assignmentId}` | get, list | district | 0 | none found |
+-| 2461 | `/settings/{docId}` | get, list | districtSettings | 0 | none found |
+-| 2489 | `/platformFlags/{flagId}` | get, list | platform | 0 | none found |
+-| 2518 | `/classes/{classId}` | get, list | district | 1 | `src/App.jsx` |
+-| 2548 | `/pathQuestionBank/{questionId}` | get, list | platform | 1 | `src/platform/path/pathBankSimulationService.js` |
+-| 2558 | `/pathCoverage/{courseId}` | get, list | platform | 0 | none found |
+-| 2571 | `/pathReleaseState/{releaseDocId}` | get, list | platform | 0 | none found |
+-| 2599 | `/modelingLabDefinitions/{labId}` | get, list, create, update, delete | district | 0 | none found |
++| 2182 | `/assignmentKeys/{assignmentId}` | get, list | district | 0 | none found |
++| 2467 | `/settings/{docId}` | get, list | districtSettings | 0 | none found |
++| 2495 | `/platformFlags/{flagId}` | get, list | platform | 0 | none found |
++| 2524 | `/classes/{classId}` | get, list | district | 1 | `src/App.jsx` |
++| 2554 | `/pathQuestionBank/{questionId}` | get, list | platform | 1 | `src/platform/path/pathBankSimulationService.js` |
++| 2564 | `/pathCoverage/{courseId}` | get, list | platform | 0 | none found |
++| 2577 | `/pathReleaseState/{releaseDocId}` | get, list | platform | 0 | none found |
++| 2605 | `/modelingLabDefinitions/{labId}` | get, list, create, update, delete | district | 0 | none found |
+ 
+ ### Reads and lists open to the platform administrator alone
+ 
+@@ -84,11 +84,11 @@ Granting permissions (not `if false`): 128. Role-wide reads or lists (a whole ro
+ | 1368 | `/classRewardCatalogs/{classId}` | list | district |
+ | 1389 | `/latePassClassPolicies/{classId}` | list | district |
+ | 2148 | `/assignmentOverrideArchives/{archiveId}` | get, list | district |
+-| 2153 | `/platformMigrations/{migrationId}` | get, list | platform |
+-| 2508 | `/platformHealthDaily/{day}` | get, list | platform |
+-| 2579 | `/pathReleaseState/{releaseDocId}/documentIndex/{shardId}` | get, list | platform |
+-| 2587 | `/pathReleaseJobs/{jobId}` | get, list | platform |
+-| 2592 | `/pathReleaseJobs/{jobId}/chunks/{chunkId}` | get, list | platform |
++| 2159 | `/platformMigrations/{migrationId}` | get, list | platform |
++| 2514 | `/platformHealthDaily/{day}` | get, list | platform |
++| 2585 | `/pathReleaseState/{releaseDocId}/documentIndex/{shardId}` | get, list | platform |
++| 2593 | `/pathReleaseJobs/{jobId}` | get, list | platform |
++| 2598 | `/pathReleaseJobs/{jobId}/chunks/{chunkId}` | get, list | platform |
+ 
+ ### Every permission
+ 
+@@ -231,123 +231,124 @@ Granting permissions (not `if false`): 128. Role-wide reads or lists (a whole ro
+ | 135 | 2141 | `/studentAssignmentOverrides/{overrideId}` | create, update, delete | NOBODY | nobody | district |
+ | 136 | 2148 | `/assignmentOverrideArchives/{archiveId}` | get, list | ROLE-WIDE | admin | district |
+ | 137 | 2149 | `/assignmentOverrideArchives/{archiveId}` | create, update, delete | NOBODY | nobody | district |
+-| 138 | 2153 | `/platformMigrations/{migrationId}` | get, list | ROLE-WIDE | admin | platform |
+-| 139 | 2154 | `/platformMigrations/{migrationId}` | create, update, delete | NOBODY | nobody | platform |
+-| 140 | 2176 | `/assignmentKeys/{assignmentId}` | get, list | ROLE-WIDE | admin, role | district |
+-| 141 | 2177 | `/assignmentKeys/{assignmentId}` | create, update, delete | NOBODY | nobody | district |
+-| 142 | 2216 | `/studentResponseCheckpoints/{checkpointId}` | get, list | MIXED | admin, owner | district |
+-| 143 | 2217 | `/studentResponseCheckpoints/{checkpointId}` | create | OWNER-TIED | owner | district |
+-| 144 | 2235 | `/studentResponseCheckpoints/{checkpointId}` | update | OWNER-TIED | owner | district |
+-| 145 | 2249 | `/studentResponseCheckpoints/{checkpointId}` | delete | NOBODY | nobody | district |
+-| 146 | 2288 | `/studentWorkspaceDrafts/{draftId}` | get, list | MIXED | admin, owner | district |
+-| 147 | 2292 | `/studentWorkspaceDrafts/{draftId}` | create | OWNER-TIED | owner | district |
+-| 148 | 2302 | `/studentWorkspaceDrafts/{draftId}` | update | OWNER-TIED | owner | district |
+-| 149 | 2311 | `/studentWorkspaceDrafts/{draftId}` | delete | NOBODY | nobody | district |
+-| 150 | 2331 | `/studentSubmissionReceipts/{receiptId}` | get, list | MIXED | admin, owner | district |
+-| 151 | 2332 | `/studentSubmissionReceipts/{receiptId}` | create, update, delete | NOBODY | nobody | district |
+-| 152 | 2349 | `/studentDevicePersistenceReports/{reportId}` | get, list | MIXED | admin, owner | district |
+-| 153 | 2350 | `/studentDevicePersistenceReports/{reportId}` | create, update, delete | NOBODY | nobody | district |
+-| 154 | 2374 | `/studentPersistenceResolutions/{resolutionId}` | get, list | MIXED | admin, owner | district |
+-| 155 | 2375 | `/studentPersistenceResolutions/{resolutionId}` | create, update, delete | NOBODY | nobody | district |
+-| 156 | 2383 | `/assignmentAuthoringDrafts/{draftId}` | create | MIXED | admin, owner | district |
+-| 157 | 2387 | `/assignmentAuthoringDrafts/{draftId}` | get, list, delete | MIXED | admin, owner | district |
+-| 158 | 2391 | `/assignmentAuthoringDrafts/{draftId}` | update | MIXED | admin, owner | district |
+-| 159 | 2404 | `/assignmentQuestionReviews/{reviewId}` | create | MIXED | admin, owner | district |
+-| 160 | 2409 | `/assignmentQuestionReviews/{reviewId}` | get, list | MIXED | admin, owner | district |
+-| 161 | 2413 | `/assignmentQuestionReviews/{reviewId}` | update | MIXED | admin, owner | district |
+-| 162 | 2419 | `/assignmentQuestionReviews/{reviewId}` | delete | MIXED | admin, owner | district |
+-| 163 | 2431 | `/assignmentReviewScreenshots/{screenshotId}` | create | MIXED | admin, owner | district |
+-| 164 | 2436 | `/assignmentReviewScreenshots/{screenshotId}` | get, list, delete | MIXED | admin, owner | district |
+-| 165 | 2440 | `/assignmentReviewScreenshots/{screenshotId}` | update | MIXED | admin, owner | district |
+-| 166 | 2461 | `/settings/{docId}` | get, list | ROLE-WIDE | role | districtSettings |
+-| 167 | 2462 | `/settings/{docId}` | create, update, delete | ROLE-WIDE | admin, role | districtSettings |
+-| 168 | 2475 | `/teacherPreferences/{teacherUid}` | get | OWNER-TIED | owner | district |
+-| 169 | 2476 | `/teacherPreferences/{teacherUid}` | list | NOBODY | nobody | district |
+-| 170 | 2477 | `/teacherPreferences/{teacherUid}` | create, update | OWNER-TIED | owner | district |
+-| 171 | 2482 | `/teacherPreferences/{teacherUid}` | delete | NOBODY | nobody | district |
+-| 172 | 2489 | `/platformFlags/{flagId}` | get, list | ROLE-WIDE | role | platform |
+-| 173 | 2490 | `/platformFlags/{flagId}` | create, update, delete | NOBODY | nobody | platform |
+-| 174 | 2508 | `/platformHealthDaily/{day}` | get, list | ROLE-WIDE | admin | platform |
+-| 175 | 2509 | `/platformHealthDaily/{day}` | create, update, delete | NOBODY | nobody | platform |
+-| 176 | 2511 | `/platformHealthReporters/{reporterId}` | get, list, create, update, delete | NOBODY | nobody | platform |
+-| 177 | 2518 | `/classes/{classId}` | get, list | ROLE-WIDE | role | district |
+-| 178 | 2519 | `/classes/{classId}` | create, update, delete | NOBODY | nobody | district |
+-| 179 | 2531 | `/classes/{classId}/classPointAnnouncements/{announcementId}` | get, list | MIXED | admin, owner | district |
+-| 180 | 2537 | `/classes/{classId}/classPointAnnouncements/{announcementId}` | create, update, delete | NOBODY | nobody | district |
+-| 181 | 2548 | `/pathQuestionBank/{questionId}` | get, list | ROLE-WIDE | role | platform |
+-| 182 | 2549 | `/pathQuestionBank/{questionId}` | create, update, delete | NOBODY | nobody | platform |
+-| 183 | 2558 | `/pathCoverage/{courseId}` | get, list | ROLE-WIDE | role | platform |
+-| 184 | 2559 | `/pathCoverage/{courseId}` | create, update, delete | NOBODY | nobody | platform |
+-| 185 | 2571 | `/pathReleaseState/{releaseDocId}` | get, list | ROLE-WIDE | role | platform |
+-| 186 | 2572 | `/pathReleaseState/{releaseDocId}` | create, update, delete | NOBODY | nobody | platform |
+-| 187 | 2579 | `/pathReleaseState/{releaseDocId}/documentIndex/{shardId}` | get, list | ROLE-WIDE | admin | platform |
+-| 188 | 2580 | `/pathReleaseState/{releaseDocId}/documentIndex/{shardId}` | create, update, delete | NOBODY | nobody | platform |
+-| 189 | 2587 | `/pathReleaseJobs/{jobId}` | get, list | ROLE-WIDE | admin | platform |
+-| 190 | 2588 | `/pathReleaseJobs/{jobId}` | create, update, delete | NOBODY | nobody | platform |
+-| 191 | 2592 | `/pathReleaseJobs/{jobId}/chunks/{chunkId}` | get, list | ROLE-WIDE | admin | platform |
+-| 192 | 2593 | `/pathReleaseJobs/{jobId}/chunks/{chunkId}` | create, update, delete | NOBODY | nobody | platform |
+-| 193 | 2599 | `/modelingLabDefinitions/{labId}` | get, list, create, update, delete | ROLE-WIDE | role | district |
+-| 194 | 2610 | `/examQuestionBank/{questionId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 195 | 2626 | `/studentMasteryProfiles/{studentId}` | get, list | MIXED | admin, owner | district |
+-| 196 | 2627 | `/studentMasteryProfiles/{studentId}` | create, update, delete | NOBODY | nobody | district |
+-| 197 | 2634 | `/studentMasteryHistory/{studentId}` | get, list | MIXED | admin, owner | district |
+-| 198 | 2635 | `/studentMasteryHistory/{studentId}` | create, update, delete | NOBODY | nobody | district |
+-| 199 | 2643 | `/studentRetentionSchedules/{studentId}` | get, list | MIXED | admin, owner | district |
+-| 200 | 2644 | `/studentRetentionSchedules/{studentId}` | create, update, delete | NOBODY | nobody | district |
+-| 201 | 2653 | `/teamsSyncClasses/{classId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 202 | 2654 | `/teamsSyncTargets/{targetId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 203 | 2655 | `/teamsSyncLedger/{entryId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 204 | 2663 | `/disciplineIncidents/{incidentId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 205 | 2664 | `/disciplineSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 206 | 2665 | `/disciplineStatus/{statusId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 207 | 2668 | `/familyMessages/{messageId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 208 | 2671 | `/familyOutreachSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 209 | 2675 | `/teamsNoticeJobs/{jobId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 210 | 2676 | `/teamsNoticeSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 211 | 2684 | `/gradeTransferSnapshots/{transferId}` | get, list | MIXED | admin, owner | district |
+-| 212 | 2687 | `/gradeTransferSnapshots/{transferId}` | create | OWNER-TIED | owner | district |
+-| 213 | 2695 | `/gradeTransferSnapshots/{transferId}` | update | OWNER-TIED | owner | district |
+-| 214 | 2706 | `/gradeTransferSnapshots/{transferId}` | delete | NOBODY | nobody | district |
+-| 215 | 2711 | `/teacherIntegrations/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 216 | 2712 | `/oauthStates/{stateId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 217 | 2713 | `/classroomLinks/{publicationId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 218 | 2714 | `/classroomRosterLinks/{rosterLinkId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 219 | 2715 | `/classroomGradeSyncs/{syncId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 220 | 2719 | `/classroomReconcileRuns/{runDocId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 221 | 2720 | `/studentCredentials/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 222 | 2721 | `/studentAliases/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 223 | 2722 | `/studentDirectory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 224 | 2723 | `/teacherDirectory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 225 | 2724 | `/adminAuditLog/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 226 | 2729 | `/studentAccountMerges/{mergeId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 227 | 2730 | `/studentAccountMerges/{mergeId}/{document=**}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 228 | 2739 | `/districts/{districtId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
+-| 229 | 2740 | `/districts/{districtId}/settings/{settingId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
+-| 230 | 2741 | `/districts/{districtId}/status/{statusId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
+-| 231 | 2751 | `/outsideIds/{key}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 232 | 2759 | `/schools/{schoolId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 233 | 2763 | `/assignmentRepairAudits/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 234 | 2764 | `/assignmentRepairHistory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 235 | 2765 | `/assignmentPlatformIssues/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 236 | 2766 | `/assignmentVersionEvents/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 237 | 2767 | `/classJoinCodes/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 238 | 2768 | `/authThrottle/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 239 | 2769 | `/activePathLocks/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 240 | 2770 | `/weeklyPathGoalSnapshots/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 241 | 2771 | `/pathSessions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 242 | 2772 | `/pathSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 243 | 2773 | `/masteryEvidenceApplications/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 244 | 2774 | `/modelingLabSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 245 | 2775 | `/examSessions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 246 | 2778 | `/examSessions/{docId}/items/{itemId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 247 | 2785 | `/testCycleRecords/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 248 | 2786 | `/testCycleCorrectionPlans/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 249 | 2791 | `/testCycleClassSittings/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 250 | 2794 | `/secureTestManifests/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 251 | 2795 | `/testCycleRetestPlans/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 252 | 2800 | `/testCycleOperations/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 253 | 2801 | `/examSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 254 | 2805 | `/assignmentDeletionLog/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 255 | 2806 | `/examIntegrityEvents/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 256 | 2809 | `/{document=**}` | get, list, create, update, delete | NOBODY | nobody | not in inventory |
++| 138 | 2155 | `/platformAuditLog/{entryId}` | get, list, create, update, delete | NOBODY | nobody | platform |
++| 139 | 2159 | `/platformMigrations/{migrationId}` | get, list | ROLE-WIDE | admin | platform |
++| 140 | 2160 | `/platformMigrations/{migrationId}` | create, update, delete | NOBODY | nobody | platform |
++| 141 | 2182 | `/assignmentKeys/{assignmentId}` | get, list | ROLE-WIDE | admin, role | district |
++| 142 | 2183 | `/assignmentKeys/{assignmentId}` | create, update, delete | NOBODY | nobody | district |
++| 143 | 2222 | `/studentResponseCheckpoints/{checkpointId}` | get, list | MIXED | admin, owner | district |
++| 144 | 2223 | `/studentResponseCheckpoints/{checkpointId}` | create | OWNER-TIED | owner | district |
++| 145 | 2241 | `/studentResponseCheckpoints/{checkpointId}` | update | OWNER-TIED | owner | district |
++| 146 | 2255 | `/studentResponseCheckpoints/{checkpointId}` | delete | NOBODY | nobody | district |
++| 147 | 2294 | `/studentWorkspaceDrafts/{draftId}` | get, list | MIXED | admin, owner | district |
++| 148 | 2298 | `/studentWorkspaceDrafts/{draftId}` | create | OWNER-TIED | owner | district |
++| 149 | 2308 | `/studentWorkspaceDrafts/{draftId}` | update | OWNER-TIED | owner | district |
++| 150 | 2317 | `/studentWorkspaceDrafts/{draftId}` | delete | NOBODY | nobody | district |
++| 151 | 2337 | `/studentSubmissionReceipts/{receiptId}` | get, list | MIXED | admin, owner | district |
++| 152 | 2338 | `/studentSubmissionReceipts/{receiptId}` | create, update, delete | NOBODY | nobody | district |
++| 153 | 2355 | `/studentDevicePersistenceReports/{reportId}` | get, list | MIXED | admin, owner | district |
++| 154 | 2356 | `/studentDevicePersistenceReports/{reportId}` | create, update, delete | NOBODY | nobody | district |
++| 155 | 2380 | `/studentPersistenceResolutions/{resolutionId}` | get, list | MIXED | admin, owner | district |
++| 156 | 2381 | `/studentPersistenceResolutions/{resolutionId}` | create, update, delete | NOBODY | nobody | district |
++| 157 | 2389 | `/assignmentAuthoringDrafts/{draftId}` | create | MIXED | admin, owner | district |
++| 158 | 2393 | `/assignmentAuthoringDrafts/{draftId}` | get, list, delete | MIXED | admin, owner | district |
++| 159 | 2397 | `/assignmentAuthoringDrafts/{draftId}` | update | MIXED | admin, owner | district |
++| 160 | 2410 | `/assignmentQuestionReviews/{reviewId}` | create | MIXED | admin, owner | district |
++| 161 | 2415 | `/assignmentQuestionReviews/{reviewId}` | get, list | MIXED | admin, owner | district |
++| 162 | 2419 | `/assignmentQuestionReviews/{reviewId}` | update | MIXED | admin, owner | district |
++| 163 | 2425 | `/assignmentQuestionReviews/{reviewId}` | delete | MIXED | admin, owner | district |
++| 164 | 2437 | `/assignmentReviewScreenshots/{screenshotId}` | create | MIXED | admin, owner | district |
++| 165 | 2442 | `/assignmentReviewScreenshots/{screenshotId}` | get, list, delete | MIXED | admin, owner | district |
++| 166 | 2446 | `/assignmentReviewScreenshots/{screenshotId}` | update | MIXED | admin, owner | district |
++| 167 | 2467 | `/settings/{docId}` | get, list | ROLE-WIDE | role | districtSettings |
++| 168 | 2468 | `/settings/{docId}` | create, update, delete | ROLE-WIDE | admin, role | districtSettings |
++| 169 | 2481 | `/teacherPreferences/{teacherUid}` | get | OWNER-TIED | owner | district |
++| 170 | 2482 | `/teacherPreferences/{teacherUid}` | list | NOBODY | nobody | district |
++| 171 | 2483 | `/teacherPreferences/{teacherUid}` | create, update | OWNER-TIED | owner | district |
++| 172 | 2488 | `/teacherPreferences/{teacherUid}` | delete | NOBODY | nobody | district |
++| 173 | 2495 | `/platformFlags/{flagId}` | get, list | ROLE-WIDE | role | platform |
++| 174 | 2496 | `/platformFlags/{flagId}` | create, update, delete | NOBODY | nobody | platform |
++| 175 | 2514 | `/platformHealthDaily/{day}` | get, list | ROLE-WIDE | admin | platform |
++| 176 | 2515 | `/platformHealthDaily/{day}` | create, update, delete | NOBODY | nobody | platform |
++| 177 | 2517 | `/platformHealthReporters/{reporterId}` | get, list, create, update, delete | NOBODY | nobody | platform |
++| 178 | 2524 | `/classes/{classId}` | get, list | ROLE-WIDE | role | district |
++| 179 | 2525 | `/classes/{classId}` | create, update, delete | NOBODY | nobody | district |
++| 180 | 2537 | `/classes/{classId}/classPointAnnouncements/{announcementId}` | get, list | MIXED | admin, owner | district |
++| 181 | 2543 | `/classes/{classId}/classPointAnnouncements/{announcementId}` | create, update, delete | NOBODY | nobody | district |
++| 182 | 2554 | `/pathQuestionBank/{questionId}` | get, list | ROLE-WIDE | role | platform |
++| 183 | 2555 | `/pathQuestionBank/{questionId}` | create, update, delete | NOBODY | nobody | platform |
++| 184 | 2564 | `/pathCoverage/{courseId}` | get, list | ROLE-WIDE | role | platform |
++| 185 | 2565 | `/pathCoverage/{courseId}` | create, update, delete | NOBODY | nobody | platform |
++| 186 | 2577 | `/pathReleaseState/{releaseDocId}` | get, list | ROLE-WIDE | role | platform |
++| 187 | 2578 | `/pathReleaseState/{releaseDocId}` | create, update, delete | NOBODY | nobody | platform |
++| 188 | 2585 | `/pathReleaseState/{releaseDocId}/documentIndex/{shardId}` | get, list | ROLE-WIDE | admin | platform |
++| 189 | 2586 | `/pathReleaseState/{releaseDocId}/documentIndex/{shardId}` | create, update, delete | NOBODY | nobody | platform |
++| 190 | 2593 | `/pathReleaseJobs/{jobId}` | get, list | ROLE-WIDE | admin | platform |
++| 191 | 2594 | `/pathReleaseJobs/{jobId}` | create, update, delete | NOBODY | nobody | platform |
++| 192 | 2598 | `/pathReleaseJobs/{jobId}/chunks/{chunkId}` | get, list | ROLE-WIDE | admin | platform |
++| 193 | 2599 | `/pathReleaseJobs/{jobId}/chunks/{chunkId}` | create, update, delete | NOBODY | nobody | platform |
++| 194 | 2605 | `/modelingLabDefinitions/{labId}` | get, list, create, update, delete | ROLE-WIDE | role | district |
++| 195 | 2616 | `/examQuestionBank/{questionId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 196 | 2632 | `/studentMasteryProfiles/{studentId}` | get, list | MIXED | admin, owner | district |
++| 197 | 2633 | `/studentMasteryProfiles/{studentId}` | create, update, delete | NOBODY | nobody | district |
++| 198 | 2640 | `/studentMasteryHistory/{studentId}` | get, list | MIXED | admin, owner | district |
++| 199 | 2641 | `/studentMasteryHistory/{studentId}` | create, update, delete | NOBODY | nobody | district |
++| 200 | 2649 | `/studentRetentionSchedules/{studentId}` | get, list | MIXED | admin, owner | district |
++| 201 | 2650 | `/studentRetentionSchedules/{studentId}` | create, update, delete | NOBODY | nobody | district |
++| 202 | 2659 | `/teamsSyncClasses/{classId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 203 | 2660 | `/teamsSyncTargets/{targetId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 204 | 2661 | `/teamsSyncLedger/{entryId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 205 | 2669 | `/disciplineIncidents/{incidentId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 206 | 2670 | `/disciplineSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 207 | 2671 | `/disciplineStatus/{statusId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 208 | 2674 | `/familyMessages/{messageId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 209 | 2677 | `/familyOutreachSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 210 | 2681 | `/teamsNoticeJobs/{jobId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 211 | 2682 | `/teamsNoticeSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 212 | 2690 | `/gradeTransferSnapshots/{transferId}` | get, list | MIXED | admin, owner | district |
++| 213 | 2693 | `/gradeTransferSnapshots/{transferId}` | create | OWNER-TIED | owner | district |
++| 214 | 2701 | `/gradeTransferSnapshots/{transferId}` | update | OWNER-TIED | owner | district |
++| 215 | 2712 | `/gradeTransferSnapshots/{transferId}` | delete | NOBODY | nobody | district |
++| 216 | 2717 | `/teacherIntegrations/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 217 | 2718 | `/oauthStates/{stateId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 218 | 2719 | `/classroomLinks/{publicationId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 219 | 2720 | `/classroomRosterLinks/{rosterLinkId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 220 | 2721 | `/classroomGradeSyncs/{syncId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 221 | 2725 | `/classroomReconcileRuns/{runDocId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 222 | 2726 | `/studentCredentials/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 223 | 2727 | `/studentAliases/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 224 | 2728 | `/studentDirectory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 225 | 2729 | `/teacherDirectory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 226 | 2730 | `/adminAuditLog/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 227 | 2735 | `/studentAccountMerges/{mergeId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 228 | 2736 | `/studentAccountMerges/{mergeId}/{document=**}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 229 | 2745 | `/districts/{districtId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
++| 230 | 2746 | `/districts/{districtId}/settings/{settingId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
++| 231 | 2747 | `/districts/{districtId}/status/{statusId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
++| 232 | 2757 | `/outsideIds/{key}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 233 | 2765 | `/schools/{schoolId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 234 | 2769 | `/assignmentRepairAudits/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 235 | 2770 | `/assignmentRepairHistory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 236 | 2771 | `/assignmentPlatformIssues/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 237 | 2772 | `/assignmentVersionEvents/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 238 | 2773 | `/classJoinCodes/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 239 | 2774 | `/authThrottle/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 240 | 2775 | `/activePathLocks/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 241 | 2776 | `/weeklyPathGoalSnapshots/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 242 | 2777 | `/pathSessions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 243 | 2778 | `/pathSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 244 | 2779 | `/masteryEvidenceApplications/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 245 | 2780 | `/modelingLabSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 246 | 2781 | `/examSessions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 247 | 2784 | `/examSessions/{docId}/items/{itemId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 248 | 2791 | `/testCycleRecords/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 249 | 2792 | `/testCycleCorrectionPlans/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 250 | 2797 | `/testCycleClassSittings/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 251 | 2800 | `/secureTestManifests/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 252 | 2801 | `/testCycleRetestPlans/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 253 | 2806 | `/testCycleOperations/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 254 | 2807 | `/examSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 255 | 2811 | `/assignmentDeletionLog/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 256 | 2812 | `/examIntegrityEvents/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 257 | 2815 | `/{document=**}` | get, list, create, update, delete | NOBODY | nobody | not in inventory |
+ <!-- generated:rules-permissions:end -->
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 9b5b8fec0..c8b3f4c60 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -154,6 +154,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `PATH_ACTIVE_TIME_SWITCHES.record` | `functions/lib/pathActiveTime.js` (the owner's F7, 2026-12-11) | off | have `submitPathResponse` keep a My Path session's active time (what the browser reports, at most 15 minutes an answer and never more than the real time since the last counted answer) on the session, and show the week's sum in the history and the teacher's rows; no new callable | `pathActiveTime.test.mjs` ("the switch is off as shipped", "writes active time only with the switch on"), the journey suite's `classWeek` (off: no session holds active time) |
+ | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
+ | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` | off | put `platformAdmin` on a platform administrator's sign-in (an address on `PLATFORM_ADMIN_EMAILS`, empty as shipped; with no role and no district) and `districtAdmin` on a teacher whose own staff record lists it, beside the district label | `platformRoles.test.mjs` ("off as shipped", "signInClaims: off, the very object given", "resolveSignedInRole off") |
++| `ROLE_SWITCHES.districtAdminGates` | `functions/shared/platformRoles.mjs` | off | the administrator gates accept a platform administrator on the platform's 13 callables and a district administrator (of the request's own, known district) on a district's 11; the platform's own actions are logged in `platformAuditLog` and its own records stamped with a stamp that asks for no district | `districtAdminGates.test.mjs` ("off as shipped", "off: every gate decides exactly as requireRootAdmin", "the platform's log: off, today's adminAuditLog line") |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+ | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
+ | `FAMILY_MESSAGE_CREATOR_READY` | `src/platform/teacher/nextView/familiesModel.js` | off | (on `main` too, unchanged) | the same value as `main` |
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index a80a94676..8f8a0a504 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -2,6 +2,17 @@
+ {"key":"0069e86b4b67f561","at":"+2847,17","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+  stage(\"audit\");` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
+ {"key":"0c20d83da10023e3","at":"+2808,0","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  const receipt = crypto.randomBytes(8).toString(\"hex\");`"},
+ {"key":"0ddff8ea0e135566","at":"+3036,4","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); and a real run counts by collection as its dry run does (byCollection, the lead's request of 2026-12-13); here: `-    deletedAuthUsers,`"},
++{"key":"2270e4b99da7d9c1","at":"+851","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"2270e4b99da7d9c1#10","at":"+3693","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"2270e4b99da7d9c1#2","at":"+1043","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"2270e4b99da7d9c1#3","at":"+1110","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"2270e4b99da7d9c1#4","at":"+1192","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"2270e4b99da7d9c1#5","at":"+1954","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"2270e4b99da7d9c1#6","at":"+2019","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"2270e4b99da7d9c1#7","at":"+2063","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"2270e4b99da7d9c1#8","at":"+2113","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"2270e4b99da7d9c1#9","at":"+3012","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"25914dcfc969f6ca","at":"+60,3","box":"c","what":"A2a (roles lane): the module's import list from functionsCommon: the gate(s) it now awaits in place of requireRootAdmin; an import only"},
+ {"key":"279bba01009aaabf","at":"+341,11","box":"b","what":"A1 (roles lane): resolveSignedInRole's platform-administrator branch, before the teacher check; taken only with ROLE_SWITCHES.issueRoleClaims on and an address on PLATFORM_ADMIN_EMAILS (empty as shipped); off it reads and writes nothing; platformRoles.test.mjs (\"resolveSignedInRole off\")"},
+ {"key":"2849a0bb0841f51b","at":"+347,4","box":"b","what":"KG13: the staff record is always a snapshot now, so its data is read without the null guard; KG14: a first sign-in is settled from it (requestDistrictFromAccount on; off: nothing)"},
+ {"key":"2c57e6e0db54c7ec","at":"+2911,3","box":"d","what":"each student found before anything is written"},
+@@ -13,6 +24,14 @@
+ {"key":"387d21a0aee8a09f","at":"+2683,7","box":"d","what":"the callable's comment moves with the deletion into its runner"},
+ {"key":"390fa03ddfa81293","at":"+379,4","box":"b","what":"A1 (roles lane): resolveSignedInRole rewrites a teacher's labels when districtAdmin differs from the staff record or platformAdmin is present; only with ROLE_SWITCHES.issueRoleClaims on; districtSignInClaims.test.mjs (\"off ... not written again\")"},
+ {"key":"3ad16964b3b93a80","at":"+3041","box":"d","what":"the callable carries the runner under a shared symbol, for the batch (nothing new loaded at the top of the file)"},
++{"key":"4534b19c16075456","at":"+1231","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"4534b19c16075456#2","at":"+1310","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"4534b19c16075456#3","at":"+1405","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"4534b19c16075456#4","at":"+1519","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"4534b19c16075456#5","at":"+1642","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"4534b19c16075456#6","at":"+1763","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"4534b19c16075456#7","at":"+2322","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"4534b19c16075456#8","at":"+2417","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
+ {"key":"4844577133612ab1","at":"+2702,6","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+}` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
+ {"key":"4cf0bcbff5f5f3bf","at":"+352,5","box":"b","what":"KG13: a sign-in whose record names another district than its token carries is refused before anything is written; acts only with issueDistrictClaim on"},
+ {"key":"521585b6324a058e","at":"+2539,2","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+const PERMANENT_DELETION_RECEIPT = \"permanentDeletionReceipt\";`"},
+@@ -36,10 +55,10 @@
+ {"key":"adb92455a0a47261","at":"+2721","box":"d","what":"the receipt is written with the deletion mark"},
+ {"key":"c5523e7cfd856cf0","at":"+3034","box":"d","what":"a dry run answers what it would delete and rewrite, by collection, and what it would keep"},
+ {"key":"ce0a664c93a2c5ee","at":"+2731","box":"d","what":"stage mark: class points"},
++{"key":"db8b56fafb22bb41","at":"+2290","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
+ {"key":"de59401fd79e7634","at":"+2700","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  if (!rosterSnapshot.exists && directorySnapshot.empty && aliasSnapshot.empty) {` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
+ {"key":"e5f415fbdaf0f02f","at":"+2821,25","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  await recursiveDeleteDocument(db, rosterRef, deleted, \"gradesWithSubcollections\");` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
+ {"key":"f41e4851c7264374","at":"+338,4","box":"c","what":"KG13: the root administrator's staff record is read at sign-in like any teacher's; off, nothing it decides changes (an administrator is never given assignmentRepairer)"},
+-{"key":"f47fa0dc9287b8e6","at":"+60","box":"c","what":"A1 (roles lane): accountsFunctions imports the platformRoles loader from functionsCommon; an import only"},
+ {"key":"ffa135910ef2a2a2","at":"+2915,54","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  for (const collectionName of adminPolicy.STUDENT_QUERY_COLLECTIONS) {` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
+ {"key":"ffe54985577c962d","at":"+3018,14","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); and a real run counts by collection as its dry run does (byCollection, the lead's request of 2026-12-13); here: `+  const run = async () => {`"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+new file mode 100644
+index 000000000..cd277f0be
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"835cc4bb2bf35b1a","at":"+1750","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"936683527da3084b","at":"+72","box":"c","what":"A2a (roles lane): the module's import list from functionsCommon: the gate(s) it now awaits in place of requireRootAdmin; an import only"}
++]
+diff --git a/docs/plans/switch-ledger/functions/disciplineFunctions.js.json b/docs/plans/switch-ledger/functions/disciplineFunctions.js.json
+new file mode 100644
+index 000000000..92d181ad1
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/disciplineFunctions.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"1479b93d397bd2af","at":"+584","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"32874107ef078481","at":"+41","box":"c","what":"A2a (roles lane): the module's import list from functionsCommon: the gate(s) it now awaits in place of requireRootAdmin; an import only"}
++]
+diff --git a/docs/plans/switch-ledger/functions/functionsCommon.js.json b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+index f193c3b0b..ba7e167d8 100644
+--- a/docs/plans/switch-ledger/functions/functionsCommon.js.json
++++ b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+@@ -1,5 +1,7 @@
+ [
++{"key":"4bf99b3f16fe8cbf","at":"+658,14","box":"c","what":"A2a (roles lane): the lazy loaders of districtTenancy.mjs and platformRoles.mjs (dynamic imports of pure modules, as classModel); they load, read and write nothing else"},
++{"key":"5b0ced536d92a8f1","at":"+1526,4","box":"c","what":"A2a (roles lane): the export list: the three gates and writePlatformAudit in, requireRootAdmin out (no domain module awaits it any longer); functionsDomainModules.test.mjs"},
+ {"key":"95ba493a5894655d","at":"+1440","box":"c","what":"A1 (roles lane): functionsCommon exports the lazy platformRoles loader; an export only"},
+-{"key":"ba83dcd847c2ae40","at":"+607,8","box":"c","what":"A1 (roles lane): the lazy platformRoles loader (a dynamic import of a pure module, as classModel); loads, reads and writes nothing else"},
++{"key":"c06b8dcc1ef68a54","at":"+575,51","box":"b","what":"A2a (roles lane): the three gates, writePlatformAudit and PLATFORM_AUDIT_COLLECTION; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly and writePlatformAudit is writeAdminAudit exactly; districtAdminGates.test.mjs"},
+ {"key":"d1b577d783bc1b6e","at":"+644,4","box":"b","what":"Finding 4a (the lead's item 3 of 2026-12-13): loadClasses takes a district and then reads that district's classes by a where; with none (every caller but listClasses, and listClasses with the switch off) it reads every class as before"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/districtStamp.js.json b/docs/plans/switch-ledger/functions/lib/districtStamp.js.json
+index e820c1ce7..eeec89d6f 100644
+--- a/docs/plans/switch-ledger/functions/lib/districtStamp.js.json
++++ b/docs/plans/switch-ledger/functions/lib/districtStamp.js.json
+@@ -2,5 +2,6 @@
+ {"key":"4bf7267fe9f19dd7","at":"+25,20","box":"b","what":"KG14 (re-cut by SI1): districtStampFor, for a request awaiting its district, decides the stamp when it is used (refused before it is settled); a guess counter (guessCounter) is written unstamped while it awaits (the audit's SI1); no other request awaits"},
+ {"key":"8d0d9266800ab107","at":"+23","box":"c","what":"SI1: districtStampFor takes { guessCounter }, false unless the guess counter asks; the signature only"},
+ {"key":"a4cf40782d2290be","at":"+25,13","box":"b","what":"finding A2: with storedDecides, a record is stamped only when the stored record or the record written names a district, or claimRequired is on; else written as given (with stampNewWrites off, as shipped, the stamp returns it as given anyway); asked only by resolveSignedInRole's staff record write"},
++{"key":"af51baba02e97b42","at":"+77,27","box":"b","what":"A2a (roles lane): platformStampFor and platformRecordStampFor (a platform record's stamp, which asks for no district); platformRecordStampFor is districtStampFor exactly while ROLE_SWITCHES.districtAdminGates is off; districtAdminGates.test.mjs"},
+ {"key":"f20e03d10e829820","at":"+23","box":"c","what":"finding A2: districtStampFor takes { storedDecides } beside { guessCounter }, false unless the sign-in's staff record write asks; the signature only"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+new file mode 100644
+index 000000000..d4e23784e
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -0,0 +1,17 @@
++[
++{"key":"072f8d02a1f94ca4","at":"+63","box":"c","what":"A2a (roles lane): the module's import list from functionsCommon: the gate(s) it now awaits in place of requireRootAdmin; an import only"},
++{"key":"180679e7557f5259","at":"+705","box":"c","what":"A2a (roles lane): the platform's own action is logged through writePlatformAudit; with ROLE_SWITCHES.districtAdminGates off it is writeAdminAudit exactly; districtAdminGates.test.mjs (\"the platform's log: off, today's adminAuditLog line\")"},
++{"key":"184b14e0ceead780","at":"+50,2","box":"c","what":"A2a (roles lane): the module's import list from functionsCommon: the gate(s) it now awaits in place of requireRootAdmin; an import only"},
++{"key":"30af9dec95c44da7","at":"+997","box":"c","what":"A2a (roles lane): the platform's own action is logged through writePlatformAudit; with ROLE_SWITCHES.districtAdminGates off it is writeAdminAudit exactly; districtAdminGates.test.mjs (\"the platform's log: off, today's adminAuditLog line\")"},
++{"key":"30b16e2b9a432170","at":"+196","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"30b16e2b9a432170#2","at":"+1013","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"7c62807499a07f73","at":"+913","box":"c","what":"A2a (roles lane): the platform's own action is logged through writePlatformAudit; with ROLE_SWITCHES.districtAdminGates off it is writeAdminAudit exactly; districtAdminGates.test.mjs (\"the platform's log: off, today's adminAuditLog line\")"},
++{"key":"7d3412302541d606","at":"+791","box":"c","what":"A2a (roles lane): the platform's own action is logged through writePlatformAudit; with ROLE_SWITCHES.districtAdminGates off it is writeAdminAudit exactly; districtAdminGates.test.mjs (\"the platform's log: off, today's adminAuditLog line\")"},
++{"key":"b14e0e4f6ee47f44","at":"+377","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"b14e0e4f6ee47f44#2","at":"+576","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"b14e0e4f6ee47f44#3","at":"+680","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"b14e0e4f6ee47f44#4","at":"+720","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"b14e0e4f6ee47f44#5","at":"+815","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"b14e0e4f6ee47f44#6","at":"+946","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"c970af440bbe2a7d","at":"+1026","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/parentNoticeFunctions.js.json b/docs/plans/switch-ledger/functions/parentNoticeFunctions.js.json
+new file mode 100644
+index 000000000..23623ee34
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/parentNoticeFunctions.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"91a0534796315141","at":"+238","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"f38ee7c71f413789","at":"+32","box":"c","what":"A2a (roles lane): the module's import list from functionsCommon: the gate(s) it now awaits in place of requireRootAdmin; an import only"}
++]
+diff --git a/docs/plans/switch-ledger/functions/platformFunctions.js.json b/docs/plans/switch-ledger/functions/platformFunctions.js.json
+index 6a4fa83af..ff0d1fd33 100644
+--- a/docs/plans/switch-ledger/functions/platformFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/platformFunctions.js.json
+@@ -1,7 +1,11 @@
+ [
+ {"key":"0291234b2a050748","at":"+99,4","box":"d","what":"the presence archive writes nothing for a roster row marked for deletion"},
+ {"key":"197c482846e613b2","at":"+10","box":"b","what":"the creation stamp exported for ask-teacher questions alone (stampCreatedAskTeacherQuestion; the owner's yes of 2026-12-12, cut by the lead's decision of 2026-12-16): each new question is stamped from its student's class; with requestDistrictFromAccount or stampNewWrites off (as shipped) it returns at once, reading and writing nothing; tests/integration/recordDistrict (\"off writes nothing\"), creationStamp.test.mjs"},
++{"key":"35dc628fdfb72c3e","at":"+58","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
++{"key":"3dbc19ad42ca0941","at":"+19","box":"c","what":"A2a (roles lane): the module's import list from functionsCommon: the gate(s) it now awaits in place of requireRootAdmin; an import only"},
+ {"key":"7ce147f703eb2a4c","at":"+198,22","box":"b","what":"the creation stamp exported for ask-teacher questions alone (stampCreatedAskTeacherQuestion; the owner's yes of 2026-12-12, cut by the lead's decision of 2026-12-16): each new question is stamped from its student's class; with requestDistrictFromAccount or stampNewWrites off (as shipped) it returns at once, reading and writing nothing; tests/integration/recordDistrict (\"off writes nothing\"), creationStamp.test.mjs"},
++{"key":"80227c9a990c8e25","at":"+62","box":"c","what":"A2a (roles lane): the platform's own action is logged through writePlatformAudit; with ROLE_SWITCHES.districtAdminGates off it is writeAdminAudit exactly; districtAdminGates.test.mjs (\"the platform's log: off, today's adminAuditLog line\")"},
+ {"key":"a9b86fd65f87330c","at":"+8","box":"b","what":"the creation stamp exported for ask-teacher questions alone (stampCreatedAskTeacherQuestion; the owner's yes of 2026-12-12, cut by the lead's decision of 2026-12-16): each new question is stamped from its student's class; with requestDistrictFromAccount or stampNewWrites off (as shipped) it returns at once, reading and writing nothing; tests/integration/recordDistrict (\"off writes nothing\"), creationStamp.test.mjs"},
+-{"key":"c981204cd82fa2fe","at":"+20","box":"d","what":"the presence archive loads the deletion mark"}
++{"key":"c981204cd82fa2fe","at":"+20","box":"d","what":"the presence archive loads the deletion mark"},
++{"key":"f12b1ea3fd54c76c","at":"+22","box":"c","what":"A2a (roles lane): the module's import list from functionsCommon: the gate(s) it now awaits in place of requireRootAdmin; an import only"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+index 46bea2a95..49f46ae61 100644
+--- a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+@@ -7,6 +7,7 @@
+ {"key":"6d5e03c2e6907d09","at":"+318,3","box":"b","what":"A1 (roles lane): a platform administrator's claims get no district; reached only with ROLE_SWITCHES.issueRoleClaims on; platformRoles.test.mjs (\"signInClaims: off, the very object given\")"},
+ {"key":"79232309b9c6c897","at":"+152,8","box":"b","what":"the audit of 2026-12-14: jobWalksReadiness names a district of the program's own list without an active, valid record while knownDistrictsFromRecords is on; called by the readiness script only; here: `+  if ((switches.stampNewWrites === true || switches.scopeJobWalks === true) && `"},
+ {"key":"b30d378de3fd99b9","at":"+147","box":"b","what":"the audit of 2026-12-14: jobWalksReadiness names a district of the program's own list without an active, valid record while knownDistrictsFromRecords is on; called by the readiness script only; here: `-export const jobWalksReadiness = ({ switches = DISTRICT_TENANCY, activeDistrict`"},
++{"key":"baf1f5b4c321a6af","at":"+348","box":"c","what":"A2a (roles lane): platformAuditLog is a platform collection, never stamped; nothing writes it while ROLE_SWITCHES.districtAdminGates is off; tenancyInventory.test.mjs"},
+ {"key":"d34d84fea619577c","at":"+47,2","box":"b","what":"A1 (roles lane): signInClaims imports the role labels' pure module; an import, used only with ROLE_SWITCHES.issueRoleClaims on"},
+ {"key":"d87a6cc5836aaea2","at":"+446,2","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): requestDistrict refuses a request awaiting its district, so it stamps nothing before it is settled"},
+ {"key":"f247269019a8016c","at":"+167,4","box":"b","what":"jobWalksReadiness also refuses a count that is not a whole number of zero or more (audit item 6); called by the readiness script only"},
+diff --git a/docs/plans/switch-ledger/functions/shared/platformRoles.mjs.json b/docs/plans/switch-ledger/functions/shared/platformRoles.mjs.json
+index 9b5de2db6..fc2d8c50d 100644
+--- a/docs/plans/switch-ledger/functions/shared/platformRoles.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/platformRoles.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"71c7327b24f82921","at":"+1,168 (added)","box":"b","what":"A1 (roles lane): the new server-only module platformRoles.mjs: ROLE_SWITCHES.issueRoleClaims (off), PLATFORM_ADMIN_EMAILS (empty), the pure predicates; districtAdmin only for a staff record naming its own district; imported by nothing in src/; platformRoles.test.mjs"}
++{"key":"c9f22594aacfd21d","at":"+1,225 (added)","box":"b","what":"A1 and A2a (roles lane): the server-only module platformRoles.mjs: ROLE_SWITCHES.issueRoleClaims and districtAdminGates (both off), PLATFORM_ADMIN_EMAILS (empty), the predicates (districtAdmin only for a staff record naming its own district), the three named lists, the no-district set; imported by nothing in src/; platformRoles.test.mjs, districtAdminGates.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/roles-district-admins.md b/docs/plans/switch-ledger/notes/roles-district-admins.md
+index 9dedee37a..531b0a090 100644
+--- a/docs/plans/switch-ledger/notes/roles-district-admins.md
++++ b/docs/plans/switch-ledger/notes/roles-district-admins.md
+@@ -19,3 +19,29 @@ Lane `claude/lane-roles-district-admins`. Plan: `docs/plans/2026-12-17-district-
+   - The skip in `refuseInactiveSignIn` is gated on the switch.
+   - The import test also forbids `src/` from importing `districtTenancy.mjs`.
+ - **The one test assertion changed:** `districtSignInClaims.test.mjs` ("every caller hands assignClaims the account's own record, or clears the account"). It counts 11 claim-writing calls (was 10), with one named exception: `assignClaims(uid, roles.platformAdminClaims(), null)` in `accountsFunctions.js`. Its claims are exactly `{ platformAdmin: true }`, which `signInClaims` hands back with no district. That is the behaviour the assertion protects (no call gives an account the current district without its record), and it holds. Mutation-checked: see the lane's status file.
++
++## A2a (step 2, part A): the three gates, the no-district set, the platform's own log and stamp
++
++- **The switch:** `ROLE_SWITCHES.districtAdminGates`, off as shipped (`platformRoles.mjs`).
++- **(c), no behaviour change:**
++  - the 34 gate swaps, each callable to its named list's gate;
++  - the import lists;
++  - the five platform callables' audit writes, now through `writePlatformAudit`;
++  - the five platform record stamps, now through `platformRecordStampFor`;
++  - `platformAuditLog` registered as a platform collection.
++
++  With the switch off:
++  - each gate is `requireRootAdmin` exactly. `districtAdminGates.test.mjs` ("off: ...") runs every kind of caller through all three, inside the request wrapper, and requires today's decision and message;
++  - `writePlatformAudit` is `writeAdminAudit`;
++  - `platformRecordStampFor` is `districtStampFor`.
++
++  `rolePolicy.test.mjs` holds that each callable awaits its own list's gate.
++- **(b), behind the switch:**
++  - the gates' new branches, the platform log writer and the platform stamp;
++  - the module's lists.
++
++  None is reached while the switch is off.
++- **The test assertions changed:**
++  - Nine text pins of `requireRootAdmin(request)` now name the callable's own gate: `adminAuthority`, `assignmentIntegratedAiWiring`, `disciplineCallables`, `pathCoverageArchitectureV2`, `phase8DemoAdminPractice` (through `gateFor`), `preproductionReset` (2), `studentAccountMerge` and `teamsNoticeCallables`. Each protects "this callable is the administrator's alone, gated before anything", which holds: off, the gate is `requireRootAdmin` exactly.
++  - The stamping test's import pattern, and the stamp-stripping helper (`functionsBackendSource.mjs`), recognise the platform stamp as stamp wiring. It is the same capability, asking for no district.
++  - The harness takes the three gates and `currentDistrictRequest`.
+diff --git a/firestore.rules b/firestore.rules
+index b93df54a3..717aa32e8 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -2149,6 +2149,12 @@ service cloud.firestore {
+       allow create, update, delete: if false;
+     }
+ 
++    // The platform's own log (the district-admin plan, step 2): what platform administrators did to the platform's
++    // own records (the question bank, health). Server only, like a district's adminAuditLog.
++    match /platformAuditLog/{entryId} {
++      allow read, write: if false;
++    }
++
+     match /platformMigrations/{migrationId} {
+       allow read: if platformAdminHere();
+       allow create, update, delete: if false;
+diff --git a/firestore.rules.district-draft b/firestore.rules.district-draft
+index 1179574a1..da15e76b5 100644
+--- a/firestore.rules.district-draft
++++ b/firestore.rules.district-draft
+@@ -2303,6 +2303,12 @@ service cloud.firestore {
+       allow create, update, delete: if false;
+     }
+ 
++    // The platform's own log (the district-admin plan, step 2): what platform administrators did to the platform's
++    // own records (the question bank, health). Server only, like a district's adminAuditLog.
++    match /platformAuditLog/{entryId} {
++      allow read, write: if false;
++    }
++
+     match /platformMigrations/{migrationId} {
+       allow read: if platformAdminHere();
+       allow create, update, delete: if false;
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index d85d1a41a..d41f4a039 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -60,7 +60,8 @@ const {
+   loadClasses,
+   lookupJoinCode,
+   platformRoles,
+-  requireRootAdmin,
++  requireEnteredPlatformAdmin,
++  requireDistrictAdmin,
+   requireTeacher,
+   resolveJoinCodeMembership,
+   serializableDate,
+@@ -857,7 +858,7 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
+ 
+ /** Root-admin action: create a roster/sign-in account shell for a new student. */
+ exports.createStudentAccount = onCall(withCallerDistrict("createStudentAccount", async (request) => {
+-  const actor = await requireRootAdmin(request);
++  const actor = await requireDistrictAdmin(request);
+   const db = getFirestore();
+   let studentId;
+   let studentKey;
+@@ -1050,7 +1051,7 @@ exports.createStudentAccount = onCall(withCallerDistrict("createStudentAccount",
+ 
+ /** Root-admin action: assign/reassign a student to a teacher and class period. */
+ exports.assignStudentToTeacher = onCall(withCallerDistrict("assignStudentToTeacher", async (request) => {
+-  const actor = await requireRootAdmin(request);
++  const actor = await requireDistrictAdmin(request);
+   const db = getFirestore();
+   let studentId;
+   try {
+@@ -1119,7 +1120,7 @@ exports.listClasses = onCall(withCallerDistrict("listClasses", async (request) =
+ 
+ /** Root-admin action: create a class, or edit one. */
+ exports.saveClass = onCall(withCallerDistrict("saveClass", async (request) => {
+-  const actor = await requireRootAdmin(request);
++  const actor = await requireDistrictAdmin(request);
+   const db = getFirestore();
+   const model = await classModel();
+   const classId = String(request.data?.classId || "").trim().slice(0, 120);
+@@ -1203,7 +1204,7 @@ exports.saveClass = onCall(withCallerDistrict("saveClass", async (request) => {
+  * Archiving keeps the record and every relationship it explains.
+  */
+ exports.setClassStatus = onCall(withCallerDistrict("setClassStatus", async (request) => {
+-  const actor = await requireRootAdmin(request);
++  const actor = await requireDistrictAdmin(request);
+   const db = getFirestore();
+   const model = await classModel();
+   const classId = String(request.data?.classId || "").trim();
+@@ -1243,7 +1244,7 @@ exports.setClassStatus = onCall(withCallerDistrict("setClassStatus", async (requ
+  * Safe to run twice: a period that already has a class is left alone.
+  */
+ exports.migrateClassesFromPeriods = onCall(withCallerDistrict("migrateClassesFromPeriods", async (request) => {
+-  const actor = await requireRootAdmin(request);
++  const actor = await requireEnteredPlatformAdmin(request);
+   const db = getFirestore();
+   const model = await classModel();
+ 
+@@ -1323,7 +1324,7 @@ exports.migrateClassesFromPeriods = onCall(withCallerDistrict("migrateClassesFro
+  * fields is skipped, so a second run changes nothing.
+  */
+ exports.backfillRecordAuthorization = onCall(withCallerDistrict("backfillRecordAuthorization", async (request) => {
+-  const actor = await requireRootAdmin(request);
++  const actor = await requireEnteredPlatformAdmin(request);
+   const db = getFirestore();
+   const auth = await authorizationContext();
+   const dryRun = request.data?.dryRun === true;
+@@ -1419,7 +1420,7 @@ exports.backfillRecordAuthorization = onCall(withCallerDistrict("backfillRecordA
+  * run plans nothing.
+  */
+ exports.migrateAssignmentPrivacy = onCall({ timeoutSeconds: 540 }, withCallerDistrict("migrateAssignmentPrivacy", async (request) => {
+-  const actor = await requireRootAdmin(request);
++  const actor = await requireEnteredPlatformAdmin(request);
+   const db = getFirestore();
+   const privacy = await import("./shared/assignmentPrivacy.mjs");
+   const dryRun = request.data?.dryRun !== false;
+@@ -1534,7 +1535,7 @@ exports.migrateAssignmentPrivacy = onCall({ timeoutSeconds: 540 }, withCallerDis
+  * A call with neither boolean only reads.
+  */
+ exports.setAssignmentReadScope = onCall(withCallerDistrict("setAssignmentReadScope", async (request) => {
+-  const actor = await requireRootAdmin(request);
++  const actor = await requireEnteredPlatformAdmin(request);
+   const db = getFirestore();
+   const privacy = await import("./shared/assignmentPrivacy.mjs");
+   const ref = db.collection(privacy.PLATFORM_FLAGS_COLLECTION).doc(privacy.ASSIGNMENT_READ_SCOPE_FLAG);
+@@ -1658,7 +1659,7 @@ exports.setStudentAssignmentControls = onCall(withCallerDistrict("setStudentAssi
+  * `nextCursor` as `startAfter` until `done`. Idempotent and safe to interrupt.
+  */
+ exports.migrateStudentAssignmentOverrides = onCall({ timeoutSeconds: 540 }, withCallerDistrict("migrateStudentAssignmentOverrides", async (request) => {
+-  const actor = await requireRootAdmin(request);
++  const actor = await requireEnteredPlatformAdmin(request);
+   const store = await studentOverrideStore();
+   const gate = await overrideRetirementGate();
+   const dryRun = request.data?.dryRun !== false;
+@@ -1779,7 +1780,7 @@ const reportedBuild = (value) => (value && typeof value === "object" ? {
+  * admin audit log — never onto the flag, which every signed-in client can read.
+  */
+ exports.setAssignmentOverrideStorage = onCall(withCallerDistrict("setAssignmentOverrideStorage", async (request) => {
+-  const actor = await requireRootAdmin(request);
++  const actor = await requireEnteredPlatformAdmin(request);
+   const db = getFirestore();
+   const overrides = await studentOverrides();
+   const gate = await overrideRetirementGate();
+@@ -1971,7 +1972,7 @@ exports.absorbSharedStudentControls = onDocumentWritten(
+  * schedule fact, not a disciplinary one.
+  */
+ exports.setStudentClass = onCall(withCallerDistrict("setStudentClass", async (request) => {
+-  const actor = await requireRootAdmin(request);
++  const actor = await requireDistrictAdmin(request);
+   const db = getFirestore();
+   const model = await classModel();
+   let studentId;
+@@ -2037,7 +2038,7 @@ exports.setStudentClass = onCall(withCallerDistrict("setStudentClass", async (re
+  * are, and the same call reverses it.
+  */
+ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountStatus", async (request) => {
+-  const actor = await requireRootAdmin(request);
++  const actor = await requireDistrictAdmin(request);
+   const db = getFirestore();
+   const model = await classModel();
+   let studentId;
+@@ -2082,7 +2083,7 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
+ 
+ /** Root-admin action: grant or revoke an ordinary teacher's access. */
+ exports.setTeacherAccess = onCall(withCallerDistrict("setTeacherAccess", async (request) => {
+-  const actor = await requireRootAdmin(request);
++  const actor = await requireDistrictAdmin(request);
+   const db = getFirestore();
+ 
+   let email;
+@@ -2133,7 +2134,7 @@ exports.setTeacherAccess = onCall(withCallerDistrict("setTeacherAccess", async (
+ 
+ /** Root-admin action: grant/revoke the narrow shared-library repair capability. */
+ exports.setAssignmentRepairerAccess = onCall(withCallerDistrict("setAssignmentRepairerAccess", async (request) => {
+-  const actor = await requireRootAdmin(request);
++  const actor = await requireDistrictAdmin(request);
+   const db = getFirestore();
+   let email;
+   try { email = authLib.normalizeEmail(request.data?.email); } catch (error) { throw translateAuthError(error); }
+@@ -2312,7 +2313,7 @@ async function clearPreproductionCollection(db, collectionName, deleted) {
+ 
+ /** Root-admin view of recent privileged account-management actions. */
+ exports.listAdminAuditLog = onCall(withCallerDistrict("listAdminAuditLog", async (request) => {
+-  await requireRootAdmin(request);
++  await requireDistrictAdmin(request);
+   const limit = Math.max(1, Math.min(100, Number(request.data?.limit) || 40));
+   const snapshot = await getFirestore()
+     .collection(authLib.ADMIN_AUDIT_COLLECTION)
+@@ -2344,7 +2345,7 @@ exports.listAdminAuditLog = onCall(withCallerDistrict("listAdminAuditLog", async
+  * can call it.
+  */
+ exports.resetPreproductionTestData = onCall(withCallerDistrict("resetPreproductionTestData", async (request) => {
+-  const actor = await requireRootAdmin(request);
++  const actor = await requireEnteredPlatformAdmin(request);
+   const db = getFirestore();
+   const dryRun = request.data?.dryRun === true;
+ 
+@@ -2439,7 +2440,7 @@ exports.resetPreproductionTestData = onCall(withCallerDistrict("resetPreproducti
+  * point requires an explicit backend change outside the application.
+  */
+ exports.lockPreproductionResetForProduction = onCall(withCallerDistrict("lockPreproductionResetForProduction", async (request) => {
+-  const actor = await requireRootAdmin(request);
++  const actor = await requireEnteredPlatformAdmin(request);
+   const db = getFirestore();
+ 
+   if (!adminPolicy.isPreproductionLockConfirmed(request.data?.confirmation)) {
+@@ -3037,7 +3038,7 @@ async function runPermanentDeletions({ db, auth = getAuth(), actor, students, de
+ // carried by the callable itself, under a shared symbol, so nothing new is loaded at
+ // the top of this file (every function would otherwise be deployed with it).
+ exports.permanentlyDeleteStudent = Object.assign(onCall(withCallerDistrict("permanentlyDeleteStudent", async (request) => {
+-  const actor = await requireRootAdmin(request);
++  const actor = await requireDistrictAdmin(request);
+   const db = getFirestore();
+ 
+   let studentId;
+@@ -3722,7 +3723,7 @@ async function finishAccountMerge(db, { retireId, mergeRef }) {
+ }
+ 
+ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistrict("combineStudentAccounts", async (request) => {
+-  const actor = await requireRootAdmin(request);
++  const actor = await requireDistrictAdmin(request);
+   const db = getFirestore();
+   const districtIds = await studentDistrictIds();
+   const merge = await studentAccountMerge();
+diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
+index c89ec3f2d..c59103f50 100644
+--- a/functions/authoringFunctions.js
++++ b/functions/authoringFunctions.js
+@@ -71,7 +71,7 @@ const {
+   callerEmail,
+   loadClasses,
+   requireDistrictFeature,
+-  requireRootAdmin,
++  requireEnteredPlatformAdmin,
+   requireTeacher,
+   toDate,
+ } = require("./functionsCommon");
+@@ -1758,7 +1758,7 @@ exports.assignmentAiSelfTest = onCall({
+   secrets: ASSIGNMENT_AI_SECRETS,
+   timeoutSeconds: 90,
+ }, withCallerDistrict("assignmentAiSelfTest", async (request) => {
+-  await requireRootAdmin(request);
++  await requireEnteredPlatformAdmin(request);
+   const requestedModel = assignmentAiModel();
+ 
+   let apiKey = "";
+diff --git a/functions/disciplineFunctions.js b/functions/disciplineFunctions.js
+index a54ca3ef5..5e0d1acf5 100644
+--- a/functions/disciplineFunctions.js
++++ b/functions/disciplineFunctions.js
+@@ -40,7 +40,7 @@ const familyOutbox = require("./lib/familyMessageOutbox");
+ const {
+   CLASS_COLLECTION,
+   callerEmail,
+-  requireRootAdmin,
++  requireEnteredPlatformAdmin,
+   requireTeacher,
+   requireDistrictFeature,
+   districtFeatureEnabled,
+@@ -586,7 +586,7 @@ exports.familyMessageOutbox = onCall(withCallerDistrict("familyMessageOutbox", a
+ exports.setFamilyMessagingMode = onCall(withCallerDistrict("setFamilyMessagingMode", async (request) => {
+   await requireTeacher(request);
+   await requireDistrictFeature("familyMessaging", request.auth);
+-  await requireRootAdmin(request);
++  await requireEnteredPlatformAdmin(request);
+   const db = getFirestore();
+   const settings = await familyMessageCall(() => familyOutbox.saveMessagingSettings({
+     db,
+diff --git a/functions/functionsCommon.js b/functions/functionsCommon.js
+index 7f3b410e0..e85fd7687 100644
+--- a/functions/functionsCommon.js
++++ b/functions/functionsCommon.js
+@@ -8,7 +8,7 @@
+ 
+ const crypto = require("crypto");
+ const { getSharedSetting } = require("./lib/sharedSettings");
+-const { districtStampFor } = require("./lib/districtStamp");
++const { districtStampFor, platformStampFor } = require("./lib/districtStamp");
+ const { signInClaimsFor } = require("./lib/districtClaims");
+ const fs = require("fs");
+ const path = require("path");
+@@ -573,6 +573,58 @@ async function requireRootAdmin(request) {
+   return { uid: request.auth.uid, email };
+ }
+ 
++/*
++ * THE THREE ADMINISTRATOR GATES (the district-admin build plan, step 2), each for its named list
++ * (shared/platformRoles.mjs PLATFORM_OPERATIONS, DISTRICT_ADMIN_OPERATIONS, ENTERED_PLATFORM_OPERATIONS).
++ * With ROLE_SWITCHES.districtAdminGates off, as shipped, each is requireRootAdmin, exactly: the same decision and the
++ * same messages. On:
++ *   requirePlatformAdmin          also a platform administrator (no role, no district, a listed verified address);
++ *   requireDistrictAdmin          also a district administrator of the request's own district (the sign-in's own
++ *                                 label, a district this server knows: never a guessed one);
++ *   requireEnteredPlatformAdmin   today's administrator only, until staff entries exist (step 3).
++ * Today's administrator passes every gate until step 5 withdraws its labels.
++ */
++async function requirePlatformAdmin(request) {
++  const roles = await platformRoles();
++  if (roles.roleSwitches().districtAdminGates && roles.isPlatformAdmin(request.auth)) {
++    return { uid: request.auth.uid, email: callerEmail(request) };
++  }
++  return requireRootAdmin(request);
++}
++
++async function requireDistrictAdmin(request) {
++  const roles = await platformRoles();
++  if (roles.roleSwitches().districtAdminGates) {
++    // The request's own district, as every writer asks it (districtTenancy.mjs requestDistrict): a label the server
++    // does not know is refused there, and so is nobody's district here.
++    let district = null;
++    try { district = (await districtTenancyModule()).requestDistrict(request.auth); } catch { district = null; }
++    if (roles.isDistrictAdmin(request.auth, district)) return { uid: request.auth.uid, email: callerEmail(request) };
++  }
++  return requireRootAdmin(request);
++}
++
++async function requireEnteredPlatformAdmin(request) {
++  return requireRootAdmin(request);
++}
++
++// THE PLATFORM'S OWN LOG (step 2). The platform's own actions (the question bank, health) are no district's, so with
++// ROLE_SWITCHES.districtAdminGates on they are written here, unstamped (a platform collection; server only). Off, as
++// shipped: today's adminAuditLog line, exactly (writeAdminAudit).
++const PLATFORM_AUDIT_COLLECTION = "platformAuditLog";
++async function writePlatformAudit(db, actor, action, target, details = {}) {
++  if (!(await platformRoles()).roleSwitches().districtAdminGates) return writeAdminAudit(db, actor, action, target, details);
++  const stamp = await platformStampFor();
++  await db.collection(PLATFORM_AUDIT_COLLECTION).add(stamp(PLATFORM_AUDIT_COLLECTION, {
++    actorUid: actor.uid,
++    actorEmail: actor.email,
++    action,
++    target,
++    details,
++    createdAt: FieldValue.serverTimestamp(),
++  }));
++}
++
+ function requireStudent(request) {
+   if (!request.auth) {
+     throw new HttpsError("unauthenticated", "Sign in before starting My Math Path.");
+@@ -607,6 +659,12 @@ async function mintSignInToken(uid, claims, record = null) {
+ // definition of what a class is. Loaded lazily, like the path tool contracts.
+ // Who the platform's and a district's administrators are (shared/platformRoles.mjs, server only), behind
+ // ROLE_SWITCHES.issueRoleClaims, off as shipped. Loaded lazily, like the class model.
++let districtTenancyLoaded = null;
++async function districtTenancyModule() {
++  if (!districtTenancyLoaded) districtTenancyLoaded = await import("./shared/districtTenancy.mjs");
++  return districtTenancyLoaded;
++}
++
+ let platformRolesModule = null;
+ async function platformRoles() {
+   if (!platformRolesModule) platformRolesModule = await import("./shared/platformRoles.mjs");
+@@ -1468,7 +1526,10 @@ module.exports = {
+   requireClassTeacher,
+   districtFeatureEnabled,
+   requireDistrictFeature,
+-  requireRootAdmin,
++  requirePlatformAdmin,
++  requireDistrictAdmin,
++  requireEnteredPlatformAdmin,
++  writePlatformAudit,
+   requireStudent,
+   requireTeacher,
+   resolveBlueprintFamilies,
+diff --git a/functions/lib/districtStamp.js b/functions/lib/districtStamp.js
+index 101e66e5f..f7433f9e3 100644
+--- a/functions/lib/districtStamp.js
++++ b/functions/lib/districtStamp.js
+@@ -76,4 +76,30 @@ async function districtStampFor(auth = null, { guessCounter = false, storedDecid
+   };
+ }
+ 
+-module.exports = { districtStampFor };
++
++/**
++ * THE PLATFORM'S OWN RECORDS, WRITTEN BY A SIGN-IN IN NO DISTRICT (the district-admin build plan, step 2). A
++ * platform record is never stamped, so it needs no district; districtStampFor asks for the request's district at
++ * once, and a platform administrator's request has none (refused once claimRequired is on). This stamp asks for no
++ * district: it returns a platform record as given and refuses a district's place, which only the district stamp may
++ * write. Used only with ROLE_SWITCHES.districtAdminGates on (functionsCommon.js platformRecordStampFor).
++ */
++async function platformStampFor() {
++  if (!tenancy) tenancy = await import("../shared/districtTenancy.mjs");
++  return (place, record) => {
++    if (tenancy.placeIsStamped(place)) throw new HttpsError("internal", "A district's record is not written with the platform's stamp.");
++    return record;
++  };
++}
++
++/** The stamp for a platform callable's own records: off, the district stamp as before; on, the platform's. */
++let platformRolesModule = null;
++async function platformRecordStampFor(auth = null) {
++  if (!platformRolesModule) platformRolesModule = await import("../shared/platformRoles.mjs");
++  if (platformRolesModule.roleSwitches().districtAdminGates) return platformStampFor();
++  return districtStampFor(auth);
++}
++
++module.exports = {
++  platformRecordStampFor,
++  platformStampFor, districtStampFor };
+diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
+index 4af9cf3fb..49e605a21 100644
+--- a/functions/mathPathFunctions.js
++++ b/functions/mathPathFunctions.js
+@@ -7,6 +7,8 @@
+ const fs = require("fs");
+ const { getSharedSetting } = require("./lib/sharedSettings");
+ const { districtStampFor } = require("./lib/districtStamp");
++// The platform record stamp (the district-admin plan, step 2): asks for no district when districtAdminGates is on.
++const { platformRecordStampFor } = require("./lib/districtStamp");
+ const path = require("path");
+ const { getFirestore, FieldValue } = require("firebase-admin/firestore");
+ const { onCall, HttpsError } = require("firebase-functions/v2/https");
+@@ -49,7 +51,8 @@ const {
+   loadBuiltInStarterPathSeed,
+   pathDiagnosticId,
+   requireClassTeacher,
+-  requireRootAdmin,
++  requireEnteredPlatformAdmin,
++  requirePlatformAdmin,
+   requireDistrictFeature,
+   districtFeatureEnabled,
+   requireStudent,
+@@ -61,6 +64,7 @@ const {
+   privateOverrideFrom,
+   authoritativeStudentClassId,
+   writeAdminAudit,
++  writePlatformAudit,
+ } = require("./functionsCommon");
+ 
+ /** The class a student is in right now, or null. */
+@@ -193,7 +197,7 @@ async function pathSelection() {
+  * coverage documents only; no question or answer payload is returned.
+  */
+ exports.getPathRuntimeStatus = onCall(withCallerDistrict("getPathRuntimeStatus", async (request) => {
+-  await requireRootAdmin(request);
++  await requirePlatformAdmin(request);
+   const db = getFirestore();
+ 
+   const [bankCountSnapshot, ...coverageSnapshots] = await Promise.all([
+@@ -375,7 +379,7 @@ async function processPathSeedImport({ db, actor, items, dryRun = false }) {
+  * when a custom package is larger than one callable chunk.
+  */
+ exports.seedPathQuestionBank = onCall(withCallerDistrict("seedPathQuestionBank", async (request) => {
+-  const actor = await requireRootAdmin(request);
++  const actor = await requirePlatformAdmin(request);
+   const db = getFirestore();
+   const dryRun = request.data?.dryRun === true;
+   const items = Array.isArray(request.data?.items) ? request.data.items : [];
+@@ -517,7 +521,7 @@ async function rebuildStoredPathCoverage(db, { courses = PATH_COURSE_IDS } = {})
+   }
+ 
+   const indexes = {};
+-  const stamp = await districtStampFor();
++  const stamp = await platformRecordStampFor();
+   for (const courseId of validCourses) {
+     // THE COURSE MAP IS SERVER-AUTHORITATIVE. Teacher assignments and browser
+     // wheel configuration do not choose which standards count as coverage.
+@@ -575,7 +579,7 @@ async function livePathSkillIsLaunchable(db, targetAlignmentKey) {
+  * counts/status back rather than the seed contents.
+  */
+ exports.initializeStarterPathQuestionBank = onCall({ timeoutSeconds: 540, memory: "1GiB" }, withCallerDistrict("initializeStarterPathQuestionBank", async (request) => {
+-  const actor = await requireRootAdmin(request);
++  const actor = await requirePlatformAdmin(request);
+   const db = getFirestore();
+ 
+   // This callable installs the complete built-in starter package, including
+@@ -640,7 +644,7 @@ exports.initializeStarterPathQuestionBank = onCall({ timeoutSeconds: 540, memory
+     pendingReleases,
+     Date.now(),
+   );
+-  const stamp = await districtStampFor(request.auth);
++  const stamp = await platformRecordStampFor(request.auth);
+   await manifestRef.set(stamp(manifestRef, {
+     ...updatingManifest,
+     updateOperation: "starter-initialization",
+@@ -680,7 +684,7 @@ exports.initializeStarterPathQuestionBank = onCall({ timeoutSeconds: 540, memory
+  * Digital SAT, ACT, TSIA2, or ASVAB releases.
+  */
+ exports.refreshBuiltInCoursePathBank = onCall({ timeoutSeconds: 540, memory: "1GiB" }, withCallerDistrict("refreshBuiltInCoursePathBank", async (request) => {
+-  const actor = await requireRootAdmin(request);
++  const actor = await requirePlatformAdmin(request);
+   const db = getFirestore();
+   let items;
+   try {
+@@ -705,7 +709,7 @@ exports.refreshBuiltInCoursePathBank = onCall({ timeoutSeconds: 540, memory: "1G
+   }
+   const removedSuperseded = await removeSupersededBuiltInCourseSeedRecords(db, taggedItems);
+   const coverage = await rebuildStoredPathCoverage(db);
+-  await writeAdminAudit(db, actor, "course_path_bank_refreshed", "pathQuestionBank", {
++  await writePlatformAudit(db, actor, "course_path_bank_refreshed", "pathQuestionBank", {
+     accepted: seed.accepted,
+     removedSuperseded,
+     release: PATH_RUNTIME_RELEASE,
+@@ -720,7 +724,7 @@ exports.refreshBuiltInCoursePathBank = onCall({ timeoutSeconds: 540, memory: "1G
+  * tracked in the same release manifest so stale sessions cannot mix releases.
+  */
+ exports.refreshReleasedAsvabPathBank = onCall({ timeoutSeconds: 540, memory: "1GiB" }, withCallerDistrict("refreshReleasedAsvabPathBank", async (request) => {
+-  const actor = await requireRootAdmin(request);
++  const actor = await requirePlatformAdmin(request);
+   const db = getFirestore();
+   let items;
+   try {
+@@ -766,7 +770,7 @@ exports.refreshReleasedAsvabPathBank = onCall({ timeoutSeconds: 540, memory: "1G
+     pendingReleases,
+     Date.now(),
+   );
+-  const stamp = await districtStampFor(request.auth);
++  const stamp = await platformRecordStampFor(request.auth);
+   await manifestRef.set(stamp(manifestRef, {
+     ...updatingManifest,
+     updateOperation: "asvab-refresh",
+@@ -792,7 +796,7 @@ exports.refreshReleasedAsvabPathBank = onCall({ timeoutSeconds: 540, memory: "1G
+     updateOperation: "asvab-refresh",
+     updatedBy: actor.uid,
+   }));
+-  await writeAdminAudit(db, actor, "asvab_path_bank_refreshed", CONTENT_RELEASE_MANIFEST_COLLECTION, {
++  await writePlatformAudit(db, actor, "asvab_path_bank_refreshed", CONTENT_RELEASE_MANIFEST_COLLECTION, {
+     release: ASVAB_CONTENT_RELEASE,
+     accepted: seed.accepted,
+     removedSuperseded,
+@@ -816,7 +820,7 @@ exports.refreshReleasedAsvabPathBank = onCall({ timeoutSeconds: 540, memory: "1G
+  * between therefore leaves assessment issuance held rather than mixed.
+  */
+ exports.refreshReleasedCcmrPathBanks = onCall({ timeoutSeconds: 540, memory: "1GiB" }, withCallerDistrict("refreshReleasedCcmrPathBanks", async (request) => {
+-  const actor = await requireRootAdmin(request);
++  const actor = await requirePlatformAdmin(request);
+   const db = getFirestore();
+   let items;
+   try {
+@@ -878,7 +882,7 @@ exports.refreshReleasedCcmrPathBanks = onCall({ timeoutSeconds: 540, memory: "1G
+     pendingReleases,
+     Date.now(),
+   );
+-  const stamp = await districtStampFor(request.auth);
++  const stamp = await platformRecordStampFor(request.auth);
+   await manifestRef.set(stamp(manifestRef, {
+     ...updatingManifest,
+     updateOperation: "coordinated-refresh",
+@@ -915,7 +919,7 @@ exports.refreshReleasedCcmrPathBanks = onCall({ timeoutSeconds: 540, memory: "1G
+     updateOperation: "coordinated-refresh",
+     updatedBy: actor.uid,
+   }));
+-  await writeAdminAudit(db, actor, "ccmr_path_banks_refreshed", CONTENT_RELEASE_MANIFEST_COLLECTION, {
++  await writePlatformAudit(db, actor, "ccmr_path_banks_refreshed", CONTENT_RELEASE_MANIFEST_COLLECTION, {
+     frameworks: expectedFrameworks,
+     releases: pendingReleases,
+     accepted: seed.accepted,
+@@ -948,7 +952,7 @@ exports.refreshReleasedCcmrPathBanks = onCall({ timeoutSeconds: 540, memory: "1G
+  * entry: who, which question, and any skill it was confirmed to leave short.
+  */
+ exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuestionFromPathBank", async (request) => {
+-  const actor = await requireRootAdmin(request);
++  const actor = await requirePlatformAdmin(request);
+   const db = getFirestore();
+   const bankId = String(request.data?.bankId || "").trim();
+   if (!bankId) throw new HttpsError("invalid-argument", "bankId is required.");
+@@ -996,11 +1000,11 @@ exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuesti
+     );
+   }
+ 
+-  const stamp = await districtStampFor(request.auth);
++  const stamp = await platformRecordStampFor(request.auth);
+   // Deactivated rather than deleted: an evidence event already recorded against
+   // it should still be able to name the question a student answered.
+   await db.collection("pathQuestionBank").doc(bankId).set(stamp("pathQuestionBank", { active: false, withdrawnAt: Date.now() }, { stored: existingQuestion }), { merge: true });
+-  await writeAdminAudit(db, actor, "path_bank_question_withdrawn", "pathQuestionBank", {
++  await writePlatformAudit(db, actor, "path_bank_question_withdrawn", "pathQuestionBank", {
+     bankId,
+     leftShort,
+     confirmedShortSkills: leftShort.length > 0 && confirmed,
+@@ -1016,7 +1020,7 @@ exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuesti
+  * The server owns the course-standard list through the canonical Texas registry.
+  */
+ exports.rebuildPathCoverage = onCall({ timeoutSeconds: 540, memory: "1GiB", invoker: "public" }, withCallerDistrict("rebuildPathCoverage", async (request) => {
+-  await requireRootAdmin(request);
++  await requirePlatformAdmin(request);
+   const db = getFirestore();
+   const requestedCourses = Array.isArray(request.data?.courses) ? request.data.courses : [];
+   const courses = requestedCourses.length ? requestedCourses : PATH_COURSE_IDS;
+@@ -1029,7 +1033,7 @@ exports.rebuildPathCoverage = onCall({ timeoutSeconds: 540, memory: "1GiB", invo
+  * generator parameters, or private grading definitions.
+  */
+ exports.diagnosePathSkill = onCall({ timeoutSeconds: 120, memory: "512MiB" }, withCallerDistrict("diagnosePathSkill", async (request) => {
+-  await requireRootAdmin(request);
++  await requireEnteredPlatformAdmin(request);
+   const db = getFirestore();
+   const targetAlignmentKey = mathPath.canonicalAlignmentKey(request.data?.targetAlignmentKey);
+   if (!targetAlignmentKey) throw new HttpsError("invalid-argument", "targetAlignmentKey is required.");
+diff --git a/functions/parentNoticeFunctions.js b/functions/parentNoticeFunctions.js
+index 3a3b50301..d26f79ec8 100644
+--- a/functions/parentNoticeFunctions.js
++++ b/functions/parentNoticeFunctions.js
+@@ -30,7 +30,7 @@ const { withCallerDistrict } = require("./lib/districtRequest");
+ const {
+   CLASS_COLLECTION,
+   callerEmail,
+-  requireRootAdmin,
++  requireEnteredPlatformAdmin,
+   requireTeacher,
+   requireDistrictFeature,
+ } = require("./functionsCommon");
+@@ -236,7 +236,7 @@ exports.teamsNoticeOutbox = onCall(withCallerDistrict("teamsNoticeOutbox", async
+ exports.setTeamsNoticeSwitch = onCall(withCallerDistrict("setTeamsNoticeSwitch", async (request) => {
+   await requireTeacher(request);
+   await requireDistrictFeature("failureNotices", request.auth);
+-  await requireRootAdmin(request);
++  await requireEnteredPlatformAdmin(request);
+   const result = await noticeCall(() => noticeOutbox.setTeamsNoticeSwitch({
+     db: getFirestore(),
+     mode: noticeText(request.data?.mode, 10),
+diff --git a/functions/platformFunctions.js b/functions/platformFunctions.js
+index 580fc34ce..b548cc226 100644
+--- a/functions/platformFunctions.js
++++ b/functions/platformFunctions.js
+@@ -18,10 +18,10 @@ const studentSessionSummary = require("./lib/studentSessionSummary");
+ const { deployProvenance } = require("./lib/deployProvenance");
+ const {
+   STUDENT_SESSION_SUMMARY_COLLECTION,
+-  requireRootAdmin,
++  requirePlatformAdmin,
+   studentIdentity,
+   studentDeletionMark,
+-  writeAdminAudit,
++  writePlatformAudit,
+ } = require("./functionsCommon");
+ 
+ // WHICH COMMIT IS LIVE (F-REL-3). Read-only and deliberately unauthenticated:
+@@ -57,11 +57,11 @@ exports.reportClientCrashes = onCall({ maxInstances: 5 }, withCallerDistrict("re
+ // Root administrator: read or change the reporting mode, or turn it off and
+ // delete everything collected.
+ exports.managePlatformHealthReporting = onCall({ maxInstances: 2 }, withCallerDistrict("managePlatformHealthReporting", async (request) => {
+-  const actor = await requireRootAdmin(request);
++  const actor = await requirePlatformAdmin(request);
+   return platformHealth().manage({
+     data: request.data,
+     actor,
+-    audit: (who, action, target, details) => writeAdminAudit(getFirestore(), who, action, target, details),
++    audit: (who, action, target, details) => writePlatformAudit(getFirestore(), who, action, target, details),
+   });
+ }));
+ 
+diff --git a/functions/shared/districtTenancy.mjs b/functions/shared/districtTenancy.mjs
+index a53f02468..421c47d93 100644
+--- a/functions/shared/districtTenancy.mjs
++++ b/functions/shared/districtTenancy.mjs
+@@ -345,6 +345,7 @@ export const COLLECTIONS_NOT_STAMPED = Object.freeze({
+   platformFlags: 'platform',
+   platformHealthDaily: 'platform',
+   platformHealthReporters: 'platform',
++  platformAuditLog: 'platform',
+   platformMigrations: 'platform',
+   // Documents with a fixed name, one for the whole deployment today. A field
+   // cannot make one document mean two districts: each moves to a path of the
+diff --git a/functions/shared/platformRoles.mjs b/functions/shared/platformRoles.mjs
+index 4bc03a6aa..8ea6f32bb 100644
+--- a/functions/shared/platformRoles.mjs
++++ b/functions/shared/platformRoles.mjs
+@@ -34,6 +34,10 @@ export const STAFF_ROLES = Object.freeze(['districtAdmin']);
+  */
+ export const ROLE_SWITCHES = Object.freeze({
+   issueRoleClaims: false,
++  // Step 2 (A2): the server's administrator gates accept a platform administrator on the platform's own callables
++  // and a district administrator, of the request's own district, on a district's; the platform's own actions are
++  // logged in platformAuditLog, not a district's log. Off: every gate decides exactly as requireRootAdmin does.
++  districtAdminGates: false,
+ });
+ 
+ let switchesForTest = null;
+@@ -166,3 +170,56 @@ export const signInRoleClaims = (claims, record = null, { districtLabelIssued =
+   }
+   return next;
+ };
++
++/*
++ * THE ADMINISTRATOR-ONLY CALLABLES, BY WHOSE THEY ARE (the build plan, section 1). Together they are exactly
++ * rolePolicy.mjs ADMIN_ONLY_OPERATIONS and PILOT_REPORT_ADMIN_OPERATIONS (tests/platform/rolePolicy.test.mjs), and each
++ * callable awaits the gate of its own list.
++ */
++
++/** The platform's own: the question bank, coverage, health, the Path release control plane (functions-path-admin). */
++export const PLATFORM_OPERATIONS = Object.freeze([
++  'seedPathQuestionBank', 'initializeStarterPathQuestionBank', 'refreshBuiltInCoursePathBank', 'refreshReleasedAsvabPathBank',
++  'refreshReleasedCcmrPathBanks', 'rebuildPathCoverage', 'getPathRuntimeStatus', 'withdrawQuestionFromPathBank',
++  'managePlatformHealthReporting',
++  'getCoursePathReleaseStatusV2', 'publishCoursePathReleaseV2', 'resumeCoursePathReleaseV2', 'getCoursePathReleaseJobV2',
++]);
++
++/** A district administrator's own, in their own district (Q6). listAdminAuditLog reads that district's log only. */
++export const DISTRICT_ADMIN_OPERATIONS = Object.freeze([
++  'createStudentAccount', 'setStudentClass', 'setStudentAccountStatus', 'combineStudentAccounts', 'permanentlyDeleteStudent',
++  'assignStudentToTeacher', 'setTeacherAccess', 'setAssignmentRepairerAccess', 'saveClass', 'setClassStatus', 'listAdminAuditLog',
++]);
++
++/**
++ * A district's data, done only by platform staff inside an entry (step 3): the two switch callables (R3), the
++ * migrations and storage switches, the support tools, the pre-production reset and the pilot report (the owner,
++ * 2026-12-13). Until entries exist, today's administrator only.
++ */
++export const ENTERED_PLATFORM_OPERATIONS = Object.freeze([
++  'setFamilyMessagingMode', 'setTeamsNoticeSwitch',
++  'migrateClassesFromPeriods', 'backfillRecordAuthorization', 'migrateAssignmentPrivacy', 'migrateStudentAssignmentOverrides',
++  'setAssignmentOverrideStorage', 'setAssignmentReadScope',
++  'diagnosePathSkill', 'assignmentAiSelfTest',
++  'resetPreproductionTestData', 'lockPreproductionResetForProduction',
++  'createPilot', 'storePilotWeeks',
++]);
++
++/**
++ * THE CALLABLES THAT SERVE A SIGN-IN IN NO DISTRICT (a platform administrator's): the platform's own in this
++ * codebase, and the build information. They read and write only the platform's collections, so nothing they do
++ * asks for a district (held by tests/platform/districtAdminGates.test.mjs). The four of functions-path-admin are
++ * not wrapped by the request wrapper at all.
++ */
++export const NO_DISTRICT_CALLABLES = Object.freeze([
++  ...PLATFORM_OPERATIONS.filter((name) => !name.endsWith('V2')),
++  'platformBuildInfo',
++]);
++
++/** Which gate a callable's list asks for, or null for a callable on none of the three. */
++export const gateFor = (operation) => {
++  if (PLATFORM_OPERATIONS.includes(operation)) return 'requirePlatformAdmin';
++  if (DISTRICT_ADMIN_OPERATIONS.includes(operation)) return 'requireDistrictAdmin';
++  if (ENTERED_PLATFORM_OPERATIONS.includes(operation)) return 'requireEnteredPlatformAdmin';
++  return null;
++};
+diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
+index 960fd090c..9b36bc71b 100644
+--- a/scripts/lib/districtDataMapNotes.mjs
++++ b/scripts/lib/districtDataMapNotes.mjs
+@@ -965,6 +965,14 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     readFrom: 'functions/lib/platformHealth.js',
+     confirmed: true,
+   },
++  platformAuditLog: {
++    holds: 'One line per action a platform administrator took on the platform\'s own records (the question bank, health reporting): who, what, when.',
++    keyedBy: 'generated id',
++    studentData: [],
++    other: 'the platform administrator\'s uid and email',
++    readFrom: 'functions/functionsCommon.js (writePlatformAudit; written only with ROLE_SWITCHES.districtAdminGates on)',
++    confirmed: true,
++  },
+   platformMigrations: {
+     holds: 'The resumable state of one one-time data migration or sweep (cursor, counts, done flag).',
+     keyedBy: 'migration id',
+diff --git a/tests/platform/adminAuthority.test.mjs b/tests/platform/adminAuthority.test.mjs
+index f336be7e9..6fd3c3b67 100644
+--- a/tests/platform/adminAuthority.test.mjs
++++ b/tests/platform/adminAuthority.test.mjs
+@@ -115,7 +115,9 @@ test('permanent deletion erases only the selected student Spotlight records', ()
+ test('teacher grants and permanent student erasure are root-admin callables, not ordinary-teacher actions', () => {
+   const teacherAccessBlock = functionsSource.match(/exports\.setTeacherAccess[\s\S]*?\/\/ --- OAuth connect flow/);
+   assert.ok(teacherAccessBlock);
+-  assert.match(teacherAccessBlock[0], /requireRootAdmin\(request\)/);
++// Step 2 of the district-admin plan: each administrator-only callable awaits the gate of its named list (shared/platformRoles.mjs);
++// with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly (districtAdminGates.test.mjs).
++  assert.match(teacherAccessBlock[0], /await requireDistrictAdmin\(request\)/);
+   assert.match(teacherAccessBlock[0], /exports\.permanentlyDeleteStudent/);
+   assert.match(teacherAccessBlock[0], /adminAuditLog|writeAdminAudit/);
+ });
+diff --git a/tests/platform/assignmentIntegratedAiWiring.test.mjs b/tests/platform/assignmentIntegratedAiWiring.test.mjs
+index f49e501fc..28ad85563 100644
+--- a/tests/platform/assignmentIntegratedAiWiring.test.mjs
++++ b/tests/platform/assignmentIntegratedAiWiring.test.mjs
+@@ -110,7 +110,9 @@ test('every AI failure is logged and audited, and infrastructure failures refund
+ 
+ test('administrator self-test reports the provider cause without teacher or student content', () => {
+   const block = topLevelDeclaration(functionsIndex, 'exports.assignmentAiSelfTest');
+-  assert.match(block, /requireRootAdmin\(request\)/);
++// Step 2 of the district-admin plan: each administrator-only callable awaits the gate of its named list (shared/platformRoles.mjs);
++// with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly (districtAdminGates.test.mjs).
++  assert.match(block, /await requireEnteredPlatformAdmin\(request\)/);
+   assert.match(block, /probeAssignmentAiProvider/);
+   assert.match(block, /stage: "secret"/);
+   assert.match(block, /diagnostics/);
+diff --git a/tests/platform/disciplineCallables.test.mjs b/tests/platform/disciplineCallables.test.mjs
+index 310388bc3..f4eb2070a 100644
+--- a/tests/platform/disciplineCallables.test.mjs
++++ b/tests/platform/disciplineCallables.test.mjs
+@@ -121,7 +121,9 @@ test('the extension\'s door is the caller\'s own messages only, and the switch i
+   calls.forEach(([, name, args]) => assert.match(args, /teacherEmail: email/, name));
+   assert.doesNotMatch(source, /request\.data\?\.teacherEmail/);
+   const settings = body('setFamilyMessagingMode');
+-  const admin = settings.indexOf('await requireRootAdmin(request);');
++// Step 2 of the district-admin plan: each administrator-only callable awaits the gate of its named list (shared/platformRoles.mjs);
++// with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly (districtAdminGates.test.mjs).
++  const admin = settings.indexOf('await requireEnteredPlatformAdmin(request);');
+   assert.ok(admin > 0 && settings.indexOf('familyOutbox.saveMessagingSettings(') > admin);
+   // The teacher's decisions are about their own messages too.
+   assert.match(body('resolveFamilyMessage'), /teacherEmail: email, messageId:/);
+diff --git a/tests/platform/districtAdminGates.test.mjs b/tests/platform/districtAdminGates.test.mjs
+new file mode 100644
+index 000000000..31483793a
+--- /dev/null
++++ b/tests/platform/districtAdminGates.test.mjs
+@@ -0,0 +1,159 @@
++// STEP 2 OF THE DISTRICT-ADMINISTRATOR PLAN, PART A (the work list's A2a): the three administrator gates, their
++// named lists, the callables that serve a sign-in in no district, and the platform's own log
++// (docs/plans/2026-12-17-district-admin-build-plan.md, step 2).
++//
++// Held here:
++//   - the switch is off as shipped, and off every gate decides exactly as requireRootAdmin does, for every kind of
++//     caller, and the platform's actions are logged in adminAuditLog exactly as today;
++//   - the three lists are disjoint and together are exactly the administrator-only callables;
++//   - on, a platform administrator passes only the platform's gate; a district administrator passes only the
++//     district's, and only in a request of their own, known district (never with no district label); today's
++//     administrator passes all three; a teacher none;
++//   - on, the platform's own actions go to platformAuditLog, unstamped; the callables of the no-district set never
++//     stamp or write a district's log.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { FakeFirestore } from './helpers/serverCallableHarness.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++import { functionsDeclarationAsWritten as functionsDeclaration } from './helpers/functionsBackendSource.mjs';
++import * as rolePolicy from '../../functions/shared/rolePolicy.mjs';
++
++const { ADMIN_ONLY_OPERATIONS, ROOT_ADMIN_EMAIL } = rolePolicy;
++// The pilot report's two (createPilot, storePilotWeeks) are a list of their own where the pilot report is (the working
++// branch), and absent where it is not yet (main): the entered list names them either way.
++const PILOT = ['createPilot', 'storePilotWeeks'];
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import {
++  DISTRICT_ADMIN_OPERATIONS, ENTERED_PLATFORM_OPERATIONS, NO_DISTRICT_CALLABLES, PLATFORM_OPERATIONS, ROLE_SWITCHES, gateFor,
++  standInPlatformAdminEmailsForTest, standInRoleSwitchesForTest,
++} from '../../functions/shared/platformRoles.mjs';
++
++const require = createRequire(import.meta.url);
++const common = require('../../functions/functionsCommon.js');
++const { withCallerDistrict } = require('../../functions/lib/districtRequest.js');
++
++const HERE = resolveDistrictProfile().id;
++const COMPANY = 'platform@company.example';
++const GATES = ['requirePlatformAdmin', 'requireDistrictAdmin', 'requireEnteredPlatformAdmin'];
++
++const callers = {
++  root: { uid: 'u-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } },
++  platform: { uid: 'u-platform', token: { platformAdmin: true, email: COMPANY, email_verified: true } },
++  districtAdmin: { uid: 'u-da', token: { role: 'teacher', districtAdmin: true, district: HERE, email: 'admin@school.example', email_verified: true } },
++  districtAdminNoLabel: { uid: 'u-da2', token: { role: 'teacher', districtAdmin: true, email: 'admin2@school.example', email_verified: true } },
++  districtAdminUnknown: { uid: 'u-da3', token: { role: 'teacher', districtAdmin: true, district: 'no-such-district', email: 'admin3@school.example', email_verified: true } },
++  teacher: { uid: 'u-t', token: { role: 'teacher', email: 'teacher@school.example', email_verified: true, district: HERE } },
++  student: { uid: 'u-s', token: { role: 'student', studentId: 'S1', district: HERE } },
++  anonymous: null,
++};
++
++// Each gate runs inside the request wrapper, as every callable does, so the request has its district.
++const decide = async (gate, auth) => {
++  const handler = withCallerDistrict('gateProbe', async (request) => common[gate](request));
++  try {
++    await handler({ auth, data: {} });
++    return 'allowed';
++  } catch (error) {
++    return `refused:${error.code}:${error.message}`;
++  }
++};
++const withSwitches = async (switches, run) => {
++  const restore = standInRoleSwitchesForTest(switches);
++  const restoreList = standInPlatformAdminEmailsForTest([COMPANY]);
++  try { return await run(); } finally { restore(); restoreList(); }
++};
++
++test('off as shipped', () => {
++  assert.equal(ROLE_SWITCHES.districtAdminGates, false, 'turning this on changes who may use 25 callables: the owner\'s go-ahead, in a change of its own');
++});
++
++test('the three lists are disjoint and together are exactly the administrator-only callables', () => {
++  const all = [...PLATFORM_OPERATIONS, ...DISTRICT_ADMIN_OPERATIONS, ...ENTERED_PLATFORM_OPERATIONS];
++  assert.equal(new Set(all).size, all.length, 'no name on two lists');
++  assert.deepEqual(all.filter((name) => !PILOT.includes(name)).sort(), [...ADMIN_ONLY_OPERATIONS].sort());
++  if (rolePolicy.PILOT_REPORT_ADMIN_OPERATIONS) assert.deepEqual([...rolePolicy.PILOT_REPORT_ADMIN_OPERATIONS].sort(), PILOT);
++  assert.ok(PILOT.every((name) => ENTERED_PLATFORM_OPERATIONS.includes(name)));
++  assert.deepEqual([PLATFORM_OPERATIONS.length, DISTRICT_ADMIN_OPERATIONS.length, ENTERED_PLATFORM_OPERATIONS.length], [13, 11, 14]);
++  assert.equal(gateFor('listAdminAuditLog'), 'requireDistrictAdmin', 'a district\'s log: its administrator\'s');
++  assert.equal(gateFor('setTeamsNoticeSwitch'), 'requireEnteredPlatformAdmin', 'R3: switches are the platform\'s');
++  assert.equal(gateFor('createPilot'), 'requireEnteredPlatformAdmin', 'the owner, 2026-12-13: root administrator only, for now');
++  assert.equal(gateFor('resolveSignedInRole'), null);
++});
++
++test('off: every gate decides exactly as requireRootAdmin, for every kind of caller, with the same message', async () => {
++  // requireRootAdmin (functionsCommon.js) allows only today's administrator, and refuses with one of two messages.
++  for (const [who, auth] of Object.entries(callers)) {
++    const decisions = await Promise.all(GATES.map((gate) => decide(gate, auth)));
++    assert.equal(new Set(decisions).size, 1, `the three gates agree for ${who}: ${decisions.join(' | ')}`);
++    const [decision] = decisions;
++    if (who === 'root') assert.equal(decision, 'allowed');
++    else if (who === 'anonymous') assert.equal(decision, 'refused:unauthenticated:Sign in before making this administrative change.');
++    else assert.match(decision, new RegExp(`^refused:permission-denied:This action is restricted to the MathMaster root administrator \\(${ROOT_ADMIN_EMAIL.replace(/\./g, '\\.')}\\)\\.`), who);
++  }
++});
++
++test('on: each administrator passes only their own gate; today\'s administrator passes all three; a teacher none', async () => {
++  await withSwitches({ districtAdminGates: true }, async () => {
++    const outcome = async (gate, who) => (await decide(gate, callers[who])).split(':')[0];
++    for (const gate of GATES) assert.equal(await outcome(gate, 'root'), 'allowed', `today's administrator: ${gate}`);
++    assert.deepEqual(await Promise.all(GATES.map((gate) => outcome(gate, 'platform'))), ['allowed', 'refused', 'refused']);
++    assert.deepEqual(await Promise.all(GATES.map((gate) => outcome(gate, 'districtAdmin'))), ['refused', 'allowed', 'refused']);
++    for (const who of ['districtAdminNoLabel', 'districtAdminUnknown', 'teacher', 'student', 'anonymous']) {
++      assert.deepEqual(await Promise.all(GATES.map((gate) => outcome(gate, who))), ['refused', 'refused', 'refused'], who);
++    }
++  });
++});
++
++test('the platform\'s log: off, today\'s adminAuditLog line; on, platformAuditLog with no district', async () => {
++  const actor = { uid: 'u-platform', email: COMPANY };
++  const off = new FakeFirestore({});
++  await common.writePlatformAudit(off, actor, 'course_path_bank_refreshed', 'pathQuestionBank', { n: 1 });
++  const today = new FakeFirestore({});
++  await common.writeAdminAudit(today, actor, 'course_path_bank_refreshed', 'pathQuestionBank', { n: 1 });
++  const rows = (db, name) => Object.values(db.dump?.()[name] ?? db.data?.[name] ?? {});
++  const lines = (db) => JSON.stringify(Object.keys(db.dump?.() ?? db.data ?? {}));
++  assert.equal(lines(off), lines(today), 'off: the same collections as writeAdminAudit');
++  await withSwitches({ districtAdminGates: true }, async () => {
++    const on = new FakeFirestore({});
++    await common.writePlatformAudit(on, actor, 'course_path_bank_refreshed', 'pathQuestionBank', { n: 1 });
++    const written = rows(on, 'platformAuditLog');
++    assert.equal(written.length, 1);
++    assert.equal(written[0].district, undefined, 'a platform collection: unstamped');
++    assert.equal(written[0].action, 'course_path_bank_refreshed');
++    assert.equal(rows(on, 'adminAuditLog').length, 0, 'no district\'s log');
++  });
++});
++
++test('the no-district set: the platform\'s own callables and the build information; none stamps or writes a district\'s log', () => {
++  assert.deepEqual([...NO_DISTRICT_CALLABLES].sort(), [...PLATFORM_OPERATIONS.filter((name) => !name.endsWith('V2')), 'platformBuildInfo'].sort());
++  for (const name of NO_DISTRICT_CALLABLES) {
++    const source = executableSource(functionsDeclaration(name));
++    assert.doesNotMatch(source, /\bwriteAdminAudit\(/, `${name} writes a district's log`);
++    assert.doesNotMatch(source, /\bdistrictStampFor\(|\bdistrictStamper\(/, `${name} asks the district stamp, which needs a district`);
++  }
++  // The five that stamp their own (platform) records ask the platform record stamp; the five that log, the platform's writer.
++  // (rebuildStoredPathCoverage writes only pathCoverage, the platform's, for whoever calls it.)
++  for (const name of ['rebuildStoredPathCoverage', 'initializeStarterPathQuestionBank', 'refreshReleasedAsvabPathBank', 'refreshReleasedCcmrPathBanks', 'withdrawQuestionFromPathBank']) {
++    assert.match(executableSource(functionsDeclaration(name)), /await platformRecordStampFor\(/, name);
++  }
++  for (const name of ['refreshBuiltInCoursePathBank', 'refreshReleasedAsvabPathBank', 'refreshReleasedCcmrPathBanks', 'withdrawQuestionFromPathBank']) {
++    assert.match(executableSource(functionsDeclaration(name)), /await writePlatformAudit\(db, actor,/, name);
++  }
++  assert.match(executableSource(functionsDeclaration('managePlatformHealthReporting')), /writePlatformAudit\(getFirestore\(\), who, action, target, details\)/);
++});
++
++test('the platform\'s stamp asks for no district, returns a platform record as given, and refuses a district\'s place', async () => {
++  const { platformStampFor, platformRecordStampFor, districtStampFor } = require('../../functions/lib/districtStamp.js');
++  const stamp = await platformStampFor();
++  const record = { courseId: 'algebra-1' };
++  assert.equal(stamp('pathCoverage', record), record);
++  assert.throws(() => stamp('grades', { studentId: 'S1' }), /A district's record is not written with the platform's stamp/);
++  // Off, the platform record stamp is the district stamp itself (the same function's answer).
++  assert.equal(String(await platformRecordStampFor()), String(await districtStampFor()));
++  await withSwitches({ districtAdminGates: true }, async () => {
++    assert.equal(String(await platformRecordStampFor()), String(stamp));
++  });
++});
+diff --git a/tests/platform/districtRulesDraft.manifest.json b/tests/platform/districtRulesDraft.manifest.json
+index 288eab494..0f3328e33 100644
+--- a/tests/platform/districtRulesDraft.manifest.json
++++ b/tests/platform/districtRulesDraft.manifest.json
+@@ -182,6 +182,7 @@
+     "/pathReleaseState/{releaseDocId}/documentIndex/{shardId} get,list: reviewed",
+     "/pathSessions/{docId} get,list,create,update,delete: nobody",
+     "/pathSubmissions/{docId} get,list,create,update,delete: nobody",
++    "/platformAuditLog/{entryId} get,list,create,update,delete: nobody",
+     "/platformFlags/{flagId} create,update,delete: nobody",
+     "/platformFlags/{flagId} get,list: reviewed",
+     "/platformHealthDaily/{day} create,update,delete: nobody",
+diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
+index 1797b1667..9cf529fd3 100644
+--- a/tests/platform/districtStamping.test.mjs
++++ b/tests/platform/districtStamping.test.mjs
+@@ -278,7 +278,7 @@ test('in a wired file every create and set goes through the stamp, and an update
+     assert.deepEqual(writes.filter((write) => !/(?:^|[\s,(])(?:stamp|districtStamp)\(\s*\S/.test(write.data)).map((write) => write.call), [], `${file}: a create or set that does not go through stamp(place, record)`);
+     assert.doesNotMatch(source, /\.update\(\s*[^,\n]+,\s*(?:stamp|districtStamp)\(|\)\.update\(\s*(?:stamp|districtStamp)\(/, `${file}: an update is not stamped (the backfill stamps what exists)`);
+     // The stamp is the caller's or the current district's, asked for once, outside the transaction.
+-    assert.match(source, /const \{ districtStampFor \} = require\("\.\/(?:lib\/)?districtStamp"\);|import \{ districtStamper \} from '\.\/districtTenancy\.mjs';/, file);
++    assert.match(source, /const \{ districtStampFor(?:, platformStampFor)? \} = require\("\.\/(?:lib\/)?districtStamp"\);|import \{ districtStamper \} from '\.\/districtTenancy\.mjs';/, file);
+     assert.doesNotMatch(source, /runTransaction\(async \(transaction\) => \{[^}]*await districtStampFor/, `${file}: the stamp is not fetched inside a transaction`);
+     collections.forEach((name) => assert.ok(placeIsStamped(name), `${file}: ${name}`));
+   }
+diff --git a/tests/platform/helpers/functionsBackendSource.mjs b/tests/platform/helpers/functionsBackendSource.mjs
+index 232701fb7..4d98c311c 100644
+--- a/tests/platform/helpers/functionsBackendSource.mjs
++++ b/tests/platform/helpers/functionsBackendSource.mjs
+@@ -92,10 +92,12 @@ export const closingOf = (text, open) => {
+  */
+ export const withoutDistrictStamp = (text) => {
+   let source = String(text ?? '')
+-    .replace(/^const \{ districtStampFor \} = require\("\.\/(?:lib\/)?districtStamp"\);\n/gm, '')
++    .replace(/^const \{ districtStampFor(?:, platformStampFor)? \} = require\("\.\/(?:lib\/)?districtStamp"\);\n/gm, '')
++    // The platform's record stamp (the district-admin plan, step 2) is the same wiring: it asks for no district.
++    .replace(/^(?:\/\/[^\n]*\n)?const \{ platformRecordStampFor \} = require\("\.\/(?:lib\/)?districtStamp"\);\n/gm, '')
+     // (A shared module is not asynchronous to load: it imports the stamp and reads it directly.)
+     .replace(/^import \{ districtStamper \} from '\.\/districtTenancy\.mjs';\n/gm, '')
+-    .replace(/^[ \t]*(?:\/\/[^\n]*\n[ \t]*)?const (?:stamp|districtStamp) = (?:await districtStampFor|districtStamper)\([^)\n]*\);\n/gm, '');
++    .replace(/^[ \t]*(?:\/\/[^\n]*\n[ \t]*)?const (?:stamp|districtStamp) = (?:await districtStampFor|await platformStampFor|await platformRecordStampFor|districtStamper)\([^)\n]*\);\n/gm, '');
+   for (;;) {
+     STAMP_CALL.lastIndex = 0;
+     const match = STAMP_CALL.exec(source);
+diff --git a/tests/platform/helpers/serverCallableHarness.mjs b/tests/platform/helpers/serverCallableHarness.mjs
+index 2802a2bed..df6a879f2 100644
+--- a/tests/platform/helpers/serverCallableHarness.mjs
++++ b/tests/platform/helpers/serverCallableHarness.mjs
+@@ -359,7 +359,7 @@ export const topLevelFunction = (name) => withoutDistrictStamp(topLevelFunctionA
+ export const callableSource = (name) => withoutDistrictWiring(callableSourceAsWritten(name));
+ 
+ const HELPERS = [
+-  'callerEmail', 'requireTeacher', 'requireRootAdmin', 'translateAuthError', 'loadClasses',
++  'callerEmail', 'requireTeacher', 'requireRootAdmin', 'requirePlatformAdmin', 'requireDistrictAdmin', 'requireEnteredPlatformAdmin', 'translateAuthError', 'loadClasses',
+   'isAuthorizedTeacher', 'assignClaims', 'mintSignInToken', 'readStudentRosterPresence', 'readCanonicalStudentId', 'resolveCanonicalStudentId',
+   'lookupJoinCode', 'resolveJoinCodeMembership', 'joinCodeMatchesRoster', 'writeAdminAudit',
+ ];
+diff --git a/tests/platform/pathCoverageArchitectureV2.test.mjs b/tests/platform/pathCoverageArchitectureV2.test.mjs
+index 63ac1e535..ad7712d6c 100644
+--- a/tests/platform/pathCoverageArchitectureV2.test.mjs
++++ b/tests/platform/pathCoverageArchitectureV2.test.mjs
+@@ -14,7 +14,9 @@ test('coverage is server-authoritative and no longer accepts browser wheel mappi
+   const rebuildStart = functionsSource.indexOf('exports.rebuildPathCoverage');
+   const rebuildEnd = functionsSource.indexOf('exports.diagnosePathSkill', rebuildStart);
+   const rebuildBlock = functionsSource.slice(rebuildStart, rebuildEnd);
+-  assert.match(rebuildBlock, /requireRootAdmin\(request\)/);
++// Step 2 of the district-admin plan: each administrator-only callable awaits the gate of its named list (shared/platformRoles.mjs);
++// with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly (districtAdminGates.test.mjs).
++  assert.match(rebuildBlock, /await requirePlatformAdmin\(request\)/);
+   assert.doesNotMatch(rebuildBlock, /wheelTeksByCourse/);
+   assert.match(functionsSource, /canonicalPathStandardsForCourse/);
+   assert.match(functionsSource, /getTexasStandardsForCourse/);
+diff --git a/tests/platform/phase8DemoAdminPractice.test.mjs b/tests/platform/phase8DemoAdminPractice.test.mjs
+index 4164dff20..8eff41780 100644
+--- a/tests/platform/phase8DemoAdminPractice.test.mjs
++++ b/tests/platform/phase8DemoAdminPractice.test.mjs
+@@ -6,6 +6,7 @@ import { getAssignmentLifecycle } from '../../src/assignmentLifecycle.js';
+ import { buildQuestionDraftKey } from '../../src/questionDraftStorage.js';
+ import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
+ import { appFactorySource } from './helpers/appScreens.mjs';
++import { gateFor } from '../../functions/shared/platformRoles.mjs';
+ 
+ const appSource = readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8');
+ const demoSource = readFileSync(new URL('../../src/components/demo/DemoExperience.jsx', import.meta.url), 'utf8');
+@@ -99,7 +100,9 @@ test('root Administration remains discoverable to the protected email and server
+   // clients cannot bypass root authorization.
+   for (const exportName of ['createStudentAccount', 'assignStudentToTeacher', 'setStudentClass', 'setTeacherAccess', 'permanentlyDeleteStudent']) {
+     const block = topLevelDeclaration(functionsSource, `exports.${exportName}`);
+-    assert.match(block, /requireRootAdmin\(request\)/, `${exportName} must require root authorization`);
++// Step 2 of the district-admin plan: each administrator-only callable awaits the gate of its named list (shared/platformRoles.mjs);
++// with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly (districtAdminGates.test.mjs).
++    assert.match(block, new RegExp(`await ${gateFor(exportName)}\\(request\\)`), `${exportName} must require its administrator's gate`);
+   }
+ });
+ 
+diff --git a/tests/platform/preproductionReset.test.mjs b/tests/platform/preproductionReset.test.mjs
+index b54401ccd..3031df71c 100644
+--- a/tests/platform/preproductionReset.test.mjs
++++ b/tests/platform/preproductionReset.test.mjs
+@@ -126,7 +126,9 @@ test('production lock is root-admin only, one-way in the app, and reset refuses
+   assert.match(resetBlock, /if \(preview\.resetLocked\)/);
+   assert.match(resetBlock, /permanently locked for live-student production use/);
+ 
+-  assert.match(lockBlock, /await requireRootAdmin\(request\)/);
++// Step 2 of the district-admin plan: each administrator-only callable awaits the gate of its named list (shared/platformRoles.mjs);
++// with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly (districtAdminGates.test.mjs).
++  assert.match(lockBlock, /await requireEnteredPlatformAdmin\(request\)/);
+   assert.match(lockBlock, /adminPolicy\.isPreproductionLockConfirmed/);
+   assert.match(lockBlock, /PREPRODUCTION_CONTROL_DOCUMENT/);
+   assert.match(lockBlock, /locked:\s*true/);
+@@ -149,7 +151,9 @@ test('server reset callable is root-admin only and separates preview from destru
+   assert.ok(start >= 0 && end > start);
+   const block = functionsSource.slice(start, end);
+ 
+-  assert.match(block, /await requireRootAdmin\(request\)/);
++// Step 2 of the district-admin plan: each administrator-only callable awaits the gate of its named list (shared/platformRoles.mjs);
++// with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly (districtAdminGates.test.mjs).
++  assert.match(block, /await requireEnteredPlatformAdmin\(request\)/);
+   assert.match(block, /const dryRun = request\.data\?\.dryRun === true/);
+   assert.match(block, /if \(dryRun\)/);
+   assert.match(block, /confirmationRequired: adminPolicy\.preproductionResetConfirmation\(\)/);
+diff --git a/tests/platform/rolePolicy.test.mjs b/tests/platform/rolePolicy.test.mjs
+index 5dbcb1192..dafb2c54f 100644
+--- a/tests/platform/rolePolicy.test.mjs
++++ b/tests/platform/rolePolicy.test.mjs
+@@ -5,6 +5,7 @@ import {
+   ADMIN_ONLY_OPERATIONS, authorizeAdminOperation, authorizeRootAdmin, canReadStudent, isRootAdmin,
+   isStudent, isTeacher, ownsStudentRecord,
+ } from '../../functions/shared/rolePolicy.mjs';
++import { gateFor } from '../../functions/shared/platformRoles.mjs';
+ import { parseAst } from 'vite';
+ import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
+ import { functionsDeclaration, functionsModuleDefining, topLevelDeclaration, withoutDistrictWiring } from './helpers/functionsBackendSource.mjs';
+@@ -194,7 +195,14 @@ test('every root-admin callable in the server is declared administrative', async
+     assert.equal(found.length, 1, `${name} is a deployed callable whose declaration was not found once (in the backend modules or ${FUNCTIONS_ENTRY_FILES.join(', ')})`);
+     return found[0];
+   };
+-  const guarded = callables.filter((name) => /\bawait requireRootAdmin\(request\)/.test(executableSource(declarationOf(name))));
++  // An administrator's gate: today's requireRootAdmin, or one of the three of step 2 (the district-admin build plan),
++  // each for its named list in shared/platformRoles.mjs.
++  const GATES = /\bawait (requireRootAdmin|requirePlatformAdmin|requireDistrictAdmin|requireEnteredPlatformAdmin)\(request\)/;
++  const guarded = callables.filter((name) => GATES.test(executableSource(declarationOf(name))));
++  guarded.forEach((name) => {
++    const gate = executableSource(declarationOf(name)).match(GATES)[1];
++    assert.equal(gate, gateFor(name), `${name} awaits ${gate}, but its list asks for ${gateFor(name)}`);
++  });
+   guarded.forEach((name) => {
+     assert.ok(
+       ADMIN_ONLY_OPERATIONS.includes(name),
+diff --git a/tests/platform/studentAccountMerge.test.mjs b/tests/platform/studentAccountMerge.test.mjs
+index fe93b8efa..65903274d 100644
+--- a/tests/platform/studentAccountMerge.test.mjs
++++ b/tests/platform/studentAccountMerge.test.mjs
+@@ -458,7 +458,9 @@ test('every subcollection of grades/{id} in firestore.rules is either copied wit
+ 
+ test('only the root administrator may combine accounts, and a dry run is the default', () => {
+   const source = functionsDeclaration('combineStudentAccounts');
+-  assert.match(source, /^exports\.combineStudentAccounts = onCall\(\{[^}]*\}, async \(request\) => \{\n {2}const actor = await requireRootAdmin\(request\);/);
++  // Step 2 of the district-admin plan: each administrator-only callable awaits the gate of its named list (shared/platformRoles.mjs);
++  // with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly (districtAdminGates.test.mjs).
++  assert.match(source, /^exports\.combineStudentAccounts = onCall\(\{[^}]*\}, async \(request\) => \{\n {2}const actor = await requireDistrictAdmin\(request\);/);
+   assert.match(source, /const dryRun = request\.data\?\.dryRun !== false;/);
+   assert.match(source, /if \(planDigest !== expectedDigest\) \{\n\s+throw new HttpsError\(/, 'a real run refuses a plan that is not the one reviewed');
+ });
+diff --git a/tests/platform/teamsNoticeCallables.test.mjs b/tests/platform/teamsNoticeCallables.test.mjs
+index 509b7a10f..9ecf6cc6d 100644
+--- a/tests/platform/teamsNoticeCallables.test.mjs
++++ b/tests/platform/teamsNoticeCallables.test.mjs
+@@ -27,7 +27,9 @@ test('every TEAMS email callable is in parentNoticeFunctions.js, for a signed-in
+ 
+ test('the TEAMS notices switch is the root administrator\'s alone, and its own document', () => {
+   const source = body('setTeamsNoticeSwitch');
+-  const root = source.indexOf('await requireRootAdmin(request)');
++// Step 2 of the district-admin plan: each administrator-only callable awaits the gate of its named list (shared/platformRoles.mjs);
++// with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly (districtAdminGates.test.mjs).
++  const root = source.indexOf('await requireEnteredPlatformAdmin(request)');
+   assert.ok(root > source.indexOf('await requireTeacher(request)') && root < source.indexOf('noticeOutbox.setTeamsNoticeSwitch('), 'the root administrator, checked before the write');
+   // The screen shows the switch only to the root administrator; the callable decides anyway.
+   assert.match(body('prepareTeamsNotices'), /canSetSwitch: request\.auth\?\.token\?\.rootAdmin === true && authLib\.isRootAdminEmail\(authority\.email\)/);
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index f1c0ac3b5..e7c7b40f5 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -223,6 +223,7 @@ export const TENANCY_COLLECTIONS = Object.freeze({
+   platformFlags: 'platform',
+   platformHealthDaily: 'platform',
+   platformHealthReporters: 'platform',
++  platformAuditLog: 'platform',
+   platformMigrations: 'platform',
+ });
+ 
+@@ -239,6 +240,7 @@ export const PLATFORM_COLLECTION_REASONS = Object.freeze({
+   platformFlags: 'Operational switches for the whole deployment.',
+   platformHealthDaily: 'Crash and health counters for the whole deployment.',
+   platformHealthReporters: 'Who may report platform health.',
++  platformAuditLog: 'What platform administrators did to the platform\'s own records (the question bank, health): the platform\'s, not a district\'s.',
+   platformMigrations: 'Markers of one-time data migrations of the whole deployment.',
+ });
+ 
+diff --git a/tests/rules/districtAdminRules.test.mjs b/tests/rules/districtAdminRules.test.mjs
+index 856a44b22..5f480ef12 100644
+--- a/tests/rules/districtAdminRules.test.mjs
++++ b/tests/rules/districtAdminRules.test.mjs
+@@ -156,3 +156,14 @@ test('today\'s administrator and an ordinary teacher decide exactly as before',
+     await allowed(getDoc(doc(as(env, 'teacherA'), 'grades/S_A/supportEvidence/e-1')), `${name}: and reads their own, as today`);
+   }
+ });
++
++test('the platform\'s own log (step 2) is server only: refused to everyone, the administrators included', async () => {
++  for (const { name, env, flag } of envs) {
++    await env.clearFirestore();
++    await seed(env, flag, { ...world, 'platformAuditLog/line-1': { action: 'course_path_bank_refreshed' } });
++    for (const who of ['root', 'adminA', 'platform', 'teacherA']) {
++      await refused(getDoc(doc(as(env, who), 'platformAuditLog/line-1')), `${name}: ${who} reads it`);
++      await refused(setDoc(doc(as(env, who), 'platformAuditLog/line-2'), { action: 'made up' }), `${name}: ${who} writes it`);
++    }
++  }
++});
+diff --git a/tests/rules/districtIsolationMatrix.enforced.expected.json b/tests/rules/districtIsolationMatrix.enforced.expected.json
+index 2bb28a0e7..944cf9680 100644
+--- a/tests/rules/districtIsolationMatrix.enforced.expected.json
++++ b/tests/rules/districtIsolationMatrix.enforced.expected.json
+@@ -4866,6 +4866,49 @@
+         "signedOut": { "districtA": "refused", "districtB": "refused" }
+       }
+     },
++    "platformAuditLog": {
++      "scope": "platform",
++      "get": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "list": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "create": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "update": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "delete": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      }
++    },
+     "platformFlags": {
+       "scope": "platform",
+       "get": {
+diff --git a/tests/rules/districtIsolationMatrix.expected.json b/tests/rules/districtIsolationMatrix.expected.json
+index f0d552097..81039675b 100644
+--- a/tests/rules/districtIsolationMatrix.expected.json
++++ b/tests/rules/districtIsolationMatrix.expected.json
+@@ -4866,6 +4866,49 @@
+         "signedOut": { "districtA": "refused", "districtB": "refused" }
+       }
+     },
++    "platformAuditLog": {
++      "scope": "platform",
++      "get": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "list": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "create": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "update": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "delete": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      }
++    },
+     "platformFlags": {
+       "scope": "platform",
+       "get": {
+diff --git a/tests/rules/helpers/districtIsolationSeeds.mjs b/tests/rules/helpers/districtIsolationSeeds.mjs
+index 9c25ee34d..c8fd40cd9 100644
+--- a/tests/rules/helpers/districtIsolationSeeds.mjs
++++ b/tests/rules/helpers/districtIsolationSeeds.mjs
+@@ -365,6 +365,7 @@ export const ISOLATION_SEEDS = Object.freeze({
+   // ---- the platform's own (not stamped) ----
+   platformFlags: record({ id: 'matrixFlag', data: () => ({ enabled: false }) }),
+   platformHealthDaily: record({ id: '2026-12-10', data: () => ({ crashes: 0 }) }),
++  platformAuditLog: generic(SERVER_ONLY),
+   platformMigrations: record({ data: () => ({ done: true }) }),
+   pathQuestionBank: record({ data: () => ({ prompt: '3 + 4', course: 'algebra-1' }), update: () => ({ prompt: '3 + 5' }) }),
+   pathCoverage: record({ id: 'algebra-1', data: () => ({ skills: 10 }) }),
+-- 
+2.43.0
+

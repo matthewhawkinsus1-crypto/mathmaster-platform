@@ -6,6 +6,7 @@ Each patch is `git format-patch --binary` of one slice against the base named. A
 |---|---|---|---|---|---|
 | A1 | `a35d81551` | `143c2d19a4a7b65a8835fcd9e0a9f345bd73f315` | `606ef1bf4fe2f500797ea9f376ae7762dd02a5c2` | `1ecfc90a31d7bf9fe14c4d30e8bd7c3226009fc7ea9ee83859f88183c7d38e60` | One commit: step 1, behind `ROLE_SWITCHES.issueRoleClaims` (off). **Re-cut on `a35d81551` with the audit's changes (row `e2128ea72`).** Replaces the first cut (base `dc69e97c5`, commit `83443d806`). |
 | R | `143c2d19a` (A1's re-cut head, on `a35d81551`) | `059ec8d546f17f2c57ef59670337566daebd1273` | `78f05c5068c22283a75c12745133a8e6a4594106` | `e69b50df285a3983a365fcb7ae6ea9c4680ec615d550f4ea461087129c6b0f6e` | One commit: slice R, re-cut on the corrected A1, with the tables' people restructured. Apply A1.patch first. Replaces the first R (`6cf9901b6`). |
+| A2a | `059ec8d54` (R's re-cut head) | `da159a926788bfa44477a3209fc892e8ef88e70c` | `b204fe0d33483c1d5aacd9a477278ffe52e3fe69` | `be0369dd9a317beb5d5f4494154b851b80baab85f7506fecd52ab973485d6021` | One commit: step 2 part A, behind `ROLE_SWITCHES.districtAdminGates` (off). Apply A1.patch, R.patch, then this one. |
 
 ## A1 re-cut on `a35d81551` (the audit's take, row `e2128ea72`): the delta from the first cut
 
@@ -110,3 +111,37 @@ The lane's gate:
 **What R means for the order:**
 - A district administrator's lists work only once the browser asks by district (January step 5), and records must carry a district (January step 4). Step 5 comes after both.
 - R reaches production in the owner's January step 6 deploy if it is on `main` before the promotion slice is cut.
+
+## A2a: what was run (A1, R, A2a on `a35d81551`)
+
+**What it is:**
+- **Three gates.** The 34 administrator-only callables of `functions/` each await their named list's gate:
+  - `requirePlatformAdmin`: 9 here, plus the 4 of `functions-path-admin`, which keep their own gate;
+  - `requireDistrictAdmin`: 11;
+  - `requireEnteredPlatformAdmin`: 12 here, and 14 where the pilot report is.
+
+  **Off:** each gate is `requireRootAdmin` exactly. **On:** a platform administrator, or a district administrator of the request's own known district (read through `requestDistrict`), passes its own gate; today's administrator passes all three.
+- **The no-district set** (the platform's 9 here, and `platformBuildInfo`).
+- **The platform's own log and stamp.** `platformAuditLog` is a platform collection, server only, refused to everyone in the rules and the tables. Five platform callables log through `writePlatformAudit`, and five stamp their platform records through `platformRecordStampFor`. Off, both are `writeAdminAudit` and `districtStampFor` exactly. On, the platform's stamp asks for no district and refuses a district's place.
+- No new server function.
+
+**The gate:**
+- lint 0; ledger 0 (52 hunks boxed; notes in `docs/plans/switch-ledger/notes/roles-district-admins.md`); the manifest identical;
+- `test:rules` 378 of 378;
+- `test:platform` 21,201 tests, 21,199 passed, 0 failed, 2 skipped;
+- callable boundaries 73 of 73.
+
+**The tables:** the new collection's rows only, all refused. No other cell changes.
+
+**Mutations, each red:**
+- MA1: the district gate open with the switch off;
+- MA2: a label the server does not know trusted;
+- MA3: the platform gate letting a district administrator in;
+- MA4: a callable awaiting another list's gate;
+- MA5: the platform's action written to a district's log;
+- MA6: a platform callable asking the district stamp;
+- MA7: the platform stamp writing a district's record.
+
+**Changed test assertions:** nine text pins of `requireRootAdmin(request)` now name the callable's own gate. The stamping test and the stamp-stripping helper also recognise the platform stamp as stamp wiring. Both are listed in the notes file.
+
+**Found on the way, and fixed in A2a:** with `claimRequired` on (January step 7), every platform callable that stamps or logs asked for a district the company account does not have, so it would have been refused.

@@ -77,3 +77,7 @@ Each change either adds the new person or drops a label that meant nothing befor
 | six platform tests: `attemptSignalsNeverGrade:227`, `caseReviewRulesParity:40`, `ccmrPlanServerWiring:74`, `gradeDocumentAuthority:74`, `liveSpotlight:164`, `supportEvidenceRulesParity:81` | the rule's text pinned as `rootAdmin() \|\| …` | the administrator branch as `adminHere()` or `adminOfParent(grades/$(studentId))` | The rule's other branches are unchanged. Mutation-checked (a student branch added: red). |
 
 **For the owner, in plain words:** the new district-administrator person can reach some district-B records: 110 cells under today's rules, 70 under the two-district rules. Every one of these is reach the existing administrator and the teacher already have today, through the teacher role, and R adds nothing in district B. The two-district rules and the rules lane close that reach.
+
+## A2a (step 2, part A), on A1 and R's re-cuts
+
+`slice-patches/A2a.patch`: base R's head `059ec8d54`, commit `da159a926`, tree `b204fe0d3`. Gated as in the patch README. A2b (the 52 address checks, `repairAuthority`, `setTeacherAccess`) is next, and not started.
