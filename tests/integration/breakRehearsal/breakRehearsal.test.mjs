@@ -1917,7 +1917,8 @@ test('January, the rules\' flag by its tool (KG12 (1)): refused on the 12th in t
       ],
     },
     late: { dryRun: 'planned', executed: 'turned on', flag: { enforced: true } },
-    readinessForB: { lines: 114, notReady: [] },
+    // 122: line 3 counts the eight restroom pass collections too (build step 2), each ready (none exists yet).
+    readinessForB: { lines: 122, notReady: [] },
     turnBack: { dryRun: 'planned', executed: 'turned back' },
     flagAfter: null,
   }, 'KG12 (1) closed by scripts/set-district-rules-flag.mjs: on the 12th of this rehearsal it refuses (accounts without the label, line 6; and the records G 30\'s way back left without a district, line 3); late in January, after the claims tool and a backfill again, with a READY readiness report for each district with a record (A and B), it turns the flag on; its receipt turns it back (the document absent again, as before)');

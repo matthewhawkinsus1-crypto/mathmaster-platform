@@ -60,6 +60,7 @@ test('a district with everything in place: every line ready or noted, and the re
     [4, 'settings copy', 'ready'], [5, 'switches (this checkout)', 'noted'], [6, 'accounts: staff', 'ready'], [6, 'accounts: students', 'ready'],
     [7, 'rules flag', 'noted'], [8, 'known to the server', 'ready'], [9, 'scheduled jobs', 'ready'], [10, 'records no pass walks', 'noted'], [11, 'records stamped in time', 'ready'],
     [12, 'grades in no class', 'ready'], [13, 'first links: classes and class codes', 'ready'], [14, 'anchors: classes, class codes and staff records', 'ready'],
+    [15, 'restroom pass', 'noted'],
   ]);
   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
@@ -596,4 +597,28 @@ test('6. accounts: with the jobs\' walks scoped (on in this checkout, or expecte
   // Every account labelled: ready, scoped or not.
   facts.accounts = { staff: counts({ alreadyThisDistrict: 3 }), students: counts({ alreadyThisDistrict: 6 }) };
   assert.deepEqual(statuses(), ['ready', 'ready']);
+});
+
+test('15. the restroom pass: noted while off; on, not ready with what is missing or what it would refuse; with what the next night deletes', () => {
+  const lineOf = (facts) => topic(readinessLines(facts), 'restroom pass');
+  const off = lineOf({ ...READY_FACTS(), restroomPass: { on: false, pastRetention: 3 } });
+  assert.equal(off.status, READINESS.NOTED);
+  assert.equal(off.info, '3 pass records past the district\'s retention date: the next nightly run deletes them');
+  // On, with stamping off in this checkout (the fixture's): starts nothing, and says why.
+  const onWithoutStamping = lineOf({ ...READY_FACTS(), restroomPass: { on: true, pastRetention: 0 } });
+  assert.equal(onWithoutStamping.status, READINESS.NOT_READY);
+  assert.match(onWithoutStamping.why, /starts nothing until DISTRICT_TENANCY\.stampNewWrites is on/);
+  const tenancyOn = (facts) => ({ ...facts, switches: { ...facts.switches, tenancy: { ...facts.switches.tenancy, stampNewWrites: true, claimRequired: true } } });
+  const ready = lineOf(tenancyOn({ ...READY_FACTS(), restroomPass: { on: true, pastRetention: 1 } }));
+  assert.equal(ready.status, READINESS.READY);
+  assert.equal(ready.info, '1 pass record past the district\'s retention date: the next nightly run deletes it');
+  // Classes or roster rows without a district: the pass would refuse them.
+  const unstamped = READY_FACTS();
+  unstamped.completeness.report.collections = unstamped.completeness.report.collections.map((entry) => (entry.collection === 'grades' ? { ...entry, none: 4 } : entry));
+  const refusing = lineOf(tenancyOn({ ...unstamped, restroomPass: { on: true, pastRetention: null } }));
+  assert.equal(refusing.status, READINESS.NOT_READY);
+  assert.match(refusing.why, /grades: 4 records without a district: the pass refuses/);
+  assert.equal(refusing.info, undefined, 'no count when the date could not be worked out');
+  // Facts from before the line existed read as off.
+  assert.equal(lineOf(READY_FACTS()).status, READINESS.NOTED);
 });

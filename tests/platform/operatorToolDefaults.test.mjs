@@ -73,6 +73,7 @@ export const OPERATOR_TOOLS = Object.freeze({
   'scripts/report-unfinished-and-long-answers.mjs': 'refuses',
   'scripts/scrub-live-challenge-public-ranks.mjs': 'refuses',
   'scripts/seal-teacher-tokens.mjs': 'refuses',
+  'scripts/set-district-restroom-pass.mjs': 'refuses',
   'scripts/set-district-rules-flag.mjs': 'refuses',
   'scripts/student-identity-repair.mjs': 'refuses',
   'scripts/undo-district-backfill.mjs': 'refuses',

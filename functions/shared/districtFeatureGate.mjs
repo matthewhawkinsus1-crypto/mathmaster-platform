@@ -77,9 +77,12 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
   ]),
   // Each sends a teacher's request to an outside AI service.
   aiAssist: Object.freeze(['authorAssignmentWithAI', 'authorHonorsAssignmentWithGemini', 'repairAssignmentQuestionWithAI']),
-  // The restroom pass (docs/plans/2026-12-16-restroom-pass-district-design.md, section 9): none built yet. Its
-  // thirteen functions join this list in build steps 2 and 6.
-  restroomPass: Object.freeze([]),
+  // The restroom pass (docs/plans/2026-12-16-restroom-pass-district-design.md, section 9). Functions 11 to 13
+  // join in build step 6. The three that only close something are below, in NOT_BEHIND_A_FEATURE_SWITCH.
+  restroomPass: Object.freeze([
+    'decideRestroomPass', 'listClassRestroomPasses', 'listMyRestroomPasses', 'requestRestroomPass', 'restroomPassState',
+    'saveRestroomPassClassPolicy', 'setRestroomPassStudentStatus',
+  ]),
 });
 
 /**
@@ -96,6 +99,9 @@ export const NOT_BEHIND_A_FEATURE_SWITCH = Object.freeze({
   syncSectionGradeToClassroom: 'The same, for a section\'s grade.',
   assignmentAiSelfTest: 'The platform administrator\'s check that the AI service\'s credential works. It is the platform\'s, not a district\'s, and it sends no teacher\'s or student\'s words: a fixed probe.',
   loadStudentConductEvidence: 'The case review\'s read of a student\'s conduct record. With the tracker off there is nothing recorded and it answers empty; the case review itself is core.',
+  leaveRestroomPassLine: 'The restroom pass: it only closes a request that is open (the student leaves the line). It must work after the restroomPass switch is turned off, or a student is left in line for ever (restroom pass design 4.1, the audit\'s F9). It only updates records that exist and creates none; everything that starts a pass is behind the switch.',
+  markRestroomPassBack: 'The restroom pass: it only closes a pass that is open ("I\'m back"). It must work after the restroomPass switch is turned off, or a student who is out stays "out" on the board for ever (restroom pass design 4.1, F9). It only updates records that exist and creates none.',
+  tidyRestroomPasses: 'The restroom pass\'s nightly job: it closes passes left open and deletes pass records by the district\'s retention setting, and it must do that in a district that has turned the pass off too, or its records are never deleted (restroom pass design 8.2, the audit\'s F4). It creates nothing; with no pass record in a district it reads and finds nothing.',
   familyOutreach: '"Message a family" is core: an email leaves from the teacher\'s own mail and needs no district system. Only its text channel rides the district\'s messaging system, and that part is behind familyMessaging inside it (the sendTexts action refuses, and the district\'s channels leave texts out: functions/lib/familyOutreach.js).',
 });
 

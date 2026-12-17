@@ -375,13 +375,16 @@ test('two requests at once are kept apart; a nested call keeps the outer request
 });
 
 /** The modules whose functions run under the wrapper (tests/platform/districtRequestCoverage.test.mjs names the functions). */
-const WRAPPING_MODULES = ['functions/accountsFunctions.js', 'functions/authoringFunctions.js', 'functions/classroomFunctions.js', 'functions/classroomSectionEntry.js', 'functions/disciplineFunctions.js', 'functions/entry.js', 'functions/gradingFunctions.js', 'functions/liveChallengeFunctions.js', 'functions/mathPathFunctions.js', 'functions/parentNoticeFunctions.js', 'functions/pilotReportFunctions.js', 'functions/platformEntry.js', 'functions/platformFunctions.js', 'functions/rewardsFunctions.js', 'functions/testCycleFunctions.js',
+const WRAPPING_MODULES = ['functions/accountsFunctions.js', 'functions/authoringFunctions.js', 'functions/classroomFunctions.js', 'functions/classroomSectionEntry.js', 'functions/disciplineFunctions.js', 'functions/entry.js', 'functions/gradingFunctions.js', 'functions/liveChallengeFunctions.js', 'functions/mathPathFunctions.js', 'functions/parentNoticeFunctions.js', 'functions/pilotReportFunctions.js', 'functions/restroomPassFunctions.js', 'functions/platformEntry.js', 'functions/platformFunctions.js', 'functions/rewardsFunctions.js', 'functions/testCycleFunctions.js',
   // Wraps nothing: it hands the PIN sign-in its district decision, which the wrapper keeps
   // (piece 3 of docs/plans/2026-12-11-callers-district-design.md).
   'functions/lib/districtSignIn.js',
   // Wraps nothing: it reads the request's district for a scheduled job's scoped walk
   // (docs/plans/2026-12-11-jobs-walk-their-own-district.md).
-  'functions/lib/jobWalkScope.js'];
+  'functions/lib/jobWalkScope.js',
+  // Wraps nothing: the restroom pass's nightly job reads the district of its own pass, as jobWalkScope does
+  // (docs/plans/2026-12-16-restroom-pass-district-design.md, 8.2; the audit's S5).
+  'functions/lib/restroomPassStore.js'];
 
 test('APPLIED ONLY WHERE NAMED: the modules that require the wrapper are the named ones, and it installs no guard', () => {
   const found = [];

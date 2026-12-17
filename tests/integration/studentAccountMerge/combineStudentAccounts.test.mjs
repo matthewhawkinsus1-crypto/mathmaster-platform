@@ -477,3 +477,40 @@ test('a name the kept account has is never replaced, and no name anywhere change
   const mergeRecord = (await db.collection('studentAccountMerges').doc(done.mergeId).get()).data();
   assert.equal(mergeRecord.nameCarried, null);
 });
+
+// THE RESTROOM PASS (docs/plans/2026-12-16-restroom-pass-district-design.md, 8.3).
+const passMark = (studentId, classId) => ({ classId, studentId, setAt: '2026-12-07T15:40:00.000Z', setBy: TEACHER, confirmedForYear: '2026-07-01', flaggedNotInClassAt: null, district: 'tx-desoto' });
+
+test('a marked student\'s merge leaves the kept account marked, and the dry run says it will carry over', { skip: SKIP }, async () => {
+  await seedWorld();
+  await db.recursiveDelete(db.collection('restroomPassMarks'));
+  await db.collection('restroomPassMarks').doc(`${RETIRE_CLASS}__${RETIRE}`).set(passMark(RETIRE, RETIRE_CLASS));
+  const dry = await call({});
+  assert.equal(dry.ok, true, dry.blocking.join(' '));
+  assert.ok(dry.warnings.some((line) => /"no limits apply" restroom pass mark in Algebra 1, Period 2; it will carry over/.test(line)), dry.warnings.join(' | '));
+  assert.equal((await db.collection('restroomPassMarks').doc(`${RETIRE_CLASS}__${KEEP}`).get()).exists, false, 'the dry run writes nothing');
+  await call({ dryRun: false, planDigest: dry.planDigest });
+  const copied = (await db.collection('restroomPassMarks').doc(`${RETIRE_CLASS}__${KEEP}`).get()).data();
+  assert.deepEqual(copied, passMark(KEEP, RETIRE_CLASS));
+  assert.equal((await db.collection('restroomPassMarks').doc(`${RETIRE_CLASS}__${RETIRE}`).get()).exists, true, 'the retired account\'s own stays with it');
+  await db.recursiveDelete(db.collection('restroomPassMarks'));
+});
+
+test('a merge while the retired account has a restroom pass open is refused and changes nothing', { skip: SKIP }, async () => {
+  await seedWorld();
+  await db.recursiveDelete(db.collection('restroomPassRequests'));
+  await db.collection('restroomPassRequests').doc('rp_open').set({ classId: RETIRE_CLASS, studentId: RETIRE, status: 'out', open: true, district: 'tx-desoto', requestedAt: '2026-12-07T15:30:00.000Z' });
+  const before = await everything();
+  const dry = await call({});
+  assert.equal(dry.ok, false);
+  assert.match(dry.blocking.join(' '), /restroom pass open: wait until the pass is closed/);
+  const refused = await refusal(call({ dryRun: false, planDigest: dry.planDigest }));
+  assert.equal(refused?.code, 'failed-precondition');
+  assert.match(refused.message, /wait until the pass is closed\. Nothing was changed/);
+  assert.deepEqual(await everything(), before);
+  // Closed, the merge goes ahead.
+  await db.collection('restroomPassRequests').doc('rp_open').update({ open: false, status: 'back' });
+  const again = await call({});
+  assert.equal(again.ok, true, again.blocking.join(' '));
+  await db.recursiveDelete(db.collection('restroomPassRequests'));
+});

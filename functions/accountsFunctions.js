@@ -3643,7 +3643,47 @@ async function buildAccountMergePlan({ db, transaction = null, keepId, retireId,
     measure: firestoreDocumentBytes,
     reauthorize: (data) => auth.reauthorizeContext(data, { classRecord: keepClass }),
   });
-  return { plan, keepRef, retireRef, keepData, retireData };
+  return { plan: withRestroomPass(plan, await readRestroomPassForMerge({ db, reader, keepId, retireId })), keepRef, retireRef, keepData, retireData };
+}
+
+/*
+ * THE RESTROOM PASS IN A MERGE (docs/plans/2026-12-16-restroom-pass-district-design.md, 8.3). Pass history stays
+ * with the retired account (COLLECTIONS_THAT_STAY). Two things change the merge itself:
+ *   - an open pass of the retired account blocks it: "wait until the pass is closed";
+ *   - the retired account's "no limits apply" marks are copied to the kept account (the audit's S4), unless it
+ *     already has one in that class, and the dry run says so; otherwise the student would be limited again from
+ *     the day of the merge.
+ * With no pass record of either account, the plan, its key and every write are exactly as before.
+ */
+async function readRestroomPassForMerge({ db, reader, keepId, retireId }) {
+  const [openPasses, retireMarks] = await Promise.all([
+    reader.get(db.collection("restroomPassRequests").where("studentId", "==", retireId).where("open", "==", true)),
+    reader.get(db.collection("restroomPassMarks").where("studentId", "==", retireId)),
+  ]);
+  const marks = retireMarks.docs.map((entry) => entry.data() || {}).filter((mark) => typeof mark.classId === "string" && mark.classId);
+  const targets = await reader.getAll(marks.map((mark) => db.collection("restroomPassMarks").doc(`${mark.classId}__${keepId}`)));
+  const classes = await reader.getAll(marks.map((mark) => db.collection(CLASS_COLLECTION).doc(mark.classId)));
+  const copies = marks.flatMap((mark, index) => (targets[index].exists ? [] : [{
+    id: `${mark.classId}__${keepId}`,
+    data: { ...mark, studentId: keepId, flaggedNotInClassAt: null },
+    // What was read at the kept account's place (nothing): the stamp checks it, as every set's.
+    stored: targets[index],
+    classLabel: [classes[index].exists ? classes[index].data()?.name : "", classes[index].exists ? classes[index].data()?.period : ""].filter(Boolean).join(", ") || mark.classId,
+  }]));
+  return { open: openPasses.size, copies };
+}
+
+function withRestroomPass(plan, { open, copies }) {
+  if (!open && !copies.length) return { ...plan, restroomPassMarkCopies: [] };
+  const blocking = open ? [...plan.blocking, "The retired account has a restroom pass open: wait until the pass is closed."] : plan.blocking;
+  return {
+    ...plan,
+    ok: plan.ok && !open,
+    blocking,
+    warnings: [...plan.warnings, ...copies.map((copy) => `This student has a "no limits apply" restroom pass mark in ${copy.classLabel}; it will carry over.`)],
+    restroomPassMarkCopies: copies,
+    decisionKey: JSON.stringify([plan.decisionKey, { restroomPassOpen: open, restroomPassMarks: copies.map((copy) => copy.id) }]),
+  };
 }
 
 const accountMergeDigest = (plan) => crypto.createHash("sha256").update(plan.decisionKey).digest("hex").slice(0, 32);
@@ -3825,7 +3865,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
 
       // One commit: refused, not split, when Firestore could not take it.
       const docSets = plan.writes.keepDocs.filter((write) => !write.delete);
-      const writeCount = 1 + parts.length + plan.writes.keepDocs.length + 3;
+      const writeCount = 1 + parts.length + plan.writes.keepDocs.length + plan.restroomPassMarkCopies.length + 3;
       const writeBytes = firestoreDocumentBytes(keepRef.path, plan.keepAfter)
         + parts.reduce((total, part) => total + Buffer.byteLength(part, "utf8") + 200, 0)
         + docSets.reduce((total, write) => total + firestoreDocumentBytes(`${keepRef.path}/${write.collection}/${write.id}`, write.data), 0);
@@ -3896,6 +3936,11 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
         const ref = keepRef.collection(write.collection).doc(write.id);
         if (write.delete) transaction.delete(ref);
         else transaction.set(ref, stamp(ref, write.data));
+      });
+      // The retired account's "no limits apply" marks, copied to the kept account (withRestroomPass, above).
+      plan.restroomPassMarkCopies.forEach((copy) => {
+        const ref = db.collection("restroomPassMarks").doc(copy.id);
+        transaction.set(ref, stamp(ref, copy.data, { stored: copy.stored }));
       });
 
       // RETIRE: deactivated, out of its class, and no longer holding a number.

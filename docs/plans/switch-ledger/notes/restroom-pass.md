@@ -35,3 +35,60 @@ Branch `claude/lane-restroom-pass`. Design: `docs/plans/2026-12-16-restroom-pass
 - **`districtLaterScreens.test.mjs`, `districtProfile.test.mjs` and `newTeacherViewDistrict.test.mjs`** held that every switch is in one of two browser copies, and that one left out of the first-load copy is asked by a later screen. A third, explicit category, `SERVER_ASKED_SWITCHES`, is added. Every switch is in exactly one of the three. A switch in it must be in neither copy and must never be asked of a copy. It is refused by the new view's `districtSwitchOn`, as a later-only switch is.
 - **Mutation-checked.** Putting `restroomPass` into the later copy as well turns two tests red.
 - **`functions/shared/classSchedule.mjs` gains `periodWindow`.** It is `resolvePeriodWindow`, asked by the period's name (`period`) rather than `classPeriod`. The restroom pass's timer is about a class period, not a student's single class. It calls this, so no new file names the single-class field: `singleClassGuard.test.mjs`, "no file outside the list names assignedTeacherEmail or classPeriod", caught the first version. Nothing else calls it, and the window it gives is resolvePeriodWindow's, exactly (`restroomPassStep1.test.mjs`, the timer tests).
+
+## Step 2: the records, functions 1 to 10, the rules and the operator script
+
+### Box b: behind the switch, or code nothing reaches
+
+- **`functions/restroomPassFunctions.js` and `functions/lib/restroomPassStore.js`** (whole new files), loaded by `functions/index.js`.
+  - Seven callables are listed under `restroomPass` in `districtFeatureGate.mjs` and refuse before the database while it is off, for every district (`districtFeatureGate.test.mjs`).
+  - Everything that starts something also refuses unless `stampNewWrites` and `claimRequired` are on (`restroomPassAvailable`). Both are off, so no pass record can be written anywhere (`restroomPassStep2.test.mjs`, "anything that starts something is refused").
+  - The two closing callables (`leaveRestroomPassLine`, `markRestroomPassBack`) and `decideRestroomPass`'s closing actions find no open pass. The nightly job (`tidyRestroomPasses`) finds no record and writes nothing ("the nightly job writes nothing where there is no pass record").
+- **`functions/index.js`:** the pass's module is loaded on the line after the pilot report's, so the two lines are one hunk. Its box (b) keeps the pilot report's reason: "three callables behind the pilotReport switch, off for every district".
+- **`districtFeatureGate.mjs`:** the switch's list of seven.
+
+### Box c: no behaviour change for today's district
+
+- **`districtFeatureGate.mjs`:** three functions named as not behind the switch, each with why. It is a table the tests read.
+- **`functions/lib/admin.js`:** `permanentlyDeleteStudent` also deletes a student's pass records, ticket, weekly count and mark by `studentId` (design 8.3). None exists today, so it deletes nothing more. The deletion suite seeds one of each (`tests/integration/studentDeletion`, `studentDeletionCoverage.test.mjs`).
+- **`functions/accountsFunctions.js`, `combineStudentAccounts`** (three hunks, design 8.3):
+  - it reads the retired account's open passes and marks;
+  - an open pass blocks the merge;
+  - marks are copied to the kept account.
+  
+  With neither, the plan, its key and every write are exactly as before (`withRestroomPass`). The merge's four earlier emulator cases are unchanged and pass. Two new ones prove the copy and the refusal.
+
+### Box a: owner-approved visible change
+
+- **`studentAccountMerge.mjs`:** the merge's dry run shows one more row under "Stays with the retired account" (restroom pass history). Only the platform administrator sees it.
+  - It is the owner's yes to the design on 2026-12-17 (owner-decisions.md, "The restroom pass design is approved by the owner"), which names the change to `combineStudentAccounts`.
+  - That entry has no decision number. The lead may give it one.
+  - `studentAccountMerge.test.mjs` holds the row.
+
+### Not in the ledger's files, and why each holds
+
+- **Rules** (`firestore.rules`, `firestore.rules.district-draft`): eight blocks in one contiguous section before the final match, the same in both files but for the draft's district checks. They grant nothing while no pass record exists, and they take effect only at a rules deploy.
+  - The draft's manifest gains 16 lines and loses none.
+  - Both isolation tables gain cells only: no existing cell changed, none removed. With enforcement on, no district B cell is allowed.
+  - `tests/rules/restroomPassRules.test.mjs` covers the eight blocks, with two mutations checked.
+  - The ticket's main-file rule names the student only. The district is the draft's to check, as for every record (`districtIsolationMatrix.test.mjs`, "the district on the sign-in changes nothing").
+- **Indexes** (`firestore.indexes.json`): the design's six, plus two the nightly job's date queries need (status by district and `updatedAt`, shares by district and `grantedAt`). They are created only at a deploy.
+
+### Tests changed, and why each still holds its behaviour
+
+Each one gains a line for a new name; none is loosened.
+- `districtFeatureGate.test.mjs`:
+  - the two student callables join its student list;
+  - `restroomPassState` answers students and teachers, so its wrong role is a sign-in with neither role;
+  - it answers "not on" without the database until stamping and the claim check are on. With both stood in, it is driven to the database like every other callable.
+- `districtRequestCoverage.test.mjs`: the ten names, and the counts 254 and 15.
+- `districtRequest.test.mjs`: the module that reads its job's district.
+- `districtStamping.test.mjs`: the store's six collections.
+- `sharedSettingsStep3.test.mjs`: the bell schedule read, 38 to 39.
+- `callableIsolationCoverage.test.mjs` and its cases: the nine callables, each "not yet driven" with why.
+- `studentDeletionCoverage.test.mjs`: boards, class settings, shares, and the outbox (nothing writes it yet).
+- `districtReadiness.test.mjs`: line 15 added to the pinned list.
+- `restroomPassStep1.test.mjs`: the switch's list is step 2's seven, no longer empty. Its scan of who loads the pass now also sees `import()` and `require()`: no browser file, and in the backend only the entry, the pass's functions and its store.
+- `operatorToolDefaults.test.mjs`: the operator script, which refuses and opens nothing without flags.
+- `tests/integration/breakRehearsal`: production on 19 December holds no pass record, so the fall leaves the pass's seeds out. "No record carries a district" is unchanged. District B's readiness has eight more line-3 rows (the eight collections, each ready): 114 to 122.
+- `docs/plans/2026-12-10-rules-permissions-sorted.md`: regenerated, gaining the pass's allows.

@@ -112,9 +112,35 @@ No collection, function, rule, index or screen.
   - `districtRecord.test.mjs`: the newest feature;
   - `districtLaterScreens.test.mjs`, `districtProfile.test.mjs` and `newTeacherViewDistrict.test.mjs`: the third, server-asked category.
 
+### Step 2: the records, functions 1 to 10, the rules and the operator script
+
+**What it adds:**
+- **Ten functions,** in `functions/restroomPassFunctions.js`, with their database work in `functions/lib/restroomPassStore.js`. They are `restroomPassState`, `requestRestroomPass`, `leaveRestroomPassLine`, `markRestroomPassBack`, `listMyRestroomPasses`, `decideRestroomPass`, `saveRestroomPassClassPolicy`, `setRestroomPassStudentStatus`, `listClassRestroomPasses` and the nightly `tidyRestroomPasses`. No other.
+  - Seven are behind the switch.
+  - The three that only close something work with it off.
+  - Every write goes through the district writer, made strict: a record without its district is refused.
+  - Anything that starts something needs the switch, stamping and the claim check, and the three districts to agree.
+- **Eight rules blocks** in both rules files, one section each.
+- **Eight indexes.**
+- **The deletion:** the four student collections join `permanentlyDeleteStudent`'s list.
+- **The merge:** `combineStudentAccounts` copies the "no limits apply" mark and refuses while a pass is open. Pass history stays with the retired account.
+- **The inventory and the data map:** the eight collections.
+- **Readiness:** line 15.
+- **The operator script** `scripts/set-district-restroom-pass.mjs`, writing through the district record writer.
+
+**Tests:**
+- **New:**
+  - `tests/platform/restroomPassStep2.test.mjs` (23);
+  - `tests/platform/setDistrictRestroomPass.test.mjs` (5);
+  - `tests/rules/restroomPassRules.test.mjs` (7, emulator);
+  - two merge cases in `tests/integration/studentAccountMerge`.
+- **Changed:** the tests that list every function, collection or module gain the new names (the lane's ledger notes).
+
 ## Owed
 
-Nothing until the owner answers. Then, on his yes to the function list and the plan, step 1 of section 12 as its own slice.
+- Functions 11 to 13, and anything for `schoolAdmin`, wait until the lead says the roles lane's slices are in.
+- The two later functions are not built.
+- Step 3 and the screens wait for the lead's word after step 2's read.
 
 ## Open questions for the owner
 
@@ -173,3 +199,23 @@ Also not answered: 9 to 23.
 
 - **`npm run lint`:** exit 0.
 - **`npm run test:platform`, the whole suite:** 21,379 tests; 21,376 passed, 0 failed, 3 skipped.
+
+**Step 2,** on the tree pushed with it, in a separate worktree:
+
+- **`npm run lint`:** exit 0, warnings only.
+- **`npm run ledger:switches`:** every hunk has a box, none is unexplained, none of this branch's recorded hunks is gone.
+- **`node scripts/functions-manifest.mjs --compare 2922726a`:** exactly the ten new functions added. No existing function's definition changed.
+- **First load:** `npm run build`, `npm run build:firebase` and `npm run check:first-load` passed ("within baseline").
+  - Exact builds of step 1 (`2922726a`) and step 2 were made with a fixed stamp. Sign-in, the student's Home and the teacher's Home are identical file for file once hashes are blanked: 0 bytes changed.
+- **`npm run test:platform`, the whole suite:** 21,467 tests; 21,464 passed, 0 failed, 3 skipped.
+- **`tests/tools`:** 2,001 tests; 2,000 passed, 0 failed, 1 skipped.
+- **The emulator suites:**
+  - `npm run test:rules`: 413 passed, 0 failed;
+  - the account merge: 6 passed;
+  - the student deletion: 50 passed;
+  - the student purge: 29 passed;
+  - the break rehearsal: 31 passed;
+  - the two-district rehearsal: 28 passed;
+  - district readiness: 9 passed;
+  - the callable isolation tables: they match.
+- **The operator script** against the Firestore emulator: on with its schools and retention, then off. The district's settings came back exactly as they were.

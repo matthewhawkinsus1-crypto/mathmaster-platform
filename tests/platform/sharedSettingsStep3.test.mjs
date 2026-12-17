@@ -152,6 +152,7 @@ const serverReferences = () => {
 };
 
 // The server's references (the 31 counted before step 3, with the two outboxes' reference now its five uses).
+// The restroom pass (build step 2) reads the bell schedule for its timer, through the accessor.
 const PINNED = [
   'functions/accountsFunctions.js get courseProfiles',
   'functions/authoringFunctions.js get serverGrading',
@@ -175,6 +176,7 @@ const PINNED = [
   'functions/lib/familyMessageOutbox.js set familyMessaging merge',
   'functions/lib/familyMessageOutbox.js txGet familyMessaging',
   'functions/lib/latePassSteps.js get gradingPeriods',
+  'functions/lib/restroomPassStore.js get classSchedule',
   'functions/lib/teamsNoticeOutbox.js get teamsNotices',
   'functions/lib/teamsNoticeOutbox.js set teamsNotices',
   'functions/lib/teamsNoticeOutbox.js txGet teamsNotices',
@@ -243,7 +245,7 @@ const withSwitches = async (switches, run) => {
 test('the server\'s references are the pinned ones, each a name the accessor knows', () => {
   const found = serverReferences().map(label);
   assert.deepEqual(found, [...PINNED].sort((a, b) => a.localeCompare(b)), 'a reference was added, moved or removed: add it here, and it is run below');
-  assert.equal(found.length, 38);
+  assert.equal(found.length, 39); // 38, and the restroom pass's read of the bell schedule (build step 2)
   for (const line of found) assert.doesNotThrow(() => sharedSettingsPath(line.split(' ')[2]), line);
 });
 

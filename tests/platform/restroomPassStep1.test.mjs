@@ -34,7 +34,12 @@ test('the switch ships off for every district, the current one included, and nee
   assert.equal(DISTRICT_FEATURES.restroomPass.requires, null);
   assert.equal(resolveDistrictProfile().features.restroomPass, false, 'off for the current district');
   for (const id of Object.keys(DISTRICT_PROFILE_DATA)) assert.notEqual(DISTRICT_PROFILE_DATA[id].features?.restroomPass, true, `${id} does not turn it on`);
-  assert.deepEqual(DISTRICT_FEATURE_FUNCTIONS.restroomPass, [], 'no function is built yet; the thirteen join in steps 2 and 6');
+  // Step 2 built seven of the switch's functions (the three that only close something are excused, with why);
+  // functions 11 to 13 join in step 6.
+  assert.deepEqual(DISTRICT_FEATURE_FUNCTIONS.restroomPass, [
+    'decideRestroomPass', 'listClassRestroomPasses', 'listMyRestroomPasses', 'requestRestroomPass', 'restroomPassState',
+    'saveRestroomPassClassPolicy', 'setRestroomPassStudentStatus',
+  ], 'the functions behind the switch, as built in step 2');
   assert.equal(FEATURE_OFFERS.restroomPass, 'core', 'core, as the owner decided; a setting can make it paid');
 });
 
@@ -412,14 +417,21 @@ const walk = (dir) => readdirSync(dir).flatMap((name) => {
   return statSync(full).isDirectory() ? walk(full) : [full];
 });
 
-test('step 1 adds no screen, no function and nothing to a first load: no browser file and no backend entry imports the pass\'s modules', () => {
+test('no screen and nothing in a first load; in the backend, only the pass\'s own functions load its rules', () => {
   const importers = (dir) => walk(path.join(ROOT, dir)).filter((file) => /\.(m?js|jsx)$/.test(file))
     .filter((file) => /(?:^|\n)\s*(?:import|export)\b[^;]*?from\s+['"][^'"]*(?:restroomPass(?:Settings)?|hallPassRecord)\.mjs['"]/.test(readFileSync(file, 'utf8')))
     .map((file) => path.relative(ROOT, file)).sort();
   assert.deepEqual(importers('src'), [], 'no browser file');
   assert.deepEqual(importers('functions').filter((file) => !file.startsWith('functions/node_modules')), [
     'functions/shared/districtProfile.mjs', 'functions/shared/restroomPass.mjs',
-  ], 'the profile reads the setting\'s check; nothing else in the backend loads the pass');
+  ], 'the profile reads the setting\'s check; no backend file imports the pass statically');
+  // Every load, static or not (import(), require()), of the pass's modules: the browser has none; in the backend,
+  // the store loads the rules when one of the pass's functions runs, and only the entry loads the functions.
+  const loaders = (dir) => walk(path.join(ROOT, dir)).filter((file) => /\.(m?js|jsx|cjs)$/.test(file) && !file.includes('node_modules'))
+    .filter((file) => /(?:import|require)\s*\(\s*['"][^'"]*(?:restroomPass(?:Settings|Store|Functions)?|hallPassRecord)(?:\.m?js)?['"]/.test(readFileSync(file, 'utf8')))
+    .map((file) => path.relative(ROOT, file)).sort();
+  assert.deepEqual(loaders('src'), [], 'no browser file loads the pass, even later');
+  assert.deepEqual(loaders('functions'), ['functions/index.js', 'functions/lib/restroomPassStore.js', 'functions/restroomPassFunctions.js']);
   // The setting's check imports nothing, so the profile gains no timer, calendar or words.
   assert.doesNotMatch(read('functions/shared/restroomPassSettings.mjs'), /^\s*import\s/m);
   assert.doesNotMatch(read('functions/shared/hallPassRecord.mjs'), /^\s*import\s/m);

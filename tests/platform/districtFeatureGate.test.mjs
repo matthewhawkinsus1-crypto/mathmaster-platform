@@ -35,7 +35,7 @@ import {
 } from '../../functions/shared/districtFeatureGate.mjs';
 import { DISTRICT_FEATURE_IDS, currentDistrictFeatures } from '../../functions/shared/districtFeatures.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { DISTRICT_FIELD, DistrictTenancyError } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, DistrictTenancyError, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
 import { serverSources } from './helpers/serverCollections.mjs';
 
@@ -73,8 +73,16 @@ Module._load = loadModule;
 const TEACHER = 'teacher@example.org';
 const teacherAuth = { uid: 'uid-teacher', token: { role: 'teacher', email: TEACHER, email_verified: true } };
 const studentAuth = { uid: 'uid-student', token: { role: 'student', studentId: 'u-ada' } };
-const STUDENT_CALLABLES = new Set(['getMyTeamsGrades', 'requestMyTeamsSend']);
+const STUDENT_CALLABLES = new Set(['getMyTeamsGrades', 'requestMyTeamsSend', 'requestRestroomPass', 'listMyRestroomPasses']);
+// A callable that answers students and teachers alike (the restroom pass's state): its wrong role is a sign-in
+// with neither role.
+const EITHER_ROLE_CALLABLES = new Set(['restroomPassState']);
+const noRoleAuth = { uid: 'uid-no-role', token: { email: 'someone@example.org', email_verified: true } };
 const REPORTS_INSTEAD_OF_FAILING = new Set(['getGoogleClassroomDiagnostics']);
+// A screen's question "is this on here?" that also needs the district switches (the restroom pass: stamping and
+// the claim check, design 6.1). Until those are on it answers "not on" without the database; with them on it
+// goes on to its own work like every other callable.
+const ANSWERS_OFF_UNTIL_TENANCY = new Set(['restroomPassState']);
 const authFor = (name) => (STUDENT_CALLABLES.has(name) ? studentAuth : teacherAuth);
 const DATA = { classId: 'alg1-p3', studentId: 'u-ada', incidentId: 'alg1-p3_tap1', noticeId: 'n1', messageId: 'm1', on: true };
 
@@ -173,6 +181,23 @@ test('with the district\'s own switches, every callable behind one gets past it 
     }
     // With its switch on (as the district's own are), it gets past.
     const result = await withSwitches({ ...currentDistrictFeatures(), [feature]: true }, () => outcome(() => backend[name].run({ auth: authFor(name), data: DATA })));
+    if (ANSWERS_OFF_UNTIL_TENANCY.has(name)) {
+      assert.equal(result.error, null, `${name} answers "not on" while stamping or the claim check is off`);
+      assert.equal(result.touches, 0, `${name} read or wrote while the pass cannot be on`);
+      const district = resolveDistrictProfile().id;
+      const auth = { ...authFor(name), token: { ...authFor(name).token, [DISTRICT_FIELD]: district } };
+      const restoreTenancy = standInDistrictTenancyForTest({ stampNewWrites: true, claimRequired: true });
+      let tenancyOn;
+      try {
+        tenancyOn = await withSwitches({ ...currentDistrictFeatures(), [feature]: true }, () => outcome(() => backend[name].run({ auth, data: DATA })));
+      } finally {
+        restoreTenancy();
+      }
+      assert.ok(tenancyOn.error, `${name} cannot finish against a database that refuses, once the pass can be on`);
+      assert.notEqual(tenancyOn.error.message, DISTRICT_FEATURE_OFF_MESSAGE, name);
+      assert.ok(tenancyOn.touches > 0, `${name} went on to its own work (${tenancyOn.error.message})`);
+      continue;
+    }
     // (One reports what it finds instead of failing: the connection check lists a refusing database among its problems.)
     if (REPORTS_INSTEAD_OF_FAILING.has(name)) {
       assert.equal(result.error, null, name);
@@ -213,7 +238,7 @@ test('with its switch off, a caller who is not signed in is still told to sign i
     const anonymous = await withSwitches(allOnExcept(feature), () => outcome(() => backend[name].run({ data: DATA })));
     assert.equal(anonymous.error?.code, 'unauthenticated', `${name}: ${anonymous.error?.message}`);
     assert.equal(anonymous.touches, 0, name);
-    const wrongRole = STUDENT_CALLABLES.has(name) ? teacherAuth : studentAuth;
+    const wrongRole = EITHER_ROLE_CALLABLES.has(name) ? noRoleAuth : STUDENT_CALLABLES.has(name) ? teacherAuth : studentAuth;
     const refused = await withSwitches(allOnExcept(feature), () => outcome(() => backend[name].run({ auth: wrongRole, data: DATA })));
     assert.equal(refused.error?.code, 'permission-denied', `${name}: ${refused.error?.message}`);
   }
@@ -277,6 +302,11 @@ test('every callable behind a switch asks for its caller\'s district: a stranger
     const claimed = await withSwitches({ ...currentDistrictFeatures(), [featureOfFunction(name)]: true }, () => outcome(() => backend[name].run({ auth: withClaim(authFor(name), CURRENT), data: DATA })));
     assert.notEqual(claimed.error?.message, NOT_ASSIGNED, name);
     assert.notEqual(claimed.error?.message, DISTRICT_FEATURE_OFF_MESSAGE, name);
+    // (The restroom pass's state answers "not on" until stamping and the claim check are on: the test "with the district's own switches" drives it past them.)
+    if (ANSWERS_OFF_UNTIL_TENANCY.has(name)) {
+      assert.equal(claimed.error, null, name);
+      continue;
+    }
     assert.ok(claimed.touches > 0 || ['invalid-argument', 'permission-denied'].includes(claimed.error?.code), `${name} went on to its own work (${claimed.error?.message})`);
   }
 });
