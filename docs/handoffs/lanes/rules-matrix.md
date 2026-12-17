@@ -9,6 +9,16 @@ Enforcement design `docs/plans/2026-12-10-district-rules-enforcement-design.md` 
 
 Tests, test helpers, scripts and documents only: `firestore.rules`, `functions/` and `src/` are the spine's.
 
+## Update, 2026-12-17, 20:30 UTC: slice VERIFY filed (the lead's go): the read-only report of unverified teacher sign-ins
+
+- **Filed:** `slice-patches/VERIFY.patch`, base `main` `12015109135d1ed1a6421ee6b8805ecc382e23a2`, commit `8f3bd1f09c9ba9115eefc4642e1ef7a4ed7a10bc`, tree `921823c56efa976979d2f88400cd0fad24f32d0b` (both as `git am --committer-date-is-author-date` gives them), sha256 `1a052019ea32d2af61676454d9c087bc0363ed427852137830fb1b24ba047afe`. Nine files, +770; nothing under `src/` or `functions/`. Everything about it is in `slice-patches/README.md`, "VERIFY".
+- **What it is:** `scripts/report-unverified-teacher-sign-ins.mjs`. It reads the sign-in accounts and, for an unverified one, its staff record; prints counts only; with `--out` writes the found accounts' addresses, providers and role source to one private file. No writing form. A second count: sign-ins carrying the claim `districtAdmin` or `platformAdmin` (for slice R; expected 0).
+- **The side question is settled by a test:** a staff address that was never verified is given no role at sign-in, with or without an old teacher claim, and the browser goes to linking on that answer. So such an account does not reach the teacher screens today; step B's risk is smaller than first written. The study page says so now.
+- **Gate, on the slice alone, every step exit 0:** the four shards (21,228 tests, 0 failed) and all 55 `run:` steps of the workflow, the new suite among them; the text-pinned check; the function manifest identical. Twelve mutations, each red.
+- **`main` moved during the gate** to `62d65bd54` (#806). The patch applies there; its own tests and the CI-wiring tests pass there (88 of 88); the whole gate was not repeated.
+- **Never run against a real project.** The scratch worktree and its branch are removed; the patch on this branch is the only copy needed.
+- **Waiting, not this lane's:** the audit's read, then the owner's yes. No branch, no pull request.
+
 ## Update, 2026-12-17, 17:00 UTC: the audit's five points on the live-build study
 
 The audit's read (`8a3b2724e` on `claude/lane-rostering-designs`): the "no" stands for the code. Folded in: the publish path (already traced: Duplicate alone); indexes (two added, none removed); **step A** for the owner, read-only: confirm in the console that the live rules are `7a5d4732a`'s (`function callerDistrict` present, `function verifiedEmail` absent), and what changes if they are older; **step B**, before the first release: look for a password sign-in with a teacher role and an unverified address (the console cannot show it, no script lists it; `firebase auth:export` can, with care; a small read-only tool is proposed, not written); and `linkGoogleAccount` named plainly as a behaviour change with every switch off, both parts, ledger box d.
@@ -162,7 +172,7 @@ Earlier runs: `04d5a1f0` (the lane with the third column and the work list, on t
 ## Next
 
 - **Open item, parked for a later rules slice (not M; the audit, 2026-12-16):** the browser's assignment create rule could refuse `archivedBy`, `unpublishedBy` and `lifecycleHistory` (and `archived`, `archivedAt`, `unpublished`, `unpublishedAt`) without breaking anything, since Duplicate destructures them out. Never `recoveryContent`. No code until that slice is cut.
-- **Slice M** is on `main` (#803). **Slice X** (the two indexes) is withdrawn: N carries them.
+- **Slice M** is on `main` (#803). **Slice X** (the two indexes) is withdrawn: N carries them. **Slice VERIFY** (the read-only report of unverified teacher sign-ins) is on this lane by the patch route and waits for the audit and the owner's yes.
 - When the privacy lane's sort reaches the spine, regenerate the work list against it with the default path (it was made from the copy on `claude/lane-privacy-security-docs`, generated at commit f4893f1d).
 - The work list's step 9 holds 25 allow statements whose check is needed only for the root administrator's branch: settled by how the administrator enters a district (decision Q4).
 

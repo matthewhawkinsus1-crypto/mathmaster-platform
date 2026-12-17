@@ -1,0 +1,887 @@
+From 8f3bd1f09c9ba9115eefc4642e1ef7a4ed7a10bc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 14:40:03 +0000
+Subject: [PATCH] A read-only report: teacher sign-ins whose address was never
+ verified, and sign-ins already carrying an administrator claim
+
+scripts/report-unverified-teacher-sign-ins.mjs reads the sign-in accounts
+and, for an account whose address is not verified, its staff record. It
+prints counts only; with --out it writes one private file in a new
+directory naming, for each found account, its address, its sign-in providers
+and where its teacher role comes from. It never writes to an account or to
+the database: there is no writing form of the command, and its tests run it
+against clients that throw on anything but the two reads.
+
+Why: the rules read a teacher's address only when it is verified (#779). An
+account this finds would see empty rosters once those rules are deployed.
+The second count (claims districtAdmin and platformAdmin, expected 0) is for
+the district administrators' slice.
+
+Also measured, through the real callable: a staff address that was never
+verified is given no role at sign-in, with or without an old teacher claim,
+and the browser goes to linking on that answer. So such an account does not
+reach the teacher screens today.
+
+Its emulator suite is its own (tests/integration/unverifiedTeacherSignIns,
+npm run test:unverified-teacher-sign-ins:emulator, a step of the emulator
+job). Nothing under src/ or functions/.
+---
+ .github/workflows/full-platform-suite.yml     |   9 +
+ package.json                                  |   1 +
+ scripts/lib/unverifiedTeacherSignIns.mjs      | 137 +++++++++
+ .../report-unverified-teacher-sign-ins.mjs    |  83 ++++++
+ .../unverifiedTeacherSignIn.test.mjs          |  80 +++++
+ .../unverifiedTeacherSignIns/firebase.json    |  14 +
+ .../unverifiedTeacherSignIns.test.mjs         | 164 ++++++++++
+ tests/platform/operatorToolDefaults.test.mjs  |   1 +
+ .../unverifiedTeacherSignInsReport.test.mjs   | 281 ++++++++++++++++++
+ 9 files changed, 770 insertions(+)
+ create mode 100644 scripts/lib/unverifiedTeacherSignIns.mjs
+ create mode 100644 scripts/report-unverified-teacher-sign-ins.mjs
+ create mode 100644 tests/integration/callableBoundaries/unverifiedTeacherSignIn.test.mjs
+ create mode 100644 tests/integration/unverifiedTeacherSignIns/firebase.json
+ create mode 100644 tests/integration/unverifiedTeacherSignIns/unverifiedTeacherSignIns.test.mjs
+ create mode 100644 tests/platform/unverifiedTeacherSignInsReport.test.mjs
+
+diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
+index 32e1cda4..7d0a8086 100644
+--- a/.github/workflows/full-platform-suite.yml
++++ b/.github/workflows/full-platform-suite.yml
+@@ -182,6 +182,15 @@ jobs:
+         timeout-minutes: 10
+         run: npm run test:district-readiness:emulator
+ 
++      # The unverified-teacher report (read only) against Firestore and Auth:
++      # an unverified teacher sign-in is found and nobody else, a sign-in
++      # carrying an administrator claim is counted, the screen shows counts
++      # only, the private file holds no account id or hash, nothing is written.
++      - name: Certify the unverified-teacher report against Firestore and Auth
++        if: ${{ !cancelled() }}
++        timeout-minutes: 10
++        run: npm run test:unverified-teacher-sign-ins:emulator
++
+       # The outside-ids lookup's store against Firestore, with its switch stood
+       # in on (off as shipped; nothing calls it): two districts holding the
+       # same outside id never collide or see each other's; a second link is
+diff --git a/package.json b/package.json
+index 932e3a7c..b57c97a3 100644
+--- a/package.json
++++ b/package.json
+@@ -68,6 +68,7 @@
+     "test:district-backfill:emulator": "firebase emulators:exec --only firestore,auth --project demo-district-backfill --config tests/integration/districtBackfill/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/districtBackfill/*.test.mjs\"",
+     "test:district-settings-copy:emulator": "firebase emulators:exec --only firestore --project demo-district-settings-copy --config tests/integration/districtSettingsCopy/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/districtSettingsCopy/*.test.mjs\"",
+     "test:district-readiness:emulator": "firebase emulators:exec --only firestore,auth --project demo-district-readiness --config tests/integration/districtReadiness/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/districtReadiness/*.test.mjs\"",
++    "test:unverified-teacher-sign-ins:emulator": "firebase emulators:exec --only firestore,auth --project demo-unverified-teacher-sign-ins --config tests/integration/unverifiedTeacherSignIns/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/unverifiedTeacherSignIns/*.test.mjs\"",
+     "test:outside-ids:emulator": "firebase emulators:exec --only firestore,auth --project demo-outside-ids --config tests/integration/outsideIds/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/outsideIds/*.test.mjs\"",
+     "test:teacher-tokens:emulator": "firebase emulators:exec --only firestore --project demo-teacher-tokens --config tests/integration/teacherTokens/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/teacherTokens/*.test.mjs\"",
+     "test:schools:emulator": "firebase emulators:exec --only firestore --project demo-schools --config tests/integration/schools/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/schools/*.test.mjs\"",
+diff --git a/scripts/lib/unverifiedTeacherSignIns.mjs b/scripts/lib/unverifiedTeacherSignIns.mjs
+new file mode 100644
+index 00000000..925dfd1c
+--- /dev/null
++++ b/scripts/lib/unverifiedTeacherSignIns.mjs
+@@ -0,0 +1,137 @@
++/*
++ * WHICH TEACHER SIGN-INS HAVE AN ADDRESS THAT WAS NEVER VERIFIED, AND WHICH
++ * SIGN-INS ALREADY CARRY AN ADMINISTRATOR LABEL (scripts/report-unverified-teacher-sign-ins.mjs).
++ *
++ * Why: the rules read a teacher's address only when it is verified
++ * (firestore.rules verifiedEmail(), pull request #779). A sign-in that holds
++ * the teacher role on an address nobody proved sees empty rosters once those
++ * rules are deployed. Google proves the address; a password account may never
++ * have. Neither the console nor any other tool lists them
++ * (docs/plans/2026-12-17-live-build-against-main-rules.md, step B).
++ *
++ * READ ONLY, and it says so in its shape: this module calls exactly two
++ * things, `auth.listUsers` (the account list, page by page) and `db.getAll`
++ * (the staff record of an account that is already a candidate, and whether
++ * it is active). It sets no
++ * claim, writes no record and deletes nothing; tests/platform/
++ * unverifiedTeacherSignInsReport.test.mjs runs it against clients that throw
++ * on anything else.
++ *
++ * What it keeps of an account is only what it gives back: for a found
++ * account its address, the names of its sign-in providers and where its
++ * teacher role comes from. It never reads a password hash or a token, and
++ * never returns a uid. An account that is not found is counted, not kept.
++ */
++import { isRootAdminEmail } from '../../functions/shared/rolePolicy.mjs';
++import { TEACHER_RECORDS } from './districtClaimsBackfill.mjs';
++
++export const REPORT_FILE = 'unverified-teacher-sign-ins.txt';
++export const DEFAULT_PAGE_SIZE = 500;
++/** The custom claims slice R of the district administrators' work will issue; today no sign-in should carry either. */
++export const ADMIN_CLAIMS = Object.freeze(['districtAdmin', 'platformAdmin']);
++/** Where a teacher role can come from, in the order they are printed. */
++export const ROLE_SOURCES = Object.freeze({
++  claim: 'the sign-in carries the teacher role',
++  staffRecord: 'a staff record names this address',
++  rootAdministrator: 'the platform administrator\'s address',
++});
++
++const isText = (value) => typeof value === 'string' && value.trim() !== '';
++const isPlain = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++const normalEmail = (value) => (isText(value) ? value.trim().toLowerCase() : '');
++
++/** The provider names of an account, sorted, each once: `password`, `google.com`, ... */
++export const providersOf = (user) => [...new Set((Array.isArray(user?.providerData) ? user.providerData : [])
++  .map((entry) => entry?.providerId).filter(isText))].sort();
++
++/**
++ * Where an account's teacher role comes from, as keys of ROLE_SOURCES; empty when it has none.
++ * `hasStaffRecord` is whether teacherDirectory holds its address and does not say `active: false`.
++ */
++export const roleSourcesOf = (user, hasStaffRecord) => {
++  const claims = isPlain(user?.customClaims) ? user.customClaims : {};
++  return [
++    ...(claims.role === 'teacher' ? ['claim'] : []),
++    ...(hasStaffRecord ? ['staffRecord'] : []),
++    ...(isRootAdminEmail(normalEmail(user?.email)) ? ['rootAdministrator'] : []),
++  ];
++};
++
++/** Every account, page by page (the Admin SDK's listUsers). */
++const pagesOf = async function* (auth, pageSize) {
++  let token;
++  do {
++    // eslint-disable-next-line no-await-in-loop
++    const page = await auth.listUsers(pageSize, token);
++    token = page.pageToken;
++    yield page.users;
++  } while (token);
++};
++
++/**
++ * The report. Reads the account list, and the staff record of each account
++ * whose address is not verified (only those: a verified account is never a
++ * finding, so its record is not asked for).
++ *
++ * {
++ *   accounts, unverifiedAccounts,
++ *   unverifiedTeachers: [{ email, providers: [...], roleSources: [...] }],   sorted by address
++ *   adminClaims: { districtAdmin: n, platformAdmin: n }                       sign-ins carrying each claim, whatever its value
++ * }
++ */
++export const gatherUnverifiedTeacherSignIns = async ({ auth, db, pageSize = DEFAULT_PAGE_SIZE } = {}) => {
++  const report = {
++    accounts: 0,
++    unverifiedAccounts: 0,
++    unverifiedTeachers: [],
++    adminClaims: Object.fromEntries(ADMIN_CLAIMS.map((name) => [name, 0])),
++  };
++  for await (const users of pagesOf(auth, pageSize)) {
++    const candidates = [];
++    for (const user of users) {
++      report.accounts += 1;
++      const claims = isPlain(user?.customClaims) ? user.customClaims : {};
++      for (const name of ADMIN_CLAIMS) if (Object.hasOwn(claims, name)) report.adminClaims[name] += 1;
++      // The rules refuse exactly `email_verified == false`; an account with no address has nothing to verify.
++      if (user?.emailVerified !== false || !normalEmail(user?.email)) continue;
++      report.unverifiedAccounts += 1;
++      candidates.push(user);
++    }
++    if (!candidates.length) continue;
++    // eslint-disable-next-line no-await-in-loop
++    const records = await db.getAll(...candidates.map((user) => db.doc(`${TEACHER_RECORDS}/${normalEmail(user.email)}`)));
++    candidates.forEach((user, index) => {
++      // A staff record that says `active: false` gives no role (functions/accountsFunctions.js isAuthorizedTeacher).
++      const roleSources = roleSourcesOf(user, records[index]?.exists === true && records[index].data()?.active !== false);
++      if (!roleSources.length) return;
++      report.unverifiedTeachers.push({ email: normalEmail(user.email), providers: providersOf(user), roleSources });
++    });
++  }
++  report.unverifiedTeachers.sort((a, b) => a.email.localeCompare(b.email));
++  return report;
++};
++
++/** What the screen shows: counts only, never an address. */
++export const countLines = (report) => [
++  `Sign-in accounts read: ${report.accounts}.`,
++  `Teacher sign-ins whose address is NOT verified: ${report.unverifiedTeachers.length}.`,
++  ...(report.unverifiedTeachers.length ? [
++    `  of them with a password sign-in: ${report.unverifiedTeachers.filter((entry) => entry.providers.includes('password')).length};`,
++    `  of them carrying the teacher role on the sign-in itself (the ones the rules will refuse): ${report.unverifiedTeachers.filter((entry) => entry.roleSources.includes('claim')).length}.`,
++  ] : []),
++  `Accounts whose address is not verified, teacher or not: ${report.unverifiedAccounts}.`,
++  ...ADMIN_CLAIMS.map((name) => `Sign-ins already carrying the claim "${name}": ${report.adminClaims[name]} (expected 0).`),
++];
++
++/** The private list: one line for each found account, with its address, its providers and where the role comes from. Nothing else. */
++export const listText = (report, { project, checkedAt }) => [
++  `Teacher sign-ins whose address is not verified. Project ${project}, read at ${checkedAt}.`,
++  'This file names staff: keep it private and delete it when the accounts are settled.',
++  '',
++  ...countLines(report),
++  '',
++  ...(report.unverifiedTeachers.length
++    ? report.unverifiedTeachers.map((entry) => `${entry.email} | sign-in: ${entry.providers.join(', ') || 'none recorded'} | teacher because: ${entry.roleSources.map((source) => ROLE_SOURCES[source]).join('; ')}`)
++    : ['None found.']),
++  '',
++].join('\n');
+diff --git a/scripts/report-unverified-teacher-sign-ins.mjs b/scripts/report-unverified-teacher-sign-ins.mjs
+new file mode 100644
+index 00000000..356d1b63
+--- /dev/null
++++ b/scripts/report-unverified-teacher-sign-ins.mjs
+@@ -0,0 +1,83 @@
++#!/usr/bin/env node
++/*
++ * LIST THE TEACHER SIGN-INS WHOSE ADDRESS WAS NEVER VERIFIED. READ ONLY.
++ * (scripts/lib/unverifiedTeacherSignIns.mjs;
++ * docs/plans/2026-12-17-live-build-against-main-rules.md, step B.)
++ *
++ * The rules read a teacher's address only when it is verified (pull request
++ * #779). Run this before the release that first deploys those rules: a
++ * teacher it finds would see empty rosters afterwards.
++ *
++ *   node scripts/report-unverified-teacher-sign-ins.mjs --project <project-id> --confirm-project <project-id>
++ *       # Reads the sign-in accounts, and the staff record of each account
++ *       # whose address is not verified. Prints COUNTS ONLY:
++ *       #   - teacher sign-ins whose address is not verified;
++ *       #   - sign-ins already carrying the claim "districtAdmin" or
++ *       #     "platformAdmin" (expected 0 until those roles are issued).
++ *
++ *   ... the same with --out <new-directory>
++ *       # Also writes one private file (0600) in a NEW directory outside the
++ *       # repository: for each found account its address, its sign-in
++ *       # providers and where its teacher role comes from. Nothing else: no
++ *       # password hash, no token, no account id, and no account that was not
++ *       # found. Delete the file when the accounts are settled.
++ *
++ *   [--page-size <n>]   accounts read at a time (default 500, at most 1000)
++ *
++ * It writes nothing to the sign-in accounts and nothing to the database, in
++ * any form of the command: there is no --execute. What to do with an account
++ * it finds is on the page named above.
++ *
++ * Run only by the owner, or the one person the owner names.
++ */
++import './lib/operatorLoadGuard.mjs';
++import fs from 'node:fs';
++import path from 'node:path';
++
++import { keepOutputPrivate, openAccountsAndDatabase, outputPlaceProblem, readArguments } from './lib/districtDataCli.mjs';
++import { DEFAULT_PAGE_SIZE, REPORT_FILE, countLines, gatherUnverifiedTeacherSignIns, listText } from './lib/unverifiedTeacherSignIns.mjs';
++
++const HELP = 'See the top of scripts/report-unverified-teacher-sign-ins.mjs for the two forms of this command. It only reads.';
++if (process.argv.includes('--help')) {
++  console.log(HELP);
++  process.exit(0);
++}
++const args = readArguments(process.argv.slice(2), { values: ['--project', '--confirm-project', '--out', '--page-size'] });
++const project = args.values['--project'] ?? '';
++const outDir = args.values['--out'];
++const problems = [...args.problems];
++// What --out writes names staff: private, and never inside the repository.
++keepOutputPrivate();
++if (outputPlaceProblem(outDir)) problems.push(outputPlaceProblem(outDir));
++if (!project) problems.push('--project <project-id> is needed, typed out.');
++if (project && args.values['--confirm-project'] !== project) problems.push('--confirm-project <project-id> is needed: the same project typed a second time. This reads every sign-in account of it.');
++if (outDir && fs.existsSync(outDir)) problems.push(`--out ${outDir} already exists. Give a new directory: nothing is written over.`);
++let pageSize = DEFAULT_PAGE_SIZE;
++if (args.values['--page-size'] !== undefined) {
++  if (!/^\d+$/.test(args.values['--page-size']) || Number(args.values['--page-size']) < 1 || Number(args.values['--page-size']) > 1000) problems.push('--page-size must be a whole number from 1 to 1000.');
++  else pageSize = Number(args.values['--page-size']);
++}
++if (problems.length) {
++  problems.forEach((problem) => console.error(problem));
++  console.error(`\nNothing was read or written. ${HELP}`);
++  process.exit(2);
++}
++
++try {
++  const { auth, db } = openAccountsAndDatabase(project);
++  const report = await gatherUnverifiedTeacherSignIns({ auth, db, pageSize });
++  console.log(`READ ONLY. Sign-in accounts of project "${project}". Nothing was written to the accounts or the database.\n`);
++  countLines(report).forEach((line) => console.log(line));
++  if (outDir) {
++    fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
++    fs.writeFileSync(path.join(outDir, REPORT_FILE), listText(report, { project, checkedAt: new Date().toISOString() }), { flag: 'wx', mode: 0o600 });
++    console.log(`\nThe list, private to you: ${path.join(outDir, REPORT_FILE)}. It names staff: delete it when the accounts are settled.`);
++  } else if (report.unverifiedTeachers.length) {
++    console.log('\nTo see which accounts: the same command with --out <new-directory>.');
++  }
++  process.exit(0);
++} catch (error) {
++  console.error(`Stopped: ${error.message}`);
++  console.error('Nothing was written to the accounts or the database. The counts above, if any, are not complete.');
++  process.exit(1);
++}
+diff --git a/tests/integration/callableBoundaries/unverifiedTeacherSignIn.test.mjs b/tests/integration/callableBoundaries/unverifiedTeacherSignIn.test.mjs
+new file mode 100644
+index 00000000..60055cfa
+--- /dev/null
++++ b/tests/integration/callableBoundaries/unverifiedTeacherSignIn.test.mjs
+@@ -0,0 +1,80 @@
++/*
++ * A TEACHER WHOSE ADDRESS WAS NEVER VERIFIED IS GIVEN NO ROLE AT SIGN-IN.
++ *
++ * HOW TO RUN: npm run test:callable-boundaries:emulator
++ *
++ * The question (docs/plans/2026-12-17-live-build-against-main-rules.md, step
++ * B): the rules read a teacher's address only when it is verified (#779), so
++ * a teacher sign-in on an unverified address will see empty rosters once
++ * those rules are deployed. Can such an account use the teacher screens
++ * TODAY? If it already cannot, deploying the rules takes nothing from it.
++ *
++ * Measured here through the real callable, with real sign-in tokens:
++ *
++ *   - a password account on a staff address that was never verified asks for
++ *     its role, as the app does after every sign-in: it is answered "no role,
++ *     link an account" and its token carries no role;
++ *   - the same when the account ALREADY carries the teacher role from an
++ *     earlier time: the answer is still "no role, link an account". (The old
++ *     claim is not taken off the token: the app does not look at it, because
++ *     it re-asks on every start and goes to the linking screen on this
++ *     answer; tests/platform/unverifiedTeacherSignInsReport.test.mjs holds
++ *     that the browser does so.)
++ *   - the control: the same address, verified, is given the teacher role.
++ *
++ * So an unverified teacher sign-in does not reach the teacher screens today,
++ * with or without an old claim. Synthetic identities only.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++const { adminAuth, db, shutdown, signedIn } = await import('./callableHost.mjs');
++
++const STAFF = {
++  never: 'unverified.signin.never@example.test',
++  earlier: 'unverified.signin.earlier@example.test',
++  proven: 'unverified.signin.proven@example.test',
++};
++const uids = [];
++
++before(async () => {
++  for (const email of Object.values(STAFF)) {
++    await db.collection('teacherDirectory').doc(email).set({ email, active: true, displayName: 'A Made-Up Teacher' }); // eslint-disable-line no-await-in-loop
++  }
++});
++
++after(async () => {
++  if (uids.length) await adminAuth.deleteUsers(uids);
++  for (const email of Object.values(STAFF)) await db.collection('teacherDirectory').doc(email).delete(); // eslint-disable-line no-await-in-loop
++  await shutdown();
++});
++
++test('the control: a staff address that is verified is given the teacher role', async () => {
++  const account = await signedIn({ label: 'proven', email: STAFF.proven, emailVerified: true });
++  uids.push(account.uid);
++  assert.equal(account.role.role, 'teacher');
++  assert.equal(account.claims.role, 'teacher');
++  assert.equal(account.claims.email_verified, true);
++});
++
++test('a staff address that was never verified is answered "no role, link an account", and its token carries no role', async () => {
++  const account = await signedIn({ label: 'never', email: STAFF.never, emailVerified: false });
++  uids.push(account.uid);
++  assert.equal(account.claims.email_verified, false);
++  assert.equal(account.role.role, null);
++  assert.equal(account.role.needsLink, true);
++  assert.equal(account.claims.role, undefined, 'no role was put on the sign-in');
++  assert.equal((await adminAuth.getUser(account.uid)).customClaims?.role, undefined);
++});
++
++test('an account that already carries the teacher role, on an unverified address, is still answered "no role, link an account"', async () => {
++  const account = await signedIn({ label: 'earlier', email: STAFF.earlier, emailVerified: false, claims: { role: 'teacher' } });
++  uids.push(account.uid);
++  assert.equal(account.claims.role, 'teacher', 'the old claim is on the token');
++  assert.equal(account.claims.email_verified, false);
++  const answer = await account.call('resolveSignedInRole', {});
++  assert.equal(answer.role, null);
++  assert.equal(answer.needsLink, true);
++  // As it is today: the answer withholds the role, and the old claim is left where it was.
++  assert.equal((await adminAuth.getUser(account.uid)).customClaims?.role, 'teacher');
++});
+diff --git a/tests/integration/unverifiedTeacherSignIns/firebase.json b/tests/integration/unverifiedTeacherSignIns/firebase.json
+new file mode 100644
+index 00000000..05f0bd3c
+--- /dev/null
++++ b/tests/integration/unverifiedTeacherSignIns/firebase.json
+@@ -0,0 +1,14 @@
++{
++  "emulators": {
++    "firestore": {
++      "port": 8205
++    },
++    "auth": {
++      "port": 9205
++    },
++    "ui": {
++      "enabled": false
++    },
++    "singleProjectMode": true
++  }
++}
+diff --git a/tests/integration/unverifiedTeacherSignIns/unverifiedTeacherSignIns.test.mjs b/tests/integration/unverifiedTeacherSignIns/unverifiedTeacherSignIns.test.mjs
+new file mode 100644
+index 00000000..3525939f
+--- /dev/null
++++ b/tests/integration/unverifiedTeacherSignIns/unverifiedTeacherSignIns.test.mjs
+@@ -0,0 +1,164 @@
++// THE UNVERIFIED-TEACHER REPORT, IN THE EMULATORS (scripts/report-unverified-teacher-sign-ins.mjs).
++//
++// The real command, as an operator types it, against the Firestore and Auth
++// emulators through the real Admin SDK, on made-up accounts:
++//
++//   1. who is found: an unverified password teacher is; a verified teacher, an
++//      unverified account with no teacher role and a Google-only teacher are not;
++//   2. the second count: a sign-in carrying the claim districtAdmin is counted;
++//   3. the screen shows counts and no address; the private file (0600, in a new
++//      directory) holds the found accounts' addresses, providers and role
++//      sources, and nothing else: no account id, no hash, nobody not found;
++//   4. IT WRITES NOTHING: every account (its claims, whether its address is
++//      verified, its providers, when it was last changed) and every document
++//      is as it was after every run.
++//
++//   npm run test:unverified-teacher-sign-ins:emulator
++//
++// EMULATOR ONLY: refuses anything but the emulators and a demo- project.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import os from 'node:os';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
++import { REPORT_FILE } from '../../../scripts/lib/unverifiedTeacherSignIns.mjs';
++
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
++const PROJECT = process.env.GCLOUD_PROJECT || 'demo-unverified-teacher-sign-ins';
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST && process.env.FIREBASE_AUTH_EMULATOR_HOST, 'This test runs only inside the emulators (npm run test:unverified-teacher-sign-ins:emulator).');
++assert.ok(isEmulatorOnlyProject(PROJECT), `"${PROJECT}" is not a demo- project.`);
++
++const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
++const { initializeApp } = functionsRequire('firebase-admin/app');
++const { getFirestore } = functionsRequire('firebase-admin/firestore');
++const { getAuth } = functionsRequire('firebase-admin/auth');
++const app = initializeApp({ projectId: PROJECT }, 'unverified-teacher-sign-ins-emulator-test');
++const db = getFirestore(app);
++const auth = getAuth(app);
++
++const PASSWORD = 'a-made-up-password-1';
++const PEOPLE = {
++  provenTeacher: { uid: 'uid-proven-teacher', email: 'proven.teacher@example.test', verified: true, claims: { role: 'teacher' }, staff: true },
++  unverifiedTeacher: { uid: 'uid-unverified-teacher', email: 'unverified.teacher@example.test', verified: false, claims: { role: 'teacher' }, staff: true },
++  unverifiedNobody: { uid: 'uid-unverified-nobody', email: 'unverified.nobody@example.test', verified: false, claims: null, staff: false },
++  googleTeacher: { uid: 'uid-google-teacher', email: 'google.teacher@example.test', verified: true, claims: { role: 'teacher' }, staff: true, google: true },
++  districtAdmin: { uid: 'uid-district-admin', email: 'district.admin@example.test', verified: true, claims: { role: 'teacher', districtAdmin: true }, staff: true },
++};
++
++const run = (args) => spawnSync(process.execPath, ['scripts/report-unverified-teacher-sign-ins.mjs', ...args], { cwd: repoRoot, encoding: 'utf8', env: process.env });
++const typed = ['--project', PROJECT, '--confirm-project', PROJECT];
++
++/** Every account and every document, as they are now: what a write would change. */
++const world = async () => {
++  const accounts = {};
++  let token;
++  do {
++    const page = await auth.listUsers(1000, token); // eslint-disable-line no-await-in-loop
++    for (const user of page.users) {
++      accounts[user.uid] = {
++        email: user.email ?? null, emailVerified: user.emailVerified, disabled: user.disabled, customClaims: user.customClaims ?? null,
++        providers: user.providerData.map((entry) => entry.providerId).sort(), passwordHash: user.passwordHash ?? null,
++        tokensValidAfterTime: user.tokensValidAfterTime ?? null, lastRefreshTime: user.metadata.lastRefreshTime ?? null, lastSignInTime: user.metadata.lastSignInTime ?? null,
++      };
++    }
++    token = page.pageToken;
++  } while (token);
++  const documents = {};
++  for (const collection of await db.listCollections()) {
++    for (const snapshot of (await collection.get()).docs) documents[snapshot.ref.path] = snapshot.data(); // eslint-disable-line no-await-in-loop
++  }
++  return { accounts, documents };
++};
++
++const temporary = [];
++const newDirectory = () => {
++  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'unverified-teacher-emulator-'));
++  temporary.push(parent);
++  return path.join(parent, 'out');
++};
++
++test.before(async () => {
++  for (const person of Object.values(PEOPLE)) {
++    if (person.google) {
++      // A Google-only account: no password, Google as its one provider, the address proved by Google.
++      await auth.importUsers([{ uid: person.uid, email: person.email, emailVerified: true, providerData: [{ uid: `google-${person.uid}`, providerId: 'google.com', email: person.email }] }]); // eslint-disable-line no-await-in-loop
++    } else {
++      await auth.createUser({ uid: person.uid, email: person.email, password: PASSWORD, emailVerified: person.verified }); // eslint-disable-line no-await-in-loop
++    }
++    if (person.claims) await auth.setCustomUserClaims(person.uid, person.claims); // eslint-disable-line no-await-in-loop
++    if (person.staff) await db.doc(`teacherDirectory/${person.email}`).set({ email: person.email, displayName: 'A Made-Up Teacher' }); // eslint-disable-line no-await-in-loop
++  }
++});
++
++test.after(async () => {
++  await auth.deleteUsers(Object.values(PEOPLE).map((person) => person.uid));
++  for (const person of Object.values(PEOPLE)) await db.doc(`teacherDirectory/${person.email}`).delete(); // eslint-disable-line no-await-in-loop
++  temporary.forEach((directory) => fs.rmSync(directory, { recursive: true, force: true }));
++});
++
++test('the seed is what it claims: one Google-only account, one unverified teacher, one claim-carrying account', async () => {
++  const { accounts } = await world();
++  assert.deepEqual(accounts[PEOPLE.googleTeacher.uid].providers, ['google.com']);
++  assert.equal(accounts[PEOPLE.googleTeacher.uid].emailVerified, true);
++  assert.deepEqual(accounts[PEOPLE.unverifiedTeacher.uid].providers, ['password']);
++  assert.equal(accounts[PEOPLE.unverifiedTeacher.uid].emailVerified, false);
++  assert.equal(accounts[PEOPLE.districtAdmin.uid].customClaims.districtAdmin, true);
++});
++
++test('the screen: counts only, the one unverified teacher, the one claim, and nothing written', async () => {
++  const before = await world();
++  const result = run(typed);
++  assert.equal(result.status, 0, result.stderr);
++  assert.match(result.stdout, /READ ONLY\./);
++  assert.match(result.stdout, /Sign-in accounts read: 5\./);
++  assert.match(result.stdout, /Teacher sign-ins whose address is NOT verified: 1\./);
++  assert.match(result.stdout, /with a password sign-in: 1;/);
++  assert.match(result.stdout, /carrying the teacher role on the sign-in itself \(the ones the rules will refuse\): 1\./);
++  assert.match(result.stdout, /Accounts whose address is not verified, teacher or not: 2\./);
++  assert.match(result.stdout, /"districtAdmin": 1 \(expected 0\)/);
++  assert.match(result.stdout, /"platformAdmin": 0 \(expected 0\)/);
++  const shown = `${result.stdout}${result.stderr}`;
++  assert.doesNotMatch(shown, /@/, 'no address on the screen');
++  for (const person of Object.values(PEOPLE)) assert.ok(!shown.includes(person.uid), 'no account id on the screen');
++  assert.deepEqual(await world(), before, 'an account or a document changed');
++});
++
++test('the private file: the found account only, with its providers and role source; private; nothing written elsewhere', async () => {
++  const before = await world();
++  const out = newDirectory();
++  const result = run([...typed, '--out', out, '--page-size', '2']);
++  assert.equal(result.status, 0, result.stderr);
++  assert.doesNotMatch(result.stdout.replace(out, ''), /@/, 'no address on the screen');
++  assert.deepEqual(fs.readdirSync(out), [REPORT_FILE]);
++  assert.equal(fs.statSync(path.join(out, REPORT_FILE)).mode & 0o777, 0o600);
++  assert.equal(fs.statSync(out).mode & 0o077, 0, 'the directory is the operator\'s alone');
++  const list = fs.readFileSync(path.join(out, REPORT_FILE), 'utf8');
++  assert.match(list, /^unverified\.teacher@example\.test \| sign-in: password \| teacher because: the sign-in carries the teacher role; a staff record names this address$/m);
++  assert.equal(list.split('\n').filter((line) => line.includes(' | sign-in: ')).length, 1);
++  // Nobody who was not found, and nothing of an account but what the line holds.
++  for (const key of ['provenTeacher', 'unverifiedNobody', 'googleTeacher', 'districtAdmin']) assert.ok(!list.includes(PEOPLE[key].email), `${key} is not a finding`);
++  for (const person of Object.values(PEOPLE)) assert.ok(!list.includes(person.uid), 'no account id in the file');
++  for (const hash of Object.values(before.accounts).map((entry) => entry.passwordHash).filter(Boolean)) assert.ok(!list.includes(hash), 'no password hash in the file');
++  assert.ok(Object.values(before.accounts).some((entry) => entry.passwordHash), 'the emulator returned password hashes, so the check above checked something');
++  assert.deepEqual(await world(), before, 'an account or a document changed');
++  // The same directory a second time is refused, and nothing is written over.
++  const again = run([...typed, '--out', out]);
++  assert.equal(again.status, 2);
++  assert.equal(fs.readFileSync(path.join(out, REPORT_FILE), 'utf8'), list);
++});
++
++test('once the address is verified the account is no longer found', async () => {
++  await auth.updateUser(PEOPLE.unverifiedTeacher.uid, { emailVerified: true });
++  try {
++    const result = run(typed);
++    assert.equal(result.status, 0, result.stderr);
++    assert.match(result.stdout, /Teacher sign-ins whose address is NOT verified: 0\./);
++  } finally {
++    await auth.updateUser(PEOPLE.unverifiedTeacher.uid, { emailVerified: false });
++  }
++});
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index 8bdf2876..7029afe7 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -69,6 +69,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/report-sat-factor-regrade.mjs': 'refuses',
+   'scripts/report-step-key-credit-changes.mjs': 'refuses',
+   'scripts/report-unfinished-and-long-answers.mjs': 'refuses',
++  'scripts/report-unverified-teacher-sign-ins.mjs': 'refuses',
+   'scripts/scrub-live-challenge-public-ranks.mjs': 'refuses',
+   'scripts/seal-teacher-tokens.mjs': 'refuses',
+   'scripts/set-district-rules-flag.mjs': 'refuses',
+diff --git a/tests/platform/unverifiedTeacherSignInsReport.test.mjs b/tests/platform/unverifiedTeacherSignInsReport.test.mjs
+new file mode 100644
+index 00000000..ea331937
+--- /dev/null
++++ b/tests/platform/unverifiedTeacherSignInsReport.test.mjs
+@@ -0,0 +1,281 @@
++// TEACHER SIGN-INS WHOSE ADDRESS WAS NEVER VERIFIED: THE READ-ONLY REPORT
++// (scripts/report-unverified-teacher-sign-ins.mjs, scripts/lib/unverifiedTeacherSignIns.mjs;
++// docs/plans/2026-12-17-live-build-against-main-rules.md, step B).
++//
++// What is held here, on a made-up account list and database, never a real
++// project:
++//   - which accounts are found: an unverified address WITH a teacher role
++//     (the claim, a staff record, or the platform administrator's address),
++//     and nobody else;
++//   - the second count: sign-ins carrying the claim `districtAdmin` or
++//     `platformAdmin`, whatever its value;
++//   - IT ONLY READS. The account list and the database handed to it are
++//     traps: every member but `listUsers`, `doc` and `getAll` throws. A write
++//     to a sign-in account or to the database is a failed test, by name;
++//   - what leaves it: for a found account its address, provider names and
++//     role source. Never a uid, a password hash, a token, or an account that
++//     was not found;
++//   - the command: the project typed twice, a new private directory outside
++//     the repository, counts only on the screen.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
++import {
++  ADMIN_CLAIMS, REPORT_FILE, ROLE_SOURCES, countLines, gatherUnverifiedTeacherSignIns, listText, providersOf, roleSourcesOf,
++} from '../../scripts/lib/unverifiedTeacherSignIns.mjs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const TOOL = 'scripts/report-unverified-teacher-sign-ins.mjs';
++const LIBRARY = 'scripts/lib/unverifiedTeacherSignIns.mjs';
++
++const SECRET_HASH = 'HASH-THAT-MUST-NEVER-LEAVE';
++const SECRET_SALT = 'SALT-THAT-MUST-NEVER-LEAVE';
++const account = (uid, email, { verified, providers = ['password'], claims = undefined }) => ({
++  uid,
++  email,
++  emailVerified: verified,
++  passwordHash: SECRET_HASH,
++  passwordSalt: SECRET_SALT,
++  tokensValidAfterTime: 'Thu, 01 Jan 2026 00:00:00 GMT',
++  providerData: providers.map((providerId) => ({ providerId, uid: `${providerId}-uid-of-${uid}`, email })),
++  ...(claims === undefined ? {} : { customClaims: claims }),
++});
++
++/** The five kinds the lead named, and the edges beside them. */
++const ACCOUNTS = [
++  account('uid-verified-teacher', 'proven.teacher@school.example.org', { verified: true, claims: { role: 'teacher' } }),
++  account('uid-unverified-teacher', 'Unverified.Teacher@school.example.org', { verified: false, claims: { role: 'teacher' } }),
++  account('uid-unverified-nobody', 'unverified.nobody@example.org', { verified: false }),
++  account('uid-google-teacher', 'google.teacher@school.example.org', { verified: true, providers: ['google.com'], claims: { role: 'teacher' } }),
++  account('uid-district-admin', 'district.admin@school.example.org', { verified: true, providers: ['google.com'], claims: { role: 'teacher', districtAdmin: true } }),
++  // Edges: a staff record with no claim yet; a student; an account with no address; a claim that is present but false.
++  account('uid-unverified-staff-record', 'unverified.staff@school.example.org', { verified: false, providers: ['google.com', 'password'] }),
++  account('uid-unverified-student', 'unverified.student@example.org', { verified: false, claims: { role: 'student', studentId: 'stu-1' } }),
++  { uid: 'uid-pin-student', emailVerified: false, providerData: [], customClaims: { role: 'student', studentId: 'stu-2' } },
++  // A staff record switched off gives no role, so its unverified account is not a finding.
++  account('uid-unverified-former', 'unverified.former@school.example.org', { verified: false }),
++  account('uid-platform-admin-false', 'someone@school.example.org', { verified: true, claims: { role: 'teacher', platformAdmin: false } }),
++];
++const STAFF_RECORDS = new Set([
++  'teacherDirectory/proven.teacher@school.example.org',
++  'teacherDirectory/unverified.teacher@school.example.org',
++  'teacherDirectory/unverified.staff@school.example.org',
++  'teacherDirectory/google.teacher@school.example.org',
++]);
++
++const INACTIVE_STAFF = new Set(['teacherDirectory/unverified.former@school.example.org']);
++STAFF_RECORDS.add('teacherDirectory/unverified.former@school.example.org');
++
++/** An object on which every member but the named ones throws, and is written down first. */
++const trap = (name, allowed, touched) => new Proxy(allowed, {
++  get(target, member) {
++    if (typeof member === 'symbol' || member === 'then') return undefined;
++    if (Object.hasOwn(target, member)) return target[member];
++    touched.push(`${name}.${String(member)}`);
++    throw new Error(`The report reached for ${name}.${String(member)}: it may only read the account list and staff records.`);
++  },
++  set(target, member) {
++    touched.push(`${name}.${String(member)} =`);
++    throw new Error(`The report assigned ${name}.${String(member)}.`);
++  },
++});
++
++const world = (accounts = ACCOUNTS, { pageOf = 4 } = {}) => {
++  const touched = [];
++  const asked = { pages: [], records: [] };
++  const auth = trap('auth', {
++    listUsers: async (pageSize, token) => {
++      asked.pages.push(pageSize);
++      const start = token ? Number(token) : 0;
++      const end = start + Math.min(pageSize, pageOf);
++      return { users: accounts.slice(start, end), ...(end < accounts.length ? { pageToken: String(end) } : {}) };
++    },
++  }, touched);
++  const db = trap('db', {
++    doc: (where) => trap('reference', { path: where }, touched),
++    getAll: async (...references) => references.map((reference) => {
++      asked.records.push(reference.path);
++      return trap('snapshot', { exists: STAFF_RECORDS.has(reference.path), data: () => (STAFF_RECORDS.has(reference.path) ? { active: !INACTIVE_STAFF.has(reference.path) } : undefined) }, touched);
++    }),
++  }, touched);
++  return { auth, db, touched, asked };
++};
++
++test('found: an unverified address with a teacher role, and nobody else', async () => {
++  const { auth, db } = world();
++  const report = await gatherUnverifiedTeacherSignIns({ auth, db, pageSize: 3 });
++  assert.equal(report.accounts, ACCOUNTS.length);
++  assert.deepEqual(report.unverifiedTeachers, [
++    { email: 'unverified.staff@school.example.org', providers: ['google.com', 'password'], roleSources: ['staffRecord'] },
++    { email: 'unverified.teacher@school.example.org', providers: ['password'], roleSources: ['claim', 'staffRecord'] },
++  ]);
++  // The lead's five, each by name.
++  const found = report.unverifiedTeachers.map((entry) => entry.email);
++  assert.ok(!found.includes('proven.teacher@school.example.org'), 'a verified teacher is not listed');
++  assert.ok(found.includes('unverified.teacher@school.example.org'), 'an unverified password teacher is listed');
++  assert.ok(!found.includes('unverified.nobody@example.org'), 'an unverified account with no teacher role is not listed');
++  assert.ok(!found.includes('google.teacher@school.example.org'), 'a Google-only teacher is not listed');
++  assert.ok(!found.includes('unverified.student@example.org'), 'an unverified student is not listed');
++  assert.ok(!found.includes('unverified.former@school.example.org'), 'a staff record that is switched off gives no role');
++  // Unverified accounts with an address: the teacher, the nobody, the staff record, the student, the former teacher. The PIN student has no address.
++  assert.equal(report.unverifiedAccounts, 5);
++});
++
++test('the second count: sign-ins carrying districtAdmin or platformAdmin, whatever the value', async () => {
++  const { auth, db } = world();
++  const report = await gatherUnverifiedTeacherSignIns({ auth, db });
++  assert.deepEqual(ADMIN_CLAIMS, ['districtAdmin', 'platformAdmin']);
++  assert.deepEqual(report.adminClaims, { districtAdmin: 1, platformAdmin: 1 });
++  const none = world(ACCOUNTS.filter((entry) => !/admin/.test(entry.uid)));
++  assert.deepEqual((await gatherUnverifiedTeacherSignIns(none)).adminClaims, { districtAdmin: 0, platformAdmin: 0 });
++});
++
++test('the platform administrator\'s own address, unverified, is found by its address alone', async () => {
++  const { auth, db } = world([account('uid-root', ROOT_ADMIN_EMAIL.toUpperCase(), { verified: false })]);
++  const report = await gatherUnverifiedTeacherSignIns({ auth, db });
++  assert.deepEqual(report.unverifiedTeachers, [{ email: ROOT_ADMIN_EMAIL, providers: ['password'], roleSources: ['rootAdministrator'] }]);
++});
++
++test('it only reads: the account list page by page, and the staff record of an unverified account, nothing else', async () => {
++  const { auth, db, touched, asked } = world();
++  await gatherUnverifiedTeacherSignIns({ auth, db, pageSize: 3 });
++  assert.deepEqual(touched, [], 'nothing but listUsers, doc and getAll was reached for');
++  assert.ok(asked.pages.length >= 3 && asked.pages.every((size) => size === 3), 'every page was asked for, at the size given');
++  // A staff record is read only for an account that is already unverified and has an address: never for the verified ones.
++  assert.deepEqual([...asked.records].sort(), [
++    'teacherDirectory/unverified.former@school.example.org',
++    'teacherDirectory/unverified.nobody@example.org',
++    'teacherDirectory/unverified.staff@school.example.org',
++    'teacherDirectory/unverified.student@example.org',
++    'teacherDirectory/unverified.teacher@school.example.org',
++  ]);
++});
++
++test('the trap is real: a report that set a claim, or wrote a record, fails by name', async () => {
++  const claims = world();
++  await assert.rejects(async () => claims.auth.setCustomUserClaims('uid', {}), /auth\.setCustomUserClaims/);
++  await assert.rejects(async () => claims.auth.updateUser('uid', { emailVerified: true }), /auth\.updateUser/);
++  await assert.rejects(async () => claims.db.batch(), /db\.batch/);
++  await assert.rejects(async () => claims.db.doc('teacherDirectory/x').set({}), /reference\.set/);
++  await assert.rejects(async () => claims.db.collection('teacherDirectory'), /db\.collection/);
++  assert.deepEqual(claims.touched, ['auth.setCustomUserClaims', 'auth.updateUser', 'db.batch', 'reference.set', 'db.collection']);
++});
++
++test('the code names no call on the accounts or the database but listUsers, doc and getAll', () => {
++  const library = executableSource(fs.readFileSync(path.join(repoRoot, LIBRARY), 'utf8'));
++  const calls = [...library.matchAll(/\b(auth|db)\.([A-Za-z]+)\b/g)].map((match) => `${match[1]}.${match[2]}`);
++  assert.deepEqual([...new Set(calls)].sort(), ['auth.listUsers', 'db.doc', 'db.getAll']);
++  const tool = executableSource(fs.readFileSync(path.join(repoRoot, TOOL), 'utf8'));
++  assert.deepEqual([...tool.matchAll(/\b(auth|db)\.([A-Za-z]+)\b/g)].map((match) => match[0]), [], 'the command hands both to the library and calls nothing on them');
++  for (const source of [library, tool]) {
++    assert.doesNotMatch(source, /setCustomUserClaims|updateUser|deleteUsers?\b|createUser|importUsers|revokeRefreshTokens|generate[A-Za-z]*Link/);
++    assert.doesNotMatch(source, /passwordHash|passwordSalt|tokensValidAfterTime|\.uid\b/);
++  }
++  assert.doesNotMatch(tool, /--execute/, 'there is no writing form of the command');
++});
++
++test('what leaves it: addresses, provider names and role sources of the found accounts only', async () => {
++  const { auth, db } = world();
++  const report = await gatherUnverifiedTeacherSignIns({ auth, db });
++  const everything = `${JSON.stringify(report)}\n${countLines(report).join('\n')}\n${listText(report, { project: 'demo-x', checkedAt: '2026-12-17T00:00:00.000Z' })}`;
++  for (const secret of [SECRET_HASH, SECRET_SALT, 'uid-', 'tokensValidAfterTime', 'Thu, 01 Jan 2026']) assert.ok(!everything.includes(secret), `${secret} left the report`);
++  for (const notFound of ['unverified.former@', 'proven.teacher@', 'google.teacher@', 'unverified.nobody@', 'unverified.student@', 'district.admin@', 'someone@']) {
++    assert.ok(!everything.includes(notFound), `${notFound} is not a finding and must not be kept`);
++  }
++  // The screen: counts, no address at all.
++  const screen = countLines(report).join('\n');
++  assert.doesNotMatch(screen, /@/);
++  assert.match(screen, /Teacher sign-ins whose address is NOT verified: 2\./);
++  assert.match(screen, /with a password sign-in: 2;/);
++  assert.match(screen, /carrying the teacher role on the sign-in itself \(the ones the rules will refuse\): 1\./);
++  assert.match(screen, /"districtAdmin": 1 \(expected 0\)/);
++  assert.match(screen, /"platformAdmin": 1 \(expected 0\)/);
++  // The private list: one line for each found account, and what each line holds.
++  const list = listText(report, { project: 'demo-x', checkedAt: '2026-12-17T00:00:00.000Z' });
++  assert.match(list, /^unverified\.teacher@school\.example\.org \| sign-in: password \| teacher because: the sign-in carries the teacher role; a staff record names this address$/m);
++  assert.match(list, /^unverified\.staff@school\.example\.org \| sign-in: google\.com, password \| teacher because: a staff record names this address$/m);
++  assert.equal(list.split('\n').filter((line) => line.includes(' | sign-in: ')).length, 2);
++});
++
++test('nothing found says so, in both places', async () => {
++  const { auth, db } = world(ACCOUNTS.filter((entry) => entry.emailVerified !== false));
++  const report = await gatherUnverifiedTeacherSignIns({ auth, db });
++  assert.deepEqual(report.unverifiedTeachers, []);
++  assert.match(countLines(report).join('\n'), /NOT verified: 0\./);
++  assert.match(listText(report, { project: 'demo-x', checkedAt: 'now' }), /^None found\.$/m);
++});
++
++test('the small readers', () => {
++  assert.deepEqual(providersOf({ providerData: [{ providerId: 'password' }, { providerId: 'google.com' }, { providerId: 'password' }, {}] }), ['google.com', 'password']);
++  assert.deepEqual(providersOf({}), []);
++  assert.deepEqual(roleSourcesOf({ email: 'a@example.org', customClaims: { role: 'student' } }, false), []);
++  assert.deepEqual(roleSourcesOf({ email: 'a@example.org', customClaims: { role: 'teacher' } }, true), ['claim', 'staffRecord']);
++  assert.deepEqual(Object.keys(ROLE_SOURCES), ['claim', 'staffRecord', 'rootAdministrator']);
++});
++
++/* --- the command itself: it refuses before it opens anything ---------------- */
++
++const run = (args, env = {}) => spawnSync(process.execPath, [TOOL, ...args], {
++  cwd: repoRoot, encoding: 'utf8',
++  env: { PATH: process.env.PATH, HOME: process.env.HOME, ...env },
++});
++
++test('the command: the project typed twice, or nothing is read', () => {
++  const none = run([]);
++  assert.equal(none.status, 2);
++  assert.match(none.stderr, /--project <project-id> is needed/);
++  assert.match(none.stderr, /Nothing was read or written/);
++  const once = run(['--project', 'demo-unverified']);
++  assert.equal(once.status, 2);
++  assert.match(once.stderr, /--confirm-project <project-id> is needed: the same project typed a second time/);
++  const other = run(['--project', 'demo-unverified', '--confirm-project', 'demo-other']);
++  assert.equal(other.status, 2);
++  const unknown = run(['--project', 'demo-unverified', '--confirm-project', 'demo-unverified', '--execute']);
++  assert.equal(unknown.status, 2, 'there is no --execute');
++  const size = run(['--project', 'demo-unverified', '--confirm-project', 'demo-unverified', '--page-size', '5000']);
++  assert.equal(size.status, 2);
++  assert.match(size.stderr, /--page-size must be a whole number from 1 to 1000/);
++});
++
++test('the command: the list goes only to a new directory outside the repository', () => {
++  const inside = run(['--project', 'demo-unverified', '--confirm-project', 'demo-unverified', '--out', path.join(repoRoot, 'unverified-out')]);
++  assert.equal(inside.status, 2);
++  assert.ok(!fs.existsSync(path.join(repoRoot, 'unverified-out')));
++  const existing = fs.mkdtempSync(path.join(os.tmpdir(), 'unverified-teacher-test-'));
++  try {
++    const again = run(['--project', 'demo-unverified', '--confirm-project', 'demo-unverified', '--out', existing]);
++    assert.equal(again.status, 2);
++    assert.match(again.stderr, /already exists\. Give a new directory/);
++    assert.deepEqual(fs.readdirSync(existing), []);
++  } finally {
++    fs.rmSync(existing, { recursive: true, force: true });
++  }
++});
++
++test('the command: --help reads nothing, and a demo project with no emulator is refused before anything is opened', () => {
++  const help = run(['--help']);
++  assert.equal(help.status, 0);
++  assert.match(help.stdout, /It only reads\./);
++  const refused = run(['--project', 'demo-unverified', '--confirm-project', 'demo-unverified']);
++  assert.notEqual(refused.status, 0);
++  assert.match(`${refused.stdout}${refused.stderr}`, /nothing was opened/i);
++  assert.equal(REPORT_FILE, 'unverified-teacher-sign-ins.txt');
++});
++
++/* --- why an account this finds cannot use the teacher screens today ---------- */
++
++test('the browser re-asks a teacher\'s role at every start, and on "link an account" goes to linking before it reads any claim', () => {
++  // The server answers an unverified address "no role, link an account" even when the sign-in still carries an
++  // old teacher claim (tests/integration/callableBoundaries/unverifiedTeacherSignIn.test.mjs). What that means
++  // for the person depends on this: the app asks again for a sign-in that says teacher, and leaves on that answer.
++  const source = executableSource(fs.readFileSync(path.join(repoRoot, 'src/auth/AuthProvider.jsx'), 'utf8'));
++  const asked = region(source, "if (!claims.role || claims.role === 'teacher') {", 'if (!claims.role) {', 'the role resolution');
++  assert.match(asked, /const resolution = await resolveSignedInRole\(\);\s*if \(resolution\.needsLink\) \{[\s\S]*?status: 'linking',[\s\S]*?session: null,[\s\S]*?\}\);\s*return;\s*\}/);
++});
+-- 
+2.43.0
+

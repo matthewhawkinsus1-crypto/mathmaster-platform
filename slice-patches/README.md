@@ -1,12 +1,13 @@
 # Slice patches, for the lead to apply
 
-**M is on `main`** (#803, merged 2026-12-17 at 02:19 UTC; `main` `dc69e97c5`). Its row and section stay below as the record of the cut. **X is WITHDRAWN** (the lead's ruling, 2026-12-17): nothing on this page is open.
+**M is on `main`** (#803, merged 2026-12-17 at 02:19 UTC; `main` `dc69e97c5`). Its row and section stay below as the record of the cut. **X is WITHDRAWN** (the lead's ruling, 2026-12-17). **VERIFY is the open one.**
 
 Apply a patch with `git am` on a checkout of its base, then confirm that `git rev-parse HEAD^{tree}` equals the tree below. This folder is not for the spine; remove it once the slices are open. No pull-request branch is pushed for M until the owner says yes: M is outside his standing yes.
 
 | Slice | Base | Slice head commit | Tree of the slice head | sha256 of the patch | Contains |
 |---|---|---|---|---|---|
 | M | `88f2b6c1ae26c0372550ab98afd3a92b3337e1ad`: `main` alone (it holds K, K2, L, #796 the class-joined rules and #797) | `a821f6e2c6a5eb9a941545d1559ad7832b193c2b` | `405bb24e35f1029eeb82c86cb5cd1472450213f5` | `be58a68e5a9b4eb267b6b331bd8d87a00ab3b0b7fec5a022028a9fe32de8da54` | one commit, made with `git format-patch --binary`: the two-district draft rules and the flag tool (below) |
+| VERIFY | `12015109135d1ed1a6421ee6b8805ecc382e23a2` (tree `00b2d052c`): `main` alone | `8f3bd1f09c9ba9115eefc4642e1ef7a4ed7a10bc` (what `git am --committer-date-is-author-date` gives, the committer being `Claude <noreply@anthropic.com>`) | `921823c56efa976979d2f88400cd0fad24f32d0b` | `1a052019ea32d2af61676454d9c087bc0363ed427852137830fb1b24ba047afe` | one commit, made with `git format-patch --binary`: the read-only report of unverified teacher sign-ins (below) |
 
 ## M: the two-district draft rules and the flag tool
 
@@ -40,6 +41,36 @@ Apply a patch with `git am` on a checkout of its base, then confirm that `git re
 **The audit's merge-order notes:**
 - The draft must take P's `classJoinedAt` and decision 74's strict `modelingLabDefinitions` rule in the same pull request that brings each to the deployed rules.
 - `operatorToolDefaults` needs `purge-students` back now that #789 is on `main`: the union of both lists.
+
+## VERIFY: the read-only report of unverified teacher sign-ins
+
+**What it is.** 9 files, +770/−0. A new operator tool, its library and its tests. Nothing under `src/` or `functions/`, no rules file, no ledger record.
+
+- `scripts/report-unverified-teacher-sign-ins.mjs` and `scripts/lib/unverifiedTeacherSignIns.mjs`. The command: `--project <id> --confirm-project <id>` (the project typed twice), optionally `--out <new-directory>` and `--page-size <n>`. There is no `--execute`: it has no writing form.
+- **What it reads:** the sign-in accounts, page by page (`auth.listUsers`), and, only for an account whose address is not verified, that address's staff record (`db.getAll` on `teacherDirectory/<address>`). Nothing else.
+- **What it prints:** counts only, never an address. (1) Teacher sign-ins whose address is not verified, with how many of them have a password sign-in and how many carry the teacher role on the sign-in itself (those are the ones the rules refuse). (2) Sign-ins already carrying the claim `districtAdmin`, and `platformAdmin`, whatever the value: expected 0 (the audit's question 1 for slice R).
+- **With `--out`:** one file, mode 0600, in a new directory outside the repository (the tools' usual refusals: inside the repository, an existing directory, a place others can write). One line for each found account: its address, the names of its sign-in providers, and where its teacher role comes from (the sign-in's own claim; an active staff record; the platform administrator's address). No account id, no password hash, no token, and no account that was not found. There is never a file of every account.
+- **Who is found:** an account with an address, `emailVerified` false, and a teacher role from any of those three sources. A verified teacher, a Google-only teacher, an unverified account with no teacher role, an unverified student, and a staff record switched off (`active: false`) are not.
+- **Wiring:** listed in `operatorToolDefaults` as `refuses` (with no flags it reads nothing). Its own emulator suite, `npm run test:unverified-teacher-sign-ins:emulator` (`tests/integration/unverifiedTeacherSignIns/`, ports 8205 and 9205), is a step of the emulator job in `.github/workflows/full-platform-suite.yml`. **The slice therefore changes a workflow file, so its pull request runs every CI workflow.**
+
+**That it only reads, proved three ways.**
+1. `tests/platform/unverifiedTeacherSignInsReport.test.mjs` hands the report an account list and a database on which every member but `listUsers`, `doc` and `getAll` throws and is written down. A claim set, an account updated, a batch, a `set` on a record: each fails the test by name.
+2. The same file reads the two source files: the only calls on the accounts or the database are those three, and no write call, password hash, token field or uid is named anywhere.
+3. The emulator suite runs the real command and compares every account (claims, verified or not, providers, hash, last change) and every document before and after.
+
+**The side question, settled by a test, not a browser.** `tests/integration/callableBoundaries/unverifiedTeacherSignIn.test.mjs`, through the real callable with real tokens: a staff address that was never verified is answered "no role, link an account" by `resolveSignedInRole`, and its token carries no role; **the same when the account already carries the teacher role from earlier** (the old claim stays on the token, the answer still withholds the role); the same address verified is given the role. And the unit file holds that the browser re-asks a teacher's role at every start and goes to the linking screen on that answer before it reads any claim. The lines involved (`callerEmail`, the no-address path of `resolveSignedInRole`, the browser's startup) are the same in the live build `7a5d4732a`. **So an unverified teacher sign-in does not reach the teacher screens today**, and step B's risk is smaller than the study first said: what the new rules take from such an account is only what a tab already open before its last reload could still do. The check is still worth making once before the release; a finding is a loose end to tidy, not a teacher about to be locked out.
+
+**Mutation-checked**, each red and restored. In the library: lists verified accounts too; lists unverified non-teachers; keeps the uid; sets a claim; writes a record; counts an administrator claim only when true; reads every account's staff record; counts a switched-off staff record. In the emulator: writes a document; sets a claim. The browser not leaving on "link an account". The server accepting an unverified address (three callable tests red, two of them this slice's).
+
+**Checked on the slice alone** (`8f3bd1f09`, its own worktree on `main` `120151091`, root `npm ci` and `npm --prefix functions ci`):
+- **the whole gate, every step exit 0:** the four platform shards (5,625 / 5,341 / 5,201 / 5,058 passed, 0 failed, 3 skipped, the existing three; 21,228 tests) and all 55 `run:` steps of `.github/workflows/full-platform-suite.yml`, the new one among them: `npm run test:rules` 389 of 389; `npm run test:unverified-teacher-sign-ins:emulator` 4 of 4; `npm run test:callable-boundaries:emulator` 76 of 76 (three of them this slice's); the callable isolation suite 5 of 5; both rehearsals; `node --test tests/tools/*.test.mjs` 2,000 of 2,001 (1 skipped); the audits; `npm run build` and `npm run build:firebase`; the first load within baseline; `npm run lint` 0 errors; `npm run ledger:switches` (the slice adds no hunk);
+- `check-text-pinned-tests`: 26 findings, 26 in the baseline; the function manifest against `main`: 268 and 268, every definition identical;
+- **`main` moved during the gate** to `62d65bd54` (#806, the Live Challenge join retry: nine files, none of this slice's). The patch applies on it with `git am` without a conflict (tree `5367a34d`); run there: this slice's unit file, the operator-tool inventories and the three CI-wiring tests, 88 of 88. The whole gate was not repeated on it;
+- `git am --committer-date-is-author-date` of the patch on a fresh checkout of `120151091` gives commit `8f3bd1f09` and tree `921823c56`.
+
+**Never run against a real project by this lane.** The owner's run is read-only, with his own credentials (a viewer role on Authentication and Firestore is enough).
+
+**Status (2026-12-17):** cut on the lead's go. It waits for the audit's read and the owner's yes. No branch is pushed and no pull request is opened for it.
 
 ## X: the two district list indexes — WITHDRAWN
 
