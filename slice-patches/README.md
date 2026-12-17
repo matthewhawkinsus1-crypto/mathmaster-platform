@@ -5,6 +5,7 @@ Apply a patch with `git am` on a checkout of its base, then confirm that `git re
 | Slice | Base | Slice head commit | Tree of the slice head | sha256 of the patch | Contains |
 |---|---|---|---|---|---|
 | DP | `60e8c2de4` (the spine `claude/district-platform-phase2`, current when cut; it holds `main` `62d65bd54`) | `647807016819a27bf47f7d37d7fd2542c532fa22` | `fd2558dc7f60f03eed6a55b929c17cf788358539` | `c8a792b8b538b9a4a046d55b13817384fd165a7e24ca8d72df91df87e4577e0c` | one commit, made with `git format-patch --binary`: the demo people writer, the final cut (the first audit's confirm at `df087f20b`, with its one ask) |
+| A4S2 | `ab041bd724fc95d716d1c5e3203e5dce07be4168` (`main`, current when cut) | `5733369e1b9453f58185d21bf0d46d1d9d7b3386` | `fba0dc220f2965668a209016b50f8246fbab4adc` | `50f25b7b0ebf03eade07a4dd1749f7b175992377c34c6ea910cf8bb14880cd25` | one commit, made with `git format-patch --binary`: A4 script 2, a district's two messaging switches |
 
 **Why the spine, not `main` (agreed with the lead):**
 - the writer's three shapes are pinned to `tests/integration/breakRehearsal/realShapes.mjs`;
@@ -95,3 +96,66 @@ The changes of the re-cut, kept:
 - the patch names no model, and has no co-author line and no session link.
 
 **Status:** for the second audit lane to read (the load guard's pinned lists are unchanged; the new tool goes through the opener). Running it against any real project is the owner's own later yes.
+
+
+## A4S2: a district's two messaging switches
+
+**What it is.** 14 files, +973/−4, on `main` `ab041bd72`. It is A4 script 2 of option A, built to its audited paper design ("A4 script 2, on paper" in `docs/plans/2026-12-17-district-admin-option-a-work-list.md` on the roles lane, `82616a5ed`; the audit's TAKE WITH CHANGES, row `76a50a6f6`), on the lead's go.
+
+| File | What |
+| --- | --- |
+| `scripts/set-district-messaging-switches.mjs` (new) | The command line: `--project` typed twice, `--district` (never defaulted), `--family-messaging off\|test\|live` with `--test-students` for test, `--teams-notices on\|off`, `--operator-email`. A dry run by default. `--execute` with `--plan`, `--operator`, a new `--out`, `--i-understand-this-writes`, and `--i-understand-this-reaches-real-families` for family test or live and TEAMS on. `--turn-back --receipt` for the way back. The backend is decided, and guard 16 asked, before the database opens |
+| `scripts/lib/districtMessagingSwitches.mjs` (new) | The facts (gatherFacts), every refusal (planProblems), guard 16 (deploymentProblems), the plan and its fingerprint, the dry run's report, the run (applyPlan), the way back (planTurnBack, turnBack), and runMessagingSwitches, which the command line and the emulator suite both call |
+| `functions/lib/familyMessageOutbox.js`, `functions/lib/teamsNoticeOutbox.js` | Box (c), no behaviour change. The value is split out as `messagingSettingsRecord` and `teamsNoticeSwitchRecord` (the same validation, the same fields); the callables' own functions build their value there and write exactly as before. Ledger records under `docs/plans/switch-ledger/functions/lib/`, notes in `docs/plans/switch-ledger/notes/a4-script-2.md` |
+| `tests/platform/districtMessagingSwitches.test.mjs` (new) | What is asked; what reaches real families; guard 16 as a function; the command's own refusals before anything opens (the reaches-real-families flag, the way back taking nothing but the receipt); a static pin on the command's refuse-and-exit on guard 16 before the database opens |
+| `tests/integration/districtMessagingSwitches/` (new), `package.json`, `.github/workflows/full-platform-suite.yml` | `npm run test:district-messaging-switches:emulator` (Firestore emulator, the shared transaction retry loaded), as its own step after the district export and purge. 9 tests: the audit's eight (below), plus the other refusals and a fingerprint that differs |
+| `tests/platform/operatorToolDefaults.test.mjs`, `operatorToolConfirmProject.test.mjs` | The new tool in both lists: its default is "refuses", and `--execute` without `--confirm-project` is refused before anything opens |
+
+**The audit's eight test requirements, each a test on the emulator:**
+1. a second district's run writes only its own two copies and one log line; the shared documents and A's copies are byte-identical;
+2. B's copies and log line carry B;
+3. another district is refused with either settings switch off, each alone;
+4. a feature that is off is refused, and so is a district being set up with family test or live, or TEAMS on (off is allowed);
+5. the way back never deletes a copy (an explicit `off` where there was none), restores exactly, never leaves the district reading further than before (measured), and refuses after a change;
+6. the pure value equals what the callable's library writes, and the errors are the same, bad input included;
+7. a dry run writes nothing, the log line included, on either route;
+8. the current district's run writes exactly what the library writes, with `dualWriteDistrictSettings` off and on.
+
+**Where it goes beyond the design, said plainly:**
+- **Guard 16:** at `--execute` against a live project, the checkout must be exactly the commit the deployed functions run, clean (`scripts/lib/deploymentVouches.mjs`). It is the same check the first audit required of the demo people writer, because refusal 3 judges this checkout's settings switches.
+- **The way back's "never more permissive" is held by construction:** each document goes back to what it held, or to `off`. It is measured by test 5. A separate check of it in the code could never fire, so it is not there: a guard no mutation can turn red was removed rather than shipped.
+- **Test students are found by the server's own id variants** (`districtStudentIdVariants`). A student with no district on their row counts as the current district's only when the current district is the one named.
+
+**Mutations, each run, seen red, and restored (19):**
+- refusal 1, no record and ended;
+- refusal 2;
+- refusal 3, each switch;
+- refusal 4;
+- refusal 5;
+- the copy route writing the shared document too;
+- the copy, and the audit line, not stamped with the named district;
+- a dry run that writes;
+- the fingerprint not checked;
+- the way back deleting where there was nothing;
+- the way back's change check;
+- guard 16;
+- TEAMS on, and family test, not counted as reaching families;
+- the command's reaches-real-families flag;
+- the command's refuse-and-exit on guard 16 (the static pin).
+
+**Checked on the slice alone** (`5733369e1`, in its own worktree), every step exit 0:
+- `npm run lint`: 0 errors;
+- `npm run ledger:switches`: every hunk has a box;
+- `npm run test:platform`, whole: 21,275 tests, 21,273 pass, 0 fail, 2 skipped (the existing two);
+- `node --test tests/tools/*.test.mjs`: 2,001 pass, 0 skipped;
+- `npm run build` and `npm run build:firebase`;
+- `npm run test:rules`: 389 pass;
+- `npm run test:district-messaging-switches:emulator`: 9 pass;
+- `node scripts/functions-manifest.mjs --compare ab041bd72`: 268 functions, every definition identical;
+- `node scripts/check-text-pinned-tests.mjs`: nothing beyond the baseline;
+- `git am` of the patch on a fresh checkout of `ab041bd72` gives tree `fba0dc220`;
+- no ancestor names a model; the patch names no model, and has no co-author line and no session link.
+
+**An earlier run on this commit's predecessor failed one test:** the ledger records were written with spaces after the separators, and `switchLedger.test.mjs` requires the compact form. That is fixed in this commit, whose whole gate is above.
+
+**Not in it:** no server function, rules or index change. Nothing runs against a real project. Running it for real is the owner's own later yes. It changes nothing a district sees unless run.

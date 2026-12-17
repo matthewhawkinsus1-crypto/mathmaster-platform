@@ -1,0 +1,1170 @@
+From 5733369e1b9453f58185d21bf0d46d1d9d7b3386 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 19:07:31 +0000
+Subject: [PATCH] A4 script 2: a district's two messaging switches, for one
+ named district
+
+The audited design ("A4 script 2, on paper" in the option A work list on the roles lane, 82616a5ed; the
+audit's TAKE WITH CHANGES, row 76a50a6f6), with its eight test requirements.
+
+- scripts/set-district-messaging-switches.mjs and scripts/lib/districtMessagingSwitches.mjs: family
+  messaging (off, test with named test students, live) and the TEAMS failure-notices switch (on, off)
+  for one district, never defaulted. The current district: exactly the callable's write, through the
+  library's own function. Any other district: only its own copy, never the shared document, and only
+  while readDistrictSettings and dualWriteDistrictSettings are both on. The copy and one adminAuditLog
+  line are stamped with the named district explicitly. Dry run by default (writes nothing, the log line
+  included); --execute with the project typed twice, the plan fingerprint, the operator, a new --out,
+  --i-understand-this-writes, and --i-understand-this-reaches-real-families for family test or live
+  and TEAMS on. Refuses: no record, an invalid or ended one; a feature off; another district with
+  either settings switch off; a test student of another district (by the server's own id variants);
+  anything reaching real families for a district being set up; and, at --execute against a live
+  project, a checkout that is not exactly what the deployed functions run (the purge tool's check).
+  The way back (--turn-back --receipt) restores what the run wrote, never deletes a copy (an explicit
+  off where there was none), and refuses after a change.
+- functions/lib/familyMessageOutbox.js and teamsNoticeOutbox.js: the value split out as
+  messagingSettingsRecord and teamsNoticeSwitchRecord, used by the callables' functions and the script
+  alike (box (c): no behaviour change; ledger records and notes).
+- Tests: tests/platform/districtMessagingSwitches.test.mjs, and tests/integration/districtMessagingSwitches/
+  on the Firestore emulator (npm run test:district-messaging-switches:emulator, in the full platform
+  suite's workflow). The operator tools' lists name the new tool. A static pin holds the command's own
+  refusal on the deployment check, before the database opens.
+
+No server function, rules or index change. Nothing runs against a real project here.
+---
+ .github/workflows/full-platform-suite.yml     |   9 +
+ .../functions/lib/familyMessageOutbox.js.json |   5 +
+ .../functions/lib/teamsNoticeOutbox.js.json   |   5 +
+ docs/plans/switch-ledger/notes/a4-script-2.md |  10 +
+ functions/lib/familyMessageOutbox.js          |  15 +-
+ functions/lib/teamsNoticeOutbox.js            |  14 +-
+ package.json                                  |   1 +
+ scripts/lib/districtMessagingSwitches.mjs     | 385 ++++++++++++++++++
+ scripts/set-district-messaging-switches.mjs   | 125 ++++++
+ .../districtMessagingSwitches.test.mjs        | 319 +++++++++++++++
+ .../districtMessagingSwitches/firebase.json   |  11 +
+ .../districtMessagingSwitches.test.mjs        |  76 ++++
+ .../operatorToolConfirmProject.test.mjs       |   1 +
+ tests/platform/operatorToolDefaults.test.mjs  |   1 +
+ 14 files changed, 973 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json
+ create mode 100644 docs/plans/switch-ledger/notes/a4-script-2.md
+ create mode 100644 scripts/lib/districtMessagingSwitches.mjs
+ create mode 100644 scripts/set-district-messaging-switches.mjs
+ create mode 100644 tests/integration/districtMessagingSwitches/districtMessagingSwitches.test.mjs
+ create mode 100644 tests/integration/districtMessagingSwitches/firebase.json
+ create mode 100644 tests/platform/districtMessagingSwitches.test.mjs
+
+diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
+index 32e1cda47..d65b48d99 100644
+--- a/.github/workflows/full-platform-suite.yml
++++ b/.github/workflows/full-platform-suite.yml
+@@ -140,6 +140,15 @@ jobs:
+         timeout-minutes: 10
+         run: npm run test:district-export-purge:emulator
+ 
++      # A4 script 2 (scripts/set-district-messaging-switches.mjs; tests/integration/districtMessagingSwitches/, run by
++      # nothing else; it refuses without the emulator host variable) against Firestore: a second district's run writes
++      # only its own copies and one log line, each carrying it; the refusals; the way back; and the current district's
++      # run equal to the callable's library, with dualWrite off and on.
++      - name: Certify a district's two messaging switches against Firestore
++        if: ${{ !cancelled() }}
++        timeout-minutes: 10
++        run: npm run test:district-messaging-switches:emulator
++
+       # The district backfill of ten grades and ten assignments by the real
+       # script against Firestore: each gains `district` and nothing else, every
+       # other document is left exactly as it was, a second run changes nothing,
+diff --git a/docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json b/docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json
+new file mode 100644
+index 000000000..298a1046f
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"0ab0b0d77ceab889","at":"+94,6","box":"c","what":"A4 script 2 (demo-district lane): saveMessagingSettings builds its value through the new messagingSettingsRecord (the same validation, the same fields), then stamps and writes exactly as before; the script builds its value there too. No behaviour change: districtMessagingSwitches.test.mjs (6) holds the pure value equal to the written one, bad input included; familyMessage tests unchanged"},
++{"key":"3a3f84e5678ce5d7","at":"+86,6","box":"c","what":"A4 script 2 (demo-district lane): saveMessagingSettings builds its value through the new messagingSettingsRecord (the same validation, the same fields), then stamps and writes exactly as before; the script builds its value there too. No behaviour change: districtMessagingSwitches.test.mjs (6) holds the pure value equal to the written one, bad input included; familyMessage tests unchanged"},
++{"key":"42a6ce01fd8a0650","at":"+574","box":"c","what":"A4 script 2 (demo-district lane): saveMessagingSettings builds its value through the new messagingSettingsRecord (the same validation, the same fields), then stamps and writes exactly as before; the script builds its value there too. No behaviour change: districtMessagingSwitches.test.mjs (6) holds the pure value equal to the written one, bad input included; familyMessage tests unchanged"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json b/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json
+new file mode 100644
+index 000000000..6e4645ec6
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"3dcd7217567c7565","at":"+84,6","box":"c","what":"A4 script 2 (demo-district lane): setTeamsNoticeSwitch builds its value through the new teamsNoticeSwitchRecord (the same validation, the same fields), then stamps and writes exactly as before. No behaviour change: districtMessagingSwitches.test.mjs (6) holds the pure value equal to the written one; teamsNotice tests unchanged"},
++{"key":"475846759ca0582b","at":"+92,5","box":"c","what":"A4 script 2 (demo-district lane): setTeamsNoticeSwitch builds its value through the new teamsNoticeSwitchRecord (the same validation, the same fields), then stamps and writes exactly as before. No behaviour change: districtMessagingSwitches.test.mjs (6) holds the pure value equal to the written one; teamsNotice tests unchanged"},
++{"key":"ba97d7568ebc28e2","at":"+462","box":"c","what":"A4 script 2 (demo-district lane): setTeamsNoticeSwitch builds its value through the new teamsNoticeSwitchRecord (the same validation, the same fields), then stamps and writes exactly as before. No behaviour change: districtMessagingSwitches.test.mjs (6) holds the pure value equal to the written one; teamsNotice tests unchanged"}
++]
+diff --git a/docs/plans/switch-ledger/notes/a4-script-2.md b/docs/plans/switch-ledger/notes/a4-script-2.md
+new file mode 100644
+index 000000000..653dce365
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/a4-script-2.md
+@@ -0,0 +1,10 @@
++# A4 script 2: a district's two messaging switches (demo-district lane)
++
++Two hunks under `functions/`, both box (c), no behaviour change for today's district:
++
++- `functions/lib/familyMessageOutbox.js`: `messagingSettingsRecord({ input, byEmail, nowMs })` is split out of `saveMessagingSettings`. It holds the same validation (`validateMessagingSettingsInput`) and the same fields (`updatedByEmail`, `updatedAtMs`). `saveMessagingSettings` then stamps and writes exactly as before, through `setSharedSetting`, with `{ merge: true }`.
++- `functions/lib/teamsNoticeOutbox.js`: the same split for `teamsNoticeSwitchRecord({ mode, byEmail, nowMs })` and `setTeamsNoticeSwitch`.
++
++**Why:** the A4 script 2 design (the option A work list, "A4 script 2, on paper", taken by the audit) has the script build its value with the library's own validation, "so the script and the callable cannot disagree".
++
++**Held by:** `tests/integration/districtMessagingSwitches/` (6): for each input, bad ones included, the pure value equals what the callable's library writes, and the errors are the same. Its test (8): the script's run for the current district writes exactly what the library writes, with `dualWriteDistrictSettings` off and on. The existing family-message and TEAMS-notice tests pass unchanged.
+diff --git a/functions/lib/familyMessageOutbox.js b/functions/lib/familyMessageOutbox.js
+index 5c15195d1..c40bb9359 100644
+--- a/functions/lib/familyMessageOutbox.js
++++ b/functions/lib/familyMessageOutbox.js
+@@ -84,11 +84,21 @@ async function readMessagingSettings(db) {
+   return messages.normalizeMessagingSettings(snapshot.exists ? snapshot.data() : {});
+ }
+ 
+-async function saveMessagingSettings({ db, input, byEmail, nowMs }) {
++/**
++ * What the switch's document holds for an input, checked: the callable's value, before any district stamp. Pure
++ * but for loading the shared rules. scripts/set-district-messaging-switches.mjs builds its value here too, so the
++ * script and the callable cannot disagree (the A4 script 2 design, box (c)).
++ */
++async function messagingSettingsRecord({ input, byEmail, nowMs }) {
+   const { messages } = await loadShared();
+   const settings = messages.validateMessagingSettingsInput(input);
++  return { settings, record: { ...settings, updatedByEmail: lower(byEmail), updatedAtMs: nowMs } };
++}
++
++async function saveMessagingSettings({ db, input, byEmail, nowMs }) {
++  const { settings, record } = await messagingSettingsRecord({ input, byEmail, nowMs });
+   const stamp = await districtStampFor();
+-  await setSharedSetting(db, "familyMessaging", stamp(SETTINGS_PATH[0], { ...settings, updatedByEmail: lower(byEmail), updatedAtMs: nowMs }), { merge: true });
++  await setSharedSetting(db, "familyMessaging", stamp(SETTINGS_PATH[0], record), { merge: true });
+   return settings;
+ }
+ 
+@@ -567,6 +577,7 @@ module.exports = {
+   reportFamilyMessage,
+   resolveFamilyMessage,
+   saveMessagingSettings,
++  messagingSettingsRecord,
+   startFamilyMessage,
+   messageIdFor,
+   contactIdFor,
+diff --git a/functions/lib/teamsNoticeOutbox.js b/functions/lib/teamsNoticeOutbox.js
+index c95e9528a..042533f1d 100644
+--- a/functions/lib/teamsNoticeOutbox.js
++++ b/functions/lib/teamsNoticeOutbox.js
+@@ -82,10 +82,19 @@ async function readSwitch(db) {
+ }
+ 
+ /** The root administrator turns emails through TEAMS on or off (the callable checks who). */
+-async function setTeamsNoticeSwitch({ db, mode, byEmail, nowMs }) {
++/**
++ * What the switch's document holds for a mode, checked: the callable's value, before any district stamp. Pure but
++ * for loading the shared rules; scripts/set-district-messaging-switches.mjs builds its value here too (the A4
++ * script 2 design, box (c)).
++ */
++async function teamsNoticeSwitchRecord({ mode, byEmail, nowMs }) {
+   const { notices } = await loadShared();
+   const clean = notices.validateTeamsNoticeSwitch({ mode });
+-  const record = { mode: clean.mode, updatedAtMs: nowMs, updatedByEmail: lower(byEmail) };
++  return { clean, record: { mode: clean.mode, updatedAtMs: nowMs, updatedByEmail: lower(byEmail) } };
++}
++
++async function setTeamsNoticeSwitch({ db, mode, byEmail, nowMs }) {
++  const { clean, record } = await teamsNoticeSwitchRecord({ mode, byEmail, nowMs });
+   const stamp = await districtStampFor();
+   await setSharedSetting(db, "teamsNotices", stamp(SWITCH_PATH[0], record));
+   return { mode: clean.mode, updatedAtMs: nowMs };
+@@ -456,6 +465,7 @@ module.exports = {
+   resolveTeamsNotice,
+   saveTeamsNoticeDefault,
+   setTeamsNoticeSwitch,
++  teamsNoticeSwitchRecord,
+   startTeamsNotice,
+   teamsGradebookCopyRef,
+   teamsNoticeStatus,
+diff --git a/package.json b/package.json
+index 932e3a7ce..1c6d232db 100644
+--- a/package.json
++++ b/package.json
+@@ -48,6 +48,7 @@
+     "release:path:verify": "node scripts/build-course-path-release-v2.mjs --verify",
+     "release:path:sync": "node scripts/sync-path-admin-runtime.mjs",
+     "test:path-release": "node --test tests/platform/pathContentCompiler.test.mjs tests/platform/pathReleaseV2Plan.test.mjs tests/platform/pathReleaseV2Job.test.mjs tests/platform/pathReleaseV2Artifact.test.mjs tests/platform/pathReleaseV2AdminWiring.test.mjs tests/platform/pathAdminCodebaseIsolation.test.mjs tests/platform/pathReleaseIdempotentBuild.test.mjs",
++    "test:district-messaging-switches:emulator": "firebase emulators:exec --only firestore --project demo-messaging-switches --config tests/integration/districtMessagingSwitches/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/districtMessagingSwitches/*.test.mjs\"",
+     "test:path-release:emulator": "firebase emulators:exec --only firestore --project mathmaster-path-release --config tests/browser/emulator/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test tests/integration/pathRelease/*.test.mjs\"",
+     "deploy:path-admin": "node scripts/check-deploy-provenance.mjs && npm run release:path:build && npm run release:path:sync && firebase deploy --only functions:path-admin,firestore:rules && npm run deploy:hosting",
+     "test:path-choice-report:emulator": "firebase emulators:exec --only firestore --project mathmaster-path-choice-report --config tests/browser/emulator/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test tests/integration/pathChoiceReport/*.test.mjs\"",
+diff --git a/scripts/lib/districtMessagingSwitches.mjs b/scripts/lib/districtMessagingSwitches.mjs
+new file mode 100644
+index 000000000..27c604539
+--- /dev/null
++++ b/scripts/lib/districtMessagingSwitches.mjs
+@@ -0,0 +1,385 @@
++// A4 SCRIPT 2: A DISTRICT'S TWO MESSAGING SWITCHES, FOR ONE NAMED DISTRICT (the option A work list,
++// docs/plans/2026-12-17-district-admin-option-a-work-list.md on claude/lane-roles-district-admins, "A4 script 2,
++// on paper", at 82616a5ed, as the audit took it: TAKE WITH CHANGES, row 76a50a6f6).
++//
++// It sets family messaging (off, test with named test students, or live) and the TEAMS failure-notices switch
++// (on or off) for ONE district, as the platform's tier, run by staff on the district's written request, while
++// staff cannot enter districts through the app (option A).
++//
++// WHY NOT SIMPLY THE CALLABLES' LIBRARY. Their writes go through setSharedSetting, which asks requestDistrict():
++// from a script that is the one current district. With dualWriteDistrictSettings on, every write reaches BOTH the
++// district's copy and the shared document, which a district with no copy reads. So:
++//   - the CURRENT district (the one this code resolves as current, which must be the one named): exactly the
++//     callable's write, through the library's own function (familyOutbox.saveMessagingSettings,
++//     noticeOutbox.setTeamsNoticeSwitch);
++//   - ANY OTHER district: ONLY that district's own copy (districtSettingsPath), NEVER the shared document, and
++//     only while readDistrictSettings and dualWriteDistrictSettings are both on (only then does that district read
++//     its own copy). The value is the library's own (messagingSettingsRecord, teamsNoticeSwitchRecord), the copy
++//     stamped with the NAMED district explicitly.
++// Either way, one line in adminAuditLog, stamped with the named district explicitly (never districtStampFor(),
++// which from a script is the current district), naming the operator. listAdminAuditLog has no district filter
++// yet, so the first district's administrator sees this line until it gains one.
++//
++// Its way back (turnBack) restores the district's copy as the receipt says and NEVER deletes a copy: with
++// readDistrictSettings on, a district with no copy reads the shared document, which may say live. Where there was
++// no copy, it writes an explicit `off` copy. It refuses if the copy has changed since.
++//
++// New server function: none. Pure where it can be: the plan, the guards and the fingerprint read nothing. The
++// reads (gatherFacts) and the writes (applyPlan, turnBack) take the Admin SDK's Firestore as `db`, and the two
++// libraries as `libraries` (loaded by the caller once the backend is decided).
++
++import { createHash } from 'node:crypto';
++import fs from 'node:fs';
++import path from 'node:path';
++
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { districtRecordProblems, profileOverridesFromRecord } from '../../functions/shared/districtRecord.mjs';
++import { buildDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { districtSettingsPath, sharedSettingsPath } from '../../functions/shared/sharedSettingsDocs.mjs';
++import { districtStudentIdVariants } from '../../functions/shared/studentDistrictId.mjs';
++import { DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION } from './districtRecordWriter.mjs';
++import { deploymentVouches } from './deploymentVouches.mjs';
++
++export const TOOL_NAME = 'set-district-messaging-switches';
++export const RECEIPT_FILE = 'messaging-switches-receipt.json';
++export const AUDIT_COLLECTION = 'adminAuditLog';
++export const AUDIT_ACTION = 'district_messaging_switches_set';
++export const AUDIT_ACTION_TURN_BACK = 'district_messaging_switches_turned_back';
++export const FAMILY_MODES = Object.freeze(['off', 'test', 'live']);
++export const TEAMS_MODES = Object.freeze(['off', 'on']);
++
++/** The two settings this tool changes, by their shared-settings names, and the feature each needs (requireDistrictFeature). */
++export const SETTINGS = Object.freeze({
++  familyMessaging: Object.freeze({ feature: 'familyMessaging' }),
++  teamsNotices: Object.freeze({ feature: 'failureNotices' }),
++});
++
++/** How far each value reaches real families: a value is never turned back to one that reaches further. */
++const REACH = Object.freeze({ familyMessaging: { off: 0, test: 1, live: 2 }, teamsNotices: { off: 0, on: 1 } });
++export const reachOf = (name, data) => REACH[name][data?.mode] ?? 0;
++
++/** Values that reach real families (the audit's second change: TEAMS `on` and family `test` count). */
++export const reachesRealFamilies = ({ familyMessaging = null, teamsNotices = null }) => (
++  (familyMessaging !== null && familyMessaging.mode !== 'off') || (teamsNotices !== null && teamsNotices.mode === 'on'));
++
++export class MessagingSwitchesRefused extends Error {
++  constructor(problems) {
++    super(`REFUSED. Nothing was written:\n  - ${problems.join('\n  - ')}`);
++    this.name = 'MessagingSwitchesRefused';
++    this.problems = problems;
++  }
++}
++
++const isRecord = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++const canonical = (value) => {
++  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
++  if (value && typeof value === 'object' && typeof value.toDate === 'function') return JSON.stringify(value.toDate().toISOString());
++  if (isRecord(value)) return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`).join(',')}}`;
++  return JSON.stringify(value === undefined ? null : value);
++};
++export const canonicalText = canonical;
++const sha256 = (text) => createHash('sha256').update(text).digest('hex');
++const pathText = (parts) => parts.join('/');
++
++/* ---- what is asked ---- */
++
++/**
++ * The request, from the flags: { district, familyMessaging: { mode, testDistrictIds } | null, teamsNotices: { mode }
++ * | null }, and its problems. At least one of the two is asked for.
++ */
++export const readRequest = ({ district, family = null, testStudents = null, teams = null }) => {
++  const problems = [];
++  if (typeof district !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(district)) problems.push('--district <id> is needed, typed out: lowercase letters, digits and hyphens. It is never defaulted.');
++  if (family === null && teams === null) problems.push('Ask for --family-messaging off|test|live, --teams-notices on|off, or both.');
++  if (family !== null && !FAMILY_MODES.includes(family)) problems.push('--family-messaging is off, test or live.');
++  if (teams !== null && !TEAMS_MODES.includes(teams)) problems.push('--teams-notices is on or off.');
++  const ids = testStudents === null ? [] : String(testStudents).split(/[\s,]+/).map((id) => id.trim()).filter(Boolean);
++  if (family === 'test' && !ids.length) problems.push('--family-messaging test needs --test-students <district ids>: the students whose families may be written to.');
++  if (family !== 'test' && ids.length) problems.push('--test-students is for --family-messaging test only.');
++  return {
++    request: problems.length ? null : {
++      district,
++      familyMessaging: family === null ? null : { mode: family, testDistrictIds: ids },
++      teamsNotices: teams === null ? null : { mode: teams },
++    },
++    problems,
++  };
++};
++
++/* ---- the facts ---- */
++
++/** What the guards and the dry run read, for the named district. Reads only. */
++export const gatherFacts = async ({ db, district, testDistrictIds = [] }) => {
++  const recordRef = db.collection(DISTRICT_RECORDS_COLLECTION).doc(district);
++  const [record, settings] = await Promise.all([recordRef.get(), recordRef.collection(DISTRICT_SETTINGS_SUBCOLLECTION).doc(DISTRICT_SETTINGS_DOC).get()]);
++  const stored = {};
++  for (const name of Object.keys(SETTINGS)) {
++    // eslint-disable-next-line no-await-in-loop
++    const [copy, shared] = await Promise.all([db.doc(pathText(districtSettingsPath(district, name))).get(), db.doc(pathText(sharedSettingsPath(name))).get()]);
++    stored[name] = {
++      copy: copy.exists ? copy.data() : null,
++      copyUpdateTime: copy.exists ? copy.updateTime?.toDate?.().toISOString() ?? null : null,
++      shared: shared.exists ? shared.data() : null,
++    };
++  }
++  // The test students, by the server's own rule for one district id however many leading zeros it is written with.
++  const testStudents = [];
++  for (const id of testDistrictIds) {
++    // eslint-disable-next-line no-await-in-loop
++    const found = await db.collection('grades').where('sisStudentId', 'in', districtStudentIdVariants(id).length ? districtStudentIdVariants(id) : [id]).select('sisStudentId', DISTRICT_FIELD).get();
++    testStudents.push({ id, rows: found.docs.map((doc) => ({ district: doc.data()?.[DISTRICT_FIELD] ?? null })) });
++  }
++  return {
++    record: record.exists ? record.data() : null,
++    settings: settings.exists ? settings.data() : null,
++    stored,
++    testStudents,
++  };
++};
++
++/** The value a district reads now, by the shared-settings module's rule (sharedSettingsDocs.mjs, step 3). */
++export const effectiveValue = ({ stored, switches }) => (
++  switches.readDistrictSettings === true && switches.dualWriteDistrictSettings === true && stored.copy !== null ? stored.copy : stored.shared);
++
++/* ---- the guards ---- */
++
++/** Every refusal, at once (the design's refusals 0 to 6; guard 16 is checked by deploymentProblems). */
++export const planProblems = ({ request, facts, switches, currentDistrict }) => {
++  const problems = [];
++  const { record, settings } = facts;
++  // (1) The record.
++  if (!record) return [`"${request.district}" has no district record: nothing is written for a district without one (refusal 1).`];
++  const recordIssues = districtRecordProblems({ record, settings: settings ?? { version: record.version, values: {} } });
++  if (recordIssues.length) return [`The record of "${request.district}" is not valid: ${recordIssues.join(' ')} (refusal 1).`];
++  if (record.status === 'ended') problems.push(`"${request.district}" has ended: its switches are not changed (refusal 1).`);
++  // (2) The callables' own check, for the named district, from its record.
++  let features = {};
++  try {
++    features = buildDistrictProfile(record.id, profileOverridesFromRecord({ record, settings: settings ?? { values: {} } })).features;
++  } catch (error) {
++    problems.push(`The record of "${request.district}" does not make a profile: ${error.message} (refusal 2).`);
++  }
++  for (const name of Object.keys(SETTINGS)) {
++    if (request[name] !== null && features[SETTINGS[name].feature] !== true) {
++      problems.push(`${name} needs the feature "${SETTINGS[name].feature}", which is off for "${request.district}" (refusal 2, as the callable's requireDistrictFeature).`);
++    }
++  }
++  // (0) and (3) Where it would write.
++  if (request.district !== currentDistrict) {
++    if (switches.readDistrictSettings !== true) problems.push(`"${request.district}" is not the current district ("${currentDistrict}"), and readDistrictSettings is off in this checkout: that district would not read its own copy (refusal 3).`);
++    if (switches.dualWriteDistrictSettings !== true) problems.push(`"${request.district}" is not the current district ("${currentDistrict}"), and dualWriteDistrictSettings is off in this checkout: that district would not read its own copy (refusal 3).`);
++  }
++  // (4) Test students of the named district only.
++  for (const student of facts.testStudents) {
++    if (!student.rows.length) problems.push(`Test student ${student.id} is on no roster record (refusal 4).`);
++    const elsewhere = student.rows.filter((row) => !(row.district === request.district || (row.district === null && request.district === currentDistrict)));
++    if (elsewhere.length) problems.push(`Test student ${student.id} has a roster record that is not of "${request.district}" (refusal 4).`);
++  }
++  // (5) Nothing that reaches real families for a district being set up.
++  if (record.status === 'setup' && reachesRealFamilies(request)) {
++    problems.push(`"${request.district}" is being set up ("setup"): family messaging test or live, and TEAMS notices on, reach real families, and are refused until it is active (refusal 5).`);
++  }
++  return problems;
++};
++
++/** Guard 16 (as the demo people writer's, after the first audit's change A on it): at --execute against a live project, this checkout must be what the deployed functions run. */
++export const deploymentProblems = async ({ execute, backend, project, checkout, fetchImpl = globalThis.fetch }) => {
++  if (!execute || backend !== 'live') return [];
++  const vouched = await deploymentVouches({ project, ...checkout, fetchImpl });
++  return vouched.vouches ? [] : [`${vouched.problem} Refusal 3 judges this checkout's settings switches, so this checkout must be what the deployed functions run (guard 16).`];
++};
++
++/* ---- the plan ---- */
++
++/**
++ * What would be written, where, and the fingerprint over it and over what is stored now. `values` are the
++ * libraries' own records for the request (messagingSettingsRecord, teamsNoticeSwitchRecord), before any stamp.
++ */
++export const buildPlan = ({ project, request, facts, switches, currentDistrict, values, operatorEmail }) => {
++  const route = request.district === currentDistrict ? 'current' : 'copy';
++  const writes = Object.keys(SETTINGS).filter((name) => request[name] !== null).map((name) => {
++    const target = route === 'copy'
++      ? [pathText(districtSettingsPath(request.district, name))]
++      : [pathText(sharedSettingsPath(name)), ...(switches.dualWriteDistrictSettings === true ? [pathText(districtSettingsPath(request.district, name))] : [])];
++    return { name, route, target, value: values[name], merge: name === 'familyMessaging' };
++  });
++  const before = Object.fromEntries(Object.keys(SETTINGS).map((name) => [name, {
++    copy: facts.stored[name].copy, shared: facts.stored[name].shared, effective: effectiveValue({ stored: facts.stored[name], switches }),
++  }]));
++  const audit = {
++    actorUid: null,
++    actorEmail: operatorEmail,
++    action: AUDIT_ACTION,
++    target: request.district,
++    details: {
++      district: request.district,
++      route,
++      familyMessaging: request.familyMessaging ? { mode: request.familyMessaging.mode, testStudents: request.familyMessaging.testDistrictIds.length } : null,
++      teamsNotices: request.teamsNotices ? { mode: request.teamsNotices.mode } : null,
++      tool: TOOL_NAME,
++    },
++    [DISTRICT_FIELD]: request.district,
++  };
++  const body = {
++    tool: TOOL_NAME, project, district: request.district, currentDistrict, route,
++    switches: { readDistrictSettings: switches.readDistrictSettings === true, dualWriteDistrictSettings: switches.dualWriteDistrictSettings === true },
++    writes: writes.map(({ name, target, value, merge }) => ({ name, target, value: { ...value, updatedAtMs: null }, merge })),
++    before: Object.fromEntries(Object.entries(before).map(([name, entry]) => [name, { copy: entry.copy, shared: entry.shared }])),
++    operatorEmail,
++  };
++  const fingerprint = sha256(canonical(body)).slice(0, 16);
++  audit.details.plan = fingerprint;
++  return { ...body, writes, before, audit, fingerprint, reachesRealFamilies: reachesRealFamilies(request) };
++};
++
++/** What a dry run prints: everything the design asks for, the switches marked as this checkout's code. */
++export const dryRunReport = ({ plan, facts, switches }) => ({
++  district: plan.district,
++  currentDistrictInThisCheckout: plan.currentDistrict,
++  status: facts.record?.status ?? null,
++  features: facts.record?.features ?? null,
++  switchesOfThisCheckout: { ...plan.switches, note: 'This is the code in this checkout, NOT necessarily the deployed code.' },
++  now: Object.fromEntries(Object.entries(plan.before).map(([name, entry]) => [name, {
++    effective: entry.effective, districtCopy: entry.copy, sharedDocument: entry.shared,
++    reads: switches.readDistrictSettings === true && switches.dualWriteDistrictSettings === true && entry.copy !== null ? 'its own copy' : 'the shared document',
++  }])),
++  wouldWrite: plan.writes.map(({ name, target, value, merge }) => ({ name, where: target, value, merge, stampedWith: plan.route === 'copy' ? plan.district : 'the library\'s own stamp (the current district)' })),
++  auditLine: { collection: AUDIT_COLLECTION, stampedWith: plan.district, action: plan.audit.action },
++  reachesRealFamilies: plan.reachesRealFamilies,
++  fingerprint: plan.fingerprint,
++});
++
++/* ---- writing ---- */
++
++const writeJson = (file, value) => {
++  const temporary = `${file}.${process.pid}.tmp`;
++  fs.writeFileSync(temporary, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 });
++  fs.renameSync(temporary, file);
++};
++
++const readStored = async (db, district) => {
++  const out = {};
++  for (const name of Object.keys(SETTINGS)) {
++    // eslint-disable-next-line no-await-in-loop
++    const [copy, shared] = await Promise.all([db.doc(pathText(districtSettingsPath(district, name))).get(), db.doc(pathText(sharedSettingsPath(name))).get()]);
++    out[name] = { copy: copy.exists ? copy.data() : null, shared: shared.exists ? shared.data() : null };
++  }
++  return out;
++};
++
++/**
++ * The run. The current district: the library's own write, then the audit line. Another district: the copy (or
++ * copies) and the audit line in ONE batch; the copy and the line carry the named district. A receipt holds what
++ * was there before and what is there after.
++ */
++export const applyPlan = async ({ db, plan, libraries, serverTime, outDir, operator, tool, nowMs = Date.now() }) => {
++  const auditRef = db.collection(AUDIT_COLLECTION).doc();
++  if (plan.route === 'current') {
++    for (const write of plan.writes) {
++      // eslint-disable-next-line no-await-in-loop
++      if (write.name === 'familyMessaging') await libraries.familyOutbox.saveMessagingSettings({ db, input: { mode: write.value.mode, testDistrictIds: write.value.testDistrictIds }, byEmail: plan.operatorEmail, nowMs });
++      // eslint-disable-next-line no-await-in-loop
++      else await libraries.noticeOutbox.setTeamsNoticeSwitch({ db, mode: write.value.mode, byEmail: plan.operatorEmail, nowMs });
++    }
++    await auditRef.set({ ...plan.audit, createdAt: serverTime });
++  } else {
++    const batch = db.batch();
++    for (const write of plan.writes) {
++      for (const where of write.target) batch.set(db.doc(where), { ...write.value, updatedAtMs: nowMs, [DISTRICT_FIELD]: plan.district }, write.merge ? { merge: true } : undefined);
++    }
++    batch.set(auditRef, { ...plan.audit, createdAt: serverTime });
++    await batch.commit();
++  }
++  const after = await readStored(db, plan.district);
++  const receipt = {
++    kind: 'mathmaster-district-messaging-switches-receipt',
++    tool, project: plan.project, district: plan.district, route: plan.route, plan: plan.fingerprint,
++    operator, auditLine: auditRef.path,
++    before: Object.fromEntries(Object.entries(plan.before).map(([name, entry]) => [name, { copy: entry.copy, shared: entry.shared }])),
++    after,
++    written: plan.writes.map((write) => write.name),
++    targets: Object.fromEntries(plan.writes.map((write) => [write.name, write.target])),
++    note: 'listAdminAuditLog has no district filter yet: the first district\'s administrator sees this run\'s audit line until it gains one.',
++  };
++  writeJson(path.join(outDir, RECEIPT_FILE), receipt);
++  return receipt;
++};
++
++/**
++ * The way back, from a receipt: each setting the run wrote goes back to what the receipt says was there before,
++ * in the district's copy. It NEVER deletes a copy: where there was none, it writes an explicit `off` copy (the
++ * audit's first change). It refuses if the copy (or, on the current route, the shared document) has changed since
++ * the receipt's `after`, and it never writes a value that reaches further than the district read before the run.
++ */
++export const planTurnBack = ({ receipt, storedNow, operatorEmail }) => {
++  const problems = [];
++  const writes = [];
++  const offValue = (name) => (name === 'familyMessaging' ? { mode: 'off', testDistrictIds: [] } : { mode: 'off' });
++  for (const name of receipt.written) {
++    const before = receipt.before[name];
++    const after = receipt.after[name];
++    const now = storedNow[name];
++    const targets = receipt.targets[name];
++    const copyPath = pathText(districtSettingsPath(receipt.district, name));
++    const restores = [];
++    for (const where of targets) {
++      const isCopy = where === copyPath;
++      if (canonical(isCopy ? now.copy : now.shared) !== canonical(isCopy ? after.copy : after.shared)) {
++        problems.push(`${where} has changed since the run: it is not turned back over someone else's change.`);
++      }
++      const was = isCopy ? before.copy : before.shared;
++      // Never a delete: a document that was not there before is written as an explicit `off` (the audit's first change).
++      restores.push({ where, value: was !== null ? { ...was } : offValue(name), district: isCopy ? receipt.district : null });
++    }
++    // Never more permissive than before the run (the audit's test 5), by construction: each document goes back to
++    // exactly what it held, or, if it held nothing, to `off`, the value that reaches no one. The emulator suite
++    // measures the district's reading before and after (its test 5).
++    writes.push({ name, restores });
++  }
++  return {
++    problems,
++    writes,
++    audit: {
++      actorUid: null, actorEmail: operatorEmail, action: AUDIT_ACTION_TURN_BACK, target: receipt.district,
++      details: { district: receipt.district, route: receipt.route, turnedBack: receipt.written, receiptPlan: receipt.plan, tool: TOOL_NAME },
++      [DISTRICT_FIELD]: receipt.district,
++    },
++  };
++};
++
++export const turnBack = async ({ db, receipt, operatorEmail, serverTime, execute = false }) => {
++  const storedNow = await readStored(db, receipt.district);
++  const plan = planTurnBack({ receipt, storedNow, operatorEmail });
++  if (plan.problems.length) throw new MessagingSwitchesRefused(plan.problems);
++  if (!execute) return { written: false, plan };
++  const batch = db.batch();
++  for (const write of plan.writes) {
++    for (const restore of write.restores) {
++      batch.set(db.doc(restore.where), restore.district ? { ...restore.value, [DISTRICT_FIELD]: restore.district } : restore.value);
++    }
++  }
++  batch.set(db.collection(AUDIT_COLLECTION).doc(), { ...plan.audit, createdAt: serverTime });
++  await batch.commit();
++  return { written: true, plan };
++};
++
++/**
++ * The whole run, as the command line and the emulator suite both make it: read, refuse on any problem (every one
++ * at once, nothing written), plan; with `execute`, refuse a fingerprint that differs, then write.
++ */
++export const runMessagingSwitches = async ({
++  db, project, request, switches, currentDistrict, libraries, operatorEmail, execute = false, planGiven = null, outDir = null, serverTime = null, operator = null, tool = null, nowMs = Date.now(),
++}) => {
++  const facts = await gatherFacts({ db, district: request.district, testDistrictIds: request.familyMessaging?.testDistrictIds ?? [] });
++  const problems = planProblems({ request, facts, switches, currentDistrict });
++  if (problems.length) throw new MessagingSwitchesRefused(problems);
++  const values = {};
++  if (request.familyMessaging) values.familyMessaging = (await libraries.familyOutbox.messagingSettingsRecord({ input: request.familyMessaging, byEmail: operatorEmail, nowMs })).record;
++  if (request.teamsNotices) values.teamsNotices = (await libraries.noticeOutbox.teamsNoticeSwitchRecord({ mode: request.teamsNotices.mode, byEmail: operatorEmail, nowMs })).record;
++  const plan = buildPlan({ project, request, facts, switches, currentDistrict, values, operatorEmail });
++  const report = dryRunReport({ plan, facts, switches });
++  if (!execute) return { written: false, plan, report };
++  if (planGiven !== plan.fingerprint) throw new MessagingSwitchesRefused(['--plan does not match the plan made now: the request, the project, the switches or what is stored changed since the dry run. Run the dry run again and read it.']);
++  const receipt = await applyPlan({ db, plan, libraries, serverTime, outDir, operator, tool, nowMs });
++  return { written: true, plan, report, receipt };
++};
+diff --git a/scripts/set-district-messaging-switches.mjs b/scripts/set-district-messaging-switches.mjs
+new file mode 100644
+index 000000000..4e45412a2
+--- /dev/null
++++ b/scripts/set-district-messaging-switches.mjs
+@@ -0,0 +1,125 @@
++#!/usr/bin/env node
++/*
++ * A DISTRICT'S TWO MESSAGING SWITCHES, FOR ONE NAMED DISTRICT: family messaging (off, test, live) and the TEAMS
++ * failure-notices switch (on, off). A4 script 2 of option A (scripts/lib/districtMessagingSwitches.mjs says how and
++ * why; the design is "A4 script 2, on paper" in docs/plans/2026-12-17-district-admin-option-a-work-list.md on the
++ * roles lane, as the audit took it).
++ *
++ *   node scripts/set-district-messaging-switches.mjs --project <project-id> --confirm-project <project-id> \
++ *        --district <id> [--family-messaging off|test|live [--test-students <district ids>]] [--teams-notices on|off] \
++ *        --operator-email <your email>
++ *       # THE DRY RUN, the default. Reads only, writes nothing (not the audit line). Prints the district, its status
++ *       # and features, the two settings switches AS THIS CHECKOUT'S CODE HAS THEM, the value the district reads
++ *       # now, its copy and the shared document, exactly what would be written and where, and a PLAN FINGERPRINT.
++ *
++ *   ... the same command ... --execute --plan <fingerprint> --operator "<your full name>" --out <new folder> \
++ *        --i-understand-this-writes [--i-understand-this-reaches-real-families]
++ *       # WRITES. The last flag is needed for anything that reaches real families: family messaging test or live,
++ *       # TEAMS notices on. A receipt in --out holds what was there before.
++ *
++ *   node scripts/set-district-messaging-switches.mjs --turn-back --receipt <file> --project <id> --confirm-project <id> \
++ *        --operator-email <your email> [--execute --operator "<your full name>" --i-understand-this-writes]
++ *       # THE WAY BACK: the district's copy as the receipt says it was. Never a delete: where there was no copy, an
++ *       # explicit `off`. Refused if anything it would restore has changed since the run. Without --execute, says
++ *       # what it would write.
++ *
++ * It refuses, before anything is written: a district with no record, an invalid one, or an ended one; a feature
++ * the callable would refuse; another district than the current one unless readDistrictSettings and
++ * dualWriteDistrictSettings are both on in this checkout; a test student whose roster record is another district's;
++ * anything that reaches real families for a district being set up; and, at --execute against a live project, a
++ * checkout that is not exactly the commit the deployed functions run, clean (guard 16).
++ */
++import './lib/operatorLoadGuard.mjs';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { fileURLToPath } from 'node:url';
++
++import { decideBackend, firestoreValues, keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
++import { readCheckout } from './lib/deploymentVouches.mjs';
++import { districtTenancy } from '../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
++import { MessagingSwitchesRefused, deploymentProblems, readRequest, runMessagingSwitches, turnBack } from './lib/districtMessagingSwitches.mjs';
++
++const args = readArguments(process.argv.slice(2), {
++  flags: ['--execute', '--turn-back', '--i-understand-this-writes', '--i-understand-this-reaches-real-families'],
++  values: ['--project', '--confirm-project', '--district', '--family-messaging', '--test-students', '--teams-notices', '--operator-email', '--plan', '--operator', '--out', '--receipt'],
++});
++const value = (flag) => args.values[flag] ?? null;
++const execute = args.flags.has('--execute');
++const turningBack = args.flags.has('--turn-back');
++const project = value('--project') ?? '';
++const problems = [...args.problems];
++keepOutputPrivate();
++if (!project) problems.push('--project <project-id> is needed, typed out.');
++if (project && value('--confirm-project') !== project) problems.push('--confirm-project <project-id> is needed: the same project typed a second time.');
++if (!value('--operator-email')) problems.push('--operator-email is needed: the value written names who set it, as the callable names its caller.');
++if (execute) {
++  if (!value('--operator')) problems.push('--execute needs --operator "<your full name>".');
++  if (!args.flags.has('--i-understand-this-writes')) problems.push('--execute needs --i-understand-this-writes, typed out.');
++}
++let request = null;
++if (turningBack) {
++  if (!value('--receipt')) problems.push('--turn-back needs --receipt <file>, the run\'s receipt.');
++  const stray = ['--district', '--family-messaging', '--test-students', '--teams-notices', '--plan', '--out'].filter((flag) => value(flag) !== null);
++  if (stray.length) problems.push(`--turn-back takes everything from the receipt: ${stray.join(', ')} mean nothing with it.`);
++} else {
++  const read = readRequest({ district: value('--district'), family: value('--family-messaging'), testStudents: value('--test-students'), teams: value('--teams-notices') });
++  problems.push(...read.problems);
++  request = read.request;
++  if (execute) {
++    if (!value('--plan')) problems.push('--execute needs --plan <fingerprint>, the one the dry run printed.');
++    if (!value('--out')) problems.push('--execute needs --out <new folder> for the receipt.');
++    else if (outputPlaceProblem(value('--out'))) problems.push(outputPlaceProblem(value('--out')));
++    else if (fs.existsSync(value('--out')) && fs.readdirSync(value('--out')).length) problems.push(`--out ${value('--out')} is not empty: give a new folder, so no receipt is overwritten.`);
++    const reaches = (request?.familyMessaging && request.familyMessaging.mode !== 'off') || request?.teamsNotices?.mode === 'on';
++    if (reaches && !args.flags.has('--i-understand-this-reaches-real-families')) problems.push('This reaches real families (family messaging test or live, or TEAMS notices on): --execute needs --i-understand-this-reaches-real-families, typed out.');
++  } else {
++    const meaningless = ['--plan', '--operator', '--out'].filter((flag) => value(flag) !== null);
++    if (meaningless.length) problems.push(`${meaningless.join(', ')} mean nothing without --execute: a dry run writes nothing.`);
++  }
++}
++if (problems.length) {
++  problems.forEach((problem) => console.error(problem));
++  console.error('\nNothing was read or written. See the top of scripts/set-district-messaging-switches.mjs for the forms of this command.');
++  process.exit(2);
++}
++
++const decision = decideBackend({ project, services: ['firestore'] });
++if (decision.problems.length) {
++  decision.problems.forEach((problem) => console.error(problem));
++  process.exit(2);
++}
++const deployment = await deploymentProblems({ execute, backend: decision.backend, project, checkout: execute && decision.backend === 'live' ? readCheckout(fileURLToPath(new URL('..', import.meta.url))) : null });
++if (deployment.length) {
++  console.error(new MessagingSwitchesRefused(deployment).message);
++  process.exit(1);
++}
++console.log(decision.notice);
++const { db } = openDatabase(project);
++const { FieldValue } = firestoreValues();
++const operatorEmail = value('--operator-email').trim().toLowerCase();
++const switches = districtTenancy();
++try {
++  if (turningBack) {
++    const receipt = JSON.parse(fs.readFileSync(value('--receipt'), 'utf8'));
++    if (receipt.project !== project) throw new MessagingSwitchesRefused([`The receipt is for the project "${receipt.project}", not "${project}".`]);
++    const result = await turnBack({ db, receipt, operatorEmail, serverTime: FieldValue.serverTimestamp(), execute });
++    console.log(JSON.stringify(result.plan, null, 2));
++    console.log(result.written ? '\nTURNED BACK.' : '\nDry run: nothing was written. Add --execute --operator "<your full name>" --i-understand-this-writes to turn back.');
++  } else {
++    // The two libraries, the callables' own, loaded only now that the backend is decided.
++    const load = createRequire(import.meta.url);
++    const libraries = { familyOutbox: load('../functions/lib/familyMessageOutbox.js'), noticeOutbox: load('../functions/lib/teamsNoticeOutbox.js') };
++    const result = await runMessagingSwitches({
++      db, project, request, switches, currentDistrict: resolveDistrictProfile().id, libraries, operatorEmail,
++      execute, planGiven: value('--plan'), outDir: value('--out'), serverTime: FieldValue.serverTimestamp(),
++      operator: `${value('--operator')} (${machineUser() || 'unknown machine user'})`, tool: toolVersion('scripts/set-district-messaging-switches.mjs'),
++    });
++    console.log(JSON.stringify(result.report, null, 2));
++    if (result.written) console.log(`\nWRITTEN. Receipt in ${value('--out')}.`);
++    else console.log(`\nPLAN FINGERPRINT for project ${project}: ${result.plan.fingerprint}\nDry run: nothing was written, not even the audit line.`);
++  }
++} catch (error) {
++  console.error(error instanceof MessagingSwitchesRefused ? error.message : `STOPPED: ${error.message}`);
++  process.exit(1);
++}
+diff --git a/tests/integration/districtMessagingSwitches/districtMessagingSwitches.test.mjs b/tests/integration/districtMessagingSwitches/districtMessagingSwitches.test.mjs
+new file mode 100644
+index 000000000..c9328112c
+--- /dev/null
++++ b/tests/integration/districtMessagingSwitches/districtMessagingSwitches.test.mjs
+@@ -0,0 +1,319 @@
++// A4 SCRIPT 2 ON THE FIRESTORE EMULATOR (scripts/set-district-messaging-switches.mjs,
++// scripts/lib/districtMessagingSwitches.mjs). Run through `npm run test:district-messaging-switches:emulator`.
++//
++// The audit's "What its test must hold" (the option A work list, "A4 script 2, on paper"), each a test below:
++//   (1) a second district's run: every write recorded, and none is the shared document or another district's copy;
++//       the shared document and A's copy byte-identical;
++//   (2) B's copy and log line carry district B;
++//   (3) refusal with either settings switch off, each alone;
++//   (4) refusal for feature off, and for `setup` with live, test and TEAMS on;
++//   (5) the way back never leaves the district reading a more permissive value than before the run;
++//   (6) the pure validation gives the callable's value for the same input, bad input included;
++//   (7) a dry run writes nothing, the log line included;
++//   (8) the current district's run equals the callable's writes with dualWrite off and on.
++// Also: each other refusal (no record, an ended district, a test student of another district), the way back's own
++// refusal after a change, and that it never deletes a copy.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const host = process.env.FIRESTORE_EMULATOR_HOST ?? '';
++if (!/^(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(host) || !String(process.env.GCLOUD_PROJECT ?? '').startsWith('demo-')) {
++  throw new Error('This suite runs only on the local Firestore emulator with a demo- project: npm run test:district-messaging-switches:emulator. Nothing was opened.');
++}
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
++const require = createRequire(import.meta.url);
++const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
++const PROJECT = process.env.GCLOUD_PROJECT;
++admin.initializeApp({ projectId: PROJECT });
++const db = admin.firestore();
++const { FieldValue } = admin.firestore;
++
++const { DISTRICT_FIELD, districtTenancy, standInDistrictTenancyForTest } = await import('../../../functions/shared/districtTenancy.mjs');
++const { resolveDistrictProfile } = await import('../../../functions/shared/districtProfile.mjs');
++const { districtRecordWrites } = await import('../../../scripts/lib/districtRecordWriter.mjs');
++const {
++  AUDIT_COLLECTION, MessagingSwitchesRefused, readRequest, reachOf, runMessagingSwitches, turnBack, canonicalText,
++} = await import('../../../scripts/lib/districtMessagingSwitches.mjs');
++const familyOutbox = require(path.join(repo, 'functions/lib/familyMessageOutbox.js'));
++const noticeOutbox = require(path.join(repo, 'functions/lib/teamsNoticeOutbox.js'));
++const libraries = { familyOutbox, noticeOutbox };
++
++const A = resolveDistrictProfile().id;
++const B = 'district-b';
++const OPERATOR = 'operator@example.org';
++const NOW = Date.parse('2026-12-17T12:00:00Z');
++const OFF = Object.freeze({
++  stampNewWrites: false, issueDistrictClaim: false, claimRequired: false, requestDistrictFromAccount: false, knownDistrictsFromRecords: false,
++  refuseInactiveDistrict: false, readDistrictSettings: false, dualWriteDistrictSettings: false, scopeJobWalks: false,
++});
++const BOTH = Object.freeze({ ...OFF, readDistrictSettings: true, dualWriteDistrictSettings: true });
++const tmp = (name) => fs.mkdtempSync(path.join(os.tmpdir(), `messaging-switches-${name}-`));
++
++/** Every document a run could touch, as canonical text: the two shared documents, every district's copies and records, the audit log. */
++const dump = async () => {
++  const found = {};
++  for (const name of ['disciplineStatus', AUDIT_COLLECTION, 'districts']) {
++    // eslint-disable-next-line no-await-in-loop
++    const snapshot = await db.collection(name).get();
++    snapshot.docs.forEach((doc) => { found[doc.ref.path] = canonicalText(doc.data()); });
++  }
++  for (const group of ['status', 'settings']) {
++    // eslint-disable-next-line no-await-in-loop
++    const snapshot = await db.collectionGroup(group).get();
++    snapshot.docs.forEach((doc) => { found[doc.ref.path] = canonicalText(doc.data()); });
++  }
++  return found;
++};
++const changes = (before, after) => Object.keys({ ...before, ...after }).filter((where) => before[where] !== after[where]).sort();
++
++const withSwitches = async (switches, work) => {
++  const restore = standInDistrictTenancyForTest(switches);
++  try {
++    return await work();
++  } finally {
++    restore();
++  }
++};
++const requestOf = (options) => {
++  const read = readRequest(options);
++  assert.deepEqual(read.problems, []);
++  return read.request;
++};
++const run = (request, options = {}) => runMessagingSwitches({
++  db, project: PROJECT, request, switches: districtTenancy(), currentDistrict: A, libraries, operatorEmail: OPERATOR, nowMs: NOW,
++  serverTime: FieldValue.serverTimestamp(), operator: 'Test Operator', tool: { name: 'test' }, ...options,
++});
++const execute = async (request, options = {}) => {
++  const dry = await run(request);
++  return run(request, { execute: true, planGiven: dry.plan.fingerprint, outDir: tmp('run'), ...options });
++};
++const refusalOf = (promise) => promise.then(() => null, (error) => {
++  if (!(error instanceof MessagingSwitchesRefused)) throw error;
++  return error.message;
++});
++
++const writeRecord = async (profile, overrides = {}) => {
++  const batch = db.batch();
++  for (const write of districtRecordWrites(profile, overrides.options ?? {})) {
++    batch.set(db.doc(write.path), write.path.split('/').length === 2 ? { ...write.data, ...overrides.record } : write.data);
++  }
++  await batch.commit();
++};
++const profileB = () => ({ ...resolveDistrictProfile(), id: B, name: 'District B', shortName: 'B' });
++
++const reset = async () => {
++  for (const name of ['disciplineStatus', AUDIT_COLLECTION, 'districts', 'grades']) {
++    // eslint-disable-next-line no-await-in-loop
++    await db.recursiveDelete(db.collection(name));
++  }
++  await writeRecord(resolveDistrictProfile());
++  await writeRecord(profileB());
++  // The shared documents (read by A, and by any district with no copy) and A's own copies, each saying something.
++  await db.doc('disciplineStatus/familyMessaging').set({ mode: 'live', testDistrictIds: [], updatedByEmail: 'admin@a.org', updatedAtMs: 1 });
++  await db.doc('disciplineStatus/teamsNotices').set({ mode: 'on', updatedByEmail: 'admin@a.org', updatedAtMs: 1 });
++  await db.doc(`districts/${A}/status/familyMessaging`).set({ mode: 'live', testDistrictIds: [], updatedByEmail: 'admin@a.org', updatedAtMs: 1, district: A });
++  await db.doc(`districts/${A}/status/teamsNotices`).set({ mode: 'on', updatedByEmail: 'admin@a.org', updatedAtMs: 1, district: A });
++  // B's test student, and A's student.
++  await db.doc('grades/700001').set({ sisStudentId: '700001', district: B });
++  await db.doc('grades/600001').set({ sisStudentId: '600001', district: A });
++};
++
++test.beforeEach(reset);
++
++test('(7) a dry run writes nothing, the audit line included, on either route', async () => {
++  for (const [switches, district] of [[BOTH, B], [OFF, A], [BOTH, A]]) {
++    // eslint-disable-next-line no-await-in-loop
++    await withSwitches(switches, async () => {
++      const before = await dump();
++      const result = await run(requestOf({ district, family: 'off', teams: 'off' }));
++      assert.equal(result.written, false);
++      assert.match(result.plan.fingerprint, /^[0-9a-f]{16}$/);
++      assert.equal(result.report.switchesOfThisCheckout.note, 'This is the code in this checkout, NOT necessarily the deployed code.');
++      assert.deepEqual(await dump(), before, `${district}: nothing written`);
++    });
++  }
++});
++
++test('(1) and (2) a second district\'s run writes only its own copies and one log line, each carrying B; the shared documents and A\'s copies are byte-identical', async () => {
++  await withSwitches(BOTH, async () => {
++    const before = await dump();
++    const result = await execute(requestOf({ district: B, family: 'test', testStudents: '700001', teams: 'on' }));
++    const after = await dump();
++    const changed = changes(before, after);
++    const audit = changed.filter((where) => where.startsWith(`${AUDIT_COLLECTION}/`));
++    assert.equal(audit.length, 1, 'one log line');
++    assert.deepEqual(changed.filter((where) => !audit.includes(where)), [`districts/${B}/status/familyMessaging`, `districts/${B}/status/teamsNotices`], 'only B\'s own copies');
++    for (const where of ['disciplineStatus/familyMessaging', 'disciplineStatus/teamsNotices', `districts/${A}/status/familyMessaging`, `districts/${A}/status/teamsNotices`]) {
++      assert.equal(after[where], before[where], `${where} byte-identical`);
++    }
++    const copy = (await db.doc(`districts/${B}/status/familyMessaging`).get()).data();
++    assert.equal(copy[DISTRICT_FIELD], B);
++    assert.deepEqual([copy.mode, copy.testDistrictIds], ['test', ['700001']]);
++    assert.equal((await db.doc(`districts/${B}/status/teamsNotices`).get()).data()[DISTRICT_FIELD], B);
++    const line = (await db.doc(audit[0]).get()).data();
++    assert.equal(line[DISTRICT_FIELD], B);
++    assert.equal(line.actorEmail, OPERATOR);
++    assert.equal(line.details.plan, result.plan.fingerprint);
++    assert.deepEqual(result.receipt.written, ['familyMessaging', 'teamsNotices']);
++  });
++});
++
++test('(3) another district is refused with either settings switch off, each alone, and nothing is written', async () => {
++  for (const switches of [{ ...BOTH, readDistrictSettings: false }, { ...BOTH, dualWriteDistrictSettings: false }]) {
++    // eslint-disable-next-line no-await-in-loop
++    await withSwitches(switches, async () => {
++      const before = await dump();
++      const refusal = await refusalOf(run(requestOf({ district: B, family: 'off' })));
++      assert.match(refusal, /refusal 3/);
++      assert.match(refusal, switches.readDistrictSettings ? /dualWriteDistrictSettings is off/ : /readDistrictSettings is off/);
++      assert.deepEqual(await dump(), before);
++    });
++  }
++});
++
++test('(4) refused for a feature that is off, and for a district being set up with family test or live, or TEAMS on', async () => {
++  await withSwitches(BOTH, async () => {
++    await writeRecord(profileB(), { record: { features: { ...profileB().features, familyMessaging: false, failureNotices: false } } });
++    assert.match(await refusalOf(run(requestOf({ district: B, family: 'off' }))), /needs the feature "familyMessaging"/);
++    assert.match(await refusalOf(run(requestOf({ district: B, teams: 'off' }))), /needs the feature "failureNotices"/);
++    await writeRecord(profileB(), { record: { status: 'setup' } });
++    for (const options of [{ family: 'live' }, { family: 'test', testStudents: '700001' }, { teams: 'on' }]) {
++      // eslint-disable-next-line no-await-in-loop
++      assert.match(await refusalOf(run(requestOf({ district: B, ...options }))), /being set up/, JSON.stringify(options));
++    }
++    // Off is allowed for a district being set up.
++    assert.equal((await run(requestOf({ district: B, family: 'off', teams: 'off' }))).written, false);
++  });
++});
++
++test('the other refusals: no record, an ended district, a test student of another district', async () => {
++  await withSwitches(BOTH, async () => {
++    assert.match(await refusalOf(run(requestOf({ district: 'district-z', family: 'off' }))), /has no district record/);
++    assert.match(await refusalOf(run(requestOf({ district: B, family: 'test', testStudents: '600001' }))), /not of "district-b"/);
++    assert.equal(await refusalOf(run(requestOf({ district: B, family: 'test', testStudents: '0700001' }))), null, 'the same student with a leading zero is B\'s (districtStudentIdVariants)');
++    await writeRecord(profileB(), { record: { status: 'ended', endedAt: '2026-12-01' } });
++    assert.match(await refusalOf(run(requestOf({ district: B, family: 'off' }))), /has ended/);
++  });
++});
++
++test('--plan that differs from the plan made now is refused, and nothing is written', async () => {
++  await withSwitches(BOTH, async () => {
++    const before = await dump();
++    assert.match(await refusalOf(run(requestOf({ district: B, family: 'off' }), { execute: true, planGiven: '0000000000000000', outDir: tmp('wrong') })), /--plan does not match/);
++    assert.deepEqual(await dump(), before);
++  });
++});
++
++test('(5) the way back never deletes a copy, never reads more permissive than before, and refuses after a change', async () => {
++  await withSwitches(BOTH, async () => {
++    // B had no copy, so it read the shared document: live. The run gives it a `test` copy; the way back writes an explicit `off`.
++    const first = await execute(requestOf({ district: B, family: 'test', testStudents: '700001' }));
++    const back = await turnBack({ db, receipt: first.receipt, operatorEmail: OPERATOR, serverTime: FieldValue.serverTimestamp(), execute: true });
++    assert.equal(back.written, true);
++    const copy = (await db.doc(`districts/${B}/status/familyMessaging`).get());
++    assert.equal(copy.exists, true, 'never deleted');
++    assert.equal(copy.data().mode, 'off');
++    assert.equal(copy.data()[DISTRICT_FIELD], B);
++    // What B read before the run (no copy: the shared document) against what it reads after the way back (its copy).
++    const readBefore = first.receipt.before.familyMessaging.copy ?? first.receipt.before.familyMessaging.shared;
++    assert.ok(reachOf('familyMessaging', copy.data()) <= reachOf('familyMessaging', readBefore));
++    // B had an `off` copy; the run sets live; the way back restores `off` exactly.
++    const second = await execute(requestOf({ district: B, family: 'live' }));
++    await turnBack({ db, receipt: second.receipt, operatorEmail: OPERATOR, serverTime: FieldValue.serverTimestamp(), execute: true });
++    assert.equal(canonicalText((await db.doc(`districts/${B}/status/familyMessaging`).get()).data()), canonicalText(second.receipt.before.familyMessaging.copy));
++    // A change after the run: the way back refuses, and writes nothing.
++    const third = await execute(requestOf({ district: B, teams: 'off' }));
++    await db.doc(`districts/${B}/status/teamsNotices`).set({ mode: 'on', district: B });
++    const before = await dump();
++    assert.match(await refusalOf(turnBack({ db, receipt: third.receipt, operatorEmail: OPERATOR, serverTime: FieldValue.serverTimestamp(), execute: true })), /has changed since the run/);
++    assert.deepEqual(await dump(), before);
++  });
++});
++
++test('(6) the pure value is the callable\'s for the same input, bad input included', async () => {
++  const inputs = [
++    { mode: 'off', testDistrictIds: [] },
++    { mode: 'test', testDistrictIds: ['700001', '700001', ' 700002 '] },
++    { mode: 'live' },
++    { mode: 'loud' },
++    { mode: 'test', testDistrictIds: [] },
++    { mode: 'test', testDistrictIds: ['not-an-id'] },
++  ];
++  await withSwitches(OFF, async () => {
++    for (const input of inputs) {
++      let pure;
++      let pureError = null;
++      try {
++        // eslint-disable-next-line no-await-in-loop
++        pure = (await familyOutbox.messagingSettingsRecord({ input, byEmail: OPERATOR, nowMs: NOW })).record;
++      } catch (error) {
++        pureError = error.message;
++      }
++      let callableError = null;
++      try {
++        // eslint-disable-next-line no-await-in-loop
++        await familyOutbox.saveMessagingSettings({ db, input, byEmail: OPERATOR, nowMs: NOW });
++      } catch (error) {
++        callableError = error.message;
++      }
++      assert.equal(pureError, callableError, JSON.stringify(input));
++      if (!pureError) {
++        // eslint-disable-next-line no-await-in-loop
++        const written = (await db.doc('disciplineStatus/familyMessaging').get()).data();
++        for (const [key, value] of Object.entries(pure)) assert.deepEqual(written[key], value, `${JSON.stringify(input)}: ${key}`);
++      }
++    }
++    for (const mode of ['on', 'off', 'loud']) {
++      let pure;
++      let pureError = null;
++      try {
++        // eslint-disable-next-line no-await-in-loop
++        pure = (await noticeOutbox.teamsNoticeSwitchRecord({ mode, byEmail: OPERATOR, nowMs: NOW })).record;
++      } catch (error) {
++        pureError = error.message;
++      }
++      let callableError = null;
++      try {
++        // eslint-disable-next-line no-await-in-loop
++        await noticeOutbox.setTeamsNoticeSwitch({ db, mode, byEmail: OPERATOR, nowMs: NOW });
++      } catch (error) {
++        callableError = error.message;
++      }
++      assert.equal(pureError, callableError, mode);
++      // eslint-disable-next-line no-await-in-loop
++      if (!pureError) assert.equal(canonicalText((await db.doc('disciplineStatus/teamsNotices').get()).data()), canonicalText(pure));
++    }
++  });
++});
++
++test('(8) the current district\'s run writes exactly what the callable\'s library writes, with dualWrite off and on', async () => {
++  for (const switches of [OFF, BOTH]) {
++    // eslint-disable-next-line no-await-in-loop
++    const byScript = await withSwitches(switches, async () => {
++      await reset();
++      const before = await dump();
++      await execute(requestOf({ district: A, family: 'test', testStudents: '600001', teams: 'off' }));
++      const after = await dump();
++      return Object.fromEntries(changes(before, after).filter((where) => !where.startsWith(`${AUDIT_COLLECTION}/`)).map((where) => [where, after[where]]));
++    });
++    // eslint-disable-next-line no-await-in-loop
++    const byLibrary = await withSwitches(switches, async () => {
++      await reset();
++      const before = await dump();
++      await familyOutbox.saveMessagingSettings({ db, input: { mode: 'test', testDistrictIds: ['600001'] }, byEmail: OPERATOR, nowMs: NOW });
++      await noticeOutbox.setTeamsNoticeSwitch({ db, mode: 'off', byEmail: OPERATOR, nowMs: NOW });
++      const after = await dump();
++      return Object.fromEntries(changes(before, after).map((where) => [where, after[where]]));
++    });
++    assert.deepEqual(byScript, byLibrary, `dualWrite ${switches.dualWriteDistrictSettings ? 'on' : 'off'}`);
++    assert.ok(Object.keys(byScript).length >= 2);
++    if (switches.dualWriteDistrictSettings) assert.ok(Object.keys(byScript).some((where) => where.startsWith(`districts/${A}/`)), 'dualWrite on: A\'s copy too');
++  }
++});
+diff --git a/tests/integration/districtMessagingSwitches/firebase.json b/tests/integration/districtMessagingSwitches/firebase.json
+new file mode 100644
+index 000000000..04f58a9fb
+--- /dev/null
++++ b/tests/integration/districtMessagingSwitches/firebase.json
+@@ -0,0 +1,11 @@
++{
++  "emulators": {
++    "firestore": {
++      "port": 8233
++    },
++    "ui": {
++      "enabled": false
++    },
++    "singleProjectMode": true
++  }
++}
+diff --git a/tests/platform/districtMessagingSwitches.test.mjs b/tests/platform/districtMessagingSwitches.test.mjs
+new file mode 100644
+index 000000000..902180676
+--- /dev/null
++++ b/tests/platform/districtMessagingSwitches.test.mjs
+@@ -0,0 +1,76 @@
++// A4 SCRIPT 2 WITHOUT A DATABASE (scripts/lib/districtMessagingSwitches.mjs): what is asked, what reaches real
++// families, and guard 16. The writes, the refusals that read the project, the way back and the callable's value are
++// held on the emulator: tests/integration/districtMessagingSwitches/.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++
++import { deploymentProblems, reachOf, reachesRealFamilies, readRequest } from '../../scripts/lib/districtMessagingSwitches.mjs';
++
++test('what is asked: a district typed out, at least one switch, test students only for test mode', () => {
++  assert.deepEqual(readRequest({ district: 'district-b', family: 'test', testStudents: '700001, 700002' }).request, {
++    district: 'district-b', familyMessaging: { mode: 'test', testDistrictIds: ['700001', '700002'] }, teamsNotices: null,
++  });
++  assert.match(readRequest({ district: null, family: 'off' }).problems.join(' '), /never defaulted/);
++  assert.match(readRequest({ district: 'district-b' }).problems.join(' '), /Ask for --family-messaging/);
++  assert.match(readRequest({ district: 'district-b', family: 'test' }).problems.join(' '), /needs --test-students/);
++  assert.match(readRequest({ district: 'district-b', family: 'live', testStudents: '1' }).problems.join(' '), /for --family-messaging test only/);
++  assert.match(readRequest({ district: 'district-b', family: 'loud' }).problems.join(' '), /off, test or live/);
++  assert.match(readRequest({ district: 'district-b', teams: 'maybe' }).problems.join(' '), /on or off/);
++  assert.match(readRequest({ district: 'District B', teams: 'off' }).problems.join(' '), /lowercase/);
++});
++
++test('what reaches real families: family test and live, and TEAMS on (the audit\'s second change)', () => {
++  assert.equal(reachesRealFamilies({ familyMessaging: { mode: 'off' }, teamsNotices: { mode: 'off' } }), false);
++  assert.equal(reachesRealFamilies({ familyMessaging: { mode: 'test' } }), true);
++  assert.equal(reachesRealFamilies({ familyMessaging: { mode: 'live' } }), true);
++  assert.equal(reachesRealFamilies({ teamsNotices: { mode: 'on' } }), true);
++  assert.ok(reachOf('familyMessaging', { mode: 'off' }) < reachOf('familyMessaging', { mode: 'test' }));
++  assert.ok(reachOf('familyMessaging', { mode: 'test' }) < reachOf('familyMessaging', { mode: 'live' }));
++  assert.ok(reachOf('teamsNotices', { mode: 'off' }) < reachOf('teamsNotices', { mode: 'on' }));
++});
++
++test('guard 16: at --execute against a live project, the checkout must be what the deployed functions run', async () => {
++  const head = 'c'.repeat(40);
++  const clean = { headSha: head, porcelain: '', hidden: [], differs: [], unexpectedIgnored: [], untracked: [] };
++  let asked = 0;
++  const answering = (result) => async () => { asked += 1; return { ok: true, json: async () => ({ result }) }; };
++  const base = { execute: true, backend: 'live', project: 'mathmaster-live', checkout: clean };
++  assert.deepEqual(await deploymentProblems({ ...base, fetchImpl: answering({ gitSha: head, treeClean: true }) }), []);
++  assert.match((await deploymentProblems({ ...base, fetchImpl: answering({ gitSha: 'd'.repeat(40), treeClean: true }) })).join(' '), /guard 16/);
++  assert.match((await deploymentProblems({ ...base, checkout: { ...clean, porcelain: ' M x\n' }, fetchImpl: answering({ gitSha: head, treeClean: true }) })).join(' '), /not committed/);
++  asked = 0;
++  assert.deepEqual(await deploymentProblems({ ...base, execute: false, fetchImpl: answering({}) }), []);
++  assert.deepEqual(await deploymentProblems({ ...base, backend: 'emulator', fetchImpl: answering({}) }), []);
++  assert.equal(asked, 0);
++});
++
++test('the command line: anything that reaches real families needs its own typed flag at --execute, and the way back takes nothing but the receipt; refused before anything opens', async () => {
++  const { spawnSync } = await import('node:child_process');
++  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.endsWith('EMULATOR_HOST')));
++  const base = ['scripts/set-district-messaging-switches.mjs', '--project', 'demo-x', '--confirm-project', 'demo-x', '--district', 'district-b', '--operator-email', 'o@x.org',
++    '--execute', '--plan', 'p', '--operator', 'O', '--out', '/nonexistent-messaging-switches-out', '--i-understand-this-writes'];
++  for (const asked of [['--family-messaging', 'live'], ['--family-messaging', 'test', '--test-students', '1'], ['--teams-notices', 'on']]) {
++    const run = spawnSync(process.execPath, [...base, ...asked], { encoding: 'utf8', env });
++    assert.equal(run.status, 2, asked.join(' '));
++    assert.match(run.stderr, /--i-understand-this-reaches-real-families/, asked.join(' '));
++    assert.doesNotMatch(run.stdout + run.stderr, /^Backend: /m, 'nothing was opened');
++  }
++  const quiet = spawnSync(process.execPath, [...base, '--family-messaging', 'off', '--teams-notices', 'off'], { encoding: 'utf8', env });
++  assert.doesNotMatch(quiet.stderr, /reaches-real-families/, 'off reaches no one');
++  const back = spawnSync(process.execPath, ['scripts/set-district-messaging-switches.mjs', '--turn-back', '--receipt', 'r.json', '--district', 'district-b', '--project', 'demo-x', '--confirm-project', 'demo-x', '--operator-email', 'o@x.org'], { encoding: 'utf8', env });
++  assert.equal(back.status, 2);
++  assert.match(back.stderr, /takes everything from the receipt/);
++});
++
++test('the command itself refuses and exits on guard 16 before it opens the database (the first audit\'s ask: the function is tested above, this holds its use)', () => {
++  const source = fs.readFileSync(new URL('../../scripts/set-district-messaging-switches.mjs', import.meta.url), 'utf8');
++  const call = source.indexOf('const deployment = await deploymentProblems({ execute, backend: decision.backend, project, checkout: execute && decision.backend === \'live\' ? readCheckout(');
++  const open = source.indexOf('const { db } = openDatabase(project);');
++  assert.ok(call > 0, 'the command asks deploymentProblems, with --execute, the backend and this checkout read only for a live --execute');
++  assert.ok(open > call, 'and asks it before the database is opened');
++  const between = source.slice(call, open);
++  assert.match(between, /\nif \(deployment\.length\) \{\n[^}]*process\.exit\(1\);\n\}\n/, 'a refusal from it ends the run, before anything opens');
++  const decided = source.indexOf('const decision = decideBackend({ project, services: [\'firestore\'] });');
++  assert.ok(decided > 0 && decided < call, 'the backend is decided first, from the project typed');
++});
+diff --git a/tests/platform/operatorToolConfirmProject.test.mjs b/tests/platform/operatorToolConfirmProject.test.mjs
+index d55688b05..d470ba1be 100644
+--- a/tests/platform/operatorToolConfirmProject.test.mjs
++++ b/tests/platform/operatorToolConfirmProject.test.mjs
+@@ -21,6 +21,7 @@ const WRITES = {
+   'mark-district-ended.mjs': ['--project', 'demo-x', '--district', 'd', '--ended-at', '2026-10-30', '--execute', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
+   'copy-district-settings.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--plan', 'p', '--operator', 'O', '--out', out],
+   'write-district-record.mjs': ['--execute', '--project', 'demo-x', '--plan', 'p'],
++  'set-district-messaging-switches.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--family-messaging', 'off', '--operator-email', 'o@x.org', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
+   'seal-teacher-tokens.mjs': ['--project', 'demo-x', '--key-id', 'k', '--operator', 'O', '--out', out, '--execute', '--i-understand-this-rewrites-tokens'],
+ };
+ 
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index 8bdf2876c..6c61dc2c4 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -75,6 +75,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/student-identity-repair.mjs': 'refuses',
+   'scripts/undo-district-backfill.mjs': 'refuses',
+   'scripts/write-district-record.mjs': 'plan',
++  'scripts/set-district-messaging-switches.mjs': 'refuses',
+ });
+ const NOT_RUN = Object.keys(OPERATOR_TOOLS).filter((file) => OPERATOR_TOOLS[file].endsWith(': not run'));
+ 
+-- 
+2.43.0
+
