@@ -161,7 +161,38 @@ The lead's rulings (Handoff, 2026-12-17; Steps page, step 9 and section 7): the 
 4. **Other commands that deploy rules raw:** `npm run deploy:path-admin` (Path admin with `firestore:rules`, then Hosting, with no default functions first), `npm run deploy:persistence` (`scripts/deploy-persistence.sh`: rules and indexes by the raw command first, lines 68 to 97, then the persistence functions by name), `scripts/deploy-question-family-recovery.sh`, `scripts/deploy-response-inspector.sh` and `scripts/deploy-v5-preproduction.sh`. None is used by the release tool; any of them run during this release window would deploy the new rules outside the ruled order.
 5. **`--continue-after-function-failure`** exists and deploys rules and Hosting past a function that did not ship. Nothing rules on it; this page assumes it is never used.
 
-None of these is in the release tool's own path. Fixing them is a documents-and-scripts slice for the lead to order; this page changes none of them.
+None of these is in the release tool's own path.
+
+### What is fixed, and what is proposed
+
+**Fixed in documents (`slice-patches/RELEASEDOCS.patch` on this branch, one commit on `main`; not merged).** Disagreements 2 and 3: AGENTS's "For a normal release" block now runs the release tool and says never to deploy rules alone or raw; the Deploy guide's Block 2 runs the release tool (install, plan, `--execute`, in `tmux`), says why `deploy-v5-preproduction.sh` is not a release route, and quotes the tool's real finish lines. A new test, `tests/platform/releaseDocsRoute.test.mjs`, pins all of that, and also fails if a script that deploys rules or indexes raw is not named in AGENTS as not a release route. The Steps page's step 9 (not on `main`) now quotes the tool's finish line, in a separate commit on this branch.
+
+The patch: base `92258ee18b9de8d112bf9ed37b5bc7b52b67c0a1` (`origin/main`), commit `44082b17f21df6bc936c902eb3b1f0dfc38ee7bb`, tree `d49e49194e0d2e0ad2f6430e0081b2836e44248c`, file sha256 `2e7032c7b01b613de443f2737652579ae110659857ab1a3b077538986fd9fdde`. Three files: `AGENTS.md`, `docs/DEPLOY_FROM_CLOUD_SHELL.md`, `tests/platform/releaseDocsRoute.test.mjs`. Gates on that commit: `npm run lint` exit 0 (warnings only); `npm run ledger:switches`: nothing under `functions/` or `src/` changes; the new test 4 of 4, and it fails when either document is put back (0 of 4) or a quoted finish line is changed (3 of 4); the deploy and switch document tests 86 of 86; the whole platform suite: still running when this line was written; its result is added below in the next commit.
+
+**The rules way back (disagreement 1).** The tool has one, though its report does not print it. From a checkout of the earlier commit:
+
+```
+git checkout 7a5d4732a
+MATHMASTER_DEPLOY_ALLOW_BEHIND_MAIN=1 node scripts/release-firebase.mjs --execute --only rules,hosting
+```
+
+Why this should work: `--only` takes `rules` and `hosting` "regardless of the diff" (`scripts/release-firebase.mjs` lines 21 to 23); the tool runs them in its own order, rules then Hosting through the wrapper, with the provenance gate (behind `main` allowed by the same variable the report already uses for its functions and Path admin rollbacks); and `7a5d4732a`'s release tool is `main`'s apart from one line, the load-guard import (`git diff 7a5d4732a 92258ee18 -- scripts/release-firebase.mjs scripts/lib/releasePlan.mjs scripts/lib/releaseExecutor.mjs`). The plan step needs the newer commit in the clone (it diffs from the live build), which a normal clone has. **Not exercised:** it cannot be run here, and the provenance gate needs `7a5d4732a`'s CI run on `main` to have passed (not checked). It rolls back the web build with the rules, which the report itself asks for ("only together with Hosting").
+
+**Gap, and the smallest safe fix (proposed, not built):** change the one string `rollbackSteps().rules` in `scripts/lib/releasePlan.mjs` to print the two lines above (with the report's own base commit) instead of the raw command, and pin it in `tests/platform/releasePlan.test.mjs`. It changes no deploy, only what the report prints. It waits for the lead's word because it changes an operator tool.
+
+**The scripts that deploy rules or indexes raw (disagreement 4).** Each still runs the provenance check first. What each deploys, read from the files on `main`:
+
+| Script | What it deploys, in order | Proposal |
+| --- | --- | --- |
+| `npm run deploy:path-admin` (`package.json`) | Path release build and sync, then `firebase deploy --only functions:path-admin,firestore:rules` in one raw command, then Hosting | **Refuse**, pointing at `node scripts/release-firebase.mjs --only path-admin` (the tool's own Path admin route) |
+| `npm run deploy:persistence` (`scripts/deploy-persistence.sh`) | Build; rules and indexes raw (line 97); stops until the indexes read ENABLED (`scripts/check-persistence-indexes.mjs`); the persistence functions by exact name (line 151); the callable access check; Hosting | **Refuse.** It is the PR #247 release's helper. One thing it does that the tool does not: wait for indexes to be ENABLED before the functions that need them. Name that as a tool gap if a later release needs it |
+| `npm run deploy:response-inspector` (`scripts/deploy-response-inspector.sh`) | Rules raw (line 39); the response-inspector functions by name; Hosting | **Refuse** (a one-release helper; the tool deploys the same with `--functions`) |
+| `npm run deploy:question-family-recovery` (`scripts/deploy-question-family-recovery.sh`) | Rules raw first (line 50); that release's functions by name; the callable access check; Hosting | **Refuse** (same) |
+| `scripts/deploy-v5-preproduction.sh` | `OPENAI_API_KEY` secret check; `npm ci`; the V5 gates; build; every function in groups (`deploy-functions-in-groups.sh`); rules raw (line 78); Hosting; HTTP 200 | **Refuse**, keeping the secret check as a read-only line (Block 2 now gives it). `tests/platform/v5PreproductionDeployHelper.test.mjs` pins this script's steps and would change with it |
+
+The other choice for each is to leave it running with a loud warning and a typed confirmation. **Recommendation: refuse all five,** each with one plain message: "This is not a release route. Use node scripts/release-firebase.mjs (Deploy guide, Block 2)." Every target they deploy, the tool deploys too, in the ruled order. A warning still lets the raw rules command run during a release window. None of these script changes is built; they wait for the lead's word.
+
+**`--continue-after-function-failure` (disagreement 5).** What it leaves half-done: the functions that failed stay on their old code (or, if new, do not exist); rules, Path admin and Hosting go out anyway; the scheduled Live Challenge sweep (`closeOverdueLiveChallengeRounds`) is still held, because the "after the checks" rule ignores the flag (`scripts/lib/releaseExecutor.mjs`, lines 31 to 34 and 125 to 129); and the run ends "Release INCOMPLETE" with a non-zero exit, because `ok` is false while any function failed or was held (line 266). The new web build then talks to old code in the failed functions: in this release harmless (section 3), but in a release that adds a callable or a field, a screen breaks. **Proposed guard (not built):** the flag must name the functions it accepts, `--continue-after-function-failure=<name,name>`; the tool refuses unless that list is exactly the functions that failed, refuses outright if `platformBuildInfo` did not verify or browser access failed, and records the accepted names in the report. It waits for the lead's word.
 
 ---
 

@@ -1,0 +1,277 @@
+From 44082b17f21df6bc936c902eb3b1f0dfc38ee7bb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 21:27:40 +0000
+Subject: [PATCH] Release documents name one route: the release tool
+
+AGENTS.md's normal release and the Deploy guide's Block 2 now run
+scripts/release-firebase.mjs, not a raw rules command or
+deploy-v5-preproduction.sh. Block 2 quotes the tool's real finish lines.
+AGENTS.md names every script that still deploys rules or indexes raw as
+not a release route. tests/platform/releaseDocsRoute.test.mjs pins all four.
+---
+ AGENTS.md                                | 23 +++---
+ docs/DEPLOY_FROM_CLOUD_SHELL.md          | 81 ++++++++++++++++----
+ tests/platform/releaseDocsRoute.test.mjs | 94 ++++++++++++++++++++++++
+ 3 files changed, 172 insertions(+), 26 deletions(-)
+ create mode 100644 tests/platform/releaseDocsRoute.test.mjs
+
+diff --git a/AGENTS.md b/AGENTS.md
+index a0be8a89..2fbcaab1 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -227,23 +227,26 @@ normal high upload fan-out. Always use MathMaster's resilient Hosting wrapper,
+ which deliberately lowers upload concurrency and retries transient network
+ failures.
+ 
+-For a normal release:
++For a normal release, use the release tool and nothing else ("One command for
++a whole release" below):
+ 
+ ```bash
+-npm run build
+-npm run build:firebase
+-
+-# Deploy server-side targets without Hosting.
+-firebase deploy --project mathmaster-aleks --only firestore:rules[,functions:<exact-name>,...]
+-
+-# Hosting is ALWAYS separate and ALWAYS goes through the resilient wrapper.
+-FIREBASE_HOSTING_UPLOAD_CONCURRENCY=4 npm run deploy:hosting
++node scripts/release-firebase.mjs            # the plan; deploys nothing
++node scripts/release-firebase.mjs --execute  # the release, in AGENTS order, Hosting last
+ ```
+ 
++**Never deploy Firestore rules alone or by a raw `firebase deploy --only
++firestore:rules`.** Rules go out inside a release, after the functions, through
++the tool. These still deploy rules (and some indexes) by the raw command and are
++not release routes: `npm run deploy:path-admin`, `npm run deploy:persistence`,
++`npm run deploy:response-inspector`, `npm run deploy:question-family-recovery`
++and `scripts/deploy-v5-preproduction.sh`.
++
+ Rules for every agent/operator:
+ 
+ - **Do not** put `hosting` in the same raw Firebase CLI command as functions or rules.
+-- Prefer exact function names instead of redeploying the entire function fleet.
++- Prefer exact function names instead of redeploying the entire function fleet
++  (the release tool picks them from the diff).
+ - Use `npm run deploy:hosting` for every production Hosting release.
+ - Default Hosting upload concurrency is intentionally low for Cloud Shell.
+ - If Hosting times out, rerun only `npm run deploy:hosting`; do not rebuild or
+diff --git a/docs/DEPLOY_FROM_CLOUD_SHELL.md b/docs/DEPLOY_FROM_CLOUD_SHELL.md
+index daa9a028..9afa675f 100644
+--- a/docs/DEPLOY_FROM_CLOUD_SHELL.md
++++ b/docs/DEPLOY_FROM_CLOUD_SHELL.md
+@@ -47,18 +47,14 @@ instead of a full deploy — it pushes Hosting plus `authorAssignmentWithAI`,
+ bash scripts/deploy-assignment-v5-followup.sh
+ ```
+ 
+-For a full release, the preferred deployment is the guarded one-command helper:
+-
+-```
+-cd ~ && { [ -d mathmaster-platform ] || git clone https://github.com/matthewhawkinsus1-crypto/mathmaster-platform.git; } && cd mathmaster-platform && git checkout main && git pull origin main && bash scripts/deploy-v5-preproduction.sh
+-```
+-
+-The helper updates `main`, verifies `OPENAI_API_KEY`, installs exact dependencies, runs the permanent Assignment V5 gates, builds Firebase Hosting in production mode, deploys Firestore rules/Hosting, deploys Functions in quota-safe groups, and verifies the live site returns HTTP 200. If any gate fails, deployment stops.
++For a full release, use Block 2: `node scripts/release-firebase.mjs`. It is
++the only release route. `scripts/deploy-v5-preproduction.sh` is no longer a
++release route (Block 2 says why).
+ 
+ - **Project:** `mathmaster-aleks`
+ - **Repository:** `matthewhawkinsus1-crypto/mathmaster-platform`, branch `main`
+ - **Everything lives in Firebase.** Hosting, Cloud Functions and Firestore
+-  rules all go out in one command. There is no Vercel and no second server —
++  rules all go out through one command, the release tool in Block 2. There is no Vercel and no second server —
+   older code comments that mention one are out of date.
+ 
+ Open **https://console.cloud.google.com**, click the terminal icon (`>_`) top
+@@ -86,15 +82,69 @@ tick means its CI passed). After a merge main's checks take about 45 minutes.
+ If one is red, fix main before deploying; for a deliberate hotfix the refusal
+ names the override, `MATHMASTER_DEPLOY_ALLOW_UNVERIFIED_CI=1`.
+ 
+-Use the guarded helper. It pulls the exact latest `main`, verifies the required
+-server secret, installs exact dependencies, runs the release gates, builds the
+-Firebase production web runtime, deploys **Cloud Functions first**, then
+-Firestore rules + Hosting, and finally checks the live site.
++**The release tool is the only release route.** It deploys only what changed
++since the live build, in this order: indexes, then functions (in small paced
++groups, retried, each proven), then the Path admin functions, then Firestore
++rules, then Hosting through the resilient wrapper. It stops before rules and
++Hosting if any function did not deploy, or does not prove it serves this
++commit, or browsers cannot reach every callable. It writes
++`release-reports/*.json` after every step, with the command that finishes a
++run cut off part-way and the way back for each part.
++
++Run it inside `tmux` (or `screen`): a full functions release takes over an
++hour, and a dropped Cloud Shell must not stop it part-way.
++
++```
++cd ~ && { [ -d mathmaster-platform ] || git clone https://github.com/matthewhawkinsus1-crypto/mathmaster-platform.git; } && cd mathmaster-platform && git checkout main && git pull --ff-only origin main && npm ci && npm ci --prefix functions && npm ci --prefix functions-path-admin
++```
++
++Then the plan. It deploys nothing, and prints what changed since the live
++build, the targets, every function group and an estimate of the time:
++
++```
++cd ~/mathmaster-platform && node scripts/release-firebase.mjs
++```
++
++Read it. If it is what you expect, deploy it (it asks you to type the project
++id):
++
++```
++cd ~/mathmaster-platform && node scripts/release-firebase.mjs --execute
++```
++
++If it stops, run the `Finish with:` command it prints and nothing else. If
++only the Hosting upload failed, run `npm run deploy:hosting`.
++
++**Do not use `scripts/deploy-v5-preproduction.sh` for a release.** It deploys
++every function, then Firestore rules by a raw `firebase deploy`, then
++Hosting. It deploys no indexes and no Path admin functions, and it does not
++check that the functions serve the new commit or that browsers can reach
++them. Its one extra check is that the `OPENAI_API_KEY` server secret exists. The
++release tool does not check that; to check it before a release (prints
++nothing secret):
+ 
+ ```
+-cd ~ && { [ -d mathmaster-platform ] || git clone https://github.com/matthewhawkinsus1-crypto/mathmaster-platform.git; } && cd mathmaster-platform && git checkout main && git pull --ff-only origin main && bash scripts/deploy-v5-preproduction.sh
++firebase functions:secrets:access OPENAI_API_KEY --project mathmaster-aleks >/dev/null 2>&1 && echo "secret present"
+ ```
+ 
++**Never deploy Firestore rules alone or by a raw `firebase deploy --only
++firestore:rules`.** Rules go out inside a release, after the functions, through
++the tool.
++
++Finish line (the tool's own last lines; the commit is the first 12 characters
++of yours, and the targets are the ones this release deployed):
++
++```
++Release complete: firestore:indexes, functions, functions:path-admin, firestore:rules, hosting.
++Functions verified: platformBuildInfo serves <commit>.
++Browser access verified: ...
++Live site started cleanly: https://mathmaster-aleks.web.app
++```
++
++The tool exits 0 only when every step passed. If the last line says the
++live-site check was skipped (Playwright is not installed in Cloud Shell), open
++the site and sign in by hand.
++
+ The Functions-first order is intentional. Digital SAT / ACT / TSIA2 and ASVAB
+ now use release-aware Path sessions, so the new callable/runtime protections
+ must be live before any release-managed bank is activated.
+@@ -127,11 +177,10 @@ All MathMaster release helpers route Hosting through this same safe path, so
+ Functions and Firestore rules are not repeatedly redeployed when only the
+ Hosting upload transport is flaky.
+ 
+-Finish line:
++Finish line of a Hosting-only deploy:
+ 
+ ```
+-=== MathMaster production deploy completed ===
+-HTTP 200
++=== Firebase Hosting deploy completed and verified ===
+ ```
+ 
+ ---
+diff --git a/tests/platform/releaseDocsRoute.test.mjs b/tests/platform/releaseDocsRoute.test.mjs
+new file mode 100644
+index 00000000..07dfc00f
+--- /dev/null
++++ b/tests/platform/releaseDocsRoute.test.mjs
+@@ -0,0 +1,94 @@
++// The release documents name one release route: scripts/release-firebase.mjs.
++//
++// Pins, against the files themselves:
++// - AGENTS.md's "For a normal release" block runs the release tool and no raw
++//   rules command;
++// - the Deploy guide's Block 2 runs the release tool, and no code block in the
++//   guide runs scripts/deploy-v5-preproduction.sh;
++// - every finish line the guide quotes is a line the tool really prints;
++// - every script that still deploys Firestore rules or indexes by a raw
++//   `firebase deploy` is named in AGENTS.md as not a release route.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++
++const read = (file) => fs.readFileSync(file, 'utf8');
++const agents = read('AGENTS.md');
++const guide = read('docs/DEPLOY_FROM_CLOUD_SHELL.md');
++const releaseScript = read('scripts/release-firebase.mjs');
++const liveSiteScript = read('scripts/check-live-site.mjs');
++const hostingWrapper = read('scripts/deploy-hosting-resilient.sh');
++const packageScripts = JSON.parse(read('package.json')).scripts;
++
++const section = (text, heading, nextHeadingPattern) => {
++  const start = text.indexOf(heading);
++  assert.ok(start >= 0, `missing section: ${heading}`);
++  const rest = text.slice(start + heading.length);
++  const end = rest.search(nextHeadingPattern);
++  return end >= 0 ? rest.slice(0, end) : rest;
++};
++const codeBlocks = (text) => [...text.matchAll(/```[^\n]*\n([\s\S]*?)```/g)].map((match) => match[1]);
++const rawRulesCommand = /firebase deploy[^\n]*--only[^\n]*firestore:rules/;
++
++test('AGENTS.md: the normal release is the release tool, not a raw rules command', () => {
++  const block = section(agents, 'For a normal release', /\nRules for every agent\/operator:/);
++  const code = codeBlocks(block).join('\n');
++  assert.match(code, /node scripts\/release-firebase\.mjs --execute/);
++  assert.doesNotMatch(code, rawRulesCommand);
++  assert.doesNotMatch(code, /firebase deploy/);
++});
++
++test('Deploy guide: Block 2 runs the release tool, and no code block runs the v5 helper', () => {
++  const block2 = section(guide, '## Block 2', /\n## /);
++  const code = codeBlocks(block2).join('\n');
++  assert.match(code, /node scripts\/release-firebase\.mjs\n/);
++  assert.match(code, /node scripts\/release-firebase\.mjs --execute/);
++  assert.match(code, /npm ci --prefix functions-path-admin/);
++  assert.doesNotMatch(code, rawRulesCommand);
++  for (const block of codeBlocks(guide)) {
++    assert.doesNotMatch(block, /deploy-v5-preproduction\.sh/, 'no code block in the Deploy guide may run the v5 helper');
++  }
++  assert.doesNotMatch(guide, /preferred deployment is the guarded one-command helper/);
++});
++
++test('Deploy guide: every quoted finish line is a line the tools really print', () => {
++  assert.doesNotMatch(guide, /=== MathMaster production deploy completed ===/,
++    'the release tool never prints the v5 helper\'s finish line');
++  const block2 = section(guide, '## Block 2', /\n## /);
++  const finish = section(block2, 'Finish line (the tool\'s own last lines', /\nThe tool exits 0/);
++  const lines = codeBlocks(finish).join('\n').split('\n').filter(Boolean);
++  assert.ok(lines.length >= 4);
++  const printed = [
++    [/^Release complete: /, /`Release complete: \$\{report\.targets\.join\(', '\)\}\.`/, releaseScript],
++    [/^Functions verified: platformBuildInfo serves /, /`Functions verified: \$\{outcome\.verification\.function\} serves /, releaseScript],
++    [/^Browser access verified: /, /`Browser access verified: \$\{outcome\.access\.detail\}\.`/, releaseScript],
++    [/^Live site started cleanly: /, /`Live site started cleanly: \$\{origin\}`/, liveSiteScript],
++  ];
++  for (const line of lines) {
++    const match = printed.find(([quoted]) => quoted.test(line));
++    assert.ok(match, `the guide quotes a finish line no tool prints: ${line}`);
++    assert.match(match[2], match[1], 'the tool still prints that line');
++  }
++  assert.match(guide, /=== Firebase Hosting deploy completed and verified ===/);
++  assert.match(hostingWrapper, /echo "=== Firebase Hosting deploy completed and verified ==="/);
++});
++
++test('AGENTS.md names every script that still deploys Firestore rules or indexes raw', () => {
++  const deploy = section(agents, '## Deploy', /\n## /);
++  const offenders = [];
++  for (const file of fs.readdirSync('scripts').filter((name) => name.endsWith('.sh'))) {
++    const commands = read(`scripts/${file}`).split('\n').filter((line) => !/^\s*#/.test(line));
++    if (commands.some((line) => /^\s*firebase deploy\b.*(firestore:|\$FIRESTORE_TARGETS)/.test(line))) {
++      const npmName = Object.entries(packageScripts).find(([, command]) => command.trim() === `bash scripts/${file}`)?.[0];
++      offenders.push({ what: `scripts/${file}`, names: [`scripts/${file}`, ...(npmName ? [`npm run ${npmName}`] : [])] });
++    }
++  }
++  for (const [name, command] of Object.entries(packageScripts)) {
++    if (/firebase deploy\b[^&|;]*firestore:/.test(command)) offenders.push({ what: `npm run ${name}`, names: [`npm run ${name}`] });
++  }
++  assert.ok(offenders.length >= 5, `expected the known raw deployers, found ${offenders.map((o) => o.what).join(', ')}`);
++  for (const { what, names } of offenders) {
++    assert.ok(names.some((name) => deploy.includes(`\`${name}\``)),
++      `${what} deploys Firestore rules or indexes by a raw command; AGENTS.md's Deploy section must name it as not a release route`);
++  }
++});
+-- 
+2.43.0
+
