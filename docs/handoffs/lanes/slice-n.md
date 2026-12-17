@@ -7,12 +7,14 @@
 | | |
 |---|---|
 | File | `slice-patches/N.patch` on this branch (one commit, `git format-patch --binary`) |
-| sha256 | `caf68bde3d91358660d03dab329905e634485cf4c54251bbc039ee187d6622c9` |
-| Base | `bc54579074133674c4d1a2446204262a01f7f7e0`, a local commit: parents `a821f6e2c` (M's patch on `88f2b6c1a`) and `119759fe8` (`main`); tree `7527dd3010a9625e9ad4424e2894d1c0c2dd0291` |
-| Commit `git am --committer-date-is-author-date` gives | `d9aba17aad4483e00f5a8fa6ba62c300be33b69f` |
-| Tree | `e480bd58f7539d3fd4c97fbf3f346402eaf1b37d` (also the tree after merging nothing else) |
+| sha256 | `4aa49dc9d2b31794489a05b306d34b2d29eecdd52ed0a99c3f95237acb54c929` |
+| Base | `main` `dc69e97c5265a19282c107eb65ca67faa5ac9569` (M as #803, S6 as #802), tree `1ce6264aae99c36b09e7d862327cbaa87b7ff1f5` |
+| Commit `git am --committer-date-is-author-date` gives | `6d15a95c4d2b14bdc22ac11a1609346b11fb29df` |
+| Tree | `a7e097921bd64d3c710d73bb1ca1465dcc1d9b3d` (also the tree after merging nothing else) |
 
-How to rebuild the base and apply it, step by step: `slice-patches/README.md`. The hashes assume this environment's automatic commit signing, as M's `a821f6e2c` does; the trees are the check either way. Reproduced twice from a fresh worktree of `88f2b6c1a`: the same hashes and trees both times. The commit message carries no trailer, no model name and no session link.
+How to apply it: `slice-patches/README.md`. The commit hash assumes this environment's automatic commit signing; the tree is the check either way. Reproduced twice from a fresh worktree of `dc69e97c5`. The commit message carries no trailer, no model name and no session link.
+
+**Re-cut on `main` `dc69e97c5`** (the lead's message after M merged). The first cut (`caf68bde…`, this branch's `fb056711`) was on a locally rebuilt base: M's patch merged with `main` `119759fe8`, tree `7527dd301`. `dc69e97c5` differs from that base only in S6's 42 lines in `tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs`, which N does not touch. The patch applied without a conflict, and N's diff against its base is byte for byte the same on both. The gate was run again on the new base (below).
 
 ## What N holds
 
@@ -38,25 +40,25 @@ The build turns each switch into a constant (`vite.config.js`, `define`), so off
 
 **Not in N** (left on the spine for their own slices): P, Q, R and V hunks in the files above; the KG20 connection-probe lines in the backfill scripts; everything in `tests/browser/teacherWorkflow/fakeFirestore.js` and `fakeFunctions.js` (R and P); the spine's `newTeacherViewDistrict.test.mjs` and `tenancyInventory.test.mjs` changes (Q).
 
-## What was run, on the base + N, in separate worktrees
+## What was run, on `main` `dc69e97c5` + N, in separate worktrees
 
-All on the tree `e480bd58f` unless said.
+All on the commit `6d15a95c4` (tree `a7e097921`) unless said.
 
 | Check | Result |
 |---|---|
 | `npm run lint` | exit 0: 0 errors, 689 warnings, the base's 689 |
-| `npm run ledger:switches` (committed tree, `--base bc5457907` and the default `origin/main`) | exit 0 both: 45 hunks in 21 files, b 44, c 1, none unexplained, none gone. It also lists 200 entries as the merge base's, `main`'s own live records waiting for their move to `on-main/`: not N's |
+| `npm run ledger:switches` (committed tree, against `origin/main` `dc69e97c5`) | exit 0: 45 hunks in 21 files, b 44, c 1, none unexplained, none gone. It also lists 200 entries as the merge base's, `main`'s own live records waiting for their move to `on-main/`: not N's |
 | `npm run build` / `npm run build:firebase` | exit 0 / exit 0 |
 | The build with the fixed stamp (`npm run budget:exact`'s own build), base against N, every file of `dist/` | **identical: all 778 files, byte for byte** (`diff -rq`: no difference) |
 | The first load, file by file (`scripts/lib/firstLoadBudget.mjs`'s own paths) | the same 227 files, the same names, the same raw sizes (2,416,968 bytes in all) and contents; gzip signIn 136,817, studentHome 706,510, teacherHome 821,336 on both; `npm run budget:exact` prints the same on both |
-| `node scripts/functions-manifest.mjs --compare` (base, and `origin/main`), and `--dir functions-path-admin` | identical: 268 functions; path-admin 4 |
+| `node scripts/functions-manifest.mjs --compare origin/main`, and `--dir functions-path-admin` | identical: 268 functions; path-admin 4 |
 | `npm run test:rules` | exit 0: `firestore-rules.test.mjs` 258/258, then 389 tests, 389 pass, 0 fail |
-| `npm run test:platform`, whole, on the commit `d9aba17aa` itself | exit 0: 21,196 tests, 21,193 pass, 0 fail, 3 skipped (the existing three) |
+| `npm run test:platform`, whole, on the commit `6d15a95c4` itself | exit 0: 21,196 tests, 21,193 pass, 0 fail, 3 skipped (the existing three) |
 | `node scripts/check-text-pinned-tests.mjs` | "OK: nothing beyond the baseline" |
-| Teacher-harness browser drivers (the harness as CI starts it, `tests/browser/teacherWorkflow/vite.config.mjs`) | all exit 0: `journeys.mjs` (24 runs), `supportEvidenceJourneys.mjs` (22), `walkthroughJourneys.mjs` (34 passed), `recoveryDraftCrossDeviceJourneys.mjs` (100 checks), `draftCrossDeviceJourneys.mjs`, `honorsCcmrJourneys.mjs` (9) |
-| The patch: `git am` on a fresh rebuild of the base, twice | the same commit `d9aba17aa` and tree `e480bd58f` |
+| Teacher-harness browser drivers (the harness as CI starts it, `tests/browser/teacherWorkflow/vite.config.mjs`) | exit 0: `journeys.mjs`, `supportEvidenceJourneys.mjs` (22 runs), `walkthroughJourneys.mjs` (34 passed), `draftCrossDeviceJourneys.mjs`, `honorsCcmrJourneys.mjs` (9). **`recoveryDraftCrossDeviceJourneys.mjs` exit 1 on this base, and exit 1 the same way on `main` `dc69e97c5` without N:** in both, 12 checks fail, all of them "no page errors" (three `Failed to load resource: 403 (Forbidden)` console errors in each scenario), and every check of behaviour passes. Run twice on N, once on `main`. On the first cut, three hours earlier, the same driver passed with 100 checks on the same N code. So the 403s come from this machine's network at the time, not from N; the resource was not identified. It should be run again where the network serves it (CI) |
+| The patch: `git am` on a fresh worktree of `dc69e97c5`, twice | the same commit `6d15a95c4` and tree `a7e097921` |
 
-It was also run once on an earlier commit of the same cut (which differed only in this slice's notes file and in `tests/rules/browserCarriesDistrictRules.test.mjs`, a rules test), with the same counts. Lint, the builds, the first-load comparison, the rules suite and the browser drivers were run on a commit with the tree `e480bd58f`, before the base commit was rebuilt reproducibly; the tree is the same.
+On the first cut (base `7527dd301`, tree `e480bd58f`, the same diff) the same gate was run with the same results, and `recoveryDraftCrossDeviceJourneys.mjs` passed there (100 checks). Each mutation check and the switch-on build check were run on that first cut; N's code is byte for byte the same here.
 
 **Mutation checks** (each a change to one hunk, then the named tests; each put back after):
 
@@ -89,7 +91,7 @@ It was also run once on an earlier commit of the same cut (which differed only i
 4. **First load:** the plan measured +2 / +14 / +8 gzip bytes, all from renamed hashes. Measured now: no difference at all, not one byte in any file of the build.
 5. **Tests:** the plan lists `newTeacherViewDistrict`, `tenancyInventory`, `studentAssignmentOverrides`, `assignmentNavigator`, `fakeFirestore.js` and `fakeFunctions.js`. On the spine today the first two change only for Q, the next two not at all against this base, and the fakes only for R and P, so none is in N. Not in the plan's list but in N: `districtStamping`, `honorsCcmrPreflightWiring`, `duplicateAssignmentDistrict`, `sessionReads`, `studentWorkRecovery`, `teacherIdentityArchitecture`, `queriesAskByDistrictIndexes`, and the ledger document's two switch rows.
 6. **Two test files are taken at older versions** than the spine's (see "Tests"), because V edited them afterwards for its own writes.
-7. **Depends on:** C, D (on `main`) and M, as the plan says. The function list is identical, as it says (268 functions on `main` now).
+7. **Depends on:** C, D and M, as the plan says; all three are now on `main`. The function list is identical, as it says (268 functions on `main` now).
 
 ## What the owner would be told
 
