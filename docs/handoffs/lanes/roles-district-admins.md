@@ -31,6 +31,17 @@
 - **O1 is now a choice:** A (the second district late January, staff entry in February; no new server function before the second district) or B (everything first, mid to late February). Recommended: A.
 - **New slice R:** the rules learn `districtAdmin`, deployed before step 5.
 
+## Option A (the owner's choice, 2026-12-17, about 04:02 UTC): building
+
+**The work list:** `docs/plans/2026-12-17-district-admin-option-a-work-list.md`. The order is A1, R, then A2, A3 and A4, then A5.
+
+| Item | State | Gated head |
+| --- | --- | --- |
+| A1 (step 1) | **Gated.** Lane branch: `d294f0309` (tree `3db29f6b6`). Slice on `main`: `slice-patches/A1.patch` (README). On the lane: lint 0, ledger 0, the manifest identical (272), `test:platform` 21,410 of 21,412 (2 skipped, 0 failed), callable boundaries 73 of 73. On `main` alone: the same, with 21,181 of 21,183 and 268 functions. Ten mutations, each red. | lane `d294f0309`; main slice `83443d806` |
+| R (rules) | In progress, stacked on A1 (its test ties the rules' platform list to `PLATFORM_ADMIN_EMAILS`) | not yet |
+
+**One deviation from the plan, reported to the lead:** `PLATFORM_ADMIN_EMAILS` ships **empty**, not holding today's address. Today's account teaches and carries a district, and the platform account may have neither (decision 5). Today's account keeps `admin`/`rootAdmin` until step 5c, and the company address is added at A5.
+
 ## Not done, on purpose
 
 - No step 1 to 6 code. No new function, no rules draft, no new test.
