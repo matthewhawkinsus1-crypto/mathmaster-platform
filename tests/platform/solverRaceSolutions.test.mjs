@@ -298,7 +298,9 @@ test('a dry-run swap never brings in an equation another round asks', () => {
   const index = srcOf(functionsBackendSource());
   const swap = regionOf(index, 'async swap({ dryRun, roundIndex }) {', 'const GRAPH_FEATURE_RUSH_PLANNER');
   assert.match(swap, /\.filter\(\(_, index\) => index !== roundIndex\)\s*\.flatMap\(\(question\) => solverRace\.solverRaceQuestionKeys\(question\)\)/);
-  assert.match(swap, /solverRace\.generateDistinctSolverRaceQuestion\(\{\s*structure: alternate,[\s\S]*?usedKeys,\s*\}\)/);
+  // The behaviour: the swap draws against every other round's keys. (It also passes
+  // `previous`, the neighbours' equations, after `usedKeys`; the call's tail is not pinned.)
+  assert.match(swap, /solverRace\.generateDistinctSolverRaceQuestion\(\{\s*structure: alternate,[\s\S]*?usedKeys,[\s\S]*?\}\)/);
   const reveal = regionOf(index, 'function liveChallengeRevealableRounds(', 'function applyLiveChallengeSolutionReveals(');
   assert.match(reveal, /questionKeys: engine\.solutionReveal\.roundQuestionKeys\(privateState\.roundQuestions, questionIds\)/);
 });

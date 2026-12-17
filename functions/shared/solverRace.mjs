@@ -347,24 +347,34 @@ const nearestBandFirst = (entries, structure) => entries
  * structure re-seeded first (new numbers), then the family's other structures,
  * nearest difficulty band first. Returns the question, or the first draw when
  * every option collides (the reveal then holds the earlier solution —
- * liveChallengeSolutionReveal.mjs `questionKeys`).
+ * liveChallengeSolutionReveal.mjs `questionKeys`); then never the equation of
+ * `previous` (the round before, and the one after on a swap; one question or a
+ * list), so one student is never asked the same one twice in a row.
  */
-export const generateDistinctSolverRaceQuestion = ({ structure, seedKey, usedKeys = new Set() }) => {
+export const generateDistinctSolverRaceQuestion = ({ structure, seedKey, usedKeys = new Set(), previous = null }) => {
   const isNew = (question) => !solverRaceQuestionKeys(question).some((key) => usedKeys.has(key));
   const first = generateSolverRaceQuestion(structure, seedKey);
   if (isNew(first)) return first;
+  const tried = [first];
   for (let attempt = 1; attempt <= DISTINCT_RESEEDS; attempt += 1) {
     const candidate = generateSolverRaceQuestion(structure, `${seedKey}|distinct-${attempt}`);
     if (isNew(candidate)) return candidate;
+    tried.push(candidate);
   }
   const family = SOLVER_RACE_CATALOG.filter((entry) => entry.challengeFamily === structure.challengeFamily && entry.id !== structure.id);
   for (const alternative of nearestBandFirst(family, structure)) {
     for (let attempt = 0; attempt <= 3; attempt += 1) {
       const candidate = generateSolverRaceQuestion(alternative, `${seedKey}|alternative-${alternative.id}-${attempt}`);
       if (isNew(candidate)) return candidate;
+      tried.push(candidate);
     }
   }
-  return first;
+  // Every option repeats something this match has asked (a long literal-
+  // equation race has only ten structures). Repeating an earlier round is
+  // the lesser fault; asking the round just played again is never allowed:
+  // the first draw that is not the previous round's equation.
+  const neighbours = new Set([previous].flat().filter(Boolean).map(solverRaceEquationKey));
+  return tried.find((candidate) => !neighbours.has(solverRaceEquationKey(candidate))) || first;
 };
 
 const compressedSequence = (pool, count) => Array.from({ length: count }, (_, index) => {
@@ -388,13 +398,16 @@ export const planSolverRace = ({ roundCount = 10, focus = 'mixed', difficulty = 
       ? ordered
       : compressedSequence(ordered, families.length);
     const usedKeys = new Set();
+    let previous = null;
     return sequence.map((entry, roundIndex) => {
-      const question = generateDistinctSolverRaceQuestion({ structure: entry, seedKey: `${seed}|${entry.id}|${roundIndex}`, usedKeys });
+      const question = generateDistinctSolverRaceQuestion({ structure: entry, seedKey: `${seed}|${entry.id}|${roundIndex}`, usedKeys, previous });
       solverRaceQuestionKeys(question).forEach((key) => usedKeys.add(key));
+      previous = question;
       return { ...question, id: `${question.familyId}_r${roundIndex + 1}`, solverRaceRound: roundIndex, solverRaceStage: question.difficultyBand };
     });
   }
   const usedKeys = new Set();
+  let previous = null;
   const used = new Map();
   return families.map((family, roundIndex) => {
     const desired = bands[roundIndex];
@@ -407,8 +420,9 @@ export const planSolverRace = ({ roundCount = 10, focus = 'mixed', difficulty = 
     const occurrence = used.get(family) || 0;
     used.set(family, occurrence + 1);
     const selected = pool[(hash(`${seed}|${family}|${roundIndex}`) + occurrence) % pool.length];
-    const question = generateDistinctSolverRaceQuestion({ structure: selected, seedKey: `${seed}|${selected.id}|${roundIndex}`, usedKeys });
+    const question = generateDistinctSolverRaceQuestion({ structure: selected, seedKey: `${seed}|${selected.id}|${roundIndex}`, usedKeys, previous });
     solverRaceQuestionKeys(question).forEach((key) => usedKeys.add(key));
+    previous = question;
     // The stage shown is the round's own band (a distinct draw may move it).
     return { ...question, id: `${question.id}_r${roundIndex + 1}`, solverRaceRound: roundIndex, solverRaceStage: question.difficultyBand };
   });

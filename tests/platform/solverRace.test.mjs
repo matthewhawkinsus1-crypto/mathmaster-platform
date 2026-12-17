@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  SOLVER_RACE_CATALOG, generateSolverRaceQuestion, planSolverRace, solverRaceCatalogCounts, solverRaceFamilyPlan,
+  SOLVER_RACE_CATALOG, SOLVER_RACE_FOCUS, SOLVER_RACE_DIFFICULTIES, generateDistinctSolverRaceQuestion, generateSolverRaceQuestion, planSolverRace, solverRaceCatalogCounts,
+  solverRaceEquationKey, solverRaceFamilyPlan,
 } from '../../functions/shared/solverRace.mjs';
 import { buildPrivateToolGrading, buildPublicToolPayload, gradePathResponse } from '../../functions/shared/pathToolContracts.mjs';
 import { buildRawPathResponse, hasMeaningfulRawPathResponse } from '../../src/platform/path/pathToolResponses.js';
@@ -409,4 +410,39 @@ test('an isolated answer with its arithmetic left unsimplified still counts as c
   const compound = { ...byId('absoluteValueInequality_and_closed'), expectedFinalRelation: '-2 <= x <= 6' };
   assert.equal(grade(compound, '2-4 <= x <= 2+4').isCorrect, true, 'compound inequality, endpoints as sums');
   assert.equal(grade(compound, '2-5 <= x <= 2+4').isCorrect, false, 'a wrong endpoint is still wrong');
+});
+
+// One student never sees the same equation twice in a row. A long literal-
+// equation race (10 structures, three letter sets) used up every distinct
+// equation and then handed back the first draw, which could repeat the round
+// just played. Every focus, band and length is checked over many room seeds.
+test('no race ever asks the same equation twice in a row', () => {
+  const repeats = [];
+  for (const focus of SOLVER_RACE_FOCUS) {
+    for (const difficulty of SOLVER_RACE_DIFFICULTIES) {
+      for (const roundCount of [3, 10, 15, 20]) {
+        for (let seed = 0; seed < 12; seed += 1) {
+          const race = planSolverRace({ roundCount, focus, difficulty, seed: `room${seed}` });
+          race.forEach((question, index) => {
+            if (index && solverRaceEquationKey(question) === solverRaceEquationKey(race[index - 1])) {
+              repeats.push(`${focus}/${difficulty}/${roundCount}/room${seed} round ${index + 1}: ${question.equation}`);
+            }
+          });
+        }
+      }
+    }
+  }
+  assert.deepEqual(repeats.slice(0, 5), []);
+});
+
+test('a swapped round is never the equation of the round before or after it', () => {
+  const literal = SOLVER_RACE_CATALOG.filter((entry) => entry.challengeFamily === 'literalEquation');
+  const structure = literal.find((entry) => entry.id.endsWith('perimeter'));
+  const race = planSolverRace({ roundCount: 20, focus: 'literalEquation', difficulty: 'ramp', seed: 'swap' });
+  const neighbours = [race[4], race[6]];
+  // Every key already used: the draw can only be a repeat, and must dodge the neighbours.
+  const usedKeys = new Set(race.flatMap((question) => [solverRaceEquationKey(question)]));
+  const swapped = generateDistinctSolverRaceQuestion({ structure, seedKey: 'swap-5', usedKeys, previous: neighbours });
+  assert.ok(!neighbours.map(solverRaceEquationKey).includes(solverRaceEquationKey(swapped)));
+  assert.match(functionsBackendSource(), /previous: \[roundQuestions\[roundIndex - 1\], roundQuestions\[roundIndex \+ 1\]\]/);
 });

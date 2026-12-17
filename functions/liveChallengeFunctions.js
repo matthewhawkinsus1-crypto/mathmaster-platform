@@ -362,6 +362,9 @@ const LIVE_CHALLENGE_QUESTION_PLANNERS = Object.freeze({
         structure: alternate,
         seedKey: `${dryRun.solverRaceSeed}|swap|${roundIndex}|${swapNumber}`,
         usedKeys,
+        // Nor the equation of the round before or after it: one student is never
+        // asked the same one twice in a row.
+        previous: [roundQuestions[roundIndex - 1], roundQuestions[roundIndex + 1]],
       });
       const replacementQuestion = {
         ...generated,
