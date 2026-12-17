@@ -17,7 +17,7 @@ One line per finding. "Fixed" means the design now says something different. Eac
 | F2 | The mark could be read off the pass record. **Fixed.** | The student's device now reads only a new **ticket** record that holds nothing that differs for a marked student. The teacher's record holds no count or tier fields. Section 9 names the exact fields each list function returns, and a test holds that a marked and an unmarked student's answers are identical. | 4.2, 7.1, 9 |
 | F3 | Retention deleted the mark. **Fixed.** | The mark is its own record, `restroomPassMarks`. It is never deleted by days or by the summer date: only by its teacher, when the student leaves the class, with the student, or with the district. At the new school year the teacher is asked to confirm it, and it stays meanwhile. | 4.2, 8.2 |
 | F4 | The nightly job covered one district, and none with the pass off. **Fixed.** Checked: `withEachDistrict(name, undefined, …)` runs `currentDistrictOnly` (`functions/lib/districtRequest.js` line 684). | The job is handed every district that has a record, whether the pass is on or off. Every query in it names `district`. Deleting by retention runs even where the pass is off. | 8.2 |
-| F5 | District counts could single out a class, or be found by subtraction. **Fixed, all seven parts.** | A figure needs 10 students, 3 classes and 2 teachers. Only fixed whole weeks are offered. The median is rounded to the minute and needs 10 passes. A cell hidden once stays hidden all year. Totals add only shown cells. The floor counts the students the figure is about. | 7.4, picture 2.6 |
+| F5 | District counts could single out a class, or be found by subtraction. **Fixed, all seven parts.** | A figure needs 10 students, 3 classes and 2 teachers. Only fixed periods are offered, which became four-week blocks after the second read (S6). The median is rounded to the minute and needs 10 passes. Totals add only shown cells. The floor counts the students the figure is about. | 7.4, picture 2.6 |
 | F6 | After a hand-over, the new teacher saw the old teacher's history. **Fixed.** Checked: no hand-over date exists on a class. | Each pass records the teacher it was taken under. A teacher's history is the passes taken under them, so a new teacher starts from their first day. Whether a new teacher should see earlier passes is your question N11. | 4.2, 7.1 |
 | F7 | The browser's switch was a checked-in constant, and a second importer of `districtLaterScreens.js` would add a first-load file. **Fixed.** Checked: the module's header says exactly that. | The screens ask the server whether the pass is on, after Home has drawn. `districtLaterScreens.js` is not used. A build-wide "may ask" constant, off, keeps every device from asking until the first district is turned on. That one turn-on is a Hosting release; after it, districts and schools are record changes. | 6.4, 11 |
 | F8 | The named list was incomplete. **Fixed.** | No new server function was needed. "Names for district administrators" is dropped (recommended), so nothing serves names. Staff changes need a **new operator script**, because `write-district-record.mjs` refuses to change a record that exists. `setTeacherAccess` changes to appoint school administrators. The readiness report gains lines. All four are now listed. | 9, 6.5 |
@@ -27,6 +27,22 @@ One line per finding. "Fixed" means the design now says something different. Eac
 | F12 | The board could show that someone skipped the line. **Fixed.** | The board never shows more out than the maximum. A marked student's pass appears on the board as a teacher-given one does: the out-count rises with nobody leaving the line. | 4.2 |
 | F13 | `schoolYear` was both stored and "read when deleting". **Fixed.** | `schoolYear` is dropped. The job decides from each record's own start time and that night's setting. | 8.1 |
 | Claims table | `classRewardClassStudent` reads the student's single `classId`. **Accepted.** | One line added: a student in a second class (the memberships design) reads only the first, until memberships are built. | 10 |
+
+**The audit's second read** (the section "Second read" of the same document, at `4ab044c79`) found F1 to F13 closed, and seven smaller things opened by the fixes. Each was checked against the code again.
+
+| # | Finding | What the design does now | Where |
+| --- | --- | --- | --- |
+| S1 | A button could be offered and then refused (an unstamped roster row). **Fixed.** | `restroomPassState` makes the same three-district check for the caller. When it fails, the student reads "The pass button is not working right now. Ask your teacher in person." (#775 S20), never a button that will refuse. Readiness counts the classes and roster rows that would be refused. | 4.1, 9 |
+| S2 | `restroomPassState` returned "count this week", which is 0 for a marked student. **Fixed.** | It returns no count. When a class has a weekly limit, it says what is left of it. A marked student's answer is exactly what an unmarked student gets in a class with no limit. Function 1 joins the marked-and-unmarked test. | 9 |
+| S3 | The nightly job deleted a mark when the roster row's class differed. **Fixed.** Checked: `classIdsOfStudent` (`functions/shared/rosterMembership.mjs` line 22). | The job uses `classIdsOfStudent` and never deletes on a mismatch. It flags the mark "student no longer in this class" for its teacher and deletes it only after 14 days with the student still out of the class, or when the class itself is deleted. If the student comes back, the flag clears. | 8.2 |
+| S4 | Combining two accounts dropped the mark. **Fixed.** | The merge copies the mark to the kept account, as it copies work. The dry run says so. It refuses while the retired account has an open pass ("wait until the pass is closed"). This changes `combineStudentAccounts` itself, not just a list. | 8.3, 9 |
+| S5 | The job's list was wider than the districts the server will run for. **Fixed.** Checked: `withEachDistrict` gives no pass to an unknown district and fails the job (`districtRequest.js`, the `unknown` check). | The list is the districts the server knows: the program's own list, plus active records once `knownDistrictsFromRecords` is on. A pass can only be written in a district the server knows (`callerDistrictId` refuses any other). A district that stops being known while it holds pass records is a readiness line, and its contract-end purge still takes them. | 8.2 |
+| S6 | "Once hidden, hidden for the year" had nowhere to live, and would hide nearly every school. **Fixed with a simpler rule.** | The district view now shows **fixed blocks of four school weeks**, the same blocks for everyone. A block is shown only once it is over, and only if it passes the floors. The year is the sum of the blocks shown. No two figures overlap, so nothing can be found by subtracting one from another. No ninth record is needed, and a holiday week only makes its block smaller. | 7.4, picture 2.6, N15 |
+| S7 | Closing a pass with stamping off, where a connector is on, would create an unstamped outbox entry. **Fixed.** | With stamping off, the close goes through and no outbox entry is written. The request is marked `sendPending` (an update). The nightly job writes the entry once stamping is back on, stamped at its own first write. Until then the outside system still shows the pass open; readiness counts those. | 5.3 |
+| Note 1 | The ticket's rule should compare districts now. **Fixed.** | The ticket block also requires `resource.data.district` to equal the caller's own `district` label. So N1's narrower choice now needs the label on the sign-in (`issueDistrictClaim` on), not only on the account record. | 10, N1 |
+| Note 2 | After the first turn-on, every Home asks the server. **Fixed.** | N14 now says what it costs: one function call per Home load, platform-wide, cut to about one per person per hour by keeping the answer for an hour. | 11, N14 |
+| Note 3 | A hand-over while a student is out. **Fixed.** | An open pass is read and cleared by the class's current teacher, whatever its `teacherEmail`. | 10 |
+| Lane | Found while redrawing: the counts picture showed an emergency figure of 5 for one school, which cannot come from 10 different students. **Fixed.** | That cell now reads "not shown", and the emergency total says it covers 2 schools. | picture 2.6 |
 
 ---
 
@@ -40,7 +56,7 @@ A student asks for a restroom pass on MathMaster, the teacher approves it, and t
 2. **Who sees what (section 7):**
    - A teacher sees their own class's passes.
    - A school administrator sees their school's passes, with names.
-   - A district administrator sees counts and patterns with no names, for fixed whole weeks only. A figure about fewer than 10 students, 3 classes or 2 teachers is hidden.
+   - A district administrator sees counts and patterns with no names, in fixed four-week blocks. A figure about fewer than 10 students, 3 classes or 2 teachers is hidden.
    - A student sees their own passes.
    - Families see nothing.
    - A teacher sees another teacher's class only when an administrator shares that one class with them. A share ends on its date.
@@ -146,11 +162,11 @@ What is out right now, and today by class, for one school only, with names. It a
 
 ### 2.6 District administrator: counts with no names
 
-Counts only, by school and by period, with no student, class or teacher named. Only fixed whole weeks can be chosen (last week, the last 4 weeks, the school year so far), never a free range of dates. Every count is rounded to 5, and the usual time out to the minute.
+Counts only, by school and by period, with no student, class or teacher named. Figures come in fixed blocks of four school weeks, the same blocks for everyone, never a free range of dates. Every count is rounded to 5, and the usual time out to the minute.
 
-A figure is shown only when it is about at least 10 students, 3 classes and 2 teachers. Otherwise it reads "not shown", and once hidden it stays hidden for the school year. Totals add only the figures that are shown, and say how many schools are left out (section 7.4). A small school, such as the made-up Bayside Alternative, is therefore hidden, and so are lunch periods.
+A block is shown only once it is over, and only when it is about at least 10 students, 3 classes and 2 teachers. Otherwise it reads "not shown". The year so far is the sum of the blocks shown. Totals add only the figures that are shown, and say how many schools are left out (section 7.4). A small school, such as the made-up Bayside Alternative, is therefore hidden, and so are lunch periods.
 
-*Revised after the audit (F5).*
+*Revised after the audit (F5, and S6 in its second read).*
 
 | Chromebook | Laptop | Phone |
 | --- | --- | --- |
@@ -266,6 +282,8 @@ So the design adds three guards. Together they make "carries its district from i
 - a caller with no district on their sign-in is refused;
 - a class stamped for district A with a student stamped for district B is refused;
 - a class or roster row with no district is refused.
+
+**The screen never offers a button that will refuse (the audit's S1).** `restroomPassState` makes the same three-district check for the caller before it offers Ask to go or Emergency. When it fails, the student reads "The pass button is not working right now. Ask your teacher in person." (#775 S20), and the teacher's strip says the class cannot use the pass and why. The district's readiness report counts the classes and roster rows that would be refused, so staff can fix them before a student meets one.
 
 **What keeps working when the pass is off (the audit's F9).**
 - Functions that only **close** something that is already open keep working when the switch, stamping or `claimRequired` is turned off again. Otherwise a student who is out would be stranded and the board would read "1 out" for ever. These are:
@@ -507,6 +525,9 @@ The tests that hold the slot list will change, as the connector lane's research 
 The platform has no general outbox; each existing queue is its own. This follows the server-side one, the Classroom grade push (`functions/lib/classroomPushQueue.js`, drained by `drainClassroomPushQueue` under `withEachDistrict`):
 
 1. When a pass starts, ends or is cancelled, the same transaction that changes the request adds one `hallPassOutbox` entry, **if and only if** the district's `hallPass` adapter is not `none`. With `none`, nothing is written: not an empty entry, not a field.
+   - **With stamping off** (a pass closed after stamping was turned off again, 4.1), no entry is created, because it would be a new record with no district. The close still goes through. The request is marked `sendPending: true`, which is an update.
+   - The nightly job writes the entry once stamping is back on, stamped at its own first write, so nothing is ever fixed later.
+   - Until then the outside system still shows the pass as open. Readiness counts such passes (the audit's S7).
 2. `sendHallPassRecords`, a scheduled job every few minutes, runs once per district (`withEachDistrict`). It takes a lease, sends each entry through the connector, and deletes it when the outside system accepts it. On a temporary failure it waits longer each time (`notBefore`). After a fixed number of tries it marks the entry failed, and the district's readiness report shows it.
 3. With `none`, the job finds nothing and does nothing. It is listed under the `restroomPass` switch, so it does not run at all where the pass is off.
 
@@ -610,7 +631,7 @@ The ledger is `docs/plans/2026-12-11-what-changes-with-every-switch-off.md` and 
 | --- | --- | --- | --- |
 | **A teacher** | Their own class's line and who is out; the history of the passes taken **under them** (`teacherEmail`), this school year; the "no limits apply" mark on their own students | Any other teacher's class, unless shared (7.3). After a hand-over: the old teacher sees nothing more of the class, and the new teacher sees nothing from before they took it (the audit's F6; N11). | Live: the rules ask `classes/{classId}.teacherOfRecord`, the class's **current** teacher (the existing `classRewardClassTeacher` check, `firestore.rules` line 1297), and the request's `teacherEmail`. History: `listClassRestroomPasses`, which checks the same, or a live share. |
 | **A school administrator** | Their school's passes, with names: who is out now, today and earlier, by class; the shares (7.3) | The "no limits apply" mark; another school; anything in a family's view | `listSchoolRestroomPasses`, `shareRestroomPassClass`. No browser rule. Each view writes an `adminAuditLog` line. |
-| **A district administrator** | Counts and patterns, with no names, by school, period and fixed whole weeks, with small groups hidden (7.4) | Any name, student id, class or teacher, ever: the names setting was dropped (6.2) | `getRestroomPassDistrictCounts` only. |
+| **A district administrator** | Counts and patterns, with no names, by school and period, in fixed four-week blocks, with small groups hidden (7.4) | Any name, student id, class or teacher, ever: the names setting was dropped (6.2) | `getRestroomPassDistrictCounts` only. |
 | **A student** | Their own open pass live (its ticket); their own passes this year as a list (date, period, out, back, minutes, emergency or not) | Anyone else's pass, time out or tier; their own "no limits apply" mark: nothing the student's device receives differs for a marked student (4.2, the audit's F2) | Live: the rules, own ticket only (`restroomPassTickets`). History: `listMyRestroomPasses`, with the fields named in section 9. |
 | **Families** | Nothing | Everything | No rule, no function. A test holds that no family-facing module (Message a family, the family delivery engine, failure notices, the progress brief) imports any pass module, and that no pass field reaches `narrativeGuard.js` facts (#775 §13.4). |
 
@@ -658,13 +679,18 @@ No class, no teacher and no student is ever a row. There is no school-by-period 
 
 1. **(a) Three floors, not one.** A figure is shown only when the passes behind it come from at least **10 different students**, at least **3 classes** and at least **2 teachers**. A school where one class has the pass on is therefore not shown, whatever its size. So the January pilot, one class, shows nothing in this view.
 2. **(f) The floor counts the students the figure is about.** For "emergency passes" that means 10 students **who took an emergency pass**, not 10 students in the school. Each figure's floor is checked on its own.
-3. **(b) Fixed whole weeks only.** The view offers three ranges, the same for every person:
-   - the last whole school week;
-   - the last 4 whole school weeks;
-   - the school year so far, in whole weeks.
-
-   No free dates, and no single day. The audit line records which of the three was asked.
-4. **(e) Once hidden, hidden for the year.** A cell (a school, or a period) that fails a floor in any whole week stays hidden for the rest of the school year, in every range, including "school year so far". So no figure can be found by subtracting one range from another. This is the pilot report's rule, made year-long.
+3. **(b) Fixed four-week blocks, nothing else.** The school year is cut into blocks of four weeks, Monday to Sunday, counted from the first Monday after the district's summer date (`deleteOn`, 8.1). The blocks are the same for every person and every district.
+   - The view shows **one block at a time**, chosen from a list of the blocks that are over. A block still running is never shown.
+   - "School year so far" is the sum of the blocks shown, labelled with how many blocks it covers.
+   - No free dates, no single week, no single day. The audit line records which block was asked.
+4. **(e) No two figures overlap (the audit's S6, replacing "once hidden, hidden for the year").** Every figure is either one whole block, or a sum of shown blocks. So a figure can never be subtracted from another to uncover a smaller one. Each block of each cell (a school, or a period) is checked against the floors on its own.
+   - A block that fails is "not shown", and the year's sum leaves it out and says so.
+   - A holiday week or a testing week only makes its block smaller. It never hides the school for the rest of the year.
+   - Nothing is stored: every figure is worked out from the pass records each time, by the same rule.
+   - **In plain words, for the owner:** "The district view shows restroom passes in four-week blocks. A school's block appears once the four weeks are over, and only if at least 10 students, 3 classes and 2 teachers are behind it. The year's figure adds up the blocks that appeared. Nobody can choose other dates, so no one can work out a small group by comparing two figures."
+   - **Two limits, stated plainly.**
+     - In `days` retention mode, a block is shown only while none of its passes has been deleted, so the figures cover only what is still kept.
+     - When a student is deleted, their passes leave the blocks. The rounding to 5 and the floors keep that change small, but it is not zero.
 5. **(c) The usual time out** is rounded to the whole minute, and shown only when it rests on at least **10 passes** as well as the three floors.
 6. **Rounding.** Every count is rounded to 5, and any share is worked out from the rounded counts (the pilot report's rule).
 7. **(d) Totals add only what is shown.** The district total, each period's figure and each week's figure add only the schools that are shown, and say so: "3 schools shown, 1 not shown". A hidden school can never be found as a total less the shown schools.
@@ -674,7 +700,7 @@ No class, no teacher and no student is ever a row. There is no school-by-period 
 - **The "no limits apply" mark is never counted,** and nothing tells the passes of marked students apart.
 - **The function answers only the figures,** never the records behind them.
 
-**The tests** follow the pilot report's oracle pattern (`tests/platform/pilotReportPrintingRule.test.mjs`). Built data must not reveal any of these, in any figure or in any difference between two of the three ranges:
+**The tests** follow the pilot report's oracle pattern (`tests/platform/pilotReportPrintingRule.test.mjs`). Built data must not reveal any of these, in any figure, or in any difference between two figures (two blocks, or a block and the year's sum):
 - one student in a small school;
 - one class that is the only one with the pass on;
 - one student's emergency passes;
@@ -712,7 +738,10 @@ A mutation of each rule above must turn a test red.
 
 ### 8.2 The nightly job
 
-`tidyRestroomPasses` runs nightly, one district at a time, through `withEachDistrict`, **with its own list of districts** (the audit's F4, checked). The other jobs pass `undefined` as their list, which is `currentDistrictOnly` (`functions/lib/districtRequest.js` line 684): the one current district while `knownDistrictsFromRecords` is off. The pass's job passes a list function instead: **every district that has a district record, in any status but purged, plus the program's own list.** So a second district is covered from its first day.
+`tidyRestroomPasses` runs nightly, one district at a time, through `withEachDistrict`, **with its own list of districts** (the audit's F4, checked). The other jobs pass `undefined` as their list, which is `currentDistrictOnly` (`functions/lib/districtRequest.js` line 684): the one current district while `knownDistrictsFromRecords` is off. The pass's job passes a list function instead: **every district the server knows**, that is, the program's own list, plus every active district record once `knownDistrictsFromRecords` is on.
+- This matches exactly what `withEachDistrict` will run: it gives no pass to a district the server does not know, and fails the job (the audit's S5, checked).
+- A pass record can only be written in a district the server knows: `callerDistrictId` refuses any other. So a district has pass records only if the job can reach it.
+- If a district stops being known while it holds pass records (its record suspended, or the records switch turned off), readiness reports "pass records with no nightly pass". Its contract-end purge (8.4) still takes them.
 
 **Every query in it names `district`,** whatever `scopeJobWalks` says, so a pass of the job for district A never touches district B's records.
 
@@ -720,7 +749,10 @@ A mutation of each rule above must turn a test red.
 
 1. **Close and clear.** Only where the pass is on: it closes anything left open (`notMarkedBack`, or "not cleared" keeping the student's time, #775 §20.8), deletes those passes' tickets, and clears the boards. Where the pass was switched off during a class, this step also runs, once, to close what was open (4.1, F9).
 2. **Shares.** It ends shares past their end date.
-3. **Marks.** It deletes a mark whose student is no longer in that class (the roster row's class differs). At the first night of a new school year (after `deleteOn`), it flags every mark "confirm for this year". The teacher sees "Still applies?" on the student's row; the mark **stays in force** until the teacher removes it. A protection is never ended by the calendar (the audit's F3).
+3. **Marks.** It never deletes a mark because of a class mismatch on one night (the audit's S3).
+   - It asks `classIdsOfStudent` (`functions/shared/rosterMembership.mjs` line 22), so a student in two classes keeps both marks.
+   - A mark whose student is in none of the classes it names is flagged "student no longer in this class" for its teacher.
+   - The mark is deleted only after **14 days** with the student still out of the class, or when the class itself is deleted. If the student comes back within the 14 days, the flag clears and nothing was lost. At the first night of a new school year (after `deleteOn`), it flags every mark "confirm for this year". The teacher sees "Still applies?" on the student's row; the mark **stays in force** until the teacher removes it. A protection is never ended by the calendar (the audit's F3).
 4. **Delete by retention.** This step runs **whether or not the pass is on, and whether or not stamping is on.** A district that stopped using the pass is still emptied on its date. It deletes:
    - every request and status record that started before the cut-off (8.1);
    - every share past its school year;
@@ -733,7 +765,9 @@ A mutation of each rule above must turn a test red.
 - a made-up clock either side of 1 July, in UTC and in the district's time zone: nothing is deleted a minute early, and everything a night later;
 - a district whose pass was switched off after a year of use is still emptied on its date;
 - in `days` mode, a mark set 200 days ago survives;
-- a mark whose student moved to another class is deleted.
+- a mark whose student was moved out and back within a week survives;
+- a mark in the second of two classes survives;
+- a mark whose student left the class 14 days ago is deleted, and not a day sooner.
 
 ### 8.3 With the student
 
@@ -744,7 +778,10 @@ The existing deletion (`permanentlyDeleteStudent`, `functions/accountsFunctions.
 - The board holds tokens and no student, so the deletion coverage test is told it "holds nothing about one student". The shares hold no student either.
 - Pass records are **not** "kept records" (`functions/lib/studentKeptRecords.js`, decision 60): they go with the student.
 - **Across districts (the audit's F10, checked).** The shared deletion's query is by `studentId` alone. A student id is what a district types, so two districts can hold the same one. That gap is in existing code and covers every collection in the list. It is **recorded here for the identity work**, not changed by this lane. The pass's **own** functions never query by student alone: every by-student query also names `district`, and the indexes carry it (10).
-- **Combining two student accounts** (`combineStudentAccounts`, `functions/accountsFunctions.js` line 3740). Work is copied to the kept account, and some collections stay with the retired one (`COLLECTIONS_THAT_STAY`, `functions/shared/studentAccountMerge.mjs`). Pass records join that list as **staying with the retired account**, as discipline incidents do. They are history of that id, not work. Deleting the retired account later deletes them by its id. A test in `studentAccountMerge.test.mjs` holds the row.
+- **Combining two student accounts** (`combineStudentAccounts`, `functions/accountsFunctions.js` line 3740). Work is copied to the kept account, and some collections stay with the retired one (`COLLECTIONS_THAT_STAY`, `functions/shared/studentAccountMerge.mjs`). - **Pass history** joins that list as **staying with the retired account**, as discipline incidents do. It is history of that id, not work, and deleting the retired account later deletes it by its id. A test in `studentAccountMerge.test.mjs` holds the row.
+- **The mark moves** (the audit's S4). The merge copies every `restroomPassMarks` record of the retired id to the kept id, as it copies work, and the dry run lists it: "this student has a 'no limits apply' mark in Algebra I, Period 2; it will carry over". Otherwise the student would be limited again from the day of the merge.
+- **An open pass blocks the merge.** The merge refuses while the retired account has an open pass: "wait until the pass is closed".
+- This changes `combineStudentAccounts` itself, not only a list (9). Tests: a marked student's merge leaves the kept account marked; a merge during an open pass is refused and changes nothing.
 - **Tests:**
   - `tests/platform/studentDeletionCoverage.test.mjs` needs a seed for each collection in `tests/integration/studentDeletion/studentDeletionSeed.json`, built with the writers' own builders (`tests/platform/studentDeletionSeedShapes.test.mjs`);
   - the emulator suite `tests/integration/studentDeletion/studentDeletion.test.mjs` then fails if any pass record or mark of the student survives;
@@ -800,7 +837,7 @@ None is built before your yes to this list. Each is listed under the `restroomPa
 
 | # | Function | Who calls it | What it does, in one line | Step |
 | --- | --- | --- | --- | --- |
-| 1 | `restroomPassState` | Student or teacher | Says whether the pass is on for the caller, and which screen state to show. **Student:** the state, the times and their count this week. **Teacher:** which of their classes have it on. Reads only. | 2 |
+| 1 | `restroomPassState` | Student or teacher | Says whether the pass is on for the caller, and which screen state to show, after the same three-district check as a write (S1). **Student:** the state and the times; when the class has a weekly limit, what is left of it. A marked student's answer is exactly an unmarked student's in a class with no limit (S2). **Teacher:** which of their classes have it on. Reads only. | 2 |
 | 2 | `requestRestroomPass` | Student | Asks to go, gets in line, or takes an Emergency pass, checked against the server's clock and the rules. **Returns:** the ticket. | 2 |
 | 3 | `leaveRestroomPassLine` | Student | Takes the student out of the line, leaving no mark. Works with the pass off. | 2 |
 | 4 | `markRestroomPassBack` | Student | "I'm back": stops the timer and asks the teacher to clear the pass. Works with the pass off. | 2 |
@@ -812,7 +849,7 @@ None is built before your yes to this list. Each is listed under the `restroomPa
 | 10 | `tidyRestroomPasses` | Nightly job | For every district with a record, pass on or off: closes leftovers, clears boards, ends expired shares, checks marks, deletes by the district's retention. | 2 |
 | 11 | `listSchoolRestroomPasses` | School administrator | Their school's passes and its shares; logged. **Returns per pass:** student's name, class, teacher, date, period, start, end, minutes, pass or emergency. Never the mark, the count or the tier. | 6 |
 | 12 | `shareRestroomPassClass` | School administrator | Shares one class's history with one teacher until a date, or ends a share; logged. | 6 |
-| 13 | `getRestroomPassDistrictCounts` | District administrator | Counts with no names under the rules of 7.4, for one of three fixed ranges; logged. **Returns:** only the figures of 7.4. | 6 |
+| 13 | `getRestroomPassDistrictCounts` | District administrator | Counts with no names under the rules of 7.4, for one finished four-week block or the sum of the blocks shown; logged. **Returns:** only the figures of 7.4. | 6 |
 
 **Later, each only when its condition is met (2):**
 
@@ -828,6 +865,7 @@ None is built before your yes to this list. Each is listed under the `restroomPa
 | **Removed:** `saveRestroomPassSettings` (was 14, "later") | Settings change through the new operator script below until the district project's administrator screen exists. That screen's own design names its functions, so a function named here now would be a guess. |
 | **Not added:** a function serving names to district administrators | The `districtAdminSeesNames` setting is dropped (6.2), so there is nothing to serve (F8, first point). |
 | **Widened:** `restroomPassState` also answers a teacher | Screens now ask the server whether the pass is on, instead of a compiled copy (F7). One function answers both, so no new name is added. |
+| **Changed (second read):** `restroomPassState` returns no weekly count, and checks the three districts | S2: the count was 0 for a marked student. S1: a button must not be offered that will refuse. |
 | **Return fields named** for 5, 9, 11 and 13 | So it is checkable that none returns the mark (F2). |
 | **Marked:** which actions keep working when the pass is off | F9 |
 
@@ -836,7 +874,9 @@ None is built before your yes to this list. Each is listed under the `restroomPa
 
 **Existing code that changes (no new name):**
 - **`permanentlyDeleteStudent`** and its batch learn the new collections through the deletion list only (8.3).
-- **`combineStudentAccounts`:** pass records join `COLLECTIONS_THAT_STAY` (8.3). That is a list in a shared file; the function itself is unchanged.
+- **`combineStudentAccounts`** (revised after the second read, S4):
+  - pass history joins `COLLECTIONS_THAT_STAY`;
+  - the function itself now copies the "no limits apply" mark to the kept account, and refuses while the retired account has an open pass (8.3).
 - **`setTeacherAccess`** (`functions/accountsFunctions.js` line 2073) learns to appoint a **school administrator** (`roles: ['schoolAdmin']` with a `schools` list on the staff record), at step 6 and only once your N2 is answered. Today it sets a teacher's access level. Who may call it for a school administrator is part of N2.
 - **`scripts/district-readiness.mjs`** gains lines for:
   - why the pass is unavailable (4.1);
@@ -857,8 +897,8 @@ No rules file is written now. When built, the change is eight new `match` blocks
 - **`restroomPassClassPolicies/{classId}` and `restroomPassBoards/{classId}`:**
   - `get` by the class's current teacher (`classRewardClassTeacher(classId)`, `firestore.rules` line 1297) or a student of that class (`classRewardClassStudent(classId)`). That check reads the student's single `classId`: a student placed in a second class (the memberships design, not built) reads only the first, until memberships are built;
   - `list` by nobody.
-- **`restroomPassRequests/{id}`:** `get` and `list` by the class's current teacher, only where `resource.data.teacherEmail` is theirs, and only where the query names the class and `open == true`. **No student read.** History never comes through the rules: it comes through the functions.
-- **`restroomPassTickets/{id}`:** `get` by the student whose `studentId` it is. Nobody else in a browser.
+- **`restroomPassRequests/{id}`:** `get` and `list` by the class's current teacher, only where the query names the class and `open == true`. An open pass is the current teacher's whatever its `teacherEmail` says, so a hand-over while a student is out leaves the new teacher able to see the pass and clear them (the audit's note 3). **No student read.** History never comes through the rules: it comes through the functions.
+- **`restroomPassTickets/{id}`:** `get` by the student whose `studentId` it is, **and** only where `resource.data.district` equals the caller's own `district` label. Two districts that typed the same student id cannot read each other's tickets, even before the general district enforcement (the audit's note 1). Nobody else in a browser.
 - **`restroomPassStudentStatus/{id}` and `restroomPassMarks/{id}`:** `get` by the current teacher of `resource.data.classId` only. Never the student.
 - **`restroomPassShares/{id}` and `hallPassOutbox/{id}`:** no browser read at all.
 - **No `rootAdmin()` read** on requests, tickets, status, marks, shares or the outbox (7.1, N4).
@@ -941,7 +981,7 @@ Every new test is broken once on purpose to see it fail. No step turns the switc
 | 3 | The student's side: the starter in `WorkAtAGlance.jsx` (with `RESTROOM_PASS_MAY_ASK` false), the pass card (#775 S1 to S27) and the timer screen, fetched later. | each state's model; a browser journey at 390 × 844 and 1366 × 768; the accessibility ratchet (keyboard, names, the timer not announced each second); section 11's proof; with the constant false, no call and no fetch | step 2 |
 | 4 | The teacher's side: the starter in `DistrictConnectorBridges.jsx`, the strip (every teacher screen, both views), the line, the chime, Give a pass, the class settings, the mark and its yearly "Still applies?"; history and "Shared with you". | the strip's states; no name in the strip with **Names** off, nor in the tab title; a journey with a teacher and a student; a previous teacher refused; a new teacher sees nothing from before; section 11's proof; the two constants equal | step 3 |
 | 5 | The `hallPass` slot with `none` only, its contract v1 (`passRecordsOut`, `emergencyFlag`), and the pass handing records to it (with `none`: nothing written). | slot and contract tests updated with reasons; with `none` no outbox write and no outside address; the outbound-services test unchanged | step 2 |
-| 6 | The administrator views: functions 11 to 13, the school page, sharing, the district counts; `setTeacherAccess` learning `schoolAdmin`. | the 7.4 oracle against the real function, three ranges, differencing; no mark in the school view; a share ends on its date and on End share; a teacher of another school cannot be shared to; every view logged | the `districtAdmin` role (roles design steps 0 to 2), the `schoolAdmin` role (N2), classes carrying a school (N3) |
+| 6 | The administrator views: functions 11 to 13, the school page, sharing, the district counts; `setTeacherAccess` learning `schoolAdmin`. | the 7.4 oracle against the real function, blocks and the year's sum, differencing; no mark in the school view; a share ends on its date and on End share; a teacher of another school cannot be shared to; every view logged | the `districtAdmin` role (roles design steps 0 to 2), the `schoolAdmin` role (N2), classes carrying a school (N3) |
 | 7 | The settings screens (2.7, 2.8); until then, the operator script `scripts/set-district-restroom-pass.mjs` (built with step 2, so staff can turn on the pilot). | the script's dry run changes nothing; a fingerprint from another plan is refused; bounds enforced; school switch refused while the district is off | the district project's administrator screen (D7) for the screens |
 | Later | Function 14 with the first real connector; the pause and function 15 (#775 steps 6 and 7). | as #775 §17 | a real district's request; your decisions 5 and 6 and the campus administrator |
 
@@ -985,7 +1025,7 @@ This is #775 decision 12.
 
   Each is your separate yes, with its own conditions, and both come before the January pilot.
   - Recommended: accept, and plan both ahead of the pilot.
-  - The narrower choice: a pass-only check that refuses any caller whose sign-in, or own stored account record, does not name a district. This lets the pass start before `claimRequired` is on for the whole platform.
+  - The narrower choice: sign-ins carry their district (`issueDistrictClaim` on), and the pass's own functions refuse any caller whose sign-in has none. This lets the pass start before `claimRequired` is on for the whole platform. The label must be on the sign-in itself, not only on the account record, because the ticket's rule compares it (10).
 - **N2. A school administrator role.** None exists, and the roles design says "no campus admin in version 1". Your visibility decision needs one.
   - Recommended: a `schoolAdmin` entry with a list of schools on the staff record, appointed by a district administrator through `setTeacherAccess`, read on the server only.
   - The school pages wait for it.
@@ -1003,6 +1043,12 @@ This is #775 decision 12.
 - **N12. The mark at a new school year (new, F3).** Recommended: it stays in force, and the teacher is asked "Still applies?". The other choice, #775's "entered again each year", ends a protection on a date nobody chose.
 - **N13. Telling an outside system about emergencies (new, F11).** Recommended: only to a connector that declares it needs it; off by default. The teacher's school email is sent in every record; confirm that is acceptable.
 - **N14. One release to turn on the first district (new, F7).** Turning the pass on for the first district ever needs one Hosting release that sets `RESTROOM_PASS_MAY_ASK` true. After that, districts, schools and classes change with no release. Recommended: accept. It means no device asks the server about passes until you choose.
+  - **What it costs after that:** every teacher's and student's Home, in every district, calls `restroomPassState` once after it draws, including districts with the pass off.
+  - Each device keeps the answer for an hour, so that is about one call per person per hour of use. At a few thousand users that is a few thousand small calls a day.
+  - If that matters, the answer can later ride on something the Home screen already fetches.
+- **N15. How the district counts are cut (new, the audit's S6).** Recommended, in plain words: "The district view shows restroom passes in four-week blocks. A school's block appears once the four weeks are over, and only if at least 10 students, 3 classes and 2 teachers are behind it. The year's figure adds up the blocks that appeared. Nobody can choose other dates, so no one can work out a small group by comparing two figures."
+  - The other choice, any dates you like, lets two overlapping figures be subtracted to show one class or one day.
+  - The earlier rule, "once hidden, hidden for the year", would have hidden most schools after one holiday week.
 
 ---
 

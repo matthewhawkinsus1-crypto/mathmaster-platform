@@ -43,6 +43,23 @@ The audit lane read the design (`docs/plans/2026-12-16-restroom-pass-design-adve
   - existing functions that change: `setTeacherAccess`, `combineStudentAccounts` (its list only) and `scripts/district-readiness.mjs`.
 - **Pictures:** the district counts and district settings pages were redrawn.
 
+## Revised after the audit's second read (2026-12-17)
+
+The second read (the section "Second read", at `4ab044c79`) found F1 to F13 closed, and seven smaller things opened by the fixes (S1 to S7), plus three notes. Each was checked against the code, and each is fixed. They are added to "Changed after the audit's read", with one more found by the lane: the counts picture broke its own floor.
+
+- **S1:** `restroomPassState` makes the three-district check, so no button is offered that will refuse.
+- **S2:** it returns no weekly count, so a marked student's answer equals an unmarked student's in a class with no limit.
+- **S3:** a mark is never deleted on a class mismatch. The job uses `classIdsOfStudent`, flags the mark, and deletes only after 14 days.
+- **S4:** `combineStudentAccounts` copies the mark to the kept account, and refuses while a pass is open.
+- **S5:** the job's list is the districts the server knows.
+- **S6:** district counts come in fixed four-week blocks, with no overlap, so nothing needs to be stored and holidays hide nothing. This is your new question N15.
+- **S7:** a close with stamping off writes no outbox entry; the nightly job writes it once stamping is back on.
+- **The three notes:**
+  - the ticket's rule compares districts, so N1's narrower choice now needs the label on the sign-in;
+  - N14 states the cost of every Home asking the server;
+  - an open pass belongs to the current teacher.
+- **Picture redrawn:** the district counts page.
+
 ## Owed
 
 Nothing until the owner answers. Then, on his yes to the function list and the plan, step 1 of section 12 as its own slice.
@@ -75,7 +92,8 @@ Also not answered: 9 to 23.
 - N11 (new): after a hand-over, the new teacher sees only passes taken under them.
 - N12 (new): the mark stays at a new school year, and the teacher is asked "Still applies?".
 - N13 (new): emergencies told to an outside system only if its connector asks; the teacher's email is sent.
-- N14 (new): one Hosting release turns on the first district (`RESTROOM_PASS_MAY_ASK`).
+- N14 (new): one Hosting release turns on the first district (`RESTROOM_PASS_MAY_ASK`). After that, about one call per person per hour of use.
+- N15 (new): district counts in fixed four-week blocks.
 
 ## Checks run before push
 
@@ -92,4 +110,9 @@ Also not answered: 9 to 23.
 **After the audit's revision,** on the tree pushed with it (`functions/node_modules` installed this time):
 
 - **`npm run lint`:** exit 0, warnings only.
+- **`npm run test:platform`, the whole suite:** 21,379 tests; 21,376 passed, 0 failed, 3 skipped.
+
+**After the second read's revision:**
+
+- **`npm run lint`:** exit 0.
 - **`npm run test:platform`, the whole suite:** 21,379 tests; 21,376 passed, 0 failed, 3 skipped.
