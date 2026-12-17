@@ -1,19 +1,22 @@
-From 30ca7a1ccde0ad696346254cdaf322eabc28bc00 Mon Sep 17 00:00:00 2001
+From ee348774f659dac80913837741ce8748a11bdedd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 17 Dec 2026 01:41:14 +0000
+Date: Thu, 17 Dec 2026 02:46:41 +0000
 Subject: [PATCH] Graph Feature Rush driver: name refused calls, explain a late
  batch's 400, keep the report
 
 The driver counted any 400 in a page's console as an error, and said nothing
 about which call was refused. The bridge now keeps each refused call (name,
 who, the shape of the request, the server's code, reason and words), prints
-it, and writes the list to report.json.
+it, and writes the list to report.json. A page that is refused again and
+again is kept in full five times per callable, then counted, so a retry loop
+cannot fill the log.
 
 A 400 is excused only when the bridge refused that student's own
-submitGraphFeatureRushAttempts with deadline-exceeded and a reason that says
-time is up (a batch of last taps that arrived after the round's grace), one
-refusal for one 400. Any other 400, refusal or console error is still a
-finding and names the call. A test pins both sides.
+submitGraphFeatureRushAttempts with deadline-exceeded and the reason
+arrival_window_expired (a batch of last taps that arrived after the round's
+grace), one refusal for one 400. Any other 400, refusal or console error,
+invalid_timeline included, is still a finding and names the call. A test pins
+both sides.
 
 When Start Challenge stays disabled the driver now says why: what the server
 holds, what the teacher's lobby shows, what each student's screen and console
@@ -25,11 +28,13 @@ through the real callable and its pages are closed.
 The job now uploads the report and screenshots.
 ---
  .../student-pass3-emulator-journeys.yml       |   7 +
- tests/browser/graphFeatureRushGame.mjs        | 137 +++++++++++++++---
- tests/browser/support/lateRushBatches.mjs     |  53 +++++++
- tests/platform/rushDriverLateBatches.test.mjs |  71 +++++++++
- 4 files changed, 250 insertions(+), 18 deletions(-)
+ tests/browser/graphFeatureRushGame.mjs        | 142 +++++++++++++++---
+ tests/browser/support/lateRushBatches.mjs     |  55 +++++++
+ tests/browser/support/refusalLog.mjs          |  38 +++++
+ tests/platform/rushDriverLateBatches.test.mjs |  93 ++++++++++++
+ 5 files changed, 317 insertions(+), 18 deletions(-)
  create mode 100644 tests/browser/support/lateRushBatches.mjs
+ create mode 100644 tests/browser/support/refusalLog.mjs
  create mode 100644 tests/platform/rushDriverLateBatches.test.mjs
 
 diff --git a/.github/workflows/student-pass3-emulator-journeys.yml b/.github/workflows/student-pass3-emulator-journeys.yml
@@ -51,25 +56,28 @@ index 94f3f1dc..be89bc29 100644
    # Systems of Equations Rush's round screen (#547), the one three rush games
    # share in class, in real browsers (it ran by hand until now): the real
 diff --git a/tests/browser/graphFeatureRushGame.mjs b/tests/browser/graphFeatureRushGame.mjs
-index 92e7e095..26c78df7 100644
+index 92e7e095..465bc39a 100644
 --- a/tests/browser/graphFeatureRushGame.mjs
 +++ b/tests/browser/graphFeatureRushGame.mjs
-@@ -43,6 +43,7 @@ import os from 'node:os';
+@@ -43,6 +43,8 @@ import os from 'node:os';
  import path from 'node:path';
  import { fileURLToPath } from 'node:url';
  import { roundBarAtNarrowWidths, roundBarProblems } from './support/roundBarFit.mjs';
 +import { explainLateBatches } from './support/lateRushBatches.mjs';
++import { createRefusalLog } from './support/refusalLog.mjs';
  
  const require = createRequire(import.meta.url);
  const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
-@@ -138,6 +139,16 @@ const authFor = (identity = {}) => (identity.as === 'teacher'
+@@ -138,6 +140,18 @@ const authFor = (identity = {}) => (identity.as === 'teacher'
    : { uid: `${identity.studentId}-uid`, token: { role: 'student', studentId: identity.studentId, email: `${identity.studentId}@example.com`, email_verified: true } });
  
  const bridgeCalls = [];
-+// Every call the server refused, with what it said (see the bridge's catch).
-+const refusedCalls = [];
++// The calls the server refused, with what it said (see the bridge's catch): the
++// first few of each callable on each page in full, then a count (support/refusalLog.mjs).
++const refusals = createRefusalLog();
++const refusedCalls = refusals.kept;
 +// Appended to a console-error finding: the calls the server refused, if any.
-+const refusedNote = () => (refusedCalls.length ? ` — the server refused: ${JSON.stringify(refusedCalls.slice(-5))}` : '');
++const refusedNote = () => (refusedCalls.length ? ` — the server refused: ${JSON.stringify(refusedCalls.slice(-5))}; totals ${JSON.stringify(refusals.totals())}` : '');
 +// The shape of a request body: keys and value types, none of the values.
 +const shapeOf = (value, depth = 0) => {
 +  if (Array.isArray(value)) return depth > 2 ? 'array' : [value.length, value.length ? shapeOf(value[0], depth + 1) : null];
@@ -79,7 +87,7 @@ index 92e7e095..26c78df7 100644
  const bridge = http.createServer(async (request, response) => {
    response.setHeader('access-control-allow-origin', '*');
    response.setHeader('access-control-allow-headers', 'content-type');
-@@ -156,11 +167,25 @@ const bridge = http.createServer(async (request, response) => {
+@@ -156,11 +170,25 @@ const bridge = http.createServer(async (request, response) => {
    }
    try {
      const result = await handler.run({ auth: authFor(identity), data, rawRequest: { headers: {} } });
@@ -94,7 +102,7 @@ index 92e7e095..26c78df7 100644
 +    // says only "400 (Bad Request)". Name the call, who made it, the SHAPE of
 +    // what it sent (keys and types, never values) and what the server said, so a
 +    // failure in CI says which call was refused and why.
-+    refusedCalls.push({
++    const refusal = {
 +      at: new Date().toISOString(),
 +      name,
 +      as: identity?.as === 'teacher' ? 'teacher' : identity?.studentId || 'unknown',
@@ -102,12 +110,12 @@ index 92e7e095..26c78df7 100644
 +      code: error?.code || 'internal',
 +      message: error?.message || String(error),
 +      details: error?.details ?? null,
-+    });
-+    log(`  ! ${name} refused for ${refusedCalls.at(-1).as}: ${refusedCalls.at(-1).code}: ${refusedCalls.at(-1).message} (sent ${JSON.stringify(refusedCalls.at(-1).sent)})`);
++    };
++    if (refusals.record(refusal)) log(`  ! ${name} refused for ${refusal.as}: ${refusal.code}: ${refusal.message} (sent ${JSON.stringify(refusal.sent)})`);
      response.writeHead(400, { 'content-type': 'application/json' });
      response.end(JSON.stringify({ code: error?.code || 'internal', message: error?.message || String(error), details: error?.details ?? null }));
    }
-@@ -228,6 +253,8 @@ const check = (scenario, condition, problem) => { if (!condition) finding(scenar
+@@ -228,6 +256,8 @@ const check = (scenario, condition, problem) => { if (!condition) finding(scenar
  
  const IGNORABLE_CONSOLE = /ERR_FAILED|net::|Failed to fetch|WebChannel|transport errored|Could not reach|math fonts could not be loaded|Download the React DevTools/i;
  
@@ -116,7 +124,7 @@ index 92e7e095..26c78df7 100644
  const openPage = async ({ device = 'chromebook', url, init = null, colorScheme = 'light', reducedMotion = 'no-preference' }) => {
    const context = await browser.newContext({ ...DEVICES[device], colorScheme, reducedMotion });
    await context.route('**/*', (route) => {
-@@ -238,13 +265,21 @@ const openPage = async ({ device = 'chromebook', url, init = null, colorScheme =
+@@ -238,13 +268,21 @@ const openPage = async ({ device = 'chromebook', url, init = null, colorScheme =
    if (init) await context.addInitScript(init.fn, init.arg);
    const page = await context.newPage();
    const errors = [];
@@ -140,7 +148,7 @@ index 92e7e095..26c78df7 100644
  };
  
  const openStudent = async (studentId, device, options = {}) => {
-@@ -419,8 +454,44 @@ const createRush = async (teacher, { classKey, game = 'graphFeatureRush', preset
+@@ -419,8 +457,45 @@ const createRush = async (teacher, { classKey, game = 'graphFeatureRush', preset
    return activeRoomId();
  };
  
@@ -166,6 +174,7 @@ index 92e7e095..26c78df7 100644
 +    teacherConsole: [...teacher.errors.slice(0, 3), ...teacher.notices],
 +    students: await Promise.all(students.map(async (student) => ({ id: student.studentId, console: [...student.errors.slice(0, 3), ...student.notices], screen: await screenOf(student) }))),
 +    refusedCalls: refusedCalls.slice(-6),
++    refusedTotals: refusals.totals(),
 +    lastCalls: bridgeCalls.slice(-8).map(({ name, identity, ok, code }) => ({ name, as: identity?.as === 'teacher' ? 'teacher' : identity?.studentId, ok, code })),
 +  });
 +};
@@ -187,7 +196,7 @@ index 92e7e095..26c78df7 100644
  };
  
  const waitForRoundClosed = async (roomId, roundIndex, timeout = 60_000) => {
-@@ -470,14 +541,43 @@ const roundPlaceText = async (roomId, roundIndex, playerKey) => {
+@@ -470,14 +545,43 @@ const roundPlaceText = async (roomId, roundIndex, playerKey) => {
    return `${row.tied ? 'T-' : ''}${ordinal(Number(row.rank) || 0)} of ${summary.fieldSize} this round`;
  };
  
@@ -231,7 +240,7 @@ index 92e7e095..26c78df7 100644
    }
    log(`${findings.length === before ? '✓' : '✗'} ${name}`);
  };
-@@ -503,7 +603,7 @@ await run('two-player-grand-prix', async () => {
+@@ -503,7 +607,7 @@ await run('two-player-grand-prix', async () => {
    check(S, (await teacher.page.locator('text=Round closing threshold').count()) === 0, 'the teacher console offers a closing threshold a rush does not have');
  
    // ROUND 1 ----------------------------------------------------------------
@@ -240,7 +249,7 @@ index 92e7e095..26c78df7 100644
    let room = await waitForRoundOpen(roomId, 0);
    check(S, room, 'round 1 never opened');
    for (const student of [a, b]) check(S, await waitForPlay(student), `${student.studentId}: no graph in round 1`);
-@@ -745,7 +845,7 @@ await run('two-player-grand-prix', async () => {
+@@ -745,7 +849,7 @@ await run('two-player-grand-prix', async () => {
      'the feature breakdown is not a heading and a table of rows',
    );
    await shot(teacher, 'gp-final-teacher-report');
@@ -249,7 +258,7 @@ index 92e7e095..26c78df7 100644
    await Promise.all([teacher, a, b].map((handle) => handle.context.close()));
  });
  
-@@ -762,7 +862,7 @@ await run('correct-count-devices', async () => {
+@@ -762,7 +866,7 @@ await run('correct-count-devices', async () => {
    ]);
    const roomId = await createRush(teacher, { classKey: 'class', preset: 'Algebra II Mixed', rounds: 1, seconds: 30, scoring: 'correctCount' });
    for (const student of students) check(S, await waitForText(student, 'You are in as'), `${student.studentId}: no lobby`);
@@ -258,7 +267,7 @@ index 92e7e095..26c78df7 100644
    const room = await waitForRoundOpen(roomId, 0);
    for (const student of students) check(S, await waitForPlay(student), `${student.studentId}: no graph`);
    // Layout: the graph is square, on screen, and the controls are inside the viewport.
-@@ -823,7 +923,7 @@ await run('correct-count-devices', async () => {
+@@ -823,7 +927,7 @@ await run('correct-count-devices', async () => {
    const cancelledBy = Date.now() + 15_000;
    while (Date.now() < cancelledBy && (await roomOf(nextRoom)).status === 'lobby') await wait(300);
    check(S, (await roomOf(nextRoom)).status !== 'lobby', 'the cancelled game stayed in its lobby');
@@ -267,7 +276,7 @@ index 92e7e095..26c78df7 100644
    await Promise.all([teacher, ...students].map((handle) => handle.context.close()));
  });
  
-@@ -841,7 +941,7 @@ await run('class-of-twelve', async () => {
+@@ -841,7 +945,7 @@ await run('class-of-twelve', async () => {
    }
    const roomId = await createRush(teacher, { classKey: 'class', preset: 'Algebra II Mixed', rounds: 1, seconds: 30, scoring: 'grandPrix' });
    for (const student of students) check(S, await waitForText(student, 'You are in as', 20_000), `${student.studentId}: no lobby`);
@@ -276,7 +285,7 @@ index 92e7e095..26c78df7 100644
    const room = await waitForRoundOpen(roomId, 0);
    for (const student of students) check(S, await waitForPlay(student, 30_000), `${student.studentId}: no graph`);
    const endsAt = endsAtOf(room);
-@@ -883,7 +983,7 @@ await run('class-of-twelve', async () => {
+@@ -883,7 +987,7 @@ await run('class-of-twelve', async () => {
    // room, and the next scenario's teacher page reopened it instead of "Create
    // a challenge" (once in 2 runs on a loaded machine).
    check(S, await finishedBy(roomId), 'Finish & Show Final Standings did not finish the game');
@@ -285,7 +294,7 @@ index 92e7e095..26c78df7 100644
    await Promise.all([teacher, ...students].map((handle) => handle.context.close()));
  });
  
-@@ -912,7 +1012,7 @@ await run('teacher-practice', async () => {
+@@ -912,7 +1016,7 @@ await run('teacher-practice', async () => {
    check(S, (await db.collection('liveChallengeRooms').get()).size === practiceRooms, 'practice created a room');
    await practice.page.getByRole('button', { name: 'Close practice' }).click();
    check(S, await waitForText(teacher, 'Create a challenge', 5_000), 'closing practice did not return to setup');
@@ -294,7 +303,7 @@ index 92e7e095..26c78df7 100644
    await teacher.context.close();
  });
  
-@@ -927,7 +1027,7 @@ await run('tap-latency', async () => {
+@@ -927,7 +1031,7 @@ await run('tap-latency', async () => {
    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
    const roomId = await createRush(teacher, { classKey: 'pair', preset: 'Algebra I Functions', rounds: 1, seconds: 30, scoring: 'correctCount' });
    check(S, await waitForText(student, 'You are in as'), 'no lobby');
@@ -303,7 +312,7 @@ index 92e7e095..26c78df7 100644
    const room = await waitForRoundOpen(roomId, 0);
    check(S, await waitForPlay(student), 'no graph');
    await student.page.evaluate(() => {
-@@ -1073,7 +1173,7 @@ await run('inequality-phones', async () => {
+@@ -1073,7 +1177,7 @@ await run('inequality-phones', async () => {
    });
    check(S, roomId, 'no room was created');
    for (const student of phones) check(S, await waitForText(student, 'You are in as'), `${student.studentId} never reached the lobby`);
@@ -312,7 +321,7 @@ index 92e7e095..26c78df7 100644
    const room = await waitForRoundOpen(roomId, 0);
    check(S, room?.challengeMode === 'inequalityRush', `the round is not an Inequality Graphing Rush (${room?.challengeMode})`);
    const holds = phones.map((student) => itemsHold(S, student, 'number line'));
-@@ -1093,7 +1193,7 @@ await run('inequality-phones', async () => {
+@@ -1093,7 +1197,7 @@ await run('inequality-phones', async () => {
    await waitForRoundClosed(roomId, 0, 60_000);
    await teacher.page.getByRole('button', { name: 'Finish & Show Final Standings' }).click();
    check(S, await finishedBy(roomId), 'Finish & Show Final Standings did not finish the game');
@@ -321,7 +330,7 @@ index 92e7e095..26c78df7 100644
    await Promise.all([teacher, ...phones].map((handle) => handle.context.close()));
  });
  
-@@ -1111,7 +1211,7 @@ await run('kinds-on-phones', async () => {
+@@ -1111,7 +1215,7 @@ await run('kinds-on-phones', async () => {
    const roomId = await createRush(teacher, { classKey: 'phones', preset: 'Domain, Range & Intercepts', rounds: 1, seconds: 45, scoring: 'correctCount' });
    check(S, roomId, 'no room was created');
    for (const student of phones) check(S, await waitForText(student, 'You are in as'), `${student.studentId} never reached the lobby`);
@@ -330,7 +339,7 @@ index 92e7e095..26c78df7 100644
    const room = await waitForRoundOpen(roomId, 0);
    const holds = phones.map((student) => itemsHold(S, student, 'graph'));
    await Promise.all(holds.map((hold) => hold.countdown()));
-@@ -1130,7 +1230,7 @@ await run('kinds-on-phones', async () => {
+@@ -1130,7 +1234,7 @@ await run('kinds-on-phones', async () => {
    await waitForRoundClosed(roomId, 0, 60_000);
    await teacher.page.getByRole('button', { name: 'Finish & Show Final Standings' }).click();
    check(S, await finishedBy(roomId), 'Finish & Show Final Standings did not finish the game');
@@ -339,20 +348,21 @@ index 92e7e095..26c78df7 100644
    await Promise.all([teacher, ...phones].map((handle) => handle.context.close()));
  });
  
-@@ -1139,6 +1239,7 @@ await run('kinds-on-phones', async () => {
+@@ -1139,6 +1243,8 @@ await run('kinds-on-phones', async () => {
  const summary = {
    findings,
    notes,
 +  refusedCalls,
++  refusedTotals: refusals.totals(),
    bridge: {
      calls: bridgeCalls.length,
      byName: Object.fromEntries(Object.entries(bridgeCalls.reduce((counts, call) => ({ ...counts, [call.name]: (counts[call.name] || 0) + 1 }), {})).sort()),
 diff --git a/tests/browser/support/lateRushBatches.mjs b/tests/browser/support/lateRushBatches.mjs
 new file mode 100644
-index 00000000..79bf526c
+index 00000000..6d9db59b
 --- /dev/null
 +++ b/tests/browser/support/lateRushBatches.mjs
-@@ -0,0 +1,53 @@
+@@ -0,0 +1,55 @@
 +/*
 + * A STUDENT'S 400 THAT A LATE BATCH EXPLAINS (graphFeatureRushGame.mjs).
 + *
@@ -383,9 +393,11 @@ index 00000000..79bf526c
 + */
 +export const LATE_BATCH_CALL = 'submitGraphFeatureRushAttempts';
 +export const LATE_BATCH_CODE = 'deadline-exceeded';
-+// The server's own reasons for "time is up" (functions/shared/liveChallengeParity.mjs,
-+// src/platform/liveChallenge/challengeAnswerRefusal.js TIME_UP_REASONS).
-+export const TIME_UP_REASONS = Object.freeze(['arrival_window_expired', 'invalid_timeline']);
++// The server's reason for a batch that came after the round's grace
++// (functions/shared/liveChallengeParity.mjs). Not `invalid_timeline`: the page
++// treats it as time up too, but the server gives it for a round whose start and
++// end are not a valid span, a broken record and not lateness, so it is a finding.
++export const TIME_UP_REASONS = Object.freeze(['arrival_window_expired']);
 +const REFUSED_LOAD = /status of 400/;
 +
 +export const isLateBatchRefusal = (call) => Boolean(call) && call.ok === false
@@ -406,12 +418,56 @@ index 00000000..79bf526c
 +  const refusals = mine.map((call) => `${call.name}: ${call.code}${call.reason ? ` (${call.reason})` : ''}${call.message ? ` "${call.message}"` : ''}`);
 +  return { kept, explained: errors.length - kept.length, refusals };
 +};
+diff --git a/tests/browser/support/refusalLog.mjs b/tests/browser/support/refusalLog.mjs
+new file mode 100644
+index 00000000..f1e4753e
+--- /dev/null
++++ b/tests/browser/support/refusalLog.mjs
+@@ -0,0 +1,38 @@
++/*
++ * THE REFUSED CALLS A DRIVER KEEPS (graphFeatureRushGame.mjs).
++ *
++ * A page that is refused retries, and a page that is refused `internal` has
++ * been seen to retry a join about 58 times a second: 3,502 refusals in a
++ * minute from one student, which as printed lines was a 445 KB log. So the
++ * first few refusals of each callable on each page are kept in full, and
++ * after that only a count grows. The count is kept and reported, so nothing is
++ * hidden: "joinLiveChallenge refused 3502 times for s01, first 5 shown".
++ *
++ * Which refusals excuse a 400 is not decided here: that reads the bridge's own
++ * list of every call (support/lateRushBatches.mjs), which is not capped.
++ */
++export const REFUSALS_KEPT_PER_PAGE_AND_CALL = 5;
++
++export const createRefusalLog = ({ perKey = REFUSALS_KEPT_PER_PAGE_AND_CALL } = {}) => {
++  const kept = [];
++  const counts = new Map();
++  return {
++    kept,
++    /** Count one refusal; true when it is among the first `perKey` of its page and call (keep and print it). */
++    record(entry) {
++      const key = `${entry.as}|${entry.name}`;
++      const count = (counts.get(key) || 0) + 1;
++      counts.set(key, count);
++      if (count > perKey) return false;
++      kept.push(entry);
++      return true;
++    },
++    /** Every page and call that was refused, with how many times: [{ as, name, refused, shown }]. */
++    totals() {
++      return [...counts.entries()].map(([key, refused]) => {
++        const [as, name] = key.split('|');
++        return { as, name, refused, shown: Math.min(refused, perKey) };
++      });
++    },
++  };
++};
 diff --git a/tests/platform/rushDriverLateBatches.test.mjs b/tests/platform/rushDriverLateBatches.test.mjs
 new file mode 100644
-index 00000000..ee814880
+index 00000000..929d4978
 --- /dev/null
 +++ b/tests/platform/rushDriverLateBatches.test.mjs
-@@ -0,0 +1,71 @@
+@@ -0,0 +1,93 @@
 +/*
 + * Graph Feature Rush's driver fails a page on any console error. A student's
 + * 400 is the round's rule working only when the bridge refused that student's
@@ -423,6 +479,7 @@ index 00000000..ee814880
 +import { readFileSync } from 'node:fs';
 +
 +import { explainLateBatches, isLateBatchRefusal } from '../browser/support/lateRushBatches.mjs';
++import { createRefusalLog } from '../browser/support/refusalLog.mjs';
 +
 +const LOAD_400 = 'Failed to load resource: the server responded with a status of 400 (Bad Request)';
 +const refused = (studentId, overrides = {}) => ({
@@ -443,7 +500,7 @@ index 00000000..ee814880
 +  assert.deepEqual(out.kept, []);
 +  assert.equal(out.explained, 1);
 +  assert.match(out.refusals[0], /^submitGraphFeatureRushAttempts: deadline-exceeded \(arrival_window_expired\)/);
-+  assert.ok(isLateBatchRefusal(refused('s2', { reason: 'invalid_timeline' })));
++  assert.ok(isLateBatchRefusal(refused('s2')));
 +});
 +
 +test('what a late batch does not explain stays', () => {
@@ -458,6 +515,8 @@ index 00000000..ee814880
 +  // deadline-exceeded with no reason, or a reason that is not time being up: a client timeout looks the same.
 +  assert.deepEqual(explain([refused('s2', { reason: undefined })]).kept, [LOAD_400]);
 +  assert.deepEqual(explain([refused('s2', { reason: 'round_paused' })]).kept, [LOAD_400]);
++  // invalid_timeline is a round whose start and end are not a valid span: a broken record, not lateness.
++  assert.deepEqual(explain([refused('s2', { reason: 'invalid_timeline' })]).kept, [LOAD_400]);
 +  // Another student's refusal, a 400 with no refusal at all, and a refusal from before this scenario.
 +  assert.deepEqual(explain([refused('s1')]).kept, [LOAD_400]);
 +  assert.deepEqual(explain([]).kept, [LOAD_400]);
@@ -482,6 +541,25 @@ index 00000000..ee814880
 +  assert.match(driver, /explainLateBatches\(\{ errors: handle\.errors, calls: bridgeCalls, studentId: handle\.studentId, since: scenarioStartedAt \}\)/);
 +  // No page is checked by a bare count of its console errors any more.
 +  assert.doesNotMatch(driver, /check\(S, handle\.errors\.length === 0/);
++});
++
++test('a page refused again and again is kept in full five times, then counted', () => {
++  const log = createRefusalLog();
++  const kept = Array.from({ length: 3_502 }, () => log.record({ as: 's1', name: 'joinLiveChallenge' })).filter(Boolean).length;
++  assert.equal(kept, 5);
++  assert.equal(log.kept.length, 5);
++  assert.deepEqual(log.totals(), [{ as: 's1', name: 'joinLiveChallenge', refused: 3_502, shown: 5 }]);
++  // Another page, and another call on the same page, each get their own five.
++  assert.equal(log.record({ as: 's2', name: 'joinLiveChallenge' }), true);
++  assert.equal(log.record({ as: 's1', name: 'calibrateLiveChallengeClock' }), true);
++  assert.equal(log.totals().length, 3);
++});
++
++test('the driver keeps refusals through the capped log, and counts what the cap hides', () => {
++  const driver = readFileSync(new URL('../browser/graphFeatureRushGame.mjs', import.meta.url), 'utf8');
++  assert.match(driver, /if \(refusals\.record\(refusal\)\) log\(/);
++  assert.match(driver, /refusedTotals: refusals\.totals\(\)/);
++  assert.doesNotMatch(driver, /refusedCalls\.push\(/);
 +});
 -- 
 2.43.0
