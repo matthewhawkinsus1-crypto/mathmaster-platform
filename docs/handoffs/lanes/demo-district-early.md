@@ -28,3 +28,13 @@ Branch `claude/lane-demo-district-early`, from the spine `claude/district-platfo
 - the spine's readiness fixes (`jobWalksReadiness` with `BROWSER_CARRIES_DISTRICT`, D2, C1) are not on `main`.
 
 **Gate run:** `npm ci`, `npm run lint`, and the platform tests that read documents (see the commit).
+
+## Second push (2026-12-17), on the lead's word
+
+- **Written:** `docs/plans/2026-12-17-demo-people-writer-design.md`, the design of the demo people writer. Design only: no code until the owner's yes. It covers:
+  - every record it writes, in the shape of `setTeacherAccess`, `saveClass` and `createStudentAccount`, each with the demo district;
+  - 15 guards, among them the F1 check (the flag enforced, plus a fresh readiness report), made-up ids only, the demo domain only, create-only writes, a journal with `--resume`, and a receipt naming nobody;
+  - its undo, by existing tools only;
+  - its tests: pure tests, an emulator suite, and mutations.
+- **Added** to the page, section 3(f): the proposed rehearsal section as 19 numbered steps, each with its expected result.
+- **Commits** from here on carry no co-author line and no model name. The first commit (`53bf1e49a`) is left as it is; the lead takes the content by copying.

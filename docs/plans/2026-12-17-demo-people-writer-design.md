@@ -1,0 +1,170 @@
+# The demo people writer: the design
+
+**Date:** 2026-12-17. **By:** the demo-district-early lane, for the lead and the owner. **Status:** DESIGN ONLY. No code is written until the owner says yes. It is item 1 of section 2 of [the demo district before January](2026-12-17-demo-district-before-january.md) (called "the page" below).
+
+**What it is for.** Today nothing can put a teacher, a class or a student into the demo district:
+- `saveClass`, `createStudentAccount` and `setTeacherAccess` are root-administrator-only;
+- each one stamps the caller's district, which is the first district (KG15 (3); `functions/accountsFunctions.js:1107-1108`, `:843-844`, `:2074-2075`);
+- a student's Google link never creates a roster row (`functions/classroomFunctions.js:334-339`).
+
+Both rehearsals stand in for the missing tool by writing B's people by hand, "as a rostering connector would" (`tests/integration/breakRehearsal/breakRehearsal.test.mjs:1548-1557`). This tool is that hand-writing, made into an operator tool with the guards every other operator tool has.
+
+**What it is not:**
+- not a server function;
+- not the seeder (no assignments, no student work);
+- not the roster import (no spreadsheet, no course map, no explicit-district change to the creation functions);
+- not for a real district. It refuses everything outside the demo district's made-up ids and demo domain.
+
+**Name:** `scripts/write-demo-people.mjs`, with its logic in `scripts/lib/demoPeopleWriter.mjs`. Both names are proposals.
+
+---
+
+## 1. What it writes
+
+**Its input** is one private file (mode 0600, outside the repository; refused otherwise, as `keepOutputPrivate` and `outputPlaceProblem` refuse for every tool's `--out`). The file names:
+- the district id;
+- the training teachers' emails;
+- the classes: name, course, level, period, and which teacher;
+- how many spare students each class gets.
+
+The tool makes the student ids and names. Nobody types them, so no real child's name or id can be typed in by mistake:
+- **ids** run upward from the start of the made-up range (section 2, guard 9);
+- **names** come from the demo school's invented name lists (`FIRST` and `LAST` in `tests/browser/teacherWorkflow/fixture.js`). Once the one content module exists (the demo design, section 1), they come from that module.
+
+**Shapes.** Every record has the shape the app's own writer gives it, built by the same shared code wherever that code is shared. Each record gets `district: <demo id>`, set explicitly by the tool. It does not depend on `stampDistrict`, which hands a record back unchanged while `stampNewWrites` is off (`functions/shared/districtTenancy.mjs`, `stampDistrict`). Guard 7 requires `stampNewWrites` on anyway.
+
+The creation functions' literals live in `functions/accountsFunctions.js`. `tests/integration/breakRehearsal/realShapes.mjs` already copies them and pins them against what the callables write in the emulator (the findings, "The records the rehearsals seed"). The tool's builders are a fourth copy of those literals. A platform test holds them equal, field for field, to `realShapes.mjs`, so a change to a callable that the rehearsal pins also fails the tool's test.
+
+| # | Record | Path | Fields (as the app's writer writes them) | Whose shape | `district` |
+|---|---|---|---|---|---|
+| 1 | A training teacher's staff record | `teacherDirectory/{email}` | `email` (normalized: `authLib.normalizeEmail`), `active: true`, `accessLevel: "teacher"`, `updatedAt`, `updatedBy` | `setTeacherAccess` (`accountsFunctions.js:2109-2115`); `realShapes.mjs` `teacherRecord`. No `uid`: the first Google sign-in links it, as for any new teacher | demo |
+| 2 | A demo class | `classes/{new id}` | `name`, `course`, `courseLevel`, `period`, `status`, `teacherOfRecord`, from `normalizeClassInput` (`functions/shared/classModel.mjs:77-102`); `createdAt`, `createdBy`, `updatedAt`, `updatedBy` | `saveClass` (`accountsFunctions.js:1133-1139`); `realShapes.mjs` `classRecord` | demo |
+| 3 | A spare student's roster row | `grades/{id}` | `firstName`, `lastName`, `displayName` (checked by `validateStudentNameInput`, `functions/shared/studentIdentity.mjs:360`); `sisStudentId` = the id; `sisStudentIdVerifiedAt`, `sisStudentIdVerifiedBy`; `classId`, `classPeriod`, `assignedTeacherEmail` (`membershipFieldsFor`); the class-join fields (`classJoinFields`); `status: "active"`; `profile`, `gradesByAssignment`, `assignmentActivity`, `dolGradesByAssignment`, `classworkGradesByAssignment`, `supportUsageByAssignment`, all `{}`; `createdAt`, `createdBy` | `createStudentAccount` (`accountsFunctions.js:963-985`); `realShapes.mjs` `rosterRow` | demo |
+| 4 | The id's alias | `studentAliases/{ID KEY}` | `key`, `studentId`, `createdAt` | `createStudentAccount` (`:986-990`). The callable writes it in the same batch as the row. A row without its alias is a shape no writer makes | demo |
+| 5 | One audit entry per student, teacher and class | `adminAuditLog/{auto}` | `actorUid: null`, `actorEmail`: the operator's (from `--operator-email`), `action`: `student_account_created`, `teacher_access_granted` or `class_created`, `target`, `details` as the callable's, plus `tool: "write-demo-people"` and `plan: <fingerprint>` | `createStudentAccount` (`:991-1004`), `setTeacherAccess` (`:2116-2119`), `saveClass` (`writeAdminAudit(db, actor, "class_created", ref.id, { ...record, rostersUpdated })`, about `:1177`). A real tool reuses `writeAdminAudit`'s shape | demo |
+
+**Not written:**
+- no credential and no PIN (`studentCredentials`), by decision 71. A trainee chooses their own PIN at first sign-in;
+- no class code. The training teacher issues it (`issueClassJoinCode` asks only `requireTeacher`, `accountsFunctions.js:666-667`);
+- no sign-in account. Each training teacher's Google account is created by Google on the demo domain, and the Firebase account at their first sign-in;
+- no assignment, no student work, no Live Challenge record;
+- nothing in a platform collection, and nothing in `settings`.
+
+**How it writes:**
+- **Create only.** Every document is written with `create()`, never `set()` or a merge. A document already there is refused before anything is written (guard 11). A rerun can never change a record.
+- **Batches.** One batch per class: the class, its teacher's staff record if this plan creates it, its students' rows, their aliases and their audit entries. A batch is all or nothing. The journal (guard 6) records each batch once it has committed.
+
+---
+
+## 2. Its guards
+
+Each guard says what it refuses and where the same guard already exists.
+
+| # | Guard | Refuses | As in |
+|---|---|---|---|
+| 1 | **The operator load guard**, first import (`scripts/lib/operatorLoadGuard.mjs`) | Loading anything the guard does not allow. The tool's own files join the guard's pinned lists, which **needs the audit** | Every operator tool |
+| 2 | **The backend decided and printed before anything opens** (`scripts/lib/districtDataCli.mjs`) | A run whose backend (emulator or live) is not the one printed | Every district tool |
+| 3 | **`--project` typed, and typed again as `--confirm-project`** | Any default project; two that differ | `write-district-record.mjs`, `purge-students.mjs` |
+| 4 | **The dry run.** Without `--execute` it reads only. It prints: counts (teachers, classes, students, aliases, audit entries); the id range used; every refusal below, all at once; and a **plan fingerprint** (sha256 over the plan's documents, the project and the district). It writes the plan to a private `--out` | Nothing: it writes nothing to the project | `write-district-record.mjs` (fingerprint), `purge-students.mjs` (plan file) |
+| 5 | **`--execute --plan <fingerprint>`**, with `--operator "<full name>"`, `--operator-email <email>`, and the typed confirmation `WRITE <n> DEMO PEOPLE TO <district>` (n = teachers + students) | A plan that differs from the fingerprint, a missing name or email, a mistyped confirmation, an unknown argument (a mistyped `--execute` never quietly becomes a dry run) | `purge-students.mjs` (`--kept-records-confirmation`), `write-district-record.mjs` |
+| 6 | **A journal and `--resume`.** The journal sits in `--out`. Each committed batch is recorded. `--resume` with the same command finishes the rest and never sends a committed batch again. A batch found written but not journaled (a crash between commit and journal) is checked equal to the plan and recorded | A resume whose plan or fingerprint differs; a batch found written that differs from the plan | `purge-students.mjs --resume` (KG1) |
+| 7 | **The checkout's switches.** `stampNewWrites`, `issueDistrictClaim`, `requestDistrictFromAccount` and `knownDistrictsFromRecords` all on in this checkout | A run before the page's step 17. Readiness judges the checkout, not the deployment (KG11), so this is a check against accidents, as there | `districtRecordWriter.mjs` D2 |
+| 8 | **The demo district's record:** it exists, is valid, is active, and is **not** in the program's own list (`programDistrictIds()`). Once item 2 of the page is built, also `demo: true` | A run for the first district or any real one; a run before the page's step 18 | `write-district-record.mjs` (the record's own reader) |
+| 9 | **Made-up ids only.** Every student id is digits only (as `createStudentAccount` requires, `:857-862`), inside one checked-in range `DEMO_STUDENT_ID_RANGE`, which the owner decides (section 5). No id may already exist anywhere, in any district: not as a `grades` row (case-insensitive), not as a `studentAliases` key, not as anyone's `sisStudentId` (the same checks as `createStudentAccount`, `:942-960`) | An id outside the range; an id already taken | `createStudentAccount` |
+| 10 | **The demo domain only.** Every teacher's email ends in exactly one domain, the demo record's `identity.allowedEmailDomains`. That list must hold exactly one domain, and no other district's record may hold it | Any other address (a trainee's school or personal address above all); a demo record with no domain or several | New. `allowedEmailDomains` exists on every profile (`functions/shared/districtProfile.mjs:76`), and nothing enforces it today |
+| 11 | **Nothing overwritten, nobody moved.** Every path in the plan is absent. A teacher email with a staff record in **any** district is refused, since one account is one district (`stampDistrict` refuses a move). A class id that is taken is refused | A plan that would touch a stored record | `stampDistrict` with `{ stored }` (gap 7) |
+| 12 | **Enforcement on (the F1 order).** It reads `platformFlags/districtTenancy` and refuses unless `enforced === true`. It also takes `--readiness <report.json>`: the first district's readiness with `--expect enforced=true`, under 30 minutes old, line 7 READY. The report is checked the way the flag tool checks its own (`scripts/lib/districtRulesFlag.mjs`). Like the flag tool, it cannot see which rules are deployed: its receipt says so | Any run before rules enforcement | `set-district-rules-flag.mjs` (`--readiness`) |
+| 13 | **Only one tool at a time.** It refuses while another district record writer or flag tool has a pending receipt in the same folder. Its plan re-reads every path at `--execute` | A plan made stale by another write | The flag tool's warning (the January page, step 6) |
+| 14 | **A receipt that names nobody.** `--out/receipt.json` holds: the counts, the id range, the plan fingerprint, the project, the district, the start and end times, whether it was resumed, and "rules deployment not visible to this tool". It holds no email, no id and no name. The plan file and journal name people: they are private (0600) and stay outside the repository | A receipt with a person in it (a test holds it) | `purge-students.mjs` (KG2) |
+| 15 | **Size.** At most 10 teachers, 10 classes and 200 students in one plan | A plan that looks like a real district's roster | New |
+
+**What it never does:**
+- write to a district other than the one its record names;
+- delete;
+- mint a sign-in token;
+- write a credential;
+- call a server function;
+- run against a project whose backend was not printed first.
+
+---
+
+## 3. Its undo
+
+There is no undo of its own. That keeps the tool from having a delete path, which would need its own audit. What it wrote is removed by tools that already exist.
+
+| What it wrote | Removed by | What that needs |
+|---|---|---|
+| Students' rows, aliases, and everything a trainee made as a student (work, sign-ins, the PIN they chose, Live Challenge records) | `scripts/purge-students.mjs --district <demo>`: plan, `--execute --plan <sha> --i-understand-this-deletes`, then `--verify` | `--managed-export` names an export of the project, as for any purge. For a demo reset that is a full managed export each time: **heavy**. See the question below |
+| Staff records and classes (and everything the training teachers made: assignments, answer keys) | `scripts/mark-district-ended.mjs`, then `scripts/export-district-data.mjs`, then `scripts/purge-district-data.mjs` (`--i-understand-this-deletes`), then the end mark's undo back to active | The demo record carries `retention.purgeAfterEndDays: 0` (the demo design, section 2). **Never rehearsed as a sequence** |
+| Audit entries | Kept. They are the record that the tool ran, and they name the operator, not a student | Nothing |
+| The training teachers' sign-in accounts | Kept (the demo design, section 2) | `purge-district-accounts.mjs` exists, but whether it is ever run is the owner's open decision |
+
+**Question for the owner (through the lead).** `purge-students.mjs` asks for a managed export before every run. For a district of made-up people, a full export of the whole database before each demo reset is cost without purpose. A demo-only exemption would be a change to an audited tool.
+
+**Recommended:** no change now. Until the reset is designed, purge the demo's students rarely (between training rounds, not between demos).
+
+---
+
+## 4. Its tests
+
+**Pure tests, in `tests/platform/` (CI runs them):**
+- the plan builder: from a private-file stand-in, the exact documents, in a fixed order, with the same fingerprint every time;
+- each refusal of section 2 that needs no database (9's range, 10's domain, 14's receipt, 15's size);
+- the builders' shapes equal to `realShapes.mjs`'s, field for field (section 1);
+- no file in the tool's import graph outside the operator load guard's list.
+
+**An emulator suite, `tests/integration/demoPeopleWriter/`**, with its own `npm run` entry and its own step in `.github/workflows/full-platform-suite.yml`, beside the demo district seeder's (`test:demo-district-seed:emulator`). It needs the Functions emulator as well as Firestore and Auth, as the break rehearsal does, because it signs people in. It starts from the break rehearsal's state after the page's step 17, built by that suite's own helpers, not copied:
+
+1. **Refusals, each with nothing written** (a count of every collection before and after):
+   - flag not enforced;
+   - no demo record;
+   - a record in the program's list;
+   - an id outside the range;
+   - an id taken in the first district;
+   - an email off the demo domain;
+   - a teacher with a first-district staff record;
+   - a switch off in the checkout;
+   - a stale readiness report;
+   - a wrong fingerprint;
+   - a mistyped confirmation.
+2. **A dry run writes nothing,** and prints the counts and the fingerprint.
+3. **`--execute`** writes exactly the plan. Every record carries the demo district, and the first district's records are byte for byte unchanged.
+4. **Cut off after the first batch, then `--resume`:** the rest is written once, and the journal shows each batch once.
+5. **Rerun after success:** refused (guard 11), nothing changed.
+6. **The people work:**
+   - a training teacher signs in and sees only their class (`listClasses`);
+   - they issue a class code;
+   - a spare student signs in with the id and the code, chooses a PIN, and carries the demo district;
+   - a first-district teacher's `listClasses` does not show the demo class.
+7. **The undo:** `purge-students.mjs --district <demo>` removes the students, and `--verify` passes. The end mark, export and data purge remove the classes and staff records. The first district is unchanged.
+8. **The receipt** contains none of the plan's emails, ids or names.
+
+**Mutations, each seen red, then restored:**
+- the F1 check removed (step 1's enforcement case goes red);
+- the range check removed;
+- the domain check removed;
+- `create()` replaced by `set(..., { merge: true })` (step 5 goes red: a rerun changes records);
+- the district field left off one record kind (step 3 goes red);
+- the journal skipping its write (step 4 goes red: a batch sent twice is refused, or the count is wrong);
+- the receipt given one email (step 8 goes red).
+
+**Gate before it is handed over:**
+- `npm run lint`;
+- `npm run test:platform`;
+- `node --test tests/tools/*.test.mjs`;
+- the new emulator suite;
+- `npm run ledger:switches`. No switch hunk is expected: the tool sits under `scripts/`, not `functions/` or `src/`.
+
+Then the audit lane reads it.
+
+---
+
+## 5. What the owner decides for it
+
+| # | Decision | Recommended |
+|---|---|---|
+| 1 | Build it (no new server function) | Yes |
+| 2 | The made-up id range | A block no real system can issue, agreed with whoever runs the first district's student ids. A 9-digit block such as 900000000–900009999 is safer than the demo school's 6-digit 910000 range, which could match a real district's ids. **The owner's to confirm** |
+| 3 | The demo domain | `demo.mathmasterlearning.org` (the page, section 5) |
+| 4 | Who keeps the private input file | The owner |
+| 5 | The audit entries name the operator's email | Yes, as every root-administrator action does today |

@@ -263,7 +263,40 @@ As far as the documents show, this order has you run, for the first time:
 - the first district's records byte for byte unchanged;
 - line 11 judged after a session written by the app's own writers.
 
-This lane does not write it.
+This lane does not write it. The exact steps are below.
+
+#### The proposed rehearsal section, step by step (for the lead to hand to the rehearsal lane)
+
+**Name:** "The demo district before January".
+
+**Where it starts:** after the break rehearsal's purge and its `--verify` (the database holds the first district's teacher content and the teacher's account, and no student).
+
+**Rules for the section:**
+- Each switch set is named whole, as `switches(set)` does.
+- Every tool runs as a child process, as the suite's tools do.
+- "Unchanged" means the first district's records compared byte for byte with a copy taken at the start.
+
+| # | Step | Expected |
+|---|---|---|
+| 1 | Take the copy of every first-district record. Load the deployed rules (`firestore.rules`) | The copy is taken. No student in any student collection |
+| 2 | `write-district-record.mjs` for the first district: dry run, then `--execute` | Readiness line 1 READY |
+| 3 | R1: `{ stampNewWrites, dualWriteDistrictSettings }`. `copy-district-settings.mjs`: dry run, then `--execute`. The typed backfill of each teacher-content collection | Readiness with `--expect dualWriteDistrictSettings=true`: line 4 READY, line 3 READY except the nine collections the browser rewrites whole, line 14 READY |
+| 4 | R2: R1 + `{ issueDistrictClaim, requestDistrictFromAccount }`. A made-up class in the first district: administrator-made class, teacher-issued code, a PIN student and a Google student, an assignment answered and graded, one pass of every scheduled job | All served. Every new record carries the first district |
+| 5 | R3: R2 with `BROWSER_CARRIES_DISTRICT` on. A teacher tab opened **before** R2 saves a preference; then the claims tool (dry run, `--execute`); then the token refresh (`getIdTokenResult(true)`, standing in for the hour); then the nine-collection backfill with `--browser-carries-district` | Before the refresh, the save drops the district (KG22, pinned). After it, readiness line 3 READY for every collection, and line 6 READY with `--expect issueDistrictClaim=true` |
+| 6 | R4: R3 with `QUERIES_ASK_BY_DISTRICT` on, **still under the deployed rules** (not the draft) | A teacher, the administrator and a student each see the same classes and assignments as at step 4 |
+| 7 | The made-up class runs a session with the app's own writers: presence, a draft, a spotlight frame. Then the dates are moved back past each job's period (as the suite already stands in for a day) | Each of the three records carries the district. Readiness line 11 READY with `--expect scopeJobWalks=true` |
+| 8 | Load `firestore.rules.district-draft`. Then `set-district-rules-flag.mjs` with a fresh readiness report: dry run, then `--execute` | Readiness with `--expect enforced=true`: line 7 READY. The teacher creates an assignment, saves a preference and sees their lists. The student saves a draft |
+| 9 | R5: R4 + `{ claimRequired, scopeJobWalks }` in **one** set | The administrator, a returning teacher, a new teacher, a PIN student and a new Google student each sign in. One pass of every scheduled job: the made-up class's open work at a section's close is submitted |
+| 10 | R6: R5 + `{ knownDistrictsFromRecords }` | First-district readiness unchanged. Line 9 READY |
+| 11 | **The F1 order, asserted.** The demo record is attempted **before** step 8 in a branch of the suite, or in a separate test: it must be refused by the record writer **or** by the people writer's guard 12. Then, after step 10: `backfill-district.mjs --count-all`, then `write-district-record.mjs --profile <demo file> --execute ... --completeness <file>`, active, every feature off, with `identity.allowedEmailDomains` holding the demo domain | Refused before enforcement; written after. Demo readiness: lines 1, 2 and 8 READY |
+| 12 | The demo people, written by the people writer's library (once built): two training teachers, two classes, ten spare students | Every record carries the demo district. The first district is unchanged |
+| 13 | A training teacher signs in. `listClasses`. They issue their own class code | Only their demo class is listed. The code is issued, carrying the demo district |
+| 14 | A spare student signs in with the id and the code, choosing a PIN | Served. The token carries the demo district. The credential is a salted hash |
+| 15 | The training teacher creates an assignment from the browser. The spare student answers it | Both records carry the demo district, written under the enforced draft rules with the lists asking by district |
+| 16 | A whole Live Challenge game in the demo district (launch, join, three rounds, finish, recap) **while a first-district game is open**. One pass of the per-minute job with R6's set | The demo game's rounds close. Its records carry the demo district. The first district's game and records are unchanged |
+| 17 | Cross-district checks: a first-district student is refused the demo game's invite. The first-district teacher's lists show nothing of the demo. The demo teacher's lists show nothing of the first district | All refused or absent |
+| 18 | The undo: `purge-students.mjs --district <demo>` (plan, `--execute`, `--verify`); then the demo record ended, exported, its data purged, and the end mark undone | `--verify` all PASS. No demo record but the district record. The first district unchanged against step 1's copy |
+| 19 | Each way back once: the flag tool's `--turn-back`; R6 to R1 each switched off in reverse | The first district's made-up class still works at each step |
 
 ---
 
