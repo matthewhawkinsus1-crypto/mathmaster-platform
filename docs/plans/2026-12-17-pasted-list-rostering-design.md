@@ -2,7 +2,16 @@
 
 **Date:** 2026-12-17
 **Lane:** `claude/lane-pasted-list-rostering`, from `main` at `95d3880e8`.
-**Status:** design only (step 1). Nothing is built until the lead says go.
+**Status:** design read; the lead said go on 2026-12-17 with the rulings and additions below.
+
+## The lead's rulings and additions (2026-12-17)
+
+1. **Roles:** root administrator only, exactly as today; no server change. The roles lane is moving `createStudentAccount`'s gate to a named list (its option A), and this screen must follow whoever that gate admits. So the button is shown under **the single form's own visibility condition**, named once in `SignInAccess.jsx` (`canCreateStudents`) and used by both, never a copy.
+2. **Name check:** `validateStudentNameInput` **blocks** a row (the server refuses it anyway), and the row shows that check's own wording, the same words the server would send.
+3. **(a)** The preview's "already in MathMaster" check is advisory: if `access.students` is stale, the server's `already-exists` refusal still shows as **refused**, never as unknown (tested).
+4. **(b)** Extracting `checkNewStudentAccount` leaves the single form byte for byte the same for the user: same checks, same order, same (absent) messages; the table of old answers covers every branch.
+5. **(c)** Progress while running ("7 of 18"), and after an "outcome unknown" row the screen says plainly that the account may exist.
+6. **(d)** The status file carries one paragraph for the owner: who can use it, the 200-row limit and why, and that it is off as shipped.
 
 ## What it is for
 
@@ -25,7 +34,8 @@ identical).
 - So **today only the root administrator can create a student.** Teachers
   cannot, in any screen. The new screen is offered to exactly that role and no
   one else: a button **"Paste a list…"** in the same section, under the same
-  `adminMode && isRootAdmin` condition, shown only while the switch is on.
+  condition (`canCreateStudents`, the single form's own, not a copy), shown
+  only while the switch is on.
   *The brief says "teachers and administrators must re-roster"; giving
   teachers this would be a new permission (and the server would refuse them
   anyway), so it is not done. Lead: if teachers are meant to roster, that is a
