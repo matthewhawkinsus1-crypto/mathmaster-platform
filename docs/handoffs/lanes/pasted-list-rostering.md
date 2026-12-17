@@ -131,3 +131,54 @@ Made with `git commit-tree` from that tree on the base (no branch history rewrit
 slice-patches/P.patch` on a clean `62d65bd54` worktree gives tree `ba085f73…`. The slice carries the code, the tests,
 the design note, the ledger row, records and notes; not this status file or `slice-patches/` (they name the slice).
 The commit author is this environment's git identity; the message has no model name, co-author line or session link.
+
+# Slice CSA: createStudentAccount's lock (second task, 2026-12-17)
+
+**The task:** close the limit audit two noted on `main`. `createStudentAccount` checked that an ID is free with plain
+reads, then wrote one atomic batch, so two calls for the same ID at the same moment could both create it. The fix had
+to stay inside the existing function, with no new function, no rules or index change, and the request and response
+unchanged.
+
+**The lock is the sign-in key `studentAliases/{studentIdKey}`.** It is created (`batch.create`), no longer set with
+merge, inside the existing atomic batch with `grades/{id}` and the audit line. That batch writes every document the
+function writes, so the losing commit writes nothing, and its ALREADY_EXISTS is answered with the checks' own
+`already-exists` and the same words. The roster record was the first choice for the lock; I switched to the alias
+before writing code, and told the lead, because `studentIdentityServerContract.test.mjs` finds the roster write by its
+text and existing tests were to stay unchanged. **The residual** is the leading-zero variant check, which is still a
+read. Details: `docs/plans/switch-ledger/notes/create-student-account-lock.md`.
+
+**Files:** `functions/accountsFunctions.js` (createStudentAccount only);
+`tests/integration/callableBoundaries/createStudentAccountRace.test.mjs` (new, 4 tests);
+`tests/platform/helpers/serverCallableHarness.mjs` (the unit harness learned `batch.create` as Firestore means it; no
+test changed); ledger records and notes.
+
+**Gates** were run on the slice's own tree (`main` `62d65bd54` + CSA, tree `f16dd506`):
+
+| Gate | Result |
+| --- | --- |
+| `npm run lint` | exit 0 (warnings only, none on the changed lines) |
+| `npm run ledger:switches` | 6 hunks: (d) 3, (c) 3, none unexplained |
+| `npm run test:platform` | 21,226 tests, 0 fail, 2 skipped (already in the suite) |
+| `npm run test:rules` | 389 pass |
+| `npm run build` | exit 0 |
+| `npm run build:firebase` | exit 0 |
+| `functions-manifest --compare origin/main` | identical, 268 functions |
+| `test:callable-boundaries:emulator` | 77 pass, the 4 new ones included |
+| `test:callable-isolation:emulator` | 5 pass |
+| `test:student-deletion:emulator` | 46 pass |
+| `test:student-purge:emulator` | 29 pass |
+| `test:identity-repair:emulator` | 4 pass |
+| `test:record-district:emulator` | 13 pass |
+
+Two deliberate breaks were made: going back to set-with-merge, and dropping the ALREADY_EXISTS mapping. Each turned
+the two race tests red.
+
+| `slice-patches/CSA.patch` | |
+| --- | --- |
+| base | `62d65bd54a1f062552fef6ea2dc4dbebe6795589` (#808 not yet merged; CSA touches none of P's files) |
+| commit | `59984be81943ca3add3017f9f5318524a0dd1f88` |
+| tree | `f16dd506e044850298956b6b1274832cccbad561` |
+| sha256 | `0ed3abff6980c39cd60d28124618d7fd05f8f0282706873598be513a5d0c2227` |
+| size | 5 files, +250 / -5 |
+
+`git am` on a clean `62d65bd54` gives tree `f16dd506`.

@@ -1,0 +1,403 @@
+From 59984be81943ca3add3017f9f5318524a0dd1f88 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 16:27:17 +0000
+Subject: [PATCH] createStudentAccount: the sign-in key is created, not merged,
+ so two calls for one ID cannot both create it
+
+createStudentAccount checks that an ID is free with plain reads, then writes
+one atomic batch (the roster record grades/{id}, the sign-in key
+studentAliases/{KEY}, an audit line). Two calls for the same ID at the same
+moment (two tabs, or a resend after an unknown outcome while the first call
+is still running) could both pass the reads and both write.
+
+The sign-in key is now the lock: it is created (batch.create), not set with
+merge. Both calls write the same key, so the second commit fails with
+ALREADY_EXISTS and, the batch being all or nothing, none of its three
+documents is written; that caller hears the checks' own already-exists with
+the same words. The checks already refuse an existing key, so a create
+refuses nothing a merge allowed. The request, the response, every error code
+and word, and the district stamp path are unchanged; no new function, rules
+or index; every function's deploy definition is identical.
+
+A residual is named in the ledger notes: the leading-zero rule ("0015" and
+"15") is still a plain read.
+
+Tested on the emulator with real tokens (test:callable-boundaries:emulator),
+every commit held until both calls reach theirs so the race is certain: two
+at once, a resend while the first is running, a retry after a dropped
+response, and one call alone. The unit harness learned batch.create with
+Firestore's meaning; every existing test of the function is unchanged.
+Switch ledger: 6 hunks, (d) 3, (c) 3, none unexplained.
+---
+ .../functions/accountsFunctions.js.json       |   6 +
+ .../notes/create-student-account-lock.md      |  49 +++++
+ functions/accountsFunctions.js                |  21 ++-
+ .../createStudentAccountRace.test.mjs         | 167 ++++++++++++++++++
+ .../helpers/serverCallableHarness.mjs         |  12 +-
+ 5 files changed, 250 insertions(+), 5 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/create-student-account-lock.md
+ create mode 100644 tests/integration/callableBoundaries/createStudentAccountRace.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index a80a94676..ebe9f85c1 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -2,6 +2,7 @@
+ {"key":"0069e86b4b67f561","at":"+2847,17","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+  stage(\"audit\");` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
+ {"key":"0c20d83da10023e3","at":"+2808,0","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  const receipt = crypto.randomBytes(8).toString(\"hex\");`"},
+ {"key":"0ddff8ea0e135566","at":"+3036,4","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); and a real run counts by collection as its dry run does (byCollection, the lead's request of 2026-12-13); here: `-    deletedAuthUsers,`"},
++{"key":"1bf36f6a196d8cf3","at":"+1023,5","box":"d","what":"the losing commit's ALREADY_EXISTS (gRPC 6) is answered with the checks' own HttpsError already-exists and the same words, not internal; reached only in the race; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator)"},
+ {"key":"279bba01009aaabf","at":"+341,11","box":"b","what":"A1 (roles lane): resolveSignedInRole's platform-administrator branch, before the teacher check; taken only with ROLE_SWITCHES.issueRoleClaims on and an address on PLATFORM_ADMIN_EMAILS (empty as shipped); off it reads and writes nothing; platformRoles.test.mjs (\"resolveSignedInRole off\")"},
+ {"key":"2849a0bb0841f51b","at":"+347,4","box":"b","what":"KG13: the staff record is always a snapshot now, so its data is read without the null guard; KG14: a first sign-in is settled from it (requestDistrictFromAccount on; off: nothing)"},
+ {"key":"2c57e6e0db54c7ec","at":"+2911,3","box":"d","what":"each student found before anything is written"},
+@@ -20,8 +21,10 @@
+ {"key":"5fe26bff700d4ab7","at":"+2690,0","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-exports.permanentlyDeleteStudent = onCall(async (request) => {`"},
+ {"key":"623fcdcd59c084a3","at":"+2973,14","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  let keptRecords = {};`"},
+ {"key":"6a10e7679427f795","at":"+2881,2","box":"d","what":"the roster row deleted last"},
++{"key":"6bc5257c1a708ba4","at":"+1003","box":"d","what":"the same write: create() takes no merge option (the alias never existed when it is written: the checks refuse an existing one); createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator)"},
+ {"key":"6dd2143fe80c847f","at":"+2814","box":"d","what":"stage mark: assignments"},
+ {"key":"6e9721448bf579b2","at":"+2781","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-      const authUser = await getAuth().getUserByEmail(email);`"},
++{"key":"6f9da58265c65cc4","at":"+942","box":"c","what":"the check's refusal now names takenMessage: the same code and the same words; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator) (a retry after a dropped response hears exactly these words)"},
+ {"key":"707ecea399dcfd64","at":"+2744","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+  stage(\"liveChallengeTargets\");`"},
+ {"key":"7b584eaecb7c43cf","at":"+2712,7","box":"d","what":"the receipt is made once and kept on the roster row; a second run reads it back"},
+ {"key":"7c3119657bc27730","at":"+2970,2","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+  return { results, notFound, failed };` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
+@@ -31,11 +34,14 @@
+ {"key":"924a7c88c215c46f","at":"+2750","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+  stage(\"liveChallengeFootprint\");`"},
+ {"key":"9af65f87f9474446","at":"+388,2","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): a Google student's sign-in is settled from the roster row its link names (requestDistrictFromAccount on; off: nothing)"},
+ {"key":"9b8b09cc0acc6239","at":"+22,4","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+const studentDeletionStages = () => require(\"./lib/studentDeletionStages\");`"},
++{"key":"9c21274b201c1ec7","at":"+966,9","box":"c","what":"a comment: which document is the lock, and why nothing can be half-written; no code"},
+ {"key":"9d8de0469a6886a8","at":"+2868,0","box":"d","what":"the old order's blank line"},
+ {"key":"9fedacb88e3c20d9","at":"+2816,0","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  await studentOwnWorkErasure().eraseStudentOwnWork({`"},
+ {"key":"adb92455a0a47261","at":"+2721","box":"d","what":"the receipt is written with the deletion mark"},
+ {"key":"c5523e7cfd856cf0","at":"+3034","box":"d","what":"a dry run answers what it would delete and rewrite, by collection, and what it would keep"},
+ {"key":"ce0a664c93a2c5ee","at":"+2731","box":"d","what":"stage mark: class points"},
++{"key":"cfad5c65f3a43d56","at":"+940","box":"c","what":"the already-exists words named once (takenMessage), so the check and the race answer say exactly the same; unchanged for every caller; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator), studentIdentityServerContract.test.mjs"},
++{"key":"da4aea41f5a06655","at":"+999","box":"d","what":"createStudentAccount: the sign-in key studentAliases/{KEY} is CREATED in the atomic batch (was set with merge), so of two calls for one ID that both passed the read-only checks, the second commit fails and none of its three documents is written; the checks already refuse an existing alias, so nothing a merge allowed is refused; with every switch off behaviour changes only in that race; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator)"},
+ {"key":"de59401fd79e7634","at":"+2700","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  if (!rosterSnapshot.exists && directorySnapshot.empty && aliasSnapshot.empty) {` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
+ {"key":"e5f415fbdaf0f02f","at":"+2821,25","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  await recursiveDeleteDocument(db, rosterRef, deleted, \"gradesWithSubcollections\");` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
+ {"key":"f41e4851c7264374","at":"+338,4","box":"c","what":"KG13: the root administrator's staff record is read at sign-in like any teacher's; off, nothing it decides changes (an administrator is never given assignmentRepairer)"},
+diff --git a/docs/plans/switch-ledger/notes/create-student-account-lock.md b/docs/plans/switch-ledger/notes/create-student-account-lock.md
+new file mode 100644
+index 000000000..25b69fb57
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/create-student-account-lock.md
+@@ -0,0 +1,49 @@
++# createStudentAccount's lock: why each box
++
++Slice CSA (from the pasted-list rostering lane, `claude/lane-pasted-list-rostering`), cut on `main` at `62d65bd54`.
++It closes the limit audit two noted on `main`: `createStudentAccount` checks that an ID is free with plain reads and
++then writes one atomic batch, so two calls for the same ID at the same moment (two tabs, or a resend after an unknown
++outcome while the first call is still running) could both pass the checks and both write.
++
++**The lock is the sign-in key, `studentAliases/{studentIdKey}`.** It is now created (`batch.create`), not set with
++merge. Two calls for one ID write the same alias document, because the key is the normalised ID, so the second
++commit fails with ALREADY_EXISTS. The batch is all or nothing, so none of the loser's three documents is written:
++the roster record `grades/{id}`, the alias, and the `adminAuditLog` line. The function writes no other document;
++`inviteStudentToClassLiveChallengeSafely` runs only after a successful commit. The read-only checks already refuse an
++existing alias, so the merge never merged into anything, and a create refuses nothing that a set allowed. The loser
++hears the checks' own `already-exists` with the same words. Why not the roster record: a source contract
++(`studentIdentityServerContract.test.mjs`) finds the roster write by its text, and the brief asked for every existing
++test of the function to stay unchanged; the alias is just as sound a lock, being the "this ID is taken" record that
++sign-in reads.
++
++What does not change: the callable's request and response, its error codes and words, the district stamp path
++(`withCallerDistrict`, `districtStampFor`, the alias stamp's `stored: aliasSnapshot`), every switch, rules and indexes.
++`node scripts/functions-manifest.mjs --compare origin/main`: every function's deploy definition is identical (268); only
++createStudentAccount's code changes.
++
++**A residual, named and not fixed:** the leading-zero rule ("0015" and "15" are one district number) is still a plain
++read (a query over `sisStudentId`). Two different spellings of one number sent at the same instant could both pass.
++Locking that would need a query inside a transaction over `grades`, which would contend with every grade write, or a
++new lock collection. Both are out of scope here.
++
++Boxes: (d) 3, (c) 3. None (a), none (b), none (e).
++
++- **(d) a fix:** the alias write becomes `batch.create` (two hunks: the call and its dropped `{ merge: true }`), and
++  the losing commit's ALREADY_EXISTS is answered as `already-exists` with the checks' own words, not `internal`. With
++  every switch off, behaviour changes only in the race.
++- **(c) no behaviour change:** the already-exists words are named once (`takenMessage`) and the check uses them; one
++  comment.
++
++Held by `tests/integration/callableBoundaries/createStudentAccountRace.test.mjs`
++(`npm run test:callable-boundaries:emulator`). It uses real Auth emulator tokens over the callable protocol, and every
++batch commit is held until both calls reach theirs, so the race is certain rather than likely. It covers:
++- two calls at once: exactly one created, the other `already-exists`, and the project gains exactly one roster record,
++  one alias and one audit line;
++- a resend while the first call is still running;
++- a retry after a dropped response: `already-exists`, and nothing written;
++- one call alone: the same response and documents as before.
++
++Two deliberate breaks were made: going back to set-with-merge, and dropping the ALREADY_EXISTS mapping. Each turned
++the two race tests red. The unit harness (`tests/platform/helpers/serverCallableHarness.mjs`) learned `batch.create`
++with Firestore's meaning (an existing document fails the whole commit with code 6), and every existing unit test of
++the function passes unchanged.
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index d85d1a41a..4e5639999 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -947,8 +947,9 @@ exports.createStudentAccount = onCall(withCallerDistrict("createStudentAccount",
+     db.collection("grades").select("mergedInto").get(),
+   ]);
+   const caseInsensitiveExisting = rosterSnapshot.docs.find((entry) => entry.id.trim().toUpperCase() === studentKey);
++  const takenMessage = "That student ID already exists in MathMaster. Refresh the account list before creating it again.";
+   if (aliasSnapshot.exists || caseInsensitiveExisting) {
+-    throw new HttpsError("already-exists", "That student ID already exists in MathMaster. Refresh the account list before creating it again.");
++    throw new HttpsError("already-exists", takenMessage);
+   }
+   // The new account's number is also its district ID, so another student must
+   // not already answer to it — above all one whose district ID a teacher
+@@ -972,6 +973,15 @@ exports.createStudentAccount = onCall(withCallerDistrict("createStudentAccount",
+ 
+   // Creation is one atomic batch. A network or audit failure can no longer
+   // leave a roster document behind while the UI reports an INTERNAL error.
++  //
++  // THE LOCK is the student's sign-in key, studentAliases/{studentKey}: it is
++  // CREATED, never merged. The checks above are plain reads, so two calls for
++  // the same ID at the same moment (two tabs, or a resend while the first call
++  // is still running) can both pass them. Both then write the same alias
++  // document; the second commit fails (ALREADY_EXISTS), and because the batch
++  // is all or nothing, none of its three documents (the roster record, the
++  // alias, the audit line) is written. The checks above already refuse an
++  // existing alias, so a create refuses nothing a merge allowed.
+   const rosterRef = db.collection("grades").doc(studentId);
+   const aliasRef = db.collection(authLib.ALIAS_COLLECTION).doc(studentKey);
+   const auditRef = db.collection(authLib.ADMIN_AUDIT_COLLECTION).doc();
+@@ -997,11 +1007,11 @@ exports.createStudentAccount = onCall(withCallerDistrict("createStudentAccount",
+     createdAt: FieldValue.serverTimestamp(),
+     createdBy: actor.uid,
+   }));
+-  batch.set(aliasRef, stamp(aliasRef, {
++  batch.create(aliasRef, stamp(aliasRef, {
+     key: studentKey,
+     studentId,
+     createdAt: FieldValue.serverTimestamp(),
+-  }, { stored: aliasSnapshot }), { merge: true });
++  }, { stored: aliasSnapshot }));
+   batch.set(auditRef, stamp(auditRef, {
+     actorUid: actor.uid,
+     actorEmail: actor.email,
+@@ -1021,6 +1031,11 @@ exports.createStudentAccount = onCall(withCallerDistrict("createStudentAccount",
+   try {
+     await batch.commit();
+   } catch (error) {
++    // Another call created this ID after this call's checks (the lock above):
++    // nothing of this batch was written, and the answer is the checks' own.
++    if (error?.code === 6 || error?.code === "already-exists") {
++      throw new HttpsError("already-exists", takenMessage);
++    }
+     logger.error("createStudentAccount atomic write failed", {
+       studentId,
+       classId: membership.classId,
+diff --git a/tests/integration/callableBoundaries/createStudentAccountRace.test.mjs b/tests/integration/callableBoundaries/createStudentAccountRace.test.mjs
+new file mode 100644
+index 000000000..5586eb457
+--- /dev/null
++++ b/tests/integration/callableBoundaries/createStudentAccountRace.test.mjs
+@@ -0,0 +1,167 @@
++/*
++ * CREATE STUDENT ACCOUNT: TWO CALLS FOR ONE ID, AT ONCE.
++ *
++ * HOW TO RUN: npm run test:callable-boundaries:emulator.
++ *
++ * createStudentAccount checks that an ID is free with plain reads, then writes
++ * one atomic batch: the roster record grades/{id}, the sign-in key
++ * studentAliases/{KEY} and an audit line. Two calls for the same ID at the
++ * same moment (two tabs, or a resend after an unknown outcome while the first
++ * call is still running) can both pass the reads. The sign-in key is the lock:
++ * it is CREATED, so the second commit fails and none of its three documents is
++ * written, and the caller hears the checks' own already-exists.
++ *
++ * The race is made certain, not likely: every batch commit in this process is
++ * held until both calls have reached theirs, so both have passed every check
++ * before either writes. Every caller is a real Auth emulator account calling
++ * over the callable protocol (callableHost.mjs).
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++
++import {
++  NOTHING_CHANGED,
++  adminAuth,
++  changesBetween,
++  db,
++  projectSnapshot,
++  refusalOf,
++  repo,
++  shutdown,
++  signedIn,
++} from './callableHost.mjs';
++
++const requireFromFunctions = createRequire(path.join(repo, 'functions/package.json'));
++const { WriteBatch } = requireFromFunctions('@google-cloud/firestore');
++const { ROOT_ADMIN_EMAIL } = requireFromFunctions('./shared/rolePolicyIdentity.cjs');
++
++const TAKEN = 'That student ID already exists in MathMaster. Refresh the account list before creating it again.';
++
++/*
++ * Hold the next `count` batch commits until all of them have arrived, then let
++ * them go together. `arrived()` says how many are waiting.
++ */
++const originalCommit = WriteBatch.prototype.commit;
++let gate = null;
++const holdCommits = (count) => {
++  let release;
++  const open = new Promise((resolve) => { release = resolve; });
++  gate = { count, waiting: 0, open, release };
++  return { arrived: () => gate?.waiting ?? count };
++};
++WriteBatch.prototype.commit = async function heldCommit(...args) {
++  if (gate) {
++    const current = gate;
++    current.waiting += 1;
++    if (current.waiting >= current.count) {
++      gate = null;
++      current.release();
++    }
++    const timeout = setTimeout(() => current.release(), 10_000);
++    await current.open;
++    clearTimeout(timeout);
++  }
++  return originalCommit.apply(this, args);
++};
++const waitFor = async (condition, label) => {
++  for (let tries = 0; tries < 400; tries += 1) {
++    if (condition()) return;
++    // eslint-disable-next-line no-await-in-loop
++    await new Promise((resolve) => setTimeout(resolve, 5));
++  }
++  assert.fail(`timed out waiting for ${label}`);
++};
++
++// Another file in this emulator may have made the administrator's account
++// already (pathBankWithdrawal.test.mjs does the same): it is removed before
++// and after, so this file signs in as a fresh one.
++const removeAdmin = () => adminAuth.getUserByEmail(ROOT_ADMIN_EMAIL).then((user) => adminAuth.deleteUser(user.uid), () => null);
++
++let admin;
++test.before(async () => {
++  await removeAdmin();
++  admin = await signedIn({ label: 'root-administrator', email: ROOT_ADMIN_EMAIL });
++  assert.equal(admin.claims.rootAdmin, true);
++});
++test.after(async () => {
++  WriteBatch.prototype.commit = originalCommit;
++  await removeAdmin();
++  await shutdown();
++});
++
++const request = (studentId, firstName = 'Rowan') => ({ studentId, firstName, lastName: 'Okafor', displayName: '', classId: '', classPeriod: 'Unassigned', teacherEmail: '' });
++const auditLinesFor = async (studentId) => (await db.collection('adminAuditLog').where('target', '==', studentId).get()).docs;
++
++/** What the project gained: the three documents of one created account, and nothing else. */
++const assertOneAccount = async (before, studentId, firstName) => {
++  const after = await projectSnapshot();
++  const { added, removed, changed } = changesBetween(before, after);
++  assert.deepEqual(removed, []);
++  assert.deepEqual(changed, []);
++  const audit = added.filter((docPath) => docPath.startsWith('adminAuditLog/'));
++  assert.deepEqual(added.filter((docPath) => !docPath.startsWith('adminAuditLog/')), [`grades/${studentId}`, `studentAliases/${studentId}`]);
++  assert.equal(audit.length, 1, 'one audit line');
++  assert.equal(after.get(`grades/${studentId}`).data.firstName, firstName);
++  assert.deepEqual(
++    { key: after.get(`studentAliases/${studentId}`).data.key, studentId: after.get(`studentAliases/${studentId}`).data.studentId },
++    { key: studentId, studentId },
++  );
++  assert.equal((await auditLinesFor(studentId)).length, 1);
++  return after;
++};
++
++test('two calls for one ID at the same moment: both pass the checks, exactly one is created, the other hears already-exists, nothing partial', async () => {
++  const studentId = '8800001';
++  const before = await projectSnapshot();
++  const held = holdCommits(2);
++  const calls = [
++    refusalOf(admin.call('createStudentAccount', request(studentId, 'Rowan'))),
++    refusalOf(admin.call('createStudentAccount', request(studentId, 'Remy'))),
++  ];
++  const refusals = await Promise.all(calls);
++  assert.equal(held.arrived(), 2, 'both calls passed every check and reached their commit');
++  const winners = refusals.filter((refusal) => refusal === null);
++  const losers = refusals.filter(Boolean);
++  assert.equal(winners.length, 1, 'exactly one created');
++  assert.deepEqual(losers, [{ code: 'functions/already-exists', message: TAKEN }], 'the other: the checks\' own code and words');
++  const record = (await db.doc(`grades/${studentId}`).get()).data();
++  await assertOneAccount(before, studentId, record.firstName);
++  assert.ok(['Rowan', 'Remy'].includes(record.firstName));
++});
++
++test('a resend while the first call is still running (the first answer never arrived): one account, the resend hears already-exists', async () => {
++  const studentId = '8800002';
++  const before = await projectSnapshot();
++  const held = holdCommits(2);
++  // The first call reaches its commit and is held there, still running.
++  const first = refusalOf(admin.call('createStudentAccount', request(studentId)));
++  await waitFor(() => held.arrived() === 1, 'the first call to reach its commit');
++  // The browser gave up on it and the person sends the row again.
++  const resend = refusalOf(admin.call('createStudentAccount', request(studentId)));
++  const [firstRefusal, resendRefusal] = await Promise.all([first, resend]);
++  assert.deepEqual([firstRefusal, resendRefusal].filter(Boolean), [{ code: 'functions/already-exists', message: TAKEN }]);
++  await assertOneAccount(before, studentId, 'Rowan');
++});
++
++test('a retry after a dropped response (the first call finished): already-exists, and nothing is written or duplicated', async () => {
++  const studentId = '8800003';
++  const before = await projectSnapshot();
++  // The account is created; the browser never hears the answer.
++  assert.equal(await refusalOf(admin.call('createStudentAccount', request(studentId))), null);
++  const afterFirst = await assertOneAccount(before, studentId, 'Rowan');
++  const retry = await refusalOf(admin.call('createStudentAccount', request(studentId)));
++  assert.deepEqual(retry, { code: 'functions/already-exists', message: TAKEN });
++  assert.deepEqual(changesBetween(afterFirst, await projectSnapshot()), NOTHING_CHANGED);
++});
++
++test('one call alone is created exactly as before: the three documents, the same response', async () => {
++  const studentId = '8800004';
++  const before = await projectSnapshot();
++  const created = await admin.call('createStudentAccount', request(studentId, 'Ines'));
++  assert.deepEqual(created, {
++    studentId, firstName: 'Ines', lastName: 'Okafor', displayName: 'Ines Okafor', classId: null, classPeriod: 'Unassigned', assignedTeacherEmail: null, signInSetupRequired: true,
++  });
++  await assertOneAccount(before, studentId, 'Ines');
++});
+diff --git a/tests/platform/helpers/serverCallableHarness.mjs b/tests/platform/helpers/serverCallableHarness.mjs
+index 2802a2bed..18cb0bb07 100644
+--- a/tests/platform/helpers/serverCallableHarness.mjs
++++ b/tests/platform/helpers/serverCallableHarness.mjs
+@@ -230,14 +230,22 @@ export class FakeFirestore {
+     return this.maskedReads(args, 'db.getAll');
+   }
+ 
+-  /** A write batch: nothing lands until commit(), then everything does. */
++  /**
++   * A write batch: nothing lands until commit(), then everything does. A
++   * create() of a document that exists fails the whole commit with
++   * ALREADY_EXISTS (gRPC code 6, as the Admin SDK reports it), and then nothing
++   * of the batch lands, as in Firestore.
++   */
+   batch() {
+     const pending = [];
+     const batch = {
+       set: (ref, payload, options = {}) => { pending.push({ op: options?.merge ? 'merge' : 'set', ref, payload }); return batch; },
++      create: (ref, payload) => { pending.push({ op: 'create', ref, payload }); return batch; },
+       update: (ref, payload) => { pending.push({ op: 'update', ref, payload }); return batch; },
+       delete: (ref) => { pending.push({ op: 'delete', ref, payload: {} }); return batch; },
+       commit: async () => {
++        const taken = pending.find((write) => write.op === 'create' && this.docsOf(write.ref.collectionPath).has(write.ref.id));
++        if (taken) throw Object.assign(new Error(`6 ALREADY_EXISTS: Document already exists: ${taken.ref.collectionPath}/${taken.ref.id}`), { code: 6 });
+         const group = `batch-${this.commitGroups += 1}`;
+         pending.forEach((write) => this.commit({ ...write, group }));
+       },
+@@ -306,7 +314,7 @@ export class FakeFirestore {
+       return;
+     }
+     if (op === 'update') assert.ok(docs.has(ref.id), `update() of missing ${ref.collectionPath}/${ref.id} would fail in Firestore`);
+-    const next = op === 'set' ? {} : { ...docs.get(ref.id) };
++    const next = op === 'set' || op === 'create' ? {} : { ...docs.get(ref.id) };
+     Object.entries(payload).forEach(([key, value]) => {
+       assert.ok(!key.includes('.'), 'dotted update paths are not modelled by this stand-in');
+       if (value === DELETE) delete next[key];
+-- 
+2.43.0
+
