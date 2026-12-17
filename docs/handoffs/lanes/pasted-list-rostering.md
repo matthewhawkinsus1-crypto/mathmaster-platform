@@ -182,13 +182,13 @@ Details: `docs/plans/switch-ledger/notes/create-student-account-lock.md`.
 `tests/platform/createStudentAccountLock.test.mjs` (new, 4 tests); `tests/platform/helpers/serverCallableHarness.mjs`
 (the unit harness learned `batch.create` as Firestore means it; no existing test changed); ledger records and notes.
 
-**Gates** were run on the slice's own tree (`main` `bf0c797f7` + CSA, tree `09b0a86e`), the whole gate on that tree:
+**Gates** were run on the slice's own tree (`main` `ab041bd72` + CSA, tree `4f6f62fb`), the whole gate on that tree:
 
 | Gate | Result |
 | --- | --- |
 | `npm run lint` | exit 0 |
 | `npm run ledger:switches` | 6 hunks: (d) 3, (c) 3, none unexplained |
-| `npm run test:platform` | 21,235 tests, 0 fail, 2 skipped (already in the suite) |
+| `npm run test:platform` | 21,274 tests, 0 fail, 2 skipped (already in the suite) |
 | `npm run test:rules` | 389 pass |
 | `npm run build` | exit 0 |
 | `npm run build:firebase` | exit 0 |
@@ -202,11 +202,13 @@ Details: `docs/plans/switch-ledger/notes/create-student-account-lock.md`.
 
 | `slice-patches/CSA.patch` | |
 | --- | --- |
-| base | `bf0c797f70cb1d4e9d5bd44c94be11a0638d11ed` (main as it stands: #809 merged, #808 not yet; neither touches CSA's files) |
-| commit | `a91552c143c632c2b4c63d76fdb97863f75197fc` |
-| tree | `09b0a86eb5c090f7c8e0cf7676bae094ccdfd412` |
-| sha256 | `dfe845a8389db221e82bee820ed05219936815dadae8d93bb61b2dd6c09992d8` |
+| base | `ab041bd724fc95d716d1c5e3203e5dce07be4168` (main with #808 (slice P) and #809 merged; neither touches CSA's files) |
+| commit | `86d0c68ca915f1b86a308c2524ab52f8285c058e` |
+| tree | `4f6f62fbf528c4a46f113411e17d17329666cced` |
+| sha256 | `b6e962cc50dd01df40dc117819235a4072b7f5f5cddb54bdffba09eff9f9b560` |
 | size | 6 files, +410 / -5 |
 
-`git am` on a clean `bf0c797f7` gives tree `09b0a86e`. This supersedes the cuts `59984be8` and `611998d8`; the
-re-cut changes only the notes (audit two's TAKE WITH CHANGES, notes only).
+`git am` on a clean `ab041bd72` gives tree `4f6f62fb`. This is the final cut; it supersedes `59984be8`, `611998d8` and
+`a91552c1`. Its six files are byte for byte those of `a91552c1` (audit two's notes included); only the base moved.
+
+**Slice P** merged as #808 at 2026-12-17 17:14 UTC.
