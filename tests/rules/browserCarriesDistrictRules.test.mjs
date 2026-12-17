@@ -185,7 +185,13 @@ test('enforced: own district accepted (create, and save over for the 8 whole sav
 });
 
 test('switch off, as today: today\'s write without a district is still accepted, and so is the own district', () => {
-  const wrong = measured.filter(({ off }) => off.todayCreate !== OUTCOMES.ALLOWED || off.ownCreate !== OUTCOMES.ALLOWED);
+  // A district administrator (slice R of docs/plans/2026-12-17-district-admin-build-plan.md) writes where today's
+  // administrator does only to records of their own district, whatever the switch says: their own district is accepted,
+  // a record with none never was and is not. Today's writes are untouched: nobody else's row changes.
+  const districtAdminOnly = (row) => row.kind === 'administrator'
+    && row.off.ownCreate === OUTCOMES.ALLOWED && row.off.todayCreate === OUTCOMES.REFUSED;
+  assert.deepEqual(measured.filter(districtAdminOnly).map(({ path }) => path), ['pathHistory'], 'the one browser write a district administrator gains');
+  const wrong = measured.filter((row) => !districtAdminOnly(row) && (row.off.todayCreate !== OUTCOMES.ALLOWED || row.off.ownCreate !== OUTCOMES.ALLOWED));
   assert.deepEqual(wrong.map(({ path, kind, off }) => `${path} (${kind}): ${JSON.stringify(off)}`), []);
 });
 
