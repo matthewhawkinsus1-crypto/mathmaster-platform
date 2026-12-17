@@ -9,6 +9,13 @@ Enforcement design `docs/plans/2026-12-10-district-rules-enforcement-design.md` 
 
 Tests, test helpers, scripts and documents only: `firestore.rules`, `functions/` and `src/` are the spine's.
 
+## Update, 2026-12-17, 05:10 UTC: the audit's corrections and the lead's rulings, on both pages
+
+- **The deploy page** (`docs/plans/2026-12-17-two-district-rules-deploy-and-what-is-live.md`) carries the audit's changes (`81de0a497` on `claude/lane-rostering-designs`): the raw rules deploy and "it can be done now" are gone, replaced by the lead's ruling (rules only inside a release through the release tool, after the provenance check, outside class hours, never raw, never alone; cited from the owner-steps page); the cost is worded as one more billed read per request, from Google's billing rules, not measured; a lost receipt has its own section; #782's date; the refusal table marks its backfills as production writes.
+- **The proposal page** carries the lead's rulings (delete the draft file at promotion; cut from `main`'s draft; decision 74's rule in both files while two exist; the read-count measurement in the gate; merge after R4, never before the day-1 rules deploy is confirmed) and a new section 1a: every file that names the draft (38 on `main`, 47 on the working branch at `1316cefae`), each with how it is re-pointed, and a new guard test proposed.
+- One point where this lane's wording goes further than the audit's, said on both pages: the audit states the extra read for requests that today read no other document; this lane expects it for every request, the flag being a further document. The gate's measurement settles it.
+- Still nothing cut. Lint and the document-reading platform tests were run for this commit.
+
 ## Update, 2026-12-17, 04:40 UTC: the promotion slice, as a proposal only (the lead's ask)
 
 `docs/plans/2026-12-17-rules-promotion-slice-proposal.md`: a design. **The slice is NOT cut and must not be until the owner has chosen a demo path and said so himself** (the lead, 03:27 UTC); the same holds for the read-only live-rules tool.
