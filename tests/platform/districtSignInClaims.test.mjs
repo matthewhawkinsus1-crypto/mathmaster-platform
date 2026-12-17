@@ -179,11 +179,15 @@ test('every caller hands assignClaims the account\'s own record, or clears the a
       return { file, call: code.slice(match.index, end + 1).replace(/\s+/g, ' ') };
     });
   });
-  assert.equal(calls.length, 10, `the claim-writing calls of the backend:\n${calls.map((entry) => `${entry.file}: ${entry.call}`).join('\n')}`);
+  assert.equal(calls.length, 11, `the claim-writing calls of the backend:\n${calls.map((entry) => `${entry.file}: ${entry.call}`).join('\n')}`);
   const clearing = calls.filter((entry) => /^assignClaims\(uid, \{\}\)$/.test(entry.call));
+  // A platform administrator's labels (resolveSignedInRole, behind issueRoleClaims): exactly { platformAdmin: true },
+  // which signInClaims hands back with no district (platformRoles.test.mjs). Exactly one such call, in one file.
+  const platform = calls.filter((entry) => /^assignClaims\(uid, roles\.platformAdminClaims\(\), null\)$/.test(entry.call));
+  assert.deepEqual(platform.map((entry) => entry.file), ['functions/accountsFunctions.js'], 'the platform administrator\'s one sign-in path');
   const withRecord = calls.filter((entry) => /, (?:record|staffRecord|existing\.data\(\) \?\? null|snapshot\.data\(\) \?\? null)\)$/.test(entry.call));
   assert.equal(clearing.length, 2, 'unlinking a Google account, and switching a teacher off');
-  assert.deepEqual(calls.filter((entry) => !clearing.includes(entry) && !withRecord.includes(entry)), [], 'a call that writes claims without the account\'s record would give every account the current district');
+  assert.deepEqual(calls.filter((entry) => !clearing.includes(entry) && !withRecord.includes(entry) && !platform.includes(entry)), [], 'a call that writes claims without the account\'s record would give every account the current district');
   assert.equal(count(codeOf('functions/accountsFunctions.js'), /\bmintSignInToken\(uid, claims, record\)/g), 1, 'the PIN token carries what the account was given');
 });
 
