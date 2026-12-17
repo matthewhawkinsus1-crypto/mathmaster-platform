@@ -65,6 +65,8 @@ export const onAuthStateChanged = (_auth, callback) => {
   setTimeout(() => callback(current), 0);
   return () => observers.delete(callback);
 };
+// Firebase tells token observers of every sign-in and sign-out too.
+export const onIdTokenChanged = onAuthStateChanged;
 export class GoogleAuthProvider { setCustomParameters() {} addScope() {} }
 export const browserLocalPersistence = { type: 'LOCAL' };
 export const browserSessionPersistence = { type: 'SESSION' };

@@ -223,7 +223,11 @@ const census = (pattern) => {
 const KNOWN_GRADES_DOCUMENT_ACCESS = {
   'src/App.jsx': {
     // THE one full-data listener's source: the teacher's whole class, one query.
-    studentGradeSourceForViewer: 2,
+    // Three references, still two queries: the whole-collection list (a root
+    // administrator, or no email) names grades twice since
+    // QUERIES_ASK_BY_DISTRICT (the switched query and today's), and the build
+    // keeps only one of the two.
+    studentGradeSourceForViewer: 3,
     // The signed-in STUDENT's own record: the response-checkpoint transaction
     // reads it to confirm the roster row exists (since the App split in
     // app/student/studentOutbox.js, below)…

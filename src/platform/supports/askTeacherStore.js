@@ -77,7 +77,8 @@ export const sendTeacherQuestion = async (db, {
     timestamp: serverTimestamp(),
   });
   if (!built) throw new Error(teacherEmail ? 'empty' : 'no-teacher');
-  await setDoc(doc(db, TEACHER_QUESTION_COLLECTION, built.id), built.data);
+  if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
+  await setDoc(doc(db, TEACHER_QUESTION_COLLECTION, built.id), globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.withCallerDistrict(built.data) : built.data);
   return built.id;
 };
 
@@ -95,7 +96,8 @@ export const acknowledgeHelpRequest = async (db, { studentId, assignmentId, help
     studentId, assignmentId, helpRequestedAt, status, teacherEmail, timestamp: serverTimestamp(),
   });
   if (!data) throw new Error('invalid');
-  await setDoc(helpAcknowledgementRef(db, studentId), data);
+  if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
+  await setDoc(helpAcknowledgementRef(db, studentId), globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.withCallerDistrict(data) : data);
 };
 
 export const watchHelpAcknowledgement = (db, studentId, onChange, onError) => onSnapshot(
