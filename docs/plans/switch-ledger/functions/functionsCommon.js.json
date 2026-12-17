@@ -1,0 +1,4 @@
+[
+{"key":"95ba493a5894655d","at":"+1440","box":"c","what":"A1 (roles lane): functionsCommon exports the lazy platformRoles loader; an export only"},
+{"key":"ba83dcd847c2ae40","at":"+607,8","box":"c","what":"A1 (roles lane): the lazy platformRoles loader (a dynamic import of a pure module, as classModel); loads, reads and writes nothing else"}
+]

@@ -1,0 +1,17 @@
+# Roles and district administrators: why each hunk has its box
+
+Lane `claude/lane-roles-district-admins`. Plan: `docs/plans/2026-12-17-district-admin-build-plan.md`; work list: `docs/plans/2026-12-17-district-admin-option-a-work-list.md`.
+
+## A1 (step 1): the platform's list, the predicates and the two role labels
+
+- **The switch:** `ROLE_SWITCHES.issueRoleClaims`, off as shipped, in the new server-only module `functions/shared/platformRoles.mjs`. Nothing in `src/` imports it (`platformRoles.test.mjs`, last test), so it adds nothing to the first load.
+- **(b), behind the switch:**
+  - the module itself;
+  - `signInClaims` applying the role labels;
+  - a platform administrator's claims getting no district;
+  - `resolveSignedInRole`'s platform branch and its label re-check;
+  - `refuseInactiveSignIn` skipping a platform administrator's claims, and its loader.
+
+  Off, `signInClaims` returns the very object it was given. `resolveSignedInRole` reads nothing new and writes exactly what it wrote: `platformRoles.test.mjs` ("resolveSignedInRole off"), and `districtSignInClaims.test.mjs` ("off, as shipped: every sign-in path writes exactly the claims it wrote before"). `PLATFORM_ADMIN_EMAILS` is empty as shipped, so even with the switch on no account is a platform administrator until the owner's account is added (step 4).
+- **(c), no behaviour change:** the lazy `platformRoles()` loader in `functionsCommon.js`, its export and its import in `accountsFunctions.js`. It is a dynamic import of a pure module, as `classModel()` is.
+- **The one test assertion changed:** `districtSignInClaims.test.mjs` ("every caller hands assignClaims the account's own record, or clears the account"). It counts 11 claim-writing calls (was 10), with one named exception: `assignClaims(uid, roles.platformAdminClaims(), null)` in `accountsFunctions.js`. Its claims are exactly `{ platformAdmin: true }`, which `signInClaims` hands back with no district. That is the behaviour the assertion protects (no call gives an account the current district without its record), and it holds. Mutation-checked: see the lane's status file.

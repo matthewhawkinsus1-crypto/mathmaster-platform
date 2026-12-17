@@ -1,4 +1,6 @@
 [
+{"key":"7ad6e2ee1c14e4d4","at":"+371,2","box":"b","what":"A1 (roles lane): refuseInactiveSignIn does not check a district for a platform administrator's claims, which exist only with ROLE_SWITCHES.issueRoleClaims on (and refuseInactiveDistrict is itself off); platformRoles.test.mjs (\"a platform sign-in is never refused\")"},
 {"key":"c59e9577e7acf2f9","at":"+480,8","box":"b","what":"C1 of the real-shape sweep (re-cut at integration G: K2's part of this hunk is on main with #791): a record under a student's row (grades/{id}/evidenceEvents/...) is anchored on that row's classes, read afresh; no row, or a row in no class, refuses; only with requestDistrictFromAccount on, off nothing is read; tests/platform/districtRequest.test.mjs"},
-{"key":"cc4b008970c41b42","at":"+404,5","box":"b","what":"C1 of the real-shape sweep (re-cut at integration G: K2's part of this hunk is on main with #791): the anchors' comment names a record under a student's row, which follows that row's classes, read afresh; only with requestDistrictFromAccount on"}
+{"key":"cc4b008970c41b42","at":"+404,5","box":"b","what":"C1 of the real-shape sweep (re-cut at integration G: K2's part of this hunk is on main with #791): the anchors' comment names a record under a student's row, which follows that row's classes, read afresh; only with requestDistrictFromAccount on"},
+{"key":"f30a5ffdd7d07190","at":"+47,5","box":"b","what":"A1 (roles lane): the lazy loader of platformRoles.mjs for refuseInactiveSignIn; reached only with refuseInactiveDistrict on"}
 ]
