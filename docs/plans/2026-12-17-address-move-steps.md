@@ -22,7 +22,7 @@
 | # | Step | Who | When | Changes production? | Can it be undone? |
 |---|---|---|---|---|---|
 | 0 | **Decide the date against the purge.** "If he does not purge, the release waits for the semester's last day, so that no student has work waiting to be sent from the old address" | the owner | before step 10 | no | n/a |
-| 1 | **The phase 2 code reaches `main`**: a pull request cut from `db5de2a20`, his yes to open and his yes to merge | the lead, then the owner | before step 10; no date in any document | no (a merge deploys nothing) | n/a |
+| 1 | **The phase 2 code reaches `main`**: a pull request cut from `db5de2a20`, his yes to open and his yes to merge | the lead, then the owner | **the day before step 10, and not before the first release is out**; no other date in any document | no (a merge deploys nothing) | n/a |
 | 2 | **B1** Authorized domains: add `app.mathmasterlearning.org` | the owner | any time before step 10; the owner-steps page marks it "today or in the break" | **yes**, a console setting | the entry can be removed; how: not written down yet |
 | 3 | **B2** the Google sign-in client: origins and redirect URI | the owner | before step 10 | **yes** | removable; how: not written down yet |
 | 4 | **B3** the browser key's website list | the owner | before step 10 | **yes**: a mis-saved restriction stops every sign-in | removable; not written down yet |
@@ -31,14 +31,14 @@
 | 7 | **B6** republish the three extensions and wait for the store | the owner | before step 10; **not before** the `.com` removal is released, and it looks already released | **yes**: a store publication | not written down yet |
 | 8 | **DeSoto whitelists** the new address (the break plan's P8) | the owner asks the district | before step 10 | no (the district's side) | n/a |
 | 9 | **R1** the three `.env` values for the deploy | whoever releases | at the release | no (a local file) | edit them back |
-| 10 | **R2, R3** the release: Hosting, then the functions | the owner | outside class hours; between 19 December and 4 January (decision 66); **not while students have work waiting on the old address** | **yes** | the release report's rollback steps [AGENTS, "One command for a whole release"]; the old address keeps answering |
+| 10 | **R2, R3** the release, in `AGENTS.md`'s order (functions, then Hosting); no posting or Classroom connecting while it runs | the owner | outside class hours; between 19 December and 4 January (decision 66); **not while students have work waiting on the old address** | **yes** | the release report's rollback steps [AGENTS, "One command for a whole release"]; the old address keeps answering |
 | 11 | **A1 to A6** the checks | the owner | straight after step 10 | the checks write a test post (A4) | nothing to undo |
 
 ## The steps
 
 **Step 0. The date against the purge.** The checklist's rule: "A fresh start is planned. The owner expects to purge this semester's student records over the break, so the redirect ships with the break release. **If he does not purge, the release waits for the semester's last day**" [Address page, "Phase 2: built"]. Why: work waiting to be sent from the old address is sent only from that address [Address page, "What a person on the new address meets today"]. The purge has not started and is not approved to run [Decisions, 03:49 UTC entry on 2026-12-17]. So the release comes after the purge (owner-steps page, step 13).
 
-**Step 1. The code.** The checklist's R2 and R3 cannot be released from `main` until the commit is on it. This is a merge on his yes by number. It is the "merge still to come" that the PR plan does not list.
+**Step 1. The code.** The checklist's R2 and R3 cannot be released from `main` until the commit is on it. This is a merge on his yes by number, the "merge still to come" that the PR plan does not list. **It merges the day before its own release, and not before the first release is out** (step 10).
 
 **Step 2. B1.** "Firebase console → Authentication → Settings → Authorized domains: add `app.mathmasterlearning.org` (it may already be there from phase 1)." *Test:* "open `https://app.mathmasterlearning.org`, sign in with Google, and reach Home. The current release still uses `authDomain` `mathmaster-aleks.firebaseapp.com`, so this proves the domain is authorized without depending on B2."
 
@@ -50,15 +50,16 @@
 
 **Step 6. B5.** "Google Cloud console → APIs & Services → OAuth consent screen (Branding): Authorized domains: add `mathmasterlearning.org`. Google first asks for the domain to be verified in Google Search Console, which is a DNS TXT record at the registrar. Application home page: `https://app.mathmasterlearning.org`." *Test:* "the consent-screen page lists `mathmasterlearning.org` with no warning, and Search Console shows the domain as verified."
 
-**Step 7. B6.** "Republish the three extensions (mathmaster 1.2.6, teams-sync 0.8.4, schoolstatus-messages 0.1.4) and wait for the store's approval." *Test:* each store listing shows the new version; on a teacher's Chrome, `chrome://extensions` shows it after an update; with MathMaster open at the new address, the MathMaster extension's panel finds the tab. Also "Find out who holds `mathmasterlearning.com`, and register it if it is free" [Address page, "The owner's steps", 2]. How long the store takes: **not written down yet.**
+**Step 7. B6.** *Decision 64's condition is met in the repository:* at the live commit `7a5d4732a` the three manifests are 1.2.6, 0.8.4 and 0.1.4, each lists the new address, and no code names the `.com` [first audit, 2026-12-17]. **B6 waits on nothing in the repository.** **A question for the owner: have you already republished the three extensions?** Only he can say. "Republish the three extensions (mathmaster 1.2.6, teams-sync 0.8.4, schoolstatus-messages 0.1.4) and wait for the store's approval." *Test:* each store listing shows the new version; on a teacher's Chrome, `chrome://extensions` shows it after an update; with MathMaster open at the new address, the MathMaster extension's panel finds the tab. Also "Find out who holds `mathmasterlearning.com`, and register it if it is free" [Address page, "The owner's steps", 2]. How long the store takes: **not written down yet.**
 
 **Step 8. The district.** The break plan's P8: "DeSoto has whitelisted `app.mathmasterlearning.org`", "owner is asking" [Break plan, 12 December table]. What the district does and how the owner knows: **not written down yet.**
 
 **Step 9. R1.** In `functions/.env.mathmaster-aleks`, "the deploy values": `APP_BASE_URL=https://app.mathmasterlearning.org`, `FUNCTIONS_BASE_URL=https://app.mathmasterlearning.org`, `GOOGLE_OAUTH_REDIRECT_URI=https://app.mathmasterlearning.org/oauthCallback` [Address page, R1]. "Only once B1–B6 are done."
 
-**Step 10. R2 and R3, and the order dispute.** The checklist: "R2. Release Hosting first. Its rewrites point at functions that already exist, and it carries the redirect and the new `authDomain`. R3. Then release the functions." **`AGENTS.md` says the release tool deploys "indexes → functions ... → path-admin → rules → Hosting"**, and the lead ruled on 2026-12-17 that `AGENTS.md` wins. The two cannot both hold. What breaks with the functions first: "Classroom posts made in between link to `/resolveLaunchToken` on the new address before its rewrite exists and open Home instead of the assignment, until Hosting is released; the links then work" [Address page, "What breaks if the order is wrong"]. Whether the release tool can deploy Hosting alone first, and still stay within `AGENTS.md`'s "Hosting is ALWAYS separate" [AGENTS, "Deploy"]: **not written down yet.** For the lead to settle.
+**Step 10. R2 and R3: the release, in `AGENTS.md`'s order.** **Settled by the lead, 2026-12-17.** The checklist says "R2. Release Hosting first ... R3. Then release the functions". The release tool has no Hosting-first run: it deploys "indexes → functions ... → path-admin → rules → Hosting" [AGENTS, "One command for a whole release"]. Forcing Hosting first would take two runs (the first with `--only hosting`, a second run given the old commit with `--since`) and would give up the tool's check that the functions prove the commit before Hosting [first audit, 2026-12-17]. So the order is `AGENTS.md`'s, and the checklist's R2 and R3 are read in that order.
+- **The cost of that order, named.** During the functions step, up to about 81 minutes by the demo page's figure (not measured), "Classroom posts made in between link to `/resolveLaunchToken` on the new address before its rewrite exists and open Home instead of the assignment, until Hosting is released; the links then work" [Address page, "What breaks if the order is wrong"], and connecting Classroom fails for teachers until Hosting lands. **So: no posting and no Classroom connecting during the release.** Outside class hours, in the break, after the purge.
 - **Other dangers of a wrong order** [Address page, same table]: `authDomain` released before B2, "Google sign-in fails for everyone"; before B1, "`auth/unauthorized-domain` on the new address"; `GOOGLE_OAUTH_REDIRECT_URI` changed before B4 or before R2, "Connecting Classroom fails for teachers"; the redirect before teachers have the republished extensions, "Teams sync, attendance and family messages stop finding MathMaster".
-- **It can ride the first release or its own.** The owner-steps page's step 9 is the first release; this address release carries the phase 2 code and so cannot be that one unless step 1 is merged first. Not decided.
+- **A hard rule.** The phase 2 code (`db5de2a20`, spine only, 15 files, behind no switch) is the move itself: the release that carries it IS the move. Its pull request **merges the day before its own release and NOT before the first release is out** (the owner-steps page's step 9), or the first release carries the move by accident. Opening it and merging it are each the owner's yes by name [lead's ruling and first audit, 2026-12-17].
 - **Teachers and students:** "everyone signs in once more on the new address; a teacher or student who does not expect this will think they were signed out by mistake, so it needs saying in advance" [Address page, "Phase 2", step 4]. The message and its wording: **not written down yet.**
 
 **Step 11. A1 to A6.** [Address page, "AFTER the release"]:
@@ -75,14 +76,12 @@
 1. How to remove each console addition in B1 to B5, and a way back for B6.
 2. How long the store's approval takes.
 3. What the district does for P8 and how the owner knows it is done.
-4. Whether Hosting can be released first without breaking `AGENTS.md`'s order or its rule that Hosting is separate (step 10).
-5. The wording of the message to teachers and students that they will sign in once more.
-6. The pull request for the phase 2 code (step 1): no date, and not in the PR plan.
-7. The release date. Decision 66 says "over the break"; nothing sets a day.
+4. The wording of the message to teachers and students that they will sign in once more.
+5. The pull request for the phase 2 code (step 1): not in the PR plan; its merge is the day before the release.
+6. The release date. Decision 66 says "over the break"; nothing sets a day.
 
 ## For the lead to settle
 
-1. **The release order** (step 10): the address checklist (Hosting first) against `AGENTS.md` (Hosting last). The lead ruled for `AGENTS.md` on 2026-12-17 without this page's evidence; the checklist gives a reason (the rewrites).
-2. **Is the `.com` removal released?** Read here from "production runs `7a5d4732a`" and "#778's title includes the extensions without the `.com`". If so, B6 is not waiting on anything.
-3. **Does the address move ride the first release or its own?** Step 10 says either could, but the first release's own steps (owner-steps page, step 9) do not carry the phase 2 code unless step 1 merges first.
-4. **The old advice** "the current district keeps using the old address until phase 2" [Address page]: from the release on, the redirect moves every visitor. Teachers and students need telling before it (step 10).
+1. **Settled 2026-12-17:** the release order (step 10), the phase 2 merge timing (step 1 and step 10), and that decision 64's condition is met in the repository (step 7).
+2. **Open:** whether the owner has already republished the extensions (a question to him, step 7).
+3. **Open:** "The old advice" in the address page, "the current district keeps using the old address until phase 2": from the release on, the redirect moves every visitor, so teachers and students need telling before it (step 10).
