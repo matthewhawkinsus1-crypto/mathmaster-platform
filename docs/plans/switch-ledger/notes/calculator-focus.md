@@ -1,0 +1,9 @@
+# The graphing calculator gives a new row the focus when it is drawn (lane: rush driver root cause)
+
+Four hunks in `src/components/assessment/GraphingCalculatorPanel.jsx`, all box **d (a fix)**.
+
+A row added by Enter, by the Add menu or as a table, and the row the focus moves to after a removal, got the focus in a `requestAnimationFrame` callback. A frame over about 100 ms late (a loaded Chromebook redrawing a graph) let a quick typist's first key land in the row they had just left: CI on main dc69e97c5 dropped a typed `y` that way. The panel now keeps where the focus goes next (`pendingFocusRef`) and carries it out in a layout effect after the change is drawn, before the browser takes the next key; the frame stays as the backstop for a row that was there already (nothing is drawn for it, so no layout effect runs) and for a row that never comes (the Add button or the panel, as before).
+
+It acts with every switch off, and changes nothing a student sees: no control, no word, no layout. Where the focus ends up is the same row as before; only the moment is earlier. The panel opening still takes its focus at a frame (left alone: not a row added). Nothing joins the first load: the panel is the same file and `useLayoutEffect` is React's.
+
+Tests: the phase "the focus goes to a new row when it is drawn" of `tests/browser/graphingCalculatorDesmos.mjs` (every animation frame held back 250 ms, keys typed at once after Enter, Add > Line, Add > Table, Remove and Clear all, at 1440x900 and 390x844, light and dark; red on main, green with the change; each path goes red alone when put back on a frame), and `tests/platform/graphingCalculatorFocusOnMount.test.mjs` for the wiring. `tests/platform/secureAccessComponents.test.mjs` pinned the old removal code and now pins what it protected (the focus never falls to the page; the Add button or the panel when the row never comes).

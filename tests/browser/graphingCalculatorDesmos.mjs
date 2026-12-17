@@ -851,5 +851,56 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   await page.close();
 }
 
+// THE FOCUS GOES TO A NEW ROW WHEN IT IS DRAWN, NOT AT THE NEXT FRAME. A frame that comes late (a loaded
+// Chromebook redrawing a graph, over about 100 ms) used to let a quick typist's first key land in the row they
+// had just left. Every frame is held back 250 ms here and the keys are typed AT ONCE after each action, with
+// no wait for the focus (the other phases wait, as a slower runner needs; this one is the student who does not).
+for (const [width, height] of [[1440, 900], [390, 844]]) {
+  for (const theme of ['light', 'dark']) {
+    const at = `late frame ${width}x${height} ${theme}`;
+    const phone = width < 720;
+    const context = await browser.newContext({ viewport: { width, height }, ...(phone ? { hasTouch: true, isMobile: true } : null) });
+    await context.addInitScript((delay) => {
+      const frame = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (callback) => window.setTimeout(() => frame(callback), delay);
+    }, 250);
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(String(error?.message || error)));
+    await page.goto(url(`layout=floating&theme=${theme}`), { waitUntil: 'networkidle' });
+    await page.waitForSelector('[data-graphing-board="ready"]');
+    // The panel's own focus on opening comes at a frame too: that is the one wait here.
+    await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Line 1');
+    // ENTER, then type at once: the text goes in the new row.
+    await page.keyboard.type('y=x');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('y=2x');
+    assert.equal(await line(page, 1).inputValue(), 'y=x', `${at}: Enter, then typing at once leaves the row it left alone`);
+    assert.equal(await line(page, 2).inputValue(), 'y=2x', `${at}: Enter, then typing at once goes in the new row`);
+    // The Add menu: a new line, and a new table, take the first key too.
+    await page.locator('[data-graphing-add]').click();
+    await page.locator('[data-graphing-add-line]').click();
+    await page.keyboard.type('y=3');
+    assert.equal(await line(page, 3).inputValue(), 'y=3', `${at}: Add > Line, then typing at once goes in the new line`);
+    assert.equal(await line(page, 2).inputValue(), 'y=2x', `${at}: and not in the line before`);
+    await page.locator('[data-graphing-add]').click();
+    await page.locator('[data-graphing-add-table]').click();
+    await page.keyboard.type('7');
+    assert.equal(await cell(page, 4, 'x-0').inputValue(), '7', `${at}: Add > Table, then typing at once goes in the table's first cell`);
+    // A removal: the focus goes to the row before, and the first key goes there.
+    await button(page, 'Remove line 4').click();
+    await page.keyboard.type('0');
+    assert.equal(await line(page, 3).inputValue(), 'y=30', `${at}: after Remove, typing at once goes in the row the focus moves to`);
+    // Clear all: the focus is on the one empty line.
+    await button(page, 'Edit list').click();
+    await button(page, 'Clear all').click();
+    await page.keyboard.type('y=5');
+    assert.equal(await line(page, 1).inputValue(), 'y=5', `${at}: after Clear all, typing at once goes in the empty line`);
+    assert.deepEqual(errors, [], `${at}: no page errors`);
+    results.push(`${at}: Enter, Add > Line, Add > Table, Remove, Clear all, each typed at once with every frame 250 ms late: ok`);
+    await context.close();
+  }
+}
+
 await browser.close();
 console.log(results.slice(4).join('\n'));
