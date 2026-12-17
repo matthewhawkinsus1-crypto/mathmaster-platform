@@ -84,11 +84,21 @@ async function readMessagingSettings(db) {
   return messages.normalizeMessagingSettings(snapshot.exists ? snapshot.data() : {});
 }
 
-async function saveMessagingSettings({ db, input, byEmail, nowMs }) {
+/**
+ * What the switch's document holds for an input, checked: the callable's value, before any district stamp. Pure
+ * but for loading the shared rules. scripts/set-district-messaging-switches.mjs builds its value here too, so the
+ * script and the callable cannot disagree (the A4 script 2 design, box (c)).
+ */
+async function messagingSettingsRecord({ input, byEmail, nowMs }) {
   const { messages } = await loadShared();
   const settings = messages.validateMessagingSettingsInput(input);
+  return { settings, record: { ...settings, updatedByEmail: lower(byEmail), updatedAtMs: nowMs } };
+}
+
+async function saveMessagingSettings({ db, input, byEmail, nowMs }) {
+  const { settings, record } = await messagingSettingsRecord({ input, byEmail, nowMs });
   const stamp = await districtStampFor();
-  await setSharedSetting(db, "familyMessaging", stamp(SETTINGS_PATH[0], { ...settings, updatedByEmail: lower(byEmail), updatedAtMs: nowMs }), { merge: true });
+  await setSharedSetting(db, "familyMessaging", stamp(SETTINGS_PATH[0], record), { merge: true });
   return settings;
 }
 
@@ -567,6 +577,7 @@ module.exports = {
   reportFamilyMessage,
   resolveFamilyMessage,
   saveMessagingSettings,
+  messagingSettingsRecord,
   startFamilyMessage,
   messageIdFor,
   contactIdFor,
