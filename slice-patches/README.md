@@ -5,7 +5,7 @@ Each patch is `git format-patch --binary` of one slice against the base named. A
 | Slice | Base | Slice head commit | Tree of the slice head | sha256 of the patch | Contains |
 |---|---|---|---|---|---|
 | A1 | `a35d81551` | `143c2d19a4a7b65a8835fcd9e0a9f345bd73f315` | `606ef1bf4fe2f500797ea9f376ae7762dd02a5c2` | `1ecfc90a31d7bf9fe14c4d30e8bd7c3226009fc7ea9ee83859f88183c7d38e60` | One commit: step 1, behind `ROLE_SWITCHES.issueRoleClaims` (off). **Re-cut on `a35d81551` with the audit's changes (row `e2128ea72`).** Replaces the first cut (base `dc69e97c5`, commit `83443d806`). |
-| R | `143c2d19a` (A1's re-cut head, on `a35d81551`) | `6873c3dcbac33e789fa951322af1e37066ce9dbc` | `9da9ecbf2779731e687bf8c3edf893a477fa9130` | `ae538f8deb817001752edd01cb9198ef02f11a42b1fed17c7e8bde064e43e698` | One commit: slice R, second re-cut (the audit's TAKE, row `6c8029b79`, with the lead's rulings: tests and comments only). Apply A1.patch first. Replaces `059ec8d54`. |
+| R | `62d65bd54` (main, with A1, slice N and the join fix) | `9efb578e24e2258d0ff7709823f8dc153f095228` | `6f5a02fe848dacc32c0a953c0205c32a739bc23e` | `d3e32959cfb66363cbf43e83e8bf73aa5ed8fa8ba0ff11013a53aec4d2ac163e` | One commit: slice R, **re-cut on main `62d65bd54` for slice N's finding** (the lead, 2026-12-17 14:17 UTC). The confirmed R (`6873c3dcb`, row `72957adda`) plus three test files; no rules line changes. Replaces `6873c3dcb`. A1 is on main: apply this one alone. |
 | A2a | `6873c3dcb` (R's second re-cut head) | `78f324da0f0bfe2cb2806f6825bbbbf6fe56d8d2` | `258461802e60ddb278e58152d05965f84e30623a` | `20d44b4defae140c6b5233ecdb72e80b179b90c26df5ff7f6aa8183306177008` | One commit: step 2 part A, behind `ROLE_SWITCHES.districtAdminGates` (off), **with the audit's five changes (row `aef00da43`)**. Apply A1.patch, R.patch, then this one. Replaces `313574a72` (and `da159a926`). |
 
 ## A1 re-cut on `a35d81551` (the audit's take, row `e2128ea72`): the delta from the first cut
@@ -129,6 +129,33 @@ The lane's gate:
 **What R means for the order:**
 - A district administrator's lists work only once the browser asks by district (January step 5), and records must carry a district (January step 4). Step 5 comes after both.
 - R reaches production in the owner's January step 6 deploy if it is on `main` before the promotion slice is cut.
+
+## R on main `62d65bd54`: slice N's finding, decided and re-cut
+
+**What was red.** On main `62d65bd54` plus the confirmed R, `test:rules` passed 396 of 397. The one red was slice N's `browserCarriesDistrictRules.test.mjs` ("switch off, as today"): `pathHistory (districtAdministrator): todayCreate refused, ownCreate allowed`. Nothing else was red.
+
+**Which it is: (a), R's intent. Measured, not argued.** The question was whether the new person's refusal ever takes away something its teacher role gives. To answer it, the same sign-in without its `districtAdmin` label (its "teacher twin": same uid, same district, role teacher) was measured in the emulator and compared cell by cell:
+- **Both isolation tables, regenerated with the twin in the person's place.** Not one cell where the twin is more open than the district administrator, in either table. The district administrator gains 96 cells in today's table and 113 in the enforced one, all in its own district (district A). No other person's cell differs.
+- **The browser's unstamped creates of N's 17 collections**, under the draft with the switch off, the draft with it on, and the rules in force today: 51 rows. Not one where the twin writes and the district administrator is refused. The one difference anywhere is `pathHistory`: the district administrator creates a record carrying its own district (`adminHere()`, its administrator's reach) and is refused one carrying none. The twin is refused both, because it teaches no student there.
+
+So the refusal is R's design: an administrator's reach exists only on a record of its own district. Today's browser writes nothing for this person. Nothing a teacher could do is taken away.
+
+**The re-cut (tests only; no rules line changes):**
+1. `browserCarriesDistrictRules.test.mjs`: one named exception, for the district administrator only, where its own-district create is allowed, its create with no district is refused, **and** its teacher twin is refused that same create. Every other person's row is held exactly as before. A new test pins the excepted rows (`pathHistory` only). It also requires, before any refused row is skipped, that wherever the twin creates its own district's record, the district administrator does too.
+2. The two `districtAdminRules` tests read whichever rules files exist, and tell the district file by what it says (it reads the rules' district switch), not by its name. They held unchanged on a trial promotion (the draft copied over `firestore.rules` and the draft removed): 5 of 5 and 6 of 6.
+
+**The gate on `62d65bd54` plus R:**
+- lint 0; ledger 0; the manifest identical;
+- `test:rules` 398 of 398;
+- `test:platform` 21,231 tests, 21,229 passed, 0 failed, 2 skipped;
+- callable boundaries 73 of 73;
+- the two-district rehearsal 28 of 28.
+
+Main has no break rehearsal; it is on the spine only.
+
+**Mutations, each red:**
+- NX1, a district administrator let in on a record with no district: red at "the district administrator's exception is its administrator's reach alone";
+- NX2b, the label taking away a teacher's create (`assignments`): red at the same test, by the check made before a refused row is skipped. The first form of that test missed this: N's measurement skips a person who cannot create at all. Hence the check.
 
 ## A2a with the audit's changes (row `aef00da43`): the delta from `313574a72`
 

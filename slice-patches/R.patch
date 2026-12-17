@@ -1,6 +1,6 @@
-From 6873c3dcbac33e789fa951322af1e37066ce9dbc Mon Sep 17 00:00:00 2001
+From 9efb578e24e2258d0ff7709823f8dc153f095228 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 17 Dec 2026 11:28:08 +0000
+Date: Thu, 17 Dec 2026 15:28:23 +0000
 Subject: [PATCH] District administrators, slice R: the rules let in a district
  administrator wherever today's administrator is, on records of their own
  district only
@@ -24,6 +24,18 @@ label that meant nothing before). The new person opens 96 district-A cells
 and are never more open than the teacher's. The permissions sorter learns
 the two labels; all 256 classifications are unchanged. Plan:
 docs/plans/2026-12-17-district-admin-build-plan.md, slice R.
+
+Re-cut on main 62d65bd54 (A1, slice N and the join fix on main). Slice N's
+browserCarriesDistrictRules test ("switch off, as today") meets the
+matrix's added person: its own-district pathHistory create is the
+administrator's reach alone, so a create carrying no district is refused.
+That is R's intent, not a gap: measured cell by cell against the same
+sign-in without its label, which is never more open in either table or
+on any of the browser's 17 collections. The test gets one named exception
+for this person only, held only where that teacher twin is refused too,
+and a check that the label never takes a teacher's create away.
+The two districtAdminRules tests now read whichever rules files exist and
+key by what a file says, so they hold on either side of the promotion.
 ---
  .../2026-12-10-rules-permissions-sorted.md    | 548 ++++++------
  firestore.rules                               | 235 +++--
@@ -32,11 +44,12 @@ docs/plans/2026-12-17-district-admin-build-plan.md, slice R.
  .../attemptSignalsNeverGrade.test.mjs         |   4 +-
  tests/platform/caseReviewRulesParity.test.mjs |   4 +-
  tests/platform/ccmrPlanServerWiring.test.mjs  |   4 +-
- tests/platform/districtAdminRules.test.mjs    | 138 +++
+ tests/platform/districtAdminRules.test.mjs    | 144 ++++
  .../platform/gradeDocumentAuthority.test.mjs  |   4 +-
  tests/platform/liveSpotlight.test.mjs         |   4 +-
  .../supportEvidenceRulesParity.test.mjs       |   4 +-
- tests/rules/districtAdminRules.test.mjs       | 158 ++++
+ .../browserCarriesDistrictRules.test.mjs      |  46 +-
+ tests/rules/districtAdminRules.test.mjs       | 170 ++++
  .../districtIsolationHandChecks.test.mjs      |   6 +-
  ...rictIsolationMatrix.enforced.expected.json | 812 +++++++++++++++++-
  .../districtIsolationMatrix.expected.json     | 812 +++++++++++++++++-
@@ -49,7 +62,7 @@ docs/plans/2026-12-17-district-admin-build-plan.md, slice R.
  tests/rules/outsideIdsRules.test.mjs          |   2 +-
  tests/rules/schoolsRules.test.mjs             |   2 +-
  tests/rules/sharedBankRules.test.mjs          |  12 +-
- 24 files changed, 2618 insertions(+), 488 deletions(-)
+ 25 files changed, 2679 insertions(+), 491 deletions(-)
  create mode 100644 tests/platform/districtAdminRules.test.mjs
  create mode 100644 tests/rules/districtAdminRules.test.mjs
 
@@ -2235,10 +2248,10 @@ index d055f175d..9a6fabea4 100644
  });
 diff --git a/tests/platform/districtAdminRules.test.mjs b/tests/platform/districtAdminRules.test.mjs
 new file mode 100644
-index 000000000..2f676f495
+index 000000000..432f6487e
 --- /dev/null
 +++ b/tests/platform/districtAdminRules.test.mjs
-@@ -0,0 +1,138 @@
+@@ -0,0 +1,144 @@
 +// SLICE R OF THE DISTRICT-ADMINISTRATOR PLAN, READ FROM THE RULES TEXT
 +// (docs/plans/2026-12-17-district-admin-build-plan.md, slice R; the emulator
 +// cases are tests/rules/districtAdminRules.test.mjs).
@@ -2258,13 +2271,17 @@ index 000000000..2f676f495
 +
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
-+import { readFileSync } from 'node:fs';
++import { existsSync, readFileSync } from 'node:fs';
 +
 +import { PLATFORM_ADMIN_EMAILS } from '../../functions/shared/platformRoles.mjs';
 +import { COLLECTIONS_NOT_STAMPED } from '../../functions/shared/districtTenancy.mjs';
 +
-+const FILES = ['firestore.rules', 'firestore.rules.district-draft'];
++// Whichever rules files exist: two today, one once the draft is promoted into firestore.rules (the rules lane's
++// promotion slice). A file is the district one by what it says (it reads the rules' district switch), not by its name,
++// so these checks hold unchanged on either side of the promotion.
++const FILES = ['firestore.rules', 'firestore.rules.district-draft'].filter((file) => existsSync(new URL(`../../${file}`, import.meta.url)));
 +const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const readsDistrictSwitch = (text) => text.includes('/platformFlags/districtTenancy');
 +const HELPERS = ['districtAdmin', 'districtAdminOfThisRecord', 'adminHere', 'adminOfParent', 'platformAdmin', 'platformAdminHere'];
 +const PLATFORM = new Set(Object.entries(COLLECTIONS_NOT_STAMPED).filter(([, scope]) => scope === 'platform').map(([name]) => name));
 +
@@ -2314,7 +2331,7 @@ index 000000000..2f676f495
 +    const creates = alone.filter(({ top, line }) => top?.match && /^allow create\b/.test(line)).map(({ top }) => top.match.split('/')[1]).sort();
 +    assert.deepEqual(creates, ROOT_ALONE_CREATES, `${file}: the creates kept for today's administrator alone`);
 +    const others = alone.filter(({ top, line }) => !(top?.match && /^allow create\b/.test(line)));
-+    const draft = file.endsWith('district-draft');
++    const draft = readsDistrictSwitch(text);
 +    assert.deepEqual(others.map(({ top }) => top?.fn), draft ? ['rosterCreateNamesOnlyItsCreator'] : [], `${file}: and, in the draft, a roster row's creator`);
 +    assert.match(bodyOf(text, 'adminHere'), /return rootAdmin\(\) \|\| districtAdminOfThisRecord\(\);/);
 +    assert.match(bodyOf(text, 'adminOfParent'), /return rootAdmin\(\) \|\| \(districtAdmin\(\) && get\(parentPath\)\.data\.get\('district', ''\) == callerDistrict\(\)\);/);
@@ -2323,11 +2340,13 @@ index 000000000..2f676f495
 +});
 +
 +test('every place today\'s administrator was let in now has one of the three, and the counts are pinned', () => {
-+  const expected = { 'firestore.rules': { adminHere: 58, adminOfParent: 26, platformAdminHere: 5 }, 'firestore.rules.district-draft': { adminHere: 58, adminOfParent: 26, platformAdminHere: 5 } };
++  // The same in every rules file (while two exist, a change goes into both).
++  const expected = { adminHere: 58, adminOfParent: 26, platformAdminHere: 5 };
++  assert.ok(FILES.includes('firestore.rules'));
 +  FILES.forEach((file) => {
 +    const text = read(file);
 +    const counts = Object.fromEntries(['adminHere', 'adminOfParent', 'platformAdminHere'].map((name) => [name, usesOf(text, name).length]));
-+    assert.deepEqual(counts, expected[file], file);
++    assert.deepEqual(counts, expected, file);
 +  });
 +});
 +
@@ -2422,14 +2441,112 @@ index 570e2e816..7575cf5bb 100644
    assert.match(grades, /ownsStudent\(studentId\) && supportProfileAbsentOnStudentCreate\(\)/);
    const evidence = region(rules, 'match /evidenceEvents/{eventId} {', '}', 'evidenceEvents rules');
    assert.match(evidence, /allow create, update, delete: if false;/);
+diff --git a/tests/rules/browserCarriesDistrictRules.test.mjs b/tests/rules/browserCarriesDistrictRules.test.mjs
+index 1a7255d4a..8d55885dd 100644
+--- a/tests/rules/browserCarriesDistrictRules.test.mjs
++++ b/tests/rules/browserCarriesDistrictRules.test.mjs
+@@ -62,6 +62,7 @@ const outcomeOf = async (request, where_) => {
+ };
+ 
+ let measured;
++const labelTookAway = [];
+ let live;
+ let env;
+ let liveEnv;
+@@ -76,7 +77,14 @@ before(async () => {
+   await env.clearFirestore();
+   const people = ASKERS.filter(({ column }) => column === 'districtA').map(({ district, person }) => {
+     const claims = claimsFor(person, district);
+-    return { person, who: whoIs(person, district), db: claims ? env.authenticatedContext(person.uid, claims).firestore() : null };
++    // The district administrator's teacher twin: the very same sign-in without its districtAdmin label (below).
++    const twinClaims = claims?.districtAdmin ? Object.fromEntries(Object.entries(claims).filter(([key]) => key !== 'districtAdmin')) : null;
++    return {
++      person,
++      who: whoIs(person, district),
++      db: claims ? env.authenticatedContext(person.uid, claims).firestore() : null,
++      twin: twinClaims ? env.authenticatedContext(person.uid, twinClaims).firestore() : null,
++    };
+   }).filter(({ db }) => db);
+   const results = [];
+   const entries = matrix.collections.filter((entry) => BROWSER_WRITES.includes(entry.path));
+@@ -92,7 +100,7 @@ before(async () => {
+     const admin = (write) => env.withSecurityRulesDisabled((context) => write(context.firestore()));
+     const remove = () => admin((db) => deleteDoc(doc(db, target)));
+     const reseed = () => admin((db) => setDoc(doc(db, target), entry.seed(ctx)));
+-    for (const { person, who, db } of people) {
++    for (const { person, who, db, twin } of people) {
+       const ref = doc(db, target);
+       const browserRecord = withoutDistrict(entry.create(ctx, who, { unstamped: true }));
+       const own = { ...browserRecord, district: DISTRICT_A };
+@@ -100,6 +108,12 @@ before(async () => {
+       const tryWrite = async (prepare, data, what) => { await prepare(); return outcomeOf(() => setDoc(ref, data), label(what)); };
+       await setFlag(true);
+       const ownCreate = await tryWrite(remove, own, 'create carrying its own district');
++      if (twin) {
++        // Before a refused row is skipped: wherever the teacher twin creates, the district administrator must too.
++        await remove();
++        const twinOwn = await outcomeOf(() => setDoc(doc(twin, target), own), label('create carrying its own district, without the districtAdmin label'));
++        if (twinOwn === OUTCOMES.ALLOWED && ownCreate !== OUTCOMES.ALLOWED) labelTookAway.push(entry.path);
++      }
+       if (ownCreate !== OUTCOMES.ALLOWED) continue;
+       const row = {
+         path: entry.path,
+@@ -116,6 +130,10 @@ before(async () => {
+         todayCreate: await tryWrite(remove, browserRecord, 'create carrying no district, switch off'),
+         ownCreate: await tryWrite(remove, own, 'create carrying its own district, switch off'),
+       };
++      if (twin) {
++        await remove();
++        row.off.twinTodayCreate = await outcomeOf(() => setDoc(doc(twin, target), browserRecord), label('create carrying no district, switch off, without the districtAdmin label'));
++      }
+       results.push(row);
+       await reseed();
+     }
+@@ -168,11 +186,33 @@ test('enforced: own district accepted (create, and save over for the 8 whole sav
+   assert.deepEqual(wrong.map(({ path, kind, enforced }) => `${path} (${kind}): ${JSON.stringify(enforced)}`), []);
+ });
+ 
++// ONE NAMED EXCEPTION: the district administrator (slice R of docs/plans/2026-12-17-district-admin-build-plan.md, the
++// rules matrix's added person). Its administrator's reach exists only on a record of its own district, so where only
++// that reach lets it write, a record carrying no district is refused, the switch on or off; it is a new reach, and
++// today's browser writes nothing for this person. The exception holds only where the very same sign-in without its
++// label (its teacher twin) is refused the same write too, so the label never takes away what the teacher role gives.
++// Every other person's row is held exactly as before.
++const administratorReachOnly = (row) => row.kind === 'districtAdministrator' && row.off.ownCreate === OUTCOMES.ALLOWED
++  && row.off.todayCreate === OUTCOMES.REFUSED && row.off.twinTodayCreate === OUTCOMES.REFUSED;
++
+ test('switch off, as today: today\'s write without a district is still accepted, and so is the own district', () => {
+-  const wrong = measured.filter(({ off }) => off.todayCreate !== OUTCOMES.ALLOWED || off.ownCreate !== OUTCOMES.ALLOWED);
++  const wrong = measured.filter((row) => !administratorReachOnly(row)
++    && (row.off.todayCreate !== OUTCOMES.ALLOWED || row.off.ownCreate !== OUTCOMES.ALLOWED));
+   assert.deepEqual(wrong.map(({ path, kind, off }) => `${path} (${kind}): ${JSON.stringify(off)}`), []);
+ });
+ 
++test('the district administrator\'s exception is its administrator\'s reach alone: the same sign-in without its label is refused there too', () => {
++  const excepted = measured.filter(administratorReachOnly).map(({ path }) => path);
++  // Measured on main 62d65bd54 with slice R: pathHistory only (its own-district create is the administrator's reach;
++  // the teacher twin teaches no student there).
++  assert.deepEqual(excepted, ['pathHistory']);
++  assert.deepEqual(labelTookAway, [], 'switch on: the teacher twin creates its own district\'s record here, the district administrator does not');
++  for (const row of measured.filter(({ kind }) => kind === 'districtAdministrator')) {
++    assert.equal(row.off.ownCreate, OUTCOMES.ALLOWED, `${row.path}: its own district, switch off`);
++    if (row.off.twinTodayCreate === OUTCOMES.ALLOWED) assert.equal(row.off.todayCreate, OUTCOMES.ALLOWED, `${row.path}: the label took away the teacher's write`);
++  }
++});
++
+ test('the 8 whole saves were each tried as a save over the record', () => {
+   const saved = [...new Set(measured.filter(({ enforced }) => enforced.ownSaveOver === OUTCOMES.ALLOWED).map(({ path }) => path))].sort();
+   assert.deepEqual(saved, [...WHOLE_SAVES].sort());
 diff --git a/tests/rules/districtAdminRules.test.mjs b/tests/rules/districtAdminRules.test.mjs
 new file mode 100644
-index 000000000..856a44b22
+index 000000000..36eabdf59
 --- /dev/null
 +++ b/tests/rules/districtAdminRules.test.mjs
-@@ -0,0 +1,158 @@
+@@ -0,0 +1,170 @@
 +import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
 +import { readFile } from 'node:fs/promises';
++import { existsSync } from 'node:fs';
 +import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 +import {
 +  collection, doc, getDoc, getDocs, query, setDoc, setLogLevel, updateDoc, where,
@@ -2483,15 +2600,25 @@ index 000000000..856a44b22
 +before(async () => {
 +  setLogLevel('silent');
 +  const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8181').split(':');
-+  for (const [name, file, flag] of [
-+    ['today', '../../firestore.rules', undefined],
-+    ['draft, flag absent', '../../firestore.rules.district-draft', undefined],
-+    ['draft, flag on', '../../firestore.rules.district-draft', true],
-+  ]) {
++  // Whichever rules files exist (two today; one once the draft is promoted into firestore.rules). A file that reads
++  // the rules' district switch is run with the switch absent and on; one that does not, as it is. The cases below
++  // are keyed by the switch, not by a file's name, so they hold unchanged on either side of the promotion.
++  const runs = [];
++  for (const file of ['../../firestore.rules', '../../firestore.rules.district-draft']) {
++    const url = new URL(file, import.meta.url);
++    if (!existsSync(url)) continue;
++    // eslint-disable-next-line no-await-in-loop
++    const rules = await readFile(url, 'utf8');
++    const label = file.split('/').pop();
++    if (rules.includes('/platformFlags/districtTenancy')) runs.push([`${label}, flag absent`, rules, undefined], [`${label}, flag on`, rules, true]);
++    else runs.push([label, rules, undefined]);
++  }
++  assert.ok(runs.some(([, , flag]) => flag === true), 'some rules file reads the district switch');
++  for (const [name, rules, flag] of runs) {
 +    // eslint-disable-next-line no-await-in-loop
 +    const env = await initializeTestEnvironment({
 +      projectId: `${PROJECT}-${name.replace(/[^a-z]+/g, '-')}`,
-+      firestore: { rules: await readFile(new URL(file, import.meta.url), 'utf8'), host, port: Number(port) },
++      firestore: { rules, host, port: Number(port) },
 +    });
 +    envs.push({ name, env, flag });
 +  }
@@ -15710,10 +15837,10 @@ index e4462c670..de973f9f7 100644
  
  test('with the switch on, no district A cell moves, and the platform\'s own and the shared settings are as they were', () => {
 diff --git a/tests/rules/districtListQueries.test.mjs b/tests/rules/districtListQueries.test.mjs
-index 9e4e31a9f..89e6bf5de 100644
+index ca79d2613..b9c4694f0 100644
 --- a/tests/rules/districtListQueries.test.mjs
 +++ b/tests/rules/districtListQueries.test.mjs
-@@ -239,7 +239,8 @@ test('a different person of district B: every query shape is refused or returns
+@@ -243,7 +243,8 @@ test('a different person of district B: every query shape is refused or returns
      kinds.add(kind);
      assert.notEqual(outcome, OUT.WITH_A, key);
    }
@@ -15723,7 +15850,7 @@ index 9e4e31a9f..89e6bf5de 100644
  });
  
  test('the root administrator lists by district only: refused without it, district A\'s with district A\'s claim, nothing with district B\'s', () => {
-@@ -277,8 +278,9 @@ test('owner fields a district\'s browser can write naming another district\'s pe
+@@ -281,8 +282,9 @@ test('owner fields a district\'s browser can write naming another district\'s pe
      await assertFails(setDoc(doc(teacherA, 'grades/S_INJECTED'), { status: 'active', classId: CLASS_B, assignedTeacherEmail: T_B, district: DISTRICT_A }));
      await assertSucceeds(setDoc(doc(teacherA, 'grades/S_OWN'), { status: 'active', classId: CLASS_A, assignedTeacherEmail: T_A, district: DISTRICT_A }));
      await assertSucceeds(setDoc(doc(teacherA, 'grades/S_UNSET'), { status: 'active', classId: CLASS_A, district: DISTRICT_A }));
@@ -15735,7 +15862,7 @@ index 9e4e31a9f..89e6bf5de 100644
      // No browser UPDATE moves a roster row's owner fields to someone else (rosterAuthorizationUnchanged): not its
      // teacher, not the student, not the root administrator.
      const rootA = as('uid-root', { role: 'teacher', admin: true, rootAdmin: true, email: 'root.admin@example.test', district: DISTRICT_A });
-@@ -453,7 +455,8 @@ test('an owner field a district\'s browser writes names only the writer: naming
+@@ -457,7 +459,8 @@ test('an owner field a district\'s browser writes names only the writer: naming
  // The root administrator is one platform-wide account (the owner's), so its
  // create branches, which may name anyone, give no district's user a way to
  // put a record under another district's teacher or student. A district
@@ -15745,7 +15872,7 @@ index 9e4e31a9f..89e6bf5de 100644
  // each collection whose list goes by the owner tie and whose create has a
  // root administrator's branch, an administrator's create naming someone else
  // is refused, while the root administrator's own is allowed.
-@@ -475,12 +478,12 @@ test('a district administrator cannot create, naming someone else, where only th
+@@ -479,12 +482,12 @@ test('a district administrator cannot create, naming someone else, where only th
      await env.clearFirestore();
      const ctx = runContext();
      await seed(env, ctx, { enforced: true });
