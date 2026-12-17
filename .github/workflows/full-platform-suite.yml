@@ -182,6 +182,15 @@ jobs:
         timeout-minutes: 10
         run: npm run test:district-readiness:emulator
 
+      # The unverified-teacher report (read only) against Firestore and Auth:
+      # an unverified teacher sign-in is found and nobody else, a sign-in
+      # carrying an administrator claim is counted, the screen shows counts
+      # only, the private file holds no account id or hash, nothing is written.
+      - name: Certify the unverified-teacher report against Firestore and Auth
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:unverified-teacher-sign-ins:emulator
+
       # The outside-ids lookup's store against Firestore, with its switch stood
       # in on (off as shipped; nothing calls it): two districts holding the
       # same outside id never collide or see each other's; a second link is
