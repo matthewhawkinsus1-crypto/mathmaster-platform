@@ -2,6 +2,8 @@
 
 **Design only. No code, no rules, no deploy.** Written 2026-12-17 on `claude/lane-learning-designs`. Every name in the pictures is made up.
 
+**Revised again 2026-12-17 after the third audit's read** (row at `20eb52a4` on `claude/lane-audit-three`): the class-move callers named; the deletion list chosen by how the records are keyed; why goals stay on a merge; no district purge or export function exists, said; status computed from `endsAt` at every read; `setMyGoal` no longer refuses a fair pick between two calls; "a skill I keep missing" added to the suggestions; D14 to D17 added.
+
 **Revised 2026-12-17 after audit two's second read** (row at `02a8afa5` on `claude/lane-audit-two`, TAKE WITH CHANGES): the account of today's goal-like features corrected (1); how a goal ends is fixed against the mastery history, not the day someone opens it (4); merge, deletion and a class move are each decided and named (4); D4's server work and the grade sentence corrected (3, 7); the district work completed (7); five decisions added (9).
 
 The owner's ask: T-TESS expects teachers to help students set and monitor goals. Offer two or three distinct models, with honest weaknesses, and recommend one. **Every idea is tested against four questions:**
@@ -141,11 +143,13 @@ Progress is **not stored**; it is read from the mastery profile and evidence eve
 
 There is no nightly job, so a goal's verdict must not depend on when someone next looks. **The verdict is measured against `studentMasteryHistory/{studentId}`** (`functions/shared/masteryHistory.mjs`), which already keeps each week's estimate and status per standard: the week that contains `endsAt` decides `met`, `movedUp` or `notYet`, compared with `start`. A goal opened three weeks late gets the same verdict as one opened on the day. The first function that reads an ended goal (`listMyGoals`, `listClassGoals` or `getGoalDistrictCounts`) settles it in a transaction, and writes the verdict and the week it was read from. **The district counts settle every ended goal they count**, so a goal nobody opens is not left `active` in them. A student with no mastery-history week at `endsAt` (no work at all) is `notYet`.
 
+**Status is computed at every read, never trusted from storage.** Every function that returns a goal (the counts included) computes "ended" from `endsAt` and the verdict from the mastery history, whatever `status` holds; the stored `status` is only a cache the first reader writes. So a goal nobody opens is counted correctly, and the teacher's "stalled" flag (two weeks with no movement in the history) never ages wrongly.
+
 ### Retention, deletion, merge and a class move
 
-- **Deletion.** Both collections join the student deletion lists in `functions/lib/admin.js`: `STUDENT_QUERY_COLLECTIONS` (line 5), whose stage deletes by `studentId`, and the pre-production reset list `PREPRODUCTION_RESET_COLLECTIONS` (line 83), with the deletion seed and the test that holds those lists' shapes. `permanentlyDeleteStudent` reaches them through those lists. A district's deletion covers them by their `district` field.
-- **Merging two accounts: they stay.** `combineStudentAccounts` leaves mastery and CCMR plans with the retired account (`COLLECTIONS_THAT_STAY`, `functions/shared/studentAccountMerge.mjs` line 191: "Teacher plans for the retired ID"). A goal is measured against mastery, so moving it would move it away from the history it is measured against. **Goals and look-backs stay with the retired account**, added to `COLLECTIONS_THAT_STAY` with that reason; the kept account starts with no goal and the student sets one at the next cycle (decision D10).
-- **A class move.** `reauthorizeStudentRecords` (`functions/accountsFunctions.js` line 120) re-copies access for the CCMR plan and mastery records when a student changes class. Goals carry `classId`, and the class decides which teacher sees them. **An active goal follows the student:** the move rewrites its `classId` and its check-ins' in the same function, so the new teacher sees it and the old one no longer does (decision D9).
+- **Deletion.** Both collections join `STUDENT_QUERY_COLLECTIONS` in `functions/lib/admin.js` (line 5; deleted by a `studentId` query, since neither record's id is the student's id, so not `STUDENT_DIRECT_COLLECTIONS`), and the pre-production reset list `PREPRODUCTION_RESET_COLLECTIONS` (line 83, used by `resetPreproductionTestData`), with the deletion seed and the test that holds those lists' shapes. `permanentlyDeleteStudent` reaches them through those lists. **No district purge function exists today**; when one is built, it covers them by their `district` field. There is no student data export function today either, so nothing to add there.
+- **Merging two accounts: they stay.** `combineStudentAccounts` leaves mastery and CCMR plans with the retired account (`COLLECTIONS_THAT_STAY`, `functions/shared/studentAccountMerge.mjs` line 191: "Teacher plans for the retired ID"). A goal is measured against mastery, and its `start` was copied from the retired account's mastery, so moving it would move it away from the history it is measured against. **Goals and look-backs stay with the retired account** (the first version said they move; the third audit noted the pattern it copies does the opposite), added to `COLLECTIONS_THAT_STAY` with that reason; the kept account starts with no goal and the student sets one at the next cycle (decision D10).
+- **A class move.** `reauthorizeStudentRecords` (`functions/accountsFunctions.js` line 120; called by `saveClass` around line 1188, `setStudentClass` around 2017 and `combineStudentAccounts` around 3741) re-copies access for the CCMR plan and mastery records when a student changes class. Goals carry `classId`, and the class decides which teacher sees them. **An active goal follows the student:** the move rewrites its `classId` and its check-ins' in the same function, so the new teacher sees it and the old one no longer does (decision D9).
 - **How long an ended goal is kept** (decision D12): *recommended* for the school year, then deleted with the year's other student records.
 
 ## 5. Who sees what
@@ -167,13 +171,14 @@ The audit confirmed this holds as a plan; it is kept, with the one condition mad
 
 ## 7. New server functions (named list)
 
-1. `suggestMyGoals`: for the signed-in student, the three suggested standards with their plain-words "where you are", built from the mastery profile and recent evidence events. Reads only.
-2. `setMyGoal`: creates the goal (one active goal per class at a time), stamping its district; refuses a standard that was not among the suggestions computed on the server at that moment.
+1. `suggestMyGoals`: for the signed-in student, the three suggested standards with their plain-words "where you are", built from the mastery profile and recent evidence events, **and one "a skill I keep missing"**: the standard of the items they most often got wrong on recent assignments, which is what students recognise. Reads only.
+2. `setMyGoal`: creates the goal (one active goal per class at a time), stamping its district. It accepts any standard the student has recent evidence on and has not mastered, **not only the exact three suggested**, so an answer that lands between `suggestMyGoals` and `setMyGoal` and shifts the middle band never refuses a fair pick. No suggestion is stored.
 3. `checkInMyGoal`: writes the week's look-back, stamping its district; one per goal per week.
 4. `listMyGoals`: the student's goals with progress read at the moment.
 5. `listClassGoals`: for the class's teacher, the class's goals, look-backs and the "stalled" flags; also feeds the printable appraisal page (rendered in the browser from this answer, no separate function).
 6. *(Only if you want the administrator view now, decision D5)* `getGoalDistrictCounts`: counts with no names, by campus and course, with the small-numbers rule; settles every ended goal it counts (section 4).
 7. *(Only if D11 lets a teacher end or edit a goal)* `updateClassGoal`: the class's teacher ends a goal, or clears the student's own words; written with an audit field (who, when).
+8. *(Only if D17 says yes)* `suggestClassGoal`: the class's teacher suggests one standard to one student with one tap; the student sees it first in their list and still chooses. Stored on the student's next `suggestMyGoals` answer only, not as a goal.
 
 Changed, not new:
 - `permanentlyDeleteStudent`: through the lists in `functions/lib/admin.js` (section 4).
@@ -217,6 +222,10 @@ While off: no card, no panel, every function refuses, nothing is written.
 - **D10. Merging two accounts:** goals stay with the retired account (as mastery and CCMR plans do), or move? *Recommended: stay; the kept account sets a new goal at the next cycle.*
 - **D11. May a teacher end or edit a goal,** and is the student's own plan text (140 characters) checked? *Recommended: the teacher may end a goal and clear the text, with an audit field; the text passes the platform's existing typed-entry guard and is shown only to the student and their teacher.*
 - **D12. How long an ended goal is kept.** *Recommended: the school year.*
+- **D14. Retention of a minor's goals, own words and look-backs.** Today "with the student's other records" means until the student is deleted. *Recommended: ended goals and look-backs deleted at the end of the school year; the student's own words cleared when the goal ends.*
+- **D15. The student's own words on the printable appraisal page.** *Recommended: left out by default; the page shows the standard, start, now and the plan's menu id only.*
+- **D16. A class move** (as D9): the goal follows the student. *Recommended: yes, and the new teacher sees a "moved from another class" note.*
+- **D17. A one-tap teacher suggestion** of a goal to a student. *Recommended: yes, later; it keeps the teacher's effort near zero while letting them steer.*
 - **D13. What the end verdict is measured against:** the mastery history's week at `endsAt` (this design), or the moment it is read? *Recommended: the history, so a late reader gets the same verdict.*
 
 ## 10. Smallest first slice

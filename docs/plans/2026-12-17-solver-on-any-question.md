@@ -4,6 +4,8 @@
 
 **Revised 2026-12-17** at the lead's request, after audit two's read of the typed substitution page: every server-path claim re-checked against the code. Changes: draft recovery (`applyWorkspaceDraftRecovery`) is now covered (section 3 and 6); the draft gets its own kind so recovery never mistakes it for the answer; the draft document's entry limit is noted.
 
+**Revised a third time 2026-12-17 after the third audit's read** (row at `629104b7` on `claude/lane-audit-three`): the computation guard replaced by named standard lists (2.3); the teacher's "off" said to be browser-only today, with a named server resolver as the alternative (6, D13); the draft key keeps the index third from the end, recovery already skips it, and nothing is attached for number answers (3); the bell path does not reach ingestion, so it carries no panel work (3, 6); the recovery report and merge named (7); "Put … in my answer" carries the letter and unit (3); D12 and D13 added.
+
 **Revised again 2026-12-17 after audit two's second read** (row at `02a8afa5` on `claude/lane-audit-two`, TAKE WITH CHANGES): secure mode is taken out of the first build, with what it would need named (2.5); every server path that reaches ingestion or draft recovery is named (6); the first-load section is rewritten to say exactly which shared module changes and how it folds out (4); the off switch now has a server side (8); the teacher's setting is one value per assignment, like the calculator (2.4); five decisions added (9).
 
 The owner's ask: let a student set up their own equation and solve it for a variable they choose, on any question, even when the question does not ask for the solver. Say how a teacher allows or forbids it, and what it means for secure tests.
@@ -66,7 +68,7 @@ All of these must be true:
 
 1. The build constant is on (section 8).
 2. The question has a typed answer box. Not on multiple choice (a student could solve, but "Put in my answer" has nowhere to go; decision D3), not on graphing or drag tools, not on an item that already *is* Step Algebra.
-3. The item does not measure the computation itself: an item tagged as computation construct (the same tag the calculator guard reads), or an author's `ownSolver: false`, never offers it. For grades 6 to 8 this keeps it off fluency items such as 6.3D, 6.3E and 7.3A (see the grades 6 to 8 page).
+3. The item does not measure the computation itself, or the solving itself. **A named list, not a tag:** the first version relied on "the computation construct tag", but no item carries one (`assessedConstruct` holds the TEKS code; the tool-id guard in `toolSupportMatrix.js` lines 125 to 127 reaches only five rich tools, never a typed answer). So the panel is kept off by the same named list the grades 6 to 8 page uses, `COMPUTATION_FLUENCY_STANDARDS` (6.3D, 6.3E, 7.3A), **plus a second list, `EQUATION_SOLVING_STANDARDS`**, the standards whose skill *is* solving an equation (for example 6.10A, 7.11A, 8.8C, A.5A), and an author's `ownSolver: false`. Which standards go on the second list is decision D12.
 4. The activity allows it (2.4).
 
 ### 2.4 How a teacher allows or forbids it
@@ -97,12 +99,15 @@ The first version of this page said the panel could run on a secure test in a "v
 
 ## 3. What is recorded, and what the teacher sees
 
-- The panel's work is saved as the solver's work always is (device draft and `studentWorkspaceDrafts`), under the question's draft key plus `:own`, **as its own draft kind, `ownSolver`**. That matters for draft recovery: `applyWorkspaceDraftRecovery` turns a proven draft into an attempt only when the draft was written by the surface that renders the question (`draftWrittenBySurface`, `functions/shared/workspaceDraftRecovery.mjs`). An `ownSolver` draft is never the question's answer, so recovery must skip it as an answer and never propose it as an attempt; it may attach it, bounded, as `ownSolverWork` to an attempt it recovers from the answer box's own draft. A test holds both.
+- The panel's work is saved as the solver's work always is (device draft and `studentWorkspaceDrafts`). **Its key replaces the tool suffix with `own`**: `…:{questionIndex}:{variant}:own`, so the question index stays third from the end, where recovery reads it (`questionIndexFromDraftKey`, `functions/shared/workspaceDraftRecovery.mjs` line 78). (The first version appended `:own` after the suffix, which would have moved the index.)
+- **Draft recovery already skips it:** `assessWorkspaceDraftEntry` turns a draft into a response only for the suffixes `literal`, `ordered-pair`, `system`, `multi-answer` and `table` (`RESPONSE_SUFFIX_TYPES`, line 107), and calls any other `not-a-response-draft` before any type check. So an `own` draft is never proposed as an attempt, with no change. (The first version gave a different reason, `draftWrittenBySurface`; the third audit's reason is the right one.) **And it is never attached to a recovered attempt for a number-answer item,** because a plain number answer has no recoverable suffix either: such an item is not recovered from a draft today, so there is nothing to attach to. The first version's "it may ride on a recovered attempt" is dropped.
 - **The draft document has a limit** of 120 entries per student per assignment (`MAX_WORKSPACE_DRAFT_ENTRIES`, `functions/shared/workspaceDraftSchema.mjs`). Each question where the panel is used adds one entry. Only a very long assignment could reach the limit; when it is reached the panel's draft is kept on the device only, and the answer's draft is never displaced by it.
 - At submit, a **bounded copy** travels with the response as `ownSolverWork`: **one string** (the panel's work as JSON, at most 16 KB), built by the panel's own lazy chunk. The browser's envelope only passes it on if it is a string under the cap; the server, in a server-only module, parses it and bounds it (proposed: at most 3 equations of 40 steps each, each step bounded the way `normalizeStepWork` in `functions/shared/submissionEnvelope.mjs` bounds one), and drops it if it does not parse. It earns **no credit** and is not graded. It is evidence for the teacher.
 - The Response Inspector shows it under the answer: "Her own equation", the steps, and how many slips (picture above).
 - Whether the student used it is **derived on the server** from the presence of `ownSolverWork` and stored on the attempt as `ownSolverUsed` (as `calculatorUsed` is stored, `functions/shared/attemptPolicy.mjs`), so the teacher can filter "used Solve it my way" in item analysis. The browser's copy of `attemptPolicy.mjs` does not change.
 - **The student's own review** ("review my work", `loadMyReviewWork`) shows the panel's work back to them under their answer (decision D9).
+- **At the bell, the panel's work is not carried.** Work turned into attempts at a section's close goes through the checkpoint finalizers (`functions/shared/responseCheckpointFinalizer.mjs`, which grades the checkpoint itself, line 300) and not through ingestion; the checkpoint holds the answer, not the panel. So an attempt finalized at the bell has no `ownSolverWork`; the panel's work stays in the draft, where the teacher's recovery report lists it as not a response.
+- **"Put … in my answer" carries the meaning.** The button reads "Put m = 14 in my answer" and the answer box shows the unit the item asks for beside it, so a student who solved for the wrong quantity (months when the question asks dollars) sees the mismatch before submitting.
 
 Whether setting up a correct equation should *earn* anything is decision D2; this design records it and grades nothing.
 
@@ -129,15 +134,17 @@ One optional field on any item: `"ownSolver": false`. The authoring contract (`s
 
 Changed, not new. Each changes only through the shared modules named; none changes its name, inputs or callers.
 
-**Through ingestion** (`functions/shared/submissionIngestion.mjs`, reached through `ingestOneSubmission`, `functions/gradingFunctions.js` line 576): parse and bound `ownSolverWork`, refuse it where the tool is not allowed for that item or activity (a forged envelope), credit nothing from it, set `ownSolverUsed`.
+**Through ingestion** (`functions/shared/submissionIngestion.mjs`, reached through `ingestOneSubmission`, `functions/gradingFunctions.js` line 576): parse and bound `ownSolverWork`, credit nothing from it, set `ownSolverUsed`.
 1. `ingestStudentSubmissions` (`functions/gradingFunctions.js` line 1054).
 2. `applyWorkspaceDraftRecovery` (line 3506; calls `ingestOneSubmission` at line 3661).
-3. The checkpoint finalizers, which also reach ingestion: `finalizeStudentResponseCheckpoints` (line 411), `sweepStudentResponseCheckpoints` (line 3023), and `expediteCheckpointsOnSectionClose` (line 508), which feeds them.
 
-**Through draft recovery** (`functions/shared/workspaceDraftRecovery.mjs`): an entry whose key ends in `:own` is the panel's, never an answer. It is never proposed as an attempt, never counted as a recoverable draft, and never reported to the teacher as a mismatch; it may ride, bounded, as `ownSolverWork` on an attempt recovered from the answer box's own draft. Four functions reach this module:
-4. `applyWorkspaceDraftRecovery` (as 2).
-5. `getStudentPersistenceRecoveryReport` (line 3405): the teacher's recovery report.
-6. `resolveStudentPersistenceHold` (line 2829) and 7. `syncGradeToClassroom` (`functions/classroomFunctions.js` line 3117): both use the count of recoverable drafts, which must not count `:own` entries, or a student's grade would be held for a draft that is not an answer.
+**Is the teacher's "off" enforced on the server? Not today, for anything.** No server code reads `toolPolicy` (the only server mention is a schema line, `functions/lib/assignmentAi.js` line 52): the calculator's "off" is a browser-only control today. This design offers two choices (decision D13):
+- **Browser-only, like the calculator** (the default of this design): the server keeps `ownSolverWork` wherever it arrives, since it earns nothing.
+- **Server-enforced:** a new shared resolver, `resolveOwnSolverAllowed({ assignment, question, activityRole })` (proposed in `functions/shared/`), reading the assignment's `toolPolicy.ownSolver`, the item's `ownSolver` and the lists in 2.3, called by ingestion to drop `ownSolverWork` where the panel was not allowed.
+
+**Not changed: the bell path.** `finalizeStudentResponseCheckpoints` (line 411), `sweepStudentResponseCheckpoints` (line 3023) and `expediteCheckpointsOnSectionClose` (line 508) grade checkpoints through `responseCheckpointFinalizer.mjs`, not ingestion, and the checkpoint carries no panel work (section 3). (The second audit's read said the finalizers reach ingestion; the code shows the finalizer grades by itself, as the third audit said.)
+
+**Draft recovery: no change needed** (section 3): an `own` draft is already `not-a-response-draft`. It is still read by the four functions that use that module, which is why the key form matters: `applyWorkspaceDraftRecovery` (3506), `getStudentPersistenceRecoveryReport` (3405), `resolveStudentPersistenceHold` (2829) and `syncGradeToClassroom` (`functions/classroomFunctions.js` line 3117). A test holds that an `own` entry is never counted as recoverable and never holds a grade.
 
 **Through the views:**
 8. `inspectStudentResponse` (line 1595), through `functions/shared/responseInspectorView.mjs`: shows `ownSolverWork`, and never confuses it with the saved workspace's steps (`savedWorkSteps`, lines 232 to 244).
@@ -151,7 +158,9 @@ No new collection and no rule change: the work lives in the existing attempt rec
 
 - The student: their own work only.
 - Their teacher: the copy, in the Response Inspector.
-- Nobody else: it is not in any report, and not sent to any gradebook or connector.
+- The teacher's persistence recovery report (`getStudentPersistenceRecoveryReport`) lists the panel's draft among the student's drafts, as not a response, like any other non-answer draft.
+- On an account merge, drafts stay with the retired account (`studentAccountMerge.mjs` line 204), and so does the panel's.
+- Nobody else: it is not in any other report, and not sent to any gradebook or connector.
 
 ## 8. The off switch
 
@@ -173,12 +182,14 @@ Turning it on is a release, and it changes every district at once; a district sw
 - **D8. Defaults for Live Challenge, rushes and warm-ups.** *Recommended: off in Live Challenge and every rush; on in warm-ups.*
 - **D9. What the student sees in "review my work"** (`loadMyReviewWork`): their own panel work beside their answer? *Recommended: yes.*
 - **D10. "Put … in my answer" on secure work**, if D4 ever says yes. *Recommended: no; the student copies the number themselves.*
+- **D12. Items whose standard is solving an equation** (the `EQUATION_SOLVING_STANDARDS` list in 2.3): keep the panel off there? It is a choice about a large part of the Algebra I bank. *Recommended: off on those standards on DOL, quiz and test; on in practice, where organizing the work is the help we want.*
+- **D13. The teacher's "off": browser-only like the calculator's, or enforced on the server** with `resolveOwnSolverAllowed`? *Recommended: browser-only at first; the work earns nothing, so a forged envelope gains nothing.*
 - **D11. Who sees the kept work, and for how long.** *Recommended: the student and their teacher only; kept and deleted with the attempt record it rides on.*
 
 ## 10. Smallest first slice
 
 1. The shared switch module, and the button and the panel, on classwork and practice only, on items with a number answer, behind the switch.
 2. Solve-for chips and "Put … in my answer".
-3. Its work saved as a draft under a key ending in `:own`, with recovery's `:own` rule (section 6, items 4 to 7) in the same slice, so no draft of the panel's is ever counted as a recoverable answer. Not yet sent with the response.
+3. Its work saved as a draft under the `own` suffix (section 3), with a test that recovery reads it as `not-a-response-draft` and that it never counts toward a hold. Not yet sent with the response.
 
-Slice 2: `ownSolverWork` on the response, the eight changed functions above and the Response Inspector. Slice 3: the teacher's setting and the item field. Slice 4: multiple choice (if D3 is yes). Secure work only if D4 says so, as its own slice.
+Slice 2: `ownSolverWork` on the response, the changed functions above and the Response Inspector. A teacher-visible item-analysis flag, "set up a different equation from the model one", is a later idea that gives the teacher a signal without telling the student anything. Slice 3: the teacher's setting and the item field. Slice 4: multiple choice (if D3 is yes). Secure work only if D4 says so, as its own slice.

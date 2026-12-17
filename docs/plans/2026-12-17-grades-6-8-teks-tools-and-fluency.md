@@ -2,6 +2,8 @@
 
 **Design only. No code, no rules, no deploy.** Written 2026-12-17 on `claude/lane-learning-designs`. Every name in the pictures is made up.
 
+**Revised again 2026-12-17 after the third audit's read** (row at `da77068e` on `claude/lane-audit-three`): the fluency standards are marked by a named list, read by all three calculator readers (2.3, item 2: where audit two and audit three differ, both read correct but different code); the rule is keyed to the class the work is given for and reads `source` (item 3); the course rule wins over exam presets (item 4); how each server path knows course and accommodations (2.3); the changed rush functions named, and where the private plan is kept (6); personal-best sprint scoring (5.3); D10 withdrawn, D14 to D16 added.
+
 **Revised 2026-12-17 after audit two's second read** (row at `02a8afa5` on `claude/lane-audit-two`, TAKE WITH CHANGES): every server path that receives a calculator signal is named, and where none exists the rule is said to be browser-only (2.3); the exam resolver and course tests are named; the rule moves to its own module and folds out while off (2.2, 7); the fluency items are re-tagged so the computation guard fires (2.3); the integrity note has a home (2.3); `createLiveChallenge`'s own course refusal and the mode tables a new rush touches are named (5.1, 6); the off switches have a server side (8); six decisions added and the wording check moved to a task (9).
 
 The owner's ask, in three parts:
@@ -52,24 +54,35 @@ The rule is by **course, not age.** A grade 8 student in Algebra I follows Algeb
 
 **In the browser (what the student is offered):**
 
-1. **Two resolvers gain the same step,** right after the assessment context: the course rule.
+1. **Two resolvers gain the same step,** the course rule, placed **before** any grant of a calculator (an exam preset's included, item 4).
    - `resolveCalculatorPolicy` (`src/platform/policies/calculatorPolicy.js` line 246): assignments, My Math Path, the rich question runtime. Called from the question engine (`src/QuestionEngine.jsx` around line 1336), `PathSessionPlayer.jsx`, `RichQuestionRuntime.jsx` and `CalculatorPanel.jsx`.
    - **`resolveExamCalculatorPolicy`** (`src/platform/policies/examPolicyResolver.js` line 131): secure exams and **course tests**, called from `RichQuestionRuntime.jsx` line 769, `src/platform/assessment/secureExamTools.js` line 87 and the resolver itself at line 195. The first version of this page missed it; without it a grade 7 course test could still offer a calculator. STAAR mode (`StaarShell.jsx`) reads the same answer, so its "Choose a calculator" panel does not appear for grade 6 or 7.
    When the rule says none, the item's and the assignment's settings are ignored, and the result is none, unless the student has a calculator accommodation. Every caller must pass the student's course (`resolveStudentCourseContext`); a test holds that no caller omits it.
-2. **The computation guard needs the items to say so.** The guard that keeps a calculator off a computation item even for an accommodated student (`calculator-override-computation` needed) fires only when the item says `none` or is marked a computation construct. **Every grade 6 to 8 bank item says `inherit`**, so today the guard never fires on them. The fluency items (6.3D, 6.3E, 7.3A: 17 items in the three banks) are re-tagged `calculatorPolicy: "none"` in their generators (`seed/pathQuestionBank/authoring/prerequisitesGrade67.mjs`). That changes the bank, which reaches production only when the bank is re-seeded: an owner step (decision D10).
-3. **Live Challenge:** the room's class course is known at creation (`createLiveChallenge`, line 866); for a grade 6 or 7 room no student gets a calculator, unless accommodated.
-4. **The teacher sees the rule, not a setting** (picture 1): the assignment's Pre-Flight (`src/components/teacher/LessonPreflightModal.jsx`, the calculator row at lines 1040 to 1043) shows "Calculator: none (grade 7 rule)" with the control disabled and the reason given, and warns when an assignment written for another course asks for a calculator.
-5. **The student sees nothing taken away.** There is no button and no message. An accommodated student sees a plain "Calculator" button; only they and their teacher see why (picture 2).
+2. **The fluency standards are marked by a named list, not by the items.** The two audits read different code here, and both are right:
+   - In `resolveCalculatorPolicy` (`calculatorPolicy.js` lines 291 to 337), an item that says `calculatorPolicy: "none"` sets `skillDeclaresNoCalculator`, and an accommodation then needs `calculator-override-computation`. So re-tagging the items `none` *would* work there.
+   - But the support record (`supportProfileResolver.js` lines 105 to 117) and the exam resolver (`examPolicyResolver.js` line 195) decide "computation" from `assessedConstruct === 'computation'`, and every item holds its TEKS code in that field (`"7.3A"`). No item says `computation`. So a basic accommodation would still give a calculator on a fluency item in a course test, and the support record would not note the override.
+   - **The design:** one named list in the rule's module, `COMPUTATION_FLUENCY_STANDARDS = ['6.3D', '6.3E', '7.3A']` (8.2C if D16 says so), and one function, `isComputationItem(item)`: true when `assessedConstruct` is `computation` or is in the list. All three readers call it: `resolveCalculatorPolicy` (treating such an item as `skillDeclaresNoCalculator`), `resolveExamCalculatorPolicy`'s caller at line 195, and `supportProfileResolver.js`. **No item is re-tagged and the bank is not re-seeded**, so this is not an owner step any more.
+3. **Which course: the class the work is given for.** `resolveStudentCourseContext` (`functions/shared/classModel.mjs` line 151) reads only the student's own `classId`, and with no class and no profile it returns `algebra1` with `source: 'unassigned'` (or `'periodFallback'`), not "unknown". And a student may soon be in more than one class (`classIdsOfStudent`, `functions/shared/rosterMembership.mjs` line 22). So the rule is keyed to **the class the work is given for**: an assignment's class, a Live Challenge room's class (`createLiveChallenge` reads it at line 866), a test cycle's class. Only where the work has no class of its own (My Math Path) does it use the student's class from `resolveStudentCourseContext`; where that answer's `source` is `unassigned` or `periodFallback`, the rule does not apply (as today) and the teacher's list flags the student (D2).
+4. **Exam presets: the course rule wins.** The rule is placed right after the assessment context, so as first written an exam preset that grants a calculator (an SAT practice test) would still give one to a grade 6 or 7 student. The design now puts the course rule **before** the preset's grant: for a grade 6 or 7 class every exam preset gives none, except through an accommodation. Decision D14 asks whether any preset should win instead.
+5. **Live Challenge:** the room's class course is known at creation (`createLiveChallenge`, line 866); for a grade 6 or 7 room no student gets a calculator, unless accommodated.
+6. **The teacher sees the rule, not a setting** (picture 1): the assignment's Pre-Flight (`src/components/teacher/LessonPreflightModal.jsx`, the calculator row at lines 1040 to 1043) shows "Calculator: none (grade 7 rule)" with the control disabled and the reason given, and warns when an assignment written for another course asks for a calculator.
+7. **The student sees nothing taken away.** There is no button and no message. An accommodated student sees a plain "Calculator" button; only they and their teacher see why (picture 2).
 
 **On the server (what is noticed afterwards).** Software cannot stop a phone on the desk; the server can notice a calculator opened where the rule says none, by an old app or a tampered page. Where each kind of work arrives, and whether it carries a calculator signal today:
 
 | Work | Server function | Carries `calculatorUsed` today? | With the rule on |
 | --- | --- | --- | --- |
-| Assignments | `ingestStudentSubmissions` (`gradingFunctions.js` line 1054), `applyWorkspaceDraftRecovery` (3506), the checkpoint finalizers (`finalizeStudentResponseCheckpoints` 411, `sweepStudentResponseCheckpoints` 3023) | Yes, on the attempt record (`functions/shared/attemptPolicy.mjs`) | A note |
+| Assignments | `ingestStudentSubmissions` (`gradingFunctions.js` line 1054) and `applyWorkspaceDraftRecovery` (3506), through ingestion; **and separately** the bell path, `finalizeStudentResponseCheckpoints` (411), `sweepStudentResponseCheckpoints` (3023) and `expediteCheckpointsOnSectionClose` (508), which grade checkpoints through `functions/shared/responseCheckpointFinalizer.mjs`, not ingestion | Yes, on the attempt record (`functions/shared/attemptPolicy.mjs`) and in the checkpoint (`responseCheckpointSchema.mjs` around line 135) | A note, written in both places |
 | My Math Path | `submitPathResponse` (`functions/mathPathFunctions.js` line 3003; stored at line 3152) | Yes | A note |
 | Modeling labs | `submitModelingLab` (`mathPathFunctions.js` line 3447; line 3533) | Yes | A note |
 | Practice tests and course tests | `saveSecureExamDraft`, `submitSecureExamResponse` (`functions/testCycleFunctions.js` lines 844 and 933; signal kept at line 817), `submitTestCycleCorrectionResponse` (2993) | Yes | A note |
 | Live Challenge and every rush | `submitLiveChallengeResponse` (`liveChallengeFunctions.js` line 4011), `submitGraphFeatureRushAttempts` (4499), `submitLineGraphAttempts` (4812), and the new rushes | **No** (no calculator signal in that file) | **Browser-only.** The calculator is simply not shown |
+
+**How the server knows the course and the accommodations at each point:**
+- **Assignments** (ingestion, recovery, finalizers): the course of the assignment's class record; the accommodations from the student's support profile on `grades/{studentId}`, as ingestion already reads it for `supportUsage`.
+- **My Math Path** (`submitPathResponse`): the student's class through `loadStudentClass` (`functions/mathPathFunctions.js` line 67) and `resolveStudentCourseContext`, reading its `source` (item 3); the accommodations from the authorized set `mathPath.reconcileSupports` already resolves at issue (around line 3136: "the student's profile. Server fact, resolved at issue").
+- **Practice and course tests** (the secure callables): the test cycle's class; the accommodations the exam already confirms (`accommodationConfirmed`).
+- **Live Challenge:** the room's class (line 866); no calculator signal reaches the server, so no note (the table above).
 
 **Where the note lives:** the existing teacher-only incident collection `studentSupportEvents`, as a new kind, `calculatorRuleNote`, with the item, the work's source and the time. It is already a district's collection (`tests/platform/tenancy/tenancyInventory.mjs` line 185), already in the student deletion lists (`functions/lib/admin.js` lines 16 and 111), already written by the server for integrity incidents (`gradingFunctions.js` line 2199), and its rules already refuse students. Written with `districtStampFor`, at most one per student per item per day. It does not change the grade (decision D3).
 
@@ -330,11 +343,13 @@ All are new rush families on the existing rush pattern: the server plans each st
 
 **Fairness:** the accommodation `timeMultiplier` already applies to every round (`liveChallengeFunctions.js` lines 4060 to 4068). Placement modes have a keyboard path: choose the card, then type the value or move along the ticks with arrow keys.
 
-**Scoring:** the rush default (`grandPrix`) for the placement modes; `correctCount` for sprints, where speed is the point (decision D5).
+**Scoring:** the rush default (`grandPrix`) for the placement modes. For sprints, **a personal best by default**: each student's score is their improvement on their own previous best in that sprint set (the private personal bests already kept, `functions/shared/liveChallengePersonalBests.mjs`), so the students the sprint is for, the slow ones, can win it. Count correct remains a teacher's choice (decision D5).
 
 ## 6. New server functions (named list)
 
-Six, all for the two new rush families, on the pattern each existing rush has (get a round, submit attempts, a teacher preview):
+Six, all for the two new rush families, on the pattern **Graph Feature Rush and Graph the Line** have (get a round, submit attempts, a teacher preview). Inequality Rush and Systems Rush have only a preview function of their own; the get-submit-preview trio is the pattern of two of the four, and the one this design follows.
+
+**Where each student's private plan is kept:** as the existing rushes keep theirs, as a server-private seed in the room's private record, `liveChallengePrivate/{roomId}` (`privateFields`, as at `liveChallengeFunctions.js` lines 405 and 459), from which each student's items are regenerated. No new collection: `liveChallengePrivate` and its subcollections are already listed `'district'` (`tests/platform/tenancy/tenancyInventory.mjs` lines 140 to 142), and the room record is stamped at its first write by `createLiveChallenge`.
 
 1. `getPlacementRushRound`: plans the student's placement items for the round from the server-private seed.
 2. `submitPlacementRushAttempts`: regenerates the items and grades each placement against the tolerance.
@@ -349,7 +364,12 @@ Six, all for the two new rush families, on the pattern each existing rush has (g
 - `swapChallengeDryRunRound` (line 1395);
 - the finishing path, `runLiveChallengeFinalizationEffects`, reached from `advanceLiveChallenge` (line 3343), `finishLiveChallenge` (3498) and `retryLiveChallengeAchievementJobs` (4961).
 
-Opening Inequality Rush, Solver Race and Graph the Line to grade 6 to 8 families also changes their generators and their previews: `previewInequalityRush` (4626), `previewLineGraph` (4932), `getLineGraphRound` (4772) and `submitLineGraphAttempts` (4812), and Solver Race's families (`functions/shared/solverRace.mjs`).
+Opening Inequality Rush, Solver Race and Graph the Line to grade 6 to 8 families also changes their generators, previews and judging, each named:
+- Inequality Rush: `previewInequalityRush` (4626), its planner, and its judging inside `submitLiveChallengeResponse` (4011), since it has no submit of its own.
+- Solver Race: its families in `functions/shared/solverRace.mjs` and its judging in `submitLiveChallengeResponse`.
+- Graph the Line: `getLineGraphRound` (4772), `submitLineGraphAttempts` (4812), `previewLineGraph` (4932).
+
+I did not check whether each of these gates on course today; slice 3 checks it first. If it is simpler, opening the existing rushes can move to a later page, and slices 2 and 3 open only Standard mode and the two new rushes.
 
 **Changed, not new: the calculator note** (section 2.3's table): `ingestStudentSubmissions`, `applyWorkspaceDraftRecovery`, `finalizeStudentResponseCheckpoints`, `sweepStudentResponseCheckpoints`, `submitPathResponse`, `submitModelingLab`, `saveSecureExamDraft`, `submitSecureExamResponse`, `submitTestCycleCorrectionResponse`: each writes the note through one shared helper beside the rule.
 
@@ -378,11 +398,14 @@ A constant changes every district at the next release that carries it (decision 
 - **D2. A student with no known course:** treat as no calculator, or as today? *Recommended: as today, and flag "no course" to the teacher.*
 - **D3. A calculator opened against the rule:** an integrity note only, or also a grade effect? *Recommended: a note only.*
 - **D4. The first three tools.** *Recommended: T1 Rational number line, T10 Data display builder, T6 Percent bar: they cover the most standards and the most STAAR items, and T1 and T10 also feed the Placement Rush.*
-- **D5. Sprint scoring:** count correct (speed matters) or the rush default? *Recommended: count correct, with a personal best.*
-- **D7. Grade 6 to 8 lessons:** banks exist but lessons do not. Is a grade 6 to 8 lesson set wanted, or Path and Live Challenge only? (Out of this page's scope; noted because the tools are only as useful as the items that use them.)
+- **D5. Sprint scoring:** personal best (improvement on one's own best) or count correct? *Recommended: personal best by default; count correct as the teacher's choice. Count correct rewards the already-fast.*
+- **D7. Grade 6 to 8 lessons:** banks exist but lessons do not. Is a grade 6 to 8 lesson set wanted, or Path and Live Challenge only? (Out of this page's scope; noted because the tools are only as useful as the items that use them.) Note also that T19, the teacher-scored short written response, covers nine standards: that is real marking for teachers, and the owner should weigh it.
 - **D8. Existing grade 6 and 7 assignments set to a calculator.** They change silently when the rule turns on. *Recommended: Pre-Flight lists them for each grade 6 and 7 teacher the week before, and the note to teachers (D1) names them.*
+- **D14. Exam presets against the course rule.** As designed the course rule wins: a grade 6 or 7 class gets no calculator even on an SAT-style practice test, except by accommodation. *Recommended: yes, the course rule wins; STAAR for those grades has none.*
+- **D15. Which class decides:** the class the work is given for (this design), or always the student's own class? *Recommended: the class the work is given for, with the student's class only for Path.*
+- **D16. Which standards count as computation:** 6.3D, 6.3E and 7.3A (this design's list); add 8.2C (scientific notation) or others? *Recommended: the three, as the TEKS says "fluently" there.*
 - **D9. Which calculator an accommodated student gets.** The plain `calculator` accommodation gives a scientific calculator today. *Recommended: what the accommodation names; plain `calculator` means basic in grades 6 and 7.*
-- **D10. Re-tag the fluency items and re-seed the bank** (2.3, item 2): the owner's step, since it changes production questions. *Recommended: yes, in the same release as the rule.*
+- **D10. (Withdrawn.)** The first version proposed re-tagging the fluency items and re-seeding the bank. The named list (2.3, item 2) replaces it: no item changes. Whether 8.2C joins the list is D16.
 - **D11. Ungraded Path practice:** does the rule apply there too? *Recommended: yes; the habit is the point.*
 - **D12. Work already open when the rule turns on:** a live room, a practice test in progress. *Recommended: the rule applies from the next item loaded; an open test keeps the calculator it opened with until it is submitted.*
 - **D13. A class whose course is edited** (grade 8 to grade 7, or the reverse), **and every district at once.** *Recommended: the rule follows the class's course as it is now; and one release for every district, since it is the STAAR rule, not a district preference.*
@@ -391,8 +414,8 @@ A constant changes every district at the next release that carries it (decision 
 
 ## 10. Smallest first slice
 
-1. **The calculator rule** (`courseCalculatorRule` in its own module, the step in both `resolveCalculatorPolicy` and `resolveExamCalculatorPolicy`, every caller passing the course), behind its constant, with tests: grade 6 none; grade 7 none with an assignment saying basic; grade 7 course test none; grade 7 with a basic accommodation gets basic; a grade 7 fluency item **re-tagged `none`** with a basic accommodation gets none, and with `calculator-override-computation` gets basic; grade 8 unchanged; Algebra I unchanged; the off build byte for byte today's.
-2. The fluency items re-tagged in their generators (the re-seed waits for D10).
+1. **The calculator rule** (`courseCalculatorRule` in its own module, the step in both `resolveCalculatorPolicy` and `resolveExamCalculatorPolicy`, every caller passing the course), behind its constant, with tests: grade 6 none; grade 7 none with an assignment saying basic; grade 7 course test none; grade 7 with a basic accommodation gets basic; a grade 7 item whose standard is 7.3A (in `COMPUTATION_FLUENCY_STANDARDS`) with a basic accommodation gets none, and with `calculator-override-computation` gets basic, in both resolvers and in the support record; a grade 7 Path item with `source: 'unassigned'` is unchanged; a grade 7 student's work in an Algebra I class's assignment follows Algebra I; an SAT-preset practice test in a grade 7 class gives none; grade 8 unchanged; Algebra I unchanged; the off build byte for byte today's.
+2. `COMPUTATION_FLUENCY_STANDARDS` and `isComputationItem`, read by `resolveCalculatorPolicy`, `examPolicyResolver.js` (line 195) and `supportProfileResolver.js` (lines 105 to 117).
 3. The teacher's "Calculator: none (grade 7 rule)" line in Pre-Flight and the class settings.
 
 Slice 1b: the server note (2.3's table) through its one shared helper, in `studentSupportEvents`.
