@@ -116,3 +116,50 @@ Read on the spine at `311c81322`.
 ## Not checked
 
 The 33 pictures and 11 mock-up pages; #775 itself beyond the sections this design changes; the owner's open questions, which are his.
+
+---
+
+## Second read: the revision at `7f480d45b` (2026-12-17)
+
+A short read of the difference `d5e6c6178..7f480d45b` only, asked by the lead: is each of F1 to F5 closed, and did the fixes open anything new. The new claims about the code were checked on the spine at `311c81322`; all of them hold (`callerDistrictId` and `accountDistrictId` at `districtTenancy.mjs:259-292`, `currentDistrictOnly` at `districtRequest.js:684`, `COLLECTIONS_THAT_STAY` in `studentAccountMerge.mjs:191`, `write-district-record.mjs` refusing a record that exists and differs, the pilot report's rule at `pilotReport.mjs:316`).
+
+### F1 to F5
+
+| | Closed? | Why |
+| --- | --- | --- |
+| F1, a guessed district | **Yes** | Availability now needs `claimRequired` on (or the pass-only check of N1, the same rule), so neither reader of a district can fall back to the current one; and every writer needs the stamp, the class and the roster row to name one district. See S1 for one consequence |
+| F2, the mark read off the record | **Yes for the records.** One answer still differs: S2 | The student reads a ticket of five fields, none of which differs for a marked student; the count and tier fields are on the teacher-only status record; each list function's fields are named |
+| F3, retention deletes the mark | **Yes for retention.** Two new ways to lose it: S3, S4 | The mark is its own record, outside retention, kept in force across the school year until the teacher answers |
+| F4, the job's reach | **Yes for the list and the queries.** One condition unstated: S5 | Its own list of districts, every query naming `district`, deletion running with the pass off |
+| F5, the counts | **Yes, all seven parts.** Rule 4 needs one more decision: S6 | Three floors, fixed weeks, the rounded median with ten passes, totals of shown cells only, no total under three shown schools |
+
+F6 to F13 were read too and are closed as written, with S7 on F9.
+
+### What the fixes opened
+
+**S1. LOW. A button that is offered and then refuses.** The three-district check runs inside the writer. A student whose roster row is not stamped yet (a backfill missed it) is shown Ask to go and Emergency by `restroomPassState`, presses Emergency, and is refused. For Emergency that is the worst moment to learn it. `restroomPassState` should make the same three-district check for the caller and answer "ask your teacher in person" when it fails, and readiness should count the classes and roster rows that would be refused.
+
+**S2. MEDIUM. `restroomPassState` returns "their count this week".** A marked student's passes never count. So after three passes their own screen reads 0 this week where a classmate's reads 3: the mark, shown to the student by the one function the F2 fix did not list. Section 9 says "no answer differs for a marked student" and gives function 1 this count in the same table. Either the student's count is of passes taken (the same for both), or it is not returned at all and the screen shows only what is left of a limit when a limit exists for that student. Add function 1 to the marked-and-unmarked test.
+
+**S3. MEDIUM. The nightly job deletes a mark when "the roster row's class differs".** Two cases end a protection with nobody deciding:
+- a student moved out of the class by mistake, or for a day, and moved back: the mark is gone the next morning;
+- a student in two classes (the roster row's `classIds`; the reader is `classIdsOfStudent`, `functions/shared/rosterMembership.mjs:22`): the mark in the second class fails "the row's class differs" every night.
+
+Use `classIdsOfStudent`, and do not delete on the first night: flag the mark "student no longer in this class" for its teacher and delete it after a stated wait (two weeks, say), or when the class ends.
+
+**S4. MEDIUM. Combining two accounts drops the mark.** Pass records "stay with the retired account" (8.3). The mark is keyed by class and student id, so after a merge the kept account has none, and the student is limited again from that day. History may stay; the mark has to move to the kept id in the merge (or the merge's dry run must say "this student has a 'no limits apply' mark that will not carry over" and the teacher be told). The same for an open pass at the moment of a merge.
+
+**S5. MEDIUM. The job's list is wider than the districts the server will run for.** The list is "every district that has a district record, in any status but purged". `withEachDistrict` gives no pass to a district the server does not know, logs it and fails the job at the end (`functions/lib/districtRequest.js`, its header and the `unknown` check). With `knownDistrictsFromRecords` off (as shipped) a district is known only if it is in the checked-in list, so a second district that exists only as a record gets no pass, and the job fails every night. "A second district is covered from its first day" is true only with that switch on. Either availability also requires the district to be one the server knows (then no pass record can exist that the job cannot reach), or the design says the job's reach depends on `knownDistrictsFromRecords` and readiness reports any district with pass records and no nightly pass.
+
+**S6. MEDIUM. "Once hidden, hidden for the year" needs a place to live, and hides almost everything.**
+- Where is "this cell failed in week 6" kept? It is not in the eight collections. Worked out again each time from the pass records, it changes when retention deletes them (`days: 30` forgets week 6 in week 11, and the cell prints again), which reopens the subtraction the rule closes. Kept, it is a ninth record, which belongs in sections 4, 8 and 10 and in the inventory.
+- As written, any whole week below a floor hides the cell for the rest of the year. The first week of use, a holiday week and a testing week all fail the floors in most schools, so in practice every school is hidden by October and the view is empty. That may be acceptable, but the owner should be told it is the likely outcome. A narrower rule that still blocks subtraction: a range is shown for a cell only if the range passes the floors **and** so does every difference between it and the other two ranges; a week with no passes at all is not a failure.
+
+**S7. LOW. Closing a pass with stamping off, where a connector is on.** F9's fix lets the closing actions work with the pass or stamping off because "they update records that already exist... never create one". 5.3 says the same transaction that ends a pass **adds** a `hallPassOutbox` entry when a connector is connected. With stamping off that is a new record with no district, which guard 3 refuses, so the close fails after all. Say that with stamping off the close goes through and no outbox entry is written (and what the outside system is then told), or that the entry reuses the district of the request it describes.
+
+**Two smaller notes.**
+- **The ticket's rule** grants the student "whose `studentId` it is". Until the rules enforce districts, two districts with the same typed student id read each other's tickets (class id and status). Availability already guarantees the sign-in carries a district, so the block can compare `resource.data.district` with the caller's own label now, rather than waiting for the general enforcement.
+- **After the first turn-on, every Home asks the server.** `RESTROOM_PASS_MAY_ASK` true means every teacher's and student's Home, in every district, calls `restroomPassState` once after it draws, the districts with the pass off included. N14 says "no device asks until you choose"; it should also say what it costs after: one function call for each Home load, platform-wide. If that matters, the answer can ride on something the screen already fetches.
+- **A hand-over while a student is out** (F6's fix): the open pass names the old teacher, who is no longer the class's teacher, and the new teacher's history starts with passes taken under them. Say that an open pass is read and cleared by the class's current teacher whatever its `teacherEmail`.
+
+Nothing here reopens a condition of the owner's. S2 to S4 touch the mark, which is the part of this design with the most to lose.
