@@ -1,7 +1,7 @@
 # District administrators: the build plan, for the owner's review
 
-**Date:** 2026-12-17. **Lane:** roles and district administrators (`claude/lane-roles-district-admins`).
-**Status:** a plan for review. **Nothing in it is built.** Step 0 was already built (see section 2), so this lane wrote no code at all.
+**Date:** 2026-12-17, revised the same day after the audit's read. **Lane:** roles and district administrators (`claude/lane-roles-district-admins`).
+**Status:** a plan for review. **Nothing in it is built.** Step 0 was already built (section 2), so this lane wrote no code.
 **Builds on, and does not reopen:**
 - the roles design, `2026-12-10-roles-and-staff-access-design.md` (steps 0 to 6; decisions R1 to R6);
 - the staff-entry design, `2026-12-11-staff-and-agent-entry-design.md` (the owner's ten decisions of 2026-12-11);
@@ -20,397 +20,581 @@
 
 ---
 
-## 1. Today, measured again (step A)
+## Changed after the audit's read
+
+The audit read the first version (`265552dae`): `docs/plans/2026-12-17-district-admin-plan-adversarial-read.md` on `claude/lane-rostering-designs` at `d9e68b078`. **Each finding was checked against the code on the spine by this lane before it was taken.** The code is the same at `eec5641e` and `c2bac2b9e` for every file below.
+
+| Finding | Checked against the code | What changed in this page |
+| --- | --- | --- |
+| **A1.** Only part of the wait is forced: step 3 can follow the second district | **Agreed.** Q4 forbids standing access; it does not require entries to exist. "No staff enter the second district through the app" meets it. | **O1 rewritten as a real choice, A or B, with dates** (section 6). Recommended: A. |
+| **A2.** The rules are in no slice | **Confirmed.** `rootAdmin()` is `teacher() && admin && rootAdmin` (`firestore.rules.district-draft:33-37`; the same in `firestore.rules`). Step 5 withdrew both labels and taught the rules nothing. | **New slice R** (section 3), with its isolation-table rows, deployed by the owner **before step 5**: in the best case, in the same deploy as January step 6. |
+| **A3.** Step 5 has no safe order | **Agreed.** | Step 5 is now numbered sub-steps, each with its check and its way back. |
+| **B1.** "A sign-in in no district" does not exist on the server | **Confirmed, with one correction.** `callerDistrictId` (`functions/shared/districtTenancy.mjs:259-270`) reads no label as the current district until `claimRequired`, and refuses after. The request wrapper itself never refuses anyone (`withCallerDistrict` catches and runs the handler with `unknownDistrict`). But from then on, everything that stamps or asks for the district refuses (`requestDistrict`, line 445). All 10 platform callables in `functions/` are wrapped. | **The no-district set is named** (section 3, step 2), with its test. `isDistrictAdmin` compares the label itself, never `callerDistrictId`. **Found by this lane, not by the audit:** 5 of the platform callables write their audit line to `adminAuditLog`, which is a *district's* collection (`refreshBuiltInCoursePathBank`, `refreshReleasedAsvabPathBank`, `refreshReleasedCcmrPathBanks`, `withdrawQuestionFromPathBank`, `managePlatformHealthReporting`). With no district, that write is refused. Step 2 gives the platform its own server-only log, `platformAuditLog`. |
+| **B2.** Direct label reads that step 2 did not move | **Confirmed.** All of them were found with the syntax tree (section 1). There are 14 reads of `.rootAdmin` and 3 of `.admin` on the server. All but one sit beside an address check: `functions/lib/fullAssignmentRepair.js:27` (`repairAuthority`) asks for the labels alone. | All of them are listed by name. The company account never gets `admin`, `rootAdmin` or the teacher role. Step 2's test pins every label read, not only one function's calls. **Found by this lane:** `isAuthorizedTeacher` (`accountsFunctions.js:77`) treats the administrator's address as a teacher. So the platform list must never feed `isRootAdminEmail`, or the company account would become a teacher. |
+| **B3.** The 13, 11 and 14 are counted, not named | **Agreed.** | Named in section 1. `listAdminAuditLog`'s callers are stated. The read-only list is printed (section 3, step 3). |
+| **B4.** Whose address the entered gate reads | **Agreed.** | The gate reads the staff member from the entry's record, named by an id on the sign-in, and checks the record is open. |
+| **B5.** Read-only is held in the server, and in rules that are not deployed | **Agreed.** | Step 3's switch may not go on before slice R and the entry lines are deployed. The entry's sign-in is tested against the deployed rules file: every write refused. |
+| **B6.** The fallback's end | **Agreed.** | The fallback ends when `districtEntry` goes on, and the state in between is tested. |
+| **C1.** An expired entry becomes the current district's administrator | **Confirmed** from `callerDistrictId`. | An expired entry is **refused outright**, by the wrapper before any gate, and by the rules' district-administrator check. It is never read as "no district". |
+| **C2.** Which account the entry is | **Confirmed.** `mintSignInToken(uid, claims)` signs in as `uid`. Labels the token does not mention stay on the account (`functionsCommon.js:599-603`), and revoking works per account. | **Each entry is minted for an account of its own** (`entry-<entryId>`). It has no address and no role but the entry's. Ending it revokes only it. |
+| **C3.** "That tab only" cannot be promised | **Agreed.** | Said plainly. The limits that hold are on the label (one district, one expiry, one record). One open entry per staff member at a time. |
+| **C4.** "End this entry" is not immediate | **Confirmed.** A token already issued lasts up to an hour. | The wrapper reads the entry record on each call made inside an entry, so an end refuses at once on the server. For the rules, the plan says how fast an end takes effect, and the owner chooses (O8). |
+| **C5.** A log line for an entry that did not happen | **Agreed.** | Two lines are written: "asked to enter", then "entered" once the sign-in is issued. |
+| **D1.** What a school administrator who teaches no class gets as a teacher | **Confirmed. The list is not empty** (section 5). | Listed. It goes into O5, with a sign-in role of their own that the rules grant nothing to. |
+| **D2.** Check the staff record's own district | **Agreed.** | Added to `requireSchoolAdmin`. |
+| **D3.** Closed schools in `listDistrictSchools` | **Agreed.** | Closed schools are returned to administrators only. |
+| **D4.** Under `'all'`, passes no school administrator sees | **Agreed.** | Said in section 5, in words for the restroom lane to repeat. |
+
+---
+
+## 1. Today, measured again
 
 The roles design counted the code at `303c6ee5` on 2026-12-10. This lane counted it again at the spine's `eec5641e`, two ways:
 - **Method 1, text:** whole words in tracked `.js`, `.mjs`, `.cjs` and `.jsx` files under `functions/` and `src/`, with comment lines removed and definitions excluded.
-- **Method 2, a syntax tree** of every file, parsed with the parser the build already uses. It counts call expressions by name, and identifiers, with a shorthand `{ name }` counted once.
+- **Method 2, a syntax tree** of every file, parsed with the parser the build already uses. It counts calls by name, and identifiers, with a shorthand `{ name }` counted once.
 
-The two methods agree on every row. To keep the comparison fair, the **same script was run on `303c6ee5`**: the "then" column is that script's count, not the design's figure.
+The two methods agree on every row. **The same script was run on `303c6ee5`,** so the "then" column is that script's count.
 
 | What | 303c6ee5 (12-10) | eec5641e (today) | What changed |
 | --- | ---: | ---: | --- |
-| `requireRootAdmin(request)`, the server's administrator gate | 31 calls, 6 files | **34 calls, 7 files** | +`createPilot`, +`storePilotWeeks` (new file: `pilotReportFunctions.js`), +`withdrawQuestionFromPathBank` (the owner's approval of 2026-12-11) |
-| `isRootAdminEmail(…)`, "is this the administrator" inside other functions | 56 calls, 18 files | **57 calls, 18 files** | one more check |
-| `isRootAdmin(…)` / `authorizeRootAdmin(…)` (the pure predicates) | 2 / 2 | **3 / 3** | the pilot report's "is this the administrator, without refusing" |
-| `.rootAdmin` claim read on the server | 13 reads, 6 files | **14 reads, 7 files** | one more file |
-| `ROOT_ADMIN_EMAIL`, the address written in code | 16 uses, 8 files | **17 uses, 9 files** | +`pilotReportFunctions.js` |
-| the browser's administrator flag and its relatives (`isRootAdmin`, `rootAdmin…`) | 129 names, 32 files | **129 names, 32 files** | unchanged |
-| `rootAdmin()` in `firestore.rules` | 97 | **97** | unchanged; the district draft `firestore.rules.district-draft` has 98 |
-| administration tabs (`TEACHER_ADMIN_TABS`) | classes, accounts, ai, coverage, reset | **the same** | unchanged |
+| `requireRootAdmin(request)`, the server's administrator gate | 31 calls, 6 files | **34 calls, 7 files** | +`createPilot`, +`storePilotWeeks` (`pilotReportFunctions.js`), +`withdrawQuestionFromPathBank` |
+| `isRootAdminEmail(…)` | 56 calls, 18 files | **57 calls, 18 files** (52 on the server, 5 in the browser) | one more check |
+| `isRootAdmin(…)` / `authorizeRootAdmin(…)` | 2 / 2 | **3 / 3** | the pilot report |
+| `.rootAdmin` label read on the server | 13 reads, 6 files | **14 reads, 7 files** | one more file |
+| `ROOT_ADMIN_EMAIL` | 16 uses, 8 files | **17 uses, 9 files** | +`pilotReportFunctions.js` |
+| the browser's administrator flag and its relatives | 129 names, 32 files | **129 names, 32 files** | unchanged |
+| `rootAdmin()` in `firestore.rules` | 97 | **97** (98 in the district draft) | unchanged |
 
-**The design's own figures differ from the "then" column on three rows.** The design gave 20 uses of `ROOT_ADMIN_EMAIL`, 15 server claim reads and 121 browser names. These are differences of method, not of code: the deltas above compare like with like. Every other "then" figure equals the design's.
+The design's own figures differ from the "then" column on three rows: 20 uses of the address, 15 label reads, 121 browser names. These are differences of method, not of code.
 
-**The administrator-only callables: 31 then, 38 now** (the R5 test's pinned list).
-- **34 in `functions/`:** the design's 31, plus `createPilot`, `storePilotWeeks` and `withdrawQuestionFromPathBank`.
-- **4 in the Path release codebase** (`functions-path-admin`), which the design did not count: `getCoursePathReleaseStatusV2`, `publishCoursePathReleaseV2`, `resumeCoursePathReleaseV2`, `getCoursePathReleaseJobV2`.
+### The 38 administrator-only callables, by name
 
-Sorted by whose they are, the new ones add to the design's table in section 1:
+These are the 34 in `functions/` and the 4 in `functions-path-admin`. They are the R5 test's pinned list.
 
-| The platform's own | A district's |
-| --- | --- |
-| +`withdrawQuestionFromPathBank` (the shared question bank)<br>+ the 4 Path release callables | +`createPilot`, +`storePilotWeeks`: the pilot report covers a district's data. **The owner decided "root administrator only, for now"** (2026-12-13), so they stay with platform staff, used inside an entry. Whether a district administrator gets them is still his open question; this plan does not decide it. |
+**The platform's own (13):**
+- `seedPathQuestionBank`
+- `initializeStarterPathQuestionBank`
+- `refreshBuiltInCoursePathBank`
+- `refreshReleasedAsvabPathBank`
+- `refreshReleasedCcmrPathBanks`
+- `rebuildPathCoverage`
+- `getPathRuntimeStatus`
+- `withdrawQuestionFromPathBank`
+- `managePlatformHealthReporting`
+- `getCoursePathReleaseStatusV2`
+- `publishCoursePathReleaseV2`
+- `resumeCoursePathReleaseV2`
+- `getCoursePathReleaseJobV2`
 
-So the platform's own tier is now 13 (the design's 8, plus 5), and a district's is 25 (the design's 23, plus 2). 13 plus 25 is the 38. Of a district's 25:
-- **11 are the district administrator's own** (the design's section 6: the ten "yes", and `permanentlyDeleteStudent` as today);
-- **14 stay with platform staff, done inside an entry:**
-  - the two switch callables (R3);
-  - the six migrations and storage switches;
-  - the two support tools;
-  - the two parts of the pre-production reset;
-  - the pilot report's two callables.
+**The district administrator's own (11):**
+- `createStudentAccount`
+- `setStudentClass`
+- `setStudentAccountStatus`
+- `combineStudentAccounts`
+- `permanentlyDeleteStudent` (today's dry run and confirmation, R4)
+- `assignStudentToTeacher`
+- `setTeacherAccess`
+- `setAssignmentRepairerAccess`
+- `saveClass`
+- `setClassStatus`
+- `listAdminAuditLog`
 
-**Other things that changed since 12-10, and matter here:**
+**A district's data, done only by platform staff inside an entry (14):**
+- the two switch callables (R3): `setFamilyMessagingMode`, `setTeamsNoticeSwitch`;
+- the migrations and storage switches: `migrateClassesFromPeriods`, `backfillRecordAuthorization`, `migrateAssignmentPrivacy`, `migrateStudentAssignmentOverrides`, `setAssignmentOverrideStorage`, `setAssignmentReadScope`;
+- the support tools: `diagnosePathSkill`, `assignmentAiSelfTest`;
+- the pre-production reset: `resetPreproductionTestData`, `lockPreproductionResetForProduction`;
+- the pilot report: `createPilot`, `storePilotWeeks`. The owner decided "root administrator only, for now" (2026-12-13); whether a district administrator gets them is his open question.
+
+**Who may call `listAdminAuditLog`:** a district administrator, for their own district's log; and platform staff inside an entry, who hold the district-administrator label for that district only. A platform administrator outside an entry may not: the log is the district's.
+
+### Every place the server reads the administrator's labels directly (B2)
+
+Found with the syntax tree: every `.admin` or `.rootAdmin` property read, and every destructuring of those names, under `functions/` and `functions-path-admin/`.
+
+| File:line | Function | Reads | Moves with |
+| --- | --- | --- | --- |
+| `accountsFunctions.js:369-370` | `resolveSignedInRole` | `token.admin`, `token.rootAdmin` | Step 1 (it compares the labels it would write) |
+| `accountsFunctions.js:575` | `requireStudentsTeacherForAccount` | `.rootAdmin` + address | Step 2 |
+| `accountsFunctions.js:765` | `listSignInAccess` | `.rootAdmin` + address | Step 2 |
+| `accountsFunctions.js:3321` | `setStudentSisId` | `.rootAdmin` + address | Step 2 |
+| `accountsFunctions.js:3405` | `setStudentName` | `.rootAdmin` + address | Step 2 |
+| `disciplineFunctions.js:64` | `disciplineClassAuthority` | `.rootAdmin` + address | Step 2 |
+| `disciplineFunctions.js:250` | `listDisciplineIncidents` | `.rootAdmin` + address | Step 2 |
+| `disciplineFunctions.js:287` | `loadStudentConductEvidence` | `.rootAdmin` + address | Step 2 |
+| `disciplineFunctions.js:548` | `familyMessageOutbox` | `.rootAdmin` + address | Step 2 |
+| `gradingFunctions.js:3716` | `gradeTransferClassAuthority` | `.rootAdmin` + address | Step 2 |
+| `parentNoticeFunctions.js:88` | `prepareTeamsNotices` | `.rootAdmin` + address | Step 2 |
+| `testCycleFunctions.js:196` | `createSecureExamSession` | `.rootAdmin` + address | Step 2 |
+| **`lib/fullAssignmentRepair.js:27`** | **`repairAuthority`** | **`token.rootAdmin` and `token.admin`, no address** | Step 2, on its own: it becomes "a district administrator of the assignment's district" |
+| `shared/rolePolicy.mjs:55-56` | `isRootAdmin` | both labels + address | Step 6 (deleted) |
+
+### Every address check (`isRootAdminEmail`), by function (52 on the server)
+
+These move in step 2. **Most check the address alone, with no label.** That is why the platform list must never feed this function.
+- `accountsFunctions.js`: `isAuthorizedTeacher` (the address is always a teacher), `resolveSignedInRole`, `requireStudentsTeacherForAccount`, `issueClassJoinCode`, `listClassJoinCodes`, `listSignInAccess` (2), `setStudentAssignmentControls`, `setTeacherAccess`, `setAssignmentRepairerAccess`, `preproductionStudentAuthUsers`, `beginPermanentDeletion`, `setStudentSisId`, `setStudentName`;
+- `authoringFunctions.js`: `requireContentUpgradeOwner`, `commitAssignmentContentUpgrade`, `commitRecoveryContentUpgrade`, `requireTeacherQuestionRepairAuthority`, `commitTeacherQuestionRepair`;
+- `classroomFunctions.js`: `saveClassroomCourseMapping`;
+- `disciplineFunctions.js`: `disciplineClassAuthority`, `listDisciplineIncidents`, `loadStudentConductEvidence`, `familyMessageOutbox`;
+- `functionsCommon.js`: `assertTeacherMayManageAssignment`, `requireClassTeacher`;
+- `gradingFunctions.js`: `resolveHeldSectionRecovery` (2), `inspectStudentResponse` (2), `loadStudentCaseEvidence`, `overrideStudentResponseGrade` (2), `overrideStudentAssignmentGrade` (2), `applyStudentAttendanceExtension`, `gradeTransferClassAuthority`;
+- `lib/classRewardStore.js`: `teacherFromRequest`;
+- `lib/classroomMappingOwnership.js`: `mappingStillOwned`;
+- `liveChallengeFunctions.js`: `requireOwnedChallenge`, `createLiveChallenge` (2), `requireOwnedDryRun`, `recordLiveChallengeHostHeard`;
+- `mathPathFunctions.js`: `setStudentPathIntervention`;
+- `parentNoticeFunctions.js`: `prepareTeamsNotices`;
+- `rewardsFunctions.js`: `awardClassPoints`, `reverseClassPointAward`, `rewardTeacher`;
+- `testCycleFunctions.js`: `createSecureExamSession`, `teacherOwnedClassIds`, `assertTestCycleCandidateAllowed`.
+
+**In the browser (5),** moved with step 5's screens: `src/App.jsx` (`App`), `src/app/teacher/TeacherWorkspace.jsx`, `src/app/teacher/useTeacherBrowserHistory.js`, `src/components/liveChallenge/LiveChallengeTeacher.jsx`, `src/platform/teacher/testCycleTeacherTools.js`.
+
+### Other things that changed since 12-10, and matter here
+
 - **School records exist, switched off.**
   - `functions/shared/schools.mjs` and `functions/lib/schoolStore.js`, behind `SCHOOL_SWITCHES.records` (off).
-  - Rules: `match /schools/{schoolId} { allow read, write: if false; }`, in both rules files.
+  - Rules: `schools` is server-only (`if false`).
   - No caller yet, and no class or teacher carries a school.
-- **The owner decided the staff-entry design (2026-12-11).** It adds to `enterDistrict`:
-  - a ticket;
-  - "read only" unless "change" is asked for;
+- **The owner decided the staff-entry design (2026-12-11):**
+  - ticket;
+  - read-only unless "change" is asked for;
   - the owner's yes for named staff;
   - break-glass;
   - "the platform account can never be a teacher anywhere";
-  - a health report open to staff without entering (shelf 1).
-- **Q40 (owner, 2026-12-10):** once the district checks are on, the administrator account sees only the district named on its own sign-in.
-- **The district on every sign-in** (`signInClaims`, switch `issueDistrictClaim`) is built, and goes on at G 26 of the break plan. `resolveSignedInRole` now also reads the administrator's own staff record (KG13).
+  - a health report without entering.
+- **Q40:** once the district checks are on, the administrator account sees only the district named on its own sign-in.
+- **The district label** is built (`signInClaims`, switch `issueDistrictClaim`) and goes on at G 26. `resolveSignedInRole` reads the administrator's own staff record (KG13).
 - **Still true:**
-  - Nothing in the code knows a "district administrator" or a "school administrator".
-  - A staff record (`teacherDirectory/{email}`) has `accessLevel` (`teacher` or `rootAdmin`), `active`, `assignmentRepairer`, `uid` and `district`, and no `roles`.
+  - Nothing in the code knows a district or school administrator.
+  - A staff record (`teacherDirectory/{email}`, server-only in the rules) has `accessLevel`, `active`, `assignmentRepairer`, `uid` and `district`, and no `roles`.
   - `setTeacherAccess` and `saveClass` put a new teacher or class in the administrator's own district (KG15 (3)).
 
 ## 2. Step 0 (decision R5): already built, so not built again
 
-**R5 asked for two things. Both are on `main` since #777** (`15e6927c`) and on the spine:
-- the two switch callables, `setFamilyMessagingMode` and `setTeamsNoticeSwitch`, in `ADMIN_ONLY_OPERATIONS`;
-- a test that every callable calling `requireRootAdmin` is on the list, found by reading the code.
+**R5 asked for two things. Both have been on `main` since #777** (`15e6927c`), and are on the spine:
+- the two switch callables in `ADMIN_ONLY_OPERATIONS`;
+- the test "every root-admin callable in the server is declared administrative" (`tests/platform/rolePolicy.test.mjs`).
 
-**How the test works.** The test is "every root-admin callable in the server is declared administrative", in `tests/platform/rolePolicy.test.mjs`.
-1. It lists every callable from the deploy inventory, which loads the real entry point. It does not search the text.
-2. It reads each callable's own declaration, with comments stripped. A callable counts as guarded if it awaits `requireRootAdmin(request)` anywhere in it.
-3. It pins the list exactly: the guarded callables of both codebases equal `ADMIN_ONLY_OPERATIONS` plus `PILOT_REPORT_ADMIN_OPERATIONS`. That is 34 plus 4, and 2 in the pilot list.
+**How the test works.**
+1. It lists every callable from the deploy inventory, which loads the real entry point.
+2. It reads each callable's own declaration, with comments stripped.
+3. It pins the list exactly: 34 plus 4, and 2 in the pilot report's list.
 
-**Checked by this lane on the spine's `eec5641e`,** in a scratch worktree, with nothing committed. The file passes 16 of 16. Each of these five breaks makes it fail:
+**Checked on the spine's `eec5641e`** in a scratch worktree, with nothing committed. The file passes 16 of 16. Each of these five breaks makes it fail:
+- M1: `setTeamsNoticeSwitch` taken off the list;
+- M2: `setFamilyMessagingMode` taken off the list;
+- M3: a new callable that awaits `requireRootAdmin`, not listed;
+- M4: the gate removed from `setTeamsNoticeSwitch`;
+- M5: `await` dropped from `setFamilyMessagingMode`'s gate.
 
-| # | Break | Result |
-| --- | --- | --- |
-| M1 | `setTeamsNoticeSwitch` taken off the list | fails: "setTeamsNoticeSwitch is root-admin guarded … but missing" |
-| M2 | `setFamilyMessagingMode` taken off the list | fails, the same message |
-| M3 | a new callable that awaits `requireRootAdmin`, not listed | fails: "mutationAdminOp is root-admin guarded … but missing" |
-| M4 | the gate removed from `setTeamsNoticeSwitch` | fails: the pinned list no longer matches |
-| M5 | `await` dropped from `setFamilyMessagingMode`'s gate | fails: the pinned list no longer matches |
-
-**Not built: the rest of the design's step 0.** That is the allow-list beside the constant, and the pure predicates `isPlatformAdmin` and `isDistrictAdmin`. This lane's brief was R5 only. They go into step 1 below, where they are first used.
-
-**What the test does not cover.** It holds the administrator-ONLY callables. It does not see the 57 `isRootAdminEmail` checks: these are "the record's owner, or the administrator" branches inside teacher functions. Step 2 moves those, and gives them a test of their own.
+The rest of the design's step 0 (the allow-list, the predicates) moves into step 1.
 
 ---
 
-## 3. The slices, steps 1 to 6
+## 3. The slices
 
-Each slice is one pull request, cut alone on `main` and gated in its own worktree (lint, the switch ledger, the whole platform suite, the callable-boundary emulator suite, and the functions manifest). Its own new tests are mutation-checked. **What today's district would notice is "nothing" for every slice until step 5, and step 5 is the owner's own account.**
+Each slice is one pull request, cut alone on `main` and gated in its own worktree: lint, the switch ledger, the whole platform suite, the callable-boundary emulator suite, and the functions manifest. Its new tests are mutation-checked. Switches live in one new server-only module, `functions/shared/roleSwitches.mjs`: `ROLE_SWITCHES = { issueRoleClaims, districtAdminGates, districtEntry, schoolAdmins }`, all `false`. A test holds that no file in `src/` imports it.
 
-### Step 1: the allow-list, the predicates and the two new sign-in labels (switch `issueRoleClaims`, off)
+### Step 1: the platform list, the predicates and the two new labels (`issueRoleClaims`, off)
 
 **What it does.**
-- `ROOT_ADMIN_EMAIL` gains a list beside it, `PLATFORM_ADMIN_EMAILS`. It is in `rolePolicy.mjs` and in its CommonJS copy, which an existing test holds equal. On the day it ships the list holds today's one address, so nothing changes. It is code, not an environment variable, for the module's own reason: unsetting a variable must never strand the platform.
-- Pure predicates join `rolePolicy.mjs`:
-  - `isPlatformAdmin(auth)`: the claim and an address on the list;
-  - `isDistrictAdmin(auth, district)`: the claim, and the sign-in's district equal to the one asked about;
+- **`PLATFORM_ADMIN_EMAILS`, a list of its own,** in `rolePolicy.mjs` and its CommonJS copy, held equal by the existing test.
+  - **It never feeds `isRootAdminEmail`.** That function keeps meaning "today's one address" until step 6, because `isAuthorizedTeacher` makes that address a teacher.
+  - On the day it ships the list holds today's address only.
+- **Pure predicates:**
+  - `isPlatformAdmin(auth)`: the `platformAdmin` label, a verified address on the list, and **no `district` label**. It does not ask for the teacher role, because the company account has none.
+  - `isDistrictAdmin(auth, district)`: the `districtAdmin` label, **and the sign-in's own `district` label equal to `district`**. It never uses `callerDistrictId`, which reads "no label" as the current district. A sign-in with no label is never a district administrator.
+  - `isEntry(auth)`, `entryExpired(auth, now)`: an entry's labels (step 3).
   - `staffRolesOf(record)`: the `roles` list a staff record carries, read strictly.
-- `signInClaims` gains two labels. **With the switch off, it returns the very object it was given, as today.** With it on:
-  - `platformAdmin: true` for an address on the list;
-  - `districtAdmin: true` for an account whose own staff record lists `districtAdmin` in its `roles`.
+- **`signInClaims`, with the switch on:**
+  - `platformAdmin: true` for an address on the list. That account is given **no** `role`, `admin`, `rootAdmin` or `district` (the owner's decision 5 of 2026-12-11). Because `rootAdmin()` in the rules requires the teacher role, the company account also matches none of the 97 rules lines.
+  - `districtAdmin: true` for an account whose own staff record lists `districtAdmin`, and only when that record's district is also being issued (`issueDistrictClaim` on, G 26).
+  - Today's account keeps `admin` and `rootAdmin` beside the new labels until step 5.
+- **Off:** the very object given, as today.
 
-  `admin` and `rootAdmin` are kept unchanged, beside the new labels (the design's "through the transition"). Both new labels come from the server's records, never from the browser.
+**Files:**
+- `functions/shared/rolePolicy.mjs`, `functions/shared/rolePolicyIdentity.cjs`;
+- `functions/shared/roleSwitches.mjs` (new);
+- `functions/shared/districtTenancy.mjs` (`signInClaims`);
+- `functions/accountsFunctions.js` (`resolveSignedInRole`: an account on the platform list is not looked up as a teacher, and gets no teacher role);
+- the ledger records.
 
-**Files.**
-- `functions/shared/rolePolicy.mjs` and `functions/shared/rolePolicyIdentity.cjs`: the list and the predicates.
-- `functions/shared/roleSwitches.mjs` (new, server only): `ROLE_SWITCHES = { issueRoleClaims: false, districtAdminGates: false, districtEntry: false, schoolAdmins: false }`. Each later step turns on only its own switch.
-- `functions/shared/districtTenancy.mjs`: `signInClaims` reads the switch.
-- The ledger records, and a switch-ledger row for each switch.
-
-**Tests.**
-- `rolePolicy.test.mjs`, extended with negative cases for each predicate:
-  - a teacher holding a forged `districtAdmin` claim and no staff role;
-  - a district administrator asking about another district;
-  - a platform address with no claim;
-  - a claim with no platform address.
-- `adminAuthority.test.mjs`: the two copies of the list stay equal.
-- `districtSignInClaims.test.mjs`: off gives the same object, byte for byte, for every sign-in path; on gives the labels from the record only; cleared claims stay empty.
-- A test that no file in `src/` imports `roleSwitches.mjs` (first load).
-
-**What today's district notices:** nothing. The switch is off. With it on, the current administrator's account carries two more labels that nothing reads yet.
-
-**New server functions: none.**
-
-### Step 2: the server's gates accept a district administrator (switch `districtAdminGates`, off)
-
-**What it does.**
-- `requireRootAdmin` is split into three gates, each used by name:
-  - **`requirePlatformAdmin`**, for the 13 platform callables, from a sign-in in no district;
-  - **`requireDistrictAdmin`**, for the district administrator's 11;
-  - **`requireEnteredPlatformAdmin`**, for the 14 a district's data needs but only platform staff do. Inside an entry the sign-in carries `districtAdmin` and not `platformAdmin` (R1), so this gate reads the entry's own labels (`districtEntryUntil` not passed) and an address on the platform list.
-- **With the switch off, all three decide exactly as `requireRootAdmin` does today,** with the same messages.
-- With it on:
-  - `requireDistrictAdmin` lets in a district administrator **of the district the request is in** (`callerDistrictId`). It refuses one of another district, and refuses a sign-in with no district.
-  - Until step 3 is on, `requireEnteredPlatformAdmin` also accepts today's administrator, so nothing is stranded between the steps.
-- The 57 `isRootAdminEmail` checks become `isDistrictAdminOf(auth, recordDistrict)`, in the 18 files counted in section 1. Off, each still answers "is this the administrator".
-- **`setTeacherAccess` learns `roles: ['districtAdmin']`**, for appointing a district administrator (Q6). It is refused while the switch is off. It refuses to remove a district's last administrator, and writes each change to the district's `adminAuditLog`.
-- The pilot report's two callables stay platform-only (the owner's 2026-12-13 decision).
-- `permanentlyDeleteStudent` keeps today's dry run and confirmation (R4).
-
-**Files.**
-- `functions/functionsCommon.js`: the two gates, in place of one.
-- The six modules that call the gate: `accountsFunctions.js`, `mathPathFunctions.js`, `authoringFunctions.js`, `platformFunctions.js`, `disciplineFunctions.js`, `parentNoticeFunctions.js`. `pilotReportFunctions.js` keeps the platform gate.
-- The 18 files with an email check.
-- `functions/shared/rolePolicy.mjs`: `ADMIN_ONLY_OPERATIONS` is split into three lists, `PLATFORM_OPERATIONS`, `DISTRICT_ADMIN_OPERATIONS` and `ENTERED_PLATFORM_OPERATIONS`. `requiresRootAdmin` reads all of them, so today's tests keep their meaning.
-
-**Tests.**
-- The R5 test is extended: every callable awaiting one of the three gates is on the matching list, and no name is on two lists.
-- A new test: every `isRootAdminEmail` call site is gone or moved, found by the syntax tree, with its count pinned.
-- `rolePolicy` negative cases: a district administrator cannot do a platform thing, and cannot act on another district.
-- The callable-boundary emulator suite, run with the switch both off and on.
-- `wrappedFunctionsProof`'s list of administrator callers gains the district administrator.
-
-**What today's district notices:** nothing. Off, every gate answers as today. On, the only account with `districtAdmin` is one that step 5 makes.
-
-**New server functions: none.** One existing function changes: `setTeacherAccess`.
-
-### Step 3: entering a district (switch `districtEntry`, off; rules lines as a draft)
-
-**What it does.** This builds the roles design's section 3 (option B, R1, R2, R6) with the owner's 2026-12-11 decisions.
-- A platform administrator asks to enter one district, giving:
-  - a ticket;
-  - a reason the district will read;
-  - read-only, or change.
-- **Under `audited`:** the server writes, in this order:
-  - one line in that district's `adminAuditLog`;
-  - one `staffEntries` record, which is the district's own collection, stamped and server-only;
-  - then it answers with a short-lived sign-in for that tab only. It carries `district`, `districtEntryUntil` (2 hours at most, a platform setting; a district may set less) and `districtAdmin`, and not `platformAdmin`.
-- **Under `approvalRequired`:** it answers "waiting". A district administrator says yes or no, and a yes is good for one entry within the hour.
-- **The entry ends by itself:**
-  - the server's `callerDistrictId` reads an expired entry as "no district";
-  - the rules draft's `callerDistrict()` gets the same one line.
-- **Read-only (decision 2)** is a label on the entry's sign-in:
-  - the request wrapper (`withCallerDistrict`) refuses every callable not on a read-only list;
-  - the rules draft refuses writes from such a sign-in in its district check.
-- Ending early: leaving, or the district's "end this entry". Either revokes the tab's sessions and writes the end.
-- Break-glass and the owner's yes for named staff **follow later** (section 4). Until named staff exist, the only platform administrator is the company account.
-
-**Files.**
-- `functions/districtEntryFunctions.js` (new domain module), and `functions/index.js` to load it.
-- `functions/lib/districtRequest.js` and `functions/shared/districtTenancy.mjs`: the expiry, and the read-only refusal.
-- `functionsCommon.js`: the entry's sign-in, through the existing `mintSignInToken`, so the test that nothing else mints still holds.
-- Rules draft only:
-  - `firestore.rules.district-draft`: `callerDistrict()`'s expiry line; the read-only line; `staffEntries` server-only.
-  - `firestore.rules`: `staffEntries` server-only, `if false`.
-- The tenancy inventory: `staffEntries: 'district'`, with its data-map note.
-- The export and purge lists.
-
-**Tests.**
-- A new emulator suite, `test:district-entry:emulator`, covering:
-  - an entry's sign-in reaches only its district;
-  - it is refused after its time;
-  - read-only refuses a write through the server and through the rules;
-  - `approvalRequired` waits, then one yes means one entry;
-  - the end revokes;
-  - every entry writes its audit line before its sign-in is returned;
-  - off: every new function refuses, and nothing is written.
-- The rules emulator: `staffEntries` is refused to everyone.
-- The isolation tables are regenerated, adding only refused cells.
-
-**What today's district notices:** nothing. The functions refuse while the switch is off, and nobody can enter until the company account exists (step 4).
-
-**New server functions (for the owner's yes):**
-
-| # | Name | One line |
-| --- | --- | --- |
-| F1 | `enterDistrict` | A platform administrator asks to enter one district, with a ticket, a reason, and read-only or change. It writes the district's log line and entry record, then returns a sign-in for that tab (or "waiting" if the district requires approval). |
-| F2 | `decideDistrictEntry` | A district administrator says yes or no to a waiting request into their own district; written to their log. |
-| F3 | `endDistrictEntry` | Ends an open entry early: the person inside leaves, or the district's administrator ends it. It revokes that sign-in and writes the end. |
-| F4 | `listDistrictEntries` | A district administrator lists every entry into their own district: who, when, ticket, reason, read-only or change, until when, who approved, how it ended. It also tells the screen whether one is open now. |
-| F5 | `listOpenStaffEntries` | A platform administrator lists the entries open now, in every district. It reads each district's `staffEntries` on the server and returns no student data. |
-
-### Step 4: the company account (the owner's hands)
-
-**What it does.** The owner creates the company account, on the company's own web address, with a hardware key (Q1; decision-page item 2). The lead then adds its address to `PLATFORM_ADMIN_EMAILS` in a one-line slice.
-
-**Files:** the list in its two copies.
-
-**Tests:** the two-copy test.
+**Tests:**
+- `rolePolicy.test.mjs` negative cases:
+  - a forged `districtAdmin` with no district label;
+  - one district's administrator asked about another;
+  - the platform list without the label;
+  - the label without the list;
+  - a platform sign-in that carries a district.
+- `adminAuthority.test.mjs`: the two copies equal, and the platform list not read by `isRootAdminEmail`.
+- `districtSignInClaims.test.mjs`: off is byte for byte; on, the company account gets no role and no district.
 
 **What today's district notices:** nothing.
 
 **New server functions: none.**
 
-### Step 5: the switch-over (the owner's go-ahead)
+### Step 2: the gates, the no-district set and the platform's own log (`districtAdminGates`, off)
 
 **What it does.**
-- `issueRoleClaims`, `districtAdminGates` and `districtEntry` go on, each its own release, in that order.
-- The company account enters the current district once and does one support task end to end.
-- **Then:**
-  - today's account becomes a district administrator of its district (`roles: ['districtAdmin']` on its staff record);
-  - today's address leaves the platform list;
-  - its `admin` and `rootAdmin` are withdrawn.
+- **Three gates in place of `requireRootAdmin`**, each for the list named in section 1:
+  - `requirePlatformAdmin`, for the platform's 13;
+  - `requireDistrictAdmin`, for the district administrator's 11, by `isDistrictAdmin` on the request's own label;
+  - `requireEnteredPlatformAdmin`, for the 14. It reads the entry record named on the sign-in (`entryId`), checks the record is open and unexpired, and checks the staff member it names is on the platform list (B4).
+- **Off,** all three decide exactly as `requireRootAdmin` does today, with the same messages.
+- **On, before `districtEntry` is on,** `requireEnteredPlatformAdmin` also accepts today's administrator. That fallback ends when `districtEntry` goes on, not at step 5 (B6).
+- **The no-district set (B1).** The callables that run for a sign-in carrying no district:
+  - the platform's 13;
+  - `platformBuildInfo`;
+  - `enterDistrict` and `listOpenStaffEntries` (step 3);
+  - `districtHealthReport` if built (F6).
 
-**The administration screens split:**
-- `classes` and `accounts` stay with the district administrator;
-- `ai`, `coverage`, `reset` and Platform Health move to the platform's own screen, loaded only when opened;
-- the district administrator's screen gains the list of entries and the notice while one is open.
+  A test holds two things:
+  - the set is exactly this list;
+  - with `claimRequired` on, each one, called by a sign-in with no district, reads and writes only collections the tenancy inventory calls the platform's.
 
-The 32 browser files that use the administrator flag as "sees every class" read `districtAdmin` instead. They are pinned by source-reading tests, so each is moved by the playbook (`docs/handoffs/SOURCE_CONTRACT_PLAYBOOK.md`).
+  The four in `functions-path-admin` are not wrapped at all (checked: no `withCallerDistrict` there); the same test reads them.
+- **The platform's own log, `platformAuditLog`:** a platform collection, server-only, not stamped. The five platform callables that write today's `adminAuditLog` write here instead, once the switch is on:
+  - `refreshBuiltInCoursePathBank`
+  - `refreshReleasedAsvabPathBank`
+  - `refreshReleasedCcmrPathBanks`
+  - `withdrawQuestionFromPathBank`
+  - `managePlatformHealthReporting`
 
-**Files.**
-- The browser:
-  - `src/auth/AuthProvider.jsx`, which reads the new label;
-  - the 32 files;
-  - `src/app/routes/appUrl.js`, the tabs;
-  - one new screen module for the list of entries, loaded on demand.
-- One record change by an operator script with a dry run: the staff record's `roles`.
+  Without it they would be refused for want of a district.
+- **The 52 address checks and `repairAuthority` (section 1)** become "a district administrator of this record's district". Off, each still answers as today.
+- **Callables that call `requireTeacher` and then allow the record's teacher or the administrator** gain the district administrator: `requireTeacher`'s branch becomes "a teacher, or a district administrator".
+- **`setTeacherAccess` learns `roles: ['districtAdmin']`** (Q6). It refuses to remove a district's last administrator, refuses an address on the platform list (decision 5), writes each change to the district's log, and is refused while off.
 
-**Tests.**
-- The source contracts of the 32 files, rewritten against what each does.
-- First-load measured after `npm run build`: no growth.
-- A check that a district administrator never sees the platform tabs.
+**Files:**
+- `functions/functionsCommon.js` (the gates);
+- the 7 modules with the gate;
+- the 13 server files with an address check (the browser's 5 move with step 5);
+- `functions/lib/fullAssignmentRepair.js`;
+- `functions/shared/rolePolicy.mjs` (three lists by name);
+- the tenancy inventory (`platformAuditLog: 'platform'`);
+- `firestore.rules` and the draft (`platformAuditLog` server-only).
 
-**What today's district notices:** the owner's own account loses the `ai`, `coverage` and `reset` tabs, which move to the company account. Everything of his district stays. **This is the first visible change, and it is his account.**
+**Tests:**
+- The R5 test: each gate's callables equal its named list.
+- A syntax-tree test pinning **every** read of `admin`/`rootAdmin` labels and every `isRootAdminEmail` call to the exceptions named, so a new one fails.
+- The no-district test above.
+- The callable-boundary emulator suite, off and on.
+- `wrappedFunctionsProof` gains the district administrator.
+- Negative cases: a district administrator cannot do a platform thing, cannot act on another district, and is refused with no district label.
 
-**New server functions: none** (F4 serves the list).
+**What today's district notices:** nothing.
+
+**New server functions: none.** Changed: `setTeacherAccess`.
+
+### Slice R: the rules learn the district administrator (a draft; the owner's deploy, before step 5)
+
+**What it does.** In `firestore.rules.district-draft`, and in `firestore.rules` if the owner deploys it before January step 6:
+- **`districtAdmin()`:**
+  - the `districtAdmin` label;
+  - a non-empty district label;
+  - for an entry, its expiry not passed, so an expired entry is refused here, not read as "no district" (C1).
+- **Every one of the 97 `rootAdmin()` lines** gains `|| (districtAdmin() && <the record's district> == callerDistrict())`.
+  - The district comparison is written into that branch itself. It does not depend on the enforcement flag, so with the flag off a district administrator still sees only their own district's records.
+  - A record with no district is refused to a district administrator. So the current district's backfill (January step 4, line 3 READY) comes before step 5.
+- **`platformAdmin()`:** the label, and the verified address in a list written in the rules. A test holds that list equal to the code's. It replaces `rootAdmin()` on the lines for the platform's own collections (the question bank, coverage, releases, health).
+- **`staffEntries` and `platformAuditLog`:** server-only.
+
+**Files:**
+- `firestore.rules.district-draft`;
+- `firestore.rules`;
+- `tests/platform/districtRulesDraft.manifest.json`;
+- `tests/rules/` (new cases);
+- both isolation tables, regenerated.
+
+**Tests:**
+- Rules emulator cases:
+  - A's district administrator reads and writes what the administrator did, in A only;
+  - B's district administrator against A's records: **every cell refused**;
+  - a district administrator with no district label: refused;
+  - an expired entry: refused;
+  - the company account: only the platform's collections.
+- The isolation tables gain rows for "district administrator of A" and "of B", adding no granted cell across districts.
+
+**What today's district notices:** nothing. Nobody holds `districtAdmin` until step 5.
+
+**When it is deployed:** best in the owner's deploy at January step 6 (week of 12 January), so one deploy carries both. Otherwise a second rules deploy before step 5.
+
+**New server functions: none.**
+
+### Step 3: entering a district (`districtEntry`, off)
+
+**What it does.**
+- **A platform administrator asks to enter one district,** with:
+  - a ticket;
+  - a reason the district will read;
+  - read-only, or change.
+- **One open entry per staff member at a time.** A second is refused.
+- **Under `audited`:**
+  1. The server writes "asked to enter" to the district's `adminAuditLog`, and an open `staffEntries` record (the district's, server-only, R6).
+  2. It mints a sign-in **for an account of the entry's own**, `entry-<entryId>`, with no address and no role. Its labels are only:
+     - `district`;
+     - `districtAdmin`;
+     - `entryId`;
+     - `districtEntryUntil` (2 hours at most, a platform setting; a district may set less);
+     - `entryReadOnly`.
+  3. It writes "entered" (C5).
+
+  The staff member's own account and its labels are never part of the entry (C2).
+- **Under `approvalRequired`:** "waiting". A district administrator says yes or no, and a yes is good for one entry within the hour.
+- **Where it opens:** in a second copy of the app in a new window, holding its sign-in in memory only. Closing the window ends the session there. **What can be promised is the label's limits** (one district, one expiry, one record), **not "one tab"**: whoever holds that window holds the entry (C3).
+- **Refused outright, before any gate:**
+  - **an expired entry,** by the wrapper whatever the switches, and by `districtAdmin()` in the rules (C1);
+  - **an ended entry, at once on the server.** The wrapper reads the entry record on every call made inside an entry: one read per call, and only inside entries (C4).
+  - **In the rules,** an ended entry is refused either at once, if `districtAdmin()` reads the entry record for entry sign-ins (one extra document read per rule check, inside entries only), or **within the hour**, when the revoked sign-in can no longer renew. The owner chooses (O8); the default is at once.
+- **Read-only (decision 2):**
+  - the wrapper refuses every callable not on the read-only list below;
+  - the rules refuse every write by a sign-in with `entryReadOnly`.
+
+  **The switch may not go on before slice R and these lines are deployed** (B5). Step 3's tests also run the entry sign-in against the **deployed** rules file, with every write refused.
+- **The entry account is deleted** when its entry ends, or at the staff member's next `enterDistrict`. No sweep function is needed.
+- **Not yet:** break-glass and the owner's yes for named staff (section 4).
+
+**The read-only list (version 1).** These are callables a support task reads with. In each, the function's own body writes nothing, checked by reading the code. **Step 3's test proves each writes nothing in the emulator:** a callable that writes is taken off the list. Every other callable is refused in a read-only entry.
+- **Accounts and classes:** `listClasses`, `listClassJoinCodes`, `listSignInAccess`, `listAdminAuditLog`, `listDistrictEntries`;
+- **Google Classroom:** `getClassroomConnectionStatus`, `getGoogleClassroomDiagnostics`, `listClassroomCourseMappings`, `inspectClassroomPublication`, `listPublishedAssignments`, `listClassroomGradeSyncs`;
+- **Grades and Teams:** `inspectStudentResponse`, `loadStudentCaseEvidence`, `getStudentPersistenceRecoveryReport`, `listGradeTransferState`, `getTeamsSyncMirror`, `getTeamsSyncState`, `getClassTeamsOutlook`, `getStudentTeamsGrades`;
+- **Discipline and notices:** `listDisciplineIncidents`, `loadStudentConductEvidence`, `getDisciplineSettings`, `listTeamsNotices`;
+- **Math Path, rewards and tests:** `getTeacherWeeklyPathCompletions`, `getWeeklyPathClassroomSync`, `getLatePassClassSummary`, `getStudentRewards`, `getStudentTestCycle`, `getTestCycleOperation`;
+- **The platform:** `platformBuildInfo`.
+
+**Left off on purpose:**
+- those whose own body writes: `getAssignmentEvidenceSummary`, `listClassroomStudents`, `listClassroomRosterLinks`, `getAssignmentByLaunchId`, `diagnosePathSkill`, `listStudentSecureExamSessions`, `getStudentSecureExamReview`, `listProctorExamSessions`, `listTeacherTestCycleRecords`, `getTeacherTestCyclePlans`;
+- those that need a teacher's own Google sign-in: `listGoogleCourses`, `getGoogleAuthUrl`;
+- `resolveSignedInRole`, which writes labels. The entry copy of the app does not call it.
+
+**Files:**
+- `functions/districtEntryFunctions.js` (new domain module), and `functions/index.js`;
+- `functions/lib/districtRequest.js` (expiry, end, read-only);
+- `functionsCommon.js` (the entry sign-in through `mintSignInToken`);
+- the rules (the read-only lines; `districtAdmin()` reading the entry);
+- the tenancy inventory (`staffEntries: 'district'`), the export and purge lists;
+- one browser module, loaded on demand, for the entry window.
+
+**Tests:**
+- `test:district-entry:emulator`:
+  - one district only;
+  - expired is refused, not the current district;
+  - ended is refused on the next call;
+  - read-only is refused through the server and through **both** rules files;
+  - the staff member's own sessions are untouched by the end;
+  - a second open entry is refused;
+  - the two log lines, in order;
+  - off: every new function refuses and nothing is written.
+
+**What today's district notices:** nothing.
+
+**New server functions (for the owner's yes):**
+
+| # | Name | One line |
+| --- | --- | --- |
+| F1 | `enterDistrict` | A platform administrator asks to enter one district, with a ticket, a reason, and read-only or change. It writes "asked", the entry record, then "entered", and returns a sign-in for an account of the entry's own (or "waiting" if the district requires approval). |
+| F2 | `decideDistrictEntry` | A district administrator says yes or no to a waiting request into their own district; written to their log. |
+| F3 | `endDistrictEntry` | Ends an open entry early (the person inside, or the district's administrator). It marks the record ended, revokes and deletes the entry's account, and writes the end. |
+| F4 | `listDistrictEntries` | A district administrator lists every entry into their own district (who, when, ticket, reason, read-only or change, until when, who approved, how it ended), and whether one is open now. |
+| F5 | `listOpenStaffEntries` | A platform administrator lists the entries open now, in every district. No student data. |
+
+### Step 4: the company account (the owner's hands)
+
+**What it does.** The owner creates the company account, on the company's own web address, with a hardware key (Q1). A one-line slice adds its address to `PLATFORM_ADMIN_EMAILS`, and to the rules' copy if slice R is deployed.
+
+**New server functions: none.**
+
+### Step 5: the switch-over, in an order that is safe to stop in (the owner's go-ahead)
+
+**Before it:**
+- January step 4 (the backfill, line 3 READY);
+- slice R deployed;
+- steps 1 and 2 released with their switches on;
+- the browser change below released.
+
+**The browser change (its own slice, before 5a):**
+- the screens read `districtAdmin` beside `isRootAdmin`, so either works;
+- the platform's tabs (`coverage`, Platform Health) appear for `platformAdmin`, loaded only when opened;
+- the 32 files move by the playbook;
+- the first load is measured: no growth.
+
+| Sub-step | What | Check after it | Way back |
+| --- | --- | --- | --- |
+| 5a | The owner's staff record gains `roles: ['districtAdmin']` (operator script, dry run, receipt, a line in the district's log) | He signs out and in; his sign-in carries `districtAdmin` and `district`; he opens one class, and `listAdminAuditLog` answers | The script's undo removes the role |
+| 5b | The company account signs in and runs one platform task (coverage) | It sees the platform tabs and no district's records | Nothing to undo |
+| 5c | A release: today's address leaves `PLATFORM_ADMIN_EMAILS`, and `resolveSignedInRole` stops issuing it `admin`/`rootAdmin` | He signs in: classes and accounts work through `districtAdmin`; the `ai`, `coverage` and `reset` tabs are gone; one district callable runs | A release putting both lines back |
+
+**What he gives up until step 3 is on:** the `ai` and `reset` tabs (`assignmentAiSelfTest`, the pre-production reset) and `diagnosePathSkill`. These are a district's data, done only by staff inside an entry, so nobody can use them in the app until then.
+
+**What today's district notices:** the owner's own account loses those tabs. **This is the first visible change, and it is his account.**
+
+**New server functions: none.**
 
 ### Step 6: the old labels go (after one release cycle)
 
 **What it does.**
 - `rootAdmin()` and `admin` leave the rules and the code;
-- `ROOT_ADMIN_EMAIL` and `requireRootAdmin` are deleted;
-- the four switches of `ROLE_SWITCHES` are removed, with their ledger rows.
-
-**Files:** the rules (a rules deploy, the owner's), and every file in section 1's table.
-
-**Tests:** the R5 test reads the two new gates only. A test holds that `rootAdmin` appears nowhere in code.
-
-**What today's district notices:** nothing.
+- `ROOT_ADMIN_EMAIL`, `isRootAdminEmail` and `requireRootAdmin` are deleted;
+- the fallback is removed;
+- the switches are removed, with their ledger rows.
 
 **New server functions: none.**
 
 ---
 
-## 4. Optional slices (each also behind an off switch)
-
-**New server functions in these slices (for a later yes; not needed before a second district):**
+## 4. Optional slices
 
 | # | Name | One line |
 | --- | --- | --- |
-| F6 | `districtHealthReport` | Shelf 1 of the 2026-12-11 design: a read-only report on one district for platform staff, without entering. It shows the record, the switches, the Classroom link, errors by function, the release, and counts only. Every call is logged. |
-| F7 | `approveStaffEntry` | The owner says yes to a named staff member's entry (decision 3), once named staff exist besides the company account. |
+| F6 | `districtHealthReport` | A read-only report on one district for platform staff, without entering: the record, the switches, the Classroom link, errors by function, the release, counts only. Every call goes to `platformAuditLog`. |
+| F7 | `approveStaffEntry` | The owner says yes to a named staff member's entry (decision 3), once there are staff besides the company account. |
 
-**Break-glass (decision 4)** is a flag on `enterDistrict` (F1), not a function of its own. While it is not built, `enterDistrict` refuses break-glass, which matters only for a district that chooses `approvalRequired`.
+**Break-glass (decision 4)** is a flag on `enterDistrict`, not a function. Until it is built, `enterDistrict` refuses it, which matters only for a district that chooses `approvalRequired`.
 
 ---
 
 ## 5. School administrators and the class's school
 
-**Why.** The owner's restroom-pass decision of 2026-12-16 says "school administrators see their school". The roles design said "no campus admin in version 1", and the schools design's S7 said "not yet". **This reopens both, for the restroom pass only.** The restroom design's open questions N2 and N3 ask exactly this (`docs/plans/2026-12-16-restroom-pass-district-design.md` on `claude/lane-restroom-pass`, sections 6.3 and 7.2).
+**Why.** The owner decided on 2026-12-16 that "school administrators see their school". This reopens the roles design's "no campus admin in version 1" and the schools design's S7, **for the restroom pass only**. It answers the restroom design's N2 and N3 (`docs/plans/2026-12-16-restroom-pass-district-design.md` on `claude/lane-restroom-pass`, sections 6.3 and 7.2).
 
-**The smallest addition that meets the decision** (switch `ROLE_SWITCHES.schoolAdmins`, off):
+**The smallest addition** (`ROLE_SWITCHES.schoolAdmins`, off):
 
-1. **A school administrator lives on the staff record.** In `teacherDirectory/{email}` it is:
-   - the role: `roles: ['schoolAdmin']`;
-   - **a field of its own for the schools:** `schoolAdminOf: ['sch-…']`.
+1. **On the staff record:**
+   - `roles: ['schoolAdmin']`;
+   - **its own field for the schools, `schoolAdminOf: ['sch-…']`.** The schools design already gives a teacher's `schools` the meaning "where I teach" (S4).
 
-   The restroom design proposed a `schools` list. But the schools design already gives `schools` to a teacher, meaning "the campuses I teach at" (S4). One list must not carry both meanings, or appointing a school administrator would also change where they teach.
-
-   **Never a sign-in label:** S7 keeps the school out of the sign-in, and a school role changes more often than a district. The server reads the staff record when a school view is asked for. The rules gain nothing, because school views are callables.
-
+   The staff record is server-only in the rules (`firestore.rules`, `teacherDirectory`). The school is **never a sign-in label** (S7).
 2. **One gate, `requireSchoolAdmin(request, school)`.** It passes:
-   - a school administrator whose staff record lists that school, and the school is in the caller's district;
+   - a school administrator whose staff record lists that school, **when the staff record's own district and the school's district both equal the sign-in's district label** (D2);
    - or a district administrator of that district;
-   - or a platform administrator inside an entry.
+   - or staff inside an entry into it.
+3. **Who appoints one:** a district administrator of that district, through `setTeacherAccess`, written to the district's log. A school administrator cannot appoint another.
+4. **A school administrator sees only what a feature grants by name:** in version 1, the restroom pass's school view and its sharing. **No rule reads the role.**
 
-   A pure predicate, `isSchoolAdminOf(staffRecord, school)`, sits in `rolePolicy.mjs` with negative tests:
-   - another school;
-   - a record of another district;
-   - a forged list on a record the caller does not own.
+**What a school administrator who teaches no class would get from the teacher sign-in (D1).** If they sign in as a teacher, they get everything the rules and callables grant to *any* teacher, with no class of their own. Read from the deployed `firestore.rules` (in the district draft, the same within their district):
 
-3. **Who appoints one:** a district administrator of that district, through `setTeacherAccess` (`roles` and `schoolAdminOf`), written to the district's log. It is refused while the switch is off. A school administrator cannot appoint another.
+| Rule (line) | What any teacher gets |
+| --- | --- |
+| `assignments` get and list (2046, 2052) | **every assignment of every teacher** |
+| `assignmentKeys` read (2121) | **every assignment's answer key** |
+| `pathQuestionBank` read (2493) | the shared question bank |
+| `modelingLabDefinitions` read and create (2549-2550) | every modelling lab's definition |
+| `assignments`, `gradeTransferSnapshots`, `teacherPreferences` create or update (own records only) | making assignments and their own records |
+| `grades` create (944) | creating a student roster row, within that rule's limits |
 
-4. **A school administrator sees only what a feature grants by name.** In version 1 that is the restroom pass's school view and its sharing (`listSchoolRestroomPasses`, `shareRestroomPassClass`, on that lane's list). They are otherwise a teacher. **No other screen or rule reads the role.** So the campus admin the schools design warned about is not built: no school filters in rules, no school picker outside the class form.
+The records named by `authorizedTeacherEmails` (supports, scratchpads, mastery and so on) need the person's own address on the record, so a non-teacher would not be on them. **On the server, 106 callables accept any teacher at the door.** Each then checks the class or the record, but a few, like creating a live challenge or an assignment, need nothing more than the role.
 
-**How a class gets its school.**
-- **The field is `classes/{id}.school`** (S2 and S4), the school's id. `saveClass` sets it, behind `SCHOOL_SWITCHES.records`:
-  - when the teacher of record teaches at one school, it is filled in;
-  - when they teach at several, the person saving chooses;
-  - when the teacher has no schools, it is left empty.
+**So the default proposed in O5:** a school administrator who teaches no class signs in with a role of their own, `schoolStaff`.
+- The rules grant `schoolStaff` nothing.
+- `requireTeacher` refuses it.
+- Only the school views accept it.
 
-  The school must be an active school of the class's own district.
-- **Existing classes get theirs in one pass** (S6, option b): the backfill tool's shape, dry run first, one collection per run, on the owner's go-ahead. The school comes from a list a person confirms (each teacher's school), never guessed. A class whose teacher teaches at two campuses is listed for a person. A student's `school` is copied from their class by `membershipFieldsFor` in a later pass, and the restroom pass does not need it.
-- **The district's list of schools:**
-  - **for the current district:** written by an operator script from the owner's list of campuses (S5);
-  - **for a district administrator in the screen:** read through one new callable, because the rules keep `schools` server-only.
+`resolveSignedInRole` gives it to a staff record whose `roles` hold `schoolAdmin` and not `teacher`. A school administrator who also teaches keeps the teacher sign-in, and with it only what every teacher already has.
 
-**How the restroom pass reads it** (its design, section 6.3):
-- **Per-school switch:** a pass may start in a class when
-  - the district's `settings.restroomPass.schoolsOn` is `'all'`,
-  - or the class's `school` is in that list.
+**How a class gets its school.** The field is `classes/{id}.school` (S2, S4). `saveClass` sets it, behind `SCHOOL_SWITCHES.records`:
+- filled in when the teacher of record teaches at one school;
+- chosen when they teach at several;
+- empty when the teacher has none.
 
-  A class with no school yet is on only under `'all'` (the restroom design's own rule).
-- **The school view:** `listSchoolRestroomPasses({ school })` calls `requireSchoolAdmin(request, school)`. It then reads the passes by `district` and the school the pass was stamped with when it started (copied from the class). **A pass started before its class had a school is in no school's view.** It still shows in the teacher's view and in the district counts. The restroom lane names this field `schoolId`; this plan recommends `school`, to pair with `district` as S2 decided. That rename is the restroom lane's to make.
-- **The district administrator's counts** need `districtAdmin` (steps 1 and 2) and no school role.
+The school must be active and of the class's district.
+
+**Existing classes** get theirs in one pass on the owner's yes, from a list a person confirms. A teacher at two campuses is listed for a person, never guessed.
+
+**Where the list of schools comes from:**
+- **for the current district,** an operator script, from the owner's list of campuses (S5);
+- **in the screen,** `listDistrictSchools` (F8). It returns closed schools to administrators only (D3).
+
+**How the restroom pass reads it** (its 6.3):
+- **A class's pass is on when** the district's `settings.restroomPass.schoolsOn` is `'all'`, or the class's `school` is in that list.
+- **A class with no school** is on only under `'all'`.
+- **The school view** (`listSchoolRestroomPasses`) calls `requireSchoolAdmin`, then reads passes by district and by the school stamped on the pass when it started. **Words for the restroom lane to repeat to the owner (D4):** "With 'all schools' on, a pass started in a class that has no school yet is seen by its teacher and counted for the district, but no school administrator ever sees it."
+- **Field names:** the lane calls the pass's field `schoolId`; this plan recommends `school`, as S2 decided.
 
 **Files:**
-- `rolePolicy.mjs`: `isSchoolAdminOf`;
-- `functionsCommon.js`: `requireSchoolAdmin`;
-- `accountsFunctions.js`: `setTeacherAccess`, and `saveClass` with `school`;
-- `functions/shared/classModel.mjs`: the `school` field, checked;
-- `schoolStore.js`: its first caller;
-- `scripts/`: the schools list writer and the class-school pass, each dry-run first.
+- `rolePolicy.mjs` (`isSchoolAdminOf`);
+- `functionsCommon.js` (`requireSchoolAdmin`);
+- `accountsFunctions.js` (`setTeacherAccess`, `saveClass`, `resolveSignedInRole`'s `schoolStaff`);
+- `functions/shared/classModel.mjs` (the `school` field);
+- `schoolStore.js` (its first caller);
+- the rules (nothing for `schoolStaff`, held by a test);
+- two operator scripts, dry run first.
 
 **Tests:**
-- negative cases for the predicate;
-- `saveClass` refuses a school of another district or a closed one, and off writes no `school`;
-- `setTeacherAccess` with the switch off refuses `schoolAdmin`;
-- the class-school pass's dry run lists two-campus teachers and writes nothing;
-- `listDistrictSchools` returns only the caller's district.
-
-**What today's district notices:** nothing. Every part is off, and classes without a school behave as today.
+- predicate negatives (another school; a record of another district; the school of another district);
+- `schoolStaff` refused by every rule and by `requireTeacher`;
+- `saveClass` refuses a closed school or another district's school;
+- off writes no `school`;
+- the class pass's dry run lists two-campus teachers and writes nothing.
 
 **New server functions (for the owner's yes):**
 
 | # | Name | One line |
 | --- | --- | --- |
-| F8 | `listDistrictSchools` | Lists the schools of the caller's own district (id, name, short name, open or closed). It feeds the class form's school choice and the screen that appoints a school administrator. A teacher or administrator of that district only. |
+| F8 | `listDistrictSchools` | The schools of the caller's own district (id, name, short name; closed ones to administrators only), for the class form and for appointing a school administrator. |
 
-Changed, not new: `setTeacherAccess` (`schoolAdmin` and `schoolAdminOf`), and `saveClass` (`school`). Creating a school stays an operator script for now. If the owner later wants district administrators to add schools themselves, that is a new function (`createSchool`) with its own yes.
+Changed, not new: `setTeacherAccess`, `saveClass`, `resolveSignedInRole`. Creating a school stays an operator script.
 
 ---
 
-## 6. Before a second district signs in (January step 8), and what can follow
+## 6. Before a second district signs in (January step 8): two options
 
-**Must exist before step 8.** The owner's own decisions require these: Q1 says "before any second district signs"; Q4 says no standing access; Q40 says the administrator sees one district.
-- **Steps 1, 2 and 3: built, and their switches on.** Without step 2:
-  - the second district has nobody who may run its own accounts and classes;
-  - the one administrator's tools put every new teacher and class in the first district (KG15 (3)).
+**Both options build:**
+- steps 1 and 2;
+- slice R;
+- step 4 (the owner's hands);
+- step 5 (the master key off his account: Q1, "before any second district").
 
-  Without step 3, staff can reach the second district only through a standing account, and Q4 forbids that.
-- **Step 4: the company account exists** (the owner's hands).
-- **Step 5: the switch-over is done,** so that no customer's account holds the platform's master key (Q1). It also gives the district administrator its entries list and notice ("visible to that district's admin", Q4).
-- The second district's **first district administrator** is named by the owner and appointed by the company account inside an entry.
+**They differ only in step 3 (staff entering a district).** Neither builds school administrators before the second district: those wait for the restroom pass's school views.
 
-**Can follow the second district:**
-- step 6 (removing the old labels);
-- F6, the health report;
-- F7 and break-glass. Break-glass is needed first by any district that chooses `approvalRequired`: until it is built, such a district is set to `audited`, or signs knowing there is no emergency entry yet.
-- school administrators and the class's school (section 5), needed when the restroom pass's school views ship;
-- the second approval for a permanent deletion (R4, the owner's).
+### Option A (recommended): the second district first, staff entry after
 
-**Size, from the designs:**
-- step 1: about 2 days;
-- step 2: about 4 days;
-- step 3 with read-only: about 2 to 3 weeks;
-- step 5's screens: a week or more, slow because of source-reading tests;
-- section 5: about a week, plus the class-school pass.
+- **Built before the second district:**
+  - steps 1 and 2;
+  - slice R;
+  - step 5's browser change;
+  - two small **operator scripts** (not server functions), each with a dry run, a receipt and a line in that district's own log:
+    - one appoints a district's first administrator;
+    - one turns `setFamilyMessagingMode` and `setTeamsNoticeSwitch` for a district.
+- **No new server function before the second district.** F1 to F5 come with step 3, after.
+- **Until step 3, no member of staff enters the second district through the app.** That meets Q4 to the letter.
+  - Support is by ticket.
+  - A fix is an operator script run from the company account, with its receipt.
+  - The console route is logged by Google's data-access logs (decision 9).
+- **Who turns the second district's messaging switches:** platform staff (the owner, from the company account), with the script, on the district's written request. Both are off for a new district anyway.
+- **What the owner does himself:**
+  - creates the company account and its hardware key, by **about 12 January**;
+  - deploys the rules at January step 6 (slice R inside it);
+  - says yes to each slice's pull request and merge;
+  - gives the go-ahead for step 5;
+  - names the second district's first administrator.
+- **The calendar, honestly:**
 
-**This is more than the weeks between now and late January.** The owner should know that the second district's date depends on it (question O1).
+  | When | What |
+  | --- | --- |
+  | 18 Dec to about 5 Jan | Steps 1 and 2, slice R |
+  | By about 8 Jan | Slice R in the draft |
+  | Week of 12 Jan | Rules deployed at January step 6; company account created |
+  | By about 15 Jan | The browser change |
+  | Week of 19 Jan | Step 5, after January step 4's backfill |
+  | Week of 26 Jan | The second district (January step 8) |
+  | February | Step 3 (2 to 3 weeks) |
+
+  **There is no slack.** A week's slip in any of these moves the second district into early February. The pace is set mostly by reviews and the owner's yeses over the holidays, not by building.
+- **The risk:**
+  - Support for the second district is slower for its first weeks: by ticket and script, not by looking.
+  - An urgent problem there means a script or the console, not the app.
+  - The owner's own `ai` and `reset` tabs, and `diagnosePathSkill`, are unavailable from step 5 until step 3.
+
+### Option B: everything first
+
+- **Built before the second district:** all of option A, plus step 3 (F1 to F5, read-only entries, the entry rules lines, the district's list of entries) and its own rules deploy.
+- **What the owner does himself:** the same as A, plus a second rules deploy (or one later deploy carrying both), and his yes to F1 to F5 now.
+- **The calendar, honestly:** step 3 is 2 to 3 weeks, and its rules must be deployed before its switch goes on. **The second district would sign in in mid to late February at the earliest.**
+- **The risk:**
+  - The first customer waits about a month longer.
+  - More new code goes live in the same weeks as January's switches.
+  - Staff can look inside the second district from day one, logged and visible to it.
+
+**Recommendation: A.** It keeps every decision the owner made (Q1, Q4, Q40) and the late-January date, with no new server function before then. What it gives up is staff looking inside the new district through the app for its first few weeks, and a new district needs that least.
 
 ---
 
@@ -420,27 +604,27 @@ Each has a recommended default. Nothing is built on a default without his yes.
 
 | # | Question, in plain words | Recommended default |
 | --- | --- | --- |
-| O1 | A second district needs steps 1 to 5 first: its own administrator, a logged entry for staff, and your company account in place of today's. That is several weeks. Do you accept that the second district's first sign-in waits for them? | Yes. The other way is a standing platform-wide account, which you ruled out (Q4). |
-| O2 | Do you approve the eight new server functions F1 to F8, named in sections 3 to 5? F1 to F5 are needed before a second district; F6 to F8 come later. | Yes to F1 to F5 now. F6, F7 and F8 each when their slice comes. |
-| O3 | Do you approve a "school administrator" role, reopening "no campus admin in version 1" for the restroom pass's school views only? | Yes, and limited to features that name it. In version 1, a school administrator is otherwise a teacher. |
-| O4 | Who may appoint a school administrator? | A district administrator of that district (and platform staff inside an entry). Never another school administrator. |
-| O5 | Should a school administrator also see their school's classes, rosters and grades, like a district administrator for one school? | Not in version 1. Each feature that wants it asks you by name. |
-| O6 | Which campuses does the current district have in MathMaster, and which school does each teacher teach at? Existing classes get their school from that list, in one pass you approve. | You give the list of campuses. Each teacher's school is confirmed by you or the district, never guessed. |
+| O1 | **A or B (section 6)?** A: the second district signs in late January, and staff cannot look inside it through the app until February; support there is by ticket and script. B: staff entry is built first, and the second district waits until mid to late February. | **A.** |
+| O2 | Approve the eight new server functions F1 to F8 (sections 3 to 5)? | Under A: F1 to F5 for February; F6, F7 and F8 each when their slice comes. Under B: F1 to F5 now. |
+| O3 | A "school administrator" role, reopening "no campus admin in version 1", for the restroom pass's school views only? | Yes, and limited to features that name it. |
+| O4 | Who may appoint a school administrator? | A district administrator of that district (and staff inside an entry). Never another school administrator. |
+| O5 | What may a school administrator see beyond the pass's school view? **A school administrator who teaches no class would, as a "teacher", see every assignment and every answer key in the district, the question bank, and the modelling labs, and could make assignments** (the list in section 5). | They see their school's classes, rosters and grades: **not in version 1.** One who teaches no class signs in as `schoolStaff`, which the rules and teacher tools grant nothing; one who teaches keeps only what every teacher has. |
+| O6 | Which campuses does the current district have in MathMaster, and which school does each teacher teach at? | His list of campuses; each teacher's school confirmed by him or the district, never guessed; one pass on his yes. |
 | O7 | A class with no school yet, under a per-school setting: on or off? | Off, unless the district chose "all schools". |
-| O8 | Should a staff entry be "read-only unless change is asked for" (your 2026-12-11 decision 2) from the first day entries exist, even though it adds about a week to step 3? | Yes. It cannot easily be added after staff have entered districts with write access. |
-| O9 | Who is the second district's first administrator, and does the current district need a second administrator named on the switch-over day? | The second district names its own first administrator. The current district starts with your account alone and appoints others itself (Q6). |
+| O8 | When a district administrator ends a staff entry, how fast must it stop? At once on the server either way. In the browser's direct reads: at once (one extra record read on each check, only inside entries) or within the hour (no extra read)? Also: read-only from the first day (decision 2, about a week of step 3)? | At once; and read-only from the first day. |
+| O9 | Who is the second district's first administrator? | The district names them, and platform staff appoint them by script (A) or inside an entry (B). The current district starts with his account alone and appoints others itself (Q6). |
 
-**Already yours, and not reopened here:**
+**Already his, not reopened:**
 - creating the company account (Q1);
 - the claims switch;
 - the go-ahead for step 5;
 - a second approval for a permanent deletion (R4);
-- who besides platform staff may see the pilot report's class-by-class version.
+- who else may see the pilot report's class-by-class version.
 
 ---
 
 ## 8. What this lane changed
 
-- This page.
-- The lane's status file, `docs/handoffs/lanes/roles-district-admins.md`.
-- **No code, test, rules, index or build change.** Step 0 was already built, and its test was mutation-checked without committing anything.
+- This page, and the lane's status file.
+- **No code, test, rules, index or build change.**
+- The counts, label reads, address checks, the read-only candidates and the rules list in section 5 were found by scripts run in a scratch directory, not committed.

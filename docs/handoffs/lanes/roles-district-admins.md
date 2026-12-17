@@ -9,7 +9,7 @@
 | --- | --- |
 | A. Section 1 measured again | **Done.** In the plan, section 1. Two methods (text, and the syntax tree), run on both `303c6ee5` and `eec5641e`. They agree. `requireRootAdmin` is now 34 calls in 7 files (was 31 in 6); `isRootAdminEmail` 57 calls in 18 files (was 56); `ROOT_ADMIN_EMAIL` in 9 files (was 8). The rules and the browser are unchanged. Administrator-only callables: 38 (34 in `functions/`, 4 in `functions-path-admin`). |
 | B. Step 0 (R5) | **Nothing to build: it is on `main` since #777** (`15e6927c`). The two switch callables are on `ADMIN_ONLY_OPERATIONS`, and `rolePolicy.test.mjs` ("every root-admin callable in the server is declared administrative") finds them by reading the code and pins the list. Mutation-checked on `eec5641e` in a scratch worktree, nothing committed: 16 of 16 pass, and five breaks (M1 to M5, plan section 2) each fail it. **No gated code head: this lane committed no code.** The rest of the design's step 0 (the allow-list, `isPlatformAdmin`, `isDistrictAdmin`) moves into step 1. |
-| C. The build plan | **Pushed:** `docs/plans/2026-12-17-district-admin-build-plan.md`. It covers steps 1 to 6 as slices behind off switches (`ROLE_SWITCHES`), school administrators and the class's school, and what must exist before January step 8. New server functions F1 to F8, and the owner's questions O1 to O9. |
+| C. The build plan | **Pushed, then revised after the audit's read:** `docs/plans/2026-12-17-district-admin-build-plan.md`. It covers steps 1 to 6 as slices behind off switches (`ROLE_SWITCHES`), school administrators and the class's school, and what must exist before January step 8. New server functions F1 to F8, and the owner's questions O1 to O9. |
 | D. This file | This. |
 
 ## For the lead
@@ -20,6 +20,16 @@
   2. The restroom lane's pass records name the school `schoolId`; S2 decided `school`. The plan recommends `school`. Both changes are the restroom lane's to make.
 - **One correction to the 12-10 design, carried in the plan.** Inside an entry the sign-in has no `platformAdmin` (R1). So the 14 district-data callables that only platform staff do (the migrations, the support tools, the reset, the two switch callables, the pilot report) need a third gate, `requireEnteredPlatformAdmin`. The design spoke of only two kinds of gate.
 - **Open with the owner:** O1 to O9 in the plan, section 7. The function list F1 to F8 is in sections 3 to 5.
+
+## Revision after the audit's read (2026-12-17, same day)
+
+- The audit's read is `docs/plans/2026-12-17-district-admin-plan-adversarial-read.md` on `claude/lane-rostering-designs` at `d9e68b078`. Each finding was checked against the code, and the plan has a "Changed after the audit's read" table at the top.
+- **All findings taken, with one correction to B1:** the request wrapper never refuses anyone itself. A sign-in with no label runs with `unknownDistrict` once `claimRequired` is on, and everything that stamps or asks for the district then refuses.
+- **Found by this lane:**
+  - Five platform callables write to `adminAuditLog`, a district's collection. The plan adds `platformAuditLog`.
+  - `isAuthorizedTeacher` makes the administrator's address a teacher, so the platform list must never feed `isRootAdminEmail`.
+- **O1 is now a choice:** A (the second district late January, staff entry in February; no new server function before the second district) or B (everything first, mid to late February). Recommended: A.
+- **New slice R:** the rules learn `districtAdmin`, deployed before step 5.
 
 ## Not done, on purpose
 
