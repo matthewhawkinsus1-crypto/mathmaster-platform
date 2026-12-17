@@ -1,0 +1,96 @@
+{
+ "about": "ON MAIN SINCE 2026-12-17. The box of every hunk pull request #808 changed (merged as ab041bd72, its head d21770b68), against the main it was merged into (bf0c797f7), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "d21770b68",
+ "base": "bf0c797f7",
+ "files": {
+  "src/SignInAccess.jsx": [
+   {
+    "key": "00964949a8bbd5e3",
+    "at": "+312",
+    "box": "c",
+    "what": "the Create student account section is drawn under canCreateStudents, which is `adminMode && isRootAdmin` named once (the same condition, the same people); pastedRosterSwitch.test.mjs (off: the root administrator sees the single form; a teacher and a non-root administrator do not)"
+   },
+   {
+    "key": "01dadf16c1a6630a",
+    "at": "+110,2",
+    "box": "b",
+    "what": "state for whether Paste a list is open; only the button behind PASTED_LIST_ROSTERING (off as shipped) sets it; pastedRosterSwitch.test.mjs"
+   },
+   {
+    "key": "43b38f2241129e2a",
+    "at": "+690,16",
+    "box": "b",
+    "what": "the Paste a list dialog, drawn only with PASTED_LIST_ROSTERING on (off as shipped) and only under canCreateStudents, handed the single form's own checkNewStudentAccount; its code is loaded on demand; pastedRosterSwitch.test.mjs, pastedRosterValidation.test.mjs"
+   },
+   {
+    "key": "75e32af01d9123c0",
+    "at": "+189,4",
+    "box": "c",
+    "what": "canCreateStudents names the single form's own condition (`adminMode && isRootAdmin`), and newStudentCheck is the single form's own check moved unchanged into checkNewStudentAccount; pastedRosterValidation.test.mjs (every branch gives the old inline answer)"
+   },
+   {
+    "key": "7897cfe1c5e147e3",
+    "at": "+18,2",
+    "box": "c",
+    "what": "imports only: the single form's check (checkNewStudentAccount, the same answer as the inline code it replaces) and the switch constant (off as shipped); neither module is in any first load; pastedRosterValidation.test.mjs, pastedRosterSwitch.test.mjs"
+   },
+   {
+    "key": "87552b0f8f660e26",
+    "at": "+24,3",
+    "box": "b",
+    "what": "the Paste a list dialog's lazy(import()), declared only with PASTED_LIST_ROSTERING on (off as shipped: the build drops it and Sign-in Access's chunk names no dialog); first-load files byte for byte main's with hashes blanked (notes); pastedRosterSwitch.test.mjs"
+   },
+   {
+    "key": "bfa86d47f04d9a40",
+    "at": "+328",
+    "box": "c",
+    "what": "the single form's Create button is disabled (and dimmed) by the same check, now asked once through checkNewStudentAccount; same inputs, same result; pastedRosterValidation.test.mjs"
+   },
+   {
+    "key": "e30dab10bdde935b",
+    "at": "+317",
+    "box": "c",
+    "what": "the single form's submit sends only when the same check passes, now asked through checkNewStudentAccount; same inputs, same result; pastedRosterValidation.test.mjs"
+   },
+   {
+    "key": "fa44bfa19087357f",
+    "at": "+331",
+    "box": "b",
+    "what": "the Paste a list button, drawn only with PASTED_LIST_ROSTERING on (off as shipped), inside the single form's own section; pastedRosterSwitch.test.mjs (off: no button)"
+   }
+  ],
+  "src/components/admin/PastedRosterDialog.jsx": [
+   {
+    "key": "b308b82a372ea2a5",
+    "at": "+1,287 (added)",
+    "box": "b",
+    "what": "the Paste a list dialog (paste, preview, confirm once, rows frozen at Confirm, one row at a time through the existing createStudentAccount), declared and loaded only with PASTED_LIST_ROSTERING on (off as shipped): loaded by nothing; pastedRosterRun.test.mjs, pastedRosterSwitch.test.mjs"
+   }
+  ],
+  "src/platform/admin/newStudentAccountInput.js": [
+   {
+    "key": "f65ed037df7ce026",
+    "at": "+1,22 (added)",
+    "box": "c",
+    "what": "the single form's own check (ID 1-20 digits, first and last name, a class), moved unchanged out of SignInAccess.jsx so the form and Paste a list ask the same function; pastedRosterValidation.test.mjs (a table of every branch against the old inline expression)"
+   }
+  ],
+  "src/platform/admin/pastedRosterModel.js": [
+   {
+    "key": "1d01061ef9312e6f",
+    "at": "+1,247 (added)",
+    "box": "b",
+    "what": "the Paste a list model (parse, preview checks with the single form's check handed in, one-at-a-time sending, leftover rows), imported only by the dialog, which loads only with PASTED_LIST_ROSTERING on (off as shipped): loaded by nothing; pastedRosterParse/Validation/Run.test.mjs, pastedRosterSwitch.test.mjs"
+   }
+  ],
+  "src/platform/admin/pastedRosterSwitch.js": [
+   {
+    "key": "8e70ab5659be9520",
+    "at": "+1,10 (added)",
+    "box": "b",
+    "what": "the switch itself, PASTED_LIST_ROSTERING, off as shipped; its row is in The switches; pastedRosterSwitch.test.mjs (the switch is off as shipped)"
+   }
+  ]
+ }
+}
