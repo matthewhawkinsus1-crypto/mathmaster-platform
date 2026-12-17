@@ -30,7 +30,7 @@
 All of these only read, or only name someone, unless the line says otherwise.
 
 1. **Read the console's rules history** (the live-build study's step A). Read-only. Step 1 below.
-2. **Check for password-sign-in teachers with an unverified address** (step B). Read-only, but see step 2: the one way written down today writes a file full of account details to his own computer.
+2. **Check for password-sign-in teachers with an unverified address** (step B): wait for the read-only VERIFY tool. The only way written down today puts every password hash on his computer (step 2).
 3. **Count `examQuestionBank`** in the console. Step 3.
 4. **Read `platformFlags` → `assignmentReadScope` → `studentListScoped`.** Step 4.
 5. **Name the person who may run a deletion, and the second person who reads the dry run.** Step 5.
@@ -104,7 +104,8 @@ Everything after these waits on the first release (step 9) or on the owner's yes
 - **Changes production?** No, not by reading. The one written way writes a local file.
 - **Built?** The read-only tool is **not built**. It is the `VERIFY.patch` slice, being built; it would also count live sign-ins already carrying an administrator label [Handoff, "State, 14:40 UTC on 2026-12-17"; Live-build study, "Step B", "Proposed, not written"].
 - **What and why.** Under `main`'s rules (#779) a teacher sign-in whose email is not verified sees empty rosters and permission errors. A Google sign-in is always verified. For a password account given a teacher role earlier and never verified, the code does not prove it [Live-build study, "Step B"].
-- **What he does (today).** The console cannot show it. What exists: `firebase auth:export <file>.json --project <project-id>`. It reads only, but the file holds every account's details and password hashes: write it outside the repository, look for entries whose provider is `password` and whose `emailVerified` is `false` (a teacher role is in the custom claims in the same file), and delete the file afterwards [Live-build study, "Step B"]. Or wait for the tool.
+- **What he does.** **The recommendation (the lead's, 2026-12-17): wait for the read-only VERIFY tool.** It prints only a count, and with a flag the addresses, and it is a small slice of its own [Live-build study, "Step B", "Proposed, not written"]. The console cannot show it.
+  - **A named alternative, not recommended: `firebase auth:export <file>.json --project <project-id>`.** Say it plainly: **this puts every account's password hash, and every account's details, in a file on his own computer.** It reads production only. If he uses it: write it outside the repository, look for entries whose provider is `password` and whose `emailVerified` is `false` (a teacher role is in the custom claims in the same file), and delete the file afterwards [Live-build study, "Step B"].
 - **If any is found, before step 9.** Best: that teacher signs in with Google using the same address. Or the address is marked verified through the Admin SDK, which **is a production write** and his decision. Or, for an account nobody uses, nothing [Live-build study, "Step B"].
 - **How he knows it worked.** He has a count, or none found.
 
@@ -339,7 +340,7 @@ Everything after these waits on the first release (step 9) or on the owner's yes
 
 - **Changes production?** No, the account. Adding its address to the platform list is a one-line code slice [Roles plan, "Step 4"].
 - **Built?** The account is his alone. The one-line slice is **not built**.
-- **What and why.** Option A asks him to create "the company account and its hardware key, by about 12 January" [Roles plan, section 6, Option A]. "No second district should start" without it, for a real district [Decisions, question 13]. For the **demo** district it does not apply, "on the conditions of 3(d)" [Demo page, section 5, item 5]; the conditions in the demo page's section 3(d) were not read for this refresh.
+- **What and why.** Option A asks him to create "the company account and its hardware key, by about 12 January" [Roles plan, section 6, Option A]. "No second district should start" without it, for a real district [Decisions, question 13]. For the **demo** district the demo page's recommendation is that it does not apply: "A demo of made-up people has no customer, signs nothing and holds no student records. **This is your call.**" The two conditions it names are "nothing in (c)'s list ever enters it" and "it never becomes a real district's home". (c)'s list of what must never go into the demo district: a real student or id; a real family contact; a trainee's personal email; any real school's roster or grades; a Classroom course link. Question 13 "applies unchanged to the first real second district" [Demo page, section 3 (c) and (d)]. **The owner has not answered this**; it is his decision 5 in the demo page's section 5.
 - **What he does.** "Creating the company account with a hardware key (Q1, step 4), and choosing its domain" [Roles design, "What stays the owner's"]. The clicks, and a way back: **not written down yet.**
 - **How he knows it worked.** It signs in and runs one platform task (coverage) and sees no district's records [Roles plan, "Step 5", 5b].
 
@@ -431,10 +432,9 @@ Three parts. Each is a separate yes.
 9. How to remove the two address additions (step 8).
 10. An undo for the claims backfill: "NO TOOL YET (gap 11)" (step 21).
 11. How to create the company-owned account, domain and hardware key, and a way back (step 26).
-12. The conditions of "3(d)" in the demo page, for whether the company account applies to the demo district (step 26).
-13. A tool to import a second district's roster: "NO TOOL YET (gap 6)" (step 32).
-14. A written rollback for the first release's rules alone (step 9). The release report lists rollback steps.
-15. The lawyer, quote and other conversations (step 33; section 6).
+12. A tool to import a second district's roster: "NO TOOL YET (gap 6)" (step 32).
+13. A written rollback for the first release's rules alone (step 9). The release report lists rollback steps.
+14. The lawyer, quote and other conversations (step 33; section 6).
 
 ---
 
@@ -459,7 +459,7 @@ Same source for all: Decisions, "Still with you", unless named.
 ## 7. For the lead to settle
 
 1. **Is the address move still in the break?** The break plan has it (step E), decision 66 says "over the winter break", the address page says Phase 2 is "later", and the demo page's Path 3 never mentions it. Its numbered steps are not written down (section 5, item 8). This page lists step 8's two console additions only.
-2. **The company account and the demo district.** Option A needs the company account "by about 12 January". The demo page says it does not apply to the demo district "on the conditions of 3(d)"; those conditions were not read for this refresh (section 5, item 12).
+2. **The company account and the demo district.** Option A needs the company account "by about 12 January". The demo page recommends that question 13 does not apply to the demo district, on two conditions (step 26), and calls it his call. He has not answered. Not decided here.
 3. **A2 to A5** are named in the lead's message but not in the roles plan's text that this page read. Section 4 says so.
 4. **The first release's timing.** The demo page says day 1, "18 December may still be a school day"; the break plan has no rules-deploy step; the rules lane's study says nothing needs holding. The page puts it outside class hours and not after step 14 (training). The lead may want a fixed date.
-5. **Step 2's `firebase auth:export`** writes every account's password hash to the owner's computer. The study offers it as "what exists today" and offers the tool as a small slice. Whether to wait for the tool is the owner's call, which this page did not make.
+5. **Step 2** now recommends the VERIFY tool and names `firebase auth:export` as the alternative only (the lead's ruling, 2026-12-17).
