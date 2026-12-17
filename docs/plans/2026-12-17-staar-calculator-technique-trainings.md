@@ -173,7 +173,7 @@ G8 reuses the regression calculator's mathematics, but **not its grader as it st
 **New:**
 11. `listClassTechniqueStages`: for the class's teacher and one assignment, each technique item's stages passed and failed across the class's graded attempts, as counts (picture 2's class view). It reads the attempt records the teacher may already read, wrapped in `withCallerDistrict`, refusing a teacher who is not the class's. Nothing is stored; no new collection.
 
-**Left as today:** My Math Path (`submitPathResponse`), Live Challenge and secure exams: technique items are **not** offered there at first (a timed round and a coached routine do not mix, and a secure exam is not a training).
+**Left as today:** My Math Path (`submitPathResponse`), Live Challenge and secure exams. Graded technique items (Learn and Show) are **not** offered there at first; in STAAR item mode on a secure test the item is an ordinary STAAR item and keeps no record (2.3), so those functions do not change either. A timed round and a coached routine do not mix, and a secure exam is not a training.
 
 ## 8. The off switch
 
