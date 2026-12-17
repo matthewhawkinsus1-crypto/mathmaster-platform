@@ -1,10 +1,11 @@
-From 2b87c3859228caae49d5056c16142083a7b3926d Mon Sep 17 00:00:00 2001
+From d5e8ce6dc27c7b169814a22b3b0973460dca2929 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 17 Dec 2026 14:26:48 +0000
+Date: Thu, 17 Dec 2026 16:00:47 +0000
 Subject: [PATCH] The demo people writer: an operator tool that writes the demo
  district's training teachers, classes and spare made-up students
 
-The design taken by the audit (docs/plans/2026-12-17-demo-people-writer-design.md, W1 to W8).
+The design taken by the audit (docs/plans/2026-12-17-demo-people-writer-design.md, W1 to W8), with the
+first audit's changes A to C on the built tool (a2e61c334) and the second audit's notes.
 
 - scripts/write-demo-people.mjs and scripts/lib/demoPeopleWriter.mjs: a dry run that writes nothing
   to the project, a typed-back plan fingerprint and confirmation, one batch per class (at most 100
@@ -12,34 +13,43 @@ The design taken by the audit (docs/plans/2026-12-17-demo-people-writer-design.m
   refuses any district but mathmaster-demo with demo: true on its record (W1), a checkout without
   claimRequired or with the scheduled jobs' rule not ready for two districts (W2), a rules' flag not
   enforced or a stale first-district readiness report (guard 12), ids outside the nine-digit block
-  (W7), teachers off the demo record's one email domain, and anything already there.
+  (W7), teachers off the demo record's one email domain, and anything already there. An id is one
+  student however many leading zeros it is written with, as the server reads it: every form is
+  checked as a district id, an account id and an alias (districtStudentIdVariants, imported).
+- Guard 16 (change A): at --execute against a live project, this checkout must be exactly the commit
+  the deployed functions run, clean (the purge tool's check, scripts/lib/deploymentVouches.mjs),
+  because guard 7 judges this checkout's switches.
+- The receipt's note and the design say that the audit entries name the demo teachers' addresses and
+  that the first district's audit screen has no district filter yet (change C).
 - The demo mark: a profile file's demo: true goes on the record as demo: true, and only then; every
   other record is byte for byte as before.
 - The made-up names in scripts/lib/demoPeopleNames.mjs, held equal to the demo school's lists.
 - The browser switch is read through the readiness module (browserCarriesDistrictInThisCheckout),
   which stays the one importer of the browser's module outside src/.
 - Tests: tests/platform/demoPeopleWriter.test.mjs (the plan, the shapes pinned to realShapes.mjs,
-  every guard), and tests/integration/demoPeopleWriter/ on the Firestore emulator (npm run
-  test:demo-people-writer:emulator, in the full platform suite's workflow). The operator tools'
-  lists name the new tool.
+  every guard, guard 16), and tests/integration/demoPeopleWriter/ on the Firestore emulator (npm run
+  test:demo-people-writer:emulator, in the full platform suite's workflow), now with a class written
+  but not journaled, a class partly there or changed (change B; D22, D27), a journal of another plan
+  or project (D23), and zero-padded holders of a planned id. The operator tools' lists name the new tool.
 
 No server function, rules or index change. Nothing runs against a real project here.
 ---
  .github/workflows/full-platform-suite.yml     |   8 +
+ .../2026-12-17-demo-people-writer-design.md   |   6 +
  package.json                                  |   1 +
  scripts/lib/demoPeopleNames.mjs               |   9 +
- scripts/lib/demoPeopleWriter.mjs              | 506 ++++++++++++++++++
+ scripts/lib/demoPeopleWriter.mjs              | 535 ++++++++++++++++++
  scripts/lib/districtProfileFile.mjs           |  14 +-
  scripts/lib/districtReadiness.mjs             |   7 +
  scripts/lib/districtRecordWriter.mjs          |   8 +-
- scripts/write-demo-people.mjs                 | 140 +++++
+ scripts/write-demo-people.mjs                 | 157 +++++
  scripts/write-district-record.mjs             |   2 +
- .../demoPeopleWriter.test.mjs                 | 302 +++++++++++
+ .../demoPeopleWriter.test.mjs                 | 374 ++++++++++++
  .../demoPeopleWriter/firebase.json            |  11 +
- tests/platform/demoPeopleWriter.test.mjs      | 228 ++++++++
+ tests/platform/demoPeopleWriter.test.mjs      | 249 ++++++++
  .../operatorToolConfirmProject.test.mjs       |   1 +
  tests/platform/operatorToolDefaults.test.mjs  |   1 +
- 14 files changed, 1234 insertions(+), 4 deletions(-)
+ 15 files changed, 1379 insertions(+), 4 deletions(-)
  create mode 100644 scripts/lib/demoPeopleNames.mjs
  create mode 100644 scripts/lib/demoPeopleWriter.mjs
  create mode 100644 scripts/write-demo-people.mjs
@@ -66,6 +76,30 @@ index a10cc1907..2579edb78 100644
    # The rest of the emulator certifications, one after another, each in its
    # own emulator run as before. `!cancelled()` so one failure does not hide
    # the next suite's result.
+diff --git a/docs/plans/2026-12-17-demo-people-writer-design.md b/docs/plans/2026-12-17-demo-people-writer-design.md
+index 277937349..6990dff74 100644
+--- a/docs/plans/2026-12-17-demo-people-writer-design.md
++++ b/docs/plans/2026-12-17-demo-people-writer-design.md
+@@ -91,6 +91,7 @@ Each guard says what it refuses and where the same guard already exists.
+ | 13 | **A stale plan (W8).** At `--execute`, every path of the plan is read again, and every write is a `create()`: what protects against another writer is that, not any look at other tools. (The first version's "pending receipt in the same folder" claimed more than a folder can show; it is dropped.) Operators still run one district tool at a time, by procedure | A path written by anyone since the dry run | The flag tool's warning (the January page, step 6) |
+ | 14 | **A receipt that names nobody.** `--out/receipt.json` holds: the counts, the id range, the plan fingerprint, the project, the district, the start and end times, whether it was resumed, and "rules deployment not visible to this tool". It holds no email, no id and no name. The plan file and journal name people: they are private (0600) and stay outside the repository | A receipt with a person in it (a test holds it) | `purge-students.mjs` (KG2) |
+ | 15 | **Size.** At most 10 teachers, 10 classes, 100 students a class (W3) and 200 students in one plan | A plan that looks like a real district's roster | New |
++| 16 | **The deployment (the first audit's change A on the built tool, `a2e61c334`).** At `--execute` against a live project, this checkout must be exactly the commit the deployed functions run, deployed from a clean tree, and clean itself: the purge tool's check (`scripts/lib/deploymentVouches.mjs`, `deploymentVouches` with `readCheckout`). Guard 7 judges the switches of this checkout, and the scheduled jobs that walk the demo's records run the deployed code, so the two must be one. A dry run and the emulators ask nothing | A checkout ahead of (or behind) the release, uncommitted changes, untracked files | `purge-students.mjs` |
+ 
+ **What it never does:**
+ - write to a district other than the one its record names;
+@@ -178,6 +179,11 @@ Then the audit lane reads it.
+ 
+ ### What enforcement does not cover (W4)
+ 
++**Said in the receipt too (the first audit's change C).**
++- The tool's audit entries name the demo teachers' addresses (the teacher entries' `target`) and the made-up students (the student entries' `target` and `details`).
++- The first district's administrator's audit screen (`listAdminAuditLog`) has no district filter yet, so that administrator sees them until it gains one (A2b, or the server enforcement).
++- The receipt's `note` says so in these words.
++
+ Guard 12 holds the rules' order. The rules keep demo people out of the first district's **browser** reads. They do not touch **server** reads: callables and jobs run with the Admin SDK and read what their own query asks for. Found by reading, not by a full sweep:
+ - `listAdminAuditLog` orders the whole audit log by date, with no district in the query (`functions/accountsFunctions.js:2303-2309`). The tool's audit entries (and every demo administrator action) show in the first district's administrator's log.
+ - `linkGoogleAccount` matches a typed id against the whole roster (`functions/classroomFunctions.js:337`). With `requestDistrictFromAccount` on, a row of another district is answered as "not on the roster" (the audit's SI2), so nothing leaks but the cost of the read.
 diff --git a/package.json b/package.json
 index 172e521e9..a2d032790 100644
 --- a/package.json
@@ -95,10 +129,10 @@ index 000000000..a77eca077
 +export const DEMO_LAST_NAMES = Object.freeze(['Adler', 'Brooks', 'Castillo', 'Dunn', 'Ellis', 'Flores', 'Garza', 'Hale', 'Ibarra', 'Jensen', 'Khan', 'Lopez', 'Mercer', 'Nash', 'Ortiz', 'Price', 'Quade', 'Rios', 'Sato', 'Tran']);
 diff --git a/scripts/lib/demoPeopleWriter.mjs b/scripts/lib/demoPeopleWriter.mjs
 new file mode 100644
-index 000000000..036548873
+index 000000000..fbcada549
 --- /dev/null
 +++ b/scripts/lib/demoPeopleWriter.mjs
-@@ -0,0 +1,506 @@
+@@ -0,0 +1,535 @@
 +// THE DEMO PEOPLE WRITER (docs/plans/2026-12-17-demo-people-writer-design.md, with the audit's W1 to W8).
 +//
 +// It puts the demo district's training teachers, classes and spare made-up students in place, as the
@@ -130,6 +164,8 @@ index 000000000..036548873
 +
 +import { classJoinFields, membershipFieldsFor, normalizeClassInput } from '../../functions/shared/classModel.mjs';
 +import { validateStudentNameInput } from '../../functions/shared/studentIdentity.mjs';
++// The server's own rule for when two ids are one student (leading zeros: createStudentAccount's checks).
++import { districtStudentIdVariants } from '../../functions/shared/studentDistrictId.mjs';
 +import { districtRecordProblems, profileOverridesFromRecord } from '../../functions/shared/districtRecord.mjs';
 +import { buildDistrictProfile, programDistrictIds } from '../../functions/shared/districtProfile.mjs';
 +import { DISTRICT_FIELD, JOB_WALKED_COLLECTIONS, jobWalksReadiness } from '../../functions/shared/districtTenancy.mjs';
@@ -137,6 +173,7 @@ index 000000000..036548873
 +import { READINESS, READINESS_REPORT_KIND, RULES_FLAG_PATH } from './districtReadiness.mjs';
 +import { reportFactsReasons } from './districtRulesFlag.mjs';
 +import { DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION } from './districtRecordWriter.mjs';
++import { deploymentVouches } from './deploymentVouches.mjs';
 +
 +/** The one district this tool writes to (W1). Made up; not in the program's own list. */
 +export const DEMO_DISTRICT_ID = 'mathmaster-demo';
@@ -451,8 +488,21 @@ index 000000000..036548873
 +  return problems;
 +};
 +
++/**
++ * Guard 16, the deployment (the first audit's change A on DP). Guard 7 judges the switches of THIS checkout, and
++ * the scheduled jobs that walk the demo's records run the DEPLOYED code. So at --execute against a live project,
++ * this checkout must be exactly the commit the deployed functions run, from a clean tree, and clean itself: the
++ * purge tool's own check (scripts/lib/deploymentVouches.mjs). A dry run, and the emulators, have no deployment to
++ * ask: nothing is asked. `checkout` is what readCheckout read.
++ */
++export const deploymentProblems = async ({ execute, backend, project, checkout, fetchImpl = globalThis.fetch }) => {
++  if (!execute || backend !== 'live') return [];
++  const vouched = await deploymentVouches({ project, ...checkout, fetchImpl });
++  return vouched.vouches ? [] : [`${vouched.problem} Guard 7 judges this checkout's switches, so this checkout must be what the deployed functions run (guard 16).`];
++};
++
 +/** Guards 9 and 11: nothing the plan writes is there, no teacher has a staff record anywhere, no id is taken. */
-+export const existenceProblems = ({ plan, existing, sisHolders = [] }) => {
++export const existenceProblems = ({ plan, existing, sisHolders = [], accountHolders = [] }) => {
 +  const problems = [];
 +  const there = plan.batches.flatMap((batch) => batch.docs).filter((doc) => existing.has(doc.path));
 +  const byKind = (kind) => there.filter((doc) => doc.kind === kind).length;
@@ -460,7 +510,8 @@ index 000000000..036548873
 +  if (byKind('class')) problems.push(`${byKind('class')} class id(s) are taken (guard 11).`);
 +  if (byKind('student') || byKind('alias')) problems.push(`${Math.max(byKind('student'), byKind('alias'))} student id(s) are already on the roster or held as an alias (guard 9).`);
 +  if (byKind('audit')) problems.push(`${byKind('audit')} of this plan's audit entries are already written: this plan has run. A rerun is refused; --resume finishes a run that was cut off.`);
-+  if (sisHolders.length) problems.push(`${sisHolders.length} student id(s) are already some student's district id (sisStudentId) (guard 9).`);
++  if (sisHolders.length) problems.push(`${sisHolders.length} student id(s) are already some student's district id (sisStudentId), in some written form (guard 9).`);
++  if (accountHolders.length) problems.push(`${accountHolders.length} student id(s) are already some student's account id or alias written with other leading zeros, which the server reads as the same student (guard 9).`);
 +  return problems;
 +};
 +
@@ -478,15 +529,25 @@ index 000000000..036548873
 +  const paths = plan.batches.flatMap((batch) => batch.docs.map((doc) => doc.path));
 +  const snapshots = paths.length ? await db.getAll(...paths.map((where) => db.doc(where))) : [];
 +  const existing = new Map(snapshots.filter((snapshot) => snapshot.exists).map((snapshot) => [snapshot.ref.path, snapshot.data()]));
++  // Guard 9, by the server's own rule: an id is one student however many leading zeros it was written with
++  // (districtStudentIdVariants, as createStudentAccount asks). Every written form of each planned id, as a district
++  // id (sisStudentId) and as an account id or alias (the document's key).
 +  const sisHolders = [];
-+  for (let start = 0; start < plan.studentIds.length; start += 30) {
-+    const chunk = plan.studentIds.slice(start, start + 30);
++  for (const studentId of plan.studentIds) {
 +    // eslint-disable-next-line no-await-in-loop
-+    const found = await db.collection(ROSTER_COLLECTION).where('sisStudentId', 'in', chunk).select().get();
++    const found = await db.collection(ROSTER_COLLECTION).where('sisStudentId', 'in', districtStudentIdVariants(studentId)).select().get();
 +    // A row the plan itself writes is guard 11's (or the journal's, on --resume), not another student's id.
 +    sisHolders.push(...found.docs.map((doc) => doc.id).filter((id) => !plan.studentIds.includes(id)));
 +  }
-+  return { records, flag, existing, sisHolders };
++  const otherForms = plan.studentIds.flatMap((studentId) => districtStudentIdVariants(studentId).filter((form) => form !== studentId)
++    .flatMap((form) => [`${ROSTER_COLLECTION}/${form}`, `${ALIAS_COLLECTION}/${form.toUpperCase()}`]));
++  const accountHolders = [];
++  for (let start = 0; start < otherForms.length; start += 300) {
++    // eslint-disable-next-line no-await-in-loop
++    const found = await db.getAll(...otherForms.slice(start, start + 300).map((where) => db.doc(where)));
++    accountHolders.push(...found.filter((snapshot) => snapshot.exists).map((snapshot) => snapshot.ref.path));
++  }
++  return { records, flag, existing, sisHolders: [...new Set(sisHolders)], accountHolders };
 +};
 +
 +/** Every problem, all at once. `facts` from gatherFacts; the checkout's switches and the readiness report handed in. */
@@ -500,7 +561,7 @@ index 000000000..036548873
 +    ...recordProblems({ plan, records: facts.records }),
 +    ...switchProblems({ switches, browserCarriesDistrict, withoutActiveRecord, unstamped: unstampedFromReport(report) }),
 +    ...enforcementProblems({ flag: facts.flag, report, project, firstDistrict, now }),
-+    ...existenceProblems({ plan, existing: facts.existing, sisHolders: facts.sisHolders }),
++    ...existenceProblems({ plan, existing: facts.existing, sisHolders: facts.sisHolders, accountHolders: facts.accountHolders ?? [] }),
 +  ];
 +};
 +
@@ -547,7 +608,9 @@ index 000000000..036548873
 +  finishedAt: journal.finishedAt ?? null,
 +  outcome,
 +  operatorName: operator,
-+  note: 'The rules deployed cannot be seen by this tool: it read the rules\' flag only. Its way back: purge-students --district for the students; the end mark, export and purge-district-data for classes and staff records.',
++  note: 'The rules deployed cannot be seen by this tool: it read the rules\' flag only. '
++    + 'The audit entries it wrote name the demo teachers\' addresses and the made-up students, and the first district\'s administrator\'s audit screen (listAdminAuditLog) has no district filter yet: that administrator sees them until it gains one. '
++    + 'Its way back: purge-students --district for the students; the end mark, export and purge-district-data for classes and staff records.',
 +});
 +
 +/**
@@ -696,10 +759,10 @@ index 272b40242..94867feeb 100644
      { path: `${DISTRICT_RECORDS_COLLECTION}/${record.id}/${DISTRICT_SETTINGS_SUBCOLLECTION}/${DISTRICT_SETTINGS_DOC}`, data: settings },
 diff --git a/scripts/write-demo-people.mjs b/scripts/write-demo-people.mjs
 new file mode 100644
-index 000000000..e2a5aff79
+index 000000000..35ee95dc9
 --- /dev/null
 +++ b/scripts/write-demo-people.mjs
-@@ -0,0 +1,140 @@
+@@ -0,0 +1,157 @@
 +#!/usr/bin/env node
 +/*
 + * THE DEMO DISTRICT'S PEOPLE: training teachers, classes and spare made-up students, written as the
@@ -722,7 +785,9 @@ index 000000000..e2a5aff79
 + * demo: true; every id is in the made-up block; every teacher is on the demo record's one email domain; this
 + * checkout has claimRequired on and the scheduled jobs' rule ready for two districts; the rules' flag reads
 + * enforced and a first-district readiness report under 30 minutes old (--expect enforced=true) says so; and
-+ * nothing it would write is already there. The input file and --out must be private and outside the repository.
++ * nothing it would write is already there. At --execute against a live project, this checkout must be exactly the commit
++ * the deployed functions run, with nothing uncommitted (the purge tool's check: guard 7 judges this checkout's switches).
++ * The input file and --out must be private and outside the repository.
 + *
 + * Its way back is the existing tools': purge-students --district mathmaster-demo for the students; the end
 + * mark, export and purge-district-data for classes and staff records. It has no undo of its own.
@@ -731,12 +796,14 @@ index 000000000..e2a5aff79
 +import fs from 'node:fs';
 +import path from 'node:path';
 +
-+import { firestoreValues, keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, outsideRepositoryProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
++import { decideBackend, firestoreValues, keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, outsideRepositoryProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 +import { districtTenancy } from '../functions/shared/districtTenancy.mjs';
 +import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
 +import { browserCarriesDistrictInThisCheckout } from './lib/districtReadiness.mjs';
++import { readCheckout } from './lib/deploymentVouches.mjs';
++import { fileURLToPath } from 'node:url';
 +import {
-+  DemoPeopleRefused, JOURNAL_FILE, PLAN_FILE, buildPlan, planCounts, readInput, runDemoPeople,
++  DemoPeopleRefused, JOURNAL_FILE, PLAN_FILE, buildPlan, deploymentProblems, planCounts, readInput, runDemoPeople,
 +} from './lib/demoPeopleWriter.mjs';
 +
 +const args = readArguments(process.argv.slice(2), {
@@ -815,6 +882,19 @@ index 000000000..e2a5aff79
 +  process.exit(1);
 +}
 +
++// Guard 16, before anything opens: at --execute against a live project, this checkout must be exactly what the
++// deployed functions run, clean (the purge tool's check), because guard 7 judges this checkout's switches.
++const decision = decideBackend({ project, services: ['firestore'] });
++if (decision.problems.length) {
++  decision.problems.forEach((problem) => console.error(problem));
++  process.exit(2);
++}
++const deployment = await deploymentProblems({ execute, backend: decision.backend, project, checkout: execute && decision.backend === 'live' ? readCheckout(fileURLToPath(new URL('..', import.meta.url))) : null });
++if (deployment.length) {
++  console.error(new DemoPeopleRefused(deployment).message);
++  process.exit(1);
++}
++if (!execute && decision.backend === 'live') console.log('Note: --execute will refuse unless this checkout is exactly the commit the deployed functions run, with nothing uncommitted (guard 16).');
 +const { db } = openDatabase(project);
 +const { FieldValue } = firestoreValues();
 +console.log(JSON.stringify({ project, district: plan.district, counts }, null, 2));
@@ -855,10 +935,10 @@ index b36c05844..202591af6 100644
    try {
 diff --git a/tests/integration/demoPeopleWriter/demoPeopleWriter.test.mjs b/tests/integration/demoPeopleWriter/demoPeopleWriter.test.mjs
 new file mode 100644
-index 000000000..f23290954
+index 000000000..62d554eae
 --- /dev/null
 +++ b/tests/integration/demoPeopleWriter/demoPeopleWriter.test.mjs
-@@ -0,0 +1,302 @@
+@@ -0,0 +1,374 @@
 +// THE DEMO PEOPLE WRITER ON THE FIRESTORE EMULATOR (scripts/write-demo-people.mjs, scripts/lib/demoPeopleWriter.mjs;
 +// docs/plans/2026-12-17-demo-people-writer-design.md, section 4). Run through `npm run test:demo-people-writer:emulator`.
 +//
@@ -869,6 +949,10 @@ index 000000000..f23290954
 +//   - a second run is refused and changes nothing;
 +//   - the wrong district, a record without demo: true, the flag not enforced, a taken id: each refused, nothing written;
 +//   - a run cut off after its first class is finished by --resume, each class written once;
++//   - a class written but not yet journaled is recorded on --resume and not sent again; a class partly there, or
++//     changed, is refused on --resume;
++//   - --resume refuses a journal of another plan or project;
++//   - an id held in another written form (leading zeros), as a district id, an account id or an alias, is refused;
 +//   - every write is a create: a document someone else wrote after the tool's read is never overwritten;
 +//   - the first district's own teacher, class and student are byte for byte unchanged throughout.
 +// Not held here (the design's section 4, items 6 to 8): the people signing in, the first district's administrator's
@@ -1064,6 +1148,17 @@ index 000000000..f23290954
 +  await db.doc(`grades/${REAL.studentId}`).update({ sisStudentId: '900000002' });
 +  assert.match(await refusalOf(run(planFor())), /district id \(sisStudentId\)/);
 +  await db.doc(`grades/${REAL.studentId}`).update({ sisStudentId: REAL.studentId });
++  // The same, written with a leading zero: the server reads '0900000002' as '900000002' (districtStudentIdVariants).
++  await db.doc(`grades/${REAL.studentId}`).update({ sisStudentId: '0900000002' });
++  assert.match(await refusalOf(run(planFor())), /district id \(sisStudentId\), in some written form/);
++  await db.doc(`grades/${REAL.studentId}`).update({ sisStudentId: REAL.studentId });
++  // A real student whose ACCOUNT id is a planned id with leading zeros, and an alias of one.
++  await db.doc('grades/0900000001').set({ firstName: 'Zero', lastName: 'Padded', sisStudentId: '0900000001', district: FIRST });
++  assert.match(await refusalOf(run(planFor())), /account id or alias written with other leading zeros/);
++  await db.doc('grades/0900000001').delete();
++  await db.doc('studentAliases/00900000004').set({ key: '00900000004', studentId: '00900000004', district: FIRST });
++  assert.match(await refusalOf(run(planFor())), /account id or alias written with other leading zeros/);
++  await db.doc('studentAliases/00900000004').delete();
 +  // A teacher who already has a staff record in another district.
 +  await db.doc(`teacherDirectory/one@${DOMAIN}`).set({ email: `one@${DOMAIN}`, active: true, accessLevel: 'teacher', district: FIRST });
 +  assert.match(await refusalOf(run(planFor())), /already have a staff record/);
@@ -1133,6 +1228,63 @@ index 000000000..f23290954
 +  assert.deepEqual(await dump(), again);
 +});
 +
++test('a class written but not yet journaled (a stop between its commit and its journal line) is recorded on --resume, not written again', async () => {
++  const plan = planFor();
++  await clearPlanned(plan);
++  const outDir = tmp('unjournaled');
++  await run(plan, { execute: true, outDir });
++  // The stop: the journal lost its last class's line, as if the run stopped right after that class's commit.
++  const journalFile = path.join(outDir, 'demo-people-journal.json');
++  const journal = JSON.parse(fs.readFileSync(journalFile, 'utf8'));
++  journal.committed = journal.committed.filter((index) => index !== plan.batches.length - 1);
++  delete journal.finishedAt;
++  fs.writeFileSync(journalFile, JSON.stringify(journal), { mode: 0o600 });
++  const before = await dump();
++  let commits = 0;
++  const counting = { getAll: (...refs) => db.getAll(...refs), doc: (where) => db.doc(where), collection: (name) => db.collection(name), batch: () => { commits += 1; return db.batch(); } };
++  const resumed = await run(plan, { db: counting, execute: true, resume: true, outDir });
++  assert.equal(commits, 0, 'nothing is sent again');
++  assert.deepEqual(JSON.parse(fs.readFileSync(journalFile, 'utf8')).committed.sort(), plan.batches.map((batch) => batch.index));
++  assert.equal(resumed.receipt.batchesWritten, plan.batches.length);
++  assert.deepEqual(await dump(), before, 'the database is as it was');
++});
++
++test('a class partly there (one of its documents gone, or changed) is refused on --resume, and nothing more is written', async () => {
++  const plan = planFor();
++  const outDir = tmp('partly');
++  // State: the whole plan written by the previous test; drop the last class from a fresh journal of this run.
++  const last = plan.batches[plan.batches.length - 1];
++  const journalFile = path.join(outDir, 'demo-people-journal.json');
++  fs.writeFileSync(journalFile, JSON.stringify({ kind: 'mathmaster-demo-people-journal', plan: plan.fingerprint, project: PROJECT, district: DEMO_DISTRICT_ID, startedAt: new Date().toISOString(), committed: plan.batches.filter((batch) => batch !== last).map((batch) => batch.index) }), { mode: 0o600 });
++  const gone = last.docs.find((doc) => doc.kind === 'student').path;
++  const kept = (await db.doc(gone).get()).data();
++  await db.doc(gone).delete();
++  const before = await dump();
++  assert.match(await refusalOf(run(plan, { execute: true, resume: true, outDir })), /partly there, or differ from the plan/);
++  assert.deepEqual(await dump(), before, 'nothing more was written');
++  // A document there but changed is refused the same way.
++  await db.doc(gone).set(kept);
++  const changed = last.docs.find((doc) => doc.kind === 'class').path;
++  await db.doc(changed).update({ name: 'Changed by someone' });
++  const beforeChanged = await dump();
++  assert.match(await refusalOf(run(plan, { execute: true, resume: true, outDir })), /partly there, or differ from the plan/);
++  assert.deepEqual(await dump(), beforeChanged);
++  await clearPlanned(plan);
++});
++
++test('--resume refuses a journal of another plan or another project, and writes nothing', async () => {
++  const plan = planFor();
++  await clearPlanned(plan);
++  const before = await dump();
++  for (const [field, value] of [['plan', '0000000000000000'], ['project', 'demo-another-project']]) {
++    const outDir = tmp(`journal-${field}`);
++    fs.writeFileSync(path.join(outDir, 'demo-people-journal.json'), JSON.stringify({ kind: 'mathmaster-demo-people-journal', plan: plan.fingerprint, project: PROJECT, district: DEMO_DISTRICT_ID, startedAt: new Date().toISOString(), committed: [], [field]: value }), { mode: 0o600 });
++    // eslint-disable-next-line no-await-in-loop
++    assert.match(await refusalOf(run(plan, { execute: true, resume: true, outDir })), /The journal in --out is for another plan or project/);
++  }
++  assert.deepEqual(await dump(), before);
++});
++
 +test('every write is a create: a document written by someone else between the read and the write is never overwritten (W8)', async () => {
 +  const plan = planFor();
 +  await clearPlanned(plan);
@@ -1180,10 +1332,10 @@ index 000000000..a8c3ac90b
 +}
 diff --git a/tests/platform/demoPeopleWriter.test.mjs b/tests/platform/demoPeopleWriter.test.mjs
 new file mode 100644
-index 000000000..36581adda
+index 000000000..161eda363
 --- /dev/null
 +++ b/tests/platform/demoPeopleWriter.test.mjs
-@@ -0,0 +1,228 @@
+@@ -0,0 +1,249 @@
 +// THE DEMO PEOPLE WRITER, WITHOUT A DATABASE (docs/plans/2026-12-17-demo-people-writer-design.md, section 4).
 +// The plan, the shapes and every guard that needs no project. The writing itself, and the guards that read the
 +// project, are in the emulator suite: tests/integration/demoPeopleWriter/.
@@ -1194,7 +1346,7 @@ index 000000000..36581adda
 +import {
 +  BATCH_MAX_WRITES, DEMO_DISTRICT_ID, DEMO_LIMITS, DEMO_STUDENT_ID_RANGE, INPUT_KIND, SERVER_TIME,
 +  buildPlan, enforcementProblems, existenceProblems, normalizeEmail, planCounts, planProblems, readInput, receiptOf,
-+  recordProblems, switchProblems, unstampedFromReport, classShape, rosterShape, teacherShape, aliasShape,
++  recordProblems, switchProblems, unstampedFromReport, classShape, rosterShape, teacherShape, aliasShape, deploymentProblems,
 +} from '../../scripts/lib/demoPeopleWriter.mjs';
 +import { DEMO_FIRST_NAMES, DEMO_LAST_NAMES } from '../../scripts/lib/demoPeopleNames.mjs';
 +import { readDistrictProfileFile } from '../../scripts/lib/districtProfileFile.mjs';
@@ -1391,6 +1543,7 @@ index 000000000..36581adda
 +  assert.match(existenceProblems({ plan, existing: at('student') }).join(' '), /already on the roster/);
 +  assert.match(existenceProblems({ plan, existing: at('audit') }).join(' '), /this plan has run/);
 +  assert.match(existenceProblems({ plan, existing: new Map(), sisHolders: ['x'] }).join(' '), /district id \(sisStudentId\)/);
++  assert.match(existenceProblems({ plan, existing: new Map(), accountHolders: ['grades/0900000001'] }).join(' '), /other leading zeros/);
 +});
 +
 +test('the receipt names nobody: no email, no id, no name (guard 14)', () => {
@@ -1411,6 +1564,26 @@ index 000000000..36581adda
 +  assert.equal(Object.hasOwn(record.data, 'demo'), false, 'a record that is not a demo has no demo field at all');
 +  const marked = readDistrictProfileFile(JSON.stringify({ ...file, demo: true }));
 +  assert.equal(districtRecordWrites(marked.profile, { demo: marked.demo })[0].data.demo, true);
++});
++
++test('at --execute against a live project, the checkout must be exactly what the deployed functions run (guard 16)', async () => {
++  const head = 'a'.repeat(40);
++  const clean = { headSha: head, porcelain: '', hidden: [], differs: [], unexpectedIgnored: [], untracked: [] };
++  let asked = 0;
++  const answering = (result) => async () => {
++    asked += 1;
++    return { ok: true, json: async () => ({ result }) };
++  };
++  const base = { execute: true, backend: 'live', project: 'mathmaster-live', checkout: clean };
++  assert.deepEqual(await deploymentProblems({ ...base, fetchImpl: answering({ gitSha: head, treeClean: true }) }), []);
++  assert.match((await deploymentProblems({ ...base, fetchImpl: answering({ gitSha: 'b'.repeat(40), treeClean: true }) })).join(' '), /this checkout is commit a{40}.*guard 16/);
++  assert.match((await deploymentProblems({ ...base, fetchImpl: answering({ gitSha: head, treeClean: false }) })).join(' '), /uncommitted changes/);
++  assert.match((await deploymentProblems({ ...base, checkout: { ...clean, porcelain: ' M scripts/x.mjs\n' }, fetchImpl: answering({ gitSha: head, treeClean: true }) })).join(' '), /not committed/);
++  assert.match((await deploymentProblems({ ...base, checkout: { ...clean, untracked: ['scripts/planted.mjs'] }, fetchImpl: answering({ gitSha: head, treeClean: true }) })).join(' '), /untracked/);
++  asked = 0;
++  assert.deepEqual(await deploymentProblems({ ...base, execute: false, fetchImpl: answering({}) }), [], 'a dry run asks nothing');
++  assert.deepEqual(await deploymentProblems({ ...base, backend: 'emulator', fetchImpl: answering({}) }), [], 'the emulators have no deployment');
++  assert.equal(asked, 0);
 +});
 diff --git a/tests/platform/operatorToolConfirmProject.test.mjs b/tests/platform/operatorToolConfirmProject.test.mjs
 index 741c1d20d..0c34f17ee 100644

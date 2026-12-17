@@ -4,7 +4,7 @@ Apply a patch with `git am` on a checkout of its base, then confirm that `git re
 
 | Slice | Base | Slice head commit | Tree of the slice head | sha256 of the patch | Contains |
 |---|---|---|---|---|---|
-| DP | `74a5b34dc` (the spine `claude/district-platform-phase2`, the lead's ruling) | `2b87c3859228caae49d5056c16142083a7b3926d` | `8d30c68c1805a0a70166d482c98ebdf3a6ed6732` | `46ff4db2dfc1487a5cf427db14f950db81decb3ab3f70ed0831e13a0b590ef9d` | one commit, made with `git format-patch --binary`: the demo people writer |
+| DP | `eca270e9c` (the spine `claude/district-platform-phase2`, current when cut) | `d5e8ce6dc27c7b169814a22b3b0973460dca2929` | `9c6a3cbf213ac6f9a8c3c741a8af35060a445d73` | `83982abb2c7f7b78926fd3b90b454cb8c1ce9ec13f8a7b3393cdec13f4385604` | one commit, made with `git format-patch --binary`: the demo people writer, re-cut with the first audit's changes A to C and the second audit's notes |
 
 **Why the spine, not `main` (agreed with the lead):**
 - the writer's three shapes are pinned to `tests/integration/breakRehearsal/realShapes.mjs`;
@@ -14,6 +14,16 @@ Apply a patch with `git am` on a checkout of its base, then confirm that `git re
 All three are on the spine only.
 
 ## DP: the demo people writer
+
+**Re-cut on 2026-12-17 on the spine `eca270e9c`** (it replaces the cut on `74a5b34dc`, `2b87c3859`). It now holds 15 files, +1379/−4. The changes since the first cut:
+
+- **A (the first audit, `a2e61c334`): guard 16.** At `--execute` against a live project, this checkout must be exactly the commit the deployed functions run, clean. That is the purge tool's own check (`scripts/lib/deploymentVouches.mjs`, `deploymentVouches` with `readCheckout`). Guard 7 judges this checkout's switches, and the jobs run the deployed code. A dry run and the emulators ask nothing. Tested in `tests/platform/demoPeopleWriter.test.mjs`: a matching commit passes; another commit, a dirty tree, untracked files and a deployment from an unclean tree are each refused; a dry run and the emulators never ask. Mutated red.
+- **B (the first audit): the two green paths are now tested,** each mutated red:
+  - a class written but not yet journaled is recorded on `--resume` with nothing sent again;
+  - a class partly there, or present but changed, is refused on `--resume` with nothing more written. The changed case is also the second audit's D27: with `sameAsPlanned` forced true, it goes red.
+- **C (the first audit):** the receipt's `note` and the design (guard 16's row and the W4 section) say that the audit entries name the demo teachers' addresses and the made-up students, and that the first district's audit screen has no district filter yet.
+- **The second audit's (1), a real gap: ids in every written form.** Guard 9 now uses the server's own rule (`districtStudentIdVariants`, imported from `functions/shared/studentDistrictId.mjs`). Every leading-zero form of each planned id is checked as a district id (`sisStudentId`), as an account id (`grades/{form}`) and as an alias (`studentAliases/{form}`). Tested with zero-padded holders of all three kinds, and mutated red (exact text only; the account forms dropped).
+- **The second audit's D23:** `--resume` with a journal of another plan, or another project, is refused with nothing written. Mutated red.
 
 **What it is.** 14 files, +1234/−4. Built from `docs/plans/2026-12-17-demo-people-writer-design.md` with the audit's W1 to W8 applied, on the lead's rulings of 2026-12-17:
 - the demo district only;
@@ -46,7 +56,7 @@ All three are on the spine only.
 - **The receipt names the id block by its constant, not its numbers.** The block's first number is the first student's id.
 - **Guard 13 is as W8 says:** the re-read at `--execute` and `create()`.
 
-**Mutations, each run, seen red, and restored** (19). Each removed or weakened one of these:
+**Mutations, each run, seen red, and restored** (19 at the first cut, and 7 more at the re-cut, listed above). Each removed or weakened one of these:
 - W1: `demo: true`, the district id, and the program-list check;
 - W2: `claimRequired`, and the jobs' rule;
 - guard 12: the flag, the report's age, and line 7;
@@ -61,18 +71,18 @@ All three are on the spine only.
 - the receipt given the teachers;
 - the demo mark written as `false` on every record.
 
-**Checked on the slice alone** (`2b87c3859`, in its own worktree), every step exit 0:
+**Checked on the slice alone** (`d5e8ce6dc`, in its own worktree), every step exit 0:
 - `npm run lint`: 0 errors;
 - `npm run ledger:switches`: every hunk has a box;
-- `npm run test:platform`, whole: 21,423 tests, 21,421 pass, 0 fail, 2 skipped (the two existing "real callable" tests);
+- `npm run test:platform`, whole: 21,424 tests, 21,422 pass, 0 fail, 2 skipped (the two existing "real callable" tests);
 - `node --test tests/tools/*.test.mjs`: 2,001 pass, 0 fail, 0 skipped;
 - `npm run build` and `npm run build:firebase`;
 - `npm run test:rules`: 406 pass;
-- `npm run test:demo-people-writer:emulator`: 8 pass;
+- `npm run test:demo-people-writer:emulator`: 11 pass;
 - `npm run test:demo-district-seed:emulator`: 7 pass;
-- `node scripts/functions-manifest.mjs --compare 74a5b34dc`: 272 functions, every definition identical;
+- `node scripts/functions-manifest.mjs --compare eca270e9c`: 272 functions, every definition identical;
 - `node scripts/check-text-pinned-tests.mjs`: nothing beyond the baseline;
-- `git am` of the patch on a fresh checkout of `74a5b34dc` gives tree `8d30c68c1`;
+- `git am` of the patch on a fresh checkout of `eca270e9c` gives tree `9c6a3cbf2`;
 - the patch names no model, and has no co-author line and no session link.
 
 **Status:** for the second audit lane to read (the load guard's pinned lists are unchanged; the new tool goes through the opener). Running it against any real project is the owner's own later yes.
