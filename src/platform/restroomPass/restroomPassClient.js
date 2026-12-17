@@ -18,13 +18,22 @@ import { db, functions } from '../../firebase.js';
 const call = async (name, data = {}) => (await httpsCallable(functions, name)(data)).data || {};
 const clean = (value, max = 120) => String(value ?? '').trim().slice(0, max);
 
-const watch = (path, onValue, onError) => {
-  const [collectionName, id] = path;
-  if (!clean(id)) {
+/** The student's own ticket, live; the caller releases what this returns. */
+export const watchRestroomPassTicket = (requestId, onValue, onError = () => {}) => {
+  if (!clean(requestId)) {
     onValue(null);
     return () => {};
   }
-  return onSnapshot(doc(db, collectionName, clean(id)), (snapshot) => onValue(snapshot.exists() ? snapshot.data() : null), onError);
+  return onSnapshot(doc(db, 'restroomPassTickets', clean(requestId)), (snapshot) => onValue(snapshot.exists() ? snapshot.data() : null), onError);
+};
+
+/** The class's line, live (tokens and a count, no names); the caller releases what this returns. */
+export const watchRestroomPassBoard = (classId, onValue, onError = () => {}) => {
+  if (!clean(classId)) {
+    onValue(null);
+    return () => {};
+  }
+  return onSnapshot(doc(db, 'restroomPassBoards', clean(classId)), (snapshot) => onValue(snapshot.exists() ? snapshot.data() : null), onError);
 };
 
 export const restroomPassClient = Object.freeze({
@@ -34,6 +43,6 @@ export const restroomPassClient = Object.freeze({
   request: ({ kind = 'regular', tier = null } = {}) => call('requestRestroomPass', { kind, ...(tier ? { tier } : {}) }),
   leave: (requestId) => call('leaveRestroomPassLine', { requestId: clean(requestId, 80) }),
   back: (requestId) => call('markRestroomPassBack', { requestId: clean(requestId, 80) }),
-  watchTicket: (requestId, onValue, onError = () => {}) => watch(['restroomPassTickets', requestId], onValue, onError),
-  watchBoard: (classId, onValue, onError = () => {}) => watch(['restroomPassBoards', classId], onValue, onError),
+  watchTicket: watchRestroomPassTicket,
+  watchBoard: watchRestroomPassBoard,
 });

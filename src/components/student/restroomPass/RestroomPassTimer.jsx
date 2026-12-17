@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import Dialog from '../../../ui/Dialog.jsx';
 
 /*
  * THE STUDENT'S LARGE TIMER (docs/plans/2026-12-16-restroom-pass-district-design.md, 2.3; build step 3). After
@@ -7,7 +8,8 @@ import React, { useEffect, useRef, useState } from 'react';
  * Only the student sees it.
  *
  * The time is a role="timer" region, which assistive technology does not read out as it changes: the timer is never
- * announced each second. Focus goes to "I'm back" when the screen opens.
+ * announced each second. The screen is the platform's one modal dialog (src/ui/Dialog.jsx): focus starts on
+ * "I'm back" and stays inside, and Escape does not close it (only "I'm back" ends the pass).
  */
 const pad = (value) => String(value).padStart(2, '0');
 export const elapsedText = (elapsedMs) => {
@@ -24,10 +26,9 @@ export default function RestroomPassTimer({ shown, startedAtMs, skewMs = 0, busy
     const timer = setInterval(() => setNowMs(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
-  useEffect(() => { back.current?.focus(); }, []);
   const action = shown.actions.find((entry) => entry.id === 'back');
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="mm-restroom-pass-timer-title" data-restroom-pass={shown.state} data-restroom-pass-timer style={{
+    <Dialog aria-labelledby="mm-restroom-pass-timer-title" initialFocusRef={back} closeOnEscape={false} data-restroom-pass={shown.state} data-restroom-pass-timer style={{
       position: 'fixed', inset: 0, zIndex: 1000, background: 'var(--mm-surface)', display: 'flex', flexDirection: 'column',
       alignItems: 'center', justifyContent: 'center', gap: 16, padding: '24px 16px', textAlign: 'center', overflowY: 'auto',
     }}>
@@ -44,6 +45,6 @@ export default function RestroomPassTimer({ shown, startedAtMs, skewMs = 0, busy
         }}>{action.label}</button>
       )}
       <p style={{ margin: 0, fontSize: 'calc(15 * var(--mm-px))' }}>{shown.lines[shown.lines.length - 1]}</p>
-    </div>
+    </Dialog>
   );
 }
