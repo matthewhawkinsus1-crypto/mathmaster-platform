@@ -393,3 +393,20 @@ test('public payload omits private grading while relation-work sends raw mathema
     ] },
   }), { finalRelation: 'x = y-a', candidateVerification: '4:valid' });
 });
+
+// A correct solve counts however long the road: a student who leaves the
+// arithmetic on the answer side as written (x = (20-5)/3, or an endpoint as
+// 2-4) has isolated the variable and has the right answer. The shortest route
+// would have simplified; the grade is about the answer, never the route.
+test('an isolated answer with its arithmetic left unsimplified still counts as correct', () => {
+  const byId = (suffix) => SOLVER_RACE_CATALOG.find((entry) => entry.id.endsWith(suffix));
+  const twoStep = { ...byId('linearEquation_two_step'), expectedFinalRelation: 'x = 5' };
+  assert.equal(grade(twoStep, 'x = (20-5)/3').isCorrect, true, 'equation, arithmetic left over');
+  assert.equal(grade(twoStep, 'x = 15/3').isCorrect, true, 'equation, a fraction');
+  assert.equal(grade(twoStep, 'x = (20-5)/4').isCorrect, false, 'a wrong unsimplified value is still wrong');
+  const absolute = { ...byId('absoluteValueEquation_translated'), expectedFinalRelation: 'x = -2 OR x = 8' };
+  assert.equal(grade(absolute, 'x = 3-5 OR x = 3+5').isCorrect, true, 'absolute equation, endpoints as sums');
+  const compound = { ...byId('absoluteValueInequality_and_closed'), expectedFinalRelation: '-2 <= x <= 6' };
+  assert.equal(grade(compound, '2-4 <= x <= 2+4').isCorrect, true, 'compound inequality, endpoints as sums');
+  assert.equal(grade(compound, '2-5 <= x <= 2+4').isCorrect, false, 'a wrong endpoint is still wrong');
+});
