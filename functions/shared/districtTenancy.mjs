@@ -42,7 +42,7 @@
 //
 // Pure and shared. It names no collection.
 
-import { resolveDistrictProfile } from './districtProfile.mjs';
+import { programDistrictIds, resolveDistrictProfile } from './districtProfile.mjs';
 import { DISTRICT_FIELD } from './districtScope.mjs';
 
 export { DISTRICT_FIELD };
@@ -112,11 +112,16 @@ export const DISTRICT_TENANCY = Object.freeze({
    * IT MUST NOT GO ON YET: four walked collections are created by the browser
    * with no district (studentResponseCheckpoints, presence,
    * askTeacherQuestions, liveSpotlightFrames). A scoped walk never finds a
-   * record with none, so every new one would be invisible to its job (no
-   * finalize, archive or expiry) until the creation stamps
-   * (functions/platformFunctions.js, stampCreated*; the owner's yes of
-   * 2026-12-12) are deployed, with requestDistrictFromAccount and
-   * stampNewWrites on, and readiness line 11 says no record is overdue.
+   * record with none, so such a record is invisible to its job (no finalize,
+   * archive or expiry). One creation stamp exists, for ask-teacher questions
+   * (functions/platformFunctions.js, stampCreatedAskTeacherQuestion): the
+   * app's later writes to a question are updates, which keep it. The other
+   * three are saved whole by the browser on every heartbeat, revision or
+   * frame, which takes any stamp off, so they keep their district only when
+   * the browser carries it (BROWSER_CARRIES_DISTRICT, with issueDistrictClaim
+   * giving the token its district). It needs those two on, with
+   * requestDistrictFromAccount and stampNewWrites, and readiness line 11
+   * saying no record is overdue.
    */
   scopeJobWalks: false,
 });
@@ -134,7 +139,8 @@ export const JOB_WALKED_COLLECTIONS = Object.freeze([
 /**
  * THE READINESS RULE FOR scopeJobWalks (the jobs design, decision 3), as a
  * pure answer the readiness report can call: nothing is read here.
- *   switches          the switches to judge (DISTRICT_TENANCY's names)
+ *   switches          the switches to judge (DISTRICT_TENANCY's names, and the
+ *                     browser's BROWSER_CARRIES_DISTRICT, which the caller hands in)
  *   activeDistricts   how many districts are active
  *   unstamped         { collection: count of records with no district } for
  *                     JOB_WALKED_COLLECTIONS, from the backfill's count; a
@@ -163,6 +169,14 @@ export const jobWalksReadiness = ({ switches = DISTRICT_TENANCY, activeDistricts
     }
     if (switches.stampNewWrites !== true) {
       problems.push('scopeJobWalks is on, and stampNewWrites is off: new records are written with no district, and no scoped pass would find them.');
+    }
+    // presence, studentResponseCheckpoints and liveSpotlightFrames are saved whole by the browser, which keeps
+    // their district only when it carries one, from a token that carries one.
+    if (switches.BROWSER_CARRIES_DISTRICT !== true) {
+      problems.push('scopeJobWalks is on, and BROWSER_CARRIES_DISTRICT is off: the browser saves presence, studentResponseCheckpoints and liveSpotlightFrames whole with no district, so a re-saved one loses its district and no scoped pass finds it (a re-saved draft is never finalized).');
+    }
+    if (switches.issueDistrictClaim !== true) {
+      problems.push('scopeJobWalks is on, and issueDistrictClaim is off: sign-ins carry no district, so the browser has none to keep on the records it saves whole, and no scoped pass finds them.');
     }
     // A count is a whole number, zero or more: anything else (a negative, a fraction, text) counts nothing.
     const counted = (name) => Number.isInteger(unstamped?.[name]) && unstamped[name] >= 0;
@@ -237,6 +251,17 @@ export const setDistrictRecordProfiles = (profiles) => {
 
 const fromRecords = (districtId) => (districtTenancy().knownDistrictsFromRecords && profilesFromRecords
   && Object.hasOwn(profilesFromRecords, String(districtId)) ? profilesFromRecords[String(districtId)] : null);
+
+/**
+ * Every district this server knows, sorted: the checked-in list, the districts a test stands in, and, with
+ * knownDistrictsFromRecords on, those whose records are active as the request wrapper last handed them in
+ * (setDistrictRecordProfiles). Pure: it reads nothing.
+ */
+export const knownDistrictIds = () => [...new Set([
+  ...programDistrictIds(),
+  ...Object.keys(profilesForTest || {}),
+  ...(districtTenancy().knownDistrictsFromRecords && profilesFromRecords ? Object.keys(profilesFromRecords) : []),
+])].sort();
 
 export const districtProfileOf = (districtId) => {
   if (profilesForTest && Object.hasOwn(profilesForTest, String(districtId))) return resolveDistrictProfile({ districtId, data: profilesForTest });
@@ -381,7 +406,8 @@ export const placeIsStamped = (place) => {
  * document snapshot (exists or not), the record's data, or nothing (null or
  * undefined: none stored). undefined when it says none.
  */
-const storedDistrictOf = (stored) => {
+/** The `district` of a stored record (a snapshot or its data), or undefined when it names none. */
+export const storedDistrictOf = (stored) => {
   if (stored === null || stored === undefined) return undefined;
   const data = typeof stored.data === 'function' ? (stored.exists === false ? undefined : stored.data()) : stored;
   const found = data?.[DISTRICT_FIELD];

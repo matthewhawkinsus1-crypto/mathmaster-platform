@@ -61,8 +61,8 @@ import {
 } from '../callableBoundaries/callableHost.mjs';
 import { BACKFILL_REPORT_FILE, EMULATOR_STAMPING_VARIABLE } from '../../../scripts/lib/districtBackfill.mjs';
 import { CLAIMS_REPORT_FILE, EMULATOR_CLAIMS_VARIABLE } from '../../../scripts/lib/districtClaimsBackfill.mjs';
-import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
-import { carryCallerDistrict } from '../../../src/platform/district/browserCarriesDistrict.js';
+import { DISTRICT_FIELD, DISTRICT_TENANCY, JOB_WALKED_COLLECTIONS, jobWalksReadiness, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+import { BROWSER_CARRIES_DISTRICT, carryCallerDistrict } from '../../../src/platform/district/browserCarriesDistrict.js';
 import { saveTeacherTopicStyle } from '../../../src/platform/classroom/teacherTopicStyle.js';
 import { teacherClassControlsQuery } from '../../../src/platform/teacher/teacherClassControls.js';
 import { studentClassAssignmentsQuery } from '../../../src/platform/assignments/studentAssignmentScope.js';
@@ -1247,8 +1247,27 @@ test('G 28: per-district jobs on, once the standing readiness count is zero', as
     `CLOSED (connectors lane, KG20 slice 1). The roster's connection probe (${PROBE}) is counted apart: "backfill grades" is READY before F (${S.probeLines.backfillGrades}); line 12 is READY and names it as left out (${S.probeLines.line12}); the backfill never stamps it, and at G 28 only lines 5 and 6 are not ready.`);
   finding('KG11', 'G 28', '"Release with per-district jobs on, once the standing readiness count has been at zero for a day."',
     'Line 11 ("records stamped in time") is the standing count and reads READY here (judged only with --expect scopeJobWalks=true). Two things the step should say: (1) the readiness report judges the switches of the code it is run from; run from a checkout that is not the release, every --expect reads NOT READY on line 5 ("off in this checkout\'s code"), so it must be run from the released checkout; (2) line 6 counts staff accounts without the district\'s label (here one teacher who has not signed in since G 26). The plan has no step that gives existing accounts the label (scripts/backfill-district-claims.mjs, dry run then --execute); until they sign in again, they have none (see the January step "claim required").');
+  // WHY scopeJobWalks IS NOT READY AT THE BREAK (finding J1: the January switch order takes this step out of the
+  // break, to its step 4a). The switches' own rule (jobWalksReadiness, which readiness line 9 asks of the checkout it
+  // is run from), asked as the release of this step would ask it: the break's switches with scopeJobWalks on, and
+  // the browser's switch as the code ships it, which is off until January's step 2. The walked collections' counts
+  // are the completeness count's, as line 9 reads them. This process stands the browser's switch in as on, which is
+  // why the jobs above ran scoped and found their records; a release at the break would not have it.
+  const noneIn = new Map(countAll().report.collections.map((entry) => [entry.collection, entry.none]));
+  const unstamped = Object.fromEntries(JOB_WALKED_COLLECTIONS.filter((name) => noneIn.has(name)).map((name) => [name, noneIn.get(name)]));
+  const releasedWith = (browser) => jobWalksReadiness({
+    switches: { ...DISTRICT_TENANCY, ...G_SWITCHES, scopeJobWalks: true, BROWSER_CARRIES_DISTRICT: browser }, activeDistricts: 1, unstamped,
+  });
+  assert.equal(BROWSER_CARRIES_DISTRICT, false, 'as shipped, the browser does not carry its district (January\'s step 2 turns it on)');
+  const atTheBreak = releasedWith(BROWSER_CARRIES_DISTRICT);
+  assert.deepEqual([atTheBreak.ready, atTheBreak.problems.map((problem) => problem.split(':')[0])], [false, ['scopeJobWalks is on, and BROWSER_CARRIES_DISTRICT is off']],
+    'J1: at the break the one thing the rule refuses is the browser\'s switch; issueDistrictClaim is on since G 26 and every walked collection is counted at none');
+  // At step 4a, with the browser's switch released (step 2), the same rule is ready on the same counts. What is
+  // then still not ready is line 6, above: staff without the label until the claims backfill (step 3).
+  assert.deepEqual(releasedWith(true), { ready: true, problems: [] });
   saw('G 28', {
     line11: line11.status, notReady: notReady.map((entry) => `${entry.number} ${entry.topic}`), jobs: 'all 14 ran, scoped', refusalsLogged: S.refusalsG28,
+    jobWalksRuleAtTheBreak: atTheBreak.problems.map((problem) => problem.split(':')[0]), jobWalksRuleAtStep4a: 'ready',
   });
 });
 
@@ -1256,7 +1275,9 @@ test('G 29: "the readiness report is clean; nothing in the logs is refused that 
   const run = readiness(A, ['--expect', 'scopeJobWalks=true']);
   const notReady = run.report.lines.filter((entry) => entry.status === 'not ready').map((entry) => `${entry.number} ${entry.topic}`);
   assert.equal(run.status, 1, 'not clean');
-  assert.deepEqual(notReady, ['5 switch scopeJobWalks (this checkout)'], 'KNOWN GAP KG11 (KG8 closed in step G)');
+  // Line 6 judges accounts without the label once the walks are scoped, on or expected (the report lane's
+  // bd862504f): the teacher who has not signed in since G 26, until the claims backfill (January's step 3).
+  assert.deepEqual(notReady, ['5 switch scopeJobWalks (this checkout)', '6 accounts: staff'], 'KNOWN GAP KG11 (KG8 closed in step G): line 5, the checkout\'s switch, and line 6, staff without the label');
   assert.deepEqual(serverLog.filter((line) => REFUSAL.test(line)), [], 'nothing was refused in the whole of step G');
   saw('G 29', { readiness: notReady, refusalsInTheLogs: 0 });
 });
@@ -1393,9 +1414,33 @@ test('January, week of 19: the sign-in claim required', async () => {
   await S.admin.call('createStudentAccount', { studentId: '74105', firstName: 'Mire', lastName: 'Practice', classId: S.gClass });
   seen.newPinStudentFirstSignIn = await browser('new-pin-student').call('studentSignIn', { studentId: '74105', passcode: MADE_UP.pin_, classCode: S.joinCode })
     .then((answer) => (answer.token ? 'served' : JSON.stringify(answer)), (error) => `refused (${error.code}: ${error.message})`);
+  // MEASURED (finding A2, the audit's ask): the sign-in's write of a staff record that names no district, with the
+  // claim not required and then required. The teacher's record is stood in as one a backfill missed; the teacher's
+  // token carries the district since G 26. Not required: the sign-in is served and the record is left as it is,
+  // since its district would be decided by its own absence (the two-district rehearsal's step 2b measures that with
+  // stamping alone). Required: the sign-in is refused before anything is written, so the record is not stamped
+  // there either: a staff record without a district is stamped by the typed backfill, never by a sign-in.
+  const staffPath = `teacherDirectory/${TEACHER}`;
+  const staffSignIn = async (label) => {
+    const withoutDistrict = { ...(await data(staffPath)) };
+    delete withoutDistrict[DISTRICT_FIELD];
+    await db.doc(staffPath).set(withoutDistrict);
+    const again = await signInAgain(label, TEACHER).catch((error) => ({ refused: `${error.code}: ${error.message}` }));
+    return { signIn: again.refused ?? { district: again.claims[DISTRICT_FIELD] ?? null }, record: (await data(staffPath))[DISTRICT_FIELD] ?? null };
+  };
+  assert.equal((await data(staffPath))[DISTRICT_FIELD], A, 'the staff record, backfilled at F 23');
+  switches({ ...G_SWITCHES, scopeJobWalks: true });
+  seen.staffRecordWithoutDistrictClaimNotRequired = await staffSignIn('teacher-a2-off');
+  switches({ ...G_SWITCHES, scopeJobWalks: true, claimRequired: true });
+  seen.staffRecordWithoutDistrictClaimRequired = await staffSignIn('teacher-a2-on');
+  // The record as the backfill left it, for the steps that follow.
+  await db.doc(staffPath).set({ ...(await data(staffPath)), [DISTRICT_FIELD]: A });
   S.claimRequired = seen;
   assert.deepEqual(seen, {
     openSessionWithoutClaim: 'served', teacherWithClaim: 'served', returningTeacherSignsIn: { role: 'teacher', district: A }, pinSignIn: 'served', googleStudent: 'served',
+    // A2: the same sign-in, the same record without a district: served and left as it is with the claim not required; refused, nothing written, with it required.
+    staffRecordWithoutDistrictClaimNotRequired: { signIn: { district: A }, record: null },
+    staffRecordWithoutDistrictClaimRequired: { signIn: 'functions/permission-denied: This account is not assigned to a district.', record: null },
     // KG14 closed: a first sign-in is settled from the caller's own staff record or roster row.
     newTeacherFirstSignIn: { role: 'teacher', district: A },
     newGoogleStudentFirstSignIn: { role: null, needsLink: true, email: 'lio.practice@student.fall-district.test' },
