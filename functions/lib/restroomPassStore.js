@@ -391,6 +391,9 @@ async function studentState(db, { auth, studentId, nowMs = Date.now() }) {
     if (mine) {
       answer.ticket = ticketOf(mine.id, mine.data, mine.data.status);
       answer.requestId = mine.id;
+      // Whether the student's own open pass is an Emergency pass, from its record, so a reload still says the
+      // teacher has been told (S17, not S10). The student's own fact; the same for a marked student.
+      answer.emergency = mine.data.kind === "emergency";
     }
     // A marked student's answer is exactly an unmarked student's in a class with no limit (S2): none of these.
     if (!facts.marked) {

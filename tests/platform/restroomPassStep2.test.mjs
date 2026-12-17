@@ -681,6 +681,27 @@ test('the student\'s answer carries the times, the class and its own request the
   assert.equal(marked.passesLeftThisWeek, undefined);
 });
 
+test('the answer says whether the student\'s own open pass is an Emergency pass, so a reload still shows it (the lead\'s ruling on audit two\'s note)', async () => {
+  const db = world({ policy: { weeklyLimit: 2 } });
+  const none = await store.studentState(db, { auth: student('S1'), studentId: 'S1', nowMs: at('09:30') });
+  assert.equal(none.emergency, undefined, 'no open pass, no field');
+  const emergency = await ask(db, 'S1', '09:31', { kind: 'emergency' });
+  const out = await store.studentState(db, { auth: student('S1'), studentId: 'S1', nowMs: at('09:32') });
+  assert.equal(out.requestId, emergency.requestId);
+  assert.equal(out.ticket.status, 'out');
+  assert.equal(out.emergency, true);
+  // A regular pass says false; and the ticket the device reads is unchanged (no kind on it).
+  const other = world({ policy: { weeklyLimit: 2 } });
+  await ask(other, 'S1', '09:31');
+  const waiting = await store.studentState(other, { auth: student('S1'), studentId: 'S1', nowMs: at('09:32') });
+  assert.equal(waiting.emergency, false);
+  assert.deepEqual(Object.keys(out.ticket).sort(), ['classId', 'goAt', 'lineToken', 'status', 'studentId']);
+  // A marked student's Emergency pass says the same.
+  const marked = world({ policy: { weeklyLimit: 2 }, marks: ['S1'] });
+  await ask(marked, 'S1', '09:31', { kind: 'emergency' });
+  assert.equal((await store.studentState(marked, { auth: student('S1'), studentId: 'S1', nowMs: at('09:32') })).emergency, true);
+});
+
 test('in a class with passes, the answer says which passes the student holds and may use now', async () => {
   standInDistrictProfilesForTest({ ...PROFILES, 'district-a': { ...PROFILES['district-a'], settings: { timeZone: CHICAGO, restroomPass: { schoolsOn: 'all', passTiersAllowed: true } } } });
   try {

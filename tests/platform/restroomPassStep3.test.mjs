@@ -19,6 +19,7 @@ import path from 'node:path';
 
 import { IN_PERSON_LINE, STUDENT_STATES, studentPassWords } from '../../functions/shared/restroomPass.mjs';
 import { HISTORY_WORDS, studentPassCard, studentPassHistory, windowNow } from '../../src/platform/restroomPass/studentPassModel.js';
+import { OFF_KEPT_MS, startRestroomPass } from '../../src/platform/restroomPass/restroomPassStart.js';
 import { firstLoadGraph, repo, signInGraph, teacherFirstLoadGraph } from './helpers/firstLoadGraph.mjs';
 
 /* ------------------------------------------------------------------ 1. nothing in a first load */
@@ -211,4 +212,74 @@ test('the list comes through listMyRestroomPasses, in its own chunk, asked for o
   assert.equal(history.match(/client\.history\(\)/g).length, 1, 'one ask, when shown');
   // No other function, rule or index: step 2's function 5 serves it.
   assert.match(read('functions/restroomPassFunctions.js'), /exports\.listMyRestroomPasses = onCall/);
+});
+
+/* ------------------------------------------------------------------ 5. audit two's pins (step 3's read) */
+
+test('an "off" answer is kept for an hour on the device: one call, then none until the hour is out', async () => {
+  const stored = new Map();
+  const storage = { getItem: (key) => (stored.has(key) ? stored.get(key) : null), setItem: (key, value) => stored.set(key, String(value)) };
+  const hadWindow = 'window' in globalThis;
+  const before = globalThis.window;
+  globalThis.window = { sessionStorage: storage };
+  try {
+    let calls = 0;
+    const off = { state: async () => { calls += 1; return { on: false }; } };
+    assert.equal(OFF_KEPT_MS, 60 * 60 * 1000);
+    assert.equal(await startRestroomPass({ client: off, nowMs: NOW }), null);
+    assert.equal(calls, 1, 'asked once');
+    assert.equal(stored.get('mm.restroomPass.offUntil'), String(NOW + OFF_KEPT_MS));
+    assert.equal(await startRestroomPass({ client: off, nowMs: NOW + OFF_KEPT_MS - 1 }), null);
+    assert.equal(calls, 1, 'not asked again within the hour');
+    assert.equal(await startRestroomPass({ client: off, nowMs: NOW + OFF_KEPT_MS }), null);
+    assert.equal(calls, 2, 'asked again once the hour is out');
+    // A failed ask keeps nothing: the next Home asks again.
+    stored.clear();
+    const failing = { state: async () => { calls += 1; throw new Error('offline'); } };
+    assert.equal(await startRestroomPass({ client: failing, nowMs: NOW }), null);
+    assert.equal(stored.size, 0);
+    // Without storage, every Home asks: one more call, never a wrong answer.
+    globalThis.window = { sessionStorage: { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } } };
+    const asked = calls;
+    await startRestroomPass({ client: off, nowMs: NOW });
+    await startRestroomPass({ client: off, nowMs: NOW + 1 });
+    assert.equal(calls, asked + 2);
+  } finally {
+    if (hadWindow) globalThis.window = before; else delete globalThis.window;
+  }
+});
+
+test('Escape never ends the pass: the timer\'s dialog does not close on Escape, and only "I\'m back" calls back', () => {
+  const timer = readFileSync(path.join(repo, 'src/components/student/restroomPass/RestroomPassTimer.jsx'), 'utf8');
+  assert.match(timer, /<Dialog[^>]*closeOnEscape=\{false\}/);
+  assert.doesNotMatch(timer, /onKeyDown|keydown|addEventListener/, 'no key handler of its own');
+  const card = readFileSync(path.join(repo, 'src/components/student/restroomPass/RestroomPassCard.jsx'), 'utf8');
+  assert.equal(card.match(/client\.back\(/g).length, 1, 'one way to say "I\'m back"');
+  assert.match(card, /action\.id === 'back'\) \{\s*await client\.back\(requestId\);/);
+  // The browser journey presses Escape on the timer and checks nothing changed (tests/browser/restroomPassStudent.mjs).
+  assert.match(readFileSync(path.join(repo, 'tests/browser/restroomPassStudent.mjs'), 'utf8'), /keyboard\.press\('Escape'\)/);
+});
+
+test('after a reload an Emergency pass still shows as Emergency, from the server\'s answer', () => {
+  const out = { ticket: { status: 'out', goAt: iso(-2) }, requestId: 'r' };
+  assert.equal(show(base({ ...out, emergency: true })).state, 'S17', 'the answer says Emergency: the teacher has been told');
+  assert.equal(show(base({ ...out, emergency: false })).state, 'S10');
+  assert.equal(show(base(out)).state, 'S10');
+  assert.equal(show(base({ ...out, emergency: false }), { ui: { emergency: true } }).state, 'S17', 'just taken on this screen');
+  const words = studentPassWords('S17');
+  const shown = show(base({ ...out, emergency: true }));
+  assert.equal(shown.title, words.title);
+  assert.deepEqual(shown.lines, words.lines);
+});
+
+test('the browser journeys run in CI: the student runtime browser workflow, in its area', () => {
+  const workflow = readFileSync(path.join(repo, '.github/workflows/student-runtime-browser-gates.yml'), 'utf8');
+  assert.match(workflow, /\n {2}restroom-pass-student:\n/);
+  assert.match(workflow, /run: node tests\/browser\/restroomPassStudent\.mjs/);
+  const areas = readFileSync(path.join(repo, 'scripts/lib/ciAreas.mjs'), 'utf8');
+  const area = areas.slice(areas.indexOf("'student-runtime-browser-gates': ["));
+  const list = area.slice(0, area.indexOf('\n  ],'));
+  for (const pattern of ["'src/**'", "'functions/shared/**'", "'tests/browser/restroomPass*'", "'tests/browser/accessibilityAudit.mjs'", "'tests/browser/support/touchEmulation*'"]) {
+    assert.ok(list.includes(pattern), `the area has ${pattern}`);
+  }
 });

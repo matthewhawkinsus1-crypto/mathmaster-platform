@@ -424,6 +424,10 @@ export const CI_AREAS = {
     // and the proof that it keeps a phone a phone (CI12).
     'tests/browser/support/touchEmulation*',
     'tests/browser/touchAfterScreenshot*',
+    // The student's restroom pass card (district design 2.2 to 2.4, build step 3):
+    // its driver, its two pages and their stand-in, and the accessibility audit it runs.
+    'tests/browser/restroomPass*',
+    'tests/browser/accessibilityAudit.mjs',
     'tests/browser/keyboardSweep.html',
     'tests/browser/emulator/**',
     // secureAccessParity grades with the server's own code (functions/shared

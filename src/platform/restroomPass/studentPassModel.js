@@ -80,7 +80,9 @@ export const studentPassCard = ({ answer = null, ticket = null, board = null, ui
     if (own.status === 'backClaimed') return card('S11', {});
     if (own.status === 'out') {
       const timer = { startedAt: own.goAt };
-      return ui.emergency ? card('S17', {}, { timer }) : card('S10', { startedAt: clockOf(own.goAt) }, { timer });
+      // An Emergency pass: just taken on this screen, or (after a reload) as the server's answer says.
+      const emergency = ui.emergency === true || answer.emergency === true;
+      return emergency ? card('S17', {}, { timer }) : card('S10', { startedAt: clockOf(own.goAt) }, { timer });
     }
   }
   if (ui.confirmingEmergency) return card('S16', {});

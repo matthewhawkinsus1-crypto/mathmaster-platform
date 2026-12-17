@@ -7,7 +7,9 @@
  * answer is kept for an hour on this device (design N14: about one call per person per hour), so a district with the
  * pass off costs one call an hour per student, and nothing is fetched.
  */
-import { restroomPassClient } from './restroomPassClient.js';
+// The real client (Firebase's callables and reads) is fetched here, with the start, unless one is given: the
+// browser journeys and the node pins hand a stand-in with the same shape.
+const realClient = async () => (await import('./restroomPassClient.js')).restroomPassClient;
 
 export const OFF_KEPT_MS = 60 * 60 * 1000;
 const OFF_KEY = 'mm.restroomPass.offUntil';
@@ -28,10 +30,12 @@ const keepOff = (nowMs) => {
 };
 
 /** { Card, client, answer } when the pass is on for this student; null otherwise (and on any failure). */
-export const startRestroomPass = async ({ client = restroomPassClient, nowMs = Date.now() } = {}) => {
+export const startRestroomPass = async ({ client: given = null, nowMs = Date.now() } = {}) => {
   if (offStillKept(nowMs)) return null;
+  let client;
   let answer;
   try {
+    client = given || await realClient();
     answer = await client.state();
   } catch {
     return null;

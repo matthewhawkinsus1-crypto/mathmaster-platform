@@ -39,6 +39,7 @@ const SCENARIOS = {
   next: () => ({ ...base(), waiting: 2, ticket: { status: 'waiting', lineToken: 't1' }, requestId: 'rp_1' }),
   notNow: () => ({ ...base(), waiting: 2, ticket: { status: 'notNow', lineToken: 't2' }, requestId: 'rp_1' }),
   out: () => ({ ...base(), ticket: { status: 'out', goAt: minutes(-3) }, requestId: 'rp_1' }),
+  emergencyOut: () => ({ ...base(), ticket: { status: 'out', goAt: minutes(-2) }, requestId: 'rp_1', emergency: true }),
   back: () => ({ ...base(), ticket: { status: 'backClaimed', goAt: minutes(-6) }, requestId: 'rp_1' }),
   inLineBeforeOpen: () => ({ ...base(), window: 'beforeOpen', opensAt: minutes(5), waiting: 1, ticket: { status: 'waiting', lineToken: 't1' }, requestId: 'rp_1' }),
 };

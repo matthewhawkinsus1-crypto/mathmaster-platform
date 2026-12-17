@@ -9,7 +9,8 @@
 //
 //   journeys   Ask to go -> in line (number 4) -> the teacher approves -> the timer counts up from 0:00 -> I'm back ->
 //              "Welcome back" -> the teacher clears it -> "Your pass is closed." -> the class's state again;
-//              Emergency asks once (Cancel goes back, Go now goes) and the timer says the teacher has been told;
+//              Emergency asks once (Cancel goes back, Go now goes) and the timer says the teacher has been told,
+//              after a reload too; Escape on the timer changes nothing (only "I'm back" ends the pass);
 //              Leave the line; two passes open "Which pass?" and the chosen one is the one asked with;
 //              "My passes this year" asks listMyRestroomPasses only when pressed and lists date, period, time out and
 //              type, with no total or count; an empty year and a failed load each say so plainly.
@@ -97,6 +98,8 @@ const SCENARIOS = [
   ['open', 'S6'], ['line', 'S7'], ['beforeOpen', 'S2'], ['notInSession', 'S1'], ['afterClose', 'S3'], ['lunch', 'S4'], ['short', 'S5'],
   ['closedToday', 'S19'], ['unknownTimes', 'S21'], ['broken', 'S20'], ['limit', 'S13'], ['noPasses', 'S23'], ['passUsed', 'S24'],
   ['inLine', 'S8'], ['next', 'S9'], ['notNow', 'S12'], ['out', 'S10'], ['back', 'S11'], ['inLineBeforeOpen', 'S25'],
+  // After a reload, an Emergency pass still says the teacher has been told (the server's answer carries it).
+  ['emergencyOut', 'S17'],
 ];
 
 for (const device of DEVICES) {
@@ -110,6 +113,15 @@ for (const device of DEVICES) {
       check(await timer.getAttribute('aria-live') === 'off', `${device.name} the timer is never announced`);
       check(/^3:0\d$/.test((await timer.innerText()).trim()), `${device.name} the timer counts from the approval`, await timer.innerText());
       check(await page.evaluate(() => document.activeElement?.getAttribute('data-restroom-pass-action')) === 'back', `${device.name} focus starts on I'm back`);
+      // Escape never ends the pass: the timer stays, focus stays in it, and nothing is asked of the server.
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+      check(await stateOf(page) === 'S10' && await page.locator('[data-restroom-pass-timer]').count() === 1, `${device.name} Escape leaves the timer open`);
+      check(!(await page.evaluate(() => window.__calls)).includes('markRestroomPassBack'), `${device.name} Escape does not say "I'm back"`);
+      check(await page.evaluate(() => Boolean(document.activeElement?.closest('[data-restroom-pass-timer]'))), `${device.name} focus stays in the timer after Escape`);
+    } else if (state === 'S17') {
+      check(await page.locator('[role="timer"]').getAttribute('aria-live') === 'off', `${device.name} after a reload: the Emergency timer is never announced`);
+      check(/told/i.test(await page.locator('[data-restroom-pass-timer]').innerText()), `${device.name} after a reload: an Emergency pass still says the teacher has been told`);
     } else {
       check(await page.locator('[data-restroom-pass] [aria-live="polite"] h2').count() === 1, `${device.name} ${state}: its words are in a polite live region`);
     }
