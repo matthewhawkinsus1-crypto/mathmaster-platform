@@ -131,7 +131,7 @@ on 4 cores, so slower than the runner):
 | Run | Result |
 | --- | --- |
 | `inequality-phones` and `kinds-on-phones` alone, 3 times | Start enabled every time (the scenario then fails here for a font reason, below) |
-| The whole file, 3 times, cold Vite cache once | Start enabled every time; no refused call |
+| The whole file, 6 times (one with a cold Vite cache), the machine kept busy by 4-5 busy loops | Start enabled every time; no refused call; the only finding each time was the font one below. Median submit 64-116 ms, 95th percentile 134-328 ms |
 | A lobby loop: new class and new students each time, same two phones and game, Create Lobby, wait for Start | 60 of 60 enabled; the same loop re-using one class, 25 of 25 |
 | Emulator paused 12 s after the lobby was shown | Start enabled within 60 ms of the resume (the joins had already landed, so this says little) |
 | A cold Vite cache (`node_modules/.vite` removed): does Vite re-bundle and reload pages mid-run? | No: nothing but "scanning dependencies" in its log |
