@@ -79,3 +79,56 @@ See the verdict. It is offered because the plan answers "can the demo **district
 The order of every switch against the January page and `jobWalksReadiness`; the F1 order (step 15 before step 18); the waits that stay (token refresh, index build, `main`'s CI, the report ages, one night of jobs) and those that fall away; the cited gates in `accountsFunctions.js`; that slice P is not on `main`.
 
 **Taken from the plan and the January page, not opened in code by me:** the record writer's refusals (a completeness report under 30 minutes old; D2), the flag tool's (lines 1, 3 and 6), and the readiness line numbers. The break rehearsal exercises the first two.
+
+---
+
+## The demo people writer's design, and the proposed rehearsal section (`09f234add`)
+
+Read at the lead's word: `docs/plans/2026-12-17-demo-people-writer-design.md` and section 3(f)'s nineteen steps, both design only. The callables were read on the spine at `10af540b7`. Nothing built or run.
+
+### 1. The writer: TAKE WITH CHANGES
+
+**The shapes are right.** Each of the five records was compared with its callable: the staff record (`setTeacherAccess`, `accountsFunctions.js:2109-2115`), the class (`saveClass`, `:1133-1139`, the fields by `normalizeClassInput`), the roster row, its alias and its audit entry (`createStudentAccount`, `:963-1004`, one batch). Field for field they are the design's. Nothing the callables write for a new teacher, class or student is missing; the only other thing `createStudentAccount` does is invite the student to a game already running, which does not apply.
+
+**W1. HIGH. Nothing in the guards says "demo".** Guard 8 passes any district whose record exists, is valid and active and is not in the program's own list. Guard 10 passes any record holding exactly one email domain. A real second district, which will be exactly that, passes both, and the tool then writes its staff, classes and up to 200 students with none of the roster import's checks. "Once item 2 is built, also `demo: true`" makes the one guard that tells demo from real optional. Make it a precondition: the tool is not built before the record's `demo: true` field, or it refuses any district id but one checked-in constant.
+
+**W2. HIGH. Guard 7 leaves out the two switches that keep the first district's jobs off the demo's records.** It asks for `stampNewWrites`, `issueDistrictClaim`, `requestDistrictFromAccount` and `knownDistrictsFromRecords`. It does not ask for `scopeJobWalks` or `claimRequired`. The code's own rule: stamping on with two active districts and `scopeJobWalks` off means "every job's pass walks every district's records" (`jobWalksReadiness`, `districtTenancy.mjs:149-150`). The page's order has both on by step 16, but the tool is what holds the order, and it does not. Have the guard ask `jobWalksReadiness` itself for two districts, and `claimRequired`.
+
+**W3. HIGH. One batch per class can exceed a commit's limit.** A class with 200 students is the class, a staff record, and a row, an alias and an audit entry for each student: 602 writes. This repository treats a commit as capped at 500 (`functions/shared/studentAccountMerge.mjs:71-73`, `MERGE_MAX_WRITES = 450`). Either the cap is 100 students a class, or a class is several batches, and then "a batch is all or nothing" no longer means a class is, and the journal and `--resume` must handle a class half written (its students must never exist without the class, so the class and its teacher go first).
+
+**W4. MEDIUM. Enforcement keeps demo people out of the first district's browser reads, not out of its server reads.** Guard 12 is right for what the rules cover. What it cannot cover is every callable and job of the first district that reads a whole collection. Two found by reading: `listAdminAuditLog` orders the whole audit log by date with no district in the query (`accountsFunctions.js:2303-2309`), so the tool's audit entries would show in the first district's administrator's log; `linkGoogleAccount` matches a typed id against the entire roster (`classroomFunctions.js:337`). The design's emulator suite checks only a first-district **teacher's** `listClasses`. Add the administrator: their class list, their accounts and sign-in screens, the student search and the audit log show nothing of the demo.
+
+**W5. MEDIUM. The undo table is wrong about the audit entries, and nobody can switch one training teacher off.**
+- "Audit entries: kept... they name the operator, not a student." Each student's entry has `target: <the student id>` and `details` holding the first and last name (`:991-1004`). They are kept records of that student: `purge-students` counts and keeps them unless `--delete-kept-records` is typed, and `purge-district-data` deletes them with everything else of the district. So after the data purge they are not kept, and before it they name the made-up students. Harmless for made-up people; the table should be true.
+- The first district's administrator cannot revoke a demo teacher: `setTeacherAccess` stamps with `{ stored: existing }` and refuses a record of another district. The tool is create-only. So the only ways to stop one training teacher are suspending their Google account on the demo domain, or purging the whole district. Say so, and say who holds the demo domain.
+- With `refuseInactiveDistrict` off (D3 above), "ended" does not stop the demo's teachers writing between the export and the purge. For a demo that only means the purge takes records the export does not hold; say it.
+
+**W6. MEDIUM. Three values the design leaves unsaid, and two fields no writer writes.**
+- `createdBy` and `updatedBy` are the administrator's uid in every callable; the tool has no uid. Say what it writes (and check nothing reads those as a uid).
+- `sisStudentIdVerifiedBy` is the actor's email in the callable; the operator's here, presumably.
+- The audit entries gain top-level `tool` and `plan`. By the design's own rule ("a shape no writer makes") they belong inside `details`.
+- The names come from `tests/browser/teacherWorkflow/fixture.js`. A file under `scripts/` may not import from `tests/` (the export lane hit this with its fixture); the lists need a home outside `tests/` first.
+
+**W7. LOW.** Guard 9 refuses an id that already exists; it cannot refuse a real id that does not exist **yet**. The first district is re-rostered after the purge; a real student whose id falls in the made-up range would then be refused by `createStudentAccount` as already taken. The design's decision 2 (a nine-digit block agreed with whoever issues the first district's ids) is the answer; make it a condition of running, not a recommendation.
+
+**W8. LOW.** Guard 13 ("no other tool's pending receipt in the same folder") only sees the folder it is given. The re-read of every path at `--execute` and `create()` are what actually protect; say that, and drop the claim to more.
+
+### 2. The proposed rehearsal section: TAKE WITH CHANGES
+
+**R1. HIGH. Step 11 expects a refusal the code does not give.** "The demo record is attempted before step 8... it must be refused by the record writer or by the people writer's guard 12." The record writer never reads the rules' flag (`scripts/lib/districtRecordWriter.mjs` has no mention of it), and the break rehearsal writes B's record with the flag off and succeeds. At that point in this section the switches the writer does check are on and a completeness report exists, so the record would be **written**. Guard 12 guards the people, not the record. But the F1 gap, in the January page's own words, covers "its district record, classes, staff records or roster". So today the order of the record is held by procedure alone. Either the record writer learns to refuse a second active record while the flag is not enforced (a small change to an audited tool, and then step 11 is a real test), or step 11 asserts only the people writer's refusal and the page says the record's order is the operator's to keep.
+
+**R2. MEDIUM. Step 7 reads the report too kindly.** "Readiness line 11 READY with `--expect scopeJobWalks=true`": at step 7 the checkout's `scopeJobWalks` is off, so the same report reads line 5 NOT READY (the break rehearsal's G 29: "5 switch scopeJobWalks (this checkout)"). State the whole expected list, as G 29 does, or someone asserts a clean report.
+
+**R3. MEDIUM. Missing steps.**
+- **The administrator of the first district** in step 17 (W4): class list, accounts, audit log, student search.
+- **A first-district job pass after the demo people exist, with what it wrote compared.** Step 16 runs the per-minute job; add one pass of every job with R6's set after step 15 and assert no first-district pass read or wrote a demo record, and the reverse.
+- **Ending the demo district with teachers still signed in** (D3, W5): what they can still do, in this switch set.
+- **The first district's re-rostering** after the demo exists: the administrator creates a student whose id is just outside the made-up range (served) and one inside it (refused, and how the refusal reads).
+- **The flag tool's refusals in this order**, not only its success: before step 5 (accounts without the label) it must refuse.
+- **Step 19 turns each switch off "in reverse"** but the page's own residue says a spell with switches off leaves records without a district. Assert the count after turning back on, and that the flag tool then refuses until they are backfilled.
+
+**R4. LOW.** Step 9's "a new Google student signs in" is, with `claimRequired` on, the link screen (the rehearsal's own expected value is `needsLink: true`). Word it so. Step 6 runs lists by district on an emulator that does not check indexes; say the indexes are proven only in production (the plan's step 13), not here. Step 18's "no demo record but the district record" should name the sign-in accounts as left on purpose.
+
+### What I would show the owner
+
+The writer is a sound, small tool once it cannot be pointed at a real district (W1) and holds the whole order (W2); W3 is a correctness bug in the design as drawn. The rehearsal section is the right section; R1 means one of its nineteen assertions is, today, false.
