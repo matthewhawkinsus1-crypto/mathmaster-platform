@@ -121,3 +121,9 @@ This section replaces what step 1's notes say about the browser.
   - it exports `strictStampFor` for its test.
 - **`functions/accountsFunctions.js`** (box c, as before): the merge's two reads name the district. With no pass record anywhere, the plan and its writes are unchanged.
 - **`scripts/lib/districtRecordWriter.mjs` and the script:** they refuse a district of the program's own list. Scripts are not in the ledger's files.
+
+## Audit two's X1
+
+- **A district setting that fails its full check makes the pass unavailable,** held by a test (`restroomPassStep2.test.mjs`): nothing starts and nothing is written.
+- **Saving a class's settings asks availability first.** Before, a failing district setting made that call throw an internal error, where every other call refused plainly.
+- `functions/lib/restroomPassStore.js` keeps its box (b).
