@@ -582,6 +582,9 @@ async function decide(db, { auth, teacherEmail, action, classId, requestId = nul
 async function saveClassPolicy(db, { auth, teacherEmail, classId, policy = {}, nowMs = Date.now() }) {
   const context = await districtContext(auth);
   const stamp = await strictStampFor(auth);
+  // Before the policy is checked against the district's setting: a setting that fails its full check makes the pass
+  // unavailable, and is refused as such, never read (audit two's X1).
+  requireAvailable(context);
   const problems = context.rules.classPolicyProblems(policy, context.settings);
   if (problems.length) refuse("invalid-argument", problems.join(" "));
   return db.runTransaction(async (transaction) => {

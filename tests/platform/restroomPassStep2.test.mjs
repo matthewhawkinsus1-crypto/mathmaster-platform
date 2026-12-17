@@ -200,6 +200,24 @@ test('anything that starts something is refused with the feature, stamping or th
   }
 });
 
+test('a district setting that fails its full check makes the pass unavailable: nothing starts, nothing is written', async () => {
+  // The profile checks only the setting's shape (it reaches the browser); the full check is the record's and the
+  // store's (audit two's X1). A stood-in profile can carry a setting the full check refuses.
+  standInDistrictProfilesForTest({ ...PROFILES, 'district-a': { ...PROFILES['district-a'], settings: { timeZone: CHICAGO, restroomPass: { schoolsOn: 'all', noPassStartMinutes: 90 } } } });
+  try {
+    const db = world();
+    await assert.rejects(ask(db, 'S1'), (error) => refusal('failed-precondition', 'restroomPassUnavailable')(error) && error.details.restroomPassUnavailable.includes('settings.restroomPass'));
+    await assert.rejects(ask(db, 'S1', '09:30', { kind: 'emergency' }), refusal('failed-precondition', 'restroomPassUnavailable'));
+    await assert.rejects(decide(db, 'givePass', { studentId: 'S2' }), refusal('failed-precondition', 'restroomPassUnavailable'));
+    await assert.rejects(store.saveClassPolicy(db, { auth: teacher(), teacherEmail: TEACHER, classId: 'C1', policy: { enabled: true } }), refusal('failed-precondition', 'restroomPassUnavailable'));
+    assert.deepEqual(db.writes, []);
+    assert.deepEqual(await store.studentState(db, { auth: student('S1'), studentId: 'S1', nowMs: at('09:30') }), { on: false });
+    assert.deepEqual(await store.teacherState(db, { auth: teacher(), teacherEmail: TEACHER }), { on: false, classes: [] });
+  } finally {
+    standInDistrictProfilesForTest(PROFILES);
+  }
+});
+
 test('closing keeps working with stamping or the claim check off: leave the line, I\'m back, Back, Clear, Not back yet', async () => {
   for (const switches of [{ stampNewWrites: false, claimRequired: true }, { stampNewWrites: true, claimRequired: false }, { stampNewWrites: false, claimRequired: false }]) {
     tenancy(ALL_ON);
