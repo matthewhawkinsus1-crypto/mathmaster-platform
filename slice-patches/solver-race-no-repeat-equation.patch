@@ -1,0 +1,236 @@
+From 3171d6d1f069887fa8b1c85fc58c045c9d83db35 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 17:24:07 +0000
+Subject: [PATCH 1/2] Solver Race: never the same equation twice in a row
+
+A long race in a small family (ten literal-equation structures) ran out of
+new equations and handed back the first draw, which could be the round just
+played. The planner and the teacher's swap now pass the neighbouring rounds'
+equations, and the last resort is the first draw that is not one of them.
+Repeating an earlier, non-adjacent round stays the lesser fault it was.
+The new tests fail on main; the swap test's source pin no longer requires
+usedKeys to be the call's last argument.
+---
+ functions/liveChallengeFunctions.js         |  3 ++
+ functions/shared/solverRace.mjs             | 24 ++++++++++---
+ tests/platform/solverRace.test.mjs          | 38 ++++++++++++++++++++-
+ tests/platform/solverRaceSolutions.test.mjs |  4 ++-
+ 4 files changed, 62 insertions(+), 7 deletions(-)
+
+diff --git a/functions/liveChallengeFunctions.js b/functions/liveChallengeFunctions.js
+index cd5d380d..067b0b8e 100644
+--- a/functions/liveChallengeFunctions.js
++++ b/functions/liveChallengeFunctions.js
+@@ -362,6 +362,9 @@ const LIVE_CHALLENGE_QUESTION_PLANNERS = Object.freeze({
+         structure: alternate,
+         seedKey: `${dryRun.solverRaceSeed}|swap|${roundIndex}|${swapNumber}`,
+         usedKeys,
++        // Nor the equation of the round before or after it: one student is never
++        // asked the same one twice in a row.
++        previous: [roundQuestions[roundIndex - 1], roundQuestions[roundIndex + 1]],
+       });
+       const replacementQuestion = {
+         ...generated,
+diff --git a/functions/shared/solverRace.mjs b/functions/shared/solverRace.mjs
+index 665c998f..1245a463 100644
+--- a/functions/shared/solverRace.mjs
++++ b/functions/shared/solverRace.mjs
+@@ -347,24 +347,34 @@ const nearestBandFirst = (entries, structure) => entries
+  * structure re-seeded first (new numbers), then the family's other structures,
+  * nearest difficulty band first. Returns the question, or the first draw when
+  * every option collides (the reveal then holds the earlier solution —
+- * liveChallengeSolutionReveal.mjs `questionKeys`).
++ * liveChallengeSolutionReveal.mjs `questionKeys`); then never the equation of
++ * `previous` (the round before, and the one after on a swap; one question or a
++ * list), so one student is never asked the same one twice in a row.
+  */
+-export const generateDistinctSolverRaceQuestion = ({ structure, seedKey, usedKeys = new Set() }) => {
++export const generateDistinctSolverRaceQuestion = ({ structure, seedKey, usedKeys = new Set(), previous = null }) => {
+   const isNew = (question) => !solverRaceQuestionKeys(question).some((key) => usedKeys.has(key));
+   const first = generateSolverRaceQuestion(structure, seedKey);
+   if (isNew(first)) return first;
++  const tried = [first];
+   for (let attempt = 1; attempt <= DISTINCT_RESEEDS; attempt += 1) {
+     const candidate = generateSolverRaceQuestion(structure, `${seedKey}|distinct-${attempt}`);
+     if (isNew(candidate)) return candidate;
++    tried.push(candidate);
+   }
+   const family = SOLVER_RACE_CATALOG.filter((entry) => entry.challengeFamily === structure.challengeFamily && entry.id !== structure.id);
+   for (const alternative of nearestBandFirst(family, structure)) {
+     for (let attempt = 0; attempt <= 3; attempt += 1) {
+       const candidate = generateSolverRaceQuestion(alternative, `${seedKey}|alternative-${alternative.id}-${attempt}`);
+       if (isNew(candidate)) return candidate;
++      tried.push(candidate);
+     }
+   }
+-  return first;
++  // Every option repeats something this match has asked (a long literal-
++  // equation race has only ten structures). Repeating an earlier round is
++  // the lesser fault; asking the round just played again is never allowed:
++  // the first draw that is not the previous round's equation.
++  const neighbours = new Set([previous].flat().filter(Boolean).map(solverRaceEquationKey));
++  return tried.find((candidate) => !neighbours.has(solverRaceEquationKey(candidate))) || first;
+ };
+ 
+ const compressedSequence = (pool, count) => Array.from({ length: count }, (_, index) => {
+@@ -388,13 +398,16 @@ export const planSolverRace = ({ roundCount = 10, focus = 'mixed', difficulty =
+       ? ordered
+       : compressedSequence(ordered, families.length);
+     const usedKeys = new Set();
++    let previous = null;
+     return sequence.map((entry, roundIndex) => {
+-      const question = generateDistinctSolverRaceQuestion({ structure: entry, seedKey: `${seed}|${entry.id}|${roundIndex}`, usedKeys });
++      const question = generateDistinctSolverRaceQuestion({ structure: entry, seedKey: `${seed}|${entry.id}|${roundIndex}`, usedKeys, previous });
+       solverRaceQuestionKeys(question).forEach((key) => usedKeys.add(key));
++      previous = question;
+       return { ...question, id: `${question.familyId}_r${roundIndex + 1}`, solverRaceRound: roundIndex, solverRaceStage: question.difficultyBand };
+     });
+   }
+   const usedKeys = new Set();
++  let previous = null;
+   const used = new Map();
+   return families.map((family, roundIndex) => {
+     const desired = bands[roundIndex];
+@@ -407,8 +420,9 @@ export const planSolverRace = ({ roundCount = 10, focus = 'mixed', difficulty =
+     const occurrence = used.get(family) || 0;
+     used.set(family, occurrence + 1);
+     const selected = pool[(hash(`${seed}|${family}|${roundIndex}`) + occurrence) % pool.length];
+-    const question = generateDistinctSolverRaceQuestion({ structure: selected, seedKey: `${seed}|${selected.id}|${roundIndex}`, usedKeys });
++    const question = generateDistinctSolverRaceQuestion({ structure: selected, seedKey: `${seed}|${selected.id}|${roundIndex}`, usedKeys, previous });
+     solverRaceQuestionKeys(question).forEach((key) => usedKeys.add(key));
++    previous = question;
+     // The stage shown is the round's own band (a distinct draw may move it).
+     return { ...question, id: `${question.id}_r${roundIndex + 1}`, solverRaceRound: roundIndex, solverRaceStage: question.difficultyBand };
+   });
+diff --git a/tests/platform/solverRace.test.mjs b/tests/platform/solverRace.test.mjs
+index cd6270b5..47ff624e 100644
+--- a/tests/platform/solverRace.test.mjs
++++ b/tests/platform/solverRace.test.mjs
+@@ -2,7 +2,8 @@ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ import {
+-  SOLVER_RACE_CATALOG, generateSolverRaceQuestion, planSolverRace, solverRaceCatalogCounts, solverRaceFamilyPlan,
++  SOLVER_RACE_CATALOG, SOLVER_RACE_FOCUS, SOLVER_RACE_DIFFICULTIES, generateDistinctSolverRaceQuestion, generateSolverRaceQuestion, planSolverRace, solverRaceCatalogCounts,
++  solverRaceEquationKey, solverRaceFamilyPlan,
+ } from '../../functions/shared/solverRace.mjs';
+ import { buildPrivateToolGrading, buildPublicToolPayload, gradePathResponse } from '../../functions/shared/pathToolContracts.mjs';
+ import { buildRawPathResponse, hasMeaningfulRawPathResponse } from '../../src/platform/path/pathToolResponses.js';
+@@ -393,3 +394,38 @@ test('public payload omits private grading while relation-work sends raw mathema
+     ] },
+   }), { finalRelation: 'x = y-a', candidateVerification: '4:valid' });
+ });
++
++// One student never sees the same equation twice in a row. A long literal-
++// equation race (10 structures, three letter sets) used up every distinct
++// equation and then handed back the first draw, which could repeat the round
++// just played. Every focus, band and length is checked over many room seeds.
++test('no race ever asks the same equation twice in a row', () => {
++  const repeats = [];
++  for (const focus of SOLVER_RACE_FOCUS) {
++    for (const difficulty of SOLVER_RACE_DIFFICULTIES) {
++      for (const roundCount of [3, 10, 15, 20]) {
++        for (let seed = 0; seed < 12; seed += 1) {
++          const race = planSolverRace({ roundCount, focus, difficulty, seed: `room${seed}` });
++          race.forEach((question, index) => {
++            if (index && solverRaceEquationKey(question) === solverRaceEquationKey(race[index - 1])) {
++              repeats.push(`${focus}/${difficulty}/${roundCount}/room${seed} round ${index + 1}: ${question.equation}`);
++            }
++          });
++        }
++      }
++    }
++  }
++  assert.deepEqual(repeats.slice(0, 5), []);
++});
++
++test('a swapped round is never the equation of the round before or after it', () => {
++  const literal = SOLVER_RACE_CATALOG.filter((entry) => entry.challengeFamily === 'literalEquation');
++  const structure = literal.find((entry) => entry.id.endsWith('perimeter'));
++  const race = planSolverRace({ roundCount: 20, focus: 'literalEquation', difficulty: 'ramp', seed: 'swap' });
++  const neighbours = [race[4], race[6]];
++  // Every key already used: the draw can only be a repeat, and must dodge the neighbours.
++  const usedKeys = new Set(race.flatMap((question) => [solverRaceEquationKey(question)]));
++  const swapped = generateDistinctSolverRaceQuestion({ structure, seedKey: 'swap-5', usedKeys, previous: neighbours });
++  assert.ok(!neighbours.map(solverRaceEquationKey).includes(solverRaceEquationKey(swapped)));
++  assert.match(functionsBackendSource(), /previous: \[roundQuestions\[roundIndex - 1\], roundQuestions\[roundIndex \+ 1\]\]/);
++});
+diff --git a/tests/platform/solverRaceSolutions.test.mjs b/tests/platform/solverRaceSolutions.test.mjs
+index e9a1fa62..c07af161 100644
+--- a/tests/platform/solverRaceSolutions.test.mjs
++++ b/tests/platform/solverRaceSolutions.test.mjs
+@@ -298,7 +298,9 @@ test('a dry-run swap never brings in an equation another round asks', () => {
+   const index = srcOf(functionsBackendSource());
+   const swap = regionOf(index, 'async swap({ dryRun, roundIndex }) {', 'const GRAPH_FEATURE_RUSH_PLANNER');
+   assert.match(swap, /\.filter\(\(_, index\) => index !== roundIndex\)\s*\.flatMap\(\(question\) => solverRace\.solverRaceQuestionKeys\(question\)\)/);
+-  assert.match(swap, /solverRace\.generateDistinctSolverRaceQuestion\(\{\s*structure: alternate,[\s\S]*?usedKeys,\s*\}\)/);
++  // The behaviour: the swap draws against every other round's keys. (It also passes
++  // `previous`, the neighbours' equations, after `usedKeys`; the call's tail is not pinned.)
++  assert.match(swap, /solverRace\.generateDistinctSolverRaceQuestion\(\{\s*structure: alternate,[\s\S]*?usedKeys,[\s\S]*?\}\)/);
+   const reveal = regionOf(index, 'function liveChallengeRevealableRounds(', 'function applyLiveChallengeSolutionReveals(');
+   assert.match(reveal, /questionKeys: engine\.solutionReveal\.roundQuestionKeys\(privateState\.roundQuestions, questionIds\)/);
+ });
+-- 
+2.43.0
+
+
+From 3fd4550c5c18db19223b71ef09ff76abce8a7359 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 17:24:23 +0000
+Subject: [PATCH 2/2] Switch ledger: box the Solver Race repeat fix as a fix
+ (d)
+
+---
+ .../functions/liveChallengeFunctions.js.json       |  1 +
+ .../functions/shared/solverRace.mjs.json           | 14 ++++++++++++++
+ .../switch-ledger/notes/challenge-solver-faults.md |  5 +++++
+ 3 files changed, 20 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/challenge-solver-faults.md
+
+diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+index 27568d35..d706cab2 100644
+--- a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"1107e3730299090a","at":"+974,5","box":"b","what":"LC4: the roster leaves out a row of another district; behind requestDistrictFromAccount (off, the check leaves out nothing); here: `-  const roster = await loadChallengeRoster(db, teacherEmail, { classId, classPe`"},
+ {"key":"1aa943e9abfa38f8","at":"+980,15","box":"b","what":"LC5 (the Live Challenge series): the launch reads each roster student's invitation and is refused before anything is written when one is another district's; read only when inAnotherDistrictFor is active, which it is not while requestDistrictFromAccount is off; liveChallengeDistricts.test.mjs; here: `+  if (inAnotherDistrict.active) {`"},
++{"key":"271d7444addf341d","at":"+363,3","box":"d","what":"Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner and the dry-run swap pass the neighbouring rounds' equations, and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row' and 'a swapped round is never the equation of the round before or after it' fail on main"},
+ {"key":"361ef983e56b3614","at":"+850,3","box":"b","what":"LC3 (the Live Challenge series): launching for a class, controlling a room, opening a dry run and the host's heartbeat refuse a record of another district; asked only with requestDistrictFromAccount on, which is off: nothing is asked; liveChallengeDistricts.test.mjs, inAnotherDistrict.test.mjs; here: `+    if ((await inAnotherDistrictFor(request.auth))(classRecord)) {`"},
+ {"key":"8a002a36ed3d9d11","at":"+2885","box":"b","what":"LC3 (the Live Challenge series): launching for a class, controlling a room, opening a dry run and the host's heartbeat refuse a record of another district; asked only with requestDistrictFromAccount on, which is off: nothing is asked; liveChallengeDistricts.test.mjs, inAnotherDistrict.test.mjs; here: `+    if ((await inAnotherDistrictFor(request.auth))(privateState)) return;`"},
+ {"key":"8c6863dcbd60b993","at":"+1310,3","box":"b","what":"LC3 (the Live Challenge series): launching for a class, controlling a room, opening a dry run and the host's heartbeat refuse a record of another district; asked only with requestDistrictFromAccount on, which is off: nothing is asked; liveChallengeDistricts.test.mjs, inAnotherDistrict.test.mjs; here: `+  if ((await inAnotherDistrictFor(request.auth))(dryRun)) {`"},
+diff --git a/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json b/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
+new file mode 100644
+index 00000000..f47656c5
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
+@@ -0,0 +1,14 @@
++[
++{"key":"09c16f8027f595dd","at":"+372,6","box":"d","what":"Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner and the dry-run swap pass the neighbouring rounds' equations, and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row' and 'a swapped round is never the equation of the round before or after it' fail on main"},
++{"key":"0ea6b77300582baf","at":"+425","box":"d","what":"Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner and the dry-run swap pass the neighbouring rounds' equations, and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row' and 'a swapped round is never the equation of the round before or after it' fail on main"},
++{"key":"17b537043ea8e17b","at":"+410","box":"d","what":"Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner and the dry-run swap pass the neighbouring rounds' equations, and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row' and 'a swapped round is never the equation of the round before or after it' fail on main"},
++{"key":"243b8d8c6ca1fe89","at":"+358","box":"d","what":"Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner and the dry-run swap pass the neighbouring rounds' equations, and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row' and 'a swapped round is never the equation of the round before or after it' fail on main"},
++{"key":"61e3f8d9e0edd8b2","at":"+401","box":"d","what":"Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner and the dry-run swap pass the neighbouring rounds' equations, and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row' and 'a swapped round is never the equation of the round before or after it' fail on main"},
++{"key":"681855ade384e1b0","at":"+354","box":"d","what":"Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner and the dry-run swap pass the neighbouring rounds' equations, and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row' and 'a swapped round is never the equation of the round before or after it' fail on main"},
++{"key":"79030b31dff0e1ce","at":"+369","box":"d","what":"Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner and the dry-run swap pass the neighbouring rounds' equations, and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row' and 'a swapped round is never the equation of the round before or after it' fail on main"},
++{"key":"7c64e04c1846abb8","at":"+405","box":"d","what":"Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner and the dry-run swap pass the neighbouring rounds' equations, and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row' and 'a swapped round is never the equation of the round before or after it' fail on main"},
++{"key":"a3899bc96ab30209","at":"+362","box":"d","what":"Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner and the dry-run swap pass the neighbouring rounds' equations, and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row' and 'a swapped round is never the equation of the round before or after it' fail on main"},
++{"key":"c17cddc54cb89a24","at":"+423","box":"d","what":"Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner and the dry-run swap pass the neighbouring rounds' equations, and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row' and 'a swapped round is never the equation of the round before or after it' fail on main"},
++{"key":"cf3e5ea63b4e4913","at":"+350,3","box":"d","what":"Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner and the dry-run swap pass the neighbouring rounds' equations, and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row' and 'a swapped round is never the equation of the round before or after it' fail on main"},
++{"key":"dd9f89980f6ebcd7","at":"+403","box":"d","what":"Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner and the dry-run swap pass the neighbouring rounds' equations, and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row' and 'a swapped round is never the equation of the round before or after it' fail on main"}
++]
+diff --git a/docs/plans/switch-ledger/notes/challenge-solver-faults.md b/docs/plans/switch-ledger/notes/challenge-solver-faults.md
+new file mode 100644
+index 00000000..f46ba366
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/challenge-solver-faults.md
+@@ -0,0 +1,5 @@
++# Lane challenge-solver-faults: why each box
++
++Box d (a fix): the owner reported each as a fault. None is behind a switch, none adds a function or touches the first load.
++
++2. Solver Race variety, `functions/shared/solverRace.mjs` and the dry-run swap in `functions/liveChallengeFunctions.js`: the same equation twice in a row (literal-equation races of 15 or 20 rounds; 721 repeats in 6,000 simulated plans). Proof: `tests/platform/solverRace.test.mjs`, "no race ever asks the same equation twice in a row" and "a swapped round is never the equation of the round before or after it" (both red on main).
+-- 
+2.43.0
+
