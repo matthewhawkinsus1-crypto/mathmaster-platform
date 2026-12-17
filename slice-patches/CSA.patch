@@ -1,6 +1,6 @@
-From 611998d8a100e3496b2651c3bc4fd8b7740f3b8b Mon Sep 17 00:00:00 2001
+From a91552c143c632c2b4c63d76fdb97863f75197fc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 17 Dec 2026 17:01:22 +0000
+Date: Thu, 17 Dec 2026 17:37:02 +0000
 Subject: [PATCH] createStudentAccount: the sign-in key is created, not merged,
  so two calls for one ID cannot both create it
 
@@ -25,7 +25,9 @@ A residual is named in the ledger notes: the leading-zero rule ("0015" and
 No path through the function writes onto an existing key, and a call that
 loses the race writes nothing and sends no Live Challenge invite
 (createStudentAccountLock.test.mjs). Other writers of a new student's
-roster record that do not go through the key are listed in the notes.
+roster record that do not go through the key, the two other writers of
+the key itself, and when a real student can leave an orphan key today are
+named in the notes; none of them is changed here.
 
 Tested on the emulator with real tokens (test:callable-boundaries:emulator),
 every commit held until both calls reach theirs so the race is certain: two
@@ -35,12 +37,12 @@ Firestore's meaning; every existing test of the function is unchanged.
 Switch ledger: 6 hunks, (d) 3, (c) 3, none unexplained.
 ---
  .../functions/accountsFunctions.js.json       |   6 +
- .../notes/create-student-account-lock.md      |  79 +++++++++
+ .../notes/create-student-account-lock.md      | 111 ++++++++++++
  functions/accountsFunctions.js                |  21 ++-
  .../createStudentAccountRace.test.mjs         | 167 ++++++++++++++++++
  .../createStudentAccountLock.test.mjs         |  98 ++++++++++
  .../helpers/serverCallableHarness.mjs         |  12 +-
- 6 files changed, 378 insertions(+), 5 deletions(-)
+ 6 files changed, 410 insertions(+), 5 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/create-student-account-lock.md
  create mode 100644 tests/integration/callableBoundaries/createStudentAccountRace.test.mjs
  create mode 100644 tests/platform/createStudentAccountLock.test.mjs
@@ -85,10 +87,10 @@ index a80a94676..ebe9f85c1 100644
  {"key":"f41e4851c7264374","at":"+338,4","box":"c","what":"KG13: the root administrator's staff record is read at sign-in like any teacher's; off, nothing it decides changes (an administrator is never given assignmentRepairer)"},
 diff --git a/docs/plans/switch-ledger/notes/create-student-account-lock.md b/docs/plans/switch-ledger/notes/create-student-account-lock.md
 new file mode 100644
-index 000000000..620935099
+index 000000000..f0fd2feaa
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/create-student-account-lock.md
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,111 @@
 +# createStudentAccount's lock: why each box
 +
 +Slice CSA (from the pasted-list rostering lane, `claude/lane-pasted-list-rostering`), cut on `main` at `62d65bd54`.
@@ -141,6 +143,38 @@ index 000000000..620935099
 +- **The pasted-list screen (slice P)** calls this function once per row, so it goes through the lock.
 +- **There is no bulk import or transfer-in path in this repository.** The operator script `student-identity-repair.mjs`
 +  adds names to existing records; the district fixtures under `scripts/lib/` are for the emulator.
++
++**Other writers of the sign-in key itself** (audit two's residual; named, not fixed). Two other functions write
++`studentAliases/{key}`, both with set-with-merge after they have proved who the student is, and neither takes this
++lock:
++- **`linkGoogleAccount`** (`classroomFunctions.js`, the `db.collection(authLib.ALIAS_COLLECTION).doc(key).set(…, { merge: true })`
++  after the join-code and roster checks). It first reads that `grades/{studentId}` exists and refuses otherwise, so it
++  writes a key only for a student already on the roster. That student's key normally exists already, and this function
++  refuses an existing key, so the two do not race for a new ID.
++- **`studentSignIn` through `resolveCanonicalStudentId`** (`accountsFunctions.js`, the function at about line 307).
++  After the PIN is verified (or first-time setup succeeds), it caches the sign-in key, and **it writes the key even
++  when no roster record matches** (`studentId = match ? match.id : typedId`). The sign-in is refused a few lines later
++  ("not on the MathMaster roster"), but the key stays. A later `createStudentAccount` for that ID is then refused with
++  already-exists, before this change by the read and after it by the read and the create. This is not new.
++
++**Can a real student reach that orphan key today, and how?** Only with a stored PIN credential and no roster record.
++- A student who has never set up a PIN cannot do it: first-time setup refuses an ID that is not on the roster before
++  anything is written. So typing an unknown ID writes nothing.
++- The only code that removes a roster record is the permanent deletion (`permanentlyDeleteStudent`, and the fresh-start
++  purge, which runs the same rule through `studentDeletionBatch.js`). It deletes the credential and the key in its
++  identity stage, then the keys found by a `studentId` query, and the roster record last.
++- So two ways remain:
++  - **(a) The deletion's own window.** A student who does first-time setup with the class code between the identity
++    stage and the roster stage of their own deletion gets a new credential and key while the roster record still
++    exists. The deletion then removes the roster record and leaves both. Their next sign-in writes nothing new and is
++    refused, and re-creating that ID is refused with already-exists until the key is removed. The window is the time
++    between two stages of one deletion (seconds), and it needs the class code and the student acting at that moment.
++  - **(b) Data from before.** Any roster record removed outside that rule (the Firebase console, older deletion code)
++    whose credential was left behind: the student's next sign-in with the old PIN writes an orphan key. Whether any
++    such credential exists in production is not something this lane may check (no production reads). A read-only count
++    of `studentCredentials` whose key has no roster record would answer it.
++- The break purge itself deletes credentials and keys, so re-rostering a purged ID through `createStudentAccount` is
++  not affected, except through (a).
 +
 +**A residual, named and not fixed:** the leading-zero rule ("0015" and "15" are one district number) is still a plain
 +read (a query over `sisStudentId`). Two different spellings of one number sent at the same instant could both pass.

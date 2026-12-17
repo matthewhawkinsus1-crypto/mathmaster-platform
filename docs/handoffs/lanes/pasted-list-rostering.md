@@ -182,20 +182,18 @@ Details: `docs/plans/switch-ledger/notes/create-student-account-lock.md`.
 `tests/platform/createStudentAccountLock.test.mjs` (new, 4 tests); `tests/platform/helpers/serverCallableHarness.mjs`
 (the unit harness learned `batch.create` as Firestore means it; no existing test changed); ledger records and notes.
 
-**Gates** were run on the slice's own tree (`main` `62d65bd54` + CSA, tree `768542b0`). The emulator suites and the
-rules suite were run on the first cut (tree `f16dd506`); the re-cut adds only a unit test and the notes, so
-`functions/`, `firestore.rules` and the integration tests are byte for byte the same in both.
+**Gates** were run on the slice's own tree (`main` `bf0c797f7` + CSA, tree `09b0a86e`), the whole gate on that tree:
 
 | Gate | Result |
 | --- | --- |
 | `npm run lint` | exit 0 |
 | `npm run ledger:switches` | 6 hunks: (d) 3, (c) 3, none unexplained |
-| `npm run test:platform` | 21,230 tests, 0 fail, 2 skipped (already in the suite) |
+| `npm run test:platform` | 21,235 tests, 0 fail, 2 skipped (already in the suite) |
 | `npm run test:rules` | 389 pass |
 | `npm run build` | exit 0 |
 | `npm run build:firebase` | exit 0 |
 | `functions-manifest --compare origin/main` | identical, 268 functions |
-| `test:callable-boundaries:emulator` | 77 pass, re-run on the re-cut |
+| `test:callable-boundaries:emulator` | 77 pass |
 | `test:callable-isolation:emulator` | 5 pass |
 | `test:student-deletion:emulator` | 46 pass |
 | `test:student-purge:emulator` | 29 pass |
@@ -204,10 +202,11 @@ rules suite were run on the first cut (tree `f16dd506`); the re-cut adds only a 
 
 | `slice-patches/CSA.patch` | |
 | --- | --- |
-| base | `62d65bd54a1f062552fef6ea2dc4dbebe6795589` (main as it stands; #808 not yet merged; CSA touches none of P's files) |
-| commit | `611998d8a100e3496b2651c3bc4fd8b7740f3b8b` |
-| tree | `768542b023dbdfa1763c2135a92195aab3277a94` |
-| sha256 | `122329380fd4c9c2c22474bd446985505527b46b33cda16761add4e75c023fb5` |
-| size | 6 files, +378 / -5 |
+| base | `bf0c797f70cb1d4e9d5bd44c94be11a0638d11ed` (main as it stands: #809 merged, #808 not yet; neither touches CSA's files) |
+| commit | `a91552c143c632c2b4c63d76fdb97863f75197fc` |
+| tree | `09b0a86eb5c090f7c8e0cf7676bae094ccdfd412` |
+| sha256 | `dfe845a8389db221e82bee820ed05219936815dadae8d93bb61b2dd6c09992d8` |
+| size | 6 files, +410 / -5 |
 
-`git am` on a clean `62d65bd54` gives tree `768542b0`. This supersedes the first cut (`59984be8`, sha256 `0ed3abff…`).
+`git am` on a clean `bf0c797f7` gives tree `09b0a86e`. This supersedes the cuts `59984be8` and `611998d8`; the
+re-cut changes only the notes (audit two's TAKE WITH CHANGES, notes only).
