@@ -23,7 +23,7 @@
 | **Releases / rules changes / tool runs in December** | 1 release (which carries the rules already merged) / 1 / about 8 (export, import, purge plan, run and check on the copy and on production) | 8 releases / 2 (the merged rules, then the two-district rules and their switch) / about 35 (record, settings copy, backfills one collection at a time, labels, readiness before each step, the switch tool, the demo record, the people writer) | 4 releases / 1 / about 20. In January: 4 more releases, the two-district rules and their switch, the demo record and the people writer |
 | **The main risk** | Small. Made-up students sit inside the real district until removed. Training teachers' assignments stay behind. It proves nothing about two districts | Every safety switch meets real classes for the first time in the same week, after a December with no slack. Eleven pieces of work that are not yours must be finished first, and none has started | A switch put on in the break that misbehaves when classes return. Only the switches that refuse nobody are put on early, and each goes back with a release |
 
-**The same in every path:** the backup, proving it, the purge on your yes, and **re-rostering** the first district by hand. All three paths wait on the purge, so it is what is most likely to slip any of them.
+**The same in every path:** the backup, proving it, the production purge, and **re-rostering** the first district by hand. **The purge has not started and is not approved to run: it is planned, and runs only on your own yes after you have seen the dry-run counts.** Every path's date assumes that yes by the day in section 4 ("The latest day for your purge yes"). It is what is most likely to slip any path.
 
 **Re-rostering the first district is a step in every path** (the audit's D2). The purge removes every fall student. Before 5 January, the administrator must create each student again, one at a time, in **Sign-in access → "Create student account"** (`src/SignInAccess.jsx:303`; the callable `createStudentAccount`). No bulk tool exists: the roster import is not built, and Google Classroom's roster link only attaches students to rows that already exist (`linkClassroomRosterBatch`, `functions/classroomFunctions.js:916`, behind `lmsSync`). For hundreds of students this is **days of the administrator's time**, and it is the one job in every path that no lane can do for you. Every re-rostered student signs in for the first time on 5 January.
 
@@ -53,7 +53,7 @@
 
 | # | Step | Where, in the app | Notes |
 |---|---|---|---|
-| P1.1 | The purge chain: back up, prove it, rehearse on a copy, then the production purge on your yes (break plan A to D) | Cloud Shell, the purge tool | First, so the purge's whole-district plan does not include the made-up students |
+| P1.1 | The purge chain: back up, prove it, rehearse on a copy, then the production purge, only on your own yes after the dry-run counts, which is not given yet (break plan A to D) | Cloud Shell, the purge tool | First, so the purge's whole-district plan does not include the made-up students |
 | P1.2 | **Re-roster the first district** (the box above) | Sign-in access → "Create student account" | Real students, real classes. Not part of the demo |
 | P1.3 | Give each training teacher access | Sign-in access → "Teacher accounts" → "Grant teacher access" (`setTeacherAccess`) | Use made-up Google accounts on a domain you control, named for Path 1 only (for example `train-1@…`). **Do not reuse these addresses for a later demo district:** one account belongs to one district, and nothing moves it (`stampDistrict` refuses; the people writer's guard 11) |
 | P1.4 | Create one or two training classes, each with a training teacher as its teacher | Classes → "Create class" (`saveClass`, `src/components/admin/ClassesAdmin.jsx:379`). Name each clearly, for example "TRAINING — not a real class" | Class content survives the purge; real teachers' classes are untouched |
@@ -92,7 +92,7 @@
 
 ### Date, your days, 5 January
 
-- **Date:** the purge chain decides it. Earliest **Tuesday 22 December** (export 18 Dec, prove 19, scratch rehearsal 20, purge 21, setup 22), working the weekend. Realistic **Monday 28 December** (18, 21, 22, 23 for the chain, then setup).
+- **Date:** the purge chain decides it, and both dates assume your purge yes: on Mon 21 Dec for the earliest, by Wed 23 Dec for the realistic one. Neither yes is given. Earliest **Tuesday 22 December** (export 18 Dec, prove 19, scratch rehearsal 20, purge 21, setup 22), working the weekend. Realistic **Monday 28 December** (18, 21, 22, 23 for the chain, then setup).
 - **Your days:**
   - the purge chain, 3 to 4 days;
   - re-rostering, days, whatever path;
@@ -171,7 +171,7 @@ The rest of this page, sections 1 to 5, is Path 2 as first written, corrected by
 
 ### Before day 1: work that is not yours, but blocks you
 
-At least eleven pieces, none started (D1). **Your days 4 to 8 start when they are merged, not on 18 December.** Days 1 to 3 (the rules, the backup, the purge) do not wait for them.
+At least eleven pieces, none started (D1). **Your days 4 to 8 start when they are merged, not on 18 December.** Days 1 to 3 (the rules, the backup, and the purge, which waits for your yes) do not wait for them.
 
 | # | What | Who | Why it is needed | State today |
 |---|---|---|---|---|
@@ -440,12 +440,12 @@ This lane does not write it. The exact steps are below.
 
 ## 4. The calendar (revised after the audit)
 
-**All three paths share one first chain:** the day-1 release with the merged rules (outside class hours), the export, proving it, the scratch rehearsal, and the production purge on your yes. Earliest finish **Monday 21 December** (working the weekend); realistic **Wednesday 23 December**. Re-rostering follows the purge in every path. It takes days of the administrator's time, and that time does not depend on the path.
+**All three paths share one first chain:** the day-1 release with the merged rules (outside class hours), the export, proving it, the scratch rehearsal, and the production purge, which has not started and runs only on your yes after the dry-run counts. Earliest finish **Monday 21 December** (working the weekend), realistic **Wednesday 23 December**, each only if your yes comes that day. Re-rostering follows the purge in every path. It takes days of the administrator's time, and that time does not depend on the path.
 
 | | Path 1 | Path 2 | Path 3 |
 |---|---|---|---|
 | **Date trainees sign in** | Earliest Tue 22 Dec; **realistic Mon 28 Dec** | Earliest **Thu 31 Dec**; **realistic: the week of 12 January** | Training **Mon 28 Dec** (Path 1); the separate demo district about **Mon 25 Jan** |
-| **What it assumes** | The purge chain on time; training accounts exist on a domain you control | All eleven blocking pieces (section 1, 0a to 0n) merged by 28 Dec, every step passing first time, you working 28 Dec to 2 Jan, including 31 Dec | Path 1's; the break switches (R1 to R3) on 28 to 30 Dec; the January page's pace after 5 Jan, a week earlier at its end |
+| **What it assumes** | Your purge yes by Wed 23 Dec, and the chain passing first time; training accounts exist on a domain you control | All eleven blocking pieces (section 1, 0a to 0n) merged by 28 Dec, every step passing first time, you working 28 Dec to 2 Jan, including 31 Dec | Path 1's; the break switches (R1 to R3) on 28 to 30 Dec; the January page's pace after 5 Jan, a week earlier at its end |
 | **Your days in the break** | The chain (3 to 4) + setup (half a day) + re-rostering | The chain + about 6 more (days 4 to 9) + re-rostering. Seven releases and the draft rules, all first-time | The chain + about 3 more (days 4 to 6) + re-rostering |
 | **Releases you run in the break** | 1 (day 1) | 8 (day 1, R1 to R7) + the draft rules | 4 (day 1, R1 to R3) |
 | **The one thing most likely to slip it** | The purge chain | The eleven pieces of blocking work (D1), with the earlier lanes out of usage until 19 Dec | The purge chain |
@@ -454,6 +454,13 @@ This lane does not write it. The exact steps are below.
 **Why Path 2's realistic date is the week of 12 January.** The condition (D2) is: no switch changes while classes are in session, Tuesday 5 to Friday 8 January; R4 goes on after the last class on Friday 8 (or on Saturday 9). If day 9 (R7, the demo record, the people) is not done by Monday 4 January, the last day before classes,, it waits until the week of 12 January. On the honest count of the blocking work, it is not done by then.
 
 ---
+
+**The latest day for your purge yes, without moving each path's realistic date.** It assumes the backup is proven and the copy rehearsed before you are asked, and that the purge runs the day you say yes.
+- **Path 1** (training Mon 28 Dec): **Wed 23 Dec.**
+- **Path 3** (training Mon 28 Dec; separate district about Mon 25 Jan): **Wed 23 Dec** for the training date. **Mon 28 Dec** for the break switches (R1 to R3, then re-rostering after R2, all before Tue 5 Jan). Later than that, R1 to R3 move after the last class on Fri 8 Jan, and the separate district slips about a week.
+- **Path 2** (realistic the week of 12 Jan): **Mon 28 Dec**, for the same reason.
+- **In every path, the hard limit is re-rostering:** every real student must be created again before classes on Tue 5 Jan, by hand, one at a time. That takes days, and the real number is not known here (hundreds of students). So the yes must come at least that many working days before Mon 4 Jan. If it comes later, the fall's students stay on the platform into January, or classes start without rosters. That choice is yours, and no path's switches can fix it.
+- **Path 1 need not wait for the purge at all** (the lane's observation, added by the lead on 17 Dec; not yet read by the audit). The training classes can be set up before the purge; the purge's whole-district plan then removes the made-up students too, and they are created again afterwards. The cost: for those days the made-up students sit beside the fall's real students, inside training classes no real teacher teaches.
 
 ## 5. What you must decide now
 

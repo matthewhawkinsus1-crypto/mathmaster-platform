@@ -6,7 +6,16 @@ const LINK_ENCRYPTION_KEY = defineSecret("LINK_ENCRYPTION_KEY");
 const OPENAI_API_KEY = defineSecret("OPENAI_API_KEY");
 const GEMINI_API_KEY = defineSecret("GEMINI_API_KEY");
 
-const CANONICAL_STUDENT_APP_BASE_URL = "https://mathmaster-aleks.web.app";
+// MathMaster's own address (decision 66, the owner's, 2026-12-12): every link
+// the server writes opens it. The old address, mathmaster-aleks.web.app, still
+// answers and sends a visitor on to the same page here (index.html).
+const CANONICAL_STUDENT_APP_BASE_URL = "https://app.mathmasterlearning.org";
+
+// Where a Classroom post's link points: the launch-token functions, reached
+// through firebase.json's Hosting rewrites on the same address, so a post
+// never shows the project's cloudfunctions.net host to a student. Posts made
+// before decision 66 keep their cloudfunctions.net links, which still work.
+const CANONICAL_FUNCTIONS_BASE_URL = CANONICAL_STUDENT_APP_BASE_URL;
 
 function readSecret(secretParam, envName) {
   try {
@@ -32,7 +41,7 @@ function readStudentAppBaseUrl() {
   const configured = readPublicEnv("APP_BASE_URL", CANONICAL_STUDENT_APP_BASE_URL);
 
   // Local emulator work may intentionally point at localhost. Production
-  // student launches are pinned to Firebase Hosting so an old Vercel or preview
+  // student launches are pinned to MathMaster's own address so an old Vercel or preview
   // environment value can never redirect a Classroom assignment away from the
   // canonical MathMaster app.
   if (process.env.FUNCTIONS_EMULATOR === "true") {
@@ -49,6 +58,18 @@ function readStudentAppBaseUrl() {
   }
 
   return CANONICAL_STUDENT_APP_BASE_URL;
+}
+
+// The base of a launch link the server writes. In production always MathMaster's
+// own address, whatever FUNCTIONS_BASE_URL says, so a stale deploy value can
+// never print the project's function host in a Classroom post. The emulator
+// may point at its own functions host.
+function readFunctionsBaseUrl() {
+  if (process.env.FUNCTIONS_EMULATOR === "true") {
+    const configured = String(readPublicEnv("FUNCTIONS_BASE_URL") || "").trim().replace(/\/$/, "");
+    return configured || CANONICAL_FUNCTIONS_BASE_URL;
+  }
+  return CANONICAL_FUNCTIONS_BASE_URL;
 }
 
 module.exports = {
@@ -68,5 +89,7 @@ module.exports = {
   readGeminiApiKey: () => readSecret(GEMINI_API_KEY, "GEMINI_API_KEY"),
   readPublicEnv,
   readStudentAppBaseUrl,
+  readFunctionsBaseUrl,
   CANONICAL_STUDENT_APP_BASE_URL,
+  CANONICAL_FUNCTIONS_BASE_URL,
 };

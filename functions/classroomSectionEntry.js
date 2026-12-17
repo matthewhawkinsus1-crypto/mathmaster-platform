@@ -17,7 +17,7 @@ const authLib = require("./lib/auth");
 const {
   GOOGLE_API_SECRETS,
   LINK_ENCRYPTION_KEY,
-  readPublicEnv,
+  readFunctionsBaseUrl,
   readStudentAppBaseUrl,
 } = require("./lib/config");
 const { encryptLaunchPayload, decryptLaunchToken } = require("./lib/linkToken");
@@ -209,14 +209,8 @@ async function finishSectionPublication(ref, attemptId, patch) {
 }
 
 function sectionFunctionsBaseUrl() {
-  const baseUrl = String(readPublicEnv("FUNCTIONS_BASE_URL") || "").trim().replace(/\/$/, "");
-  if (!baseUrl) {
-    throw new HttpsError(
-      "failed-precondition",
-      "FUNCTIONS_BASE_URL is not configured for secure Classroom section links."
-    );
-  }
-  return baseUrl;
+  // MathMaster's own address, behind firebase.json's rewrite (decision 66).
+  return readFunctionsBaseUrl();
 }
 
 async function publishOneSection({

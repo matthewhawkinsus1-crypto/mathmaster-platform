@@ -1,0 +1,9 @@
+[
+{"key":"2029204a0460df70","at":"+111,0","box":"a","what":"decision 66 (the owner's, 2026-12-12 13:52 UTC: the platform's main address): requirePublicEnv removed: no link reads FUNCTIONS_BASE_URL any more"},
+{"key":"598d859c6cfc7489","at":"+1466","box":"a","what":"decision 66 (the owner's, 2026-12-12 13:52 UTC: the platform's main address): VISIBLE in Classroom: a whole-assignment post's link is https://app.mathmasterlearning.org/resolveLaunchToken?token=… (Hosting rewrite), not the function host"},
+{"key":"8c5b478f9cb686f1","at":"+534","box":"a","what":"decision 66 (the owner's, 2026-12-12 13:52 UTC: the platform's main address): VISIBLE to a teacher in the Classroom diagnostics: the missing-APP_BASE_URL wording names the new address"},
+{"key":"97cf65b910600e71","at":"+524","box":"a","what":"decision 66 (the owner's, 2026-12-12 13:52 UTC: the platform's main address): VISIBLE to a teacher in the Classroom diagnostics: the stale-FUNCTIONS_BASE_URL wording"},
+{"key":"abeb86f3a1fb71f4","at":"+518,5","box":"a","what":"decision 66 (the owner's, 2026-12-12 13:52 UTC: the platform's main address): VISIBLE to a teacher in the Classroom diagnostics: the Functions URL shown is the one links are written on; a stale FUNCTIONS_BASE_URL is reported, a missing one no longer is"},
+{"key":"e3387dbbc2381e3c","at":"+53","box":"a","what":"decision 66 (the owner's, 2026-12-12 13:52 UTC: the platform's main address): imports readFunctionsBaseUrl"},
+{"key":"f539704a04ea5527","at":"+2362","box":"a","what":"decision 66 (the owner's, 2026-12-12 13:52 UTC: the platform's main address): VISIBLE in Classroom: the per-course publisher's post links the same way"}
+]

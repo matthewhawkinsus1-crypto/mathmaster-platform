@@ -24,7 +24,10 @@ import { getFunctions } from 'firebase/functions';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyDRpBiB5X7OIzt5hy5nI_CHE3_BKJ6iRxc',
-  authDomain: 'mathmaster-aleks.firebaseapp.com',
+  // Google's sign-in window names this address (decision 66). It must be an
+  // authorized domain, with its /__/auth/handler on the OAuth client, before a
+  // release carries it: docs/plans/2026-12-12-platform-address.md.
+  authDomain: 'app.mathmasterlearning.org',
   projectId: 'mathmaster-aleks',
   storageBucket: 'mathmaster-aleks.firebasestorage.app',
   messagingSenderId: '769892730653',

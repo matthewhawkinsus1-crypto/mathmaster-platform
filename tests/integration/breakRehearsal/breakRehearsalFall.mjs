@@ -20,7 +20,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { membershipFieldsFor } from '../../../functions/shared/classModel.mjs';
-import { freezeWeeklyPathGoalProposal } from '../../../functions/shared/weeklyPathSlotAuthority.mjs';
 import {
   assignmentKeysFor, classRecord, classroomMapping, closeShapes, outreachSettings, publishedAssignment, rewardCatalog, rosterRow, teacherRecord, typedQuestion,
 } from './realShapes.mjs';
@@ -127,30 +126,6 @@ export const fallWorld = async () => {
       docs[rename(place)] = JSON.parse(rename(JSON.stringify(data)));
     }
   });
-
-  // A student's evidence events, as the server's grading writes them (functions/shared/attemptEvidenceEvent.mjs
-  // buildAttemptEvidenceEvent, stored whole by ingestion): the deletion seed's copy also carries an authorization
-  // context (classId, originClassId, originTeacherEmail, authorizedTeacherEmails) that no writer puts on one.
-  const NOT_ON_EVIDENCE = ['authorizedTeacherEmails', 'classId', 'originClassId', 'originTeacherEmail'];
-  for (const place of Object.keys(docs).filter((key) => /^grades\/[^/]+\/evidenceEvents\//.test(key))) {
-    docs[place] = Object.fromEntries(Object.entries(docs[place]).filter(([key]) => !NOT_ON_EVIDENCE.includes(key)));
-  }
-
-  // A student's weekly Path goal, as resolveWeeklyPathGoalSnapshot freezes it (functions/shared/weeklyPathSlotAuthority.mjs
-  // freezeWeeklyPathGoalProposal; the callable adds createdAt, updatedAt and assignmentState). The deletion seed's copy
-  // is one the freeze refuses: its due date is outside its week, it holds fewer sessions than asked with no reason the
-  // server accepts, and its one slot names no valid standard.
-  for (const place of Object.keys(docs).filter((key) => key.startsWith('weeklyPathGoalSnapshots/'))) {
-    const { studentId, weekKey } = docs[place];
-    const student = ALL_STUDENTS.find((entry) => entry.id === studentId);
-    const start = Date.parse(`${weekKey}T00:00:00Z`);
-    const proposal = {
-      weekKey, dueAt: start + 5 * 86_400_000 - 1, courseId: 'algebra1', requestedSessions: 3,
-      sessions: ['A.5A', 'A.2A', 'A.3B'].map((code) => ({ skillId: code, teksCode: code, purpose: 'practice', dok: 2, difficultyBand: 3 })),
-    };
-    const frozen = freezeWeeklyPathGoalProposal(proposal, { studentId, classId: student.classId, courseId: 'algebra1', now: start + 3_600_000, requestedSessions: 3 });
-    docs[place] = { ...frozen, createdAt: start + 3_600_000, updatedAt: start + 3_600_000, assignmentState: 'assigned' };
-  }
 
   // The classes, as saveClass made them; each student's roster row as createStudentAccount made it in its class,
   // carrying the deletion seed's record of the student's work. Class, period and teacher are the class's (a row

@@ -9,7 +9,7 @@ const classroomLib = require("./lib/classroom");
 const authLib = require("./lib/auth");
 const { ownedMappings } = require("./lib/classroomMappingOwnership");
 const classroomPushQueue = require("./lib/classroomPushQueue");
-const { readPublicEnv } = require("./lib/config");
+const { readFunctionsBaseUrl } = require("./lib/config");
 const { encryptLaunchPayload } = require("./lib/linkToken");
 const {
   requestedSectionKeys,
@@ -83,14 +83,8 @@ function forcePublicationInstanceMarker(forceRequestId, publicationId) {
 }
 
 function functionsBaseUrl() {
-  const baseUrl = String(readPublicEnv("FUNCTIONS_BASE_URL") || "").trim().replace(/\/$/, "");
-  if (!baseUrl) {
-    throw new HttpsError(
-      "failed-precondition",
-      "FUNCTIONS_BASE_URL is not configured for secure Classroom section links."
-    );
-  }
-  return baseUrl;
+  // MathMaster's own address, behind firebase.json's rewrite (decision 66).
+  return readFunctionsBaseUrl();
 }
 
 async function queueGradeSignalForAssignmentAudience({ db, assignmentId, assignment }) {

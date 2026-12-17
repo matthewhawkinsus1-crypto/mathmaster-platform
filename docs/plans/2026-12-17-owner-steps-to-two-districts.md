@@ -58,7 +58,7 @@ Each of these is the owner's own hands or yes. **Which of them change production
 | 16 | Backfill teacher content, one collection a run (break F 23) | before the break | tool runs, each its own yes |
 | 17 | Release the sign-in label and one-district-per-request (break G 26 to 30) | before the break | his release |
 | 18 | The browser carries its district (January 2) | January, before 12 Jan | his release |
-| 19 | Give existing accounts the label (January 3) | January, before 12 Jan | tool run |
+| 19 | Give existing accounts the label (January 3) | January, before 12 Jan | tool run: **a production change** — writes a label onto every sign-in account; no undo |
 | 20 | Backfill the nine collections the browser rewrites whole (January 4) | January, before 12 Jan | tool runs |
 | 21 | Scheduled jobs walk their own district (January 4a) | January, week of 12 Jan at the earliest | his release |
 | 22 | Deploy the two indexes and wait for them | January, before step 23 | his deploy |

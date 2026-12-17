@@ -72,6 +72,8 @@ Until 2026-12-12 the three extensions also listed `https://mathmasterlearning.co
 
 ## Phase 2: making the new address the platform's own (later, the owner's step)
 
+*Superseded on 2026-12-12 by the design below (decision 66): the owner starts spring with no student records, so step 4's hand-over is no longer needed. Kept for the record.*
+
 What would change for the current district's students and teachers, in the order it would have to happen:
 
 1. **The extensions first.** Republish the three extensions with both addresses (phase 1) and wait until teachers have them, so that nothing a teacher uses stops finding MathMaster when the address changes.
@@ -85,3 +87,135 @@ What would change for the current district's students and teachers, in the order
 6. **Only then**, if the owner wants it, the old address sends people on to the new one.
 
 What students and teachers would notice: one more sign-in; Classroom links and the Google Classroom connection opening the new address; the extension unchanged for a teacher who has the republished one; nothing else, if step 4 is done first.
+
+## Phase 2: built (decision 66, the owner's, 2026-12-12 13:52 UTC)
+
+The owner's words: "same Firebase project, no new project. Over the break make app.mathmasterlearning.org the main address, point Google sign-in at it, have the server write new links to it, republish the extensions, and keep the old address working." Nothing here reaches anyone until the owner releases it, following the checklist below.
+
+**A fresh start is planned.** The owner expects to purge this semester's student records over the break, so the redirect ships with the break release. **If he does not purge, the release waits for the semester's last day**, so that no student has work waiting to be sent from the old address.
+
+**What changed.**
+
+| Where | Before | Now |
+| --- | --- | --- |
+| `functions/lib/config.js` `CANONICAL_STUDENT_APP_BASE_URL` | `https://mathmaster-aleks.web.app` | `https://app.mathmasterlearning.org` |
+| `functions/lib/config.js` `readFunctionsBaseUrl()` (new) | links read `FUNCTIONS_BASE_URL` (cloudfunctions.net) | in production always `https://app.mathmasterlearning.org` (the emulator may use its own) |
+| `src/platform/runtime/buildFreshness.js` `CANONICAL_ORIGIN` | the old address | the new one |
+| `src/firebaseApp.js` `authDomain` | `mathmaster-aleks.firebaseapp.com` | `app.mathmasterlearning.org` |
+| `firebase.json` rewrites | the app only | `/oauthCallback`, `/resolveLaunchToken`, `/resolveClassroomSectionLaunchToken` go to their functions (us-central1), before the app |
+| `index.html` | — | a first script that sends the two old hosts on to the same page here |
+| `functions/.env.example`, `functions/env.mathmaster-aleks.example` | the old address and the function host | `APP_BASE_URL` and `FUNCTIONS_BASE_URL` `https://app.mathmasterlearning.org`, `GOOGLE_OAUTH_REDIRECT_URI` `https://app.mathmasterlearning.org/oauthCallback` |
+| The Classroom diagnostics | flagged a missing `FUNCTIONS_BASE_URL` | report a stale one; links no longer depend on it |
+
+**Every link the server writes, and its test** (`tests/platform/serverWrittenLinksOnNewOrigin.test.mjs`, run as production runs, with stale `APP_BASE_URL` and `FUNCTIONS_BASE_URL` values that it must ignore):
+
+| Writer | What it writes |
+| --- | --- |
+| `oauthCallback` (`functions/classroomFunctions.js`) | the return from connecting Google Classroom: connected, declined, the exchange failing |
+| `resolveLaunchToken` (`classroomFunctions.js`) | a whole-assignment Classroom link's landing, good token or bad |
+| `resolveClassroomSectionLaunchToken` (`functions/classroomSectionEntry.js`) | a section link's landing, good token or bad |
+| The launch link in a Classroom post (`classroomFunctions.js`, both publishers; `classroomSectionEntry.js`; `classroomSectionForceEntry.js`) | `https://app.mathmasterlearning.org/resolveLaunchToken?token=…` (or the section one) |
+| The weekly path's Classroom post (`functions/mathPathFunctions.js`) | `launchUrl`, the app |
+
+- **No email or draft carries an app link.** The discipline drafts link only to Google Forms and Outlook (`functions/shared/disciplineTracker.mjs`).
+- **Both forms of a launch link work.** A post made before the release links to `https://us-central1-mathmaster-aleks.cloudfunctions.net/resolveLaunchToken?token=…`, the function itself, which still exists and is still open to anyone. A post made after links to `https://app.mathmasterlearning.org/resolveLaunchToken?token=…`, the same function through Hosting's rewrite. Both land on the same assignment on the new address; the test holds both.
+
+**The old address** (`tests/platform/oldAddressRedirect.test.mjs`).
+- Only exactly `mathmaster-aleks.web.app` and `mathmaster-aleks.firebaseapp.com` are sent on, by `location.replace`, to the same path, query and hash on `https://app.mathmasterlearning.org`. Every other host is left alone: the new address, localhost, the emulators, previews and look-alikes.
+- `/__/…` is never moved. Hosting serves those paths itself, so the page never sees them, and the script checks anyway.
+- **What the old address must still finish: nothing that a URL shows.**
+  - Classroom returns and launch links come from functions that now write the new address.
+  - One case is lost. A Google sign-in started by redirect on the old address, from a tab opened before the release, comes back carrying nothing in the URL, so the visitor is moved on and signs in once more on the new address.
+- **A student who opens an old Classroom link** goes from the function straight to `https://app.mathmasterlearning.org/?launch=<assignment>…`, the same assignment, and signs in once there.
+- **Size.** The script is 317 bytes as written (indentation included). `npm run build && node scripts/check-first-load-budget.mjs` passes with the baseline untouched:
+  - JavaScript chunks are unchanged, within the build's own variation of a few bytes: before 136,860 / 707,012 / 821,862 gzip bytes for signIn / studentHome / teacherHome; after 136,854 / 706,992 / 821,832.
+  - `index.html` grows from 6,057 to 6,379 bytes, which is 2,240 to 2,382 gzip.
+  - **The owner's answer (2026-12-12 17:11 UTC, decision 66):** the forward on the first page, about 300 bytes, is acceptable under his first-load rule.
+
+**Still showing the project id afterwards.** Each is a later option, not done now.
+
+| What | Where it shows | Could a Hosting rewrite hide it? |
+| --- | --- | --- |
+| Lesson-notes PDF links (`https://firebasestorage.googleapis.com/v0/b/mathmaster-aleks.firebasestorage.app/…`, `functions/classroomFunctions.js`, the lesson-notes upload) | in the link a teacher or student opens | **Later option.** Not by a rewrite alone, since Hosting cannot proxy Storage. It would need a small function that streams the file, behind a rewrite. |
+| Classroom posts made before the release (cloudfunctions.net) | to a student hovering an old post | No; they keep working as they are |
+| Callables (`us-central1-mathmaster-aleks.cloudfunctions.net`) | only in the browser's network panel | Partly, per callable; not worth it |
+| Firestore and sign-in traffic (`projectId`) | only in the network panel | No |
+
+**The extensions.** Both owned addresses stay in all three (phase 1). They must be republished, and approved by the store, **before** the release (checklist step B6).
+
+**Ledger.** Every hunk is class (a) under decision 66.
+
+## Phase 2: the owner's checklist
+
+Each BEFORE step only adds something, so doing it early breaks nothing. After each one there is a test of about five minutes that proves it took. Do every BEFORE step first, then RELEASE in order, then the AFTER checks.
+
+### BEFORE the release
+
+**B1. Firebase console → Authentication → Settings → Authorized domains:** add `app.mathmasterlearning.org` (it may already be there from phase 1).
+- *Test:* open `https://app.mathmasterlearning.org`, sign in with Google, and reach Home. The current release still uses `authDomain` `mathmaster-aleks.firebaseapp.com`, so this proves the domain is authorized without depending on B2.
+
+**B2. Google Cloud console → APIs & Services → Credentials → OAuth 2.0 Client IDs → "Web client (auto created by Google Service)":**
+- Authorized JavaScript origins: add `https://app.mathmasterlearning.org`.
+- Authorized redirect URIs: add `https://app.mathmasterlearning.org/__/auth/handler`.
+- Keep every existing `firebaseapp.com` and `web.app` entry. Save.
+- *Test:*
+  1. The client's page lists both new values.
+  2. Copy that client's Client ID, then open `https://accounts.google.com/o/oauth2/v2/auth?client_id=<that Client ID>&redirect_uri=https://app.mathmasterlearning.org/__/auth/handler&response_type=code&scope=openid` in a browser.
+  3. Google's account chooser appears, which means the URI is accepted. "Error 400: redirect_uri_mismatch" means it is not saved yet, or the change has not spread; wait 5 minutes and try again.
+  4. Stop at the account chooser.
+
+**B3. Same page → API keys → the browser key** (the one in `src/firebaseApp.js`): if "Application restrictions" is "Websites", add `https://app.mathmasterlearning.org/*`. If it says "None", there is nothing to do.
+- *Test:* B1's sign-in on the new address, repeated after this change, still reaches Home.
+
+**B4. Same page → the OAuth client whose Client ID is the `GOOGLE_OAUTH_CLIENT_ID` secret** (the Classroom connection; it may be the same client as B2):
+- Authorized redirect URIs: add `https://app.mathmasterlearning.org/oauthCallback`.
+- Keep `https://us-central1-mathmaster-aleks.cloudfunctions.net/oauthCallback`. Save.
+- *Test:* the address from B2's test, with this client's ID and `redirect_uri=https://app.mathmasterlearning.org/oauthCallback`, shows the account chooser. Stop there; the callback is not behind Hosting until the release.
+
+**B5. Google Cloud console → APIs & Services → OAuth consent screen (Branding):**
+- Authorized domains: add `mathmasterlearning.org`. Google first asks for the domain to be verified in Google Search Console, which is a DNS TXT record at the registrar.
+- Application home page: `https://app.mathmasterlearning.org`.
+- *Test:* the consent-screen page lists `mathmasterlearning.org` with no warning, and Search Console shows the domain as verified.
+
+**B6. Republish the three extensions** (mathmaster 1.2.6, teams-sync 0.8.4, schoolstatus-messages 0.1.4) and wait for the store's approval.
+- *Test:*
+  1. Each store listing shows the new version.
+  2. On a teacher's Chrome, `chrome://extensions` shows it after an update.
+  3. With MathMaster open at `https://app.mathmasterlearning.org`, the MathMaster extension's panel finds the tab.
+
+### RELEASE (only once B1–B6 are done)
+
+**R1.** In `functions/.env.mathmaster-aleks`, the deploy values:
+- `APP_BASE_URL=https://app.mathmasterlearning.org`
+- `FUNCTIONS_BASE_URL=https://app.mathmasterlearning.org`
+- `GOOGLE_OAUTH_REDIRECT_URI=https://app.mathmasterlearning.org/oauthCallback`
+
+**R2.** Release **Hosting first.** Its rewrites point at functions that already exist, and it carries the redirect and the new `authDomain`.
+
+**R3.** Then release the functions. They write the new address, and the Classroom connection returns to `/oauthCallback` there.
+
+### AFTER the release (nothing is removed)
+
+**A1.** Open `https://mathmaster-aleks.web.app/teacher` and land on `https://app.mathmasterlearning.org/teacher`.
+
+**A2.** Sign in with Google on the new address. The window says "to continue to app.mathmasterlearning.org", and you reach Home.
+
+**A3.** Connect Google Classroom as a teacher. The consent page shows the app's name with `mathmasterlearning.org`, and you return to the new address, connected.
+
+**A4.** Post a test assignment to a test course. In Classroom, the link reads `https://app.mathmasterlearning.org/resolveLaunchToken?token=…`; as a test student it opens that assignment.
+
+**A5.** Open a link from a post made before the release. It lands on the same assignment on the new address.
+
+**A6.** Run a Teams sync from the extension. It finds the tab on the new address.
+
+**Keep** every old entry (B2, B4, the old address, the function addresses) while the old address answers.
+
+### What breaks if the order is wrong
+
+| If… | Then… |
+| --- | --- |
+| `authDomain` is released before B2 | Google sign-in fails for everyone (`redirect_uri_mismatch`, pop-up and redirect alike) |
+| …before B1 | `auth/unauthorized-domain` on the new address |
+| `GOOGLE_OAUTH_REDIRECT_URI` is changed before B4's URI is on the client, or before the Hosting rewrite is live (R2) | Connecting Classroom fails for teachers (`redirect_uri_mismatch`, or the app's page instead of the callback). Posting with tokens already stored keeps working |
+| The redirect is released before teachers have the republished extensions (B6) | Teams sync, attendance and family messages stop finding MathMaster |
+| The functions are released before Hosting (R3 before R2) | Classroom posts made in between link to `/resolveLaunchToken` on the new address before its rewrite exists and open Home instead of the assignment, until Hosting is released; the links then work |
