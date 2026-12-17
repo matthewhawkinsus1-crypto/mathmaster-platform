@@ -2,6 +2,8 @@
 
 **Design only. No code, no rules, no deploy.** Written 2026-12-17 on `claude/lane-learning-designs`. Every name in the pictures is made up.
 
+**Revised 2026-12-17** at the lead's request, after audit two's read of the typed substitution page: every server-path claim re-checked against the code. Changes: draft recovery (`applyWorkspaceDraftRecovery`) is now covered (section 3 and 6); the draft gets its own kind so recovery never mistakes it for the answer; the draft document's entry limit is noted.
+
 The owner's ask: let a student set up their own equation and solve it for a variable they choose, on any question, even when the question does not ask for the solver. Say how a teacher allows or forbids it, and what it means for secure tests.
 
 ## What you are deciding (one page)
@@ -91,7 +93,8 @@ The stricter setting wins, as for the calculator on an exit ticket, quiz or test
 
 ## 3. What is recorded, and what the teacher sees
 
-- The panel's work is saved as the solver's work always is (device draft and `studentWorkspaceDrafts`), under the question's draft key plus `:own`.
+- The panel's work is saved as the solver's work always is (device draft and `studentWorkspaceDrafts`), under the question's draft key plus `:own`, **as its own draft kind, `ownSolver`**. That matters for draft recovery: `applyWorkspaceDraftRecovery` turns a proven draft into an attempt only when the draft was written by the surface that renders the question (`draftWrittenBySurface`, `functions/shared/workspaceDraftRecovery.mjs`). An `ownSolver` draft is never the question's answer, so recovery must skip it as an answer and never propose it as an attempt; it may attach it, bounded, as `ownSolverWork` to an attempt it recovers from the answer box's own draft. A test holds both.
+- **The draft document has a limit** of 120 entries per student per assignment (`MAX_WORKSPACE_DRAFT_ENTRIES`, `functions/shared/workspaceDraftSchema.mjs`). Each question where the panel is used adds one entry. Only a very long assignment could reach the limit; when it is reached the panel's draft is kept on the device only, and the answer's draft is never displaced by it.
 - At submit, a **bounded copy** (proposed: at most 3 equations of 40 steps each, each step bounded the way `normalizeStepWork` in `functions/shared/submissionEnvelope.mjs` bounds one) travels with the response as `ownSolverWork`. It earns **no credit** and is not graded. It is evidence for the teacher.
 - The Response Inspector shows it under the answer: "Her own equation", the steps, and how many slips (picture above).
 - Whether the student used it is recorded like `calculatorUsed` (`functions/shared/attemptPolicy.mjs`), so the teacher can filter "used Solve it my way" in item analysis.
@@ -112,7 +115,8 @@ One optional field on any item: `"ownSolver": false`. The authoring contract (`s
 
 Changed, not new:
 1. `ingestStudentSubmissions` (`functions/gradingFunctions.js` line 1054): accepts and bounds `ownSolverWork` and the `ownSolverUsed` flag on a response, through `functions/shared/submissionIngestion.mjs`. It refuses `ownSolverWork` on an item or activity where the tool is not allowed (a forged envelope), and credits nothing from it.
-2. `inspectStudentResponse` (`functions/gradingFunctions.js` line 1595): returns the bounded copy to the teacher, through `functions/shared/responseInspectorView.mjs`.
+2. `applyWorkspaceDraftRecovery` (`functions/gradingFunctions.js` line 3506; it calls `ingestOneSubmission`, the same path as item 1, at line 3661): through `functions/shared/workspaceDraftRecovery.mjs`, skips `ownSolver` drafts as answers and may carry them as `ownSolverWork` (section 3).
+3. `inspectStudentResponse` (`functions/gradingFunctions.js` line 1595): returns the bounded copy to the teacher, through `functions/shared/responseInspectorView.mjs`. Today that view reads the saved workspace's steps (`savedWorkSteps`, lines 232 to 244), which it must not confuse with the panel's: it reads the panel's copy from `ownSolverWork` only.
 
 No new collection and no rule change: the work lives in the existing attempt record and draft, which already carry their district.
 

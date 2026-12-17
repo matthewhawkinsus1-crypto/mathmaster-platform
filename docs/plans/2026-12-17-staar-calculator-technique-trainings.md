@@ -136,7 +136,8 @@ Both calculators are lazy chunks today (`src/components/calculator/AssignmentGra
 
 Changed, not new:
 1. `ingestStudentSubmissions` (`functions/gradingFunctions.js` line 1054): accepts and bounds the technique record on a response, and grades a technique item through the tool grading path with the new technique grader (registered in the existing grader list).
-2. `inspectStudentResponse` (`functions/gradingFunctions.js` line 1595): shows the stages and the record to the teacher.
+2. `applyWorkspaceDraftRecovery` (`functions/gradingFunctions.js` line 3506): runs the same `ingestOneSubmission` path (line 3661), so a technique item recovered from a draft is graded the same way. The technique record must therefore be kept in the item's workspace draft, not only in session storage as the calculator's lines are today; a recovered item with no record earns only the answer stage.
+3. `inspectStudentResponse` (`functions/gradingFunctions.js` line 1595): shows the stages and the record to the teacher.
 
 My Math Path and Live Challenge reach graders through their own functions; technique items are **not** offered in either at first (a timed round and a coached routine do not mix).
 

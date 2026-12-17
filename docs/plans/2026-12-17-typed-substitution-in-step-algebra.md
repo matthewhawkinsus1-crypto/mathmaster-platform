@@ -2,15 +2,17 @@
 
 **Design only. No code, no rules, no deploy.** Written 2026-12-17 on `claude/lane-learning-designs`, the learning designs lane. Every name in the pictures is made up.
 
+**Revised 2026-12-17 after audit two's read** (row at `004f89bd` on `claude/lane-audit-two`, TAKE WITH CHANGES): a twelfth solver host (`EquationByEquationMode.jsx`); `applyWorkspaceDraftRecovery` named as a second changed function; the systems claim corrected (the systems grader re-checks no substituted equation, so typed substitution there is browser-checked unless D8 is taken); the intercept slice's server change named; the decision count corrected and D7 (work already assigned) and D8 added.
+
 The owner's ask: today a value is substituted *outside* the solver, by dragging a value onto a variable, and the platform writes the substituted equation. Instead the student should click (or drag onto) the variable and then **type the parentheses and the value themselves, inside the solver, as a step**. Several tools share the solver, so this is **one design for all of them**.
 
 ## What you are deciding (one page)
 
 1. **One new move in Step Algebra, "Substitute".** The student selects a variable on the board (click, tap, keyboard, or a dropped token) and types what replaces it, parentheses included. MathMaster checks it and never fills it in. A missing pair of parentheses is caught and named as a slip, not graded wrong.
 2. **Every tool that substitutes today hands the solver the equation *before* substitution**, plus a short list of what may replace which variable. It no longer builds the substituted equation itself.
-3. **No new server function.** One existing function changes: `ingestStudentSubmissions` learns one new step kind, `substitution`, through the shared step checker. The systems grader reads the equation the student made instead of one the platform made.
+3. **No new server function.** Two existing functions change, both through the shared step checker: `ingestStudentSubmissions` and `applyWorkspaceDraftRecovery` learn one new step kind, `substitution`. The intercept's server check learns to start from the two-variable equation. **In the systems tools a typed substitution is checked in the browser only** until the systems grader gains its own check (section 3, decision D8).
 4. **Off switch:** a build constant, off as shipped; while off, every tool behaves exactly as today.
-5. **Your decisions** are in section 8 (five of them). The smallest first slice is the intercept tool (section 9).
+5. **Your decisions** are in section 8 (eight of them). The smallest first slice is the intercept tool (section 9).
 
 ## 1. What exists today (read in the code)
 
@@ -41,6 +43,7 @@ The solver is `src/StepByStepAlgebraCore.jsx` (equations) with its sibling `src/
 | 4 | Systems 2×2 (isolate, solve, back-substitute) | `EmbeddedStepAlgebra` | `src/tools/systemsWorkspace/AlgebraicSystemMode.jsx` line 352 |
 | 5 | Systems 3×3 by substitution | `EmbeddedStepAlgebra` inside the reduction round | `SubstitutionReductionMode.jsx` |
 | 6 | Systems 3×3 by elimination | `EmbeddedStepAlgebra` for the back-solve | `EliminationReductionMode.jsx` |
+| 6a | Systems 3×3, one variable in each equation (equation by equation) | `EmbeddedStepAlgebra`, mounted from `Algebraic3SystemMode.jsx` | `src/tools/systemsWorkspace/EquationByEquationMode.jsx` line 222 |
 | 7 | Systems of inequalities, the rewrite step | `MultiRelationAlgebraCore` | `src/tools/systemsWorkspace/EmbeddedInequalityRewrite.jsx` line 144 |
 | 8 | Rewrite a line into a target form | `StepByStepAlgebraCore` | `src/tools/stepAlgebra2/RewriteLinearForm.jsx` line 221 |
 | 9 | Multiple representations, "solve for y" and "substitute 0 and solve" | `StepByStepAlgebraCore` | `src/tools/representationBridge/process/ProcessAlgebraMethods.jsx` line 85 |
@@ -117,7 +120,8 @@ A standalone equation with no list has no Substitute button. Nothing changes for
 - **A new step kind, `substitution`,** added to `EQUATION_REWRITE_KINDS` and `RELATION_STEP_KINDS` (`stepAlgebraStepVerification.mjs` lines 153 to 166). Its raw work: the state before, the variable, the occurrence, the typed replacement, the state after, and which allowed substitution it used.
 - **The server re-checks it** the way it re-checks every step: *continuity* (the before state is one this item has been in) and *validity* (the after state is the before state with that occurrence replaced by the typed text, read as a group, and the typed text is equivalent to an allowed value). **The allowed values come from the server's own copy of the item,** never from the browser: for intercepts, 0; for a standalone item, the authored list; for a systems step, the systems grader's own lineage (`functions/shared/toolMath/systemsWorkspace/substitutionReduction.mjs`).
 - **Credit:** the same step credit as any rewrite (`attemptPolicy.mjs` `recordQuestionStep`). A slip earns nothing and costs no try (decision D1 of `docs/qa/student-experience-pass-3.md`, quoted at `stepAlgebraStepVerification.mjs` line 143).
-- **The systems tools** grade the whole system, not each embedded step (`EmbeddedStepAlgebra` passes `onStepGrade={null}`). Their grader already re-checks the substituted equation the browser reports; it now checks the student's own one. A substituted equation that is not a correct substitution is refused there exactly as a wrong one is today.
+- **The systems tools: browser-checked only, today.** They grade the whole system, not each embedded step: the embedded solver sends no steps (`onStepGrade={null}`, `AlgebraicSystemMode.jsx` line 431). Their server grader (`functions/shared/serverGrading/tools/systemsWorkspace/algebraic.mjs`) grades a one-solution system by its final values and the student's typed check sides, and a reached statement only for no solution or infinitely many; **it re-checks no substituted equation.** (The first version of this page said it did; that was wrong.) So in the systems tools a typed substitution is checked by the browser's engine only, exactly as the platform-built substitution is unchecked on the server today. Nothing is lost against today; nothing is gained on the server either.
+- **The systems server check, designed (decision D8).** The systems record already carries the substitution (`substitution: { targetVariable, targetEquationIndex, equationText }`, `AlgebraicSystemMode.jsx` line 131) and the isolation. One new stage in `algebraic.mjs`: rebuild, with the shared `substituteIntoEquation` (`algebraicSystemsEngine.mjs` line 355), the substitution of the student's isolated expression into the target equation, and require the recorded `equationText` to be equivalent to it, side by side. A record whose substituted equation is not a correct substitution then fails that stage on the server. This is a change to the grader's stages, so it changes the score of a forged record only; an honest record passes it. It is its own slice (section 9), after the intercept.
 - **The teacher** sees the step in the Response Inspector's "Steps the student took" (`src/components/teacher/ResponseInspectorFieldView.jsx` line 224), labelled "(typed)", and the grouping slips are counted in the work view like other slips (`src/platform/algebra/simplificationSlipMessage.js`).
 - **Secure work (DOL, quiz, test):** the substitution is still checked for readability, but whether it is right is not said (the solver's existing "verdicts withheld" mode). The grouping slip is a verdict, so it is withheld too. Decision D1 asks whether the grouping slip should be the one exception.
 
@@ -129,9 +133,11 @@ Step Algebra is not in the first load: the question engine is its own chunk (`sr
 
 **None.**
 
-Changed, not new:
-1. `ingestStudentSubmissions` (`functions/gradingFunctions.js` line 1054): through `stepAlgebraStepVerification.mjs` only, it credits the `substitution` step kind.
-2. The systems tool's server grader (through `functions/shared/toolMath/systemsWorkspace/*`): reads the student's substituted equation. No change to its name or callers.
+Changed, not new (each through the shared modules only; no change to any function's name, inputs or callers):
+1. `ingestStudentSubmissions` (`functions/gradingFunctions.js` line 1054): through `submissionIngestion.mjs` → `stepAlgebraStepVerification.mjs`, it credits the `substitution` step kind.
+2. `applyWorkspaceDraftRecovery` (`functions/gradingFunctions.js` line 3506; it calls `ingestOneSubmission` at line 3661): runs the same `ingestOneSubmission` → `buildIngestedAttempt` → `verifyStepAlgebraStep` path, so a recovered draft's substitution steps are credited the same way.
+3. **The intercept's server context** (`verifyStepAlgebraStep`, `stepAlgebraStepVerification.mjs` lines 939 to 949): today a step on the intercept surface is checked against the one-variable equation the server builds itself (`interceptSubEquationQuestion`), so a substitution step starting from the two-variable equation would be refused as `step-surface-mismatch` or fail continuity. It must accept, as the pristine state for a `substitution` step, the item's own two-variable equation, and then accept the substituted equation (`interceptSubEquationQuestion`'s equation, before simplifying) as a state this item has been in. Named here because slice 1 depends on it.
+4. *(Only if D8 is taken)* the systems grader `functions/shared/serverGrading/tools/systemsWorkspace/algebraic.mjs`, which every path that grades a systems response reaches: one new stage, described in section 3.
 
 No new collection, no rule change, nothing stamped (steps live inside the existing attempt record, which already carries its district).
 
@@ -159,6 +165,8 @@ The switch ledger (`npm run ledger:switches`) boxes every hunk under this consta
 - **D4. Keep drag-and-place anywhere?** For example for students with a motor accommodation, or for younger grades. *Recommended: keep it as a student support (the support profile), not a teacher choice per item.*
 - **D5. The inequality test point:** add typed substitution there too, later? *Recommended: yes, as a later slice.*
 - **D6. A per-class off switch for teachers?** *Recommended: no; one platform behaviour, with D4's support for the students who need it.*
+- **D7. Work already assigned, and saved drafts, when the switch is turned on.** The intercept tool keeps drafts shaped for a solver that opened on the substituted equation (its `draftShape`), and typing the parentheses is a harder task than placing a token on an assignment already handed out. *Recommended: the new behaviour applies only to assignments created after the switch is turned on: an assignment created then carries a new field, `typedSubstitution: true`, written at creation; one without it (every assignment that exists today) keeps drag-and-place to the end. A saved draft is never reinterpreted. (I did not find an existing assignment creation-time field to rely on, so the design adds its own marker.)*
+- **D8. Server-check substitutions in the systems tools?** Today the systems grader re-checks no substituted equation (section 3). *Recommended: yes, as slice 2, with the one new grader stage in section 3.*
 
 ## 9. Smallest first slice
 
@@ -166,7 +174,9 @@ The switch ledger (`npm run ledger:switches`) boxes every hunk under this consta
 
 1. The Substitute box inside `StepByStepAlgebraCore`, shown only when an allowed list is passed.
 2. `LinearInterceptsOrchestrator` opens the solver on the original equation with `{ chosen variable: 0 }`, and keeps its choice step ("which variable is 0?").
-3. The `substitution` step kind in the shared step checker, with tests: a correct substitution, a missing-parentheses slip (`0` typed for `y` in `4x − 5y`, which reads `4x − 50`), an unequal value, a forged allowed value the server refuses.
-4. The certification entry `xy-intercepts` gains a browser journey that types `(0)`.
+3. The intercept's server context change (section 5, item 3), so the server accepts the two-variable equation as the substitution step's start.
+4. The `substitution` step kind in the shared step checker, with tests: a correct substitution, a missing-parentheses slip (`0` typed for `y` in `4x − 5y`, which reads `4x − 50`), an unequal value, a forged allowed value the server refuses.
+5. The certification entry `xy-intercepts` gains a browser journey that types `(0)`.
+6. D7's rule: only assignments carrying `typedSubstitution: true` use typed substitution; a saved intercept draft from before keeps the old flow.
 
-The intercept is the simplest case (the value is 0, the server knows it without any lineage) and it exercises every part: the box, the slip, the step kind and the server's check. Systems follow as slice 2, then multiple representations, then the authored list.
+The intercept is the simplest case (the value is 0, the server knows it without any lineage) and it exercises every part: the box, the slip, the step kind and the server's check. Slice 2 is the systems tools with the server stage of D8 (without D8, the systems tools are browser-checked only). Then multiple representations, then the authored list.

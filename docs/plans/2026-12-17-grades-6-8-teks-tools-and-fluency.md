@@ -322,7 +322,7 @@ Six, all for the two new rush families, on the pattern each existing rush has (g
 Changed, not new:
 
 - `createLiveChallenge` and `createChallengeDryRun` (`liveChallengeFunctions.js` lines 838 and 1322): accept grade 6 to 8 courses through `challengeCourseId`.
-- `ingestStudentSubmissions` (`functions/gradingFunctions.js` line 1054): keeps the integrity note for a calculator opened where the rule says none.
+- `ingestStudentSubmissions` (`functions/gradingFunctions.js` line 1054): keeps the integrity note for a calculator opened where the rule says none. `applyWorkspaceDraftRecovery` (line 3506) reaches the same ingestion path; the same check runs there, and a recovered attempt that carries no `calculatorUsed` signal (I did not confirm that a draft holds one) gets no note.
 
 Each new callable is wrapped in `withCallerDistrict`, and every record it writes (the existing `liveChallengeMatchResults` and evidence events) already carries its district. No new collection.
 
