@@ -91,6 +91,7 @@ Each guard says what it refuses and where the same guard already exists.
 | 13 | **A stale plan (W8).** At `--execute`, every path of the plan is read again, and every write is a `create()`: what protects against another writer is that, not any look at other tools. (The first version's "pending receipt in the same folder" claimed more than a folder can show; it is dropped.) Operators still run one district tool at a time, by procedure | A path written by anyone since the dry run | The flag tool's warning (the January page, step 6) |
 | 14 | **A receipt that names nobody.** `--out/receipt.json` holds: the counts, the id range, the plan fingerprint, the project, the district, the start and end times, whether it was resumed, and "rules deployment not visible to this tool". It holds no email, no id and no name. The plan file and journal name people: they are private (0600) and stay outside the repository | A receipt with a person in it (a test holds it) | `purge-students.mjs` (KG2) |
 | 15 | **Size.** At most 10 teachers, 10 classes, 100 students a class (W3) and 200 students in one plan | A plan that looks like a real district's roster | New |
+| 16 | **The deployment (the first audit's change A on the built tool, `a2e61c334`).** At `--execute` against a live project, this checkout must be exactly the commit the deployed functions run, deployed from a clean tree, and clean itself: the purge tool's check (`scripts/lib/deploymentVouches.mjs`, `deploymentVouches` with `readCheckout`). Guard 7 judges the switches of this checkout, and the scheduled jobs that walk the demo's records run the deployed code, so the two must be one. A dry run and the emulators ask nothing | A checkout ahead of (or behind) the release, uncommitted changes, untracked files | `purge-students.mjs` |
 
 **What it never does:**
 - write to a district other than the one its record names;
@@ -177,6 +178,11 @@ Then the audit lane reads it.
 ---
 
 ### What enforcement does not cover (W4)
+
+**Said in the receipt too (the first audit's change C).**
+- The tool's audit entries name the demo teachers' addresses (the teacher entries' `target`) and the made-up students (the student entries' `target` and `details`).
+- The first district's administrator's audit screen (`listAdminAuditLog`) has no district filter yet, so that administrator sees them until it gains one (A2b, or the server enforcement).
+- The receipt's `note` says so in these words.
 
 Guard 12 holds the rules' order. The rules keep demo people out of the first district's **browser** reads. They do not touch **server** reads: callables and jobs run with the Admin SDK and read what their own query asks for. Found by reading, not by a full sweep:
 - `listAdminAuditLog` orders the whole audit log by date, with no district in the query (`functions/accountsFunctions.js:2303-2309`). The tool's audit entries (and every demo administrator action) show in the first district's administrator's log.

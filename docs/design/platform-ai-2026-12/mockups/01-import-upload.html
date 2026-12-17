@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1366">
+<title>Create from my lesson</title><style>
+:root{--bg:#f3f5f8;--surface:#fff;--sunken:#f7f8fa;--border:#d5dae1;--divider:#e7eaee;--text:#1b1f24;--strong:#0f1419;--muted:#50575f;
+--primary:#1a5fc8;--primary-text:#14509f;--primary-soft:#e8f0fc;--ok:#0d652d;--ok-bg:#e6f4ea;--warn:#7a4100;--warn-bg:#fff1d6;--bad:#a50e0e;--bad-bg:#fdecea;
+--ai:#5b21b6;--ai-bg:#f1eafe;--neutral-bg:#eceff2}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+h1,h2,h3{margin:0;color:var(--strong)}h1{font-size:19px}h2{font-size:15px}h3{font-size:14px}p{margin:0}
+.top{height:56px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 18px}
+.mark{width:34px;height:34px;border-radius:9px;background:var(--primary);color:#fff;font-weight:900;display:grid;place-items:center}
+.crumbs{color:var(--muted);font-weight:600}.crumbs b{color:var(--strong)}.grow{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;background:var(--sunken);border:1px solid var(--border);font-weight:700;font-size:12.5px;white-space:nowrap}
+.pill.ai{background:var(--ai-bg);border-color:#cdb8f5;color:var(--ai)}.pill.ok{background:var(--ok-bg);border-color:#a8d5b5;color:var(--ok)}
+.pill.warn{background:var(--warn-bg);border-color:#e8c27a;color:var(--warn)}.pill.bad{background:var(--bad-bg);border-color:#f0b4ae;color:var(--bad)}
+.wrap{padding:18px;display:grid;gap:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.btn{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:9px;border:1px solid #868f99;background:var(--surface);font-weight:800;color:var(--primary-text)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.row{display:flex;gap:10px;align-items:center}.col{display:grid;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.note{border-left:4px solid var(--ai);background:var(--ai-bg);padding:8px 12px;border-radius:6px}
+.chat{display:grid;gap:8px}.msg{padding:8px 11px;border-radius:10px;max-width:92%}
+.msg.me{justify-self:end;background:var(--primary-soft)}.msg.bot{background:var(--sunken);border:1px solid var(--divider)}
+.input{height:38px;border:1px solid #868f99;border-radius:9px;display:flex;align-items:center;padding:0 10px;color:var(--muted);background:#fff}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--divider);vertical-align:top}th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.bar{height:10px;background:var(--neutral-bg);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--primary)}
+.slide{background:#fffdf5;border:1px solid #e4dcc0;border-radius:6px;padding:12px;font-family:Georgia,serif;min-height:120px}
+.math{font-family:"Cambria Math",Georgia,serif;font-size:16px}
+.tag{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.lock{border:2px dashed var(--border);border-radius:12px;padding:14px;color:var(--muted);text-align:center}
+ul{margin:4px 0 0 18px;padding:0}li{margin:2px 0}
+.fig{font-size:11.5px;color:var(--muted);text-align:right;padding:0 18px 10px}
+</style></head><body>
+<div class="top"><div class="mark">M</div><div class="crumbs">Assignments › <b>Create from my lesson</b></div><div class="grow"></div><span class="pill ai">AI drafts, you decide</span></div>
+<div class="wrap" style="grid-template-columns:1.25fr 1fr">
+ <div class="card col">
+  <h1>Create an assignment from your own lesson</h1>
+  <p class="muted">Upload a PDF or PowerPoint you already teach from. MathMaster drafts the assignment in its own question types. Nothing reaches a student until you publish it.</p>
+  <div class="lock" style="padding:30px;border-color:#9bb7e6;background:var(--primary-soft);color:var(--primary-text)"><b>Drop a file here</b> or choose one<br><span class="small">PDF or PowerPoint, up to 40 pages or slides</span></div>
+  <div class="card" style="background:var(--sunken)">
+   <div class="row"><b>Unit 4 · Systems of equations.pptx</b><div class="grow"></div><span class="pill ok">18 slides read</span></div>
+   <div class="small muted" style="margin-top:6px">Found: 11 practice problems, 3 worked examples, 1 exit ticket. 2 slides are pictures only: they will be shown to you, not guessed at.</div>
+  </div>
+  <div class="grid2">
+   <div class="col"><span class="tag">Course</span><div class="input">Algebra I</div></div>
+   <div class="col"><span class="tag">Kind of assignment</span><div class="input">Classwork (practice, can retry)</div></div>
+  </div>
+  <div class="col"><span class="tag">Anything the draft should know (optional)</span><div class="input">Keep the 3 word problems; add 2 graphing questions like slide 9</div></div>
+  <div class="row"><span class="btn primary">Draft my assignment</span><span class="small muted">About a minute. Uses 1 of your 20 drafts this week.</span></div>
+ </div>
+ <div class="col">
+  <div class="card col">
+   <h2>What happens to your file</h2>
+   <ul class="small"><li>Read on MathMaster's server. Kept for 30 days with the draft, then deleted.</li>
+   <li>Sent to the district's approved AI provider only to write the draft. The provider does not keep it or learn from it (contract terms).</li>
+   <li>Never shown to students. Student names in the file are removed before it is sent.</li></ul>
+  </div>
+  <div class="card col">
+   <h2>Other ways to create</h2>
+   <div class="row"><span class="btn">From the question bank</span><span class="btn">Start blank</span></div>
+   <span class="small muted">Pasting an assignment written with your own AI tool still works (Paste a finished assignment).</span>
+  </div>
+ </div>
+</div>
+<div class="fig">Design mock-up. Every name, class and number is invented. Nothing here is built.</div></body></html>

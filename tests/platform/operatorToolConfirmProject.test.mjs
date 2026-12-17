@@ -21,6 +21,7 @@ const WRITES = {
   'mark-district-ended.mjs': ['--project', 'demo-x', '--district', 'd', '--ended-at', '2026-10-30', '--execute', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
   'copy-district-settings.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--plan', 'p', '--operator', 'O', '--out', out],
   'write-district-record.mjs': ['--execute', '--project', 'demo-x', '--plan', 'p'],
+  'write-demo-people.mjs': ['--execute', '--project', 'demo-x', '--input', out, '--operator-email', 'o@x.org', '--readiness', out, '--out', out, '--plan', 'p', '--operator', 'O', '--confirm', 'c'],
   'seal-teacher-tokens.mjs': ['--project', 'demo-x', '--key-id', 'k', '--operator', 'O', '--out', out, '--execute', '--i-understand-this-rewrites-tokens'],
   'set-district-rules-flag.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--readiness', out, '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
 };

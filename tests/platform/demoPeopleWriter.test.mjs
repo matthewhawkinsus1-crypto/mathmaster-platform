@@ -1,0 +1,262 @@
+// THE DEMO PEOPLE WRITER, WITHOUT A DATABASE (docs/plans/2026-12-17-demo-people-writer-design.md, section 4).
+// The plan, the shapes and every guard that needs no project. The writing itself, and the guards that read the
+// project, are in the emulator suite: tests/integration/demoPeopleWriter/.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+
+import {
+  BATCH_MAX_WRITES, DEMO_DISTRICT_ID, DEMO_LIMITS, DEMO_STUDENT_ID_RANGE, INPUT_KIND, SERVER_TIME,
+  buildPlan, enforcementProblems, existenceProblems, normalizeEmail, planCounts, planProblems, readInput, receiptOf,
+  recordProblems, switchProblems, unstampedFromReport, classShape, rosterShape, teacherShape, aliasShape, deploymentProblems,
+} from '../../scripts/lib/demoPeopleWriter.mjs';
+import { DEMO_FIRST_NAMES, DEMO_LAST_NAMES } from '../../scripts/lib/demoPeopleNames.mjs';
+import { readDistrictProfileFile } from '../../scripts/lib/districtProfileFile.mjs';
+import { districtRecordWrites } from '../../scripts/lib/districtRecordWriter.mjs';
+import { ACCOUNTS_CODES, READINESS_REPORT_KIND, RECORD_CODES } from '../../scripts/lib/districtReadiness.mjs';
+import { JOB_WALKED_COLLECTIONS } from '../../functions/shared/districtTenancy.mjs';
+import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
+import { classRecord, rosterRow, teacherRecord } from '../integration/breakRehearsal/realShapes.mjs';
+
+const require = createRequire(import.meta.url);
+const DOMAIN = 'demo.example.org';
+const PROJECT = 'demo-people-test';
+const FIRST_DISTRICT = programDistrictIds()[0];
+
+const inputOf = (overrides = {}) => ({
+  kind: INPUT_KIND,
+  district: DEMO_DISTRICT_ID,
+  teachers: [`one@${DOMAIN}`, `two@${DOMAIN}`],
+  classes: [
+    { name: 'Demo Algebra I', course: 'algebra1', courseLevel: 'standard', period: '1', teacher: `one@${DOMAIN}`, students: 3 },
+    { name: 'Demo Algebra II', course: 'algebra2', courseLevel: 'standard', period: '2', teacher: `two@${DOMAIN}`, students: 2 },
+  ],
+  ...overrides,
+});
+const planOf = (overrides = {}, project = PROJECT) => {
+  const read = readInput(JSON.stringify(inputOf(overrides)));
+  assert.deepEqual(read.problems, []);
+  return buildPlan({ input: read.input, project, operatorEmail: 'operator@example.org' });
+};
+
+/** The demo district's two documents, from a profile file, as write-district-record.mjs makes them. */
+const demoRecord = ({ demo = true, domains = [DOMAIN], status = 'active' } = {}) => {
+  const read = readDistrictProfileFile(JSON.stringify({
+    id: DEMO_DISTRICT_ID, name: 'MathMaster Demo District', shortName: 'Demo District', state: 'Texas',
+    identity: { allowedEmailDomains: domains }, ...(demo ? { demo: true } : {}),
+  }));
+  assert.deepEqual(read.problems, []);
+  const [record, settings] = districtRecordWrites(read.profile, { demo: read.demo, status });
+  return { id: DEMO_DISTRICT_ID, record: record.data, settings: settings.data };
+};
+
+const READY_SWITCHES = Object.freeze({
+  stampNewWrites: true, issueDistrictClaim: true, claimRequired: true, requestDistrictFromAccount: true, knownDistrictsFromRecords: true,
+  refuseInactiveDistrict: true, readDistrictSettings: false, dualWriteDistrictSettings: true, scopeJobWalks: true,
+});
+const ZERO_UNSTAMPED = Object.freeze(Object.fromEntries(JOB_WALKED_COLLECTIONS.map((name) => [name, 0])));
+
+const readinessReport = ({ checkedAt = new Date().toISOString(), line7 = 'ready', project = PROJECT, district = FIRST_DISTRICT } = {}) => ({
+  kind: READINESS_REPORT_KIND, district, project, checkedAt, ready: true,
+  record: { found: true, valid: true, status: 'active', active: true },
+  accounts: { staff: { carryLabel: 3, lackLabel: 0, anotherDistrict: 0, noRecord: 0 }, students: { carryLabel: 0, lackLabel: 0, anotherDistrict: 0, noRecord: 0 } },
+  lines: [
+    { number: 1, topic: 'record', status: 'ready', why: 'the record exists, is valid and is active', code: RECORD_CODES.ACTIVE },
+    ...JOB_WALKED_COLLECTIONS.map((name) => ({ number: 3, topic: `backfill ${name}`, status: 'ready', why: 'every record carries a district (counted now)' })),
+    { number: 6, topic: 'accounts: staff', status: 'ready', why: '3 carry the district\'s label', code: ACCOUNTS_CODES.ALL_LABELLED },
+    { number: 6, topic: 'accounts: students', status: 'noted', why: 'no accounts yet', code: ACCOUNTS_CODES.NO_ACCOUNTS },
+    { number: 7, topic: 'rules flag', status: line7, why: 'platformFlags/districtTenancy.enforced is true, expected true' },
+  ],
+});
+
+test('the invented names are the demo school\'s own lists, held in one place outside tests/ (W6)', async () => {
+  const had = Object.hasOwn(globalThis, 'window');
+  const previous = globalThis.window;
+  globalThis.window = { location: { search: '' } };
+  try {
+    const { FIRST, LAST } = await import('../browser/teacherWorkflow/fixture.js');
+    assert.deepEqual([...DEMO_FIRST_NAMES], FIRST);
+    assert.deepEqual([...DEMO_LAST_NAMES], LAST);
+  } finally {
+    if (had) globalThis.window = previous;
+    else delete globalThis.window;
+  }
+});
+
+test('an email is put in the staff directory\'s form by the same rule as functions/lib/auth.js', () => {
+  const authLib = require('../../functions/lib/auth.js');
+  for (const value of [' One@Demo.Example.org ', 'two@demo.example.org', 'no-at-sign', 'a/b@x.org', '', `${'a'.repeat(320)}@x.org`]) {
+    let expected;
+    try {
+      expected = authLib.normalizeEmail(value);
+    } catch {
+      expected = null;
+    }
+    assert.equal(normalizeEmail(value), expected, value);
+  }
+});
+
+test('the three shapes are the callables\' own, field for field (pinned through realShapes.mjs; W6)', () => {
+  const at = new Date('2026-12-17T12:00:00Z');
+  assert.deepEqual(teacherShape('t@demo.example.org', { at, by: 'u1' }), teacherRecord('t@demo.example.org', { at, by: 'u1' }));
+  const input = { name: 'Demo Algebra I', course: 'algebra1', courseLevel: 'standard', period: '1', teacherOfRecord: 't@demo.example.org' };
+  assert.deepEqual(classShape(input, { at, by: 'u1' }), classRecord(input, { at, by: 'u1' }));
+  const klass = { classId: 'c1', ...classShape(input, { at, by: 'u1' }) };
+  assert.deepEqual(
+    rosterShape({ studentId: '900000001', firstName: 'Avery', lastName: 'Adler', displayName: 'Avery Adler', klass }, { at, by: 'u1', byEmail: 'op@x.org' }),
+    rosterRow({ studentId: '900000001', firstName: 'Avery', lastName: 'Adler', klass }, { at, by: 'u1', byEmail: 'op@x.org' }),
+  );
+  assert.deepEqual(aliasShape('900000001', { at }), { key: '900000001', studentId: '900000001', createdAt: at });
+});
+
+test('the plan: one batch per class, every document carrying the demo district, the same fingerprint every time', () => {
+  const plan = planOf();
+  assert.equal(plan.fingerprint, planOf().fingerprint);
+  assert.notEqual(plan.fingerprint, planOf({}, 'demo-other-project').fingerprint, 'the project is in the fingerprint');
+  assert.deepEqual(planCounts(plan), { teachers: 2, classes: 2, students: 5, aliases: 5, auditEntries: 9, batches: 2, documents: 23 });
+  for (const doc of plan.batches.flatMap((batch) => batch.docs)) assert.equal(doc.data.district, DEMO_DISTRICT_ID, doc.path);
+  assert.deepEqual(plan.studentIds, ['900000000', '900000001', '900000002', '900000003', '900000004']);
+  const row = plan.batches[0].docs.find((doc) => doc.kind === 'student').data;
+  assert.equal(row.createdBy, null, 'W6: no administrator uid');
+  assert.equal(row.sisStudentIdVerifiedBy, 'operator@example.org');
+  assert.equal(row.createdAt, SERVER_TIME);
+  const audit = plan.batches[0].docs.find((doc) => doc.kind === 'audit').data;
+  assert.equal(audit.details.tool, 'write-demo-people', 'W6: inside details');
+  assert.equal(audit.details.plan, plan.fingerprint);
+  assert.equal(Object.hasOwn(audit, 'tool'), false);
+  assert.deepEqual(planProblems(plan), []);
+});
+
+test('no credential, PIN, class code or work is ever planned (decision 71)', () => {
+  const plan = planOf();
+  const collections = new Set(plan.batches.flatMap((batch) => batch.docs.map((doc) => doc.path.split('/')[0])));
+  assert.deepEqual([...collections].sort(), ['adminAuditLog', 'classes', 'grades', 'studentAliases', 'teacherDirectory']);
+  assert.doesNotMatch(JSON.stringify(plan), /passcode|pin|hash|salt/i);
+});
+
+test('the plan refuses any district but the demo, ids outside the block, and sizes over the caps (W1, W3, W7, guard 15)', () => {
+  assert.match(planProblems(planOf({ district: FIRST_DISTRICT })).join(' '), /writes only to the demo district/);
+  assert.match(planProblems(planOf({ firstStudentId: String(DEMO_STUDENT_ID_RANGE.last) })).join(' '), /outside the made-up block/);
+  assert.match(planProblems(planOf({ firstStudentId: '123456789' })).join(' '), /outside the made-up block/);
+  const big = planOf({ classes: [{ name: 'Big', course: 'algebra1', courseLevel: 'standard', period: '1', teacher: `one@${DOMAIN}`, students: DEMO_LIMITS.studentsPerClass + 1 }] });
+  assert.match(planProblems(big).join(' '), /at most 100 a class/);
+  const full = planOf({ classes: [{ name: 'Full', course: 'algebra1', courseLevel: 'standard', period: '1', teacher: `one@${DOMAIN}`, students: DEMO_LIMITS.studentsPerClass }] });
+  assert.deepEqual(planProblems(full), []);
+  assert.ok(full.batches[0].docs.length <= BATCH_MAX_WRITES, `${full.batches[0].docs.length} writes in the fullest class`);
+  const many = planOf({ classes: Array.from({ length: 3 }, (_, index) => ({ name: `C${index}`, course: 'algebra1', courseLevel: 'standard', period: String(index + 1), teacher: `one@${DOMAIN}`, students: 80 })) });
+  assert.match(planProblems(many).join(' '), /240 students: at most 200/);
+});
+
+test('the input refuses what it does not know, a teacher not listed, and a typed id', () => {
+  assert.match(readInput(JSON.stringify({ ...inputOf(), studentIds: ['1'] })).problems.join(' '), /Unknown field "studentIds"/);
+  assert.match(readInput(JSON.stringify(inputOf({ classes: [{ name: 'X', course: 'algebra1', courseLevel: 'standard', period: '1', teacher: 'stranger@x.org', students: 1 }] }))).problems.join(' '), /must be one of the teachers listed/);
+  assert.match(readInput(JSON.stringify(inputOf({ firstStudentId: 900000000 }))).problems.join(' '), /nine digits, as text/);
+  assert.match(readInput('{').problems.join(' '), /not JSON/);
+});
+
+test('the record: only the demo district, marked demo: true, active, with its one domain, held by no one else (W1, guard 10)', () => {
+  const plan = planOf();
+  assert.deepEqual(recordProblems({ plan, records: [demoRecord()] }), []);
+  assert.match(recordProblems({ plan, records: [] }).join(' '), /has no record/);
+  assert.match(recordProblems({ plan, records: [demoRecord({ demo: false })] }).join(' '), /does not carry demo: true/);
+  assert.match(recordProblems({ plan, records: [demoRecord({ status: 'setup' })] }).join(' '), /not "active"/);
+  assert.match(recordProblems({ plan, records: [demoRecord({ domains: [DOMAIN, 'other.example.org'] })] }).join(' '), /exactly one/);
+  assert.match(recordProblems({ plan, records: [demoRecord({ domains: [] })] }).join(' '), /names 0 email domains/);
+  const sharer = { ...demoRecord(), id: 'district-b', record: { ...demoRecord().record, id: 'district-b' } };
+  assert.match(recordProblems({ plan, records: [demoRecord(), sharer] }).join(' '), /also named by district-b/);
+  const offDomain = planOf({ teachers: [`one@${DOMAIN}`, 'two@school.example.org'], classes: [{ name: 'X', course: 'algebra1', courseLevel: 'standard', period: '1', teacher: 'two@school.example.org', students: 1 }] });
+  assert.match(recordProblems({ plan: offDomain, records: [demoRecord()] }).join(' '), /not on the demo domain/);
+  const firstDistrictPlan = planOf({ district: FIRST_DISTRICT });
+  assert.match(recordProblems({ plan: firstDistrictPlan, records: [demoRecord()] }).join(' '), /program's own list/);
+});
+
+test('the switches: claimRequired, and the jobs\' own rule for two districts (W2)', () => {
+  const ready = { switches: READY_SWITCHES, browserCarriesDistrict: true, unstamped: ZERO_UNSTAMPED };
+  assert.deepEqual(switchProblems(ready), []);
+  assert.match(switchProblems({ ...ready, switches: { ...READY_SWITCHES, claimRequired: false } }).join(' '), /claimRequired is off/);
+  assert.match(switchProblems({ ...ready, switches: { ...READY_SWITCHES, scopeJobWalks: false } }).join(' '), /every job's pass walks every district's records/);
+  assert.match(switchProblems({ ...ready, switches: { ...READY_SWITCHES, knownDistrictsFromRecords: false } }).join(' '), /knownDistrictsFromRecords is off/);
+  assert.match(switchProblems({ ...ready, browserCarriesDistrict: false }).join(' '), /BROWSER_CARRIES_DISTRICT is off/);
+  assert.match(switchProblems({ ...ready, unstamped: { ...ZERO_UNSTAMPED, presence: 2 } }).join(' '), /presence \(2\)/);
+  assert.match(switchProblems({ ...ready, unstamped: null }).join(' '), /no count of records without a district/);
+  assert.match(switchProblems({ ...ready, withoutActiveRecord: [FIRST_DISTRICT] }).join(' '), /no active, valid record/);
+  assert.deepEqual(unstampedFromReport(readinessReport()), ZERO_UNSTAMPED);
+});
+
+test('enforcement: the flag enforced, and a fresh first-district report with line 7 READY (guard 12, the F1 order)', () => {
+  const flag = { exists: true, data: { enforced: true } };
+  const base = { flag, report: readinessReport(), project: PROJECT, firstDistrict: FIRST_DISTRICT };
+  assert.deepEqual(enforcementProblems(base), []);
+  assert.match(enforcementProblems({ ...base, flag: { exists: false, data: null } }).join(' '), /is not enforced/);
+  assert.match(enforcementProblems({ ...base, flag: { exists: true, data: { enforced: false } } }).join(' '), /is not enforced/);
+  assert.match(enforcementProblems({ ...base, report: readinessReport({ checkedAt: new Date(Date.now() - 31 * 60 * 1000).toISOString() }) }).join(' '), /more than 30 minutes ago/);
+  assert.match(enforcementProblems({ ...base, report: readinessReport({ line7: 'noted' }) }).join(' '), /line 7 is not READY/);
+  assert.match(enforcementProblems({ ...base, report: readinessReport({ project: 'demo-elsewhere' }) }).join(' '), /for the project "demo-elsewhere"/);
+  assert.match(enforcementProblems({ ...base, report: readinessReport({ district: DEMO_DISTRICT_ID }) }).join(' '), /not the first district/);
+  assert.match(enforcementProblems({ ...base, report: { kind: 'something else' } }).join(' '), /not a readiness report/);
+});
+
+test('nothing overwritten, nobody moved, no id taken (guards 9 and 11)', () => {
+  const plan = planOf();
+  assert.deepEqual(existenceProblems({ plan, existing: new Map() }), []);
+  const at = (kind) => new Map([[plan.batches[0].docs.find((doc) => doc.kind === kind).path, {}]]);
+  assert.match(existenceProblems({ plan, existing: at('teacher') }).join(' '), /already have a staff record/);
+  assert.match(existenceProblems({ plan, existing: at('class') }).join(' '), /class id\(s\) are taken/);
+  assert.match(existenceProblems({ plan, existing: at('student') }).join(' '), /already on the roster/);
+  assert.match(existenceProblems({ plan, existing: at('audit') }).join(' '), /this plan has run/);
+  assert.match(existenceProblems({ plan, existing: new Map(), sisHolders: ['x'] }).join(' '), /district id \(sisStudentId\)/);
+  assert.match(existenceProblems({ plan, existing: new Map(), accountHolders: ['grades/0900000001'] }).join(' '), /other leading zeros/);
+});
+
+test('the receipt names nobody: no email, no id, no name (guard 14)', () => {
+  const plan = planOf();
+  const receipt = JSON.stringify(receiptOf({ plan, journal: { committed: [0, 1], startedAt: 's', finishedAt: 'f' }, outcome: 'written', operator: 'O', tool: {} }));
+  for (const email of plan.teachers) assert.equal(receipt.includes(email), false, email);
+  assert.equal(receipt.includes('operator@example.org'), false);
+  for (const id of plan.studentIds) assert.equal(receipt.includes(id), false, id);
+  for (const name of [...DEMO_FIRST_NAMES, ...DEMO_LAST_NAMES]) assert.equal(receipt.includes(`"${name}`), false, name);
+});
+
+test('a profile file marks a demo district only with demo: true, and every other record is unchanged by the mark', () => {
+  const file = { id: 'district-z', name: 'Z', shortName: 'Z', state: 'Texas' };
+  assert.match(readDistrictProfileFile(JSON.stringify({ ...file, demo: false })).problems.join(' '), /demo, when given, must be true/);
+  const plain = readDistrictProfileFile(JSON.stringify(file));
+  assert.equal(plain.demo, false);
+  const [record] = districtRecordWrites(plain.profile, {});
+  assert.equal(Object.hasOwn(record.data, 'demo'), false, 'a record that is not a demo has no demo field at all');
+  const marked = readDistrictProfileFile(JSON.stringify({ ...file, demo: true }));
+  assert.equal(districtRecordWrites(marked.profile, { demo: marked.demo })[0].data.demo, true);
+});
+
+test('at --execute against a live project, the checkout must be exactly what the deployed functions run (guard 16)', async () => {
+  const head = 'a'.repeat(40);
+  const clean = { headSha: head, porcelain: '', hidden: [], differs: [], unexpectedIgnored: [], untracked: [] };
+  let asked = 0;
+  const answering = (result) => async () => {
+    asked += 1;
+    return { ok: true, json: async () => ({ result }) };
+  };
+  const base = { execute: true, backend: 'live', project: 'mathmaster-live', checkout: clean };
+  assert.deepEqual(await deploymentProblems({ ...base, fetchImpl: answering({ gitSha: head, treeClean: true }) }), []);
+  assert.match((await deploymentProblems({ ...base, fetchImpl: answering({ gitSha: 'b'.repeat(40), treeClean: true }) })).join(' '), /this checkout is commit a{40}.*guard 16/);
+  assert.match((await deploymentProblems({ ...base, fetchImpl: answering({ gitSha: head, treeClean: false }) })).join(' '), /uncommitted changes/);
+  assert.match((await deploymentProblems({ ...base, checkout: { ...clean, porcelain: ' M scripts/x.mjs\n' }, fetchImpl: answering({ gitSha: head, treeClean: true }) })).join(' '), /not committed/);
+  assert.match((await deploymentProblems({ ...base, checkout: { ...clean, untracked: ['scripts/planted.mjs'] }, fetchImpl: answering({ gitSha: head, treeClean: true }) })).join(' '), /untracked/);
+  asked = 0;
+  assert.deepEqual(await deploymentProblems({ ...base, execute: false, fetchImpl: answering({}) }), [], 'a dry run asks nothing');
+  assert.deepEqual(await deploymentProblems({ ...base, backend: 'emulator', fetchImpl: answering({}) }), [], 'the emulators have no deployment');
+  assert.equal(asked, 0);
+});
+
+test('the command itself refuses and exits on guard 16 before it opens the database (the first audit\'s ask: the function is tested above, this holds its use)', () => {
+  const source = fs.readFileSync(new URL('../../scripts/write-demo-people.mjs', import.meta.url), 'utf8');
+  const call = source.indexOf('const deployment = await deploymentProblems({ execute, backend: decision.backend, project, checkout: execute && decision.backend === \'live\' ? readCheckout(');
+  const open = source.indexOf('const { db } = openDatabase(project);');
+  assert.ok(call > 0, 'the command asks deploymentProblems, with --execute, the backend and this checkout read only for a live --execute');
+  assert.ok(open > call, 'and asks it before the database is opened');
+  const between = source.slice(call, open);
+  assert.match(between, /\nif \(deployment\.length\) \{\n[^}]*process\.exit\(1\);\n\}\n/, 'a refusal from it ends the run, before anything opens');
+  const decided = source.indexOf('const decision = decideBackend({ project, services: [\'firestore\'] });');
+  assert.ok(decided > 0 && decided < call, 'the backend is decided first, from the project typed');
+});
