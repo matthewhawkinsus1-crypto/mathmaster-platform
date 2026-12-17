@@ -1,0 +1,542 @@
+From 0413ac045b7e7e37726b39adda479891bada44d0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 17:59:36 +0000
+Subject: [PATCH] A read-only count of the server mastery rows a step or a
+ replacement took over
+
+scripts/report-step-evidence-mastery.mjs (with scripts/lib/
+stepEvidenceMasteryCount.mjs) reads every grades document, each student's
+evidence events and their studentMasteryProfiles document, and counts, per
+assignment question and skill: a correct first try the server did not count
+as correct, a first try after steps or a replacement whose score may be the
+step's, a row for a question never answered on its current version, rows
+that agree, rows it cannot judge, and final answers whose evidence document a
+later step wrote over. Standard output is counts only; --out writes one
+private file (0600, in a new directory outside the repository) of student id,
+assignment id, question index, skill and verdict.
+
+It only reads: there is no --execute, the project must be typed twice, it
+opens Firestore alone through the one opener, and the test runs it against a
+database on which every member but the read path throws, and scans both files
+for any write member. Listed in the operator tool inventory as "refuses" and
+among the --out writers.
+---
+ scripts/lib/stepEvidenceMasteryCount.mjs      | 184 ++++++++++++++++
+ scripts/report-step-evidence-mastery.mjs      |  82 ++++++++
+ tests/platform/operatorToolDefaults.test.mjs  |   1 +
+ tests/platform/operatorToolPrivacy.test.mjs   |   1 +
+ .../stepEvidenceMasteryCount.test.mjs         | 198 ++++++++++++++++++
+ 5 files changed, 466 insertions(+)
+ create mode 100644 scripts/lib/stepEvidenceMasteryCount.mjs
+ create mode 100644 scripts/report-step-evidence-mastery.mjs
+ create mode 100644 tests/platform/stepEvidenceMasteryCount.test.mjs
+
+diff --git a/scripts/lib/stepEvidenceMasteryCount.mjs b/scripts/lib/stepEvidenceMasteryCount.mjs
+new file mode 100644
+index 000000000..cb22d4496
+--- /dev/null
++++ b/scripts/lib/stepEvidenceMasteryCount.mjs
+@@ -0,0 +1,184 @@
++/*
++ * WHICH SERVER MASTERY ROWS A STEP OR A REPLACEMENT TOOK OVER. PURE, READ ONLY.
++ *
++ * The fault (third audit, C13; fixed in functions/shared/submissionIngestion.mjs):
++ * ingestion built an evidence event for every envelope, keyed by the question
++ * instance (student, assignment, question, variant) and the record's attempt
++ * count, floored at 1. A step never adds an attempt and an authorized
++ * replacement resets the count on a new variant, so:
++ *
++ *   - a step before the first answer, or a replacement, CREATED attempt 1's
++ *     key. The mastery trigger runs on create only and applies each key once,
++ *     so that snapshot was applied as attempt 1, and the real attempt 1 (a
++ *     full overwrite of the same document) never was;
++ *   - a step after an answer OVERWROTE that answer's document (never applied:
++ *     the key already existed). The profile is not changed by that, the kept
++ *     evidence is.
++ *
++ * Mastery scores each question by its final attempt, so a taken-over attempt 1
++ * stays wrong in studentMasteryProfiles only while it is the question's final
++ * attempt (an attempt 2 is a new key, is applied and wins). Hence what this
++ * counts, per assignment question that has a row in the student's profile:
++ *
++ *   wrongFirstTry   the record says correct on its only attempt, and the row
++ *                   (attempt 1) did not count it as correct: the harm itself
++ *   firstTryUnsure  the record says not correct on its only attempt, the
++ *                   question was exposed (steps earned credit, or a later
++ *                   variant): the row may hold a step's score, not the answer's
++ *   phantom         the row exists, the record holds no answer for the
++ *                   current variant: a step's or a replacement's snapshot is
++ *                   counted for a question never answered
++ *   consistent      the row agrees with the record
++ *   cannotTell      the row's weight is 0 (modified work), or no row: dropped
++ *                   by the profile's bound or never applied
++ * and, from the kept evidence:
++ *   overwrittenFinal  the document of the record's final attempt holds a later
++ *                   time than that attempt: a step wrote over it
++ *
++ * Inputs are plain data the CLI read; nothing here touches Firestore.
++ */
++import { masteryEventFacts, questionKeyFor } from '../../functions/shared/masteryScoring.mjs';
++
++export const DEFAULT_PAGE_SIZE = 100;
++export const REPORT_FILE = 'step-evidence-mastery.txt';
++export const CLASSES = Object.freeze(['wrongFirstTry', 'firstTryUnsure', 'phantom', 'consistent', 'cannotTell']);
++
++const num = (value) => (Number.isFinite(Number(value)) ? Number(value) : 0);
++const EPSILON = 0.01;
++const SUPPORTED_CREDIT = 0.75;
++
++/** Steps earned credit on this record (the summary's stepCredit, or steps kept inline). */
++const hadSteps = (record) => num(record?.stepCredit) > 0
++  || (Array.isArray(record?.stepGrades) && record.stepGrades.length > 0);
++
++/** The score the record's final attempt carried into its event. */
++const recordScore = (record) => (record?.status === 'correct' ? 1 : Math.max(0, Math.min(1, num(record?.partialCredit) / 100)));
++
++/** Whether a stored row counted its attempt as correct (independent or supported). */
++const rowCountedCorrect = (row) => num(row?.w) > 0 && num(row.c) / num(row.w) >= SUPPORTED_CREDIT - EPSILON;
++
++/**
++ * One student's questions, classified. `events` are their evidence documents
++ * ({ id, ...data }); `grade` their grades document; `profile` their
++ * studentMasteryProfiles document or null. `helpers` are functions/lib/
++ * mathPath.js's (opaqueId, canonicalAlignmentKey, displayAlignmentKey,
++ * mathematicalIndependence), the very ones the trigger uses.
++ */
++export const classifyStudent = ({ studentId, grade = {}, events = [], profile = null, helpers }) => {
++  // A plain object, not a Map: no `.set(` appears in this file (a test holds it).
++  const questions = {};
++  events.forEach((event) => {
++    if (event?.source?.kind !== 'assignment' || !event.source.assignmentId) return;
++    const key = questionKeyFor(event);
++    questions[key] = questions[key] || { key, assignmentId: String(event.source.assignmentId), questionIndex: num(event.source.questionIndex), events: [] };
++    questions[key].events.push(event);
++  });
++
++  const rows = [];
++  const counts = Object.fromEntries([...CLASSES, 'overwrittenFinal', 'exposed'].map((name) => [name, 0]));
++  Object.values(questions).forEach((question) => {
++    const record = grade?.gradesByAssignment?.[question.assignmentId]?.[String(question.questionIndex)] || null;
++    const attempts = num(record?.totalAttempts);
++    const variant = num(record?.variantIndex);
++    const exposed = hadSteps(record) || variant > 0;
++    if (exposed) counts.exposed += 1;
++
++    // The kept document of the final attempt, on the current variant.
++    const lastAt = Date.parse(record?.lastAttemptAt || '') || null;
++    const finalEvent = question.events.find((event) => num(event.performance?.attemptNumber) === Math.max(1, attempts)
++      && num(event.questionSnapshot?.variantIndex) === variant);
++    if (attempts > 0 && finalEvent && lastAt && num(finalEvent.occurredAt) > lastAt + 1000) counts.overwrittenFinal += 1;
++
++    // The skill rows this question's events were applied to, read as the trigger keys them.
++    const sample = finalEvent || question.events[0];
++    const facts = masteryEventFacts(sample, helpers, { eventId: sample.id });
++    facts.codes.forEach((code) => {
++      const row = profile?.profiles?.[code]?.questions?.[facts.questionId] || null;
++      let verdict;
++      if (!row || num(row.w) <= 0) verdict = 'cannotTell';
++      else if (attempts === 0) verdict = 'phantom';
++      else if (num(row.n) !== attempts) verdict = num(row.n) < attempts ? 'cannotTell' : 'consistent';
++      else if (attempts === 1 && record?.status === 'correct' && !rowCountedCorrect(row)) verdict = 'wrongFirstTry';
++      else if (attempts === 1 && record?.status !== 'correct' && exposed) {
++        const ratio = num(row.c) / num(row.w);
++        const score = recordScore(record);
++        verdict = Math.abs(ratio - score) <= EPSILON || Math.abs(ratio - score * SUPPORTED_CREDIT) <= EPSILON ? 'consistent' : 'firstTryUnsure';
++      } else verdict = 'consistent';
++      counts[verdict] += 1;
++      if (verdict !== 'consistent') {
++        rows.push({ studentId, assignmentId: question.assignmentId, questionIndex: question.questionIndex, skill: code, verdict });
++      }
++    });
++  });
++  return { counts, rows };
++};
++
++/** Totals over students: rows by class, and how many students have any harm. */
++export const sumCounts = (results) => {
++  const total = Object.fromEntries([...CLASSES, 'overwrittenFinal', 'exposed'].map((name) => [name, 0]));
++  let studentsHarmed = 0;
++  let studentsRead = 0;
++  results.forEach(({ counts }) => {
++    studentsRead += 1;
++    Object.keys(total).forEach((name) => { total[name] += num(counts[name]); });
++    if (counts.wrongFirstTry || counts.phantom) studentsHarmed += 1;
++  });
++  return { ...total, studentsRead, studentsHarmed };
++};
++
++/** What standard output says: counts only, never a student id. */
++export const countLines = (totals) => [
++  `Students read: ${totals.studentsRead}. Students with a mastery row taken over (a correct first try not counted, or an unanswered question counted): ${totals.studentsHarmed}.`,
++  `Assignment questions exposed (steps earned credit, or a replacement variant): ${totals.exposed}.`,
++  'Mastery rows (one per question and skill):',
++  `  a correct first try the server did not count as correct: ${totals.wrongFirstTry}`,
++  `  a first try not correct, after steps or a replacement, whose score may be the step's: ${totals.firstTryUnsure}`,
++  `  counted for a question with no answer on its current version: ${totals.phantom}`,
++  `  agreeing with the assignment record: ${totals.consistent}`,
++  `  cannot tell (no row kept, a later attempt not applied, or modified work): ${totals.cannotTell}`,
++  `Evidence documents of a final answer written over by a later step: ${totals.overwrittenFinal}`,
++];
++
++/** The --out file: one line per row that is not consistent. Ids only, no names. */
++export const listText = (rows, { project, checkedAt }) => [
++  `# Step evidence mastery rows, project ${project}, read ${checkedAt}. READ ONLY. Delete when settled.`,
++  '# studentId\tassignmentId\tquestionIndex\tskill\tverdict',
++  ...rows.map((row) => [row.studentId, row.assignmentId, row.questionIndex, row.skill, row.verdict].join('\t')),
++  '',
++].join('\n');
++
++/*
++ * The reads, against a Firestore handle. ONLY these members are used:
++ * collection, doc, getAll, and on a query orderBy, limit, startAfter, get.
++ * No write member is named in this file (tests/platform/
++ * stepEvidenceMasteryCount.test.mjs holds that, and runs this against a
++ * database on which every other member throws).
++ */
++export const gatherStepEvidenceCounts = async ({ db, helpers, pageSize = DEFAULT_PAGE_SIZE, keepRows = false }) => {
++  const results = [];
++  const kept = [];
++  let last = null;
++  for (;;) {
++    let query = db.collection('grades').orderBy('__name__').limit(pageSize);
++    if (last) query = query.startAfter(last);
++    // eslint-disable-next-line no-await-in-loop
++    const page = await query.get();
++    if (page.empty) break;
++    const profileRefs = page.docs.map((entry) => db.collection('studentMasteryProfiles').doc(entry.id));
++    // eslint-disable-next-line no-await-in-loop
++    const profiles = profileRefs.length ? await db.getAll(...profileRefs) : [];
++    for (const [index, gradeDoc] of page.docs.entries()) {
++      const profile = profiles[index]?.exists ? profiles[index].data() : null;
++      if (!profile) { results.push({ counts: {} }); continue; }
++      // eslint-disable-next-line no-await-in-loop
++      const eventsPage = await db.collection('grades').doc(gradeDoc.id).collection('evidenceEvents').get();
++      const events = eventsPage.docs.map((entry) => ({ id: entry.id, ...entry.data() }));
++      const result = classifyStudent({ studentId: gradeDoc.id, grade: gradeDoc.data(), events, profile, helpers });
++      results.push(result);
++      if (keepRows) kept.push(...result.rows);
++    }
++    last = page.docs[page.docs.length - 1];
++    if (page.docs.length < pageSize) break;
++  }
++  return { totals: sumCounts(results), rows: kept };
++};
+diff --git a/scripts/report-step-evidence-mastery.mjs b/scripts/report-step-evidence-mastery.mjs
+new file mode 100644
+index 000000000..746ce144a
+--- /dev/null
++++ b/scripts/report-step-evidence-mastery.mjs
+@@ -0,0 +1,82 @@
++#!/usr/bin/env node
++/*
++ * COUNT THE SERVER MASTERY ROWS A STEP OR A REPLACEMENT TOOK OVER. READ ONLY.
++ * (scripts/lib/stepEvidenceMasteryCount.mjs says what each count means.)
++ *
++ * Until the fix in functions/shared/submissionIngestion.mjs, a Step Algebra
++ * step taken before the first answer, or an authorized question replacement,
++ * created the evidence key of attempt 1; the mastery trigger applied that
++ * snapshot as attempt 1 and never the real answer. This counts, per project,
++ * how many studentMasteryProfiles rows still hold such a snapshot, so the
++ * owner can decide on a repair (the paper design: docs/plans/2026-12-17-mastery-step-evidence-repair.md,
++ * on the lane branch claude/lane-mastery-evidence-fault).
++ *
++ *   node scripts/report-step-evidence-mastery.mjs --project <project-id> --confirm-project <project-id>
++ *       # Reads every grades document, each student's evidence events and
++ *       # mastery profile. Prints COUNTS ONLY.
++ *
++ *   ... the same with --out <new-directory>
++ *       # Also writes one private file (0600) in a NEW directory outside the
++ *       # repository: one line per row that does not agree (student id,
++ *       # assignment id, question index, skill, verdict). Ids only, no names.
++ *
++ *   [--page-size <n>]   grades documents read at a time (default 100, at most 500)
++ *
++ * It writes nothing to the database, in any form of the command: there is no
++ * --execute. Run only by the owner, or the one person the owner names.
++ */
++import './lib/operatorLoadGuard.mjs';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++
++import { keepOutputPrivate, openDatabase, outputPlaceProblem, readArguments } from './lib/districtDataCli.mjs';
++import { DEFAULT_PAGE_SIZE, REPORT_FILE, countLines, gatherStepEvidenceCounts, listText } from './lib/stepEvidenceMasteryCount.mjs';
++
++const HELP = 'See the top of scripts/report-step-evidence-mastery.mjs for the two forms of this command. It only reads.';
++if (process.argv.includes('--help')) {
++  console.log(HELP);
++  process.exit(0);
++}
++const args = readArguments(process.argv.slice(2), { values: ['--project', '--confirm-project', '--out', '--page-size'] });
++const project = args.values['--project'] ?? '';
++const outDir = args.values['--out'];
++const problems = [...args.problems];
++// What --out writes names students by id: private, and never inside the repository.
++keepOutputPrivate();
++if (outputPlaceProblem(outDir)) problems.push(outputPlaceProblem(outDir));
++if (!project) problems.push('--project <project-id> is needed, typed out.');
++if (project && args.values['--confirm-project'] !== project) problems.push('--confirm-project <project-id> is needed: the same project typed a second time. This reads every student\'s grades and evidence.');
++if (outDir && fs.existsSync(outDir)) problems.push(`--out ${outDir} already exists. Give a new directory: nothing is written over.`);
++let pageSize = DEFAULT_PAGE_SIZE;
++if (args.values['--page-size'] !== undefined) {
++  if (!/^\d+$/.test(args.values['--page-size']) || Number(args.values['--page-size']) < 1 || Number(args.values['--page-size']) > 500) problems.push('--page-size must be a whole number from 1 to 500.');
++  else pageSize = Number(args.values['--page-size']);
++}
++if (problems.length) {
++  problems.forEach((problem) => console.error(problem));
++  console.error(`\nNothing was read or written. ${HELP}`);
++  process.exit(2);
++}
++
++// The trigger's own helpers, so a row is looked up exactly as it was keyed.
++const helpers = createRequire(new URL('../functions/package.json', import.meta.url))('./lib/mathPath.js');
++
++try {
++  const { db } = openDatabase(project);
++  const { totals, rows } = await gatherStepEvidenceCounts({ db, helpers, pageSize, keepRows: Boolean(outDir) });
++  console.log(`READ ONLY. Project "${project}". Nothing was written to the database.\n`);
++  countLines(totals).forEach((line) => console.log(line));
++  if (outDir) {
++    fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
++    fs.writeFileSync(path.join(outDir, REPORT_FILE), listText(rows, { project, checkedAt: new Date().toISOString() }), { flag: 'wx', mode: 0o600 });
++    console.log(`\nThe list, private to you: ${path.join(outDir, REPORT_FILE)}. It names students by id: delete it when settled.`);
++  } else if (rows.length || totals.wrongFirstTry || totals.phantom || totals.firstTryUnsure) {
++    console.log('\nTo see which rows: the same command with --out <new-directory>.');
++  }
++  process.exit(0);
++} catch (error) {
++  console.error(`Stopped: ${error.message}`);
++  console.error('Nothing was written to the database. The counts above, if any, are not complete.');
++  process.exit(1);
++}
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index 8bdf2876c..7ac14e780 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -66,6 +66,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/report-path-choice-id-regrade.mjs': 'refuses',
+   'scripts/report-practice-pass-teams-changes.mjs': 'refuses',
+   'scripts/report-roster-file.mjs': 'refuses',
++  'scripts/report-step-evidence-mastery.mjs': 'refuses',
+   'scripts/report-sat-factor-regrade.mjs': 'refuses',
+   'scripts/report-step-key-credit-changes.mjs': 'refuses',
+   'scripts/report-unfinished-and-long-answers.mjs': 'refuses',
+diff --git a/tests/platform/operatorToolPrivacy.test.mjs b/tests/platform/operatorToolPrivacy.test.mjs
+index 42f3535f0..dff931c56 100644
+--- a/tests/platform/operatorToolPrivacy.test.mjs
++++ b/tests/platform/operatorToolPrivacy.test.mjs
+@@ -36,6 +36,7 @@ const WRITERS = {
+   'mark-district-ended.mjs': ['--project', 'demo-x', '--district', 'd', '--ended-at', '2026-10-30', '--execute', '--plan', 'p', '--operator', 'O', '--i-understand-this-writes'],
+   'seal-teacher-tokens.mjs': ['--project', 'demo-x', '--confirm-project', 'demo-x', '--key-id', 'k', '--operator', 'O', '--execute', '--i-understand-this-rewrites-tokens'],
+   'report-roster-file.mjs': ['--folder', 'no-such-folder'],
++  'report-step-evidence-mastery.mjs': ['--project', 'demo-x', '--confirm-project', 'demo-x'],
+ };
+ 
+ test('every tool that writes an --out refuses one inside the repository, before anything opens or is written', () => {
+diff --git a/tests/platform/stepEvidenceMasteryCount.test.mjs b/tests/platform/stepEvidenceMasteryCount.test.mjs
+new file mode 100644
+index 000000000..4ba7a29c0
+--- /dev/null
++++ b/tests/platform/stepEvidenceMasteryCount.test.mjs
+@@ -0,0 +1,198 @@
++/*
++ * THE STEP EVIDENCE MASTERY COUNT: WHAT IT CALLS A TAKEN-OVER ROW, AND THAT IT
++ * ONLY READS (scripts/report-step-evidence-mastery.mjs,
++ * scripts/lib/stepEvidenceMasteryCount.mjs).
++ *
++ * The stored state is built the way the fault built it: evidence events from
++ * the real builder (buildAttemptEvidenceEvent), written as gradingFunctions
++ * writes them (a full set per key), and applied as the trigger applies them
++ * (create only, each key once, the real masteryEventFacts/applyMasteryEvent).
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { buildAttemptEvidenceEvent } from '../../functions/shared/attemptEvidenceEvent.mjs';
++import { applyMasteryEvent, masteryEventFacts } from '../../functions/shared/masteryScoring.mjs';
++import { classifyStudent, countLines, gatherStepEvidenceCounts, listText, sumCounts } from '../../scripts/lib/stepEvidenceMasteryCount.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const helpers = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const SKILL = 'A.5A';
++const T0 = Date.parse('2026-10-05T14:00:00Z');
++const assignment = { id: 'A1', title: 'Synthetic', sections: [] };
++const question = (index) => ({ questionId: `q${index}`, type: 'stepAlgebra', equation: '3x + 6 = 21', teks: [SKILL] });
++
++/** One student's stored state, written and applied as the server did. */
++const student = (studentId) => {
++  const s = { studentId, events: new Map(), applied: new Set(), profiles: {}, grade: { gradesByAssignment: { A1: {} } } };
++  // What one ingestion stored: the record, and (as before the fix) an event for it.
++  s.store = (index, record, { isCorrect = false, at }) => {
++    s.grade.gradesByAssignment.A1[String(index)] = record;
++    const event = buildAttemptEvidenceEvent({
++      studentId, assignment, question: question(index), questionIndex: index, activityRole: 'classwork',
++      attemptRecord: record, attemptResult: { isCorrect, partialCredit: record.partialCredit }, occurredAt: at,
++    });
++    const created = !s.events.has(event.eventKey);
++    s.events.set(event.eventKey, { id: event.eventKey, ...event });
++    if (created && !s.applied.has(event.eventKey)) {
++      s.applied.add(event.eventKey);
++      const facts = masteryEventFacts(event, helpers, { eventId: event.eventKey });
++      facts.codes.forEach((code) => { s.profiles[code] = applyMasteryEvent(s.profiles[code], facts, code, { now: at }).entry; });
++    }
++  };
++  s.classify = () => classifyStudent({ studentId, grade: s.grade, events: [...s.events.values()], profile: { profiles: s.profiles }, helpers });
++  return s;
++};
++const iso = (at) => new Date(at).toISOString();
++const stepRecord = (totalAttempts, credit, extra = {}) => ({ status: 'attempted', totalAttempts, attemptCount: totalAttempts, partialCredit: credit, stepCredit: credit, ...extra });
++
++test('a step before a correct first answer: the row is counted as taken over', () => {
++  const s = student('S-step-first');
++  s.store(0, stepRecord(0, 33), { at: T0 });
++  s.store(0, { status: 'correct', totalAttempts: 1, attemptCount: 1, partialCredit: 100, stepCredit: 33, lastAttemptAt: iso(T0 + 60_000) }, { isCorrect: true, at: T0 + 60_000 });
++  const { counts, rows } = s.classify();
++  assert.equal(counts.wrongFirstTry, 1);
++  assert.deepEqual(rows, [{ studentId: 'S-step-first', assignmentId: 'A1', questionIndex: 0, skill: SKILL, verdict: 'wrongFirstTry' }]);
++});
++
++test('a correct first answer with no step, and a second attempt after a step: consistent', () => {
++  const s = student('S-clean');
++  s.store(0, { status: 'correct', totalAttempts: 1, attemptCount: 1, partialCredit: 100, lastAttemptAt: iso(T0) }, { isCorrect: true, at: T0 });
++  s.store(1, stepRecord(0, 33), { at: T0 });
++  s.store(1, { status: 'attempted', totalAttempts: 1, attemptCount: 1, partialCredit: 33, stepCredit: 33, lastAttemptAt: iso(T0 + 1000) }, { at: T0 + 1000 });
++  s.store(1, { status: 'correct', totalAttempts: 2, attemptCount: 2, partialCredit: 100, stepCredit: 33, lastAttemptAt: iso(T0 + 2000) }, { isCorrect: true, at: T0 + 2000 });
++  const { counts } = s.classify();
++  assert.equal(counts.consistent, 2);
++  assert.equal(counts.wrongFirstTry + counts.phantom + counts.firstTryUnsure, 0);
++});
++
++test('steps with no answer behind them: phantom', () => {
++  const s = student('S-phantom');
++  s.store(0, stepRecord(0, 33), { at: T0 });
++  assert.equal(s.classify().counts.phantom, 1);
++});
++
++test('a replacement, then a correct first answer on the new version: taken over', () => {
++  const s = student('S-replaced');
++  s.store(0, { status: 'unattempted', totalAttempts: 0, attemptCount: 0, partialCredit: 0, variantIndex: 1 }, { at: T0 });
++  s.store(0, { status: 'correct', totalAttempts: 1, attemptCount: 1, partialCredit: 100, variantIndex: 1, lastAttemptAt: iso(T0 + 5000) }, { isCorrect: true, at: T0 + 5000 });
++  assert.equal(s.classify().counts.wrongFirstTry, 1);
++});
++
++test('a step after a wrong final answer: its document is counted as written over, the row stays consistent', () => {
++  const s = student('S-overwritten');
++  const answered = { status: 'attempted', totalAttempts: 1, attemptCount: 1, partialCredit: 0, lastAttemptAt: iso(T0) };
++  s.store(0, answered, { at: T0 });
++  s.store(0, { ...answered, partialCredit: 33, stepCredit: 33 }, { at: T0 + 30_000 });
++  const { counts } = s.classify();
++  assert.equal(counts.overwrittenFinal, 1);
++  assert.equal(counts.consistent + counts.firstTryUnsure, 1, 'the row came from the real answer; the record now carries the step credit, so it may read as unsure');
++});
++
++test('totals and output: counts only on standard output, ids only in the private list', () => {
++  const harmed = student('S-1');
++  harmed.store(0, stepRecord(0, 33), { at: T0 });
++  harmed.store(0, { status: 'correct', totalAttempts: 1, attemptCount: 1, partialCredit: 100, stepCredit: 33, lastAttemptAt: iso(T0 + 1) }, { isCorrect: true, at: T0 + 1 });
++  const results = [harmed.classify(), { counts: {} }];
++  const totals = sumCounts(results);
++  assert.equal(totals.studentsRead, 2);
++  assert.equal(totals.studentsHarmed, 1);
++  const lines = countLines(totals).join('\n');
++  assert.doesNotMatch(lines, /S-1|A1/);
++  assert.match(listText(results[0].rows, { project: 'demo-x', checkedAt: 'now' }), /^S-1\tA1\t0\tA\.5A\twrongFirstTry$/m);
++});
++
++/*
++ * IT ONLY READS. A database whose every member but the read path throws and
++ * is written down: collection, doc, getAll, and on a query orderBy, limit,
++ * startAfter, get.
++ */
++const readOnlyDatabase = (state) => {
++  const touched = [];
++  const guard = (target, label) => new Proxy(target, {
++    get(object, property) {
++      if (typeof property === 'symbol' || property === 'then') return object[property];
++      if (!(property in object)) {
++        touched.push(`${label}.${String(property)}`);
++        throw new Error(`write or unknown member ${label}.${String(property)}`);
++      }
++      return object[property];
++    },
++  });
++  const snapshot = (id, data) => guard({ id, exists: data !== undefined, data: () => structuredClone(data) }, 'snapshot');
++  const querySnapshot = (docs) => guard({ docs, empty: docs.length === 0 }, 'querySnapshot');
++  const docRef = (collection, id) => guard({
++    id, path: `${collection}/${id}`,
++    collection: (name) => collectionRef(`${collection}/${id}/${name}`),
++  }, 'doc');
++  const collectionRef = (name) => {
++    const query = (start = 0, size = Infinity) => guard({
++      orderBy: () => query(start, size),
++      limit: (n) => query(start, n),
++      startAfter: (last) => query(Object.keys(state[name] || {}).sort().indexOf(last.id) + 1, size),
++      get: async () => querySnapshot(Object.keys(state[name] || {}).sort().slice(start, start + size).map((id) => snapshot(id, state[name][id]))),
++    }, 'query');
++    return guard({ ...query(), doc: (id) => docRef(name, id) }, 'collection');
++  };
++  const db = guard({
++    collection: (name) => collectionRef(name),
++    getAll: async (...refs) => refs.map((ref) => {
++      const [collection, id] = ref.path.split('/');
++      return snapshot(id, state[collection]?.[id]);
++    }),
++  }, 'db');
++  return { db, touched };
++};
++
++test('gatherStepEvidenceCounts reads through collection, doc, getAll and a paged query only', async () => {
++  const harmed = student('S-a');
++  harmed.store(0, stepRecord(0, 33), { at: T0 });
++  harmed.store(0, { status: 'correct', totalAttempts: 1, attemptCount: 1, partialCredit: 100, stepCredit: 33, lastAttemptAt: iso(T0 + 1) }, { isCorrect: true, at: T0 + 1 });
++  const state = {
++    grades: { 'S-a': harmed.grade, 'S-b': { gradesByAssignment: {} }, 'S-c': { gradesByAssignment: {} } },
++    studentMasteryProfiles: { 'S-a': { profiles: harmed.profiles } },
++    'grades/S-a/evidenceEvents': Object.fromEntries([...harmed.events.values()].map(({ id, ...data }) => [id, data])),
++  };
++  const before = JSON.stringify(state);
++  const { db, touched } = readOnlyDatabase(state);
++  const { totals, rows } = await gatherStepEvidenceCounts({ db, helpers, pageSize: 2, keepRows: true });
++  assert.deepEqual(touched, []);
++  assert.equal(JSON.stringify(state), before, 'nothing changed');
++  assert.equal(totals.studentsRead, 3, 'paged past the first page');
++  assert.equal(totals.wrongFirstTry, 1);
++  assert.equal(rows.length, 1);
++  // A write reached for is refused by name.
++  assert.throws(() => db.collection('grades').doc('S-a').set, /doc\.set/);
++  assert.throws(() => db.batch, /db\.batch/);
++  assert.throws(() => db.runTransaction, /db\.runTransaction/);
++});
++
++test('the library and the command name no write member, and the command has no writing form', () => {
++  const WRITES = /\.(set|update|delete|create|add|batch|runTransaction|recursiveDelete|bulkWriter|commit)\s*\(/;
++  for (const file of ['scripts/lib/stepEvidenceMasteryCount.mjs', 'scripts/report-step-evidence-mastery.mjs']) {
++    const source = executableSource(fs.readFileSync(path.join(repoRoot, file), 'utf8'));
++    assert.doesNotMatch(source, WRITES, file);
++    assert.doesNotMatch(source, /--execute|openAdminServices|openAccountsAndDatabase/, `${file}: no writing form, Firestore only`);
++  }
++  const library = executableSource(fs.readFileSync(path.join(repoRoot, 'scripts/lib/stepEvidenceMasteryCount.mjs'), 'utf8'));
++  const members = [...library.matchAll(/\b(?:db|query|eventsPage|page)\.(\w+)/g)].map((match) => match[1]);
++  assert.deepEqual([...new Set(members)].sort(), ['collection', 'docs', 'empty', 'get', 'getAll', 'startAfter']);
++  // and the one chained query: ordered by id, a page at a time.
++  assert.match(library, /db\.collection\('grades'\)\.orderBy\('__name__'\)\.limit\(pageSize\)/);
++});
++
++test('the command refuses without the project typed twice, before anything opens', () => {
++  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.endsWith('EMULATOR_HOST')));
++  for (const args of [[], ['--project', 'demo-x'], ['--project', 'demo-x', '--confirm-project', 'demo-y'], ['--project', 'demo-x', '--confirm-project', 'demo-x', '--execute']]) {
++    const run = spawnSync(process.execPath, ['scripts/report-step-evidence-mastery.mjs', ...args], { cwd: repoRoot, encoding: 'utf8', env });
++    assert.equal(run.status, 2, args.join(' '));
++    assert.match(run.stderr, /Nothing was read or written/);
++    assert.doesNotMatch(run.stdout + run.stderr, /^Backend: /m, 'nothing was opened');
++  }
++});
+-- 
+2.43.0
+

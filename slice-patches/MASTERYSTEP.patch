@@ -1,0 +1,602 @@
+From 8bfe5d5d86f6534f953a1b2c4a42a9630e67fead Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 18:18:55 +0000
+Subject: [PATCH] Only an answer builds an evidence event: a step or a
+ replacement no longer takes an attempt's place in mastery
+
+buildIngestedAttempt built an evidence event for every ingested envelope,
+keyed by the question instance and the record's attempt count (never below
+1). A Step Algebra step never adds an attempt, and an authorized question
+replacement resets the count on a new variant, so a step taken before the
+first answer, or a replacement, created attempt 1's key. The mastery trigger
+runs on create only and applies each key once: it applied that snapshot as
+attempt 1, and the real attempt 1, written over the same document, never
+reached studentMasteryProfiles. A first-try correct solve counted as a miss.
+A step after an answer wrote over that answer's event.
+
+Now only an ordinarySubmission builds an event; a stepSubmission and a
+questionReplacement build none (a Modeling Lab still writes its own). Not
+re-keyed: a step is not an answer, and with a key of its own the
+"latest attempt wins" rule would let a later step's credit replace the
+answer's score. The write site already skips a null event, so no request,
+response or function definition changes.
+
+Tests: tests/platform/stepEvidenceIngestion.test.mjs (the real ingestion,
+events applied create-only through the trigger's own scoring) and the
+emulator suite tests/integration/stepEvidenceMastery.test.mjs (the real
+ingestStudentSubmissions callable and the real mastery trigger). The
+source-text assertion in misconceptionEvidencePhase2 test 22 is rewritten
+against what it protects: ingestion builds its event through the shared
+builder. Switch ledger: one hunk, box d (a fix).
+---
+ .../shared/submissionIngestion.mjs.json       |   3 +
+ .../notes/mastery-evidence-fault.md           |   5 +
+ functions/shared/submissionIngestion.mjs      |  12 +-
+ .../integration/stepEvidenceMastery.test.mjs  | 279 ++++++++++++++++++
+ .../misconceptionEvidencePhase2.test.mjs      |   5 +-
+ tests/platform/stepEvidenceIngestion.test.mjs | 205 +++++++++++++
+ 6 files changed, 506 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/mastery-evidence-fault.md
+ create mode 100644 tests/integration/stepEvidenceMastery.test.mjs
+ create mode 100644 tests/platform/stepEvidenceIngestion.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+new file mode 100644
+index 000000000..197737cba
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"205a5880745e5695","at":"+914,11","box":"d","what":"a fix (third audit, C13): only an answer (ordinarySubmission) builds an evidence event; a step or an authorized replacement took an attempt's key, the create-only mastery trigger applied it as that attempt and the real answer never counted; tests/platform/stepEvidenceIngestion.test.mjs and the emulator suite tests/integration/stepEvidenceMastery.test.mjs; here: `-  const evidenceEvent = question?.type === 'modelingLab' ? null : buildAttemptEvidenceEvent({`"}
++]
+diff --git a/docs/plans/switch-ledger/notes/mastery-evidence-fault.md b/docs/plans/switch-ledger/notes/mastery-evidence-fault.md
+new file mode 100644
+index 000000000..eb769afe0
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/mastery-evidence-fault.md
+@@ -0,0 +1,5 @@
++# Mastery evidence fault (lane mastery-evidence-fault)
++
++One hunk in one file.
++
++**`functions/shared/submissionIngestion.mjs`, one hunk, box d (a fix).** `buildIngestedAttempt` builds an evidence event only for an answer (`ordinarySubmission`). A Step Algebra step never adds an attempt and an authorized question replacement resets the count on a new variant, so the event each built took the key of an attempt. The mastery trigger runs on create only and applies each key once, so the step's or the replacement's snapshot was applied as that attempt and the real answer, written over it, never reached `studentMasteryProfiles`. It acts with every switch off: it is a fix to what the server records, and no screen, request or response changes. Tests: `tests/platform/stepEvidenceIngestion.test.mjs` and the emulator suite `tests/integration/stepEvidenceMastery.test.mjs` (run by `npm run test:challenge-finish`).
+diff --git a/functions/shared/submissionIngestion.mjs b/functions/shared/submissionIngestion.mjs
+index f671a9148..34c352af6 100644
+--- a/functions/shared/submissionIngestion.mjs
++++ b/functions/shared/submissionIngestion.mjs
+@@ -911,7 +911,17 @@ export const buildIngestedAttempt = ({
+     })
+     : null;
+ 
+-  const evidenceEvent = question?.type === 'modelingLab' ? null : buildAttemptEvidenceEvent({
++  // AN EVIDENCE EVENT IS ONE ATTEMPT, SO ONLY AN ANSWER BUILDS ONE.
++  // Its key is the question instance and the record's attempt number. A step
++  // never adds an attempt (stepActionCountsAttempt) and an authorized
++  // replacement resets the count on a new variant, so an event built for
++  // either took the key of an attempt: the mastery trigger (create only, each
++  // key applied once) then applied the step's or the replacement's snapshot
++  // as that attempt, and the real answer, written over it, never counted. A
++  // step after an answer overwrote the answer's event. Neither is an answer:
++  // they build none (third audit, C13; tests/integration/
++  // stepEvidenceMastery.test.mjs). A Modeling Lab writes its own event.
++  const evidenceEvent = envelope.kind !== 'ordinarySubmission' || question?.type === 'modelingLab' ? null : buildAttemptEvidenceEvent({
+     studentId: trimmed(envelope.studentId),
+     assignment,
+     // The delivered instance, so the event names the family and the exact
+diff --git a/tests/integration/stepEvidenceMastery.test.mjs b/tests/integration/stepEvidenceMastery.test.mjs
+new file mode 100644
+index 000000000..340dda6d8
+--- /dev/null
++++ b/tests/integration/stepEvidenceMastery.test.mjs
+@@ -0,0 +1,279 @@
++/*
++ * A STEP IS NOT AN ATTEMPT: IT MUST NOT TAKE AN ATTEMPT'S PLACE IN MASTERY.
++ *
++ *   firebase emulators:exec --only firestore --project mathmaster-step-evidence \
++ *     --config tests/browser/emulator/firebase.json \
++ *     "node --import ./tests/integration/support/emulatorTransactions.mjs --test tests/integration/stepEvidenceMastery.test.mjs"
++ * (`npm run test:challenge-finish` globs tests/integration/*.test.mjs and runs
++ * this file too, which is how full-platform-suite.yml runs it.)
++ *
++ * THE FAULT (third audit, C13). Every ingested envelope built an evidence
++ * event keyed by the question instance and the record's `totalAttempts`. A
++ * Step Algebra step never adds an attempt, so a step taken before the first
++ * Check was keyed as attempt 1, with the step's partial credit and no verdict.
++ * The mastery trigger runs on CREATE only and applies each key once, so the
++ * step's snapshot was applied as attempt 1 and the real attempt 1 (the same
++ * key, a full overwrite) never reached studentMasteryProfiles: a first-try
++ * correct solve was counted as a miss. A step after an attempt overwrote that
++ * attempt's event. An authorized question replacement (attempts reset to 0 on
++ * a new variant) was keyed as the new variant's attempt 1 the same way.
++ *
++ * This drives the REAL ingestStudentSubmissions callable and delivers each
++ * evidence event to the REAL mastery trigger exactly once, when it is first
++ * created, as Firestore does.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++const { db, fns, studentRequest } = await import('./canonicalPersistenceHarness.mjs');
++const { buildSubmissionEnvelope, normalizeStepWork } = await import('../../functions/shared/submissionEnvelope.mjs');
++const { emptyQuestionRecord, recordQuestionStep } = await import('../../functions/shared/attemptPolicy.mjs');
++const { applyBalancedOperation, parseEquationInput } = await import('../../functions/shared/algebra/algebraAstEngine.mjs');
++const { resolveEquationAfterMove } = await import('../../functions/shared/algebra/algebraSupportLevels.mjs');
++const {
++  STEP_ACTIONS, equationMoveStepGrade, equationStatePatch, equationStepWork, stepActionCountsAttempt,
++} = await import('../../functions/shared/serverGrading/stepAlgebraStepVerification.mjs');
++
++const PREFIX = 'stepevidence';
++const CLASS_ID = `${PREFIX}-class`;
++const ASSIGNMENT_ID = `${PREFIX}-assignment`;
++const TEACHER_EMAIL = 'step.evidence.teacher@desotoisd.org';
++const SKILL = 'A.5A';
++const STEP_QUESTION = {
++  questionId: `${PREFIX}-q0`, id: `${PREFIX}-q0`, type: 'stepAlgebra', activityRole: 'classwork',
++  prompt: 'Solve.', equation: '3x + 6 = 21', workspaceDifficulty: 3, teks: [SKILL],
++};
++const LITERAL_QUESTION = {
++  questionId: `${PREFIX}-q1`, id: `${PREFIX}-q1`, type: 'literal', activityRole: 'classwork',
++  prompt: 'Find y.', solveFor: 'y', acceptedAnswers: ['9'], teks: [SKILL],
++};
++const assignment = () => ({
++  title: 'Step evidence (synthetic)',
++  assignedClassIds: [CLASS_ID],
++  releaseAt: new Date(Date.now() - 86_400_000).toISOString(),
++  dueAt: new Date(Date.now() + 86_400_000).toISOString(),
++  schemaVersion: 5,
++  sections: [{ id: `${PREFIX}-classwork`, role: 'classwork', title: 'Classwork', questions: [STEP_QUESTION, LITERAL_QUESTION] }],
++  sectionAccess: { classwork: { defaultState: 'open', overridesByClassId: {} } },
++});
++
++const STUDENTS = ['first-try', 'after-attempt', 'literal', 'replacement'].map((name) => `${PREFIX}-${name}`);
++
++before(async () => {
++  await db.collection('classes').doc(CLASS_ID).set({
++    name: 'Step evidence — Period 1', course: 'algebra1', courseLevel: 'standard',
++    period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
++  });
++  await db.collection('assignments').doc(ASSIGNMENT_ID).set(assignment());
++  for (const studentId of STUDENTS) {
++    // eslint-disable-next-line no-await-in-loop
++    await db.collection('grades').doc(studentId).set({
++      displayName: studentId, classId: CLASS_ID, classPeriod: 'Period 1',
++      assignedTeacherEmail: TEACHER_EMAIL, status: 'active', gradesByAssignment: {},
++      assignmentActivity: { [ASSIGNMENT_ID]: { totalTimeSeconds: 1800 } },
++    });
++  }
++});
++
++after(async () => {
++  for (const studentId of STUDENTS) {
++    // eslint-disable-next-line no-await-in-loop
++    await db.recursiveDelete(db.collection('grades').doc(studentId));
++    // eslint-disable-next-line no-await-in-loop
++    await Promise.all(['studentMasteryProfiles', 'studentMasteryHistory'].map((name) => db.collection(name).doc(studentId).delete()));
++  }
++  const applications = await db.collection('masteryEvidenceApplications').where('studentId', 'in', STUDENTS).get();
++  await Promise.all(applications.docs.map((entry) => entry.ref.delete()));
++  const receipts = await db.collection('studentSubmissionReceipts').where('studentId', 'in', STUDENTS).get();
++  await Promise.all(receipts.docs.map((entry) => entry.ref.delete()));
++  await db.collection('assignments').doc(ASSIGNMENT_ID).delete();
++  await db.collection('classes').doc(CLASS_ID).delete();
++});
++
++/* --- the student's device ------------------------------------------------- */
++
++let actionCounter = 0;
++const ingest = async (studentId, envelope) => {
++  const { receipts } = await fns.ingestStudentSubmissions.run(studentRequest(studentId, { submissions: [envelope] }));
++  assert.equal(receipts.length, 1);
++  assert.equal(receipts[0].disposition, 'accepted', `ingestion accepted ${envelope.kind}: ${receipts[0].reason}`);
++  return receipts[0];
++};
++
++const envelopeFor = (studentId, question, fields) => buildSubmissionEnvelope({
++  actionId: `${PREFIX}-action-${(actionCounter += 1)}`,
++  studentId,
++  assignmentId: ASSIGNMENT_ID,
++  questionIndex: question === STEP_QUESTION ? 0 : 1,
++  questionId: question.questionId,
++  variantIndex: 0,
++  activityRole: 'classwork',
++  capturedAt: Date.now(),
++  hasClassworkGrade: true,
++  ...fields,
++});
++
++/** One Step Algebra session, as StepByStepAlgebraCore and App.handleStepGrade report it. */
++const stepSession = (studentId) => {
++  const s = { studentId, browser: emptyQuestionRecord(), equation: parseEquationInput(STEP_QUESTION) };
++  s.step = async (operation, operand) => {
++    const before = s.equation;
++    const move = { ...applyBalancedOperation({ equationState: s.equation, operation, operand, placementBySide: {} }), placementBySide: {} };
++    const afterMove = resolveEquationAfterMove(move, 3, move.requiredCancellationSides);
++    const action = STEP_ACTIONS.BALANCED_MOVE;
++    const stepGrade = equationMoveStepGrade({ action, move, supportLevel: 3, before, after: afterMove, question: STEP_QUESTION });
++    const previousTotalAttempts = Number(s.browser.totalAttempts) || 0;
++    s.browser = recordQuestionStep({
++      record: s.browser, stepGrade, countsAttempt: stepActionCountsAttempt(action),
++      statePatch: equationStatePatch({ equation: afterMove, supportLevel: 3, stepNumber: Number(s.browser.algebraState?.stepNumber || 0) + 1 }),
++      supportUsage: null, maximumAttempts: 3, occurredAt: Date.now(),
++    }).record;
++    s.equation = afterMove;
++    return ingest(studentId, envelopeFor(studentId, STEP_QUESTION, {
++      kind: 'stepSubmission', previousTotalAttempts, record: s.browser,
++      stepWork: normalizeStepWork(equationStepWork({ action, before, after: afterMove, move, supportLevel: 3 })),
++    }));
++  };
++  s.check = async (answer) => {
++    const previousTotalAttempts = Number(s.browser.totalAttempts) || 0;
++    const receipt = await ingest(studentId, envelopeFor(studentId, STEP_QUESTION, {
++      kind: 'ordinarySubmission', previousTotalAttempts,
++      record: { ...s.browser, totalAttempts: previousTotalAttempts + 1, attemptCount: previousTotalAttempts + 1 },
++      response: { kind: 'opaque', type: 'stepAlgebra', value: answer, fields: [] },
++    }));
++    const grade = (await db.collection('grades').doc(studentId).get()).data();
++    s.browser = grade.gradesByAssignment[ASSIGNMENT_ID]['0'];
++    return receipt;
++  };
++  return s;
++};
++
++/* --- Firestore's side: each evidence document delivered once, on create --- */
++
++const delivered = new Map();
++const deliverCreatedEvidence = async (studentId) => {
++  const seen = delivered.get(studentId) || new Set();
++  const snapshot = await db.collection('grades').doc(studentId).collection('evidenceEvents').get();
++  for (const evidence of snapshot.docs) {
++    if (seen.has(evidence.id)) continue;
++    seen.add(evidence.id);
++    // eslint-disable-next-line no-await-in-loop
++    await fns.updateMyMathPathMasteryFromEvidence.run({ params: { studentId, eventId: evidence.id }, data: evidence });
++  }
++  delivered.set(studentId, seen);
++};
++
++const evidenceDocuments = async (studentId) => (
++  await db.collection('grades').doc(studentId).collection('evidenceEvents').get()
++).docs.map((entry) => ({ id: entry.id, ...entry.data() }));
++
++/** The one question row the server's mastery holds for this skill. */
++const masteryRow = async (studentId) => {
++  const profile = (await db.collection('studentMasteryProfiles').doc(studentId).get()).data();
++  const entry = profile?.profiles?.[SKILL];
++  assert.ok(entry, `the server holds mastery of ${SKILL}`);
++  const rows = Object.values(entry.questions || {});
++  assert.equal(rows.length, 1, 'one question answered, one row');
++  return { entry, row: rows[0] };
++};
++
++/* --- the cases ------------------------------------------------------------ */
++
++test('a step before the first Check, then a correct first Check: the server\'s mastery counts a correct first try', async () => {
++  const studentId = STUDENTS[0];
++  const s = stepSession(studentId);
++  await s.step('subtract', '6');
++  await deliverCreatedEvidence(studentId);
++  const receipt = await s.check('x=5');
++  assert.equal(receipt.totalAttempts, 1);
++  assert.equal(s.browser.status, 'correct', 'the server graded the answer right');
++  await deliverCreatedEvidence(studentId);
++
++  const events = await evidenceDocuments(studentId);
++  assert.equal(events.length, 1, 'one attempt, one evidence event: a step writes none');
++  assert.equal(events[0].performance.isCorrect, true);
++  assert.equal(events[0].performance.attemptNumber, 1);
++
++  const { entry, row } = await masteryRow(studentId);
++  assert.equal(row.s, 1, 'an independent success on the first try');
++  assert.equal(row.n, 1);
++  assert.equal(entry.accumulator.independentSuccesses, 1);
++  assert.equal(entry.mastery.estimate, 100, 'scored by its only attempt, which was right');
++});
++
++test('steps after an attempt leave that attempt\'s evidence event exactly as the attempt wrote it', async () => {
++  const studentId = STUDENTS[1];
++  const s = stepSession(studentId);
++  await s.check('x=4');
++  assert.equal(s.browser.status === 'correct', false, 'a wrong first Check');
++  await deliverCreatedEvidence(studentId);
++  const [attempt] = await evidenceDocuments(studentId);
++  assert.equal(attempt.performance.isCorrect, false);
++  assert.equal(attempt.performance.status, s.browser.status);
++
++  await s.step('subtract', '6');
++  await s.step('divide', '3');
++  await deliverCreatedEvidence(studentId);
++
++  const events = await evidenceDocuments(studentId);
++  assert.equal(events.length, 1, 'no new event for a step');
++  assert.deepEqual(events[0], attempt, 'the attempt\'s event, with every field it had (its misconception fields included), is untouched');
++
++  // The next real attempt is attempt 2, and is the one mastery scores.
++  await s.check('x=5');
++  await deliverCreatedEvidence(studentId);
++  const { row } = await masteryRow(studentId);
++  assert.equal(row.n, 2);
++  assert.equal(row.s, 1);
++});
++
++test('a question with no steps is unchanged: each Check is one event, applied once', async () => {
++  const studentId = STUDENTS[2];
++  for (const [index, value] of ['8', '9'].entries()) {
++    // eslint-disable-next-line no-await-in-loop
++    await ingest(studentId, envelopeFor(studentId, LITERAL_QUESTION, {
++      kind: 'ordinarySubmission', previousTotalAttempts: index,
++      record: { status: 'attempted', totalAttempts: index + 1, attemptCount: index + 1 },
++      response: { kind: 'literal', value },
++    }));
++    // eslint-disable-next-line no-await-in-loop
++    await deliverCreatedEvidence(studentId);
++  }
++  const events = await evidenceDocuments(studentId);
++  assert.deepEqual(events.map((event) => [event.performance.attemptNumber, event.performance.isCorrect]).sort(), [[1, false], [2, true]]);
++  const { row } = await masteryRow(studentId);
++  assert.equal(row.n, 2);
++  assert.equal(row.s, 1);
++});
++
++test('an authorized replacement (attempts reset on a new variant), then a correct Check: mastery counts it', async () => {
++  const studentId = STUDENTS[3];
++  // Three wrong tries, as the server recorded them: the question is expired.
++  for (let index = 0; index < 3; index += 1) {
++    // eslint-disable-next-line no-await-in-loop
++    await ingest(studentId, envelopeFor(studentId, LITERAL_QUESTION, {
++      kind: 'ordinarySubmission', previousTotalAttempts: index,
++      record: { status: 'attempted', totalAttempts: index + 1, attemptCount: index + 1 },
++      response: { kind: 'literal', value: '8' },
++    }));
++  }
++  await deliverCreatedEvidence(studentId);
++  const expired = (await db.collection('grades').doc(studentId).get()).data().gradesByAssignment[ASSIGNMENT_ID]['1'];
++  assert.equal(expired.status, 'expired');
++
++  await ingest(studentId, envelopeFor(studentId, LITERAL_QUESTION, {
++    kind: 'questionReplacement', previousTotalAttempts: 3, variantIndex: 1,
++    record: { status: 'unattempted', totalAttempts: 0, attemptCount: 0, variantIndex: 1 },
++  }));
++  await deliverCreatedEvidence(studentId);
++  assert.equal((await evidenceDocuments(studentId)).length, 3, 'a replacement is not an attempt and writes no event');
++
++  await ingest(studentId, envelopeFor(studentId, LITERAL_QUESTION, {
++    kind: 'ordinarySubmission', previousTotalAttempts: 0, variantIndex: 1,
++    record: { status: 'attempted', totalAttempts: 1, attemptCount: 1, variantIndex: 1 },
++    response: { kind: 'literal', value: '9' },
++  }));
++  await deliverCreatedEvidence(studentId);
++  const { row } = await masteryRow(studentId);
++  assert.equal(row.s, 1, 'the new version answered right is the question\'s final attempt');
++});
+diff --git a/tests/platform/misconceptionEvidencePhase2.test.mjs b/tests/platform/misconceptionEvidencePhase2.test.mjs
+index 452fda3ef..4cafd4e59 100644
+--- a/tests/platform/misconceptionEvidencePhase2.test.mjs
++++ b/tests/platform/misconceptionEvidencePhase2.test.mjs
+@@ -636,9 +636,10 @@ test('22. submit + finalizer never produce two events for one attempt', () => {
+     attemptRecord: { status: 'attempted', totalAttempts: 1, variantIndex: 0 }, attemptResult: { isCorrect: false },
+   }).eventKey;
+   assert.equal(finalized.eventKey, submitKey);
+-  // The ingestion path builds its event through that same builder.
++  // The ingestion path builds its event through that same builder (when it
++  // builds one at all: only an answer does, stepEvidenceIngestion.test.mjs).
+   const ingestion = executableSource(readFileSync(new URL('../../functions/shared/submissionIngestion.mjs', import.meta.url), 'utf8'));
+-  assert.match(ingestion, /evidenceEvent = question\?\.type === 'modelingLab' \? null : buildAttemptEvidenceEvent\(/);
++  assert.match(ingestion, /const evidenceEvent = [^;]*\? null : buildAttemptEvidenceEvent\(/);
+ });
+ 
+ /* ===========================================================================
+diff --git a/tests/platform/stepEvidenceIngestion.test.mjs b/tests/platform/stepEvidenceIngestion.test.mjs
+new file mode 100644
+index 000000000..81a3dc8b5
+--- /dev/null
++++ b/tests/platform/stepEvidenceIngestion.test.mjs
+@@ -0,0 +1,205 @@
++/*
++ * ONLY AN ANSWER BUILDS AN EVIDENCE EVENT — A STEP OR A REPLACEMENT NEVER DOES.
++ *
++ * The fault (third audit, C13): buildIngestedAttempt built an evidence event
++ * for every envelope, keyed by the question instance and the record's
++ * `totalAttempts`. A step never adds an attempt and an authorized replacement
++ * resets the count on a new variant, so their events took an attempt's key.
++ * The mastery trigger (updateMyMathPathMasteryFromEvidence) runs on CREATE
++ * only and applies each key once (masteryEvidenceApplications), so the step's
++ * snapshot was applied as attempt 1 and the real attempt 1, written over it,
++ * never reached studentMasteryProfiles: a first-try correct solve counted as
++ * a miss. A step after an answer overwrote that answer's event.
++ *
++ * These drive the real client builders, the wire normalizer and the real
++ * ingestion, then hand each event to the trigger's own pure scoring the way
++ * Firestore delivers it: once, when the document is first created. The
++ * emulator suite (tests/integration/stepEvidenceMastery.test.mjs) runs the
++ * same cases through the real callable and the real trigger.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { buildIngestedAttempt, normalizeSubmissionEnvelope } from '../../functions/shared/submissionIngestion.mjs';
++import { buildSubmissionEnvelope, normalizeStepWork } from '../../functions/shared/submissionEnvelope.mjs';
++import { emptyQuestionRecord, recordQuestionStep } from '../../functions/shared/attemptPolicy.mjs';
++import { applyBalancedOperation, parseEquationInput } from '../../functions/shared/algebra/algebraAstEngine.mjs';
++import { resolveEquationAfterMove } from '../../functions/shared/algebra/algebraSupportLevels.mjs';
++import {
++  STEP_ACTIONS, equationMoveStepGrade, equationStatePatch, equationStepWork, stepActionCountsAttempt,
++} from '../../functions/shared/serverGrading/stepAlgebraStepVerification.mjs';
++import { applyMasteryEvent, masteryEventFacts } from '../../functions/shared/masteryScoring.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++
++const SKILL = 'A.5A';
++const AT = Date.parse('2026-09-14T15:20:00Z');
++const STEP_QUESTION = { questionId: 'q-step', type: 'stepAlgebra', prompt: 'Solve.', equation: '3x + 6 = 21', workspaceDifficulty: 3, teks: [SKILL] };
++const LITERAL_QUESTION = { questionId: 'q-literal', id: 'q-literal', type: 'literal', prompt: 'Find y.', solveFor: 'y', acceptedAnswers: ['9'], teks: [SKILL] };
++const QUESTIONS = [STEP_QUESTION, LITERAL_QUESTION];
++const assignment = () => ({
++  id: 'A1', schemaVersion: 5, assignedClassIds: ['class-a'], releaseAt: '2026-09-01T00:00:00Z', dueAt: '2026-09-20',
++  sections: [{ id: 's-classwork', role: 'classwork', questions: QUESTIONS }],
++});
++
++/*
++ * The server for one student and one question: the canonical record, the
++ * evidenceEvents subcollection (a full `set` per event, as gradingFunctions
++ * writes it) and the trigger's side (each key applied once, on create).
++ */
++const server = () => {
++  const state = { record: null, events: new Map(), applied: new Set(), profile: undefined, clock: 0 };
++  state.ingest = (question, fields) => {
++    state.clock += 1;
++    const envelope = buildSubmissionEnvelope({
++      actionId: `action-${state.clock}`, studentId: 'S1', assignmentId: 'A1',
++      questionIndex: QUESTIONS.indexOf(question), questionId: question.questionId, variantIndex: 0,
++      activityRole: 'classwork', capturedAt: AT + state.clock * 1000, ...fields,
++    });
++    const built = buildIngestedAttempt({
++      envelope: { ...normalizeSubmissionEnvelope(JSON.parse(JSON.stringify(envelope))), studentId: 'S1' },
++      assignment: assignment(),
++      question: { ...question, activityRole: 'classwork' },
++      canonicalRecord: state.record,
++      gradeDocument: { studentId: 'S1', classId: 'class-a', gradesByAssignment: {} },
++      ingestedAt: AT + state.clock * 1000 + 500,
++    });
++    assert.equal(built.blocked, false, `ingestion held the ${fields.kind}: ${built.reason}`);
++    state.record = built.record;
++    const event = built.evidenceEvent;
++    if (event?.eventKey) {
++      const created = !state.events.has(event.eventKey);
++      state.events.set(event.eventKey, structuredClone(event));
++      // onDocumentCreated: an overwrite is not delivered; a key is applied once.
++      if (created && !state.applied.has(event.eventKey)) {
++        state.applied.add(event.eventKey);
++        const facts = masteryEventFacts(event, mathPath, { eventId: event.eventKey });
++        state.profile = applyMasteryEvent(state.profile, facts, SKILL, { now: AT }).entry;
++      }
++    }
++    return built;
++  };
++  return state;
++};
++
++/** A Step Algebra session: the browser's record, advanced as App.handleStepGrade advances it. */
++const stepSession = () => {
++  const s = server();
++  let browser = emptyQuestionRecord();
++  let equation = parseEquationInput(STEP_QUESTION);
++  s.step = (operation, operand) => {
++    const before = equation;
++    const move = { ...applyBalancedOperation({ equationState: before, operation, operand, placementBySide: {} }), placementBySide: {} };
++    const after = resolveEquationAfterMove(move, 3, move.requiredCancellationSides);
++    const action = STEP_ACTIONS.BALANCED_MOVE;
++    const previousTotalAttempts = Number(browser.totalAttempts) || 0;
++    browser = recordQuestionStep({
++      record: browser,
++      stepGrade: equationMoveStepGrade({ action, move, supportLevel: 3, before, after, question: STEP_QUESTION }),
++      countsAttempt: stepActionCountsAttempt(action),
++      statePatch: equationStatePatch({ equation: after, supportLevel: 3, stepNumber: Number(browser.algebraState?.stepNumber || 0) + 1 }),
++      supportUsage: null,
++      maximumAttempts: 3,
++      occurredAt: AT + (s.clock + 1) * 1000,
++    }).record;
++    equation = after;
++    const built = s.ingest(STEP_QUESTION, {
++      kind: 'stepSubmission', previousTotalAttempts, record: browser,
++      stepWork: normalizeStepWork(equationStepWork({ action, before, after, move, supportLevel: 3 })),
++    });
++    assert.equal(built.gradedBy, 'server', 'the step is credited by the server');
++    return built;
++  };
++  s.check = (answer) => {
++    const previousTotalAttempts = Number(browser.totalAttempts) || 0;
++    const built = s.ingest(STEP_QUESTION, {
++      kind: 'ordinarySubmission', previousTotalAttempts,
++      record: { ...browser, totalAttempts: previousTotalAttempts + 1, attemptCount: previousTotalAttempts + 1 },
++      response: { kind: 'opaque', type: 'stepAlgebra', value: answer, fields: [] },
++    });
++    assert.equal(built.gradedBy, 'server', 'the answer is graded by the server');
++    browser = built.record;
++    return built;
++  };
++  return s;
++};
++
++/** The skill's one question row in the server's mastery. */
++const onlyRow = (profile) => {
++  const rows = Object.values(profile?.questions || {});
++  assert.equal(rows.length, 1, 'one question, one row');
++  return rows[0];
++};
++
++test('a step builds no evidence event, before or after an answer', () => {
++  const s = stepSession();
++  assert.equal(s.step('subtract', '6').evidenceEvent, null, 'a step before any answer');
++  const answer = s.check('x=4');
++  assert.ok(answer.evidenceEvent?.eventKey, 'an answer builds one');
++  assert.equal(s.step('divide', '3').evidenceEvent, null, 'a step after an answer');
++});
++
++test('a step before the first Check, then a correct first Check: mastery counts a correct first try', () => {
++  const s = stepSession();
++  s.step('subtract', '6');
++  s.step('divide', '3');
++  const answer = s.check('x=5');
++  assert.equal(answer.record.status, 'correct');
++  assert.equal(answer.record.totalAttempts, 1);
++  assert.equal(s.events.size, 1, 'one attempt, one event');
++  const row = onlyRow(s.profile);
++  assert.deepEqual({ n: row.n, s: row.s }, { n: 1, s: 1 }, 'an independent success on the first try');
++  assert.equal(s.profile.accumulator.independentSuccesses, 1);
++});
++
++test('steps after an answer do not touch that answer\'s event (its misconception fields included)', () => {
++  const s = stepSession();
++  const answer = s.check('x=4');
++  assert.equal(answer.record.status === 'correct', false);
++  const stored = structuredClone(s.events.get(answer.evidenceEvent.eventKey));
++  s.step('subtract', '6');
++  s.step('divide', '3');
++  assert.deepEqual(s.events.get(answer.evidenceEvent.eventKey), stored, 'the answer\'s event is exactly as the answer wrote it');
++  assert.equal(s.events.size, 1);
++  // The next answer is attempt 2, and it is the one mastery scores.
++  s.check('x=5');
++  assert.deepEqual({ n: onlyRow(s.profile).n, s: onlyRow(s.profile).s }, { n: 2, s: 1 });
++});
++
++test('an authorized replacement builds no event, so the new version\'s first answer counts', () => {
++  const s = server();
++  for (let index = 0; index < 3; index += 1) {
++    s.ingest(LITERAL_QUESTION, {
++      kind: 'ordinarySubmission', previousTotalAttempts: index,
++      record: { status: 'attempted', totalAttempts: index + 1, attemptCount: index + 1 },
++      response: { kind: 'literal', value: '8' },
++    });
++  }
++  assert.equal(s.record.status, 'expired');
++  const replaced = s.ingest(LITERAL_QUESTION, {
++    kind: 'questionReplacement', previousTotalAttempts: 3, variantIndex: 1,
++    record: { status: 'unattempted', totalAttempts: 0, attemptCount: 0, variantIndex: 1 },
++  });
++  assert.equal(replaced.record.totalAttempts, 0, 'the reset is authorized');
++  assert.equal(replaced.evidenceEvent, null, 'a replacement is not an answer');
++  const answer = s.ingest(LITERAL_QUESTION, {
++    kind: 'ordinarySubmission', previousTotalAttempts: 0, variantIndex: 1,
++    record: { status: 'attempted', totalAttempts: 1, attemptCount: 1, variantIndex: 1 },
++    response: { kind: 'literal', value: '9' },
++  });
++  assert.equal(answer.record.status, 'correct');
++  assert.equal(onlyRow(s.profile).s, 1, 'the new version answered right is the question\'s final attempt');
++});
++
++test('a question with no steps is unchanged: each answer builds its own event, applied once', () => {
++  const s = server();
++  const keys = ['8', '9'].map((value, index) => s.ingest(LITERAL_QUESTION, {
++    kind: 'ordinarySubmission', previousTotalAttempts: index,
++    record: { status: 'attempted', totalAttempts: index + 1, attemptCount: index + 1 },
++    response: { kind: 'literal', value },
++  }).evidenceEvent.eventKey);
++  assert.equal(new Set(keys).size, 2);
++  assert.deepEqual([...s.events.values()].map((event) => [event.performance.attemptNumber, event.performance.isCorrect]), [[1, false], [2, true]]);
++  assert.deepEqual({ n: onlyRow(s.profile).n, s: onlyRow(s.profile).s }, { n: 2, s: 1 });
++});
+-- 
+2.43.0
+
