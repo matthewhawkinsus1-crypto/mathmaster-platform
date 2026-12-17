@@ -15,7 +15,7 @@ import { createHash } from 'node:crypto';
 import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 import {
   MANAGED_EXPORT_KEPT_UNTIL, MANAGED_EXPORT_NOTE, STUDENT_PURGE_DRY_RUN_FILE, STUDENT_PURGE_JOURNAL_FILE, STUDENT_PURGE_PLAN_FILE, STUDENT_PURGE_RECEIPT_FILE,
-  StudentPurgeRefused, VERIFY, checkedAgainstLine, collectionsThePlanWrites, keptRecordsConfirmation, planSha256, runStudentPurge, verifyStudentPurge,
+  StudentPurgeRefused, VERIFY, assumeCurrentCheck, checkedAgainstLine, collectionsThePlanWrites, keptRecordsConfirmation, planSha256, runStudentPurge, verifyStudentPurge,
 } from '../../scripts/lib/studentPurge.mjs';
 
 const DISTRICT = CURRENT_DISTRICT_ID;
@@ -29,7 +29,7 @@ const roster = () => ({
   'stu-3': { firstName: 'Cy', lastName: 'Made-Up', classId: 'geo-p2', district: DISTRICT },
   'stu-other': { firstName: 'Di', lastName: 'Elsewhere', classId: 'x', district: 'another-district' },
 });
-const world = (rows = roster(), { record = null } = {}) => {
+const world = (rows = roster(), { record = null, otherRecords = [] } = {}) => {
   const docs = new Map(Object.entries(rows));
   // The top-level collections and their sizes, as count queries give them (the plan records them; --verify compares).
   const extra = new Map(Object.entries({ classes: 4, assignments: 6 }));
@@ -48,6 +48,8 @@ const world = (rows = roster(), { record = null } = {}) => {
     collection: (name) => ({
       select: () => ({ get: async () => { const listed = documentsOf(name); return { docs: listed, size: listed.length }; } }),
       get: async () => ({ docs: name === 'grades' ? [...docs].map(([id, data]) => ({ id, data: () => data, createTime: createTimeFor(id) })) : [] }),
+      // The district records' ids, as listDocuments gives them: this district's when it has a record, and any other's.
+      listDocuments: async () => (name === 'districts' ? [...(record !== null ? [DISTRICT] : []), ...otherRecords].map((id) => ({ id })) : []),
       doc: (id) => ({
         get: async () => {
           if (name === 'grades') return { exists: docs.has(id), data: () => docs.get(id), createTime: docs.has(id) ? createTimeFor(id) : undefined };
@@ -931,6 +933,41 @@ test('the audit\'s low, carried twice: --verify given --dry-run-sha256 holds the
   // Not there at all: refused, not read as no file to check.
   fs.rmSync(dryFile);
   await refusedWith(planned.dryRunSha256);
+});
+
+test('the real-shape sweep\'s D1: --assume-current-district only for the program\'s current district, with no other district listed or recorded', async () => {
+  const OTHER = 'district-b';
+  const refusedFor = async (w, extra, reason) => {
+    const outDir = newDir();
+    const before = w.calls.length;
+    await assert.rejects(runStudentPurge(base(w, { outDir, assumeCurrent: true, ...extra })), (error) => error instanceof StudentPurgeRefused
+      && error.reasons.some((line) => reason.test(line)) && error.reasons.at(-1) === 'Nothing was planned or deleted.'
+      && !error.reasons.join(' ').includes('stu-'));
+    assert.equal(w.calls.length, before, 'the rule is not asked');
+    assert.equal(fs.existsSync(outDir), false, 'nothing is written: not even the directory');
+  };
+  const notCurrent = /--district district-b is not the program's current district/;
+  const listed = /the program's own list has other districts \(([^)]*)\)/;
+  const recorded = /other districts have records \(district-b\)/;
+  // A second district of the program's list, named with the flag: refused as not the current district.
+  await refusedFor(world(), { district: OTHER, programIds: [OTHER] }, notCurrent);
+  // The current district, while the program lists another: refused.
+  await refusedFor(world(), { programIds: [DISTRICT, OTHER] }, listed);
+  // The current district, while another district has a record: refused.
+  await refusedFor(world(roster(), { otherRecords: [OTHER] }), {}, recorded);
+  await refusedFor(world(roster(), { record: { status: 'active' }, otherRecords: [OTHER] }), {}, recorded);
+  // The plan's own check: --verify with the flag is refused the same way, and reads nothing of the rule.
+  const w = world();
+  const outDir = newDir();
+  const planned = await runStudentPurge(base(w, { outDir, assumeCurrent: true }));
+  const calls = w.calls.length;
+  await assert.rejects(verifyStudentPurge(verifyArgs(w, outDir, planned.planSha256, { assumeCurrent: true, programIds: [DISTRICT, OTHER] })), (error) => error instanceof StudentPurgeRefused && listed.test(error.reasons[0]));
+  assert.equal(w.calls.length, calls);
+  // The current district alone: the flag plans as before (the other districts' cases without the flag are not this check's).
+  assert.equal(planned.outcome, 'planned');
+  await assert.doesNotReject(assumeCurrentCheck({ db: world(roster(), { record: { status: 'active' } }).db, district: DISTRICT, assumeCurrent: true, programIds: [DISTRICT] }));
+  // Without the flag, nothing here is asked: a stamped district's purge is not stopped by another's existence.
+  await assert.doesNotReject(runStudentPurge(base(world(roster(), { otherRecords: [OTHER] }), { outDir: newDir(), programIds: [DISTRICT, OTHER] })));
 });
 
 test('the audit\'s nit on I4: an untyped --verify with the dry-run file missing says "no dry-run file", never "sha256 null"', async () => {

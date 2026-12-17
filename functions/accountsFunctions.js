@@ -341,7 +341,8 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
   }
 
   const email = callerEmail(request);
-  const stamp = await districtStampFor(request.auth);
+  // The staff record is stamped only from a district it or the sign-in already has (finding A2).
+  const stamp = await districtStampFor(request.auth, { storedDecides: true });
 
   if (await isAuthorizedTeacher(db, email)) {
     const isRootAdmin = authLib.isRootAdminEmail(email);

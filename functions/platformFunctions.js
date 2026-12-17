@@ -6,8 +6,9 @@
 
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { districtStampFor } = require("./lib/districtStamp");
+const { stampCreatedRecord } = require("./lib/creationStamp");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
-const { onDocumentDeleted } = require("firebase-functions/v2/firestore");
+const { onDocumentCreated, onDocumentDeleted } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
@@ -197,3 +198,25 @@ exports.deleteExpiredStudentSpotlightFrames = onSchedule({
   const result = await liveSpotlight.deleteExpiredSpotlightFrames(getFirestore(), { walkDistrict: await jobWalkDistrict() });
   if (result.deleted) logger.info("Deleted expired Student Spotlight frames", result);
 }));
+
+// THE SERVER DECIDES THE DISTRICT OF AN ASK-TEACHER QUESTION A STUDENT'S
+// BROWSER CREATES (the owner's yes of 2026-12-12, cut to this one by the
+// lead's decision of 2026-12-16; the design is in functions/lib/creationStamp.js).
+// The browser creates the question with no `district`; it is stamped from
+// what the student cannot write: their roster row's class, and that class's
+// district. A district the browser wrote is never trusted: a different one is
+// overwritten and logged. Checkpoints, presence and spotlight frames have no
+// such stamp: the browser rewrites them whole, so it would not survive.
+//
+// While requestDistrictFromAccount or stampNewWrites is off (as shipped), it
+// returns at once: nothing is read and nothing is written.
+//
+// NOT under the record-district wrapper, on purpose. It refuses a record that
+// names no known active district, and correcting such a record is this
+// trigger's work. The stamp reads its district from the anchor, never from the
+// record.
+exports.stampCreatedAskTeacherQuestion = onDocumentCreated("askTeacherQuestions/{questionId}", async (event) => {
+  const result = await stampCreatedRecord({ db: getFirestore(), collection: "askTeacherQuestions", id: event.params.questionId });
+  if (result.outcome === "stamped" || result.outcome === "corrected") logger.info("askTeacherQuestions: stamped from its student's class", { outcome: result.outcome, district: result.district });
+  return result.outcome;
+});
