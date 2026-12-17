@@ -9,6 +9,18 @@ Enforcement design `docs/plans/2026-12-10-district-rules-enforcement-design.md` 
 
 Tests, test helpers, scripts and documents only: `firestore.rules`, `functions/` and `src/` are the spine's.
 
+## Update, 2026-12-17, 04:40 UTC: the promotion slice, as a proposal only (the lead's ask)
+
+`docs/plans/2026-12-17-rules-promotion-slice-proposal.md`: a design. **The slice is NOT cut and must not be until the owner has chosen a demo path and said so himself** (the lead, 03:27 UTC); the same holds for the read-only live-rules tool.
+
+- File by file: `firestore.rules` becomes the draft's text, the draft file is deleted, both isolation tables stay unchanged (that is the proof), the generator and the manifest script read the one file, the sorted table is regenerated.
+- Tests: thirteen test files and one helper read the draft by name; four of them run "today's rules and the draft" and become one file with the flag absent, off and on. The labour is the platform tests that read a rule's wording (nine at `6d331cc7`): each that goes red is re-anchored to behaviour.
+- Decision 74: either order is right as long as a change goes into both files while two exist; the promotion is cut from `main`'s draft, never the spine's.
+- The flag's default, with the draft gone: the ordinary matrix (no flag document) and the flag-off matrix already guard it; one small new test pins that only the boolean `true` turns it on.
+- Cost: one more read on every browser request to a district collection, 0 for anything the server does (a submission is the server's). Counted from the code, not measured: a student's saved answer +3 to +5; at most 12 list queries exist for a student and 29 for a teacher. A measurement by the emulator's rules-coverage count is proposed for the slice's gate.
+- Merge point: never before the day-1 rules deploy is confirmed live; recommended only after R4 (the lists ask by district) is live, in all three demo paths, because the release tool carries the rules in the first release after the merge. Path 2 is the tight one: the slice would have to be ready before its day 6.
+- Run for this commit: the platform test files that read documents. Documents only.
+
 ## Update, 2026-12-17, 04:00 UTC: the owner's page on deploying the two-district rules (the lead's go)
 
 `docs/plans/2026-12-17-two-district-rules-deploy-and-what-is-live.md`: one page, plain words, procedure only, no code. Checked against `main` `dc69e97c5`. It waits for the audit's read before the lead takes it.
