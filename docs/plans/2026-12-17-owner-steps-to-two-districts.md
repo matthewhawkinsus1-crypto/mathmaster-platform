@@ -1,7 +1,8 @@
 # What only the owner can do, in order, to get from today to two districts
 
 **Date:** 2026-12-17. **For:** the owner. **Status:** a reading guide, not a go-ahead. Nothing here has been run, and this page changes no code, rule or workflow. Every step that touches production is the owner's own yes at the time.
-**Written from:** `main` at `119759fe8` (read from the repository on 2026-12-17). `main`'s CI run on that commit finished green (read from GitHub the same day).
+**Written from:** `main` at `dc69e97c5` (read from the repository on 2026-12-17), which also holds #802 (S6) and #803 (M: the draft rules, the flag tool and the January page). `main`'s CI run on `119759fe8` finished green; its run on `dc69e97c5` was still pending when this page was refreshed (read from GitHub). A deploy waits for a green run on the commit deployed [AGENTS, "Deploy"].
+**Second pass, 2026-12-17:** the lead ruled the points in section 5 and this page applies them. The pages that were wrong (the PR plan, the break plan, the January page) were edited, each edit saying what changed and that the lead ruled it. Where the owner's decisions page speaks, it wins over any plan page, the later decision over the earlier.
 
 ## How to read this page
 
@@ -145,9 +146,9 @@ Merges still to come, each its own yes, are in section 3.
   - **Also on `main`, from #777:** the rules "now name `districts` as server-only" [Go-ahead runbooks, "Step 12", "Before", 1].
   - **Not in this deploy:** the two-district draft rules (M) and the modelling-lab rules (V). Neither is on `main`.
 - **True first.**
-  - "Only a clean checkout of current main that has passed CI is deployed" [AGENTS, "Deploy"]. `main` at `119759fe8` has a green CI run (read 2026-12-17). If `main` has moved, check the new head's run first.
+  - "Only a clean checkout of current main that has passed CI is deployed" [AGENTS, "Deploy"]. `main` at `119759fe8` has a green CI run; `dc69e97c5`'s was pending on 2026-12-17. Check the run of the commit being deployed first.
   - Step 1's console count is the one look the PR plan asks for before this deploy [PR plan, "For the owner", row B].
-  - The lead should confirm whether anything on `main` changed the rules since the last rules deploy. Which rules are live now: **not written down yet.**
+  - **Which rules are live now is recorded nowhere in the repository. Only the owner can see it, in the console.** The break plan now carries this as step 20a, before stamping [Break plan, step 20a, added 2026-12-17].
 - **What he does.** AGENTS gives this form for server-side targets without Hosting [AGENTS, "Deploy", "For a normal release"]:
   ```
   npm run build
@@ -241,12 +242,12 @@ Merges still to come, each its own yes, are in section 3.
 - **Why it matters.** "The new address is the main one, Google sign-in points at it, the server writes new links to it, the extensions are republished, and the old address keeps working" [Decisions, question 66]. The break plan lists it as precondition P4, with P6 to P8 the owner's to confirm [Break plan, "What must be true before it starts"].
 - **True first.** Step 5 done. The code for the new address is "held off `main` until his 'before' steps are done" [Decisions, question 66]. Whether it is on `main`: "Not checked here" [Break plan, P4].
 - **What he does.**
-  - Republish the three extensions: MathMaster 1.2.6, TEAMS Sync 0.8.4, SchoolStatus messages 0.1.4. Timing: see section 5, item 4. Also "Find out who holds `mathmasterlearning.com`, and register it if it is free" [Address page, "The owner's steps", 1 and 2].
+  - Republish the three extensions: MathMaster 1.2.6, TEAMS Sync 0.8.4, SchoolStatus messages 0.1.4. **Timing follows decision 64, the later words: after the `.com` removal is released** [Decisions, question 64; Break plan, step 17, corrected 2026-12-17]. Also "Find out who holds `mathmasterlearning.com`, and register it if it is free" [Address page, "The owner's steps", 1 and 2].
   - Ask DeSoto to whitelist the new address (P8): "owner is asking" [Break plan, 12 December table, P8]. Add `app.mathmasterlearning.org` to the sign-in service's allowed domains [Decisions, question 64].
   - The other consoles Phase 2 needs: "the Google OAuth client's redirect and origin for the new domain; the consent screen's home page (the steps are in `docs/plans/2026-12-08-retire-aleks-name.md`, section 2)" [Address page, "Phase 2", 2].
-  - "Console steps B1 to B6 from [the address page], each with its five-minute test" [Break plan, step 17]. Those numbered steps are not on the address page: **not written down yet** (section 5, item 4).
-  - The release: "Hosting first, then functions" [Break plan, step 18]. This disagrees with AGENTS (section 5, item 3).
-- **How he knows it worked.** "A1 to A6 from the address page: sign-in on the new address, an old Classroom link landing on the same assignment, the extensions finding the tab" [Break plan, step 19]. A1 to A6 are not on the address page.
+  - "Console steps B1 to B6 from [the address page], each with its five-minute test" [Break plan, step 17]. **The break plan's citation points at nothing: the address page has no steps numbered B1 to B6.** The numbered steps are **not written down yet** [Break plan, step 17, corrected 2026-12-17].
+  - The release goes in the release tool's order: indexes, functions, path-admin, rules, Hosting [AGENTS, "One command for a whole release"; Break plan, step 18, corrected 2026-12-17].
+- **How he knows it worked.** "A1 to A6 from the address page: sign-in on the new address, an old Classroom link landing on the same assignment, the extensions finding the tab" [Break plan, step 19]. The same citation points at nothing: A1 to A6 are not on the address page.
 - **Way back.** "release the previous version; the console additions stay and harm nothing" [Break plan, step 20].
 
 ### Step 13. Write the district's record — *before the break (break F 21)*
@@ -275,7 +276,7 @@ Merges still to come, each its own yes, are in section 3.
   - The lead's one-line change merged on his yes. No lettered pull request names it (section 4). It is "`stampNewWrites: true` in `functions/shared/districtTenancy.mjs`" [Go-ahead runbooks, "Step 11"].
   - The preconditions "are checked again on the day, on the tree that will ship" [same section].
 - **What he does.** "An ordinary functions release from main (`node scripts/release-firebase.mjs`, then `--execute`), by whoever releases. No script is run against the database" [Go-ahead runbooks, "Step 11", "The run"].
-- **How he knows it worked.** Run readiness from the released checkout: `node scripts/district-readiness.mjs --district <district> --project <live-project-id> --expect stampNewWrites=true --expect dualWriteDistrictSettings=true`. "Line 4 (the settings copy) must read READY; without `--expect dualWriteDistrictSettings=true` it reads NOTED, not READY" [Purge runbook, "5b3"]. The go-ahead runbooks' own check is "after a school hour" and looks at a new record's `district` field [Go-ahead runbooks, "Step 11", "Check it worked"]. See section 5, item 8.
+- **How he knows it worked.** Run readiness from the released checkout: `node scripts/district-readiness.mjs --district <district> --project <live-project-id> --expect stampNewWrites=true --expect dualWriteDistrictSettings=true`. "Line 4 (the settings copy) must read READY; without `--expect dualWriteDistrictSettings=true` it reads NOTED, not READY" [Purge runbook, "5b3"]. During the break readiness is the check, since there are no school hours. The go-ahead runbooks' "after a school hour" look at a new record's `district` field [Go-ahead runbooks, "Step 11", "Check it worked"] is the first school day's confirmation as well [Break plan, step 24, corrected 2026-12-17].
 - **Way back.** "Release the previous functions build (the release report gives the command). Stamps already written stay and are ignored" [Go-ahead runbooks, "Step 11", "Undo"].
 
 ### Step 15. Copy the shared settings to the district's own place — *before the break (break F 22a), its own yes*
@@ -378,7 +379,7 @@ Merges still to come, each its own yes, are in section 3.
 
 - **What it is.** Two composite indexes: `assignments` (`assignedClassIds` CONTAINS, `district`) and `studentAssignmentOverrides` (`classId`, `district`) [January order, step 5].
 - **Why it matters.** "A list whose index is missing or still building fails" [January order, step 5]. They are "not deployed by CI, and the emulator does not check indexes. The owner deploys them" [January order, "The indexes before step 5"].
-- **True first.** The two entries are in `firestore.indexes.json` on the working branch only, not on `main`. No pull request carries them (section 5, item 2). So today the owner cannot deploy them from `main`.
+- **True first.** The two entries are in `firestore.indexes.json` on the working branch only, not on `main`. No pull request carried them. The lead is having a slice cut, **"X: the two district list indexes"**. Precondition (January page, "The indexes before step 5"): **X is on `main` and deployed by the owner, and both indexes read READY** [January order, "The indexes before step 5", added 2026-12-17]. Until X merges the owner cannot deploy them from `main`.
 - **What he does.** The Deploy guide gives, for an earlier release:
   ```
   cd ~/mathmaster-platform && firebase deploy --only firestore:indexes --project mathmaster-aleks
@@ -406,7 +407,7 @@ Merges still to come, each its own yes, are in section 3.
 - **What it is.** Release the draft rules (`firestore.rules.district-draft`), then write the flag `platformFlags/districtTenancy` with `scripts/set-district-rules-flag.mjs` [January order, step 6].
 - **Why it matters.** "The database itself refuses any request for another district's records. **This is the only step that can lock someone out by mistake**" [Decisions, G7].
 - **True first.**
-  - Slice M is on `main` (to come). `scripts/set-district-rules-flag.mjs` and its library are not on `main` today (checked in git, 2026-12-17).
+  - Slice M is merged (#803, `dc69e97c5`): the draft rules, `scripts/set-district-rules-flag.mjs` and its library are on `main` [PR plan, "Merged"; Decisions, "#803 (M) was opened"]. The tool needs a commit of `main` that has passed CI.
   - Step 23 live. "Without it, under these rules, teachers' lists show nothing" [January order, step 6].
   - A readiness report for each district with a record, under 30 minutes old: `node scripts/district-readiness.mjs --district <id> --project <the live project id> --expect issueDistrictClaim=true --json > <report.json>` [DRAFT runbooks, "Runbook F", step 2]. Lines 1, 3 and 6 READY. Before the run, read line 6's counts for staff and students [DRAFT runbooks, "Runbook F", step 2].
   - Backfill again after any switch-off spell [January order, step 6].
@@ -450,7 +451,8 @@ Merges still to come, each its own yes, are in section 3.
   - "`classes` and `teacherDirectory` backfilled (typed) to zero, readiness line 14 READY, before the second district's record is written" (D6).
   - The item P1 (`recordWeeklyPathClassWeekGoals` stamps from the class's district) "deployed before the second district's record exists". That function is on the report lane and not on `main` (section 3).
   - D1 is merged (#800).
-  - The company-owned master account (step 27) and the other items in step 28. The January order does not list them (section 5, item 7).
+  - **The company-owned master account with a hardware key exists** (step 27; decisions: no second district without it). The January page now says so in step 8 [January order, step 8, "Before it", added 2026-12-17]. How the district administrators are built is the owner's choice between options A and B in `docs/plans/2026-12-17-district-admin-build-plan.md` on `claude/lane-roles-district-admins` (not read for this page beyond its header); this page does not pre-empt it.
+  - The other items in step 28.
 - **What he does.**
   - The completeness count, fresh: `node scripts/backfill-district.mjs --count-all --project <the live project id> --district tx-desoto --out <a new file>.json`. "It must end `COMPLETE`" [DRAFT runbooks, "Runbook G", step 1].
   - The second district's record from a profile file: dry run `node scripts/write-district-record.mjs --profile <the profile file> --project <the live project id>`; then, within 30 minutes of the count:
@@ -469,6 +471,7 @@ Merges still to come, each its own yes, are in section 3.
 - **What it is.** A company-owned account for the platform's master login, protected by a hardware security key. "The current account becomes an ordinary admin of its own district" [Decisions, question 13].
 - **Why it matters.** Today the master account belongs to the current district's Google Workspace, and "its IT staff can reset or suspend it". "With two districts, that would be a way from one customer's IT department into another customer's student records" [Decisions, question 13]. "No: the platform keeps working for one district. No second district should start" [same].
 - **True first.**
+  - The owner is choosing between options A and B in `docs/plans/2026-12-17-district-admin-build-plan.md` on `claude/lane-roles-district-admins`. That page's header says "Nothing in it is built".
   - Roles design steps 0 to 3 (the allow-list, the entry callable, the rules line). The page says "Nothing here is built" [Roles design, header]. Whether any of it is built: not stated in the documents given to this page.
   - A purchase: "a web address the company owns, an account, a hardware key" [Decisions, question 13, "Cost"].
 - **What he does.**
@@ -500,19 +503,18 @@ None of these is merged by this page. "A general 'I accept your recommendations'
 
 | Slice | What it is | Needed for | The owner's yes first |
 |---|---|---|---|
-| **M** | The two-district draft rules and the flag tool [PR plan, "M"] | Step 24 | He said "Open M" [Decisions, "D1 and S6 may be opened"]. It is about to be opened (the lead's brief, 2026-12-17). The merge is a separate yes. |
 | **N** | The browser carries its district and its lists ask by district [PR plan, "N"] | Steps 18 and 23 | A yes to open: the standing yes covers B to L only [Decisions, "Standing yes to OPEN pull requests B through L"]. A yes to merge. It is being cut (the lead's brief, 2026-12-17). |
+| **X: the two district list indexes** (new; the lead is having it cut) | The two composite indexes the January page's step 5 needs [January order, "The indexes before step 5"] | Step 22 (and step 23) | His yes to open and to merge. Then his deploy of the indexes, both READY. |
 | **P** (server and browser part; its rules part is #796, merged) | The weekly Path goal is fixed when the week starts (decision 65) [PR plan, "P"] | The `recordWeeklyPathClassWeekGoals` item in step 26 | "Your yes to the two lines; your item 11" [PR plan, "For the owner", row P]. Step 6 first. Also "you deploy the rules" [same]. Visible: a student who never opened My Path gets a 0 in Google Classroom where automatic publishing is on [PR plan, "P"]. |
 | **P1** (stamps from the class's district; report lane) | One of the second district's preconditions [PR plan, "Must be fixed before", P1] | Step 26 | "Being placed" [same table]. The lead's own change, with the audit's take. |
-| **S** | The break rehearsal as tests [PR plan, "S"] | Proof, not production | His yes. "Last". |
-| **S6** | The two-district rehearsal's section 6 [Decisions, "D1 and S6 may be opened"] | Proof, not production | He said "Open D1 and S6". The merge is a separate yes. |
+| **S** | The break rehearsal as tests [PR plan, "S"] | Proof, not production | His yes. "Last". (S6 is merged.) |
 | **The switch-on changes** | One line each: F 22, G 26, January 2, 4a, 5, 7, 8 (a) [Go-ahead runbooks, "Step 11"; January order] | Steps 14, 17, 18, 21, 23, 25, 26 | Each merge, then each release. None has a lettered pull request in the PR plan. |
 | **Q** | The pilot report [PR plan, "Q"] | Not needed for two districts | "After January"; "Ships alone" [PR plan, "Q"]. |
 | **R** | The demo school and the demo district seeder [PR plan, "R"] | Not needed | "When wanted" [PR plan, "For the owner"]. |
 | **V** | Modelling labs keep their scoring targets (decision 74) [PR plan, "V"] | Not needed | "Your yes to the wording" [PR plan, "For the owner", row V]. |
 | **KG24** | The typed-answer grading fix | Not needed | "for review only, his decision whether it goes further" [Handoff, "Update, 16:45 UTC"]. |
 
-**Already merged** (not asking him again): #779, A, B (#782), C, D (#784), E, F, G, H, I, K (with K2), L, U, T, W (#790), J (#798), A2 (#799), D1 (#800), the CI-reading slice (#801), and also O (#795), the class-joined rules slice (#796), #797 and #794 [Decisions, entries for each; `git log origin/main`, read 2026-12-17]. The lead's brief lists O as not on `main`. Section 5, item 1.
+**Already merged** (not asking him again): #779, A (#780), C (#781), B (#782), D (#784), F (#785), W (#790), H (#783), G (#786), U (#787), E (#788), I (#789), #794, T (#793), K with K2 (#791), L (#792), the class-joined rules (#796), O (#795), #797, J (#798), A2 (#799), D1 (#800), #801, S6 (#802, `883f57fd6`) and M (#803, `dc69e97c5`) [PR plan, "Merged", brought up to date 2026-12-17; `git log origin/main`]. The lead's earlier brief said O was not on `main`; the lead has since confirmed #795 is.
 
 ---
 
@@ -524,40 +526,59 @@ Every item the page could not quote from a document:
 2. Where the deletion person's name is written, and how to see it took (step 3).
 3. How to see that GitHub secret scanning is on, and how to turn it off (step 4).
 4. A rules-only deploy command that names the provenance check, and whether it needs the two build lines first (step 7). AGENTS gives the raw `firebase deploy ... --only firestore:rules`, and says the provenance check is run by the listed deploy paths, a list the raw command is not on [AGENTS, "Deploy"].
-5. A written rollback for a rules deploy, and which rules are live now (step 7).
+5. A written rollback for a rules deploy (step 7). Which rules are live now is not a gap in the documents: it is recorded nowhere, and only the owner can see it in the console.
 6. The command to export "the fall's usage numbers" (step 9, break step 1).
 7. The command to export the sign-in accounts (step 9, break step 2).
 8. How to create the scratch project, and the command that compares record counts between it and production (step 9, break steps 5 and 6).
-9. Console steps "B1 to B6" and checks "A1 to A6" of the address move, which the address page does not number (step 12).
+9. Console steps "B1 to B6" and checks "A1 to A6" of the address move. The break plan cites them; the address page has no such numbering; the break plan now says the citation points at nothing (step 12).
 10. The Google OAuth client and consent-screen clicks. The address page points to `docs/plans/2026-12-08-retire-aleks-name.md`, section 2, which this page did not read (step 12).
 11. The one-line switch changes for break F 22 and G 26 and January 2, 4a, 5, 7 and 8 (a): no lettered pull request carries them (section 3).
 12. How the draft rules file becomes the deployed rules (step 24).
 13. The `gcloud ... | grep` check for the `assignments` index (step 22). The Deploy guide gives it only for `studentAssignmentOverrides`.
-14. A way back for the two indexes (step 22).
+14. A way back for the two indexes (step 22). The slice that carries them (X) is not cut yet.
 15. The owner's wording for a student's "could not load" screen (step 23).
 16. An undo for the claims backfill: "NO TOOL YET (gap 11)" (step 19).
 17. A tool to import a made-up roster: "NO TOOL YET (gap 6)" (step 26).
 18. How to create the company-owned account, domain and hardware key, and a way back (step 27).
 19. The lawyer, the quote and the other conversations (step 28 and section 6).
-20. The check that unlabelled staff records read zero before `claimRequired`. The handoff says to carry it to the January page "when the report package lands"; it is not there yet (step 25).
+20. (Was: the check that unlabelled staff records read zero before `claimRequired`. It is now written, in the January page's paragraph "Staff records before step 7": the count must read zero, and readiness line 6 lists them. Step 25 follows it.)
 
 ---
 
-## 5. For the lead to settle
+## 5. Settled by the lead on 2026-12-17, and what is still open
 
-Where two documents disagree, this page picked neither.
+The first version of this page listed nine disagreements and picked neither side. The lead ruled on them on 2026-12-17. Each ruling is applied; where a page was wrong, the page was edited and the edit says what changed and that the lead ruled it.
 
-1. **Is O on `main`?** The lead's brief says O is not on `main`. The Decisions page says #795 (O) "was merged at 15:31 UTC (`main` bb371248e)" and `git log origin/main` shows "Merge pull request #795". Also on `main` per `git log`: #796 (the class-joined rules), #797, #790 and #794. The PR plan's "Merged" list leaves out #795, #796, #797, J, A2, D1 and #801, and its "Waiting for the owner's yes" list still shows O, the class-joined rules slice, D1 and CI-rehearsal [PR plan, "Where the series stands", "Merged", "Waiting for the owner's yes"]. The PR plan's own header is dated 2026-12-16, 12:30 UTC.
-2. **The two indexes.** The PR plan says "`firestore.indexes.json`, `storage.rules`, `database.rules.json`, `firebase.json` and `vercel.json`: unchanged on the spine, so unchanged in every pull request" [PR plan, "Files no pull request changes"]. The January order says the file "declares the two composite indexes step 5 needs" [January order, "The indexes before step 5"]. The working branch's file differs from `main`'s by exactly those two entries (`git diff origin/main HEAD -- firestore.indexes.json`, 2026-12-17). No pull request in the PR plan carries them.
-3. **Order of a release.** The break plan says "Release: Hosting first, then functions" [Break plan, step 18]. AGENTS says the release tool deploys "indexes → functions ... → path-admin → rules → Hosting" and "stops before rules and Hosting if a function did not ship" [AGENTS, "One command for a whole release"].
-4. **The address move.**
-   - The break plan puts it in the break (step E) and cites "B1 to B6" and "A1 to A6" from the address page [Break plan, steps 17 and 19]. The address page has four "owner's steps" and a "Phase 2 ... later, the owner's step"; it has no B or A numbering. It also says the old address "stays the one the platform calls its own (canonical)" [Address page, opening paragraph]. Decision 66 says "Over the winter break: the new address is the main one" [Decisions, question 66].
-   - The extensions. The break plan's 12 December table says P7 "can be done now" [Break plan, "As written on 12 December"]. Decision 64 says they are "republished by the owner once the `.com` removal is released" [Decisions, question 64]. The 14 December table says both "Not known to the lanes" [Break plan, P6 and P7].
-5. **No rules-deploy step in the break plan.** D's rules "must be in force before any record is stamped (break step F 22 or the backfill)" [PR plan, "D", "Order with stamping"]. The go-ahead runbooks' step 12 lists the deploy "including `firestore:rules`" as a "Before" [Go-ahead runbooks, "Step 12", "Before", 1]. The break plan names no rules deploy in steps A to G. This page placed it as step 7.
-6. **Backups.** "Still with you" item 4 says look up what backups are on [Decisions, "Still with you"]. Decision 64 records that point-in-time recovery is on with 7-day retention and "scheduled backups are off" [Decisions, question 64]. Question 17's answer is "daily backups kept 14 days, point-in-time recovery on, 'backups expire within 30 days' in agreements" [Decisions, question 17]. Whether daily backups are to be turned on is not stated.
-7. **The company account is not in the January order.** The Decisions say "No second district should start" without it [Decisions, question 13]. The Roles design recommends it "before any second district signs" [Roles design, "What stays the owner's"]. The Handoff lists "moving the root administrator to the business account (recommended before a second district)" as "with the owner, not the lead" [Handoff, "TAKING OVER AS LEAD", fourth bullet]. The January order's step 8 has no such precondition. The Roles design's own header says "Nothing here is built".
-8. **How step 14 is checked.** The go-ahead runbooks check stamping "after a school hour" by looking at a new record [Go-ahead runbooks, "Step 11", "Check it worked"]. The break plan checks it with the readiness report [Break plan, step 24], and there are no school hours in the break.
-9. **Step 4a's date.** "the week of 12 Jan at the earliest, so it may come after step 5" [January order, step 4a]. Step 5 is "before 12 Jan" and step 6 "week of 12 Jan" [January order, steps 5 and 6]. The page does not say which of steps 4a and 6 comes first if both fall in that week.
+| # | The ruling | Where it is applied |
+|---|---|---|
+| 1 | O (#795) is on `main`. The PR plan's lists and the owner's table are brought up to date from `git log origin/main` and the decisions page, each row with its pull request number and merge commit (through #803). | PR plan, header, "Merged", "Waiting", the owner's table and the lead's table |
+| 2 | No pull request carried the two composite indexes. A slice, "X: the two district list indexes", is being cut. Its precondition for step 5: on `main`, deployed by the owner, both READY. | PR plan ("Waiting", the owner's table, "Files no pull request changes"); January page, "The indexes before step 5"; step 22 and section 3 of this page |
+| 3 | `AGENTS.md` wins: indexes, functions, path-admin, rules, Hosting. | Break plan, step 18; step 12 of this page |
+| 4 | The decisions page wins on the address move (decision 66; decision 64 for the extensions, "once the `.com` removal is released"). The break plan's "B1 to B6" and "A1 to A6" point at nothing; they stay "not written down yet". | Break plan, steps 17 and 19; step 12 and section 4 of this page |
+| 5 | A rules-deploy step before F22. One deploy carries #779, #782, #784, #796's class-joined rules and #777's `districts` rule. Which rules are live now is recorded nowhere; only the owner can see it in the console. | Break plan, new step 20a; step 7 of this page |
+| 6 | Backups: three sources side by side, as one question for the owner. Not resolved. | Below |
+| 7 | January step 8 gains the precondition that the company-owned master account with a hardware key exists, with a pointer to the district-admin build plan, whose options A and B are the owner's choice. | January page, step 8; steps 26 and 27 of this page |
+| 8 | F22's check: readiness during the break (no school hours); the "after a school hour" look is the first school day's confirmation. Both are said. | Break plan, step 24; step 14 of this page |
+| 9 | Step 4a against step 6: read from the code. | Below |
+
+**The backups question for the owner (ruling 6, not resolved).** Three documents say different things about backups:
+- "Still with you", item 4: "Look up which backups are switched on today (Google Cloud console, Firestore, 'Disaster recovery')" [Decisions, "Still with you"].
+- Decision 64 (2026-12-12): "point-in-time recovery is on with 7-day retention (since 2026-12-11); scheduled backups are off. So a district can be told that backup copies of a deleted student's data are gone within 7 days" [Decisions, question 64].
+- Question 17's answer (2026-12-10): "daily backups kept 14 days, point-in-time recovery on, 'backups expire within 30 days' in agreements, server logs kept 30 days" [Decisions, question 17].
+- The one question: should daily scheduled backups, kept 14 days, be turned on, as question 17's answer says, given decision 64 says scheduled backups are off and the district is to be told "7 days"? The sentence in the agreement depends on the answer.
+
+**Step 4a against step 6 (ruling 9, read from the code).** The code forces no order, so either order works.
+- `jobWalksReadiness` (`functions/shared/districtTenancy.mjs`) makes `scopeJobWalks` wait for `stampNewWrites`, `requestDistrictFromAccount`, `BROWSER_CARRIES_DISTRICT` and `issueDistrictClaim` all on, and for zero records without a district in each of the 14 walked collections. Readiness line 11 must also be at zero [`scripts/lib/districtReadiness.mjs`, lines 355 to 395].
+- The rules flag tool and readiness line 7 name neither `scopeJobWalks` nor job walks (`scripts/lib/districtRulesFlag.mjs`, `scripts/lib/districtReadiness.mjs`).
+- The only thing the two share is the same count: zero records without a district in the collections the browser rewrites whole (presence, checkpoints, spotlight frames among them).
+- The lead recommends 6 before 4a only if there is a reason outside the code. The January page now says "either order" and why [January order, "Order of step 4a and step 6"].
+
+**What this pass could not settle:**
+1. **How the draft rules file becomes the deployed rules** (step 24). M is merged and the tool is on `main`, but the January page still says only "release the draft rules and confirm they are the rules deployed", and the draft file is named by nothing in `firebase.json`.
+2. **`main`'s CI on `dc69e97c5` was pending** when this was written. No deploy until it is green [AGENTS, "Deploy"].
+3. **The district-admin build plan** is on `claude/lane-roles-district-admins`. Only its header and audit table were read for this page, so its options A and B are named but not described.
+4. **`scripts/report-mastery-readers-v5.mjs`** is still not on `main`, so the mastery measurement (section 6) cannot be run from `main` yet.
+5. **The switch-on one-line changes** still have no lettered pull request (section 4, item 11).
 
 ---
 
@@ -568,13 +589,13 @@ Same source for all: Decisions, "Still with you", unless named.
 | Item | Mark | What it is, and what is written down |
 |---|---|---|
 | Where the database and stored files are located (item 5, question 18) | can be done today | "read it in the Firebase console and tell the lead". The clicks: not written down yet. |
-| What backups are on today (item 4, question 17) | can be done today | The path given: "Google Cloud console, Firestore, 'Disaster recovery'". See section 5, item 6. |
+| What backups are on today (item 4, question 17) | can be done today | The path given: "Google Cloud console, Firestore, 'Disaster recovery'". See section 5, "The backups question". |
 | Confirm both AI accounts are on paid terms that do not train on our content (item 6, question 25) | can be done today | Keep dated copies. When Claude replaces them, check the Anthropic account too. How: not written down yet. |
 | Start the ClassLink, Clever and Edlink conversations (item 7, question 26) | can be done today | "build none until a district asks". Not written down yet beyond that. |
 | Book the screen-reader reviewer and the report's signer (item 8, question 27) | can be done today | Not written down yet beyond that. |
 | A person checks a screen reader before the three hidden-text helpers change (item 14) | can be done today | Source: `docs/accessibility/2026-12-11-hidden-text-placement.md`, "Recommendation". |
 | The three modelling-lab counts (question 74 (c)) | can be done today | "counts in the Firebase console's Firestore query builder (the 'Count' result)". Collections: `modelingLabDefinitions` (all documents; those where `evaluation.objectiveExpression == null`) and `modelingLabSubmissions` where `result` exists [Modeling lab page, section 2]. Whether teachers are told is his, after he sees the counts. |
-| Read-only mastery measurement (the owner alone) | can be done today, but see note | `node scripts/report-mastery-readers-v5.mjs --project <project-id> --class <classId>` for one class, then without `--class` for the district [Mastery runbook, sections 1 and 2]. The script is not on `main` (checked in git, 2026-12-17). |
-| Republish the extensions; the `.com` domain | before the break | Step 12 and section 5, item 4. |
+| Read-only mastery measurement (the owner alone) | can be done today, but see note | `node scripts/report-mastery-readers-v5.mjs --project <project-id> --class <classId>` for one class, then without `--class` for the district [Mastery runbook, sections 1 and 2]. The script is still not on `main` (checked in git, 2026-12-17, after #803). |
+| Republish the extensions; the `.com` domain | before the break | Step 12 and section 5, ruling 4. |
 | A simple way for teachers to report a bad question (item 13) | not urgent | "decide ... nothing is built". |
 | The restroom pass design | not on this road | The owner has answered none of its questions yet [Handoff, "State, 00:15 UTC on 2026-12-17"]. |
