@@ -230,14 +230,22 @@ export class FakeFirestore {
     return this.maskedReads(args, 'db.getAll');
   }
 
-  /** A write batch: nothing lands until commit(), then everything does. */
+  /**
+   * A write batch: nothing lands until commit(), then everything does. A
+   * create() of a document that exists fails the whole commit with
+   * ALREADY_EXISTS (gRPC code 6, as the Admin SDK reports it), and then nothing
+   * of the batch lands, as in Firestore.
+   */
   batch() {
     const pending = [];
     const batch = {
       set: (ref, payload, options = {}) => { pending.push({ op: options?.merge ? 'merge' : 'set', ref, payload }); return batch; },
+      create: (ref, payload) => { pending.push({ op: 'create', ref, payload }); return batch; },
       update: (ref, payload) => { pending.push({ op: 'update', ref, payload }); return batch; },
       delete: (ref) => { pending.push({ op: 'delete', ref, payload: {} }); return batch; },
       commit: async () => {
+        const taken = pending.find((write) => write.op === 'create' && this.docsOf(write.ref.collectionPath).has(write.ref.id));
+        if (taken) throw Object.assign(new Error(`6 ALREADY_EXISTS: Document already exists: ${taken.ref.collectionPath}/${taken.ref.id}`), { code: 6 });
         const group = `batch-${this.commitGroups += 1}`;
         pending.forEach((write) => this.commit({ ...write, group }));
       },
@@ -306,7 +314,7 @@ export class FakeFirestore {
       return;
     }
     if (op === 'update') assert.ok(docs.has(ref.id), `update() of missing ${ref.collectionPath}/${ref.id} would fail in Firestore`);
-    const next = op === 'set' ? {} : { ...docs.get(ref.id) };
+    const next = op === 'set' || op === 'create' ? {} : { ...docs.get(ref.id) };
     Object.entries(payload).forEach(([key, value]) => {
       assert.ok(!key.includes('.'), 'dotted update paths are not modelled by this stand-in');
       if (value === DELETE) delete next[key];
