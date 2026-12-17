@@ -74,11 +74,14 @@ const shot = async (page, name) => {
 };
 // Add opens a menu: a line, or a table.
 const add = async (page, what) => {
+  const rows = await page.locator('[data-graphing-line]').count();
   await page.locator('[data-graphing-add]').click();
   await page.locator(`[data-graphing-add-${what}]`).click();
   // The calculator moves the focus into the new row on the next animation frame. Wait for it before
   // typing: on a slow runner the first keys otherwise land on the closing menu (CI, #748 and main 4f93ea15a).
-  await page.waitForFunction(() => Boolean(document.activeElement?.closest('[data-graphing-line]')), null, { timeout: 15000 });
+  // The NEW row, not just some row: after a line is removed the focus is already in another one, and a
+  // wait for "a row has it" passes at once and the keys go to the old row.
+  await page.waitForFunction((next) => document.activeElement?.closest('[data-graphing-line]')?.getAttribute('data-graphing-line') === String(next), rows + 1, { timeout: 15000 });
 };
 const cell = (page, n, name) => page.locator(`[data-graphing-line="${n}"] [data-cell="${name}"]`);
 const said = (page, text) => page.waitForFunction((t) => document.querySelector('[data-graphing-announcement]')?.textContent === t, text);
@@ -241,6 +244,8 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     assert.equal(await line(page, 3).inputValue(), '', `${at}: Ctrl+Z is the list's undo`);
     await button(page, 'Remove line 3').click();
     assert.equal(await page.locator('[data-graphing-line]').count(), 2);
+    // The list hands the focus on at the next frame (see settle): read it after that, not before.
+    await settle(page);
     assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Line 2', `${at}: focus stays in the list`);
 
     // HIDE AND SHOW: a hidden line is off the graph and has no points.
@@ -411,6 +416,8 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     await page.waitForFunction(() => [...document.querySelectorAll('[data-graphing-board] svg path')].some((path) => path.getAttribute('data-mm-plane-part') === 'shade'));
     assert.deepEqual(await drawn(page), { shaded: 1, dashed: 1 }, `${at}: one shaded region, one dashed edge`);
     await page.keyboard.press('Enter');
+    // The new row has the focus on the next frame; keys typed before it would land in line 3 (CI, main dc69e97c5).
+    await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Line 4');
     await page.keyboard.type('y>=-x+4');
     assert.equal(await line(page, 4).inputValue(), 'y≥-x+4', `${at}: >= is typed as ≥`);
     assert.match(await row(page, 4).locator('[data-graphing-status]').textContent(), /^Shaded above the solid line, in purple/);
@@ -823,7 +830,11 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   await line(page, 1).focus();
   for (let n = 1; n <= 20; n += 1) {
     await page.keyboard.type(`y=${n}x-${n}`);
-    if (n < 20) await page.keyboard.press('Enter');
+    if (n < 20) {
+      await page.keyboard.press('Enter');
+      // Type into the new row, not the one just left: it has the focus on the next frame.
+      await page.waitForFunction((next) => document.activeElement?.getAttribute('aria-label') === `Line ${next}`, n + 1);
+    }
   }
   assert.equal(await page.locator('[data-graphing-line]').count(), 20);
   assert.equal(await page.locator('[data-graphing-add]').isDisabled(), true, 'twenty lines at most');

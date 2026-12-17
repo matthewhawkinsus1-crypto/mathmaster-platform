@@ -15,10 +15,15 @@ import {
   districtIdSavedMessage,
 } from './platform/teacher/studentDistrictIdModel.js';
 import DistrictIdEditor from './components/teacher/DistrictIdEditor.jsx';
+import { checkNewStudentAccount } from './platform/admin/newStudentAccountInput.js';
+import { PASTED_LIST_ROSTERING } from './platform/admin/pastedRosterSwitch.js';
 import Dialog from './ui/Dialog.jsx';
 
 // Root administrator only, and rarely: loaded when it is opened.
 const CombineAccountsDialog = lazy(() => import('./components/admin/CombineAccountsDialog.jsx'));
+// "Paste a list": declared only while PASTED_LIST_ROSTERING is on, so with the
+// switch off the build drops it and emits no chunk for it; loaded when opened.
+const PastedRosterDialog = PASTED_LIST_ROSTERING ? lazy(() => import('./components/admin/PastedRosterDialog.jsx')) : null;
 
 const card = {
   border: '1px solid var(--mm-border)',
@@ -103,6 +108,8 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
   const [districtEditor, setDistrictEditor] = useState(null);
   // The student whose two accounts are being combined (the account they use).
   const [combineTarget, setCombineTarget] = useState(null);
+  // "Paste a list" is open (PASTED_LIST_ROSTERING).
+  const [pastedRosterOpen, setPastedRosterOpen] = useState(false);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -180,6 +187,10 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
   );
   const isRootAdmin = access.authority?.isRootAdmin === true;
   const adminMode = mode === 'admin';
+  // Who may create a student here: the single form's condition, and "Paste a
+  // list" uses this same one (it follows whoever the server's gate admits).
+  const canCreateStudents = adminMode && isRootAdmin;
+  const newStudentCheck = checkNewStudentAccount(newStudent);
   const activeClasses = useMemo(
     () => access.classes
       .filter((entry) => entry.status !== 'archived')
@@ -299,12 +310,12 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
         </div>
       )}
 
-      {adminMode && isRootAdmin && <section style={{ ...card, borderColor: 'var(--mm-primary-border)', background: 'var(--mm-surface-tint)' }}>
+      {canCreateStudents && <section style={{ ...card, borderColor: 'var(--mm-primary-border)', background: 'var(--mm-surface-tint)' }}>
         <h3 style={{ margin: '0 0 6px' }}>Create student account</h3>
         <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 }}>Use the student&apos;s official district/SIS student ID (digits only), then enter the first and last name and place the student in a class. Students can no longer create a new roster identity by typing an email or made-up ID during first sign-in. The number becomes both the student&apos;s MathMaster ID (which never changes) and their district ID; if it later turns out to be wrong, correct the district ID on the student&apos;s row.</p>
         <form onSubmit={(event) => {
           event.preventDefault();
-          if (!/^\d{1,20}$/.test(newStudent.studentId.trim()) || !newStudent.firstName.trim() || !newStudent.lastName.trim() || !newStudent.classId) return;
+          if (!newStudentCheck.ok) return;
           runAction(
             'student:create',
             () => teacherAdmin.createStudentAccount(newStudent),
@@ -315,9 +326,10 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
           <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>First name<input required value={newStudent.firstName} onChange={(event) => setNewStudent((current) => ({ ...current, firstName: event.target.value }))} placeholder="Matthew" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
           <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>Last name<input required value={newStudent.lastName} onChange={(event) => setNewStudent((current) => ({ ...current, lastName: event.target.value }))} placeholder="Hawkins" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
           <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>Class<select required value={newStudent.classId} onChange={(event) => setNewStudent((current) => ({ ...current, classId: event.target.value }))} style={{ ...inputStyle, width: '100%', marginTop: 5 }}><option value="">Choose a class…</option>{activeClasses.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name} · {entry.period}{entry.teacherOfRecord ? ` · ${entry.teacherOfRecord}` : ''}</option>)}</select></label>
-          <button type="submit" disabled={pendingAction === 'student:create' || !/^\d{1,20}$/.test(newStudent.studentId.trim()) || !newStudent.firstName.trim() || !newStudent.lastName.trim() || !newStudent.classId} style={{ ...primaryButton, opacity: pendingAction === 'student:create' || !/^\d{1,20}$/.test(newStudent.studentId.trim()) || !newStudent.firstName.trim() || !newStudent.lastName.trim() || !newStudent.classId ? 0.55 : 1 }}>{pendingAction === 'student:create' ? 'Creating…' : 'Create Student Account'}</button>
+          <button type="submit" disabled={pendingAction === 'student:create' || !newStudentCheck.ok} style={{ ...primaryButton, opacity: pendingAction === 'student:create' || !newStudentCheck.ok ? 0.55 : 1 }}>{pendingAction === 'student:create' ? 'Creating…' : 'Create Student Account'}</button>
         </form>
         {!activeClasses.length && <p style={{ margin: '12px 0 0', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700 }}>Create an active class under Classes &amp; rosters before adding a student.</p>}
+        {PASTED_LIST_ROSTERING && <p style={{ margin: '14px 0 0' }}><button type="button" onClick={() => setPastedRosterOpen(true)} disabled={!activeClasses.length} style={quietButton} data-action="paste-a-list">Paste a list…</button></p>}
       </section>}
 
       {!adminMode && <section style={card}>
@@ -668,6 +680,22 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
               setCombineTarget(null);
               setError(null);
               setStatus(message);
+              await refresh();
+              onStudentIdentityChanged?.();
+            }}
+          />
+        </Suspense>
+      )}
+
+      {PASTED_LIST_ROSTERING && pastedRosterOpen && canCreateStudents && (
+        <Suspense fallback={null}>
+          <PastedRosterDialog
+            classes={activeClasses}
+            students={access.students}
+            checkNewStudentAccount={checkNewStudentAccount}
+            onClose={async ({ answered = 0 } = {}) => {
+              setPastedRosterOpen(false);
+              if (!answered) return;
               await refresh();
               onStudentIdentityChanged?.();
             }}
