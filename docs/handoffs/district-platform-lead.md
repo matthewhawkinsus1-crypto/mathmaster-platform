@@ -511,6 +511,10 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Documents:** RELEASEDOCS (documents only) is being built; a pull request for it is asked by name, since it would merge before the freeze.
 - Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
 
+### State, 23:06 UTC on 2026-12-17: `main`'s own checks on `f27e5a596` are all green
+
+Read at 23:06 UTC: on `main` at `f27e5a596` (tree a935c4654, the agreed first release candidate) every check run has finished: 89 passed, 3 skipped, none failed. Nothing has merged since #814 and nothing is to merge before the release unless the owner names it. The owner said at 21:55 UTC that the agent in his own Linux terminal runs the release; the readiness lane is writing the plan page for it (`docs/plans/2026-12-17-first-release-operator-plan.md`, not yet audited). The owner answered N10 (a student sees their own restroom pass history); the lane is building it on top of step 3 (b403e68bb, with audit two). Integration L (6c2172be3) was audited TAKE but not taken: integration M, on this `main`, supersedes it. FAULT1's final cut on this `main` (commit d7930709f, tree f587f4c17) is with audit two; the lead's checks on it passed (ledger 0, manifest identical, 185 of 185). Nothing deployed; nothing written to production.
+
 ### State, 21:38 UTC on 2026-12-17: #814 merged; `main` is `f27e5a596`, the first release candidate
 
 - **`main`:** f27e5a596, tree a935c4654; holds #798 to #810 and #812 to #814. This is the commit the agreed first release ships unless the owner names another merge (RELEASEDOCS, documents only, would be asked by name). Its own CI run must be green before release day.
