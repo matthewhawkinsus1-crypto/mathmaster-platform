@@ -78,6 +78,7 @@ export const OPERATOR_TOOLS = Object.freeze({
   'scripts/student-identity-repair.mjs': 'refuses',
   'scripts/undo-district-backfill.mjs': 'refuses',
   'scripts/write-district-record.mjs': 'plan',
+  'scripts/write-demo-people.mjs': 'refuses',
 });
 const NOT_RUN = Object.keys(OPERATOR_TOOLS).filter((file) => OPERATOR_TOOLS[file].endsWith(': not run'));
 

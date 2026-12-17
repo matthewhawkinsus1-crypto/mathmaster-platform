@@ -51,7 +51,13 @@ const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
 
 /** The paths and contents for a district's record. */
 export const districtRecordWrites = (profile, options = {}) => {
-  const { record, settings } = districtRecordFromProfile(profile, options);
+  const { demo, ...recordOptions } = options;
+  const built = districtRecordFromProfile(profile, recordOptions);
+  // A demo district of made-up people (a profile file's `demo: true`): marked on the record, and only when true,
+  // so every other district's record is byte for byte what it was. Written once and never changed: a record that
+  // is already there and differs is refused below.
+  const record = demo === true ? { ...built.record, demo: true } : built.record;
+  const { settings } = built;
   return [
     { path: `${DISTRICT_RECORDS_COLLECTION}/${record.id}`, data: record },
     { path: `${DISTRICT_RECORDS_COLLECTION}/${record.id}/${DISTRICT_SETTINGS_SUBCOLLECTION}/${DISTRICT_SETTINGS_DOC}`, data: settings },

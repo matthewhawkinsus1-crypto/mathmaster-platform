@@ -407,6 +407,96 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **With the second audit**: `CSA.patch`, restroom pass step 1 (TAKE WITH CHANGES, being re-cut), and five design pages from `claude/lane-learning-designs` written on the owner's additions of 16:15 UTC.
 - **New lanes on the owner's additions**: `claude/lane-challenge-solver-faults` (five reported faults and the grade 6 and 7 calculator rule, each its own patch), `claude/lane-learning-designs` (designs only), `claude/lane-platform-ai-design` (design only).
 
+### State, 17:00 UTC on 2026-12-17: #809 merged; `main` is `bf0c797f7`
+
+- **Merged on the owner's yes** (decisions page): #809 (calculator test drivers wait for focus, tests only) at 16:53 UTC; head `d22ece48b`, 23 checks passed, 12 skipped, none failed. `main` is `bf0c797f7` (tree `1f8240273`). Nothing deployed; nothing written to production. `main`'s own run on it is to be read.
+- **#808** (pasted-list screen, switch off) is still in its checks on `d21770b68`; it shares no file with #809 and is merged when green and still clean.
+- **Owed on the new `main`**: re-cuts of `CALCFOCUS.patch` and `VERIFY.patch` (both wait for #808 too); slice R's pull request is cut as R's commit plus a merge of `main`; the spine needs the next integration round after #808.
+
+### State, 17:20 UTC on 2026-12-17: #808 merged; `main` is `ab041bd72`; no pull request is open
+
+- **Merged on the owner's yes** (decisions page): #808 (pasted-list rostering, switch off) at 17:14 UTC; head `d21770b68`, 71 checks passed, 11 skipped, none failed. `main` is `ab041bd72` (tree `659f38c08`) and holds #798 to #809. Nothing deployed; nothing written to production. `main`'s own runs on `bf0c797f7` and `ab041bd72` are to be read.
+- **Next to open, each on a yes already recorded**: slice R (once the separate machine's full gate is green; cut as R's commit `9efb578e2` plus a merge of `main`); the calculator focus fix (once the first audit confirms the re-cut).
+- **Re-cuts owed on `ab041bd72`**: `VERIFY.patch`, `CSA.patch`, `CALCFOCUS.patch`, `FAULT1.patch`, `A4S2.patch`. The spine needs the next integration round (`main` #808, #809).
+- **The owner's decisions today on his additions** are on the decisions page: recommendations from student data (design only, inventory first); Live Challenge requires the solved form for inequalities.
+
+### State, 17:50 UTC on 2026-12-17: #810 (calculator focus fix) open; `main` is `ab041bd72`
+
+- **Open:** #810, head 369df3012 (slice commit 78fe45553 plus a merge of `main` ab041bd72, tree 3fb096be7). Audit CONFIRMED, TAKE (row 2c4b1c838). Opened on the owner's yes to open; **the merge is asked by number and not yet given.**
+- **Slice R:** the owner has said "Open slice R"; it opens when the gate runner reports every gate green on the re-cut (commit 9efb578e2) and the lead's own checks pass on the merge with `main` ab041bd72. Not open yet.
+- **Waiting, each to be asked by name:** A2a (after R merges), VERIFY, CSA, the Live Challenge and solver faults, NOCALC, INEQSOLVED, DEADFN, MASTERYSTEP, A4S2, the demo writer.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
+### State, 17:58 UTC on 2026-12-17: #810 and #811 (slice R) open; `main` is `ab041bd72`
+
+- **Open:** #810 (calculator focus fix), head 369df3012; #811 (slice R), head a7e73bb72 = slice commit 9efb578e2 plus a merge of `main` ab041bd72, tree ed86c8bc7. Both opened on the owner's yes to open; **neither merge is given; each is asked by number.**
+- **Timing of R:** merge #811 the day before a planned release, not earlier; rules ride the next release after they merge. A2a opens only after R has merged, by name.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
+### State, 18:20 UTC on 2026-12-17: the demo people writer is on the spine; #810 has the owner's yes to merge when green
+
+- **Taken:** `DP.patch` (commit 647807016) onto the spine as 0c256628e, after the audit's TAKE (row 259467240) and the lead's own checks. Spine-only; not on `main`; never run against production.
+- **#810:** the owner said "Merge 810 when green" at about 18:15 UTC. The lead merges it once every check has finished with none failed and GitHub reports it clean, and records the yes and the merge together then.
+- **#811 (slice R):** open; merge not given; asked by number the day before a planned release.
+- **Ready to ask by name:** CSA (audit two CONFIRMED on `main` ab041bd72, row bc1bac6c9; commit 86d0c68ca, tree 4f6f62fbf, sha256 b6e962cc…).
+- **Restroom pass:** step 2 findings from audit two are with the lane (ticket rule district check, empty names, merge lookups by district, the operator script refusing for a listed district, three tests). The first district's pilot needs a release, not the script; the owner is told.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
+### State, 19:00 UTC on 2026-12-17: #810, #811 and #812 open; `main` is `ab041bd72`
+
+- **#810** (calculator focus), head 369df3012: the owner's yes to merge when green is given; checks still running.
+- **#811** (slice R), head a7e73bb72: merge not given; the day before a planned release.
+- **#812** (student account lock), head 1d3728916, tree 4f6f62fbf: opened on the owner's yes to open; merge not given.
+- **In audit or re-cut:** MASTERYSTEP and MASTERYCOUNT (first audit: take with changes, tests only); restroom pass head 676c6eaf (audit two); A2b first patch; A4S2 gate; the faults patches; VERIFY re-cut; integration J.
+- The mastery repair plan and the Modeling Lab options page are on the spine (audit three CONFIRMED) and with the owner.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
+### State, 19:15 UTC on 2026-12-17: integration J taken; the spine holds `main` ab041bd72
+
+- **Taken:** integration J (lane head 3e1a5d7cb) as spine merge 4ebe112d2, after the audit's TAKE (row c9b35db48) and the lead's checks.
+- **Open:** #810 (yes to merge when green), #811 (slice R, hold), #812 (student account lock, merge not given).
+- **Ready to ask by name:** VERIFY (audit CONFIRMED, row da65b1188; commit 2fd1f9903, tree 163be582d, sha256 064c15d7… on `main` ab041bd72).
+- **Ordered:** ROSTERCREATE (rules lane: close the browser create of a roster row, harms proved in the emulator first); A2b as patches B1 to B6 plus the staff-callable refusals, with no change to any callable's input.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
+### State, 19:18 UTC on 2026-12-17: #810 merged; `main` is `b9349ae34`
+
+- **`main`:** b9349ae34, tree 3fb096be7; holds #798 to #810. The spine holds `main` ab041bd72; #810's seven files are not yet on the spine (the integration lane builds the next integration).
+- **Open:** #811 (slice R, head a7e73bb72, hold until the day before a planned release) and #812 (student account lock, head 1d3728916, merge not given). Both were cut on ab041bd72; neither touches #810's files.
+- **Ready to ask by name:** VERIFY.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
+### State, 19:30 UTC on 2026-12-17: #813 open; #812 has the owner's yes to merge when green
+
+- **Open:** #811 (slice R; every check green; hold until the day before a planned release), #812 (student account lock; yes to merge when green; one check still running), #813 (sign-in report tool, head 45f91a742; merge not given; running it on production is a separate yes).
+- **Mastery fault:** the owner's position is that the repair is redundant because the old data is purged. No repair tool and no production count for now. The fix (MASTERYSTEP) is to be in a release before the fresh start; it is with the lane for one added test.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
+### State, 19:34 UTC on 2026-12-17: #812 merged; `main` is `92258ee18`
+
+- **`main`:** 92258ee18, tree 527491e72; holds #798 to #810 and #812.
+- **Open:** #811 (slice R; green; hold until the day before a planned release) and #813 (sign-in report tool; merge not given).
+- **Owed:** integration K must now take `main` 92258ee18; MASTERYSTEP re-cut on current `main`.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
+### State, 20:22 UTC on 2026-12-17: #814 (mastery fix) open; `main` is `92258ee18`
+
+- **Open:** #811 (slice R; green; hold until the day before a planned release), #813 (sign-in report tool; merge not given), #814 (mastery fix, head 4cfb2daae; merge not given; should be in a release before the fresh start).
+- **Owner decisions today:** no repair of existing mastery data; the no-calculator rule for grades 6 and 7 is being built behind a switch, shipped value asked of the owner (lead recommends on).
+- **In audit or re-cut:** integration L (spine + `main` 92258ee18); restroom pass c6354a44 (audit two); A4S2 (four changes); A2b B1 to B6; the faults chain on 92258ee18 with INEQSOLVED as commit 6 (absolute-value branches included, lead ruling under the owner's decision); NOCALC; DEADFN; ROSTERCREATE.
+- The demo district command page is on the spine and with the owner; nothing run.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
+### State, 21:15 UTC on 2026-12-17: the restroom pass (steps 1 and 2) is on the spine
+
+- **Taken:** restroom pass lane head c6354a44 as spine merge fb3e893d0; ten functions, switch off; spine-only.
+- **Open:** #811 (slice R; green; hold), #813 and #814 (the owner's yes to merge each when green; checks running).
+- **Owner yeses waiting on a condition:** open FAULT1 (Solver Race fix) once audit two confirms the final cut on `main`; open ROSTERCREATE once the first audit confirms it and R is on `main`; NOCALC ships on when built.
+- **Audits:** the first has integration L, A4S2's four changes, B1 to B7, ROSTERCREATE; audit two has the faults chain, INEQSOLVED, NOCALC, DEADFN.
+- **New lane:** first release readiness (session_01CM3eFmzgqTbyaURBMazaw4, branch claude/lane-first-release-readiness): a page only; runs nothing on production.
+- **Note for integration:** the spine now holds the pass's rules and isolation tables; when slice R reaches `main` the next integration regenerates both isolation-matrix expectations and the sorted permissions page.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 

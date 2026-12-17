@@ -17,6 +17,11 @@
  *   gradebook   optional   | platform default (PLATFORM_DEFAULT_PROFILE), exactly as an entry of the program's own
  *   settings    optional   | list does
  *   features    optional  /
+ *   demo        optional  true, and only true: the district is a demo district of made-up people (the demo
+ *                         district design, section 4). It goes on the record as `demo: true`, set when the record
+ *                         is written and never changed (the writer refuses a record that differs). It is not a
+ *                         section of the profile. scripts/write-demo-people.mjs writes only to a district whose
+ *                         record carries it (docs/plans/2026-12-17-demo-people-writer-design.md, W1).
  *
  * The same checks as a district in the program's list, and then the record's:
  * the profile (buildDistrictProfile: every section, setting and switch known,
@@ -45,6 +50,8 @@ import { districtRecordFromProfile } from '../../functions/shared/districtRecord
 
 export const PROFILE_FILE_REQUIRED = Object.freeze(['id', 'name', 'shortName', 'state']);
 export const PROFILE_FILE_OPTIONAL = Object.freeze(['version', 'identity', 'rostering', 'gradebook', 'settings', 'features']);
+/** Fields of the file that mark the record and are not sections of the profile. */
+export const PROFILE_FILE_MARKS = Object.freeze(['demo']);
 
 export const DISTRICT_FROM_FILE_NOTE = 'NOTE: a record written from a file is INERT for now. The server knows a district only from the '
   + 'program\'s own list (functions/shared/districtProfileData.mjs) until DISTRICT_TENANCY.knownDistrictsFromRecords is on: '
@@ -78,14 +85,15 @@ export const readDistrictProfileFile = (text, { builtIn = inProgramList } = {}) 
     return { profile: null, problems: [`The file is not JSON: ${error.message}`], fingerprint };
   }
   if (!isRecord(parsed)) return { profile: null, problems: ['The file must hold one JSON object.'], fingerprint };
-  const known = new Set([...PROFILE_FILE_REQUIRED, ...PROFILE_FILE_OPTIONAL]);
+  const known = new Set([...PROFILE_FILE_REQUIRED, ...PROFILE_FILE_OPTIONAL, ...PROFILE_FILE_MARKS]);
+  if (Object.hasOwn(parsed, 'demo') && parsed.demo !== true) problems.push('demo, when given, must be true: a district that is not a demo district leaves it out.');
   Object.keys(parsed).filter((key) => !known.has(key)).sort().forEach((key) => problems.push(`Unknown field "${key}": a profile file holds only ${[...known].join(', ')}.`));
   PROFILE_FILE_REQUIRED.filter((key) => typeof parsed[key] !== 'string' || parsed[key].trim() === '').forEach((key) => problems.push(`${key} is required, as text.`));
   if (typeof parsed.id === 'string' && builtIn(parsed.id)) {
     problems.push(`"${parsed.id}" is in the program's own list: its record comes from its checked-in profile (--district ${parsed.id}), not from a file.`);
   }
   const { id, ...rest } = parsed;
-  const overrides = Object.fromEntries(Object.entries(rest).filter(([key]) => known.has(key)));
+  const overrides = Object.fromEntries(Object.entries(rest).filter(([key]) => known.has(key) && !PROFILE_FILE_MARKS.includes(key)));
   const reported = (error) => {
     if (!(error instanceof DistrictProfileError)) throw error;
     (Array.isArray(error.problems) && error.problems.length ? error.problems : [error.message]).forEach((problem) => problems.push(problem));
@@ -133,7 +141,7 @@ export const readDistrictProfileFile = (text, { builtIn = inProgramList } = {}) 
       recordCheck(alone, key);
     }
   }
-  return { profile: problems.length ? null : profile, problems: [...new Set(problems)], fingerprint };
+  return { profile: problems.length ? null : profile, problems: [...new Set(problems)], fingerprint, demo: parsed.demo === true };
 };
 
 /** The dry run's plan: the file's contents and the record's options. A change to either after the dry run is refused. */
