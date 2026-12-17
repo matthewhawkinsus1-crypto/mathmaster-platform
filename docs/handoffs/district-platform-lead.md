@@ -320,6 +320,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - `main`'s run on 883f57fd6 failed once in `pass3-student-screens-2` ("phone products: 1 formula blank"); the one re-run was used at 03:16 UTC. The run on dc69e97c5 was still going.
 - Rules lane: the deploy-and-what-is-live page CONFIRMED by the audit and the promotion-slice proposal TAKE as a design (head 3f642a8a6 plus two additions asked); to be copied in. Integration H: one more round asked (current `main` and working branch); the audit is reading bd525109e meanwhile. Slice N: being re-cut once on dc69e97c5.
 
+### State, 04:05 UTC on 2026-12-17: the rules pages copied in; `main`'s runs
+
+- Copied from `claude/lane-rules-matrix` at 9442182bf: `docs/plans/2026-12-17-two-district-rules-deploy-and-what-is-live.md` (audit CONFIRMED) and `docs/plans/2026-12-17-rules-promotion-slice-proposal.md` (audit: TAKE as a design; its two additions applied). **Finding:** January step 6 cannot be done today; a promotion slice must carry the draft into `firestore.rules`. Not cut; it waits for the owner's choice of path and his yes. Merge it the day before its own deploy, since any later release carries it.
+- The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
+- `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
