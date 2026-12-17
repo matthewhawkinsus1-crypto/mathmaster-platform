@@ -31,8 +31,10 @@
  * store imports anything new and no import is left behind in the build when
  * the switch is off. Each Firestore instance keeps its own signed-in user's
  * token (the break rehearsal runs several browsers in one process, each
- * through this same wiring). This module is imported only by src/firebase.js
- * and the build's config.
+ * through this same wiring). In src/, only src/firebase.js imports this module;
+ * beside it, the build's config and the readiness script
+ * (scripts/lib/districtReadiness.mjs, which reads BROWSER_CARRIES_DISTRICT for
+ * the scheduled jobs' rule).
  *
  * Records under a roster row and the shared settings documents never carry a
  * district of their own (noDistrictKey, the exact-key lists of the rules):

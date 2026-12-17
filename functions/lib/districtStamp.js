@@ -20,8 +20,22 @@ const { HttpsError } = require("firebase-functions/v2/https");
 
 let tenancy = null;
 
-async function districtStampFor(auth = null, { guessCounter = false } = {}) {
+async function districtStampFor(auth = null, { guessCounter = false, storedDecides = false } = {}) {
   if (!tenancy) tenancy = await import("../shared/districtTenancy.mjs");
+  // A STAFF RECORD WRITTEN AT SIGN-IN (finding A2 of the real-shape sweep): with claimRequired off, an account
+  // whose record names no district is the current district's only BECAUSE it names none. A record of a later
+  // district not yet stamped would be stamped the current district's for good. So it is stamped only when the
+  // stored record (`options.stored`) or the record written names a district, or claimRequired is on; else it
+  // is written as given. With stampNewWrites off (as shipped) the stamp returns it as given anyway.
+  if (storedDecides) {
+    const stamp = await districtStampFor(auth);
+    return (place, record, options) => (
+      !tenancy.districtTenancy().claimRequired
+      && tenancy.storedDistrictOf(options?.stored) === undefined
+      && tenancy.storedDistrictOf(record) === undefined
+        ? record
+        : stamp(place, record, options));
+  }
   // A GUESS COUNTER (authThrottle, functions/lib/auth.js recordFailedAttempt; the audit's SI1) is keyed by
   // what was typed or by the signed-in account (`googleLink_<uid>`) and holds no district data. A first
   // sign-in awaiting its district has nothing yet that says its district, so its wrong guesses are counted

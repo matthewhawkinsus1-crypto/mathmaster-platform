@@ -225,6 +225,13 @@ test('the switch\'s module imports nothing and runs nothing when it loads; only 
     'the helpers are hung on db, and the token followed, only while a district switch is on');
   assert.equal((read('src/firebase.js').match(/carryCallerDistrict|onIdTokenChanged/g) || []).length, 4, 'imported once each, used once');
   assert.doesNotMatch(read('src/auth/AuthProvider.jsx'), /browserCarriesDistrict|__BROWSER_CARRIES_DISTRICT__/, 'never from AuthProvider.jsx');
+  // Outside src/: the build's config, and the readiness script, which reads the constant for the scheduled jobs'
+  // rule (the module's own comment names both).
+  const importsIt = (file) => /(?:\bfrom|\bimport\s*\()\s*['"][^'"]*browserCarriesDistrict(?:\.js)?['"]/.test(read(file));
+  const outside = ['functions', 'scripts'].flatMap((dir) => sourceFilesUnder(dir)).filter((file) => !file.includes('/node_modules/') && importsIt(file));
+  assert.deepEqual(outside, ['scripts/lib/districtReadiness.mjs'], 'outside src/ and the build config, only the readiness script imports it');
+  assert.ok(importsIt('vite.config.js'), 'the build config');
+  assert.match(raw('src/platform/district/browserCarriesDistrict.js'), /scripts\/lib\/districtReadiness\.mjs/, 'the module\'s comment names the readiness script');
 });
 
 test('every create or whole save of the 17 collections asks the switch, in one of its two forms', () => {
