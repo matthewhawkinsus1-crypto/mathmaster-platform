@@ -1,0 +1,30 @@
+# Lane: the demo district before January
+
+Branch `claude/lane-demo-district-early`, from the spine `claude/district-platform-phase2` at `10af540b7`. Lead: the district-platform lead session. Documents only: no code, no pull request, no merge, no deploy, nothing read or written in production.
+
+## Status (2026-12-17), kept current: read this first
+
+**Written:** `docs/plans/2026-12-17-demo-district-before-january.md`, for the owner. It answers the owner's message of 2026-12-17: is a demo district before January possible, and is it safe? It has a one-page answer, then:
+1. the compressed order (day by day, each step with who, what must be true first, its check, its way back and its honest length);
+2. what is not built, smallest first;
+3. the safety questions (a) to (f);
+4. the calendar;
+5. the owner's decisions.
+
+**The answers in short:**
+- **Earliest: Monday 28 December. Realistic: Friday 2 January.** About 8 working days of the owner's: 6 releases and 2 rules deploys, none ever done in production. Most likely to slip: the purge chain (export, prove, scratch rehearsal, the owner's yes).
+- **A correction to the brief.** Training teachers cannot create classes: `saveClass`, `createStudentAccount` and `setTeacherAccess` are root-administrator-only, and they stamp the first district (KG15 (3)). The smallest demo therefore needs one new **operator script**, the demo people writer: staff records, classes, and spare student rows with no credential, carrying the demo district. It is not a server function, but it needs the audit.
+- **Not proved by the rehearsals in this order:**
+  - the break rehearsal writes B's record **before** enforcement, the opposite of the F1 order;
+  - the R5 and R6 switch pairings;
+  - a second-district teacher issuing their own code;
+  - a spare-row PIN chosen;
+  - Live Challenge under the enforced draft.
+
+  A rehearsal section is proposed to the lead (the page, 3(f)). This lane does not write it.
+
+**Open, for the lead:**
+- how the draft rules file is deployed is not written down step by step (`scripts/set-district-rules-flag.mjs:33-34` says only "Deploy those first");
+- the spine's readiness fixes (`jobWalksReadiness` with `BROWSER_CARRIES_DISTRICT`, D2, C1) are not on `main`.
+
+**Gate run:** `npm ci`, `npm run lint`, and the platform tests that read documents (see the commit).
