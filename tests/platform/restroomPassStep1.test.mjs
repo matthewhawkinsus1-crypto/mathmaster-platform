@@ -75,6 +75,10 @@ test('a class has the pass only when every level is on: the district, a known di
   assert.equal(restroomPassOnForClass({ ...ALL_ON, settings: null, classRecord: { school }, classPolicy: { enabled: true } }), false, 'no school is on as shipped');
   assert.equal(restroomPassOnForClass({ ...ALL_ON, settings: { schoolsOn: 'all' }, classRecord: {}, classPolicy: { enabled: true } }), true, 'a class with no school is on under "all"');
   assert.equal(restroomPassOnForClass({ ...ALL_ON, settings: { schoolsOn: [school] }, classRecord: {}, classPolicy: { enabled: true } }), false, 'a class with no school is off under a list');
+  // A class whose stored policy is not valid is off, never on by default (audit two's A8).
+  for (const classPolicy of [{ enabled: true, maxOutAtOnce: 9 }, { enabled: true, weeklyLimit: 0 }, { enabled: true, sneaky: 1 }, { enabled: 'yes' }]) {
+    assert.equal(restroomPassOnForClass({ ...ALL_ON, settings: { schoolsOn: 'all' }, classRecord: {}, classPolicy }), false, JSON.stringify(classPolicy));
+  }
   assert.equal(restroomPassOnForClass({ ...ALL_ON, settings: { schoolsOn: 'all' }, classRecord: {}, classPolicy: null }), false, 'a class whose teacher never turned it on is off');
   assert.equal(schoolHasRestroomPass({ schoolsOn: ['sch-bbbbbbbbbbbb'] }, school), false);
 });
@@ -110,12 +114,21 @@ test('the district\'s setting: null stores none and restricts nothing; every fie
   }), []);
 });
 
-test('the district profile checks the setting, and refuses it while the switch is off, as the conduct form is', () => {
+test('the setting: the profile checks its shape and refuses it while the switch is off; the record checks it in full', () => {
   assert.equal(resolveDistrictProfile().settings.restroomPass, null, 'the current district stores none');
   const profileWith = (settings, features = {}) => districtProfileProblems(mergeDistrictProfile({ settings, features })).join(' ');
   assert.match(profileWith({ restroomPass: { schoolsOn: 'all' } }), /features\.restroomPass is off/);
   assert.equal(profileWith({ restroomPass: { schoolsOn: 'all' } }, { restroomPass: true }), '');
-  assert.match(profileWith({ restroomPass: { noPassStartMinutes: 90 } }, { restroomPass: true }), /noPassStartMinutes/);
+  assert.match(profileWith({ restroomPass: 'everywhere' }, { restroomPass: true }), /must be an object, or null/);
+  // The full check is the record's (the server's): the profile reaches the browser, and the pass's code does not.
+  const docs = districtRecordFromProfile(buildDistrictProfile('a-district', { features: { restroomPass: true } }));
+  const recordWith = (restroomPass) => districtRecordProblems({ ...docs, settings: { ...docs.settings, values: { ...docs.settings.values, restroomPass } } }).join(' ');
+  assert.equal(recordWith({ schoolsOn: 'all' }), '');
+  assert.match(recordWith({ noPassStartMinutes: 90 }), /noPassStartMinutes/);
+  // Every district the program's own list has stores a setting that passes the full check.
+  for (const id of Object.keys(DISTRICT_PROFILE_DATA)) {
+    assert.deepEqual(restroomPassSettingsProblems(resolveDistrictProfile({ districtId: id }).settings.restroomPass ?? null), [], id);
+  }
   assert.equal(buildDistrictProfile('a-district', { features: { restroomPass: true }, settings: { restroomPass: { schoolsOn: 'all' } } }).settings.restroomPass.schoolsOn, 'all');
 });
 
@@ -423,8 +436,11 @@ test('no screen and nothing in a first load; in the backend, only the pass\'s ow
     .map((file) => path.relative(ROOT, file)).sort();
   assert.deepEqual(importers('src'), [], 'no browser file');
   assert.deepEqual(importers('functions').filter((file) => !file.startsWith('functions/node_modules')), [
-    'functions/shared/districtProfile.mjs', 'functions/shared/restroomPass.mjs',
-  ], 'the profile reads the setting\'s check; no backend file imports the pass statically');
+    'functions/shared/districtRecord.mjs', 'functions/shared/restroomPass.mjs',
+  ], 'the district record\'s check reads the setting\'s check (the server\'s); nothing else imports the pass statically');
+  // The district profile reaches the browser: it imports nothing of the pass, and no browser file imports the record's check.
+  assert.doesNotMatch(read('functions/shared/districtProfile.mjs'), /(?:from|import\s*\()\s*['"][^'"]*restroomPass/);
+  assert.deepEqual(walk(path.join(ROOT, 'src')).filter((file) => /districtRecord\.mjs/.test(readFileSync(file, 'utf8'))), [], 'no browser file imports districtRecord.mjs');
   // Every load, static or not (import(), require()), of the pass's modules: the browser has none; in the backend,
   // the store loads the rules when one of the pass's functions runs, and only the entry loads the functions.
   const loaders = (dir) => walk(path.join(ROOT, dir)).filter((file) => /\.(m?js|jsx|cjs)$/.test(file) && !file.includes('node_modules'))

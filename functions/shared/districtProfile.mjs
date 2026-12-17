@@ -28,7 +28,6 @@
 
 import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from './districtProfileData.mjs';
 import { DISTRICT_FEATURES, DISTRICT_FEATURE_IDS } from './districtFeatures.mjs';
-import { restroomPassSettingsProblems } from './restroomPassSettings.mjs';
 
 export const DISTRICT_PROFILE_VERSION = 1;
 
@@ -117,8 +116,10 @@ export const PLATFORM_DEFAULT_PROFILE = Object.freeze({
     // (decision log 2026-12-09, D5). Its shape: disciplineFormProblems.
     disciplineForm: null,
     // The restroom pass's policy (docs/plans/2026-12-16-restroom-pass-district-design.md, 6.2). null: the
-    // district stores none, which reads as restroomPass.mjs's RESTROOM_PASS_SETTINGS_DEFAULTS. Its shape:
-    // restroomPassSettingsProblems.
+    // district stores none, which reads as restroomPass.mjs's RESTROOM_PASS_SETTINGS_DEFAULTS. Its full check,
+    // restroomPassSettingsProblems, is made where a district's setting is stored or read on the server (the
+    // district record's check, districtRecord.mjs; the pass's own functions), never here: this module reaches
+    // the browser, and the pass's code does not (the lead's ruling on audit two's read of step 1).
     restroomPass: null,
   }),
   features: Object.freeze(Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, false]))),
@@ -294,7 +295,7 @@ export const districtProfileProblems = (profile) => {
   disciplineFormProblems(settings.disciplineForm ?? null).forEach(say);
   if (settings.disciplineForm === undefined) say('settings.disciplineForm must be an object, or null for a district with no form.');
   if (settings.restroomPass === undefined) say('settings.restroomPass must be an object, or null for a district that stores none.');
-  else restroomPassSettingsProblems(settings.restroomPass).forEach(say);
+  else if (settings.restroomPass !== null && !isRecord(settings.restroomPass)) say('settings.restroomPass must be an object, or null for a district that stores none.');
 
   Object.keys(features).filter((key) => !DISTRICT_FEATURES[key]).forEach((key) => say(`Unknown feature switch "${key}". Add it to DISTRICT_FEATURES first.`));
   DISTRICT_FEATURE_IDS.forEach((id) => {

@@ -102,7 +102,12 @@ async function districtContext(auth) {
   // The switch as the feature gate reads it (requireDistrictFeature), so the two can never disagree.
   const { districtFeatureOnFor } = await import("../shared/districtFeatureGate.mjs");
   const features = { ...profile.features, restroomPass: districtFeatureOnFor("restroomPass", district) };
-  const availability = passRules.restroomPassAvailable({ features, tenancy: tenancyRules.districtTenancy() });
+  const settingProblems = passRules.restroomPassSettingsProblems(profile.settings.restroomPass ?? null);
+  const checked = passRules.restroomPassAvailable({ features, tenancy: tenancyRules.districtTenancy() });
+  // A setting that fails its full check (the profile checks only its shape) makes the pass unavailable.
+  const availability = settingProblems.length
+    ? { available: false, missing: [...checked.missing, "settings.restroomPass"] }
+    : checked;
   return { district, profile, features, availability, rules: passRules, settings: profile.settings.restroomPass ?? null, timeZone: profile.settings.timeZone };
 }
 

@@ -16,7 +16,8 @@
 // The words on those screens that are the district's (what it calls its
 // gradebook, a term, the pass mark) come from its profile.
 
-import { LATER_DISTRICT_SWITCHES, SERVER_ASKED_SWITCHES } from '../../src/platform/district/districtLaterScreens.js';
+import { LATER_DISTRICT_SWITCHES } from '../../src/platform/district/districtLaterScreens.js';
+import { SERVER_ASKED_SWITCHES } from './helpers/serverAskedSwitches.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

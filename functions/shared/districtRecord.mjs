@@ -36,6 +36,7 @@ import {
 // when the district's connector cannot carry it. Scripts read this module, the
 // browser does not.
 import { districtConnectors } from './districtConnectorCatalog.mjs';
+import { restroomPassSettingsProblems } from './restroomPassSettings.mjs';
 
 export const DISTRICT_RECORD_VERSION = 1;
 
@@ -200,6 +201,9 @@ export const districtRecordProblems = ({ record, settings } = {}) => {
     return problems;
   }
   districtConnectors.districtProblems(profile).forEach(say);
+  // The restroom pass's setting, checked in full here, on the server: the profile checks only its shape, since the
+  // profile reaches the browser and the pass's code does not.
+  restroomPassSettingsProblems(profile.settings.restroomPass ?? null).forEach(say);
   return problems;
 };
 

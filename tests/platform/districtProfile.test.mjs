@@ -12,7 +12,8 @@ import {
 } from '../../functions/shared/districtProfile.mjs';
 import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
 import { CURRENT_DISTRICT_SWITCHES, DISTRICT_SCREENS, districtScreenOn, teacherTabOn } from '../../src/platform/district/districtProfile.js';
-import { LATER_DISTRICT_SCREENS, LATER_DISTRICT_SWITCHES, SERVER_ASKED_SWITCHES } from '../../src/platform/district/districtLaterScreens.js';
+import { LATER_DISTRICT_SCREENS, LATER_DISTRICT_SWITCHES } from '../../src/platform/district/districtLaterScreens.js';
+import { SERVER_ASKED_SWITCHES } from './helpers/serverAskedSwitches.mjs';
 import { ALL_TEACHER_PLACES } from '../../src/platform/teacher/nextView/teacherPlaces.js';
 import * as lightFeatures from '../../functions/shared/districtFeatures.mjs';
 import { SCHOOL_TIME_ZONE } from '../../functions/shared/sectionDeadline.mjs';

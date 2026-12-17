@@ -14,7 +14,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { buildDistrictProfile, resolveDistrictProfile, DISTRICT_FEATURES, districtFeatureOn } from '../../functions/shared/districtProfile.mjs';
 import { DISTRICT_FEATURE_FUNCTIONS } from '../../functions/shared/districtFeatureGate.mjs';
-import { LATER_DISTRICT_SCREENS, LATER_DISTRICT_SWITCHES, SERVER_ASKED_SWITCHES, laterScreenOn } from '../../src/platform/district/districtLaterScreens.js';
+import { LATER_DISTRICT_SCREENS, LATER_DISTRICT_SWITCHES, laterScreenOn } from '../../src/platform/district/districtLaterScreens.js';
+import { SERVER_ASKED_SWITCHES } from './helpers/serverAskedSwitches.mjs';
 import { CURRENT_DISTRICT_SWITCHES } from '../../src/platform/district/districtProfile.js';
 import { executableSource } from './helpers/sourceContract.mjs';
 
