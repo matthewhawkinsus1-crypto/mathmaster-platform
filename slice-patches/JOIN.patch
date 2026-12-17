@@ -1,0 +1,268 @@
+From c55f4acb9575c0633deb44ff4a37bc46aa9ab6bf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 02:48:48 +0000
+Subject: [PATCH] Live Challenge: a student's failed join is retried after a
+ pause, not in a loop
+
+The student screen joins its room on its own. A refusal that will not change
+stops it; any other failure (internal, unavailable, a dropped connection) is
+meant to be tried again. The join effect depends on `joining`, and the
+failure path set it back to false, so the effect ran again at once: about 58
+joins a second from one device, for as long as the function kept failing. A
+class of 30 phones doing that holds a struggling function down.
+
+A failure that may pass now waits 1 s, then 2, 4, 8 and up to 15 s, each wait
+spread over its upper half so a class does not return in step
+(challengeJoinRetry.js), and the sentence the failure gave is taken down once
+the join succeeds. Refusals that will not change still stop the join. No server
+change and no new wording: the screen shows the same sentence it showed.
+
+A test reads the join effect's failure path and runs the pause's arithmetic;
+the architecture note says what a failed join does.
+---
+ docs/architecture/live-challenge-shell.md     |  9 +++
+ .../plans/switch-ledger/notes/join-backoff.md |  9 +++
+ .../LiveChallengeStudent.jsx.json             |  9 +++
+ .../liveChallenge/challengeJoinRetry.js.json  |  3 +
+ .../liveChallenge/LiveChallengeStudent.jsx    | 28 +++++++-
+ .../liveChallenge/challengeJoinRetry.js       | 22 +++++++
+ .../liveChallengeJoinBackoff.test.mjs         | 65 +++++++++++++++++++
+ 7 files changed, 144 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/join-backoff.md
+ create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/liveChallenge/challengeJoinRetry.js.json
+ create mode 100644 src/platform/liveChallenge/challengeJoinRetry.js
+ create mode 100644 tests/platform/liveChallengeJoinBackoff.test.mjs
+
+diff --git a/docs/architecture/live-challenge-shell.md b/docs/architecture/live-challenge-shell.md
+index 7018a98a..a6fddd7f 100644
+--- a/docs/architecture/live-challenge-shell.md
++++ b/docs/architecture/live-challenge-shell.md
+@@ -592,6 +592,15 @@ every effect off; nothing is said by motion or colour alone.
+   and the screen says "You joined during round 3. You're in for the rest of the
+   game." A student who arrives during a results moment plays from the next
+   round ("You will play from the next round.").
++- **A join that fails is tried again after a pause.** The student's screen joins
++  by itself. A refusal that will not change (`permission-denied`,
++  `failed-precondition`, `not-found`, `invalid-argument`) stops it for that room.
++  Anything else (`internal`, `unavailable`, a dropped connection) is retried
++  after a wait that doubles from 1 s to 15 s and is spread over its upper half,
++  so a class whose joins failed together does not come back together
++  (`challengeJoinRetry.js`, `liveChallengeJoinBackoff.test.mjs`). Until it joins,
++  the screen shows the sentence the failure gave and the lobby's "0 players in".
++  It used to retry the moment it failed, about 58 times a second from one device.
+ - **Leaving keeps the points**: closing the tab or dropping out leaves the
+   student's record as it is; they stay on the board and in the final result
+   with what they earned, and the console shows them as "No signal".
+diff --git a/docs/plans/switch-ledger/notes/join-backoff.md b/docs/plans/switch-ledger/notes/join-backoff.md
+new file mode 100644
+index 00000000..62feac42
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/join-backoff.md
+@@ -0,0 +1,9 @@
++# A student's failed join is retried after a pause (lane: rush driver root cause)
++
++Eight hunks in two files, all box **d (a fix)**.
++
++**`src/components/liveChallenge/LiveChallengeStudent.jsx`, seven hunks.** The student screen joins its room by itself. A refusal that will not change (`permission-denied`, `failed-precondition`, `not-found`, `invalid-argument`) stops it, as before. Any other failure used to run the join effect again at once, because the effect depends on `joining` and the failure path set it back to false: about 58 joins a second from one device in the audit, 3,102 in 15 seconds in the driver here, for as long as the function kept failing. It now waits (1 s, 2, 4, 8, up to 15 s, each spread over its upper half) and the sentence a failed try put up is taken down once the join succeeds. It acts with every switch off. What a student sees is the same sentence on the same screen; a join that succeeds the first time is untouched.
++
++**`src/platform/liveChallenge/challengeJoinRetry.js`, one hunk (a new file).** The pause's arithmetic, pure.
++
++Test: `tests/platform/liveChallengeJoinBackoff.test.mjs`. It fails on the code before this change (no pause is scheduled after a failed join) and goes red when the pause, its guard, its wake-up, its cap or its growth is taken out.
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+new file mode 100644
+index 00000000..656e2209
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+@@ -0,0 +1,9 @@
++[
++{"key":"190678ff4553e16a","at":"+1257,8","box":"d","what":"a failed join that may pass is retried after a pause that grows (challengeJoinRetry.js), not at once; the sentence a failed try put up is taken down once the join succeeds. Same refusals stop it, same sentence shown"},
++{"key":"417b665c0a8e3db3","at":"+29","box":"d","what":"a failed join that may pass is retried after a pause that grows (challengeJoinRetry.js), not at once; the sentence a failed try put up is taken down once the join succeeds. Same refusals stop it, same sentence shown"},
++{"key":"53ac36c0c3232865","at":"+1229","box":"d","what":"a failed join that may pass is retried after a pause that grows (challengeJoinRetry.js), not at once; the sentence a failed try put up is taken down once the join succeeds. Same refusals stop it, same sentence shown"},
++{"key":"784020c71ce2bd60","at":"+942,8","box":"d","what":"a failed join that may pass is retried after a pause that grows (challengeJoinRetry.js), not at once; the sentence a failed try put up is taken down once the join succeeds. Same refusals stop it, same sentence shown"},
++{"key":"82f6cafceac98be2","at":"+1246,7","box":"d","what":"a failed join that may pass is retried after a pause that grows (challengeJoinRetry.js), not at once; the sentence a failed try put up is taken down once the join succeeds. Same refusals stop it, same sentence shown"},
++{"key":"b1478202e4a75ef1","at":"+1271","box":"d","what":"a failed join that may pass is retried after a pause that grows (challengeJoinRetry.js), not at once; the sentence a failed try put up is taken down once the join succeeds. Same refusals stop it, same sentence shown"},
++{"key":"ece7dc4c336ae4f3","at":"+1269","box":"d","what":"a failed join that may pass is retried after a pause that grows (challengeJoinRetry.js), not at once; the sentence a failed try put up is taken down once the join succeeds. Same refusals stop it, same sentence shown"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeJoinRetry.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeJoinRetry.js.json
+new file mode 100644
+index 00000000..66c2b1df
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeJoinRetry.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6b3f2c969f87f769","at":"+1,22 (added)","box":"d","what":"the pause between a student's join retries: 1 s doubling to 15 s, spread over its upper half"}
++]
+diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
+index 5cd99b1b..b64bb8fe 100644
+--- a/src/components/liveChallenge/LiveChallengeStudent.jsx
++++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
+@@ -26,6 +26,7 @@ import { REFUSAL_OUTCOME, classifyAnswerRefusal, resendAtGoDelayMs } from '../..
+ import { timerFromRoom } from '../../../functions/shared/liveChallengeTimer.mjs';
+ import LiveChallengeFieldQuestion from './LiveChallengeFieldQuestion.jsx';
+ import { ChallengeCountdown, ChallengeShellStyles, Confetti, ConnectionPill } from './ChallengeShellParts.jsx';
++import { joinRetryDelayMs } from '../../platform/liveChallenge/challengeJoinRetry.js';
+ import { GrandPrixStyles, StudentFinalCard, StudentGuidance, StudentLobbyCard, StudentMatchRecap, StudentRoundResultsCard } from './ChallengeStudentShell.jsx';
+ import { GP_RACE_CSS } from './grandPrixTheme.js';
+ import { RoundSolutionPanel } from './ChallengeSolutionParts.jsx';
+@@ -938,6 +939,14 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+   // is open the standings listener is paused, so "am I on the board?" cannot
+   // be asked.
+   const joinedRoomRef = useRef(null);
++  // A join that failed for a reason that may pass is tried again after a pause
++  // (challengeJoinRetry.js), not at once: `joinWake` is what ends the pause.
++  const joinFailuresRef = useRef(0);
++  const joinWaitingRef = useRef(false);
++  const joinTimerRef = useRef(0);
++  const joinErrorRef = useRef(null);
++  const [joinWake, setJoinWake] = useState(0);
++  useEffect(() => () => window.clearTimeout(joinTimerRef.current), []);
+   const sessionId = useMemo(() => challengeSessionId(), []);
+   const launchDiagnosticsRef = useRef({ roomId: null, milestones: {}, reported: {} });
+   const launchDiagnosticInFlightRef = useRef(false);
+@@ -1217,6 +1226,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+   useEffect(() => {
+     if (!roomId || joining || !room || room.roomId !== roomId || !['lobby', 'running'].includes(room.status)) return;
+     if (joinRefusedForRef.current === roomId || joinedRoomRef.current === roomId) return;
++    if (joinWaitingRef.current) return;
+     // Their own row exists once they have joined (on this device or another).
+     const alreadyJoined = selfRow?.joined === true;
+     if (alreadyJoined) return;
+@@ -1233,18 +1243,34 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+         }
+       })
+       .then(() => { joinedRoomRef.current = roomId; })
++      .then(() => {
++        joinFailuresRef.current = 0;
++        // The sentence a failed try put up is not left on a screen that has joined.
++        const failed = joinErrorRef.current;
++        joinErrorRef.current = null;
++        if (failed) setError((current) => (current === studentErrorSentence(failed, 'Could not join the Live Challenge.') ? '' : current));
++      })
+       .catch((joinError) => {
+         // A refusal (the game ended, or this student is not on its roster) will
+         // not change by asking again on the next snapshot; a dropped
+         // connection might, so only refusals stop the automatic join.
+         if (/permission-denied|failed-precondition|not-found|invalid-argument/.test(String(joinError?.code || ''))) {
+           joinRefusedForRef.current = roomId;
++        } else {
++          // Anything else may pass: try again after a pause that grows.
++          joinFailuresRef.current += 1;
++          joinWaitingRef.current = true;
++          joinTimerRef.current = window.setTimeout(() => {
++            joinWaitingRef.current = false;
++            setJoinWake((value) => value + 1);
++          }, joinRetryDelayMs(joinFailuresRef.current));
+         }
+         console.error('Could not join the Live Challenge:', joinError);
++        joinErrorRef.current = joinError;
+         setError(studentErrorSentence(joinError, 'Could not join the Live Challenge.'));
+       })
+       .finally(() => setJoining(false));
+-  }, [roomId, room, joining, selfRow?.joined]);
++  }, [roomId, room, joining, selfRow?.joined, joinWake]);
+ 
+   // MISSED ROUNDS. Each server copy of the room is compared with the last round
+   // this tab saw (sessionStorage keeps it across a reload). A device that comes
+diff --git a/src/platform/liveChallenge/challengeJoinRetry.js b/src/platform/liveChallenge/challengeJoinRetry.js
+new file mode 100644
+index 00000000..0acd70b4
+--- /dev/null
++++ b/src/platform/liveChallenge/challengeJoinRetry.js
+@@ -0,0 +1,22 @@
++/*
++ * HOW LONG A STUDENT'S SCREEN WAITS BEFORE TRYING TO JOIN AGAIN.
++ *
++ * A join that failed for a reason that may pass (the function answered
++ * `internal` or `unavailable`, the connection dropped) is tried again, but not
++ * at once: a screen that asked again the moment it failed asked about 58 times
++ * a second, and a class of phones doing that holds a struggling function down.
++ *
++ * The wait doubles with each failure in a row, from one second to fifteen, and
++ * is spread over its upper half so a class whose joins failed together does
++ * not come back together. `random` is a function that gives a number from 0 up
++ * to 1; at 0 the wait is half of the full one, at 1 the whole of it.
++ */
++export const JOIN_RETRY_MIN_MS = 1_000;
++export const JOIN_RETRY_MAX_MS = 15_000;
++
++export const joinRetryDelayMs = (failures, random = Math.random) => {
++  const count = Math.max(1, Math.floor(Number(failures) || 1));
++  const full = Math.min(JOIN_RETRY_MAX_MS, JOIN_RETRY_MIN_MS * 2 ** Math.min(count - 1, 10));
++  const spread = Math.min(1, Math.max(0, Number(random()) || 0));
++  return Math.round(full * (0.5 + 0.5 * spread));
++};
+diff --git a/tests/platform/liveChallengeJoinBackoff.test.mjs b/tests/platform/liveChallengeJoinBackoff.test.mjs
+new file mode 100644
+index 00000000..76019225
+--- /dev/null
++++ b/tests/platform/liveChallengeJoinBackoff.test.mjs
+@@ -0,0 +1,65 @@
++/*
++ * A STUDENT'S JOIN THAT FAILS IS RETRIED WITH A PAUSE, NOT IN A LOOP.
++ *
++ * The student screen joins the room on its own (LiveChallengeStudent.jsx, the
++ * effect that calls joinLiveChallenge). A refusal that will not change (the
++ * game ended, this student is not on its roster) stops it. Any other failure,
++ * a function that answers `internal`, `unavailable` or `aborted`, a dropped
++ * connection, is meant to be tried again. The effect depends on `joining`, and
++ * the failure path sets `joining` back to false, so the effect ran again at
++ * once: from one device, about 58 joins a second, with no pause, for as long
++ * as the function kept failing (measured by the audit of the Graph Feature
++ * Rush driver: 3,502 refused joins in a minute from one student). A class of 30
++ * phones doing that to a struggling function is the load that keeps it
++ * struggling, and keeps every one of them out of the lobby.
++ *
++ * Node cannot render the .jsx, so this reads the effect (anchored to the call
++ * and to its failure path) and runs the pause's own arithmetic.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const student = readFileSync(new URL('../../src/components/liveChallenge/LiveChallengeStudent.jsx', import.meta.url), 'utf8');
++const joinEffect = executableSource(region(student, "if (!roomId || joining || !room || room.roomId !== roomId || !['lobby', 'running'].includes(room.status)) return;", '\n  // MISSED ROUNDS.', 'the automatic join'));
++
++test('a join that failed for a reason that may pass waits before the next try', () => {
++  const failure = region(joinEffect, '.catch((joinError) => {', '.finally(', 'the failure path');
++  // The refusals that will not change still stop it.
++  assert.match(failure, /joinRefusedForRef\.current = roomId/);
++  // Every other failure schedules the next try after a pause, and counts it.
++  assert.match(failure, /setTimeout\(/, 'no pause is scheduled after a failed join');
++  assert.match(failure, /joinRetryDelayMs\(/, 'the pause does not come from the join retry rule');
++  assert.match(failure, /joinWaitingRef\.current = true/, 'the failure does not hold the effect back');
++  assert.match(failure, /joinWaitingRef\.current = false;\s*setJoinWake\(/, 'the end of the pause does not wake the effect');
++  // And the effect does not start another join while it waits.
++  assert.match(joinEffect, /if \(joinWaitingRef\.current\) return;/, 'the effect would start a join during the pause');
++});
++
++test('a join that succeeds clears the count, so the next trouble starts from the shortest pause', () => {
++  const success = region(joinEffect, '.then(() => { joinedRoomRef.current = roomId; })', '.catch(', 'the success path');
++  assert.match(success, /joinFailuresRef\.current = 0/);
++  // The sentence a failed try put up comes down once the join succeeds. The failed error is taken
++  // BEFORE the ref is cleared: React runs the setter after the line that follows it (a version that
++  // read the ref inside the setter compared against the fallback and left the sentence up).
++  assert.match(success, /const failed = joinErrorRef\.current;\s*joinErrorRef\.current = null;\s*if \(failed\) setError\(/);
++});
++
++test('the pause grows, is capped, and is spread so a class does not retry in step', async () => {
++  const { joinRetryDelayMs, JOIN_RETRY_MIN_MS, JOIN_RETRY_MAX_MS } = await import('../../src/platform/liveChallenge/challengeJoinRetry.js');
++  // At full spread (random = 1) each failure waits twice as long as the one before, up to the cap.
++  const longest = [1, 2, 3, 4, 5, 6, 7, 20].map((failures) => joinRetryDelayMs(failures, () => 1));
++  assert.equal(longest[0], JOIN_RETRY_MIN_MS);
++  for (let index = 1; index < longest.length; index += 1) assert.ok(longest[index] >= longest[index - 1], 'never shorter than the one before');
++  assert.equal(longest.at(-1), JOIN_RETRY_MAX_MS);
++  assert.ok(longest.every((delay) => delay <= JOIN_RETRY_MAX_MS));
++  // At no spread (random = 0) it is half of that, never zero: a class's phones land across the pause.
++  const shortest = joinRetryDelayMs(1, () => 0);
++  assert.ok(shortest > 0 && shortest < JOIN_RETRY_MIN_MS);
++  // Over a minute of constant failure a device asks a handful of times, not thousands.
++  let waited = 0;
++  let asks = 0;
++  for (let failures = 1; waited < 60_000; failures += 1) { waited += joinRetryDelayMs(failures, () => 0); asks += 1; }
++  assert.ok(asks <= 15, `${asks} joins in a minute`);
++});
+-- 
+2.43.0
+
