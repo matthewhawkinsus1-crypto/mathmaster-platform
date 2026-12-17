@@ -119,7 +119,13 @@ export const teacherClassControlsQuery = (db, { email = '', isRootAdmin = false,
   const ids = normalizeControlsClassIds(classIds);
   if (!ids.length) throw new Error('A class is required to read students’ controls.');
   const byClass = ids.length === 1 ? where('classId', '==', ids[0]) : where('classId', 'in', ids);
-  if (isRootAdmin) return query(collection(db, STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION), byClass);
+  // The root administrator's branch is role-wide: it asks by district with
+  // the role-wide lists' switch on (browserCarriesDistrict.js).
+  if (isRootAdmin) {
+    return globalThis.__QUERIES_ASK_BY_DISTRICT__
+      ? query(collection(db, STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION), byClass, ...db.callerDistrictWhere())
+      : query(collection(db, STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION), byClass);
+  }
   const viewer = clean(email).toLowerCase();
   if (!viewer) throw new Error('A teacher email is required to read students’ controls.');
   return query(

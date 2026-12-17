@@ -75,7 +75,8 @@ export const saveIncompleteAssignmentDraft = async ({ intakeResult, rawText, sou
     ownerUid: owner.uid,
     ownerEmail: owner.email,
   });
-  const ref = await addDoc(draftCollection(), record);
+  if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
+  const ref = await addDoc(draftCollection(), globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.withCallerDistrict(record) : record);
   return { id: ref.id, ...record };
 };
 

@@ -26,6 +26,7 @@ const writeMerged = (transaction, reference, existing, patch) => {
     // Server-stamped: a Chromebook with a wrong clock must not win by
     // claiming the future, and the rules require it to be request.time.
     updatedAt: serverTimestamp(),
+    ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null),
   });
   return report.droppedKeys;
 };
@@ -39,7 +40,7 @@ const writeMerged = (transaction, reference, existing, patch) => {
 export const openWorkspaceDraft = ({ studentId, assignmentId }) => {
   const reference = doc(db, WORKSPACE_DRAFT_COLLECTION, workspaceDraftDocumentId({ studentId, assignmentId }));
   return holdDraftRead({
-    transact: (update) => runTransaction(db, update),
+    transact: (update) => (globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictReady().then(() => runTransaction(db, update)) : runTransaction(db, update)),
     read: async (transaction) => storedData(await transaction.get(reference)),
     write: (transaction, existing, patch) => ({ written: true, droppedKeys: writeMerged(transaction, reference, existing, patch) }),
   });
@@ -60,6 +61,7 @@ export const writeWorkspaceDraft = async (patch) => {
   if (!patch?.documentId) return false;
   const reference = doc(db, WORKSPACE_DRAFT_COLLECTION, patch.documentId);
   let droppedKeys = [];
+  if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
   await runTransaction(db, async (transaction) => {
     const existing = storedData(await transaction.get(reference));
     // Of the attempt that commits (a retried transaction runs again).

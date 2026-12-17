@@ -1,8 +1,9 @@
 /*
  * WHO RELEASES EACH REAL-TIME LISTENER (listenerLifecycleGuard.test.mjs).
  *
- * A Firestore listener (`onSnapshot`) or a `watch…`/`subscribe…` subscription
- * returns the function that closes it. The listener is owned only when that
+ * A Firestore listener (`onSnapshot`), a Firebase Auth listener
+ * (`onAuthStateChanged`, `onIdTokenChanged`) or a `watch…`/`subscribe…`
+ * subscription returns the function that closes it. The listener is owned only when that
  * function goes somewhere that will call it:
  *
  *   - returned by a useEffect callback: React calls it as the cleanup;
@@ -27,6 +28,8 @@
 import { parseAst } from 'rolldown/parseAst';
 
 export const SUBSCRIPTION_NAME = /^(?:onSnapshot|(?:watch|subscribe)[A-Z]\w*)$/;
+// The calls that open a listener: the subscriptions above, and Firebase Auth's two.
+export const LISTENER_CALL = /^(?:onSnapshot|onAuthStateChanged|onIdTokenChanged|(?:watch|subscribe)[A-Z]\w*)$/;
 const EFFECT_HOOKS = new Set(['useEffect', 'useLayoutEffect', 'useInsertionEffect']);
 const FUNCTION = new Set(['ArrowFunctionExpression', 'FunctionExpression', 'FunctionDeclaration']);
 const SCOPE = new Set([...FUNCTION, 'Program', 'BlockStatement', 'StaticBlock', 'ForStatement', 'ForInStatement', 'ForOfStatement', 'CatchClause', 'SwitchStatement']);
@@ -109,7 +112,7 @@ export const analyzeListenerOwnership = (source, { documentedOwners = {} } = {})
     if (node.type === 'CallExpression') {
       const name = calleeName(node.callee);
       const callee = unchain(node.callee);
-      if (name && SUBSCRIPTION_NAME.test(name)) subscriptions.push(node);
+      if (name && LISTENER_CALL.test(name)) subscriptions.push(node);
       if (callee?.type === 'Identifier') add(callsByName, callee.name, node);
       if (callee?.type === 'MemberExpression' && !callee.computed && callee.object?.type === 'Identifier') {
         if (callee.property.name === 'forEach' && callsItsFirstParam(node.arguments[0])) add(arrayReleasesByName, callee.object.name, node);

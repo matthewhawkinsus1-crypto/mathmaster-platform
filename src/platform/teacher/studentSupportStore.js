@@ -108,7 +108,8 @@ export const recordStudentSupportEvent = async ({
     createdAtServer: serverTimestamp(),
   };
 
-  const ref = await addDoc(collection(db, STUDENT_SUPPORT_COLLECTION), payload);
+  if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
+  const ref = await addDoc(collection(db, STUDENT_SUPPORT_COLLECTION), globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.withCallerDistrict(payload) : payload);
   return { id: ref.id, ...payload };
 };
 
