@@ -1,0 +1,7 @@
+[
+{"key":"17e2480246391205","at":"+173,8","box":"b","what":"with scopeJobWalks on, jobWalksReadiness refuses while BROWSER_CARRIES_DISTRICT or issueDistrictClaim is off (presence, studentResponseCheckpoints and liveSpotlightFrames are saved whole and keep their district only from a browser that carries it); called by the readiness script only"},
+{"key":"1d0549f42911ec96","at":"+142,2","box":"c","what":"a comment only: jobWalksReadiness's switches include the browser's BROWSER_CARRIES_DISTRICT, which the readiness script hands in"},
+{"key":"4f4a54811e0e7f96","at":"+115,10","box":"c","what":"a comment only: scopeJobWalks must not go on yet; one creation stamp exists (ask-teacher questions, whose later writes are updates and keep it); presence, studentResponseCheckpoints and liveSpotlightFrames are saved whole and keep their district only when the browser carries it (BROWSER_CARRIES_DISTRICT, with issueDistrictClaim); the switch stays false; districtJobWalksSwitch.test.mjs (\"as shipped the switch is off\")"},
+{"key":"c1fffdf00968b6a0","at":"+255,11","box":"c","what":"finding P1: knownDistrictIds, a pure list of the districts this server knows (the checked-in list, a test's stand-ins, and the active records the request wrapper handed in, with knownDistrictsFromRecords on); only the weekly goals writer asks it, with stampNewWrites on"},
+{"key":"e81bb9b15a664a51","at":"+45","box":"c","what":"finding P1: knownDistrictIds reads the checked-in list (programDistrictIds); an import, nothing else"}
+]

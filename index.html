@@ -2,6 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script id="mm-old-address">
+      (() => {
+        const l = location;
+        if (/^mathmaster-aleks\.(web\.app|firebaseapp\.com)$/.test(l.hostname) && l.pathname.indexOf('/__/') !== 0) {
+          l.replace('https://app.mathmasterlearning.org' + l.pathname + l.search + l.hash);
+        }
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/mathmaster-icon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Native controls and scrollbars follow the active MathMaster theme

@@ -25,6 +25,37 @@ import { assignmentTeachers } from '../../functions/shared/assignmentAnchors.mjs
 
 export const ANCHOR_KIND = Object.freeze({ CLASS: 'class', STAFF: 'staff', STUDENT: 'student', ACCOUNT: 'account', ASSIGNMENT: 'assignment' });
 
+/**
+ * A LIBRARY OR DELETED ASSIGNMENT (the real-shape sweep's D4; the lead's rules of 2026-12-16). An assignment anchor
+ * is "gone" when the assignment is not found (deleted: its cascade leaves drafts, checkpoints, labs, reviews and
+ * screenshots behind) or answers noClasses (a library assignment, assignedClassIds empty) and carries no district of
+ * its own. What a row does then (`whenGone`):
+ *   OWNER     the owner anchors of the row decide alone: ownerOnly (reviews, screenshots)
+ *   STUDENT   the student (and the row's other anchors) decide: assignmentGone (checkpoints, drafts, frames). The
+ *             fallbacks never chain: a student in no class AND a gone assignment stays missing unless a third
+ *             anchor that may decide alone does (a class id the student's browser wrote may not)
+ *   LAB       the record is listed apart, labWithoutClasses: never stamped (modeling labs). Each one still blocks the
+ *             completeness count before a second district: modelingLabDefinitions is in backfillPlan(), so the lab
+ *             counts as `none`, readiness reads the collection NOT READY and districtRecordWriter refuses the second
+ *             district's record (districtCompleteness.mjs, "Records without a district remain"); after enforcement no
+ *             teacher's browser can read it. To clear one: delete the lab, or give its library assignment a district
+ *             and re-run the backfill
+ * A library assignment that DOES carry its own district answers with it (libraryOwnDistrict, counted apart; the
+ * lead's option 2): the rules hold a browser to its own district on that field, on create and on update
+ * (firestore.rules match /assignments/{assignmentId}: browserDistrictKeyAllowed(), with districtKeyIsCallers'
+ * claim check, and frozen once enforced), so it is a rules-held value. It rests on F1 as well: that check pins the
+ * WRITER's district, not the owner's, and before enforcement any teacher may update any assignment, so the reading
+ * holds only because no second district's records exist before step 6; after it, recordInCallerDistrict (the drafted
+ * rules' record check) closes the gap. A district that is no sound, active one is
+ * listed by the run as unknownDistrict. It never overrides what is present: an owner or a placed student of another
+ * district gives "disagree".
+ */
+export const GONE = Object.freeze({ OWNER: 'owner', STUDENT: 'student', LAB: 'lab' });
+/** The note on a record of a student in no class whose assignment is gone, with nothing else to decide it. */
+export const UNPLACED_ASSIGNMENT_GONE = 'unplacedAssignmentGone';
+/** The note on a record of a student in no class whose only other anchor is a library assignment's own district. */
+export const UNPLACED_LIBRARY_DISTRICT = 'unplacedLibraryDistrict';
+
 /** The note on a record of a student in no class whose only other anchor is an assignment with no teacher and no district. */
 export const UNPLACED_CLASS_ONLY = 'unplacedClassOnly';
 
@@ -38,6 +69,8 @@ export const MISSING = Object.freeze({
 });
 
 const { CLASS, STAFF, STUDENT, ACCOUNT, ASSIGNMENT } = ANCHOR_KIND;
+/** An assignment anchor's answers that make it gone (D4): deleted, or a library assignment carrying no district. */
+const GONE_ANSWERS = new Set([MISSING.NOT_FOUND, MISSING.NO_CLASSES]);
 const field = (name, kind, extra = {}) => Object.freeze({ field: name, kind, optional: false, ...extra });
 const optional = (name, kind, extra = {}) => field(name, kind, { optional: true, ...extra });
 const documentId = (kind) => field('(document id)', kind, { fromId: true });
@@ -69,26 +102,30 @@ export const ANCHOR_ROWS = Object.freeze({
   // The classes, then every teacher it names (assignmentTeachers). With classes and no teacher named it is
   // stamped from its classes alone and counted classOnly (the lead's decision F1, 2026-12-14).
   assignments: [field('assignedClassIds', CLASS, { list: true, pointerOnly: true }), Object.freeze({ field: '(teachers named)', kind: 'teachers', optional: true, people: assignmentTeachers })],
-  studentResponseCheckpoints: [field('studentId', STUDENT), optional('classId', CLASS, { notAlone: true }), field('assignmentId', ASSIGNMENT, { map: recoveryAssignment })],
-  studentWorkspaceDrafts: [field('studentId', STUDENT), optional('classId', CLASS, { notAlone: true }), field('assignmentId', ASSIGNMENT, { map: recoveryAssignment })],
+  studentResponseCheckpoints: [field('studentId', STUDENT), optional('classId', CLASS, { notAlone: true }), field('assignmentId', ASSIGNMENT, { map: recoveryAssignment, whenGone: GONE.STUDENT })],
+  studentWorkspaceDrafts: [field('studentId', STUDENT), optional('classId', CLASS, { notAlone: true }), field('assignmentId', ASSIGNMENT, { map: recoveryAssignment, whenGone: GONE.STUDENT })],
   presence: [documentId(STUDENT), optional('classId', CLASS, { notAlone: true })],
   askTeacherQuestions: [field('studentId', STUDENT), field('teacherEmail', STAFF), optional('classId', CLASS)],
   helpAcknowledgements: [documentId(STUDENT), field('teacherEmail', STAFF)],
-  liveSpotlightFrames: [field('studentId', STUDENT), field('assignmentId', ASSIGNMENT)],
+  liveSpotlightFrames: [field('studentId', STUDENT), field('assignmentId', ASSIGNMENT, { whenGone: GONE.STUDENT })],
   liveSpotlightRequests: [field('classId', CLASS), field('teacherEmail', STAFF), field('studentId', STUDENT)],
   walkthroughSessions: [optional('teacherEmail', STAFF), optional('ownerUid', ACCOUNT, { unless: 'teacherEmail' }), optional('classId', CLASS)],
   pathHistory: [documentId(STUDENT)],
   studentSupportEvents: [field('studentId', STUDENT), optional('classId', CLASS), optional('originClassId', CLASS), optional('originTeacherEmail', STAFF)],
   parentContactLogs: [field('studentId', STUDENT), optional('classId', CLASS), optional('originClassId', CLASS), optional('originTeacherEmail', STAFF)],
-  modelingLabDefinitions: [field('assignmentId', ASSIGNMENT)],
+  // A lab of a library assignment with no district of its own, or of a deleted one: listed apart (labWithoutClasses),
+  // never stamped and never failing the run; the rules make labs immutable and undeletable (D4).
+  modelingLabDefinitions: [field('assignmentId', ASSIGNMENT, { whenGone: GONE.LAB })],
   // The owner is inside authoringReview: src/platform/preflight/incompleteAssignmentDraft.js (the only writer) and
   // firestore.rules (assignmentAuthoringDrafts) put it there and nowhere else (the real-shape sweep, D3).
   assignmentAuthoringDrafts: [nested('authoringReview.ownerEmail', STAFF), nested('authoringReview.ownerUid', ACCOUNT)],
-  assignmentQuestionReviews: [field('ownerEmail', STAFF), field('ownerUid', ACCOUNT), field('assignmentId', ASSIGNMENT)],
+  // A review of a library assignment with no district of its own, or of a deleted one: its owner decides (D4).
+  assignmentQuestionReviews: [field('ownerEmail', STAFF), field('ownerUid', ACCOUNT), field('assignmentId', ASSIGNMENT, { whenGone: GONE.OWNER })],
   teacherPreferences: [documentId(ACCOUNT)],
-  // A screenshot taken before its assignment is published names an id with no assignment yet: the lead's
-  // decision (2026-12-13) is that it is stamped from its owner alone, and counted as ownerOnly.
-  assignmentReviewScreenshots: [field('ownerUid', ACCOUNT), field('assignmentId', ASSIGNMENT, { ownerOnlyWhenNotFound: true })],
+  // A screenshot taken before its assignment is published names an id with no assignment yet (the lead's decision
+  // of 2026-12-13), or names a library assignment with no district of its own, or a deleted one (D4): its owner
+  // alone decides, counted ownerOnly.
+  assignmentReviewScreenshots: [field('ownerUid', ACCOUNT), field('assignmentId', ASSIGNMENT, { whenGone: GONE.OWNER })],
 });
 
 /** Why this collection has no anchors (the run refuses it); null when it has a row. */
@@ -152,9 +189,11 @@ export const anchorResolver = ({ readDocument, auth = null }) => {
     if (!assignment) return { missing: MISSING.NOT_FOUND };
     // eslint-disable-next-line no-use-before-define
     const answer = await resolveRecord({ collection: 'assignments', id: assignmentId, data: assignment, resolver: api });
+    const own = districtOf(assignment);
+    // A library assignment (no classes) carrying its own district: that district, a rules-held value (D4, option 2).
+    if (answer.missing === MISSING.NO_CLASSES && own) return { district: own, libraryOwnDistrict: true };
     if (answer.missing) return { missing: answer.missing };
     if (answer.disagree) return { disagree: answer.disagree };
-    const own = districtOf(assignment);
     if (own && own !== answer.district) return { disagree: [own, answer.district].sort() };
     return { district: answer.district, classOnly: answer.classOnly, backed: own === answer.district };
   });
@@ -216,6 +255,7 @@ export const resolveRecord = async ({ collection, id, data, resolver }) => {
   const found = [];
   let ownerOnly = false;
   let studentUnplaced = null;
+  let assignmentGone = null;
   for (const anchor of row) {
     if (anchor.unless && !isAbsent(data?.[anchor.unless])) continue;
     if (anchor.people) {
@@ -252,8 +292,10 @@ export const resolveRecord = async ({ collection, id, data, resolver }) => {
       // eslint-disable-next-line no-await-in-loop
       answer = await resolver.resolve(anchor.kind, anchor.map ? anchor.map(value) : value);
     }
-    if (answer.missing === MISSING.NOT_FOUND && anchor.ownerOnlyWhenNotFound) {
-      ownerOnly = true;
+    if (anchor.whenGone && GONE_ANSWERS.has(answer.missing)) {
+      if (anchor.whenGone === GONE.LAB) return { labWithoutClasses: true, reason: answer.missing, field: anchor.field };
+      if (anchor.whenGone === GONE.OWNER) ownerOnly = true;
+      else assignmentGone = anchor.field;
       continue;
     }
     if (answer.missing === MISSING.NO_CLASSES && anchor.kind === STUDENT) {
@@ -267,10 +309,15 @@ export const resolveRecord = async ({ collection, id, data, resolver }) => {
   // student's browser wrote never may; nor may an assignment answering from its classes alone (classOnly) that
   // carries no district of its own (the lead and the audit, 2026-12-16): the record is listed, with that note.
   if (studentUnplaced) {
-    const decidesAlone = (entry) => !entry.notAlone && !(entry.answer.classOnly && entry.answer.backed !== true);
+    // Nor, the fallbacks never chaining, a library assignment's own district (itself a fallback, D4).
+    const decidesAlone = (entry) => !entry.notAlone && !(entry.answer.classOnly && entry.answer.backed !== true) && entry.answer.libraryOwnDistrict !== true;
     if (!found.some(decidesAlone)) {
       const weak = found.find((entry) => entry.answer.classOnly && entry.answer.backed !== true);
-      return weak ? { missing: MISSING.NO_CLASSES, field: weak.field, note: UNPLACED_CLASS_ONLY } : { missing: MISSING.NO_CLASSES, field: studentUnplaced };
+      if (weak) return { missing: MISSING.NO_CLASSES, field: weak.field, note: UNPLACED_CLASS_ONLY };
+      const library = found.find((entry) => entry.answer.libraryOwnDistrict === true);
+      if (library) return { missing: MISSING.NO_CLASSES, field: library.field, note: UNPLACED_LIBRARY_DISTRICT };
+      // The fallbacks never chain: a student in no class and a gone assignment, with nothing else to decide.
+      return assignmentGone ? { missing: MISSING.NO_CLASSES, field: studentUnplaced, note: UNPLACED_ASSIGNMENT_GONE } : { missing: MISSING.NO_CLASSES, field: studentUnplaced };
     }
   }
   if (!found.length) return { missing: MISSING.NO_FIELD, field: null };
@@ -281,6 +328,7 @@ export const resolveRecord = async ({ collection, id, data, resolver }) => {
   const classOnly = found.every((entry) => entry.answer.classOnly === true);
   return {
     district: together.district, ownerOnly, classOnly, classOnlyBacked: classOnly && found.every((entry) => entry.answer.backed === true),
-    studentUnplaced: studentUnplaced !== null,
+    studentUnplaced: studentUnplaced !== null, assignmentGone: assignmentGone !== null,
+    libraryOwnDistrict: found.some((entry) => entry.answer.libraryOwnDistrict === true),
   };
 };
