@@ -92,3 +92,23 @@ Each one gains a line for a new name; none is loosened.
 - `operatorToolDefaults.test.mjs`: the operator script, which refuses and opens nothing without flags.
 - `tests/integration/breakRehearsal`: production on 19 December holds no pass record, so the fall leaves the pass's seeds out. "No record carries a district" is unchanged. District B's readiness has eight more line-3 rows (the eight collections, each ready): 114 to 122.
 - `docs/plans/2026-12-10-rules-permissions-sorted.md`: regenerated, gaining the pass's allows.
+
+## After audit two's read of step 1 (TAKE WITH CHANGES), and the spine's integration I
+
+This section replaces what step 1's notes say about the browser.
+
+- **The setting's check is out of the browser** (the lead's ruling).
+  - `districtProfile.mjs` no longer imports `restroomPassSettings.mjs`. It checks the setting's shape (an object, or `null`) and still refuses it while the switch is off.
+  - The full check is the district record's (`districtRecord.mjs`, which no browser file imports), and the store's.
+  - Every checked-in profile is held to the full check (`restroomPassStep1.test.mjs`).
+  - Hunks (c): the profile's shape check and its default; the record's import and check.
+- **`SERVER_ASKED_SWITCHES` left `districtLaterScreens.js`** for `tests/platform/helpers/serverAskedSwitches.mjs`. Only tests read it.
+  - The browser file and its ledger record are back byte for byte as before step 1, so that hunk is the pilot report's alone again, with its own reason.
+  - The pilot report's entry in `districtFeatures.mjs.json` still shares its hunk with the pass: whichever goes to `main` first rewrites its own entry.
+- **What the browser carries now:** the whole build was compared with the spine's (fixed stamp, hashes blanked). One later chunk differs, `districtProfile`, by 383 bytes (11,072 to 11,455): the switch's entry in the feature list, the setting's `null` default, the shape check and the "given while off" refusal. No other chunk differs, and no line of the pass's code is in any chunk.
+- **`periodWindow`** moved below `resolvePeriodWindow` (the nit). Box (c), as before.
+- **Tests added:**
+  - `restroomPassCountsOracle.test.mjs`: the 7.4 oracle over generated worlds, and differencing tests for one student, one lone class, one student's emergencies and one hidden week, across blocks and the year;
+  - a class with an invalid policy is off (A8).
+  - A24 and A8 now turn red. **A25 cannot:** the usual time's student floor is counted over the timed passes themselves, and ten different students means at least ten passes, so lowering the 10-pass floor to 9 changes no answer on any input (an equivalent mutant). The new test of an untimed pass catches the floors counted over the wrong passes instead.
+- **The spine's integration I** (`36e4e2940`) merged with no conflict.

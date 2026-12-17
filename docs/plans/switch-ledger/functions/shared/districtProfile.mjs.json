@@ -1,6 +1,5 @@
 [
 {"key":"089038cb74949abd","at":"+309,2","box":"c","what":"settings.restroomPass refused while features.restroomPass is off; no district stores either"},
-{"key":"184b7461146beffa","at":"+31","box":"c","what":"the profile imports the restroom pass setting's check (restroomPassSettings.mjs, which imports nothing)"},
-{"key":"7dfe8d3b3f94e635","at":"+296,2","box":"c","what":"settings.restroomPass checked: null (every district today) has no problems"},
-{"key":"ebd8addd936043d8","at":"+119,4","box":"c","what":"settings.restroomPass, default null: no district stores one, the current one included"}
+{"key":"23544a8f3a806127","at":"+297,2","box":"c","what":"settings.restroomPass checked for its shape only (an object, or null): null, every district today, has no problems; the full check is the record's"},
+{"key":"c9dc1a7698b61c99","at":"+118,6","box":"c","what":"settings.restroomPass, default null: no district stores one, the current one included"}
 ]

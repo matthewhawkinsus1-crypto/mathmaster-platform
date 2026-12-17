@@ -136,6 +136,20 @@ No collection, function, rule, index or screen.
   - two merge cases in `tests/integration/studentAccountMerge`.
 - **Changed:** the tests that list every function, collection or module gain the new names (the lane's ledger notes).
 
+### Audit two's changes to step 1, and the spine's integration I
+
+- **Merged** the spine at `36e4e2940` (integration I, holding `main` `62d65bd54`, #804 to #807). No conflict to resolve.
+- **The browser** (the lead's ruling):
+  - the setting's full check moved from the district profile to the district record's check;
+  - `SERVER_ASKED_SWITCHES` moved to a test helper;
+  - `districtLaterScreens.js` is back as before step 1.
+  - Of the whole build, one later chunk differs from the spine's, by 383 bytes of the profile's own entries.
+- **Tests:**
+  - the 7.4 oracle over generated worlds, with differencing (`restroomPassCountsOracle.test.mjs`);
+  - A24 and A8 turned red;
+  - A25 is an equivalent mutant (the lane's ledger notes).
+- **The nit:** `periodWindow` sits below `resolvePeriodWindow`.
+
 ## Owed
 
 - Functions 11 to 13, and anything for `schoolAdmin`, wait until the lead says the roles lane's slices are in.
