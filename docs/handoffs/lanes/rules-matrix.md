@@ -9,6 +9,12 @@ Enforcement design `docs/plans/2026-12-10-district-rules-enforcement-design.md` 
 
 Tests, test helpers, scripts and documents only: `firestore.rules`, `functions/` and `src/` are the spine's.
 
+## Update, 2026-12-17, 03:20 UTC: slice X is WITHDRAWN (the lead's ruling)
+
+Slice N carries the two indexes, with the test that proves the real builders. `slice-patches/X.patch` is deleted; the README keeps a short record of X and, under "The indexes, whichever slice carries them", the findings that still hold (the release tool plans `firestore:indexes` as step 1 of the first release after the merge; both must show Enabled before step 5; undoing needs the console or `--force`). The section below is what was done before the ruling: read it as history, and do not redo or apply X.
+
+**Next job, with the lead's go:** one page for the owner on how the draft rules become the deployed rules at January step 6, how to read which rules are live, the flag tool, and what one rules deploy from `main` carries today.
+
 ## Update, 2026-12-17, 03:15 UTC: slice X filed (the same successor session)
 
 The lead asked for it (its message of 02:29 UTC): no pull request carried the two composite indexes January step 5 needs, and the owner deploys indexes from `main`.
@@ -99,7 +105,7 @@ Earlier runs: `04d5a1f0` (the lane with the third column and the work list, on t
 ## Next
 
 - **Open item, parked for a later rules slice (not M; the audit, 2026-12-16):** the browser's assignment create rule could refuse `archivedBy`, `unpublishedBy` and `lifecycleHistory` (and `archived`, `archivedAt`, `unpublished`, `unpublishedAt`) without breaking anything, since Duplicate destructures them out. Never `recoveryContent`. No code until that slice is cut.
-- **Slice M** is on `main` (#803). **Slice X** (the two indexes) is on this lane by the patch route and waits for the audit and the owner's yes ("Update, 2026-12-17", above).
+- **Slice M** is on `main` (#803). **Slice X** (the two indexes) is withdrawn: N carries them.
 - When the privacy lane's sort reaches the spine, regenerate the work list against it with the default path (it was made from the copy on `claude/lane-privacy-security-docs`, generated at commit f4893f1d).
 - The work list's step 9 holds 25 allow statements whose check is needed only for the root administrator's branch: settled by how the administrator enters a district (decision Q4).
 
