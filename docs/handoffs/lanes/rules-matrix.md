@@ -9,6 +9,19 @@ Enforcement design `docs/plans/2026-12-10-district-rules-enforcement-design.md` 
 
 Tests, test helpers, scripts and documents only: `firestore.rules`, `functions/` and `src/` are the spine's.
 
+## Update, 2026-12-17, 03:15 UTC: slice X filed (the same successor session)
+
+The lead asked for it (its message of 02:29 UTC): no pull request carried the two composite indexes January step 5 needs, and the owner deploys indexes from `main`.
+
+- **M is on `main`** (#803; `main` `dc69e97c5`, tree `1ce6264aa`). Nothing more is owed for M.
+- **Slice X, "the two district list indexes", is filed:** `slice-patches/X.patch`, base `main` `dc69e97c5265a19282c107eb65ca67faa5ac9569`, commit `f5ec7bc3724dac78346e8cdf714186702a609245`, tree `dd9616c5f640be616626e880b5a4e79e870a9325` (both as `git am --committer-date-is-author-date` gives them), sha256 `276545a2bf13a2f89857ab5b625ce72f8444f92953a5f1b48b7d026ea2088f97`. Two files: `firestore.indexes.json` (the two entries only; with them the file equals the spine's at `10af540b7`) and the new `tests/platform/districtListIndexesDeclared.test.mjs`. The spine's `queriesAskByDistrictIndexes.test.mjs` was not used: it needs N's query builders. Five mutations, each red.
+- **Run on the slice alone, each exit 0:** lint; the ledger on the committed tree; the 13 platform test files that read `firestore.indexes.json` (213 of 213); `npm run test:rules` (369 pass); `npm run test:platform` whole (21,171 pass, 0 fail, 3 skipped). Builds not run: no built file touched.
+- **Nothing in CI deploys indexes.** The owner's release tool will plan `firestore:indexes` as step 1 of the first release after X is on `main`. What a deploy does and costs, and the way back, are in `slice-patches/README.md`, "X".
+- **N and X collide in `firestore.indexes.json` as N is cut today** (`claude/lane-slice-n` `fb056711e`: its `N.patch` carries the same 28 lines). On `main` with X, `git am` of N fails and `--3way` conflicts in that one file. The other way round, X applied `--3way` onto a tree that already has the entries silently declares each index twice (both tests catch it). N is to be re-cut on `main` after X without that hunk, deleting X's test in favour of its own. Details in the README.
+- **Said plainly:** this session ran `node scripts/check-persistence-indexes.mjs` (it asks the real project's index list through `gcloud`; refused for want of credentials, nothing read) and `node scripts/release-firebase.mjs --since origin/main` (a printed plan, no `--execute`). Nothing reached a real project, but neither is an emulator. A successor should not repeat them.
+- **This lane's head:** the last GATED head is still `0e0e0a84b` (tree `f25222c60`), on the spine at `fba6151e0`. Everything above it is documents and `slice-patches/` only (this page, the README, `X.patch`), and was not put through the lane gate. The spine is now `2d34538e` (its `firestore.indexes.json` unchanged from `10af540b7`) and is NOT merged here: that merge needs its own full gate, and nobody has asked for it.
+- **Waiting, not this lane's:** the audit's read of X, then the owner's yes. No branch and no pull request for X.
+
 ## Current status (2026-12-16, 21:50 UTC; a successor session, continuing from `ed9c9dcea`)
 
 **The last gated head is `0e0e0a84b937f42dc2e14ea9c0dc4d49ed0d3cfd`, tree `f25222c608e840ab15984dcd41c713a93a8c9ef9`.** The commits after it change only this page. Nothing is uncommitted, nothing is ungated, and nothing of this lane is waiting on another session except the two reads named under "Waiting" below.
@@ -86,7 +99,7 @@ Earlier runs: `04d5a1f0` (the lane with the third column and the work list, on t
 ## Next
 
 - **Open item, parked for a later rules slice (not M; the audit, 2026-12-16):** the browser's assignment create rule could refuse `archivedBy`, `unpublishedBy` and `lifecycleHistory` (and `archived`, `archivedAt`, `unpublished`, `unpublishedAt`) without breaking anything, since Duplicate destructures them out. Never `recoveryContent`. No code until that slice is cut.
-- **Slice M** is on this lane by the patch route, re-cut on `main` `88f2b6c1a` ("Current status", above): `slice-patches/M.patch`, with its base, commit, tree and sha256 in `slice-patches/README.md`. It waits for the audit's read of the re-cut and the owner's yes. No pull-request branch for M until the owner says yes.
+- **Slice M** is on `main` (#803). **Slice X** (the two indexes) is on this lane by the patch route and waits for the audit and the owner's yes ("Update, 2026-12-17", above).
 - When the privacy lane's sort reaches the spine, regenerate the work list against it with the default path (it was made from the copy on `claude/lane-privacy-security-docs`, generated at commit f4893f1d).
 - The work list's step 9 holds 25 allow statements whose check is needed only for the root administrator's branch: settled by how the administrator enters a district (decision Q4).
 

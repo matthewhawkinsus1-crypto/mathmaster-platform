@@ -1,0 +1,158 @@
+From f5ec7bc3724dac78346e8cdf714186702a609245 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 02:31:20 +0000
+Subject: [PATCH] Slice X, on main dc69e97c5: the two district list indexes,
+ declared ahead of January step 5
+
+firestore.indexes.json gains two composite indexes and nothing else:
+assignments (assignedClassIds CONTAINS, district ASCENDING), which a
+student's class-assignment list needs once it asks by district, and
+studentAssignmentOverrides (classId ASCENDING, district ASCENDING),
+precautionary for the several-class form of the students' controls list.
+No query uses either yet, and nothing is deployed by this change.
+
+tests/platform/districtListIndexesDeclared.test.mjs holds, from the list
+inventory, that both are declared exactly once and that no field override
+takes an automatic index from the equality-only lists. The slice that
+switches the lists on replaces it with the test that also reads the real
+query builders.
+---
+ firestore.indexes.json                        | 28 ++++++
+ .../districtListIndexesDeclared.test.mjs      | 86 +++++++++++++++++++
+ 2 files changed, 114 insertions(+)
+ create mode 100644 tests/platform/districtListIndexesDeclared.test.mjs
+
+diff --git a/firestore.indexes.json b/firestore.indexes.json
+index 47fed4a0..acd7fe3d 100644
+--- a/firestore.indexes.json
++++ b/firestore.indexes.json
+@@ -596,6 +596,34 @@
+           "order": "ASCENDING"
+         }
+       ]
++    },
++    {
++      "collectionGroup": "assignments",
++      "queryScope": "COLLECTION",
++      "fields": [
++        {
++          "fieldPath": "assignedClassIds",
++          "arrayConfig": "CONTAINS"
++        },
++        {
++          "fieldPath": "district",
++          "order": "ASCENDING"
++        }
++      ]
++    },
++    {
++      "collectionGroup": "studentAssignmentOverrides",
++      "queryScope": "COLLECTION",
++      "fields": [
++        {
++          "fieldPath": "classId",
++          "order": "ASCENDING"
++        },
++        {
++          "fieldPath": "district",
++          "order": "ASCENDING"
++        }
++      ]
+     }
+   ],
+   "fieldOverrides": [
+diff --git a/tests/platform/districtListIndexesDeclared.test.mjs b/tests/platform/districtListIndexesDeclared.test.mjs
+new file mode 100644
+index 00000000..fc52be27
+--- /dev/null
++++ b/tests/platform/districtListIndexesDeclared.test.mjs
+@@ -0,0 +1,86 @@
++// THE TWO INDEXES THE DISTRICT LISTS WILL NEED ARE DECLARED, AHEAD OF THE SWITCH.
++//
++// docs/plans/2026-12-13-district-queries-plan.md, decision B: when the
++// browser's role-wide lists ask by district (January step 5,
++// docs/plans/2026-12-14-january-switch-order.md), the seven lists of rows 1-5,
++// 7 and 8 add `where('district', '==', claim)`. The Firestore emulator does not
++// check indexes, so a missing one shows only in a real project, as a failed
++// list. Indexes are deployed from `main` and must finish building before the
++// switch, so they are declared here before the queries that use them exist.
++//
++// This file holds, from the inventory of list queries
++// (tests/rules/helpers/districtListQueries.mjs) and Firestore's index rules:
++//
++//   - only equalities (rows 1-5, and row 7 for one class): Firestore merges the
++//     automatic single-field indexes, so none is declared, but no field
++//     override may take away a field's automatic index;
++//   - an `array-contains` with the district (row 8): a composite is required,
++//     (assignedClassIds CONTAINS, district ASCENDING);
++//   - an `in` with the district (row 7 for several classes): the plan's
++//     precautionary composite, (classId ASCENDING, district ASCENDING).
++//
++// It does NOT check the browser's real query builders: on this commit they do
++// not ask by district yet. The slice that switches them on brings
++// tests/platform/queriesAskByDistrictIndexes.test.mjs, which does, and which
++// replaces this file.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { LIST_QUERIES } from '../rules/helpers/districtListQueries.mjs';
++
++const { indexes, fieldOverrides = [] } = JSON.parse(readFileSync(new URL('../../firestore.indexes.json', import.meta.url), 'utf8'));
++const DISTRICT = ['district', '=='];
++const WHO = { classId: 'class-a', email: 'teacher.a@example.test', studentId: 'student-a', uid: 'uid-a' };
++
++/** The shapes the lists will have once they ask by district: [row, collection, [[field, op], ...]], the district last. */
++const SWITCHED = [
++  ...LIST_QUERIES.filter((entry) => entry.asksByDistrict).map((entry) => [
++    entry.row, entry.collection, [...entry.where(WHO, {}).map(([field, op]) => [field, op]), DISTRICT],
++  ]),
++  // Row 7 with more than one class (teacherClassControls.js): `classId in [...]`.
++  [7, 'studentAssignmentOverrides', [['classId', 'in'], DISTRICT]],
++];
++
++const ARRAY_OPS = new Set(['array-contains', 'array-contains-any']);
++
++/** The composite a shape needs, as sorted `field:MODE` strings, or null when the automatic indexes merge. */
++const compositeNeeded = (filters) => {
++  if (filters.every(([, op]) => op === '==')) return null;
++  return filters.map(([field, op]) => `${field}:${ARRAY_OPS.has(op) ? 'CONTAINS' : 'ASCENDING'}`).sort();
++};
++const declared = (collectionGroup) => indexes
++  .filter((index) => index.collectionGroup === collectionGroup && index.queryScope === 'COLLECTION')
++  .map((index) => index.fields.map((field) => `${field.fieldPath}:${field.arrayConfig || field.order}`).sort());
++const sameShape = (a, b) => a.length === b.length && a.every((part, i) => part === b[i]);
++
++test('the lists that will ask by district are the inventory\'s rows 1-5, 7 and 8, and only equality, in and array-contains', () => {
++  assert.deepEqual([...new Set(SWITCHED.map(([row]) => row))], [1, 2, 3, 4, 5, 7, 8]);
++  for (const [row, , filters] of SWITCHED) {
++    assert.ok(filters.every(([, op]) => op === '==' || op === 'in' || ARRAY_OPS.has(op)), `row ${row}: an operator this file does not judge`);
++  }
++});
++
++test('the two composites those lists need are each declared once in firestore.indexes.json', () => {
++  const needed = SWITCHED.map(([row, collectionGroup, filters]) => [row, collectionGroup, compositeNeeded(filters)]).filter(([, , n]) => n);
++  assert.deepEqual(needed.map(([row, collectionGroup, n]) => `${row} ${collectionGroup}(${n.join(', ')})`), [
++    '8 assignments(assignedClassIds:CONTAINS, district:ASCENDING)',
++    '7 studentAssignmentOverrides(classId:ASCENDING, district:ASCENDING)',
++  ]);
++  for (const [row, collectionGroup, n] of needed) {
++    assert.equal(declared(collectionGroup).filter((shape) => sameShape(shape, n)).length, 1,
++      `row ${row}: ${collectionGroup}(${n.join(', ')}) must be declared exactly once`);
++  }
++});
++
++test('the equality-only lists keep every field\'s automatic index: no field override takes one away', () => {
++  const merged = SWITCHED.filter(([, , filters]) => !compositeNeeded(filters));
++  assert.deepEqual([...new Set(merged.map(([row]) => row))], [1, 2, 3, 4, 5, 7]);
++  for (const [row, collectionGroup, filters] of merged) {
++    for (const [field] of filters) {
++      const override = fieldOverrides.find((entry) => entry.collectionGroup === collectionGroup && entry.fieldPath === field);
++      assert.ok(!override || override.indexes.some((index) => index.order === 'ASCENDING' && index.queryScope === 'COLLECTION'),
++        `row ${row}: ${collectionGroup}.${field} has its automatic ascending index taken away`);
++    }
++  }
++});
+-- 
+2.43.0
+
