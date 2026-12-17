@@ -1,3 +1,4 @@
 [
+{"key":"0ea2bf06af06f336","at":"+1,125 (added)","box":"b","what":"the role-wide lists' switch QUERIES_ASK_BY_DISTRICT (off as shipped) and its helper db.callerDistrictWhere(), wired onto db only while a district switch is on (off: nothing runs and nothing is imported; first-load bytes unchanged); queriesAskByDistrict.test.mjs"},
 {"key":"6cf213c0adfbc665","at":"+1,127 (added)","box":"b","what":"the role-wide lists' switch QUERIES_ASK_BY_DISTRICT (off as shipped) and its helper db.callerDistrictWhere(), wired onto db only while a district switch is on (off: nothing runs and nothing is imported; first-load bytes unchanged); queriesAskByDistrict.test.mjs; its comment now names the readiness script as an importer outside src/ (browserCarriesDistrict.test.mjs pins every importer)"}
 ]

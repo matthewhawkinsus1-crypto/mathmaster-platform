@@ -592,6 +592,15 @@ every effect off; nothing is said by motion or colour alone.
   and the screen says "You joined during round 3. You're in for the rest of the
   game." A student who arrives during a results moment plays from the next
   round ("You will play from the next round.").
+- **A join that fails is tried again after a pause.** The student's screen joins
+  by itself. A refusal that will not change (`permission-denied`,
+  `failed-precondition`, `not-found`, `invalid-argument`) stops it for that room.
+  Anything else (`internal`, `unavailable`, a dropped connection) is retried
+  after a wait that doubles from 1 s to 8 s and is spread over its upper half,
+  so a class whose joins failed together does not come back together
+  (`challengeJoinRetry.js`, `liveChallengeJoinBackoff.test.mjs`). Until it joins,
+  the screen shows the sentence the failure gave and the lobby's "0 players in".
+  It used to retry the moment it failed, about 58 times a second from one device.
 - **Leaving keeps the points**: closing the tab or dropping out leaves the
   student's record as it is; they stay on the board and in the final result
   with what they earned, and the console shows them as "No signal".
