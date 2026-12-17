@@ -50,7 +50,9 @@ const signIn = (who, district) => {
   const claims = {
     student: { role: 'student', studentId: 'S_A' },
     teacher: { role: 'teacher', email: TEACHER },
-    administrator: { role: 'teacher', admin: true, districtAdmin: true, email: ADMIN },
+    // Today's administrator claim without rootAdmin, as the matrix's 'administrator' person (slice R: the districtAdmin
+    // label is now the matrix's own 'districtAdministrator' person, so this person's cells stay as they were).
+    administrator: { role: 'teacher', admin: true, email: ADMIN },
     rootAdministrator: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT },
   }[who];
   const uid = { student: 'uid-student', teacher: 'uid-teacher', administrator: 'uid-admin', rootAdministrator: 'uid-root' }[who];
@@ -62,7 +64,7 @@ const signInOther = (who) => {
   const claims = {
     student: { role: 'student', studentId: 'S_B' },
     teacher: { role: 'teacher', email: 'teacher.b@example.test' },
-    administrator: { role: 'teacher', admin: true, districtAdmin: true, email: 'district.admin.b@example.test' },
+    administrator: { role: 'teacher', admin: true, email: 'district.admin.b@example.test' },
   }[who];
   return env.authenticatedContext(`uid-${who}-other`, { ...claims, district: 'district-b' }).firestore();
 };

@@ -62,6 +62,7 @@ const outcomeOf = async (request, where_) => {
 };
 
 let measured;
+const labelTookAway = [];
 let live;
 let env;
 let liveEnv;
@@ -76,7 +77,14 @@ before(async () => {
   await env.clearFirestore();
   const people = ASKERS.filter(({ column }) => column === 'districtA').map(({ district, person }) => {
     const claims = claimsFor(person, district);
-    return { person, who: whoIs(person, district), db: claims ? env.authenticatedContext(person.uid, claims).firestore() : null };
+    // The district administrator's teacher twin: the very same sign-in without its districtAdmin label (below).
+    const twinClaims = claims?.districtAdmin ? Object.fromEntries(Object.entries(claims).filter(([key]) => key !== 'districtAdmin')) : null;
+    return {
+      person,
+      who: whoIs(person, district),
+      db: claims ? env.authenticatedContext(person.uid, claims).firestore() : null,
+      twin: twinClaims ? env.authenticatedContext(person.uid, twinClaims).firestore() : null,
+    };
   }).filter(({ db }) => db);
   const results = [];
   const entries = matrix.collections.filter((entry) => BROWSER_WRITES.includes(entry.path));
@@ -92,7 +100,7 @@ before(async () => {
     const admin = (write) => env.withSecurityRulesDisabled((context) => write(context.firestore()));
     const remove = () => admin((db) => deleteDoc(doc(db, target)));
     const reseed = () => admin((db) => setDoc(doc(db, target), entry.seed(ctx)));
-    for (const { person, who, db } of people) {
+    for (const { person, who, db, twin } of people) {
       const ref = doc(db, target);
       const browserRecord = withoutDistrict(entry.create(ctx, who, { unstamped: true }));
       const own = { ...browserRecord, district: DISTRICT_A };
@@ -100,6 +108,12 @@ before(async () => {
       const tryWrite = async (prepare, data, what) => { await prepare(); return outcomeOf(() => setDoc(ref, data), label(what)); };
       await setFlag(true);
       const ownCreate = await tryWrite(remove, own, 'create carrying its own district');
+      if (twin) {
+        // Before a refused row is skipped: wherever the teacher twin creates, the district administrator must too.
+        await remove();
+        const twinOwn = await outcomeOf(() => setDoc(doc(twin, target), own), label('create carrying its own district, without the districtAdmin label'));
+        if (twinOwn === OUTCOMES.ALLOWED && ownCreate !== OUTCOMES.ALLOWED) labelTookAway.push(entry.path);
+      }
       if (ownCreate !== OUTCOMES.ALLOWED) continue;
       const row = {
         path: entry.path,
@@ -116,6 +130,10 @@ before(async () => {
         todayCreate: await tryWrite(remove, browserRecord, 'create carrying no district, switch off'),
         ownCreate: await tryWrite(remove, own, 'create carrying its own district, switch off'),
       };
+      if (twin) {
+        await remove();
+        row.off.twinTodayCreate = await outcomeOf(() => setDoc(doc(twin, target), browserRecord), label('create carrying no district, switch off, without the districtAdmin label'));
+      }
       results.push(row);
       await reseed();
     }
@@ -168,9 +186,31 @@ test('enforced: own district accepted (create, and save over for the 8 whole sav
   assert.deepEqual(wrong.map(({ path, kind, enforced }) => `${path} (${kind}): ${JSON.stringify(enforced)}`), []);
 });
 
+// ONE NAMED EXCEPTION: the district administrator (slice R of docs/plans/2026-12-17-district-admin-build-plan.md, the
+// rules matrix's added person). Its administrator's reach exists only on a record of its own district, so where only
+// that reach lets it write, a record carrying no district is refused, the switch on or off; it is a new reach, and
+// today's browser writes nothing for this person. The exception holds only where the very same sign-in without its
+// label (its teacher twin) is refused the same write too, so the label never takes away what the teacher role gives.
+// Every other person's row is held exactly as before.
+const administratorReachOnly = (row) => row.kind === 'districtAdministrator' && row.off.ownCreate === OUTCOMES.ALLOWED
+  && row.off.todayCreate === OUTCOMES.REFUSED && row.off.twinTodayCreate === OUTCOMES.REFUSED;
+
 test('switch off, as today: today\'s write without a district is still accepted, and so is the own district', () => {
-  const wrong = measured.filter(({ off }) => off.todayCreate !== OUTCOMES.ALLOWED || off.ownCreate !== OUTCOMES.ALLOWED);
+  const wrong = measured.filter((row) => !administratorReachOnly(row)
+    && (row.off.todayCreate !== OUTCOMES.ALLOWED || row.off.ownCreate !== OUTCOMES.ALLOWED));
   assert.deepEqual(wrong.map(({ path, kind, off }) => `${path} (${kind}): ${JSON.stringify(off)}`), []);
+});
+
+test('the district administrator\'s exception is its administrator\'s reach alone: the same sign-in without its label is refused there too', () => {
+  const excepted = measured.filter(administratorReachOnly).map(({ path }) => path);
+  // Measured on main 62d65bd54 with slice R: pathHistory only (its own-district create is the administrator's reach;
+  // the teacher twin teaches no student there).
+  assert.deepEqual(excepted, ['pathHistory']);
+  assert.deepEqual(labelTookAway, [], 'switch on: the teacher twin creates its own district\'s record here, the district administrator does not');
+  for (const row of measured.filter(({ kind }) => kind === 'districtAdministrator')) {
+    assert.equal(row.off.ownCreate, OUTCOMES.ALLOWED, `${row.path}: its own district, switch off`);
+    if (row.off.twinTodayCreate === OUTCOMES.ALLOWED) assert.equal(row.off.todayCreate, OUTCOMES.ALLOWED, `${row.path}: the label took away the teacher's write`);
+  }
 });
 
 test('the 8 whole saves were each tried as a save over the record', () => {

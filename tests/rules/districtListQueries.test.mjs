@@ -243,7 +243,8 @@ test('a different person of district B: every query shape is refused or returns 
     kinds.add(kind);
     assert.notEqual(outcome, OUT.WITH_A, key);
   }
-  assert.deepEqual([...kinds].sort(), ['administrator', 'student', 'teacher']);
+  // The district administrator (slice R) is a fourth person with a different person of district B.
+  assert.deepEqual([...kinds].sort(), ['administrator', 'districtAdministrator', 'student', 'teacher']);
 });
 
 test('the root administrator lists by district only: refused without it, district A\'s with district A\'s claim, nothing with district B\'s', () => {
@@ -281,8 +282,9 @@ test('owner fields a district\'s browser can write naming another district\'s pe
     await assertFails(setDoc(doc(teacherA, 'grades/S_INJECTED'), { status: 'active', classId: CLASS_B, assignedTeacherEmail: T_B, district: DISTRICT_A }));
     await assertSucceeds(setDoc(doc(teacherA, 'grades/S_OWN'), { status: 'active', classId: CLASS_A, assignedTeacherEmail: T_A, district: DISTRICT_A }));
     await assertSucceeds(setDoc(doc(teacherA, 'grades/S_UNSET'), { status: 'active', classId: CLASS_A, district: DISTRICT_A }));
-    const administratorA = as('uid-admin', { role: 'teacher', admin: true, districtAdmin: true, email: 'district.admin@example.test', district: DISTRICT_A });
-    await assertFails(setDoc(doc(administratorA, 'grades/S_INJECTED'), { status: 'active', classId: CLASS_B, assignedTeacherEmail: T_B, district: DISTRICT_A }));
+    // A district administrator of A (the districtAdmin label, which slice R lets in where today's administrator is, in A only).
+    const districtAdministratorA = as('uid-admin', { role: 'teacher', admin: true, districtAdmin: true, email: 'district.admin@example.test', district: DISTRICT_A });
+    await assertFails(setDoc(doc(districtAdministratorA, 'grades/S_INJECTED'), { status: 'active', classId: CLASS_B, assignedTeacherEmail: T_B, district: DISTRICT_A }));
     // No browser UPDATE moves a roster row's owner fields to someone else (rosterAuthorizationUnchanged): not its
     // teacher, not the student, not the root administrator.
     const rootA = as('uid-root', { role: 'teacher', admin: true, rootAdmin: true, email: 'root.admin@example.test', district: DISTRICT_A });
@@ -457,7 +459,8 @@ test('an owner field a district\'s browser writes names only the writer: naming 
 // The root administrator is one platform-wide account (the owner's), so its
 // create branches, which may name anyone, give no district's user a way to
 // put a record under another district's teacher or student. A district
-// administrator (an admin claim without rootAdmin) must not inherit them: in
+// administrator (the districtAdmin label with a district, which slice R of the
+// district-admin plan lets in where today's administrator is) must not inherit them: in
 // each collection whose list goes by the owner tie and whose create has a
 // root administrator's branch, an administrator's create naming someone else
 // is refused, while the root administrator's own is allowed.
@@ -479,12 +482,12 @@ test('a district administrator cannot create, naming someone else, where only th
     await env.clearFirestore();
     const ctx = runContext();
     await seed(env, ctx, { enforced: true });
-    const administrator = env.authenticatedContext('uid-admin', { role: 'teacher', admin: true, districtAdmin: true, email: 'district.admin@example.test', district: DISTRICT_A }).firestore();
+    const districtAdministrator = env.authenticatedContext('uid-admin', { role: 'teacher', admin: true, districtAdmin: true, email: 'district.admin@example.test', district: DISTRICT_A }).firestore();
     const root = env.authenticatedContext('uid-root', { role: 'teacher', admin: true, rootAdmin: true, email: 'root.admin@example.test', district: DISTRICT_A }).firestore();
     const ids = { walkthroughSessions: 'walk-injected' };
     for (const [name, data] of Object.entries(NAMING_SOMEONE_ELSE)) {
       const id = ids[name] ?? `${name}-injected`;
-      await assertFails(setDoc(doc(administrator, `${name}/${id}`), { ...data(ctx), district: DISTRICT_A }));
+      await assertFails(setDoc(doc(districtAdministrator, `${name}/${id}`), { ...data(ctx), district: DISTRICT_A }));
       await assertSucceeds(setDoc(doc(root, `${name}/${id}`), { ...data(ctx), district: DISTRICT_A }));
     }
     // Every such collection is here: an owner-tied list with a root administrator's create branch.

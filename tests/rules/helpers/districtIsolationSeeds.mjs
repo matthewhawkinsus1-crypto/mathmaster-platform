@@ -104,7 +104,7 @@ export const ISOLATION_SEEDS = Object.freeze({
     data: worldDoc('grades/S_A'),
     // The one field a student's own browser may change; the teacher of record may change it too.
     update: () => ({ assignmentActivity: { [ASSIGNMENT_A]: { activeSeconds: 30 } } }),
-    list: (who) => (['teacher', 'administrator'].includes(who.kind) ? [['assignedTeacherEmail', '==', who.email]] : null),
+    list: (who) => (['teacher', 'administrator', 'districtAdministrator'].includes(who.kind) ? [['assignedTeacherEmail', '==', who.email]] : null),
   }),
   'grades/responseDetail': record({
     parent: 'grades/S_A', id: ASSIGNMENT_A,
@@ -189,7 +189,7 @@ export const ISOLATION_SEEDS = Object.freeze({
   classPointIdempotencyKeys: generic(SERVER_ONLY),
   classPointRewardRedemptions: record({
     data: () => ({ studentId: S_A, classId: CLASS_A, rewardId: 'reward-a' }),
-    list: (who) => byStudent(who) ?? (['teacher', 'administrator'].includes(who.kind) ? [['classId', '==', CLASS_A]] : null),
+    list: (who) => byStudent(who) ?? (['teacher', 'administrator', 'districtAdministrator'].includes(who.kind) ? [['classId', '==', CLASS_A]] : null),
   }),
   rewardGrants: record({ data: () => ({ ...owned, rewardId: 'reward-a' }) }),
   classRewardCatalogs: record({ id: CLASS_A, data: () => ({ classId: CLASS_A, rewards: [{ id: 'reward-a', cost: 3 }] }) }),
@@ -222,7 +222,7 @@ export const ISOLATION_SEEDS = Object.freeze({
     id: 'walk-a',
     data: () => ({ sessionId: 'walk-a', ownerUid: TEACHER_UID, teacherEmail: T_A, classId: CLASS_A, assignmentId: ASSIGNMENT_A, step: 1 }),
     update: () => ({ step: 2 }),
-    list: (who) => (['teacher', 'administrator'].includes(who.kind) ? [['ownerUid', '==', who.uid]] : null),
+    list: (who) => (['teacher', 'administrator', 'districtAdministrator'].includes(who.kind) ? [['ownerUid', '==', who.uid]] : null),
   }),
   liveSpotlightRequests: record({
     id: 'spot-a',
@@ -234,7 +234,7 @@ export const ISOLATION_SEEDS = Object.freeze({
     update: (ctx, who) => (who.kind === 'student'
       ? { status: 'accepted', respondedAt: ctx.serverTime }
       : { status: 'stopped', stoppedAt: ctx.serverTime, stoppedBy: 'teacher' }),
-    list: (who) => byStudent(who) ?? (['teacher', 'administrator'].includes(who.kind)
+    list: (who) => byStudent(who) ?? (['teacher', 'administrator', 'districtAdministrator'].includes(who.kind)
       ? [['teacherEmail', '==', who.email], ['classId', '==', CLASS_A], ['studentId', '==', S_A]] : null),
   }),
   liveSpotlightFrames: record({
@@ -278,7 +278,7 @@ export const ISOLATION_SEEDS = Object.freeze({
     update: () => ({ title: 'Matrix assignment, edited' }),
     // The student's class query (studentListsOwnClassAssignments).
     list: (who) => (who.kind === 'student' ? [['assignedClassIds', 'array-contains', CLASS_A]]
-      : ['teacher', 'administrator'].includes(who.kind) ? [['teacherEmail', '==', who.email]] : null),
+      : ['teacher', 'administrator', 'districtAdministrator'].includes(who.kind) ? [['teacherEmail', '==', who.email]] : null),
   }),
   studentAssignmentOverrides: record({ id: `${S_A.length}:${S_A}:${ASSIGNMENT_A}`, data: () => ({ ...owned, assignmentId: ASSIGNMENT_A, excused: true }) }),
   assignmentOverrideArchives: record({ data: () => ({ assignmentId: ASSIGNMENT_A, archivedFrom: 'studentOverrides' }) }),
@@ -286,7 +286,7 @@ export const ISOLATION_SEEDS = Object.freeze({
   assignmentAuthoringDrafts: record({
     data: () => ({ title: 'Draft', authoringReview: { ownerUid: TEACHER_UID } }),
     update: () => ({ title: 'Draft, edited' }),
-    list: (who) => (['teacher', 'administrator'].includes(who.kind) ? [['authoringReview.ownerUid', '==', who.uid]] : null),
+    list: (who) => (['teacher', 'administrator', 'districtAdministrator'].includes(who.kind) ? [['authoringReview.ownerUid', '==', who.uid]] : null),
   }),
   assignmentQuestionReviews: record({
     data: () => ({ ownerUid: TEACHER_UID, assignmentId: ASSIGNMENT_A, note: 'Question 2 reads well.' }),
@@ -359,7 +359,7 @@ export const ISOLATION_SEEDS = Object.freeze({
     }),
     // The teacher confirms the upload, once, in their own name.
     update: (ctx, who) => ({ uploadConfirmedAt: ctx.serverTime, uploadConfirmedByUid: who.uid, uploadConfirmedByEmail: who.email }),
-    list: (who) => (['teacher', 'administrator'].includes(who.kind) ? [['teacherUid', '==', who.uid], ['classId', '==', CLASS_A]] : null),
+    list: (who) => (['teacher', 'administrator', 'districtAdministrator'].includes(who.kind) ? [['teacherUid', '==', who.uid], ['classId', '==', CLASS_A]] : null),
   }),
 
   // ---- the platform's own (not stamped) ----

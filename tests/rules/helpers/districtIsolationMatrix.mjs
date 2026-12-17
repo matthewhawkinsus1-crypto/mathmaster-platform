@@ -52,9 +52,19 @@ export const PERSONS = Object.freeze([
     kind: 'teacher', uid: 'uid-teacher', claims: { role: 'teacher', email: 'teacher.a@example.test' },
     other: { uid: 'uid-teacher-b', claims: { role: 'teacher', email: 'teacher.b@example.test' } },
   }),
+  // An administrator claim without rootAdmin: a teacher to today's rules. It carried `districtAdmin: true` before the
+  // label meant anything; the label is now the district administrator's own person, below, so that this person's
+  // cells stay exactly what they were (the district-admin plan's slice R adds rows, and changes none).
   Object.freeze({
-    kind: 'administrator', uid: 'uid-admin', claims: { role: 'teacher', admin: true, districtAdmin: true, email: 'district.admin@example.test' },
-    other: { uid: 'uid-admin-b', claims: { role: 'teacher', admin: true, districtAdmin: true, email: 'district.admin.b@example.test' } },
+    kind: 'administrator', uid: 'uid-admin', claims: { role: 'teacher', admin: true, email: 'district.admin@example.test' },
+    other: { uid: 'uid-admin-b', claims: { role: 'teacher', admin: true, email: 'district.admin.b@example.test' } },
+  }),
+  // A district's administrator (slice R of docs/plans/2026-12-17-district-admin-build-plan.md): the server's label from a
+  // staff record's roles, with the district label each column gives. Let in where today's administrator is, on records
+  // of their own district only.
+  Object.freeze({
+    kind: 'districtAdministrator', uid: 'uid-district-admin', claims: { role: 'teacher', districtAdmin: true, email: 'district.administrator@example.test' },
+    other: { uid: 'uid-district-admin-b', claims: { role: 'teacher', districtAdmin: true, email: 'district.administrator.b@example.test' } },
   }),
   Object.freeze({ kind: 'rootAdministrator', uid: 'uid-root', claims: { role: 'teacher', admin: true, rootAdmin: true, email: 'root.admin@example.test' } }),
   Object.freeze({ kind: 'signedOut', uid: null, claims: null }),
@@ -150,7 +160,7 @@ const valueOf = (value, ctx) => (typeof value === 'function' ? value(ctx) : valu
  */
 export const defaultListConstraints = (data, who) => {
   if (who.kind === 'student' && Object.hasOwn(data, 'studentId')) return [['studentId', '==', who.studentId]];
-  if (who.kind === 'teacher' || who.kind === 'administrator') {
+  if (who.kind === 'teacher' || who.kind === 'administrator' || who.kind === 'districtAdministrator') {
     if (Array.isArray(data.authorizedTeacherEmails)) return [['authorizedTeacherEmails', 'array-contains', who.email]];
     for (const field of ['teacherEmail', 'assignedTeacherEmail', 'teacherOfRecord']) {
       if (Object.hasOwn(data, field)) return [[field, '==', who.email]];

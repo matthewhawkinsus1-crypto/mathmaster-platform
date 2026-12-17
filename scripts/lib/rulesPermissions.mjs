@@ -349,15 +349,17 @@ export const alternativeFlags = (expression, variables = []) => {
 const kindOfFlags = (flags) => {
   if (flags & FLAG.FALSE) return ALTERNATIVE_KINDS.NOBODY;
   if (flags & FLAG.OWNER) return ALTERNATIVE_KINDS.OWNER;
-  if (flags & FLAG.ABSENT) return ALTERNATIVE_KINDS.ABSENT;
   if (flags & FLAG.ADMIN) return ALTERNATIVE_KINDS.ADMIN;
+  if (flags & FLAG.ABSENT) return ALTERNATIVE_KINDS.ABSENT;
   if (flags & FLAG.AUTH) return ALTERNATIVE_KINDS.ROLE;
   return ALTERNATIVE_KINDS.OPEN;
 };
 
 const IDENTITY = /request\.auth\.(?:uid\b|token\.(?:email|studentId)\b|token\.get\(\s*['"](?:email|studentId)['"])/;
 const ROLE_CLAIMS = /request\.auth/;
-const ADMIN_CLAIM = /token\.get\(\s*['"](?:rootAdmin|admin)['"]/;
+// An administrator's label: today's (rootAdmin, admin), a district's (districtAdmin) or the platform's (platformAdmin;
+// the district-admin plan's slice R). A branch that asks for one is the administrator's, not a whole role's.
+const ADMIN_CLAIM = /token\.get\(\s*['"](?:rootAdmin|admin|districtAdmin|platformAdmin)['"]/;
 const COMPARISON = /==|\bin\b|\.hasAny\(|\.hasAll\(/;
 
 /** Does an atom tie the caller's identity to the record, its path or a record looked up? */
