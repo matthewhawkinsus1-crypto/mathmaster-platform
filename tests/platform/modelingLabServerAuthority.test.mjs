@@ -64,6 +64,21 @@ test('ingestion records the attempt from the server marker, not from the forged 
   assert.equal(built.gradingEvidence.graderVersion, 'modeling-lab-server-evaluation-v1');
 });
 
+test('an answered Modeling Lab builds no evidence event: the lab wrote its own when it was evaluated', () => {
+  // submitModelingLab writes the lab's event (evlab_..., source kind
+  // modelingLab) in the transaction that evaluates it. A second event built
+  // here would count the same lab twice in mastery, under another key. An
+  // ordinary submission is the one kind that builds events at all
+  // (stepEvidenceIngestion.test.mjs), so this is the lab's own exclusion.
+  const built = ingest({
+    response: buildModelingLabResponse({ question: { ...QUESTION, teks: ['A.2C'] }, labId: 'lab-1', submissionId: 'sub-1' }),
+    modelingLabMarker: marker(),
+  });
+  assert.equal(built.blocked, false);
+  assert.equal(built.gradedBy, 'server');
+  assert.equal(built.evidenceEvent, null);
+});
+
 test('the browser shows exactly what the gradebook records, from the same evaluation', () => {
   const browserInputs = attemptInputsFromGrading(gradeModelingLabEvaluation(EVALUATION));
   const browserRecord = recordQuestionAttempt({ record: null, ...browserInputs, maximumAttempts: 3 }).record;
