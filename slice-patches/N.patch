@@ -1,0 +1,2539 @@
+From d9aba17aad4483e00f5a8fa6ba62c300be33b69f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 12:30:00 +0000
+Subject: [PATCH] Slice N: the browser carries its district, and its role-wide
+ lists ask by district (both switches off)
+
+January steps 2 and 5, for main on top of slice M. Two switches, both off as
+shipped, in src/platform/district/browserCarriesDistrict.js:
+- BROWSER_CARRIES_DISTRICT: the browser's 22 creates and whole saves of the
+  17 collections add `district` from the signed-in person's own token claim,
+  and the async ones wait for the token first;
+- QUERIES_ASK_BY_DISTRICT: the browser's seven role-wide lists ask
+  where('district', '==', the caller's claim).
+The build turns each into a constant (vite.config.js, define). With both off,
+the build is byte for byte the base's: every file of dist/, first load
+included, with the stamp held fixed.
+
+Also: the two composite indexes step 5 needs, declared in
+firestore.indexes.json (deployed by nothing until the owner deploys indexes),
+and their test; the rules tests of both switches under the draft rules (M);
+src/'s list detector (test 106, moved from M); the tests that pin the changed
+sites; the ledger's records (b 44, c 1), the two switch rows of the ledger
+document, and notes/slice-n.md.
+
+In src/app/teacher/workspaceAssignmentActions.js only the five switch hunks
+are taken, in their form before decision 74's rewrite of the same lines
+(slice V). No function, rule or deployed setting changes.
+---
+ ...2-11-what-changes-with-every-switch-off.md |   2 +
+ docs/plans/switch-ledger/notes/slice-n.md     | 161 ++++++++++
+ docs/plans/switch-ledger/src/App.jsx.json     |  11 +
+ .../app/shell/useAssignmentListeners.js.json  |   4 +
+ .../src/app/student/studentOutbox.js.json     |   4 +
+ .../app/student/useStudentSpotlight.js.json   |   3 +
+ .../teacher/teacherPreviewNavigation.js.json  |   3 +
+ .../workspaceAssignmentActions.js.json        |   8 +
+ .../teacher/LiveClassMonitor.jsx.json         |   4 +
+ docs/plans/switch-ledger/src/firebase.js.json |   5 +
+ .../studentAssignmentScope.js.json            |   3 +
+ .../classroom/teacherTopicStyle.js.json       |   3 +
+ .../district/browserCarriesDistrict.js.json   |   3 +
+ .../src/platform/path/pathStore.js.json       |   3 +
+ .../persistence/workspaceDraftStore.js.json   |   5 +
+ .../assignmentQuestionReviewStore.js.json     |   3 +
+ .../incompleteAssignmentDraftStore.js.json    |   3 +
+ .../teacherReviewScreenshotStore.js.json      |   3 +
+ .../recovery/recoveryAnswerDraftStore.js.json |   5 +
+ .../platform/supports/askTeacherStore.js.json |   4 +
+ .../teacher/parentContactStore.js.json        |   4 +
+ .../teacher/studentSupportStore.js.json       |   3 +
+ .../teacher/teacherClassControls.js.json      |   3 +
+ firestore.indexes.json                        |  28 ++
+ src/App.jsx                                   |  25 +-
+ src/app/shell/useAssignmentListeners.js       |   5 +-
+ src/app/student/studentOutbox.js              |   2 +
+ src/app/student/useStudentSpotlight.js        |   1 +
+ src/app/teacher/teacherPreviewNavigation.js   |   3 +-
+ src/app/teacher/workspaceAssignmentActions.js |  11 +-
+ src/components/teacher/LiveClassMonitor.jsx   |   2 +
+ src/firebase.js                               |  15 +-
+ .../assignments/studentAssignmentScope.js     |  18 +-
+ src/platform/classroom/teacherTopicStyle.js   |   2 +-
+ .../district/browserCarriesDistrict.js        | 125 +++++++
+ src/platform/path/pathStore.js                |   3 +-
+ .../persistence/workspaceDraftStore.js        |   4 +-
+ .../assignmentQuestionReviewStore.js          |   3 +-
+ .../incompleteAssignmentDraftStore.js         |   3 +-
+ .../preflight/teacherReviewScreenshotStore.js |   3 +-
+ .../recovery/recoveryAnswerDraftStore.js      |   5 +-
+ src/platform/supports/askTeacherStore.js      |   6 +-
+ src/platform/teacher/parentContactStore.js    |   6 +-
+ src/platform/teacher/studentSupportStore.js   |   3 +-
+ src/platform/teacher/teacherClassControls.js  |   8 +-
+ tests/browser/teacherWorkflow/fakeAuth.js     |   2 +
+ .../platform/browserCarriesDistrict.test.mjs  | 304 ++++++++++++++++++
+ tests/platform/districtStamping.test.mjs      |   5 +-
+ .../duplicateAssignmentDistrict.test.mjs      |  44 ++-
+ tests/platform/helpers/listenerOwnership.mjs  |   9 +-
+ .../honorsCcmrPreflightWiring.test.mjs        |   2 +-
+ .../platform/listenerLifecycleGuard.test.mjs  |  58 +++-
+ tests/platform/queriesAskByDistrict.test.mjs  | 175 ++++++++++
+ .../queriesAskByDistrictIndexes.test.mjs      | 114 +++++++
+ tests/platform/sessionReads.test.mjs          |   4 +-
+ tests/platform/studentWorkRecovery.test.mjs   |   2 +-
+ .../teacherIdentityArchitecture.test.mjs      |   6 +-
+ .../browserCarriesDistrictRules.test.mjs      | 186 +++++++++++
+ tests/rules/districtListQueries.test.mjs      |  89 ++++-
+ tests/rules/queriesAskByDistrict.test.mjs     | 113 +++++++
+ vite.config.js                                |  12 +
+ 61 files changed, 1593 insertions(+), 63 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/slice-n.md
+ create mode 100644 docs/plans/switch-ledger/src/App.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/app/shell/useAssignmentListeners.js.json
+ create mode 100644 docs/plans/switch-ledger/src/app/student/studentOutbox.js.json
+ create mode 100644 docs/plans/switch-ledger/src/app/student/useStudentSpotlight.js.json
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/teacherPreviewNavigation.js.json
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/firebase.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/assignments/studentAssignmentScope.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/classroom/teacherTopicStyle.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/path/pathStore.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/persistence/workspaceDraftStore.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/preflight/assignmentQuestionReviewStore.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/preflight/incompleteAssignmentDraftStore.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/preflight/teacherReviewScreenshotStore.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/recovery/recoveryAnswerDraftStore.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/askTeacherStore.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/parentContactStore.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/studentSupportStore.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/teacherClassControls.js.json
+ create mode 100644 src/platform/district/browserCarriesDistrict.js
+ create mode 100644 tests/platform/browserCarriesDistrict.test.mjs
+ create mode 100644 tests/platform/queriesAskByDistrict.test.mjs
+ create mode 100644 tests/platform/queriesAskByDistrictIndexes.test.mjs
+ create mode 100644 tests/rules/browserCarriesDistrictRules.test.mjs
+ create mode 100644 tests/rules/queriesAskByDistrict.test.mjs
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 28c52461..00adf560 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -153,6 +153,8 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `OUTSIDE_ID_SWITCHES.lookup` | `functions/lib/outsideIdStore.js` | off | read, list and link outside ids (another system's id for a student, teacher or class) | `outsideIdStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing loads it") |
+ | `PATH_ACTIVE_TIME_SWITCHES.record` | `functions/lib/pathActiveTime.js` (the owner's F7, 2026-12-11) | off | have `submitPathResponse` keep a My Path session's active time (what the browser reports, at most 15 minutes an answer and never more than the real time since the last counted answer) on the session, and show the week's sum in the history and the teacher's rows; no new callable | `pathActiveTime.test.mjs` ("the switch is off as shipped", "writes active time only with the switch on"), the journey suite's `classWeek` (off: no session holds active time) |
+ | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
++| `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
++| `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+ | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
+ | `FAMILY_MESSAGE_CREATOR_READY` | `src/platform/teacher/nextView/familiesModel.js` | off | (on `main` too, unchanged) | the same value as `main` |
+diff --git a/docs/plans/switch-ledger/notes/slice-n.md b/docs/plans/switch-ledger/notes/slice-n.md
+new file mode 100644
+index 00000000..e67e52eb
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/slice-n.md
+@@ -0,0 +1,161 @@
++# Slice N: why each box
++
++Slice N (the browser carries its district, and its role-wide lists ask by district; January steps 2 and 5), cut for `main` on top of slice M. Its hunks under `src/` and the box of each. The boxes and their wording were taken by key from the spine's records, where the switches lane gave them. Two hunks in `src/app/teacher/workspaceAssignmentActions.js` have no spine record of their own: on the spine they sit inside decision 74's rewrite of the same lines (slice V), so here they are boxed in the same words as their neighbours.
++
++The two switches, both off as shipped, in `src/platform/district/browserCarriesDistrict.js`: `BROWSER_CARRIES_DISTRICT` (the browser's 22 creates and whole saves) and `QUERIES_ASK_BY_DISTRICT` (its seven role-wide lists). The build turns each into a constant (`vite.config.js`, `define`), so with both off every site builds to `main`'s code. What holds it:
++- `tests/platform/browserCarriesDistrict.test.mjs`: "the switch is off as shipped, the build defines its constant from it, and in node it reads off"; "off, each site writes exactly today's record"; the 22 sites, each in one of its two forms; nothing else in `src/` asks the switch;
++- `tests/platform/queriesAskByDistrict.test.mjs`: each of the seven sites, off, is today's query;
++- the first load, measured with `npm run budget:exact` against the base: the same first-load files with the same raw sizes (the slice's status file has the figures);
++- `tests/rules/browserCarriesDistrictRules.test.mjs` and `tests/rules/queriesAskByDistrict.test.mjs`: what the draft rules do with each write and list when the switch is on.
++
++Boxes: (b) 44, (c) 1. None (a), none (d), none (e).
++
++## `src/App.jsx`
++
++| at | key | box | why | held by |
++|---|---|---|---|---|
++| `+3509,6` | `02857a7cc5dda07d` | b | the end of a walkthrough waits for the token, then adds `district` from the caller's own token claim (none on the token: no field), only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build inlines it to today's write, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++| `+1942` | `3594c3ab38fde126` | b | a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs | `queriesAskByDistrict.test.mjs` |
++| `+2699` | `46a49b774033d6f5` | b | the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++| `+3296` | `4a2f8bdb1b9054ce` | b | the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++| `+1982` | `5ead98e14307ed2b` | b | a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs | `queriesAskByDistrict.test.mjs` |
++| `+2247,4` | `81a27664e1ad7a18` | b | the sign-in path waits once for the token to be read before any list it sends, only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs | `queriesAskByDistrict.test.mjs` |
++| `+3507` | `a10df9bba29480fa` | b | the end of a walkthrough waits for the token, then adds `district` from the caller's own token claim (none on the token: no field), only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build inlines it to today's write, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++| `+2252` | `a43c5583967f24c6` | b | a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs | `queriesAskByDistrict.test.mjs` |
++| `+1821,3` | `dc3ad168f1818446` | b | a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs | `queriesAskByDistrict.test.mjs` |
++
++## `src/app/shell/useAssignmentListeners.js`
++
++| at | key | box | why | held by |
++|---|---|---|---|---|
++| `+13` | `d8699c4eab4d2e43` | b | a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs | `queriesAskByDistrict.test.mjs` |
++| `+66,2` | `d95315abbb4475c0` | b | a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs | `queriesAskByDistrict.test.mjs` |
++
++## `src/app/student/studentOutbox.js`
++
++| at | key | box | why | held by |
++|---|---|---|---|---|
++| `+133` | `bb055179861e4af6` | b | the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++| `+100` | `d622a2a4f5e8a85b` | b | the write waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++
++## `src/app/student/useStudentSpotlight.js`
++
++| at | key | box | why | held by |
++|---|---|---|---|---|
++| `+55` | `3b839c2f1eafc26c` | b | the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++
++## `src/app/teacher/teacherPreviewNavigation.js`
++
++| at | key | box | why | held by |
++|---|---|---|---|---|
++| `+127,2` | `cba5fb71353fd3fa` | b | the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++
++## `src/app/teacher/workspaceAssignmentActions.js`
++
++| at | key | box | why | held by |
++|---|---|---|---|---|
++| `+597` | `0bc73b6ed5f9ab93` | b | the write waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++| `+1243` | `0bc73b6ed5f9ab93#2` | b | Duplicate: the write waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++| `+600` | `1a0935a29f06674d` | b | publish: the assignment's create adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++| `+608` | `9a1001c641961521` | b | the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++| `+1264` | `e5a50eae3cf05b58` | b | the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++| `+1236,3` | `fb15e9ef3a5c22c2` | c | comment only: Duplicate's drop of the source's `district` is on main since #784 (5e38fb903); what is left beyond main is the comment's wording, which also names the browser-carried district set a few lines below (its own hunk, boxed b). No code in this hunk | `comment only` |
++
++## `src/components/teacher/LiveClassMonitor.jsx`
++
++| at | key | box | why | held by |
++|---|---|---|---|---|
++| `+730` | `4d6ebc34bdd2698b` | b | the write waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++| `+740` | `64a92c5129366ad2` | b | the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++
++## `src/firebase.js`
++
++| at | key | box | why | held by |
++|---|---|---|---|---|
++| `+20,11` | `9c0d7be5ec697b98` | b | the role-wide lists' switch QUERIES_ASK_BY_DISTRICT (off as shipped) and its helper db.callerDistrictWhere(), wired onto db only while a district switch is on (off: nothing runs and nothing is imported; first-load bytes unchanged); queriesAskByDistrict.test.mjs | `queriesAskByDistrict.test.mjs` |
++| `+8,2` | `c1f33e891e7bc9a0` | b | the role-wide lists' switch QUERIES_ASK_BY_DISTRICT (off as shipped) and its helper db.callerDistrictWhere(), wired onto db only while a district switch is on (off: nothing runs and nothing is imported; first-load bytes unchanged); queriesAskByDistrict.test.mjs | `queriesAskByDistrict.test.mjs` |
++| `+11` | `dbd65184a8018033` | b | import used only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++
++## `src/platform/assignments/studentAssignmentScope.js`
++
++| at | key | box | why | held by |
++|---|---|---|---|---|
++| `+57,13` | `93848767be1df44d` | b | a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs | `queriesAskByDistrict.test.mjs` |
++
++## `src/platform/classroom/teacherTopicStyle.js`
++
++| at | key | box | why | held by |
++|---|---|---|---|---|
++| `+47` | `f69e324b4191337b` | b | the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++
++## `src/platform/district/browserCarriesDistrict.js`
++
++| at | key | box | why | held by |
++|---|---|---|---|---|
++| `+1,125 (added)` | `11401c9565efb579` | b | the role-wide lists' switch QUERIES_ASK_BY_DISTRICT (off as shipped) and its helper db.callerDistrictWhere(), wired onto db only while a district switch is on (off: nothing runs and nothing is imported; first-load bytes unchanged); queriesAskByDistrict.test.mjs | `queriesAskByDistrict.test.mjs` |
++
++## `src/platform/path/pathStore.js`
++
++| at | key | box | why | held by |
++|---|---|---|---|---|
++| `+424,2` | `b88abb53170f09c2` | b | the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++
++## `src/platform/persistence/workspaceDraftStore.js`
++
++| at | key | box | why | held by |
++|---|---|---|---|---|
++| `+64` | `32ed2562a333fa3b` | b | the write waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++| `+29` | `584c9f6e74d6aba6` | b | the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++| `+43` | `c661c58d8ba31064` | b | the held-draft transaction waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++
++## `src/platform/preflight/assignmentQuestionReviewStore.js`
++
++| at | key | box | why | held by |
++|---|---|---|---|---|
++| `+63,2` | `f03561435e781ef4` | b | the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++
++## `src/platform/preflight/incompleteAssignmentDraftStore.js`
++
++| at | key | box | why | held by |
++|---|---|---|---|---|
++| `+78,2` | `f9bc2f23963fbfd6` | b | the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++
++## `src/platform/preflight/teacherReviewScreenshotStore.js`
++
++| at | key | box | why | held by |
++|---|---|---|---|---|
++| `+36,2` | `8f532cf344f91d49` | b | the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++
++## `src/platform/recovery/recoveryAnswerDraftStore.js`
++
++| at | key | box | why | held by |
++|---|---|---|---|---|
++| `+40` | `32937ca3a89f9a46` | b | the held-draft transaction waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++| `+49` | `75d7d00ed79bdad9` | b | the write waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++| `+26` | `8f5bf266ebfbdc9d` | b | the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++
++## `src/platform/supports/askTeacherStore.js`
++
++| at | key | box | why | held by |
++|---|---|---|---|---|
++| `+80,2` | `36f270832dcfc73d` | b | the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++| `+99,2` | `ebf7bd8fd7834e6d` | b | the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++
++## `src/platform/teacher/parentContactStore.js`
++
++| at | key | box | why | held by |
++|---|---|---|---|---|
++| `+26,2` | `ed2daca15efed350` | b | the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++| `+43,2` | `ed2daca15efed350#2` | b | the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++
++## `src/platform/teacher/studentSupportStore.js`
++
++| at | key | box | why | held by |
++|---|---|---|---|---|
++| `+111,2` | `c61bb7d85de36c2a` | b | the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
++
++## `src/platform/teacher/teacherClassControls.js`
++
++| at | key | box | why | held by |
++|---|---|---|---|---|
++| `+122,7` | `bad99453d8af0dfb` | b | a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs | `queriesAskByDistrict.test.mjs` |
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+new file mode 100644
+index 00000000..098b271a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -0,0 +1,11 @@
++[
++{"key":"02857a7cc5dda07d","at":"+3509,6","box":"b","what":"the end of a walkthrough waits for the token, then adds `district` from the caller's own token claim (none on the token: no field), only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build inlines it to today's write, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
++{"key":"3594c3ab38fde126","at":"+1942","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"},
++{"key":"46a49b774033d6f5","at":"+2699","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
++{"key":"4a2f8bdb1b9054ce","at":"+3296","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
++{"key":"5ead98e14307ed2b","at":"+1982","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"},
++{"key":"81a27664e1ad7a18","at":"+2247,4","box":"b","what":"the sign-in path waits once for the token to be read before any list it sends, only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"},
++{"key":"a10df9bba29480fa","at":"+3507","box":"b","what":"the end of a walkthrough waits for the token, then adds `district` from the caller's own token claim (none on the token: no field), only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build inlines it to today's write, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
++{"key":"a43c5583967f24c6","at":"+2252","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"},
++{"key":"dc3ad168f1818446","at":"+1821,3","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/shell/useAssignmentListeners.js.json b/docs/plans/switch-ledger/src/app/shell/useAssignmentListeners.js.json
+new file mode 100644
+index 00000000..f57f5f3c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/shell/useAssignmentListeners.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"d8699c4eab4d2e43","at":"+13","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"},
++{"key":"d95315abbb4475c0","at":"+66,2","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/studentOutbox.js.json b/docs/plans/switch-ledger/src/app/student/studentOutbox.js.json
+new file mode 100644
+index 00000000..752c090c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/studentOutbox.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"bb055179861e4af6","at":"+133","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
++{"key":"d622a2a4f5e8a85b","at":"+100","box":"b","what":"the write waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/useStudentSpotlight.js.json b/docs/plans/switch-ledger/src/app/student/useStudentSpotlight.js.json
+new file mode 100644
+index 00000000..36db30ce
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/useStudentSpotlight.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3b839c2f1eafc26c","at":"+55","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherPreviewNavigation.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherPreviewNavigation.js.json
+new file mode 100644
+index 00000000..99b37844
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/teacherPreviewNavigation.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"cba5fb71353fd3fa","at":"+127,2","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+new file mode 100644
+index 00000000..10ba94d9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+@@ -0,0 +1,8 @@
++[
++{"key":"0bc73b6ed5f9ab93","at":"+597","box":"b","what":"the write waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
++{"key":"0bc73b6ed5f9ab93#2","at":"+1243","box":"b","what":"Duplicate: the write waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
++{"key":"1a0935a29f06674d","at":"+600","box":"b","what":"publish: the assignment's create adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
++{"key":"9a1001c641961521","at":"+608","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
++{"key":"e5a50eae3cf05b58","at":"+1264","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
++{"key":"fb15e9ef3a5c22c2","at":"+1236,3","box":"c","what":"comment only: Duplicate's drop of the source's `district` is on main since #784 (5e38fb903); what is left beyond main is the comment's wording, which also names the browser-carried district set a few lines below (its own hunk, boxed b). No code in this hunk"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+new file mode 100644
+index 00000000..0dc0fd01
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"4d6ebc34bdd2698b","at":"+730","box":"b","what":"the write waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
++{"key":"64a92c5129366ad2","at":"+740","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/firebase.js.json b/docs/plans/switch-ledger/src/firebase.js.json
+new file mode 100644
+index 00000000..66e0cf48
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/firebase.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"9c0d7be5ec697b98","at":"+20,11","box":"b","what":"the role-wide lists' switch QUERIES_ASK_BY_DISTRICT (off as shipped) and its helper db.callerDistrictWhere(), wired onto db only while a district switch is on (off: nothing runs and nothing is imported; first-load bytes unchanged); queriesAskByDistrict.test.mjs"},
++{"key":"c1f33e891e7bc9a0","at":"+8,2","box":"b","what":"the role-wide lists' switch QUERIES_ASK_BY_DISTRICT (off as shipped) and its helper db.callerDistrictWhere(), wired onto db only while a district switch is on (off: nothing runs and nothing is imported; first-load bytes unchanged); queriesAskByDistrict.test.mjs"},
++{"key":"dbd65184a8018033","at":"+11","box":"b","what":"import used only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/assignments/studentAssignmentScope.js.json b/docs/plans/switch-ledger/src/platform/assignments/studentAssignmentScope.js.json
+new file mode 100644
+index 00000000..6b0e6d09
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assignments/studentAssignmentScope.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"93848767be1df44d","at":"+57,13","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/classroom/teacherTopicStyle.js.json b/docs/plans/switch-ledger/src/platform/classroom/teacherTopicStyle.js.json
+new file mode 100644
+index 00000000..4889b41b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/classroom/teacherTopicStyle.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f69e324b4191337b","at":"+47","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json b/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
+new file mode 100644
+index 00000000..ad9b773c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"11401c9565efb579","at":"+1,125 (added)","box":"b","what":"the role-wide lists' switch QUERIES_ASK_BY_DISTRICT (off as shipped) and its helper db.callerDistrictWhere(), wired onto db only while a district switch is on (off: nothing runs and nothing is imported; first-load bytes unchanged); queriesAskByDistrict.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathStore.js.json b/docs/plans/switch-ledger/src/platform/path/pathStore.js.json
+new file mode 100644
+index 00000000..cfd8a184
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/pathStore.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b88abb53170f09c2","at":"+424,2","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/persistence/workspaceDraftStore.js.json b/docs/plans/switch-ledger/src/platform/persistence/workspaceDraftStore.js.json
+new file mode 100644
+index 00000000..3b3f8ad7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/persistence/workspaceDraftStore.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"32ed2562a333fa3b","at":"+64","box":"b","what":"the write waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
++{"key":"584c9f6e74d6aba6","at":"+29","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
++{"key":"c661c58d8ba31064","at":"+43","box":"b","what":"the held-draft transaction waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/assignmentQuestionReviewStore.js.json b/docs/plans/switch-ledger/src/platform/preflight/assignmentQuestionReviewStore.js.json
+new file mode 100644
+index 00000000..0f7e6d27
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/preflight/assignmentQuestionReviewStore.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f03561435e781ef4","at":"+63,2","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/incompleteAssignmentDraftStore.js.json b/docs/plans/switch-ledger/src/platform/preflight/incompleteAssignmentDraftStore.js.json
+new file mode 100644
+index 00000000..579895f2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/preflight/incompleteAssignmentDraftStore.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f9bc2f23963fbfd6","at":"+78,2","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/teacherReviewScreenshotStore.js.json b/docs/plans/switch-ledger/src/platform/preflight/teacherReviewScreenshotStore.js.json
+new file mode 100644
+index 00000000..82196333
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/preflight/teacherReviewScreenshotStore.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8f532cf344f91d49","at":"+36,2","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/recovery/recoveryAnswerDraftStore.js.json b/docs/plans/switch-ledger/src/platform/recovery/recoveryAnswerDraftStore.js.json
+new file mode 100644
+index 00000000..7c98d5d6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/recovery/recoveryAnswerDraftStore.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"32937ca3a89f9a46","at":"+40","box":"b","what":"the held-draft transaction waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
++{"key":"75d7d00ed79bdad9","at":"+49","box":"b","what":"the write waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
++{"key":"8f5bf266ebfbdc9d","at":"+26","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/askTeacherStore.js.json b/docs/plans/switch-ledger/src/platform/supports/askTeacherStore.js.json
+new file mode 100644
+index 00000000..40f44567
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/askTeacherStore.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"36f270832dcfc73d","at":"+80,2","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
++{"key":"ebf7bd8fd7834e6d","at":"+99,2","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/parentContactStore.js.json b/docs/plans/switch-ledger/src/platform/teacher/parentContactStore.js.json
+new file mode 100644
+index 00000000..14839f89
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/parentContactStore.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"ed2daca15efed350","at":"+26,2","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
++{"key":"ed2daca15efed350#2","at":"+43,2","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/studentSupportStore.js.json b/docs/plans/switch-ledger/src/platform/teacher/studentSupportStore.js.json
+new file mode 100644
+index 00000000..38ba4fcb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/studentSupportStore.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c61bb7d85de36c2a","at":"+111,2","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/teacherClassControls.js.json b/docs/plans/switch-ledger/src/platform/teacher/teacherClassControls.js.json
+new file mode 100644
+index 00000000..e868c4b6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/teacherClassControls.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"bad99453d8af0dfb","at":"+122,7","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"}
++]
+diff --git a/firestore.indexes.json b/firestore.indexes.json
+index 47fed4a0..acd7fe3d 100644
+--- a/firestore.indexes.json
++++ b/firestore.indexes.json
+@@ -596,6 +596,34 @@
+           "order": "ASCENDING"
+         }
+       ]
++    },
++    {
++      "collectionGroup": "assignments",
++      "queryScope": "COLLECTION",
++      "fields": [
++        {
++          "fieldPath": "assignedClassIds",
++          "arrayConfig": "CONTAINS"
++        },
++        {
++          "fieldPath": "district",
++          "order": "ASCENDING"
++        }
++      ]
++    },
++    {
++      "collectionGroup": "studentAssignmentOverrides",
++      "queryScope": "COLLECTION",
++      "fields": [
++        {
++          "fieldPath": "classId",
++          "order": "ASCENDING"
++        },
++        {
++          "fieldPath": "district",
++          "order": "ASCENDING"
++        }
++      ]
+     }
+   ],
+   "fieldOverrides": [
+diff --git a/src/App.jsx b/src/App.jsx
+index a99de91f..541cf2dc 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -1818,7 +1818,9 @@ function App() {
+   // its class only — studentAssignmentScope.js). Held as stored and projected
+   // with the students' controls for the classes on screen.
+   const fetchAssignments = async () => {
+-    const querySnapshot = await getDocs(collection(db, 'assignments'));
++    // Asks by district with the role-wide lists' switch on (the same query as
++    // the held sign-in listener below and the live list, useAssignmentListeners.js).
++    const querySnapshot = await getDocs((globalThis.__QUERIES_ASK_BY_DISTRICT__ ? query(collection(db, 'assignments'), ...db.callerDistrictWhere()) : collection(db, 'assignments')));
+     const fetchedAssignments = [];
+     querySnapshot.forEach((assignmentDoc) => {
+       fetchedAssignments.push({ id: assignmentDoc.id, ...assignmentDoc.data() });
+@@ -1937,7 +1939,7 @@ function App() {
+ 
+   const studentGradeSourceForViewer = (viewer) => (
+     viewer.isRootAdmin || !viewer.email
+-      ? collection(db, 'grades')
++      ? (globalThis.__QUERIES_ASK_BY_DISTRICT__ ? query(collection(db, 'grades'), ...db.callerDistrictWhere()) : collection(db, 'grades'))
+       : query(collection(db, 'grades'), where('assignedTeacherEmail', '==', viewer.email))
+   );
+ 
+@@ -1977,7 +1979,7 @@ function App() {
+   // them.
+   const fetchClasses = async () => {
+     try {
+-      const snapshot = await getDocs(collection(db, 'classes'));
++      const snapshot = await getDocs(globalThis.__QUERIES_ASK_BY_DISTRICT__ ? query(collection(db, 'classes'), ...db.callerDistrictWhere()) : collection(db, 'classes'));
+       const value = snapshot.docs.map((classDoc) => ({ classId: classDoc.id, ...classDoc.data() }));
+       setClasses(value);
+       classesRef.current = value;
+@@ -2242,8 +2244,12 @@ function App() {
+       setSessionHydrating(true);
+       setSessionHydrationError(null);
+       try {
++        // With the role-wide lists asking by district, every list this
++        // session sends follows this one wait for its token to be read
++        // (browserCarriesDistrict.js); a list sent before it would ask as today.
++        if (globalThis.__QUERIES_ASK_BY_DISTRICT__) await db.callerDistrictReady();
+         if (session.role === 'teacher') {
+-          holdSignInTarget(collection(db, 'assignments'));
++          holdSignInTarget((globalThis.__QUERIES_ASK_BY_DISTRICT__ ? query(collection(db, 'assignments'), ...db.callerDistrictWhere()) : collection(db, 'assignments')));
+           await fetchAssignments();
+           if (cancelled) return;
+           // Identity and classes first: the roster fetch is scoped by them, so
+@@ -2696,6 +2702,7 @@ function App() {
+     walkthroughWriteRef.current = updatedAt;
+     setDoc(doc(db, 'walkthroughSessions', liveTeachingSession.sessionId), {
+       ...liveTeachingSession, updatedAt,
++      ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null),
+     }).catch((error) => console.error('Could not synchronize Walkthrough:', error));
+   }, [user?.role, liveTeachingSession]);
+   const { checkpointOutcomes } = useDolCheckpointReceipts({ user, assignments, activeAssignmentId, now, classSchedule });
+@@ -3292,6 +3299,7 @@ function App() {
+         attemptSignalCount: Math.min(999, attemptSignalCount(payload.studentId, payload.assignmentId)),
+         pageVisible: document.visibilityState === 'visible',
+         updatedAt: Date.now(),
++        ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null),
+       }).catch(() => {
+         /* a missed heartbeat self-heals on the next one */
+       });
+@@ -3502,9 +3510,14 @@ function App() {
+ 
+   const endLiveTeaching = () => {
+     if (liveTeachingSession?.sessionId) {
+-      setDoc(doc(db, 'walkthroughSessions', liveTeachingSession.sessionId), {
++      const writeEnd = () => setDoc(doc(db, 'walkthroughSessions', liveTeachingSession.sessionId), {
+         ...liveTeachingSession, active: false, updatedAt: Date.now(),
+-      }).catch((error) => console.error('Could not end Walkthrough:', error));
++        ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null),
++      });
++      // No later write repairs the end of a walkthrough, so with the browser
++      // carrying the district it waits for the token to be read.
++      (globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictReady().then(writeEnd) : writeEnd())
++        .catch((error) => console.error('Could not end Walkthrough:', error));
+     }
+     setLiveTeachingSession(endLiveTeachingSession());
+   };
+diff --git a/src/app/shell/useAssignmentListeners.js b/src/app/shell/useAssignmentListeners.js
+index 286e8953..d67898d6 100644
+--- a/src/app/shell/useAssignmentListeners.js
++++ b/src/app/shell/useAssignmentListeners.js
+@@ -10,7 +10,7 @@
+  * effects (scripts/app-hook-ledger.mjs).
+  */
+ import { useEffect } from 'react';
+-import { collection, onSnapshot } from 'firebase/firestore';
++import { collection, onSnapshot, query } from 'firebase/firestore';
+ import { db } from '../../firebase';
+ import {
+   fetchAssignmentsById, individuallyAssignedTestCycleIds, markIndividuallyAssigned, mergeStudentAssignments,
+@@ -63,7 +63,8 @@ export function useAssignmentListeners({
+     }
+ 
+     const unsubscribe = onSnapshot(
+-      collection(db, 'assignments'),
++      // The same query as fetchAssignments and the held sign-in listener (App.jsx).
++      (globalThis.__QUERIES_ASK_BY_DISTRICT__ ? query(collection(db, 'assignments'), ...db.callerDistrictWhere()) : collection(db, 'assignments')),
+       (snapshot) => {
+         const liveAssignments = snapshot.docs.map((assignmentDoc) => ({
+           id: assignmentDoc.id,
+diff --git a/src/app/student/studentOutbox.js b/src/app/student/studentOutbox.js
+index 154b951c..f42619b7 100644
+--- a/src/app/student/studentOutbox.js
++++ b/src/app/student/studentOutbox.js
+@@ -97,6 +97,7 @@ export function createStudentOutbox(
+     const gradesRef = doc(db, 'grades', action.studentId);
+     let classification = { disposition: SUBMISSION_DISPOSITION.ACCEPTED, reason: null };
+ 
++    if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
+     await runTransaction(db, async (transaction) => {
+       const [assignmentSnapshot, gradesSnapshot] = await Promise.all([
+         transaction.get(assignmentRef),
+@@ -129,6 +130,7 @@ export function createStudentOutbox(
+         serverAcknowledgedAt: serverTimestamp(),
+         candidateFinalizeAt: action.payload.candidateFinalizeAt ? new Date(action.payload.candidateFinalizeAt) : null,
+         status: 'active',
++        ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null),
+       });
+       classification = { disposition: SUBMISSION_DISPOSITION.ACCEPTED, reason: null };
+     });
+diff --git a/src/app/student/useStudentSpotlight.js b/src/app/student/useStudentSpotlight.js
+index 0fb76b36..62a10234 100644
+--- a/src/app/student/useStudentSpotlight.js
++++ b/src/app/student/useStudentSpotlight.js
+@@ -52,6 +52,7 @@ export function useStudentSpotlight({ user, activeView, activeAssignmentId, curr
+         studentId: user.id,
+         expiresAt: studentSpotlightRequest.expiresAt,
+         updatedAt: serverTimestamp(),
++        ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null),
+       }).catch(() => setStudentSpotlightMessage('Presentation connection interrupted. Keep working normally while MathMaster reconnects.')),
+     });
+     return () => {
+diff --git a/src/app/teacher/teacherPreviewNavigation.js b/src/app/teacher/teacherPreviewNavigation.js
+index cabb1066..bc6bb010 100644
+--- a/src/app/teacher/teacherPreviewNavigation.js
++++ b/src/app/teacher/teacherPreviewNavigation.js
+@@ -124,7 +124,8 @@ export function createTeacherPreviewNavigation(
+       if (saved?.active && !savedCheck?.valid) {
+         // A saved session this class can no longer use is retired, not
+         // restored; the teacher gets a fresh start below.
+-        setDoc(doc(db, 'walkthroughSessions', sessionId), { ...saved, active: false, updatedAt: Date.now() })
++        if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
++        setDoc(doc(db, 'walkthroughSessions', sessionId), { ...saved, active: false, updatedAt: Date.now(), ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null) })
+           .catch((error) => console.warn('Could not retire a stale Walkthrough session:', error));
+       }
+       if (savedCheck?.valid) {
+diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
+index a5544a46..b714c496 100644
+--- a/src/app/teacher/workspaceAssignmentActions.js
++++ b/src/app/teacher/workspaceAssignmentActions.js
+@@ -594,9 +594,10 @@ export function createAssignmentActions(scope) {
+       // their private lab definitions are written together or not at all, so a
+       // failed publish leaves no half-created assignment behind, and pressing
+       // Create again cannot duplicate a version that did save.
++      if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
+       const publishBatch = writeBatch(db);
+       plannedWrites.forEach(({ assignmentRef, payload, privateLabWrites }) => {
+-        publishBatch.set(assignmentRef, payload);
++        publishBatch.set(assignmentRef, globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.withCallerDistrict(payload) : payload);
+         privateLabWrites.forEach(({ nextLabId, definition, activity }) => publishBatch.set(doc(db, 'modelingLabDefinitions', nextLabId), {
+           ...definition,
+           labId: nextLabId,
+@@ -604,6 +605,7 @@ export function createAssignmentActions(scope) {
+           activityId: activity.activityId || null,
+           activityRole: activity.role || 'classwork',
+           updatedAt: new Date(),
++          ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null),
+         }));
+       });
+       await publishBatch.commit();
+@@ -1231,12 +1233,14 @@ export function createAssignmentActions(scope) {
+         // The source's Recovery bindings name the SOURCE's question ids; the
+         // copy's questions have new ones, so its Recovery is planned afresh.
+         recoveryContent: _recoveryContent,
+-        // A copy is a new record: it never carries the source's district
+-        // (duplicateAssignmentDistrict.test.mjs).
++        // A copy is a new record: it never carries the source's district. With
++        // the browser carrying the district it gets the caller's own below;
++        // otherwise none, and the stamp labels it (duplicateAssignmentDistrict.test.mjs).
+         district: _district,
+         ...rest
+       } = stripAssignmentInstanceState(assignment);
+       const copyRecoveryContent = creationRecoveryContent({ ...rest, ...persistence }, { actorUid: user?.uid || null });
++      if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
+       await addDoc(collection(db, 'assignments'), {
+         ...rest,
+         ...persistence,
+@@ -1257,6 +1261,7 @@ export function createAssignmentActions(scope) {
+         feedbackReleased: false,
+         feedbackReleasedAt: null,
+         createdAt: new Date(),
++        ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null),
+       });
+       await fetchAssignments();
+       toastSuccess(
+diff --git a/src/components/teacher/LiveClassMonitor.jsx b/src/components/teacher/LiveClassMonitor.jsx
+index 040dfaec..20ec5738 100644
+--- a/src/components/teacher/LiveClassMonitor.jsx
++++ b/src/components/teacher/LiveClassMonitor.jsx
+@@ -727,6 +727,7 @@ export default function LiveClassMonitor({
+     // label is shown to the class — never fall back to it, or to the id.
+     const student = roster.find((entry) => String(entry.id || entry.studentId) === String(row.id)) || null;
+     try {
++      if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
+       await setDoc(requestRef, {
+         schemaVersion: 1, requestId: requestRef.id, classId: activeClassId,
+         studentId: row.id, studentLabel: publicStudentLabel(student || {}),
+@@ -736,6 +737,7 @@ export default function LiveClassMonitor({
+         questionIndex: Number(row.live?.questionIndex) || 0,
+         requestedAt: serverTimestamp(),
+         expiresAt: Timestamp.fromMillis(Date.now() + SPOTLIGHT_REQUEST_TTL_MS),
++        ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null),
+       });
+       setSpotlightMessage('Request sent. Nothing is visible until the student chooses Present Now.');
+     } catch {
+diff --git a/src/firebase.js b/src/firebase.js
+index e7e2c511..2262778a 100644
+--- a/src/firebase.js
++++ b/src/firebase.js
+@@ -5,8 +5,10 @@
+ // The sign-in screen imports Auth and Functions from firebaseApp.js instead,
+ // so this module, and the Firestore SDK with it, loads with App
+ // (firebaseApp.js says why).
+-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore';
++import { onIdTokenChanged } from 'firebase/auth';
++import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, where } from 'firebase/firestore';
+ import { app, auth, functions } from './firebaseApp.js';
++import { carryCallerDistrict } from './platform/district/browserCarriesDistrict.js';
+ 
+ // IndexedDB-backed cache makes already-opened assignments and queued writes
+ // available through short school-Wi-Fi interruptions. Multi-tab coordination
+@@ -15,3 +17,14 @@ export const db = initializeFirestore(app, {
+   localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+ });
+ export { app, auth, functions };
++
++// THE BROWSER CARRIES ITS DISTRICT (platform/district/browserCarriesDistrict.js).
++// Only while its switch is on (the build defines
++// globalThis.__BROWSER_CARRIES_DISTRICT__ from BROWSER_CARRIES_DISTRICT,
++// vite.config.js): the helper rides on `db`, which every one of the 22 writes
++// already holds, so no store imports anything new; and the signed-in user's
++// `district` claim is read from their own token as it changes (sign-in,
++// refresh, sign-out). Off, as shipped, the build drops all of it. The role-wide
++// lists ask by the same claim (QUERIES_ASK_BY_DISTRICT, the same module), so
++// either switch wires the helpers.
++if (globalThis.__BROWSER_CARRIES_DISTRICT__ || globalThis.__QUERIES_ASK_BY_DISTRICT__) carryCallerDistrict(db, auth, onIdTokenChanged, where);
+diff --git a/src/platform/assignments/studentAssignmentScope.js b/src/platform/assignments/studentAssignmentScope.js
+index 06a3c8e8..f08e6a81 100644
+--- a/src/platform/assignments/studentAssignmentScope.js
++++ b/src/platform/assignments/studentAssignmentScope.js
+@@ -54,11 +54,19 @@ const cleanId = (value) => String(value ?? '').trim();
+ 
+ const byDueDate = (a, b) => String(a.dueAt || a.dueDate || '').localeCompare(String(b.dueAt || b.dueDate || ''));
+ 
+-/** The query a student's device lists: their class's assignments and nothing else. */
+-export const studentClassAssignmentsQuery = (db, classId) => query(
+-  collection(db, 'assignments'),
+-  where('assignedClassIds', 'array-contains', cleanId(classId)),
+-);
++/**
++ * The query a student's device lists: their class's assignments and nothing
++ * else. Any teacher's browser may name any class in assignedClassIds, so with
++ * the role-wide lists' switch on it also asks by district
++ * (browserCarriesDistrict.js); its composite index (assignedClassIds
++ * CONTAINS, district) must be built first.
++ */
++export const studentClassAssignmentsQuery = (db, classId) => (globalThis.__QUERIES_ASK_BY_DISTRICT__
++  ? query(collection(db, 'assignments'), where('assignedClassIds', 'array-contains', cleanId(classId)), ...db.callerDistrictWhere())
++  : query(
++    collection(db, 'assignments'),
++    where('assignedClassIds', 'array-contains', cleanId(classId)),
++  ));
+ 
+ /**
+  * Assignments the student has recorded work on that `loadedIds` does not
+diff --git a/src/platform/classroom/teacherTopicStyle.js b/src/platform/classroom/teacherTopicStyle.js
+index 91ecfc51..0d3ef2d8 100644
+--- a/src/platform/classroom/teacherTopicStyle.js
++++ b/src/platform/classroom/teacherTopicStyle.js
+@@ -44,7 +44,7 @@ export const readTeacherTopicStyle = async (db, uid) => {
+ /** Save the teacher's choice (the only field, with the server's time). */
+ export const saveTeacherTopicStyle = (db, uid, style) => {
+   if (!isStyle(style)) throw new Error('unknown-topic-style');
+-  return setDoc(teacherPreferencesRef(db, uid), { classroomTopicStyle: style, updatedAt: serverTimestamp() });
++  return setDoc(teacherPreferencesRef(db, uid), { classroomTopicStyle: style, updatedAt: serverTimestamp(), ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null) });
+ };
+ 
+ /**
+diff --git a/src/platform/district/browserCarriesDistrict.js b/src/platform/district/browserCarriesDistrict.js
+new file mode 100644
+index 00000000..8d2233b7
+--- /dev/null
++++ b/src/platform/district/browserCarriesDistrict.js
+@@ -0,0 +1,125 @@
++/*
++ * THE BROWSER CARRIES ITS DISTRICT on the records it creates and saves whole
++ * (docs/plans/2026-12-10-browser-carries-district-design.md, sections 3 and
++ * 4; the break rehearsal's KG8, KG10 and KG12: once the rules check the
++ * district, a create or whole save without it is refused, and no trigger can
++ * help, because the record is never written).
++ *
++ * BROWSER_CARRIES_DISTRICT is THE switch, OFF as shipped. The build turns it
++ * into the constant globalThis.__BROWSER_CARRIES_DISTRICT__ (vite.config.js),
++ * and each of the 22 writes in src/ asks that constant:
++ *
++ *   a record held in a variable:  `ON ? db.withCallerDistrict(record) : record`
++ *   a record written out:         `{ ...the fields, ...(ON ? db.callerDistrictField() : null) }`
++ *
++ * Off, both fold to exactly today's code (the minifier drops `...null`), so
++ * not one first-load byte, and every write is byte for byte today's. On, the
++ * record gains `district` as the signed-in user's own token gives it, and only
++ * when the token carries one: no district, no field, never a guess. The rules
++ * accept it only as the caller's own (districtKeyIsCallers, firestore.rules).
++ *
++ * A WRITE BEFORE THE TOKEN IS READ. Where a write runs in an async function
++ * it first waits for the current token to be read (`if (ON) await
++ * db.callerDistrictReady()`, folded away when off), so it carries the
++ * district. Five writes run synchronously (three in App.jsx, the spotlight
++ * frame, teacherTopicStyle.js) and do not wait: one made before the first
++ * token is read goes without a district (docs/plans/switch-ledger/notes/
++ * district-switches.md says what each does then, for the lead to decide).
++ *
++ * The helpers ride on `db`, which all 22 writes already hold: src/firebase.js
++ * calls carryCallerDistrict(db, auth, onIdTokenChanged) only while on, so no
++ * store imports anything new and no import is left behind in the build when
++ * the switch is off. Each Firestore instance keeps its own signed-in user's
++ * token (the break rehearsal runs several browsers in one process, each
++ * through this same wiring). This module is imported only by src/firebase.js
++ * and the build's config.
++ *
++ * Records under a roster row and the shared settings documents never carry a
++ * district of their own (noDistrictKey, the exact-key lists of the rules):
++ * tests/platform/browserCarriesDistrict.test.mjs holds that none of their
++ * writes asks the switch.
++ */
++
++export const BROWSER_CARRIES_DISTRICT = false;
++
++/*
++ * THE ROLE-WIDE LISTS ASK BY DISTRICT (docs/plans/2026-12-13-district-queries-plan.md,
++ * decision B). Once the draft rules are enforced, a list that a role may run
++ * over a whole collection (the root administrator, any teacher) or by an owner
++ * field any district's browser can write (a student's class list) is accepted
++ * only when it asks `where('district', '==', <the caller's claim>)`: a rule is
++ * not a filter. QUERIES_ASK_BY_DISTRICT is that switch, OFF as shipped, built
++ * into the constant globalThis.__QUERIES_ASK_BY_DISTRICT__ (vite.config.js) as
++ * the first one is. Each of the seven sites (the plan's rows 1-5, 7 and 8)
++ * asks it in one form:
++ *
++ *   `ON ? query(collection(db, NAME), ...today's filters, ...db.callerDistrictWhere()) : today's expression`
++ *
++ * Off, it folds to exactly today's query: not one first-load byte. On, the
++ * query asks by the token's district, and only when the token carries one.
++ *
++ * It may be on only with BROWSER_CARRIES_DISTRICT on, and only once the
++ * backfill shows no unstamped record in assignments, classes, grades and
++ * studentAssignmentOverrides (a filtered list silently leaves out a record
++ * without the field), and, for rows 7 and 8, once their composite indexes are
++ * built. tests/platform/queriesAskByDistrict.test.mjs holds the sites.
++ */
++export const QUERIES_ASK_BY_DISTRICT = false;
++
++/** `data` with `district` added when `district` is a non-empty text; otherwise the very same object. */
++export const withDistrict = (data, district) => (typeof district === 'string' && district !== '' ? { ...data, district } : data);
++
++/**
++ * Hang the four helpers on this browser's Firestore `db`, and follow the
++ * signed-in user's token on `auth` through `watchToken` (onIdTokenChanged):
++ *
++ *   db.withCallerDistrict(record)  the record with the token's district, or the very same object;
++ *   db.callerDistrictField()       `{ district }` to spread into a record written out, or null;
++ *   db.callerDistrictReady()       resolves once the current token has been read (at once if it has);
++ *   db.callerDistrictWhere()       `[where('district', '==', district)]` to spread into a list query, or [].
++ *
++ * `where` is Firestore's own, handed in by src/firebase.js, so this module
++ * still imports nothing.
++ *
++ * When another user signs in, or the user signs out, nothing is carried until
++ * the new token is read, and a write that can wait does. The same user's
++ * token refreshed (hourly) keeps carrying what was read until the new one is,
++ * so a write that cannot wait is never caught between the two. A token that
++ * cannot be read, or carries no district, carries nothing, and leaves nothing
++ * waiting.
++ */
++export const carryCallerDistrict = (db, auth, watchToken, where) => {
++  let district = null;
++  let read = false;
++  let waiting = [];
++  let uid = null;
++  const remember = (value) => {
++    district = typeof value === 'string' && value !== '' ? value : null;
++    read = true;
++    const ready = waiting;
++    waiting = [];
++    ready.forEach((resolve) => resolve());
++  };
++  db.withCallerDistrict = (data) => withDistrict(data, district);
++  db.callerDistrictField = () => (district ? { district } : null);
++  db.callerDistrictReady = () => (read ? Promise.resolve() : new Promise((resolve) => { waiting.push(resolve); }));
++  db.callerDistrictWhere = () => (district ? [where('district', '==', district)] : []);
++  // Follows the token for as long as the page lives, as `db` and `auth` do: a
++  // page-lifetime listener, listed with its reason in listenerLifecycleGuard.
++  watchToken(auth, (user) => {
++    if (!user || user.uid !== uid) {
++      district = null;
++      read = false;
++      uid = user ? user.uid : null;
++    }
++    if (!user) {
++      remember(null);
++      return;
++    }
++    user.getIdTokenResult().then(
++      (result) => { if (auth.currentUser === user) remember(result.claims.district); },
++      () => { if (auth.currentUser === user) remember(null); },
++    );
++  });
++  return db;
++};
+diff --git a/src/platform/path/pathStore.js b/src/platform/path/pathStore.js
+index 02fa635f..73ef5c34 100644
+--- a/src/platform/path/pathStore.js
++++ b/src/platform/path/pathStore.js
+@@ -421,7 +421,8 @@ export const logRouteEvent = async ({ studentId, event }) => {
+   try {
+     const existing = await fetchRouteHistory(studentId);
+     const events = appendRouteEvent(existing, event);
+-    await setDoc(doc(db, HISTORY_COLLECTION, studentId), { studentId, events }, { merge: true });
++    if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
++    await setDoc(doc(db, HISTORY_COLLECTION, studentId), { studentId, events, ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null) }, { merge: true });
+     return { logged: true, count: events.length };
+   } catch (error) {
+     return { logged: false, reason: error?.message || 'write failed' };
+diff --git a/src/platform/persistence/workspaceDraftStore.js b/src/platform/persistence/workspaceDraftStore.js
+index 095e446f..65604427 100644
+--- a/src/platform/persistence/workspaceDraftStore.js
++++ b/src/platform/persistence/workspaceDraftStore.js
+@@ -26,6 +26,7 @@ const writeMerged = (transaction, reference, existing, patch) => {
+     // Server-stamped: a Chromebook with a wrong clock must not win by
+     // claiming the future, and the rules require it to be request.time.
+     updatedAt: serverTimestamp(),
++    ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null),
+   });
+   return report.droppedKeys;
+ };
+@@ -39,7 +40,7 @@ const writeMerged = (transaction, reference, existing, patch) => {
+ export const openWorkspaceDraft = ({ studentId, assignmentId }) => {
+   const reference = doc(db, WORKSPACE_DRAFT_COLLECTION, workspaceDraftDocumentId({ studentId, assignmentId }));
+   return holdDraftRead({
+-    transact: (update) => runTransaction(db, update),
++    transact: (update) => (globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictReady().then(() => runTransaction(db, update)) : runTransaction(db, update)),
+     read: async (transaction) => storedData(await transaction.get(reference)),
+     write: (transaction, existing, patch) => ({ written: true, droppedKeys: writeMerged(transaction, reference, existing, patch) }),
+   });
+@@ -60,6 +61,7 @@ export const writeWorkspaceDraft = async (patch) => {
+   if (!patch?.documentId) return false;
+   const reference = doc(db, WORKSPACE_DRAFT_COLLECTION, patch.documentId);
+   let droppedKeys = [];
++  if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
+   await runTransaction(db, async (transaction) => {
+     const existing = storedData(await transaction.get(reference));
+     // Of the attempt that commits (a retried transaction runs again).
+diff --git a/src/platform/preflight/assignmentQuestionReviewStore.js b/src/platform/preflight/assignmentQuestionReviewStore.js
+index ea92f20d..04764bd9 100644
+--- a/src/platform/preflight/assignmentQuestionReviewStore.js
++++ b/src/platform/preflight/assignmentQuestionReviewStore.js
+@@ -60,6 +60,7 @@ export const saveAssignmentTeacherReviewContext = async (assignmentId, teacherRe
+     createdAt: existing.exists() ? existing.data()?.createdAt || nowIso : nowIso,
+     updatedAt: nowIso,
+   };
+-  await setDoc(ref, record, { merge: false });
++  if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
++  await setDoc(ref, globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.withCallerDistrict(record) : record, { merge: false });
+   return safeContext;
+ };
+diff --git a/src/platform/preflight/incompleteAssignmentDraftStore.js b/src/platform/preflight/incompleteAssignmentDraftStore.js
+index b3048d70..346c1edd 100644
+--- a/src/platform/preflight/incompleteAssignmentDraftStore.js
++++ b/src/platform/preflight/incompleteAssignmentDraftStore.js
+@@ -75,7 +75,8 @@ export const saveIncompleteAssignmentDraft = async ({ intakeResult, rawText, sou
+     ownerUid: owner.uid,
+     ownerEmail: owner.email,
+   });
+-  const ref = await addDoc(draftCollection(), record);
++  if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
++  const ref = await addDoc(draftCollection(), globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.withCallerDistrict(record) : record);
+   return { id: ref.id, ...record };
+ };
+ 
+diff --git a/src/platform/preflight/teacherReviewScreenshotStore.js b/src/platform/preflight/teacherReviewScreenshotStore.js
+index e31066e6..a4af3fd6 100644
+--- a/src/platform/preflight/teacherReviewScreenshotStore.js
++++ b/src/platform/preflight/teacherReviewScreenshotStore.js
+@@ -33,7 +33,8 @@ export const saveTeacherReviewScreenshot = async ({ dataUrl, assignmentId, quest
+     flagId,
+   });
+   const { id, ...document } = record;
+-  await setDoc(screenshotRef(id), document, { merge: false });
++  if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
++  await setDoc(screenshotRef(id), globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.withCallerDistrict(document) : document, { merge: false });
+   return record;
+ };
+ 
+diff --git a/src/platform/recovery/recoveryAnswerDraftStore.js b/src/platform/recovery/recoveryAnswerDraftStore.js
+index b0864d2f..1fd61008 100644
+--- a/src/platform/recovery/recoveryAnswerDraftStore.js
++++ b/src/platform/recovery/recoveryAnswerDraftStore.js
+@@ -23,7 +23,7 @@ const storedData = (snapshot) => (snapshot.exists() ? snapshot.data() : null);
+ // Server-stamped: the rules require it, and a wrong Chromebook clock must not
+ // decide anything here.
+ const setStamped = (transaction, reference) => (merged) => {
+-  transaction.set(reference, { ...merged, updatedAt: serverTimestamp() });
++  transaction.set(reference, { ...merged, updatedAt: serverTimestamp(), ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null) });
+ };
+ 
+ /**
+@@ -37,7 +37,7 @@ const setStamped = (transaction, reference) => (merged) => {
+ export const openRecoveryAnswerDraft = ({ studentId, assignmentId }) => {
+   const reference = doc(db, WORKSPACE_DRAFT_COLLECTION, recoveryDraftDocumentId({ studentId, assignmentId }));
+   return holdDraftRead({
+-    transact: (update) => runTransaction(db, update),
++    transact: (update) => (globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictReady().then(() => runTransaction(db, update)) : runTransaction(db, update)),
+     read: async (transaction) => storedData(await transaction.get(reference)),
+     write: (transaction, existing, patch) => writeRecoveryAnswerPatch(existing, patch, setStamped(transaction, reference)),
+   });
+@@ -46,6 +46,7 @@ export const openRecoveryAnswerDraft = ({ studentId, assignmentId }) => {
+ export const writeRecoveryAnswerDraft = async (patch) => {
+   if (!patch?.documentId) return [];
+   const reference = doc(db, WORKSPACE_DRAFT_COLLECTION, patch.documentId);
++  if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
+   return runTransaction(db, (transaction) => applyRecoveryAnswerPatch({
+     read: async () => storedData(await transaction.get(reference)),
+     write: setStamped(transaction, reference),
+diff --git a/src/platform/supports/askTeacherStore.js b/src/platform/supports/askTeacherStore.js
+index 7d88aee1..e27e65a5 100644
+--- a/src/platform/supports/askTeacherStore.js
++++ b/src/platform/supports/askTeacherStore.js
+@@ -77,7 +77,8 @@ export const sendTeacherQuestion = async (db, {
+     timestamp: serverTimestamp(),
+   });
+   if (!built) throw new Error(teacherEmail ? 'empty' : 'no-teacher');
+-  await setDoc(doc(db, TEACHER_QUESTION_COLLECTION, built.id), built.data);
++  if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
++  await setDoc(doc(db, TEACHER_QUESTION_COLLECTION, built.id), globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.withCallerDistrict(built.data) : built.data);
+   return built.id;
+ };
+ 
+@@ -95,7 +96,8 @@ export const acknowledgeHelpRequest = async (db, { studentId, assignmentId, help
+     studentId, assignmentId, helpRequestedAt, status, teacherEmail, timestamp: serverTimestamp(),
+   });
+   if (!data) throw new Error('invalid');
+-  await setDoc(helpAcknowledgementRef(db, studentId), data);
++  if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
++  await setDoc(helpAcknowledgementRef(db, studentId), globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.withCallerDistrict(data) : data);
+ };
+ 
+ export const watchHelpAcknowledgement = (db, studentId, onChange, onError) => onSnapshot(
+diff --git a/src/platform/teacher/parentContactStore.js b/src/platform/teacher/parentContactStore.js
+index 9366152b..d91760e0 100644
+--- a/src/platform/teacher/parentContactStore.js
++++ b/src/platform/teacher/parentContactStore.js
+@@ -23,7 +23,8 @@ export const recordParentContact = async ({ db, teacherEmail, contact = {} } = {
+     createdByEmail: email, originTeacherEmail: email, originClassId: clean(contact.classId) || null,
+     authorizedTeacherEmails: [email], createdAt: new Date().toISOString(), createdAtServer: serverTimestamp(),
+   };
+-  const ref = await addDoc(collection(db, PARENT_CONTACT_COLLECTION), payload);
++  if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
++  const ref = await addDoc(collection(db, PARENT_CONTACT_COLLECTION), globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.withCallerDistrict(payload) : payload);
+   return { id: ref.id, ...payload };
+ };
+ 
+@@ -39,7 +40,8 @@ export const recordParentContactResolution = async ({ db, teacherEmail, contact
+     outcome: 'Follow-up completed', followUpDate: null, createdByEmail: email, originTeacherEmail: email,
+     originClassId: clean(contact.classId) || null, authorizedTeacherEmails: [email], createdAt: now, createdAtServer: serverTimestamp(),
+   };
+-  const ref = await addDoc(collection(db, PARENT_CONTACT_COLLECTION), payload);
++  if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
++  const ref = await addDoc(collection(db, PARENT_CONTACT_COLLECTION), globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.withCallerDistrict(payload) : payload);
+   return { id: ref.id, ...payload };
+ };
+ 
+diff --git a/src/platform/teacher/studentSupportStore.js b/src/platform/teacher/studentSupportStore.js
+index 4706cee1..7367f9ac 100644
+--- a/src/platform/teacher/studentSupportStore.js
++++ b/src/platform/teacher/studentSupportStore.js
+@@ -108,7 +108,8 @@ export const recordStudentSupportEvent = async ({
+     createdAtServer: serverTimestamp(),
+   };
+ 
+-  const ref = await addDoc(collection(db, STUDENT_SUPPORT_COLLECTION), payload);
++  if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
++  const ref = await addDoc(collection(db, STUDENT_SUPPORT_COLLECTION), globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.withCallerDistrict(payload) : payload);
+   return { id: ref.id, ...payload };
+ };
+ 
+diff --git a/src/platform/teacher/teacherClassControls.js b/src/platform/teacher/teacherClassControls.js
+index 399ae3b1..3a350b9e 100644
+--- a/src/platform/teacher/teacherClassControls.js
++++ b/src/platform/teacher/teacherClassControls.js
+@@ -119,7 +119,13 @@ export const teacherClassControlsQuery = (db, { email = '', isRootAdmin = false,
+   const ids = normalizeControlsClassIds(classIds);
+   if (!ids.length) throw new Error('A class is required to read students’ controls.');
+   const byClass = ids.length === 1 ? where('classId', '==', ids[0]) : where('classId', 'in', ids);
+-  if (isRootAdmin) return query(collection(db, STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION), byClass);
++  // The root administrator's branch is role-wide: it asks by district with
++  // the role-wide lists' switch on (browserCarriesDistrict.js).
++  if (isRootAdmin) {
++    return globalThis.__QUERIES_ASK_BY_DISTRICT__
++      ? query(collection(db, STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION), byClass, ...db.callerDistrictWhere())
++      : query(collection(db, STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION), byClass);
++  }
+   const viewer = clean(email).toLowerCase();
+   if (!viewer) throw new Error('A teacher email is required to read students’ controls.');
+   return query(
+diff --git a/tests/browser/teacherWorkflow/fakeAuth.js b/tests/browser/teacherWorkflow/fakeAuth.js
+index 153a7c2a..89ab2404 100644
+--- a/tests/browser/teacherWorkflow/fakeAuth.js
++++ b/tests/browser/teacherWorkflow/fakeAuth.js
+@@ -65,6 +65,8 @@ export const onAuthStateChanged = (_auth, callback) => {
+   setTimeout(() => callback(current), 0);
+   return () => observers.delete(callback);
+ };
++// Firebase tells token observers of every sign-in and sign-out too.
++export const onIdTokenChanged = onAuthStateChanged;
+ export class GoogleAuthProvider { setCustomParameters() {} addScope() {} }
+ export const browserLocalPersistence = { type: 'LOCAL' };
+ export const browserSessionPersistence = { type: 'SESSION' };
+diff --git a/tests/platform/browserCarriesDistrict.test.mjs b/tests/platform/browserCarriesDistrict.test.mjs
+new file mode 100644
+index 00000000..e619568f
+--- /dev/null
++++ b/tests/platform/browserCarriesDistrict.test.mjs
+@@ -0,0 +1,304 @@
++// THE BROWSER CARRIES ITS DISTRICT (docs/plans/2026-12-10-browser-carries-district-design.md,
++// sections 3 and 4; the break rehearsal's KG8, KG10 and KG12).
++//
++// Every place the browser creates, or saves whole, a district's top-level
++// record asks the one switch, BROWSER_CARRIES_DISTRICT
++// (src/platform/district/browserCarriesDistrict.js), which the build turns
++// into the constant globalThis.__BROWSER_CARRIES_DISTRICT__ (vite.config.js):
++//
++//   a record held in a variable:  `ON ? db.withCallerDistrict(record) : record`
++//   a record written out:         `{ ...the fields, ...(ON ? db.callerDistrictField() : null) }`
++//
++// Off, as shipped, both are exactly today's code once built (the switch folds,
++// the minifier drops `...null`): every write byte for byte today's, and not
++// one first-load byte (measured with npm run budget:exact). On, the record
++// gains `district` from the caller's own token, and nothing at all when the
++// token carries none. The helpers ride on `db`, which every write already
++// holds, so no store imports anything new.
++//
++// SITES is the list, read by hand from the design's section 3 and re-searched
++// in src/ (2026-12-13): 22 writes, 17 collections, 16 files. The test fails
++// when a site stops asking the switch, when a write anywhere else starts
++// (records under a roster row and the shared settings documents must never
++// carry a district: noDistrictKey and the exact-key lists of the rules), or
++// when a new create or whole save to one of the 17 collections appears.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { BROWSER_CARRIES_DISTRICT, carryCallerDistrict, withDistrict } from '../../src/platform/district/browserCarriesDistrict.js';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const raw = (file) => fs.readFileSync(path.join(repoRoot, file), 'utf8');
++const read = (file) => executableSource(raw(file));
++
++const ON = 'globalThis\\.__BROWSER_CARRIES_DISTRICT__';
++/** A record held in a variable: `ON ? db.withCallerDistrict(x) : x`. */
++const held = (call, record) => new RegExp(`${call}${ON} \\? db\\.withCallerDistrict\\(${record}\\) : ${record}[),]`);
++/** A record written out: its last field spreads the caller's district. */
++const written = (call, last) => new RegExp(`${call}[\\s\\S]{0,1200}?${last}\\s*\\.\\.\\.\\(${ON} \\? db\\.callerDistrictField\\(\\) : null\\),?\\s*\\}`);
++
++/** [collection, file, the write as it must read, does it wait for the token (an async write)]. */
++export const SITES = Object.freeze([
++  ['assignments', 'src/app/teacher/workspaceAssignmentActions.js', held('publishBatch\\.set\\(assignmentRef, ', 'payload'), true],
++  ['modelingLabDefinitions', 'src/app/teacher/workspaceAssignmentActions.js', written("publishBatch\\.set\\(doc\\(db, 'modelingLabDefinitions', nextLabId\\), \\{", 'updatedAt: new Date\\(\\),'), true],
++  ['assignments', 'src/app/teacher/workspaceAssignmentActions.js', written("await addDoc\\(collection\\(db, 'assignments'\\), \\{", 'createdAt: new Date\\(\\),'), true],
++  ['walkthroughSessions', 'src/App.jsx', written("setDoc\\(doc\\(db, 'walkthroughSessions', liveTeachingSession\\.sessionId\\), \\{", '\\.\\.\\.liveTeachingSession, updatedAt,'), false],
++  ['walkthroughSessions', 'src/App.jsx', written("const writeEnd = \\(\\) => setDoc\\(doc\\(db, 'walkthroughSessions', liveTeachingSession\\.sessionId\\), \\{", '\\.\\.\\.liveTeachingSession, active: false, updatedAt: Date\\.now\\(\\),'), true],
++  ['presence', 'src/App.jsx', written('setDoc\\(presenceRef, \\{', 'updatedAt: Date\\.now\\(\\),'), false],
++  ['walkthroughSessions', 'src/app/teacher/teacherPreviewNavigation.js', written("setDoc\\(doc\\(db, 'walkthroughSessions', sessionId\\), \\{", '\\.\\.\\.saved, active: false, updatedAt: Date\\.now\\(\\),'), true],
++  ['studentResponseCheckpoints', 'src/app/student/studentOutbox.js', written("transaction\\.set\\(doc\\(db, 'studentResponseCheckpoints', action\\.payload\\.documentId\\), \\{", "status: 'active',"), true],
++  ['studentWorkspaceDrafts', 'src/platform/persistence/workspaceDraftStore.js', written('transaction\\.set\\(reference, \\{', 'updatedAt: serverTimestamp\\(\\),'), true],
++  ['studentWorkspaceDrafts', 'src/platform/recovery/recoveryAnswerDraftStore.js', written('transaction\\.set\\(reference, \\{', '\\.\\.\\.merged, updatedAt: serverTimestamp\\(\\),'), true],
++  ['askTeacherQuestions', 'src/platform/supports/askTeacherStore.js', held('await setDoc\\(doc\\(db, TEACHER_QUESTION_COLLECTION, built\\.id\\), ', 'built\\.data'), true],
++  ['helpAcknowledgements', 'src/platform/supports/askTeacherStore.js', held('await setDoc\\(helpAcknowledgementRef\\(db, studentId\\), ', 'data'), true],
++  ['liveSpotlightFrames', 'src/app/student/useStudentSpotlight.js', written('publish: \\(frame\\) => setDoc\\(frameRef, \\{', 'updatedAt: serverTimestamp\\(\\),'), false],
++  ['teacherPreferences', 'src/platform/classroom/teacherTopicStyle.js', written('return setDoc\\(teacherPreferencesRef\\(db, uid\\), \\{', 'classroomTopicStyle: style, updatedAt: serverTimestamp\\(\\),'), false],
++  ['liveSpotlightRequests', 'src/components/teacher/LiveClassMonitor.jsx', written('await setDoc\\(requestRef, \\{', 'expiresAt: Timestamp\\.fromMillis\\(Date\\.now\\(\\) \\+ SPOTLIGHT_REQUEST_TTL_MS\\),'), true],
++  ['parentContactLogs', 'src/platform/teacher/parentContactStore.js', held('const ref = await addDoc\\(collection\\(db, PARENT_CONTACT_COLLECTION\\), ', 'payload'), true],
++  ['parentContactLogs', 'src/platform/teacher/parentContactStore.js', held('const ref = await addDoc\\(collection\\(db, PARENT_CONTACT_COLLECTION\\), ', 'payload'), true],
++  ['studentSupportEvents', 'src/platform/teacher/studentSupportStore.js', held('const ref = await addDoc\\(collection\\(db, STUDENT_SUPPORT_COLLECTION\\), ', 'payload'), true],
++  ['assignmentAuthoringDrafts', 'src/platform/preflight/incompleteAssignmentDraftStore.js', held('const ref = await addDoc\\(draftCollection\\(\\), ', 'record'), true],
++  ['assignmentReviewScreenshots', 'src/platform/preflight/teacherReviewScreenshotStore.js', held('await setDoc\\(screenshotRef\\(id\\), ', 'document'), true],
++  ['pathHistory', 'src/platform/path/pathStore.js', written('await setDoc\\(doc\\(db, HISTORY_COLLECTION, studentId\\), \\{', 'studentId, events,'), true],
++  ['assignmentQuestionReviews', 'src/platform/preflight/assignmentQuestionReviewStore.js', held('await setDoc\\(ref, ', 'record'), true],
++]);
++
++/**
++ * The waits for the token, per file: one before each async write (the two draft stores also wait in their held-draft
++ * transaction), and one before the end of a walkthrough, which no later write repairs (the lead, 2026-12-13).
++ */
++const WAITS = Object.freeze({
++  'src/App.jsx': 1,
++  'src/app/teacher/workspaceAssignmentActions.js': 2, 'src/app/teacher/teacherPreviewNavigation.js': 1, 'src/app/student/studentOutbox.js': 1,
++  'src/platform/persistence/workspaceDraftStore.js': 2, 'src/platform/recovery/recoveryAnswerDraftStore.js': 2, 'src/platform/supports/askTeacherStore.js': 2,
++  'src/components/teacher/LiveClassMonitor.jsx': 1, 'src/platform/teacher/parentContactStore.js': 2, 'src/platform/teacher/studentSupportStore.js': 1,
++  'src/platform/preflight/incompleteAssignmentDraftStore.js': 1, 'src/platform/preflight/teacherReviewScreenshotStore.js': 1, 'src/platform/path/pathStore.js': 1,
++  'src/platform/preflight/assignmentQuestionReviewStore.js': 1,
++});
++
++const COLLECTIONS = Object.freeze([...new Set(SITES.map(([collection]) => collection))].sort());
++
++const sourceFilesUnder = (dir, found = []) => {
++  for (const entry of fs.readdirSync(path.join(repoRoot, dir), { withFileTypes: true })) {
++    const relative = `${dir}/${entry.name}`;
++    if (entry.isDirectory()) sourceFilesUnder(relative, found);
++    else if (/\.(js|jsx|mjs)$/.test(entry.name)) found.push(relative);
++  }
++  return found;
++};
++
++/**
++ * A browser: a Firestore `db` wired as src/firebase.js wires it (carryCallerDistrict), and a stand-in for its Auth
++ * whose signed-in user and token the test sets (`signIn(district)`, `refresh(district)`, `signOut()`, `failRead()`);
++ * each returns a function that answers the token read, so the test decides when it is read.
++ */
++const aBrowser = () => {
++  const auth = { currentUser: null };
++  let listener = null;
++  const db = carryCallerDistrict({}, auth, (watched, next) => { assert.equal(watched, auth); listener = next; });
++  const tokenChange = (user, claims, fails = false) => {
++    auth.currentUser = user;
++    let answer = () => {};
++    if (user) user.getIdTokenResult = () => new Promise((resolve, reject) => { answer = () => (fails ? reject(new Error('offline')) : resolve({ claims })); });
++    listener(user);
++    return () => answer();
++  };
++  let users = 0;
++  return {
++    db,
++    signIn: (district) => { users += 1; return tokenChange({ uid: `u${users}` }, { district }); },
++    refresh: (district) => tokenChange(auth.currentUser, { district }),
++    failRead: () => { users += 1; return tokenChange({ uid: `u${users}` }, {}, true); },
++    signOut: () => tokenChange(null),
++  };
++};
++const settle = () => new Promise((resolve) => { setImmediate(resolve); });
++/** What each site writes, for a record, as the two forms compute it. */
++const heldWrite = (db, on, record) => (on ? db.withCallerDistrict(record) : record);
++const writtenWrite = (db, on, fields) => ({ ...fields, ...(on ? db.callerDistrictField() : null) });
++
++test('the switch is off as shipped, the build defines its constant from it, and in node it reads off', () => {
++  assert.equal(BROWSER_CARRIES_DISTRICT, false);
++  assert.match(raw('vite.config.js'), /import \{ BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT \} from '\.\/src\/platform\/district\/browserCarriesDistrict\.js'/);
++  assert.match(raw('vite.config.js'), /define: \{\s*'globalThis\.__BROWSER_CARRIES_DISTRICT__': JSON\.stringify\(BROWSER_CARRIES_DISTRICT\),\s*'globalThis\.__QUERIES_ASK_BY_DISTRICT__'/);
++  assert.equal(globalThis.__BROWSER_CARRIES_DISTRICT__, undefined, 'nothing defines it in node: every site reads it as off');
++});
++
++test('off, each site writes exactly today\'s record, whatever the token says; on, the same record plus the token\'s district', async () => {
++  const record = { studentId: 's1', updatedAt: 1 };
++  const browser = aBrowser();
++  browser.signIn('district-a')();
++  await settle();
++  assert.equal(heldWrite(browser.db, false, record), record, 'off: the very same object');
++  assert.deepEqual(writtenWrite(browser.db, false, record), record, 'off: the very same fields');
++  assert.deepEqual(Object.keys(writtenWrite(browser.db, false, record)), Object.keys(record), 'off: no key added, in the same order');
++  assert.deepEqual(heldWrite(browser.db, true, record), { ...record, district: 'district-a' });
++  assert.deepEqual(writtenWrite(browser.db, true, record), { ...record, district: 'district-a' });
++  browser.signIn(undefined)();
++  await settle();
++  assert.equal(heldWrite(browser.db, true, record), record, 'on, no district on the token: the same object');
++  assert.deepEqual(writtenWrite(browser.db, true, record), record, 'on, no district on the token: no field');
++  for (const notOne of ['', 7, {}, ['district-a']]) {
++    browser.signIn(notOne)();
++    // eslint-disable-next-line no-await-in-loop
++    await settle();
++    assert.equal(heldWrite(browser.db, true, record), record, `on, with ${JSON.stringify(notOne)} on the token: never a guess`);
++    assert.equal(browser.db.callerDistrictField(), null);
++  }
++});
++
++test('withDistrict adds exactly `district` and changes nothing else; anything but a non-empty text adds nothing', () => {
++  const record = Object.freeze({ studentId: 's1', updatedAt: 1, nested: { a: 1 } });
++  assert.deepEqual(withDistrict(record, 'district-a'), { ...record, district: 'district-a' });
++  for (const none of [null, undefined, '', 0, false, {}, ['district-a']]) assert.equal(withDistrict(record, none), record);
++});
++
++test('an async write waits until the token is read; another user carries nothing until theirs is; a refresh keeps carrying', async () => {
++  const browser = aBrowser();
++  let ready = false;
++  const waiting = browser.db.callerDistrictReady().then(() => { ready = true; });
++  await settle();
++  assert.equal(ready, false, 'not before the first token');
++  const read = browser.signIn('district-a');
++  await settle();
++  assert.equal(ready, false, 'not before the token is read');
++  assert.equal(browser.db.callerDistrictField(), null);
++  read();
++  await waiting;
++  assert.deepEqual(browser.db.callerDistrictField(), { district: 'district-a' }, 'and then it carries the district');
++  await browser.db.callerDistrictReady();
++  const refreshed = browser.refresh('district-a');
++  assert.deepEqual(browser.db.callerDistrictField(), { district: 'district-a' }, 'the same user\'s token refreshed: still carried while it is read');
++  let waited = false;
++  await browser.db.callerDistrictReady().then(() => { waited = true; });
++  assert.equal(waited, true, 'and nothing waits for it');
++  refreshed();
++  await settle();
++  assert.deepEqual(browser.db.callerDistrictField(), { district: 'district-a' });
++  const another = browser.signIn('district-b');
++  assert.equal(browser.db.callerDistrictField(), null, 'another user carries nothing until their token is read');
++  const again = browser.db.callerDistrictReady();
++  another();
++  await again;
++  assert.deepEqual(browser.db.callerDistrictField(), { district: 'district-b' });
++  browser.signOut();
++  await browser.db.callerDistrictReady();
++  assert.equal(browser.db.callerDistrictField(), null, 'signed out: nothing, and nothing waits');
++  browser.failRead()();
++  await browser.db.callerDistrictReady();
++  assert.equal(browser.db.callerDistrictField(), null, 'a token that cannot be read: nothing, and nothing left waiting');
++});
++
++test('a token read for a user who has since signed out or changed is ignored; each browser keeps its own token', async () => {
++  const browser = aBrowser();
++  const late = browser.signIn('district-a');
++  browser.signIn('district-b')();
++  await settle();
++  late();
++  await settle();
++  assert.deepEqual(browser.db.callerDistrictField(), { district: 'district-b' }, 'the first user\'s late answer is dropped');
++  const other = aBrowser();
++  other.signIn('district-a')();
++  await settle();
++  assert.deepEqual([browser.db.callerDistrictField(), other.db.callerDistrictField()], [{ district: 'district-b' }, { district: 'district-a' }]);
++});
++
++test('the switch\'s module imports nothing and runs nothing when it loads; only firebase.js and the build config import it', () => {
++  const source = read('src/platform/district/browserCarriesDistrict.js');
++  assert.doesNotMatch(source, /^\s*import\b/m, 'it imports nothing');
++  const topLevel = source.split('\n').filter((line) => /^\S/.test(line) && !/^[/}*]/.test(line));
++  assert.deepEqual(topLevel.map((line) => line.replace(/ =.*$/, '')), [
++    'export const BROWSER_CARRIES_DISTRICT', 'export const QUERIES_ASK_BY_DISTRICT', 'export const withDistrict', 'export const carryCallerDistrict',
++  ], 'two constants and two arrow functions: no call runs when it loads');
++  const importers = sourceFilesUnder('src').filter((file) => file !== 'src/platform/district/browserCarriesDistrict.js' && /(?:\bfrom|\bimport\s*\()\s*['"][^'"]*browserCarriesDistrict(?:\.js)?['"]/.test(read(file)));
++  // (Sites name the module in comments: an import, static or dynamic, is what counts.)
++  assert.deepEqual(importers, ['src/firebase.js'], 'no store imports it: the helpers ride on db');
++  assert.match(read('src/firebase.js'), /\nif \(globalThis\.__BROWSER_CARRIES_DISTRICT__ \|\| globalThis\.__QUERIES_ASK_BY_DISTRICT__\) carryCallerDistrict\(db, auth, onIdTokenChanged, where\);\n/,
++    'the helpers are hung on db, and the token followed, only while a district switch is on');
++  assert.equal((read('src/firebase.js').match(/carryCallerDistrict|onIdTokenChanged/g) || []).length, 4, 'imported once each, used once');
++  assert.doesNotMatch(read('src/auth/AuthProvider.jsx'), /browserCarriesDistrict|__BROWSER_CARRIES_DISTRICT__/, 'never from AuthProvider.jsx');
++});
++
++test('every create or whole save of the 17 collections asks the switch, in one of its two forms', () => {
++  assert.equal(SITES.length, 22);
++  assert.equal(COLLECTIONS.length, 17);
++  assert.equal(new Set(SITES.map(([, file]) => file)).size, 16);
++  for (const [collection, file, pattern] of SITES) assert.match(read(file), pattern, `${file} (${collection})`);
++});
++
++test('every async write waits for the token first, and nothing else waits', () => {
++  const waits = /if \(globalThis\.__BROWSER_CARRIES_DISTRICT__\) await db\.callerDistrictReady\(\);/g;
++  const then = /globalThis\.__BROWSER_CARRIES_DISTRICT__ \? db\.callerDistrictReady\(\)\.then\((?:\(\) => runTransaction\(db, update\)\) : runTransaction\(db, update\)|writeEnd\) : writeEnd\(\))/g;
++  const found = {};
++  for (const file of sourceFilesUnder('src')) {
++    const source = read(file);
++    const count = (source.match(waits) || []).length + (source.match(then) || []).length;
++    if (count) found[file] = count;
++  }
++  assert.deepEqual(found, WAITS);
++  const waitingFiles = Object.keys(WAITS).sort();
++  assert.deepEqual([...new Set(SITES.filter(([, , , waitsForToken]) => waitsForToken).map(([, file]) => file))].sort(), waitingFiles, 'a file waits exactly when one of its writes does');
++  // App.jsx holds both kinds: the end of a walkthrough waits; its sync, presence and nothing else there does.
++  assert.match(read('src/App.jsx'), /const writeEnd = \(\) => setDoc\(doc\(db, 'walkthroughSessions', liveTeachingSession\.sessionId\), \{[\s\S]{0,400}?\(globalThis\.__BROWSER_CARRIES_DISTRICT__ \? db\.callerDistrictReady\(\)\.then\(writeEnd\) : writeEnd\(\)\)\s*\.catch\(/);
++});
++
++test('nothing else in src/ asks the switch: no roster sub-record and no shared settings document carries a district', () => {
++  const expected = {};
++  for (const [, file] of SITES) expected[file] = (expected[file] || 0) + 1;
++  const found = {};
++  for (const file of sourceFilesUnder('src')) {
++    const count = (read(file).match(/globalThis\.__BROWSER_CARRIES_DISTRICT__ \? db\.(?:withCallerDistrict|callerDistrictField)\(/g) || []).length;
++    if (count) found[file] = count;
++  }
++  assert.deepEqual(found, expected);
++});
++
++/** The text of a call, from its name to its closing parenthesis (strings and template literals skipped). */
++const callText = (source, start) => {
++  let depth = 0;
++  for (let index = source.indexOf('(', start); index < source.length; index += 1) {
++    const char = source[index];
++    if (char === '\'' || char === '"' || char === '`') {
++      for (index += 1; index < source.length && source[index] !== char; index += source[index] === '\\' ? 2 : 1);
++    } else if (char === '(') depth += 1;
++    else if (char === ')') {
++      depth -= 1;
++      if (depth === 0) return source.slice(start, index + 1);
++    }
++  }
++  return source.slice(start);
++};
++
++test('a new create or whole save naming one of the 17 collections is not missed', () => {
++  // [pattern, only in this file (when a name is too common to read alone)].
++  const NAMES = {
++    assignments: [/'assignments'/, [/\bassignmentRef\b/, 'src/app/teacher/workspaceAssignmentActions.js']], modelingLabDefinitions: [/'modelingLabDefinitions'/],
++    walkthroughSessions: [/'walkthroughSessions'/], studentResponseCheckpoints: [/'studentResponseCheckpoints'/], presence: [/\bpresenceRef\b/],
++    studentWorkspaceDrafts: [[/\breference\b/, 'src/platform/persistence/workspaceDraftStore.js'], [/\breference\b/, 'src/platform/recovery/recoveryAnswerDraftStore.js']],
++    askTeacherQuestions: [/TEACHER_QUESTION_COLLECTION/], helpAcknowledgements: [/helpAcknowledgementRef\(/], liveSpotlightFrames: [/\bframeRef\b/],
++    teacherPreferences: [/teacherPreferencesRef\(/], liveSpotlightRequests: [/\brequestRef\b/], parentContactLogs: [/PARENT_CONTACT_COLLECTION/],
++    studentSupportEvents: [/STUDENT_SUPPORT_COLLECTION/], assignmentAuthoringDrafts: [/draftCollection\(\)/], assignmentReviewScreenshots: [/screenshotRef\(/],
++    pathHistory: [/HISTORY_COLLECTION/], assignmentQuestionReviews: [[/setDoc\(ref, /, 'src/platform/preflight/assignmentQuestionReviewStore.js']],
++  };
++  const WRITE = /\b(?:addDoc|setDoc|(?:transaction|publishBatch|batch|tx)\.set)\(/g;
++  const unwired = [];
++  let seen = 0;
++  for (const file of sourceFilesUnder('src')) {
++    const source = read(file);
++    for (const match of source.matchAll(WRITE)) {
++      const call = callText(source, match.index);
++      const head = call.split('\n')[0];
++      const named = (entry) => (Array.isArray(entry) ? entry[1] === file && entry[0].test(head) : entry.test(head));
++      if (!Object.values(NAMES).some((patterns) => patterns.some(named))) continue;
++      seen += 1;
++      if (!/globalThis\.__BROWSER_CARRIES_DISTRICT__ \? db\.(?:withCallerDistrict|callerDistrictField)\(/.test(call)) unwired.push(`${file}: ${head.slice(0, 120)}`);
++    }
++  }
++  assert.deepEqual(unwired, [], 'a create or whole save of a district\'s top-level record that does not ask the switch');
++  assert.equal(seen, 22, 'the detector finds the 22 writes');
++});
+diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
+index 1797b166..8b40019e 100644
+--- a/tests/platform/districtStamping.test.mjs
++++ b/tests/platform/districtStamping.test.mjs
+@@ -431,9 +431,10 @@ test('the rules that list a document\'s keys on update are these four, and the b
+   const browser = (file) => executableSource(readFileSync(path.join(repoRoot, file), 'utf8'));
+   const WHOLE = [
+     ['presence', 'src/App.jsx', /setDoc\(presenceRef, \{[\s\S]{0,900}?\}\)\.catch\(/, /updateDoc\(presenceRef\b/],
+-    ['helpAcknowledgements', 'src/platform/supports/askTeacherStore.js', /await setDoc\(helpAcknowledgementRef\(db, studentId\), data\);/, /updateDoc\(helpAcknowledgementRef\b/],
++    // With the browser's district switch (src/platform/district/browserCarriesDistrict.js), off as shipped: still one whole setDoc.
++    ['helpAcknowledgements', 'src/platform/supports/askTeacherStore.js', /await setDoc\(helpAcknowledgementRef\(db, studentId\), globalThis\.__BROWSER_CARRIES_DISTRICT__ \? db\.withCallerDistrict\(data\) : data\);/, /updateDoc\(helpAcknowledgementRef\b/],
+     ['liveSpotlightFrames', 'src/app/student/useStudentSpotlight.js', /publish: \(frame\) => setDoc\(frameRef, \{[\s\S]{0,400}?\}\)\.catch\(/, /updateDoc\(frameRef\b/],
+-    ['teacherPreferences', 'src/platform/classroom/teacherTopicStyle.js', /setDoc\(teacherPreferencesRef\(db, uid\), \{ classroomTopicStyle: style, updatedAt: serverTimestamp\(\) \}\);/, /updateDoc\(teacherPreferencesRef\b/],
++    ['teacherPreferences', 'src/platform/classroom/teacherTopicStyle.js', /setDoc\(teacherPreferencesRef\(db, uid\), \{ classroomTopicStyle: style, updatedAt: serverTimestamp\(\), \.\.\.\(globalThis\.__BROWSER_CARRIES_DISTRICT__ \? db\.callerDistrictField\(\) : null\) \}\);/, /updateDoc\(teacherPreferencesRef\b/],
+   ];
+   assert.deepEqual(WHOLE.map(([name]) => name).sort(), listed);
+   WHOLE.forEach(([name, file, save, partial]) => {
+diff --git a/tests/platform/duplicateAssignmentDistrict.test.mjs b/tests/platform/duplicateAssignmentDistrict.test.mjs
+index a966070b..19e68f91 100644
+--- a/tests/platform/duplicateAssignmentDistrict.test.mjs
++++ b/tests/platform/duplicateAssignmentDistrict.test.mjs
+@@ -2,20 +2,28 @@
+ //
+ // Duplicate (src/app/teacher/workspaceAssignmentActions.js,
+ // handleDuplicateAssignment) copies the stored assignment into a new one. Once
+-// sources are stamped, a copy that kept the source's `district` would be
+-// refused by the district-key rule (a district key that is not the caller's
+-// claim), and today's sign-ins carry no claim. So the copy drops it: it carries
+-// none.
++// sources are stamped (break step F), a copy that kept the source's `district`
++// would be refused for every teacher by the district rules (a district key
++// that is not the caller's claim), and today's sign-ins carry no claim. So the
++// copy drops it: with BROWSER_CARRIES_DISTRICT off it carries none (the
++// backfill and the server stamp label it); on, the caller's own, through
++// db.callerDistrictField() (browserCarriesDistrict.js).
+ //
+ // The handler runs as written, loaded through Vite as the bundler loads it,
+ // with Firebase replaced by a recorder (helpers/recordingFirebase.mjs) and the
+ // real authoring kit. The source is a real lesson, compiled and stored.
++//
++// It is the one place the browser copies a stored document into a NEW record
++// among the 17 collections it writes (docs/plans/switch-ledger/notes/district-switches.md,
++// "Copies of a stored record"); every other spread of stored data re-saves
++// the same record, which must keep its district.
+ import test, { after, before } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
++import { carryCallerDistrict } from '../../src/platform/district/browserCarriesDistrict.js';
+ import { canonicalV5PersistencePatch } from '../../src/platform/contract/storedAssignmentV5.js';
+ import { compileTeacherImport } from '../../scripts/check-teacher-import.mjs';
+ 
+@@ -62,11 +70,7 @@ const storedAssignment = (district) => {
+   return { ...patch, id: 'source-1', title: patch.title || 'Source', district };
+ };
+ 
+-/**
+- * Duplicate `assignment`; the record it creates. `switchOn` sets a build flag
+- * that nothing on this branch reads yet: it arrives with the change that lets
+- * the browser carry its district, and this test then gains its "on" cases.
+- */
++/** Duplicate `assignment` with the switch as given; the record it creates. */
+ const duplicate = async (assignment, switchOn) => {
+   globalThis.__BROWSER_CARRIES_DISTRICT__ = switchOn;
+   const failures = [];
+@@ -90,8 +94,30 @@ const duplicate = async (assignment, switchOn) => {
+   return made.data;
+ };
+ 
++/** The recorder's db, carrying a signed-in teacher whose token names `claim` (as src/firebase.js wires it, switch on). */
++const signInWithClaim = async (claim) => {
++  const listeners = [];
++  const user = { uid: 'teacher-uid', getIdTokenResult: async () => ({ claims: claim === undefined ? {} : { district: claim } }) };
++  const auth = { currentUser: user };
++  carryCallerDistrict(recording.db, auth, (_auth, next) => { listeners.push(next); });
++  listeners.forEach((next) => next(user));
++  await recording.db.callerDistrictReady();
++};
++
+ test('off: a copy of a stamped assignment carries no district at all', async () => {
+   const copy = await duplicate(storedAssignment('district-a'), false);
+   assert.equal(Object.hasOwn(copy, 'district'), false);
+   assert.match(copy.title, /\(Copy\)$/, 'it is the copy');
+ });
++
++test('on: the copy carries the caller\'s own district, never the source\'s', async () => {
++  await signInWithClaim('district-b');
++  const copy = await duplicate(storedAssignment('district-a'), true);
++  assert.equal(copy.district, 'district-b');
++});
++
++test('on, with no claim on the token: the copy carries none', async () => {
++  await signInWithClaim(undefined);
++  const copy = await duplicate(storedAssignment('district-a'), true);
++  assert.equal(Object.hasOwn(copy, 'district'), false);
++});
+diff --git a/tests/platform/helpers/listenerOwnership.mjs b/tests/platform/helpers/listenerOwnership.mjs
+index c7492285..cf58209a 100644
+--- a/tests/platform/helpers/listenerOwnership.mjs
++++ b/tests/platform/helpers/listenerOwnership.mjs
+@@ -1,8 +1,9 @@
+ /*
+  * WHO RELEASES EACH REAL-TIME LISTENER (listenerLifecycleGuard.test.mjs).
+  *
+- * A Firestore listener (`onSnapshot`) or a `watch…`/`subscribe…` subscription
+- * returns the function that closes it. The listener is owned only when that
++ * A Firestore listener (`onSnapshot`), a Firebase Auth listener
++ * (`onAuthStateChanged`, `onIdTokenChanged`) or a `watch…`/`subscribe…`
++ * subscription returns the function that closes it. The listener is owned only when that
+  * function goes somewhere that will call it:
+  *
+  *   - returned by a useEffect callback: React calls it as the cleanup;
+@@ -27,6 +28,8 @@
+ import { parseAst } from 'rolldown/parseAst';
+ 
+ export const SUBSCRIPTION_NAME = /^(?:onSnapshot|(?:watch|subscribe)[A-Z]\w*)$/;
++// The calls that open a listener: the subscriptions above, and Firebase Auth's two.
++export const LISTENER_CALL = /^(?:onSnapshot|onAuthStateChanged|onIdTokenChanged|(?:watch|subscribe)[A-Z]\w*)$/;
+ const EFFECT_HOOKS = new Set(['useEffect', 'useLayoutEffect', 'useInsertionEffect']);
+ const FUNCTION = new Set(['ArrowFunctionExpression', 'FunctionExpression', 'FunctionDeclaration']);
+ const SCOPE = new Set([...FUNCTION, 'Program', 'BlockStatement', 'StaticBlock', 'ForStatement', 'ForInStatement', 'ForOfStatement', 'CatchClause', 'SwitchStatement']);
+@@ -109,7 +112,7 @@ export const analyzeListenerOwnership = (source, { documentedOwners = {} } = {})
+     if (node.type === 'CallExpression') {
+       const name = calleeName(node.callee);
+       const callee = unchain(node.callee);
+-      if (name && SUBSCRIPTION_NAME.test(name)) subscriptions.push(node);
++      if (name && LISTENER_CALL.test(name)) subscriptions.push(node);
+       if (callee?.type === 'Identifier') add(callsByName, callee.name, node);
+       if (callee?.type === 'MemberExpression' && !callee.computed && callee.object?.type === 'Identifier') {
+         if (callee.property.name === 'forEach' && callsItsFirstParam(node.arguments[0])) add(arrayReleasesByName, callee.object.name, node);
+diff --git a/tests/platform/honorsCcmrPreflightWiring.test.mjs b/tests/platform/honorsCcmrPreflightWiring.test.mjs
+index e640fcfc..2b05892b 100644
+--- a/tests/platform/honorsCcmrPreflightWiring.test.mjs
++++ b/tests/platform/honorsCcmrPreflightWiring.test.mjs
+@@ -61,7 +61,7 @@ test('every destination is written in one atomic commit, and a failure after it
+   assert.equal((create.match(/writeBatch\(db\)/g) || []).length, 1);
+   assert.doesNotMatch(create, /setDoc\(|addDoc\(/, 'no write outside the batch');
+   const commit = region(create, 'const publishBatch = writeBatch(db);', 'const createdAssignments', 'publish batch');
+-  assert.match(commit, /plannedWrites\.forEach\([\s\S]*?publishBatch\.set\(assignmentRef, payload\)/);
++  assert.match(commit, /plannedWrites\.forEach\([\s\S]*?publishBatch\.set\(assignmentRef, globalThis\.__BROWSER_CARRIES_DISTRICT__ \? db\.withCallerDistrict\(payload\) : payload\)/);
+   assert.match(commit, /publishBatch\.set\(doc\(db, 'modelingLabDefinitions', nextLabId\)/);
+   assert.match(commit, /await publishBatch\.commit\(\);\s*committed = true;/);
+   // Classroom posts are made only for documents that were committed.
+diff --git a/tests/platform/listenerLifecycleGuard.test.mjs b/tests/platform/listenerLifecycleGuard.test.mjs
+index 04a0ceaa..d51675e3 100644
+--- a/tests/platform/listenerLifecycleGuard.test.mjs
++++ b/tests/platform/listenerLifecycleGuard.test.mjs
+@@ -42,6 +42,31 @@ const DOCUMENTED_OWNERS = Object.freeze({
+   'watchClassMemory.listen': 'returns the class memory listener to watchClassGameMemory, whose cleanup calls it (functions/shared/liveChallengeClassMemory.mjs)',
+ });
+ 
++// A listener that lives as long as the page, opened once and never closed,
++// as Firestore and Auth themselves are: `file name` (the call as the guard
++// names it) and why nothing closes it. Each must still be in use, and any
++// other listener with no owner is flagged (the last test below). Firebase's
++// own auth listener in AuthProvider.jsx is not here: its effect returns it,
++// so React closes it, and the guard checks it like any other.
++const PAGE_LIFETIME = Object.freeze({
++  'src/platform/district/browserCarriesDistrict.js watchToken': 'follows the signed-in token (onIdTokenChanged) so the browser carries its district; src/firebase.js opens it once, beside db and auth, only while BROWSER_CARRIES_DISTRICT is on, and it lives as long as they do (docs/plans/2026-12-10-browser-carries-district-design.md)',
++});
++
++/** The problems in one file, and the page-lifetime listeners it used. */
++const problemsIn = (file, source) => {
++  const problems = [];
++  const owners = [];
++  const pageLifetime = [];
++  for (const call of analyzeListenerOwnership(source, { documentedOwners: DOCUMENTED_OWNERS }).calls) {
++    if (call.documentedOwner) owners.push(call.documentedOwner);
++    if (call.owned) continue;
++    const listed = `${file} ${call.name}`;
++    if (Object.hasOwn(PAGE_LIFETIME, listed)) pageLifetime.push(listed);
++    else problems.push(`${file}:${call.line} ${call.name}: ${call.why}`);
++  }
++  return { problems, owners, pageLifetime, calls: analyzeListenerOwnership(source).calls.length };
++};
++
+ const verdictOf = (source, name) => {
+   const { calls } = analyzeListenerOwnership(source, { documentedOwners: DOCUMENTED_OWNERS });
+   const call = calls.find((entry) => entry.name === name);
+@@ -52,22 +77,24 @@ const verdictOf = (source, name) => {
+ test('every Firestore listener and subscription is released by its own effect or function, or returned to an owner', () => {
+   const problems = [];
+   const ownersUsed = new Set();
++  const pageLifetimeUsed = [];
+   let calls = 0;
+   for (const file of files) {
+     if (file.endsWith('.test.mjs')) continue;
+     const source = fs.readFileSync(file, 'utf8');
+-    if (!/onSnapshot\(|(?:watch|subscribe)[A-Z]\w*\(/.test(source)) continue;
++    if (!/onSnapshot\(|onAuthStateChanged\(|onIdTokenChanged\(|(?:watch|subscribe)[A-Z]\w*\(/.test(source)) continue;
+     // Local event buses (subscribeToQuestionDrafts, watchReducedMotion) are
+     // held to the same rule: a subscription is a subscription.
+-    for (const call of analyzeListenerOwnership(source, { documentedOwners: DOCUMENTED_OWNERS }).calls) {
+-      calls += 1;
+-      if (call.documentedOwner) ownersUsed.add(call.documentedOwner);
+-      if (!call.owned) problems.push(`${file}:${call.line} ${call.name}: ${call.why}`);
+-    }
++    const found = problemsIn(file, source);
++    calls += found.calls;
++    found.owners.forEach((owner) => ownersUsed.add(owner));
++    pageLifetimeUsed.push(...found.pageLifetime);
++    problems.push(...found.problems);
+   }
+   assert.ok(calls >= 80, `the guard found the listeners (${calls})`);
+   assert.deepEqual(problems, []);
+   assert.deepEqual([...ownersUsed].sort(), Object.keys(DOCUMENTED_OWNERS).sort(), 'every documented owner is still in use');
++  assert.deepEqual(pageLifetimeUsed.sort(), Object.keys(PAGE_LIFETIME).sort(), 'every page-lifetime listener is still there, once');
+ });
+ 
+ test('the guard flags each listener its own cleanup does not release, even with a release later in the file', () => {
+@@ -172,3 +199,22 @@ test('each documented owner releases the listener its callback returns', () => {
+   assert.equal(open.size, 0, 'and hands back the function that closes it');
+   assert.deepEqual(Object.keys(DOCUMENTED_OWNERS).sort(), ['watchClassMemory.listen', 'watchReportUntilWritten.listen'], 'a new documented owner gets its check here');
+ });
++
++test('a page-lifetime listener passes only where it is listed; any other unowned listener is still flagged', () => {
++  assert.deepEqual(Object.keys(PAGE_LIFETIME), ['src/platform/district/browserCarriesDistrict.js watchToken'], 'a new page-lifetime listener gets its reason here');
++  const listed = fs.readFileSync('src/platform/district/browserCarriesDistrict.js', 'utf8');
++  assert.deepEqual(problemsIn('src/platform/district/browserCarriesDistrict.js', listed).problems, []);
++  // The same listener anywhere else, and a third, unlisted one, are flagged.
++  assert.match(problemsIn('src/platform/district/other.js', listed).problems.join('\n'), /watchToken: unowned: its unsubscribe is dropped/);
++  const third = "import { onIdTokenChanged } from 'firebase/auth';\nexport const followClaims = (auth, onClaims) => {\n  onIdTokenChanged(auth, onClaims);\n};\n";
++  assert.deepEqual(problemsIn('src/auth/followClaims.js', third).problems, ['src/auth/followClaims.js:3 onIdTokenChanged: unowned: its unsubscribe is dropped']);
++  const topLevel = "import { onAuthStateChanged } from 'firebase/auth';\nonAuthStateChanged(auth, remember);\n";
++  assert.equal(problemsIn('src/app/rememberUser.js', topLevel).problems.length, 1, 'an auth listener at the top level of a module is flagged too');
++});
++
++test('Firebase Auth listeners are checked like any other: AuthProvider.jsx returns its own from its effect', () => {
++  const calls = analyzeListenerOwnership(fs.readFileSync('src/auth/AuthProvider.jsx', 'utf8')).calls.filter((call) => call.name === 'onAuthStateChanged');
++  assert.equal(calls.length, 1);
++  assert.equal(calls[0].owned, true);
++  assert.match(calls[0].why, /effect cleanup/);
++});
+diff --git a/tests/platform/queriesAskByDistrict.test.mjs b/tests/platform/queriesAskByDistrict.test.mjs
+new file mode 100644
+index 00000000..a84d1747
+--- /dev/null
++++ b/tests/platform/queriesAskByDistrict.test.mjs
+@@ -0,0 +1,175 @@
++// THE ROLE-WIDE LISTS ASK BY DISTRICT, BEHIND THEIR OWN SWITCH, OFF AS SHIPPED.
++//
++// docs/plans/2026-12-13-district-queries-plan.md, decision B: under the draft
++// rules a list a role may run over a whole collection (the root
++// administrator, any teacher), and a student's class list (an owner field any
++// district's browser can write), are accepted only when they ask
++// `where('district', '==', <the caller's claim>)`. Seven queries in src/ are
++// such lists: the plan's rows 1-5, 7 and 8, which are the rows the rules lane's
++// inventory marks `asksByDistrict` (tests/rules/helpers/districtListQueries.mjs).
++//
++// QUERIES_ASK_BY_DISTRICT (src/platform/district/browserCarriesDistrict.js) is
++// their switch. Each site asks it in one form,
++//
++//   `ON ? query(collection(db, NAME), ...today's filters, ...db.callerDistrictWhere()) : today's expression`
++//
++// so off it builds to exactly today's query (the exact first-load bytes are
++// measured by the gate). This file holds the switch, the seven sites, that the
++// on branch is today's query plus the district and nothing else, that rows 1-3
++// are one query, the one wait on the sign-in path, and the helper.
++// tests/rules/queriesAskByDistrict.test.mjs runs the built queries against the
++// enforced draft rules.
++//
++// This file and tests/rules/districtListQueries.test.mjs depend on each other:
++// that file counts two references per asksByDistrict row, which holds only
++// while this one pins each switched site's exact form and the sites as exactly
++// rows 1-5, 7 and 8, so neither may be dropped or narrowed alone.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync, statSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { initializeApp, deleteApp } from 'firebase/app';
++import { collection, getFirestore, query, queryEqual, where } from 'firebase/firestore';
++
++import {
++  BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT, carryCallerDistrict,
++} from '../../src/platform/district/browserCarriesDistrict.js';
++import { LIST_QUERIES } from '../rules/helpers/districtListQueries.mjs';
++import { studentClassAssignmentsQuery } from '../../src/platform/assignments/studentAssignmentScope.js';
++import { teacherClassControlsQuery } from '../../src/platform/teacher/teacherClassControls.js';
++
++const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const read = (file) => readFileSync(path.join(ROOT, file), 'utf8');
++const ON = 'globalThis.__QUERIES_ASK_BY_DISTRICT__';
++const ON_RE = 'globalThis\\.__QUERIES_ASK_BY_DISTRICT__';
++
++const srcFiles = (dir = 'src') => readdirSync(path.join(ROOT, dir)).flatMap((name) => {
++  const rel = `${dir}/${name}`;
++  if (statSync(path.join(ROOT, rel)).isDirectory()) return srcFiles(rel);
++  return /\.(m?js|jsx)$/.test(name) ? [rel] : [];
++});
++
++/** Every `ON ? A : B` site of the switch in `text`, as [A, B] with whitespace collapsed. */
++const switchedSites = (text) => {
++  const sites = [];
++  // `if (ON) await ...` (the wait, held below) is not a site: only `ON ?`.
++  for (const m of text.matchAll(new RegExp(`${ON_RE}\\s*\\?`, 'g'))) {
++    // Split the conditional's two branches by bracket depth.
++    const parts = [''];
++    let depth = 0;
++    for (let i = m.index + m[0].length; i < text.length; i += 1) {
++      const c = text[i];
++      if ('([{'.includes(c)) depth += 1;
++      if (')]}'.includes(c)) { if (depth === 0) break; depth -= 1; }
++      if (depth === 0 && (c === ';' || c === ',')) break;
++      if (depth === 0 && c === ':' && parts.length === 1) { parts.push(''); continue; }
++      parts[parts.length - 1] += c;
++    }
++    sites.push(parts.map((part) => part.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/,? \)/g, ')').trim()));
++  }
++  return sites;
++};
++
++test('the switch is off as shipped, may be on only with the writes switch, and the build defines it', () => {
++  assert.equal(QUERIES_ASK_BY_DISTRICT, false);
++  assert.ok(!QUERIES_ASK_BY_DISTRICT || BROWSER_CARRIES_DISTRICT,
++    'the lists may ask by district only once the browser carries it on what it writes');
++  assert.match(read('vite.config.js'), /import \{ BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT \} from '\.\/src\/platform\/district\/browserCarriesDistrict\.js'/);
++  assert.match(read('vite.config.js'), /'globalThis\.__QUERIES_ASK_BY_DISTRICT__': JSON\.stringify\(QUERIES_ASK_BY_DISTRICT\),/);
++  assert.equal(globalThis.__QUERIES_ASK_BY_DISTRICT__, undefined, 'nothing defines it in node: every site reads it as off');
++  assert.match(read('src/firebase.js'),
++    /\nif \(globalThis\.__BROWSER_CARRIES_DISTRICT__ \|\| globalThis\.__QUERIES_ASK_BY_DISTRICT__\) carryCallerDistrict\(db, auth, onIdTokenChanged, where\);\n/,
++    'either switch wires the helpers onto db');
++});
++
++test('the seven sites: exactly the inventory\'s lists that must ask by district, and nothing else in src/ asks', () => {
++  const expected = {};
++  LIST_QUERIES.filter((entry) => entry.asksByDistrict).forEach(({ site }) => { expected[site] = (expected[site] ?? 0) + 1; });
++  assert.deepEqual(Object.keys(expected).length && LIST_QUERIES.filter((entry) => entry.asksByDistrict).map(({ row }) => row), [1, 2, 3, 4, 5, 7, 8]);
++  const found = {};
++  for (const file of srcFiles()) {
++    const sites = switchedSites(read(file));
++    if (sites.length) found[file] = sites.length;
++  }
++  assert.deepEqual(found, expected);
++});
++
++test('each site\'s on branch is today\'s query, the same filters, plus the district, and nothing else', () => {
++  const sites = Object.fromEntries(srcFiles().map((file) => [file, switchedSites(read(file))]).filter(([, list]) => list.length));
++  for (const [file, list] of Object.entries(sites)) {
++    for (const [on, off] of list) {
++      const asked = on.match(/^query\((collection\(db, [^)]+\))((?:, .+?)?), \.\.\.db\.callerDistrictWhere\(\)\)$/);
++      assert.ok(asked, `${file}: the on branch must be query(collection(db, NAME), ...today's filters, ...db.callerDistrictWhere()): ${on}`);
++      const [, reference, filters] = asked;
++      const today = filters ? `query(${reference}${filters})` : reference;
++      assert.equal(off.replace(/^\((.*)\)$/, '$1'), today, `${file}: off must be today's query exactly`);
++    }
++  }
++});
++
++test('rows 1-3 are one query: fetchAssignments, the held sign-in listener and the live list', () => {
++  const app = switchedSites(read('src/App.jsx'));
++  const live = switchedSites(read('src/app/shell/useAssignmentListeners.js'));
++  const assignments = [...app, ...live].filter(([, off]) => /collection\(db, 'assignments'\)\)?$/.test(off));
++  assert.equal(assignments.length, 3);
++  assert.equal(new Set(assignments.map((site) => JSON.stringify(site))).size, 1, 'the cache the held listener warms is the one the reads use');
++  assert.match(read('src/App.jsx'), new RegExp(`holdSignInTarget\\(\\(${ON_RE} \\? query\\(collection\\(db, 'assignments'\\)`));
++  assert.match(read('src/App.jsx'), new RegExp(`const querySnapshot = await getDocs\\(\\(${ON_RE} \\? query\\(collection\\(db, 'assignments'\\)`));
++});
++
++test('the sign-in path waits once for the token before its first list, and nothing else waits on this switch', () => {
++  const app = read('src/App.jsx');
++  const wait = `if (${ON}) await db.callerDistrictReady();`;
++  assert.equal(app.split(wait).length - 1, 1);
++  const hydrate = app.indexOf('const hydrateSession = async () => {');
++  const waitAt = app.indexOf(wait);
++  const firstList = app.indexOf('holdSignInTarget(', hydrate);
++  assert.ok(hydrate >= 0 && hydrate < waitAt && waitAt < firstList, 'the wait opens hydrateSession, before any list it sends');
++  assert.equal(srcFiles().filter((file) => read(file).includes(`if (${ON})`)).join(), 'src/App.jsx');
++});
++
++test('the helper: no district asked before the token is read or when it carries none; the claim once read', async () => {
++  const listeners = [];
++  const auth = { currentUser: null };
++  const db = {};
++  const recordWhere = (...args) => ({ where: args });
++  carryCallerDistrict(db, auth, (_auth, listener) => listeners.push(listener), recordWhere);
++  const signIn = (uid, claims) => {
++    const user = { uid, getIdTokenResult: async () => ({ claims }) };
++    auth.currentUser = user;
++    listeners.forEach((listener) => listener(user));
++  };
++  assert.deepEqual(db.callerDistrictWhere(), []);
++  signIn('teacher-a', { district: 'district-a' });
++  assert.deepEqual(db.callerDistrictWhere(), [], 'not yet read: today\'s query, never a guess');
++  await db.callerDistrictReady();
++  assert.deepEqual(db.callerDistrictWhere(), [{ where: ['district', '==', 'district-a'] }]);
++  signIn('teacher-b', {});
++  await db.callerDistrictReady();
++  assert.deepEqual(db.callerDistrictWhere(), [], 'a token with no district asks as today');
++});
++
++test('the real builders, rows 7 and 8: off today\'s query exactly; on, today\'s plus the district', async (t) => {
++  const app = initializeApp({ projectId: 'queries-ask-by-district' }, 'queries-ask-by-district');
++  t.after(() => deleteApp(app));
++  const db = getFirestore(app);
++  db.callerDistrictWhere = () => [where('district', '==', 'district-a')];
++  const overrides = 'studentAssignmentOverrides';
++  const scopes = [{ isRootAdmin: true, classIds: ['class-a'] }, { isRootAdmin: true, classIds: ['class-a', 'class-b'] }];
++  try {
++    for (const on of [undefined, true]) {
++      globalThis.__QUERIES_ASK_BY_DISTRICT__ = on;
++      const extra = on ? [where('district', '==', 'district-a')] : [];
++      assert.ok(queryEqual(studentClassAssignmentsQuery(db, 'class-a'),
++        query(collection(db, 'assignments'), where('assignedClassIds', 'array-contains', 'class-a'), ...extra)), `row 8, switch ${on}`);
++      assert.ok(queryEqual(teacherClassControlsQuery(db, scopes[0]), query(collection(db, overrides), where('classId', '==', 'class-a'), ...extra)), `row 7 one class, switch ${on}`);
++      assert.ok(queryEqual(teacherClassControlsQuery(db, scopes[1]), query(collection(db, overrides), where('classId', 'in', ['class-a', 'class-b']), ...extra)), `row 7 classes, switch ${on}`);
++      // The teacher's branch is owner-tied (row 38): it never asks.
++      assert.ok(queryEqual(teacherClassControlsQuery(db, { email: 'teacher.a@example.test', classIds: ['class-a'] }),
++        query(collection(db, overrides), where('authorizedTeacherEmails', 'array-contains', 'teacher.a@example.test'), where('classId', '==', 'class-a'))), `row 38, switch ${on}`);
++    }
++  } finally {
++    delete globalThis.__QUERIES_ASK_BY_DISTRICT__;
++  }
++});
+diff --git a/tests/platform/queriesAskByDistrictIndexes.test.mjs b/tests/platform/queriesAskByDistrictIndexes.test.mjs
+new file mode 100644
+index 00000000..82c97b57
+--- /dev/null
++++ b/tests/platform/queriesAskByDistrictIndexes.test.mjs
+@@ -0,0 +1,114 @@
++// THE INDEXES THE ROLE-WIDE LISTS NEED ONCE THEY ASK BY DISTRICT.
++//
++// docs/plans/2026-12-13-district-queries-plan.md, decision B: with
++// QUERIES_ASK_BY_DISTRICT on, the seven lists of rows 1-5, 7 and 8 add
++// `where('district', '==', claim)`. The Firestore emulator does not check
++// indexes, so a missing one shows only in a real project, as a failed list.
++// This file holds that firestore.indexes.json declares what each switched
++// query needs, by Firestore's own index rules:
++//
++//   - only equalities (rows 1-5, and row 7 for one class): Firestore merges
++//     the automatic single-field indexes, so none is declared, but no field
++//     override may take away a field's automatic index;
++//   - an `array-contains` with the district (row 8): a composite is required,
++//     (assignedClassIds CONTAINS, district ASCENDING);
++//   - an `in` with the district (row 7 for several classes): the plan's
++//     precautionary composite, (classId ASCENDING, district ASCENDING);
++//   - a range, a `not-in` or a `!=`: a composite would be required (none today).
++//
++// Each switched query is the inventory's (tests/rules/helpers/districtListQueries.mjs)
++// plus the district; rows 7 and 8 are checked against the real builders with
++// the switch on. The indexes must be deployed and finished building before
++// the switch goes on (docs/plans/2026-12-14-january-switch-order.md, step 5).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { initializeApp, deleteApp } from 'firebase/app';
++import { collection, getFirestore, query, queryEqual, where } from 'firebase/firestore';
++
++import { LIST_QUERIES } from '../rules/helpers/districtListQueries.mjs';
++import { studentClassAssignmentsQuery } from '../../src/platform/assignments/studentAssignmentScope.js';
++import { teacherClassControlsQuery } from '../../src/platform/teacher/teacherClassControls.js';
++
++const { indexes, fieldOverrides = [] } = JSON.parse(readFileSync(new URL('../../firestore.indexes.json', import.meta.url), 'utf8'));
++const DISTRICT = ['district', '=='];
++const WHO = { classId: 'class-a', email: 'teacher.a@example.test', studentId: 'student-a', uid: 'uid-a' };
++
++/** The switched queries' shapes, [row, collection, [[field, op], ...]] with the district last. */
++const SWITCHED = [
++  ...LIST_QUERIES.filter((entry) => entry.asksByDistrict).map((entry) => [
++    entry.row, entry.collection, [...entry.where(WHO, {}).map(([field, op]) => [field, op]), DISTRICT],
++  ]),
++  // Row 7 with more than one class (teacherClassControls.js): `classId in [...]`.
++  [7, 'studentAssignmentOverrides', [['classId', 'in'], DISTRICT]],
++];
++
++const ARRAY_OPS = new Set(['array-contains', 'array-contains-any']);
++const RANGE_OPS = new Set(['<', '<=', '>', '>=', '!=', 'not-in']);
++
++/** The composite a shape needs, as sorted `field:MODE` strings, or null when the automatic indexes merge. */
++const compositeNeeded = (filters) => {
++  if (filters.every(([, op]) => op === '==')) return null;
++  return filters.map(([field, op]) => `${field}:${ARRAY_OPS.has(op) ? 'CONTAINS' : 'ASCENDING'}`).sort();
++};
++const declared = (collectionGroup) => indexes
++  .filter((index) => index.collectionGroup === collectionGroup && index.queryScope === 'COLLECTION')
++  .map((index) => index.fields.map((field) => `${field.fieldPath}:${field.arrayConfig || field.order}`).sort());
++const sameShape = (a, b) => a.length === b.length && a.every((part, i) => part === b[i]);
++
++test('the switched queries are the inventory\'s seven plus row 7\'s several-class form, each asking by district', () => {
++  assert.deepEqual([...new Set(SWITCHED.map(([row]) => row))], [1, 2, 3, 4, 5, 7, 8]);
++  for (const [row, , filters] of SWITCHED) assert.deepEqual(filters.at(-1), DISTRICT, `row ${row}`);
++  for (const [row, , filters] of SWITCHED) {
++    assert.ok(filters.every(([, op]) => op === '==' || op === 'in' || ARRAY_OPS.has(op) || RANGE_OPS.has(op)), `row ${row}: an operator this file does not judge`);
++  }
++});
++
++test('rows 7 and 8: the real builders, switch on, are exactly the shapes judged here', async (t) => {
++  const app = initializeApp({ projectId: 'queries-ask-by-district-indexes' }, 'queries-ask-by-district-indexes');
++  t.after(() => deleteApp(app));
++  const db = getFirestore(app);
++  db.callerDistrictWhere = () => [where('district', '==', 'district-a')];
++  const built = (collectionName, filters) => query(collection(db, collectionName),
++    ...filters.map(([field, op]) => where(field, op, op === 'in' ? ['class-a', 'class-b'] : (field === 'district' ? 'district-a' : 'class-a'))));
++  const shape = (row, op) => SWITCHED.find(([r, , filters]) => r === row && filters[0][1] === op);
++  try {
++    globalThis.__QUERIES_ASK_BY_DISTRICT__ = true;
++    const [, c8, f8] = shape(8, 'array-contains');
++    assert.ok(queryEqual(studentClassAssignmentsQuery(db, 'class-a'), built(c8, f8)), 'row 8');
++    const [, c7, f7] = shape(7, '==');
++    assert.ok(queryEqual(teacherClassControlsQuery(db, { isRootAdmin: true, classIds: ['class-a'] }), built(c7, f7)), 'row 7, one class');
++    const [, c7in, f7in] = shape(7, 'in');
++    assert.ok(queryEqual(teacherClassControlsQuery(db, { isRootAdmin: true, classIds: ['class-a', 'class-b'] }), built(c7in, f7in)), 'row 7, several classes');
++  } finally {
++    delete globalThis.__QUERIES_ASK_BY_DISTRICT__;
++  }
++});
++
++test('every switched query that needs a composite index has it declared in firestore.indexes.json', () => {
++  const missing = SWITCHED.map(([row, collectionGroup, filters]) => [row, collectionGroup, compositeNeeded(filters)])
++    .filter(([, collectionGroup, needed]) => needed && !declared(collectionGroup).some((shape) => sameShape(shape, needed)))
++    .map(([row, collectionGroup, needed]) => `row ${row}: ${collectionGroup}(${needed.join(', ')})`);
++  assert.deepEqual(missing, [], 'deploy nothing; declare the index, and build it before the switch');
++  // Today exactly two composites: row 8's, required, and row 7's several-class one, precautionary.
++  const needed = SWITCHED.map(([row, collectionGroup, filters]) => [row, collectionGroup, compositeNeeded(filters)]).filter(([, , n]) => n);
++  assert.deepEqual(needed.map(([row, collectionGroup, n]) => `${row} ${collectionGroup}(${n.join(', ')})`), [
++    '8 assignments(assignedClassIds:CONTAINS, district:ASCENDING)',
++    '7 studentAssignmentOverrides(classId:ASCENDING, district:ASCENDING)',
++  ]);
++  for (const [, collectionGroup, n] of needed) {
++    assert.equal(declared(collectionGroup).filter((shape) => sameShape(shape, n)).length, 1, `${collectionGroup}: declared once`);
++  }
++});
++
++test('the equality-only queries keep every field\'s automatic index: no field override takes one away', () => {
++  const merged = SWITCHED.filter(([, , filters]) => !compositeNeeded(filters));
++  assert.deepEqual([...new Set(merged.map(([row]) => row))], [1, 2, 3, 4, 5, 7]);
++  for (const [row, collectionGroup, filters] of merged) {
++    for (const [field] of filters) {
++      const override = fieldOverrides.find((entry) => entry.collectionGroup === collectionGroup && entry.fieldPath === field);
++      assert.ok(!override || override.indexes.some((index) => index.order === 'ASCENDING' && index.queryScope === 'COLLECTION'),
++        `row ${row}: ${collectionGroup}.${field} has its automatic ascending index taken away`);
++    }
++  }
++});
+diff --git a/tests/platform/sessionReads.test.mjs b/tests/platform/sessionReads.test.mjs
+index 5a45ee1d..03af018b 100644
+--- a/tests/platform/sessionReads.test.mjs
++++ b/tests/platform/sessionReads.test.mjs
+@@ -149,7 +149,7 @@ test('sign-in\'s reads and the listeners that follow them ride one target', () =
+     assert.ok(holdAt !== -1 && readAt !== -1 && holdAt < readAt, `${holdCall} comes before ${read}`);
+   };
+   // Each hold is taken before its read.
+-  holdsBefore("holdSignInTarget(collection(db, 'assignments'));", 'await fetchAssignments();');
++  holdsBefore("holdSignInTarget((globalThis.__QUERIES_ASK_BY_DISTRICT__ ? query(collection(db, 'assignments'), ...db.callerDistrictWhere()) : collection(db, 'assignments')));", 'await fetchAssignments();');
+   holdsBefore("holdSignInTarget(doc(db, 'grades', studentId));", "await getDoc(doc(db, 'grades', studentId));");
+   holdsBefore('holdSignInTarget(studentClassAssignmentsQuery(db, studentData.classId));', 'await fetchStudentAssignments({');
+   // A sign-in superseded while it read the roster row takes no hold after its cleanup.
+@@ -164,7 +164,7 @@ test('sign-in\'s reads and the listeners that follow them ride one target', () =
+   // Since the App split the lesson listener is useAssignmentListeners' and the
+   // grade listener useStudentGradeDocument's. Each hook's effects run where
+   // App calls it, so the order is the order of the two calls and the release.
+-  effectAround(executableSource(appHookSource('useAssignmentListeners')), /const unsubscribe = onSnapshot\(\s*collection\(db, 'assignments'\),/, 'the lesson listener');
++  effectAround(executableSource(appHookSource('useAssignmentListeners')), /const unsubscribe = onSnapshot\(\s*\(globalThis\.__QUERIES_ASK_BY_DISTRICT__ \? query\(collection\(db, 'assignments'\), \.\.\.db\.callerDistrictWhere\(\)\) : collection\(db, 'assignments'\)\),/, 'the lesson listener');
+   // (Since #561 the listener is kept as stopGrades, beside the stored detail's.)
+   effectAround(executableSource(appHookSource('useStudentGradeDocument')), /(?:return|const stopGrades =) onSnapshot\(\s*doc\(db, 'grades', user\.id\),/, 'the student\'s grade listener');
+   const lessons = { start: APP.indexOf('useAssignmentListeners({') };
+diff --git a/tests/platform/studentWorkRecovery.test.mjs b/tests/platform/studentWorkRecovery.test.mjs
+index 16d01a25..3b5f3a51 100644
+--- a/tests/platform/studentWorkRecovery.test.mjs
++++ b/tests/platform/studentWorkRecovery.test.mjs
+@@ -973,7 +973,7 @@ test('the store merges inside a transaction rather than replacing the document',
+   const alone = region(storeSource, 'export const writeWorkspaceDraft', '\n};', 'the save on its own');
+   assert.match(alone, /await runTransaction\(db, async \(transaction\) => \{\s*const existing = storedData\(await transaction\.get\(reference\)\);[\s\S]*droppedKeys = writeMerged\(transaction, reference, existing, patch\);/);
+   const held = region(storeSource, 'export const openWorkspaceDraft', '\n};', 'the held read');
+-  assert.match(held, /transact: \(update\) => runTransaction\(db, update\),\s*read: async \(transaction\) => storedData\(await transaction\.get\(reference\)\),\s*write: \(transaction, existing, patch\) => \(\{ written: true, droppedKeys: writeMerged\(transaction, reference, existing, patch\) \}\),/);
++  assert.match(held, /transact: \(update\) => \(globalThis\.__BROWSER_CARRIES_DISTRICT__ \? db\.callerDistrictReady\(\)\.then\(\(\) => runTransaction\(db, update\)\) : runTransaction\(db, update\)\),\s*read: async \(transaction\) => storedData\(await transaction\.get\(reference\)\),\s*write: \(transaction, existing, patch\) => \(\{ written: true, droppedKeys: writeMerged\(transaction, reference, existing, patch\) \}\),/);
+   // The merge (with the report of what its caps left out, Batch 3) is what is set.
+   const merged = region(storeSource, 'const writeMerged = ', '\n};', 'the merged write');
+   assert.match(merged, /const report = mergeWorkspaceDraftDocumentReport\(\{ existing, patch \}\);/);
+diff --git a/tests/platform/teacherIdentityArchitecture.test.mjs b/tests/platform/teacherIdentityArchitecture.test.mjs
+index 391a0fe2..a43d2bec 100644
+--- a/tests/platform/teacherIdentityArchitecture.test.mjs
++++ b/tests/platform/teacherIdentityArchitecture.test.mjs
+@@ -223,7 +223,11 @@ const census = (pattern) => {
+ const KNOWN_GRADES_DOCUMENT_ACCESS = {
+   'src/App.jsx': {
+     // THE one full-data listener's source: the teacher's whole class, one query.
+-    studentGradeSourceForViewer: 2,
++    // Three references, still two queries: the whole-collection list (a root
++    // administrator, or no email) names grades twice since
++    // QUERIES_ASK_BY_DISTRICT (the switched query and today's), and the build
++    // keeps only one of the two.
++    studentGradeSourceForViewer: 3,
+     // The signed-in STUDENT's own record: the response-checkpoint transaction
+     // reads it to confirm the roster row exists (since the App split in
+     // app/student/studentOutbox.js, below)…
+diff --git a/tests/rules/browserCarriesDistrictRules.test.mjs b/tests/rules/browserCarriesDistrictRules.test.mjs
+new file mode 100644
+index 00000000..1a7255d4
+--- /dev/null
++++ b/tests/rules/browserCarriesDistrictRules.test.mjs
+@@ -0,0 +1,186 @@
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFile } from 'node:fs/promises';
++import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
++import { deleteDoc, doc, setDoc, setLogLevel } from 'firebase/firestore';
++
++import { TENANCY_COLLECTIONS } from '../platform/tenancy/tenancyInventory.mjs';
++import { ASKERS, DISTRICT_A, DISTRICT_B, OUTCOMES, buildIsolationMatrix, claimsFor, stampedWorld, whoIs } from './helpers/districtIsolationMatrix.mjs';
++import { emulatorAddress, runContext } from './helpers/districtIsolationRunner.mjs';
++import { ISOLATION_SEEDS, WORLD } from './helpers/districtIsolationSeeds.mjs';
++
++// THE BROWSER CARRIES ITS DISTRICT, AGAINST THE DRAFT RULES
++// (firestore.rules.district-draft; docs/plans/2026-12-10-browser-carries-
++// district-design.md; the break rehearsal's KG10 and KG12).
++//
++// With BROWSER_CARRIES_DISTRICT on, each of the 17 collections the browser
++// creates into or saves whole gets `district` from the signed-in person's own
++// claim (src/platform/district/browserCarriesDistrict.js). For each, and for
++// every district A person the draft lets create there, the record as the rules
++// matrix writes it is tried:
++//
++//   with the rules' district switch ON (platformFlags/districtTenancy enforced):
++//     - carrying the person's own district: accepted (a create; and a save over the
++//       record, for the 8 the browser saves whole at a fixed id, design section 4);
++//     - carrying another district's: refused;
++//     - carrying none, as today's browser writes it: refused (KG10, KG12);
++//   with it OFF, as today:
++//     - carrying none: accepted, so nothing changes until the switch is turned;
++//     - carrying the person's own: accepted, so the browser's switch can go on first.
++//   and under the rules in force today (firestore.rules), which is what a browser
++//   with its switch on meets before the district rules are released:
++//     - carrying none, and carrying the person's own: both accepted (step 0 of
++//       the design put `district` on the six key lists, as the caller's own).
++//
++// Synthetic identities only; its own projectId.
++
++const PROJECT = 'mathmaster-browser-carries-district';
++
++/** The design's section 3: the browser's creates and whole saves (src/: 22 writes in 16 files). */
++const BROWSER_WRITES = Object.freeze([
++  'assignments', 'assignmentAuthoringDrafts', 'assignmentQuestionReviews', 'assignmentReviewScreenshots', 'askTeacherQuestions',
++  'helpAcknowledgements', 'liveSpotlightFrames', 'liveSpotlightRequests', 'modelingLabDefinitions', 'parentContactLogs', 'pathHistory',
++  'presence', 'studentResponseCheckpoints', 'studentSupportEvents', 'studentWorkspaceDrafts', 'teacherPreferences', 'walkthroughSessions',
++]);
++
++/** The design's section 4: written whole at a fixed id, so the next save must keep the district. The others only create (a new id each time). */
++const WHOLE_SAVES = Object.freeze([
++  'assignmentQuestionReviews', 'helpAcknowledgements', 'liveSpotlightFrames', 'presence', 'studentResponseCheckpoints', 'studentWorkspaceDrafts',
++  'teacherPreferences', 'walkthroughSessions',
++]);
++
++const withoutDistrict = (data) => Object.fromEntries(Object.entries(data).filter(([key]) => key !== 'district'));
++
++const outcomeOf = async (request, where_) => {
++  try {
++    await request();
++    return OUTCOMES.ALLOWED;
++  } catch (error) {
++    if (error?.code === 'permission-denied') return OUTCOMES.REFUSED;
++    throw new Error(`${where_}: neither allowed nor refused (${error?.code ?? 'no code'}: ${error?.message ?? error})`);
++  }
++};
++
++let measured;
++let live;
++let env;
++let liveEnv;
++
++before(async () => {
++  setLogLevel('silent');
++  const rulesText = await readFile(new URL('../../firestore.rules.district-draft', import.meta.url), 'utf8');
++  const matrix = buildIsolationMatrix({ collections: TENANCY_COLLECTIONS, rulesText, seeds: ISOLATION_SEEDS, world: WORLD });
++  assert.deepEqual(matrix.problems, []);
++  const { host, port } = emulatorAddress();
++  env = await initializeTestEnvironment({ projectId: PROJECT, firestore: { rules: rulesText, host, port } });
++  await env.clearFirestore();
++  const people = ASKERS.filter(({ column }) => column === 'districtA').map(({ district, person }) => {
++    const claims = claimsFor(person, district);
++    return { person, who: whoIs(person, district), db: claims ? env.authenticatedContext(person.uid, claims).firestore() : null };
++  }).filter(({ db }) => db);
++  const results = [];
++  const entries = matrix.collections.filter((entry) => BROWSER_WRITES.includes(entry.path));
++  const setFlag = (enforced) => env.withSecurityRulesDisabled((context) => (enforced
++    ? setDoc(doc(context.firestore(), 'platformFlags/districtTenancy'), { enforced: true })
++    : deleteDoc(doc(context.firestore(), 'platformFlags/districtTenancy'))));
++  for (const entry of entries) {
++    const ctx = runContext();
++    const target = entry.docPath(ctx);
++    await env.withSecurityRulesDisabled(async (context) => {
++      for (const [path, data] of stampedWorld(WORLD, ctx)) await setDoc(doc(context.firestore(), path), data);
++    });
++    const admin = (write) => env.withSecurityRulesDisabled((context) => write(context.firestore()));
++    const remove = () => admin((db) => deleteDoc(doc(db, target)));
++    const reseed = () => admin((db) => setDoc(doc(db, target), entry.seed(ctx)));
++    for (const { person, who, db } of people) {
++      const ref = doc(db, target);
++      const browserRecord = withoutDistrict(entry.create(ctx, who, { unstamped: true }));
++      const own = { ...browserRecord, district: DISTRICT_A };
++      const label = (what) => `${entry.path} ${what} by a ${person.kind} of district A`;
++      const tryWrite = async (prepare, data, what) => { await prepare(); return outcomeOf(() => setDoc(ref, data), label(what)); };
++      await setFlag(true);
++      const ownCreate = await tryWrite(remove, own, 'create carrying its own district');
++      if (ownCreate !== OUTCOMES.ALLOWED) continue;
++      const row = {
++        path: entry.path,
++        kind: person.kind,
++        enforced: {
++          ownCreate,
++          ownSaveOver: WHOLE_SAVES.includes(entry.path) ? await tryWrite(reseed, own, 'save over the record carrying its own district') : 'not a whole save',
++          otherCreate: await tryWrite(remove, { ...browserRecord, district: DISTRICT_B }, 'create naming district B'),
++          missingCreate: await tryWrite(remove, browserRecord, 'create carrying no district'),
++        },
++      };
++      await setFlag(false);
++      row.off = {
++        todayCreate: await tryWrite(remove, browserRecord, 'create carrying no district, switch off'),
++        ownCreate: await tryWrite(remove, own, 'create carrying its own district, switch off'),
++      };
++      results.push(row);
++      await reseed();
++    }
++  }
++  measured = results;
++
++  // The rules in force today: no district switch at all.
++  const liveRules = await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8');
++  liveEnv = await initializeTestEnvironment({ projectId: `${PROJECT}-live`, firestore: { rules: liveRules, host, port } });
++  await liveEnv.clearFirestore();
++  const livePeople = ASKERS.filter(({ column }) => column === 'districtA').map(({ district, person }) => {
++    const claims = claimsFor(person, district);
++    return { person, who: whoIs(person, district), db: claims ? liveEnv.authenticatedContext(person.uid, claims).firestore() : null };
++  }).filter(({ db }) => db);
++  const liveResults = [];
++  for (const entry of entries) {
++    const ctx = runContext();
++    const target = entry.docPath(ctx);
++    const admin = (write) => liveEnv.withSecurityRulesDisabled((context) => write(context.firestore()));
++    await admin(async (db) => { for (const [path, data] of stampedWorld(WORLD, ctx)) await setDoc(doc(db, path), data); });
++    const remove = () => admin((db) => deleteDoc(doc(db, target)));
++    for (const { person, who, db } of livePeople) {
++      const ref = doc(db, target);
++      const browserRecord = withoutDistrict(entry.create(ctx, who, { unstamped: true }));
++      const label = (what) => `${entry.path} ${what} by a ${person.kind} of district A, rules in force`;
++      await remove();
++      const today = await outcomeOf(() => setDoc(ref, browserRecord), label('create carrying no district'));
++      if (today !== OUTCOMES.ALLOWED) continue;
++      await remove();
++      const own = await outcomeOf(() => setDoc(ref, { ...browserRecord, district: DISTRICT_A }), label('create carrying its own district'));
++      liveResults.push({ path: entry.path, kind: person.kind, today, own });
++    }
++  }
++  live = liveResults;
++});
++
++after(async () => {
++  await env?.cleanup();
++  await liveEnv?.cleanup();
++});
++
++test('every one of the 17 collections has a district A person whose own-district create the draft accepts', () => {
++  const reached = [...new Set(measured.map(({ path }) => path))].sort();
++  assert.deepEqual(reached, [...BROWSER_WRITES].sort(), 'a collection missing here would refuse the browser\'s own write once enforced');
++});
++
++test('enforced: own district accepted (create, and save over for the 8 whole saves), another district\'s refused, none refused', () => {
++  const wrong = measured.filter(({ path, enforced }) => (WHOLE_SAVES.includes(path) ? enforced.ownSaveOver !== OUTCOMES.ALLOWED : false)
++    || enforced.otherCreate !== OUTCOMES.REFUSED || enforced.missingCreate !== OUTCOMES.REFUSED);
++  assert.deepEqual(wrong.map(({ path, kind, enforced }) => `${path} (${kind}): ${JSON.stringify(enforced)}`), []);
++});
++
++test('switch off, as today: today\'s write without a district is still accepted, and so is the own district', () => {
++  const wrong = measured.filter(({ off }) => off.todayCreate !== OUTCOMES.ALLOWED || off.ownCreate !== OUTCOMES.ALLOWED);
++  assert.deepEqual(wrong.map(({ path, kind, off }) => `${path} (${kind}): ${JSON.stringify(off)}`), []);
++});
++
++test('the 8 whole saves were each tried as a save over the record', () => {
++  const saved = [...new Set(measured.filter(({ enforced }) => enforced.ownSaveOver === OUTCOMES.ALLOWED).map(({ path }) => path))].sort();
++  assert.deepEqual(saved, [...WHOLE_SAVES].sort());
++});
++
++test('under the rules in force today, a browser with its switch on is accepted wherever today\'s browser is', () => {
++  const reached = [...new Set(live.map(({ path }) => path))].sort();
++  assert.deepEqual(reached, [...BROWSER_WRITES].sort(), 'each of the 17 is created by someone today');
++  const wrong = live.filter(({ own }) => own !== OUTCOMES.ALLOWED);
++  assert.deepEqual(wrong.map(({ path, kind }) => `${path} (${kind}): its own district is refused`), []);
++});
+diff --git a/tests/rules/districtListQueries.test.mjs b/tests/rules/districtListQueries.test.mjs
+index 9e4e31a9..ca79d261 100644
+--- a/tests/rules/districtListQueries.test.mjs
++++ b/tests/rules/districtListQueries.test.mjs
+@@ -32,16 +32,20 @@
+ //     listed by its owner tie (computed from the draft) refuses naming
+ //     someone of district B in an owner field, and B lists none of it; and
+ //     the platform administrator's unconstrained creates are not a district
+-//     administrator's.
++//     administrator's;
++//   - src/ sends no list query on a district-checked collection that the
++//     inventory does not hold.
+ //
+-// That src/ sends no list query on a district-checked collection that the
+-// inventory does not hold is districtListQueriesInSource.test.mjs, which
+-// comes with the browser's queries (slice N).
++// This file and tests/platform/queriesAskByDistrict.test.mjs depend on each
++// other: this file's count of two references per asksByDistrict row holds
++// only while that file pins each switched site's exact form and the sites as
++// exactly rows 1-5, 7 and 8, so neither may be dropped or narrowed alone.
+ //
+ // The emulator only, made-up project ids, synthetic identities.
+ import test, { before } from 'node:test';
+ import assert from 'node:assert/strict';
+-import { readFile } from 'node:fs/promises';
++import { readFile, readdir, stat } from 'node:fs/promises';
++import { join } from 'node:path';
+ import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
+ import {
+   Timestamp, collection, deleteDoc, doc, getDocs, query, setDoc, setLogLevel, updateDoc, where,
+@@ -54,7 +58,7 @@ import {
+ } from './helpers/districtIsolationMatrix.mjs';
+ import { runContext as matrixRunContext } from './helpers/districtIsolationRunner.mjs';
+ import {
+-  DISTRICT_A_IDENTITY, LIST_QUERIES, SUPPORT_DATE_KEY, whoAsks,
++  DISTRICT_A_IDENTITY, LIST_QUERIES, REFERENCES_BY_PARAMETER, SHARED_REFERENCES, SITES_THAT_ARE_NOT_LISTS, SUPPORT_DATE_KEY, whoAsks,
+ } from './helpers/districtListQueries.mjs';
+ import { ASSIGNMENT_A, CLASS_A, ISOLATION_SEEDS, S_A, T_A, TEACHER_UID, WORLD } from './helpers/districtIsolationSeeds.mjs';
+ 
+@@ -492,3 +496,76 @@ test('a district administrator cannot create, naming someone else, where only th
+     await env.cleanup();
+   }
+ });
++
++// ---- the detector: every list query in src/ on a district-checked collection is in the inventory ----
++
++const withoutComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:"'`\\])\/\/[^\n]*/g, '$1');
++
++const sourceFiles = async (dir) => {
++  const out = [];
++  for (const name of await readdir(dir)) {
++    const path = join(dir, name);
++    if ((await stat(path)).isDirectory()) out.push(...await sourceFiles(path));
++    else if (/\.(m?js|jsx)$/.test(name) && !/\.test\./.test(name)) out.push(path);
++  }
++  return out;
++};
++
++/** The top-level collections whose draft read or list rule asks recordInCallerDistrict or ownerTiedInCallerDistrict. */
++const districtCheckedCollections = (rulesText) => {
++  const names = new Set();
++  let current = null;
++  for (const line of rulesText.split('\n')) {
++    const match = line.match(/^ {4}match \/([A-Za-z]+)\/\{/);
++    if (match) current = match[1];
++    if (current && /(recordInCallerDistrict|ownerTiedInCallerDistrict)\(\)/.test(line)) names.add(current);
++  }
++  return names;
++};
++
++test('src/ has no list query on a district-checked collection that the inventory does not hold', async () => {
++  const checked = districtCheckedCollections(enforcedDraft);
++  const files = await sourceFiles(new URL('src', ROOT).pathname);
++  const constants = {};
++  for (const file of [...files, ...await sourceFiles(new URL('functions/shared', ROOT).pathname)]) {
++    for (const m of (await readFile(file, 'utf8')).matchAll(/const ([A-Z][A-Z0-9_]*) = '([A-Za-z]+)'/g)) constants[m[1]] = m[2];
++  }
++  const found = new Map();
++  const unresolved = [];
++  for (const file of files) {
++    const text = withoutComments(await readFile(file, 'utf8'));
++    const site = file.slice(new URL('.', ROOT).pathname.length);
++    // collection(db, NAME) with exactly two arguments: a top-level collection.
++    for (const m of text.matchAll(/\bcollection\(\s*[A-Za-z_.]+\s*,\s*([^,()]+?)\s*\)/g)) {
++      const raw = m[1];
++      const name = /^'[^']*'$/.test(raw) ? raw.slice(1, -1) : constants[raw];
++      if (!name) { unresolved.push({ site, argument: raw }); continue; }
++      if (!checked.has(name)) continue;
++      const key = `${site} ${name}`;
++      found.set(key, (found.get(key) ?? 0) + 1);
++    }
++  }
++  const declared = new Map();
++  const add = (key, n) => declared.set(key, (declared.get(key) ?? 0) + n);
++  const byParameter = new Set(REFERENCES_BY_PARAMETER.flatMap(({ rows }) => rows));
++  // A query that must ask by district is built twice at its site, as today and
++  // asking by district, behind QUERIES_ASK_BY_DISTRICT
++  // (`ON ? query(collection(db, NAME), ..., ...db.callerDistrictWhere()) : today's`):
++  // two references, one list. tests/platform/queriesAskByDistrict.test.mjs
++  // holds that each such site is that one form and nothing else.
++  LIST_QUERIES.filter(({ row }) => !byParameter.has(row))
++    .forEach(({ site, collection: name, asksByDistrict }) => add(`${site} ${name}`, asksByDistrict ? 2 : 1));
++  SITES_THAT_ARE_NOT_LISTS.forEach(({ site, collection: name, count }) => add(`${site} ${name}`, count));
++  // A shared reference is one `collection(…)` serving the inventory's list(s) and other uses: counted once.
++  SHARED_REFERENCES.forEach(({ site, collection: name }) => {
++    const key = `${site} ${name}`;
++    declared.set(key, 1);
++  });
++  assert.deepEqual(Object.fromEntries([...found].sort()), Object.fromEntries([...declared].sort()),
++    'a collection(…) reference was added or removed: add its list query to helpers/districtListQueries.mjs (and its row to the plan), or say why it is not a list');
++  // A name the scan cannot resolve is a parameter: each is declared with the rows it builds, and those rows are in the inventory.
++  assert.deepEqual(unresolved, REFERENCES_BY_PARAMETER.map(({ site, argument }) => ({ site, argument })));
++  REFERENCES_BY_PARAMETER.forEach(({ site, rows }) => rows.forEach((row) => {
++    assert.equal(LIST_QUERIES.find((entry) => entry.row === row)?.site, site, `row ${row}`);
++  }));
++});
+diff --git a/tests/rules/queriesAskByDistrict.test.mjs b/tests/rules/queriesAskByDistrict.test.mjs
+new file mode 100644
+index 00000000..fe50d2ce
+--- /dev/null
++++ b/tests/rules/queriesAskByDistrict.test.mjs
+@@ -0,0 +1,113 @@
++// THE SEVEN ROLE-WIDE LISTS, AS THE BROWSER BUILDS THEM, AGAINST THE ENFORCED DRAFT RULES.
++//
++// docs/plans/2026-12-13-district-queries-plan.md, decision B. The rules lane's
++// tests/rules/districtListQueries.test.mjs holds the rules' side: each query
++// shape, refused without `where('district', '==', claim)` and allowed with it.
++// This file holds the browser's side: the queries src/ actually builds, with
++// QUERIES_ASK_BY_DISTRICT off and on and the helper src/firebase.js wires
++// (carryCallerDistrict, reading the signed-in user's own token), are the ones
++// those rules accept.
++//
++//   - off (as shipped): today's queries, refused once the draft is enforced.
++//     This is why the switch must be on before enforcement;
++//   - on, with district A's claim: allowed, and district A's record is listed;
++//   - on, the same person with district B's claim: allowed, and nothing of
++//     district A's is listed;
++//   - on, with a token that carries no district: today's query, refused. No
++//     district is ever guessed.
++//
++// Rows 7 and 8 run the real builders (teacherClassControlsQuery,
++// studentClassAssignmentsQuery). Rows 1-5 are inline in App.jsx and
++// useAssignmentListeners.js, built here as they are written there:
++// tests/platform/queriesAskByDistrict.test.mjs holds that each site's on branch
++// is exactly `query(collection(db, NAME), ...db.callerDistrictWhere())`.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFile } from 'node:fs/promises';
++import { assertFails, initializeTestEnvironment } from '@firebase/rules-unit-testing';
++import { Timestamp, collection, doc, getDocs, query, setDoc, setLogLevel, where } from 'firebase/firestore';
++
++import { carryCallerDistrict } from '../../src/platform/district/browserCarriesDistrict.js';
++import { studentClassAssignmentsQuery } from '../../src/platform/assignments/studentAssignmentScope.js';
++import { teacherClassControlsQuery } from '../../src/platform/teacher/teacherClassControls.js';
++import { DISTRICT_A, DISTRICT_B, PERSONS, claimsFor, stampedWorld } from './helpers/districtIsolationMatrix.mjs';
++import { ASSIGNMENT_A, CLASS_A, S_A, T_A, WORLD } from './helpers/districtIsolationSeeds.mjs';
++
++const ROOT = new URL('../../', import.meta.url);
++const PROJECT = 'mathmaster-queries-ask-by-district';
++const OVERRIDE_A = `studentAssignmentOverrides/${S_A.length}:${S_A}:${ASSIGNMENT_A}`;
++
++const person = (kind) => PERSONS.find((entry) => entry.kind === kind);
++
++/** The seven, as src/ builds them: [row, asker, the query for a db, the district A record it lists]. */
++const SEVEN = [
++  [1, 'teacher', (db) => query(collection(db, 'assignments'), ...db.callerDistrictWhere()), `assignments/${ASSIGNMENT_A}`],
++  [2, 'teacher', (db) => query(collection(db, 'assignments'), ...db.callerDistrictWhere()), `assignments/${ASSIGNMENT_A}`],
++  [3, 'teacher', (db) => query(collection(db, 'assignments'), ...db.callerDistrictWhere()), `assignments/${ASSIGNMENT_A}`],
++  [4, 'teacher', (db) => query(collection(db, 'classes'), ...db.callerDistrictWhere()), `classes/${CLASS_A}`],
++  [5, 'rootAdministrator', (db) => query(collection(db, 'grades'), ...db.callerDistrictWhere()), `grades/${S_A}`],
++  [7, 'rootAdministrator', (db) => teacherClassControlsQuery(db, { isRootAdmin: true, classIds: [CLASS_A] }), OVERRIDE_A],
++  [8, 'student', (db) => studentClassAssignmentsQuery(db, CLASS_A), `assignments/${ASSIGNMENT_A}`],
++];
++/** Today's form of a query (the switch off): built while the helper asks no district. */
++const today = (db, build) => {
++  const asks = db.callerDistrictWhere;
++  db.callerDistrictWhere = () => [];
++  try { return build(db); } finally { db.callerDistrictWhere = asks; }
++};
++
++let env;
++
++before(async () => {
++  setLogLevel('error');
++  const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8181').split(':');
++  const rules = await readFile(new URL('firestore.rules.district-draft', ROOT), 'utf8');
++  env = await initializeTestEnvironment({ projectId: PROJECT, firestore: { rules, host, port: Number(port) } });
++  await env.clearFirestore();
++  const nowMs = Date.now();
++  const ctx = { nowMs, now: Timestamp.fromMillis(nowMs), at: (ms) => Timestamp.fromMillis(nowMs + ms), spotlightExpiresMs: nowMs + 240000, timestamp: (ms) => Timestamp.fromMillis(ms) };
++  await env.withSecurityRulesDisabled(async (context) => {
++    const db = context.firestore();
++    for (const [path, data] of stampedWorld(WORLD, ctx)) await setDoc(doc(db, path), data);
++    await setDoc(doc(db, OVERRIDE_A), {
++      district: DISTRICT_A, studentId: S_A, classId: CLASS_A, authorizedTeacherEmails: [T_A], assignmentId: ASSIGNMENT_A, excused: true,
++    });
++    await setDoc(doc(db, 'platformFlags/districtTenancy'), { enforced: true });
++  });
++});
++
++after(async () => { delete globalThis.__QUERIES_ASK_BY_DISTRICT__; await env?.cleanup(); });
++
++/** A browser signed in as `kind`, its token carrying `district` (or none), wired as src/firebase.js wires it. */
++const browser = async (kind, district) => {
++  const who = person(kind);
++  const claims = district === null ? { ...who.claims } : claimsFor(who, district);
++  const db = env.authenticatedContext(who.uid, claims).firestore();
++  const user = { uid: who.uid, getIdTokenResult: async () => ({ claims }) };
++  const auth = { currentUser: user };
++  carryCallerDistrict(db, auth, (_auth, listener) => listener(user), where);
++  await db.callerDistrictReady();
++  return db;
++};
++
++const listed = async (q) => (await getDocs(q)).docs.map((entry) => entry.ref.path);
++
++for (const [row, kind, build, recordA] of SEVEN) {
++  test(`row ${row} (${kind}): off, today's query is refused under enforcement; on, district A's claim lists A's record`, async () => {
++    globalThis.__QUERIES_ASK_BY_DISTRICT__ = undefined;
++    const dbA = await browser(kind, DISTRICT_A);
++    await assertFails(getDocs(today(dbA, build)));
++    if (row >= 7) await assertFails(getDocs(build(dbA)), 'the real builder, switch off, asks as today');
++    globalThis.__QUERIES_ASK_BY_DISTRICT__ = true;
++    assert.ok((await listed(build(dbA))).includes(recordA));
++  });
++
++  test(`row ${row} (${kind}): on, the same person with district B's claim lists nothing of A's; with no district, refused`, async () => {
++    globalThis.__QUERIES_ASK_BY_DISTRICT__ = true;
++    const dbB = await browser(kind, DISTRICT_B);
++    assert.ok(!(await listed(build(dbB))).includes(recordA));
++    const dbNone = await browser(kind, null);
++    assert.deepEqual(dbNone.callerDistrictWhere(), []);
++    await assertFails(getDocs(build(dbNone)));
++  });
++}
+diff --git a/vite.config.js b/vite.config.js
+index 4f8aacb1..e23f4927 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
+ import { defineConfig } from 'vite'
+ import react from '@vitejs/plugin-react'
+ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
++import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+ 
+ /*
+  * A BUILD MUST BE ABLE TO NAME ITSELF.
+@@ -36,6 +37,17 @@ export default defineConfig(() => {
+   const preload = preloadOnlyWhatIsMissing()
+   return {
+     plugins: [react(), preload.plugin],
++    // THE BROWSER CARRIES ITS DISTRICT: its one switch, as a constant the build
++    // folds (src/platform/district/browserCarriesDistrict.js). Off, as shipped,
++    // every one of the 22 writes builds to exactly today's code: not one
++    // first-load byte. In node, where nothing defines it, it reads undefined:
++    // off as well. The role-wide lists' switch (QUERIES_ASK_BY_DISTRICT, the
++    // same module) folds the same way: off, the seven list queries build to
++    // exactly today's.
++    define: {
++      'globalThis.__BROWSER_CARRIES_DISTRICT__': JSON.stringify(BROWSER_CARRIES_DISTRICT),
++      'globalThis.__QUERIES_ASK_BY_DISTRICT__': JSON.stringify(QUERIES_ASK_BY_DISTRICT),
++    },
+     build: {
+       // dist/.vite/manifest.json: what each chunk loads, for the student
+       // first-load budget (scripts/check-first-load-budget.mjs). Hosting ignores
+-- 
+2.43.0
+
