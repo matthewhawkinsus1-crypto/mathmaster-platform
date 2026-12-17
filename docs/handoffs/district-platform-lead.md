@@ -387,6 +387,39 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Restroom pass**: build step 1 in progress on the spine.
 - **Owed**: an integration round bringing `main` (#804 to #807) into the spine, by a lane.
 
+### State, 16:00 UTC on 2026-12-17: #808 and #809 open and in their checks; the owner's steps page rewritten for Path 3
+
+- **Open on the owner's yes** (decisions page): #808 (pasted-list screen, switch off; head `d21770b68`, tree `ba085f739`, second audit CONFIRMED) and #809 (calculator test drivers wait for focus, tests only; head `d22ece48b`, tree `1f8240273`, first audit CONFIRMED). Both on `main` `62d65bd54`. His "Merge 808 and 809 when green and you find optimal" is recorded; each merges only fully green, the second re-checked after the first. Nothing deployed; nothing written to production.
+- **The owner's steps page** (`docs/plans/2026-12-17-owner-steps-to-two-districts.md`) is rewritten for Path 3 and option A, 34 steps, copied here from `e7113db9d` on `claude/lane-owner-steps-page` after the first audit's CONFIRMED (row at `85289c71a` on `claude/lane-rostering-designs`). It sets a latest day for the first release, about Mon 21 Dec, so the backup, restore test and rehearsal fit before the purge yes on Wed 23 Dec. The address move (decision 66) has no written steps; the same lane is writing `docs/plans/2026-12-17-address-move-steps.md`, draft by Mon 21 Dec.
+- **Slice R**: the roles lane is re-cutting on `62d65bd54`; then A2a re-based; both to the first audit.
+- **Demo people writer** (`DP.patch`) and the **Path 3 runbook**: first audit TAKE WITH CHANGES (row at `a2e61c334`). The one that matters: the writer must refuse at `--execute` unless the checkout is exactly the deployed commit, clean (`scripts/lib/deploymentVouches.mjs`). The demo lane is re-cutting; then option A's two operator scripts (design first).
+- **`createStudentAccount` race** (`CSA.patch`, pasted-list lane): the alias document becomes a create inside the existing batch, so of two writers for one ID one wins; no new function. Named and not fixed: the leading-zero check, and other writers of a new roster record. Second audit reads it.
+- **Also running**: `CALCFOCUS.patch` (Rush lane); `VERIFY.patch`, read-only (rules lane; running it is the owner's yes); restroom pass step 2 (step 1 with the second audit); integration round I on `62d65bd54` (will need `main`'s later merges too).
+- **Audit queues**: first audit holds R, A2a, the demo writer, the runbook; second audit holds the restroom pass and the pasted-list lane's slices.
+
+### State, 16:55 UTC on 2026-12-17: integration I taken; the spine holds `main` `62d65bd54`; slice R cleared by the audit
+
+- **Integration I taken onto the spine** (merge `729bd488a`): the two-district rehearsal lane's head `6b213373b` (gated head `5ad7ee396`, tree `722f7986b`, plus a status-file commit), which is the spine + `main` `62d65bd54` (#804 to #807). First audit: TAKE (row at `2dd9f8804` on `claude/lane-rostering-designs`): both merges checked line by line, fifteen conflicts read, twelve of `main`'s lines superseded by the spine's later forms and named. Lane gate: platform 21,440 run, 0 failed, 2 skipped; rules 406; all 32 emulator scripts. Lead on the merged tree: it differs from the lane's head by five documents only; lint 0, ledger 0, build 0, rules 406 of 406, document tests 1,838 of 1,838, two-district rehearsal 28 of 28; function list is `main`'s 268 plus the four pilot functions. No `slice-patches/` taken.
+- **To carry forward** (audit): when slice R reaches `main`, the next merge of `main` must carry R's exception into the spine's own copy of `tests/rules/browserCarriesDistrictRules.test.mjs`. And an older fault on `main` and in the live commit: `functions/functionsCommon.js` declares `requireClassTeacher` twice (lines 858 and 1368); the second wins, the first is dead code; a small fix owed.
+- **Slice R** re-cut on `62d65bd54` (`R.patch` sha256 `d3e32959…`, commit `9efb578e2`, tree `6f5a02fe8`): first audit TAKE (row `70ee6bbf0`); lead: lint 0, ledger 0, function list identical, rules 398 of 398; a separate machine is running the full gate. The owner's "Open slice R" is on the decisions page; it opens when that gate is green. A2a is re-based on it.
+- **#808 and #809** still in their checks; the owner's yes to merge each when green stands.
+- **Also cleared by the first audit**: `VERIFY.patch` (TAKE; re-cut owed on the `main` after #808/#809; opening and running are each the owner's yes) and `CALCFOCUS.patch` (TAKE on content; re-cut after #809; the owner's yes to open once confirmed is recorded).
+- **With the second audit**: `CSA.patch`, restroom pass step 1 (TAKE WITH CHANGES, being re-cut), and five design pages from `claude/lane-learning-designs` written on the owner's additions of 16:15 UTC.
+- **New lanes on the owner's additions**: `claude/lane-challenge-solver-faults` (five reported faults and the grade 6 and 7 calculator rule, each its own patch), `claude/lane-learning-designs` (designs only), `claude/lane-platform-ai-design` (design only).
+
+### State, 17:00 UTC on 2026-12-17: #809 merged; `main` is `bf0c797f7`
+
+- **Merged on the owner's yes** (decisions page): #809 (calculator test drivers wait for focus, tests only) at 16:53 UTC; head `d22ece48b`, 23 checks passed, 12 skipped, none failed. `main` is `bf0c797f7` (tree `1f8240273`). Nothing deployed; nothing written to production. `main`'s own run on it is to be read.
+- **#808** (pasted-list screen, switch off) is still in its checks on `d21770b68`; it shares no file with #809 and is merged when green and still clean.
+- **Owed on the new `main`**: re-cuts of `CALCFOCUS.patch` and `VERIFY.patch` (both wait for #808 too); slice R's pull request is cut as R's commit plus a merge of `main`; the spine needs the next integration round after #808.
+
+### State, 17:20 UTC on 2026-12-17: #808 merged; `main` is `ab041bd72`; no pull request is open
+
+- **Merged on the owner's yes** (decisions page): #808 (pasted-list rostering, switch off) at 17:14 UTC; head `d21770b68`, 71 checks passed, 11 skipped, none failed. `main` is `ab041bd72` (tree `659f38c08`) and holds #798 to #809. Nothing deployed; nothing written to production. `main`'s own runs on `bf0c797f7` and `ab041bd72` are to be read.
+- **Next to open, each on a yes already recorded**: slice R (once the separate machine's full gate is green; cut as R's commit `9efb578e2` plus a merge of `main`); the calculator focus fix (once the first audit confirms the re-cut).
+- **Re-cuts owed on `ab041bd72`**: `VERIFY.patch`, `CSA.patch`, `CALCFOCUS.patch`, `FAULT1.patch`, `A4S2.patch`. The spine needs the next integration round (`main` #808, #809).
+- **The owner's decisions today on his additions** are on the decisions page: recommendations from student data (design only, inventory first); Live Challenge requires the solved form for inequalities.
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
