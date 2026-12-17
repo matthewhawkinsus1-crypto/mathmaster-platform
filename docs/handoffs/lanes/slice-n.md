@@ -7,18 +7,33 @@
 | | |
 |---|---|
 | File | `slice-patches/N.patch` on this branch (one commit, `git format-patch --binary`) |
-| sha256 | `4aa49dc9d2b31794489a05b306d34b2d29eecdd52ed0a99c3f95237acb54c929` |
+| sha256 | `d16d3553f52672ac64cc9a4f0d4f95b625ae24a67d90dbe29badcc86f202b9a7` |
 | Base | `main` `dc69e97c5265a19282c107eb65ca67faa5ac9569` (M as #803, S6 as #802), tree `1ce6264aae99c36b09e7d862327cbaa87b7ff1f5` |
-| Commit `git am --committer-date-is-author-date` gives | `6d15a95c4d2b14bdc22ac11a1609346b11fb29df` |
-| Tree | `a7e097921bd64d3c710d73bb1ca1465dcc1d9b3d` (also the tree after merging nothing else) |
+| Commit `git am --committer-date-is-author-date` gives | `a5778a582e8cdb08b211f17b2bb38266f91b5639` |
+| Tree | `2793da8b7b219ea02e7dfadc2b4d2e1ac3e281bd` (also the tree after merging nothing else) |
 
-How to apply it: `slice-patches/README.md`. The commit hash assumes this environment's automatic commit signing; the tree is the check either way. Reproduced twice from a fresh worktree of `dc69e97c5`. The commit message carries no trailer, no model name and no session link.
+How to apply it: `slice-patches/README.md`. The commit hash assumes this environment's automatic commit signing; the tree is the check either way. Applied on a fresh worktree of `dc69e97c5`: the same commit and tree. The commit message carries no trailer, no model name and no session link.
 
 **Re-cut on `main` `dc69e97c5`** (the lead's message after M merged). The first cut (`caf68bde…`, this branch's `fb056711`) was on a locally rebuilt base: M's patch merged with `main` `119759fe8`, tree `7527dd301`. `dc69e97c5` differs from that base only in S6's 42 lines in `tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs`, which N does not touch. The patch applied without a conflict, and N's diff against its base is byte for byte the same on both. The gate was run again on the new base (below).
 
+## Third cut: the delta from the audited patch, line by line
+
+The audited patch is the second cut (sha256 `4aa49dc9…`, commit `6d15a95c4`, tree `a7e097921`); the second reader said TAKE WITH CHANGES and the audit TAKE (row `c1cc9b19a` on `claude/lane-rostering-designs`). The lead asked for four changes and nothing else. Against `6d15a95c4`: 6 files, +43 / −12.
+
+1. **The dead pointer** (reader's should-fix). `src/platform/district/browserCarriesDistrict.js` line 27, comment only: `district-switches.md says what each does then, for the lead to decide).` becomes `slice-n.md, "Before the first token is read", says what each does then).` The page it names is in the patch (item 4).
+2. **The lists' switch is never on while the writes' switch is off** (reader's 4d). `tests/platform/queriesAskByDistrict.test.mjs`: the assertion `!QUERIES_ASK_BY_DISTRICT || BROWSER_CARRIES_DISTRICT` was already there, but inside the test that also requires the lists' switch to be off, so it would leave with that line at January step 5. It moves, unchanged, into its own test, "the lists' switch is never on while the writes switch is off"; the first test is renamed "the switch is off as shipped, and the build defines it". Mutation: lists on with writes off turns both red; both on turns only the "off as shipped" test red, the new one stays green.
+3. **`if (cancelled) return` after the new wait** (reader's 4f). `src/App.jsx` line 2250, `if (globalThis.__QUERIES_ASK_BY_DISTRICT__) await db.callerDistrictReady();` becomes a block: the wait, then `if (cancelled) return;`, with a one-line comment ("A session left while it waited sends nothing."). It is inside the switch's own `if`, so with the switch off it folds away with the wait: the build is still byte for byte `main`'s. `queriesAskByDistrict.test.mjs` "the sign-in path waits once…" now requires that exact block (and still one wait in `App.jsx`); with the `if (cancelled) return;` removed it goes red.
+4. **The plain-words notes** (reader's item 4). `docs/plans/switch-ledger/notes/slice-n.md` gains two sections: "For the owner, in plain words" (a token with no district sends today's unfiltered list, which enforced rules refuse, so that sign-in fails as a whole: closed, not open; five writes made at once, four of which can go without a district before the first token read; `teacherPreviewNavigation.js:127` now waits for the token before the fresh start when on; the new `cancelled` check) and "Before the first token is read" (the table of what each of those writes does, taken from the switches lane's spine notes).
+5. **Ledger records that follow from 1 and 3.** The two hunks whose text changed got new keys: `App.jsx` `+2247,4` `81a27664e1ad7a18` → `+2247,8` `1baaed60821e70fa` (box b, the same words plus one sentence about the `cancelled` check); `browserCarriesDistrict.js` `+1,125 (added)` `11401c9565efb579` → `0ea2bf06af06f336` (box b, the same words). The notes table rows follow. Still 45 hunks, b 44, c 1.
+
+**Run on the third cut** (commit `a5778a582`, tree `2793da8b7`), each exit 0: `npm run lint` (0 errors, 689 warnings, `main`'s); `npm run ledger:switches` on the committed tree (45 hunks, b 44, c 1, none unexplained, none gone); the 11 platform test files N touches (`browserCarriesDistrict`, `queriesAskByDistrict`, `queriesAskByDistrictIndexes`, `listenerLifecycleGuard`, `duplicateAssignmentDistrict`, `sessionReads`, `studentWorkRecovery`, `teacherIdentityArchitecture`, `districtStamping`, `honorsCcmrPreflightWiring`, `switchLedger`): 147 tests, 147 pass; `npm run test:rules` (258/258, 389/389); `npm run build` and `npm run build:firebase`; the fixed-stamp build against `main` `dc69e97c5`: all 778 files identical, first load 136,817 / 706,510 / 821,336 on both. **Not rerun, on the lead's word:** the whole platform suite (the lead's gate runner runs it), the browser drivers.
+
+**Left for a later slice (the audit's follow-up):** the detector in `browserCarriesDistrict.test.mjs` ("a new create or whole save naming one of the 17 collections is not missed") finds a write by the collection's name as the site spells it today; a new write naming one of the 17 collections under another spelling (another constant or variable) would not be found. Not changed here.
+
+
 ## What N holds
 
-**61 files, +1593 / −63.** All of it is behind two switches, both `false` as shipped, in `src/platform/district/browserCarriesDistrict.js`:
+**61 files, +1624 / −63** (the audited second cut: +1593 / −63). All of it is behind two switches, both `false` as shipped, in `src/platform/district/browserCarriesDistrict.js`:
 - `BROWSER_CARRIES_DISTRICT`: the browser's **22 writes** (creates and whole saves of 17 collections, in 16 files) add `district` from the signed-in person's own token claim; the async ones first wait for the token. `browserCarriesDistrict.test.mjs` holds the count, 22, and each site's form.
 - `QUERIES_ASK_BY_DISTRICT`: the browser's **7 role-wide lists** (rows 1-5, 7 and 8 of `tests/rules/helpers/districtListQueries.mjs`) ask `where('district', '==', <the caller's claim>)`. `queriesAskByDistrict.test.mjs` holds the seven.
 
@@ -40,9 +55,9 @@ The build turns each switch into a constant (`vite.config.js`, `define`), so off
 
 **Not in N** (left on the spine for their own slices): P, Q, R and V hunks in the files above; the KG20 connection-probe lines in the backfill scripts; everything in `tests/browser/teacherWorkflow/fakeFirestore.js` and `fakeFunctions.js` (R and P); the spine's `newTeacherViewDistrict.test.mjs` and `tenancyInventory.test.mjs` changes (Q).
 
-## What was run, on `main` `dc69e97c5` + N, in separate worktrees
+## What was run on the second cut, on `main` `dc69e97c5` + N, in separate worktrees
 
-All on the commit `6d15a95c4` (tree `a7e097921`) unless said.
+All on the commit `6d15a95c4` (tree `a7e097921`, the audited cut) unless said. For the third cut, see the section above.
 
 | Check | Result |
 |---|---|

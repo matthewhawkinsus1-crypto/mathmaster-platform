@@ -1,4 +1,4 @@
-From 6d15a95c4d2b14bdc22ac11a1609346b11fb29df Mon Sep 17 00:00:00 2001
+From a5778a582e8cdb08b211f17b2bb38266f91b5639 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 12:30:00 +0000
 Subject: [PATCH] Slice N: the browser carries its district, and its role-wide
@@ -27,7 +27,7 @@ are taken, in their form before decision 74's rewrite of the same lines
 (slice V). No function, rule or deployed setting changes.
 ---
  ...2-11-what-changes-with-every-switch-off.md |   2 +
- docs/plans/switch-ledger/notes/slice-n.md     | 161 ++++++++++
+ docs/plans/switch-ledger/notes/slice-n.md     | 182 +++++++++++
  docs/plans/switch-ledger/src/App.jsx.json     |  11 +
  .../app/shell/useAssignmentListeners.js.json  |   4 +
  .../src/app/student/studentOutbox.js.json     |   4 +
@@ -50,7 +50,7 @@ are taken, in their form before decision 74's rewrite of the same lines
  .../teacher/studentSupportStore.js.json       |   3 +
  .../teacher/teacherClassControls.js.json      |   3 +
  firestore.indexes.json                        |  28 ++
- src/App.jsx                                   |  25 +-
+ src/App.jsx                                   |  29 +-
  src/app/shell/useAssignmentListeners.js       |   5 +-
  src/app/student/studentOutbox.js              |   2 +
  src/app/student/useStudentSpotlight.js        |   1 +
@@ -78,7 +78,7 @@ are taken, in their form before decision 74's rewrite of the same lines
  tests/platform/helpers/listenerOwnership.mjs  |   9 +-
  .../honorsCcmrPreflightWiring.test.mjs        |   2 +-
  .../platform/listenerLifecycleGuard.test.mjs  |  58 +++-
- tests/platform/queriesAskByDistrict.test.mjs  | 175 ++++++++++
+ tests/platform/queriesAskByDistrict.test.mjs  | 181 +++++++++++
  .../queriesAskByDistrictIndexes.test.mjs      | 114 +++++++
  tests/platform/sessionReads.test.mjs          |   4 +-
  tests/platform/studentWorkRecovery.test.mjs   |   2 +-
@@ -87,7 +87,7 @@ are taken, in their form before decision 74's rewrite of the same lines
  tests/rules/districtListQueries.test.mjs      |  89 ++++-
  tests/rules/queriesAskByDistrict.test.mjs     | 113 +++++++
  vite.config.js                                |  12 +
- 61 files changed, 1593 insertions(+), 63 deletions(-)
+ 61 files changed, 1624 insertions(+), 63 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/slice-n.md
  create mode 100644 docs/plans/switch-ledger/src/App.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/app/shell/useAssignmentListeners.js.json
@@ -132,10 +132,10 @@ index 28c52461..00adf560 100644
  | `FAMILY_MESSAGE_CREATOR_READY` | `src/platform/teacher/nextView/familiesModel.js` | off | (on `main` too, unchanged) | the same value as `main` |
 diff --git a/docs/plans/switch-ledger/notes/slice-n.md b/docs/plans/switch-ledger/notes/slice-n.md
 new file mode 100644
-index 00000000..e67e52eb
+index 00000000..a15ad737
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/slice-n.md
-@@ -0,0 +1,161 @@
+@@ -0,0 +1,182 @@
 +# Slice N: why each box
 +
 +Slice N (the browser carries its district, and its role-wide lists ask by district; January steps 2 and 5), cut for `main` on top of slice M. Its hunks under `src/` and the box of each. The boxes and their wording were taken by key from the spine's records, where the switches lane gave them. Two hunks in `src/app/teacher/workspaceAssignmentActions.js` have no spine record of their own: on the spine they sit inside decision 74's rewrite of the same lines (slice V), so here they are boxed in the same words as their neighbours.
@@ -148,6 +148,27 @@ index 00000000..e67e52eb
 +
 +Boxes: (b) 44, (c) 1. None (a), none (d), none (e).
 +
++## For the owner, in plain words: what the switches do once they are on
++
++Nothing here happens while the switches are off, as shipped.
++
++- **A sign-in whose token carries no district.** With the lists' switch on, such a person's lists ask exactly as they do today, with no district. Once the two-district rules are enforced, the rules refuse that kind of list, so that person's sign-in fails as a whole: the screen does not load. It fails closed, never open: no one ever sees another district's records this way. Before enforcement nothing changes for them.
++- **Writes made in the first moment after sign-in.** Five of the 22 writes are made at once rather than from a step that can wait (presence, the walkthrough's sync and end in `App.jsx`, the spotlight frame, the teacher's topic style). The walkthrough's end was made to wait for the token anyway. The other four do not wait: one made before the signed-in person's token has been read carries no district, and each is written again soon afterwards. The table below says what happens to each.
++- **A new short wait.** With the writes' switch on, retiring an out-of-date walkthrough session (`src/app/teacher/teacherPreviewNavigation.js`, line 127) first waits for the token to be read, before the teacher's fresh start. Reading the token is local, so the wait is short. With the switch off there is no wait.
++- **A session left while it waited.** With the lists' switch on, sign-in's lists wait for the token; if the person signs out or switches account during that wait, nothing more is sent for the old session (`if (cancelled) return`, `src/App.jsx`).
++
++## Before the first token is read
++
++The window is only between a sign-in (or a change of user) and the reading of that user's token, which is local and short. A refreshed token is not a window: the same user's district is carried until the new token is read. Before the rules are enforced, a write without the district is accepted as today; under enforcement it is refused. (From the switches lane's notes on the spine, decided by the lead on 2026-12-13.)
++
++| Write | What happens to one sent too early | Retried? |
++| --- | --- | --- |
++| presence (`App.jsx`, heartbeat) | Refused under enforcement. The failure is swallowed ("a missed heartbeat self-heals on the next one"). | **Yes:** the heartbeat repeats every 20 s (`HEARTBEAT_INTERVAL_MS`), and the next beat carries it. |
++| walkthrough sync (`App.jsx`) | Refused under enforcement and logged ("Could not synchronize Walkthrough"). | **Not by itself.** It is rewritten on the next change of the live session. |
++| walkthrough end (`App.jsx`) | It waits for the token first, so it is not sent too early. | (It is one-shot, so it was made to wait.) |
++| spotlight frame (`useStudentSpotlight.js`) | Refused under enforcement. The student sees "Presentation connection interrupted…". | **Yes:** frames repeat as the student works. |
++| teacherPreferences (`teacherTopicStyle.js`) | Refused under enforcement. On the sync path: "Not saved this time; the next sync tries again". On the chooser: returns false, and the browser's own copy stands. | **On the next sync** (opening the Classroom screen). It is a click, in practice long after sign-in. |
++
 +## `src/App.jsx`
 +
 +| at | key | box | why | held by |
@@ -157,7 +178,7 @@ index 00000000..e67e52eb
 +| `+2699` | `46a49b774033d6f5` | b | the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
 +| `+3296` | `4a2f8bdb1b9054ce` | b | the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
 +| `+1982` | `5ead98e14307ed2b` | b | a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs | `queriesAskByDistrict.test.mjs` |
-+| `+2247,4` | `81a27664e1ad7a18` | b | the sign-in path waits once for the token to be read before any list it sends, only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs | `queriesAskByDistrict.test.mjs` |
++| `+2247,8` | `1baaed60821e70fa` | b | the sign-in path waits once for the token to be read before any list it sends, only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs A session left while it waits sends nothing (if (cancelled) return, inside the same switch: off, it folds away with the wait). | `queriesAskByDistrict.test.mjs` |
 +| `+3507` | `a10df9bba29480fa` | b | the end of a walkthrough waits for the token, then adds `district` from the caller's own token claim (none on the token: no field), only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build inlines it to today's write, first-load bytes unchanged); browserCarriesDistrict.test.mjs | `browserCarriesDistrict.test.mjs` |
 +| `+2252` | `a43c5583967f24c6` | b | a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs | `queriesAskByDistrict.test.mjs` |
 +| `+1821,3` | `dc3ad168f1818446` | b | a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs | `queriesAskByDistrict.test.mjs` |
@@ -230,7 +251,7 @@ index 00000000..e67e52eb
 +
 +| at | key | box | why | held by |
 +|---|---|---|---|---|
-+| `+1,125 (added)` | `11401c9565efb579` | b | the role-wide lists' switch QUERIES_ASK_BY_DISTRICT (off as shipped) and its helper db.callerDistrictWhere(), wired onto db only while a district switch is on (off: nothing runs and nothing is imported; first-load bytes unchanged); queriesAskByDistrict.test.mjs | `queriesAskByDistrict.test.mjs` |
++| `+1,125 (added)` | `0ea2bf06af06f336` | b | the role-wide lists' switch QUERIES_ASK_BY_DISTRICT (off as shipped) and its helper db.callerDistrictWhere(), wired onto db only while a district switch is on (off: nothing runs and nothing is imported; first-load bytes unchanged); queriesAskByDistrict.test.mjs | `queriesAskByDistrict.test.mjs` |
 +
 +## `src/platform/path/pathStore.js`
 +
@@ -299,17 +320,17 @@ index 00000000..e67e52eb
 +| `+122,7` | `bad99453d8af0dfb` | b | a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs | `queriesAskByDistrict.test.mjs` |
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
 new file mode 100644
-index 00000000..098b271a
+index 00000000..51ac2c07
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
 @@ -0,0 +1,11 @@
 +[
 +{"key":"02857a7cc5dda07d","at":"+3509,6","box":"b","what":"the end of a walkthrough waits for the token, then adds `district` from the caller's own token claim (none on the token: no field), only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build inlines it to today's write, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
++{"key":"1baaed60821e70fa","at":"+2247,8","box":"b","what":"the sign-in path waits once for the token to be read before any list it sends, only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs A session left while it waits sends nothing (if (cancelled) return, inside the same switch: off, it folds away with the wait)."},
 +{"key":"3594c3ab38fde126","at":"+1942","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"},
 +{"key":"46a49b774033d6f5","at":"+2699","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
 +{"key":"4a2f8bdb1b9054ce","at":"+3296","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
 +{"key":"5ead98e14307ed2b","at":"+1982","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"},
-+{"key":"81a27664e1ad7a18","at":"+2247,4","box":"b","what":"the sign-in path waits once for the token to be read before any list it sends, only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"},
 +{"key":"a10df9bba29480fa","at":"+3507","box":"b","what":"the end of a walkthrough waits for the token, then adds `district` from the caller's own token claim (none on the token: no field), only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build inlines it to today's write, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
 +{"key":"a43c5583967f24c6","at":"+2252","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"},
 +{"key":"dc3ad168f1818446","at":"+1821,3","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"}
@@ -407,12 +428,12 @@ index 00000000..4889b41b
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json b/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
 new file mode 100644
-index 00000000..ad9b773c
+index 00000000..62df1cb2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"11401c9565efb579","at":"+1,125 (added)","box":"b","what":"the role-wide lists' switch QUERIES_ASK_BY_DISTRICT (off as shipped) and its helper db.callerDistrictWhere(), wired onto db only while a district switch is on (off: nothing runs and nothing is imported; first-load bytes unchanged); queriesAskByDistrict.test.mjs"}
++{"key":"0ea2bf06af06f336","at":"+1,125 (added)","box":"b","what":"the role-wide lists' switch QUERIES_ASK_BY_DISTRICT (off as shipped) and its helper db.callerDistrictWhere(), wired onto db only while a district switch is on (off: nothing runs and nothing is imported; first-load bytes unchanged); queriesAskByDistrict.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/path/pathStore.js.json b/docs/plans/switch-ledger/src/platform/path/pathStore.js.json
 new file mode 100644
@@ -550,7 +571,7 @@ index 47fed4a0..acd7fe3d 100644
    ],
    "fieldOverrides": [
 diff --git a/src/App.jsx b/src/App.jsx
-index a99de91f..541cf2dc 100644
+index a99de91f..781cd22c 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -1818,7 +1818,9 @@ function App() {
@@ -582,21 +603,25 @@ index a99de91f..541cf2dc 100644
        const value = snapshot.docs.map((classDoc) => ({ classId: classDoc.id, ...classDoc.data() }));
        setClasses(value);
        classesRef.current = value;
-@@ -2242,8 +2244,12 @@ function App() {
+@@ -2242,8 +2244,16 @@ function App() {
        setSessionHydrating(true);
        setSessionHydrationError(null);
        try {
 +        // With the role-wide lists asking by district, every list this
 +        // session sends follows this one wait for its token to be read
 +        // (browserCarriesDistrict.js); a list sent before it would ask as today.
-+        if (globalThis.__QUERIES_ASK_BY_DISTRICT__) await db.callerDistrictReady();
++        // A session left while it waited sends nothing.
++        if (globalThis.__QUERIES_ASK_BY_DISTRICT__) {
++          await db.callerDistrictReady();
++          if (cancelled) return;
++        }
          if (session.role === 'teacher') {
 -          holdSignInTarget(collection(db, 'assignments'));
 +          holdSignInTarget((globalThis.__QUERIES_ASK_BY_DISTRICT__ ? query(collection(db, 'assignments'), ...db.callerDistrictWhere()) : collection(db, 'assignments')));
            await fetchAssignments();
            if (cancelled) return;
            // Identity and classes first: the roster fetch is scoped by them, so
-@@ -2696,6 +2702,7 @@ function App() {
+@@ -2696,6 +2706,7 @@ function App() {
      walkthroughWriteRef.current = updatedAt;
      setDoc(doc(db, 'walkthroughSessions', liveTeachingSession.sessionId), {
        ...liveTeachingSession, updatedAt,
@@ -604,7 +629,7 @@ index a99de91f..541cf2dc 100644
      }).catch((error) => console.error('Could not synchronize Walkthrough:', error));
    }, [user?.role, liveTeachingSession]);
    const { checkpointOutcomes } = useDolCheckpointReceipts({ user, assignments, activeAssignmentId, now, classSchedule });
-@@ -3292,6 +3299,7 @@ function App() {
+@@ -3292,6 +3303,7 @@ function App() {
          attemptSignalCount: Math.min(999, attemptSignalCount(payload.studentId, payload.assignmentId)),
          pageVisible: document.visibilityState === 'visible',
          updatedAt: Date.now(),
@@ -612,7 +637,7 @@ index a99de91f..541cf2dc 100644
        }).catch(() => {
          /* a missed heartbeat self-heals on the next one */
        });
-@@ -3502,9 +3510,14 @@ function App() {
+@@ -3502,9 +3514,14 @@ function App() {
  
    const endLiveTeaching = () => {
      if (liveTeachingSession?.sessionId) {
@@ -842,7 +867,7 @@ index 91ecfc51..0d3ef2d8 100644
  /**
 diff --git a/src/platform/district/browserCarriesDistrict.js b/src/platform/district/browserCarriesDistrict.js
 new file mode 100644
-index 00000000..8d2233b7
+index 00000000..145afddf
 --- /dev/null
 +++ b/src/platform/district/browserCarriesDistrict.js
 @@ -0,0 +1,125 @@
@@ -872,7 +897,7 @@ index 00000000..8d2233b7
 + * district. Five writes run synchronously (three in App.jsx, the spotlight
 + * frame, teacherTopicStyle.js) and do not wait: one made before the first
 + * token is read goes without a district (docs/plans/switch-ledger/notes/
-+ * district-switches.md says what each does then, for the lead to decide).
++ * slice-n.md, "Before the first token is read", says what each does then).
 + *
 + * The helpers ride on `db`, which all 22 writes already hold: src/firebase.js
 + * calls carryCallerDistrict(db, auth, onIdTokenChanged) only while on, so no
@@ -1726,10 +1751,10 @@ index 04a0ceaa..d51675e3 100644
 +});
 diff --git a/tests/platform/queriesAskByDistrict.test.mjs b/tests/platform/queriesAskByDistrict.test.mjs
 new file mode 100644
-index 00000000..a84d1747
+index 00000000..603e5d74
 --- /dev/null
 +++ b/tests/platform/queriesAskByDistrict.test.mjs
-@@ -0,0 +1,175 @@
+@@ -0,0 +1,181 @@
 +// THE ROLE-WIDE LISTS ASK BY DISTRICT, BEHIND THEIR OWN SWITCH, OFF AS SHIPPED.
 +//
 +// docs/plans/2026-12-13-district-queries-plan.md, decision B: under the draft
@@ -1803,16 +1828,20 @@ index 00000000..a84d1747
 +  return sites;
 +};
 +
-+test('the switch is off as shipped, may be on only with the writes switch, and the build defines it', () => {
++test('the switch is off as shipped, and the build defines it', () => {
 +  assert.equal(QUERIES_ASK_BY_DISTRICT, false);
-+  assert.ok(!QUERIES_ASK_BY_DISTRICT || BROWSER_CARRIES_DISTRICT,
-+    'the lists may ask by district only once the browser carries it on what it writes');
 +  assert.match(read('vite.config.js'), /import \{ BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT \} from '\.\/src\/platform\/district\/browserCarriesDistrict\.js'/);
 +  assert.match(read('vite.config.js'), /'globalThis\.__QUERIES_ASK_BY_DISTRICT__': JSON\.stringify\(QUERIES_ASK_BY_DISTRICT\),/);
 +  assert.equal(globalThis.__QUERIES_ASK_BY_DISTRICT__, undefined, 'nothing defines it in node: every site reads it as off');
 +  assert.match(read('src/firebase.js'),
 +    /\nif \(globalThis\.__BROWSER_CARRIES_DISTRICT__ \|\| globalThis\.__QUERIES_ASK_BY_DISTRICT__\) carryCallerDistrict\(db, auth, onIdTokenChanged, where\);\n/,
 +    'either switch wires the helpers onto db');
++});
++
++// Its own test, so it stays when January step 5 turns the lists' switch on and the test above changes.
++test('the lists\' switch is never on while the writes switch is off', () => {
++  assert.ok(!QUERIES_ASK_BY_DISTRICT || BROWSER_CARRIES_DISTRICT,
++    'the lists may ask by district only once the browser carries it on what it writes');
 +});
 +
 +test('the seven sites: exactly the inventory\'s lists that must ask by district, and nothing else in src/ asks', () => {
@@ -1852,10 +1881,12 @@ index 00000000..a84d1747
 +
 +test('the sign-in path waits once for the token before its first list, and nothing else waits on this switch', () => {
 +  const app = read('src/App.jsx');
-+  const wait = `if (${ON}) await db.callerDistrictReady();`;
-+  assert.equal(app.split(wait).length - 1, 1);
++  // The wait, and then nothing sent by a session left while it waited.
++  const wait = new RegExp(`if \\(${ON_RE}\\) \\{\\s*await db\\.callerDistrictReady\\(\\);\\s*if \\(cancelled\\) return;\\s*\\}`, 'g');
++  assert.equal((app.match(wait) || []).length, 1);
++  assert.equal(app.split('await db.callerDistrictReady();').length - 1, 1);
 +  const hydrate = app.indexOf('const hydrateSession = async () => {');
-+  const waitAt = app.indexOf(wait);
++  const waitAt = app.search(wait);
 +  const firstList = app.indexOf('holdSignInTarget(', hydrate);
 +  assert.ok(hydrate >= 0 && hydrate < waitAt && waitAt < firstList, 'the wait opens hydrateSession, before any list it sends');
 +  assert.equal(srcFiles().filter((file) => read(file).includes(`if (${ON})`)).join(), 'src/App.jsx');
