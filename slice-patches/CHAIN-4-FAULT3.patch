@@ -1,0 +1,598 @@
+From 334a8653bf56ff51568e8f9ac71ecd24267cb7c7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 23:04:14 +0000
+Subject: [PATCH] Live Challenge step algebra: submit by itself when the
+ variable is isolated
+
+QuestionEngine takes an opt-in autoSubmitWhenSolved; only the Live Challenge
+round turns it on. It sends for an explicit list of tools (step algebra only),
+only on a positive verdict from the shared check, once per finished work,
+through performSubmit, and refuses exactly what the Submit button refuses (one
+shared predicate, scaffold guards included). A visible 'Solved - sending your
+answer...' moment of 500 ms, which an edit cancels, comes first. It lands after
+the solved-form inequality rule so an unisolated inequality is never sent. Off
+everywhere else. New browser driver: solved -> note -> one send; unsolved not
+sent; a screen that did not ask unchanged; a failed send keeps Submit. Ledger
+box d is in this commit.
+---
+ .../notes/challenge-solver-faults.md          |   4 +
+ .../switch-ledger/src/QuestionEngine.jsx.json |   8 +
+ .../LiveChallengeStudent.jsx.json             |   1 +
+ .../interaction/autoSubmitWhenSolved.js.json  |   3 +
+ src/QuestionEngine.jsx                        |  45 +++++-
+ .../liveChallenge/LiveChallengeStudent.jsx    |   2 +
+ .../interaction/autoSubmitWhenSolved.js       |  51 ++++++
+ tests/browser/liveChallengeAutoSubmit.html    |   8 +
+ tests/browser/liveChallengeAutoSubmit.mjs     | 145 ++++++++++++++++++
+ tests/browser/liveChallengeAutoSubmitMain.jsx |  73 +++++++++
+ .../platform/liveChallengeAutoSubmit.test.mjs | 100 ++++++++++++
+ 11 files changed, 439 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/interaction/autoSubmitWhenSolved.js.json
+ create mode 100644 src/platform/interaction/autoSubmitWhenSolved.js
+ create mode 100644 tests/browser/liveChallengeAutoSubmit.html
+ create mode 100644 tests/browser/liveChallengeAutoSubmit.mjs
+ create mode 100644 tests/browser/liveChallengeAutoSubmitMain.jsx
+ create mode 100644 tests/platform/liveChallengeAutoSubmit.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/challenge-solver-faults.md b/docs/plans/switch-ledger/notes/challenge-solver-faults.md
+index 8263ca42..7f12a856 100644
+--- a/docs/plans/switch-ledger/notes/challenge-solver-faults.md
++++ b/docs/plans/switch-ledger/notes/challenge-solver-faults.md
+@@ -15,3 +15,7 @@ Box d. `functions/shared/solverRace.mjs` (`generateDistinctSolverRaceQuestion` t
+ Box a (owner-approved visible change): the owner decided on 17 Dec 2026 "Require solved form for inequalities" (recorded on docs/commercial/owner-decisions.md on the spine). In Solver Race a linear inequality answer, and each branch of an absolute-value inequality answer, counts only when the variable is isolated (either side, the direction right; arithmetic left on the other side still counts, as in section 1). Before, any equivalent inequality counted (`2*x < 10`; `2*x < -8 OR x > 2`). `gradeSolverRaceRelation` in `functions/shared/solverRaceEquivalence.mjs` is the only place that changes, and only Solver Race items reach it; Inequality Rush, assignments and My Math Path grade inequalities with other functions (`sameValue`, `sameSimpleInequality`) and are untouched; a test pins that. The workspace and auto-submit were already right: the engine's "complete" needs the relation solved, so an unisolated inequality never read as finished (a test holds it, an OR branch included). The grader mattered for work sent at the buzzer, which the server grades as it arrives.
+ 
+ Two older pins were rewritten to the new rule, on the owner's decision: the "established full answer" assertion for linear inequalities, and the absolute-value `or_closed` assertion that gave full credit to `2*x-1 <= -5 OR 2*x-1 >= 5` (now progress credit; the solved form is full credit; the wrong direction is none).
++
++## 4. Submit by itself when the variable is isolated (Live Challenge step algebra)
++
++Box d. `src/QuestionEngine.jsx` (opt-in prop `autoSubmitWhenSolved`, default off), `src/components/liveChallenge/LiveChallengeStudent.jsx` (the round turns it on), `src/platform/interaction/autoSubmitWhenSolved.js` (the rule). It sends only for the tools on an explicit list (`AUTO_SUBMIT_TOOLS`, step algebra only), only on a positive verdict from the shared check (complete AND `isCorrect === true`), once per finished piece of work, through `performSubmit`, and refuses exactly what the Submit button refuses (`submitIsBlocked`, one predicate for both, scaffold guards included). It waits `AUTO_SUBMIT_DELAY_MS` (500 ms) with a visible "Solved — sending your answer…" status, which the student's next edit cancels: long enough to see the finished answer and still Undo, short against a round of a minute or more. It lands after section 3, so an unisolated inequality (`2*x < 10`, complete under the old grader's leniency) is never sent. Off for every other screen: a test holds that exactly three files mention it. Proof: `tests/platform/liveChallengeAutoSubmit.test.mjs` (the rule, a fake tool, the guards, the wiring; each mutation red) and the browser driver `tests/browser/liveChallengeAutoSubmit.mjs` (solved → note → one submission about 500 ms later; unsolved never sent; a screen that did not ask unchanged; a failed send leaves Submit on screen and does not resend).
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+new file mode 100644
+index 00000000..7cca3c06
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -0,0 +1,8 @@
++[
++{"key":"0dff8430ba6fb234","at":"+95","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"},
++{"key":"442aa949f80ad389","at":"+359,4","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (speed). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; goes through performSubmit with every guard the button has; once per finished work; no new function, nothing in the first load (QuestionEngine and the Live Challenge student screen already load together; the helper is 30 lines); tests/platform/liveChallengeAutoSubmit.test.mjs fails on main"},
++{"key":"58583c281390021f","at":"+1667,34","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"},
++{"key":"6abda4182e4e20cf","at":"+4134,2","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"},
++{"key":"82c79281086f52fd","at":"+4174","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"},
++{"key":"97857388d9cd4b04","at":"+2932,2","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+index c5f2d895..1a4f01ac 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"49cc3d5782614858","at":"+1256","box":"d","what":"a failed join that may pass is retried after a pause that grows to 8 s (challengeJoinRetry.js), not at once; the sentence a failed try put up is taken down once the join succeeds. Same refusals stop it, same sentence shown"},
+ {"key":"5bd283447e73015b","at":"+1228","box":"d","what":"a failed join that may pass is retried after a pause that grows to 8 s (challengeJoinRetry.js), not at once; the sentence a failed try put up is taken down once the join succeeds. Same refusals stop it, same sentence shown"},
++{"key":"7ae95ad0fd92e10b","at":"+186,2","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (speed). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; goes through performSubmit with every guard the button has; once per finished work; no new function, nothing in the first load (QuestionEngine and the Live Challenge student screen already load together; the helper is 30 lines); tests/platform/liveChallengeAutoSubmit.test.mjs fails on main"},
+ {"key":"9c16692eb8a12a2a","at":"+29","box":"d","what":"a failed join that may pass is retried after a pause that grows to 8 s (challengeJoinRetry.js), not at once; the sentence a failed try put up is taken down once the join succeeds. Same refusals stop it, same sentence shown"},
+ {"key":"a2f3544d16212907","at":"+1245,7","box":"d","what":"a failed join that may pass is retried after a pause that grows to 8 s (challengeJoinRetry.js), not at once; the sentence a failed try put up is taken down once the join succeeds. Same refusals stop it, same sentence shown"},
+ {"key":"b1478202e4a75ef1","at":"+1271","box":"d","what":"a failed join that may pass is retried after a pause that grows to 8 s (challengeJoinRetry.js), not at once; the sentence a failed try put up is taken down once the join succeeds. Same refusals stop it, same sentence shown"},
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/autoSubmitWhenSolved.js.json b/docs/plans/switch-ledger/src/platform/interaction/autoSubmitWhenSolved.js.json
+new file mode 100644
+index 00000000..cf9a498f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/interaction/autoSubmitWhenSolved.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4c4ee0e3df1a7e45","at":"+1,51 (added)","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"}
++]
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 3c98898b..2e7d5809 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -92,6 +92,7 @@ import { createToolHintChannel } from './tools/shared/toolHintChannel.js';
+ import { readableStoredResponseLatex } from './tools/graphing2/storedLineText.js';
+ import { gradeRegistryToolWork, sharedVerdictWithholdsAttempt } from './platform/grading/registryToolGrading.js';
+ import { attemptInputsFromGrading } from '../functions/shared/serverGrading/gradingResult.mjs';
++import { AUTO_SUBMIT_DELAY_MS, shouldAutoSubmitWhenSolved, submitIsBlocked } from './platform/interaction/autoSubmitWhenSolved.js';
+ import { buildModelingLabResponse, gradeModelingLabEvaluation } from '../functions/shared/serverGrading/modelingLabGrading.mjs';
+ import { ToolDraftScopeProvider, forgetToolDrafts, stampToolDraftSubmission } from './tools/shared/usePersistentToolState.js';
+ import InteractiveModelingLabPlayer from './components/labs/InteractiveModelingLabPlayer.jsx';
+@@ -355,6 +356,10 @@ function QuestionEngineBody({
+   // minimum and maximum would answer a round faster than the mathematics.
+   // A graphing item there gets the scientific keypad instead.
+   graphingCalculatorAllowed = true,
++  // A speed game (Live Challenge step algebra): the work is sent the moment the
++  // shared check says it is finished (the variable is isolated), without the
++  // student also pressing Submit. Off everywhere else.
++  autoSubmitWhenSolved = false,
+   assignmentId = null,
+   executionScope = 'student',
+   showStandardBadge = true,
+@@ -1659,6 +1664,40 @@ function QuestionEngineBody({
+     await performSubmit();
+   };
+ 
++  // Submit by itself when asked (autoSubmitWhenSolved): a step algebra round only,
++  // on a positive verdict, once per finished piece of work, after a short visible
++  // "sending" moment that the student's next edit (an Undo) cancels. It goes
++  // through performSubmit and refuses what the button refuses.
++  const autoSubmittedKeyRef = useRef(null);
++  const performSubmitRef = useRef(performSubmit);
++  performSubmitRef.current = performSubmit;
++  const [autoSendPending, setAutoSendPending] = useState(false);
++  const autoSubmitWanted = shouldAutoSubmitWhenSolved({
++    enabled: autoSubmitWhenSolved && serverGraded,
++    toolId: serverGradingToolId,
++    isComplete: answerState.isComplete,
++    isCorrect: answerState.isCorrect,
++    responseKey: answerState.responseKey ?? '',
++    submittedKey: autoSubmittedKeyRef.current,
++    followThroughLoading,
++    submitting: submitting || submissionInFlightRef.current,
++    locked,
++    scaffoldRequired,
++    contextScaffoldRequired,
++    pausedByAnotherTab,
++  });
++  const autoSubmitKey = answerState.responseKey ?? '';
++  useEffect(() => {
++    if (!autoSubmitWanted) return undefined;
++    setAutoSendPending(true);
++    const timer = window.setTimeout(() => {
++      autoSubmittedKeyRef.current = autoSubmitKey;
++      setAutoSendPending(false);
++      void performSubmitRef.current();
++    }, AUTO_SUBMIT_DELAY_MS);
++    return () => { window.clearTimeout(timer); setAutoSendPending(false); };
++  }, [autoSubmitWanted, autoSubmitKey]);
++
+   enterFreshRef.current = { isComplete: answerState.isComplete, submitDisabled: !answerState.isComplete || followThroughLoading || submitting || locked || scaffoldRequired || contextScaffoldRequired, handleSubmit };
+ 
+   /*
+@@ -2890,7 +2929,8 @@ function QuestionEngineBody({
+     />
+   ) : null;
+ 
+-  const submitDisabled = !answerState.isComplete || followThroughLoading || submitting || locked || scaffoldRequired || contextScaffoldRequired || pausedByAnotherTab;
++  // One predicate for what the button refuses; auto-submit (autoSubmitWhenSolved) uses it too.
++  const submitDisabled = submitIsBlocked({ isComplete: answerState.isComplete, followThroughLoading, submitting, locked, scaffoldRequired, contextScaffoldRequired, pausedByAnotherTab });
+   const shouldShowSubmit = !missingToolDefinition && processedQuestion?.type !== 'modelingLab' && processedQuestion?.type !== 'platformQuestionError' && (processedQuestion?.type !== 'stepAlgebra' || answerState.isComplete);
+   const scratchpadQuestionDetails = answerState.questionDetails || processedQuestion?.prompt || 'Show your work for this question.';
+   // "40% partial credit so far" says how much, never what for. Where outcome
+@@ -4091,6 +4131,8 @@ function QuestionEngineBody({
+       </WorkViewCapabilityProvider>
+         )}
+         actionButtons={!locked && shouldShowSubmit ? (
++        <>
++        {autoSendPending ? <span role="status" data-auto-send="" style={{ alignSelf: 'center', fontWeight: 700, color: 'var(--mm-success-text, #137333)' }}>Solved — sending your answer…</span> : null}
+         <button
+           ref={submitButtonRef}
+           type="button"
+@@ -4129,6 +4171,7 @@ function QuestionEngineBody({
+             </>
+           ) : submitLabel}
+         </button>
++        </>
+         ) : barContinueAction ? (
+         // THE NEXT STEP GOES WHERE SUBMIT WAS. The large continuation card is
+         // rendered after the question container, which on a phone is a fixed
+diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
+index 1481cbfe..f6e8a8e1 100644
+--- a/src/components/liveChallenge/LiveChallengeStudent.jsx
++++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
+@@ -183,6 +183,8 @@ function QuestionEngine(props) {
+       // graphing calculator's listed zeros (LC13; My Math Path and Recovery
+       // keep it).
+       graphingCalculatorAllowed={false}
++      // Speed: the round sends the work the moment the variable is isolated.
++      autoSubmitWhenSolved
+       serverGrading={pathToolId === undefined ? undefined : { pathToolId, submit: handlers.submit }}
+       onResponseStateChange={handlers.onResponseStateChange}
+       onStepGrade={handlers.onStepGrade}
+diff --git a/src/platform/interaction/autoSubmitWhenSolved.js b/src/platform/interaction/autoSubmitWhenSolved.js
+new file mode 100644
+index 00000000..47bb9348
+--- /dev/null
++++ b/src/platform/interaction/autoSubmitWhenSolved.js
+@@ -0,0 +1,51 @@
++/**
++ * SUBMIT BY ITSELF WHEN THE WORK IS SOLVED (Live Challenge step algebra).
++ *
++ * In a speed game a student who has isolated the variable has nothing left to
++ * decide, so pressing Submit is only lost time. A host that asks for it
++ * (QuestionEngine `autoSubmitWhenSolved`) has the finished work sent through
++ * the same path the button uses, once per piece of finished work, after a
++ * short visible "sending" moment (AUTO_SUBMIT_DELAY_MS).
++ *
++ * THREE THINGS KEEP IT NARROW:
++ *   - an explicit list of tools (AUTO_SUBMIT_TOOLS), step algebra only: never
++ *     "every tool a round can deal";
++ *   - a POSITIVE verdict: the shared check says the work is finished AND graded
++ *     correct (`isCorrect === true`). A tool that reports complete with no
++ *     verdict, or a wrong one, is never sent for the student;
++ *   - the button's own refusals (submitIsBlocked), one predicate for both: what
++ *     the Submit button will not send, auto-submit will not send.
++ */
++
++// The tools a Live Challenge round may send for the student. Add one here, with
++// its own test, on purpose.
++export const AUTO_SUBMIT_TOOLS = Object.freeze(['stepAlgebra']);
++
++// Long enough that the student sees their finished answer and the "sending"
++// note, and that Undo still works in the moment; short enough to be a speed-up
++// (a round is a minute or more).
++export const AUTO_SUBMIT_DELAY_MS = 500;
++
++/**
++ * Will the Submit button refuse this work? The button is disabled by exactly
++ * this, and auto-submit uses it too.
++ */
++export const submitIsBlocked = ({
++  isComplete = false, followThroughLoading = false, submitting = false, locked = false,
++  scaffoldRequired = false, contextScaffoldRequired = false, pausedByAnotherTab = false,
++} = {}) => (
++  !isComplete || followThroughLoading || submitting || locked
++  || scaffoldRequired || contextScaffoldRequired || pausedByAnotherTab
++);
++
++export const shouldAutoSubmitWhenSolved = ({
++  enabled = false, toolId = null, isCorrect = null, responseKey = '', submittedKey = null, ...guards
++} = {}) => (
++  enabled === true
++  && AUTO_SUBMIT_TOOLS.includes(toolId)
++  && !submitIsBlocked(guards)
++  && isCorrect === true
++  && String(responseKey ?? '') !== String(submittedKey ?? '\u0000no key')
++);
++
++export default shouldAutoSubmitWhenSolved;
+diff --git a/tests/browser/liveChallengeAutoSubmit.html b/tests/browser/liveChallengeAutoSubmit.html
+new file mode 100644
+index 00000000..c4d14603
+--- /dev/null
++++ b/tests/browser/liveChallengeAutoSubmit.html
+@@ -0,0 +1,8 @@
++<!doctype html>
++<html>
++  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Live Challenge auto-submit</title></head>
++  <body>
++    <div id="root"></div>
++    <script type="module" src="/tests/browser/liveChallengeAutoSubmitMain.jsx"></script>
++  </body>
++</html>
+diff --git a/tests/browser/liveChallengeAutoSubmit.mjs b/tests/browser/liveChallengeAutoSubmit.mjs
+new file mode 100644
+index 00000000..50a0040e
+--- /dev/null
++++ b/tests/browser/liveChallengeAutoSubmit.mjs
+@@ -0,0 +1,145 @@
++// LIVE CHALLENGE AUTO-SUBMIT, ASKED OF A REAL BROWSER.
++//
++//   npx vite --host 127.0.0.1 --port 5199 --strictPort &
++//   AUDIT_ORIGIN=http://127.0.0.1:5199 node tests/browser/liveChallengeAutoSubmit.mjs
++//
++// The real Step Algebra workspace under the real QuestionEngine, as the Live
++// Challenge round mounts it (liveChallengeAutoSubmitMain.jsx), with the server
++// stubbed to record each submission. Journeys, each a student's own clicks:
++//
++//   sends-once      isolating x shows "Solved — sending your answer…", then
++//                   exactly one submission, after that note, about the delay
++//                   AUTO_SUBMIT_DELAY_MS later; nothing more a second later
++//   unsolved        a half-solved equation (x + 6 - 6 = 21 - 6) is never sent
++//   off-by-default  the same solve on a screen that did not ask: nothing sent,
++//                   and the Submit button is there
++//   failed-send     the server refuses: Submit is still on screen and nothing
++//                   is sent again by itself
++//
++// Exit code 1 on any finding.
++
++import { mkdirSync, writeFileSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++import path from 'node:path';
++import { balancedMove, simplifySide } from './stepAlgebraDriver.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const here = path.dirname(fileURLToPath(import.meta.url));
++const ARTIFACTS = path.join(path.resolve(here, '../..'), 'tests/browser/artifacts/liveChallengeAutoSubmit');
++const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
++const PAGE = `${ORIGIN}/tests/browser/liveChallengeAutoSubmit.html`;
++mkdirSync(ARTIFACTS, { recursive: true });
++
++const launchOptions = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++
++const findings = [];
++const report = [];
++const expect = (journey, ok, detail) => { if (!ok) findings.push({ journey, detail }); };
++const settle = (page, ms = 250) => page.waitForTimeout(ms);
++const DELAY_MS = 500; // AUTO_SUBMIT_DELAY_MS (the platform test holds the two together)
++
++const open = async (context, query = '') => {
++  const page = await context.newPage();
++  page.on('pageerror', (error) => findings.push({ journey: 'page', detail: String(error) }));
++  await page.goto(`${PAGE}${query}`);
++  await page.waitForFunction(() => Boolean(window.__mmAuto));
++  await page.evaluate(() => window.__mmAuto.clearStorage());
++  await page.reload();
++  await page.waitForSelector('[data-math-state]', { timeout: 20000 });
++  await settle(page, 900);
++  return page;
++};
++const calls = (page) => page.evaluate(() => window.__mmAuto.calls());
++
++// x + 6 = 21: subtract 6 from both sides (the equation is then balanced but not yet
++// worked), then cancel the +6 and -6 and simplify 21 - 6: x = 15, the variable isolated.
++const subtractSix = async (page, host) => {
++  await balancedMove(page, host, 'Subtract', '6');
++  await settle(page, 400);
++};
++const cancelSix = async (page, host) => {
++  const labels = await host.locator('[aria-label$="select to cancel"]').evaluateAll((elements) => elements.map((element) => element.dataset.termText));
++  const six = labels.find((label) => /^[-+]?\s*6$/.test(label));
++  if (six) await host.locator(`[data-term-text="${six}"][aria-label$="select to cancel"]`).first().click();
++  await settle(page, 1200);
++  // The right side is left as 21 - 6: the student simplifies it, and x = 15 stands alone.
++  if (await page.locator('.algebra-optional-simplification').count()) await simplifySide(page, host, 'right', '15');
++};
++
++async function sendsOnce(context) {
++  const journey = 'sends-once';
++  const page = await open(context);
++  const host = page.locator('body');
++  expect(journey, (await calls(page)).length === 0, 'nothing is sent before anything is done');
++  await subtractSix(page, host);
++  await settle(page, 1000);
++  expect(journey, (await calls(page)).length === 0, 'nothing is sent while x + 6 - 6 = 21 - 6 is not yet worked');
++  await cancelSix(page, host);
++  await page.waitForSelector('[data-auto-send]', { timeout: 4000 }).catch(() => {});
++  const sendingSeenAt = await page.evaluate(() => window.__mmAuto.sendingSeenAt());
++  expect(journey, sendingSeenAt !== null, 'the "Solved — sending your answer…" note was shown');
++  await page.waitForFunction(() => window.__mmAuto.calls().length >= 1, null, { timeout: 4000 }).catch(() => {});
++  const sent = await calls(page);
++  expect(journey, sent.length === 1, `exactly one submission (${sent.length})`);
++  if (sendingSeenAt !== null && sent[0]) {
++    const gap = sent[0].at - sendingSeenAt;
++    expect(journey, gap >= DELAY_MS - 150 && gap <= DELAY_MS + 700, `sent ${gap} ms after the note (the moment is ${DELAY_MS} ms)`);
++    report.push({ journey, noteShownAt: sendingSeenAt, sentAt: sent[0].at, gapMs: gap, final: sent[0].final });
++  }
++  await settle(page, 1500);
++  expect(journey, (await calls(page)).length === 1, 'still one submission a second and a half later');
++  await page.screenshot({ path: path.join(ARTIFACTS, 'sends-once.png') });
++  await page.close();
++}
++
++async function unsolved(context) {
++  const journey = 'unsolved';
++  const page = await open(context);
++  await subtractSix(page, page.locator('body'));
++  await settle(page, 1800);
++  expect(journey, (await calls(page)).length === 0, 'a half-solved equation is never sent');
++  expect(journey, (await page.locator('[data-auto-send]').count()) === 0, 'and no sending note');
++  await page.close();
++}
++
++async function offByDefault(context) {
++  const journey = 'off-by-default';
++  const page = await open(context, '?auto=0');
++  const host = page.locator('body');
++  await subtractSix(page, host);
++  await cancelSix(page, host);
++  await settle(page, 1800);
++  expect(journey, (await calls(page)).length === 0, 'a screen that did not ask is never sent for');
++  expect(journey, (await page.locator('[data-auto-send]').count()) === 0, 'no sending note');
++  expect(journey, (await page.locator('button.mathmaster-bar-submit:not([disabled])').count()) === 1, 'the Submit button is there and enabled');
++  await page.close();
++}
++
++async function failedSend(context) {
++  const journey = 'failed-send';
++  const page = await open(context, '?fail=1');
++  const host = page.locator('body');
++  await subtractSix(page, host);
++  await cancelSix(page, host);
++  await page.waitForFunction(() => window.__mmAuto.calls().length >= 1, null, { timeout: 4000 }).catch(() => {});
++  await settle(page, 1800);
++  expect(journey, (await calls(page)).length === 1, `one send, and not again by itself (${(await calls(page)).length})`);
++  expect(journey, (await page.locator('button.mathmaster-bar-submit').count()) === 1, 'the Submit button is still on screen');
++  await page.close();
++}
++
++const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
++for (const run of [sendsOnce, unsolved, offByDefault, failedSend]) {
++  try {
++    await run(context);
++  } catch (error) {
++    findings.push({ journey: run.name, detail: `threw: ${error.message.split('\n').slice(0, 3).join(' | ')}` });
++  }
++}
++await browser.close();
++writeFileSync(path.join(ARTIFACTS, 'report.json'), JSON.stringify({ findings, report }, null, 2));
++console.log(JSON.stringify({ findings, report }, null, 2));
++process.exitCode = findings.length ? 1 : 0;
+diff --git a/tests/browser/liveChallengeAutoSubmitMain.jsx b/tests/browser/liveChallengeAutoSubmitMain.jsx
+new file mode 100644
+index 00000000..23685add
+--- /dev/null
++++ b/tests/browser/liveChallengeAutoSubmitMain.jsx
+@@ -0,0 +1,73 @@
++/*
++ * LIVE CHALLENGE AUTO-SUBMIT, IN A REAL BROWSER.
++ *
++ * The real QuestionEngine and the real Step Algebra workspace, mounted as the
++ * Live Challenge round mounts them (serverGrading, autoSubmitWhenSolved), with
++ * a stub for the one thing that is not the browser's: the server. The stub
++ * records every submission with its time, so liveChallengeAutoSubmit.mjs can
++ * check the sequence: solved -> a visible "sending" note -> one submission.
++ *
++ *   ?auto=0   the host does not ask for auto-submit (every other screen)
++ *   ?fail=1   the server refuses the send (a blocked result)
++ */
++import React, { useMemo } from 'react';
++import { createRoot } from 'react-dom/client';
++import QuestionEngine from '../../src/QuestionEngine.jsx';
++import { buildQuestionDraftKey } from '../../src/questionDraftStorage.js';
++import '../../src/index.css';
++import '../../src/App.css';
++
++const params = new URLSearchParams(window.location.search);
++const auto = params.get('auto') !== '0';
++const fail = params.get('fail') === '1';
++const QUESTION = Object.freeze({ questionId: 'lc-auto-1', type: 'stepAlgebra', pathToolId: 'stepAlgebra', prompt: 'Solve for x.', equation: 'x + 6 = 21', solveFor: 'x' });
++const calls = [];
++const t0 = performance.now();
++
++function Harness() {
++  const draftKey = useMemo(() => buildQuestionDraftKey({ studentId: 'auto-student', assignmentId: 'lc-auto', questionIndex: 0, variantIndex: 0, sessionMode: 'graded' }), []);
++  const serverGrading = useMemo(() => ({
++    pathToolId: 'stepAlgebra',
++    submit: async (raw) => {
++      calls.push({ at: Math.round(performance.now() - t0), final: raw?.finalEquation ?? raw?.finalRelation ?? null });
++      return fail
++        ? { isCorrect: false, status: 'attempted', blocked: true, message: 'The server did not take that.', attemptCount: 0, remainingAttempts: 3 }
++        : { isCorrect: true, status: 'correct', message: 'Correct', attemptCount: 1, remainingAttempts: 2 };
++    },
++  }), []);
++  return (
++    <div style={{ maxWidth: 1200, margin: '0 auto' }}>
++      <QuestionEngine
++        question={QUESTION}
++        questionRecord={null}
++        generationKey="lc-auto|auto-student|0"
++        onGrade={() => null}
++        onStepGrade={() => {}}
++        studentProfile={{}}
++        activityRole="practice"
++        maximumAttempts={3}
++        draftKey={draftKey}
++        assignmentId="lc-auto"
++        executionScope="student"
++        serverGrading={serverGrading}
++        onResponseStateChange={() => {}}
++        autoSubmitWhenSolved={auto}
++        graphingCalculatorAllowed={false}
++      />
++    </div>
++  );
++}
++
++window.__mmAuto = {
++  calls: () => calls.map((call) => ({ ...call })),
++  now: () => Math.round(performance.now() - t0),
++  clearStorage: () => { window.localStorage.clear(); return true; },
++};
++// When the "sending" note first shows, in the page's own clock.
++let sendingSeenAt = null;
++new MutationObserver(() => {
++  if (sendingSeenAt === null && document.querySelector('[data-auto-send]')) sendingSeenAt = Math.round(performance.now() - t0);
++}).observe(document.documentElement, { childList: true, subtree: true });
++window.__mmAuto.sendingSeenAt = () => sendingSeenAt;
++
++createRoot(document.getElementById('root')).render(<Harness />);
+diff --git a/tests/platform/liveChallengeAutoSubmit.test.mjs b/tests/platform/liveChallengeAutoSubmit.test.mjs
+new file mode 100644
+index 00000000..00c8e2a4
+--- /dev/null
++++ b/tests/platform/liveChallengeAutoSubmit.test.mjs
+@@ -0,0 +1,100 @@
++// Live Challenge step algebra, speed: the moment the variable is isolated the
++// round sends the answer by itself (after a short visible "sending" moment);
++// the student does not also have to find and press Submit. Node cannot render
++// .jsx, so the decision is a pure function, tested directly, and the screens
++// are read for being wired to it. The browser proof is
++// tests/browser/liveChallengeAutoSubmit.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++import { AUTO_SUBMIT_DELAY_MS, AUTO_SUBMIT_TOOLS, shouldAutoSubmitWhenSolved, submitIsBlocked } from '../../src/platform/interaction/autoSubmitWhenSolved.js';
++import { SOLVER_RACE_CATALOG } from '../../functions/shared/solverRace.mjs';
++import { relationWorkspaceWork, stepAlgebraWorkGrader } from '../../functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs';
++import { parseRelationSource } from '../../functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs';
++import { gradeToolCheck } from '../../src/tools/shared/sharedToolGrading.js';
++
++const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
++const engine = read('../../src/QuestionEngine.jsx');
++const student = read('../../src/components/liveChallenge/LiveChallengeStudent.jsx');
++
++const ready = { enabled: true, toolId: 'stepAlgebra', isComplete: true, isCorrect: true, responseKey: 'x=5', submittedKey: null };
++
++test('a solved step algebra round is sent once, and only when everything allows it', () => {
++  assert.equal(shouldAutoSubmitWhenSolved(ready), true);
++  assert.equal(shouldAutoSubmitWhenSolved({ ...ready, enabled: false }), false, 'a host that did not ask for it never gets it');
++  assert.equal(shouldAutoSubmitWhenSolved({ ...ready, isComplete: false }), false, 'not isolated yet');
++  assert.equal(shouldAutoSubmitWhenSolved({ ...ready, submittedKey: 'x=5' }), false, 'the same finished work is not sent twice');
++  assert.equal(shouldAutoSubmitWhenSolved({ ...ready, responseKey: 'x=6', submittedKey: 'x=5' }), true, 'different finished work is');
++  assert.equal(shouldAutoSubmitWhenSolved({ ...ready, responseKey: '' }), true, 'an empty key still counts as one piece of work');
++});
++
++test('a positive verdict is required: complete with no verdict, or a wrong one, is never sent', () => {
++  for (const verdict of [false, null, undefined, 'true', 1]) {
++    assert.equal(shouldAutoSubmitWhenSolved({ ...ready, isCorrect: verdict }), false, `isCorrect ${JSON.stringify(verdict)}`);
++  }
++});
++
++test('only the listed tools are sent for the student; a fake tool that reports complete and correct is not', () => {
++  assert.deepEqual([...AUTO_SUBMIT_TOOLS], ['stepAlgebra'], 'step algebra only, for now');
++  for (const toolId of ['fakeTool', 'multipleChoice', 'graphing2', 'functionInvestigation', null, undefined, '']) {
++    assert.equal(shouldAutoSubmitWhenSolved({ ...ready, toolId }), false, `toolId ${JSON.stringify(toolId)}`);
++  }
++});
++
++test('auto-submit refuses whatever the Submit button refuses: one shared predicate', () => {
++  const none = { isComplete: true };
++  assert.equal(submitIsBlocked(none), false);
++  for (const guard of ['followThroughLoading', 'submitting', 'locked', 'scaffoldRequired', 'contextScaffoldRequired', 'pausedByAnotherTab']) {
++    assert.equal(submitIsBlocked({ ...none, [guard]: true }), true, `the button refuses on ${guard}`);
++    assert.equal(shouldAutoSubmitWhenSolved({ ...ready, [guard]: true }), false, `auto-submit refuses on ${guard}`);
++  }
++  assert.equal(submitIsBlocked({ isComplete: false }), true);
++  // The button is disabled by that same function, and the engine hands the effect every guard.
++  assert.match(executableSource(engine), /const submitDisabled = submitIsBlocked\(\{ isComplete: answerState\.isComplete, followThroughLoading, submitting, locked, scaffoldRequired, contextScaffoldRequired, pausedByAnotherTab \}\);/);
++  const wanted = region(executableSource(engine), 'const autoSubmitWanted = shouldAutoSubmitWhenSolved({', '});', 'the auto-submit decision');
++  for (const guard of ['followThroughLoading', 'locked', 'scaffoldRequired', 'contextScaffoldRequired', 'pausedByAnotherTab', 'serverGraded', 'serverGradingToolId']) {
++    assert.match(wanted, new RegExp(`\\b${guard}\\b`), `the engine passes ${guard}`);
++  }
++});
++
++test('an unisolated inequality, and a wrong or unfinished solve, are not sent', () => {
++  const question = { ...SOLVER_RACE_CATALOG.find((entry) => entry.id.endsWith('linearInequality_two_step')), questionId: 'ineq-auto', representSolution: false };
++  const verdict = (text) => {
++    const result = gradeToolCheck(stepAlgebraWorkGrader, question, relationWorkspaceWork({ relationState: parseRelationSource(text, 'x'), representation: null }));
++    return shouldAutoSubmitWhenSolved({ ...ready, isComplete: result.isComplete, isCorrect: result.isCorrect, responseKey: text });
++  };
++  assert.equal(verdict('2*x > 8'), false, '2x > 8 is equivalent but not solved');
++  assert.equal(verdict('x > 4'), true, 'x > 4 is');
++  assert.equal(verdict('x > 5'), false, 'a wrong solve');
++});
++
++test('the engine sends through its one submit path, after a short visible moment a new edit cancels', () => {
++  const code = executableSource(engine);
++  assert.match(code, /autoSubmitWhenSolved\s*=\s*false/, 'off by default: no other screen changes');
++  const effect = region(code, 'if (!autoSubmitWanted) return undefined;', '[autoSubmitWanted, autoSubmitKey]', 'the auto-submit effect');
++  assert.match(effect, /performSubmitRef\.current\(\)/, 'it goes through performSubmit, the path the button uses');
++  assert.match(effect, /AUTO_SUBMIT_DELAY_MS/);
++  assert.match(effect, /clearTimeout\(timer\)/, 'a change before the moment is up cancels the send');
++  assert.match(effect, /autoSubmittedKeyRef\.current = autoSubmitKey/, 'the finished work is recorded when it is sent, so it is sent once');
++  assert.match(code, /data-auto-send=""[^>]*>Solved — sending your answer…/, 'the student sees that it is being sent');
++  assert.ok(AUTO_SUBMIT_DELAY_MS >= 300 && AUTO_SUBMIT_DELAY_MS <= 800, `the moment is ${AUTO_SUBMIT_DELAY_MS} ms`);
++});
++
++test('auto-submit is set in exactly one place outside the engine and its rule: the Live Challenge round', () => {
++  const files = [];
++  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
++    const path = `${dir}/${entry.name}`;
++    if (entry.isDirectory()) walk(path);
++    else if (/\.(jsx?|mjs)$/.test(entry.name) && readFileSync(path, 'utf8').includes('autoSubmitWhenSolved')) files.push(path.replace(/^.*\/src\//, 'src/'));
++  });
++  walk(fileURLToPath(new URL('../../src', import.meta.url)));
++  assert.deepEqual(files.sort(), [
++    'src/QuestionEngine.jsx',
++    'src/components/liveChallenge/LiveChallengeStudent.jsx',
++    'src/platform/interaction/autoSubmitWhenSolved.js',
++  ]);
++  const view = executableSource(region(student, 'const engine = useMemo(() => (', '), [question,', 'the engine view'));
++  assert.match(view, /autoSubmitWhenSolved/, 'the Live Challenge round turns it on');
++});
+-- 
+2.43.0
+

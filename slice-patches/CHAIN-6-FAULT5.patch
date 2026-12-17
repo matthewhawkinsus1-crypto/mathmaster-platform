@@ -1,32 +1,33 @@
-From 83a4c3f33ecc1f5fa4e1640a0c222678d47fcc9c Mon Sep 17 00:00:00 2001
+From 2653483b193784f182c85531ecdf4b04fc9e3a68 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 17 Dec 2026 22:36:09 +0000
+Date: Thu, 17 Dec 2026 23:07:07 +0000
 Subject: [PATCH] Systems Rush: Can't Be Determined is only for lines that meet
  off the graph
 
 The kind no longer generates crossings in view between grid lines; it makes
 only lines that meet past the edge, from Easy up, for solution questions. The
 fallback system, setup words, button hint, preset text and reading guide say
-off the graph. SYSTEMS_GENERATOR_VERSION is 2: a room live at a release
+off the graph. The settings check refuses a question none of the chosen kinds
+can ask (the kind now asks only solution questions), in a teacher's sentence.
+SYSTEMS_GENERATOR_VERSION is 2, pinned by a test: a room live at a release
 refuses to issue or grade. Tests that pinned the old design pin the new rule.
 Ledger box a is in this commit.
 ---
- .../shared/systemsGenerator.mjs.json          |  9 +++
- .../functions/shared/systemsReading.mjs.json  |  3 +
- .../functions/shared/systemsRush.mjs.json     |  6 ++
- .../notes/challenge-solver-faults-fault5.md   |  5 ++
- functions/shared/systemsGenerator.mjs         | 51 ++++---------
- functions/shared/systemsReading.mjs           |  4 +-
- functions/shared/systemsRush.mjs              | 12 +--
- tests/browser/systemsRushScreens.mjs          |  4 +-
- tests/integration/systemsRush.test.mjs        |  2 +-
- ...ystemsCannotDetermineOnlyOffGraph.test.mjs | 74 +++++++++++++++++++
- tests/platform/systemsRush.test.mjs           | 17 +++--
- 11 files changed, 133 insertions(+), 54 deletions(-)
+ .../shared/systemsGenerator.mjs.json          |   9 ++
+ .../functions/shared/systemsReading.mjs.json  |   3 +
+ .../functions/shared/systemsRush.mjs.json     |   8 ++
+ .../notes/challenge-solver-faults.md          |   6 +
+ functions/shared/systemsGenerator.mjs         |  51 +++-----
+ functions/shared/systemsReading.mjs           |   4 +-
+ functions/shared/systemsRush.mjs              |  28 ++++-
+ tests/browser/systemsRushScreens.mjs          |   4 +-
+ tests/integration/systemsRush.test.mjs        |   2 +-
+ ...ystemsCannotDetermineOnlyOffGraph.test.mjs | 111 ++++++++++++++++++
+ tests/platform/systemsRush.test.mjs           |  17 +--
+ 11 files changed, 189 insertions(+), 54 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/systemsGenerator.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/systemsReading.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/systemsRush.mjs.json
- create mode 100644 docs/plans/switch-ledger/notes/challenge-solver-faults-fault5.md
  create mode 100644 tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs
 
 diff --git a/docs/plans/switch-ledger/functions/shared/systemsGenerator.mjs.json b/docs/plans/switch-ledger/functions/shared/systemsGenerator.mjs.json
@@ -55,27 +56,32 @@ index 00000000..066e484b
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/systemsRush.mjs.json b/docs/plans/switch-ledger/functions/shared/systemsRush.mjs.json
 new file mode 100644
-index 00000000..94499298
+index 00000000..234924ba
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/systemsRush.mjs.json
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,8 @@
 +[
++{"key":"2221723696f325bb","at":"+287,8","box":"a","what":"Systems Rush: Can't Be Determined is only for lines that meet off the graph (the owner's rule; section 6 of the notes): the between-grid-lines variant is no longer generated, pastEdge runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, the settings check refuses a question none of the chosen kinds can ask, the unused between helpers are removed, and SYSTEMS_GENERATOR_VERSION is 2 (a room live at a release refuses to issue or grade). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"},
 +{"key":"3fde8d06df0c9960","at":"+127","box":"a","what":"Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"},
 +{"key":"502e3cfecac000a0","at":"+26,3","box":"a","what":"Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"},
++{"key":"8e370e835cb64df6","at":"+116,8","box":"a","what":"Systems Rush: Can't Be Determined is only for lines that meet off the graph (the owner's rule; section 6 of the notes): the between-grid-lines variant is no longer generated, pastEdge runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, the settings check refuses a question none of the chosen kinds can ask, the unused between helpers are removed, and SYSTEMS_GENERATOR_VERSION is 2 (a room live at a release refuses to issue or grade). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"},
 +{"key":"ae5267a04da8e463","at":"+216","box":"a","what":"Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"},
 +{"key":"fa2a796d61c7c4ab","at":"+109","box":"a","what":"Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"}
 +]
-diff --git a/docs/plans/switch-ledger/notes/challenge-solver-faults-fault5.md b/docs/plans/switch-ledger/notes/challenge-solver-faults-fault5.md
-new file mode 100644
-index 00000000..00f4fee0
---- /dev/null
-+++ b/docs/plans/switch-ledger/notes/challenge-solver-faults-fault5.md
-@@ -0,0 +1,5 @@
-+# Lane challenge-solver-faults: why each box
+diff --git a/docs/plans/switch-ledger/notes/challenge-solver-faults.md b/docs/plans/switch-ledger/notes/challenge-solver-faults.md
+index 3d9e938d..74eb6a52 100644
+--- a/docs/plans/switch-ledger/notes/challenge-solver-faults.md
++++ b/docs/plans/switch-ledger/notes/challenge-solver-faults.md
+@@ -23,3 +23,9 @@ Box d. `src/QuestionEngine.jsx` (opt-in prop `autoSubmitWhenSolved`, default off
+ ## 5. A click without a drag is not a wrong answer (step solver)
+ 
+ Box d. `src/StepByStepAlgebraCore.jsx` (`endPointerDrag` returns when the pointer never travelled; no `triggerShake`, so no `onSlip`) and `src/platform/interaction/dragIntent.js` (a press is a drag after 6 px). That one component is the step solver everywhere it is used. A click, a touch tap's jitter and a keyboard activation all reach the Pick up button's own click, which arms the tile for tap-to-place and tells the student what to do next, keys included ("… is ready. Click or tap beneath the side where the divisor belongs, or Shift+Tab back to a side and press Enter."); a drag that travelled and was released on nothing still shakes. Proof: `tests/platform/stepSolverClickIsNotDrag.test.mjs` (red on main) and the browser driver `tests/browser/stepSolverClickNotDrag.mjs` (red on main: a click and a 3 px wobble shake; green here: neither shakes, Enter does not, a 60 px drag onto nothing still does, and the message the student ends up reading is the placement one).
 +
-+5. Systems Rush, "Can't Be Determined" only off the graph: box a (owner-approved visible change): the owner's rule, given in the lane brief, reverses the earlier design, so what a teacher sees on the setup screen and what a student is dealt both change. `functions/shared/systemsGenerator.mjs` (the between variant removed, pastEdge from Easy, the fallback, `SYSTEMS_GENERATOR_VERSION` 2), `systemsRush.mjs` and `systemsReading.mjs` (words). No switch, no new function, nothing in the first load. Proof: `tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs` (red on main); `tests/platform/systemsRush.test.mjs` assertions that pinned the old design now pin the new rule.
++## 6. "Can't Be Determined" only for lines that meet off the graph (Systems Rush)
 +
-+Release note: SYSTEMS_GENERATOR_VERSION is 2. A Systems Rush room that is live at the moment of a release refuses to issue or grade, so this release goes out outside class hours (as every release already must).
++Box a (owner-approved visible change): the owner's rule, given in the lane brief and described by him on the decisions page (17 Dec, his additions), reverses the earlier design, so what a teacher sees on the setup screen and what a student is dealt both change. `functions/shared/systemsGenerator.mjs` (the between variant removed, pastEdge from Easy up, the fallback off the graph, `SYSTEMS_GENERATOR_VERSION` 2, and the between-grid-lines helpers removed), `systemsRush.mjs` and `systemsReading.mjs` (words; and a settings check that refuses a question none of the chosen kinds can ask, in a teacher's sentence, because the kind now asks only solution questions). No switch, no new function, nothing in the first load. Proof: `tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs` (red on main), including a pin on the version number and a test that the refusal table matches the generator's catalogue; tests that pinned the old design (`systemsRush.test.mjs`, `tests/integration/systemsRush.test.mjs`, `tests/browser/systemsRushScreens.mjs`) now pin the new rule.
++
++Release note: `SYSTEMS_GENERATOR_VERSION` is 2. A Systems Rush room that is live at the moment of a release refuses to issue or grade (a teacher sees the room stop taking answers; a student's next graph does not load), so this release goes out outside class hours, as every release already must.
 diff --git a/functions/shared/systemsGenerator.mjs b/functions/shared/systemsGenerator.mjs
 index 955fb5b8..de748f05 100644
 --- a/functions/shared/systemsGenerator.mjs
@@ -186,7 +192,7 @@ index ba1af283..68f672e7 100644
    sameLine: 'Infinitely Many: the same line twice — every point on it is on both lines.',
  });
 diff --git a/functions/shared/systemsRush.mjs b/functions/shared/systemsRush.mjs
-index 5fc4af55..e12a190d 100644
+index 5fc4af55..f8fca6f0 100644
 --- a/functions/shared/systemsRush.mjs
 +++ b/functions/shared/systemsRush.mjs
 @@ -23,9 +23,9 @@
@@ -202,7 +208,7 @@ index 5fc4af55..e12a190d 100644
   *     parallel         parallel lines: no solution
   *     sameLine         the same line twice: infinitely many solutions
   *
-@@ -106,7 +106,7 @@ export const SYSTEM_KIND_IDS = Object.freeze(Object.values(SYSTEM_KIND));
+@@ -106,13 +106,21 @@ export const SYSTEM_KIND_IDS = Object.freeze(Object.values(SYSTEM_KIND));
  export const SYSTEM_KINDS = Object.freeze([
    Object.freeze({ id: SYSTEM_KIND.SLANTED, label: 'Two slanted lines', example: 'one solution on the grid', description: 'Two slanted lines that cross at a grid point.' }),
    Object.freeze({ id: SYSTEM_KIND.LEVEL_UPRIGHT, label: 'Horizontal & vertical lines', example: 'y\u00a0=\u00a03, x\u00a0=\u00a0−2', description: 'A horizontal or a vertical line: one with no x-intercept or no y-intercept.' }),
@@ -211,7 +217,21 @@ index 5fc4af55..e12a190d 100644
    Object.freeze({ id: SYSTEM_KIND.PARALLEL, label: 'No solution', example: 'parallel lines', description: 'Parallel lines that never meet.' }),
    Object.freeze({ id: SYSTEM_KIND.SAME_LINE, label: 'Infinitely many solutions', example: 'the same line twice', description: 'The same line twice, drawn so both lines show.' }),
  ]);
-@@ -124,7 +124,7 @@ export const CROSSING_KINDS = Object.freeze([SYSTEM_KIND.SLANTED, SYSTEM_KIND.LE
+ const KIND_BY_ID = new Map(SYSTEM_KINDS.map((entry) => [entry.id, entry]));
+ export const systemKindLabel = (id) => KIND_BY_ID.get(String(id || ''))?.label || null;
+ 
++// What a kind can be asked about. "Can't be determined" is lines that meet off the
++// graph: only the solution question has anything to say about them, so no intercept
++// question can use that kind. (systemsGenerator.systemsSlotCatalog is the truth;
++// a platform test holds this table to it.)
++export const KIND_CANNOT_ASK = Object.freeze({
++  [SYSTEM_KIND.CANNOT_DETERMINE]: Object.freeze(['yIntercept', 'xIntercept']),
++});
++
+ // The kinds whose solution is a point to tap: a solution question needs one.
+ export const CROSSING_KINDS = Object.freeze([SYSTEM_KIND.SLANTED, SYSTEM_KIND.LEVEL_UPRIGHT]);
+ 
+@@ -124,7 +132,7 @@ export const CROSSING_KINDS = Object.freeze([SYSTEM_KIND.SLANTED, SYSTEM_KIND.LE
  export const SYSTEM_ANSWER_BUTTONS = Object.freeze([
    Object.freeze({ kind: SYSTEM_KIND.PARALLEL, press: RUSH_ATTEMPT_KIND.DOES_NOT_EXIST, label: 'No Solution', hint: 'Parallel? No Solution.', ariaLabel: 'No solution: the lines never meet' }),
    Object.freeze({ kind: SYSTEM_KIND.SAME_LINE, press: RUSH_ATTEMPT_KIND.INFINITELY_MANY, label: 'Infinitely Many', hint: 'The same line? Infinitely Many.', ariaLabel: 'Infinitely many solutions: every point of one line is on the other' }),
@@ -220,7 +240,7 @@ index 5fc4af55..e12a190d 100644
  ]);
  
  /** The buttons a game's solution questions offer, from its settings. */
-@@ -213,7 +213,7 @@ export const SYSTEMS_RUSH_PRESETS = Object.freeze([
+@@ -213,7 +221,7 @@ export const SYSTEMS_RUSH_PRESETS = Object.freeze([
      id: 'cannotDetermine',
      label: 'Level 5 · Can\'t Be Determined',
      course: 'algebra1',
@@ -229,6 +249,21 @@ index 5fc4af55..e12a190d 100644
      roundCount: 3,
      roundSeconds: 60,
      scoringStrategyId: 'grandPrix',
+@@ -276,6 +284,14 @@ export const normalizeSystemsRushConfig = (raw = {}) => {
+   if (questions.includes(SYSTEM_QUESTION.SOLUTION) && !kinds.some((kind) => CROSSING_KINDS.includes(kind))) {
+     throw new SystemsRushConfigError('Solution questions need some systems with one solution to tap: choose Two slanted lines or Horizontal & vertical lines too.');
+   }
++  // A question that none of the chosen kinds can ask would deal nothing at all.
++  for (const question of questions) {
++    if (kinds.every((kind) => (KIND_CANNOT_ASK[kind] || []).includes(question))) {
++      const asked = SYSTEM_QUESTIONS.find((entry) => entry.id === question)?.label || question;
++      const kindNames = kinds.map((kind) => `"${systemKindLabel(kind)}"`).join(' and ');
++      throw new SystemsRushConfigError(`Nothing you chose can ask for the ${asked}: ${kindNames} only comes up in solution questions. Choose Two slanted lines or another kind of system too, or ask for the solution of the system.`);
++    }
++  }
+   const matchesPreset = preset
+     && preset.difficulty === difficulty
+     && idList(preset.questions, SYSTEM_QUESTION_IDS).join() === questions.join()
 diff --git a/tests/browser/systemsRushScreens.mjs b/tests/browser/systemsRushScreens.mjs
 index bfdd5662..6c3ad033 100644
 --- a/tests/browser/systemsRushScreens.mjs
@@ -266,10 +301,10 @@ index 6b8ac10d..f26d1b91 100644
  test('the last round finishes the match; the report breaks it down by kind of system and counts each press', async () => {
 diff --git a/tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs b/tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs
 new file mode 100644
-index 00000000..7856b89d
+index 00000000..4e2c2dc6
 --- /dev/null
 +++ b/tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs
-@@ -0,0 +1,74 @@
+@@ -0,0 +1,111 @@
 +// Systems of Equations Rush: "Can't Be Determined" is for lines that HAVE a
 +// solution but meet OUTSIDE the visible graph, and only for those (the owner's
 +// rule). Two lines that cross inside the picture must have an answer a student
@@ -343,6 +378,43 @@ index 00000000..7856b89d
 +  assert.ok(Math.abs(point.x) > item.view.xMax || Math.abs(point.y) > item.view.xMax, `(${point.x}, ${point.y}) is off the graph`);
 +  assert.equal(rushPressAnswer(item), RUSH_ATTEMPT_KIND.CANNOT_DETERMINE);
 +  assert.equal(item.pastEdge, true, 'and it is worded as past the edge');
++});
++
++test('the settings check refuses a question none of the chosen kinds can ask, in a teacher\'s sentence', () => {
++  for (const question of ['yIntercept', 'xIntercept']) {
++    const problem = S.systemsConfigProblem({ questions: [question], kinds: ['cannotDetermine'] });
++    assert.match(problem, /^Nothing you chose can ask for the (y|x)-intercepts: "Can't be determined" only comes up in solution questions\. Choose /, `${question}: ${problem}`);
++    assert.throws(() => S.normalizeSystemsRushConfig({ questions: [question], kinds: ['cannotDetermine'] }), (error) => error.name === 'SystemsRushConfigError');
++  }
++  // Mixed with a kind that can ask it, the same game is fine, and so is a solution question.
++  for (const config of [
++    { questions: ['yIntercept'], kinds: ['slanted', 'cannotDetermine'] },
++    { questions: ['xIntercept'], kinds: ['parallel', 'cannotDetermine'] },
++    { questions: ['yIntercept', 'solution'], kinds: ['slanted', 'cannotDetermine'] },
++  ]) assert.equal(S.systemsConfigProblem(config), null, JSON.stringify(config));
++  // And every preset still validates and still deals something.
++  for (const preset of S.SYSTEMS_RUSH_PRESETS) {
++    const config = S.normalizeSystemsRushConfig({ presetId: preset.id });
++    assert.ok(G.generateSystemsQuestion({ seed: `p-${preset.id}`, studentKey: 'a', roundIndex: 0, questionIndex: 0, config }), `${preset.id} deals an item`);
++  }
++});
++
++test('the refusal table is the generator\'s truth: a kind can ask a question exactly when it has a slot', () => {
++  for (const kind of S.SYSTEM_KIND_IDS) {
++    for (const question of S.SYSTEM_QUESTION_IDS) {
++      for (const tier of TIERS) {
++        const hasSlot = G.systemsSlotCatalog({ questions: [question], kinds: [kind] }, tier).length > 0;
++        const refused = (S.KIND_CANNOT_ASK[kind] || []).includes(question);
++        if (refused) assert.equal(hasSlot, false, `${kind} cannot ask ${question} at ${tier}, so it has no slot`);
++      }
++      const anyTier = TIERS.some((tier) => G.systemsSlotCatalog({ questions: [question], kinds: [kind] }, tier).length > 0);
++      assert.equal(anyTier, !(S.KIND_CANNOT_ASK[kind] || []).includes(question), `${kind} / ${question}: the table and the catalog agree`);
++    }
++  }
++});
++
++test('SYSTEMS_GENERATOR_VERSION is 2: any change to generated items must bump it (a room made under another version refuses to issue or grade)', () => {
++  assert.equal(G.SYSTEMS_GENERATOR_VERSION, 2);
 +});
 diff --git a/tests/platform/systemsRush.test.mjs b/tests/platform/systemsRush.test.mjs
 index e5fc4fec..a4f75c6e 100644

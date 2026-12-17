@@ -1,0 +1,219 @@
+From d585b14b40480a95c34211073b1572391b6bf233 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 22:56:15 +0000
+Subject: [PATCH] Solver Race: an inequality answer counts only when the
+ variable is isolated
+
+On the owner's decision (17 Dec 2026, 'Require solved form for inequalities'),
+as in the other families: 2x < 10 is equivalent to x < 5 but is not an answer,
+and each branch of an absolute-value OR answer must be solved too. Arithmetic
+left on the other side (x < (11-1)/2) still counts, and either side may hold
+the variable if the direction is right. Only the Solver Race grader changes;
+Inequality Rush, assignments and Path use other graders (a test pins that).
+The older 'established full answer' pin and the absolute-value or_closed
+full-credit pin are rewritten to the new rule. The workspace already calls
+only a solved relation finished, so auto-submit cannot fire on an unisolated
+one (tests hold that, an OR branch included). Ledger box a is in this commit.
+---
+ .../shared/solverRaceEquivalence.mjs.json     |  4 +-
+ .../notes/challenge-solver-faults.md          |  6 ++
+ functions/shared/solverRaceEquivalence.mjs    | 19 +++-
+ tests/platform/solverRace.test.mjs            | 95 +++++++++++++++++--
+ 4 files changed, 113 insertions(+), 11 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/solverRaceEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/solverRaceEquivalence.mjs.json
+index cd9e6292..73230576 100644
+--- a/docs/plans/switch-ledger/functions/shared/solverRaceEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/solverRaceEquivalence.mjs.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"c3f75f1924be8b91","at":"+346,22","box":"d","what":"Solver Race (Live Challenge step algebra): a correct solve counts however long the road. An answer whose side still holds arithmetic the student chose not to do (x = (20-5)/3, an endpoint 2-4) was marked wrong; a letterless arithmetic chunk is now read as its value before the answer is compared. No switch; wrong values stay wrong; tests/platform/solverRace.test.mjs 'an isolated answer with its arithmetic left unsimplified still counts as correct' fails on main"}
++{"key":"22d4b21a3ebc65d7","at":"+346,31","box":"a","what":"Solver Race grading in gradeSolverRaceRelation, two changes whose hunks touch: (1) section 1 of the notes, a correct solve counts however long the road (a letterless arithmetic chunk is read as its value; box d); (2) section 3, an inequality answer, and each branch of an absolute-value inequality answer, counts only when the variable is isolated (owner decision, 17 Dec 2026, 'Require solved form for inequalities'; box a, the stricter, for the hunks that hold it). Only Solver Race items reach this function; Inequality Rush, assignments and Path are untouched (pinned). No switch, no new function; tests/platform/solverRace.test.mjs"},
++{"key":"233d8640efaa7d00","at":"+384,6","box":"a","what":"Solver Race grading in gradeSolverRaceRelation, two changes whose hunks touch: (1) section 1 of the notes, a correct solve counts however long the road (a letterless arithmetic chunk is read as its value; box d); (2) section 3, an inequality answer, and each branch of an absolute-value inequality answer, counts only when the variable is isolated (owner decision, 17 Dec 2026, 'Require solved form for inequalities'; box a, the stricter, for the hunks that hold it). Only Solver Race items reach this function; Inequality Rush, assignments and Path are untouched (pinned). No switch, no new function; tests/platform/solverRace.test.mjs"},
++{"key":"3d3d1be8a92aee13","at":"+400,3","box":"a","what":"Solver Race grading in gradeSolverRaceRelation, two changes whose hunks touch: (1) section 1 of the notes, a correct solve counts however long the road (a letterless arithmetic chunk is read as its value; box d); (2) section 3, an inequality answer, and each branch of an absolute-value inequality answer, counts only when the variable is isolated (owner decision, 17 Dec 2026, 'Require solved form for inequalities'; box a, the stricter, for the hunks that hold it). Only Solver Race items reach this function; Inequality Rush, assignments and Path are untouched (pinned). No switch, no new function; tests/platform/solverRace.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/challenge-solver-faults.md b/docs/plans/switch-ledger/notes/challenge-solver-faults.md
+index b3340023..8263ca42 100644
+--- a/docs/plans/switch-ledger/notes/challenge-solver-faults.md
++++ b/docs/plans/switch-ledger/notes/challenge-solver-faults.md
+@@ -9,3 +9,9 @@ Box d. Solver Race grading, `functions/shared/solverRaceEquivalence.mjs`: an iso
+ ## 2. Never the same equation twice in a row (Solver Race planner and the dry-run swap)
+ 
+ Box d. `functions/shared/solverRace.mjs` (`generateDistinctSolverRaceQuestion` takes `previous`; both planner branches pass the round before) and the dry-run swap in `functions/liveChallengeFunctions.js` (passes the rounds before and after, and the round being replaced). Cause: a long race in a small family (ten literal-equation structures) ran out of new equations and the last resort returned the first draw, which could be the round just played (721 repeats in 6,000 simulated plans). Proof: `tests/platform/solverRace.test.mjs`, "no race ever asks the same equation twice in a row", "a swap's last resort never hands back a neighbour or the round it replaces" (the first draw is the neighbour, so the old `return first` fails it) and "the mixed race passes the round before…" (a mixed race cannot reach the last resort, and says why). Each of the three mutations (old last resort, mixed branch without `previous`, swap without the replaced round) is red. One source pin in `solverRaceSolutions.test.mjs` no longer requires `usedKeys,` to be the swap call's last argument; the behaviour it protects is intact.
++
++## 3. Solved form for inequalities (Solver Race)
++
++Box a (owner-approved visible change): the owner decided on 17 Dec 2026 "Require solved form for inequalities" (recorded on docs/commercial/owner-decisions.md on the spine). In Solver Race a linear inequality answer, and each branch of an absolute-value inequality answer, counts only when the variable is isolated (either side, the direction right; arithmetic left on the other side still counts, as in section 1). Before, any equivalent inequality counted (`2*x < 10`; `2*x < -8 OR x > 2`). `gradeSolverRaceRelation` in `functions/shared/solverRaceEquivalence.mjs` is the only place that changes, and only Solver Race items reach it; Inequality Rush, assignments and My Math Path grade inequalities with other functions (`sameValue`, `sameSimpleInequality`) and are untouched; a test pins that. The workspace and auto-submit were already right: the engine's "complete" needs the relation solved, so an unisolated inequality never read as finished (a test holds it, an OR branch included). The grader mattered for work sent at the buzzer, which the server grades as it arrives.
++
++Two older pins were rewritten to the new rule, on the owner's decision: the "established full answer" assertion for linear inequalities, and the absolute-value `or_closed` assertion that gave full credit to `2*x-1 <= -5 OR 2*x-1 >= 5` (now progress credit; the solved form is full credit; the wrong direction is none).
+diff --git a/functions/shared/solverRaceEquivalence.mjs b/functions/shared/solverRaceEquivalence.mjs
+index df79c48a..0f8f0a90 100644
+--- a/functions/shared/solverRaceEquivalence.mjs
++++ b/functions/shared/solverRaceEquivalence.mjs
+@@ -343,6 +343,15 @@ const sameInequalityBranch = (left, right) => (
+   sameSimpleInequality(left, right) || sameLinearInequality(left, right)
+ );
+ 
++/** Is the variable alone on one side (or alone in the middle of a compound answer), with only numbers elsewhere? */
++const inequalityIsolated = (relation, variable) => {
++  const parts = clean(relation).split(/\s*(<=|>=|<|>)\s*/).map((part) => part.trim());
++  const numeric = (text) => text !== '' && !/[A-Za-z]/.test(text);
++  if (parts.length === 3) return (parts[0] === variable && numeric(parts[2])) || (parts[2] === variable && numeric(parts[0]));
++  if (parts.length === 5) return parts[2] === variable && numeric(parts[0]) && numeric(parts[4]);
++  return false;
++};
++
+ /*
+  * A CORRECT SOLVE COUNTS HOWEVER LONG THE ROAD. The workspace calls the
+  * variable isolated while the other side still holds arithmetic the student
+@@ -372,7 +381,12 @@ export const gradeSolverRaceRelation = ({ family, expected, variable = 'x', actu
+     return isolatedFor(actual, variable) && sameLiteralIsolation(actual, expected, variable);
+   }
+   if (family === 'linearInequality') {
+-    return sameSimpleInequality(actual, expected) || sameLinearInequality(actual, expected);
++    // SOLVED FORM ONLY (owner, 17 Dec 2026): an equivalent inequality that still
++    // has work in it (2x < 10) is not an answer, as in the other families. The
++    // variable stands alone on one side, in a compound answer in the middle;
++    // arithmetic left on the other side still counts.
++    return inequalityIsolated(actual, variable)
++      && (sameSimpleInequality(actual, expected) || sameLinearInequality(actual, expected));
+   }
+   if (family === 'absoluteValueEquation') {
+     return sameNumericSet(equationSolutions(actual, variable), equationSolutions(expected, variable));
+@@ -383,6 +397,9 @@ export const gradeSolverRaceRelation = ({ family, expected, variable = 'x', actu
+     const left = inequalityBranches(actual);
+     const right = inequalityBranches(expected);
+     if (left.length !== right.length) return false;
++    // The same solved-form rule for each branch (an unisolated branch such as
++    // 2x < -8 is work, not an answer).
++    if (!left.every((branch) => inequalityIsolated(branch, variable))) return false;
+     const remaining = [...right];
+     const oneToOne = left.every((branch) => {
+       const index = remaining.findIndex((candidate) => sameInequalityBranch(branch, candidate));
+diff --git a/tests/platform/solverRace.test.mjs b/tests/platform/solverRace.test.mjs
+index 70e08d62..57b92c94 100644
+--- a/tests/platform/solverRace.test.mjs
++++ b/tests/platform/solverRace.test.mjs
+@@ -10,6 +10,11 @@ import { buildRawPathResponse, hasMeaningfulRawPathResponse } from '../../src/pl
+ import { questionFromToolPayload } from '../../src/platform/path/pathToolResponses.js';
+ import { needsMultiRelationWorkspace } from '../../src/algebraRelationFoundation.js';
+ import mathPath from '../../functions/lib/mathPath.js';
++import { relationWorkspaceWork, stepAlgebraWorkGrader } from '../../functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs';
++import { parseRelationSource } from '../../functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs';
++import { gradeToolCheck } from '../../src/tools/shared/sharedToolGrading.js';
++import { sameSimpleInequality, sameValue } from '../../functions/shared/answerEquivalence.mjs';
++import { sameLinearInequality } from '../../functions/shared/linearInequalityEquivalence.mjs';
+ import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+ 
+ test('catalog provides at least eight explicit structural families per solver family', () => {
+@@ -119,13 +124,13 @@ test('the secure grader awards unfinished credit across every Solver Race family
+   for (const [suffix, unfinished] of cases) {
+     const question = SOLVER_RACE_CATALOG.find((entry) => entry.id.endsWith(suffix));
+     const partial = grade(question, unfinished, { score: 1, provisionalPoints: 1000 });
+-    // Linear inequalities have always treated every equivalent inequality as
+-    // a complete answer. Preserve that established full-answer contract; the
+-    // other families remain unfinished until their required final form.
+-    const establishedFullAnswer = question.challengeFamily === 'linearInequality';
+-    assert.equal(partial.isCorrect, establishedFullAnswer, suffix);
+-    assert.equal(partial.score, establishedFullAnswer ? 1 : 1 / question.solutionDepth,
+-      `${suffix} authoritative score`);
++    // Every family, linear inequalities included, stays unfinished until the
++    // variable is isolated. (Linear inequalities used to count any equivalent
++    // inequality as a full answer, "the established full-answer contract"; the
++    // owner decided on 17 Dec 2026 to require the solved form, as the other
++    // families do, so this pin was rewritten to the new rule.)
++    assert.equal(partial.isCorrect, false, suffix);
++    assert.equal(partial.score, 1 / question.solutionDepth, `${suffix} authoritative score`);
+     assert.equal(grade(question, question.equation).score, 0, `${suffix} untouched`);
+     assert.equal(grade(question, question.expectedFinalRelation).score, 1, `${suffix} full answer`);
+   }
+@@ -139,8 +144,11 @@ test('secure absolute-value progress accepts correct splits and negative-directi
+   assert.equal(grade(between, '-4 < x-3 < 4').score, 1 / 3);
+ 
+   const outside = SOLVER_RACE_CATALOG.find((entry) => entry.id.endsWith('absoluteValueInequality_or_closed'));
+-  assert.equal(grade(outside, '2*x-1 <= -5 OR 2*x-1 >= 5').score, 1,
+-    'the negative branch must reverse direction');
++  // Both branches solved: full credit. Equivalent but with work still in each branch: progress only
++  // (the owner's solved-form rule, 17 Dec 2026, rewrote the old pin that gave this full credit).
++  assert.equal(grade(outside, 'x <= -2 OR x >= 3').score, 1, 'solved branches');
++  assert.equal(grade(outside, '2*x-1 <= -5 OR 2*x-1 >= 5').score, .5, 'the unsolved branches earn progress, not the full answer');
++  assert.equal(grade(outside, '2*x-1 >= -5 OR 2*x-1 >= 5').score, 0, 'the negative branch must reverse direction');
+ });
+ 
+ test('invalid transformations and branch structures earn zero despite client claims', () => {
+@@ -489,3 +497,72 @@ test('the mixed race passes the round before to its draw, and cannot reach the l
+     assert.equal(new Set(keys).size, keys.length, `mixed${seed}: every equation is new`);
+   }
+ });
++
++// The owner's decision (17 Dec 2026): in Solver Race an inequality answer counts
++// only when the variable is isolated, as in the other families, the branches of
++// an absolute-value OR answer included. Arithmetic left on the other side still
++// counts; either side may hold the variable if the direction is right.
++test('a linear inequality counts only when the variable is isolated', () => {
++  const byId = (suffix) => SOLVER_RACE_CATALOG.find((entry) => entry.id.endsWith(suffix));
++  const twoStep = { ...byId('linearInequality_two_step'), expectedFinalRelation: 'x < 5' };
++  assert.equal(grade(twoStep, 'x < 5').isCorrect, true);
++  assert.equal(grade(twoStep, '5 > x').isCorrect, true, 'the variable on the right, the direction right');
++  assert.equal(grade(twoStep, '5 < x').isCorrect, false, 'the variable on the right, the direction wrong');
++  assert.equal(grade(twoStep, 'x < (11-1)/2').isCorrect, true, 'arithmetic left on the other side still counts');
++  assert.equal(grade(twoStep, 'x < 10/2').isCorrect, true);
++  for (const unsolved of ['2*x < 10', 'x+1 < 6', '3*x-5 < 10', '2*x+1 < 11']) {
++    assert.equal(grade(twoStep, unsolved).isCorrect, false, `${unsolved} is equivalent but not solved`);
++  }
++  const flip = { ...byId('linearInequality_negative_flip'), expectedFinalRelation: 'x >= -4' };
++  assert.equal(grade(flip, 'x >= -4').isCorrect, true);
++  assert.equal(grade(flip, '-4 <= x').isCorrect, true);
++  assert.equal(grade(flip, '-3*x <= 12').isCorrect, false, 'the negative is not yet divided out');
++  const compound = { ...byId('linearInequality_compound'), expectedFinalRelation: '-2 < x <= 4' };
++  assert.equal(grade(compound, '-2 < x <= 4').isCorrect, true);
++  assert.equal(grade(compound, '-4 < 2*x <= 8').isCorrect, false, 'a compound answer needs x alone in the middle');
++  assert.equal(grade(compound, '-2 < x').isCorrect, false, 'half of a compound answer is not the answer');
++});
++
++test('each branch of an absolute-value inequality answer must be solved too', () => {
++  const byId = (suffix) => SOLVER_RACE_CATALOG.find((entry) => entry.id.endsWith(suffix));
++  const or = { ...byId('absoluteValueInequality_or_open'), expectedFinalRelation: 'x < -4 OR x > 2' };
++  assert.equal(grade(or, 'x < -4 OR x > 2').isCorrect, true);
++  assert.equal(grade(or, 'x > 2 OR x < -4').isCorrect, true, 'in either order');
++  assert.equal(grade(or, '-4 > x OR x > 2').isCorrect, true, 'the variable on the right, the direction right');
++  assert.equal(grade(or, 'x < (2-6) OR x > 2').isCorrect, true, 'arithmetic left on the other side still counts');
++  for (const unsolved of ['2*x < -8 OR x > 2', 'x < -4 OR x+1 > 3', '2*x < -8 OR 2*x > 4']) {
++    assert.equal(grade(or, unsolved).isCorrect, false, `${unsolved}: a branch with work in it`);
++  }
++  const and = { ...byId('absoluteValueInequality_and_closed'), expectedFinalRelation: '-2 <= x <= 6' };
++  assert.equal(grade(and, '-2 <= x <= 6').isCorrect, true);
++  assert.equal(grade(and, '-4 <= 2*x <= 12').isCorrect, false);
++  // The special answers are unchanged.
++  const none = { ...byId('absoluteValueInequality_none'), expectedFinalRelation: 'no solution' };
++  assert.equal(grade(none, 'no solution').isCorrect, true);
++});
++
++test('the other inequality graders are untouched: Inequality Rush, assignments and Path keep accepting an equivalent inequality', () => {
++  // The Solver Race rule is in gradeSolverRaceRelation only. The generic answer check (assignments,
++  // answerEquivalence.mjs sameValue) and the Path notation check (sameSimpleInequality) still say an
++  // equivalent inequality is the same answer.
++  assert.equal(sameValue('2*x < 10', 'x < 5'), true);
++  assert.equal(sameValue('x+1 < 6', 'x < 5'), true);
++  assert.equal(sameSimpleInequality('5 > x', 'x < 5'), true);
++  assert.equal(sameLinearInequality('2*x < 10', 'x < 5'), true);
++  const source = readFileSync(new URL('../../functions/shared/solverRaceEquivalence.mjs', import.meta.url), 'utf8');
++  assert.doesNotMatch(source.slice(0, source.indexOf('export const gradeSolverRaceRelation')).replace(/\/\*[\s\S]*?\*\//g, ''), /export const sameSimpleInequality|export const sameLinearInequality/);
++  for (const other of ['functions/shared/inequalityRush.mjs', 'functions/shared/answerEquivalence.mjs']) {
++    assert.doesNotMatch(readFileSync(new URL(`../../${other}`, import.meta.url), 'utf8'), /inequalityIsolated|solverRaceEquivalence/, `${other} does not read the Solver Race rule`);
++  }
++});
++
++test('the workspace never calls an unisolated inequality finished, so auto-submit cannot fire on one', () => {
++  const question = { ...SOLVER_RACE_CATALOG.find((entry) => entry.id.endsWith('linearInequality_two_step')), questionId: 'ineq-solved', representSolution: false };
++  const done = (text) => gradeToolCheck(stepAlgebraWorkGrader, question, relationWorkspaceWork({ relationState: parseRelationSource(text, 'x'), representation: null }));
++  assert.equal(done('2*x > 8').isComplete, false, '2x > 8 is not finished');
++  assert.equal(done('x > 4').isComplete, true, 'x > 4 is');
++  // An absolute-value OR answer with one branch still to solve.
++  const abs = { ...SOLVER_RACE_CATALOG.find((entry) => entry.id.endsWith('absoluteValueInequality_or_closed')), questionId: 'abs-ineq-solved', representSolution: false };
++  const absDone = (text) => gradeToolCheck(stepAlgebraWorkGrader, abs, relationWorkspaceWork({ relationState: parseRelationSource(text, 'x'), representation: null }));
++  assert.equal(absDone('x <= -2 OR 2*x >= 6').isComplete, false, 'a branch with work in it is not finished');
++});
+-- 
+2.43.0
+
