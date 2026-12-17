@@ -21,8 +21,9 @@ import Dialog from './ui/Dialog.jsx';
 
 // Root administrator only, and rarely: loaded when it is opened.
 const CombineAccountsDialog = lazy(() => import('./components/admin/CombineAccountsDialog.jsx'));
-// "Paste a list": only while PASTED_LIST_ROSTERING is on, loaded when it is opened.
-const PastedRosterDialog = lazy(() => import('./components/admin/PastedRosterDialog.jsx'));
+// "Paste a list": declared only while PASTED_LIST_ROSTERING is on, so with the
+// switch off the build drops it and emits no chunk for it; loaded when opened.
+const PastedRosterDialog = PASTED_LIST_ROSTERING ? lazy(() => import('./components/admin/PastedRosterDialog.jsx')) : null;
 
 const card = {
   border: '1px solid var(--mm-border)',
@@ -691,6 +692,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
           <PastedRosterDialog
             classes={activeClasses}
             students={access.students}
+            checkNewStudentAccount={checkNewStudentAccount}
             onClose={async ({ answered = 0 } = {}) => {
               setPastedRosterOpen(false);
               if (!answered) return;

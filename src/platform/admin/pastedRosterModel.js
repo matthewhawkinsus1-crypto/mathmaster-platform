@@ -7,8 +7,13 @@
  * Each row becomes ONE call of the existing createStudentAccount, through the
  * same client function the single form uses; the dialog passes it in as
  * `send`. Nothing here talks to the server.
+ *
+ * The single form's own check (checkNewStudentAccount,
+ * ./newStudentAccountInput.js) is HANDED IN, never imported here: only
+ * SignInAccess.jsx imports it and passes it to the dialog, so it stays inside
+ * Sign-in Access's own chunk and the build makes no new shared chunk (which
+ * would add an entry to a first-load preload list).
  */
-import { checkNewStudentAccount } from './newStudentAccountInput.js';
 import { validateStudentNameInput } from '../../../functions/shared/studentIdentity.mjs';
 import {
   canonicalDistrictStudentId,
@@ -92,13 +97,14 @@ const classLabel = (classRecord) => (classRecord
 /**
  * Every row with its check: `ready` (it will be sent) or `blocked` with the
  * reason (it will not be). In order: the column count; the single form's own
- * check (checkNewStudentAccount); the name check the server runs on create
+ * check (`checkNewStudentAccount`, handed in); the name check the server runs on create
  * (validateStudentNameInput: its own words); the same ID twice in the paste
  * (every copy blocked, so the person chooses); the ID already on the roster,
  * in this class or another. The roster check is advisory only: the server
  * decides, and a stale list just means the server refuses the row.
  */
-export const previewPastedRoster = ({ rows = [], classId = '', classes = [], students = [] } = {}) => {
+export const previewPastedRoster = ({ rows = [], classId = '', classes = [], students = [], checkNewStudentAccount } = {}) => {
+  if (typeof checkNewStudentAccount !== 'function') throw new TypeError('previewPastedRoster needs the single form\'s checkNewStudentAccount.');
   const classById = new Map(classes.map((entry) => [entry.classId, entry]));
   const linesById = new Map();
   rows.forEach((row) => {

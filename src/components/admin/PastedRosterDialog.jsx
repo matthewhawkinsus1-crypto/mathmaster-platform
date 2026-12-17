@@ -77,7 +77,7 @@ const saveTextFile = (name, text) => {
   setTimeout(() => URL.revokeObjectURL(url), 0);
 };
 
-export default function PastedRosterDialog({ classes = [], students = [], onClose }) {
+export default function PastedRosterDialog({ classes = [], students = [], checkNewStudentAccount, onClose }) {
   const [phase, setPhase] = useState('paste'); // paste | preview | confirm | running | stopping | finished | stopped
   const [text, setText] = useState('');
   const [classId, setClassId] = useState('');
@@ -85,6 +85,14 @@ export default function PastedRosterDialog({ classes = [], students = [], onClos
   const [results, setResults] = useState({});
   const [copied, setCopied] = useState('');
   const stopped = useRef(false);
+  // Set on the first Confirm, before anything is awaited: a second click (a
+  // double click lands both in the same tick, before the button is redrawn)
+  // starts nothing. There is one run per dialog; nothing resets it.
+  const started = useRef(false);
+  // The rows exactly as confirmed. The run, the table and the leftover all
+  // read this snapshot from Confirm on, so a roster refreshed meanwhile (which
+  // would now list a created student) cannot relabel a created row.
+  const [confirmedRows, setConfirmedRows] = useState(null);
 
   // Leaving the screen any other way sends nothing further: the loop asks
   // before every row.
@@ -100,10 +108,11 @@ export default function PastedRosterDialog({ classes = [], students = [], onClos
   }, [running]);
 
   const chosenClass = classes.find((entry) => entry.classId === classId) || null;
-  const rows = useMemo(
-    () => previewPastedRoster({ rows: parsed.rows, classId, classes, students }),
-    [parsed.rows, classId, classes, students],
+  const previewRows = useMemo(
+    () => previewPastedRoster({ rows: parsed.rows, classId, classes, students, checkNewStudentAccount }),
+    [parsed.rows, classId, classes, students, checkNewStudentAccount],
   );
+  const rows = confirmedRows || previewRows;
   const counts = summarizePastedRoster(rows, results);
   const leftover = useMemo(() => rowsNotCreated(rows, results, describeAuthError), [rows, results]);
   const settled = phase === 'finished' || phase === 'stopped';
@@ -115,11 +124,15 @@ export default function PastedRosterDialog({ classes = [], students = [], onClos
   };
 
   const send = async () => {
+    if (started.current) return;
+    started.current = true;
+    const snapshot = previewRows;
+    setConfirmedRows(snapshot);
     stopped.current = false;
     setResults({});
     setPhase('running');
     const outcome = await sendPastedRoster({
-      rows,
+      rows: snapshot,
       // Exactly what the single form sends.
       send: (row) => teacherAdmin.createStudentAccount({ studentId: row.studentId, firstName: row.firstName, lastName: row.lastName, classId }),
       isStopped: () => stopped.current,
@@ -168,7 +181,7 @@ export default function PastedRosterDialog({ classes = [], students = [], onClos
           <div>
             <p style={{ margin: 0, lineHeight: 1.55, color: 'var(--mm-text-muted)' }}>
               Copy three columns from a spreadsheet — <strong>{PASTED_ROSTER_COLUMNS.join(', ')}</strong>, in that order — and paste them below.
-              Tab- or comma-separated; a header row is ignored. Up to {PASTED_ROSTER_MAX_ROWS} rows. Nothing is sent until you confirm.
+              Tab- or comma-separated. A first row with no digit in its ID column is taken as a header and ignored. Up to {PASTED_ROSTER_MAX_ROWS} rows. Nothing is sent until you confirm.
             </p>
             <label style={field}>Class for every student in the list
               <select value={classId} onChange={(event) => setClassId(event.target.value)} style={input} data-field="class">

@@ -6,15 +6,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   PASTED_ROSTER_MAX_ROWS,
+  UNKNOWN_OUTCOME_WORDING,
+  outcomeOfFailure,
   parsePastedRoster,
   previewPastedRoster,
+  rowsNotCreated,
+  rowsNotCreatedCsv,
   splitPastedLine,
 } from '../../src/platform/admin/pastedRosterModel.js';
+import { checkNewStudentAccount } from '../../src/platform/admin/newStudentAccountInput.js';
 
 const CLASS = { classId: 'alg1-p2', name: 'Algebra I', period: 'Period 2', teacherOfRecord: 't@example.org' };
 const OTHER = { classId: 'geo-p4', name: 'Geometry', period: 'Period 4' };
 const preview = (text, extra = {}) => previewPastedRoster({
-  rows: parsePastedRoster(text).rows, classId: CLASS.classId, classes: [CLASS, OTHER], students: [], ...extra,
+  rows: parsePastedRoster(text).rows, classId: CLASS.classId, classes: [CLASS, OTHER], students: [], checkNewStudentAccount, ...extra,
 });
 const byLine = (rows) => Object.fromEntries(rows.map((row) => [row.line, row]));
 
@@ -90,7 +95,7 @@ test('bad IDs and blank names are blocked with the single form\'s check, in its 
 });
 
 test('no class chosen: every row is blocked and says so', () => {
-  const rows = previewPastedRoster({ rows: parsePastedRoster('1500123\tJordan\tWilliams').rows, classId: '', classes: [CLASS], students: [] });
+  const rows = previewPastedRoster({ rows: parsePastedRoster('1500123\tJordan\tWilliams').rows, classId: '', classes: [CLASS], students: [], checkNewStudentAccount });
   assert.equal(rows[0].status, 'blocked');
   assert.equal(rows[0].reason, 'Choose a class for the list.');
 });
@@ -101,4 +106,51 @@ test('a name the server\'s own name check refuses is blocked, in that check\'s w
     assert.equal(rows[line].status, 'blocked');
     assert.equal(rows[line].reason, "Enter the student's name, not an ID, email address or placeholder.");
   }
+});
+
+test('the limit is 200 rows, by value: 200 pass, 201 are refused as a whole', () => {
+  // Pinned by value (the owner's paragraph and the design say 200), not only
+  // through the constant: raising the constant must turn this red.
+  assert.equal(PASTED_ROSTER_MAX_ROWS, 200);
+  const lines = (count) => Array.from({ length: count }, (_, index) => `${1600000 + index}\tFirst\tLast`).join('\n');
+  assert.equal(parsePastedRoster(lines(200)).rows.length, 200);
+  assert.equal(parsePastedRoster(lines(200)).error, null);
+  const over = parsePastedRoster(lines(201));
+  assert.deepEqual(over.rows, []);
+  assert.match(over.error, /^Paste at most 200 rows at a time \(this paste has 201\)\./);
+});
+
+test('a failure is "outcome unknown" for exactly the five no-answer codes and any non-callable error; every server refusal is "refused"', () => {
+  const unknown = ['internal', 'unavailable', 'deadline-exceeded', 'unknown', 'cancelled'];
+  for (const code of unknown) {
+    assert.equal(outcomeOfFailure(Object.assign(new Error(code), { code: `functions/${code}` })), 'unknown', `functions/${code}`);
+  }
+  for (const error of [new TypeError('Failed to fetch'), new Error('no code'), { code: 'auth/network-request-failed' }, null, undefined]) {
+    assert.equal(outcomeOfFailure(error), 'unknown', `non-callable: ${String(error?.code ?? error)}`);
+  }
+  for (const code of ['already-exists', 'invalid-argument', 'failed-precondition', 'not-found', 'permission-denied', 'unauthenticated', 'resource-exhausted']) {
+    assert.equal(outcomeOfFailure({ code: `functions/${code}`, message: 'refused' }), 'refused', `functions/${code}`);
+  }
+});
+
+test('the failures CSV writes a cell a spreadsheet would run as a formula as text', () => {
+  const leftover = [
+    { studentId: '1500001', firstName: '=HYPERLINK("http://x","y")', lastName: 'Lee', result: 'Refused', reason: '=1+1' },
+    { studentId: '1500002', firstName: '+Avery', lastName: '-Lee', result: 'Outcome unknown', reason: '' },
+    { studentId: '1500003', firstName: '@Sam', lastName: 'Park', result: 'Refused', reason: '@SUM(A1)' },
+    { studentId: '1500004', firstName: 'Ana', lastName: 'Ruiz', result: 'Refused', reason: 'Plain, with a comma' },
+  ];
+  const lines = rowsNotCreatedCsv(leftover).split('\r\n');
+  assert.equal(lines[0], 'District/SIS student ID,First name,Last name,Result,Reason');
+  assert.equal(lines[1], `1500001,"'=HYPERLINK(""http://x"",""y"")",Lee,Refused,'=1+1`);
+  assert.equal(lines[2], "1500002,'+Avery,'-Lee,Outcome unknown,");
+  assert.equal(lines[3], "1500003,'@Sam,Park,Refused,'@SUM(A1)");
+  assert.equal(lines[4], '1500004,Ana,Ruiz,Refused,"Plain, with a comma"', 'an ordinary cell is left as it is');
+  // Through the model: an unknown row carries the "may exist" wording.
+  const rows = previewPastedRoster({ rows: parsePastedRoster('1500005\tAvery\tLee').rows, classId: CLASS.classId, classes: [CLASS], students: [], checkNewStudentAccount });
+  assert.equal(rowsNotCreated(rows, { 'line-1': { state: 'unknown' } })[0].reason, UNKNOWN_OUTCOME_WORDING);
+});
+
+test('the preview cannot run without the single form\'s check handed in', () => {
+  assert.throws(() => previewPastedRoster({ rows: parsePastedRoster('1500001\tJo\tLee').rows, classId: CLASS.classId }), /checkNewStudentAccount/);
 });

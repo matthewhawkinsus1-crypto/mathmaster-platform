@@ -93,12 +93,21 @@ test('the button and the dialog follow the single form\'s condition itself, not 
   const sectionEnd = access.indexOf('</section>}', sectionStart);
   const button = access.indexOf("data-action=\"paste-a-list\"");
   assert.ok(button > sectionStart && button < sectionEnd, 'the button is inside that section');
+  // The button asks the switch and nothing else: who may see it is decided by
+  // the section it sits in. A condition of its own (a copy of the roles, or
+  // anything) would turn this red.
+  const buttonLine = access.slice(access.lastIndexOf('\n', button) + 1, access.indexOf('\n', button));
+  assert.match(buttonLine, /^\s*\{PASTED_LIST_ROSTERING && <p style=\{\{ margin: '14px 0 0' \}\}><button type="button" onClick=\{\(\) => setPastedRosterOpen\(true\)\} disabled=\{!activeClasses\.length\} style=\{quietButton\} data-action="paste-a-list">Paste a list…<\/button><\/p>\}$/);
+  assert.equal((access.match(/data-action="paste-a-list"/g) || []).length, 1, 'one button');
+  assert.equal((access.match(/setPastedRosterOpen\(true\)/g) || []).length, 1, 'opened from that button only');
   assert.match(access, /\{PASTED_LIST_ROSTERING && pastedRosterOpen && canCreateStudents && \(/, 'the dialog asks the same condition');
 });
 
 test('the dialog is loaded only on demand, from Sign-in Access alone', () => {
   const access = readFileSync(path.join(repo, 'src/SignInAccess.jsx'), 'utf8');
-  assert.match(access, /^const PastedRosterDialog = lazy\(\(\) => import\('\.\/components\/admin\/PastedRosterDialog\.jsx'\)\);$/m);
+  // Declared only while the switch is on: off, the build drops it, and Sign-in
+  // Access's chunk names no dialog at all.
+  assert.match(access, /^const PastedRosterDialog = PASTED_LIST_ROSTERING \? lazy\(\(\) => import\('\.\/components\/admin\/PastedRosterDialog\.jsx'\)\) : null;$/m);
   const walk = (dir) => readdirSync(dir).flatMap((name) => {
     const full = path.join(dir, name);
     return statSync(full).isDirectory() ? walk(full) : [full];
@@ -109,6 +118,14 @@ test('the dialog is loaded only on demand, from Sign-in Access alone', () => {
     .map((file) => path.relative(repo, file))
     .sort();
   assert.deepEqual(mentions, ['src/SignInAccess.jsx', 'src/components/admin/PastedRosterDialog.jsx'], 'nothing else imports the dialog or its model');
+  // The single form's check is imported by Sign-in Access alone, so the build
+  // keeps it in that chunk and makes no shared chunk of it (a shared chunk is
+  // named in a first-load preload list: 48 bytes the audit measured).
+  const checkImporters = walk(path.join(repo, 'src'))
+    .filter((file) => /\.(?:jsx?|mjs)$/.test(file))
+    .filter((file) => /from '[^']*newStudentAccountInput\.js'/.test(executableSource(readFileSync(file, 'utf8'))))
+    .map((file) => path.relative(repo, file));
+  assert.deepEqual(checkImporters, ['src/SignInAccess.jsx']);
 });
 
 test('none of the new modules is in any first load', () => {

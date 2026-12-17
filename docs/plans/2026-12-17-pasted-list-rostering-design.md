@@ -70,7 +70,11 @@ name non-blank, a class chosen. It is moved, unchanged, into one pure function,
 **`checkNewStudentAccount({ studentId, firstName, lastName, classId })`** in
 `src/platform/admin/newStudentAccountInput.js`, and the single form calls it
 in those three places (a refactor: same result for every input, held by a
-test). The preview calls the same function for every row.
+test). The preview calls the same function for every row. It is **handed in**
+by `SignInAccess.jsx` (a prop of the dialog, a parameter of the preview), never
+imported by the dialog or its model, so it stays in Sign-in Access's chunk and
+the build makes no shared chunk of it (audit two, change 7: a shared chunk
+added a 48-byte entry to a first-load preload list).
 
 The preview also runs **`validateStudentNameInput`**
 (`functions/shared/studentIdentity.mjs`), the shared pure check that
@@ -171,6 +175,39 @@ downloaded or logged; there is no `console` call in the new code.
 - No other column order, no file upload (paste only), no class per row.
 - No district field, period or teacher email added by the browser.
 - Nothing in any first load; nothing drawn while the switch is off.
+
+## Audit two's changes (2026-12-17, re-cut on `main` at `62d65bd54`)
+
+1. The failures CSV's formula escape is pinned by a test.
+2. The outcome mapping is pinned: the five no-answer codes and any non-callable
+   error are "outcome unknown"; `already-exists` and every other server
+   refusal are "refused".
+3. The "not a copy" test binds the button's own line: it asks the switch and
+   nothing else (who sees it is decided by the section it sits in).
+4. The 200-row limit is pinned by value.
+5. Confirm is guarded against a double click by a ref set before the first
+   await; one run per dialog.
+6. The rows are frozen at Confirm: the run, the table and the leftover read
+   that snapshot, so a refreshed roster cannot relabel a created row. Before
+   Confirm the preview still follows the roster.
+7. Nothing reaches any first load, literally: every first-load file is byte for
+   byte `main`'s with content hashes blanked (227 files, stamp held fixed; the
+   method is in the lane's ledger notes).
+8. The dialog's `lazy()` is declared only while the switch is on
+   (`PASTED_LIST_ROSTERING ? lazy(…) : null`): off, the build drops it and
+   Sign-in Access's chunk names no dialog. Vite still writes the dialog's file
+   and lists it in the build manifest; nothing loads it.
+9. The screen says, before the paste, that a first row with no digit in its ID
+   column is taken as a header and ignored (the preview already showed it as
+   ignored); and the status file names the server's known limit below.
+
+**A known limit on `main`, not this lane's:** `createStudentAccount` checks
+that an ID is free with a read, then writes a batch, with no transaction. Two
+creates of one ID at the same moment could both pass. This screen sends one row
+at a time and blocks an ID repeated in the paste, and after an "outcome
+unknown" it tells the person to check the roster before sending that row again:
+that instruction is what keeps a retry from racing an earlier call that did
+reach the server.
 
 ## Tests (all under `tests/platform/`, so CI runs them)
 

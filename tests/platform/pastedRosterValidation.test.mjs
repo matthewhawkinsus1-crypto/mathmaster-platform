@@ -55,12 +55,23 @@ test('the single form asks checkNewStudentAccount in all three places, and no in
   assert.doesNotMatch(access, /newStudent\.firstName\.trim\(\)/, 'no inline copy of the name rule');
 });
 
-test('the preview asks the same checkNewStudentAccount for every row, and holds no copy of its rule', () => {
+test('the preview asks the same checkNewStudentAccount for every row, handed in by Sign-in Access, and holds no copy of its rule', () => {
+  // The model and the dialog never import it: only SignInAccess.jsx does, and
+  // hands it on, so it stays in Sign-in Access's chunk (no new shared chunk,
+  // nothing added to a first-load preload list).
   const model = executableSource(read('src/platform/admin/pastedRosterModel.js'));
-  assert.match(model, /import \{ checkNewStudentAccount \} from '\.\/newStudentAccountInput\.js';/);
+  const dialog = executableSource(read('src/components/admin/PastedRosterDialog.jsx'));
+  const access = executableSource(read('src/SignInAccess.jsx'));
+  assert.doesNotMatch(model, /newStudentAccountInput/);
+  assert.doesNotMatch(dialog, /newStudentAccountInput/);
+  assert.match(model, /export const previewPastedRoster = \(\{[^}]*checkNewStudentAccount \} = \{\}\) => \{\s*if \(typeof checkNewStudentAccount !== 'function'\) throw/);
   const perRow = region(model, 'return rows.map((row) => {', '\n  });\n};', 'the per-row check');
   assert.match(perRow, /const checked = checkNewStudentAccount\(\{ studentId, firstName, lastName, classId \}\);\s*if \(!checked\.ok\) return blocked\(/);
   assert.doesNotMatch(model, /\\d\{1,20\}/, 'no copy of the ID rule');
+  assert.match(dialog, /export default function PastedRosterDialog\(\{[^}]*checkNewStudentAccount[^}]*\}\)/);
+  assert.match(dialog, /previewPastedRoster\(\{ rows: parsed\.rows, classId, classes, students, checkNewStudentAccount \}\)/);
+  assert.match(access, /^import \{ checkNewStudentAccount \} from '\.\/platform\/admin\/newStudentAccountInput\.js';$/m);
+  assert.match(region(access, '<PastedRosterDialog', '/>', 'the dialog element'), /\bcheckNewStudentAccount=\{checkNewStudentAccount\}/, 'the very function the single form asks');
 });
 
 const CLASS = { classId: 'alg1-p2', name: 'Algebra I', period: 'Period 2' };
@@ -74,7 +85,7 @@ const ROSTER = [
   { studentId: '1500400', classId: '', classPeriod: 'Unassigned', sisStudentId: '1500400', mergedInto: '1500401' },
 ];
 const previewOf = (text, students = ROSTER) => Object.fromEntries(previewPastedRoster({
-  rows: parsePastedRoster(text).rows, classId: CLASS.classId, classes: [CLASS, OTHER], students,
+  rows: parsePastedRoster(text).rows, classId: CLASS.classId, classes: [CLASS, OTHER], students, checkNewStudentAccount,
 }).map((row) => [row.line, row]));
 
 test('the same ID twice in the paste: every copy is blocked, naming the lines; leading zeros do not make a different ID', () => {

@@ -18,6 +18,7 @@ let shim;
 let auth;
 let Dialog;
 let model;
+let checkNewStudentAccount;
 
 test.before(async () => {
   loader = await startPastedRosterLoader();
@@ -25,6 +26,7 @@ test.before(async () => {
   auth = await loader.ssrLoadModule(AUTH_STUB);
   Dialog = (await loader.ssrLoadModule('/src/components/admin/PastedRosterDialog.jsx')).default;
   model = await loader.ssrLoadModule('/src/platform/admin/pastedRosterModel.js');
+  ({ checkNewStudentAccount } = await loader.ssrLoadModule('/src/platform/admin/newStudentAccountInput.js'));
 });
 test.after(async () => { await loader?.close(); });
 
@@ -66,7 +68,7 @@ const refusal = (code, message) => Object.assign(new Error(message), { code: `fu
 /** Open the dialog, paste, choose the class and preview. */
 const open = (text, { students = [], onClose = () => {} } = {}) => {
   auth.resetCalls();
-  const view = shim.mount(Dialog, { classes: [CLASS], students, onClose });
+  const view = shim.mount(Dialog, { classes: [CLASS], students, checkNewStudentAccount, onClose });
   byData(view, 'data-field', 'class').props.onChange({ target: { value: CLASS.classId } });
   byData(view, 'data-field', 'rows').props.onChange({ target: { value: text } });
   click(view, 'preview');
@@ -160,7 +162,7 @@ test('mixed: a refusal and an unknown outcome in the middle; later rows are stil
   // What can be copied or downloaded: the two rows not created, nothing else.
   assert.equal(byData(view, 'data-field', 'leftover').props.value, '1500002\tAvery\tLee\n1500003\tSam\tPark');
   const leftover = model.rowsNotCreated(
-    model.previewPastedRoster({ rows: model.parsePastedRoster('1500001\tJordan\tWilliams\n1500002\tAvery\tLee\n1500003\tSam\tPark\n1500004\tAna\tRuiz').rows, classId: CLASS.classId, classes: [CLASS], students: [] }),
+    model.previewPastedRoster({ rows: model.parsePastedRoster('1500001\tJordan\tWilliams\n1500002\tAvery\tLee\n1500003\tSam\tPark\n1500004\tAna\tRuiz').rows, classId: CLASS.classId, classes: [CLASS], students: [], checkNewStudentAccount }),
     { 'line-1': { state: 'created' }, 'line-2': { state: 'refused', error: refusal('already-exists', 'That student ID already exists in MathMaster.') }, 'line-3': { state: 'unknown' }, 'line-4': { state: 'created' } },
     auth.describeAuthError,
   );
@@ -217,4 +219,42 @@ test('duplicates: rows blocked in the preview never reach the server; the confir
 test('a paste with no ready row cannot be confirmed', () => {
   const view = open('1500001\tJordan\n15-002\tAvery\tLee');
   assert.equal(action(view, 'review').props.disabled, true);
+});
+
+test('a double click on Confirm starts one run: both clicks in the same tick, one call per row', async () => {
+  const view = open(THREE);
+  click(view, 'review');
+  // Both clicks reach the handler drawn before the first one is redrawn.
+  const confirm = action(view, 'confirm').props.onClick;
+  const first = confirm();
+  const second = confirm();
+  assert.equal(auth.createCalls().length, 1, 'one row in flight, from one run');
+  for (let index = 0; index < 3; index += 1) await answer(index, created(auth.createCalls()[index].payload));
+  await Promise.all([first, second]);
+  assert.deepEqual(auth.createCalls().map((call) => call.payload.studentId), ['1500001', '1500002', '1500003'], 'each row sent once');
+  assert.equal(phase(view), 'finished');
+});
+
+test('the rows are frozen at Confirm: a roster refreshed during or after the run cannot relabel a created row', async () => {
+  const view = open(THREE);
+  const run = startRun(view);
+  await answer(0, created(auth.createCalls()[0].payload));
+  // The account list is refreshed and now lists the student just created.
+  const refreshed = [{ studentId: '1500001', classId: CLASS.classId, sisStudentId: '1500001' }, { studentId: '1500003', classId: CLASS.classId, sisStudentId: '1500003' }];
+  view.update({ classes: [CLASS], students: refreshed, checkNewStudentAccount, onClose: () => {} });
+  assert.equal(rowStates(view)['line-1'], 'created', 'still created, not "Already in this class"');
+  await answer(1, created(auth.createCalls()[1].payload));
+  // Row 3 was ready at Confirm: it is still sent, and the server decides.
+  await answer(2, refusal('already-exists', 'That student ID already exists in MathMaster. Refresh the account list before creating it again.'));
+  await run;
+  assert.deepEqual(rowStates(view), { 'line-1': 'created', 'line-2': 'created', 'line-3': 'refused' });
+  view.update({ classes: [CLASS], students: [...refreshed, { studentId: '1500002', classId: CLASS.classId, sisStudentId: '1500002' }], checkNewStudentAccount, onClose: () => {} });
+  assert.deepEqual(rowStates(view), { 'line-1': 'created', 'line-2': 'created', 'line-3': 'refused' }, 'after the run too');
+  assert.match(counts(view), /2 accounts created, 1 refused/);
+});
+
+test('before Confirm the preview follows the roster (it is a preview, not a snapshot)', () => {
+  const view = open(THREE);
+  view.update({ classes: [CLASS], students: [{ studentId: '1500002', classId: CLASS.classId, sisStudentId: '1500002' }], checkNewStudentAccount, onClose: () => {} });
+  assert.equal(rowStates(view)['line-2'], 'blocked');
 });
