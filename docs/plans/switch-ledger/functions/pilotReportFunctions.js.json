@@ -1,3 +1,3 @@
 [
-{"key":"3f5727c34c096b13","at":"+1,179 (added)","box":"b","what":"pilot report callables (createPilot, storePilotWeeks, getPilotReport): refused before anything is read or written while the pilotReport switch is off, as it is for every district"}
+{"key":"71df23093c1c54f6","at":"+1,179 (added)","box":"b","what":"pilot report callables (createPilot, storePilotWeeks, getPilotReport): refused before anything is read or written while the pilotReport switch is off, as it is for every district. Roles lane bring-up: createPilot and storePilotWeeks await requireEnteredPlatformAdmin (A2a's entered list), which is requireRootAdmin exactly until step 3"}
 ]

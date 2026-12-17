@@ -1,0 +1,6 @@
+[
+{"key":"35dc628fdfb72c3e","at":"+58","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
+{"key":"3dbc19ad42ca0941","at":"+19","box":"c","what":"A2a (roles lane): the module's import list from functionsCommon: the gate(s) it now awaits in place of requireRootAdmin; an import only"},
+{"key":"80227c9a990c8e25","at":"+62","box":"c","what":"A2a (roles lane): the platform's own action is logged through writePlatformAudit; with ROLE_SWITCHES.districtAdminGates off it is writeAdminAudit exactly; districtAdminGates.test.mjs (\"the platform's log: off, today's adminAuditLog line\")"},
+{"key":"f12b1ea3fd54c76c","at":"+22","box":"c","what":"A2a (roles lane): the module's import list from functionsCommon: the gate(s) it now awaits in place of requireRootAdmin; an import only"}
+]

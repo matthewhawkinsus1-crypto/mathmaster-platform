@@ -1,0 +1,4 @@
+[
+{"key":"c7d1e47aec005ac5","at":"+178,62","box":"b","what":"A2a (roles lane): the three named lists, the no-district set and gateFor; read only by the gates, which decide as requireRootAdmin with the switch off; districtAdminGates.test.mjs pins each list by name"},
+{"key":"f7b46b304e31bfae","at":"+37,9","box":"b","what":"A2a (roles lane): ROLE_SWITCHES.districtAdminGates, off; held off until the eleven district callables refuse another district (callableIsolationCoverage.test.mjs) and platformAuditLog has a reader (slice A3)"}
+]

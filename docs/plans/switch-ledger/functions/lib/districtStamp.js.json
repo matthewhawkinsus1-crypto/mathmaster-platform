@@ -1,0 +1,3 @@
+[
+{"key":"af51baba02e97b42","at":"+77,27","box":"b","what":"A2a (roles lane): platformStampFor and platformRecordStampFor (a platform record's stamp, which asks for no district); platformRecordStampFor is districtStampFor exactly while ROLE_SWITCHES.districtAdminGates is off; districtAdminGates.test.mjs"}
+]

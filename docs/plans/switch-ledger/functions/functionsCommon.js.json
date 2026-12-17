@@ -1,0 +1,5 @@
+[
+{"key":"5b0ced536d92a8f1","at":"+1526,4","box":"c","what":"A2a (roles lane): the export list: the three gates and writePlatformAudit in, requireRootAdmin out (no domain module awaits it any longer); functionsDomainModules.test.mjs"},
+{"key":"c06b8dcc1ef68a54","at":"+575,51","box":"b","what":"A2a (roles lane): the three gates, writePlatformAudit and PLATFORM_AUDIT_COLLECTION; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly and writePlatformAudit is writeAdminAudit exactly; districtAdminGates.test.mjs"},
+{"key":"f6985ceb560753a2","at":"+660,6","box":"c","what":"A2a (roles lane): the lazy loader of districtTenancy.mjs (a dynamic import of a pure module, as classModel); it loads, reads and writes nothing else"}
+]
