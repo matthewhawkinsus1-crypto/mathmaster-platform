@@ -44,6 +44,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { roundBarAtNarrowWidths, roundBarProblems } from './support/roundBarFit.mjs';
 import { explainLateBatches } from './support/lateRushBatches.mjs';
+import { createRefusalLog } from './support/refusalLog.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
@@ -139,10 +140,12 @@ const authFor = (identity = {}) => (identity.as === 'teacher'
   : { uid: `${identity.studentId}-uid`, token: { role: 'student', studentId: identity.studentId, email: `${identity.studentId}@example.com`, email_verified: true } });
 
 const bridgeCalls = [];
-// Every call the server refused, with what it said (see the bridge's catch).
-const refusedCalls = [];
+// The calls the server refused, with what it said (see the bridge's catch): the
+// first few of each callable on each page in full, then a count (support/refusalLog.mjs).
+const refusals = createRefusalLog();
+const refusedCalls = refusals.kept;
 // Appended to a console-error finding: the calls the server refused, if any.
-const refusedNote = () => (refusedCalls.length ? ` — the server refused: ${JSON.stringify(refusedCalls.slice(-5))}` : '');
+const refusedNote = () => (refusedCalls.length ? ` — the server refused: ${JSON.stringify(refusedCalls.slice(-5))}; totals ${JSON.stringify(refusals.totals())}` : '');
 // The shape of a request body: keys and value types, none of the values.
 const shapeOf = (value, depth = 0) => {
   if (Array.isArray(value)) return depth > 2 ? 'array' : [value.length, value.length ? shapeOf(value[0], depth + 1) : null];
@@ -176,7 +179,7 @@ const bridge = http.createServer(async (request, response) => {
     // says only "400 (Bad Request)". Name the call, who made it, the SHAPE of
     // what it sent (keys and types, never values) and what the server said, so a
     // failure in CI says which call was refused and why.
-    refusedCalls.push({
+    const refusal = {
       at: new Date().toISOString(),
       name,
       as: identity?.as === 'teacher' ? 'teacher' : identity?.studentId || 'unknown',
@@ -184,8 +187,8 @@ const bridge = http.createServer(async (request, response) => {
       code: error?.code || 'internal',
       message: error?.message || String(error),
       details: error?.details ?? null,
-    });
-    log(`  ! ${name} refused for ${refusedCalls.at(-1).as}: ${refusedCalls.at(-1).code}: ${refusedCalls.at(-1).message} (sent ${JSON.stringify(refusedCalls.at(-1).sent)})`);
+    };
+    if (refusals.record(refusal)) log(`  ! ${name} refused for ${refusal.as}: ${refusal.code}: ${refusal.message} (sent ${JSON.stringify(refusal.sent)})`);
     response.writeHead(400, { 'content-type': 'application/json' });
     response.end(JSON.stringify({ code: error?.code || 'internal', message: error?.message || String(error), details: error?.details ?? null }));
   }
@@ -474,6 +477,7 @@ const lobbyStuckReport = async (teacher, { roomId = null, students = [] } = {}) 
     teacherConsole: [...teacher.errors.slice(0, 3), ...teacher.notices],
     students: await Promise.all(students.map(async (student) => ({ id: student.studentId, console: [...student.errors.slice(0, 3), ...student.notices], screen: await screenOf(student) }))),
     refusedCalls: refusedCalls.slice(-6),
+    refusedTotals: refusals.totals(),
     lastCalls: bridgeCalls.slice(-8).map(({ name, identity, ok, code }) => ({ name, as: identity?.as === 'teacher' ? 'teacher' : identity?.studentId, ok, code })),
   });
 };
@@ -1240,6 +1244,7 @@ const summary = {
   findings,
   notes,
   refusedCalls,
+  refusedTotals: refusals.totals(),
   bridge: {
     calls: bridgeCalls.length,
     byName: Object.fromEntries(Object.entries(bridgeCalls.reduce((counts, call) => ({ ...counts, [call.name]: (counts[call.name] || 0) + 1 }), {})).sort()),

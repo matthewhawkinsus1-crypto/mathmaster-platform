@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { explainLateBatches, isLateBatchRefusal } from '../browser/support/lateRushBatches.mjs';
+import { createRefusalLog } from '../browser/support/refusalLog.mjs';
 
 const LOAD_400 = 'Failed to load resource: the server responded with a status of 400 (Bad Request)';
 const refused = (studentId, overrides = {}) => ({
@@ -29,7 +30,7 @@ test('a 400 that a late batch explains is not a finding', () => {
   assert.deepEqual(out.kept, []);
   assert.equal(out.explained, 1);
   assert.match(out.refusals[0], /^submitGraphFeatureRushAttempts: deadline-exceeded \(arrival_window_expired\)/);
-  assert.ok(isLateBatchRefusal(refused('s2', { reason: 'invalid_timeline' })));
+  assert.ok(isLateBatchRefusal(refused('s2')));
 });
 
 test('what a late batch does not explain stays', () => {
@@ -44,6 +45,8 @@ test('what a late batch does not explain stays', () => {
   // deadline-exceeded with no reason, or a reason that is not time being up: a client timeout looks the same.
   assert.deepEqual(explain([refused('s2', { reason: undefined })]).kept, [LOAD_400]);
   assert.deepEqual(explain([refused('s2', { reason: 'round_paused' })]).kept, [LOAD_400]);
+  // invalid_timeline is a round whose start and end are not a valid span: a broken record, not lateness.
+  assert.deepEqual(explain([refused('s2', { reason: 'invalid_timeline' })]).kept, [LOAD_400]);
   // Another student's refusal, a 400 with no refusal at all, and a refusal from before this scenario.
   assert.deepEqual(explain([refused('s1')]).kept, [LOAD_400]);
   assert.deepEqual(explain([]).kept, [LOAD_400]);
@@ -68,4 +71,23 @@ test('the driver records why each call was refused and asks the rule about every
   assert.match(driver, /explainLateBatches\(\{ errors: handle\.errors, calls: bridgeCalls, studentId: handle\.studentId, since: scenarioStartedAt \}\)/);
   // No page is checked by a bare count of its console errors any more.
   assert.doesNotMatch(driver, /check\(S, handle\.errors\.length === 0/);
+});
+
+test('a page refused again and again is kept in full five times, then counted', () => {
+  const log = createRefusalLog();
+  const kept = Array.from({ length: 3_502 }, () => log.record({ as: 's1', name: 'joinLiveChallenge' })).filter(Boolean).length;
+  assert.equal(kept, 5);
+  assert.equal(log.kept.length, 5);
+  assert.deepEqual(log.totals(), [{ as: 's1', name: 'joinLiveChallenge', refused: 3_502, shown: 5 }]);
+  // Another page, and another call on the same page, each get their own five.
+  assert.equal(log.record({ as: 's2', name: 'joinLiveChallenge' }), true);
+  assert.equal(log.record({ as: 's1', name: 'calibrateLiveChallengeClock' }), true);
+  assert.equal(log.totals().length, 3);
+});
+
+test('the driver keeps refusals through the capped log, and counts what the cap hides', () => {
+  const driver = readFileSync(new URL('../browser/graphFeatureRushGame.mjs', import.meta.url), 'utf8');
+  assert.match(driver, /if \(refusals\.record\(refusal\)\) log\(/);
+  assert.match(driver, /refusedTotals: refusals\.totals\(\)/);
+  assert.doesNotMatch(driver, /refusedCalls\.push\(/);
 });

@@ -28,9 +28,11 @@
  */
 export const LATE_BATCH_CALL = 'submitGraphFeatureRushAttempts';
 export const LATE_BATCH_CODE = 'deadline-exceeded';
-// The server's own reasons for "time is up" (functions/shared/liveChallengeParity.mjs,
-// src/platform/liveChallenge/challengeAnswerRefusal.js TIME_UP_REASONS).
-export const TIME_UP_REASONS = Object.freeze(['arrival_window_expired', 'invalid_timeline']);
+// The server's reason for a batch that came after the round's grace
+// (functions/shared/liveChallengeParity.mjs). Not `invalid_timeline`: the page
+// treats it as time up too, but the server gives it for a round whose start and
+// end are not a valid span, a broken record and not lateness, so it is a finding.
+export const TIME_UP_REASONS = Object.freeze(['arrival_window_expired']);
 const REFUSED_LOAD = /status of 400/;
 
 export const isLateBatchRefusal = (call) => Boolean(call) && call.ok === false
