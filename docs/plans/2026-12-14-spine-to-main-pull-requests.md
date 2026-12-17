@@ -4,7 +4,7 @@
 
 **Date:** 2026-12-14. **For:** the owner, who approves each pull request himself, and the lead, who cuts them. **Status:** a plan, in use. This page itself opened nothing.
 
-**Where the series stands (2026-12-16, 12:30 UTC):** `main` is `9865dcece`, and nothing is deployed. B to L are all on `main`, except J. The spine is `a24a2bbbc`. The rehearsal lane is taking `main` `9865dcece` into it as integration G, with its own combined package (its 5a2 change and real shapes, and the switches lane's `9ce5083a7`).
+**Where the series stands (2026-12-17, brought up to date from `git log origin/main` and the decisions page; the lead ruled this update on 2026-12-17):** `main` is `dc69e97c5` and nothing is deployed. Every slice B to L is on `main`, and so are J, O, T, U, W, A2, D1, S6 and M (rows below). On the working branch, the January page is on `main` with M. What is not on `main`: N, P (its server and browser part), P1, Q, R, S, V, KG24, and a slice for the two district list indexes (X, being cut). Where this page and the owner's decisions page differ, the decisions page wins, the later decision over the earlier (the lead, 2026-12-17).
 
 **Must be fixed before** (the lead, 2026-12-16, from the connectors lane's outage hunt and the export lane's real-shape sweep, each confirmed by the audit):
 
@@ -24,36 +24,42 @@
 | Closed by step 6 | C3 | No code for January: the draft rules close it when enforcement goes on | — | — |
 | Parked | D7, D8 | Until before any district purge | — | — |
 
-**Merged:**
-- **#779**: its rules are not deployed, so merging changed nothing in production.
-- **A**, as #780.
-- **C**, as #781, with the owner's yes.
-- **B**, as #782, with the owner's yes. Its rules are not deployed.
-- **D**, as #784 (`5e38fb903`, 2026-12-15), with the owner's yes. Its rules are not deployed.
-- **F**, as #785 (`53943fb2b`, 2026-12-15), with the owner's yes.
-- **W**, as #790 (`3170010e9`, 2026-12-15), with the owner's yes. From here the ledger's answer is printed, and a merged pull request's records fail nothing in the next one.
-- **H** (with H2 and H3), as #783 (`4d763c71f`, 2026-12-16), with the owner's yes.
-- **G**, as #786 (`8ac892132`), with the owner's yes.
-- **U**, as #787 (`4004a76d2`), with the owner's yes.
-- **E**, as #788 (`0bc715219`), with the owner's yes.
-- **I**, as #789 (`71838b7e1`), with the owner's yes.
-- **#794**, the freeze driver's test fix (`1c4a3e5ce`), with the owner's yes.
-- **T**, as #793 (`ae250b639`), with the owner's yes.
-- **K with K2**, as #791 (`c16f8f2d8`), with the owner's yes.
-- **L**, as #792 (`9865dcece`), with the owner's yes.
+**Merged** (each with its pull request number and merge commit on `main`; the owner's words are on the decisions page):
+- **#779**, the unverified-email rules (`8ad03f2df`). Its rules are not deployed, so merging changed nothing in production.
+- **A**, #780 (`644199b57`).
+- **C**, #781 (`38609ae08`).
+- **B**, #782 (`7309f4dc9`). Its rules are not deployed.
+- **D**, #784 (`5e38fb903`, 2026-12-15). Its rules are not deployed.
+- **F**, #785 (`53943fb2b`, 2026-12-15).
+- **W**, #790 (`3170010e9`, 2026-12-15). From here the ledger's answer is printed, and a merged pull request's records fail nothing in the next one.
+- **H** (with H2 and H3), #783 (`4d763c71f`, 2026-12-16).
+- **G**, #786 (`8ac892132`).
+- **U**, #787 (`4004a76d2`).
+- **E**, #788 (`0bc715219`).
+- **I**, #789 (`71838b7e1`).
+- **#794**, the freeze driver's test fix (`1c4a3e5ce`).
+- **T**, #793 (`ae250b639`).
+- **K with K2**, #791 (`c16f8f2d8`).
+- **L**, #792 (`9865dcece`).
+- **P's rules strand, the class-joined rules**, #796 (`4ed887360`). It changes the deployed rules file and takes effect only at the owner's rules deploy.
+- **O** (decision 69), #795 (`bb371248e`).
+- **The rehearsal's CI wiring**, #797 (`88f2b6c1a`).
+- **J** (one function, `stampCreatedAskTeacherQuestion`), #798 (`f1804bbb2`).
+- **A2**, #799 (`c0801f902`).
+- **D1**, #800 (`9d03545cc`).
+- **The CI-reading slice**, #801 (`119759fe8`).
+- **S6** (rehearsal section 6), #802 (`883f57fd6`).
+- **M** (the two-district draft rules, the flag tool and the January page), #803 (`dc69e97c5`). `firestore.rules`, the rules in force, is not touched.
 
-**Open:** none.
+**Open:** none known on 2026-12-17. Check GitHub before relying on this.
 
 **Waiting for the owner's yes, each its own (nothing else is opened):**
-- **J**: one function, `stampCreatedAskTeacherQuestion`.
-- **O**, at `a418ed5af`.
-- **The class-joined rules slice**, at `6a5f28b01`.
-- **S6**.
-- **D1**.
-- **CI-rehearsal**: CI runs the two-district rehearsal, and the coverage test reads every integration file that is a test (the switches lane, on `9865dcece`; the audit said TAKE).
-- **M**: re-cut from the spine's version, with the January order page whole.
+- **N**: the browser carries its district (being cut).
+- ~~**X: the two district list indexes**~~ **withdrawn (the lead, 2026-12-17).** No pull request carried the two composite indexes the January page's step 5 needs; they are now inside slice **N**. The first release after N merges creates them (`release-firebase` plans `firestore:indexes` as step 1); both must show Enabled before January step 5.
+- **P**, the server and browser part, and **P1**.
 - **KG24**: the typed-answer grading finding, in the break-rehearsal findings.
 - **Q**: the pilot report, alone.
+- **R**, **S**, **V**.
 
 **Not yet open:** the rest, being cut by their lanes.
 
@@ -122,7 +128,7 @@ Merging a pull request changes nothing in production. Code reaches teachers and 
 
 | # | What it is | What you would notice, as a teacher | Needs from you first | Earliest |
 |---|---|---|---|---|
-| **#779** (**merged**) | The security rules ignore an email that was never verified | Nothing | Merged with your yes. Still to do: **you deploy the rules** | Done |
+| **#779** (**merged, `8ad03f2df`**) | The security rules ignore an email that was never verified | Nothing | Merged with your yes. Still to do: **you deploy the rules** | Done |
 | **A** (**merged, #780**) | Tests that were failing because of the date | Nothing. These are tests | Done | Done |
 | **B** (**merged, #782; rules not deployed**) | Nobody can change the shared question bank from a browser | Nothing | Your yes; **you deploy the rules**; one console look: how many documents `examQuestionBank` holds | Now |
 | **C** (**merged, #781**) | Bookkeeping for the list of changes | Nothing | Done | Done |
@@ -135,14 +141,15 @@ Merging a pull request changes nothing in production. Code reaches teachers and 
 | **K** (**merged, #791, with K2**) | District groundwork, part 1 | Nothing | Your yes | Before the break |
 | **L** (**merged, #792**) | District groundwork, part 2 | Nothing | Your yes | Before the break |
 | **U** (**merged, #787**) | A district record stays valid when a feature is added later | Nothing | Your yes | Before the break |
-| **J** | The creation stamp (one function) | Nothing | Your yes (your yes to the list was given on 12 Dec). From its release, a small charge for each new record | Last before the break |
-| **M** | The finished two-district rules, and the tool that turns them on | Nothing | Your yes. In January step 6, **you deploy these rules** and run the tool | Before 12 Jan |
-| **N** | The browser labels what it saves with its district | Nothing | Your yes | Before January step 2 |
-| **O** | TEKS & Mastery uses today's lessons (decision 69) | **Yes.** The Student Matrix and Item Analysis show my class's graded TEKS lessons where they said "0 question records" | Your yes | When you say |
+| **J** (**merged, #798, `f1804bbb2`**) | The creation stamp (one function) | Nothing | Done. It is deployed with the next functions release; from then a small charge for each new ask-teacher question | Done |
+| **M** (**merged, #803, `dc69e97c5`**) | The finished two-district rules (a draft file), the flag tool and the January page | Nothing | Done. In January step 6, **you deploy these rules** and run the tool | Done |
+| **N** | The browser labels what it saves with its district | Nothing | Your yes (being cut) | Before January step 2 |
+| ~~**X**~~ | Withdrawn 2026-12-17: the two district list indexes are inside **N** | Nothing | Your yes to N. The first release after N merges creates the indexes; both must show Enabled before January step 5 | Before January step 5 |
+| **O** (**merged, #795, `bb371248e`**) | TEKS & Mastery uses today's lessons (decision 69) | **Yes, from the next release.** The Student Matrix and Item Analysis show my class's graded TEKS lessons where they said "0 question records" | Done | At the next release |
 | **P** | The weekly My Path goal is fixed when the week starts (decision 65) | **Yes, and in Google Classroom.** Where weekly Path to Classroom is on, a student who never opened My Path gets a 0 in Classroom for that week. A student who joined mid-week shows "Joined this class this week: not graded until next week." | **Your yes to the two lines; your item 11** (which teachers have automatic publishing on); **you deploy the rules** | After those three |
 | **Q** | The pilot report (decision 67) | Nothing (it is off) | Your yes; it ships alone | After January |
 | **R** | The demo school, for the video | Nothing | Your yes | When wanted |
-| **S** | The break rehearsal, as tests | Nothing | Your yes | Last |
+| **S** | The break rehearsal, as tests | Nothing | Your yes (S6, #802, `883f57fd6`, is merged) | Last |
 | **T** (**merged, #793**) | Documents | Nothing | Your yes | Any time |
 | **V** | Modelling labs keep their scoring targets (decision 74) | **Yes**, in a modelling lab (wording to come) | **Your yes to the wording** | After that yes |
 
@@ -175,10 +182,10 @@ Merging a pull request changes nothing in production. Code reaches teachers and 
 | **K** (merged as #791) | District wiring, part 1: scheduled jobs, each record's own district, readiness and backfill tools | Break steps C, F, G | Nothing behind its switches; **one fix:** a district list that cannot be read is logged before the job fails | None | No | Before the break's step C |
 | **L** (merged as #792) | District wiring, part 2: first sign-ins, class lists, Live Challenge | Break step G 26 | **One fix:** a mistyped student id at a Google link leaves no stray alias. The rest is behind switches | None | No | Before break step G |
 | **U** (merged as #787) | A district record without a newly added feature stays valid (from the pilot lane; not on the spine yet) | Before any district record is written in production (break step F 21) | **A fix:** a missing feature reads as off | None | No | Before break step F |
-| **J** | The creation stamp (one function: `stampCreatedAskTeacherQuestion`) | Break plan P5. Last before the break, since it costs a billed call per new question and does nothing until then | **A cost, no change:** each new question to a teacher fires a trigger that returns at once | **List 1:** `stampCreatedAskTeacherQuestion` alone | No | Last before the break |
-| **M** | The two-district draft rules as finished, and the tool that turns them on | January step 6 | Nothing (the draft is deployed by nothing yet) | None | No (draft only) | Before 12 Jan |
+| **J** (merged as #798, `f1804bbb2`) | The creation stamp (one function: `stampCreatedAskTeacherQuestion`) | Break plan P5. Last before the break, since it costs a billed call per new question and does nothing until then | **A cost, no change:** each new question to a teacher fires a trigger that returns at once | **List 1:** `stampCreatedAskTeacherQuestion` alone | No | Last before the break |
+| **M** (merged as #803, `dc69e97c5`) | The two-district draft rules as finished, and the tool that turns them on | January step 6 | Nothing (the draft is deployed by nothing yet) | None | No (draft only) | Before 12 Jan |
 | **N** | The browser carries its district, and its lists ask by district | January steps 2 and 5 | Nothing (switches off) | None | No | Before January step 2 |
-| **O** | TEKS & Mastery fills from today's lessons (decision 69) | The owner's decision | **Visible to teachers:** the Student Matrix and Item Analysis fill from today's lessons | None | No | When the owner says |
+| **O** (merged as #795, `bb371248e`) | TEKS & Mastery fills from today's lessons (decision 69) | The owner's decision | **Visible to teachers:** the Student Matrix and Item Analysis fill from today's lessons | None | No | When the owner says |
 | **P** | My Path weekly goal fixed at the week's start (decision 65) | The owner's decision | **Visible, and written outside MathMaster:** where weekly Path to Classroom is on, a student who never opened My Path gets a **0 in Google Classroom** where before they got no grade; two new lines | **List 2:** `recordWeeklyPathClassWeekGoals` | **Yes** | After the owner's yes to the two lines and his item 11 |
 | **Q** | The pilot report (decision 67) | The owner's decision | Nothing: each callable reads once and refuses while its switch is off, as it is for every district | **List 3:** `createPilot`, `getPilotReport`, `storePilotWeeks` | No | After January |
 | **R** | The demo school and the demo district seeder | The owner's video | Nothing (a demo page and a test) | None | No | When wanted |
@@ -678,7 +685,8 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
 
 ## Files no pull request changes
 
-- `firestore.indexes.json`, `storage.rules`, `database.rules.json`, `firebase.json` and `vercel.json`: unchanged on the spine, so unchanged in every pull request.
+- `storage.rules`, `database.rules.json`, `firebase.json` and `vercel.json`: unchanged on the spine, so unchanged in every pull request.
+- `firestore.indexes.json` **was wrongly listed here until 2026-12-17** (the lead ruled the correction). The working branch adds two composite indexes (`assignments`: `assignedClassIds` CONTAINS, `district`; `studentAssignmentOverrides`: `classId`, `district`) that no pull request in this plan carried. They are now inside slice N (the lead, 2026-12-17; slice X was withdrawn).
 - The root `package-lock.json` and both server lock files: unchanged since `main`.
 - Each `package.json` change is a script line listed above.
 
