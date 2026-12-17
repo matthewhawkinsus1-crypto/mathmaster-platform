@@ -138,6 +138,16 @@ const authFor = (identity = {}) => (identity.as === 'teacher'
   : { uid: `${identity.studentId}-uid`, token: { role: 'student', studentId: identity.studentId, email: `${identity.studentId}@example.com`, email_verified: true } });
 
 const bridgeCalls = [];
+// Every call the server refused, with what it said (see the bridge's catch).
+const refusedCalls = [];
+// Appended to a console-error finding: the calls the server refused, if any.
+const refusedNote = () => (refusedCalls.length ? ` — the server refused: ${JSON.stringify(refusedCalls.slice(-5))}` : '');
+// The shape of a request body: keys and value types, none of the values.
+const shapeOf = (value, depth = 0) => {
+  if (Array.isArray(value)) return depth > 2 ? 'array' : [value.length, value.length ? shapeOf(value[0], depth + 1) : null];
+  if (value && typeof value === 'object') return depth > 2 ? 'object' : Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, shapeOf(entry, depth + 1)]));
+  return value === null ? 'null' : typeof value;
+};
 const bridge = http.createServer(async (request, response) => {
   response.setHeader('access-control-allow-origin', '*');
   response.setHeader('access-control-allow-headers', 'content-type');
@@ -156,11 +166,25 @@ const bridge = http.createServer(async (request, response) => {
   }
   try {
     const result = await handler.run({ auth: authFor(identity), data, rawRequest: { headers: {} } });
-    bridgeCalls.push({ name, identity, ms: Date.now() - started, ok: true });
+    bridgeCalls.push({ name, identity, at: started, ms: Date.now() - started, ok: true });
     response.writeHead(200, { 'content-type': 'application/json' });
     response.end(JSON.stringify({ data: result ?? null }));
   } catch (error) {
-    bridgeCalls.push({ name, identity, ms: Date.now() - started, ok: false, code: error?.code });
+    bridgeCalls.push({ name, identity, at: started, ms: Date.now() - started, ok: false, code: error?.code, reason: error?.details?.reason, message: String(error?.message || '').slice(0, 160) });
+    // A callable that refuses reaches the page as a 400, and the page's console
+    // says only "400 (Bad Request)". Name the call, who made it, the SHAPE of
+    // what it sent (keys and types, never values) and what the server said, so a
+    // failure in CI says which call was refused and why.
+    refusedCalls.push({
+      at: new Date().toISOString(),
+      name,
+      as: identity?.as === 'teacher' ? 'teacher' : identity?.studentId || 'unknown',
+      sent: shapeOf(data),
+      code: error?.code || 'internal',
+      message: error?.message || String(error),
+      details: error?.details ?? null,
+    });
+    log(`  ! ${name} refused for ${refusedCalls.at(-1).as}: ${refusedCalls.at(-1).code}: ${refusedCalls.at(-1).message} (sent ${JSON.stringify(refusedCalls.at(-1).sent)})`);
     response.writeHead(400, { 'content-type': 'application/json' });
     response.end(JSON.stringify({ code: error?.code || 'internal', message: error?.message || String(error), details: error?.details ?? null }));
   }
@@ -238,13 +262,19 @@ const openPage = async ({ device = 'chromebook', url, init = null, colorScheme =
   if (init) await context.addInitScript(init.fn, init.arg);
   const page = await context.newPage();
   const errors = [];
-  page.on('console', (message) => { if (message.type() === 'error' && !IGNORABLE_CONSOLE.test(message.text())) errors.push(message.text()); });
+  // What the page logged that is not counted as an error (a warning, or a known
+  // transport message), kept so a stuck screen's report can show it.
+  const notices = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error' && !IGNORABLE_CONSOLE.test(message.text())) errors.push(message.text());
+    else if (['error', 'warning'].includes(message.type()) && notices.length < 12) notices.push(`${message.type()}: ${message.text().slice(0, 200)}`);
+  });
   page.on('pageerror', (error) => errors.push(`pageerror: ${error?.message || error}`));
   // A cold Vite dev server compiles the app on the first loads, and the class
   // of twelve opens its screens together: 30 s (Playwright's default) was not
   // always enough there.
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 120_000 });
-  return { page, context, errors, device, touch: Boolean(DEVICES[device].hasTouch) };
+  return { page, context, errors, notices, device, touch: Boolean(DEVICES[device].hasTouch) };
 };
 
 const openStudent = async (studentId, device, options = {}) => {
@@ -419,8 +449,44 @@ const createRush = async (teacher, { classKey, game = 'graphFeatureRush', preset
   return activeRoomId();
 };
 
-const startGame = async (teacher) => {
-  await teacher.page.getByRole('button', { name: 'Start Challenge' }).click();
+// What the lobby is waiting on when Start Challenge stays disabled: the button
+// is disabled while the host's list of joined players is empty (or a command is
+// in flight), and that list is the room's public players collection. Say what
+// the server holds, what the teacher's screen shows and what each student's
+// screen shows, and every call the server refused.
+const lobbyStuckReport = async (teacher, { roomId = null, students = [] } = {}) => {
+  const id = roomId || await activeRoomId();
+  const room = id ? await roomOf(id) : {};
+  const players = id ? await publicPlayers(id) : [];
+  const screenOf = async (handle) => (await textOf(handle).catch(() => '')).slice(0, 240);
+  return JSON.stringify({
+    roomId: id,
+    roomStatus: room.status ?? null,
+    serverPublicPlayers: players.map((player) => player.id),
+    teacherButton: await teacher.page.getByRole('button', { name: /Start Challenge|Starting Challenge/ }).evaluateAll((nodes) => nodes.map((node) => ({ text: node.textContent, disabled: node.disabled }))).catch(() => null),
+    teacherLobbyCount: await teacher.page.locator('[data-mm-lobby-count]').first().getAttribute('data-mm-lobby-count').catch(() => null),
+    teacherScreen: await screenOf(teacher),
+    teacherConsole: [...teacher.errors.slice(0, 3), ...teacher.notices],
+    students: await Promise.all(students.map(async (student) => ({ id: student.studentId, console: [...student.errors.slice(0, 3), ...student.notices], screen: await screenOf(student) }))),
+    refusedCalls: refusedCalls.slice(-6),
+    lastCalls: bridgeCalls.slice(-8).map(({ name, identity, ok, code }) => ({ name, as: identity?.as === 'teacher' ? 'teacher' : identity?.studentId, ok, code })),
+  });
+};
+
+// Press Start Challenge once the lobby has enabled it. It waits for the real
+// condition, a joined player, and when that does not come it says why.
+const startGame = async (teacher, { roomId = null, students = [], timeout = 30_000 } = {}) => {
+  const button = teacher.page.getByRole('button', { name: 'Start Challenge' });
+  try {
+    await button.waitFor({ state: 'visible', timeout });
+    await teacher.page.waitForFunction(() => {
+      const node = [...document.querySelectorAll('button')].find((candidate) => /^Start Challenge$/.test((candidate.textContent || '').trim()));
+      return Boolean(node) && !node.disabled;
+    }, null, { timeout });
+  } catch {
+    throw new Error(`Start Challenge stayed disabled for ${timeout / 1000} s: ${await lobbyStuckReport(teacher, { roomId, students })}`);
+  }
+  await button.click();
 };
 
 const waitForRoundClosed = async (roomId, roundIndex, timeout = 60_000) => {
@@ -503,7 +569,7 @@ await run('two-player-grand-prix', async () => {
   check(S, (await teacher.page.locator('text=Round closing threshold').count()) === 0, 'the teacher console offers a closing threshold a rush does not have');
 
   // ROUND 1 ----------------------------------------------------------------
-  await startGame(teacher);
+  await startGame(teacher, { roomId, students: [a, b] });
   let room = await waitForRoundOpen(roomId, 0);
   check(S, room, 'round 1 never opened');
   for (const student of [a, b]) check(S, await waitForPlay(student), `${student.studentId}: no graph in round 1`);
@@ -745,7 +811,7 @@ await run('two-player-grand-prix', async () => {
     'the feature breakdown is not a heading and a table of rows',
   );
   await shot(teacher, 'gp-final-teacher-report');
-  for (const handle of [teacher, a, b]) check(S, handle.errors.length === 0, `console errors on ${handle.device}: ${handle.errors.slice(0, 3).join(' | ')}`);
+  for (const handle of [teacher, a, b]) check(S, handle.errors.length === 0, `console errors on ${handle.device}: ${handle.errors.slice(0, 3).join(' | ')}${refusedNote()}`);
   await Promise.all([teacher, a, b].map((handle) => handle.context.close()));
 });
 
@@ -762,7 +828,7 @@ await run('correct-count-devices', async () => {
   ]);
   const roomId = await createRush(teacher, { classKey: 'class', preset: 'Algebra II Mixed', rounds: 1, seconds: 30, scoring: 'correctCount' });
   for (const student of students) check(S, await waitForText(student, 'You are in as'), `${student.studentId}: no lobby`);
-  await startGame(teacher);
+  await startGame(teacher, { roomId, students });
   const room = await waitForRoundOpen(roomId, 0);
   for (const student of students) check(S, await waitForPlay(student), `${student.studentId}: no graph`);
   // Layout: the graph is square, on screen, and the controls are inside the viewport.
@@ -823,7 +889,7 @@ await run('correct-count-devices', async () => {
   const cancelledBy = Date.now() + 15_000;
   while (Date.now() < cancelledBy && (await roomOf(nextRoom)).status === 'lobby') await wait(300);
   check(S, (await roomOf(nextRoom)).status !== 'lobby', 'the cancelled game stayed in its lobby');
-  for (const handle of [teacher, ...students]) check(S, handle.errors.length === 0, `console errors on ${handle.device}: ${handle.errors.slice(0, 3).join(' | ')}`);
+  for (const handle of [teacher, ...students]) check(S, handle.errors.length === 0, `console errors on ${handle.device}: ${handle.errors.slice(0, 3).join(' | ')}${refusedNote()}`);
   await Promise.all([teacher, ...students].map((handle) => handle.context.close()));
 });
 
@@ -841,7 +907,7 @@ await run('class-of-twelve', async () => {
   }
   const roomId = await createRush(teacher, { classKey: 'class', preset: 'Algebra II Mixed', rounds: 1, seconds: 30, scoring: 'grandPrix' });
   for (const student of students) check(S, await waitForText(student, 'You are in as', 20_000), `${student.studentId}: no lobby`);
-  await startGame(teacher);
+  await startGame(teacher, { roomId, students });
   const room = await waitForRoundOpen(roomId, 0);
   for (const student of students) check(S, await waitForPlay(student, 30_000), `${student.studentId}: no graph`);
   const endsAt = endsAtOf(room);
@@ -883,7 +949,7 @@ await run('class-of-twelve', async () => {
   // room, and the next scenario's teacher page reopened it instead of "Create
   // a challenge" (once in 2 runs on a loaded machine).
   check(S, await finishedBy(roomId), 'Finish & Show Final Standings did not finish the game');
-  for (const handle of [teacher, ...students]) check(S, handle.errors.length === 0, `console errors on ${handle.device}: ${handle.errors.slice(0, 3).join(' | ')}`);
+  for (const handle of [teacher, ...students]) check(S, handle.errors.length === 0, `console errors on ${handle.device}: ${handle.errors.slice(0, 3).join(' | ')}${refusedNote()}`);
   await Promise.all([teacher, ...students].map((handle) => handle.context.close()));
 });
 
@@ -927,7 +993,7 @@ await run('tap-latency', async () => {
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   const roomId = await createRush(teacher, { classKey: 'pair', preset: 'Algebra I Functions', rounds: 1, seconds: 30, scoring: 'correctCount' });
   check(S, await waitForText(student, 'You are in as'), 'no lobby');
-  await startGame(teacher);
+  await startGame(teacher, { roomId, students: [student] });
   const room = await waitForRoundOpen(roomId, 0);
   check(S, await waitForPlay(student), 'no graph');
   await student.page.evaluate(() => {
@@ -1073,7 +1139,7 @@ await run('inequality-phones', async () => {
   });
   check(S, roomId, 'no room was created');
   for (const student of phones) check(S, await waitForText(student, 'You are in as'), `${student.studentId} never reached the lobby`);
-  await startGame(teacher);
+  await startGame(teacher, { roomId, students: phones });
   const room = await waitForRoundOpen(roomId, 0);
   check(S, room?.challengeMode === 'inequalityRush', `the round is not an Inequality Graphing Rush (${room?.challengeMode})`);
   const holds = phones.map((student) => itemsHold(S, student, 'number line'));
@@ -1093,7 +1159,7 @@ await run('inequality-phones', async () => {
   await waitForRoundClosed(roomId, 0, 60_000);
   await teacher.page.getByRole('button', { name: 'Finish & Show Final Standings' }).click();
   check(S, await finishedBy(roomId), 'Finish & Show Final Standings did not finish the game');
-  for (const handle of [teacher, ...phones]) check(S, handle.errors.length === 0, `console errors on ${handle.device}: ${handle.errors.slice(0, 3).join(' | ')}`);
+  for (const handle of [teacher, ...phones]) check(S, handle.errors.length === 0, `console errors on ${handle.device}: ${handle.errors.slice(0, 3).join(' | ')}${refusedNote()}`);
   await Promise.all([teacher, ...phones].map((handle) => handle.context.close()));
 });
 
@@ -1111,7 +1177,7 @@ await run('kinds-on-phones', async () => {
   const roomId = await createRush(teacher, { classKey: 'phones', preset: 'Domain, Range & Intercepts', rounds: 1, seconds: 45, scoring: 'correctCount' });
   check(S, roomId, 'no room was created');
   for (const student of phones) check(S, await waitForText(student, 'You are in as'), `${student.studentId} never reached the lobby`);
-  await startGame(teacher);
+  await startGame(teacher, { roomId, students: phones });
   const room = await waitForRoundOpen(roomId, 0);
   const holds = phones.map((student) => itemsHold(S, student, 'graph'));
   await Promise.all(holds.map((hold) => hold.countdown()));
@@ -1130,7 +1196,7 @@ await run('kinds-on-phones', async () => {
   await waitForRoundClosed(roomId, 0, 60_000);
   await teacher.page.getByRole('button', { name: 'Finish & Show Final Standings' }).click();
   check(S, await finishedBy(roomId), 'Finish & Show Final Standings did not finish the game');
-  for (const handle of [teacher, ...phones]) check(S, handle.errors.length === 0, `console errors on ${handle.device}: ${handle.errors.slice(0, 3).join(' | ')}`);
+  for (const handle of [teacher, ...phones]) check(S, handle.errors.length === 0, `console errors on ${handle.device}: ${handle.errors.slice(0, 3).join(' | ')}${refusedNote()}`);
   await Promise.all([teacher, ...phones].map((handle) => handle.context.close()));
 });
 
@@ -1139,6 +1205,7 @@ await run('kinds-on-phones', async () => {
 const summary = {
   findings,
   notes,
+  refusedCalls,
   bridge: {
     calls: bridgeCalls.length,
     byName: Object.fromEntries(Object.entries(bridgeCalls.reduce((counts, call) => ({ ...counts, [call.name]: (counts[call.name] || 0) + 1 }), {})).sort()),
