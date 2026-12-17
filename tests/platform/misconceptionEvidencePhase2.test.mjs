@@ -636,9 +636,10 @@ test('22. submit + finalizer never produce two events for one attempt', () => {
     attemptRecord: { status: 'attempted', totalAttempts: 1, variantIndex: 0 }, attemptResult: { isCorrect: false },
   }).eventKey;
   assert.equal(finalized.eventKey, submitKey);
-  // The ingestion path builds its event through that same builder.
+  // The ingestion path builds its event through that same builder (when it
+  // builds one at all: only an answer does, stepEvidenceIngestion.test.mjs).
   const ingestion = executableSource(readFileSync(new URL('../../functions/shared/submissionIngestion.mjs', import.meta.url), 'utf8'));
-  assert.match(ingestion, /evidenceEvent = question\?\.type === 'modelingLab' \? null : buildAttemptEvidenceEvent\(/);
+  assert.match(ingestion, /const evidenceEvent = [^;]*\? null : buildAttemptEvidenceEvent\(/);
 });
 
 /* ===========================================================================
