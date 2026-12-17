@@ -6,7 +6,7 @@ Each patch is `git format-patch --binary` of one slice against the base named. A
 |---|---|---|---|---|---|
 | A1 | `a35d81551` | `143c2d19a4a7b65a8835fcd9e0a9f345bd73f315` | `606ef1bf4fe2f500797ea9f376ae7762dd02a5c2` | `1ecfc90a31d7bf9fe14c4d30e8bd7c3226009fc7ea9ee83859f88183c7d38e60` | One commit: step 1, behind `ROLE_SWITCHES.issueRoleClaims` (off). **Re-cut on `a35d81551` with the audit's changes (row `e2128ea72`).** Replaces the first cut (base `dc69e97c5`, commit `83443d806`). |
 | R | `143c2d19a` (A1's re-cut head, on `a35d81551`) | `6873c3dcbac33e789fa951322af1e37066ce9dbc` | `9da9ecbf2779731e687bf8c3edf893a477fa9130` | `ae538f8deb817001752edd01cb9198ef02f11a42b1fed17c7e8bde064e43e698` | One commit: slice R, second re-cut (the audit's TAKE, row `6c8029b79`, with the lead's rulings: tests and comments only). Apply A1.patch first. Replaces `059ec8d54`. |
-| A2a | `6873c3dcb` (R's second re-cut head) | `313574a72a65c6dd4a3dd9bcea935f9e93a3351e` | `e29d91753698b79dc71ecda25da7f7c5fe1273ec` | `8468079ec554bfc6532b4974e2b2bd9b0a2938206a8707f12ec67aa5fef35728` | One commit: step 2 part A, behind `ROLE_SWITCHES.districtAdminGates` (off). Apply A1.patch, R.patch, then this one. Replaces `da159a926`. |
+| A2a | `6873c3dcb` (R's second re-cut head) | `78f324da0f0bfe2cb2806f6825bbbbf6fe56d8d2` | `258461802e60ddb278e58152d05965f84e30623a` | `20d44b4defae140c6b5233ecdb72e80b179b90c26df5ff7f6aa8183306177008` | One commit: step 2 part A, behind `ROLE_SWITCHES.districtAdminGates` (off), **with the audit's five changes (row `aef00da43`)**. Apply A1.patch, R.patch, then this one. Replaces `313574a72` (and `da159a926`). |
 
 ## A1 re-cut on `a35d81551` (the audit's take, row `e2128ea72`): the delta from the first cut
 
@@ -129,6 +129,29 @@ The lane's gate:
 **What R means for the order:**
 - A district administrator's lists work only once the browser asks by district (January step 5), and records must carry a district (January step 4). Step 5 comes after both.
 - R reaches production in the owner's January step 6 deploy if it is on `main` before the promotion slice is cut.
+
+## A2a with the audit's changes (row `aef00da43`): the delta from `313574a72`
+
+1. **Each list pinned by name.** `districtAdminGates.test.mjs` ("each of the three lists, pinned by name") names every callable of the three lists, and of the no-district set, in order. The counts and spot checks it replaces stayed green when the audit moved a migration callable into the district list and `setClassStatus` out, list and source together.
+2. **The switch-off test with an address on the platform list.** The platform caller's address stands on the list in "off: every gate decides exactly as requireRootAdmin". With the list empty, as shipped, a platform gate that ignored the switch refused them anyway, so the test proved nothing about the switch.
+3. **The district callables are not yet confined.** None of the eleven refuses another district's record today: `listAdminAuditLog` reads the whole log, and `setStudentAccountStatus` takes any student id.
+   - The comment in `platformRoles.mjs` that said `listAdminAuditLog` "reads that district's log only" is corrected.
+   - The switch's comment and the ledger note say the switch stays off until each of the eleven refuses.
+   - `callableIsolationCoverage.test.mjs` ("the district administrators' gates stay off ...") fails if the switch is on while any of the eleven lacks a district administrator's refused row in the callable isolation table. Today it reports all eleven. Its check is also run on made-up input.
+4. **The four path-admin callables.** The platform list's comment says they still call their own `requireRootAdmin` (`functions-path-admin/lib/authorization.js`).
+5. **The owner's note.** On the switch page (`what-changes-with-every-switch-off.md`) and in the ledger note: with the switch on, the platform's five logged actions go to `platformAuditLog`, which nothing reads yet, so today's administrator would stop seeing them on the audit screen. Slice A3 (the browser's administrator screens) adds the reader, with a rules draft letting the platform's administrator read that collection. It needs no new server function.
+
+**The gate, on the final tree:**
+- lint 0; ledger 0 (the module's one record re-keyed, since its text changed); the manifest identical;
+- `test:rules` 378 of 378 (the tables unchanged);
+- `test:platform` 21,204 tests, 21,202 passed, 0 failed, 2 skipped;
+- callable boundaries 73 of 73.
+
+**The audit's two green mutations, now red:**
+- MX1, a migration callable moved into the district list and `setClassStatus` out, list and source together: red at "each of the three lists, pinned by name";
+- MX2, the platform gate ignoring the switch: red at "off: every gate decides exactly as requireRootAdmin".
+
+**And:** MX3, `districtAdminGates` turned on, is red at the new precondition test (and at "off as shipped").
 
 ## A2a on R's second re-cut: what was run
 

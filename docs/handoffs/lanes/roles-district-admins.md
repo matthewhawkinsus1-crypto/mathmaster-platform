@@ -80,4 +80,12 @@ Each change either adds the new person or drops a label that meant nothing befor
 
 ## A2a (step 2, part A), on A1 and R's re-cuts
 
-`slice-patches/A2a.patch`: base R's head `059ec8d54`, commit `da159a926`, tree `b204fe0d3`. Gated as in the patch README. A2b (the 52 address checks, `repairAuthority`, `setTeacherAccess`) is next, and not started.
+`slice-patches/A2a.patch`: base R's second re-cut `6873c3dcb` (CONFIRMED, row `72957adda`), commit `78f324da0`, tree `258461802`. It carries the audit's five changes (row `aef00da43`), and is gated as in the patch README. Replaces `313574a72` and `da159a926`.
+
+**Before `districtAdminGates` may go on**, both must be true:
+- each of the eleven district callables refuses another district's record (a test holds this);
+- `platformAuditLog` has a reader (slice A3).
+
+**Next, in order:**
+1. the lane branch brought up to the re-cuts, with the full gate and both rehearsals. A first bring-up was gated before this A2a and will be redone;
+2. A2b (the 52 address checks, `repairAuthority`, `setTeacherAccess`), not started.

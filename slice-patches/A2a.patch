@@ -1,6 +1,6 @@
-From 313574a72a65c6dd4a3dd9bcea935f9e93a3351e Mon Sep 17 00:00:00 2001
+From 78f324da0f0bfe2cb2806f6825bbbbf6fe56d8d2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 17 Dec 2026 10:10:21 +0000
+Date: Thu, 17 Dec 2026 13:21:10 +0000
 Subject: [PATCH] District administrators, step 2 part A (A2a): the three gates
  by named list, the no-district set, the platform's own log and stamp, behind
  ROLE_SWITCHES.districtAdminGates (off)
@@ -19,6 +19,14 @@ their records are stamped with a stamp that asks for no district, so a
 sign-in in no district can use them once claimRequired is on; off, both are
 today's writeAdminAudit and districtStampFor exactly. No new server
 function. Plan: docs/plans/2026-12-17-district-admin-build-plan.md, step 2.
+
+The audit's changes (row aef00da43): each of the three lists, and the
+no-district set, is pinned by name in the test; the switch-off test runs
+with an address on the platform's list; the switch stays off until each of
+the eleven district callables refuses another district's record (none does
+today), held by a test on the callable isolation table, and until
+platformAuditLog has a reader (slice A3); the comments say so, and that
+the four path-admin callables still call their own requireRootAdmin.
 ---
  docs/commercial/data-map.md                   |   5 +-
  .../2026-12-10-rules-permissions-sorted.md    | 271 +++++++++---------
@@ -33,7 +41,7 @@ function. Plan: docs/plans/2026-12-17-district-admin-build-plan.md, step 2.
  .../functions/platformFunctions.js.json       |   6 +-
  .../functions/shared/districtTenancy.mjs.json |   1 +
  .../functions/shared/platformRoles.mjs.json   |   2 +-
- .../notes/roles-district-admins.md            |  26 ++
+ .../notes/roles-district-admins.md            |  28 ++
  firestore.rules                               |   6 +
  firestore.rules.district-draft                |   6 +
  functions/accountsFunctions.js                |  41 +--
@@ -45,12 +53,13 @@ function. Plan: docs/plans/2026-12-17-district-admin-build-plan.md, step 2.
  functions/parentNoticeFunctions.js            |   4 +-
  functions/platformFunctions.js                |   8 +-
  functions/shared/districtTenancy.mjs          |   1 +
- functions/shared/platformRoles.mjs            |  57 ++++
+ functions/shared/platformRoles.mjs            |  71 +++++
  scripts/lib/districtDataMapNotes.mjs          |   8 +
  tests/platform/adminAuthority.test.mjs        |   4 +-
  .../assignmentIntegratedAiWiring.test.mjs     |   4 +-
+ .../callableIsolationCoverage.test.mjs        |  34 +++
  tests/platform/disciplineCallables.test.mjs   |   4 +-
- tests/platform/districtAdminGates.test.mjs    | 159 ++++++++++
+ tests/platform/districtAdminGates.test.mjs    | 194 +++++++++++++
  .../platform/districtRulesDraft.manifest.json |   1 +
  tests/platform/districtStamping.test.mjs      |   2 +-
  .../helpers/functionsBackendSource.mjs        |   6 +-
@@ -66,7 +75,7 @@ function. Plan: docs/plans/2026-12-17-district-admin-build-plan.md, step 2.
  ...rictIsolationMatrix.enforced.expected.json |  43 +++
  .../districtIsolationMatrix.expected.json     |  43 +++
  .../rules/helpers/districtIsolationSeeds.mjs  |   1 +
- 46 files changed, 751 insertions(+), 207 deletions(-)
+ 47 files changed, 836 insertions(+), 207 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/authoringFunctions.js.json
  create mode 100644 docs/plans/switch-ledger/functions/disciplineFunctions.js.json
  create mode 100644 docs/plans/switch-ledger/functions/mathPathFunctions.js.json
@@ -413,14 +422,14 @@ index 8f33eccf1..9f30b1b70 100644
 +| 257 | 2817 | `/{document=**}` | get, list, create, update, delete | NOBODY | nobody | not in inventory |
  <!-- generated:rules-permissions:end -->
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 9b5b8fec0..c8b3f4c60 100644
+index 9b5b8fec0..381d6dcd9 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -154,6 +154,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `PATH_ACTIVE_TIME_SWITCHES.record` | `functions/lib/pathActiveTime.js` (the owner's F7, 2026-12-11) | off | have `submitPathResponse` keep a My Path session's active time (what the browser reports, at most 15 minutes an answer and never more than the real time since the last counted answer) on the session, and show the week's sum in the history and the teacher's rows; no new callable | `pathActiveTime.test.mjs` ("the switch is off as shipped", "writes active time only with the switch on"), the journey suite's `classWeek` (off: no session holds active time) |
  | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
  | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` | off | put `platformAdmin` on a platform administrator's sign-in (an address on `PLATFORM_ADMIN_EMAILS`, empty as shipped; with no role and no district) and `districtAdmin` on a teacher whose own staff record lists it, beside the district label | `platformRoles.test.mjs` ("off as shipped", "signInClaims: off, the very object given", "resolveSignedInRole off") |
-+| `ROLE_SWITCHES.districtAdminGates` | `functions/shared/platformRoles.mjs` | off | the administrator gates accept a platform administrator on the platform's 13 callables and a district administrator (of the request's own, known district) on a district's 11; the platform's own actions are logged in `platformAuditLog` and its own records stamped with a stamp that asks for no district | `districtAdminGates.test.mjs` ("off as shipped", "off: every gate decides exactly as requireRootAdmin", "the platform's log: off, today's adminAuditLog line") |
++| `ROLE_SWITCHES.districtAdminGates` | `functions/shared/platformRoles.mjs` | off | the administrator gates accept a platform administrator on the platform's 13 callables and a district administrator (of the request's own, known district) on a district's 11; the platform's own actions are logged in `platformAuditLog` and its own records stamped with a stamp that asks for no district. **Not to be turned on yet:** none of the 11 district callables refuses another district's record today (a test holds the switch off until each does), and nothing reads `platformAuditLog` yet, so today's administrator would stop seeing the platform's five logged actions on the audit screen until slice A3 adds the reader | `districtAdminGates.test.mjs` ("off as shipped", "off: every gate decides exactly as requireRootAdmin", "the platform's log: off, today's adminAuditLog line") |
  | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
  | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
  | `FAMILY_MESSAGE_CREATOR_READY` | `src/platform/teacher/nextView/familiesModel.js` | off | (on `main` too, unchanged) | the same value as `main` |
@@ -580,19 +589,19 @@ index 46bea2a95..49f46ae61 100644
  {"key":"d87a6cc5836aaea2","at":"+446,2","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): requestDistrict refuses a request awaiting its district, so it stamps nothing before it is settled"},
  {"key":"f247269019a8016c","at":"+167,4","box":"b","what":"jobWalksReadiness also refuses a count that is not a whole number of zero or more (audit item 6); called by the readiness script only"},
 diff --git a/docs/plans/switch-ledger/functions/shared/platformRoles.mjs.json b/docs/plans/switch-ledger/functions/shared/platformRoles.mjs.json
-index 9b5de2db6..fc2d8c50d 100644
+index 9b5de2db6..040f2fe63 100644
 --- a/docs/plans/switch-ledger/functions/shared/platformRoles.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/platformRoles.mjs.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"71c7327b24f82921","at":"+1,168 (added)","box":"b","what":"A1 (roles lane): the new server-only module platformRoles.mjs: ROLE_SWITCHES.issueRoleClaims (off), PLATFORM_ADMIN_EMAILS (empty), the pure predicates; districtAdmin only for a staff record naming its own district; imported by nothing in src/; platformRoles.test.mjs"}
-+{"key":"c9f22594aacfd21d","at":"+1,225 (added)","box":"b","what":"A1 and A2a (roles lane): the server-only module platformRoles.mjs: ROLE_SWITCHES.issueRoleClaims and districtAdminGates (both off), PLATFORM_ADMIN_EMAILS (empty), the predicates (districtAdmin only for a staff record naming its own district), the three named lists, the no-district set; imported by nothing in src/; platformRoles.test.mjs, districtAdminGates.test.mjs"}
++{"key":"d2f6ff41a67d8157","at":"+1,239 (added)","box":"b","what":"A1 and A2a (roles lane): the server-only module platformRoles.mjs: ROLE_SWITCHES.issueRoleClaims and districtAdminGates (both off; districtAdminGates held off until the eleven district callables refuse another district and platformAuditLog has a reader), PLATFORM_ADMIN_EMAILS (empty), the predicates (districtAdmin only for a staff record naming its own district), the three named lists, the no-district set; imported by nothing in src/; platformRoles.test.mjs, districtAdminGates.test.mjs, callableIsolationCoverage.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/roles-district-admins.md b/docs/plans/switch-ledger/notes/roles-district-admins.md
-index 9dedee37a..531b0a090 100644
+index 9dedee37a..78f51c010 100644
 --- a/docs/plans/switch-ledger/notes/roles-district-admins.md
 +++ b/docs/plans/switch-ledger/notes/roles-district-admins.md
-@@ -19,3 +19,29 @@ Lane `claude/lane-roles-district-admins`. Plan: `docs/plans/2026-12-17-district-
+@@ -19,3 +19,31 @@ Lane `claude/lane-roles-district-admins`. Plan: `docs/plans/2026-12-17-district-
    - The skip in `refuseInactiveSignIn` is gated on the switch.
    - The import test also forbids `src/` from importing `districtTenancy.mjs`.
  - **The one test assertion changed:** `districtSignInClaims.test.mjs` ("every caller hands assignClaims the account's own record, or clears the account"). It counts 11 claim-writing calls (was 10), with one named exception: `assignClaims(uid, roles.platformAdminClaims(), null)` in `accountsFunctions.js`. Its claims are exactly `{ platformAdmin: true }`, which `signInClaims` hands back with no district. That is the behaviour the assertion protects (no call gives an account the current district without its record), and it holds. Mutation-checked: see the lane's status file.
@@ -600,6 +609,8 @@ index 9dedee37a..531b0a090 100644
 +## A2a (step 2, part A): the three gates, the no-district set, the platform's own log and stamp
 +
 +- **The switch:** `ROLE_SWITCHES.districtAdminGates`, off as shipped (`platformRoles.mjs`).
++- **It stays off until each of the eleven district callables refuses another district's record.** Today none does: `listAdminAuditLog` reads the whole log, and `setStudentAccountStatus` takes any student id (the audit, row `aef00da43`). A test holds this: `callableIsolationCoverage.test.mjs` ("the district administrators' gates stay off ...") fails if the switch is on while any of the eleven lacks a district administrator's refused row in the callable isolation table. Today it reports all eleven.
++- **It also stays off until `platformAuditLog` has a reader.** On, the platform's five logged actions go to `platformAuditLog`, which nothing reads yet, so today's administrator would stop seeing them on the audit screen. The reader comes in slice A3 (the browser's administrator screens), with a rules draft letting the platform's administrator read that collection. It needs no new server function.
 +- **(c), no behaviour change:**
 +  - the 34 gate swaps, each callable to its named list's gate;
 +  - the import lists;
@@ -1273,21 +1284,26 @@ index a53f02468..421c47d93 100644
    // Documents with a fixed name, one for the whole deployment today. A field
    // cannot make one document mean two districts: each moves to a path of the
 diff --git a/functions/shared/platformRoles.mjs b/functions/shared/platformRoles.mjs
-index 4bc03a6aa..8ea6f32bb 100644
+index 4bc03a6aa..e6811996e 100644
 --- a/functions/shared/platformRoles.mjs
 +++ b/functions/shared/platformRoles.mjs
-@@ -34,6 +34,10 @@ export const STAFF_ROLES = Object.freeze(['districtAdmin']);
+@@ -34,6 +34,15 @@ export const STAFF_ROLES = Object.freeze(['districtAdmin']);
   */
  export const ROLE_SWITCHES = Object.freeze({
    issueRoleClaims: false,
 +  // Step 2 (A2): the server's administrator gates accept a platform administrator on the platform's own callables
 +  // and a district administrator, of the request's own district, on a district's; the platform's own actions are
 +  // logged in platformAuditLog, not a district's log. Off: every gate decides exactly as requireRootAdmin does.
++  // It stays off until (1) each of the eleven district callables refuses another district's record (today none
++  // does: listAdminAuditLog reads the whole log, setStudentAccountStatus takes any student id), held by
++  // tests/platform/callableIsolationCoverage.test.mjs, which fails while this is on and any of the eleven lacks its
++  // refusal in the callable isolation table; and (2) platformAuditLog has a reader (slice A3), or today's
++  // administrator stops seeing the platform's five logged actions.
 +  districtAdminGates: false,
  });
  
  let switchesForTest = null;
-@@ -166,3 +170,56 @@ export const signInRoleClaims = (claims, record = null, { districtLabelIssued =
+@@ -166,3 +175,65 @@ export const signInRoleClaims = (claims, record = null, { districtLabelIssued =
    }
    return next;
  };
@@ -1298,7 +1314,12 @@ index 4bc03a6aa..8ea6f32bb 100644
 + * callable awaits the gate of its own list.
 + */
 +
-+/** The platform's own: the question bank, coverage, health, the Path release control plane (functions-path-admin). */
++/**
++ * The platform's own: the question bank, coverage, health, the Path release control plane (functions-path-admin).
++ * The four of the release control plane (the V2 names) still call their own requireRootAdmin
++ * (functions-path-admin/lib/authorization.js), not requirePlatformAdmin: on this list for where they belong, not
++ * for the gate they ask today.
++ */
 +export const PLATFORM_OPERATIONS = Object.freeze([
 +  'seedPathQuestionBank', 'initializeStarterPathQuestionBank', 'refreshBuiltInCoursePathBank', 'refreshReleasedAsvabPathBank',
 +  'refreshReleasedCcmrPathBanks', 'rebuildPathCoverage', 'getPathRuntimeStatus', 'withdrawQuestionFromPathBank',
@@ -1306,7 +1327,11 @@ index 4bc03a6aa..8ea6f32bb 100644
 +  'getCoursePathReleaseStatusV2', 'publishCoursePathReleaseV2', 'resumeCoursePathReleaseV2', 'getCoursePathReleaseJobV2',
 +]);
 +
-+/** A district administrator's own, in their own district (Q6). listAdminAuditLog reads that district's log only. */
++/**
++ * A district administrator's own, in their own district (Q6). NOT YET CONFINED: none of the eleven refuses another
++ * district's record today (listAdminAuditLog reads the whole log; setStudentAccountStatus takes any student id), so
++ * ROLE_SWITCHES.districtAdminGates stays off until each does (see the switch).
++ */
 +export const DISTRICT_ADMIN_OPERATIONS = Object.freeze([
 +  'createStudentAccount', 'setStudentClass', 'setStudentAccountStatus', 'combineStudentAccounts', 'permanentlyDeleteStudent',
 +  'assignStudentToTeacher', 'setTeacherAccess', 'setAssignmentRepairerAccess', 'saveClass', 'setClassStatus', 'listAdminAuditLog',
@@ -1393,6 +1418,48 @@ index f49e501fc..28ad85563 100644
    assert.match(block, /probeAssignmentAiProvider/);
    assert.match(block, /stage: "secret"/);
    assert.match(block, /diagnostics/);
+diff --git a/tests/platform/callableIsolationCoverage.test.mjs b/tests/platform/callableIsolationCoverage.test.mjs
+index 6b6b0f00b..5b17a146c 100644
+--- a/tests/platform/callableIsolationCoverage.test.mjs
++++ b/tests/platform/callableIsolationCoverage.test.mjs
+@@ -45,3 +45,37 @@ test('a new callable, one listed twice or under the wrong module, and a stale ta
+   const stale = { ...TABLE, callables: {} };
+   assert.match(coverageGaps({ ...base, deployed: DEPLOYED, table: stale }).join('\n'), /the table's rows \(0\) are not the driven callables/);
+ });
++
++// DISTRICT ADMINISTRATORS' PRECONDITION (the audit, row aef00da43). ROLE_SWITCHES.districtAdminGates lets a district
++// administrator use the eleven callables of DISTRICT_ADMIN_OPERATIONS. None of them confines itself to the request's
++// district today: listAdminAuditLog reads the whole log, setStudentAccountStatus takes any student id. So the switch
++// may be on only once this table holds, for each of the eleven, a district B district administrator's row that is
++// refused, or accepted without reading, depending on or writing district A's records. Today the table has no such
++// person, so each of the eleven is reported, and the switch must stay off.
++const DISTRICT_ADMIN_PERSON = 'districtAdministrator';
++const districtAdminGaps = (table, names) => names.flatMap((name) => {
++  const row = table.callables?.[name]?.[DISTRICT_ADMIN_PERSON];
++  if (!row) return [`${name}: no district administrator's row in the callable isolation table`];
++  const confined = /^refused/.test(row.outcome) || !(row.readA || row.dependsOnA || row.wroteA || row.namedA);
++  return confined ? [] : [`${name}: a district B district administrator reached district A's records (${row.outcome})`];
++});
++
++test('the district administrators\' gates stay off while any of their eleven callables lacks its refusal in the table', async () => {
++  const { ROLE_SWITCHES, DISTRICT_ADMIN_OPERATIONS } = await import('../../functions/shared/platformRoles.mjs');
++  assert.equal(DISTRICT_ADMIN_OPERATIONS.length, 11);
++  const gaps = districtAdminGaps(TABLE, DISTRICT_ADMIN_OPERATIONS);
++  if (ROLE_SWITCHES.districtAdminGates) assert.deepEqual(gaps, [], 'districtAdminGates is on, but these district callables do not refuse another district');
++  // Today: all eleven are reported (so turning the switch on fails the line above).
++  assert.equal(gaps.length, 11, gaps.join('\n'));
++});
++
++test('the precondition check reports a reaching row and passes a refusing one (made-up input)', () => {
++  const refused = { outcome: 'refused: permission-denied', readA: false, dependsOnA: false, wroteA: false, namedA: false };
++  const reached = { outcome: 'accepted', readA: true, dependsOnA: true, wroteA: false, namedA: false };
++  const table = { callables: { a: { [DISTRICT_ADMIN_PERSON]: refused }, b: { [DISTRICT_ADMIN_PERSON]: reached }, c: { administrator: refused } } };
++  assert.deepEqual(districtAdminGaps(table, ['a', 'b', 'c', 'd']), [
++    'b: a district B district administrator reached district A\'s records (accepted)',
++    'c: no district administrator\'s row in the callable isolation table',
++    'd: no district administrator\'s row in the callable isolation table',
++  ]);
++});
 diff --git a/tests/platform/disciplineCallables.test.mjs b/tests/platform/disciplineCallables.test.mjs
 index 310388bc3..f4eb2070a 100644
 --- a/tests/platform/disciplineCallables.test.mjs
@@ -1410,10 +1477,10 @@ index 310388bc3..f4eb2070a 100644
    assert.match(body('resolveFamilyMessage'), /teacherEmail: email, messageId:/);
 diff --git a/tests/platform/districtAdminGates.test.mjs b/tests/platform/districtAdminGates.test.mjs
 new file mode 100644
-index 000000000..31483793a
+index 000000000..c6fca72bf
 --- /dev/null
 +++ b/tests/platform/districtAdminGates.test.mjs
-@@ -0,0 +1,159 @@
+@@ -0,0 +1,194 @@
 +// STEP 2 OF THE DISTRICT-ADMINISTRATOR PLAN, PART A (the work list's A2a): the three administrator gates, their
 +// named lists, the callables that serve a sign-in in no district, and the platform's own log
 +// (docs/plans/2026-12-17-district-admin-build-plan.md, step 2).
@@ -1492,7 +1559,35 @@ index 000000000..31483793a
 +  assert.deepEqual(all.filter((name) => !PILOT.includes(name)).sort(), [...ADMIN_ONLY_OPERATIONS].sort());
 +  if (rolePolicy.PILOT_REPORT_ADMIN_OPERATIONS) assert.deepEqual([...rolePolicy.PILOT_REPORT_ADMIN_OPERATIONS].sort(), PILOT);
 +  assert.ok(PILOT.every((name) => ENTERED_PLATFORM_OPERATIONS.includes(name)));
-+  assert.deepEqual([PLATFORM_OPERATIONS.length, DISTRICT_ADMIN_OPERATIONS.length, ENTERED_PLATFORM_OPERATIONS.length], [13, 11, 14]);
++});
++
++// Each list, by name, every callable (the audit, row aef00da43: with counts and spot checks, a migration callable
++// moved into the district list and setClassStatus out of it, list and source together, stayed green). Moving a
++// callable between lists changes who may use it once the switch is on: it is a change to these three lists here too.
++test('each of the three lists, pinned by name', () => {
++  assert.deepEqual([...PLATFORM_OPERATIONS], [
++    'seedPathQuestionBank', 'initializeStarterPathQuestionBank', 'refreshBuiltInCoursePathBank', 'refreshReleasedAsvabPathBank',
++    'refreshReleasedCcmrPathBanks', 'rebuildPathCoverage', 'getPathRuntimeStatus', 'withdrawQuestionFromPathBank',
++    'managePlatformHealthReporting',
++    'getCoursePathReleaseStatusV2', 'publishCoursePathReleaseV2', 'resumeCoursePathReleaseV2', 'getCoursePathReleaseJobV2',
++  ]);
++  assert.deepEqual([...DISTRICT_ADMIN_OPERATIONS], [
++    'createStudentAccount', 'setStudentClass', 'setStudentAccountStatus', 'combineStudentAccounts', 'permanentlyDeleteStudent',
++    'assignStudentToTeacher', 'setTeacherAccess', 'setAssignmentRepairerAccess', 'saveClass', 'setClassStatus', 'listAdminAuditLog',
++  ]);
++  assert.deepEqual([...ENTERED_PLATFORM_OPERATIONS], [
++    'setFamilyMessagingMode', 'setTeamsNoticeSwitch',
++    'migrateClassesFromPeriods', 'backfillRecordAuthorization', 'migrateAssignmentPrivacy', 'migrateStudentAssignmentOverrides',
++    'setAssignmentOverrideStorage', 'setAssignmentReadScope',
++    'diagnosePathSkill', 'assignmentAiSelfTest',
++    'resetPreproductionTestData', 'lockPreproductionResetForProduction',
++    'createPilot', 'storePilotWeeks',
++  ]);
++  assert.deepEqual([...NO_DISTRICT_CALLABLES], [
++    'seedPathQuestionBank', 'initializeStarterPathQuestionBank', 'refreshBuiltInCoursePathBank', 'refreshReleasedAsvabPathBank',
++    'refreshReleasedCcmrPathBanks', 'rebuildPathCoverage', 'getPathRuntimeStatus', 'withdrawQuestionFromPathBank',
++    'managePlatformHealthReporting', 'platformBuildInfo',
++  ]);
 +  assert.equal(gateFor('listAdminAuditLog'), 'requireDistrictAdmin', 'a district\'s log: its administrator\'s');
 +  assert.equal(gateFor('setTeamsNoticeSwitch'), 'requireEnteredPlatformAdmin', 'R3: switches are the platform\'s');
 +  assert.equal(gateFor('createPilot'), 'requireEnteredPlatformAdmin', 'the owner, 2026-12-13: root administrator only, for now');
@@ -1501,6 +1596,13 @@ index 000000000..31483793a
 +
 +test('off: every gate decides exactly as requireRootAdmin, for every kind of caller, with the same message', async () => {
 +  // requireRootAdmin (functionsCommon.js) allows only today's administrator, and refuses with one of two messages.
++  // The platform caller's address stands on the platform's list here (the audit, row aef00da43): with the list empty,
++  // as shipped, a platform gate that ignored the switch would refuse them anyway, and this would prove nothing.
++  const restoreList = standInPlatformAdminEmailsForTest([COMPANY]);
++  try { await everyCallerOff(); } finally { restoreList(); }
++});
++
++const everyCallerOff = async () => {
 +  for (const [who, auth] of Object.entries(callers)) {
 +    const decisions = await Promise.all(GATES.map((gate) => decide(gate, auth)));
 +    assert.equal(new Set(decisions).size, 1, `the three gates agree for ${who}: ${decisions.join(' | ')}`);
@@ -1509,7 +1611,7 @@ index 000000000..31483793a
 +    else if (who === 'anonymous') assert.equal(decision, 'refused:unauthenticated:Sign in before making this administrative change.');
 +    else assert.match(decision, new RegExp(`^refused:permission-denied:This action is restricted to the MathMaster root administrator \\(${ROOT_ADMIN_EMAIL.replace(/\./g, '\\.')}\\)\\.`), who);
 +  }
-+});
++};
 +
 +test('on: each administrator passes only their own gate; today\'s administrator passes all three; a teacher none', async () => {
 +  await withSwitches({ districtAdminGates: true }, async () => {
