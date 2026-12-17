@@ -23,6 +23,26 @@ It builds on pull request #775 (`docs/plans/2026-12-10-restroom-pass-design.md` 
   - the open questions.
 - `docs/plans/assets/restroom-pass/`: 11 static mock-up pages and `mock.css`, loaded by nothing in the app, and 33 pictures, each page at 1366 × 768, 1440 × 900 and 390 × 844. Every picture was looked at before committing. Overflow and cut-off text found on the phone were fixed: the class picker, the label over the navigation, and the full-length admin pages. Made-up names only.
 
+## Revised after the audit's read (2026-12-17)
+
+The audit lane read the design (`docs/plans/2026-12-16-restroom-pass-design-adversarial-read.md` on `claude/lane-rostering-designs` at `7f896d61c`) and found 13 things, F1 to F13. Each was checked against the code before it was acted on.
+
+- **All 13 are fixed in the design.** F10's shared deletion query, which is existing code, is recorded for the identity work. The design's new section "Changed after the audit's read" has one line per finding.
+- **The five high ones:**
+  - F1: availability needs a known district, and each writer checks that the stamp, the class and the roster row agree;
+  - F2: the student reads a new ticket, the counts and tier moved off the request, and the list functions' fields are named;
+  - F3: the mark is its own record, never deleted by retention;
+  - F4: the nightly job has its own list of every district, names `district` in every query, and deletes even where the pass is off;
+  - F5: three floors, fixed whole weeks, the median rounded, once hidden hidden for the year, totals of shown cells only.
+- **Function list:**
+  - `saveRestroomPassSettings` is removed;
+  - `restroomPassState` is widened to teachers;
+  - the return fields are named;
+  - the actions that keep working when the pass is off are marked;
+  - new and listed: the operator script `scripts/set-district-restroom-pass.mjs`;
+  - existing functions that change: `setTeacherAccess`, `combineStudentAccounts` (its list only) and `scripts/district-readiness.mjs`.
+- **Pictures:** the district counts and district settings pages were redrawn.
+
 ## Owed
 
 Nothing until the owner answers. Then, on his yes to the function list and the plan, step 1 of section 12 as its own slice.
@@ -42,20 +62,24 @@ These are in section 13 of the design.
 Also not answered: 9 to 23.
 
 **New:**
-- N1: stamping (`stampNewWrites`) must be on before the pass is on anywhere, the January pilot included.
+- N1 (revised): stamping on and districts known rather than assumed (`claimRequired`, or a pass-only check) before the pass is on anywhere, the January pilot included.
 - N2: there is no school administrator role (the roles design says "no campus admin in version 1").
 - N3: classes do not yet carry a school, so per school is "all" or "none" for now.
 - N4: no browser read of pass records for the root administrator.
 - N5: the summer delete date, recommended July 1.
-- N6: names for district administrators: a setting, off.
+- N6 (revised): names for district administrators: recommended never (the setting is dropped).
 - N7: log every administrator view.
 - N8: how long a share can last.
 - N9: #775's Securly rule ("one pass system per district").
 - N10: a student's own history list.
+- N11 (new): after a hand-over, the new teacher sees only passes taken under them.
+- N12 (new): the mark stays at a new school year, and the teacher is asked "Still applies?".
+- N13 (new): emergencies told to an outside system only if its connector asks; the teacher's email is sent.
+- N14 (new): one Hosting release turns on the first district (`RESTROOM_PASS_MAY_ASK`).
 
 ## Checks run before push
 
-Run on the tree pushed with the design, with the new files in place and nothing else changed:
+**At the first push (`d5e6c617`),** on the tree pushed with the design, with the new files in place and nothing else changed:
 
 - **`npm ci`:** passed.
 - **`npm run lint`:** exit 0, warnings only.
@@ -64,3 +88,8 @@ Run on the tree pushed with the design, with the new files in place and nothing 
   - **After `npm ci` in `functions/`:** those 335 files were run again, and all 3,847 of their tests passed, 0 failed.
 
   Neither the design nor the pictures touch anything those tests read.
+
+**After the audit's revision,** on the tree pushed with it (`functions/node_modules` installed this time):
+
+- **`npm run lint`:** exit 0, warnings only.
+- **`npm run test:platform`, the whole suite:** 21,379 tests; 21,376 passed, 0 failed, 3 skipped.
