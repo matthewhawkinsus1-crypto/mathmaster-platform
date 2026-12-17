@@ -5,7 +5,7 @@ Apply a patch with `git am` on a checkout of its base, then confirm that `git re
 | Slice | Base | Slice head commit | Tree of the slice head | sha256 of the patch | Contains |
 |---|---|---|---|---|---|
 | DP | `60e8c2de4` (the spine `claude/district-platform-phase2`, current when cut; it holds `main` `62d65bd54`) | `647807016819a27bf47f7d37d7fd2542c532fa22` | `fd2558dc7f60f03eed6a55b929c17cf788358539` | `c8a792b8b538b9a4a046d55b13817384fd165a7e24ca8d72df91df87e4577e0c` | one commit, made with `git format-patch --binary`: the demo people writer, the final cut (the first audit's confirm at `df087f20b`, with its one ask) |
-| A4S2 | `92258ee18b9de8d112bf9ed37b5bc7b52b67c0a1` (`main`, current when cut) | `dda6f6f79f3f132b7c0418d2907f81fdba6e5464` | `a9301219a0eba49a9b1163bb30aa5d792e59c68b` | `61a404eaa27614d52132f70c9f3046282a0485c78fa3f64084810e783120b517` | one commit, made with `git format-patch --binary`: A4 script 2, with the first audit's four changes and its last pin (`97a3ebc71`) |
+| A4S2 | `f27e5a596` (`main`, frozen for the first release; A4S2 is not in that release) | `073ac0bf4158376d00990ea58db367da086b192a` | `d472469f1770108265a1b64cb3c097cb66fc6733` | `ece9167754ddf6e87948df6ac364c3e5df8c261eb8ace135e021c9528279296f` | one commit, made with `git format-patch --binary`: A4 script 2, the audit's confirmed cut (`dda6f6f79`, row `5331c019f`) re-cut on `f27e5a596` unchanged |
 
 **Why the spine, not `main` (agreed with the lead):**
 - the writer's three shapes are pinned to `tests/integration/breakRehearsal/realShapes.mjs`;
@@ -99,6 +99,25 @@ The changes of the re-cut, kept:
 
 
 ## A4S2: a district's two messaging switches
+
+**Re-cut on `main` `f27e5a596`** (#813 and #814 merged; `main` is frozen for the first release, which A4S2 is not in). The confirmed cut (`dda6f6f79`, the first audit's TAKE with nothing owed, row `5331c019f`) was applied with `git am`, cleanly.
+- **The change is the same, line for line.** Against the confirmed cut's diff, the only difference is one hunk header's line number in `tests/platform/operatorToolDefaults.test.mjs` (`-75` became `-76`): #813 or #814 added a line above it.
+- **Whole suite run,** because #813 and #814 also changed three files this patch touches (`.github/workflows/full-platform-suite.yml`, `package.json`, `tests/platform/operatorToolDefaults.test.mjs`).
+
+**Checked on `073ac0bf4` alone**, every step exit 0:
+- lint: 0;
+- ledger: every hunk has a box;
+- `npm run test:platform`, whole: 21,302 tests, 21,300 pass, 0 fail, 2 skipped;
+- tools: 2,001 pass;
+- `npm run build` and `npm run build:firebase`;
+- rules: 389 pass;
+- `npm run test:district-messaging-switches:emulator`: 14 pass;
+- the functions manifest against `f27e5a596`: 268, identical;
+- text-pinned: nothing beyond the baseline;
+- `git am` on a fresh `f27e5a596` gives tree `d472469f1`.
+
+**The cut the audit confirmed**, kept below for the record:
+
 
 **The final cut, 2026-12-17, on `main` `92258ee18`** (it replaces `ecd69cfe1`, which the first audit CONFIRMED at `97a3ebc71` with one pin owed). It now holds 14 files, +1120/−5. What it adds:
 - **The pin:** an emulator test where the database write fails. The folder already holds the receipt, marked pending, with what was there before; nothing was written; and the way back refuses that receipt as unfinished. With only the pending receipt's write removed (the folder still made), it goes red.

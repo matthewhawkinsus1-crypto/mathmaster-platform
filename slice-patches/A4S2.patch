@@ -1,4 +1,4 @@
-From dda6f6f79f3f132b7c0418d2907f81fdba6e5464 Mon Sep 17 00:00:00 2001
+From 073ac0bf4158376d00990ea58db367da086b192a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 21:21:37 +0000
 Subject: [PATCH] A4 script 2: a district's two messaging switches, for one
@@ -60,7 +60,7 @@ No server function, rules or index change. Nothing runs against a real project h
  create mode 100644 tests/platform/districtMessagingSwitches.test.mjs
 
 diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
-index 32e1cda47..d65b48d99 100644
+index 7d0a8086b..b08d861f1 100644
 --- a/.github/workflows/full-platform-suite.yml
 +++ b/.github/workflows/full-platform-suite.yml
 @@ -140,6 +140,15 @@ jobs:
@@ -190,7 +190,7 @@ index c95e9528a..f80e35dfd 100644
    teamsGradebookCopyRef,
    teamsNoticeStatus,
 diff --git a/package.json b/package.json
-index 932e3a7ce..1c6d232db 100644
+index b57c97a32..0ef73694e 100644
 --- a/package.json
 +++ b/package.json
 @@ -48,6 +48,7 @@
@@ -1306,10 +1306,10 @@ index d55688b05..d470ba1be 100644
  };
  
 diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
-index 8bdf2876c..6c61dc2c4 100644
+index 7029afe78..ebef0fcbe 100644
 --- a/tests/platform/operatorToolDefaults.test.mjs
 +++ b/tests/platform/operatorToolDefaults.test.mjs
-@@ -75,6 +75,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+@@ -76,6 +76,7 @@ export const OPERATOR_TOOLS = Object.freeze({
    'scripts/student-identity-repair.mjs': 'refuses',
    'scripts/undo-district-backfill.mjs': 'refuses',
    'scripts/write-district-record.mjs': 'plan',
