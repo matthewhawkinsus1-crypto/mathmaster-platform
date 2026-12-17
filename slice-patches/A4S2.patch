@@ -1,6 +1,6 @@
-From 5733369e1b9453f58185d21bf0d46d1d9d7b3386 Mon Sep 17 00:00:00 2001
+From ecd69cfe1ea976eaf7eb8ca8e73cd0136162250c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 17 Dec 2026 19:07:31 +0000
+Date: Thu, 17 Dec 2026 21:15:10 +0000
 Subject: [PATCH] A4 script 2: a district's two messaging switches, for one
  named district
 
@@ -19,8 +19,11 @@ audit's TAKE WITH CHANGES, row 76a50a6f6), with its eight test requirements.
   either settings switch off; a test student of another district (by the server's own id variants);
   anything reaching real families for a district being set up; and, at --execute against a live
   project, a checkout that is not exactly what the deployed functions run (the purge tool's check).
-  The way back (--turn-back --receipt) restores what the run wrote, never deletes a copy (an explicit
-  off where there was none), and refuses after a change.
+  The receipt's folder and what was there before are written before any database write. The way back
+  (--turn-back --receipt) restores what the run wrote, at documents it works out itself (a receipt that
+  is not this tool's, did not finish, is another project's or names other documents is refused), never
+  deletes a document (an explicit off where there was none), refuses after a change, and, to switch real
+  families on again, needs the families flag and passes the run's own refusals.
 - functions/lib/familyMessageOutbox.js and teamsNoticeOutbox.js: the value split out as
   messagingSettingsRecord and teamsNoticeSwitchRecord, used by the callables' functions and the script
   alike (box (c): no behaviour change; ledger records and notes).
@@ -36,16 +39,16 @@ No server function, rules or index change. Nothing runs against a real project h
  .../functions/lib/teamsNoticeOutbox.js.json   |   5 +
  docs/plans/switch-ledger/notes/a4-script-2.md |  10 +
  functions/lib/familyMessageOutbox.js          |  15 +-
- functions/lib/teamsNoticeOutbox.js            |  14 +-
+ functions/lib/teamsNoticeOutbox.js            |  16 +-
  package.json                                  |   1 +
- scripts/lib/districtMessagingSwitches.mjs     | 385 ++++++++++++++++++
- scripts/set-district-messaging-switches.mjs   | 125 ++++++
- .../districtMessagingSwitches.test.mjs        | 319 +++++++++++++++
+ scripts/lib/districtMessagingSwitches.mjs     | 434 ++++++++++++++++++
+ scripts/set-district-messaging-switches.mjs   | 129 ++++++
+ .../districtMessagingSwitches.test.mjs        | 373 +++++++++++++++
  .../districtMessagingSwitches/firebase.json   |  11 +
- .../districtMessagingSwitches.test.mjs        |  76 ++++
+ .../districtMessagingSwitches.test.mjs        |  76 +++
  .../operatorToolConfirmProject.test.mjs       |   1 +
  tests/platform/operatorToolDefaults.test.mjs  |   1 +
- 14 files changed, 973 insertions(+), 4 deletions(-)
+ 14 files changed, 1081 insertions(+), 5 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json
  create mode 100644 docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json
  create mode 100644 docs/plans/switch-ledger/notes/a4-script-2.md
@@ -88,14 +91,14 @@ index 000000000..298a1046f
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json b/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json
 new file mode 100644
-index 000000000..6e4645ec6
+index 000000000..aff579646
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json
 @@ -0,0 +1,5 @@
 +[
-+{"key":"3dcd7217567c7565","at":"+84,6","box":"c","what":"A4 script 2 (demo-district lane): setTeamsNoticeSwitch builds its value through the new teamsNoticeSwitchRecord (the same validation, the same fields), then stamps and writes exactly as before. No behaviour change: districtMessagingSwitches.test.mjs (6) holds the pure value equal to the written one; teamsNotice tests unchanged"},
-+{"key":"475846759ca0582b","at":"+92,5","box":"c","what":"A4 script 2 (demo-district lane): setTeamsNoticeSwitch builds its value through the new teamsNoticeSwitchRecord (the same validation, the same fields), then stamps and writes exactly as before. No behaviour change: districtMessagingSwitches.test.mjs (6) holds the pure value equal to the written one; teamsNotice tests unchanged"},
-+{"key":"ba97d7568ebc28e2","at":"+462","box":"c","what":"A4 script 2 (demo-district lane): setTeamsNoticeSwitch builds its value through the new teamsNoticeSwitchRecord (the same validation, the same fields), then stamps and writes exactly as before. No behaviour change: districtMessagingSwitches.test.mjs (6) holds the pure value equal to the written one; teamsNotice tests unchanged"}
++{"key":"6e48a40562dd6bb5","at":"+91,6","box":"c","what":"A4 script 2 (demo-district lane): setTeamsNoticeSwitch builds its value through the new teamsNoticeSwitchRecord (the same validation, the same fields), then stamps and writes exactly as before. No behaviour change: districtMessagingSwitches.test.mjs (6) holds the pure value equal to the written one; teamsNotice tests unchanged"},
++{"key":"ba97d7568ebc28e2","at":"+462","box":"c","what":"A4 script 2 (demo-district lane): setTeamsNoticeSwitch builds its value through the new teamsNoticeSwitchRecord (the same validation, the same fields), then stamps and writes exactly as before. No behaviour change: districtMessagingSwitches.test.mjs (6) holds the pure value equal to the written one; teamsNotice tests unchanged"},
++{"key":"f6a1e4910cf17fb3","at":"+83,6","box":"c","what":"A4 script 2 (demo-district lane): setTeamsNoticeSwitch builds its value through the new teamsNoticeSwitchRecord (the same validation, the same fields), then stamps and writes exactly as before. No behaviour change: districtMessagingSwitches.test.mjs (6) holds the pure value equal to the written one; teamsNotice tests unchanged"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/a4-script-2.md b/docs/plans/switch-ledger/notes/a4-script-2.md
 new file mode 100644
@@ -150,13 +153,14 @@ index 5c15195d1..c40bb9359 100644
    messageIdFor,
    contactIdFor,
 diff --git a/functions/lib/teamsNoticeOutbox.js b/functions/lib/teamsNoticeOutbox.js
-index c95e9528a..042533f1d 100644
+index c95e9528a..f80e35dfd 100644
 --- a/functions/lib/teamsNoticeOutbox.js
 +++ b/functions/lib/teamsNoticeOutbox.js
-@@ -82,10 +82,19 @@ async function readSwitch(db) {
+@@ -81,11 +81,20 @@ async function readSwitch(db) {
+   return snapshot.exists ? snapshot.data() || {} : {};
  }
  
- /** The root administrator turns emails through TEAMS on or off (the callable checks who). */
+-/** The root administrator turns emails through TEAMS on or off (the callable checks who). */
 -async function setTeamsNoticeSwitch({ db, mode, byEmail, nowMs }) {
 +/**
 + * What the switch's document holds for a mode, checked: the callable's value, before any district stamp. Pure but
@@ -170,6 +174,7 @@ index c95e9528a..042533f1d 100644
 +  return { clean, record: { mode: clean.mode, updatedAtMs: nowMs, updatedByEmail: lower(byEmail) } };
 +}
 +
++/** The root administrator turns emails through TEAMS on or off (the callable checks who). */
 +async function setTeamsNoticeSwitch({ db, mode, byEmail, nowMs }) {
 +  const { clean, record } = await teamsNoticeSwitchRecord({ mode, byEmail, nowMs });
    const stamp = await districtStampFor();
@@ -197,10 +202,10 @@ index 932e3a7ce..1c6d232db 100644
      "test:path-choice-report:emulator": "firebase emulators:exec --only firestore --project mathmaster-path-choice-report --config tests/browser/emulator/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test tests/integration/pathChoiceReport/*.test.mjs\"",
 diff --git a/scripts/lib/districtMessagingSwitches.mjs b/scripts/lib/districtMessagingSwitches.mjs
 new file mode 100644
-index 000000000..27c604539
+index 000000000..38a196de8
 --- /dev/null
 +++ b/scripts/lib/districtMessagingSwitches.mjs
-@@ -0,0 +1,385 @@
+@@ -0,0 +1,434 @@
 +// A4 SCRIPT 2: A DISTRICT'S TWO MESSAGING SWITCHES, FOR ONE NAMED DISTRICT (the option A work list,
 +// docs/plans/2026-12-17-district-admin-option-a-work-list.md on claude/lane-roles-district-admins, "A4 script 2,
 +// on paper", at 82616a5ed, as the audit took it: TAKE WITH CHANGES, row 76a50a6f6).
@@ -401,9 +406,7 @@ index 000000000..27c604539
 +export const buildPlan = ({ project, request, facts, switches, currentDistrict, values, operatorEmail }) => {
 +  const route = request.district === currentDistrict ? 'current' : 'copy';
 +  const writes = Object.keys(SETTINGS).filter((name) => request[name] !== null).map((name) => {
-+    const target = route === 'copy'
-+      ? [pathText(districtSettingsPath(request.district, name))]
-+      : [pathText(sharedSettingsPath(name)), ...(switches.dualWriteDistrictSettings === true ? [pathText(districtSettingsPath(request.district, name))] : [])];
++    const target = targetsOf({ district: request.district, name, route, dualWrite: switches.dualWriteDistrictSettings === true });
 +    return { name, route, target, value: values[name], merge: name === 'familyMessaging' };
 +  });
 +  const before = Object.fromEntries(Object.keys(SETTINGS).map((name) => [name, {
@@ -475,8 +478,27 @@ index 000000000..27c604539
 + * copies) and the audit line in ONE batch; the copy and the line carry the named district. A receipt holds what
 + * was there before and what is there after.
 + */
++export const RECEIPT_KIND = 'mathmaster-district-messaging-switches-receipt';
++
++/** The documents a run of this route writes for one setting: worked out from the district and the name, never read from a file. */
++export const targetsOf = ({ district, name, route, dualWrite }) => (route === 'copy'
++  ? [pathText(districtSettingsPath(district, name))]
++  : [pathText(sharedSettingsPath(name)), ...(dualWrite ? [pathText(districtSettingsPath(district, name))] : [])]);
++
 +export const applyPlan = async ({ db, plan, libraries, serverTime, outDir, operator, tool, nowMs = Date.now() }) => {
 +  const auditRef = db.collection(AUDIT_COLLECTION).doc();
++  // The receipt's folder, and what was there before, BEFORE any database write (the first audit's change 1 on the
++  // built tool): a run that cannot keep its receipt writes nothing.
++  fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
++  const pending = {
++    kind: RECEIPT_KIND, toolName: TOOL_NAME, state: 'pending: written before the run\'s first database write',
++    tool, project: plan.project, district: plan.district, route: plan.route, dualWrite: plan.switches.dualWriteDistrictSettings, plan: plan.fingerprint,
++    operator, auditLine: auditRef.path,
++    before: Object.fromEntries(Object.entries(plan.before).map(([name, entry]) => [name, { copy: entry.copy, shared: entry.shared }])),
++    written: plan.writes.map((write) => write.name),
++    targets: Object.fromEntries(plan.writes.map((write) => [write.name, write.target])),
++  };
++  writeJson(path.join(outDir, RECEIPT_FILE), pending);
 +  if (plan.route === 'current') {
 +    for (const write of plan.writes) {
 +      // eslint-disable-next-line no-await-in-loop
@@ -495,13 +517,9 @@ index 000000000..27c604539
 +  }
 +  const after = await readStored(db, plan.district);
 +  const receipt = {
-+    kind: 'mathmaster-district-messaging-switches-receipt',
-+    tool, project: plan.project, district: plan.district, route: plan.route, plan: plan.fingerprint,
-+    operator, auditLine: auditRef.path,
-+    before: Object.fromEntries(Object.entries(plan.before).map(([name, entry]) => [name, { copy: entry.copy, shared: entry.shared }])),
++    ...pending,
++    state: 'written',
 +    after,
-+    written: plan.writes.map((write) => write.name),
-+    targets: Object.fromEntries(plan.writes.map((write) => [write.name, write.target])),
 +    note: 'listAdminAuditLog has no district filter yet: the first district\'s administrator sees this run\'s audit line until it gains one.',
 +  };
 +  writeJson(path.join(outDir, RECEIPT_FILE), receipt);
@@ -514,7 +532,31 @@ index 000000000..27c604539
 + * audit's first change). It refuses if the copy (or, on the current route, the shared document) has changed since
 + * the receipt's `after`, and it never writes a value that reaches further than the district read before the run.
 + */
-+export const planTurnBack = ({ receipt, storedNow, operatorEmail }) => {
++/** A receipt this tool wrote, for a known district, settings and route: anything else is refused (the first audit's change 3). */
++export const receiptProblems = ({ receipt, project }) => {
++  const problems = [];
++  if (!isRecord(receipt) || receipt.kind !== RECEIPT_KIND || receipt.toolName !== TOOL_NAME) problems.push('This is not a receipt of this tool (its kind or tool).');
++  if (isRecord(receipt) && receipt.kind === RECEIPT_KIND && receipt.state !== 'written') problems.push(`The receipt says "${receipt.state}": its run did not finish, so there is nothing it can turn back exactly. Read what is stored and run the tool again instead.`);
++  if (receipt?.project !== project) problems.push(`The receipt is for the project "${receipt?.project}", not "${project}".`);
++  if (typeof receipt?.district !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(receipt.district)) problems.push('The receipt names no district.');
++  if (!['current', 'copy'].includes(receipt?.route)) problems.push('The receipt names no route.');
++  if (!Array.isArray(receipt?.written) || !receipt.written.length || receipt.written.some((name) => !Object.hasOwn(SETTINGS, name))) problems.push('The receipt names no setting this tool writes.');
++  if (problems.length) return problems;
++  for (const name of receipt.written) {
++    const derived = targetsOf({ district: receipt.district, name, route: receipt.route, dualWrite: receipt.dualWrite === true });
++    if (canonical(receipt.targets?.[name]) !== canonical(derived)) problems.push(`The receipt's documents for ${name} are not the ones this tool writes for "${receipt.district}" on its route: it is refused.`);
++  }
++  return problems;
++};
++
++/**
++ * The way back, from a receipt: each setting the run wrote goes back to what the receipt says was there before.
++ * The documents are worked out from the district, the setting and the route, never taken from the receipt. It
++ * NEVER deletes a document: where there was none, it writes an explicit `off` (the audit's first change). It
++ * refuses if anything it would restore has changed since the run, and a way back that would switch real families
++ * ON is held to the run's own guards (the first audit's change 2 on the built tool).
++ */
++export const planTurnBack = ({ receipt, storedNow, operatorEmail, facts, currentDistrict, switches, reachingFamiliesConfirmed = false }) => {
 +  const problems = [];
 +  const writes = [];
 +  const offValue = (name) => (name === 'familyMessaging' ? { mode: 'off', testDistrictIds: [] } : { mode: 'off' });
@@ -522,7 +564,7 @@ index 000000000..27c604539
 +    const before = receipt.before[name];
 +    const after = receipt.after[name];
 +    const now = storedNow[name];
-+    const targets = receipt.targets[name];
++    const targets = targetsOf({ district: receipt.district, name, route: receipt.route, dualWrite: receipt.dualWrite === true });
 +    const copyPath = pathText(districtSettingsPath(receipt.district, name));
 +    const restores = [];
 +    for (const where of targets) {
@@ -534,10 +576,17 @@ index 000000000..27c604539
 +      // Never a delete: a document that was not there before is written as an explicit `off` (the audit's first change).
 +      restores.push({ where, value: was !== null ? { ...was } : offValue(name), district: isCopy ? receipt.district : null });
 +    }
-+    // Never more permissive than before the run (the audit's test 5), by construction: each document goes back to
-+    // exactly what it held, or, if it held nothing, to `off`, the value that reaches no one. The emulator suite
-+    // measures the district's reading before and after (its test 5).
 +    writes.push({ name, restores });
++  }
++  // A way back that would reach real families is held to the run's own guards.
++  const reaching = writes.some(({ name, restores }) => restores.some(({ value }) => reachOf(name, value) > 0));
++  if (reaching) {
++    if (!reachingFamiliesConfirmed) problems.push('Turning back would switch real families on again (family messaging test or live, or TEAMS notices on): it needs --i-understand-this-reaches-real-families, typed out.');
++    const request = Object.fromEntries(Object.keys(SETTINGS).map((name) => {
++      const restored = writes.find((write) => write.name === name)?.restores.at(-1)?.value ?? null;
++      return [name, restored && reachOf(name, restored) > 0 ? restored : null];
++    }));
++    problems.push(...planProblems({ request: { district: receipt.district, ...request }, facts, switches, currentDistrict }));
 +  }
 +  return {
 +    problems,
@@ -550,9 +599,14 @@ index 000000000..27c604539
 +  };
 +};
 +
-+export const turnBack = async ({ db, receipt, operatorEmail, serverTime, execute = false }) => {
++export const turnBack = async ({
++  db, project, receipt, operatorEmail, serverTime, execute = false, switches, currentDistrict, reachingFamiliesConfirmed = false,
++}) => {
++  const refused = receiptProblems({ receipt, project });
++  if (refused.length) throw new MessagingSwitchesRefused(refused);
 +  const storedNow = await readStored(db, receipt.district);
-+  const plan = planTurnBack({ receipt, storedNow, operatorEmail });
++  const facts = await gatherFacts({ db, district: receipt.district, testDistrictIds: [] });
++  const plan = planTurnBack({ receipt, storedNow, operatorEmail, facts, currentDistrict, switches, reachingFamiliesConfirmed });
 +  if (plan.problems.length) throw new MessagingSwitchesRefused(plan.problems);
 +  if (!execute) return { written: false, plan };
 +  const batch = db.batch();
@@ -588,10 +642,10 @@ index 000000000..27c604539
 +};
 diff --git a/scripts/set-district-messaging-switches.mjs b/scripts/set-district-messaging-switches.mjs
 new file mode 100644
-index 000000000..4e45412a2
+index 000000000..1f4b3da44
 --- /dev/null
 +++ b/scripts/set-district-messaging-switches.mjs
-@@ -0,0 +1,125 @@
+@@ -0,0 +1,129 @@
 +#!/usr/bin/env node
 +/*
 + * A DISTRICT'S TWO MESSAGING SWITCHES, FOR ONE NAMED DISTRICT: family messaging (off, test, live) and the TEAMS
@@ -613,9 +667,11 @@ index 000000000..4e45412a2
 + *
 + *   node scripts/set-district-messaging-switches.mjs --turn-back --receipt <file> --project <id> --confirm-project <id> \
 + *        --operator-email <your email> [--execute --operator "<your full name>" --i-understand-this-writes]
-+ *       # THE WAY BACK: the district's copy as the receipt says it was. Never a delete: where there was no copy, an
-+ *       # explicit `off`. Refused if anything it would restore has changed since the run. Without --execute, says
-+ *       # what it would write.
++ *       # THE WAY BACK: what the run wrote, as the receipt says it was. The documents are worked out from the district,
++ *       # never read from the receipt; a receipt that is not this tool's, or names other documents, is refused. Never a
++ *       # delete: where there was nothing, an explicit `off`. Refused if anything it would restore has changed since the
++ *       # run. A way back that switches real families on needs --i-understand-this-reaches-real-families and passes the
++ *       # run's own refusals (ended, feature off, setup). Without --execute, says what it would write.
 + *
 + * It refuses, before anything is written: a district with no record, an invalid one, or an ended one; a feature
 + * the callable would refuse; another district than the current one unless readDistrictSettings and
@@ -696,8 +752,10 @@ index 000000000..4e45412a2
 +try {
 +  if (turningBack) {
 +    const receipt = JSON.parse(fs.readFileSync(value('--receipt'), 'utf8'));
-+    if (receipt.project !== project) throw new MessagingSwitchesRefused([`The receipt is for the project "${receipt.project}", not "${project}".`]);
-+    const result = await turnBack({ db, receipt, operatorEmail, serverTime: FieldValue.serverTimestamp(), execute });
++    const result = await turnBack({
++      db, project, receipt, operatorEmail, serverTime: FieldValue.serverTimestamp(), execute, switches, currentDistrict: resolveDistrictProfile().id,
++      reachingFamiliesConfirmed: args.flags.has('--i-understand-this-reaches-real-families'),
++    });
 +    console.log(JSON.stringify(result.plan, null, 2));
 +    console.log(result.written ? '\nTURNED BACK.' : '\nDry run: nothing was written. Add --execute --operator "<your full name>" --i-understand-this-writes to turn back.');
 +  } else {
@@ -719,10 +777,10 @@ index 000000000..4e45412a2
 +}
 diff --git a/tests/integration/districtMessagingSwitches/districtMessagingSwitches.test.mjs b/tests/integration/districtMessagingSwitches/districtMessagingSwitches.test.mjs
 new file mode 100644
-index 000000000..c9328112c
+index 000000000..a34d012e5
 --- /dev/null
 +++ b/tests/integration/districtMessagingSwitches/districtMessagingSwitches.test.mjs
-@@ -0,0 +1,319 @@
+@@ -0,0 +1,373 @@
 +// A4 SCRIPT 2 ON THE FIRESTORE EMULATOR (scripts/set-district-messaging-switches.mjs,
 +// scripts/lib/districtMessagingSwitches.mjs). Run through `npm run test:district-messaging-switches:emulator`.
 +//
@@ -819,6 +877,9 @@ index 000000000..c9328112c
 +  const dry = await run(request);
 +  return run(request, { execute: true, planGiven: dry.plan.fingerprint, outDir: tmp('run'), ...options });
 +};
++const back = (options) => turnBack({
++  db, project: PROJECT, switches: districtTenancy(), currentDistrict: A, operatorEmail: OPERATOR, serverTime: FieldValue.serverTimestamp(), execute: true, ...options,
++});
 +const refusalOf = (promise) => promise.then(() => null, (error) => {
 +  if (!(error instanceof MessagingSwitchesRefused)) throw error;
 +  return error.message;
@@ -940,8 +1001,8 @@ index 000000000..c9328112c
 +  await withSwitches(BOTH, async () => {
 +    // B had no copy, so it read the shared document: live. The run gives it a `test` copy; the way back writes an explicit `off`.
 +    const first = await execute(requestOf({ district: B, family: 'test', testStudents: '700001' }));
-+    const back = await turnBack({ db, receipt: first.receipt, operatorEmail: OPERATOR, serverTime: FieldValue.serverTimestamp(), execute: true });
-+    assert.equal(back.written, true);
++    const turned = await back({ receipt: first.receipt, operatorEmail: OPERATOR, serverTime: FieldValue.serverTimestamp(), execute: true });
++    assert.equal(turned.written, true);
 +    const copy = (await db.doc(`districts/${B}/status/familyMessaging`).get());
 +    assert.equal(copy.exists, true, 'never deleted');
 +    assert.equal(copy.data().mode, 'off');
@@ -951,13 +1012,13 @@ index 000000000..c9328112c
 +    assert.ok(reachOf('familyMessaging', copy.data()) <= reachOf('familyMessaging', readBefore));
 +    // B had an `off` copy; the run sets live; the way back restores `off` exactly.
 +    const second = await execute(requestOf({ district: B, family: 'live' }));
-+    await turnBack({ db, receipt: second.receipt, operatorEmail: OPERATOR, serverTime: FieldValue.serverTimestamp(), execute: true });
++    await back({ receipt: second.receipt, operatorEmail: OPERATOR, serverTime: FieldValue.serverTimestamp(), execute: true });
 +    assert.equal(canonicalText((await db.doc(`districts/${B}/status/familyMessaging`).get()).data()), canonicalText(second.receipt.before.familyMessaging.copy));
 +    // A change after the run: the way back refuses, and writes nothing.
 +    const third = await execute(requestOf({ district: B, teams: 'off' }));
 +    await db.doc(`districts/${B}/status/teamsNotices`).set({ mode: 'on', district: B });
 +    const before = await dump();
-+    assert.match(await refusalOf(turnBack({ db, receipt: third.receipt, operatorEmail: OPERATOR, serverTime: FieldValue.serverTimestamp(), execute: true })), /has changed since the run/);
++    assert.match(await refusalOf(back({ receipt: third.receipt, operatorEmail: OPERATOR, serverTime: FieldValue.serverTimestamp(), execute: true })), /has changed since the run/);
 +    assert.deepEqual(await dump(), before);
 +  });
 +});
@@ -1041,6 +1102,57 @@ index 000000000..c9328112c
 +    assert.ok(Object.keys(byScript).length >= 2);
 +    if (switches.dualWriteDistrictSettings) assert.ok(Object.keys(byScript).some((where) => where.startsWith(`districts/${A}/`)), 'dualWrite on: A\'s copy too');
 +  }
++});
++
++test('the receipt\'s folder and what was there before are written BEFORE any database write (the first audit\'s change 1)', async () => {
++  await withSwitches(BOTH, async () => {
++    // A folder that does not exist yet: made, and the receipt is there after the run.
++    const outDir = path.join(tmp('made'), 'not-there-yet', 'run');
++    const result = await execute(requestOf({ district: B, family: 'off' }), { outDir });
++    assert.equal(JSON.parse(fs.readFileSync(path.join(outDir, 'messaging-switches-receipt.json'), 'utf8')).state, 'written');
++    assert.equal(result.receipt.state, 'written');
++    // A folder that cannot be made (under a file): refused before any database write.
++    const file = path.join(tmp('blocked'), 'a-file');
++    fs.writeFileSync(file, 'x');
++    const before = await dump();
++    const dry = await run(requestOf({ district: B, teams: 'off' }));
++    await assert.rejects(run(requestOf({ district: B, teams: 'off' }), { execute: true, planGiven: dry.plan.fingerprint, outDir: path.join(file, 'run') }), /ENOTDIR|EEXIST|not a directory/i);
++    assert.deepEqual(await dump(), before, 'nothing written without a receipt');
++  });
++});
++
++test('a way back that would switch real families on needs the families flag and passes the run\'s own refusals (the first audit\'s change 2)', async () => {
++  await withSwitches(BOTH, async () => {
++    await db.doc(`districts/${B}/status/familyMessaging`).set({ mode: 'live', testDistrictIds: [], updatedByEmail: 'b@b.org', updatedAtMs: 1, district: B });
++    const off = await execute(requestOf({ district: B, family: 'off' }));
++    assert.match(await refusalOf(back({ receipt: off.receipt })), /needs --i-understand-this-reaches-real-families/);
++    await db.doc(`districts/${B}`).update({ status: 'ended', endedAt: '2026-12-01' });
++    assert.match(await refusalOf(back({ receipt: off.receipt, reachingFamiliesConfirmed: true })), /has ended/);
++    await db.doc(`districts/${B}`).update({ status: 'setup', endedAt: null });
++    assert.match(await refusalOf(back({ receipt: off.receipt, reachingFamiliesConfirmed: true })), /being set up/);
++    await db.doc(`districts/${B}`).update({ status: 'active', 'features.familyMessaging': false });
++    assert.match(await refusalOf(back({ receipt: off.receipt, reachingFamiliesConfirmed: true })), /needs the feature "familyMessaging"/);
++    await db.doc(`districts/${B}`).update({ 'features.familyMessaging': true });
++    // Active, feature on, the flag typed: the live copy comes back.
++    await back({ receipt: off.receipt, reachingFamiliesConfirmed: true });
++    assert.equal((await db.doc(`districts/${B}/status/familyMessaging`).get()).data().mode, 'live');
++  });
++});
++
++test('the way back works out its documents itself, and refuses a receipt that names others, is not this tool\'s, did not finish, or is another project\'s (changes 3 and 4)', async () => {
++  await withSwitches(BOTH, async () => {
++    const result = await execute(requestOf({ district: B, teams: 'off' }));
++    const before = await dump();
++    const tampered = { ...result.receipt, targets: { teamsNotices: ['grades/600001'] } };
++    assert.match(await refusalOf(back({ receipt: tampered })), /not the ones this tool writes/);
++    assert.match(await refusalOf(back({ receipt: { ...result.receipt, kind: 'something-else' } })), /not a receipt of this tool/);
++    assert.match(await refusalOf(back({ receipt: { ...result.receipt, toolName: 'another-tool' } })), /not a receipt of this tool/);
++    assert.match(await refusalOf(back({ receipt: { ...result.receipt, state: 'pending: written before the run\'s first database write' } })), /did not finish/);
++    assert.match(await refusalOf(back({ receipt: result.receipt, project: 'demo-another-project' })), /is for the project/);
++    assert.match(await refusalOf(back({ receipt: { ...result.receipt, written: ['classSchedule'] } })), /names no setting this tool writes/);
++    assert.deepEqual(await dump(), before, 'nothing written, grades/600001 included');
++    assert.equal(canonicalText((await db.doc('grades/600001').get()).data()), canonicalText({ sisStudentId: '600001', district: A }));
++  });
 +});
 diff --git a/tests/integration/districtMessagingSwitches/firebase.json b/tests/integration/districtMessagingSwitches/firebase.json
 new file mode 100644

@@ -5,7 +5,7 @@ Apply a patch with `git am` on a checkout of its base, then confirm that `git re
 | Slice | Base | Slice head commit | Tree of the slice head | sha256 of the patch | Contains |
 |---|---|---|---|---|---|
 | DP | `60e8c2de4` (the spine `claude/district-platform-phase2`, current when cut; it holds `main` `62d65bd54`) | `647807016819a27bf47f7d37d7fd2542c532fa22` | `fd2558dc7f60f03eed6a55b929c17cf788358539` | `c8a792b8b538b9a4a046d55b13817384fd165a7e24ca8d72df91df87e4577e0c` | one commit, made with `git format-patch --binary`: the demo people writer, the final cut (the first audit's confirm at `df087f20b`, with its one ask) |
-| A4S2 | `ab041bd724fc95d716d1c5e3203e5dce07be4168` (`main`, current when cut) | `5733369e1b9453f58185d21bf0d46d1d9d7b3386` | `fba0dc220f2965668a209016b50f8246fbab4adc` | `50f25b7b0ebf03eade07a4dd1749f7b175992377c34c6ea910cf8bb14880cd25` | one commit, made with `git format-patch --binary`: A4 script 2, a district's two messaging switches |
+| A4S2 | `92258ee18b9de8d112bf9ed37b5bc7b52b67c0a1` (`main`, current when cut) | `ecd69cfe1ea976eaf7eb8ca8e73cd0136162250c` | `80f2457fe793246a397272c23248cf4d3b5bb79a` | `3704d7bb3eedc6c87d85ce69aed1a29cf3d1a48fa84849067503d04a7eeba694` | one commit, made with `git format-patch --binary`: A4 script 2, re-cut with the first audit's four changes (`d9ff1b3eb`) |
 
 **Why the spine, not `main` (agreed with the lead):**
 - the writer's three shapes are pinned to `tests/integration/breakRehearsal/realShapes.mjs`;
@@ -99,6 +99,32 @@ The changes of the re-cut, kept:
 
 
 ## A4S2: a district's two messaging switches
+
+**Re-cut on 2026-12-17 on `main` `92258ee18`, after the first audit's TAKE WITH CHANGES** (row `d9ff1b3eb`; it replaces `5733369e1` on `ab041bd72`). It now holds 14 files, +1081/−5. The four changes, each tested on the emulator and mutated red:
+1. **The receipt's folder, and what was there before, are written BEFORE any database write.** On either route, a run that cannot keep its receipt writes nothing. Tested with a folder that does not exist yet (made, and the receipt is there) and one that cannot be made (refused, nothing written).
+2. **A way back that would switch real families on again** (family test or live, TEAMS on) needs `--i-understand-this-reaches-real-families` and passes the run's own refusals: ended, being set up, feature off. Turning back to `off` is never held back.
+3. **The way back works out its documents from the district, the setting and the route** (`targetsOf`), never from the receipt. It refuses a receipt that is not this tool's (`kind`, `toolName`), did not finish (`state` not `written`), names a setting this tool does not write, or names other documents. Tested with a receipt pointing at `grades/600001`: refused, and the document unchanged.
+4. **The project check moved into the library** (`receiptProblems`) and is tested.
+
+Also the audit's small point: the "root administrator turns emails through TEAMS" comment is back above `setTeamsNoticeSwitch`. Moving it changed two hunk keys of the switch ledger, re-boxed (c).
+
+**Checked:** the whole gate on `94d0db16d`, whose tree differs from this commit's only in `docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json` (the two re-boxed keys), every step exit 0 but one:
+- `npm run lint`: 0;
+- `npm run test:platform`, whole: 21,283 tests, 21,281 pass, 0 fail, 2 skipped;
+- tools: 2,001 pass;
+- `npm run build` and `npm run build:firebase`;
+- `npm run test:rules`: 389 pass;
+- `npm run test:district-messaging-switches:emulator`: 12 pass;
+- the functions manifest against `92258ee18`: 268, identical;
+- text-pinned: nothing beyond the baseline;
+- the exception: `npm run ledger:switches` said two recorded hunks were gone, which is the comment's move.
+
+**On `ecd69cfe1` itself:**
+- `npm run ledger:switches`: every hunk has a box;
+- `npm run lint`: 0;
+- the tests that read the ledger, the two outboxes' and this tool's: 128 pass, 0 fail;
+- `git am` on a fresh `92258ee18` gives tree `80f2457fe`.
+
 
 **What it is.** 14 files, +973/−4, on `main` `ab041bd72`. It is A4 script 2 of option A, built to its audited paper design ("A4 script 2, on paper" in `docs/plans/2026-12-17-district-admin-option-a-work-list.md` on the roles lane, `82616a5ed`; the audit's TAKE WITH CHANGES, row `76a50a6f6`), on the lead's go.
 
