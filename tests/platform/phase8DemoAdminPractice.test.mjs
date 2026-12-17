@@ -6,6 +6,7 @@ import { getAssignmentLifecycle } from '../../src/assignmentLifecycle.js';
 import { buildQuestionDraftKey } from '../../src/questionDraftStorage.js';
 import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 import { appFactorySource } from './helpers/appScreens.mjs';
+import { gateFor } from '../../functions/shared/platformRoles.mjs';
 
 const appSource = readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8');
 const demoSource = readFileSync(new URL('../../src/components/demo/DemoExperience.jsx', import.meta.url), 'utf8');
@@ -99,7 +100,9 @@ test('root Administration remains discoverable to the protected email and server
   // clients cannot bypass root authorization.
   for (const exportName of ['createStudentAccount', 'assignStudentToTeacher', 'setStudentClass', 'setTeacherAccess', 'permanentlyDeleteStudent']) {
     const block = topLevelDeclaration(functionsSource, `exports.${exportName}`);
-    assert.match(block, /requireRootAdmin\(request\)/, `${exportName} must require root authorization`);
+// Step 2 of the district-admin plan: each administrator-only callable awaits the gate of its named list (shared/platformRoles.mjs);
+// with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly (districtAdminGates.test.mjs).
+    assert.match(block, new RegExp(`await ${gateFor(exportName)}\\(request\\)`), `${exportName} must require its administrator's gate`);
   }
 });
 

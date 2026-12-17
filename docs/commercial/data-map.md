@@ -6,7 +6,7 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 
 ## Summary
 
-- **166 collections** in all: **152 belong to a district** and **14 belong to the platform**.
+- **167 collections** in all: **152 belong to a district** and **15 belong to the platform**.
 - **106 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 103; student work or activity in 31; grades, scores or points in 51; messages or free-text notes in 17.
 - **No platform collection holds a student's personal data.** A test fails if that stops being true.
 - A district's collections are what a district export contains and what a district deletion removes. The platform's are in neither. See [data-export-and-deletion.md](data-export-and-deletion.md).
@@ -177,7 +177,7 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 
 The `settings` collection is mostly a district's: its documents `assignmentFolders`, `classPacing`, `classSchedule`, `courseProfiles`, `gradingPeriods`, `skillOverrides`, `weeklyPathGoals` are the district's own. Its document `serverGrading` is the platform's and is in no district's export or deletion.
 
-## The platform's collections (14)
+## The platform's collections (15)
 
 The same for every district. Never part of a district's export or deletion.
 
@@ -193,6 +193,7 @@ The same for every district. Never part of a district's export or deletion.
 | `pathReleaseJobs/chunks` | One chunk of a release job's change plan (a batch of question documents to write). | Bookkeeping of a release of the shared question bank. | none | none | The platform's own. Not part of any district's export or deletion. |
 | `pathReleaseState` | Which certified release of the question bank production is serving, whether it is active or updating, and the lock held while a release runs. | Which release of the shared question bank is live. | none | administrator ids of who started, activated or holds the release | The platform's own. Not part of any district's export or deletion. |
 | `pathReleaseState/documentIndex` | One shard of the active release's index from question id to content hash. | Which release of the shared question bank is live. | none | none | The platform's own. Not part of any district's export or deletion. |
+| `platformAuditLog` | One line per action a platform administrator took on the platform's own records (the question bank, health reporting): who, what, when. | What platform administrators did to the platform's own records (the question bank, health): the platform's, not a district's. | none | the platform administrator's uid and email | The platform's own. Not part of any district's export or deletion. |
 | `platformFlags` | An operational switch for the whole deployment (for example assignment read scope or crash reporting mode). | Operational switches for the whole deployment. | none | none | The platform's own. Not part of any district's export or deletion. |
 | `platformHealthDaily` | One day's crash and health counters for the whole deployment. | Crash and health counters for the whole deployment. | none | no person; counters may be broken down by question or question family depending on the reporting mode | Kept 30 days, then deleted automatically (prunePlatformHealth). |
 | `platformHealthReporters` | A per-day rate-limit record for one signed-in account that sent crash reports. | Who may report platform health. | none | pseudonymous: a one-way hash of the reporter's uid, which for a student embeds the student id | Kept 2 days, then deleted automatically (prunePlatformHealth). |

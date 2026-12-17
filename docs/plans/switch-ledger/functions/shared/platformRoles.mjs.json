@@ -1,3 +1,0 @@
-[
-{"key":"d8d729af4a50fcac","at":"+1,164 (added)","box":"b","what":"A1 (roles lane): the new server-only module platformRoles.mjs: ROLE_SWITCHES.issueRoleClaims (off), PLATFORM_ADMIN_EMAILS (empty), the pure predicates; imported by nothing in src/; platformRoles.test.mjs"}
-]

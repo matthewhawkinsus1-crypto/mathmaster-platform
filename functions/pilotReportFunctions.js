@@ -27,7 +27,7 @@ const { getFirestore } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { withCallerDistrict } = require("./lib/districtRequest");
 const authLib = require("./lib/auth");
-const { CLASS_COLLECTION, callerEmail, requireDistrictFeature, requireRootAdmin, requireTeacher } = require("./functionsCommon");
+const { CLASS_COLLECTION, callerEmail, requireDistrictFeature, requireEnteredPlatformAdmin, requireTeacher } = require("./functionsCommon");
 const store = require("./lib/pilotSnapshotStore");
 const { gatherPilotReport, gatherPilotWeek, PilotReportRefusal } = require("./lib/pilotReportGatherer");
 
@@ -107,7 +107,7 @@ async function ownClassIdsOf(db, request, district, pilotId) {
 exports.createPilot = onCall(withCallerDistrict("createPilot", async (request) => {
   await requireTeacher(request);
   await requireDistrictFeature("pilotReport", request.auth);
-  await requireRootAdmin(request);
+  await requireEnteredPlatformAdmin(request);
   const district = await callerDistrict(request);
   const pilotId = pilotIdOf(request.data);
   const record = request.data?.record;
@@ -125,7 +125,7 @@ exports.createPilot = onCall(withCallerDistrict("createPilot", async (request) =
 exports.storePilotWeeks = onCall({ timeoutSeconds: 540 }, withCallerDistrict("storePilotWeeks", async (request) => {
   await requireTeacher(request);
   await requireDistrictFeature("pilotReport", request.auth);
-  await requireRootAdmin(request);
+  await requireEnteredPlatformAdmin(request);
   const district = await callerDistrict(request);
   const pilotId = pilotIdOf(request.data);
   const execute = request.data?.dryRun !== true;

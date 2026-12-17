@@ -126,7 +126,9 @@ test('production lock is root-admin only, one-way in the app, and reset refuses 
   assert.match(resetBlock, /if \(preview\.resetLocked\)/);
   assert.match(resetBlock, /permanently locked for live-student production use/);
 
-  assert.match(lockBlock, /await requireRootAdmin\(request\)/);
+// Step 2 of the district-admin plan: each administrator-only callable awaits the gate of its named list (shared/platformRoles.mjs);
+// with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly (districtAdminGates.test.mjs).
+  assert.match(lockBlock, /await requireEnteredPlatformAdmin\(request\)/);
   assert.match(lockBlock, /adminPolicy\.isPreproductionLockConfirmed/);
   assert.match(lockBlock, /PREPRODUCTION_CONTROL_DOCUMENT/);
   assert.match(lockBlock, /locked:\s*true/);
@@ -149,7 +151,9 @@ test('server reset callable is root-admin only and separates preview from destru
   assert.ok(start >= 0 && end > start);
   const block = functionsSource.slice(start, end);
 
-  assert.match(block, /await requireRootAdmin\(request\)/);
+// Step 2 of the district-admin plan: each administrator-only callable awaits the gate of its named list (shared/platformRoles.mjs);
+// with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly (districtAdminGates.test.mjs).
+  assert.match(block, /await requireEnteredPlatformAdmin\(request\)/);
   assert.match(block, /const dryRun = request\.data\?\.dryRun === true/);
   assert.match(block, /if \(dryRun\)/);
   assert.match(block, /confirmationRequired: adminPolicy\.preproductionResetConfirmation\(\)/);

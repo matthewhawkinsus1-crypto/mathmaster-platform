@@ -76,4 +76,30 @@ async function districtStampFor(auth = null, { guessCounter = false, storedDecid
   };
 }
 
-module.exports = { districtStampFor };
+
+/**
+ * THE PLATFORM'S OWN RECORDS, WRITTEN BY A SIGN-IN IN NO DISTRICT (the district-admin build plan, step 2). A
+ * platform record is never stamped, so it needs no district; districtStampFor asks for the request's district at
+ * once, and a platform administrator's request has none (refused once claimRequired is on). This stamp asks for no
+ * district: it returns a platform record as given and refuses a district's place, which only the district stamp may
+ * write. Used only with ROLE_SWITCHES.districtAdminGates on (functionsCommon.js platformRecordStampFor).
+ */
+async function platformStampFor() {
+  if (!tenancy) tenancy = await import("../shared/districtTenancy.mjs");
+  return (place, record) => {
+    if (tenancy.placeIsStamped(place)) throw new HttpsError("internal", "A district's record is not written with the platform's stamp.");
+    return record;
+  };
+}
+
+/** The stamp for a platform callable's own records: off, the district stamp as before; on, the platform's. */
+let platformRolesModule = null;
+async function platformRecordStampFor(auth = null) {
+  if (!platformRolesModule) platformRolesModule = await import("../shared/platformRoles.mjs");
+  if (platformRolesModule.roleSwitches().districtAdminGates) return platformStampFor();
+  return districtStampFor(auth);
+}
+
+module.exports = {
+  platformRecordStampFor,
+  platformStampFor, districtStampFor };

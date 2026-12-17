@@ -114,8 +114,12 @@ test('a staff record\'s roles are read strictly', () => {
 });
 
 test('the role labels, from the record: a teacher\'s districtAdmin only with the district label; old labels never carried', () => {
-  const admin = { roles: ['districtAdmin'] };
+  const admin = { roles: ['districtAdmin'], [DISTRICT_FIELD]: HERE };
   assert.deepEqual(signInRoleClaims({ role: 'teacher' }, admin, { districtLabelIssued: true }), { role: 'teacher', districtAdmin: true });
+  // The audit's A1 finding: a record that names no district of its own is never an administrator of a guessed one.
+  for (const district of [undefined, null, '', 42]) {
+    assert.deepEqual(signInRoleClaims({ role: 'teacher' }, { roles: ['districtAdmin'], [DISTRICT_FIELD]: district }, { districtLabelIssued: true }), { role: 'teacher' }, `district ${JSON.stringify(district)}`);
+  }
   assert.deepEqual(signInRoleClaims({ role: 'teacher' }, admin, { districtLabelIssued: false }), { role: 'teacher' }, 'never without its district');
   assert.deepEqual(signInRoleClaims({ role: 'teacher', districtAdmin: true, platformAdmin: true }, {}, { districtLabelIssued: true }), { role: 'teacher' }, 'an account\'s old labels are not carried');
   assert.deepEqual(signInRoleClaims({ role: 'student', studentId: 'S1' }, admin, { districtLabelIssued: true }), { role: 'student', studentId: 'S1' }, 'never a student');
@@ -146,7 +150,7 @@ test('signInClaims: off, the very object given, whatever the record says; on, th
       assert.deepEqual(signInClaims(platformAdminClaims(), null), { platformAdmin: true }, 'no district for the platform');
     });
     await withTenancy({ issueDistrictClaim: false }, () => {
-      assert.deepEqual(signInClaims({ role: 'teacher' }, { roles: ['districtAdmin'] }), { role: 'teacher' }, 'no district label, no districtAdmin');
+      assert.deepEqual(signInClaims({ role: 'teacher' }, { roles: ['districtAdmin'], [DISTRICT_FIELD]: HERE }), { role: 'teacher' }, 'no district label, no districtAdmin');
     });
   });
 });
@@ -191,6 +195,12 @@ test('resolveSignedInRole on: a teacher\'s districtAdmin follows their own staff
     // The role leaves the record: the next start of the app takes the label away.
     await resolve(school({}), auth, 'uid-teacher', { email: TEACHER, email_verified: true, ...auth.claims.get('uid-teacher') });
     assert.deepEqual(auth.claims.get('uid-teacher'), { role: 'teacher', assignmentRepairer: false, [DISTRICT_FIELD]: HERE });
+    // A staff record that lists the role and names NO district: the sign-in is the current district's (claimRequired off),
+    // but the label is not given for a guessed district.
+    const unstamped = new FakeFirestore({ teacherDirectory: { [TEACHER]: { email: TEACHER, active: true, roles: ['districtAdmin'] } } });
+    const fresh = fakeAdminAuth();
+    await resolve(unstamped, fresh, 'uid-unstamped', { email: TEACHER, email_verified: true });
+    assert.deepEqual(fresh.claims.get('uid-unstamped'), { role: 'teacher', assignmentRepairer: false, [DISTRICT_FIELD]: HERE });
     // A teacher whose labels are right is not written again.
     auth.claims.delete('uid-teacher');
     await resolve(school({}), auth, 'uid-teacher', { email: TEACHER, email_verified: true, role: 'teacher', assignmentRepairer: false, [DISTRICT_FIELD]: HERE });
@@ -203,13 +213,15 @@ test('a platform sign-in is never refused for its (absent) district\'s standing'
   const restoreReader = standInDistrictAnswerReaderForTest(async () => ({ code: 'suspended' }));
   try {
     await withTenancy({ refuseInactiveDistrict: true }, async () => {
-      await refuseInactiveSignIn(platformAdminClaims(), null);
+      // Off: such claims never exist, and if they did they would be checked as any sign-in is (the skip is the switch's).
+      await assert.rejects(() => refuseInactiveSignIn(platformAdminClaims(), null), /./, 'off: no skip');
+      await withRoles({ issueRoleClaims: true }, () => refuseInactiveSignIn(platformAdminClaims(), null));
       await assert.rejects(() => refuseInactiveSignIn({ role: 'teacher' }, { [DISTRICT_FIELD]: HERE }), /./, 'a teacher of a suspended district is refused as before');
     });
   } finally { restoreReader(); }
 });
 
-test('nothing in the browser imports the module, so it adds nothing to the first load', () => {
+test('nothing in the browser imports the module or districtTenancy.mjs, so it adds nothing to the first load', () => {
   const files = [];
   const walk = (dir) => readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
     const full = path.join(dir, entry.name);
@@ -218,6 +230,6 @@ test('nothing in the browser imports the module, so it adds nothing to the first
   });
   walk(path.join(repoRoot, 'src'));
   assert.ok(files.length > 100);
-  const importers = files.filter((file) => readFileSync(file, 'utf8').includes('platformRoles'));
-  assert.deepEqual(importers, []);
+  const importers = files.filter((file) => /platformRoles|districtTenancy\.mjs/.test(readFileSync(file, 'utf8')));
+  assert.deepEqual(importers, [], 'neither the module nor districtTenancy.mjs, which reads it');
 });

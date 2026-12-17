@@ -55,6 +55,7 @@ const {
   LINK_ENCRYPTION_KEY,
   readPublicEnv,
   readStudentAppBaseUrl,
+  readFunctionsBaseUrl,
   CANONICAL_STUDENT_APP_BASE_URL,
   readGoogleClientId,
   readGoogleClientSecret,
@@ -112,12 +113,6 @@ function driveResources() {
 
 const MAX_CLASSROOM_COURSES_PER_BATCH = 20;
 const PUBLISH_LEASE_MS = 5 * 60 * 1000;
-
-function requirePublicEnv(name) {
-  const value = readPublicEnv(name);
-  if (!value) throw new HttpsError("failed-precondition", `${name} is not configured.`);
-  return value;
-}
 
 function cleanMaterials(materials) {
   if (!Array.isArray(materials)) return [];
@@ -563,10 +558,13 @@ exports.getGoogleClassroomDiagnostics = onCall(
       );
     }
 
-    checks.functionsBaseUrl = readPublicEnv("FUNCTIONS_BASE_URL");
-    if (!checks.functionsBaseUrl) {
+    // Launch links are written on MathMaster's own address whatever this says
+    // (decision 66); a different value is only reported, so it can be tidied.
+    checks.configuredFunctionsBaseUrl = readPublicEnv("FUNCTIONS_BASE_URL");
+    checks.functionsBaseUrl = readFunctionsBaseUrl();
+    if (checks.configuredFunctionsBaseUrl && String(checks.configuredFunctionsBaseUrl).replace(/\/$/, "") !== checks.functionsBaseUrl) {
       problems.push(
-        "FUNCTIONS_BASE_URL is not configured. Add it to functions/.env.mathmaster-aleks (see functions/.env.example) and redeploy."
+        `FUNCTIONS_BASE_URL is configured as ${checks.configuredFunctionsBaseUrl}. Classroom links are being written on ${checks.functionsBaseUrl}; update functions/.env.mathmaster-aleks and redeploy so diagnostics are clean.`
       );
     }
 
@@ -576,7 +574,7 @@ exports.getGoogleClassroomDiagnostics = onCall(
     checks.appBaseUrlPinnedToFirebase = checks.appBaseUrl === CANONICAL_STUDENT_APP_BASE_URL;
     if (!checks.configuredAppBaseUrl) {
       problems.push(
-        "APP_BASE_URL is not configured. Production student launches are protected by the Firebase Hosting fallback, but functions/.env.mathmaster-aleks should still set APP_BASE_URL=https://mathmaster-aleks.web.app."
+        `APP_BASE_URL is not configured. Production student launches are pinned to ${CANONICAL_STUDENT_APP_BASE_URL} all the same, but functions/.env.mathmaster-aleks should still set APP_BASE_URL=${CANONICAL_STUDENT_APP_BASE_URL}.`
       );
     } else if (String(checks.configuredAppBaseUrl).replace(/\/$/, "") !== CANONICAL_STUDENT_APP_BASE_URL) {
       problems.push(
@@ -1514,7 +1512,7 @@ async function publishOneCourse({
   const attemptId = claim.attemptId;
   const marker = publicationMarker(publicationId);
   const requiredInstanceMarker = String(claim.current.publicationInstanceMarker || "").trim() || null;
-  const functionsBaseUrl = requirePublicEnv("FUNCTIONS_BASE_URL").replace(/\/$/, "");
+  const functionsBaseUrl = readFunctionsBaseUrl();
   const launchToken = encryptLaunchPayload({
     assignmentId,
     courseId,
@@ -2412,7 +2410,7 @@ exports.forceRepublishAssignmentToClassrooms = onCall(
     const gradePassbackEnabled = request.data?.gradePassbackEnabled !== false
       && classroomPackage?.gradePassback?.enabled !== false;
     const dueAtValue = assignment.dueAt || assignment.dueDate || null;
-    const functionsBaseUrl = requirePublicEnv("FUNCTIONS_BASE_URL").replace(/\/$/, "");
+    const functionsBaseUrl = readFunctionsBaseUrl();
     const results = [];
     const stamp = await districtStampFor(request.auth);
 

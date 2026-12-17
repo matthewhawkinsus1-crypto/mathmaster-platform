@@ -45,3 +45,37 @@ test('a new callable, one listed twice or under the wrong module, and a stale ta
   const stale = { ...TABLE, callables: {} };
   assert.match(coverageGaps({ ...base, deployed: DEPLOYED, table: stale }).join('\n'), /the table's rows \(0\) are not the driven callables/);
 });
+
+// DISTRICT ADMINISTRATORS' PRECONDITION (the audit, row aef00da43). ROLE_SWITCHES.districtAdminGates lets a district
+// administrator use the eleven callables of DISTRICT_ADMIN_OPERATIONS. None of them confines itself to the request's
+// district today: listAdminAuditLog reads the whole log, setStudentAccountStatus takes any student id. So the switch
+// may be on only once this table holds, for each of the eleven, a district B district administrator's row that is
+// refused, or accepted without reading, depending on or writing district A's records. Today the table has no such
+// person, so each of the eleven is reported, and the switch must stay off.
+const DISTRICT_ADMIN_PERSON = 'districtAdministrator';
+const districtAdminGaps = (table, names) => names.flatMap((name) => {
+  const row = table.callables?.[name]?.[DISTRICT_ADMIN_PERSON];
+  if (!row) return [`${name}: no district administrator's row in the callable isolation table`];
+  const confined = /^refused/.test(row.outcome) || !(row.readA || row.dependsOnA || row.wroteA || row.namedA);
+  return confined ? [] : [`${name}: a district B district administrator reached district A's records (${row.outcome})`];
+});
+
+test('the district administrators\' gates stay off while any of their eleven callables lacks its refusal in the table', async () => {
+  const { ROLE_SWITCHES, DISTRICT_ADMIN_OPERATIONS } = await import('../../functions/shared/platformRoles.mjs');
+  assert.equal(DISTRICT_ADMIN_OPERATIONS.length, 11);
+  const gaps = districtAdminGaps(TABLE, DISTRICT_ADMIN_OPERATIONS);
+  if (ROLE_SWITCHES.districtAdminGates) assert.deepEqual(gaps, [], 'districtAdminGates is on, but these district callables do not refuse another district');
+  // Today: all eleven are reported (so turning the switch on fails the line above).
+  assert.equal(gaps.length, 11, gaps.join('\n'));
+});
+
+test('the precondition check reports a reaching row and passes a refusing one (made-up input)', () => {
+  const refused = { outcome: 'refused: permission-denied', readA: false, dependsOnA: false, wroteA: false, namedA: false };
+  const reached = { outcome: 'accepted', readA: true, dependsOnA: true, wroteA: false, namedA: false };
+  const table = { callables: { a: { [DISTRICT_ADMIN_PERSON]: refused }, b: { [DISTRICT_ADMIN_PERSON]: reached }, c: { administrator: refused } } };
+  assert.deepEqual(districtAdminGaps(table, ['a', 'b', 'c', 'd']), [
+    'b: a district B district administrator reached district A\'s records (accepted)',
+    'c: no district administrator\'s row in the callable isolation table',
+    'd: no district administrator\'s row in the callable isolation table',
+  ]);
+});

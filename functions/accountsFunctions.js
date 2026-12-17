@@ -60,7 +60,8 @@ const {
   loadClasses,
   lookupJoinCode,
   platformRoles,
-  requireRootAdmin,
+  requireEnteredPlatformAdmin,
+  requireDistrictAdmin,
   requireTeacher,
   resolveJoinCodeMembership,
   serializableDate,
@@ -857,7 +858,7 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
 
 /** Root-admin action: create a roster/sign-in account shell for a new student. */
 exports.createStudentAccount = onCall(withCallerDistrict("createStudentAccount", async (request) => {
-  const actor = await requireRootAdmin(request);
+  const actor = await requireDistrictAdmin(request);
   const db = getFirestore();
   let studentId;
   let studentKey;
@@ -1052,7 +1053,7 @@ exports.createStudentAccount = onCall(withCallerDistrict("createStudentAccount",
 
 /** Root-admin action: assign/reassign a student to a teacher and class period. */
 exports.assignStudentToTeacher = onCall(withCallerDistrict("assignStudentToTeacher", async (request) => {
-  const actor = await requireRootAdmin(request);
+  const actor = await requireDistrictAdmin(request);
   const db = getFirestore();
   let studentId;
   try {
@@ -1121,7 +1122,7 @@ exports.listClasses = onCall(withCallerDistrict("listClasses", async (request) =
 
 /** Root-admin action: create a class, or edit one. */
 exports.saveClass = onCall(withCallerDistrict("saveClass", async (request) => {
-  const actor = await requireRootAdmin(request);
+  const actor = await requireDistrictAdmin(request);
   const db = getFirestore();
   const model = await classModel();
   const classId = String(request.data?.classId || "").trim().slice(0, 120);
@@ -1205,7 +1206,7 @@ exports.saveClass = onCall(withCallerDistrict("saveClass", async (request) => {
  * Archiving keeps the record and every relationship it explains.
  */
 exports.setClassStatus = onCall(withCallerDistrict("setClassStatus", async (request) => {
-  const actor = await requireRootAdmin(request);
+  const actor = await requireDistrictAdmin(request);
   const db = getFirestore();
   const model = await classModel();
   const classId = String(request.data?.classId || "").trim();
@@ -1245,7 +1246,7 @@ exports.setClassStatus = onCall(withCallerDistrict("setClassStatus", async (requ
  * Safe to run twice: a period that already has a class is left alone.
  */
 exports.migrateClassesFromPeriods = onCall(withCallerDistrict("migrateClassesFromPeriods", async (request) => {
-  const actor = await requireRootAdmin(request);
+  const actor = await requireEnteredPlatformAdmin(request);
   const db = getFirestore();
   const model = await classModel();
 
@@ -1327,7 +1328,7 @@ exports.migrateClassesFromPeriods = onCall(withCallerDistrict("migrateClassesFro
  * fields is skipped, so a second run changes nothing.
  */
 exports.backfillRecordAuthorization = onCall(withCallerDistrict("backfillRecordAuthorization", async (request) => {
-  const actor = await requireRootAdmin(request);
+  const actor = await requireEnteredPlatformAdmin(request);
   const db = getFirestore();
   const auth = await authorizationContext();
   const dryRun = request.data?.dryRun === true;
@@ -1423,7 +1424,7 @@ exports.backfillRecordAuthorization = onCall(withCallerDistrict("backfillRecordA
  * run plans nothing.
  */
 exports.migrateAssignmentPrivacy = onCall({ timeoutSeconds: 540 }, withCallerDistrict("migrateAssignmentPrivacy", async (request) => {
-  const actor = await requireRootAdmin(request);
+  const actor = await requireEnteredPlatformAdmin(request);
   const db = getFirestore();
   const privacy = await import("./shared/assignmentPrivacy.mjs");
   const dryRun = request.data?.dryRun !== false;
@@ -1538,7 +1539,7 @@ exports.migrateAssignmentPrivacy = onCall({ timeoutSeconds: 540 }, withCallerDis
  * A call with neither boolean only reads.
  */
 exports.setAssignmentReadScope = onCall(withCallerDistrict("setAssignmentReadScope", async (request) => {
-  const actor = await requireRootAdmin(request);
+  const actor = await requireEnteredPlatformAdmin(request);
   const db = getFirestore();
   const privacy = await import("./shared/assignmentPrivacy.mjs");
   const ref = db.collection(privacy.PLATFORM_FLAGS_COLLECTION).doc(privacy.ASSIGNMENT_READ_SCOPE_FLAG);
@@ -1662,7 +1663,7 @@ exports.setStudentAssignmentControls = onCall(withCallerDistrict("setStudentAssi
  * `nextCursor` as `startAfter` until `done`. Idempotent and safe to interrupt.
  */
 exports.migrateStudentAssignmentOverrides = onCall({ timeoutSeconds: 540 }, withCallerDistrict("migrateStudentAssignmentOverrides", async (request) => {
-  const actor = await requireRootAdmin(request);
+  const actor = await requireEnteredPlatformAdmin(request);
   const store = await studentOverrideStore();
   const gate = await overrideRetirementGate();
   const dryRun = request.data?.dryRun !== false;
@@ -1783,7 +1784,7 @@ const reportedBuild = (value) => (value && typeof value === "object" ? {
  * admin audit log — never onto the flag, which every signed-in client can read.
  */
 exports.setAssignmentOverrideStorage = onCall(withCallerDistrict("setAssignmentOverrideStorage", async (request) => {
-  const actor = await requireRootAdmin(request);
+  const actor = await requireEnteredPlatformAdmin(request);
   const db = getFirestore();
   const overrides = await studentOverrides();
   const gate = await overrideRetirementGate();
@@ -1975,7 +1976,7 @@ exports.absorbSharedStudentControls = onDocumentWritten(
  * schedule fact, not a disciplinary one.
  */
 exports.setStudentClass = onCall(withCallerDistrict("setStudentClass", async (request) => {
-  const actor = await requireRootAdmin(request);
+  const actor = await requireDistrictAdmin(request);
   const db = getFirestore();
   const model = await classModel();
   let studentId;
@@ -2043,7 +2044,7 @@ exports.setStudentClass = onCall(withCallerDistrict("setStudentClass", async (re
  * are, and the same call reverses it.
  */
 exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountStatus", async (request) => {
-  const actor = await requireRootAdmin(request);
+  const actor = await requireDistrictAdmin(request);
   const db = getFirestore();
   const model = await classModel();
   let studentId;
@@ -2088,7 +2089,7 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
 
 /** Root-admin action: grant or revoke an ordinary teacher's access. */
 exports.setTeacherAccess = onCall(withCallerDistrict("setTeacherAccess", async (request) => {
-  const actor = await requireRootAdmin(request);
+  const actor = await requireDistrictAdmin(request);
   const db = getFirestore();
 
   let email;
@@ -2139,7 +2140,7 @@ exports.setTeacherAccess = onCall(withCallerDistrict("setTeacherAccess", async (
 
 /** Root-admin action: grant/revoke the narrow shared-library repair capability. */
 exports.setAssignmentRepairerAccess = onCall(withCallerDistrict("setAssignmentRepairerAccess", async (request) => {
-  const actor = await requireRootAdmin(request);
+  const actor = await requireDistrictAdmin(request);
   const db = getFirestore();
   let email;
   try { email = authLib.normalizeEmail(request.data?.email); } catch (error) { throw translateAuthError(error); }
@@ -2318,7 +2319,7 @@ async function clearPreproductionCollection(db, collectionName, deleted) {
 
 /** Root-admin view of recent privileged account-management actions. */
 exports.listAdminAuditLog = onCall(withCallerDistrict("listAdminAuditLog", async (request) => {
-  await requireRootAdmin(request);
+  await requireDistrictAdmin(request);
   const limit = Math.max(1, Math.min(100, Number(request.data?.limit) || 40));
   const snapshot = await getFirestore()
     .collection(authLib.ADMIN_AUDIT_COLLECTION)
@@ -2350,7 +2351,7 @@ exports.listAdminAuditLog = onCall(withCallerDistrict("listAdminAuditLog", async
  * can call it.
  */
 exports.resetPreproductionTestData = onCall(withCallerDistrict("resetPreproductionTestData", async (request) => {
-  const actor = await requireRootAdmin(request);
+  const actor = await requireEnteredPlatformAdmin(request);
   const db = getFirestore();
   const dryRun = request.data?.dryRun === true;
 
@@ -2445,7 +2446,7 @@ exports.resetPreproductionTestData = onCall(withCallerDistrict("resetPreproducti
  * point requires an explicit backend change outside the application.
  */
 exports.lockPreproductionResetForProduction = onCall(withCallerDistrict("lockPreproductionResetForProduction", async (request) => {
-  const actor = await requireRootAdmin(request);
+  const actor = await requireEnteredPlatformAdmin(request);
   const db = getFirestore();
 
   if (!adminPolicy.isPreproductionLockConfirmed(request.data?.confirmation)) {
@@ -3070,7 +3071,7 @@ async function runPermanentDeletions({ db, auth = getAuth(), actor, students, de
 // carried by the callable itself, under a shared symbol, so nothing new is loaded at
 // the top of this file (every function would otherwise be deployed with it).
 exports.permanentlyDeleteStudent = Object.assign(onCall(withCallerDistrict("permanentlyDeleteStudent", async (request) => {
-  const actor = await requireRootAdmin(request);
+  const actor = await requireDistrictAdmin(request);
   const db = getFirestore();
 
   let studentId;
@@ -3755,7 +3756,7 @@ async function finishAccountMerge(db, { retireId, mergeRef }) {
 }
 
 exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistrict("combineStudentAccounts", async (request) => {
-  const actor = await requireRootAdmin(request);
+  const actor = await requireDistrictAdmin(request);
   const db = getFirestore();
   const districtIds = await studentDistrictIds();
   const merge = await studentAccountMerge();

@@ -26,6 +26,7 @@ import { REFUSAL_OUTCOME, classifyAnswerRefusal, resendAtGoDelayMs } from '../..
 import { timerFromRoom } from '../../../functions/shared/liveChallengeTimer.mjs';
 import LiveChallengeFieldQuestion from './LiveChallengeFieldQuestion.jsx';
 import { ChallengeCountdown, ChallengeShellStyles, Confetti, ConnectionPill } from './ChallengeShellParts.jsx';
+import { createJoinRetry, isFinalJoinRefusal } from '../../platform/liveChallenge/challengeJoinRetry.js';
 import { GrandPrixStyles, StudentFinalCard, StudentGuidance, StudentLobbyCard, StudentMatchRecap, StudentRoundResultsCard } from './ChallengeStudentShell.jsx';
 import { GP_RACE_CSS } from './grandPrixTheme.js';
 import { RoundSolutionPanel } from './ChallengeSolutionParts.jsx';
@@ -938,6 +939,13 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
   // is open the standings listener is paused, so "am I on the board?" cannot
   // be asked.
   const joinedRoomRef = useRef(null);
+  // A join that failed for a reason that may pass is tried again after a pause
+  // (challengeJoinRetry.js), not at once: `joinWake` is what ends the pause.
+  const joinErrorRef = useRef(null);
+  const [joinWake, setJoinWake] = useState(0);
+  const joinRetryRef = useRef(null);
+  if (joinRetryRef.current === null) joinRetryRef.current = createJoinRetry({ onWake: () => setJoinWake((value) => value + 1) });
+  useEffect(() => () => joinRetryRef.current.dispose(), []);
   const sessionId = useMemo(() => challengeSessionId(), []);
   const launchDiagnosticsRef = useRef({ roomId: null, milestones: {}, reported: {} });
   const launchDiagnosticInFlightRef = useRef(false);
@@ -1217,6 +1225,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
   useEffect(() => {
     if (!roomId || joining || !room || room.roomId !== roomId || !['lobby', 'running'].includes(room.status)) return;
     if (joinRefusedForRef.current === roomId || joinedRoomRef.current === roomId) return;
+    if (joinRetryRef.current.waiting) return;
     // Their own row exists once they have joined (on this device or another).
     const alreadyJoined = selfRow?.joined === true;
     if (alreadyJoined) return;
@@ -1233,18 +1242,29 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
         }
       })
       .then(() => { joinedRoomRef.current = roomId; })
+      .then(() => {
+        joinRetryRef.current.succeeded();
+        // The sentence a failed try put up is not left on a screen that has joined.
+        const failed = joinErrorRef.current;
+        joinErrorRef.current = null;
+        if (failed) setError((current) => (current === studentErrorSentence(failed, 'Could not join the Live Challenge.') ? '' : current));
+      })
       .catch((joinError) => {
         // A refusal (the game ended, or this student is not on its roster) will
         // not change by asking again on the next snapshot; a dropped
         // connection might, so only refusals stop the automatic join.
-        if (/permission-denied|failed-precondition|not-found|invalid-argument/.test(String(joinError?.code || ''))) {
+        if (isFinalJoinRefusal(joinError)) {
           joinRefusedForRef.current = roomId;
+        } else {
+          // Anything else may pass: try again after a pause that grows.
+          joinRetryRef.current.failed();
         }
         console.error('Could not join the Live Challenge:', joinError);
+        joinErrorRef.current = joinError;
         setError(studentErrorSentence(joinError, 'Could not join the Live Challenge.'));
       })
       .finally(() => setJoining(false));
-  }, [roomId, room, joining, selfRow?.joined]);
+  }, [roomId, room, joining, selfRow?.joined, joinWake]);
 
   // MISSED ROUNDS. Each server copy of the room is compared with the last round
   // this tab saw (sessionStorage keeps it across a reload). A device that comes

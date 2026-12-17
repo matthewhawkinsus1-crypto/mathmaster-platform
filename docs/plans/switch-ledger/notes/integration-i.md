@@ -1,0 +1,5 @@
+# Integration I (the two-district rehearsal lane): main 62d65bd54 onto the spine 73280b53d
+
+- **Records moved to `on-main/`:** #805 (slice N, 45 entries), #806 (the Live Challenge join retry, 9) and #807 (A1, the role claims, 11); #804 carries none. 71 more live entries were the base's and already in `on-main/`.
+- **Boxed again, same reasons, new hunk shape (decision 74):** in `src/app/teacher/workspaceAssignmentActions.js`, the publish batch's lab write (+654,2) and Duplicate's batch (+1335,2), box (d), the owner's decision 74 (a modeling lab's target is kept privately). The spine holds slice N's district lines in these two batches in their final form, and `main` holds them in the same lines, so only the lab write and the batch are beyond `main` now. Their old entries (the same wording, hunks that included the district lines) were dropped as gone.
+- **Comment only, box (c):** `src/platform/district/browserCarriesDistrict.js` (+27, +34,4): the spine's wording of the module's comment names the readiness script as an importer, which `tests/platform/browserCarriesDistrict.test.mjs` pins; `main`'s says slice-n.md and omits it.

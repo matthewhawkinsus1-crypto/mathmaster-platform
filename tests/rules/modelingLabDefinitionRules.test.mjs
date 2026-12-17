@@ -33,7 +33,9 @@ import { emulatorAddress } from './helpers/districtIsolationRunner.mjs';
 const ROOT = new URL('../../', import.meta.url);
 const LABS = 'modelingLabDefinitions';
 const SIGNED_IN = PERSONS.filter(({ claims }) => claims);
-const TEACHERS = ['teacher', 'administrator', 'rootAdministrator'];
+// The district administrator (slice R) is a teacher too, and the lab rule has no administrator's branch: it reads
+// and publishes exactly as a teacher does (the test below).
+const TEACHERS = ['teacher', 'administrator', 'districtAdministrator', 'rootAdministrator'];
 const STORED_LAB = 'lab-1-algebra1-standard-abcd1234';
 const STORED_ASSIGNMENT = 'assignment-stored';
 
@@ -120,6 +122,12 @@ before(async () => {
 
 test('today: a teacher reads definitions and publishes a lab with its assignment; nothing else, and never a student', () => {
   assert.deepEqual(measured.today, intended());
+});
+
+test('the district administrator decides exactly as a teacher does, today and in the draft', () => {
+  for (const run of ['today', 'draftOff', 'draftOn']) {
+    for (const name of Object.keys(REQUESTS)) assert.equal(measured[run][name].districtAdministrator, measured[run][name].teacher, `${run} ${name}`);
+  }
 });
 
 test('the draft decides the same, with its district switch off and on', () => {

@@ -110,7 +110,9 @@ test('every AI failure is logged and audited, and infrastructure failures refund
 
 test('administrator self-test reports the provider cause without teacher or student content', () => {
   const block = topLevelDeclaration(functionsIndex, 'exports.assignmentAiSelfTest');
-  assert.match(block, /requireRootAdmin\(request\)/);
+// Step 2 of the district-admin plan: each administrator-only callable awaits the gate of its named list (shared/platformRoles.mjs);
+// with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly (districtAdminGates.test.mjs).
+  assert.match(block, /await requireEnteredPlatformAdmin\(request\)/);
   assert.match(block, /probeAssignmentAiProvider/);
   assert.match(block, /stage: "secret"/);
   assert.match(block, /diagnostics/);

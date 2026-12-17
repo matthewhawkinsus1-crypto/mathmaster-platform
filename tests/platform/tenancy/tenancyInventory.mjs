@@ -233,6 +233,7 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   platformFlags: 'platform',
   platformHealthDaily: 'platform',
   platformHealthReporters: 'platform',
+  platformAuditLog: 'platform',
   platformMigrations: 'platform',
 });
 
@@ -249,6 +250,7 @@ export const PLATFORM_COLLECTION_REASONS = Object.freeze({
   platformFlags: 'Operational switches for the whole deployment.',
   platformHealthDaily: 'Crash and health counters for the whole deployment.',
   platformHealthReporters: 'Who may report platform health.',
+  platformAuditLog: 'What platform administrators did to the platform\'s own records (the question bank, health): the platform\'s, not a district\'s.',
   platformMigrations: 'Markers of one-time data migrations of the whole deployment.',
 });
 

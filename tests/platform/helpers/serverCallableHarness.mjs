@@ -359,7 +359,7 @@ export const topLevelFunction = (name) => withoutDistrictStamp(topLevelFunctionA
 export const callableSource = (name) => withoutDistrictWiring(callableSourceAsWritten(name));
 
 const HELPERS = [
-  'callerEmail', 'requireTeacher', 'requireRootAdmin', 'translateAuthError', 'loadClasses',
+  'callerEmail', 'requireTeacher', 'requireRootAdmin', 'requirePlatformAdmin', 'requireDistrictAdmin', 'requireEnteredPlatformAdmin', 'translateAuthError', 'loadClasses',
   'isAuthorizedTeacher', 'assignClaims', 'mintSignInToken', 'readStudentRosterPresence', 'readCanonicalStudentId', 'resolveCanonicalStudentId',
   'lookupJoinCode', 'resolveJoinCodeMembership', 'joinCodeMatchesRoster', 'writeAdminAudit',
 ];

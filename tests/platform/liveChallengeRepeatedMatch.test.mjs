@@ -79,7 +79,9 @@ test('a refused join is not retried on every snapshot', () => {
   // succeeded is one); what matters is that a refusal is among them.
   const join = region(student, 'if (joinRefusedForRef.current === roomId', '}, [roomId, room,', 'automatic join');
   assert.match(join, /^if \(joinRefusedForRef\.current === roomId[^\n]*\) return;/);
-  assert.match(join, /permission-denied\|failed-precondition\|not-found\|invalid-argument/);
+  // Which refusals are final is challengeJoinRetry.js's list; the screen asks it.
+  assert.match(join, /if \(isFinalJoinRefusal\(joinError\)\) \{\s*joinRefusedForRef\.current = roomId;/);
+  assert.match(read('src/platform/liveChallenge/challengeJoinRetry.js'), /permission-denied\|failed-precondition\|not-found\|invalid-argument/);
   assert.match(join, /joinRefusedForRef\.current = roomId;/);
   const guard = region(student, 'useEffect(() => {\n    if (!roomId || joining || !room', 'joinLiveChallenge(', 'join guard');
   assert.match(guard, /room\.roomId !== roomId/, 'never join on the strength of another room\'s snapshot');

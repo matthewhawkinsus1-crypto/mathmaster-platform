@@ -40,7 +40,7 @@ const familyOutbox = require("./lib/familyMessageOutbox");
 const {
   CLASS_COLLECTION,
   callerEmail,
-  requireRootAdmin,
+  requireEnteredPlatformAdmin,
   requireTeacher,
   requireDistrictFeature,
   districtFeatureEnabled,
@@ -586,7 +586,7 @@ exports.familyMessageOutbox = onCall(withCallerDistrict("familyMessageOutbox", a
 exports.setFamilyMessagingMode = onCall(withCallerDistrict("setFamilyMessagingMode", async (request) => {
   await requireTeacher(request);
   await requireDistrictFeature("familyMessaging", request.auth);
-  await requireRootAdmin(request);
+  await requireEnteredPlatformAdmin(request);
   const db = getFirestore();
   const settings = await familyMessageCall(() => familyOutbox.saveMessagingSettings({
     db,

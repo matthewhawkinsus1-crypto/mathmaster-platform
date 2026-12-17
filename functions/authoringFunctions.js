@@ -71,7 +71,7 @@ const {
   callerEmail,
   loadClasses,
   requireDistrictFeature,
-  requireRootAdmin,
+  requireEnteredPlatformAdmin,
   requireTeacher,
   toDate,
 } = require("./functionsCommon");
@@ -1758,7 +1758,7 @@ exports.assignmentAiSelfTest = onCall({
   secrets: ASSIGNMENT_AI_SECRETS,
   timeoutSeconds: 90,
 }, withCallerDistrict("assignmentAiSelfTest", async (request) => {
-  await requireRootAdmin(request);
+  await requireEnteredPlatformAdmin(request);
   const requestedModel = assignmentAiModel();
 
   let apiKey = "";

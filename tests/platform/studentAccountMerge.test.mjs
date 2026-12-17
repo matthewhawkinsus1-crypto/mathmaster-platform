@@ -463,7 +463,9 @@ test('every subcollection of grades/{id} in firestore.rules is either copied wit
 
 test('only the root administrator may combine accounts, and a dry run is the default', () => {
   const source = functionsDeclaration('combineStudentAccounts');
-  assert.match(source, /^exports\.combineStudentAccounts = onCall\(\{[^}]*\}, async \(request\) => \{\n {2}const actor = await requireRootAdmin\(request\);/);
+  // Step 2 of the district-admin plan: each administrator-only callable awaits the gate of its named list (shared/platformRoles.mjs);
+  // with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly (districtAdminGates.test.mjs).
+  assert.match(source, /^exports\.combineStudentAccounts = onCall\(\{[^}]*\}, async \(request\) => \{\n {2}const actor = await requireDistrictAdmin\(request\);/);
   assert.match(source, /const dryRun = request\.data\?\.dryRun !== false;/);
   assert.match(source, /if \(planDigest !== expectedDigest\) \{\n\s+throw new HttpsError\(/, 'a real run refuses a plan that is not the one reviewed');
 });

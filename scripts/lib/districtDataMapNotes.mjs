@@ -992,6 +992,14 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     readFrom: 'functions/lib/platformHealth.js',
     confirmed: true,
   },
+  platformAuditLog: {
+    holds: 'One line per action a platform administrator took on the platform\'s own records (the question bank, health reporting): who, what, when.',
+    keyedBy: 'generated id',
+    studentData: [],
+    other: 'the platform administrator\'s uid and email',
+    readFrom: 'functions/functionsCommon.js (writePlatformAudit; written only with ROLE_SWITCHES.districtAdminGates on)',
+    confirmed: true,
+  },
   platformMigrations: {
     holds: 'The resumable state of one one-time data migration or sweep (cursor, counts, done flag).',
     keyedBy: 'migration id',

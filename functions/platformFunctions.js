@@ -18,10 +18,10 @@ const studentSessionSummary = require("./lib/studentSessionSummary");
 const { deployProvenance } = require("./lib/deployProvenance");
 const {
   STUDENT_SESSION_SUMMARY_COLLECTION,
-  requireRootAdmin,
+  requirePlatformAdmin,
   studentIdentity,
   studentDeletionMark,
-  writeAdminAudit,
+  writePlatformAudit,
 } = require("./functionsCommon");
 
 // WHICH COMMIT IS LIVE (F-REL-3). Read-only and deliberately unauthenticated:
@@ -57,11 +57,11 @@ exports.reportClientCrashes = onCall({ maxInstances: 5 }, withCallerDistrict("re
 // Root administrator: read or change the reporting mode, or turn it off and
 // delete everything collected.
 exports.managePlatformHealthReporting = onCall({ maxInstances: 2 }, withCallerDistrict("managePlatformHealthReporting", async (request) => {
-  const actor = await requireRootAdmin(request);
+  const actor = await requirePlatformAdmin(request);
   return platformHealth().manage({
     data: request.data,
     actor,
-    audit: (who, action, target, details) => writeAdminAudit(getFirestore(), who, action, target, details),
+    audit: (who, action, target, details) => writePlatformAudit(getFirestore(), who, action, target, details),
   });
 }));
 

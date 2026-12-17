@@ -92,10 +92,12 @@ export const closingOf = (text, open) => {
  */
 export const withoutDistrictStamp = (text) => {
   let source = String(text ?? '')
-    .replace(/^const \{ districtStampFor \} = require\("\.\/(?:lib\/)?districtStamp"\);\n/gm, '')
+    .replace(/^const \{ districtStampFor(?:, platformStampFor)? \} = require\("\.\/(?:lib\/)?districtStamp"\);\n/gm, '')
+    // The platform's record stamp (the district-admin plan, step 2) is the same wiring: it asks for no district.
+    .replace(/^(?:\/\/[^\n]*\n)?const \{ platformRecordStampFor \} = require\("\.\/(?:lib\/)?districtStamp"\);\n/gm, '')
     // (A shared module is not asynchronous to load: it imports the stamp and reads it directly.)
     .replace(/^import \{ districtStamper \} from '\.\/districtTenancy\.mjs';\n/gm, '')
-    .replace(/^[ \t]*(?:\/\/[^\n]*\n[ \t]*)?const (?:stamp|districtStamp) = (?:await districtStampFor|districtStamper)\([^)\n]*\);\n/gm, '');
+    .replace(/^[ \t]*(?:\/\/[^\n]*\n[ \t]*)?const (?:stamp|districtStamp) = (?:await districtStampFor|await platformStampFor|await platformRecordStampFor|districtStamper)\([^)\n]*\);\n/gm, '');
   for (;;) {
     STAMP_CALL.lastIndex = 0;
     const match = STAMP_CALL.exec(source);

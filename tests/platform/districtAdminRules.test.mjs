@@ -17,13 +17,17 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 import { PLATFORM_ADMIN_EMAILS } from '../../functions/shared/platformRoles.mjs';
 import { COLLECTIONS_NOT_STAMPED } from '../../functions/shared/districtTenancy.mjs';
 
-const FILES = ['firestore.rules', 'firestore.rules.district-draft'];
+// Whichever rules files exist: two today, one once the draft is promoted into firestore.rules (the rules lane's
+// promotion slice). A file is the district one by what it says (it reads the rules' district switch), not by its name,
+// so these checks hold unchanged on either side of the promotion.
+const FILES = ['firestore.rules', 'firestore.rules.district-draft'].filter((file) => existsSync(new URL(`../../${file}`, import.meta.url)));
 const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
+const readsDistrictSwitch = (text) => text.includes('/platformFlags/districtTenancy');
 const HELPERS = ['districtAdmin', 'districtAdminOfThisRecord', 'adminHere', 'adminOfParent', 'platformAdmin', 'platformAdminHere'];
 const PLATFORM = new Set(Object.entries(COLLECTIONS_NOT_STAMPED).filter(([, scope]) => scope === 'platform').map(([name]) => name));
 
@@ -73,7 +77,7 @@ test('no condition asks for today\'s administrator alone, except the named creat
     const creates = alone.filter(({ top, line }) => top?.match && /^allow create\b/.test(line)).map(({ top }) => top.match.split('/')[1]).sort();
     assert.deepEqual(creates, ROOT_ALONE_CREATES, `${file}: the creates kept for today's administrator alone`);
     const others = alone.filter(({ top, line }) => !(top?.match && /^allow create\b/.test(line)));
-    const draft = file.endsWith('district-draft');
+    const draft = readsDistrictSwitch(text);
     assert.deepEqual(others.map(({ top }) => top?.fn), draft ? ['rosterCreateNamesOnlyItsCreator'] : [], `${file}: and, in the draft, a roster row's creator`);
     assert.match(bodyOf(text, 'adminHere'), /return rootAdmin\(\) \|\| districtAdminOfThisRecord\(\);/);
     assert.match(bodyOf(text, 'adminOfParent'), /return rootAdmin\(\) \|\| \(districtAdmin\(\) && get\(parentPath\)\.data\.get\('district', ''\) == callerDistrict\(\)\);/);
@@ -82,11 +86,13 @@ test('no condition asks for today\'s administrator alone, except the named creat
 });
 
 test('every place today\'s administrator was let in now has one of the three, and the counts are pinned', () => {
-  const expected = { 'firestore.rules': { adminHere: 58, adminOfParent: 26, platformAdminHere: 5 }, 'firestore.rules.district-draft': { adminHere: 58, adminOfParent: 26, platformAdminHere: 5 } };
+  // The same in every rules file (while two exist, a change goes into both).
+  const expected = { adminHere: 58, adminOfParent: 26, platformAdminHere: 5 };
+  assert.ok(FILES.includes('firestore.rules'));
   FILES.forEach((file) => {
     const text = read(file);
     const counts = Object.fromEntries(['adminHere', 'adminOfParent', 'platformAdminHere'].map((name) => [name, usesOf(text, name).length]));
-    assert.deepEqual(counts, expected[file], file);
+    assert.deepEqual(counts, expected, file);
   });
 });
 

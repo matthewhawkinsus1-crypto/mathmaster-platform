@@ -72,8 +72,8 @@ test("a student's update is held to the allow-list by a field diff, not by a lis
   assert.match(update, /ownsStudent\(studentId\)\s*&&[^|]*studentChangesOnlyClientOwnedFields\(\)/);
   // The teacher and root-administrator branches are not narrowed by it.
   // Slice R (the district-admin plan): wherever today's administrator was let in, a district administrator of the
-  // record's own district is let in beside it (adminHere, or adminOfParent beneath a roster row); the rest of the rule is unchanged.
-  assert.match(update, /(?:adminHere\(\)|adminOfParent\(\/databases\/\$\(database\)\/documents\/grades\/\$\(studentId\)\))\s*\|\|\s*teachesStudent\(\)\s*\|\|/);
+  // record's own district is let in beside it, here by adminHere() (the record's own district); the rest of the rule is unchanged.
+  assert.match(update, /adminHere\(\)\s*\|\|\s*teachesStudent\(\)\s*\|\|/);
   // Every client stays under the pins that predate this boundary.
   for (const pin of ['rosterAuthorizationUnchanged', 'sisIdentityUnchanged', 'studentIdentityUnchanged',
     'testCycleGradesUnchanged', 'teacherGradeOverridesUnchanged', 'serverRecoveryFieldsUnchanged']) {

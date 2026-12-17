@@ -1,5 +1,7 @@
 import test, { after, before } from 'node:test';
+import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import {
   collection, doc, getDoc, getDocs, query, setDoc, setLogLevel, updateDoc, where,
@@ -53,15 +55,25 @@ const ROW_NONE = { classId: 'class-a', classPeriod: '1', assignedTeacherEmail: T
 before(async () => {
   setLogLevel('silent');
   const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8181').split(':');
-  for (const [name, file, flag] of [
-    ['today', '../../firestore.rules', undefined],
-    ['draft, flag absent', '../../firestore.rules.district-draft', undefined],
-    ['draft, flag on', '../../firestore.rules.district-draft', true],
-  ]) {
+  // Whichever rules files exist (two today; one once the draft is promoted into firestore.rules). A file that reads
+  // the rules' district switch is run with the switch absent and on; one that does not, as it is. The cases below
+  // are keyed by the switch, not by a file's name, so they hold unchanged on either side of the promotion.
+  const runs = [];
+  for (const file of ['../../firestore.rules', '../../firestore.rules.district-draft']) {
+    const url = new URL(file, import.meta.url);
+    if (!existsSync(url)) continue;
+    // eslint-disable-next-line no-await-in-loop
+    const rules = await readFile(url, 'utf8');
+    const label = file.split('/').pop();
+    if (rules.includes('/platformFlags/districtTenancy')) runs.push([`${label}, flag absent`, rules, undefined], [`${label}, flag on`, rules, true]);
+    else runs.push([label, rules, undefined]);
+  }
+  assert.ok(runs.some(([, , flag]) => flag === true), 'some rules file reads the district switch');
+  for (const [name, rules, flag] of runs) {
     // eslint-disable-next-line no-await-in-loop
     const env = await initializeTestEnvironment({
       projectId: `${PROJECT}-${name.replace(/[^a-z]+/g, '-')}`,
-      firestore: { rules: await readFile(new URL(file, import.meta.url), 'utf8'), host, port: Number(port) },
+      firestore: { rules, host, port: Number(port) },
     });
     envs.push({ name, env, flag });
   }
@@ -154,5 +166,16 @@ test('today\'s administrator and an ordinary teacher decide exactly as before', 
     await allowed(getDoc(doc(as(env, 'root'), 'grades/S_A')), `${name}: the administrator reads district A's row`);
     await refused(getDoc(doc(as(env, 'teacherA'), 'grades/S_B/supportEvidence/e-1')), `${name}: a teacher does not read another teacher's evidence`);
     await allowed(getDoc(doc(as(env, 'teacherA'), 'grades/S_A/supportEvidence/e-1')), `${name}: and reads their own, as today`);
+  }
+});
+
+test('the platform\'s own log (step 2) is server only: refused to everyone, the administrators included', async () => {
+  for (const { name, env, flag } of envs) {
+    await env.clearFirestore();
+    await seed(env, flag, { ...world, 'platformAuditLog/line-1': { action: 'course_path_bank_refreshed' } });
+    for (const who of ['root', 'adminA', 'platform', 'teacherA']) {
+      await refused(getDoc(doc(as(env, who), 'platformAuditLog/line-1')), `${name}: ${who} reads it`);
+      await refused(setDoc(doc(as(env, who), 'platformAuditLog/line-2'), { action: 'made up' }), `${name}: ${who} writes it`);
+    }
   }
 });

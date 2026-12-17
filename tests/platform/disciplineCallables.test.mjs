@@ -121,7 +121,9 @@ test('the extension\'s door is the caller\'s own messages only, and the switch i
   calls.forEach(([, name, args]) => assert.match(args, /teacherEmail: email/, name));
   assert.doesNotMatch(source, /request\.data\?\.teacherEmail/);
   const settings = body('setFamilyMessagingMode');
-  const admin = settings.indexOf('await requireRootAdmin(request);');
+// Step 2 of the district-admin plan: each administrator-only callable awaits the gate of its named list (shared/platformRoles.mjs);
+// with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly (districtAdminGates.test.mjs).
+  const admin = settings.indexOf('await requireEnteredPlatformAdmin(request);');
   assert.ok(admin > 0 && settings.indexOf('familyOutbox.saveMessagingSettings(') > admin);
   // The teacher's decisions are about their own messages too.
   assert.match(body('resolveFamilyMessage'), /teacherEmail: email, messageId:/);

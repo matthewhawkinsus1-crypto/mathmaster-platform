@@ -184,6 +184,7 @@
     "/pathReleaseState/{releaseDocId}/documentIndex/{shardId} get,list: reviewed",
     "/pathSessions/{docId} get,list,create,update,delete: nobody",
     "/pathSubmissions/{docId} get,list,create,update,delete: nobody",
+    "/platformAuditLog/{entryId} get,list,create,update,delete: nobody",
     "/platformFlags/{flagId} create,update,delete: nobody",
     "/platformFlags/{flagId} get,list: reviewed",
     "/platformHealthDaily/{day} create,update,delete: nobody",

@@ -71,16 +71,20 @@ const switchedSites = (text) => {
   return sites;
 };
 
-test('the switch is off as shipped, may be on only with the writes switch, and the build defines it', () => {
+test('the switch is off as shipped, and the build defines it', () => {
   assert.equal(QUERIES_ASK_BY_DISTRICT, false);
-  assert.ok(!QUERIES_ASK_BY_DISTRICT || BROWSER_CARRIES_DISTRICT,
-    'the lists may ask by district only once the browser carries it on what it writes');
   assert.match(read('vite.config.js'), /import \{ BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT \} from '\.\/src\/platform\/district\/browserCarriesDistrict\.js'/);
   assert.match(read('vite.config.js'), /'globalThis\.__QUERIES_ASK_BY_DISTRICT__': JSON\.stringify\(QUERIES_ASK_BY_DISTRICT\),/);
   assert.equal(globalThis.__QUERIES_ASK_BY_DISTRICT__, undefined, 'nothing defines it in node: every site reads it as off');
   assert.match(read('src/firebase.js'),
     /\nif \(globalThis\.__BROWSER_CARRIES_DISTRICT__ \|\| globalThis\.__QUERIES_ASK_BY_DISTRICT__\) carryCallerDistrict\(db, auth, onIdTokenChanged, where\);\n/,
     'either switch wires the helpers onto db');
+});
+
+// Its own test, so it stays when January step 5 turns the lists' switch on and the test above changes.
+test('the lists\' switch is never on while the writes switch is off', () => {
+  assert.ok(!QUERIES_ASK_BY_DISTRICT || BROWSER_CARRIES_DISTRICT,
+    'the lists may ask by district only once the browser carries it on what it writes');
 });
 
 test('the seven sites: exactly the inventory\'s lists that must ask by district, and nothing else in src/ asks', () => {
@@ -120,10 +124,12 @@ test('rows 1-3 are one query: fetchAssignments, the held sign-in listener and th
 
 test('the sign-in path waits once for the token before its first list, and nothing else waits on this switch', () => {
   const app = read('src/App.jsx');
-  const wait = `if (${ON}) await db.callerDistrictReady();`;
-  assert.equal(app.split(wait).length - 1, 1);
+  // The wait, and then nothing sent by a session left while it waited.
+  const wait = new RegExp(`if \\(${ON_RE}\\) \\{\\s*await db\\.callerDistrictReady\\(\\);\\s*if \\(cancelled\\) return;\\s*\\}`, 'g');
+  assert.equal((app.match(wait) || []).length, 1);
+  assert.equal(app.split('await db.callerDistrictReady();').length - 1, 1);
   const hydrate = app.indexOf('const hydrateSession = async () => {');
-  const waitAt = app.indexOf(wait);
+  const waitAt = app.search(wait);
   const firstList = app.indexOf('holdSignInTarget(', hydrate);
   assert.ok(hydrate >= 0 && hydrate < waitAt && waitAt < firstList, 'the wait opens hydrateSession, before any list it sends');
   assert.equal(srcFiles().filter((file) => read(file).includes(`if (${ON})`)).join(), 'src/App.jsx');

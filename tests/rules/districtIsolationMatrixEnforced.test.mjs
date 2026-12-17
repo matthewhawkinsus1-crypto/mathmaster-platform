@@ -137,28 +137,29 @@ test('with the switch on, every district B cell on a district\'s records is refu
 const DISTRICT_A_MOVES = Object.freeze({
   // The lead, 2026-12-13 (docs/plans/2026-12-13-owner-tied-lists.md): a district administrator's browser create of a
   // roster row names only themselves or no one (rosterCreateNamesOnlyItsCreator). The matrix's row names teacher.a.
+  // Slice R of docs/plans/2026-12-17-district-admin-build-plan.md: the district administrator is let in where today's
+  // administrator is, on records of their own district only. A list proves that only when it asks by district, which
+  // the switched-on table's lists do (QUERIES_ASK_BY_DISTRICT, January step 5) and today's do not.
+  // In the order the table lists them (path, then operation, then person).
+  'assignmentOverrideArchives list districtAdministrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
+  'classPointRewardRedemptions list districtAdministrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
+  'classRewardCatalogs list districtAdministrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
+  'gradeTransferSnapshots list districtAdministrator districtA: refused -> allowedWithoutTheRecord': 'slice R: a district administrator\'s list asks by district',
   'grades create administrator districtA: allowed -> refused': 'a roster row created in the browser names only its creator',
-  // Slice R of docs/plans/2026-12-17-district-admin-build-plan.md: a district administrator is let in where today's
-  // administrator is, on records of their own district only. A list can prove that only when it asks by district,
-  // which the switched-on table's lists do (QUERIES_ASK_BY_DISTRICT, January step 5) and today's do not. So their
-  // lists open with the switch, and the owner's step 5 comes after January step 5.
-  'assignmentOverrideArchives list administrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
-  'classPointRewardRedemptions list administrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
-  'classRewardCatalogs list administrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
-  'gradeTransferSnapshots list administrator districtA: refused -> allowedWithoutTheRecord': 'slice R: a district administrator\'s list asks by district',
-  'helpAcknowledgements list administrator districtA: refused -> allowedWithoutTheRecord': 'slice R: a district administrator\'s list asks by district',
-  'latePassClassPolicies list administrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
-  'liveChallengeTeacherActive list administrator districtA: refused -> allowedWithoutTheRecord': 'slice R: a district administrator\'s list asks by district',
-  'liveSpotlightFrames list administrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
-  'liveSpotlightRequests list administrator districtA: refused -> allowedWithoutTheRecord': 'slice R: a district administrator\'s list asks by district',
-  'pathHistory list administrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
-  'presence list administrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
-  'studentDevicePersistenceReports list administrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
-  'studentPathInterventions list administrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
-  'studentPersistenceResolutions list administrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
-  'studentResponseCheckpoints list administrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
-  'studentSubmissionReceipts list administrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
-  'studentWorkspaceDrafts list administrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
+  'grades create districtAdministrator districtA: allowed -> refused': 'a roster row created in the browser names only its creator (slice R keeps rosterCreateNamesOnlyItsCreator for the root administrator alone)',
+  'helpAcknowledgements list districtAdministrator districtA: refused -> allowedWithoutTheRecord': 'slice R: a district administrator\'s list asks by district',
+  'latePassClassPolicies list districtAdministrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
+  'liveChallengeTeacherActive list districtAdministrator districtA: refused -> allowedWithoutTheRecord': 'slice R: a district administrator\'s list asks by district',
+  'liveSpotlightFrames list districtAdministrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
+  'liveSpotlightRequests list districtAdministrator districtA: refused -> allowedWithoutTheRecord': 'slice R: a district administrator\'s list asks by district',
+  'pathHistory list districtAdministrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
+  'presence list districtAdministrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
+  'studentDevicePersistenceReports list districtAdministrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
+  'studentPathInterventions list districtAdministrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
+  'studentPersistenceResolutions list districtAdministrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
+  'studentResponseCheckpoints list districtAdministrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
+  'studentSubmissionReceipts list districtAdministrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
+  'studentWorkspaceDrafts list districtAdministrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
 });
 
 test('with the switch on, no district A cell moves, and the platform\'s own and the shared settings are as they were', () => {
@@ -167,7 +168,7 @@ test('with the switch on, no district A cell moves, and the platform\'s own and 
     .filter(({ path, column }) => column === 'districtA' || STAYS_OPEN.has(today.scopes[path]))
     .filter((cell) => byKey.get(`${cell.path}|${cell.op}|${cell.kind}|${cell.column}`) !== cell.outcome)
     .map(({ path, op, kind, column, outcome }) => `${path} ${op} ${kind} ${column}: ${byKey.get(`${path}|${op}|${kind}|${column}`)} -> ${outcome}`);
-  assert.deepEqual(moved.sort(), Object.keys(DISTRICT_A_MOVES).sort());
+  assert.deepEqual(moved, Object.keys(DISTRICT_A_MOVES));
 });
 
 // ---- by hand ----

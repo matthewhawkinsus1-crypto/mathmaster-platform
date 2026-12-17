@@ -27,7 +27,9 @@ test('every TEAMS email callable is in parentNoticeFunctions.js, for a signed-in
 
 test('the TEAMS notices switch is the root administrator\'s alone, and its own document', () => {
   const source = body('setTeamsNoticeSwitch');
-  const root = source.indexOf('await requireRootAdmin(request)');
+// Step 2 of the district-admin plan: each administrator-only callable awaits the gate of its named list (shared/platformRoles.mjs);
+// with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly (districtAdminGates.test.mjs).
+  const root = source.indexOf('await requireEnteredPlatformAdmin(request)');
   assert.ok(root > source.indexOf('await requireTeacher(request)') && root < source.indexOf('noticeOutbox.setTeamsNoticeSwitch('), 'the root administrator, checked before the write');
   // The screen shows the switch only to the root administrator; the callable decides anyway.
   assert.match(body('prepareTeamsNotices'), /canSetSwitch: request\.auth\?\.token\?\.rootAdmin === true && authLib\.isRootAdminEmail\(authority\.email\)/);

@@ -5,6 +5,7 @@ import {
   ADMIN_ONLY_OPERATIONS, PILOT_REPORT_ADMIN_OPERATIONS, requiresRootAdmin, authorizeAdminOperation, authorizeRootAdmin, canReadStudent, isRootAdmin,
   isStudent, isTeacher, ownsStudentRecord,
 } from '../../functions/shared/rolePolicy.mjs';
+import { gateFor } from '../../functions/shared/platformRoles.mjs';
 import { parseAst } from 'vite';
 import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
 import { functionsDeclaration, functionsModuleDefining, topLevelDeclaration, withoutDistrictWiring } from './helpers/functionsBackendSource.mjs';
@@ -194,7 +195,14 @@ test('every root-admin callable in the server is declared administrative', async
     assert.equal(found.length, 1, `${name} is a deployed callable whose declaration was not found once (in the backend modules or ${FUNCTIONS_ENTRY_FILES.join(', ')})`);
     return found[0];
   };
-  const guarded = callables.filter((name) => /\bawait requireRootAdmin\(request\)/.test(executableSource(declarationOf(name))));
+  // An administrator's gate: today's requireRootAdmin, or one of the three of step 2 (the district-admin build plan),
+  // each for its named list in shared/platformRoles.mjs.
+  const GATES = /\bawait (requireRootAdmin|requirePlatformAdmin|requireDistrictAdmin|requireEnteredPlatformAdmin)\(request\)/;
+  const guarded = callables.filter((name) => GATES.test(executableSource(declarationOf(name))));
+  guarded.forEach((name) => {
+    const gate = executableSource(declarationOf(name)).match(GATES)[1];
+    assert.equal(gate, gateFor(name), `${name} awaits ${gate}, but its list asks for ${gateFor(name)}`);
+  });
   guarded.forEach((name) => {
     assert.ok(
       requiresRootAdmin(name),

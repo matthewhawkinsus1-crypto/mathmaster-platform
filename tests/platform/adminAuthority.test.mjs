@@ -115,7 +115,9 @@ test('permanent deletion erases only the selected student Spotlight records', ()
 test('teacher grants and permanent student erasure are root-admin callables, not ordinary-teacher actions', () => {
   const teacherAccessBlock = functionsSource.match(/exports\.setTeacherAccess[\s\S]*?\/\/ --- OAuth connect flow/);
   assert.ok(teacherAccessBlock);
-  assert.match(teacherAccessBlock[0], /requireRootAdmin\(request\)/);
+// Step 2 of the district-admin plan: each administrator-only callable awaits the gate of its named list (shared/platformRoles.mjs);
+// with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly (districtAdminGates.test.mjs).
+  assert.match(teacherAccessBlock[0], /await requireDistrictAdmin\(request\)/);
   assert.match(teacherAccessBlock[0], /exports\.permanentlyDeleteStudent/);
   assert.match(teacherAccessBlock[0], /adminAuditLog|writeAdminAudit/);
 });

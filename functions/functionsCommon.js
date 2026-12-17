@@ -8,7 +8,7 @@
 
 const crypto = require("crypto");
 const { getSharedSetting } = require("./lib/sharedSettings");
-const { districtStampFor } = require("./lib/districtStamp");
+const { districtStampFor, platformStampFor } = require("./lib/districtStamp");
 const { signInClaimsFor } = require("./lib/districtClaims");
 const fs = require("fs");
 const path = require("path");
@@ -573,6 +573,58 @@ async function requireRootAdmin(request) {
   return { uid: request.auth.uid, email };
 }
 
+/*
+ * THE THREE ADMINISTRATOR GATES (the district-admin build plan, step 2), each for its named list
+ * (shared/platformRoles.mjs PLATFORM_OPERATIONS, DISTRICT_ADMIN_OPERATIONS, ENTERED_PLATFORM_OPERATIONS).
+ * With ROLE_SWITCHES.districtAdminGates off, as shipped, each is requireRootAdmin, exactly: the same decision and the
+ * same messages. On:
+ *   requirePlatformAdmin          also a platform administrator (no role, no district, a listed verified address);
+ *   requireDistrictAdmin          also a district administrator of the request's own district (the sign-in's own
+ *                                 label, a district this server knows: never a guessed one);
+ *   requireEnteredPlatformAdmin   today's administrator only, until staff entries exist (step 3).
+ * Today's administrator passes every gate until step 5 withdraws its labels.
+ */
+async function requirePlatformAdmin(request) {
+  const roles = await platformRoles();
+  if (roles.roleSwitches().districtAdminGates && roles.isPlatformAdmin(request.auth)) {
+    return { uid: request.auth.uid, email: callerEmail(request) };
+  }
+  return requireRootAdmin(request);
+}
+
+async function requireDistrictAdmin(request) {
+  const roles = await platformRoles();
+  if (roles.roleSwitches().districtAdminGates) {
+    // The request's own district, as every writer asks it (districtTenancy.mjs requestDistrict): a label the server
+    // does not know is refused there, and so is nobody's district here.
+    let district = null;
+    try { district = (await districtTenancyModule()).requestDistrict(request.auth); } catch { district = null; }
+    if (roles.isDistrictAdmin(request.auth, district)) return { uid: request.auth.uid, email: callerEmail(request) };
+  }
+  return requireRootAdmin(request);
+}
+
+async function requireEnteredPlatformAdmin(request) {
+  return requireRootAdmin(request);
+}
+
+// THE PLATFORM'S OWN LOG (step 2). The platform's own actions (the question bank, health) are no district's, so with
+// ROLE_SWITCHES.districtAdminGates on they are written here, unstamped (a platform collection; server only). Off, as
+// shipped: today's adminAuditLog line, exactly (writeAdminAudit).
+const PLATFORM_AUDIT_COLLECTION = "platformAuditLog";
+async function writePlatformAudit(db, actor, action, target, details = {}) {
+  if (!(await platformRoles()).roleSwitches().districtAdminGates) return writeAdminAudit(db, actor, action, target, details);
+  const stamp = await platformStampFor();
+  await db.collection(PLATFORM_AUDIT_COLLECTION).add(stamp(PLATFORM_AUDIT_COLLECTION, {
+    actorUid: actor.uid,
+    actorEmail: actor.email,
+    action,
+    target,
+    details,
+    createdAt: FieldValue.serverTimestamp(),
+  }));
+}
+
 function requireStudent(request) {
   if (!request.auth) {
     throw new HttpsError("unauthenticated", "Sign in before starting My Math Path.");
@@ -607,6 +659,12 @@ async function mintSignInToken(uid, claims, record = null) {
 // definition of what a class is. Loaded lazily, like the path tool contracts.
 // Who the platform's and a district's administrators are (shared/platformRoles.mjs, server only), behind
 // ROLE_SWITCHES.issueRoleClaims, off as shipped. Loaded lazily, like the class model.
+let districtTenancyLoaded = null;
+async function districtTenancyModule() {
+  if (!districtTenancyLoaded) districtTenancyLoaded = await import("./shared/districtTenancy.mjs");
+  return districtTenancyLoaded;
+}
+
 let platformRolesModule = null;
 async function platformRoles() {
   if (!platformRolesModule) platformRolesModule = await import("./shared/platformRoles.mjs");
@@ -1468,7 +1526,10 @@ module.exports = {
   requireClassTeacher,
   districtFeatureEnabled,
   requireDistrictFeature,
-  requireRootAdmin,
+  requirePlatformAdmin,
+  requireDistrictAdmin,
+  requireEnteredPlatformAdmin,
+  writePlatformAudit,
   requireStudent,
   requireTeacher,
   resolveBlueprintFamilies,

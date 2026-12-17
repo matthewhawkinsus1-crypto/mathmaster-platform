@@ -30,7 +30,7 @@ const everyone = () => [
   ['the root administrator', env.authenticatedContext('uid-root', { role: 'teacher', admin: true, rootAdmin: true, email: 'root.admin@example.test' }).firestore()],
   ['a teacher', env.authenticatedContext('uid-ta', { role: 'teacher', email: 'teacher.a@example.test' }).firestore()],
   ['a teacher whose sign-in carries this district', env.authenticatedContext('uid-tb', { role: 'teacher', email: 'teacher.b@example.test', [DISTRICT_FIELD]: HERE }).firestore()],
-  ['an administrator of this district', env.authenticatedContext('uid-da', { role: 'teacher', admin: true, districtAdmin: true, email: 'district.admin@example.test', [DISTRICT_FIELD]: HERE }).firestore()],
+  ['a district administrator of this district (the districtAdmin label, which slice R lets in where today\'s administrator is)', env.authenticatedContext('uid-da', { role: 'teacher', admin: true, districtAdmin: true, email: 'district.admin@example.test', [DISTRICT_FIELD]: HERE }).firestore()],
   ['a teacher of another district', env.authenticatedContext('uid-te', { role: 'teacher', email: 'teacher.e@example.test', [DISTRICT_FIELD]: ELSEWHERE }).firestore()],
   ['a student', env.authenticatedContext('uid-sa', { role: 'student', studentId: 'S_A' }).firestore()],
   ['a student whose sign-in carries this district', env.authenticatedContext('uid-sb', { role: 'student', studentId: 'S_B', [DISTRICT_FIELD]: HERE }).firestore()],

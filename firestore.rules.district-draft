@@ -46,6 +46,8 @@ service cloud.firestore {
      * the record read and the record written must both name the caller's district. A record that names no
      * district is refused to them. A staff entry's sign-in (districtEntryUntil, seconds) is refused once
      * its time has passed: refused, never read as "no district".
+     * It does not ask for the teacher role: a staff entry's sign-in carries no role, and the label alone is the
+     * server's (a staff record's roles, or an entry), so no browser can claim it.
      */
     function districtAdmin() {
       return signedIn()
@@ -2301,6 +2303,12 @@ service cloud.firestore {
     match /assignmentOverrideArchives/{archiveId} {
       allow read: if (adminHere()) && (recordInCallerDistrict());
       allow create, update, delete: if false;
+    }
+
+    // The platform's own log (the district-admin plan, step 2): what platform administrators did to the platform's
+    // own records (the question bank, health). Server only, like a district's adminAuditLog.
+    match /platformAuditLog/{entryId} {
+      allow read, write: if false;
     }
 
     match /platformMigrations/{migrationId} {

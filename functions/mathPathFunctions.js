@@ -7,6 +7,8 @@
 const fs = require("fs");
 const { getSharedSetting } = require("./lib/sharedSettings");
 const { districtStampFor } = require("./lib/districtStamp");
+// The platform record stamp (the district-admin plan, step 2): asks for no district when districtAdminGates is on.
+const { platformRecordStampFor } = require("./lib/districtStamp");
 const path = require("path");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
@@ -49,7 +51,8 @@ const {
   loadBuiltInStarterPathSeed,
   pathDiagnosticId,
   requireClassTeacher,
-  requireRootAdmin,
+  requireEnteredPlatformAdmin,
+  requirePlatformAdmin,
   requireDistrictFeature,
   districtFeatureEnabled,
   requireStudent,
@@ -61,6 +64,7 @@ const {
   privateOverrideFrom,
   authoritativeStudentClassId,
   writeAdminAudit,
+  writePlatformAudit,
 } = require("./functionsCommon");
 
 /** The class a student is in right now, or null. */
@@ -193,7 +197,7 @@ async function pathSelection() {
  * coverage documents only; no question or answer payload is returned.
  */
 exports.getPathRuntimeStatus = onCall(withCallerDistrict("getPathRuntimeStatus", async (request) => {
-  await requireRootAdmin(request);
+  await requirePlatformAdmin(request);
   const db = getFirestore();
 
   const [bankCountSnapshot, ...coverageSnapshots] = await Promise.all([
@@ -375,7 +379,7 @@ async function processPathSeedImport({ db, actor, items, dryRun = false }) {
  * when a custom package is larger than one callable chunk.
  */
 exports.seedPathQuestionBank = onCall(withCallerDistrict("seedPathQuestionBank", async (request) => {
-  const actor = await requireRootAdmin(request);
+  const actor = await requirePlatformAdmin(request);
   const db = getFirestore();
   const dryRun = request.data?.dryRun === true;
   const items = Array.isArray(request.data?.items) ? request.data.items : [];
@@ -517,7 +521,7 @@ async function rebuildStoredPathCoverage(db, { courses = PATH_COURSE_IDS } = {})
   }
 
   const indexes = {};
-  const stamp = await districtStampFor();
+  const stamp = await platformRecordStampFor();
   for (const courseId of validCourses) {
     // THE COURSE MAP IS SERVER-AUTHORITATIVE. Teacher assignments and browser
     // wheel configuration do not choose which standards count as coverage.
@@ -575,7 +579,7 @@ async function livePathSkillIsLaunchable(db, targetAlignmentKey) {
  * counts/status back rather than the seed contents.
  */
 exports.initializeStarterPathQuestionBank = onCall({ timeoutSeconds: 540, memory: "1GiB" }, withCallerDistrict("initializeStarterPathQuestionBank", async (request) => {
-  const actor = await requireRootAdmin(request);
+  const actor = await requirePlatformAdmin(request);
   const db = getFirestore();
 
   // This callable installs the complete built-in starter package, including
@@ -640,7 +644,7 @@ exports.initializeStarterPathQuestionBank = onCall({ timeoutSeconds: 540, memory
     pendingReleases,
     Date.now(),
   );
-  const stamp = await districtStampFor(request.auth);
+  const stamp = await platformRecordStampFor(request.auth);
   await manifestRef.set(stamp(manifestRef, {
     ...updatingManifest,
     updateOperation: "starter-initialization",
@@ -680,7 +684,7 @@ exports.initializeStarterPathQuestionBank = onCall({ timeoutSeconds: 540, memory
  * Digital SAT, ACT, TSIA2, or ASVAB releases.
  */
 exports.refreshBuiltInCoursePathBank = onCall({ timeoutSeconds: 540, memory: "1GiB" }, withCallerDistrict("refreshBuiltInCoursePathBank", async (request) => {
-  const actor = await requireRootAdmin(request);
+  const actor = await requirePlatformAdmin(request);
   const db = getFirestore();
   let items;
   try {
@@ -705,7 +709,7 @@ exports.refreshBuiltInCoursePathBank = onCall({ timeoutSeconds: 540, memory: "1G
   }
   const removedSuperseded = await removeSupersededBuiltInCourseSeedRecords(db, taggedItems);
   const coverage = await rebuildStoredPathCoverage(db);
-  await writeAdminAudit(db, actor, "course_path_bank_refreshed", "pathQuestionBank", {
+  await writePlatformAudit(db, actor, "course_path_bank_refreshed", "pathQuestionBank", {
     accepted: seed.accepted,
     removedSuperseded,
     release: PATH_RUNTIME_RELEASE,
@@ -720,7 +724,7 @@ exports.refreshBuiltInCoursePathBank = onCall({ timeoutSeconds: 540, memory: "1G
  * tracked in the same release manifest so stale sessions cannot mix releases.
  */
 exports.refreshReleasedAsvabPathBank = onCall({ timeoutSeconds: 540, memory: "1GiB" }, withCallerDistrict("refreshReleasedAsvabPathBank", async (request) => {
-  const actor = await requireRootAdmin(request);
+  const actor = await requirePlatformAdmin(request);
   const db = getFirestore();
   let items;
   try {
@@ -766,7 +770,7 @@ exports.refreshReleasedAsvabPathBank = onCall({ timeoutSeconds: 540, memory: "1G
     pendingReleases,
     Date.now(),
   );
-  const stamp = await districtStampFor(request.auth);
+  const stamp = await platformRecordStampFor(request.auth);
   await manifestRef.set(stamp(manifestRef, {
     ...updatingManifest,
     updateOperation: "asvab-refresh",
@@ -792,7 +796,7 @@ exports.refreshReleasedAsvabPathBank = onCall({ timeoutSeconds: 540, memory: "1G
     updateOperation: "asvab-refresh",
     updatedBy: actor.uid,
   }));
-  await writeAdminAudit(db, actor, "asvab_path_bank_refreshed", CONTENT_RELEASE_MANIFEST_COLLECTION, {
+  await writePlatformAudit(db, actor, "asvab_path_bank_refreshed", CONTENT_RELEASE_MANIFEST_COLLECTION, {
     release: ASVAB_CONTENT_RELEASE,
     accepted: seed.accepted,
     removedSuperseded,
@@ -816,7 +820,7 @@ exports.refreshReleasedAsvabPathBank = onCall({ timeoutSeconds: 540, memory: "1G
  * between therefore leaves assessment issuance held rather than mixed.
  */
 exports.refreshReleasedCcmrPathBanks = onCall({ timeoutSeconds: 540, memory: "1GiB" }, withCallerDistrict("refreshReleasedCcmrPathBanks", async (request) => {
-  const actor = await requireRootAdmin(request);
+  const actor = await requirePlatformAdmin(request);
   const db = getFirestore();
   let items;
   try {
@@ -878,7 +882,7 @@ exports.refreshReleasedCcmrPathBanks = onCall({ timeoutSeconds: 540, memory: "1G
     pendingReleases,
     Date.now(),
   );
-  const stamp = await districtStampFor(request.auth);
+  const stamp = await platformRecordStampFor(request.auth);
   await manifestRef.set(stamp(manifestRef, {
     ...updatingManifest,
     updateOperation: "coordinated-refresh",
@@ -915,7 +919,7 @@ exports.refreshReleasedCcmrPathBanks = onCall({ timeoutSeconds: 540, memory: "1G
     updateOperation: "coordinated-refresh",
     updatedBy: actor.uid,
   }));
-  await writeAdminAudit(db, actor, "ccmr_path_banks_refreshed", CONTENT_RELEASE_MANIFEST_COLLECTION, {
+  await writePlatformAudit(db, actor, "ccmr_path_banks_refreshed", CONTENT_RELEASE_MANIFEST_COLLECTION, {
     frameworks: expectedFrameworks,
     releases: pendingReleases,
     accepted: seed.accepted,
@@ -948,7 +952,7 @@ exports.refreshReleasedCcmrPathBanks = onCall({ timeoutSeconds: 540, memory: "1G
  * entry: who, which question, and any skill it was confirmed to leave short.
  */
 exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuestionFromPathBank", async (request) => {
-  const actor = await requireRootAdmin(request);
+  const actor = await requirePlatformAdmin(request);
   const db = getFirestore();
   const bankId = String(request.data?.bankId || "").trim();
   if (!bankId) throw new HttpsError("invalid-argument", "bankId is required.");
@@ -996,11 +1000,11 @@ exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuesti
     );
   }
 
-  const stamp = await districtStampFor(request.auth);
+  const stamp = await platformRecordStampFor(request.auth);
   // Deactivated rather than deleted: an evidence event already recorded against
   // it should still be able to name the question a student answered.
   await db.collection("pathQuestionBank").doc(bankId).set(stamp("pathQuestionBank", { active: false, withdrawnAt: Date.now() }, { stored: existingQuestion }), { merge: true });
-  await writeAdminAudit(db, actor, "path_bank_question_withdrawn", "pathQuestionBank", {
+  await writePlatformAudit(db, actor, "path_bank_question_withdrawn", "pathQuestionBank", {
     bankId,
     leftShort,
     confirmedShortSkills: leftShort.length > 0 && confirmed,
@@ -1016,7 +1020,7 @@ exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuesti
  * The server owns the course-standard list through the canonical Texas registry.
  */
 exports.rebuildPathCoverage = onCall({ timeoutSeconds: 540, memory: "1GiB", invoker: "public" }, withCallerDistrict("rebuildPathCoverage", async (request) => {
-  await requireRootAdmin(request);
+  await requirePlatformAdmin(request);
   const db = getFirestore();
   const requestedCourses = Array.isArray(request.data?.courses) ? request.data.courses : [];
   const courses = requestedCourses.length ? requestedCourses : PATH_COURSE_IDS;
@@ -1029,7 +1033,7 @@ exports.rebuildPathCoverage = onCall({ timeoutSeconds: 540, memory: "1GiB", invo
  * generator parameters, or private grading definitions.
  */
 exports.diagnosePathSkill = onCall({ timeoutSeconds: 120, memory: "512MiB" }, withCallerDistrict("diagnosePathSkill", async (request) => {
-  await requireRootAdmin(request);
+  await requireEnteredPlatformAdmin(request);
   const db = getFirestore();
   const targetAlignmentKey = mathPath.canonicalAlignmentKey(request.data?.targetAlignmentKey);
   if (!targetAlignmentKey) throw new HttpsError("invalid-argument", "targetAlignmentKey is required.");

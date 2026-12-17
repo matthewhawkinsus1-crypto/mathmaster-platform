@@ -72,7 +72,7 @@ test('the rules let no browser write a plan', () => {
   const block = executableSource(region(rules, 'match /studentCcmrPlans/{studentId} {', '\n    }', 'studentCcmrPlans rule'));
   assert.match(block, /allow create, update, delete: if false;/);
   // Slice R (the district-admin plan): wherever today's administrator was let in, a district administrator of the
-  // record's own district is let in beside it (adminHere, or adminOfParent beneath a roster row); the rest of the rule is unchanged.
-  assert.match(block, /allow read: if (?:adminHere\(\)|adminOfParent\(\/databases\/\$\(database\)\/documents\/grades\/\$\(studentId\)\)) \|\| ownsStudent\(studentId\) \|\| authorizedTeacher\(\) \|\| teachesPresenceStudent\(studentId\);/);
+  // record's own district is let in beside it, here by adminHere() (the record's own district); the rest of the rule is unchanged.
+  assert.match(block, /allow read: if adminHere\(\) \|\| ownsStudent\(studentId\) \|\| authorizedTeacher\(\) \|\| teachesPresenceStudent\(studentId\);/);
   assert.doesNotMatch(block, /allow write/);
 });

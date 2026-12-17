@@ -30,7 +30,7 @@ const { withCallerDistrict } = require("./lib/districtRequest");
 const {
   CLASS_COLLECTION,
   callerEmail,
-  requireRootAdmin,
+  requireEnteredPlatformAdmin,
   requireTeacher,
   requireDistrictFeature,
 } = require("./functionsCommon");
@@ -236,7 +236,7 @@ exports.teamsNoticeOutbox = onCall(withCallerDistrict("teamsNoticeOutbox", async
 exports.setTeamsNoticeSwitch = onCall(withCallerDistrict("setTeamsNoticeSwitch", async (request) => {
   await requireTeacher(request);
   await requireDistrictFeature("failureNotices", request.auth);
-  await requireRootAdmin(request);
+  await requireEnteredPlatformAdmin(request);
   const result = await noticeCall(() => noticeOutbox.setTeamsNoticeSwitch({
     db: getFirestore(),
     mode: noticeText(request.data?.mode, 10),

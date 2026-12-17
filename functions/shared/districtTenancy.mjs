@@ -370,6 +370,7 @@ export const COLLECTIONS_NOT_STAMPED = Object.freeze({
   platformFlags: 'platform',
   platformHealthDaily: 'platform',
   platformHealthReporters: 'platform',
+  platformAuditLog: 'platform',
   platformMigrations: 'platform',
   // Documents with a fixed name, one for the whole deployment today. A field
   // cannot make one document mean two districts: each moves to a path of the
