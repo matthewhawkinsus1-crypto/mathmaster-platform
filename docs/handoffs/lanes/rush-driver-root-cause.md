@@ -182,10 +182,10 @@ Shown with a forced refusal of `joinLiveChallenge`: the report names both
 refused joins, shows `serverPublicPlayers: []`, the lobby count and each
 student's screen ("YOU ARE IN AS … 0 players in") and console.
 
-## The job keeps no report (workflow change, not made)
+## The job kept no report (workflow change, made with the lead's go-ahead)
 
 The driver writes `report.json` and screenshots to `/tmp/graph-feature-rush-shots`
-(`RUSH_SHOTS`), and the job never uploads them. Change, for the lead's go-ahead,
+(`RUSH_SHOTS`), and the job never uploaded them. This step now follows
 after the "Graph Feature Rush played whole" step in `pass3-graph-feature-rush`:
 
 ```yaml
@@ -248,3 +248,9 @@ the Firestore emulator, the runs in the table above.
 Did not run: `npm run test:platform` as a whole, `test:rules`, `build`,
 `build:firebase` (nothing but the driver, a support file and a test changed;
 no product code). I did not run the job on GitHub Actions.
+
+## Status of the three failures
+
+The third (Start Challenge disabled 30 s) stays **not established**. The ordered
+list of likely causes is under "Start Challenge disabled for 30 s"; the next CI
+failure's printout and the uploaded report.json should settle it.
