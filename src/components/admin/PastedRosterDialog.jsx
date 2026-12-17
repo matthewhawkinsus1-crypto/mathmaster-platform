@@ -226,7 +226,7 @@ export default function PastedRosterDialog({ classes = [], students = [], onClos
                       return (
                         <tr key={row.key} data-row-key={row.key} data-row-state={shownState}>
                           <td style={cell}>{row.line}</td>
-                          <td style={cell}>{row.studentId}</td>
+                          <td style={cell}>{row.studentId ? `ID ${row.studentId}` : ''}</td>
                           <td style={cell}>{row.firstName}</td>
                           <td style={cell}>{row.lastName}</td>
                           <td style={{ ...cell, color: state === 'blocked' || state === 'refused' ? 'var(--mm-error-text)' : state === 'unknown' ? 'var(--mm-warning-text)' : 'inherit' }}>

@@ -14,6 +14,7 @@ import {
   canonicalDistrictStudentId,
   districtIdMatchKeys,
 } from '../../../functions/shared/studentDistrictId.mjs';
+import { classIdsOfStudent } from '../../../functions/shared/rosterMembership.mjs';
 
 /** At most this many rows per paste: each server call reads the whole roster to look for the ID. */
 export const PASTED_ROSTER_MAX_ROWS = 200;
@@ -129,9 +130,10 @@ export const previewPastedRoster = ({ rows = [], classId = '', classes = [], stu
     if (sameLines.length > 1) return blocked(`This ID appears more than once in the paste (lines ${sameLines.join(', ')}). Keep one and preview again.`);
     const holder = holderById.get(canonical);
     if (holder) {
-      return blocked(holder.classId && holder.classId === classId
-        ? 'Already in this class.'
-        : `Already in MathMaster${holder.classId && classById.has(holder.classId) ? ` (${classLabel(classById.get(holder.classId))})` : holder.classPeriod ? ` (${holder.classPeriod})` : ''}.`);
+      const holderClassIds = classIdsOfStudent(holder);
+      if (holderClassIds.includes(classId)) return blocked('Already in this class.');
+      const known = holderClassIds.map((id) => classById.get(id)).filter(Boolean);
+      return blocked(`Already in MathMaster${known.length ? ` (${known.map(classLabel).join('; ')})` : ''}.`);
     }
     return { ...base, status: 'ready', reason: '' };
   });

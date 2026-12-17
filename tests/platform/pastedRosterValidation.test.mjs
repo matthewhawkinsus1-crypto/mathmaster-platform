@@ -100,6 +100,11 @@ test('already on the roster: in this class, or in MathMaster with the class name
   assert.equal(previewOf('001500100\tAna\tRuiz')[1].reason, 'Already in this class.', 'leading zeros do not make a different student');
 });
 
+test('already in MathMaster in a class this list does not offer (archived, or not the caller\'s): said without naming it', () => {
+  const rows = previewOf('1500800\tEd\tFox', [{ studentId: '1500800', classId: 'archived-class', sisStudentId: '1500800' }]);
+  assert.equal(rows[1].reason, 'Already in MathMaster.');
+});
+
 test('the roster check is advisory: with a stale list the row is ready, and the server decides', () => {
   const rows = previewOf('1500100\tAna\tRuiz', []);
   assert.equal(rows[1].status, 'ready');
