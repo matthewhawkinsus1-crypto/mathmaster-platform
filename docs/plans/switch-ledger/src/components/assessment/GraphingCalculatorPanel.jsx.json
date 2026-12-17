@@ -1,0 +1,6 @@
+[
+{"key":"69097472cd78947b","at":"+853","box":"d","what":"a new row, a table's first cell and the row after a removal take the focus when the change is drawn (a layout effect), not at the next animation frame; the frame stays as the backstop. Where the focus ends up is unchanged"},
+{"key":"73028e74a427d281","at":"+1","box":"d","what":"a new row, a table's first cell and the row after a removal take the focus when the change is drawn (a layout effect), not at the next animation frame; the frame stays as the backstop. Where the focus ends up is unchanged"},
+{"key":"98e2430a617acd87","at":"+480,29","box":"d","what":"a new row, a table's first cell and the row after a removal take the focus when the change is drawn (a layout effect), not at the next animation frame; the frame stays as the backstop. Where the focus ends up is unchanged"},
+{"key":"b1fccade46c91362","at":"+879","box":"d","what":"a new row, a table's first cell and the row after a removal take the focus when the change is drawn (a layout effect), not at the next animation frame; the frame stays as the backstop. Where the focus ends up is unchanged"}
+]

@@ -22,7 +22,12 @@ const read = (name) => readFileSync(new URL(`../browser/${name}`, import.meta.ur
 const desmos = read('graphingCalculatorDesmos.mjs');
 const assigned = read('assignmentGraphingCalculator.mjs');
 
-const code = (source) => source.split('\n').map((line) => line.replace(/^\s*\/\/.*$/, '')).filter((line) => line.trim());
+// The one phase that types at once on purpose: it holds every animation frame back 250 ms to prove the
+// product gives the new row the focus when it is drawn (GraphingCalculatorPanel.jsx), so the drivers need
+// not wait. It is cut out below, and the test after this one checks it really does hold the frames back.
+const LATE_FRAME_PHASE = /\/\/ THE FOCUS GOES TO A NEW ROW WHEN IT IS DRAWN[\s\S]*?(?=await browser\.close\(\);)/;
+const withoutLateFramePhase = (source) => source.replace(LATE_FRAME_PHASE, '');
+const code = (source) => withoutLateFramePhase(source).split('\n').map((line) => line.replace(/^\s*\/\/.*$/, '')).filter((line) => line.trim());
 
 test('no driver presses Enter and types at once: the new row must have the focus first', () => {
   for (const [name, source] of [['graphingCalculatorDesmos.mjs', desmos], ['assignmentGraphingCalculator.mjs', assigned]]) {
@@ -58,4 +63,13 @@ test('every place the assignment driver opens the panel and types waits for Line
 
 test('the focus read after Remove line waits a frame first (the list hands the focus on at the next frame)', () => {
   assert.match(desmos, /await page\.locator\('\[data-graphing-line\]'\)\.count\(\), 2\);\s*\/\/[^\n]*\n\s*await settle\(page\);\s*assert\.equal\(await page\.evaluate\(\(\) => document\.activeElement\?\.getAttribute\('aria-label'\)\), 'Line 2', `\$\{at\}: focus stays in the list`\);/);
+});
+
+test('the phase that types at once does so only with every animation frame held back', () => {
+  const phase = desmos.match(LATE_FRAME_PHASE)?.[0] || '';
+  assert.ok(phase, 'the late-frame phase is in the driver');
+  assert.match(phase, /context\.addInitScript\(\(delay\) => \{[\s\S]*window\.requestAnimationFrame = \(callback\) => window\.setTimeout\(\(\) => frame\(callback\), delay\);[\s\S]*\}, 250\);/);
+  // It is the phase that tests the product, so it must not wait for the focus itself.
+  assert.doesNotMatch(phase, /document\.activeElement\?\.getAttribute\('aria-label'\) === `Line \$\{/);
+  assert.match(phase, /keyboard\.press\('Enter'\);\s*await page\.keyboard\.type\('y=2x'\);/);
 });

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ANGLE_MODES, DEFAULT_VIEWPORT, ENTRY_KINDS, GRAPHING_LIMITS, evaluateAt, fitViewport, formatNumber, homeViewport, isFreeLetter,
@@ -477,7 +477,35 @@ export default function GraphingCalculatorPanel({
   }, [open]);
   const tone = useCallback((line) => (dark ? rowColor(line?.color).dark : rowColor(line?.color).light), [dark]);
 
-  const focusLine = useCallback((id) => window.requestAnimationFrame?.(() => (lineHandles.current.get(id) || null)?.focus()), []);
+  // WHERE THE FOCUS GOES NEXT, once the row it is for is on the page. A row added by Enter, by the Add menu
+  // or by a table, a row left after a removal, are not in the page until React has drawn the change. The
+  // focus used to wait for the next animation frame, and a frame that comes late (a loaded Chromebook
+  // redrawing a graph) let a quick typist's first key land in the row they had just left. So the request is
+  // kept and carried out as soon as the change is drawn, before the browser takes the next key; the frame is
+  // only the backstop for a row that was there already (nothing is drawn for it) and for a row that never
+  // comes, where `orElse` says where the focus goes.
+  const pendingFocusRef = useRef(null);
+  const carryOutFocus = useCallback((final) => {
+    const want = pendingFocusRef.current;
+    if (!want) return;
+    const target = want.cell
+      ? panelRef.current?.querySelector(`[data-graphing-row-id="${want.id}"] [data-cell="${want.cell}"]`)
+      : lineHandles.current.get(want.id);
+    if (target) {
+      pendingFocusRef.current = null;
+      target.focus();
+    } else if (final) {
+      pendingFocusRef.current = null;
+      if (want.orElse) (addButtonRef.current || panelRef.current)?.focus();
+    }
+  }, []);
+  // After every drawing of the panel; it does nothing when nothing is waiting.
+  useLayoutEffect(() => { carryOutFocus(false); });
+  const requestFocus = useCallback((want) => {
+    pendingFocusRef.current = want;
+    window.requestAnimationFrame?.(() => { if (pendingFocusRef.current === want) carryOutFocus(true); });
+  }, [carryOutFocus]);
+  const focusLine = useCallback((id) => requestFocus({ id }), [requestFocus]);
 
   // Focus moves into the panel when it opens.
   useEffect(() => {
@@ -822,7 +850,7 @@ export default function GraphingCalculatorPanel({
     activeLineRef.current = id;
     setSelectedLine(id);
     setAnnouncement(formula ? 'Table added under the line. Type your own x values.' : 'Table added. Type x and y values to plot points.');
-    window.requestAnimationFrame?.(() => panelRef.current?.querySelector(`[data-graphing-row-id="${id}"] [data-cell="x-0"]`)?.focus());
+    requestFocus({ id, cell: 'x-0' });
   };
   // Zoom to fit: every plotted point on screen.
   const plottedPoints = shown.flatMap((entry) => (entry.kind === ENTRY_KINDS.POINTS ? entry.points : []));
@@ -848,11 +876,7 @@ export default function GraphingCalculatorPanel({
     const targetId = remaining.length ? remaining[Math.min(Math.max(0, index - 1), remaining.length - 1)].id : calculator.nextId;
     dispatch({ type: 'remove', id });
     activeLineRef.current = targetId;
-    window.requestAnimationFrame?.(() => {
-      const target = lineHandles.current.get(targetId);
-      if (target) target.focus();
-      else (addButtonRef.current || panelRef.current)?.focus();
-    });
+    requestFocus({ id: targetId, orElse: true });
   };
 
   const undo = () => {
