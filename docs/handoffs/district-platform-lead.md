@@ -260,6 +260,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **#801 is green** (11 passed, 14 skipped); the owner has been asked for the merge.
 - **The restroom pass lane's design** is at `d5e6c617` on `claude/lane-restroom-pass`; the audit's 13 findings (`docs/plans/2026-12-16-restroom-pass-design-adversarial-read.md` on the audit's branch) are with the lane for a revision. The owner has answered none of its questions yet.
 
+### State, 00:40 UTC on 2026-12-17: #801 merged; `main` is `119759fe8`
+- **#801 (the CI-reading slice) was merged** on the owner's "Merge 801" (decisions page). `main` is `119759fe8`, tree `e6e121588`. No deploy.
+- **`main`'s run on `9d03545cc` passed on its one re-run** (run 49924071462, attempt 2). The cause of the Graph Feature Rush job's failures is still open with `claude/lane-rush-driver-root-cause`.
+- **S6 and M must be merged with `119759fe8` before they are opened.** `main` moved by two test files only (`tests/platform/helpers/ciWorkflows.mjs`, `integrationSuiteCoverage.test.mjs`), so after each slice's full run on `9d03545cc`, the lead re-merges and runs lint, the ledger and the workflow-reading tests on the new merge, not the whole suite again.
+- **The combined trial** of the three remaining packages is built in the worktree `wtR` (tree `04e968a72` on this branch at `557465500`, no conflict); its run waits for the machine.
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
