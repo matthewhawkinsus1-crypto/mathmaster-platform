@@ -127,3 +127,17 @@ This section replaces what step 1's notes say about the browser.
 - **A district setting that fails its full check makes the pass unavailable,** held by a test (`restroomPassStep2.test.mjs`): nothing starts and nothing is written.
 - **Saving a class's settings checks its policy against the district's setting only once the pass is available.** Before, a failing district setting made that call throw an internal error, where every other call refused plainly.
 - `functions/lib/restroomPassStore.js` keeps its box (b).
+
+## Step 3: the student's side (off)
+
+- **A new switch row:** `RESTROOM_PASS_MAY_ASK`, false, written inline in `src/components/student/WorkAtAGlance.jsx`. The teacher's copy comes with step 4.
+- **Box b:**
+  - the starter in `WorkAtAGlance.jsx`, whose only `import()` is inside `if (RESTROOM_PASS_MAY_ASK)`;
+  - the five new browser files: the start, the client, the model, the card and the timer. Nothing loads them while the constant is false.
+  - The build drops the branch: no chunk of the pass is emitted. The first-load files are identical to step 2's once hashes are blanked. `WorkAtAGlance`'s own later chunk gains 231 bytes (the starter's empty shell).
+- **Box c:** `WorkAtAGlance.jsx` draws its row exactly as before, now in a fragment beside the starter, which draws nothing as shipped.
+- **Box b, the store:** `restroomPassState`'s student answer gains the times the words need (when class ends, the no-pass minutes, the next school week's first day), the class and the student's own request id (to follow the ticket and the line live), and the server's time. For an unmarked student it also gains the weekly limit, or the passes usable now. A marked student's answer still has exactly the keys of an unmarked student's in a class with no limit (`restroomPassStep2.test.mjs`).
+- **Tests:**
+  - `restroomPassStep3.test.mjs`: the closure from all three first loads; the constant and its branch; every state's model; four mutations turn it red.
+  - `tests/browser/restroomPassStudent.mjs`: 400 checks at 1366×768 and 390×844. Every state's words end with the in-person line; axe finds nothing; every button is reached by Tab and at least 44px tall; nothing scrolls sideways; the timer is a role="timer" that is never announced; and the journeys.
+  - The pictures are in `docs/plans/assets/restroom-pass/step3/`.

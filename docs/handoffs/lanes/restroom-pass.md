@@ -169,6 +169,16 @@ The first three were found by step 2's own tests before its push, and fixed in t
 3. **The store and the feature gate could disagree about whether the pass is on.** The store read the switch from the district's profile; the gate reads its own answer. They agree in production, but the store now asks the gate.
 4. **Class history showed no student names** (audit two's B, above). Fixed in `bb567786`.
 
+### Step 3: the student's side (the lead's go of 2026-12-17, items 1 to 3; item 4, the student's own history, waits for the owner's answer to N10)
+
+- **The check first:** `WorkAtAGlance.jsx` is drawn for every student on Home. App's one path to a student's Home passes `onOpenAttention` unconditionally, and the view draws it in its main return. The teacher's simulator does not, so a teacher's preview never asks.
+- **The starter:** `RESTROOM_PASS_MAY_ASK = false`, inline in `WorkAtAGlance.jsx`. As shipped: no call, no fetch, no chunk emitted.
+- **When true:** one call to `restroomPassState` after Home draws (an "off" answer is kept an hour), and the card's chunk only if the answer is "on".
+- **The card:** #775's states, with the words of `restroomPass.mjs`. It follows its own ticket and the class's line live (numbers only), on the server's clock. The timer screen is its own chunk.
+- **States not reachable yet:** S18 and S27 ("closed at the bell") need the server to close a request when class ends. Step 2's job closes it that night, so the card never shows them by guess.
+- **No new server function, no rule, no index.** `restroomPassState`'s student answer gained the fields the card needs (the lane's ledger notes).
+- **Pictures:** `docs/plans/assets/restroom-pass/step3/`, each state at laptop and phone size.
+
 ## Owed
 
 - Functions 11 to 13, and anything for `schoolAdmin`, wait until the lead says the roles lane's slices are in.
