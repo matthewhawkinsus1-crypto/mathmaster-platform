@@ -504,6 +504,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **First release readiness:** docs/plans/2026-12-17-first-release-readiness.md (audit three CONFIRMED at 0e9455f7) is on the spine and with the owner; its six questions are his. The lane is building RELEASEDOCS (documents only; script changes are proposals for the lead).
 - Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
 
+### State, 21:34 UTC on 2026-12-17: the first release plan is agreed (owner: all six)
+
+- **First release:** `main` after #813 (merged) and #814 (yes to merge when green); frozen from the evening before; about Monday 21 December. **Out:** #811 (slice R), ROSTERCREATE, FAULT5, NOCALC, the address move. Nothing else merges into `main` before the release unless the owner names it.
+- **So the lead holds:** FAULT1 may still be opened as a pull request under the owner's yes, but no merge is asked for it until he says whether it rides the first release; every other patch waits for after the release.
+- **Documents:** RELEASEDOCS (documents only) is being built; a pull request for it is asked by name, since it would merge before the freeze.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
