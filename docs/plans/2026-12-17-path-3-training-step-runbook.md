@@ -1,6 +1,6 @@
 # Path 3, the first step: training classes inside the first district
 
-**Date:** 2026-12-17. **For:** the owner, who does every step himself as the administrator. **By:** the demo-district-early lane. **Status:** a runbook, documents only. Nothing here has been run.
+**Date:** 2026-12-17. **For:** the owner, who does every step himself as the administrator. **By:** the demo-district-early lane. **Status:** a runbook, documents only. Nothing here has been run. **Revised** after the first audit's read (`a2e61c334`, TAKE WITH CHANGES): four additions, marked (1) to (4).
 
 **What this is.** The owner chose Path 3 ([the demo district before January](2026-12-17-demo-district-before-january.md)):
 - from **28 December**, training happens inside the first district, with made-up classes and students;
@@ -65,14 +65,31 @@ These are the first district's own records until they are removed. So they appea
 
 Do these in order, when training is over (or before the separate demo district opens).
 
+**Before R1, two things you need (the audit's (2) and (4)):**
+
+- **A clean checkout of exactly the commit the deployed functions run (2).** The purge's run asks the deployed functions which commit they run. It refuses unless your checkout is exactly that commit, with nothing uncommitted and no untracked file (`scripts/purge-students.mjs`, through `scripts/lib/deploymentVouches.mjs`). So check out the commit the release tool names as live, `node scripts/release-firebase.mjs --whats-live`, and run R1 from there, changing nothing in it.
+- **A managed export, and where its step is written down (4).** The purge's run asks for the export's name (`--managed-export`) and records it. The step is written down in two places:
+  - **"1. The managed export (Google's, not a MathMaster tool)"** in `docs/plans/2026-12-12-fresh-start-runbook-DRAFT.md`: in the Google Cloud console, or `gcloud firestore export gs://<bucket>/<folder> --project <live-project-id>`, writing down the operation name and the `gs://` path;
+  - **"A. Save evidence, then back up", step 2,** of `docs/plans/2026-12-12-fresh-start-break-plan.md`.
+
+  The purge tool cannot check Google's export: it records what you typed.
+
 | # | Step | How | Notes |
 |---|---|---|---|
-| R1 | **Remove each training class's students** | `node scripts/purge-students.mjs --project <project> --confirm-project <project> --district <first district> --class <training class id> --delete-kept-records --out <new directory>` (THE PLAN: it deletes nothing). Read the counts. Then the same command with `--execute --plan <sha256> --i-understand-this-deletes --operator "<your full name>" --operator-email <your email> --managed-export "<the export's name>" --kept-records-confirmation "DELETE KEPT RECORDS OF <n> STUDENTS"`. Then the same command as the plan with `--verify --plan <sha256>`: every line PASS | The forms are copied from the tool's own header (`scripts/purge-students.mjs`). `--delete-kept-records` also removes the audit entries that name each made-up student. **While the first district's rows carry no district** (before the backfill labels them), add `--assume-current-district` to the plan and the run. That flag is refused once any second district has a record (#800), so **remove the training students before the separate demo district's record is written**. Like every purge, it asks for a managed export. The `--class` plan is the same code path the break rehearsal ran ("a plan by class killed and resumed") |
+| R1 | **Remove each training class's students** | `node scripts/purge-students.mjs --project <project> --confirm-project <project> --district <first district> --class <training class id> --delete-kept-records --out <new directory>` (THE PLAN: it deletes nothing). **Read the names, not only the counts (1):** open the plan file the plan step writes in your `--out` (`student-purge-plan.json`), which names every student it will delete. A real student placed in a training class by mistake is deleted with the rest, kept records included, and only the export brings them back. Then the same command with `--execute --plan <sha256> --i-understand-this-deletes --operator "<your full name>" --operator-email <your email> --managed-export "<the export's name>" --kept-records-confirmation "DELETE KEPT RECORDS OF <n> STUDENTS"`. Then the same command as the plan with `--verify --plan <sha256>`: every line PASS | The forms are copied from the tool's own header (`scripts/purge-students.mjs`). `--delete-kept-records` also removes the audit entries that name each made-up student. **While the first district's rows carry no district** (before the backfill labels them), add `--assume-current-district` to the plan and the run. That flag is refused once any second district has a record (#800), so **remove the training students before the separate demo district's record is written**. Like every purge, it asks for a managed export. The `--class` plan is the same code path the break rehearsal ran ("a plan by class killed and resumed") |
 | R2 | **Delete each training class** | Classes → the class → **"Delete"** (`setClassStatus` with `delete`) | Refused while any student remains, so R1 comes first. The deletion is audited |
 | R3 | **Switch off each training teacher** | Sign-in access → Teacher accounts → revoke access (`setTeacherAccess` with `active: false`) | Their sign-in account is disabled and its tokens revoked. Their staff record stays, marked inactive: no tool deletes a staff record |
 | R4 | **Check** | The administrator's lists show no made-up student and no "TRAINING — " class. `--verify` from R1 shows every line PASS | |
 
-**What stays after removal (accepted):**
+**What stays after removal, named (the audit's (3)):**
+- **the class codes** issued in T5 (`classJoinCodes`): deleting the class does not remove its codes;
+- **the class's own settings records**, kept under its id, which deleting the class does not remove;
+- **the Live Challenge rooms and reports** of T7, which are the training teacher's. The made-up students' own Live Challenge records go with R1;
+- **the training teachers' sign-in accounts**, disabled by R3, not deleted;
+- **the audit entries of the removal itself**: the purge's, the class deletion's, and the access revocations;
+- **the managed export, which holds the made-up people until 30 June 2027,** when the owner deletes it (his decision of 2026-12-12).
+
+**And, as before (accepted):**
 - the training teachers' **assignments, answer keys and settings**, as inert first-district content holding no student data. No tool removes one teacher's content;
 - their **inactive staff records**;
 - the **audit entries** for the classes and teachers (the students' entries go with R1's `--delete-kept-records`).
