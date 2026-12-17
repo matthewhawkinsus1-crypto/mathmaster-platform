@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ATTENTION_LABEL, ATTENTION_ORDER, countAttention, describeAssignmentStanding } from '../../platform/student/assignmentStanding.js';
 
 /*
@@ -40,11 +40,37 @@ const TONE = {
   secondChance: { background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)', border: 'var(--mm-success-border)' },
 };
 
+/*
+ * THE RESTROOM PASS'S STARTER (docs/plans/2026-12-16-restroom-pass-district-design.md, 6.4 and 11; build step 3).
+ * This file is already fetched after Home's first draw, for every student, so the pass starts here and adds nothing
+ * to the first load. With RESTROOM_PASS_MAY_ASK false (as shipped) the starter asks nothing and fetches nothing: no
+ * call, no import(). With it true, it asks the server once after Home has drawn (restroomPassStart.js) and draws the
+ * pass's card only when the answer is "on". Turning it true is one Hosting release (design N14). The teacher's
+ * starter (step 4) holds its own copy; a test holds the two equal.
+ */
+const RESTROOM_PASS_MAY_ASK = false;
+
+function RestroomPassStarter() {
+  const [started, setStarted] = useState(null);
+  useEffect(() => {
+    let live = true;
+    if (RESTROOM_PASS_MAY_ASK) {
+      import('../../platform/restroomPass/restroomPassStart.js')
+        .then(({ startRestroomPass }) => startRestroomPass())
+        .then((found) => { if (live && found) setStarted(found); })
+        .catch(() => {});
+    }
+    return () => { live = false; };
+  }, []);
+  if (!started) return null;
+  const { Card, client, answer } = started;
+  return <Card client={client} answer={answer} />;
+}
+
 export default function WorkAtAGlance({ dashboard = null, recoveryOpportunities = [], reopenedByAssignment = {}, onOpen = null }) {
   const counts = attentionCountsFor({ dashboard, recoveryOpportunities, reopenedByAssignment });
   const shown = ATTENTION_ORDER.filter((attention) => counts[attention] > 0);
-  if (!shown.length || !onOpen) return null;
-  return (
+  const glance = shown.length && onOpen ? (
     <nav aria-label="Your work at a glance" data-work-at-a-glance style={{ margin: '0 0 18px' }}>
       <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {shown.map((attention) => (
@@ -68,5 +94,11 @@ export default function WorkAtAGlance({ dashboard = null, recoveryOpportunities 
         ))}
       </ul>
     </nav>
+  ) : null;
+  return (
+    <>
+      <RestroomPassStarter />
+      {glance}
+    </>
   );
 }

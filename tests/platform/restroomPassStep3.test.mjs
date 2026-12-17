@@ -1,0 +1,165 @@
+// THE RESTROOM PASS, STEP 3: THE STUDENT'S SIDE (docs/plans/2026-12-16-restroom-pass-district-design.md, 2.2 to
+// 2.4, 11 and 12, step 3).
+//
+//   1. Nothing joins a first load: no module whose name says restroomPass, RestroomPass or hallPass is reached
+//      statically from the sign-in page, the student's first load or the teacher's (the closure test of section 11).
+//   2. The starter: RESTROOM_PASS_MAY_ASK is false, written inline in WorkAtAGlance.jsx, and the only way to the pass
+//      is an import() inside `if (RESTROOM_PASS_MAY_ASK)`: with it false, no call and no fetch.
+//   3. Each state's model (src/platform/restroomPass/studentPassModel.js): from the server's answer, the live ticket
+//      and line, and what the student is doing, the card shows #775's state with its words, ending with the in-person
+//      line, and the buttons that do what they say.
+// The browser journeys, the pictures and the accessibility checks are tests/browser/restroomPassStudent.mjs.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
+import { IN_PERSON_LINE, STUDENT_STATES, studentPassWords } from '../../functions/shared/restroomPass.mjs';
+import { studentPassCard, windowNow } from '../../src/platform/restroomPass/studentPassModel.js';
+import { firstLoadGraph, repo, signInGraph, teacherFirstLoadGraph } from './helpers/firstLoadGraph.mjs';
+
+/* ------------------------------------------------------------------ 1. nothing in a first load */
+
+test('no first load reaches a module of the pass: sign-in, the student\'s Home and the teacher\'s Home', () => {
+  const PASS = /restroomPass|RestroomPass|hallPass/;
+  for (const [name, graph] of [['signIn', signInGraph()], ['studentHome', firstLoadGraph()], ['teacherHome', teacherFirstLoadGraph()]]) {
+    const reached = [...graph.keys()].filter((file) => PASS.test(path.basename(file)));
+    assert.deepEqual(reached, [], `${name} reaches the pass`);
+    assert.ok(graph.size > 20, `${name}: the walk found its modules (${graph.size})`);
+  }
+  // The walk itself sees the starter's file (later, through StudentDashboardView's lazy import), not its import().
+  const studentFiles = [...firstLoadGraph().keys()].map((file) => path.relative(repo, file));
+  assert.ok(!studentFiles.includes('src/components/student/WorkAtAGlance.jsx'), 'WorkAtAGlance stays a later chunk');
+  assert.ok(studentFiles.includes('src/components/student/StudentDashboardView.jsx'));
+});
+
+/* ------------------------------------------------------------------ 2. the starter */
+
+test('the starter: RESTROOM_PASS_MAY_ASK is false, inline, and the pass is reached only through an import() inside it', () => {
+  const source = readFileSync(path.join(repo, 'src/components/student/WorkAtAGlance.jsx'), 'utf8');
+  assert.match(source, /^const RESTROOM_PASS_MAY_ASK = false;$/m, 'as shipped: no device asks the server');
+  assert.equal(source.match(/RESTROOM_PASS_MAY_ASK = /g).length, 1, 'one copy, written here');
+  // No static import of anything of the pass; one import(), inside the constant's branch.
+  assert.doesNotMatch(source, /^import[^;]*restroomPass/im);
+  const branch = source.slice(source.indexOf('if (RESTROOM_PASS_MAY_ASK) {'));
+  assert.ok(source.includes('if (RESTROOM_PASS_MAY_ASK) {'), 'the branch');
+  assert.match(branch.slice(0, branch.indexOf('}')), /import\('\.\.\/\.\.\/platform\/restroomPass\/restroomPassStart\.js'\)/);
+  assert.equal(source.match(/import\('/g).length, 1, 'the only dynamic import in the file');
+  // The starter is drawn whatever else the row draws: before the glance's own early answer.
+  assert.match(source, /<RestroomPassStarter \/>\s*\{glance\}/);
+  // The card's chunk is fetched only when the server says "on" (restroomPassStart.js).
+  const start = readFileSync(path.join(repo, 'src/platform/restroomPass/restroomPassStart.js'), 'utf8');
+  assert.ok(start.indexOf("if (answer?.on !== true)") < start.indexOf("import('../../components/student/restroomPass/RestroomPassCard.jsx')"));
+});
+
+/* ------------------------------------------------------------------ 3. each state's model */
+
+const NOW = Date.parse('2027-01-11T15:30:00.000Z');
+const iso = (offsetMinutes) => new Date(NOW + offsetMinutes * 60_000).toISOString();
+const base = (extra = {}) => ({
+  on: true, window: 'open', opensAt: iso(-10), closesAt: iso(40), endsAt: iso(60), noPassStartMinutes: 20, noPassEndMinutes: 10,
+  nextWeekStarts: '2027-01-18', waiting: 0, classId: 'C1', at: iso(0), ...extra,
+});
+const show = (answer, live = {}) => studentPassCard({ answer, nowMs: NOW, ...live });
+const ids = (shown) => shown.actions.map((action) => action.id);
+
+test('every state ends with the in-person line, and each card is studentPassWords\' words exactly', () => {
+  const cases = [
+    [base({ window: 'notInSession' }), {}, 'S1', ['confirmEmergency']],
+    [base({ window: 'beforeOpen', opensAt: iso(5) }), {}, 'S2', ['request', 'confirmEmergency']],
+    [base({ window: 'afterClose' }), {}, 'S3', ['confirmEmergency']],
+    [base({ window: 'noPassPeriod' }), {}, 'S4', ['confirmEmergency']],
+    [base({ window: 'tooShort' }), {}, 'S5', ['confirmEmergency']],
+    [base(), {}, 'S6', ['request', 'confirmEmergency']],
+    [base({ waiting: 3 }), { board: { waiting: ['a', 'b', 'c'] } }, 'S7', ['request', 'confirmEmergency']],
+    [base({ ticket: { status: 'waiting', lineToken: 'c' }, requestId: 'r' }), { board: { waiting: ['a', 'b', 'c'] } }, 'S8', ['leave', 'confirmEmergency']],
+    [base({ ticket: { status: 'waiting', lineToken: 'a' }, requestId: 'r' }), { board: { waiting: ['a', 'b'] } }, 'S9', ['leave', 'confirmEmergency']],
+    [base({ ticket: { status: 'out', goAt: iso(-3) }, requestId: 'r' }), {}, 'S10', ['back']],
+    [base({ ticket: { status: 'backClaimed', goAt: iso(-3) }, requestId: 'r' }), {}, 'S11', []],
+    [base({ ticket: { status: 'notNow', lineToken: 'a' }, requestId: 'r' }), { board: { waiting: ['a'] } }, 'S12', ['leave', 'confirmEmergency']],
+    [base({ passesLeftThisWeek: 0, weeklyLimit: 2 }), {}, 'S13', ['confirmEmergency']],
+    [base(), { ui: { confirmingEmergency: true } }, 'S16', ['emergency', 'cancel']],
+    [base({ ticket: { status: 'out', goAt: iso(0) }, requestId: 'r' }), { ui: { emergency: true } }, 'S17', ['back']],
+    [base({ window: 'closedToday' }), {}, 'S19', ['confirmEmergency']],
+    [{ on: true, state: 'S20' }, {}, 'S20', []],
+    [base({ window: 'timesUnknown' }), {}, 'S21', ['request', 'confirmEmergency']],
+    [base({ passes: ['gold', 'bronze'], usableTiers: ['gold', 'bronze'] }), { ui: { choosingTier: true } }, 'S22', ['request', 'request', 'cancel']],
+    [base({ passes: [], usableTiers: [] }), {}, 'S23', ['confirmEmergency']],
+    [base({ passes: ['bronze'], usableTiers: [] }), {}, 'S24', ['confirmEmergency']],
+    [base({ window: 'beforeOpen', opensAt: iso(5), ticket: { status: 'waiting', lineToken: 'a' }, requestId: 'r' }), { board: { waiting: ['a'] } }, 'S25', ['leave', 'confirmEmergency']],
+    [base(), { ui: { closed: true } }, 'S26', []],
+  ];
+  const seen = new Set();
+  for (const [answer, live, state, actions] of cases) {
+    const shown = show(answer, live);
+    assert.equal(shown.state, state, `${state}: ${JSON.stringify(answer).slice(0, 80)}`);
+    assert.equal(shown.lines.at(-1), IN_PERSON_LINE, state);
+    assert.deepEqual(ids(shown), actions, state);
+    assert.deepEqual(shown.actions.map((action) => action.label), [...studentPassWords(state, valuesOf(shown, state)).buttons], state);
+    assert.doesNotMatch(`${shown.title} ${shown.lines.join(' ')}`, /\{|undefined|NaN|denied/i, `${state} reads cleanly`);
+    seen.add(state);
+  }
+  // S14 and S15 are not states of their own in the words; S18 and S27 (closed at the bell) need the server to close a
+  // request when class ends, which step 2's job does only that night: not reachable yet, and never shown by guess.
+  assert.deepEqual(STUDENT_STATES.filter((state) => !seen.has(state)), ['S18', 'S27']);
+});
+// Placeholder values for every state's words; only S22's buttons depend on them (the passes the card offers).
+const valuesOf = (shown, state) => ({
+  minutes: 0, startMinutes: 0, endMinutes: 0, minutesLeft: 0, waiting: 0, place: 0, startedAt: '', limit: 0, nextDay: '', choices: '', tier: '',
+  higher: state === 'S22' ? shown.actions[0].label.slice(4) : '', lower: state === 'S22' ? shown.actions[1].label.slice(4) : '',
+});
+
+test('the words carry the values: minutes to open, place in line, the limit and the day, the time the pass began', () => {
+  assert.equal(show(base({ window: 'beforeOpen', opensAt: iso(5) })).title, 'Passes open in 5 min.');
+  assert.equal(show(base({ window: 'beforeOpen', opensAt: iso(5) })).lines[0], 'No passes in the first 20 minutes of class. You can get in line now.');
+  assert.equal(show(base({ window: 'afterClose' })).lines[0], 'No passes in the last 10 minutes. Class ends in 60 min.');
+  const s7 = show(base({ waiting: 3 }), { board: { waiting: ['a', 'b', 'c'] } });
+  assert.equal(s7.lines[0], '3 people are waiting. You would be number 4.');
+  assert.deepEqual(s7.line, { count: 3, place: 4, yours: false });
+  const s8 = show(base({ ticket: { status: 'waiting', lineToken: 'c' }, requestId: 'r' }), { board: { waiting: ['a', 'b', 'c'] } });
+  assert.equal(s8.title, 'You are number 3 in line.');
+  assert.deepEqual(s8.line, { count: 3, place: 3 });
+  assert.equal(show(base({ passesLeftThisWeek: 0, weeklyLimit: 2 })).title, 'You have used your 2 passes this week.');
+  assert.equal(show(base({ passesLeftThisWeek: 0, weeklyLimit: 2 })).lines[0], 'New passes start Monday. If you need to go, ask your teacher.');
+  assert.match(show(base({ ticket: { status: 'out', goAt: '2027-01-11T15:27:00.000Z' }, requestId: 'r' })).lines[0], /^Your pass started at \d{1,2}:27 [AP]M\. Come straight back\.$/);
+  assert.equal(show(base({ passes: ['silver'], usableTiers: [] })).title, 'You have used your pass for this week.');
+  assert.equal(show(base({ passes: ['silver'], usableTiers: [] })).lines[0], 'You can use your Silver pass next week. If you need to go, ask your teacher.');
+});
+
+test('the line is numbers only, and a marked student\'s card is an unmarked student\'s in a class with no limit', () => {
+  const s7 = show(base({ waiting: 2 }), { board: { waiting: ['tok-x', 'tok-y'] } });
+  assert.doesNotMatch(JSON.stringify(s7), /tok-/, 'no token reaches the card');
+  // The server sends a marked student no limit and no passes (restroomPassStep2.test.mjs); the card then reads exactly
+  // as a class with no limit, whatever the class's limit is.
+  assert.equal(show(base()).state, 'S6');
+  assert.notEqual(show(base({ passesLeftThisWeek: 0, weeklyLimit: 3 })).state, 'S6', 'an unmarked student at the limit is told');
+});
+
+test('the buttons: Ask to go uses the best pass held, two passes open the choice, and Emergency always confirms first', () => {
+  const one = show(base({ passes: ['silver'], usableTiers: ['silver'] }));
+  assert.deepEqual(one.actions[0], { id: 'request', tone: 'primary', label: 'Ask to go', tier: 'silver' });
+  const two = show(base({ passes: ['gold', 'bronze'], usableTiers: ['bronze', 'gold'] }));
+  assert.equal(two.actions[0].id, 'chooseTier');
+  const choice = show(base({ passes: ['gold', 'bronze'], usableTiers: ['bronze', 'gold'] }), { ui: { choosingTier: true } });
+  assert.equal(choice.lines[0], 'You have a Gold pass and a Bronze pass.');
+  assert.deepEqual(choice.actions.map(({ label, tier }) => [label, tier ?? null]), [['Use Gold', 'gold'], ['Use Bronze', 'bronze'], ['Cancel', null]]);
+  for (const answer of [base(), base({ window: 'notInSession' }), base({ passesLeftThisWeek: 0, weeklyLimit: 1 }), base({ ticket: { status: 'waiting', lineToken: 'a' }, requestId: 'r' })]) {
+    const emergency = show(answer, { board: { waiting: ['a'] } }).actions.find((action) => action.label === 'Emergency');
+    assert.equal(emergency.id, 'confirmEmergency', 'one confirm before an Emergency pass');
+  }
+  assert.equal(show(base(), { ui: { confirmingEmergency: true } }).actions[0].id, 'emergency');
+});
+
+test('the window follows the server\'s clock: passes open, close and class ends without asking again', () => {
+  const before = base({ window: 'beforeOpen', opensAt: iso(5), closesAt: iso(40) });
+  assert.equal(windowNow(before, NOW), 'beforeOpen');
+  assert.equal(windowNow(before, NOW + 5 * 60_000), 'open');
+  assert.equal(windowNow(base(), NOW + 40 * 60_000), 'afterClose');
+  assert.equal(windowNow(base(), NOW + 60 * 60_000), 'notInSession');
+  assert.equal(studentPassCard({ answer: before, nowMs: NOW + 6 * 60_000 }).state, 'S6');
+});
+
+test('no card when the pass is not on for the student', () => {
+  assert.equal(studentPassCard({ answer: null }), null);
+  assert.equal(studentPassCard({ answer: { on: false } }), null);
+});

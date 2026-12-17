@@ -652,3 +652,48 @@ test('the deletion seed\'s pass records have exactly the fields the store writes
     assert.deepEqual(shape(seeded(collection)), shape(built), collection);
   }
 });
+
+/* ------------------------------------------------------------------ the student's answer (build step 3) */
+
+test('the student\'s answer carries the times, the class and its own request the card needs; never a count for a marked student', async () => {
+  const db = world({ district: 'district-late', policy: { weeklyLimit: 2 } });
+  const before = await store.studentState(db, { auth: student('S1', 'district-late'), studentId: 'S1', nowMs: at('09:05') });
+  assert.equal(before.window, 'beforeOpen');
+  assert.equal(before.opensAt, new Date(at('09:20')).toISOString());
+  assert.equal(before.endsAt, new Date(at('10:30')).toISOString());
+  assert.equal(before.noPassStartMinutes, 20);
+  assert.equal(before.noPassEndMinutes, 0);
+  assert.equal(before.nextWeekStarts, '2027-01-18');
+  assert.equal(before.classId, 'C1');
+  assert.equal(before.at, new Date(at('09:05')).toISOString());
+  assert.equal(before.passesLeftThisWeek, 2);
+  assert.equal(before.weeklyLimit, 2);
+  assert.equal(before.requestId, undefined);
+  const asked = await store.requestPass(db, { auth: student('S1', 'district-late'), studentId: 'S1', nowMs: at('09:06') });
+  const inLine = await store.studentState(db, { auth: student('S1', 'district-late'), studentId: 'S1', nowMs: at('09:07') });
+  assert.equal(inLine.requestId, asked.requestId);
+  assert.equal(inLine.ticket.status, 'waiting');
+  // A marked student: no limit, no count, the same keys as an unmarked student in a class with no limit (S2).
+  const marked = await store.studentState(world({ policy: { weeklyLimit: 2 }, marks: ['S1'] }), { auth: student('S1'), studentId: 'S1', nowMs: at('09:30') });
+  const noLimit = await store.studentState(world({ policy: { weeklyLimit: null } }), { auth: student('S1'), studentId: 'S1', nowMs: at('09:30') });
+  assert.deepEqual(Object.keys(marked).sort(), Object.keys(noLimit).sort());
+  assert.equal(marked.weeklyLimit, undefined);
+  assert.equal(marked.passesLeftThisWeek, undefined);
+});
+
+test('in a class with passes, the answer says which passes the student holds and may use now', async () => {
+  standInDistrictProfilesForTest({ ...PROFILES, 'district-a': { ...PROFILES['district-a'], settings: { timeZone: CHICAGO, restroomPass: { schoolsOn: 'all', passTiersAllowed: true } } } });
+  try {
+    const status = (extra) => ({ 'restroomPassStudentStatus/C1__S1': { classId: 'C1', studentId: 'S1', district: 'district-a', weekKey: '2027-01-11', usedThisWeek: 0, thisWeek: {}, noUpgradeThisWeek: false, ...extra } });
+    const state = (extra) => store.studentState(world({ policy: { passTiers: true, weeklyLimit: null }, extra: status(extra) }), { auth: student('S1'), studentId: 'S1', nowMs: at('09:30') });
+    const two = await state({ passes: ['silver', 'bronze'], usedTiersThisWeek: [] });
+    assert.deepEqual(two.passes, ['silver', 'bronze']);
+    assert.deepEqual([...two.usableTiers].sort(), ['bronze', 'silver']);
+    const usedOne = await state({ passes: ['bronze'], usedTiersThisWeek: ['bronze'] });
+    assert.deepEqual(usedOne.usableTiers, [], 'one pass a week below Gold');
+    const gold = await state({ passes: ['gold'], usedTiersThisWeek: ['bronze'] });
+    assert.deepEqual(gold.usableTiers, ['gold'], 'Gold may be used after another this week');
+  } finally {
+    standInDistrictProfilesForTest(PROFILES);
+  }
+});
