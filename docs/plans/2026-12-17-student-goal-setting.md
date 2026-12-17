@@ -21,7 +21,7 @@ On T-TESS: from what this lane knows, the rubric's Instruction domain expects st
 
 - **Recommended: Model A, "one skill, three weeks".** The student picks one standard they are close to, from a short list built from their own mastery data. MathMaster tracks it from their ordinary work. A three-tap Friday look-back asks what helped and whether to keep, raise or switch. The teacher's only task is to look; a printable page serves the appraisal.
 - **Two alternatives** are laid out with their weaknesses: Model B (habit goals) and Model C (a test target with a plan).
-- **Two new kinds of record** (a third, `studentGoalSuggestions`, only if D17 is yes), all top-level, both stamped with their district at their first write, both written only by the server.
+- **Two new kinds of record** (a third, `studentGoalSuggestions`, only if D17 is yes), all top-level, all stamped with their district at their first write, all written only by the server.
 - **Five new server functions** (section 7), a sixth for district counts if you want that view, and a seventh if a teacher may end or edit a goal (D11).
 - **Off switch:** a district feature, `studentGoals`, off for every district; and a build constant.
 - **Your decisions:** section 9. The smallest first slice is in section 10.
