@@ -442,6 +442,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Restroom pass:** step 2 findings from audit two are with the lane (ticket rule district check, empty names, merge lookups by district, the operator script refusing for a listed district, three tests). The first district's pilot needs a release, not the script; the owner is told.
 - Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
 
+### State, 19:00 UTC on 2026-12-17: #810, #811 and #812 open; `main` is `ab041bd72`
+
+- **#810** (calculator focus), head 369df3012: the owner's yes to merge when green is given; checks still running.
+- **#811** (slice R), head a7e73bb72: merge not given; the day before a planned release.
+- **#812** (student account lock), head 1d3728916, tree 4f6f62fbf: opened on the owner's yes to open; merge not given.
+- **In audit or re-cut:** MASTERYSTEP and MASTERYCOUNT (first audit: take with changes, tests only); restroom pass head 676c6eaf (audit two); A2b first patch; A4S2 gate; the faults patches; VERIFY re-cut; integration J.
+- The mastery repair plan and the Modeling Lab options page are on the spine (audit three CONFIRMED) and with the owner.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
