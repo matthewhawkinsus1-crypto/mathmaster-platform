@@ -4,10 +4,12 @@ Apply a patch with `git am --committer-date-is-author-date` on a checkout of its
 
 | Slice | Base | Slice commit (what `git am --committer-date-is-author-date` gives, committer `Claude <noreply@anthropic.com>`) | Tree | sha256 of the patch | Contains |
 |---|---|---|---|---|---|
-| MASTERYSTEP | `ab041bd724fc95d716d1c5e3203e5dce07be4168` (`main`) | `44ebac2cee6b11f4cc22433b9d7cfec1c4f08c67` | `5782b82a0e7ecd36d4421bc354d507b2b3330867` | `e33590a4429bdd4efd3eea00feb117f7c11b33971fb99947194a4cccf1bc32ff` | the fix: only an answer builds an evidence event (7 files, +521/−3) |
-| MASTERYCOUNT | `ab041bd724fc95d716d1c5e3203e5dce07be4168` (`main`) | `659ed4323883cb904d4075e8fe9407a5605e58de` | `80611abed66bb6c0922b3f94d0e4560022a37ccb` | `d8870ff4e12352e02365c0110da30c231640f884cefb1cd82ab00a569689a98a` | the read-only count (5 files) |
+| MASTERYSTEP | `b9349ae34b3cea012078ae4654c2706a1fd8a940` (`main`, after #810) | `2270824071533ed331b79838a9aa25adae0dd02f` | `f6f057d892c0fc380247abc57083ee3b2835d838` | `13943a7bfbe1af0f4cd259abca4963833c78620640eeb81b1d3cd3f88a08674b` | the fix: only an answer builds an evidence event (7 files, +521/−3) |
+| MASTERYCOUNT | `ab041bd724fc95d716d1c5e3203e5dce07be4168` (`main`) | `659ed4323883cb904d4075e8fe9407a5605e58de` | `80611abed66bb6c0922b3f94d0e4560022a37ccb` | `d8870ff4e12352e02365c0110da30c231640f884cefb1cd82ab00a569689a98a` | the read-only count (5 files). **On file only** (owner, 2026-12-17: no repair while the fresh-start purge removes the data) |
 
-The two apply in either order and together without a conflict (MASTERYSTEP then MASTERYCOUNT: tree `6e7583cae581f08e27c5cdbde972c8bbccf85143`).
+The two apply in either order and together without a conflict (on `ab041bd72`, MASTERYSTEP's earlier cut `44ebac2ce` then MASTERYCOUNT: tree `6e7583cae581f08e27c5cdbde972c8bbccf85143`).
+
+**Second re-cut, 2026-12-17, on the lead's direction after the owner's position.** MASTERYSTEP alone is the priority, re-cut on `main` `b9349ae34` (#810 merged; it touches none of this slice's files): the same content as `44ebac2ce` on `ab041bd72`, the Modeling Lab test included, same tree content for these 7 files. MASTERYCOUNT stays a patch on file, on `ab041bd72`, with the first audit's changes (they were already in hand); its gate was stopped by the change of priority: the whole platform suite on MASTERYSTEP + MASTERYCOUNT stacked had run 20,261 tests with 0 failures when it was stopped, and was not completed. The repair is not to be built (see the repair page's first line).
 
 **Re-cut 2026-12-17 on the first audit's verdicts (TAKE WITH CHANGES, both).** The first cut (MASTERYSTEP `8bfe5d5d8`, the lane branch's first commit; MASTERYCOUNT `0413ac045`) is superseded: apply only the patches in this folder. MASTERYSTEP's product line is unchanged; it gains one test. MASTERYCOUNT gains four changes, and a fifth the whole suite found. Each is listed under its slice below, marked *re-cut*.
 

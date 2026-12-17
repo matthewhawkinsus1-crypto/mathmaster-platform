@@ -2,6 +2,8 @@
 
 Lane `mastery-evidence-fault`, 2026-12-17. Design only: nothing here is built. The code fix (slice MASTERYSTEP) stops new damage; this page is about the damage already stored. Running anything against a real project is the owner's decision.
 
+**Owner's position 2026-12-17: not to be built while the fresh-start purge removes the affected data; revisit only if the purge is delayed or cancelled.**
+
 ## What went wrong, in one paragraph
 
 Since pull request #245 (merged 2026-09-14) the server has built an evidence event for every submission it ingests, keyed by the question and the record's attempt number (never less than 1). A Step Algebra step never adds an attempt, and the DOL "new version" replacement (`requestReplacementQuestion` with `clearHistory`, `attemptPolicy.mjs` 670–677) resets the count on a new version. An ordinary replacement keeps the count: its event got a key of its own (the new version, the same attempt number), which the trigger applied as a score of 0 that stands until the next answer on the new version. So a step taken before the first answer, or a replacement, created **attempt 1's key**. The mastery trigger runs only when a key is first created and applies each key once. It applied the step's (or the replacement's) snapshot as attempt 1, and the real attempt 1, written over the same document, was never applied. A step taken after an answer wrote over that answer's document, but did not change mastery.

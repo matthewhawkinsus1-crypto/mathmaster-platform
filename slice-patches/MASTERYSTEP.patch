@@ -1,4 +1,4 @@
-From 44ebac2cee6b11f4cc22433b9d7cfec1c4f08c67 Mon Sep 17 00:00:00 2001
+From abeddeb0ab574af424352dd475cce9565a8428df Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 18:47:58 +0000
 Subject: [PATCH] Only an answer builds an evidence event: a step or a

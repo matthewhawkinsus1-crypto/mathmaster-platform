@@ -53,3 +53,7 @@ The audit confirmed both pages' facts and asked for changes, now made: the reset
 ## Re-cut on the first audit's verdicts (2026-12-17, in progress)
 
 Both slices re-cut on `main` `ab041bd72`, one commit each: MASTERYSTEP `44ebac2ce` (+ the Modeling Lab pin), MASTERYCOUNT `659ed4323` (stdout names no id; existing `--out` refused; checkout and deployed commits printed; every district, no filter; and paging by document id, a defect the whole suite found). `slice-patches/` holds the re-cut patches; the first cut (`8bfe5d5d8`, `0413ac045`) is superseded. The repair page adds the question in flight at deploy. **The gate on the stacked re-cut is running; its results are not yet recorded here.**
+
+## Owner's position and the second re-cut (2026-12-17)
+
+The owner: the mastery repair is redundant while the fresh-start purge removes the old data. So no repair tool is built; MASTERYCOUNT stays a patch on file (its audit changes were in hand and are in it); the repair page stays a plan, with the owner's position as its first line. MASTERYSTEP alone is the priority: re-cut on `main` `b9349ae34` (commit `2270824071533ed331b79838a9aa25adae0dd02f` as `git am --committer-date-is-author-date` gives it, tree `f6f057d892c0fc380247abc57083ee3b2835d838`). **Its gate on that base is running; results not yet recorded.**
