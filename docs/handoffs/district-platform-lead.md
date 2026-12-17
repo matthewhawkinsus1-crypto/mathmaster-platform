@@ -459,6 +459,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Ordered:** ROSTERCREATE (rules lane: close the browser create of a roster row, harms proved in the emulator first); A2b as patches B1 to B6 plus the staff-callable refusals, with no change to any callable's input.
 - Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
 
+### State, 19:18 UTC on 2026-12-17: #810 merged; `main` is `b9349ae34`
+
+- **`main`:** b9349ae34, tree 3fb096be7; holds #798 to #810. The spine holds `main` ab041bd72; #810's seven files are not yet on the spine (the integration lane builds the next integration).
+- **Open:** #811 (slice R, head a7e73bb72, hold until the day before a planned release) and #812 (student account lock, head 1d3728916, merge not given). Both were cut on ab041bd72; neither touches #810's files.
+- **Ready to ask by name:** VERIFY.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
