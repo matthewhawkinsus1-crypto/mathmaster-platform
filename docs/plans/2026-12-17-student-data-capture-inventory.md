@@ -181,3 +181,7 @@ No student response record expires: `grades` and its subcollections, `studentWor
 - No test was run against a real project or the emulator; everything is from reading the code.
 - The step overwrite (1.1) is an inference; a lane should write the test that confirms or refutes it.
 - Sizes are estimates from the field caps in the code, not measured from production.
+
+## A known fault window in mastery evidence (added by the lead, 2026-12-17)
+
+From 14 September 2026 until the mastery fix is released, a step submission or a replaced question on an ordinary (non-secure) assignment could take the place of the evidence for a student's first answer. Mastery profiles, mastery history and the evidence documents written in that window can be wrong, mostly lower than the student earned. The owner's decision is that this data is not repaired; the fresh-start purge removes it. Any analysis, report or AI feature that reads mastery data from that window must treat it with care or leave it out. The fault and the plan on file are in `docs/plans/2026-12-17-mastery-step-evidence-repair.md`.
