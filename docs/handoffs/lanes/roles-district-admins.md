@@ -1,0 +1,26 @@
+# Lane: roles and district administrators: status
+
+**Branch:** `claude/lane-roles-district-admins`, from the spine `claude/district-platform-phase2` at `eec5641e7`.
+**Brief:** from the lead, 2026-12-17. Do A (measure again), B (step 0 only), C (the build plan), D (this file). Then wait. **Step 1 is not started**, and starts only on the lead's word after the owner's review.
+
+## State, 2026-12-17
+
+| Item | State |
+| --- | --- |
+| A. Section 1 measured again | **Done.** In the plan, section 1. Two methods (text, and the syntax tree), run on both `303c6ee5` and `eec5641e`. They agree. `requireRootAdmin` is now 34 calls in 7 files (was 31 in 6); `isRootAdminEmail` 57 calls in 18 files (was 56); `ROOT_ADMIN_EMAIL` in 9 files (was 8). The rules and the browser are unchanged. Administrator-only callables: 38 (34 in `functions/`, 4 in `functions-path-admin`). |
+| B. Step 0 (R5) | **Nothing to build: it is on `main` since #777** (`15e6927c`). The two switch callables are on `ADMIN_ONLY_OPERATIONS`, and `rolePolicy.test.mjs` ("every root-admin callable in the server is declared administrative") finds them by reading the code and pins the list. Mutation-checked on `eec5641e` in a scratch worktree, nothing committed: 16 of 16 pass, and five breaks (M1 to M5, plan section 2) each fail it. **No gated code head: this lane committed no code.** The rest of the design's step 0 (the allow-list, `isPlatformAdmin`, `isDistrictAdmin`) moves into step 1. |
+| C. The build plan | **Pushed:** `docs/plans/2026-12-17-district-admin-build-plan.md`. It covers steps 1 to 6 as slices behind off switches (`ROLE_SWITCHES`), school administrators and the class's school, and what must exist before January step 8. New server functions F1 to F8, and the owner's questions O1 to O9. |
+| D. This file | This. |
+
+## For the lead
+
+- **Documents only.** This lane's commits touch only the two pages above, so lint, the ledger and the suites see no change from the spine. Nothing is in `functions/`, `src/`, the rules or `tests/`.
+- **Two findings that touch other lanes:**
+  1. The restroom lane proposes a `schools` list on the staff record for school administrators. The schools design (S4) already gives `schools` to a teacher, meaning "where I teach". The plan proposes a separate `schoolAdminOf`.
+  2. The restroom lane's pass records name the school `schoolId`; S2 decided `school`. The plan recommends `school`. Both changes are the restroom lane's to make.
+- **One correction to the 12-10 design, carried in the plan.** Inside an entry the sign-in has no `platformAdmin` (R1). So the 14 district-data callables that only platform staff do (the migrations, the support tools, the reset, the two switch callables, the pilot report) need a third gate, `requireEnteredPlatformAdmin`. The design spoke of only two kinds of gate.
+- **Open with the owner:** O1 to O9 in the plan, section 7. The function list F1 to F8 is in sections 3 to 5.
+
+## Not done, on purpose
+
+- No step 1 to 6 code. No new function, no rules draft, no new test.
