@@ -1,0 +1,227 @@
+From dc087bcdfe911ba05b0b013775d1afb470c0395d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 14:25:20 +0000
+Subject: [PATCH] Calculator drivers: wait for the new row to have the focus
+ before typing; name a blank formula
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+main dc69e97c5 dropped a typed 'y' in graphingCalculatorDesmos.mjs (390x844
+dark): '≥-x+4' !== 'y≥-x+4'. The calculator moves the focus into a row it
+has added or opened on the next animation frame, and the driver pressed Enter
+and typed at once. If the frame comes late, the first key goes to the row that
+was left. Line 188 of the same file and add() already wait for the focus; this
+was the one place that did not.
+
+Sweeping the calculator drivers with every animation frame held back found the
+same race at five more places, each fixed the same way, by waiting for the real
+condition: the Enter inside the twenty-line loop, add() itself (it waited for
+some row to have the focus, which is already true after a line is removed, so
+it passed at once), the focus read after Remove line, and the two places the
+assignment driver opens the panel and types. With the frame held back 120 ms the
+Desmos driver fails with the waits taken out and passes with them; the
+assignment driver passes at 250 ms. A test reads the drivers so the waits stay.
+
+afterLastMiss.mjs: when a worked solution's formula stays blank, the finding
+now names it (its text, its size, whether it is still on the page, whether
+MathLive had typeset it, whether it was on screen) and what the page logged.
+The assertion and the 3 s wait are unchanged. The cause of that blank is not
+known; this is what the next failure needs to say.
+---
+ tests/browser/afterLastMiss.mjs               | 22 ++++++-
+ .../browser/assignmentGraphingCalculator.mjs  |  6 ++
+ tests/browser/graphingCalculatorDesmos.mjs    | 15 ++++-
+ .../calculatorDriversWaitForFocus.test.mjs    | 57 +++++++++++++++++++
+ 4 files changed, 96 insertions(+), 4 deletions(-)
+ create mode 100644 tests/platform/calculatorDriversWaitForFocus.test.mjs
+
+diff --git a/tests/browser/afterLastMiss.mjs b/tests/browser/afterLastMiss.mjs
+index 936c2dba..6932d6d4 100644
+--- a/tests/browser/afterLastMiss.mjs
++++ b/tests/browser/afterLastMiss.mjs
+@@ -68,6 +68,9 @@ const open = async (device, query) => {
+   const page = await context.newPage();
+   page.setDefaultTimeout(8000);
+   page.on('pageerror', (error) => check(false, `${device.name} ${query}: page error`, error.message));
++  // What the page said besides errors that stop it, kept for a finding that needs it (a formula left blank).
++  page.consoleNotes = [];
++  page.on('console', (message) => { if (['error', 'warning'].includes(message.type()) && page.consoleNotes.length < 12) page.consoleNotes.push(`${message.type()}: ${message.text().slice(0, 160)}`); });
+   await page.goto(`${ORIGIN}/tests/browser/afterLastMiss.html?${query}&run=${Date.now()}-${run}`, { waitUntil: 'networkidle' });
+   await page.locator('[data-after-last-miss]').waitFor();
+   await page.waitForTimeout(700);
+@@ -368,9 +371,24 @@ for (const device of DEVICES) {
+           await new Promise((resolve) => { setTimeout(resolve, 50); });
+         }
+       }
+-      return nodes.filter((node) => !typeset(node)).length;
++      // Which formulas stayed blank and what state each was in, so a finding says what to look at: its
++      // text, its size, whether it is still on the page, whether MathLive had typeset it (the render
++      // part of its shadow root has children) and whether it was inside the screen.
++      return nodes.filter((node) => !typeset(node)).map((node) => {
++        const box = node.getBoundingClientRect();
++        return {
++          tag: node.tagName.toLowerCase(),
++          text: (node.textContent || node.getAttribute('value') || '').trim().slice(0, 80),
++          size: `${Math.round(box.width)}x${Math.round(box.height)}`,
++          attached: node.isConnected,
++          hasShadowRoot: Boolean(node.shadowRoot),
++          renderPartChildren: node.shadowRoot?.querySelector('[part="render"]')?.childElementCount ?? null,
++          onScreen: box.bottom >= 0 && box.top <= window.innerHeight,
++          hidden: getComputedStyle(node).visibility === 'hidden' || getComputedStyle(node).display === 'none',
++        };
++      });
+     });
+-    check(blank === 0, `${device.name} ${name}: every formula in the worked solution is typeset on screen`, `${blank} blank`);
++    check(blank.length === 0, `${device.name} ${name}: every formula in the worked solution is typeset on screen`, `${blank.length} blank: ${JSON.stringify(blank)}; the page said: ${JSON.stringify(page.consoleNotes)}`);
+     await screenshotKeepingTouch(page, { path: path.join(ARTIFACTS, `${device.name}-${q}.png`), fullPage: true });
+     await noSidewaysScroll(page, `${device.name} ${name} practice`);
+     const before = await section.locator('p').first().textContent();
+diff --git a/tests/browser/assignmentGraphingCalculator.mjs b/tests/browser/assignmentGraphingCalculator.mjs
+index 83cf3a24..c05bfb02 100644
+--- a/tests/browser/assignmentGraphingCalculator.mjs
++++ b/tests/browser/assignmentGraphingCalculator.mjs
+@@ -399,6 +399,8 @@ for (const query of ['calc=off', 'calc=inherit', 'calc=scientific']) {
+   const { page, errors } = await open({ width: 1366, height: 768 }, 'calc=graphing&role=dol&mode=teacherChoice');
+   await page.locator(`${BAR}[aria-label="Graphing calculator"]`).click();
+   await page.locator(PANEL).waitFor();
++  // The panel moves the focus into Line 1 on the next frame; keys typed before it go nowhere.
++  await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Line 1');
+   await page.keyboard.type('f(x)=x^2');
+   await page.keyboard.press('ArrowRight');
+   await page.keyboard.type('-4');
+@@ -429,6 +431,8 @@ for (const query of ['calc=off', 'calc=inherit', 'calc=scientific']) {
+     const run = await open({ width: 1366, height: 768 }, query);
+     await run.page.locator(`${BAR}[aria-label="Graphing calculator"]`).click();
+     await run.page.locator(PANEL).waitFor();
++    // The panel moves the focus into Line 1 on the next frame; keys typed before it go nowhere.
++    await run.page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Line 1');
+     await run.page.keyboard.type('y=1/2');
+     await run.page.keyboard.press('ArrowRight');
+     await run.page.keyboard.type('abs(x-4');
+@@ -448,6 +452,8 @@ for (const query of ['calc=off', 'calc=inherit', 'calc=scientific']) {
+   const authoredGraphing = await open({ width: 1366, height: 768 }, 'calc=off&role=dol&mode=graphing');
+   await authoredGraphing.page.locator(`${BAR}[aria-label="Graphing calculator"]`).click();
+   await authoredGraphing.page.locator(PANEL).waitFor();
++  // The panel moves the focus into Line 1 on the next frame; keys typed before it go nowhere.
++  await authoredGraphing.page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Line 1');
+   await authoredGraphing.page.keyboard.type('f(x)=x^2');
+   await authoredGraphing.page.keyboard.press('ArrowRight');
+   await authoredGraphing.page.keyboard.type('-4');
+diff --git a/tests/browser/graphingCalculatorDesmos.mjs b/tests/browser/graphingCalculatorDesmos.mjs
+index a9baa648..f51a5f6f 100644
+--- a/tests/browser/graphingCalculatorDesmos.mjs
++++ b/tests/browser/graphingCalculatorDesmos.mjs
+@@ -74,11 +74,14 @@ const shot = async (page, name) => {
+ };
+ // Add opens a menu: a line, or a table.
+ const add = async (page, what) => {
++  const rows = await page.locator('[data-graphing-line]').count();
+   await page.locator('[data-graphing-add]').click();
+   await page.locator(`[data-graphing-add-${what}]`).click();
+   // The calculator moves the focus into the new row on the next animation frame. Wait for it before
+   // typing: on a slow runner the first keys otherwise land on the closing menu (CI, #748 and main 4f93ea15a).
+-  await page.waitForFunction(() => Boolean(document.activeElement?.closest('[data-graphing-line]')), null, { timeout: 15000 });
++  // The NEW row, not just some row: after a line is removed the focus is already in another one, and a
++  // wait for "a row has it" passes at once and the keys go to the old row.
++  await page.waitForFunction((next) => document.activeElement?.closest('[data-graphing-line]')?.getAttribute('data-graphing-line') === String(next), rows + 1, { timeout: 15000 });
+ };
+ const cell = (page, n, name) => page.locator(`[data-graphing-line="${n}"] [data-cell="${name}"]`);
+ const said = (page, text) => page.waitForFunction((t) => document.querySelector('[data-graphing-announcement]')?.textContent === t, text);
+@@ -241,6 +244,8 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
+     assert.equal(await line(page, 3).inputValue(), '', `${at}: Ctrl+Z is the list's undo`);
+     await button(page, 'Remove line 3').click();
+     assert.equal(await page.locator('[data-graphing-line]').count(), 2);
++    // The list hands the focus on at the next frame (see settle): read it after that, not before.
++    await settle(page);
+     assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Line 2', `${at}: focus stays in the list`);
+ 
+     // HIDE AND SHOW: a hidden line is off the graph and has no points.
+@@ -411,6 +416,8 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
+     await page.waitForFunction(() => [...document.querySelectorAll('[data-graphing-board] svg path')].some((path) => path.getAttribute('data-mm-plane-part') === 'shade'));
+     assert.deepEqual(await drawn(page), { shaded: 1, dashed: 1 }, `${at}: one shaded region, one dashed edge`);
+     await page.keyboard.press('Enter');
++    // The new row has the focus on the next frame; keys typed before it would land in line 3 (CI, main dc69e97c5).
++    await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Line 4');
+     await page.keyboard.type('y>=-x+4');
+     assert.equal(await line(page, 4).inputValue(), 'y≥-x+4', `${at}: >= is typed as ≥`);
+     assert.match(await row(page, 4).locator('[data-graphing-status]').textContent(), /^Shaded above the solid line, in purple/);
+@@ -823,7 +830,11 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
+   await line(page, 1).focus();
+   for (let n = 1; n <= 20; n += 1) {
+     await page.keyboard.type(`y=${n}x-${n}`);
+-    if (n < 20) await page.keyboard.press('Enter');
++    if (n < 20) {
++      await page.keyboard.press('Enter');
++      // Type into the new row, not the one just left: it has the focus on the next frame.
++      await page.waitForFunction((next) => document.activeElement?.getAttribute('aria-label') === `Line ${next}`, n + 1);
++    }
+   }
+   assert.equal(await page.locator('[data-graphing-line]').count(), 20);
+   assert.equal(await page.locator('[data-graphing-add]').isDisabled(), true, 'twenty lines at most');
+diff --git a/tests/platform/calculatorDriversWaitForFocus.test.mjs b/tests/platform/calculatorDriversWaitForFocus.test.mjs
+new file mode 100644
+index 00000000..d104183a
+--- /dev/null
++++ b/tests/platform/calculatorDriversWaitForFocus.test.mjs
+@@ -0,0 +1,57 @@
++/*
++ * THE CALCULATOR DRIVERS WAIT FOR THE FOCUS BEFORE THEY TYPE INTO A NEW ROW.
++ *
++ * The graphing calculator moves the focus into a row it has just added (Enter,
++ * the Add menu) or opened on the next animation frame (GraphingCalculatorPanel.jsx,
++ * `focusLine`). Keys typed before that frame go to the row that was left (or,
++ * opening, nowhere), and a slow runner is exactly where the frame comes late.
++ * main dc69e97c5 dropped a typed `y` that way (`'≥-x+4' !== 'y≥-x+4'`). A driver
++ * proves it waited by waiting for the new row to be the active element.
++ *
++ * Shown by running the drivers with every animation frame held back 120 ms
++ * (graphingCalculatorDesmos.mjs, assignmentGraphingCalculator.mjs): red with
++ * these waits taken out, green with them. This test keeps the waits from being
++ * taken out again, by reading the drivers.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { region } from './helpers/sourceContract.mjs';
++
++const read = (name) => readFileSync(new URL(`../browser/${name}`, import.meta.url), 'utf8');
++const desmos = read('graphingCalculatorDesmos.mjs');
++const assigned = read('assignmentGraphingCalculator.mjs');
++
++const code = (source) => source.split('\n').map((line) => line.replace(/^\s*\/\/.*$/, '')).filter((line) => line.trim());
++
++test('no driver presses Enter and types at once: the new row must have the focus first', () => {
++  for (const [name, source] of [['graphingCalculatorDesmos.mjs', desmos], ['assignmentGraphingCalculator.mjs', assigned]]) {
++    const lines = code(source);
++    lines.forEach((line, index) => {
++      if (/keyboard\.press\('Enter'\);\s*$/.test(line) && /keyboard\.type\(/.test(lines[index + 1] || '')) {
++        assert.fail(`${name}: "${line.trim()}" is followed at once by "${lines[index + 1].trim()}"`);
++      }
++    });
++  }
++});
++
++test('adding a line waits for the NEW row to have the focus, not for some row to have it', () => {
++  const add = region(desmos, 'const add = async (page, what) => {', '\nconst cell = ', 'add');
++  assert.match(add, /const rows = await page\.locator\('\[data-graphing-line\]'\)\.count\(\);/);
++  assert.match(add, /getAttribute\('data-graphing-line'\) === String\(next\)/);
++  assert.match(add, /rows \+ 1/);
++});
++
++test('the twenty-line loop and the Enter after a typed inequality wait for the next row', () => {
++  assert.match(desmos, /await page\.keyboard\.press\('Enter'\);\s*\/\/[^\n]*\n\s*await page\.waitForFunction\(\(\) => document\.activeElement\?\.getAttribute\('aria-label'\) === 'Line 4'\);\s*await page\.keyboard\.type\('y>=-x\+4'\);/);
++  assert.match(desmos, /await page\.keyboard\.press\('Enter'\);\s*\/\/[^\n]*\n\s*await page\.waitForFunction\(\(next\) => document\.activeElement\?\.getAttribute\('aria-label'\) === `Line \$\{next\}`, n \+ 1\);/);
++});
++
++test('every place the assignment driver opens the panel and types waits for Line 1 to have the focus', () => {
++  const lines = code(assigned);
++  lines.forEach((line, index) => {
++    if (/keyboard\.type\(/.test(line) && /PANEL\)\.waitFor\(\);\s*$/.test(lines[index - 1] || '')) {
++      assert.fail(`assignmentGraphingCalculator.mjs: "${line.trim()}" follows the panel opening with no wait for the focus`);
++    }
++  });
++});
+-- 
+2.43.0
+
