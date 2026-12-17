@@ -173,6 +173,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
 | `DISTRICT_FEATURES.lmsSync` | same | on | same | `districtLmsGate.test.mjs` |
 | `DISTRICT_FEATURES.aiAssist` | same | on | same | `districtLaterScreens.test.mjs`, `districtFeatureGate.test.mjs` |
 | `DISTRICT_FEATURES.pilotReport` | same | off | the pilot results report (`docs/plans/2026-12-11-pilot-results-report-design.md`, decided by the owner 2026-12-11): its three callables, `createPilot`, `storePilotWeeks` and `getPilotReport`, refuse before anything is read or written | `districtProfile.test.mjs` ("a newer one ships off"), `districtLaterScreens.test.mjs`, `districtConnectors.test.mjs`, `districtFeatureGate.test.mjs`, `tests/integration/pilotReport/pilotReportFunctions.test.mjs` |
+| `DISTRICT_FEATURES.restroomPass` | same | off | the restroom pass (`docs/plans/2026-12-16-restroom-pass-district-design.md`, approved by the owner 2026-12-17): its functions refuse to start anything and its screens are never fetched. On is not enough: it also needs `DISTRICT_TENANCY.stampNewWrites` and `claimRequired` on (`restroomPassAvailable`) | `restroomPassStep1.test.mjs` ("the switch ships off for every district", "available only with the switch, stamping and claimRequired all on"), `districtFeatureGate.test.mjs`, `districtLaterScreens.test.mjs` |
 
 ## Outside functions/ and src/
 

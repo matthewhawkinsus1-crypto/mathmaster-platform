@@ -63,6 +63,30 @@ export const DEFAULT_STAFF_ACCESS_MODE = 'audited';
  */
 export const DEFAULT_PURGE_AFTER_END_DAYS = 30;
 
+/**
+ * HOW EACH FEATURE IS OFFERED (the owner's decision of 2026-12-16 on the restroom pass: "Not a paid tier for
+ * now; build it so that can change with a setting"; docs/plans/2026-12-16-restroom-pass-district-design.md,
+ * 6.4). A feature left out is offered as core. 'core': staff may turn it on for any district on request, at no
+ * charge. 'paid': a record with it on must also carry `entitlements.<feature>: true`, which staff set from a
+ * signed order; one without is refused. Moving a feature to 'paid' is the owner's decision, and districts
+ * already on need their entitlement in the same change.
+ */
+export const FEATURE_OFFERS = Object.freeze({ restroomPass: 'core' });
+export const FEATURE_OFFER_KINDS = Object.freeze(['core', 'paid']);
+export const featureOffer = (feature, offers = FEATURE_OFFERS) => offers[feature] ?? 'core';
+
+/** A record's entitlement problems under a table of offers; [] when every paid feature that is on is entitled. */
+export const entitlementProblems = (record, offers = FEATURE_OFFERS) => {
+  const problems = [];
+  const entitlements = record?.entitlements;
+  if (entitlements !== undefined && entitlements !== null && !isRecord(entitlements)) return ['entitlements must be an object of feature -> true or false, or absent.'];
+  Object.keys(entitlements || {}).filter((id) => !DISTRICT_FEATURE_IDS.includes(id)).forEach((id) => problems.push(`Unknown entitlement "${id}".`));
+  Object.entries(entitlements || {}).filter(([, value]) => typeof value !== 'boolean').forEach(([id]) => problems.push(`entitlements.${id} must be true or false.`));
+  DISTRICT_FEATURE_IDS.filter((id) => featureOffer(id, offers) === 'paid' && record?.features?.[id] === true && entitlements?.[id] !== true)
+    .forEach((id) => problems.push(`features.${id} is on, but it is offered as paid and the record carries no entitlements.${id}.`));
+  return problems;
+};
+
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const isRecord = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -155,6 +179,7 @@ export const districtRecordProblems = ({ record, settings } = {}) => {
     DISTRICT_FEATURE_IDS.filter((id) => Object.hasOwn(record.features, id) && typeof record.features[id] !== 'boolean')
       .forEach((id) => say(`features.${id} must be true or false.`));
   }
+  entitlementProblems(record).forEach(say);
   if (!STAFF_ACCESS_MODES.includes(record.staffAccess?.mode)) say(`staffAccess.mode must be one of ${STAFF_ACCESS_MODES.join(', ')}.`);
   const days = record.retention?.purgeAfterEndDays;
   if (!Number.isInteger(days) || days < 0 || days > 3650) say('retention.purgeAfterEndDays must be a whole number of days from 0 to 3650.');

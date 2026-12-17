@@ -1,4 +1,5 @@
 [
 {"key":"09178ad26a2a53fc","at":"+52,2","box":"b","what":"the pilotReport switch's three callables, listed; the switch is off for every district"},
+{"key":"30e6587b1f9dec0a","at":"+80,3","box":"c","what":"the restroomPass switch's list of functions, empty: no function is built in step 1"},
 {"key":"f4e277b23760cad4","at":"+141,7","box":"c","what":"server feature-switch table and check; pilotReport listed with no function; districtFeatureOnFor, used only by the snapshot store"}
 ]

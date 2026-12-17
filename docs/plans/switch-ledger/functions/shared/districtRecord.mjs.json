@@ -1,0 +1,4 @@
+[
+{"key":"014ceceb382ef257","at":"+66,24","box":"c","what":"FEATURE_OFFERS (restroomPass: core) and entitlementProblems: a core feature needs no entitlement"},
+{"key":"f550c1d0a22a8e79","at":"+182","box":"c","what":"the record check asks entitlementProblems: every feature is core today, so it finds none"}
+]

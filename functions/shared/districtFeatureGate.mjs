@@ -77,6 +77,9 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
   ]),
   // Each sends a teacher's request to an outside AI service.
   aiAssist: Object.freeze(['authorAssignmentWithAI', 'authorHonorsAssignmentWithGemini', 'repairAssignmentQuestionWithAI']),
+  // The restroom pass (docs/plans/2026-12-16-restroom-pass-district-design.md, section 9): none built yet. Its
+  // thirteen functions join this list in build steps 2 and 6.
+  restroomPass: Object.freeze([]),
 });
 
 /**

@@ -71,6 +71,47 @@ The verdict, in the section "Third read" at `31898f4f4` on `claude/lane-rosterin
 
 Also added: a one-page "What you are approving" at the top of the design.
 
+## The build (the owner approved the design on 2026-12-17: "Approve restroom design")
+
+**Base:** the spine at `9db86548d`, merged into this branch as `d1217760` (confirmed by the lead). The lead's rules hold:
+- no pull request, merge, deploy or rules deploy;
+- nothing to production;
+- no function beyond the thirteen named;
+- functions 11 to 13 and anything `schoolAdmin` wait for the roles lane;
+- the two later functions are not built;
+- nothing joins the first load, proved at each step.
+
+### Step 1: the switch, the setting, the offer, the pure rules, the neutral record
+
+**What it adds:**
+- **The switch.** `DISTRICT_FEATURES.restroomPass`, off for every district, with its ledger row. Its function list in `districtFeatureGate.mjs` is empty.
+- **The setting.**
+  - `settings.restroomPass`, default `null`.
+  - Its check is `restroomPassSettingsProblems`, in `functions/shared/restroomPassSettings.mjs`, which imports nothing.
+  - It is refused while the switch is off.
+- **The offer.** `FEATURE_OFFERS` (`restroomPass: 'core'`) and `entitlementProblems` in `districtRecord.mjs`.
+- **The pure rules,** in `functions/shared/restroomPass.mjs`:
+  - `restroomPassAvailable`: the switch, `stampNewWrites` and `claimRequired` all on;
+  - `restroomPassOnForClass`;
+  - the class's choices within the district's bounds;
+  - the timer;
+  - every student sentence, each ending with the in-person line;
+  - weeks, limits and tiers;
+  - the retention cut-off;
+  - the district counts in fixed four-week blocks with the floors.
+- **The neutral record,** in `functions/shared/hallPassRecord.mjs`.
+- **Two small changes to shared files.**
+  - `periodWindow` in `classSchedule.mjs`, so the timer names no single-class field (`singleClassGuard.test.mjs` caught the first version).
+  - `SERVER_ASKED_SWITCHES` in `districtLaterScreens.js`: no browser copy holds the switch.
+
+No collection, function, rule, index or screen.
+
+**Tests:**
+- **New:** `tests/platform/restroomPassStep1.test.mjs`, 27 tests. Seventeen mutations each turn a test red. The one that stayed green at first (one class is enough) got its own case.
+- **Changed, each keeping its behaviour** (the lane's ledger notes, `docs/plans/switch-ledger/notes/restroom-pass.md`):
+  - `districtRecord.test.mjs`: the newest feature;
+  - `districtLaterScreens.test.mjs`, `districtProfile.test.mjs` and `newTeacherViewDistrict.test.mjs`: the third, server-asked category.
+
 ## Owed
 
 Nothing until the owner answers. Then, on his yes to the function list and the plan, step 1 of section 12 as its own slice.

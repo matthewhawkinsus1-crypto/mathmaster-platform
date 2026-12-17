@@ -145,6 +145,13 @@ export const periodsEndedBy = ({ schedule: scheduleValue, dayType, nowValue = Da
  * schedule applies. If Friday has not been designated yet, there is no window
  * rather than a DOL opening at the wrong time.
  */
+/**
+ * The same window, asked by the period's name (`period`), for a caller that is about a class period and not a
+ * student's single class (the restroom pass's timer, functions/shared/restroomPass.mjs). It adds nothing:
+ * resolvePeriodWindow, exactly.
+ */
+export const periodWindow = ({ period, ...rest } = {}) => resolvePeriodWindow({ ...rest, classPeriod: period });
+
 export const resolvePeriodWindow = ({ schedule: scheduleValue, classPeriod, nowValue = Date.now(), timeZone = null } = {}) => {
   const schedule = normalizeSchedule(scheduleValue);
   const dateKey = zonedDateKey(nowValue, timeZone);
