@@ -1,0 +1,271 @@
+From b37d874cddbea6f6c80bc21f0b2a59704f60be56 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 14:51:05 +0000
+Subject: [PATCH] Graphing calculator: a new row takes the focus when it is
+ drawn, not at the next frame
+
+A row added by Enter, by the Add menu or as a table, and the row the focus
+moves to after a removal, got the focus in a requestAnimationFrame callback.
+On a loaded Chromebook a frame can be over 100 ms late (a graph redrawing),
+and a quick typist's first key after Enter then lands in the row they had just
+left, as the CI run on main dc69e97c5 showed with a typed 'y'.
+
+The panel now keeps where the focus goes next and carries it out in a layout
+effect after the change is drawn, before the browser takes the next key. The
+frame stays as the backstop for a row that was there already (nothing is drawn
+for it) and for a row that never comes, where the focus goes to the Add button
+or the panel as before. Nothing else changes: no new control, no visible change.
+
+A new phase of graphingCalculatorDesmos.mjs holds every animation frame back
+250 ms and types at once after Enter, Add > Line, Add > Table, Remove and Clear
+all, at 1440x900 and 390x844, light and dark: red without this change, green
+with it. The other phases keep their waits for the focus. A platform test keeps
+the wiring, and the one test that pinned the old removal code now pins the
+same behaviour in the new.
+---
+ .../switch-ledger/notes/calculator-focus.md   |  9 ++++
+ .../GraphingCalculatorPanel.jsx.json          |  6 +++
+ .../assessment/GraphingCalculatorPanel.jsx    | 40 +++++++++++---
+ tests/browser/graphingCalculatorDesmos.mjs    | 51 ++++++++++++++++++
+ .../graphingCalculatorFocusOnMount.test.mjs   | 53 +++++++++++++++++++
+ .../platform/secureAccessComponents.test.mjs  |  5 +-
+ 6 files changed, 155 insertions(+), 9 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/calculator-focus.md
+ create mode 100644 docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
+ create mode 100644 tests/platform/graphingCalculatorFocusOnMount.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/calculator-focus.md b/docs/plans/switch-ledger/notes/calculator-focus.md
+new file mode 100644
+index 00000000..91e229b7
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/calculator-focus.md
+@@ -0,0 +1,9 @@
++# The graphing calculator gives a new row the focus when it is drawn (lane: rush driver root cause)
++
++Four hunks in `src/components/assessment/GraphingCalculatorPanel.jsx`, all box **d (a fix)**.
++
++A row added by Enter, by the Add menu or as a table, and the row the focus moves to after a removal, got the focus in a `requestAnimationFrame` callback. A frame over about 100 ms late (a loaded Chromebook redrawing a graph) let a quick typist's first key land in the row they had just left: CI on main dc69e97c5 dropped a typed `y` that way. The panel now keeps where the focus goes next (`pendingFocusRef`) and carries it out in a layout effect after the change is drawn, before the browser takes the next key; the frame stays as the backstop for a row that was there already (nothing is drawn for it, so no layout effect runs) and for a row that never comes (the Add button or the panel, as before).
++
++It acts with every switch off, and changes nothing a student sees: no control, no word, no layout. Where the focus ends up is the same row as before; only the moment is earlier. The panel opening still takes its focus at a frame (left alone: not a row added). Nothing joins the first load: the panel is the same file and `useLayoutEffect` is React's.
++
++Tests: the phase "the focus goes to a new row when it is drawn" of `tests/browser/graphingCalculatorDesmos.mjs` (every animation frame held back 250 ms, keys typed at once after Enter, Add > Line, Add > Table, Remove and Clear all, at 1440x900 and 390x844, light and dark; red on main, green with the change; each path goes red alone when put back on a frame), and `tests/platform/graphingCalculatorFocusOnMount.test.mjs` for the wiring. `tests/platform/secureAccessComponents.test.mjs` pinned the old removal code and now pins what it protected (the focus never falls to the page; the Add button or the panel when the row never comes).
+diff --git a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
+new file mode 100644
+index 00000000..0c657ed1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"69097472cd78947b","at":"+853","box":"d","what":"a new row, a table's first cell and the row after a removal take the focus when the change is drawn (a layout effect), not at the next animation frame; the frame stays as the backstop. Where the focus ends up is unchanged"},
++{"key":"73028e74a427d281","at":"+1","box":"d","what":"a new row, a table's first cell and the row after a removal take the focus when the change is drawn (a layout effect), not at the next animation frame; the frame stays as the backstop. Where the focus ends up is unchanged"},
++{"key":"98e2430a617acd87","at":"+480,29","box":"d","what":"a new row, a table's first cell and the row after a removal take the focus when the change is drawn (a layout effect), not at the next animation frame; the frame stays as the backstop. Where the focus ends up is unchanged"},
++{"key":"b1fccade46c91362","at":"+879","box":"d","what":"a new row, a table's first cell and the row after a removal take the focus when the change is drawn (a layout effect), not at the next animation frame; the frame stays as the backstop. Where the focus ends up is unchanged"}
++]
+diff --git a/src/components/assessment/GraphingCalculatorPanel.jsx b/src/components/assessment/GraphingCalculatorPanel.jsx
+index ab188aaf..24a5efa2 100644
+--- a/src/components/assessment/GraphingCalculatorPanel.jsx
++++ b/src/components/assessment/GraphingCalculatorPanel.jsx
+@@ -1,4 +1,4 @@
+-import React, { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } from 'react';
++import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
+ import { createPortal } from 'react-dom';
+ import {
+   ANGLE_MODES, DEFAULT_VIEWPORT, ENTRY_KINDS, GRAPHING_LIMITS, evaluateAt, fitViewport, formatNumber, homeViewport, isFreeLetter,
+@@ -477,7 +477,35 @@ export default function GraphingCalculatorPanel({
+   }, [open]);
+   const tone = useCallback((line) => (dark ? rowColor(line?.color).dark : rowColor(line?.color).light), [dark]);
+ 
+-  const focusLine = useCallback((id) => window.requestAnimationFrame?.(() => (lineHandles.current.get(id) || null)?.focus()), []);
++  // WHERE THE FOCUS GOES NEXT, once the row it is for is on the page. A row added by Enter, by the Add menu
++  // or by a table, a row left after a removal, are not in the page until React has drawn the change. The
++  // focus used to wait for the next animation frame, and a frame that comes late (a loaded Chromebook
++  // redrawing a graph) let a quick typist's first key land in the row they had just left. So the request is
++  // kept and carried out as soon as the change is drawn, before the browser takes the next key; the frame is
++  // only the backstop for a row that was there already (nothing is drawn for it) and for a row that never
++  // comes, where `orElse` says where the focus goes.
++  const pendingFocusRef = useRef(null);
++  const carryOutFocus = useCallback((final) => {
++    const want = pendingFocusRef.current;
++    if (!want) return;
++    const target = want.cell
++      ? panelRef.current?.querySelector(`[data-graphing-row-id="${want.id}"] [data-cell="${want.cell}"]`)
++      : lineHandles.current.get(want.id);
++    if (target) {
++      pendingFocusRef.current = null;
++      target.focus();
++    } else if (final) {
++      pendingFocusRef.current = null;
++      if (want.orElse) (addButtonRef.current || panelRef.current)?.focus();
++    }
++  }, []);
++  // After every drawing of the panel; it does nothing when nothing is waiting.
++  useLayoutEffect(() => { carryOutFocus(false); });
++  const requestFocus = useCallback((want) => {
++    pendingFocusRef.current = want;
++    window.requestAnimationFrame?.(() => { if (pendingFocusRef.current === want) carryOutFocus(true); });
++  }, [carryOutFocus]);
++  const focusLine = useCallback((id) => requestFocus({ id }), [requestFocus]);
+ 
+   // Focus moves into the panel when it opens.
+   useEffect(() => {
+@@ -822,7 +850,7 @@ export default function GraphingCalculatorPanel({
+     activeLineRef.current = id;
+     setSelectedLine(id);
+     setAnnouncement(formula ? 'Table added under the line. Type your own x values.' : 'Table added. Type x and y values to plot points.');
+-    window.requestAnimationFrame?.(() => panelRef.current?.querySelector(`[data-graphing-row-id="${id}"] [data-cell="x-0"]`)?.focus());
++    requestFocus({ id, cell: 'x-0' });
+   };
+   // Zoom to fit: every plotted point on screen.
+   const plottedPoints = shown.flatMap((entry) => (entry.kind === ENTRY_KINDS.POINTS ? entry.points : []));
+@@ -848,11 +876,7 @@ export default function GraphingCalculatorPanel({
+     const targetId = remaining.length ? remaining[Math.min(Math.max(0, index - 1), remaining.length - 1)].id : calculator.nextId;
+     dispatch({ type: 'remove', id });
+     activeLineRef.current = targetId;
+-    window.requestAnimationFrame?.(() => {
+-      const target = lineHandles.current.get(targetId);
+-      if (target) target.focus();
+-      else (addButtonRef.current || panelRef.current)?.focus();
+-    });
++    requestFocus({ id: targetId, orElse: true });
+   };
+ 
+   const undo = () => {
+diff --git a/tests/browser/graphingCalculatorDesmos.mjs b/tests/browser/graphingCalculatorDesmos.mjs
+index a9baa648..b389d2c5 100644
+--- a/tests/browser/graphingCalculatorDesmos.mjs
++++ b/tests/browser/graphingCalculatorDesmos.mjs
+@@ -840,5 +840,56 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
+   await page.close();
+ }
+ 
++// THE FOCUS GOES TO A NEW ROW WHEN IT IS DRAWN, NOT AT THE NEXT FRAME. A frame that comes late (a loaded
++// Chromebook redrawing a graph, over about 100 ms) used to let a quick typist's first key land in the row they
++// had just left. Every frame is held back 250 ms here and the keys are typed AT ONCE after each action, with
++// no wait for the focus (the other phases wait, as a slower runner needs; this one is the student who does not).
++for (const [width, height] of [[1440, 900], [390, 844]]) {
++  for (const theme of ['light', 'dark']) {
++    const at = `late frame ${width}x${height} ${theme}`;
++    const phone = width < 720;
++    const context = await browser.newContext({ viewport: { width, height }, ...(phone ? { hasTouch: true, isMobile: true } : null) });
++    await context.addInitScript((delay) => {
++      const frame = window.requestAnimationFrame.bind(window);
++      window.requestAnimationFrame = (callback) => window.setTimeout(() => frame(callback), delay);
++    }, 250);
++    const page = await context.newPage();
++    const errors = [];
++    page.on('pageerror', (error) => errors.push(String(error?.message || error)));
++    await page.goto(url(`layout=floating&theme=${theme}`), { waitUntil: 'networkidle' });
++    await page.waitForSelector('[data-graphing-board="ready"]');
++    // The panel's own focus on opening comes at a frame too: that is the one wait here.
++    await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Line 1');
++    // ENTER, then type at once: the text goes in the new row.
++    await page.keyboard.type('y=x');
++    await page.keyboard.press('Enter');
++    await page.keyboard.type('y=2x');
++    assert.equal(await line(page, 1).inputValue(), 'y=x', `${at}: Enter, then typing at once leaves the row it left alone`);
++    assert.equal(await line(page, 2).inputValue(), 'y=2x', `${at}: Enter, then typing at once goes in the new row`);
++    // The Add menu: a new line, and a new table, take the first key too.
++    await page.locator('[data-graphing-add]').click();
++    await page.locator('[data-graphing-add-line]').click();
++    await page.keyboard.type('y=3');
++    assert.equal(await line(page, 3).inputValue(), 'y=3', `${at}: Add > Line, then typing at once goes in the new line`);
++    assert.equal(await line(page, 2).inputValue(), 'y=2x', `${at}: and not in the line before`);
++    await page.locator('[data-graphing-add]').click();
++    await page.locator('[data-graphing-add-table]').click();
++    await page.keyboard.type('7');
++    assert.equal(await cell(page, 4, 'x-0').inputValue(), '7', `${at}: Add > Table, then typing at once goes in the table's first cell`);
++    // A removal: the focus goes to the row before, and the first key goes there.
++    await button(page, 'Remove line 4').click();
++    await page.keyboard.type('0');
++    assert.equal(await line(page, 3).inputValue(), 'y=30', `${at}: after Remove, typing at once goes in the row the focus moves to`);
++    // Clear all: the focus is on the one empty line.
++    await button(page, 'Edit list').click();
++    await button(page, 'Clear all').click();
++    await page.keyboard.type('y=5');
++    assert.equal(await line(page, 1).inputValue(), 'y=5', `${at}: after Clear all, typing at once goes in the empty line`);
++    assert.deepEqual(errors, [], `${at}: no page errors`);
++    results.push(`${at}: Enter, Add > Line, Add > Table, Remove, Clear all, each typed at once with every frame 250 ms late: ok`);
++    await context.close();
++  }
++}
++
+ await browser.close();
+ console.log(results.slice(4).join('\n'));
+diff --git a/tests/platform/graphingCalculatorFocusOnMount.test.mjs b/tests/platform/graphingCalculatorFocusOnMount.test.mjs
+new file mode 100644
+index 00000000..feb4ee34
+--- /dev/null
++++ b/tests/platform/graphingCalculatorFocusOnMount.test.mjs
+@@ -0,0 +1,53 @@
++/*
++ * THE GRAPHING CALCULATOR GIVES THE FOCUS TO A NEW ROW WHEN IT IS DRAWN.
++ *
++ * A row added by Enter, by the Add menu or as a table, and the row the focus
++ * moves to after a removal, used to get the focus in a requestAnimationFrame
++ * callback. A frame that comes late (a loaded Chromebook redrawing a graph,
++ * over about 100 ms) let a quick typist's first key land in the row they had
++ * just left. The panel now keeps where the focus goes next and carries it out
++ * after the change is drawn (a layout effect), before the browser takes the
++ * next key; the frame stays only as the backstop.
++ *
++ * The behaviour is shown in a real browser (graphingCalculatorDesmos.mjs, the
++ * phase that holds every animation frame back 250 ms and types at once after
++ * Enter, Add > Line, Add > Table, Remove and Clear all). Node cannot render the
++ * .jsx, so this keeps the wiring from being undone, anchored to the code that
++ * does the work.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const source = readFileSync(new URL('../../src/components/assessment/GraphingCalculatorPanel.jsx', import.meta.url), 'utf8');
++const code = executableSource(source);
++
++test('the focus is carried out after every drawing of the panel, not only at a frame', () => {
++  assert.match(code, /import React, \{[^}]*\buseLayoutEffect\b[^}]*\} from 'react';/);
++  assert.match(code, /useLayoutEffect\(\(\) => \{ carryOutFocus\(false\); \}\);/);
++  const carry = region(source, 'const carryOutFocus = useCallback((final) => {', '\n  // After every drawing of the panel', 'carryOutFocus');
++  assert.match(executableSource(carry), /lineHandles\.current\.get\(want\.id\)/);
++  assert.match(executableSource(carry), /\[data-cell="\$\{want\.cell\}"\]/);
++  assert.match(executableSource(carry), /target\.focus\(\)/);
++});
++
++test('the frame is only the backstop: it carries out what is still waiting, once', () => {
++  const request = region(source, 'const requestFocus = useCallback((want) => {', '\n  const focusLine = ', 'requestFocus');
++  assert.match(executableSource(request), /pendingFocusRef\.current = want;/);
++  assert.match(executableSource(request), /requestAnimationFrame\?\.\(\(\) => \{ if \(pendingFocusRef\.current === want\) carryOutFocus\(true\); \}\)/);
++});
++
++test('every way a row is added, and a removal, ask for the focus through it', () => {
++  assert.match(code, /const focusLine = useCallback\(\(id\) => requestFocus\(\{ id \}\), \[requestFocus\]\);/);
++  const table = region(source, 'const addTable = (afterId = null, formula = \'\') => {', '\n  // Zoom to fit', 'addTable');
++  assert.match(executableSource(table), /requestFocus\(\{ id, cell: 'x-0' \}\)/);
++  const add = region(source, 'const addLine = (afterId = null) => {', '\n  // The button pressed goes with its line', 'addLine');
++  assert.match(executableSource(add), /dispatch\(\{ type: 'add', afterId \}\);[\s\S]*focusLine\(id\);/);
++  const remove = region(source, 'const removeLine = (id) => {', '\n  const undo = ', 'removeLine');
++  assert.match(executableSource(remove), /requestFocus\(\{ id: targetId, orElse: true \}\)/);
++  // None of them waits for a frame on its own.
++  for (const [name, part] of [['addTable', table], ['addLine', add], ['removeLine', remove]]) {
++    assert.doesNotMatch(executableSource(part), /requestAnimationFrame/, `${name} has its own frame wait`);
++  }
++});
+diff --git a/tests/platform/secureAccessComponents.test.mjs b/tests/platform/secureAccessComponents.test.mjs
+index 023bd7fb..1e22f8bd 100644
+--- a/tests/platform/secureAccessComponents.test.mjs
++++ b/tests/platform/secureAccessComponents.test.mjs
+@@ -206,7 +206,10 @@ test('removing a line keeps focus in the calculator, and the small boxes read nu
+   // The pressed button leaves with its line; focus must not fall to the page,
+   // where Escape would no longer reach the panel.
+   assert.match(remove, /remaining\[Math\.min\(Math\.max\(0, index - 1\), remaining\.length - 1\)\]\.id : calculator\.nextId;/);
+-  assert.match(remove, /if \(target\) target\.focus\(\);\s*else \(addButtonRef\.current \|\| panelRef\.current\)\?\.focus\(\);/);
++  // The focus is asked for through requestFocus, which carries it out once the row is drawn; when the row
++  // never comes, `orElse` sends it to the Add button or the panel, never to the page.
++  assert.match(remove, /requestFocus\(\{ id: targetId, orElse: true \}\);/);
++  assert.match(component, /if \(target\) \{\s*pendingFocusRef\.current = null;\s*target\.focus\(\);\s*\} else if \(final\) \{\s*pendingFocusRef\.current = null;\s*if \(want\.orElse\) \(addButtonRef\.current \|\| panelRef\.current\)\?\.focus\(\);/);
+   // (A table's cells are read by the model's readTable, where an empty cell is no number: graphingCalculatorTables.test.mjs.)
+   assert.match(component, /const read = \(key\) => readNumberEntry\(windowDraft\?\.\[key\] \?\? '', \{ angleMode \}\);/, 'a window box reads 1/2 as a number');
+   assert.doesNotMatch(executableSource(component), /Number\(windowDraft|Number\(event\.target\.value\)/, 'no Number() on a typed box, which reads an empty one as 0');
+-- 
+2.43.0
+
