@@ -254,3 +254,11 @@ no product code). I did not run the job on GitHub Actions.
 The third (Start Challenge disabled 30 s) stays **not established**. The ordered
 list of likely causes is under "Start Challenge disabled for 30 s"; the next CI
 failure's printout and the uploaded report.json should settle it.
+
+## 2026-12-17: the calculator and worked-solution flakes (FLAKE patch)
+
+Two browser jobs each failed once and passed on re-run: `student-runtime-2` (`graphingCalculatorDesmos.mjs`, a typed `y` dropped) and `pass3-student-screens-2` (`afterLastMiss.mjs`, "phone products: 1 blank"). There was no third (the lead's miscount of the Rush failures of 16 December).
+
+- **A typed `y` dropped: a driver defect, shown.** The calculator moves the focus into a row it has added or opened on the next animation frame (`GraphingCalculatorPanel.jsx`, `focusLine`). The driver pressed Enter and typed at once, so a late frame sent the first key to the row that was left (`'≥-x+4' !== 'y≥-x+4'`). With every frame held back 120 ms the driver fails at that line with its wait taken out and passes with it. The same sweep found five more places with the same race (the Enter in the twenty-line loop, `add()` waiting for *some* row to have the focus, the focus read after Remove line, and two places the assignment driver opens the panel and types); each now waits for the real condition. `tests/platform/calculatorDriversWaitForFocus.test.mjs` keeps the waits.
+- **Left alone, and why.** (1) Product: a student would need to type within one frame of Enter; if the owner wants it hardened, focus the new row in a layout effect when it mounts, not in `requestAnimationFrame`. (2) `graphingCalculatorDesmos.mjs` still fails at the Graph settings message ("The smallest x must be less than the largest x.") when every frame is held back 250 ms, though not at 120 ms. It is not a keystroke race I can name and I did not chase it.
+- **"1 blank": not established.** The check already waits 3 s per formula and a 120 ms wait was raised to 3 s once before for the same symptom. It did not reproduce (40 of 40 runs with no blank formula under load; no formula node replaced after it was shown). The finding now names the blank formula (text, size, attached, MathLive's render part, on screen) and the page's console. The assertion and the wait are unchanged.
