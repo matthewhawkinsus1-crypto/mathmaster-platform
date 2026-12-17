@@ -5,8 +5,8 @@ Each patch is `git format-patch --binary` of one slice against the base named. A
 | Slice | Base | Slice head commit | Tree of the slice head | sha256 of the patch | Contains |
 |---|---|---|---|---|---|
 | A1 | `a35d81551` | `143c2d19a4a7b65a8835fcd9e0a9f345bd73f315` | `606ef1bf4fe2f500797ea9f376ae7762dd02a5c2` | `1ecfc90a31d7bf9fe14c4d30e8bd7c3226009fc7ea9ee83859f88183c7d38e60` | One commit: step 1, behind `ROLE_SWITCHES.issueRoleClaims` (off). **Re-cut on `a35d81551` with the audit's changes (row `e2128ea72`).** Replaces the first cut (base `dc69e97c5`, commit `83443d806`). |
-| R | `143c2d19a` (A1's re-cut head, on `a35d81551`) | `059ec8d546f17f2c57ef59670337566daebd1273` | `78f05c5068c22283a75c12745133a8e6a4594106` | `e69b50df285a3983a365fcb7ae6ea9c4680ec615d550f4ea461087129c6b0f6e` | One commit: slice R, re-cut on the corrected A1, with the tables' people restructured. Apply A1.patch first. Replaces the first R (`6cf9901b6`). |
-| A2a | `059ec8d54` (R's re-cut head) | `da159a926788bfa44477a3209fc892e8ef88e70c` | `b204fe0d33483c1d5aacd9a477278ffe52e3fe69` | `be0369dd9a317beb5d5f4494154b851b80baab85f7506fecd52ab973485d6021` | One commit: step 2 part A, behind `ROLE_SWITCHES.districtAdminGates` (off). Apply A1.patch, R.patch, then this one. |
+| R | `143c2d19a` (A1's re-cut head, on `a35d81551`) | `6873c3dcbac33e789fa951322af1e37066ce9dbc` | `9da9ecbf2779731e687bf8c3edf893a477fa9130` | `ae538f8deb817001752edd01cb9198ef02f11a42b1fed17c7e8bde064e43e698` | One commit: slice R, second re-cut (the audit's TAKE, row `6c8029b79`, with the lead's rulings: tests and comments only). Apply A1.patch first. Replaces `059ec8d54`. |
+| A2a | (being re-based on R's second re-cut) | | | | **The head `da159a926` is superseded: it sat on the first R re-cut. A new head will be named after its gate.** |
 
 ## A1 re-cut on `a35d81551` (the audit's take, row `e2128ea72`): the delta from the first cut
 
@@ -52,6 +52,24 @@ On `dc69e97c5` plus the slice, in its own worktree:
 - M8: a removed role's label not taken away;
 - M9: an account's old `districtAdmin` carried over;
 - M10: a platform administrator accepted with a district label.
+
+## R, second re-cut: the delta from `059ec8d54` (tests and comments only; no rules line changes)
+
+1. **The six text pins** now each name the one helper that guards their block, found by running each pin against each helper: `adminOfParent(grades/$(studentId))` for `attemptSignals` and `sisGradebookSnapshots` (subcollections), and `adminHere()` for `studentCcmrPlans`, `grades` update, `studentWorkspaceDrafts` read and the support-profile update. Mutation P1 (the wrong helper on one pinned rule): red.
+2. **The enforced test's order check is restored** (`deepEqual(moved, keys)`). `DISTRICT_A_MOVES` is written in the table's own order, with the new person's entries in their places. Mutation P2 (two moves swapped): red.
+3. **Five rules tests** whose person carries `admin`, `districtAdmin` and a district now say they mean a district administrator, with expectations unchanged:
+   - `districtListQueries` (twice, variables renamed);
+   - `districtRecordRules`;
+   - `outsideIdsRules`;
+   - `schoolsRules`.
+4. **One comment in both rules files:** `districtAdmin()` does not ask for the teacher role, because an entry's sign-in has none and the label is only the server's.
+
+**Run:**
+- the tables, compared without writing (absent, on, off): byte-identical to the first re-cut's;
+- lint 0; ledger 0;
+- the changed tests 65 of 65;
+- `test:rules` 377 of 377;
+- the manifest and the permissions page regenerated (line numbers only).
 
 ## R re-cut: what was run (A1 then R, on `a35d81551`)
 
