@@ -59,6 +59,7 @@ const {
   liveChallengeRules,
   loadClasses,
   lookupJoinCode,
+  platformRoles,
   requireRootAdmin,
   requireTeacher,
   resolveJoinCodeMembership,
@@ -341,6 +342,17 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
   }
 
   const email = callerEmail(request);
+
+  // A PLATFORM ADMINISTRATOR (the company-owned account; ROLE_SWITCHES.issueRoleClaims, off as shipped, and
+  // PLATFORM_ADMIN_EMAILS, empty as shipped). Before the teacher check, because such an account is never a
+  // teacher anywhere (the owner's decision 5 of 2026-12-11): its labels are exactly { platformAdmin: true },
+  // with no role and no district, and it writes no staff record. Off: nothing is read here.
+  const roles = await platformRoles();
+  if (roles.roleSwitches().issueRoleClaims && roles.isPlatformAdminEmail(email)) {
+    if (!roles.isPlatformAdmin(request.auth)) await assignClaims(uid, roles.platformAdminClaims(), null);
+    return { role: null, platformAdmin: true, email };
+  }
+
   // The staff record is stamped only from a district it or the sign-in already has (finding A2).
   const stamp = await districtStampFor(request.auth, { storedDecides: true });
 
@@ -371,6 +383,10 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
       || Boolean(token.rootAdmin) !== isRootAdmin
       || Boolean(token.assignmentRepairer) !== assignmentRepairer
       || (wanted.district !== undefined && token.district !== wanted.district)
+      // The role labels (issueRoleClaims; off as shipped, this is false): districtAdmin as the staff record
+      // says, and never platformAdmin on a teacher.
+      || (roles.roleSwitches().issueRoleClaims
+        && ((token.districtAdmin === true) !== (wanted.districtAdmin === true) || token.platformAdmin !== undefined))
     ) {
       await assignClaims(uid, nextClaims, staffRecord);
     }

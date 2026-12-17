@@ -2247,7 +2247,11 @@ function App() {
         // With the role-wide lists asking by district, every list this
         // session sends follows this one wait for its token to be read
         // (browserCarriesDistrict.js); a list sent before it would ask as today.
-        if (globalThis.__QUERIES_ASK_BY_DISTRICT__) await db.callerDistrictReady();
+        // A session left while it waited sends nothing.
+        if (globalThis.__QUERIES_ASK_BY_DISTRICT__) {
+          await db.callerDistrictReady();
+          if (cancelled) return;
+        }
         if (session.role === 'teacher') {
           holdSignInTarget((globalThis.__QUERIES_ASK_BY_DISTRICT__ ? query(collection(db, 'assignments'), ...db.callerDistrictWhere()) : collection(db, 'assignments')));
           await fetchAssignments();

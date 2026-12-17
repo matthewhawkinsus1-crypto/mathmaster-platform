@@ -605,6 +605,14 @@ async function mintSignInToken(uid, claims, record = null) {
 
 // The class model is ESM and shared with the browser, so there is exactly one
 // definition of what a class is. Loaded lazily, like the path tool contracts.
+// Who the platform's and a district's administrators are (shared/platformRoles.mjs, server only), behind
+// ROLE_SWITCHES.issueRoleClaims, off as shipped. Loaded lazily, like the class model.
+let platformRolesModule = null;
+async function platformRoles() {
+  if (!platformRolesModule) platformRolesModule = await import("./shared/platformRoles.mjs");
+  return platformRolesModule;
+}
+
 let classModelModule = null;
 async function classModel() {
   if (!classModelModule) classModelModule = await import("./shared/classModel.mjs");
@@ -1431,6 +1439,7 @@ module.exports = {
   blueprintFamilyIds,
   callerEmail,
   classModel,
+  platformRoles,
   classPointRewards,
   classPoints,
   classroomLib,

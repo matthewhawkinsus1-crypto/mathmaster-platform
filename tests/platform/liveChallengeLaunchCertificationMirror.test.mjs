@@ -60,12 +60,14 @@ test('both send launch milestones as one best-effort batch a second after the ga
   assert.match(region(mirror, 'const collectLaunchEvent', 'const calibrate'), firstOnly);
 });
 
-test('both join unless their own row says they already have, and stop only on a refusal', () => {
+test('both join unless their own row says they already have, and stop only on a refusal', async () => {
   assert.match(region(screenRoot, 'joinRefusedForRef.current === roomId || joinedRoomRef.current === roomId', 'setJoining(true)'), /const alreadyJoined = selfRow\?\.joined === true;/);
   assert.match(region(mirror, 'const alreadyJoined = () =>', 'const maybeJoin'), /device\.selfRow\?\.joined === true/);
   assert.match(region(mirror, 'const maybeJoin = () => {', "request('joinLiveChallenge'"), /if \(alreadyJoined\(\)\) return;/);
   const refusal = /permission-denied\|failed-precondition\|not-found\|invalid-argument/;
-  assert.match(region(screenRoot, 'joinLiveChallenge({ roomId })', '.finally('), refusal);
+  // The screen asks challengeJoinRetry.js which refusals are final; the mirror carries the same list.
+  assert.match(region(screenRoot, 'joinLiveChallenge({ roomId })', '.finally('), /if \(isFinalJoinRefusal\(joinError\)\) \{\s*joinRefusedForRef\.current = roomId;/);
+  assert.match(await readFile(new URL('../../src/platform/liveChallenge/challengeJoinRetry.js', import.meta.url), 'utf8'), refusal);
   assert.match(region(mirror, "request('joinLiveChallenge'", '.finally('), refusal);
 });
 
