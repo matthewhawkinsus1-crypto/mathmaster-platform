@@ -45,7 +45,7 @@ The repository keeps a table of what the rules allow, measured in the Firestore 
 - `src/platform/path/pathBankSimulationService.js:20` **reads** `pathQuestionBank` (`getDocs`). Reading stays allowed.
 - `src/components/admin/PreproductionReset.jsx:58, 60` names both only as **labels** on the reset screen. The reset itself is a server call (`teacherAdmin.resetPreproductionTestData`, line 121); the server is not bound by these rules.
 - The other matches are comments and a sentence on a screen (`PathCoverageAudit.jsx:430`, `SimulatedStudentExperience.jsx:54`, `pathBankSnapshotCache.js:5`). Seeding the bank goes through server calls (`seedPathQuestionBank`, `initializeStarterPathQuestionBank` in `pathCoverageService.js`).
-- No browser code builds either name from pieces: no other `QuestionBank` string appears in `src/`, and every `collection(db, <name>)` that uses a variable uses a named constant for a different collection.
+- No browser code builds either name from pieces: the only other `QuestionBank` names in `src/` are function names (`buildSimulationQuestionBank…` in `src/platform/simulation/teacherPathRuntime.js`), not collection names, and every `collection(db, <name>)` that uses a variable uses a named constant for a different collection.
 
 Not checked: someone writing to either collection from the Firebase console or another tool with a browser sign-in. The console is not bound by these rules either.
 
