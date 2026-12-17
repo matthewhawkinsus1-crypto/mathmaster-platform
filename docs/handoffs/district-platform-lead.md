@@ -420,14 +420,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Re-cuts owed on `ab041bd72`**: `VERIFY.patch`, `CSA.patch`, `CALCFOCUS.patch`, `FAULT1.patch`, `A4S2.patch`. The spine needs the next integration round (`main` #808, #809).
 - **The owner's decisions today on his additions** are on the decisions page: recommendations from student data (design only, inventory first); Live Challenge requires the solved form for inequalities.
 
-### State, 17:55 UTC on 2026-12-17: #810 (calculator focus fix) open; `main` is `ab041bd72`
+### State, 17:50 UTC on 2026-12-17: #810 (calculator focus fix) open; `main` is `ab041bd72`
 
 - **Open:** #810, head 369df3012 (slice commit 78fe45553 plus a merge of `main` ab041bd72, tree 3fb096be7). Audit CONFIRMED, TAKE (row 2c4b1c838). Opened on the owner's yes to open; **the merge is asked by number and not yet given.**
 - **Slice R:** the owner has said "Open slice R"; it opens when the gate runner reports every gate green on the re-cut (commit 9efb578e2) and the lead's own checks pass on the merge with `main` ab041bd72. Not open yet.
 - **Waiting, each to be asked by name:** A2a (after R merges), VERIFY, CSA, the Live Challenge and solver faults, NOCALC, INEQSOLVED, DEADFN, MASTERYSTEP, A4S2, the demo writer.
 - Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
 
-### State, 18:05 UTC on 2026-12-17: #810 and #811 (slice R) open; `main` is `ab041bd72`
+### State, 17:58 UTC on 2026-12-17: #810 and #811 (slice R) open; `main` is `ab041bd72`
 
 - **Open:** #810 (calculator focus fix), head 369df3012; #811 (slice R), head a7e73bb72 = slice commit 9efb578e2 plus a merge of `main` ab041bd72, tree ed86c8bc7. Both opened on the owner's yes to open; **neither merge is given; each is asked by number.**
 - **Timing of R:** merge #811 the day before a planned release, not earlier; rules ride the next release after they merge. A2a opens only after R has merged, by name.
