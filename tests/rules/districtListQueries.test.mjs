@@ -32,16 +32,20 @@
 //     listed by its owner tie (computed from the draft) refuses naming
 //     someone of district B in an owner field, and B lists none of it; and
 //     the platform administrator's unconstrained creates are not a district
-//     administrator's.
+//     administrator's;
+//   - src/ sends no list query on a district-checked collection that the
+//     inventory does not hold.
 //
-// That src/ sends no list query on a district-checked collection that the
-// inventory does not hold is districtListQueriesInSource.test.mjs, which
-// comes with the browser's queries (slice N).
+// This file and tests/platform/queriesAskByDistrict.test.mjs depend on each
+// other: this file's count of two references per asksByDistrict row holds
+// only while that file pins each switched site's exact form and the sites as
+// exactly rows 1-5, 7 and 8, so neither may be dropped or narrowed alone.
 //
 // The emulator only, made-up project ids, synthetic identities.
 import test, { before } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir, stat } from 'node:fs/promises';
+import { join } from 'node:path';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import {
   Timestamp, collection, deleteDoc, doc, getDocs, query, setDoc, setLogLevel, updateDoc, where,
@@ -54,7 +58,7 @@ import {
 } from './helpers/districtIsolationMatrix.mjs';
 import { runContext as matrixRunContext } from './helpers/districtIsolationRunner.mjs';
 import {
-  DISTRICT_A_IDENTITY, LIST_QUERIES, SUPPORT_DATE_KEY, whoAsks,
+  DISTRICT_A_IDENTITY, LIST_QUERIES, REFERENCES_BY_PARAMETER, SHARED_REFERENCES, SITES_THAT_ARE_NOT_LISTS, SUPPORT_DATE_KEY, whoAsks,
 } from './helpers/districtListQueries.mjs';
 import { ASSIGNMENT_A, CLASS_A, ISOLATION_SEEDS, S_A, T_A, TEACHER_UID, WORLD } from './helpers/districtIsolationSeeds.mjs';
 
@@ -491,4 +495,77 @@ test('a district administrator cannot create, naming someone else, where only th
   } finally {
     await env.cleanup();
   }
+});
+
+// ---- the detector: every list query in src/ on a district-checked collection is in the inventory ----
+
+const withoutComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:"'`\\])\/\/[^\n]*/g, '$1');
+
+const sourceFiles = async (dir) => {
+  const out = [];
+  for (const name of await readdir(dir)) {
+    const path = join(dir, name);
+    if ((await stat(path)).isDirectory()) out.push(...await sourceFiles(path));
+    else if (/\.(m?js|jsx)$/.test(name) && !/\.test\./.test(name)) out.push(path);
+  }
+  return out;
+};
+
+/** The top-level collections whose draft read or list rule asks recordInCallerDistrict or ownerTiedInCallerDistrict. */
+const districtCheckedCollections = (rulesText) => {
+  const names = new Set();
+  let current = null;
+  for (const line of rulesText.split('\n')) {
+    const match = line.match(/^ {4}match \/([A-Za-z]+)\/\{/);
+    if (match) current = match[1];
+    if (current && /(recordInCallerDistrict|ownerTiedInCallerDistrict)\(\)/.test(line)) names.add(current);
+  }
+  return names;
+};
+
+test('src/ has no list query on a district-checked collection that the inventory does not hold', async () => {
+  const checked = districtCheckedCollections(enforcedDraft);
+  const files = await sourceFiles(new URL('src', ROOT).pathname);
+  const constants = {};
+  for (const file of [...files, ...await sourceFiles(new URL('functions/shared', ROOT).pathname)]) {
+    for (const m of (await readFile(file, 'utf8')).matchAll(/const ([A-Z][A-Z0-9_]*) = '([A-Za-z]+)'/g)) constants[m[1]] = m[2];
+  }
+  const found = new Map();
+  const unresolved = [];
+  for (const file of files) {
+    const text = withoutComments(await readFile(file, 'utf8'));
+    const site = file.slice(new URL('.', ROOT).pathname.length);
+    // collection(db, NAME) with exactly two arguments: a top-level collection.
+    for (const m of text.matchAll(/\bcollection\(\s*[A-Za-z_.]+\s*,\s*([^,()]+?)\s*\)/g)) {
+      const raw = m[1];
+      const name = /^'[^']*'$/.test(raw) ? raw.slice(1, -1) : constants[raw];
+      if (!name) { unresolved.push({ site, argument: raw }); continue; }
+      if (!checked.has(name)) continue;
+      const key = `${site} ${name}`;
+      found.set(key, (found.get(key) ?? 0) + 1);
+    }
+  }
+  const declared = new Map();
+  const add = (key, n) => declared.set(key, (declared.get(key) ?? 0) + n);
+  const byParameter = new Set(REFERENCES_BY_PARAMETER.flatMap(({ rows }) => rows));
+  // A query that must ask by district is built twice at its site, as today and
+  // asking by district, behind QUERIES_ASK_BY_DISTRICT
+  // (`ON ? query(collection(db, NAME), ..., ...db.callerDistrictWhere()) : today's`):
+  // two references, one list. tests/platform/queriesAskByDistrict.test.mjs
+  // holds that each such site is that one form and nothing else.
+  LIST_QUERIES.filter(({ row }) => !byParameter.has(row))
+    .forEach(({ site, collection: name, asksByDistrict }) => add(`${site} ${name}`, asksByDistrict ? 2 : 1));
+  SITES_THAT_ARE_NOT_LISTS.forEach(({ site, collection: name, count }) => add(`${site} ${name}`, count));
+  // A shared reference is one `collection(…)` serving the inventory's list(s) and other uses: counted once.
+  SHARED_REFERENCES.forEach(({ site, collection: name }) => {
+    const key = `${site} ${name}`;
+    declared.set(key, 1);
+  });
+  assert.deepEqual(Object.fromEntries([...found].sort()), Object.fromEntries([...declared].sort()),
+    'a collection(…) reference was added or removed: add its list query to helpers/districtListQueries.mjs (and its row to the plan), or say why it is not a list');
+  // A name the scan cannot resolve is a parameter: each is declared with the rows it builds, and those rows are in the inventory.
+  assert.deepEqual(unresolved, REFERENCES_BY_PARAMETER.map(({ site, argument }) => ({ site, argument })));
+  REFERENCES_BY_PARAMETER.forEach(({ site, rows }) => rows.forEach((row) => {
+    assert.equal(LIST_QUERIES.find((entry) => entry.row === row)?.site, site, `row ${row}`);
+  }));
 });

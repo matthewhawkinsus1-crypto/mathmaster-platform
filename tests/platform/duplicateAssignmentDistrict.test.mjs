@@ -2,20 +2,28 @@
 //
 // Duplicate (src/app/teacher/workspaceAssignmentActions.js,
 // handleDuplicateAssignment) copies the stored assignment into a new one. Once
-// sources are stamped, a copy that kept the source's `district` would be
-// refused by the district-key rule (a district key that is not the caller's
-// claim), and today's sign-ins carry no claim. So the copy drops it: it carries
-// none.
+// sources are stamped (break step F), a copy that kept the source's `district`
+// would be refused for every teacher by the district rules (a district key
+// that is not the caller's claim), and today's sign-ins carry no claim. So the
+// copy drops it: with BROWSER_CARRIES_DISTRICT off it carries none (the
+// backfill and the server stamp label it); on, the caller's own, through
+// db.callerDistrictField() (browserCarriesDistrict.js).
 //
 // The handler runs as written, loaded through Vite as the bundler loads it,
 // with Firebase replaced by a recorder (helpers/recordingFirebase.mjs) and the
 // real authoring kit. The source is a real lesson, compiled and stored.
+//
+// It is the one place the browser copies a stored document into a NEW record
+// among the 17 collections it writes (docs/plans/switch-ledger/notes/district-switches.md,
+// "Copies of a stored record"); every other spread of stored data re-saves
+// the same record, which must keep its district.
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { carryCallerDistrict } from '../../src/platform/district/browserCarriesDistrict.js';
 import { canonicalV5PersistencePatch } from '../../src/platform/contract/storedAssignmentV5.js';
 import { compileTeacherImport } from '../../scripts/check-teacher-import.mjs';
 
@@ -62,11 +70,7 @@ const storedAssignment = (district) => {
   return { ...patch, id: 'source-1', title: patch.title || 'Source', district };
 };
 
-/**
- * Duplicate `assignment`; the record it creates. `switchOn` sets a build flag
- * that nothing on this branch reads yet: it arrives with the change that lets
- * the browser carry its district, and this test then gains its "on" cases.
- */
+/** Duplicate `assignment` with the switch as given; the record it creates. */
 const duplicate = async (assignment, switchOn) => {
   globalThis.__BROWSER_CARRIES_DISTRICT__ = switchOn;
   const failures = [];
@@ -90,8 +94,30 @@ const duplicate = async (assignment, switchOn) => {
   return made.data;
 };
 
+/** The recorder's db, carrying a signed-in teacher whose token names `claim` (as src/firebase.js wires it, switch on). */
+const signInWithClaim = async (claim) => {
+  const listeners = [];
+  const user = { uid: 'teacher-uid', getIdTokenResult: async () => ({ claims: claim === undefined ? {} : { district: claim } }) };
+  const auth = { currentUser: user };
+  carryCallerDistrict(recording.db, auth, (_auth, next) => { listeners.push(next); });
+  listeners.forEach((next) => next(user));
+  await recording.db.callerDistrictReady();
+};
+
 test('off: a copy of a stamped assignment carries no district at all', async () => {
   const copy = await duplicate(storedAssignment('district-a'), false);
   assert.equal(Object.hasOwn(copy, 'district'), false);
   assert.match(copy.title, /\(Copy\)$/, 'it is the copy');
+});
+
+test('on: the copy carries the caller\'s own district, never the source\'s', async () => {
+  await signInWithClaim('district-b');
+  const copy = await duplicate(storedAssignment('district-a'), true);
+  assert.equal(copy.district, 'district-b');
+});
+
+test('on, with no claim on the token: the copy carries none', async () => {
+  await signInWithClaim(undefined);
+  const copy = await duplicate(storedAssignment('district-a'), true);
+  assert.equal(Object.hasOwn(copy, 'district'), false);
 });
