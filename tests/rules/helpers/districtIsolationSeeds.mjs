@@ -195,6 +195,33 @@ export const ISOLATION_SEEDS = Object.freeze({
   classRewardCatalogs: record({ id: CLASS_A, data: () => ({ classId: CLASS_A, rewards: [{ id: 'reward-a', cost: 3 }] }) }),
   latePassUses: record({ data: () => ({ ...owned, assignmentId: ASSIGNMENT_A }) }),
   latePassClassPolicies: record({ id: CLASS_A, data: () => ({ classId: CLASS_A, passesPerTerm: 2 }) }),
+  // The restroom pass (docs/plans/2026-12-16-restroom-pass-district-design.md, section 10; build step 2).
+  restroomPassClassPolicies: record({ id: CLASS_A, data: () => ({ classId: CLASS_A, enabled: true }) }),
+  restroomPassBoards: record({ id: CLASS_A, data: () => ({ waiting: ['token-a'], outCount: 0, maxOutAtOnce: 1 }) }),
+  // An open pass: the class's current teacher reads it, by the class and open == true.
+  restroomPassRequests: record({
+    data: () => ({ classId: CLASS_A, studentId: S_A, teacherEmail: T_A, kind: 'regular', status: 'waiting', open: true, lineToken: 'token-a' }),
+    list: (who) => (['teacher', 'administrator'].includes(who.kind) ? [['classId', '==', CLASS_A], ['open', '==', true]] : null),
+  }),
+  // The student's own ticket, asked for by their own id and their own district.
+  restroomPassTickets: record({
+    data: () => ({ classId: CLASS_A, studentId: S_A, status: 'waiting', lineToken: 'token-a', goAt: null }),
+    // District A's own ticket, by its student and its district: with the rules enforcing districts, only A's
+    // sign-in may ask for it (the draft keeps the full check on this list: it is not an owner-tied one).
+    list: (who) => (who.kind === 'student' ? [['studentId', '==', who.studentId], ['district', '==', 'district-a']] : null),
+  }),
+  restroomPassStudentStatus: record({
+    id: `${CLASS_A}__${S_A}`,
+    data: () => ({ classId: CLASS_A, studentId: S_A, weekKey: '2027-01-11', usedThisWeek: 1, thisWeek: {} }),
+    list: (who) => (['teacher', 'administrator'].includes(who.kind) ? [['classId', '==', CLASS_A]] : null),
+  }),
+  restroomPassMarks: record({
+    id: `${CLASS_A}__${S_A}`,
+    data: () => ({ classId: CLASS_A, studentId: S_A, setAt: '2027-01-11T15:00:00.000Z', setBy: T_A }),
+    list: (who) => (['teacher', 'administrator'].includes(who.kind) ? [['classId', '==', CLASS_A]] : null),
+  }),
+  restroomPassShares: generic(SERVER_ONLY),
+  hallPassOutbox: generic(SERVER_ONLY),
   classRewardRequests: record({ data: () => ({ ...owned, rewardId: 'reward-a', status: 'pending' }) }),
   presence: record({
     id: S_A,

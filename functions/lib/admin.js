@@ -47,6 +47,14 @@ const STUDENT_QUERY_COLLECTIONS = Object.freeze([
   "weeklyPathGoalSnapshots",
   "latePassUses",
   "classroomPushQueue",
+  // The restroom pass (docs/plans/2026-12-16-restroom-pass-district-design.md, 8.3): a student's pass records,
+  // the ticket their device reads, their weekly count in a class and the "no limits apply" mark. Each carries
+  // `studentId` as a field (the status and the mark too, although their ids contain it). The hall pass outbox
+  // joins with the first connected hall pass system; nothing writes it before.
+  "restroomPassRequests",
+  "restroomPassTickets",
+  "restroomPassStudentStatus",
+  "restroomPassMarks",
 ]);
 
 const STUDENT_DIRECT_COLLECTIONS = Object.freeze([

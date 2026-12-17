@@ -583,3 +583,16 @@ test('the callable shows the carried name in the dry run, and writes, records an
   assert.match(real, /if \(plan\.carriedName\) \{\n\s+Object\.entries\(plan\.carriedName\.fields\)\.forEach\(\(\[name, value\]\) => keepUpdates\.push\(name, value\)\);\n\s+keepUpdates\.push\(\n\s+"nameUpdatedAt", FieldValue\.serverTimestamp\(\),\n\s+"nameUpdatedBy", actor\.email,\n\s+"identityBackfill", FieldValue\.delete\(\),\n\s+\);\n\s+\}\n\s+transaction\.update\(keepRef, \.\.\.keepUpdates\);/, 'name fields are written only when the plan carries a name, with setStudentName\'s stamp');
   assert.equal(real.match(/\bnameCarried,/g)?.length, 3, 'in the merge record, the audit entry and the result');
 });
+
+// THE RESTROOM PASS (docs/plans/2026-12-16-restroom-pass-district-design.md, 8.3): its history stays with the
+// retired account, as discipline incidents do; the "no limits apply" mark is copied, and is not in the row.
+test('restroom pass history stays with the retired account; the mark is copied, not left behind', () => {
+  const row = merge.COLLECTIONS_THAT_STAY.find((entry) => entry.collection.includes('restroomPassRequests'));
+  assert.ok(row, 'the pass\'s row is in COLLECTIONS_THAT_STAY');
+  assert.deepEqual(row.collection.split(', '), ['restroomPassRequests', 'restroomPassTickets', 'restroomPassStudentStatus']);
+  assert.match(row.why, /marks are copied to the kept account/);
+  assert.match(row.why, /open pass blocks the merge/);
+  assert.ok(!merge.COLLECTIONS_THAT_STAY.some((entry) => entry.collection.includes('restroomPassMarks')), 'the mark moves with the student');
+  const source = functionsDeclaration('combineStudentAccounts');
+  assert.match(source, /plan\.restroomPassMarkCopies\.forEach/, 'the real run writes the copies');
+});

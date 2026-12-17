@@ -1,0 +1,254 @@
+# Lane: restroom pass
+
+Branch `claude/lane-restroom-pass`, cut from the spine `claude/district-platform-phase2` at `311c8132`. Lead: the district-platform lead session.
+
+**Design only.** No app code, functions, rules, indexes, tests or build configuration. The owner said: "a design document with screen pictures and the list of records, for my review. No code until I approve it."
+
+It builds on pull request #775 (`docs/plans/2026-12-10-restroom-pass-design.md` on `claude/restroom-pass-design-20261210`, head `530638e6`). #775 was read and not changed or commented on.
+
+## Done
+
+- `docs/plans/2026-12-16-restroom-pass-district-design.md`:
+  - a plain summary;
+  - screen pictures;
+  - the list of records, with who writes and reads each and how its district is stamped at first write;
+  - the neutral pass record and the `hallPass` connector slot;
+  - the switch per district and per school, core now and paid by a setting, and its ledger row;
+  - visibility for the five audiences, small-number protection and sharing;
+  - retention as a per-district setting, deletion with the student and the district;
+  - the named list of server functions;
+  - the rules change in words;
+  - the first-load proof;
+  - the build plan;
+  - the open questions.
+- `docs/plans/assets/restroom-pass/`: 11 static mock-up pages and `mock.css`, loaded by nothing in the app, and 33 pictures, each page at 1366 × 768, 1440 × 900 and 390 × 844. Every picture was looked at before committing. Overflow and cut-off text found on the phone were fixed: the class picker, the label over the navigation, and the full-length admin pages. Made-up names only.
+
+## Revised after the audit's read (2026-12-17)
+
+The audit lane read the design (`docs/plans/2026-12-16-restroom-pass-design-adversarial-read.md` on `claude/lane-rostering-designs` at `7f896d61c`) and found 13 things, F1 to F13. Each was checked against the code before it was acted on.
+
+- **All 13 are fixed in the design.** F10's shared deletion query, which is existing code, is recorded for the identity work. The design's new section "Changed after the audit's read" has one line per finding.
+- **The five high ones:**
+  - F1: availability needs a known district, and each writer checks that the stamp, the class and the roster row agree;
+  - F2: the student reads a new ticket, the counts and tier moved off the request, and the list functions' fields are named;
+  - F3: the mark is its own record, never deleted by retention;
+  - F4: the nightly job has its own list of every district, names `district` in every query, and deletes even where the pass is off;
+  - F5: three floors, fixed whole weeks, the median rounded, once hidden hidden for the year, totals of shown cells only.
+- **Function list:**
+  - `saveRestroomPassSettings` is removed;
+  - `restroomPassState` is widened to teachers;
+  - the return fields are named;
+  - the actions that keep working when the pass is off are marked;
+  - new and listed: the operator script `scripts/set-district-restroom-pass.mjs`;
+  - existing functions that change: `setTeacherAccess`, `combineStudentAccounts` (its list only) and `scripts/district-readiness.mjs`.
+- **Pictures:** the district counts and district settings pages were redrawn.
+
+## Revised after the audit's second read (2026-12-17)
+
+The second read (the section "Second read", at `4ab044c79`) found F1 to F13 closed, and seven smaller things opened by the fixes (S1 to S7), plus three notes. Each was checked against the code, and each is fixed. They are added to "Changed after the audit's read", with one more found by the lane: the counts picture broke its own floor.
+
+- **S1:** `restroomPassState` makes the three-district check, so no button is offered that will refuse.
+- **S2:** it returns no weekly count, so a marked student's answer equals an unmarked student's in a class with no limit.
+- **S3:** a mark is never deleted on a class mismatch. The job uses `classIdsOfStudent`, flags the mark, and deletes only after 14 days.
+- **S4:** `combineStudentAccounts` copies the mark to the kept account, and refuses while a pass is open.
+- **S5:** the job's list is the districts the server knows.
+- **S6:** district counts come in fixed four-week blocks, with no overlap, so nothing needs to be stored and holidays hide nothing. This is your new question N15.
+- **S7:** a close with stamping off writes no outbox entry; the nightly job writes it once stamping is back on.
+- **The three notes:**
+  - the ticket's rule compares districts, so N1's narrower choice now needs the label on the sign-in;
+  - N14 states the cost of every Home asking the server;
+  - an open pass belongs to the current teacher.
+- **Picture redrawn:** the district counts page.
+
+## Revised after the audit's third read (2026-12-17)
+
+The verdict, in the section "Third read" at `31898f4f4` on `claude/lane-rostering-designs`: **approve with changes.** Each change was checked against the code or the roles lane's plan before it was made.
+
+1. **Rules in both files.** `firestore.rules` and `firestore.rules.district-draft` get the blocks in one pull request, with the draft's manifest and both isolation tables regenerated. The owner is told that the next release of anything carries them (`scripts/lib/releasePlan.mjs` deploys the rules whenever they differ).
+2. **Option A.** Functions 11 to 13 use the roles lane's `requireDistrictAdmin` and `requireSchoolAdmin` and join their named lists. `schoolAdmin` and `schoolAdminOf` are the roles lane's, and so is the `setTeacherAccess` change. Step 6 names the slices it waits for: steps 1 and 2, and section 5. The pass's school field is `school`, and the roles lane's D4 sentence is repeated to the owner.
+3. **Row 10** now says "every district the server knows".
+4. **The operator script** opens the database through `scripts/lib/districtDataCli.mjs` and writes through `scripts/lib/districtRecordWriter.mjs`.
+
+Also added: a one-page "What you are approving" at the top of the design.
+
+## The build (the owner approved the design on 2026-12-17: "Approve restroom design")
+
+**Base:** the spine at `9db86548d`, merged into this branch as `d1217760` (confirmed by the lead). The lead's rules hold:
+- no pull request, merge, deploy or rules deploy;
+- nothing to production;
+- no function beyond the thirteen named;
+- functions 11 to 13 and anything `schoolAdmin` wait for the roles lane;
+- the two later functions are not built;
+- nothing joins the first load, proved at each step.
+
+### Step 1: the switch, the setting, the offer, the pure rules, the neutral record
+
+**What it adds:**
+- **The switch.** `DISTRICT_FEATURES.restroomPass`, off for every district, with its ledger row. Its function list in `districtFeatureGate.mjs` is empty.
+- **The setting.**
+  - `settings.restroomPass`, default `null`.
+  - Its check is `restroomPassSettingsProblems`, in `functions/shared/restroomPassSettings.mjs`, which imports nothing.
+  - It is refused while the switch is off.
+- **The offer.** `FEATURE_OFFERS` (`restroomPass: 'core'`) and `entitlementProblems` in `districtRecord.mjs`.
+- **The pure rules,** in `functions/shared/restroomPass.mjs`:
+  - `restroomPassAvailable`: the switch, `stampNewWrites` and `claimRequired` all on;
+  - `restroomPassOnForClass`;
+  - the class's choices within the district's bounds;
+  - the timer;
+  - every student sentence, each ending with the in-person line;
+  - weeks, limits and tiers;
+  - the retention cut-off;
+  - the district counts in fixed four-week blocks with the floors.
+- **The neutral record,** in `functions/shared/hallPassRecord.mjs`.
+- **Two small changes to shared files.**
+  - `periodWindow` in `classSchedule.mjs`, so the timer names no single-class field (`singleClassGuard.test.mjs` caught the first version).
+  - `SERVER_ASKED_SWITCHES` in `districtLaterScreens.js`: no browser copy holds the switch.
+
+No collection, function, rule, index or screen.
+
+**Tests:**
+- **New:** `tests/platform/restroomPassStep1.test.mjs`, 27 tests. Seventeen mutations each turn a test red. The one that stayed green at first (one class is enough) got its own case.
+- **Changed, each keeping its behaviour** (the lane's ledger notes, `docs/plans/switch-ledger/notes/restroom-pass.md`):
+  - `districtRecord.test.mjs`: the newest feature;
+  - `districtLaterScreens.test.mjs`, `districtProfile.test.mjs` and `newTeacherViewDistrict.test.mjs`: the third, server-asked category.
+
+### Step 2: the records, functions 1 to 10, the rules and the operator script
+
+**What it adds:**
+- **Ten functions,** in `functions/restroomPassFunctions.js`, with their database work in `functions/lib/restroomPassStore.js`. They are `restroomPassState`, `requestRestroomPass`, `leaveRestroomPassLine`, `markRestroomPassBack`, `listMyRestroomPasses`, `decideRestroomPass`, `saveRestroomPassClassPolicy`, `setRestroomPassStudentStatus`, `listClassRestroomPasses` and the nightly `tidyRestroomPasses`. No other.
+  - Seven are behind the switch.
+  - The three that only close something work with it off.
+  - Every write goes through the district writer, made strict: a record without its district is refused.
+  - Anything that starts something needs the switch, stamping and the claim check, and the three districts to agree.
+- **Eight rules blocks** in both rules files, one section each.
+- **Eight indexes.**
+- **The deletion:** the four student collections join `permanentlyDeleteStudent`'s list.
+- **The merge:** `combineStudentAccounts` copies the "no limits apply" mark and refuses while a pass is open. Pass history stays with the retired account.
+- **The inventory and the data map:** the eight collections.
+- **Readiness:** line 15.
+- **The operator script** `scripts/set-district-restroom-pass.mjs`, writing through the district record writer.
+
+**Tests:**
+- **New:**
+  - `tests/platform/restroomPassStep2.test.mjs` (23);
+  - `tests/platform/setDistrictRestroomPass.test.mjs` (5);
+  - `tests/rules/restroomPassRules.test.mjs` (7, emulator);
+  - two merge cases in `tests/integration/studentAccountMerge`.
+- **Changed:** the tests that list every function, collection or module gain the new names (the lane's ledger notes).
+
+### Audit two's changes to step 1, and the spine's integration I
+
+- **Merged** the spine at `36e4e2940` (integration I, holding `main` `62d65bd54`, #804 to #807). No conflict to resolve.
+- **The browser** (the lead's ruling):
+  - the setting's full check moved from the district profile to the district record's check;
+  - `SERVER_ASKED_SWITCHES` moved to a test helper;
+  - `districtLaterScreens.js` is back as before step 1.
+  - Of the whole build, one later chunk differs from the spine's, by 383 bytes of the profile's own entries.
+- **Tests:**
+  - the 7.4 oracle over generated worlds, with differencing (`restroomPassCountsOracle.test.mjs`);
+  - A24 and A8 turned red;
+  - A25 is an equivalent mutant (the lane's ledger notes).
+- **The nit:** `periodWindow` sits below `resolvePeriodWindow`.
+
+### Audit two's read of step 2, with the lead's rulings
+
+- **(4) The ticket's district check is in `firestore.rules` itself** (design section 10, "even before the general district enforcement"). A student whose typed id is the same in another district, or whose sign-in carries no district, is refused the ticket. The isolation table's three ticket cells for district B went from allowed to refused. No other cell changed, and the draft's manifest did not change.
+- **A. The operator script refuses a district of the program's own list**, the current one included, before anything is opened. The server reads such a district's switch, schools and retention from `districtProfileData.mjs`, never from its record, so they change only by a release. The design page's pilot step 3 says so now.
+- **B. A bug: class history showed no names.** It read `studentName` or `name`, which real roster rows do not have. It now uses the shared `resolveStudentIdentity`, and the tests' roster rows are in the shape `createStudentAccount` writes.
+- **C. The merge's two reads name the district** as well as the student. They read in the retired account's roster row's district, and none at all when the row has no district. A same-typed-id student of another district neither blocks the merge nor has a mark copied (emulator).
+- **D. Three more tests, each turning its mutation red:**
+  - the closing callables get past the switch when it is off (S04);
+  - a teacher handed a class does not see the previous teacher's passes (S11);
+  - the strict stamper refuses a record without its district, on its own (S03).
+
+### The bugs found and fixed
+
+The first three were found by step 2's own tests before its push, and fixed in the step 2 commit `69d80ca9`. The fourth was found by audit two.
+1. **Closing a pass would always have failed in production.** Leaving the line, "I'm back", Back, Clear and Not back yet updated the records and then read the class's line in the same transaction, and Firestore refuses a read after a write. The line is now read first.
+2. **"Clear and approve next" left the line wrong.** It approved a copy of the next student's request, so the line still showed that student waiting and nobody out. It now approves the request itself.
+3. **The store and the feature gate could disagree about whether the pass is on.** The store read the switch from the district's profile; the gate reads its own answer. They agree in production, but the store now asks the gate.
+4. **Class history showed no student names** (audit two's B, above). Fixed in `bb567786`.
+
+## Owed
+
+- Functions 11 to 13, and anything for `schoolAdmin`, wait until the lead says the roles lane's slices are in.
+- The two later functions are not built.
+- Step 3 and the screens wait for the lead's word after step 2's read.
+
+## Open questions for the owner
+
+These are in section 13 of the design.
+
+**From #775, not answered** (the design keeps #775's recommended defaults):
+1. Emergencies.
+2. Numbers-only line.
+3. The nudge.
+4. The weekly limit.
+5. Pausing.
+6. Pattern evidence.
+
+Also not answered: 9 to 23.
+
+**New:**
+- N1 (revised): stamping on and districts known rather than assumed (`claimRequired`, or a pass-only check) before the pass is on anywhere, the January pilot included.
+- N2: there is no school administrator role (the roles design says "no campus admin in version 1").
+- N3: classes do not yet carry a school, so per school is "all" or "none" for now.
+- N4: no browser read of pass records for the root administrator.
+- N5: the summer delete date, recommended July 1.
+- N6 (revised): names for district administrators: recommended never (the setting is dropped).
+- N7: log every administrator view.
+- N8: how long a share can last.
+- N9: #775's Securly rule ("one pass system per district").
+- N10: a student's own history list.
+- N11 (new): after a hand-over, the new teacher sees only passes taken under them.
+- N12 (new): the mark stays at a new school year, and the teacher is asked "Still applies?".
+- N13 (new): emergencies told to an outside system only if its connector asks; the teacher's email is sent.
+- N14 (new): one Hosting release turns on the first district (`RESTROOM_PASS_MAY_ASK`). After that, about one call per person per hour of use.
+- N15 (new): district counts in fixed four-week blocks.
+
+## Checks run before push
+
+**At the first push (`d5e6c617`),** on the tree pushed with the design, with the new files in place and nothing else changed:
+
+- **`npm ci`:** passed.
+- **`npm run lint`:** exit 0, warnings only.
+- **`npm run test:platform`, the whole suite, which includes every test that reads documents:**
+  - **First run:** 17,482 passed, 3 skipped. 335 test files failed for one reason: the backend's own packages (`functions/node_modules`) were not installed in this container ("Cannot find module 'firebase-functions/logger'").
+  - **After `npm ci` in `functions/`:** those 335 files were run again, and all 3,847 of their tests passed, 0 failed.
+
+  Neither the design nor the pictures touch anything those tests read.
+
+**After the audit's revision,** on the tree pushed with it (`functions/node_modules` installed this time):
+
+- **`npm run lint`:** exit 0, warnings only.
+- **`npm run test:platform`, the whole suite:** 21,379 tests; 21,376 passed, 0 failed, 3 skipped.
+
+**After the second read's revision:**
+
+- **`npm run lint`:** exit 0.
+- **`npm run test:platform`, the whole suite:** 21,379 tests; 21,376 passed, 0 failed, 3 skipped.
+
+**After the third read's revision:**
+
+- **`npm run lint`:** exit 0.
+- **`npm run test:platform`, the whole suite:** 21,379 tests; 21,376 passed, 0 failed, 3 skipped.
+
+**Step 2,** on the tree pushed with it, in a separate worktree:
+
+- **`npm run lint`:** exit 0, warnings only.
+- **`npm run ledger:switches`:** every hunk has a box, none is unexplained, none of this branch's recorded hunks is gone.
+- **`node scripts/functions-manifest.mjs --compare 2922726a`:** exactly the ten new functions added. No existing function's definition changed.
+- **First load:** `npm run build`, `npm run build:firebase` and `npm run check:first-load` passed ("within baseline").
+  - Exact builds of step 1 (`2922726a`) and step 2 were made with a fixed stamp. Sign-in, the student's Home and the teacher's Home are identical file for file once hashes are blanked: 0 bytes changed.
+- **`npm run test:platform`, the whole suite:** 21,467 tests; 21,464 passed, 0 failed, 3 skipped.
+- **`tests/tools`:** 2,001 tests; 2,000 passed, 0 failed, 1 skipped.
+- **The emulator suites:**
+  - `npm run test:rules`: 413 passed, 0 failed;
+  - the account merge: 6 passed;
+  - the student deletion: 50 passed;
+  - the student purge: 29 passed;
+  - the break rehearsal: 31 passed;
+  - the two-district rehearsal: 28 passed;
+  - district readiness: 9 passed;
+  - the callable isolation tables: they match.
+- **The operator script** against the Firestore emulator: on with its schools and retention, then off. The district's settings came back exactly as they were.

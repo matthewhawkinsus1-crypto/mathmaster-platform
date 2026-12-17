@@ -1,0 +1,3 @@
+[
+{"key":"c37f3e66cd00c3b2","at":"+50,8","box":"c","what":"permanentlyDeleteStudent also deletes a student's restroom pass records by studentId (design 8.3): no such record exists while the pass starts nothing, so it deletes nothing more today; the deletion suite and its coverage test seed them (studentDeletionCoverage.test.mjs, tests/integration/studentDeletion)"}
+]

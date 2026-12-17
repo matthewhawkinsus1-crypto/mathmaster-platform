@@ -1,0 +1,3 @@
+[
+{"key":"7148ab519da6958d","at":"+1,850 (added)","box":"b","what":"the restroom pass's store, loaded only by restroomPassFunctions.js: everything that starts something refuses unless restroomPass, stampNewWrites and claimRequired are all on (all off), and the district's setting passes its full check (a failing one makes the pass unavailable, held by restroomPassStep2.test.mjs), so no pass record is ever written; closing and the nightly job find nothing"}
+]

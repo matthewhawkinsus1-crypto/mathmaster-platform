@@ -479,6 +479,45 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Owed:** integration K must now take `main` 92258ee18; MASTERYSTEP re-cut on current `main`.
 - Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
 
+### State, 20:22 UTC on 2026-12-17: #814 (mastery fix) open; `main` is `92258ee18`
+
+- **Open:** #811 (slice R; green; hold until the day before a planned release), #813 (sign-in report tool; merge not given), #814 (mastery fix, head 4cfb2daae; merge not given; should be in a release before the fresh start).
+- **Owner decisions today:** no repair of existing mastery data; the no-calculator rule for grades 6 and 7 is being built behind a switch, shipped value asked of the owner (lead recommends on).
+- **In audit or re-cut:** integration L (spine + `main` 92258ee18); restroom pass c6354a44 (audit two); A4S2 (four changes); A2b B1 to B6; the faults chain on 92258ee18 with INEQSOLVED as commit 6 (absolute-value branches included, lead ruling under the owner's decision); NOCALC; DEADFN; ROSTERCREATE.
+- The demo district command page is on the spine and with the owner; nothing run.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
+### State, 21:15 UTC on 2026-12-17: the restroom pass (steps 1 and 2) is on the spine
+
+- **Taken:** restroom pass lane head c6354a44 as spine merge fb3e893d0; ten functions, switch off; spine-only.
+- **Open:** #811 (slice R; green; hold), #813 and #814 (the owner's yes to merge each when green; checks running).
+- **Owner yeses waiting on a condition:** open FAULT1 (Solver Race fix) once audit two confirms the final cut on `main`; open ROSTERCREATE once the first audit confirms it and R is on `main`; NOCALC ships on when built.
+- **Audits:** the first has integration L, A4S2's four changes, B1 to B7, ROSTERCREATE; audit two has the faults chain, INEQSOLVED, NOCALC, DEADFN.
+- **New lane:** first release readiness (session_01CM3eFmzgqTbyaURBMazaw4, branch claude/lane-first-release-readiness): a page only; runs nothing on production.
+- **Note for integration:** the spine now holds the pass's rules and isolation tables; when slice R reaches `main` the next integration regenerates both isolation-matrix expectations and the sorted permissions page.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
+### State, 21:26 UTC on 2026-12-17: #813 merged; `main` is `9b9c31c97`; the readiness page is with the owner
+
+- **`main`:** 9b9c31c97, tree 4b42681cb; holds #798 to #810, #812 and #813.
+- **Open:** #811 (slice R; green; hold) and #814 (mastery fix; yes to merge when green; checks nearly done; pre-merge on `main` 9b9c31c97 first).
+- **First release readiness:** docs/plans/2026-12-17-first-release-readiness.md (audit three CONFIRMED at 0e9455f7) is on the spine and with the owner; its six questions are his. The lane is building RELEASEDOCS (documents only; script changes are proposals for the lead).
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
+### State, 21:34 UTC on 2026-12-17: the first release plan is agreed (owner: all six)
+
+- **First release:** `main` after #813 (merged) and #814 (yes to merge when green); frozen from the evening before; about Monday 21 December. **Out:** #811 (slice R), ROSTERCREATE, FAULT5, NOCALC, the address move. Nothing else merges into `main` before the release unless the owner names it.
+- **So the lead holds:** FAULT1 may still be opened as a pull request under the owner's yes, but no merge is asked for it until he says whether it rides the first release; every other patch waits for after the release.
+- **Documents:** RELEASEDOCS (documents only) is being built; a pull request for it is asked by name, since it would merge before the freeze.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
+### State, 21:38 UTC on 2026-12-17: #814 merged; `main` is `f27e5a596`, the first release candidate
+
+- **`main`:** f27e5a596, tree a935c4654; holds #798 to #810 and #812 to #814. This is the commit the agreed first release ships unless the owner names another merge (RELEASEDOCS, documents only, would be asked by name). Its own CI run must be green before release day.
+- **Open:** #811 only (slice R; green; not in the first release).
+- **Owed:** integration L on this `main`; every lane cutting on `main` re-bases to f27e5a596.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 

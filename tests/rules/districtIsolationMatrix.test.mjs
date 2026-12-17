@@ -105,6 +105,13 @@ const BROWSER_DISTRICT_KEY_CELLS = Object.freeze({
   walkthroughSessions: { create: ['teacher', 'rootAdministrator'] },
 });
 
+// And one read that checks the district before the general enforcement: the restroom pass's ticket (design section
+// 10, "even before the general district enforcement"; the lead's ruling on audit two's read of step 2). A student
+// whose typed id is the same in another district is refused district A's ticket.
+const RULES_DISTRICT_READ_CELLS = Object.freeze({
+  restroomPassTickets: { get: ['student'], list: ['student'] },
+});
+
 test('with the switch off the district on the sign-in changes nothing, except where a browser\'s `district` must be the caller\'s own', () => {
   // The day the switch is turned on, this is measured by districtIsolationMatrixEnforced.test.mjs instead.
   const disagree = [];
@@ -115,7 +122,7 @@ test('with the switch off the district on the sign-in changes nothing, except wh
       }
     }
   }
-  const expected = [...Object.entries(KEY_LIST_CELLS), ...Object.entries(BROWSER_DISTRICT_KEY_CELLS)].flatMap(([path, ops]) => Object.entries(ops)
+  const expected = [...Object.entries(KEY_LIST_CELLS), ...Object.entries(BROWSER_DISTRICT_KEY_CELLS), ...Object.entries(RULES_DISTRICT_READ_CELLS)].flatMap(([path, ops]) => Object.entries(ops)
     .flatMap(([op, kinds]) => kinds.map((kind) => `${path} ${op} ${kind}: A allowed, B refused`))).sort();
   assert.deepEqual(disagree.sort(), expected);
 });

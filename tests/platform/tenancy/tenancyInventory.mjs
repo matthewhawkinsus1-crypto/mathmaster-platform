@@ -128,6 +128,8 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   'grades/supportProfileRevisions': 'district',
   'grades/supportServiceLog': 'district',
   growthRewardState: 'district',
+  // Not yet created: nothing writes it until a district connects a hall pass system (the restroom pass design, 5).
+  hallPassOutbox: 'district',
   helpAcknowledgements: 'district',
   latePassClassPolicies: 'district',
   latePassUses: 'district',
@@ -162,6 +164,13 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   pathSessions: 'district',
   pathSubmissions: 'district',
   presence: 'district',
+  restroomPassBoards: 'district',
+  restroomPassClassPolicies: 'district',
+  restroomPassMarks: 'district',
+  restroomPassRequests: 'district',
+  restroomPassShares: 'district',
+  restroomPassStudentStatus: 'district',
+  restroomPassTickets: 'district',
   rewardGrants: 'district',
   schools: 'district',
   secureTestManifests: 'district',
@@ -368,6 +377,8 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     updateAssignmentClassroomPublications updateLiveChallengePacing updateMyMathPathMasteryFromEvidence
     updateTestCycleAudience updateTestCycleAvailability updateTestCyclePolicy useLatePass
     voidDisciplineIncident withdrawQuestionFromPathBank
+    decideRestroomPass leaveRestroomPassLine listClassRestroomPasses listMyRestroomPasses markRestroomPassBack requestRestroomPass
+    restroomPassState saveRestroomPassClassPolicy setRestroomPassStudentStatus tidyRestroomPasses
   `.trim().split(/\s+/)),
 });
 

@@ -115,6 +115,12 @@ export const PLATFORM_DEFAULT_PROFILE = Object.freeze({
     // default) the tracker records and messages, and posts nowhere
     // (decision log 2026-12-09, D5). Its shape: disciplineFormProblems.
     disciplineForm: null,
+    // The restroom pass's policy (docs/plans/2026-12-16-restroom-pass-district-design.md, 6.2). null: the
+    // district stores none, which reads as restroomPass.mjs's RESTROOM_PASS_SETTINGS_DEFAULTS. Its full check,
+    // restroomPassSettingsProblems, is made where a district's setting is stored or read on the server (the
+    // district record's check, districtRecord.mjs; the pass's own functions), never here: this module reaches
+    // the browser, and the pass's code does not (the lead's ruling on audit two's read of step 1).
+    restroomPass: null,
   }),
   features: Object.freeze(Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, false]))),
 });
@@ -288,6 +294,8 @@ export const districtProfileProblems = (profile) => {
   if (typeof settings.familyGradebookName !== 'string' || !settings.familyGradebookName.trim() || settings.familyGradebookName.length > 60) say('settings.familyGradebookName must be text of 1 to 60 characters.');
   disciplineFormProblems(settings.disciplineForm ?? null).forEach(say);
   if (settings.disciplineForm === undefined) say('settings.disciplineForm must be an object, or null for a district with no form.');
+  if (settings.restroomPass === undefined) say('settings.restroomPass must be an object, or null for a district that stores none.');
+  else if (settings.restroomPass !== null && !isRecord(settings.restroomPass)) say('settings.restroomPass must be an object, or null for a district that stores none.');
 
   Object.keys(features).filter((key) => !DISTRICT_FEATURES[key]).forEach((key) => say(`Unknown feature switch "${key}". Add it to DISTRICT_FEATURES first.`));
   DISTRICT_FEATURE_IDS.forEach((id) => {
@@ -299,6 +307,8 @@ export const districtProfileProblems = (profile) => {
   });
   // The form is a setting OF the tracker: a form with no tracker would never be filled in.
   if (settings.disciplineForm && features.disciplineTracker !== true) say('settings.disciplineForm is given but features.disciplineTracker is off: the form is filled in by the discipline tracker.');
+  // The pass's policy is a setting OF the pass, as the form is of the tracker.
+  if (settings.restroomPass && features.restroomPass !== true) say('settings.restroomPass is given but features.restroomPass is off: the policy is the restroom pass\'s.');
   return problems;
 };
 

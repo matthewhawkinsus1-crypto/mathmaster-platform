@@ -1,4 +1,6 @@
 [
 {"key":"09178ad26a2a53fc","at":"+52,2","box":"b","what":"the pilotReport switch's three callables, listed; the switch is off for every district"},
+{"key":"0e1973f63e2315de","at":"+80,6","box":"b","what":"the restroomPass switch's list: seven of the pass's functions refuse before the database while restroomPass is off for every district (districtFeatureGate.test.mjs)"},
+{"key":"9c315550e704c4cd","at":"+102,3","box":"c","what":"three of the pass's functions named as not behind the switch, with why: a table the tests read; each closes only what is open, and nothing can be open while the pass starts nothing (restroomPassStep2.test.mjs, \"anything that starts something is refused\")"},
 {"key":"f4e277b23760cad4","at":"+141,7","box":"c","what":"server feature-switch table and check; pilotReport listed with no function; districtFeatureOnFor, used only by the snapshot store"}
 ]

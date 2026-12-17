@@ -43,6 +43,12 @@ export const DISTRICT_FEATURES = Object.freeze({
   // turned on; whether it is product, pilot-only or paid is the owner's, and each
   // answer is this switch.
   pilotReport: Object.freeze({ requires: null, label: 'Pilot results report' }),
+  // The restroom pass (docs/plans/2026-12-16-restroom-pass-district-design.md,
+  // approved by the owner 2026-12-17). Core, switchable per district and per
+  // school (settings.restroomPass.schoolsOn). Off for every district, the
+  // current one included. On is not enough: it also needs stamping on and no
+  // district assumed (restroomPass.mjs, restroomPassAvailable).
+  restroomPass: Object.freeze({ requires: null, label: 'Restroom pass' }),
 });
 export const DISTRICT_FEATURE_IDS = Object.freeze(Object.keys(DISTRICT_FEATURES));
 

@@ -13,6 +13,7 @@ import {
 import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
 import { CURRENT_DISTRICT_SWITCHES, DISTRICT_SCREENS, districtScreenOn, teacherTabOn } from '../../src/platform/district/districtProfile.js';
 import { LATER_DISTRICT_SCREENS, LATER_DISTRICT_SWITCHES } from '../../src/platform/district/districtLaterScreens.js';
+import { SERVER_ASKED_SWITCHES } from './helpers/serverAskedSwitches.mjs';
 import { ALL_TEACHER_PLACES } from '../../src/platform/teacher/nextView/teacherPlaces.js';
 import * as lightFeatures from '../../functions/shared/districtFeatures.mjs';
 import { SCHOOL_TIME_ZONE } from '../../functions/shared/sectionDeadline.mjs';
@@ -265,8 +266,11 @@ test('the light switch reader the teacher\'s first load uses answers exactly as 
   // copy may name a switch it does not hold.
   const copied = Object.keys(CURRENT_DISTRICT_SWITCHES);
   assert.deepEqual(CURRENT_DISTRICT_SWITCHES, Object.fromEntries(copied.map((feature) => [feature, districtFeatureOn(feature, profile)])));
-  const leftOut = Object.keys(DISTRICT_FEATURES).filter((feature) => !copied.includes(feature));
-  assert.deepEqual(leftOut, Object.keys(LATER_DISTRICT_SWITCHES), 'a switch the first-load copy leaves out is in the later screens\' copy');
+  // A switch whose screens ask the server (SERVER_ASKED_SWITCHES, the restroom pass) is in neither copy: below,
+  // it must not be asked of the first-load copy either.
+  const serverAsked = Object.keys(SERVER_ASKED_SWITCHES);
+  const leftOut = Object.keys(DISTRICT_FEATURES).filter((feature) => !copied.includes(feature) && !serverAsked.includes(feature));
+  assert.deepEqual(leftOut, Object.keys(LATER_DISTRICT_SWITCHES), 'a switch the first-load copy leaves out is in the later screens\' copy, or asked of the server');
   const askedLater = new Set(Object.values(LATER_DISTRICT_SCREENS));
   const askedOfTheCopy = new Set([
     ...Object.values(DISTRICT_SCREENS),
@@ -277,6 +281,10 @@ test('the light switch reader the teacher\'s first load uses answers exactly as 
     assert.ok(!askedOfTheCopy.has(feature), `${feature} is asked of the first-load copy, which does not hold it: it would read as off`);
   });
   askedOfTheCopy.forEach((feature) => assert.ok(copied.includes(feature), `${feature} is asked of the first-load copy`));
+  serverAsked.forEach((feature) => {
+    assert.ok(!copied.includes(feature), `${feature} is asked of the server, so the first-load copy does not hold it`);
+    assert.ok(!askedOfTheCopy.has(feature) && !askedLater.has(feature), `${feature} is asked of the server, never of a copy`);
+  });
   assert.equal(lightFeatures.featureOnIn('disciplineTracker', {}), false, 'a switch left out is off');
 });
 
