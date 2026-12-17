@@ -947,8 +947,9 @@ exports.createStudentAccount = onCall(withCallerDistrict("createStudentAccount",
     db.collection("grades").select("mergedInto").get(),
   ]);
   const caseInsensitiveExisting = rosterSnapshot.docs.find((entry) => entry.id.trim().toUpperCase() === studentKey);
+  const takenMessage = "That student ID already exists in MathMaster. Refresh the account list before creating it again.";
   if (aliasSnapshot.exists || caseInsensitiveExisting) {
-    throw new HttpsError("already-exists", "That student ID already exists in MathMaster. Refresh the account list before creating it again.");
+    throw new HttpsError("already-exists", takenMessage);
   }
   // The new account's number is also its district ID, so another student must
   // not already answer to it — above all one whose district ID a teacher
@@ -972,6 +973,15 @@ exports.createStudentAccount = onCall(withCallerDistrict("createStudentAccount",
 
   // Creation is one atomic batch. A network or audit failure can no longer
   // leave a roster document behind while the UI reports an INTERNAL error.
+  //
+  // THE LOCK is the student's sign-in key, studentAliases/{studentKey}: it is
+  // CREATED, never merged. The checks above are plain reads, so two calls for
+  // the same ID at the same moment (two tabs, or a resend while the first call
+  // is still running) can both pass them. Both then write the same alias
+  // document; the second commit fails (ALREADY_EXISTS), and because the batch
+  // is all or nothing, none of its three documents (the roster record, the
+  // alias, the audit line) is written. The checks above already refuse an
+  // existing alias, so a create refuses nothing a merge allowed.
   const rosterRef = db.collection("grades").doc(studentId);
   const aliasRef = db.collection(authLib.ALIAS_COLLECTION).doc(studentKey);
   const auditRef = db.collection(authLib.ADMIN_AUDIT_COLLECTION).doc();
@@ -997,11 +1007,11 @@ exports.createStudentAccount = onCall(withCallerDistrict("createStudentAccount",
     createdAt: FieldValue.serverTimestamp(),
     createdBy: actor.uid,
   }));
-  batch.set(aliasRef, stamp(aliasRef, {
+  batch.create(aliasRef, stamp(aliasRef, {
     key: studentKey,
     studentId,
     createdAt: FieldValue.serverTimestamp(),
-  }, { stored: aliasSnapshot }), { merge: true });
+  }, { stored: aliasSnapshot }));
   batch.set(auditRef, stamp(auditRef, {
     actorUid: actor.uid,
     actorEmail: actor.email,
@@ -1021,6 +1031,11 @@ exports.createStudentAccount = onCall(withCallerDistrict("createStudentAccount",
   try {
     await batch.commit();
   } catch (error) {
+    // Another call created this ID after this call's checks (the lock above):
+    // nothing of this batch was written, and the answer is the checks' own.
+    if (error?.code === 6 || error?.code === "already-exists") {
+      throw new HttpsError("already-exists", takenMessage);
+    }
     logger.error("createStudentAccount atomic write failed", {
       studentId,
       classId: membership.classId,
