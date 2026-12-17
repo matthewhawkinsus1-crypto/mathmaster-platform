@@ -76,4 +76,6 @@ See the verdict. It is offered because the plan answers "can the demo **district
 
 ## Checked and right
 
-The order of every switch against the January page and `jobWalksReadiness`; that the record writer's refusals (completeness under 30 minutes old; D2) and the flag tool's (lines 1, 3 and 6) are in code; the F1 order (step 15 before step 18); the waits that stay (token refresh, index build, `main`'s CI, the report ages, one night of jobs) and those that fall away; the cited gates in `accountsFunctions.js`; that slice P is not on `main`.
+The order of every switch against the January page and `jobWalksReadiness`; the F1 order (step 15 before step 18); the waits that stay (token refresh, index build, `main`'s CI, the report ages, one night of jobs) and those that fall away; the cited gates in `accountsFunctions.js`; that slice P is not on `main`.
+
+**Taken from the plan and the January page, not opened in code by me:** the record writer's refusals (a completeness report under 30 minutes old; D2), the flag tool's (lines 1, 3 and 6), and the readiness line numbers. The break rehearsal exercises the first two.
