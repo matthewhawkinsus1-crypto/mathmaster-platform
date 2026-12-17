@@ -197,6 +197,28 @@ exactly.**
 - **Proposed fix:** where the row carries an owner, take an assignment's no-classes or not-found as owner-only;
   report library labs as their own category.
 
+**D4, as written (the lead's rules and option 2, 2026-12-16).** In `scripts/lib/districtAnchors.mjs`:
+- **Library or deleted assignments:** such an assignment, carrying no district of its own, is set aside.
+  - Reviews and screenshots are decided by their owner (`ownerOnly`).
+  - Checkpoints, drafts and frames are decided by their student (`assignmentGone`).
+  - Labs are listed apart (`labWithoutClasses`) and never stamped. The run does not stop on them, but each one still
+    blocks the completeness count before a second district: `modelingLabDefinitions` is in `backfillPlan()`, so
+    `countAllCollections` counts the lab as `none`; readiness reads "backfill modelingLabDefinitions: NOT READY";
+    `completenessProblems` ("Records without a district remain", `districtCompleteness.mjs:67-68`) makes
+    `districtRecordWriter` refuse the second district's record at step 8; and after enforcement no teacher's browser
+    can read an unstamped lab. To clear one: delete the lab, or give its library assignment a district and re-run.
+- **A library assignment that carries its own district** decides with it (`libraryOwnDistrict`).
+  - This rests on the rules holding a browser to its own district on that field, on create and on update:
+    `firestore.rules`, `match /assignments/{assignmentId}`, `allow create` and `allow update` each end in
+    `browserDistrictKeyAllowed()`. That check takes the caller's claim (`callerDistrict()`) and lets an update keep
+    only the stored value; enforcement freezes it.
+  - It rests on F1 as well as on the rule: `browserDistrictKeyAllowed` pins the WRITER's district, not the owner's,
+    and before enforcement any teacher may update any assignment. So the reading holds only because no second
+    district's records exist before step 6; after it, `recordInCallerDistrict` closes the gap.
+  - It never overrides an owner or a placed student who disagrees.
+- **The fallbacks never chain:** a student in no class with a gone assignment, or one following only a library
+  district, is listed with a note.
+
 **D5. A student in no class lists every one of their records in all ten student-anchored rows.**
 - **What it reads:** the student anchor is the roster row's current `classId` only
   (`functions/shared/rosterMembership.mjs:22-25`, `districtAnchors.mjs:146-151`). It returns before the record's

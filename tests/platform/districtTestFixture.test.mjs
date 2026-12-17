@@ -20,7 +20,8 @@ import { DISTRICT_FIELD } from '../../functions/shared/districtScope.mjs';
 import { collectionPathOf, exportDistrictData } from '../../scripts/lib/districtExport.mjs';
 import { verifyDistrictExport } from '../../scripts/lib/districtExportVerify.mjs';
 import { keptByPurge, purgeDistrictData, purgePathProblem } from '../../scripts/lib/districtPurge.mjs';
-import { isEmulatorOnlyProject, platformFixture, seedEmulator, testDistrictFixture, testDistrictRecord } from '../../scripts/lib/districtTestFixture.mjs';
+import { FIXTURE_ADMINISTRATOR_UID, isEmulatorOnlyProject, platformFixture, seedEmulator, testDistrictFixture, testDistrictRecord } from '../../scripts/lib/districtTestFixture.mjs';
+import { assignmentKeysFor, classRecord, closeShapes, publishedAssignment, shapeOf, teacherRecord, typedQuestion } from '../integration/breakRehearsal/realShapes.mjs';
 import { TENANCY_COLLECTIONS } from './tenancy/tenancyInventory.mjs';
 import { FakeDistrictDatabase } from './helpers/fakeDistrictDatabase.mjs';
 
@@ -93,4 +94,65 @@ test('two made-up districts side by side: one is exported and purged; the other 
   const kept = keptByPurge('north-test').map((entry) => entry.path);
   assert.deepEqual(Object.keys(after).sort(), [...Object.keys(south), ...Object.keys(platform), ...kept].sort());
   [...Object.keys(south), ...Object.keys(platform), ...kept].forEach((place) => assert.deepEqual(after[place], before[place], place));
+});
+
+// THE FIXTURE IN ITS WRITERS' SHAPES (the lead's #62, option a). The fixture lives in scripts/lib and may not import
+// from tests/, so it keeps its own copies; here they are held to the rehearsals' shared builders
+// (tests/integration/breakRehearsal/realShapes.mjs). `typeProbe…` fields are the fixture's own value-type probes for
+// the export, not the app's, and are left out of every comparison; so is the district stamp.
+const appFields = (record) => Object.fromEntries(Object.entries(record).filter(([key]) => key !== DISTRICT_FIELD && !key.startsWith('typeProbe')));
+const FIXTURE_DISTRICT = 'shape-test';
+const FIXTURE_TEACHER = `teacher@${FIXTURE_DISTRICT}.example.org`;
+const FIXTURE_CLASS = `${FIXTURE_DISTRICT}-class-1`;
+const FIXTURE_WHEN = new Date('2026-09-15T14:30:00.000Z');
+const fixtureRecord = (documentPath) => appFields(testDistrictFixture({ district: FIXTURE_DISTRICT, students: 1 })[documentPath]);
+
+test('the fixture\'s class and staff record are saveClass\'s and setTeacherAccess\'s, value for value (realShapes classRecord, teacherRecord)', () => {
+  const at = FIXTURE_WHEN;
+  assert.deepEqual(
+    fixtureRecord(`classes/${FIXTURE_CLASS}`),
+    classRecord({ name: 'Algebra 1, period 1', course: 'algebra1', courseLevel: 'standard', period: '1', teacherOfRecord: FIXTURE_TEACHER }, { at, by: FIXTURE_ADMINISTRATOR_UID }),
+  );
+  assert.deepEqual(fixtureRecord(`teacherDirectory/${FIXTURE_TEACHER}`), teacherRecord(FIXTURE_TEACHER, { at, by: FIXTURE_ADMINISTRATOR_UID }));
+});
+
+// What the publish takes from the day it runs, and so the one thing a fixed copy cannot equal: the due dates (from
+// today), the warm-up's and exit ticket's instruction date (today), and the time it was created.
+const PUBLISH_DAY_PATHS = ['dueAt', 'dueDate', 'lateDueAt', 'warmup.instructionDate', 'dol.instructionDate', 'createdAt'];
+/** A copy of `record` with each of `paths` (dotted) replaced by its kind alone: the field must be there, of that kind. */
+const withKindsAt = (record, paths) => {
+  const copy = structuredClone(record);
+  for (const dotted of paths) {
+    const keys = dotted.split('.');
+    const holder = keys.slice(0, -1).reduce((at, key) => at?.[key], copy);
+    assert.ok(holder && Object.hasOwn(holder, keys.at(-1)), `the record has ${dotted}`);
+    const value = holder[keys.at(-1)];
+    holder[keys.at(-1)] = `<${value instanceof Date ? 'date' : typeof value}>`;
+  }
+  return copy;
+};
+
+test('the fixture\'s assignment and its key record are the teacher\'s publish and the key shadow\'s record, value for value at every depth (realShapes publishedAssignment, assignmentKeysFor)', async (t) => {
+  t.after(closeShapes);
+  const published = await publishedAssignment({
+    title: 'Slope from two points',
+    classes: [{ classId: FIXTURE_CLASS, period: '1', name: 'Algebra 1, period 1', course: 'algebra1', courseLevel: 'standard', status: 'active', teacherOfRecord: FIXTURE_TEACHER }],
+    questions: [typedQuestion('Find the slope.', '2/3')],
+    teacherEmail: FIXTURE_TEACHER,
+  });
+  const assignment = fixtureRecord(`assignments/${FIXTURE_DISTRICT}-assignment-1`);
+  const keys = fixtureRecord(`assignmentKeys/${FIXTURE_DISTRICT}-assignment-1`);
+  assert.deepEqual(shapeOf(assignment), shapeOf(published), 'assignments/{id}: the publish\'s fields, no more and no fewer');
+  // Every field at every depth, and every value: the section and its policy, the question (its id, alignment and
+  // weight), the classes it is assigned to, the Classroom package's words. Only the publish's own day is left out,
+  // and those fields must still be there, of the same kind.
+  assert.deepEqual(withKindsAt(assignment, PUBLISH_DAY_PATHS), withKindsAt(published, PUBLISH_DAY_PATHS), 'assignments/{id}: the publish, value for value');
+  // The key record: the shadow's, built from that publish. Its content hash is of the whole assignment, the
+  // publish's day included, so the fixture's is made-up text; everything else is equal, the key's value included.
+  const shadowed = await assignmentKeysFor(published, FIXTURE_WHEN);
+  assert.deepEqual(shapeOf(keys), shapeOf(shadowed), 'assignmentKeys/{id}: the key shadow\'s fields');
+  assert.deepEqual(withKindsAt(keys, ['sourceContentHash']), withKindsAt(shadowed, ['sourceContentHash']), 'assignmentKeys/{id}: the key shadow\'s record, value for value');
+  // The question the key names is the one the publish compiled, and the class is the fixture's own.
+  assert.deepEqual(Object.keys(keys.keysByQuestionId), [published.sections[0].questions[0].questionId]);
+  assert.deepEqual(assignment.assignedClassIds, [FIXTURE_CLASS]);
 });
