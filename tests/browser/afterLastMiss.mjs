@@ -68,6 +68,9 @@ const open = async (device, query) => {
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   page.on('pageerror', (error) => check(false, `${device.name} ${query}: page error`, error.message));
+  // What the page said besides errors that stop it, kept for a finding that needs it (a formula left blank).
+  page.consoleNotes = [];
+  page.on('console', (message) => { if (['error', 'warning'].includes(message.type()) && page.consoleNotes.length < 12) page.consoleNotes.push(`${message.type()}: ${message.text().slice(0, 160)}`); });
   await page.goto(`${ORIGIN}/tests/browser/afterLastMiss.html?${query}&run=${Date.now()}-${run}`, { waitUntil: 'networkidle' });
   await page.locator('[data-after-last-miss]').waitFor();
   await page.waitForTimeout(700);
@@ -368,9 +371,24 @@ for (const device of DEVICES) {
           await new Promise((resolve) => { setTimeout(resolve, 50); });
         }
       }
-      return nodes.filter((node) => !typeset(node)).length;
+      // Which formulas stayed blank and what state each was in, so a finding says what to look at: its
+      // text, its size, whether it is still on the page, whether MathLive had typeset it (the render
+      // part of its shadow root has children) and whether it was inside the screen.
+      return nodes.filter((node) => !typeset(node)).map((node) => {
+        const box = node.getBoundingClientRect();
+        return {
+          tag: node.tagName.toLowerCase(),
+          text: (node.textContent || node.getAttribute('value') || '').trim().slice(0, 80),
+          size: `${Math.round(box.width)}x${Math.round(box.height)}`,
+          attached: node.isConnected,
+          hasShadowRoot: Boolean(node.shadowRoot),
+          renderPartChildren: node.shadowRoot?.querySelector('[part="render"]')?.childElementCount ?? null,
+          onScreen: box.bottom >= 0 && box.top <= window.innerHeight,
+          hidden: getComputedStyle(node).visibility === 'hidden' || getComputedStyle(node).display === 'none',
+        };
+      });
     });
-    check(blank === 0, `${device.name} ${name}: every formula in the worked solution is typeset on screen`, `${blank} blank`);
+    check(blank.length === 0, `${device.name} ${name}: every formula in the worked solution is typeset on screen`, `${blank.length} blank: ${JSON.stringify(blank)}; the page said: ${JSON.stringify(page.consoleNotes)}`);
     await screenshotKeepingTouch(page, { path: path.join(ARTIFACTS, `${device.name}-${q}.png`), fullPage: true });
     await noSidewaysScroll(page, `${device.name} ${name} practice`);
     const before = await section.locator('p').first().textContent();

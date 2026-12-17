@@ -399,6 +399,8 @@ for (const query of ['calc=off', 'calc=inherit', 'calc=scientific']) {
   const { page, errors } = await open({ width: 1366, height: 768 }, 'calc=graphing&role=dol&mode=teacherChoice');
   await page.locator(`${BAR}[aria-label="Graphing calculator"]`).click();
   await page.locator(PANEL).waitFor();
+  // The panel moves the focus into Line 1 on the next frame; keys typed before it go nowhere.
+  await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Line 1');
   await page.keyboard.type('f(x)=x^2');
   await page.keyboard.press('ArrowRight');
   await page.keyboard.type('-4');
@@ -429,6 +431,8 @@ for (const query of ['calc=off', 'calc=inherit', 'calc=scientific']) {
     const run = await open({ width: 1366, height: 768 }, query);
     await run.page.locator(`${BAR}[aria-label="Graphing calculator"]`).click();
     await run.page.locator(PANEL).waitFor();
+    // The panel moves the focus into Line 1 on the next frame; keys typed before it go nowhere.
+    await run.page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Line 1');
     await run.page.keyboard.type('y=1/2');
     await run.page.keyboard.press('ArrowRight');
     await run.page.keyboard.type('abs(x-4');
@@ -448,6 +452,8 @@ for (const query of ['calc=off', 'calc=inherit', 'calc=scientific']) {
   const authoredGraphing = await open({ width: 1366, height: 768 }, 'calc=off&role=dol&mode=graphing');
   await authoredGraphing.page.locator(`${BAR}[aria-label="Graphing calculator"]`).click();
   await authoredGraphing.page.locator(PANEL).waitFor();
+  // The panel moves the focus into Line 1 on the next frame; keys typed before it go nowhere.
+  await authoredGraphing.page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Line 1');
   await authoredGraphing.page.keyboard.type('f(x)=x^2');
   await authoredGraphing.page.keyboard.press('ArrowRight');
   await authoredGraphing.page.keyboard.type('-4');
