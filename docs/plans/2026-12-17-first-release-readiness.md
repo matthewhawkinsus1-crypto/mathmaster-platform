@@ -32,6 +32,23 @@
 
 ---
 
+## The rules change, measured
+
+The repository keeps a table of what the rules allow, measured in the Firestore emulator for every kind of sign-in, collection and action: `tests/rules/districtIsolationMatrix.expected.json`. It exists at both `7a5d4732a` and `92258ee18`, so the two can be compared cell by cell (compared here, 2026-12-17).
+
+- **91 cells change. Every one goes from allowed to refused. None is widened.** (87 "allowed" and 4 "allowed without the record" become "refused".)
+- **Today's sign-ins lose 24 cells, all in two collections:** writing the Path question bank (`pathQuestionBank` create, update, delete) and everything in the exam question bank (`examQuestionBank` get, list, create, update, delete), each for teacher, administrator and root administrator. Reading the Path question bank stays allowed.
+- **The other 67** are writes by a sign-in carrying another district's key. No sign-in carries a district key today.
+- **Not in the table:** #779 (an unverified email decides nothing). The table's test sign-ins all have verified emails. Step B is the check for that change.
+
+**How we know the live build never uses what it loses.** Every place the live build's browser code names either collection was listed with `git grep "pathQuestionBank\|examQuestionBank" 7a5d4732a -- src` (and the same on `main`, with the same result):
+- `src/platform/path/pathBankSimulationService.js:20` **reads** `pathQuestionBank` (`getDocs`). Reading stays allowed.
+- `src/components/admin/PreproductionReset.jsx:58, 60` names both only as **labels** on the reset screen. The reset itself is a server call (`teacherAdmin.resetPreproductionTestData`, line 121); the server is not bound by these rules.
+- The other matches are comments and a sentence on a screen (`PathCoverageAudit.jsx:430`, `SimulatedStudentExperience.jsx:54`, `pathBankSnapshotCache.js:5`). Seeding the bank goes through server calls (`seedPathQuestionBank`, `initializeStarterPathQuestionBank` in `pathCoverageService.js`).
+- No browser code builds either name from pieces: the only other `QuestionBank` names in `src/` are function names (`buildSimulationQuestionBank…` in `src/platform/simulation/teacherPathRuntime.js`), not collection names, and every `collection(db, <name>)` that uses a variable uses a named constant for a different collection.
+
+Not checked: someone writing to either collection from the Firebase console or another tool with a browser sign-in. The console is not bound by these rules either.
+
 ## 1. What changed between `7a5d4732a` and `main`
 
 `git diff --name-only 7a5d4732a..92258ee18` lists 671 files. The release tool sorts them into targets with `classifyChangedFiles` (`scripts/lib/releasePlan.mjs`). I ran the tool's own planning functions offline on that diff (the same `classifyChangedFiles`, `selectFunctionsForChange` and `buildReleasePlan` the script calls, with `--since 7a5d4732a` fixed and no network; the script itself was not run, because its plan mode reads the live site first). Result:
@@ -57,7 +74,7 @@ From `git diff 7a5d4732a..92258ee18 -- firestore.rules`, read in full. These agr
 | #784 | `browserDistrictKeyAllowed()` on 18 create and update statements: a browser may write a `district` key only as its own claim | Nobody today: no sign-in carries a district claim (`issueDistrictClaim` off) and no record carries a district (`stampNewWrites` off), and a write with no `district` key is decided exactly as before. Later, after stamping: a tab still on the live build that uses Duplicate on a labelled assignment is refused (Live-build study, "After stamping"). |
 | #796 | `classJoinedAt` unchanged on a roster row update, absent on a browser create | Nobody: no code on `main` writes the field (`git grep classJoinedAt -- functions src` finds nothing at `92258ee18`, checked here) and the live build never names it. |
 
-**Cell by cell.** `tests/rules/districtIsolationMatrix.expected.json` (the emulator-measured table of what the rules allow) exists at both commits. Between `7a5d4732a` and `92258ee18`, 91 cells differ, **all from allowed to refused; none is widened** (87 "allowed" and 4 "allowedWithoutTheRecord" become "refused"; compared here). For today's sign-ins (the `districtA` column) only 24 cells change: `pathQuestionBank` create, update and delete, and `examQuestionBank` get, list, create, update and delete, each for teacher, administrator and root administrator. The other 67 are writes by a sign-in carrying another district's key (`districtB`, `districtBOther`), which no sign-in carries today. #779 is outside this table: its test tokens are all verified.
+**Cell by cell:** see "The rules change, measured" above.
 
 If **#811** merges first, the release also carries slice R: `districtAdmin()`, `platformAdmin()` and the `adminHere()` / `adminOfParent()` helpers, each `rootAdmin() ||` the new check. It reaches nobody while no sign-in carries `districtAdmin` or `platformAdmin` (both labels are issued only behind `ROLE_SWITCHES.issueRoleClaims`, off, and `platformAdmin()` compares the address with an empty list in the rules). The Steps page, step 2, says the read-only VERIFY tool (#813) would also count live sign-ins already carrying an administrator label; that count should be 0 before any release that carries R.
 

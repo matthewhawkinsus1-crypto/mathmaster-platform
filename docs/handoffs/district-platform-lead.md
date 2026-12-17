@@ -497,6 +497,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Note for integration:** the spine now holds the pass's rules and isolation tables; when slice R reaches `main` the next integration regenerates both isolation-matrix expectations and the sorted permissions page.
 - Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
 
+### State, 21:26 UTC on 2026-12-17: #813 merged; `main` is `9b9c31c97`; the readiness page is with the owner
+
+- **`main`:** 9b9c31c97, tree 4b42681cb; holds #798 to #810, #812 and #813.
+- **Open:** #811 (slice R; green; hold) and #814 (mastery fix; yes to merge when green; checks nearly done; pre-merge on `main` 9b9c31c97 first).
+- **First release readiness:** docs/plans/2026-12-17-first-release-readiness.md (audit three CONFIRMED at 0e9455f7) is on the spine and with the owner; its six questions are his. The lane is building RELEASEDOCS (documents only; script changes are proposals for the lead).
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
