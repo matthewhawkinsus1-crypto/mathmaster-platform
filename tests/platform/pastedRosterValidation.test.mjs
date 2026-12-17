@@ -1,0 +1,106 @@
+// "PASTE A LIST" REUSES THE SINGLE FORM'S CHECK, AND FLAGS DUPLICATES
+// (docs/plans/2026-12-17-pasted-list-rostering-design.md).
+//
+// The single "Create student account" form's check moved, unchanged, into
+// checkNewStudentAccount. Both the form and the preview ask it; no copy of it
+// is left in either. Duplicates inside the paste and against the roster are
+// blocked in the preview; the roster check is advisory (the server decides).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { checkNewStudentAccount } from '../../src/platform/admin/newStudentAccountInput.js';
+import { parsePastedRoster, previewPastedRoster } from '../../src/platform/admin/pastedRosterModel.js';
+import { executableSource, region } from './helpers/sourceContract.mjs';
+
+const read = (repoPath) => readFileSync(new URL(`../../${repoPath}`, import.meta.url), 'utf8');
+
+// The single form's check as it was written inline at 95d3880e8, three times.
+const OLD_INLINE = (newStudent) => !(!/^\d{1,20}$/.test(newStudent.studentId.trim()) || !newStudent.firstName.trim() || !newStudent.lastName.trim() || !newStudent.classId);
+
+test('checkNewStudentAccount gives the single form\'s old answer for every branch, in the same order', () => {
+  const cases = [
+    [{ studentId: '1500123', firstName: 'Jordan', lastName: 'Williams', classId: 'c1' }, null],
+    [{ studentId: ' 1500123 ', firstName: ' Jordan ', lastName: ' Williams ', classId: 'c1' }, null],
+    [{ studentId: '1', firstName: 'J', lastName: 'W', classId: 'c1' }, null],
+    [{ studentId: '12345678901234567890', firstName: 'J', lastName: 'W', classId: 'c1' }, null],
+    [{ studentId: '123456789012345678901', firstName: 'J', lastName: 'W', classId: 'c1' }, 'studentId'],
+    [{ studentId: '', firstName: 'J', lastName: 'W', classId: 'c1' }, 'studentId'],
+    [{ studentId: '   ', firstName: 'J', lastName: 'W', classId: 'c1' }, 'studentId'],
+    [{ studentId: '15a', firstName: 'J', lastName: 'W', classId: 'c1' }, 'studentId'],
+    [{ studentId: '1500123', firstName: '', lastName: 'W', classId: 'c1' }, 'firstName'],
+    [{ studentId: '1500123', firstName: '  ', lastName: 'W', classId: 'c1' }, 'firstName'],
+    [{ studentId: '1500123', firstName: 'J', lastName: '', classId: 'c1' }, 'lastName'],
+    [{ studentId: '1500123', firstName: 'J', lastName: ' ', classId: 'c1' }, 'lastName'],
+    [{ studentId: '1500123', firstName: 'J', lastName: 'W', classId: '' }, 'classId'],
+    // Several failing: the first in the form's order is named.
+    [{ studentId: '', firstName: '', lastName: '', classId: '' }, 'studentId'],
+    [{ studentId: '1', firstName: '', lastName: '', classId: '' }, 'firstName'],
+    [{ studentId: '1', firstName: 'J', lastName: '', classId: '' }, 'lastName'],
+  ];
+  for (const [input, problem] of cases) {
+    const checked = checkNewStudentAccount(input);
+    assert.equal(checked.ok, OLD_INLINE(input), `ok for ${JSON.stringify(input)}`);
+    assert.equal(checked.problem, problem, `problem for ${JSON.stringify(input)}`);
+  }
+});
+
+test('the single form asks checkNewStudentAccount in all three places, and no inline copy of its check is left', () => {
+  const access = executableSource(read('src/SignInAccess.jsx'));
+  assert.match(access, /const newStudentCheck = checkNewStudentAccount\(newStudent\);/);
+  const form = region(access, '{canCreateStudents && <section', '</section>}', 'the Create student account section');
+  assert.match(form, /if \(!newStudentCheck\.ok\) return;\s*runAction\(\s*'student:create'/, 'the submit sends only when the check passes');
+  assert.match(form, /disabled=\{pendingAction === 'student:create' \|\| !newStudentCheck\.ok\}/, 'the button is disabled by the check');
+  assert.match(form, /opacity: pendingAction === 'student:create' \|\| !newStudentCheck\.ok \? 0\.55 : 1/, 'the button looks disabled by the check');
+  assert.doesNotMatch(access, /\\d\{1,20\}\$\/\.test\(newStudent/, 'no inline copy of the ID rule');
+  assert.doesNotMatch(access, /newStudent\.firstName\.trim\(\)/, 'no inline copy of the name rule');
+});
+
+test('the preview asks the same checkNewStudentAccount for every row, and holds no copy of its rule', () => {
+  const model = executableSource(read('src/platform/admin/pastedRosterModel.js'));
+  assert.match(model, /import \{ checkNewStudentAccount \} from '\.\/newStudentAccountInput\.js';/);
+  const perRow = region(model, 'return rows.map((row) => {', '\n  });\n};', 'the per-row check');
+  assert.match(perRow, /const checked = checkNewStudentAccount\(\{ studentId, firstName, lastName, classId \}\);\s*if \(!checked\.ok\) return blocked\(/);
+  assert.doesNotMatch(model, /\\d\{1,20\}/, 'no copy of the ID rule');
+});
+
+const CLASS = { classId: 'alg1-p2', name: 'Algebra I', period: 'Period 2' };
+const OTHER = { classId: 'geo-p4', name: 'Geometry', period: 'Period 4' };
+const ROSTER = [
+  { studentId: '1500100', classId: 'alg1-p2', classPeriod: 'Period 2', sisStudentId: '1500100' },
+  { studentId: '1500200', classId: 'geo-p4', classPeriod: 'Period 4', sisStudentId: '1500200' },
+  // A record whose district ID was corrected TO 1500300: it answers to that number.
+  { studentId: '9999', classId: 'geo-p4', classPeriod: 'Period 4', sisStudentId: '1500300' },
+  // A record combined into another account answers to no number.
+  { studentId: '1500400', classId: '', classPeriod: 'Unassigned', sisStudentId: '1500400', mergedInto: '1500401' },
+];
+const previewOf = (text, students = ROSTER) => Object.fromEntries(previewPastedRoster({
+  rows: parsePastedRoster(text).rows, classId: CLASS.classId, classes: [CLASS, OTHER], students,
+}).map((row) => [row.line, row]));
+
+test('the same ID twice in the paste: every copy is blocked, naming the lines; leading zeros do not make a different ID', () => {
+  const rows = previewOf('1500500\tJordan\tWilliams\n1500600\tAvery\tLee\n01500500\tJordan\tWilliams\n1500700\tSam\tPark');
+  assert.equal(rows[1].status, 'blocked');
+  assert.equal(rows[3].status, 'blocked');
+  assert.match(rows[1].reason, /more than once in the paste \(lines 1, 3\)/);
+  assert.equal(rows[2].status, 'ready');
+  assert.equal(rows[4].status, 'ready');
+});
+
+test('already on the roster: in this class, or in MathMaster with the class named; a combined record holds no number', () => {
+  const rows = previewOf([
+    '1500100\tAna\tRuiz',
+    '1500200\tBo\tChen',
+    '1500300\tCy\tDoe',
+    '1500400\tDi\tEm',
+  ].join('\n'));
+  assert.equal(rows[1].reason, 'Already in this class.');
+  assert.equal(rows[2].reason, 'Already in MathMaster (Geometry · Period 4).');
+  assert.equal(rows[3].reason, 'Already in MathMaster (Geometry · Period 4).', 'a corrected district ID answers to its number');
+  assert.equal(rows[4].status, 'ready', 'a combined account answers to no number (districtIdMatchKeys)');
+  assert.equal(previewOf('001500100\tAna\tRuiz')[1].reason, 'Already in this class.', 'leading zeros do not make a different student');
+});
+
+test('the roster check is advisory: with a stale list the row is ready, and the server decides', () => {
+  const rows = previewOf('1500100\tAna\tRuiz', []);
+  assert.equal(rows[1].status, 'ready');
+});
