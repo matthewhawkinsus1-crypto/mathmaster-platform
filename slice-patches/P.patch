@@ -1,6 +1,6 @@
-From e23ce50c584272e07e9904107fe45f4cd46c94a2 Mon Sep 17 00:00:00 2001
+From 6c7cf10b3cc755cf086d479aa689c9ea7f15009e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 17 Dec 2026 13:20:00 +0000
+Date: Thu, 17 Dec 2026 14:42:38 +0000
 Subject: [PATCH] Pasted-list rostering: "Paste a list" in Sign-in Access,
  behind PASTED_LIST_ROSTERING (off)
 
@@ -10,44 +10,46 @@ first name, last name; one class for the list). Each ready row is one call
 of the existing createStudentAccount, through teacherAdmin with exactly the
 single form's fields, one row at a time, never retried. A preview checks
 every row with the single form's own check (moved unchanged into
-checkNewStudentAccount, which the form now asks too) and the server's name
-check, and flags duplicates in the paste and on the roster. Nothing is sent
-before Confirm; each row shows created, refused with the server's reason,
+checkNewStudentAccount, which the form now asks too, and which Sign-in
+Access hands to the dialog) and the server's name check, and flags
+duplicates in the paste and on the roster. Nothing is sent before Confirm,
+and Confirm starts one run however often it is clicked; the rows are frozen
+at Confirm. Each row shows created, refused with the server's reason,
 outcome unknown, or not sent; the rows not created can be copied or
-downloaded; closing mid-run stops after the row in flight and says what was
-and was not sent. At most 200 rows a paste.
+downloaded (formula cells written as text); closing mid-run stops after the
+row in flight and says what was and was not sent. At most 200 rows a paste.
 
-The switch PASTED_LIST_ROSTERING is off as shipped: off, nothing is drawn
-and the dialog's code is never requested. The button follows the single
-form's own condition (canCreateStudents), today the root administrator only.
-The dialog is loaded on demand from Sign-in Access only and is in no first
-load. No server function, rules file or index changes
-(functions-manifest --compare origin/main: identical).
+The switch PASTED_LIST_ROSTERING is off as shipped: off, nothing is drawn,
+the dialog is not even declared, and every first-load file is byte for byte
+main's with content hashes blanked. The button follows the single form's own
+condition (canCreateStudents), today the root administrator only. No server
+function, rules file or index changes (functions-manifest --compare
+origin/main: identical).
 
 Design: docs/plans/2026-12-17-pasted-list-rostering-design.md.
 Switch ledger: 13 hunks, (b) 7, (c) 6, none unexplained.
 ---
  ...2-11-what-changes-with-every-switch-off.md |   1 +
- ...2026-12-17-pasted-list-rostering-design.md | 208 +++++++++++++
- .../notes/pasted-list-rostering.md            |   8 +
+ ...2026-12-17-pasted-list-rostering-design.md | 245 +++++++++++++++
+ .../notes/pasted-list-rostering.md            |  24 ++
  .../switch-ledger/src/SignInAccess.jsx.json   |  11 +
  .../admin/PastedRosterDialog.jsx.json         |   3 +
  .../admin/newStudentAccountInput.js.json      |   3 +
  .../platform/admin/pastedRosterModel.js.json  |   3 +
  .../platform/admin/pastedRosterSwitch.js.json |   3 +
- src/SignInAccess.jsx                          |  32 +-
- src/components/admin/PastedRosterDialog.jsx   | 274 ++++++++++++++++++
+ src/SignInAccess.jsx                          |  34 ++-
+ src/components/admin/PastedRosterDialog.jsx   | 287 ++++++++++++++++++
  src/platform/admin/newStudentAccountInput.js  |  22 ++
- src/platform/admin/pastedRosterModel.js       | 241 +++++++++++++++
+ src/platform/admin/pastedRosterModel.js       | 247 +++++++++++++++
  src/platform/admin/pastedRosterSwitch.js      |  10 +
  .../platform/helpers/pastedRosterAuthStub.mjs |  32 ++
- tests/platform/helpers/pastedRosterLoader.mjs |  50 ++++
+ tests/platform/helpers/pastedRosterLoader.mjs |  50 +++
  .../platform/helpers/pastedRosterSwitchOn.mjs |   3 +
- tests/platform/pastedRosterParse.test.mjs     | 104 +++++++
- tests/platform/pastedRosterRun.test.mjs       | 220 ++++++++++++++
- tests/platform/pastedRosterSwitch.test.mjs    | 127 ++++++++
- .../platform/pastedRosterValidation.test.mjs  | 111 +++++++
- 20 files changed, 1463 insertions(+), 3 deletions(-)
+ tests/platform/pastedRosterParse.test.mjs     | 156 ++++++++++
+ tests/platform/pastedRosterRun.test.mjs       | 260 ++++++++++++++++
+ tests/platform/pastedRosterSwitch.test.mjs    | 144 +++++++++
+ .../platform/pastedRosterValidation.test.mjs  | 122 ++++++++
+ 20 files changed, 1657 insertions(+), 3 deletions(-)
  create mode 100644 docs/plans/2026-12-17-pasted-list-rostering-design.md
  create mode 100644 docs/plans/switch-ledger/notes/pasted-list-rostering.md
  create mode 100644 docs/plans/switch-ledger/src/SignInAccess.jsx.json
@@ -68,11 +70,11 @@ Switch ledger: 13 hunks, (b) 7, (c) 6, none unexplained.
  create mode 100644 tests/platform/pastedRosterValidation.test.mjs
 
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 00adf560..8ea70aaf 100644
+index f6b1099e..50a955d7 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -155,6 +155,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
- | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
+@@ -156,6 +156,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` | off | put `platformAdmin` on a platform administrator's sign-in (an address on `PLATFORM_ADMIN_EMAILS`, empty as shipped; with no role and no district) and `districtAdmin` on a teacher whose own staff record lists it, beside the district label | `platformRoles.test.mjs` ("off as shipped", "signInClaims: off, the very object given", "resolveSignedInRole off") |
  | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
  | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
 +| `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
@@ -81,10 +83,10 @@ index 00adf560..8ea70aaf 100644
  | `FAMILY_MESSAGE_CREATOR_READY` | `src/platform/teacher/nextView/familiesModel.js` | off | (on `main` too, unchanged) | the same value as `main` |
 diff --git a/docs/plans/2026-12-17-pasted-list-rostering-design.md b/docs/plans/2026-12-17-pasted-list-rostering-design.md
 new file mode 100644
-index 00000000..11d0f3d1
+index 00000000..c185bf2a
 --- /dev/null
 +++ b/docs/plans/2026-12-17-pasted-list-rostering-design.md
-@@ -0,0 +1,208 @@
+@@ -0,0 +1,245 @@
 +# Pasted-list rostering: design
 +
 +**Date:** 2026-12-17
@@ -157,7 +159,11 @@ index 00000000..11d0f3d1
 +**`checkNewStudentAccount({ studentId, firstName, lastName, classId })`** in
 +`src/platform/admin/newStudentAccountInput.js`, and the single form calls it
 +in those three places (a refactor: same result for every input, held by a
-+test). The preview calls the same function for every row.
++test). The preview calls the same function for every row. It is **handed in**
++by `SignInAccess.jsx` (a prop of the dialog, a parameter of the preview), never
++imported by the dialog or its model, so it stays in Sign-in Access's chunk and
++the build makes no shared chunk of it (audit two, change 7: a shared chunk
++added a 48-byte entry to a first-load preload list).
 +
 +The preview also runs **`validateStudentNameInput`**
 +(`functions/shared/studentIdentity.mjs`), the shared pure check that
@@ -259,6 +265,39 @@ index 00000000..11d0f3d1
 +- No district field, period or teacher email added by the browser.
 +- Nothing in any first load; nothing drawn while the switch is off.
 +
++## Audit two's changes (2026-12-17, re-cut on `main` at `62d65bd54`)
++
++1. The failures CSV's formula escape is pinned by a test.
++2. The outcome mapping is pinned: the five no-answer codes and any non-callable
++   error are "outcome unknown"; `already-exists` and every other server
++   refusal are "refused".
++3. The "not a copy" test binds the button's own line: it asks the switch and
++   nothing else (who sees it is decided by the section it sits in).
++4. The 200-row limit is pinned by value.
++5. Confirm is guarded against a double click by a ref set before the first
++   await; one run per dialog.
++6. The rows are frozen at Confirm: the run, the table and the leftover read
++   that snapshot, so a refreshed roster cannot relabel a created row. Before
++   Confirm the preview still follows the roster.
++7. Nothing reaches any first load, literally: every first-load file is byte for
++   byte `main`'s with content hashes blanked (227 files, stamp held fixed; the
++   method is in the lane's ledger notes).
++8. The dialog's `lazy()` is declared only while the switch is on
++   (`PASTED_LIST_ROSTERING ? lazy(…) : null`): off, the build drops it and
++   Sign-in Access's chunk names no dialog. Vite still writes the dialog's file
++   and lists it in the build manifest; nothing loads it.
++9. The screen says, before the paste, that a first row with no digit in its ID
++   column is taken as a header and ignored (the preview already showed it as
++   ignored); and the status file names the server's known limit below.
++
++**A known limit on `main`, not this lane's:** `createStudentAccount` checks
++that an ID is free with a read, then writes a batch, with no transaction. Two
++creates of one ID at the same moment could both pass. This screen sends one row
++at a time and blocks an ID repeated in the paste, and after an "outcome
++unknown" it tells the person to check the roster before sending that row again:
++that instruction is what keeps a retry from racing an earlier call that did
++reach the server.
++
 +## Tests (all under `tests/platform/`, so CI runs them)
 +
 +1. `pastedRosterParse.test.mjs` — tabs; commas; quoted commas; `\r\n`;
@@ -295,10 +334,10 @@ index 00000000..11d0f3d1
 +`node scripts/functions-manifest.mjs --compare origin/main` (identical).
 diff --git a/docs/plans/switch-ledger/notes/pasted-list-rostering.md b/docs/plans/switch-ledger/notes/pasted-list-rostering.md
 new file mode 100644
-index 00000000..a5733864
+index 00000000..282524f7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/pasted-list-rostering.md
-@@ -0,0 +1,8 @@
+@@ -0,0 +1,24 @@
 +# Pasted-list rostering: why each box
 +
 +The pasted-list rostering lane (`claude/lane-pasted-list-rostering`, on `main` at `95d3880e8`; design `docs/plans/2026-12-17-pasted-list-rostering-design.md`). One switch, off as shipped: `PASTED_LIST_ROSTERING` in `src/platform/admin/pastedRosterSwitch.js`, with its row in "The switches". No file under `functions/` changes; `node scripts/functions-manifest.mjs --compare origin/main` reports the functions identical.
@@ -307,31 +346,47 @@ index 00000000..a5733864
 +
 +- **(b) behind the switch, or loaded by nothing:** the switch itself; the "Paste a list…" button and its open state, both drawn or set only with the switch on; the dialog's `lazy(import())` declaration and its render, requested only when the button is pressed; the dialog (`src/components/admin/PastedRosterDialog.jsx`) and its model (`src/platform/admin/pastedRosterModel.js`), which nothing else imports. Held by `tests/platform/pastedRosterSwitch.test.mjs`: the switch is off as shipped; off, the root administrator sees the single form and no button; none of the new modules, nor `SignInAccess.jsx` itself, is in the sign-in, student, teacher or App first load; nothing else in `src/` imports the dialog or its model.
 +- **(c) no behaviour change for today's district:** the single "Create student account" form's check moved, unchanged, into `checkNewStudentAccount` (`src/platform/admin/newStudentAccountInput.js`), and the form asks it in the three places it was written inline (the submit guard, the button's `disabled` and its dimming); its visibility condition `adminMode && isRootAdmin` is named once, `canCreateStudents`, so "Paste a list" can follow the very same condition. Same inputs, same answer, same people: `tests/platform/pastedRosterValidation.test.mjs` checks every branch against the old inline expression and that no inline copy is left; `pastedRosterSwitch.test.mjs` draws the form for the root administrator and not for a teacher or a non-root administrator.
++
++## Nothing in any first load, byte for byte (audit two, change 7)
++
++Measured on 2026-12-17 against `main` at `62d65bd54`. Both trees built with the stamp held fixed
++(`VITE_MATHMASTER_GIT_SHA=000000000000`, `VITE_MATHMASTER_BUILT_AT=2026-01-01T00:00:00.000Z`, as `npm run budget:exact`
++does); the first-load files of each are the union of `criticalPaths(manifest)` (`scripts/lib/firstLoadBudget.mjs`:
++signIn, studentHome, teacherHome); in every file name and every file's text a content hash (`-XXXXXXXX.js|.css`) is
++replaced by `-HASH`; then each file is compared byte for byte.
++
++- Before the change (the first cut): 227 first-load files, **1 differed**: `studentScreenPrefetch-*.js`, 37,565 → 37,609
++  bytes, a preload-list entry naming a new shared chunk, `newStudentAccountInput` (the single form's check, imported by
++  both Sign-in Access and the dialog).
++- After: the check is imported by `SignInAccess.jsx` alone and handed to the dialog, so it stays in Sign-in Access's
++  chunk. **227 first-load files, 0 differ.** (Compared by raw name, 58 of 262 files differ only because Sign-in Access's
++  own chunk has a new hash and other files name it; with hashes blanked they are identical.)
++- `pastedRosterSwitch.test.mjs` holds the cause: only `SignInAccess.jsx` imports `newStudentAccountInput.js`.
 diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 new file mode 100644
-index 00000000..3f6a504f
+index 00000000..c1e5dcdd
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 @@ -0,0 +1,11 @@
 +[
 +{"key":"00964949a8bbd5e3","at":"+312","box":"c","what":"the Create student account section is drawn under canCreateStudents, which is `adminMode && isRootAdmin` named once (the same condition, the same people); pastedRosterSwitch.test.mjs (off: the root administrator sees the single form; a teacher and a non-root administrator do not)"},
 +{"key":"01dadf16c1a6630a","at":"+110,2","box":"b","what":"state for whether Paste a list is open; only the button behind PASTED_LIST_ROSTERING (off as shipped) sets it; pastedRosterSwitch.test.mjs"},
-+{"key":"48becf52c51b6d15","at":"+689,15","box":"b","what":"the Paste a list dialog, drawn only with PASTED_LIST_ROSTERING on (off as shipped) and only under canCreateStudents; its code is loaded on demand; pastedRosterSwitch.test.mjs"},
++{"key":"43b38f2241129e2a","at":"+690,16","box":"b","what":"the Paste a list dialog, drawn only with PASTED_LIST_ROSTERING on (off as shipped) and only under canCreateStudents, handed the single form's own checkNewStudentAccount; its code is loaded on demand; pastedRosterSwitch.test.mjs, pastedRosterValidation.test.mjs"},
 +{"key":"75e32af01d9123c0","at":"+189,4","box":"c","what":"canCreateStudents names the single form's own condition (`adminMode && isRootAdmin`), and newStudentCheck is the single form's own check moved unchanged into checkNewStudentAccount; pastedRosterValidation.test.mjs (every branch gives the old inline answer)"},
 +{"key":"7897cfe1c5e147e3","at":"+18,2","box":"c","what":"imports only: the single form's check (checkNewStudentAccount, the same answer as the inline code it replaces) and the switch constant (off as shipped); neither module is in any first load; pastedRosterValidation.test.mjs, pastedRosterSwitch.test.mjs"},
-+{"key":"a331980258746711","at":"+24,2","box":"b","what":"the Paste a list dialog, declared with lazy(import()) and requested only when opened, which needs PASTED_LIST_ROSTERING on (off as shipped): loaded by nothing; pastedRosterSwitch.test.mjs (in no first load)"},
++{"key":"87552b0f8f660e26","at":"+24,3","box":"b","what":"the Paste a list dialog's lazy(import()), declared only with PASTED_LIST_ROSTERING on (off as shipped: the build drops it and Sign-in Access's chunk names no dialog); first-load files byte for byte main's with hashes blanked (notes); pastedRosterSwitch.test.mjs"},
 +{"key":"bfa86d47f04d9a40","at":"+328","box":"c","what":"the single form's Create button is disabled (and dimmed) by the same check, now asked once through checkNewStudentAccount; same inputs, same result; pastedRosterValidation.test.mjs"},
 +{"key":"e30dab10bdde935b","at":"+317","box":"c","what":"the single form's submit sends only when the same check passes, now asked through checkNewStudentAccount; same inputs, same result; pastedRosterValidation.test.mjs"},
 +{"key":"fa44bfa19087357f","at":"+331","box":"b","what":"the Paste a list button, drawn only with PASTED_LIST_ROSTERING on (off as shipped), inside the single form's own section; pastedRosterSwitch.test.mjs (off: no button)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json b/docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json
 new file mode 100644
-index 00000000..22e84ec4
+index 00000000..54b7643c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"42bdf34d6a1c94aa","at":"+1,274 (added)","box":"b","what":"the Paste a list dialog (paste, preview, confirm, one row at a time through the existing createStudentAccount), loaded only on demand when its button is pressed, which needs PASTED_LIST_ROSTERING on (off as shipped): loaded by nothing; pastedRosterRun.test.mjs, pastedRosterSwitch.test.mjs"}
++{"key":"b308b82a372ea2a5","at":"+1,287 (added)","box":"b","what":"the Paste a list dialog (paste, preview, confirm once, rows frozen at Confirm, one row at a time through the existing createStudentAccount), declared and loaded only with PASTED_LIST_ROSTERING on (off as shipped): loaded by nothing; pastedRosterRun.test.mjs, pastedRosterSwitch.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/admin/newStudentAccountInput.js.json b/docs/plans/switch-ledger/src/platform/admin/newStudentAccountInput.js.json
 new file mode 100644
@@ -344,12 +399,12 @@ index 00000000..c2894cd6
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json b/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
 new file mode 100644
-index 00000000..e74b722f
+index 00000000..dac4c57e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"95b2d9780439b6e9","at":"+1,241 (added)","box":"b","what":"the Paste a list model (parse, preview checks, one-at-a-time sending, leftover rows), imported only by the dialog, which loads only with PASTED_LIST_ROSTERING on (off as shipped): loaded by nothing; pastedRosterParse/Validation/Run.test.mjs, pastedRosterSwitch.test.mjs"}
++{"key":"1d01061ef9312e6f","at":"+1,247 (added)","box":"b","what":"the Paste a list model (parse, preview checks with the single form's check handed in, one-at-a-time sending, leftover rows), imported only by the dialog, which loads only with PASTED_LIST_ROSTERING on (off as shipped): loaded by nothing; pastedRosterParse/Validation/Run.test.mjs, pastedRosterSwitch.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/admin/pastedRosterSwitch.js.json b/docs/plans/switch-ledger/src/platform/admin/pastedRosterSwitch.js.json
 new file mode 100644
@@ -361,10 +416,10 @@ index 00000000..2f836ced
 +{"key":"8e70ab5659be9520","at":"+1,10 (added)","box":"b","what":"the switch itself, PASTED_LIST_ROSTERING, off as shipped; its row is in The switches; pastedRosterSwitch.test.mjs (the switch is off as shipped)"}
 +]
 diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
-index 6048bf3e..5d5f2f56 100644
+index 6048bf3e..3ce29028 100644
 --- a/src/SignInAccess.jsx
 +++ b/src/SignInAccess.jsx
-@@ -15,10 +15,14 @@ import {
+@@ -15,10 +15,15 @@ import {
    districtIdSavedMessage,
  } from './platform/teacher/studentDistrictIdModel.js';
  import DistrictIdEditor from './components/teacher/DistrictIdEditor.jsx';
@@ -374,12 +429,13 @@ index 6048bf3e..5d5f2f56 100644
  
  // Root administrator only, and rarely: loaded when it is opened.
  const CombineAccountsDialog = lazy(() => import('./components/admin/CombineAccountsDialog.jsx'));
-+// "Paste a list": only while PASTED_LIST_ROSTERING is on, loaded when it is opened.
-+const PastedRosterDialog = lazy(() => import('./components/admin/PastedRosterDialog.jsx'));
++// "Paste a list": declared only while PASTED_LIST_ROSTERING is on, so with the
++// switch off the build drops it and emits no chunk for it; loaded when opened.
++const PastedRosterDialog = PASTED_LIST_ROSTERING ? lazy(() => import('./components/admin/PastedRosterDialog.jsx')) : null;
  
  const card = {
    border: '1px solid var(--mm-border)',
-@@ -103,6 +107,8 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -103,6 +108,8 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
    const [districtEditor, setDistrictEditor] = useState(null);
    // The student whose two accounts are being combined (the account they use).
    const [combineTarget, setCombineTarget] = useState(null);
@@ -388,7 +444,7 @@ index 6048bf3e..5d5f2f56 100644
  
    const refresh = useCallback(async () => {
      setLoading(true);
-@@ -180,6 +186,10 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -180,6 +187,10 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
    );
    const isRootAdmin = access.authority?.isRootAdmin === true;
    const adminMode = mode === 'admin';
@@ -399,7 +455,7 @@ index 6048bf3e..5d5f2f56 100644
    const activeClasses = useMemo(
      () => access.classes
        .filter((entry) => entry.status !== 'archived')
-@@ -299,12 +309,12 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -299,12 +310,12 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
          </div>
        )}
  
@@ -414,7 +470,7 @@ index 6048bf3e..5d5f2f56 100644
            runAction(
              'student:create',
              () => teacherAdmin.createStudentAccount(newStudent),
-@@ -315,9 +325,10 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -315,9 +326,10 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
            <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>First name<input required value={newStudent.firstName} onChange={(event) => setNewStudent((current) => ({ ...current, firstName: event.target.value }))} placeholder="Matthew" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
            <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>Last name<input required value={newStudent.lastName} onChange={(event) => setNewStudent((current) => ({ ...current, lastName: event.target.value }))} placeholder="Hawkins" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
            <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>Class<select required value={newStudent.classId} onChange={(event) => setNewStudent((current) => ({ ...current, classId: event.target.value }))} style={{ ...inputStyle, width: '100%', marginTop: 5 }}><option value="">Choose a class…</option>{activeClasses.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name} · {entry.period}{entry.teacherOfRecord ? ` · ${entry.teacherOfRecord}` : ''}</option>)}</select></label>
@@ -426,7 +482,7 @@ index 6048bf3e..5d5f2f56 100644
        </section>}
  
        {!adminMode && <section style={card}>
-@@ -675,6 +686,21 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -675,6 +687,22 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
          </Suspense>
        )}
  
@@ -435,6 +491,7 @@ index 6048bf3e..5d5f2f56 100644
 +          <PastedRosterDialog
 +            classes={activeClasses}
 +            students={access.students}
++            checkNewStudentAccount={checkNewStudentAccount}
 +            onClose={async ({ answered = 0 } = {}) => {
 +              setPastedRosterOpen(false);
 +              if (!answered) return;
@@ -450,10 +507,10 @@ index 6048bf3e..5d5f2f56 100644
            <Dialog as="section" aria-label="Permanent student deletion" onClose={() => { setDeleteTarget(null); setDeleteConfirmation(''); }} closeOnEscape={pendingAction !== `delete:${deleteTarget.studentId}`} style={{ width: 'min(560px, 96vw)', padding: 24, borderRadius: 14, background: 'var(--mm-surface)', boxShadow: '0 24px 70px rgba(0,0,0,.3)' }}>
 diff --git a/src/components/admin/PastedRosterDialog.jsx b/src/components/admin/PastedRosterDialog.jsx
 new file mode 100644
-index 00000000..681df195
+index 00000000..c009e4aa
 --- /dev/null
 +++ b/src/components/admin/PastedRosterDialog.jsx
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,287 @@
 +import { useEffect, useMemo, useRef, useState } from 'react';
 +import { describeAuthError, teacherAdmin } from '../../auth/authService';
 +import { formatStudentLabel } from '../../platform/studentName';
@@ -533,7 +590,7 @@ index 00000000..681df195
 +  setTimeout(() => URL.revokeObjectURL(url), 0);
 +};
 +
-+export default function PastedRosterDialog({ classes = [], students = [], onClose }) {
++export default function PastedRosterDialog({ classes = [], students = [], checkNewStudentAccount, onClose }) {
 +  const [phase, setPhase] = useState('paste'); // paste | preview | confirm | running | stopping | finished | stopped
 +  const [text, setText] = useState('');
 +  const [classId, setClassId] = useState('');
@@ -541,6 +598,14 @@ index 00000000..681df195
 +  const [results, setResults] = useState({});
 +  const [copied, setCopied] = useState('');
 +  const stopped = useRef(false);
++  // Set on the first Confirm, before anything is awaited: a second click (a
++  // double click lands both in the same tick, before the button is redrawn)
++  // starts nothing. There is one run per dialog; nothing resets it.
++  const started = useRef(false);
++  // The rows exactly as confirmed. The run, the table and the leftover all
++  // read this snapshot from Confirm on, so a roster refreshed meanwhile (which
++  // would now list a created student) cannot relabel a created row.
++  const [confirmedRows, setConfirmedRows] = useState(null);
 +
 +  // Leaving the screen any other way sends nothing further: the loop asks
 +  // before every row.
@@ -556,10 +621,11 @@ index 00000000..681df195
 +  }, [running]);
 +
 +  const chosenClass = classes.find((entry) => entry.classId === classId) || null;
-+  const rows = useMemo(
-+    () => previewPastedRoster({ rows: parsed.rows, classId, classes, students }),
-+    [parsed.rows, classId, classes, students],
++  const previewRows = useMemo(
++    () => previewPastedRoster({ rows: parsed.rows, classId, classes, students, checkNewStudentAccount }),
++    [parsed.rows, classId, classes, students, checkNewStudentAccount],
 +  );
++  const rows = confirmedRows || previewRows;
 +  const counts = summarizePastedRoster(rows, results);
 +  const leftover = useMemo(() => rowsNotCreated(rows, results, describeAuthError), [rows, results]);
 +  const settled = phase === 'finished' || phase === 'stopped';
@@ -571,11 +637,15 @@ index 00000000..681df195
 +  };
 +
 +  const send = async () => {
++    if (started.current) return;
++    started.current = true;
++    const snapshot = previewRows;
++    setConfirmedRows(snapshot);
 +    stopped.current = false;
 +    setResults({});
 +    setPhase('running');
 +    const outcome = await sendPastedRoster({
-+      rows,
++      rows: snapshot,
 +      // Exactly what the single form sends.
 +      send: (row) => teacherAdmin.createStudentAccount({ studentId: row.studentId, firstName: row.firstName, lastName: row.lastName, classId }),
 +      isStopped: () => stopped.current,
@@ -624,7 +694,7 @@ index 00000000..681df195
 +          <div>
 +            <p style={{ margin: 0, lineHeight: 1.55, color: 'var(--mm-text-muted)' }}>
 +              Copy three columns from a spreadsheet — <strong>{PASTED_ROSTER_COLUMNS.join(', ')}</strong>, in that order — and paste them below.
-+              Tab- or comma-separated; a header row is ignored. Up to {PASTED_ROSTER_MAX_ROWS} rows. Nothing is sent until you confirm.
++              Tab- or comma-separated. A first row with no digit in its ID column is taken as a header and ignored. Up to {PASTED_ROSTER_MAX_ROWS} rows. Nothing is sent until you confirm.
 +            </p>
 +            <label style={field}>Class for every student in the list
 +              <select value={classId} onChange={(event) => setClassId(event.target.value)} style={input} data-field="class">
@@ -758,10 +828,10 @@ index 00000000..ebe48283
 +};
 diff --git a/src/platform/admin/pastedRosterModel.js b/src/platform/admin/pastedRosterModel.js
 new file mode 100644
-index 00000000..f47c74e3
+index 00000000..551237f1
 --- /dev/null
 +++ b/src/platform/admin/pastedRosterModel.js
-@@ -0,0 +1,241 @@
+@@ -0,0 +1,247 @@
 +/*
 + * "PASTE A LIST" — what a pasted roster is, what each row's check says, how
 + * the rows are sent, and what is left over. Pure: no React, no Firebase, so
@@ -771,8 +841,13 @@ index 00000000..f47c74e3
 + * Each row becomes ONE call of the existing createStudentAccount, through the
 + * same client function the single form uses; the dialog passes it in as
 + * `send`. Nothing here talks to the server.
++ *
++ * The single form's own check (checkNewStudentAccount,
++ * ./newStudentAccountInput.js) is HANDED IN, never imported here: only
++ * SignInAccess.jsx imports it and passes it to the dialog, so it stays inside
++ * Sign-in Access's own chunk and the build makes no new shared chunk (which
++ * would add an entry to a first-load preload list).
 + */
-+import { checkNewStudentAccount } from './newStudentAccountInput.js';
 +import { validateStudentNameInput } from '../../../functions/shared/studentIdentity.mjs';
 +import {
 +  canonicalDistrictStudentId,
@@ -856,13 +931,14 @@ index 00000000..f47c74e3
 +/**
 + * Every row with its check: `ready` (it will be sent) or `blocked` with the
 + * reason (it will not be). In order: the column count; the single form's own
-+ * check (checkNewStudentAccount); the name check the server runs on create
++ * check (`checkNewStudentAccount`, handed in); the name check the server runs on create
 + * (validateStudentNameInput: its own words); the same ID twice in the paste
 + * (every copy blocked, so the person chooses); the ID already on the roster,
 + * in this class or another. The roster check is advisory only: the server
 + * decides, and a stale list just means the server refuses the row.
 + */
-+export const previewPastedRoster = ({ rows = [], classId = '', classes = [], students = [] } = {}) => {
++export const previewPastedRoster = ({ rows = [], classId = '', classes = [], students = [], checkNewStudentAccount } = {}) => {
++  if (typeof checkNewStudentAccount !== 'function') throw new TypeError('previewPastedRoster needs the single form\'s checkNewStudentAccount.');
 +  const classById = new Map(classes.map((entry) => [entry.classId, entry]));
 +  const linesById = new Map();
 +  rows.forEach((row) => {
@@ -1124,10 +1200,10 @@ index 00000000..3ddf8b5b
 +export const PASTED_LIST_ROSTERING = true;
 diff --git a/tests/platform/pastedRosterParse.test.mjs b/tests/platform/pastedRosterParse.test.mjs
 new file mode 100644
-index 00000000..3ccc1ce2
+index 00000000..82543cf1
 --- /dev/null
 +++ b/tests/platform/pastedRosterParse.test.mjs
-@@ -0,0 +1,104 @@
+@@ -0,0 +1,156 @@
 +// "PASTE A LIST": what a pasted roster is, row by row, and what each row's
 +// check says (docs/plans/2026-12-17-pasted-list-rostering-design.md).
 +// Bad input included: every row that cannot be sent is blocked with a reason,
@@ -1136,15 +1212,20 @@ index 00000000..3ccc1ce2
 +import assert from 'node:assert/strict';
 +import {
 +  PASTED_ROSTER_MAX_ROWS,
++  UNKNOWN_OUTCOME_WORDING,
++  outcomeOfFailure,
 +  parsePastedRoster,
 +  previewPastedRoster,
++  rowsNotCreated,
++  rowsNotCreatedCsv,
 +  splitPastedLine,
 +} from '../../src/platform/admin/pastedRosterModel.js';
++import { checkNewStudentAccount } from '../../src/platform/admin/newStudentAccountInput.js';
 +
 +const CLASS = { classId: 'alg1-p2', name: 'Algebra I', period: 'Period 2', teacherOfRecord: 't@example.org' };
 +const OTHER = { classId: 'geo-p4', name: 'Geometry', period: 'Period 4' };
 +const preview = (text, extra = {}) => previewPastedRoster({
-+  rows: parsePastedRoster(text).rows, classId: CLASS.classId, classes: [CLASS, OTHER], students: [], ...extra,
++  rows: parsePastedRoster(text).rows, classId: CLASS.classId, classes: [CLASS, OTHER], students: [], checkNewStudentAccount, ...extra,
 +});
 +const byLine = (rows) => Object.fromEntries(rows.map((row) => [row.line, row]));
 +
@@ -1220,7 +1301,7 @@ index 00000000..3ccc1ce2
 +});
 +
 +test('no class chosen: every row is blocked and says so', () => {
-+  const rows = previewPastedRoster({ rows: parsePastedRoster('1500123\tJordan\tWilliams').rows, classId: '', classes: [CLASS], students: [] });
++  const rows = previewPastedRoster({ rows: parsePastedRoster('1500123\tJordan\tWilliams').rows, classId: '', classes: [CLASS], students: [], checkNewStudentAccount });
 +  assert.equal(rows[0].status, 'blocked');
 +  assert.equal(rows[0].reason, 'Choose a class for the list.');
 +});
@@ -1232,12 +1313,59 @@ index 00000000..3ccc1ce2
 +    assert.equal(rows[line].reason, "Enter the student's name, not an ID, email address or placeholder.");
 +  }
 +});
++
++test('the limit is 200 rows, by value: 200 pass, 201 are refused as a whole', () => {
++  // Pinned by value (the owner's paragraph and the design say 200), not only
++  // through the constant: raising the constant must turn this red.
++  assert.equal(PASTED_ROSTER_MAX_ROWS, 200);
++  const lines = (count) => Array.from({ length: count }, (_, index) => `${1600000 + index}\tFirst\tLast`).join('\n');
++  assert.equal(parsePastedRoster(lines(200)).rows.length, 200);
++  assert.equal(parsePastedRoster(lines(200)).error, null);
++  const over = parsePastedRoster(lines(201));
++  assert.deepEqual(over.rows, []);
++  assert.match(over.error, /^Paste at most 200 rows at a time \(this paste has 201\)\./);
++});
++
++test('a failure is "outcome unknown" for exactly the five no-answer codes and any non-callable error; every server refusal is "refused"', () => {
++  const unknown = ['internal', 'unavailable', 'deadline-exceeded', 'unknown', 'cancelled'];
++  for (const code of unknown) {
++    assert.equal(outcomeOfFailure(Object.assign(new Error(code), { code: `functions/${code}` })), 'unknown', `functions/${code}`);
++  }
++  for (const error of [new TypeError('Failed to fetch'), new Error('no code'), { code: 'auth/network-request-failed' }, null, undefined]) {
++    assert.equal(outcomeOfFailure(error), 'unknown', `non-callable: ${String(error?.code ?? error)}`);
++  }
++  for (const code of ['already-exists', 'invalid-argument', 'failed-precondition', 'not-found', 'permission-denied', 'unauthenticated', 'resource-exhausted']) {
++    assert.equal(outcomeOfFailure({ code: `functions/${code}`, message: 'refused' }), 'refused', `functions/${code}`);
++  }
++});
++
++test('the failures CSV writes a cell a spreadsheet would run as a formula as text', () => {
++  const leftover = [
++    { studentId: '1500001', firstName: '=HYPERLINK("http://x","y")', lastName: 'Lee', result: 'Refused', reason: '=1+1' },
++    { studentId: '1500002', firstName: '+Avery', lastName: '-Lee', result: 'Outcome unknown', reason: '' },
++    { studentId: '1500003', firstName: '@Sam', lastName: 'Park', result: 'Refused', reason: '@SUM(A1)' },
++    { studentId: '1500004', firstName: 'Ana', lastName: 'Ruiz', result: 'Refused', reason: 'Plain, with a comma' },
++  ];
++  const lines = rowsNotCreatedCsv(leftover).split('\r\n');
++  assert.equal(lines[0], 'District/SIS student ID,First name,Last name,Result,Reason');
++  assert.equal(lines[1], `1500001,"'=HYPERLINK(""http://x"",""y"")",Lee,Refused,'=1+1`);
++  assert.equal(lines[2], "1500002,'+Avery,'-Lee,Outcome unknown,");
++  assert.equal(lines[3], "1500003,'@Sam,Park,Refused,'@SUM(A1)");
++  assert.equal(lines[4], '1500004,Ana,Ruiz,Refused,"Plain, with a comma"', 'an ordinary cell is left as it is');
++  // Through the model: an unknown row carries the "may exist" wording.
++  const rows = previewPastedRoster({ rows: parsePastedRoster('1500005\tAvery\tLee').rows, classId: CLASS.classId, classes: [CLASS], students: [], checkNewStudentAccount });
++  assert.equal(rowsNotCreated(rows, { 'line-1': { state: 'unknown' } })[0].reason, UNKNOWN_OUTCOME_WORDING);
++});
++
++test('the preview cannot run without the single form\'s check handed in', () => {
++  assert.throws(() => previewPastedRoster({ rows: parsePastedRoster('1500001\tJo\tLee').rows, classId: CLASS.classId }), /checkNewStudentAccount/);
++});
 diff --git a/tests/platform/pastedRosterRun.test.mjs b/tests/platform/pastedRosterRun.test.mjs
 new file mode 100644
-index 00000000..2a2d15f1
+index 00000000..0bf31ebc
 --- /dev/null
 +++ b/tests/platform/pastedRosterRun.test.mjs
-@@ -0,0 +1,220 @@
+@@ -0,0 +1,260 @@
 +// "PASTE A LIST": A RUN, DRIVEN THROUGH THE REAL DIALOG
 +// (docs/plans/2026-12-17-pasted-list-rostering-design.md).
 +//
@@ -1258,6 +1386,7 @@ index 00000000..2a2d15f1
 +let auth;
 +let Dialog;
 +let model;
++let checkNewStudentAccount;
 +
 +test.before(async () => {
 +  loader = await startPastedRosterLoader();
@@ -1265,6 +1394,7 @@ index 00000000..2a2d15f1
 +  auth = await loader.ssrLoadModule(AUTH_STUB);
 +  Dialog = (await loader.ssrLoadModule('/src/components/admin/PastedRosterDialog.jsx')).default;
 +  model = await loader.ssrLoadModule('/src/platform/admin/pastedRosterModel.js');
++  ({ checkNewStudentAccount } = await loader.ssrLoadModule('/src/platform/admin/newStudentAccountInput.js'));
 +});
 +test.after(async () => { await loader?.close(); });
 +
@@ -1306,7 +1436,7 @@ index 00000000..2a2d15f1
 +/** Open the dialog, paste, choose the class and preview. */
 +const open = (text, { students = [], onClose = () => {} } = {}) => {
 +  auth.resetCalls();
-+  const view = shim.mount(Dialog, { classes: [CLASS], students, onClose });
++  const view = shim.mount(Dialog, { classes: [CLASS], students, checkNewStudentAccount, onClose });
 +  byData(view, 'data-field', 'class').props.onChange({ target: { value: CLASS.classId } });
 +  byData(view, 'data-field', 'rows').props.onChange({ target: { value: text } });
 +  click(view, 'preview');
@@ -1400,7 +1530,7 @@ index 00000000..2a2d15f1
 +  // What can be copied or downloaded: the two rows not created, nothing else.
 +  assert.equal(byData(view, 'data-field', 'leftover').props.value, '1500002\tAvery\tLee\n1500003\tSam\tPark');
 +  const leftover = model.rowsNotCreated(
-+    model.previewPastedRoster({ rows: model.parsePastedRoster('1500001\tJordan\tWilliams\n1500002\tAvery\tLee\n1500003\tSam\tPark\n1500004\tAna\tRuiz').rows, classId: CLASS.classId, classes: [CLASS], students: [] }),
++    model.previewPastedRoster({ rows: model.parsePastedRoster('1500001\tJordan\tWilliams\n1500002\tAvery\tLee\n1500003\tSam\tPark\n1500004\tAna\tRuiz').rows, classId: CLASS.classId, classes: [CLASS], students: [], checkNewStudentAccount }),
 +    { 'line-1': { state: 'created' }, 'line-2': { state: 'refused', error: refusal('already-exists', 'That student ID already exists in MathMaster.') }, 'line-3': { state: 'unknown' }, 'line-4': { state: 'created' } },
 +    auth.describeAuthError,
 +  );
@@ -1458,12 +1588,50 @@ index 00000000..2a2d15f1
 +  const view = open('1500001\tJordan\n15-002\tAvery\tLee');
 +  assert.equal(action(view, 'review').props.disabled, true);
 +});
++
++test('a double click on Confirm starts one run: both clicks in the same tick, one call per row', async () => {
++  const view = open(THREE);
++  click(view, 'review');
++  // Both clicks reach the handler drawn before the first one is redrawn.
++  const confirm = action(view, 'confirm').props.onClick;
++  const first = confirm();
++  const second = confirm();
++  assert.equal(auth.createCalls().length, 1, 'one row in flight, from one run');
++  for (let index = 0; index < 3; index += 1) await answer(index, created(auth.createCalls()[index].payload));
++  await Promise.all([first, second]);
++  assert.deepEqual(auth.createCalls().map((call) => call.payload.studentId), ['1500001', '1500002', '1500003'], 'each row sent once');
++  assert.equal(phase(view), 'finished');
++});
++
++test('the rows are frozen at Confirm: a roster refreshed during or after the run cannot relabel a created row', async () => {
++  const view = open(THREE);
++  const run = startRun(view);
++  await answer(0, created(auth.createCalls()[0].payload));
++  // The account list is refreshed and now lists the student just created.
++  const refreshed = [{ studentId: '1500001', classId: CLASS.classId, sisStudentId: '1500001' }, { studentId: '1500003', classId: CLASS.classId, sisStudentId: '1500003' }];
++  view.update({ classes: [CLASS], students: refreshed, checkNewStudentAccount, onClose: () => {} });
++  assert.equal(rowStates(view)['line-1'], 'created', 'still created, not "Already in this class"');
++  await answer(1, created(auth.createCalls()[1].payload));
++  // Row 3 was ready at Confirm: it is still sent, and the server decides.
++  await answer(2, refusal('already-exists', 'That student ID already exists in MathMaster. Refresh the account list before creating it again.'));
++  await run;
++  assert.deepEqual(rowStates(view), { 'line-1': 'created', 'line-2': 'created', 'line-3': 'refused' });
++  view.update({ classes: [CLASS], students: [...refreshed, { studentId: '1500002', classId: CLASS.classId, sisStudentId: '1500002' }], checkNewStudentAccount, onClose: () => {} });
++  assert.deepEqual(rowStates(view), { 'line-1': 'created', 'line-2': 'created', 'line-3': 'refused' }, 'after the run too');
++  assert.match(counts(view), /2 accounts created, 1 refused/);
++});
++
++test('before Confirm the preview follows the roster (it is a preview, not a snapshot)', () => {
++  const view = open(THREE);
++  view.update({ classes: [CLASS], students: [{ studentId: '1500002', classId: CLASS.classId, sisStudentId: '1500002' }], checkNewStudentAccount, onClose: () => {} });
++  assert.equal(rowStates(view)['line-2'], 'blocked');
++});
 diff --git a/tests/platform/pastedRosterSwitch.test.mjs b/tests/platform/pastedRosterSwitch.test.mjs
 new file mode 100644
-index 00000000..a90c325c
+index 00000000..661c9231
 --- /dev/null
 +++ b/tests/platform/pastedRosterSwitch.test.mjs
-@@ -0,0 +1,127 @@
+@@ -0,0 +1,144 @@
 +// "PASTE A LIST" IS OFF AS SHIPPED, OFFERED ONLY TO WHO MAY CREATE A STUDENT
 +// TODAY, AND IN NO FIRST LOAD
 +// (docs/plans/2026-12-17-pasted-list-rostering-design.md).
@@ -1559,12 +1727,21 @@ index 00000000..a90c325c
 +  const sectionEnd = access.indexOf('</section>}', sectionStart);
 +  const button = access.indexOf("data-action=\"paste-a-list\"");
 +  assert.ok(button > sectionStart && button < sectionEnd, 'the button is inside that section');
++  // The button asks the switch and nothing else: who may see it is decided by
++  // the section it sits in. A condition of its own (a copy of the roles, or
++  // anything) would turn this red.
++  const buttonLine = access.slice(access.lastIndexOf('\n', button) + 1, access.indexOf('\n', button));
++  assert.match(buttonLine, /^\s*\{PASTED_LIST_ROSTERING && <p style=\{\{ margin: '14px 0 0' \}\}><button type="button" onClick=\{\(\) => setPastedRosterOpen\(true\)\} disabled=\{!activeClasses\.length\} style=\{quietButton\} data-action="paste-a-list">Paste a list…<\/button><\/p>\}$/);
++  assert.equal((access.match(/data-action="paste-a-list"/g) || []).length, 1, 'one button');
++  assert.equal((access.match(/setPastedRosterOpen\(true\)/g) || []).length, 1, 'opened from that button only');
 +  assert.match(access, /\{PASTED_LIST_ROSTERING && pastedRosterOpen && canCreateStudents && \(/, 'the dialog asks the same condition');
 +});
 +
 +test('the dialog is loaded only on demand, from Sign-in Access alone', () => {
 +  const access = readFileSync(path.join(repo, 'src/SignInAccess.jsx'), 'utf8');
-+  assert.match(access, /^const PastedRosterDialog = lazy\(\(\) => import\('\.\/components\/admin\/PastedRosterDialog\.jsx'\)\);$/m);
++  // Declared only while the switch is on: off, the build drops it, and Sign-in
++  // Access's chunk names no dialog at all.
++  assert.match(access, /^const PastedRosterDialog = PASTED_LIST_ROSTERING \? lazy\(\(\) => import\('\.\/components\/admin\/PastedRosterDialog\.jsx'\)\) : null;$/m);
 +  const walk = (dir) => readdirSync(dir).flatMap((name) => {
 +    const full = path.join(dir, name);
 +    return statSync(full).isDirectory() ? walk(full) : [full];
@@ -1575,6 +1752,14 @@ index 00000000..a90c325c
 +    .map((file) => path.relative(repo, file))
 +    .sort();
 +  assert.deepEqual(mentions, ['src/SignInAccess.jsx', 'src/components/admin/PastedRosterDialog.jsx'], 'nothing else imports the dialog or its model');
++  // The single form's check is imported by Sign-in Access alone, so the build
++  // keeps it in that chunk and makes no shared chunk of it (a shared chunk is
++  // named in a first-load preload list: 48 bytes the audit measured).
++  const checkImporters = walk(path.join(repo, 'src'))
++    .filter((file) => /\.(?:jsx?|mjs)$/.test(file))
++    .filter((file) => /from '[^']*newStudentAccountInput\.js'/.test(executableSource(readFileSync(file, 'utf8'))))
++    .map((file) => path.relative(repo, file));
++  assert.deepEqual(checkImporters, ['src/SignInAccess.jsx']);
 +});
 +
 +test('none of the new modules is in any first load', () => {
@@ -1593,10 +1778,10 @@ index 00000000..a90c325c
 +});
 diff --git a/tests/platform/pastedRosterValidation.test.mjs b/tests/platform/pastedRosterValidation.test.mjs
 new file mode 100644
-index 00000000..d116b534
+index 00000000..2a309da0
 --- /dev/null
 +++ b/tests/platform/pastedRosterValidation.test.mjs
-@@ -0,0 +1,111 @@
+@@ -0,0 +1,122 @@
 +// "PASTE A LIST" REUSES THE SINGLE FORM'S CHECK, AND FLAGS DUPLICATES
 +// (docs/plans/2026-12-17-pasted-list-rostering-design.md).
 +//
@@ -1654,12 +1839,23 @@ index 00000000..d116b534
 +  assert.doesNotMatch(access, /newStudent\.firstName\.trim\(\)/, 'no inline copy of the name rule');
 +});
 +
-+test('the preview asks the same checkNewStudentAccount for every row, and holds no copy of its rule', () => {
++test('the preview asks the same checkNewStudentAccount for every row, handed in by Sign-in Access, and holds no copy of its rule', () => {
++  // The model and the dialog never import it: only SignInAccess.jsx does, and
++  // hands it on, so it stays in Sign-in Access's chunk (no new shared chunk,
++  // nothing added to a first-load preload list).
 +  const model = executableSource(read('src/platform/admin/pastedRosterModel.js'));
-+  assert.match(model, /import \{ checkNewStudentAccount \} from '\.\/newStudentAccountInput\.js';/);
++  const dialog = executableSource(read('src/components/admin/PastedRosterDialog.jsx'));
++  const access = executableSource(read('src/SignInAccess.jsx'));
++  assert.doesNotMatch(model, /newStudentAccountInput/);
++  assert.doesNotMatch(dialog, /newStudentAccountInput/);
++  assert.match(model, /export const previewPastedRoster = \(\{[^}]*checkNewStudentAccount \} = \{\}\) => \{\s*if \(typeof checkNewStudentAccount !== 'function'\) throw/);
 +  const perRow = region(model, 'return rows.map((row) => {', '\n  });\n};', 'the per-row check');
 +  assert.match(perRow, /const checked = checkNewStudentAccount\(\{ studentId, firstName, lastName, classId \}\);\s*if \(!checked\.ok\) return blocked\(/);
 +  assert.doesNotMatch(model, /\\d\{1,20\}/, 'no copy of the ID rule');
++  assert.match(dialog, /export default function PastedRosterDialog\(\{[^}]*checkNewStudentAccount[^}]*\}\)/);
++  assert.match(dialog, /previewPastedRoster\(\{ rows: parsed\.rows, classId, classes, students, checkNewStudentAccount \}\)/);
++  assert.match(access, /^import \{ checkNewStudentAccount \} from '\.\/platform\/admin\/newStudentAccountInput\.js';$/m);
++  assert.match(region(access, '<PastedRosterDialog', '/>', 'the dialog element'), /\bcheckNewStudentAccount=\{checkNewStudentAccount\}/, 'the very function the single form asks');
 +});
 +
 +const CLASS = { classId: 'alg1-p2', name: 'Algebra I', period: 'Period 2' };
@@ -1673,7 +1869,7 @@ index 00000000..d116b534
 +  { studentId: '1500400', classId: '', classPeriod: 'Unassigned', sisStudentId: '1500400', mergedInto: '1500401' },
 +];
 +const previewOf = (text, students = ROSTER) => Object.fromEntries(previewPastedRoster({
-+  rows: parsePastedRoster(text).rows, classId: CLASS.classId, classes: [CLASS, OTHER], students,
++  rows: parsePastedRoster(text).rows, classId: CLASS.classId, classes: [CLASS, OTHER], students, checkNewStudentAccount,
 +}).map((row) => [row.line, row]));
 +
 +test('the same ID twice in the paste: every copy is blocked, naming the lines; leading zeros do not make a different ID', () => {

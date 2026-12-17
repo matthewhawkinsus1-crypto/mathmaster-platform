@@ -1,7 +1,9 @@
 # Lane: pasted-list rostering
 
-Branch `claude/lane-pasted-list-rostering`, from `main` at `95d3880e8e98b0069504287c42a5cc2c939ce0cc`. Design:
-`docs/plans/2026-12-17-pasted-list-rostering-design.md` (with the lead's rulings and go of 2026-12-17).
+Branch `claude/lane-pasted-list-rostering`, from `main` at `95d3880e8e98b0069504287c42a5cc2c939ce0cc`, with `main` at
+`62d65bd54a1f062552fef6ea2dc4dbebe6795589` merged in (#807 and #806 touch none of this lane's files; the ledger re-run
+there). Design: `docs/plans/2026-12-17-pasted-list-rostering-design.md` (with the lead's rulings and go of 2026-12-17,
+and audit two's changes). **Re-cut 2026-12-17 on `62d65bd54` with all nine of audit two's changes.**
 
 ## For the owner
 
@@ -13,6 +15,13 @@ administrator can use it, exactly as only the root administrator can create a st
 letting them would need a change on the server.** A list is limited to **200 rows**, because the server checks every
 new account against the whole roster, so a long list is sent in parts. It is **off as shipped**
 (`PASTED_LIST_ROSTERING`): until it is switched on, no one sees anything new.
+
+Two more things to know. **(d)** A first row whose ID column has no digit (such as `Student ID`) is taken as a header
+and ignored; the screen says so before the paste and shows the ignored row in the preview. **(e)** A known limit of
+the server as it is on `main`, not of this screen: `createStudentAccount` checks that an ID is free with a read and
+then writes, without a transaction, so two creates of the same ID at the same moment could both pass. The screen
+sends one row at a time and blocks an ID repeated in the paste; after a row's outcome is unknown it says to check the
+roster before sending that row again, and that check is what keeps a second try from doubling an account.
 
 ## What was built
 
@@ -47,58 +56,78 @@ logs none, and has no `console` call. The copy is the three pasted columns; the 
 **Not done, by design:** no server, rules or index change; no access for teachers; no automatic retry or parallel
 sending; no change to existing students; no file upload or per-row class.
 
+## Audit two's changes (re-cut)
+
+1. CSV formula escape pinned (`pastedRosterParse.test.mjs`, "the failures CSV writes a cell … as text").
+2. Outcome mapping pinned: the five no-answer codes and non-callable errors → unknown; `already-exists` and six other
+   refusals → refused.
+3. The button's own line is bound: it asks the switch only (a copied role condition turns the test red), one button,
+   one opener.
+4. The 200-row limit pinned by value (raising the constant to 2000 turns it red).
+5. Confirm once: a ref set before the first await; two clicks in the same tick → one run, one call per row.
+6. Rows frozen at Confirm (`confirmedRows`): a refreshed roster during or after the run leaves created rows created;
+   before Confirm the preview still follows the roster.
+7. First load byte for byte: the single form's check is imported by `SignInAccess.jsx` alone and handed to the dialog
+   and the preview, so no shared chunk exists; **227 first-load files, 0 differ from `main` with hashes blanked**
+   (method and before/after in `docs/plans/switch-ledger/notes/pasted-list-rostering.md`).
+8. The dialog's `lazy()` is declared only with the switch on (`PASTED_LIST_ROSTERING ? lazy(…) : null`); off, Sign-in
+   Access's chunk names no dialog. Vite still writes the dialog's file (listed in the build manifest only); nothing loads it.
+9. Notes (d) and (e) above; the paste step's wording names the header rule.
+
 ## Tests (all in `tests/platform/`)
 
-- `pastedRosterParse.test.mjs` (10): tabs, commas, quoting, `\r\n`, blank lines, header, empty, over 200, column
+- `pastedRosterParse.test.mjs` (14): tabs, commas, quoting, `\r\n`, blank lines, header, empty, over 200, column
   counts, bad IDs and blank names in the form's order, no class, names the server's check refuses.
-- `pastedRosterValidation.test.mjs` (6): `checkNewStudentAccount` against the old inline expression for every
+- `pastedRosterValidation.test.mjs` (7): `checkNewStudentAccount` against the old inline expression for every
   branch; the single form and the preview both ask it, no copy left; duplicates in the paste, in this class, in
   another class, a corrected district ID, a combined account; the roster check is advisory.
-- `pastedRosterRun.test.mjs` (8): the real dialog through Vite with the rerendering hook shim and a stubbed
+- `pastedRosterRun.test.mjs` (11): the real dialog through Vite with the rerendering hook shim and a stubbed
   `authService` that holds each call: nothing sent before Confirm; success (in order, one at a time, the single
   form's fields, progress); refusal (server's reason; `already-exists` is refused); mixed (refusal and unknown in the
   middle, later rows sent, none twice, leftover and CSV hold only the failures and no secret); close mid-run; unmount
-  mid-run; duplicates never sent; no ready row cannot be confirmed.
+  mid-run; duplicates never sent; no ready row cannot be confirmed; a double click on Confirm is one run; rows frozen
+  at Confirm; before Confirm the preview follows the roster.
 - `pastedRosterSwitch.test.mjs` (7): off as shipped; off, no button; on, the button inside the single form's section
   and the dialog drawn; on, no button for a teacher or a non-root administrator; the same condition, not a copy; the
   dialog loaded only on demand from Sign-in Access; none of the new modules (nor `SignInAccess.jsx`) in the sign-in,
   student, teacher or App first load.
 - Mutation-checked: removing the stop check, sending without waiting, calling `already-exists` unknown, letting
   duplicates through, dropping the class check, widening the dialog's condition, switching on, and adding a field to
-  the call each turn the suite red.
+  the call each turn the suite red; and for the re-cut: removing the CSV escape, mapping `internal` to refused, a
+  limit of 2000, a copied condition on the button, the dialog importing the check itself, no Confirm guard, and no
+  snapshot each turn it red.
 
 ## Gates
 
-All run on `dcf368788c05f5dbb2fff36cb7b748283c1bc99b` (the code the slice carries), 2026-12-17:
+All run on `228d49c5799eadf328e46f5def26be1bde9973b3` (the branch with `main` at `62d65bd54` merged and audit two's
+changes; its tree is the slice's plus this status file and the previous `slice-patches/P.patch`), 2026-12-17:
 
 - `npm run lint`: exit 0 (warnings only, none in this lane's files).
-- `npm run ledger:switches`: 13 hunks in 5 files under `src/`, (b) 7, (c) 6, none (a), (d) or (e); none gone. Reasons:
-  `docs/plans/switch-ledger/notes/pasted-list-rostering.md`.
-- `npm run test:platform`: exit 0; 21,235 tests, 21,232 pass, 0 fail, 3 skipped (skips that were already in the suite, none
-  added here). The first full run had found two real guard failures, both fixed before this run:
-  `singleClassGuard.test.mjs` (the model read `classPeriod`; it now asks `classIdsOfStudent`) and
-  `teacherIdentityArchitecture.test.mjs` Test I (the preview printed the bare ID; it now shows "ID x").
-- `npm run build`: exit 0; `PastedRosterDialog-*.js` is its own chunk (14.2 kB, 5.2 kB gzip); `SignInAccess-*.js`
-  27.04 kB, the same as before the change.
+- `npm run ledger:switches` (merge base `62d65bd5`): 13 hunks in 5 files under `src/`, (b) 7, (c) 6, none (a), (d) or
+  (e); none gone. Reasons: `docs/plans/switch-ledger/notes/pasted-list-rostering.md`.
+- `npm run test:platform`: exit 0; 21,265 tests, 21,262 pass, 0 fail, 3 skipped (skips that were already in the
+  suite, none added here).
+- `npm run build`: exit 0. Sign-in Access's chunk 27,064 → 27,139 bytes (it now holds `checkNewStudentAccount`); the
+  dialog's file 14,494 bytes, loaded by nothing while the switch is off.
+- First load, byte for byte (stamp held fixed, hashes blanked, method in the ledger notes): 227 first-load files, 0
+  differ from `main` at `62d65bd54`.
 - `node scripts/functions-manifest.mjs --compare origin/main`: "268 function(s) at origin/main, 268 in this checkout.
   Every function's definition is identical."
 
-
 ## The slice
 
-`slice-patches/P.patch`: one commit on `95d3880e8e98b0069504287c42a5cc2c939ce0cc`.
+`slice-patches/P.patch`: one commit on `62d65bd54a1f062552fef6ea2dc4dbebe6795589` (supersedes the first cut on
+`95d3880e8`, `e23ce50c…`, sha256 `63b15b02…`).
 
 | | |
 | --- | --- |
-| base | `95d3880e8e98b0069504287c42a5cc2c939ce0cc` |
-| commit | `e23ce50c584272e07e9904107fe45f4cd46c94a2` |
-| tree | `5ad91a0892fa018621f732337c9924983c131e7d` (the tree of the gated code head `dcf368788c05f5dbb2fff36cb7b748283c1bc99b`) |
-| sha256 of `P.patch` | `63b15b025b9ae8a2b907da7596a343e749cdfd0af984c8a1c634de893adc925b` |
-| size | 20 files, 1,463 insertions, 3 deletions |
+| base | `62d65bd54a1f062552fef6ea2dc4dbebe6795589` |
+| commit | `6c7cf10b3cc755cf086d479aa689c9ea7f15009e` |
+| tree | `ba085f7395da8cae7f25c05652785622ee3bdfc2` (the gated tree of `228d49c5` without this status file and `slice-patches/`) |
+| sha256 of `P.patch` | `ffe795d8c73a799d2e69962b82e06b787cb1f35f4f5282e09ce2506ba6138c30` |
+| size | 20 files, 1,657 insertions, 3 deletions |
 
-The commit was made with `git commit-tree` from that tree on the base (no history of the branch was rewritten).
-Checked: `git am slice-patches/P.patch` on a clean `95d3880e8` worktree gives tree `5ad91a08…`. The slice carries the
-code, the tests, the design note, the ledger row, records and notes; it does not carry this status file or
-`slice-patches/` (they name the slice, so they cannot be in it). The commit author is this environment's git identity;
-the message has no model name, co-author line or session link.
-
+Made with `git commit-tree` from that tree on the base (no branch history rewritten). Checked: `git am
+slice-patches/P.patch` on a clean `62d65bd54` worktree gives tree `ba085f73…`. The slice carries the code, the tests,
+the design note, the ledger row, records and notes; not this status file or `slice-patches/` (they name the slice).
+The commit author is this environment's git identity; the message has no model name, co-author line or session link.
