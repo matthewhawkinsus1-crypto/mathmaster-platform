@@ -61,3 +61,20 @@ Branch `claude/lane-demo-district-early`, from the spine `claude/district-platfo
   - the draft rules and the flag stay in the week of 12 January, not the break;
   - R4 goes in the first school week, not the break;
   - reasons are in the page.
+
+## Fourth push (2026-12-17): the audit's second half (`4db9ec13b`), on the lead's rulings
+
+- **The people writer's design** takes W1 to W8:
+  - W1: only a record with `demo: true` and the checked-in `DEMO_DISTRICT_ID`, with no fallback; the `demo` field is a precondition;
+  - W2: guard 7 asks `jobWalksReadiness` for two districts, and `claimRequired`;
+  - W3: one batch per class, **capped at 100 students a class** (at most 304 writes, under the repository's 450). Chosen so that a class is all or nothing and the journal stays simple;
+  - W4: the administrator's views join the suite, and the whole-collection server reads that F1 does not cover are named;
+  - W5: the undo table is corrected; one training teacher can be stopped only through the demo domain;
+  - W6: `createdBy`/`updatedBy` are `null`, with a reader check for the build; `tool` and `plan` move inside `details`; the name lists move out of `tests/` first;
+  - W7: the nine-digit block is a condition of running;
+  - W8: guard 13 is narrowed to what protects (re-read and `create()`).
+- **The rehearsal section** takes R1 to R4:
+  - step 11 asserts only the people writer's refusal; the record's order is procedure today;
+  - the expected lists are given whole, and the missing steps are added;
+  - "the record writer refuses a second active record while not enforced" is listed as a separate proposed change for the owner, not made here.
+- **The page's top** now holds the three paths, each with what the owner gets, earliest and realistic dates, owner-days, counts of releases, rules changes and tool runs, and the main risk.
