@@ -433,6 +433,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Timing of R:** merge #811 the day before a planned release, not earlier; rules ride the next release after they merge. A2a opens only after R has merged, by name.
 - Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
 
+### State, 18:30 UTC on 2026-12-17: the demo people writer is on the spine; #810 has the owner's yes to merge when green
+
+- **Taken:** `DP.patch` (commit 647807016) onto the spine as 0c256628e, after the audit's TAKE (row 259467240) and the lead's own checks. Spine-only; not on `main`; never run against production.
+- **#810:** the owner said "Merge 810 when green" at about 18:15 UTC. The lead merges it once every check has finished with none failed and GitHub reports it clean, and records the yes and the merge together then.
+- **#811 (slice R):** open; merge not given; asked by number the day before a planned release.
+- **Ready to ask by name:** CSA (audit two CONFIRMED on `main` ab041bd72, row bc1bac6c9; commit 86d0c68ca, tree 4f6f62fbf, sha256 b6e962cc…).
+- **Restroom pass:** step 2 findings from audit two are with the lane (ticket rule district check, empty names, merge lookups by district, the operator script refusing for a listed district, three tests). The first district's pilot needs a release, not the script; the owner is told.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
