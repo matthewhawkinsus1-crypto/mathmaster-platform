@@ -8,25 +8,65 @@
 
 ## For the owner, in plain words
 
-**No. A browser tab still running today's live build keeps working under `main`'s new rules, and under `main`'s new server functions.** At the first release there is nothing to hold and no order to change. The release tool's usual order (indexes, functions, path-admin, rules, then Hosting) is fine, and so is the short time in the middle when the rules are new and the pages are still the old ones.
+**No, with two checks for you to make first (steps A and B below, both read-only). A browser tab still running today's live build keeps working under `main`'s new rules, and under `main`'s new server functions.** At the first release there is nothing to hold and no order to change. The release tool's usual order (indexes, functions, path-admin, rules, then Hosting) is fine, and so is the short time in the middle when the rules are new and the pages are still the old ones.
 
 Three things are refused by the new rules that the live rules allowed. The live build does none of them:
 
 1. **Writing to the shared question bank, or reading or writing the old exam question bank, from a browser.** No screen in the live build does either. A teacher's *reading* of the question bank (the path simulator and the coverage audit) still works.
 2. **Saving a record that carries a district label that is not the saver's own.** No record in production carries a label yet, and the live build never writes one of its own, so no save can carry one.
-3. **Acting as a teacher from a sign-in whose email address is not verified.** Every teacher who can sign in today has a verified address. This one does not depend on which build the tab runs; it is about the account.
+3. **Acting as a teacher from a sign-in whose email address is not verified.** This one does not depend on which build the tab runs; it is about the account. A Google sign-in is always verified. A password sign-in whose address was never verified is the one case to **check before the release** (step B below): the code does not show that none exists.
 
 **One thing to know for later, not for this release.** Item 2 changes on the day records start to be labelled (the release that turns stamping on, and the backfill after it). From then, a tab still running *today's* build that uses **Duplicate** on a labelled assignment is refused: the teacher sees "Could not duplicate assignment". The build on `main` does not have this problem. So: **teachers reload once after the first release** (the demo plan already asks for a reload on 5 January), and stamping is not turned on in the same release that first carries these rules. Nothing else is needed.
 
 **How sure:** the rules were compared line by line (683 lines of difference, four pull requests); every place the live build's browser code writes to the affected collections was read; and the live build's own rules tests and its 10,530-request isolation table were run against `main`'s rules in the emulator. Every difference found is one of the three above. What was not done: no real browser was driven, and nothing was looked at in production.
 
+## Two checks before the first release (the owner's, read-only)
+
+The audit read this page (`8a3b2724e` on `claude/lane-rostering-designs`): the "no" stands for the code. It asked for these two, because neither can be seen from the repository.
+
+### Step A. Are the live rules really the ones at `7a5d4732a`?
+
+Your check covered Hosting and the functions. This page assumes the live **rules** are that commit's too.
+
+1. Firebase console, the production project.
+2. **Firestore Database**, then the **Rules** tab. (Google's names; look for the rules editor and its history.)
+3. In the history beside the editor, the top entry is what is live. Read its date.
+4. In the live text, search for two things:
+   - `function callerDistrict`: **expected present.** It came with #777, the last rules change inside `7a5d4732a` (12 December).
+   - `function verifiedEmail`: **expected absent.** It came with #779, the first change after.
+
+**Do not press Publish.** Reading changes nothing.
+
+| What you find | What it means for this page |
+| --- | --- |
+| A date of 12 December or later, `callerDistrict` present, `verifiedEmail` absent | The live rules are `7a5d4732a`'s. This page stands as written |
+| `callerDistrict` **absent** (the rules are older than #777) | The first release also carries #777's rules. They are in the live build's own tree, so the live pages were written against them: six kinds of record may carry `district`, only as the writer's own, and a district's own record is server-only. The live build writes no `district`, so the answer is very likely still "no", but that was **not measured here**: say so and this lane measures it from the commit the date points to |
+| `verifiedEmail` **present** | Rules newer than `7a5d4732a` are already live. Then some of what this page calls "the first release" has happened; compare the live text with `main`'s as the deploy page describes |
+
+To be exact rather than by two words: copy the live text to a file outside the repository and `diff` it with `git show 7a5d4732a:firestore.rules`.
+
+### Step B. Is there a password sign-in with a teacher role and an unverified address?
+
+**Why it matters.** Under `main`'s rules (#779) such an account sees empty rosters and permission errors. Under the live rules it does not. "Every teacher has a verified address" is true of Google sign-ins; for a password account given its role some time ago and never verified, the code does not prove it. (The server answers "no role" to an unverified address at sign-in in both builds, which suggests the app would not open the teacher screens for such an account today either; that was not tried in a browser, so it is not relied on.)
+
+**How to look, read-only.**
+- **The console cannot show it directly.** Authentication, Users lists each account's sign-in providers (an envelope icon is email and password), but not whether the address is verified.
+- **No operator script in the repository lists it** (`git grep emailVerified -- scripts` finds nothing).
+- **What exists today:** `firebase auth:export <file>.json --project <project-id>` writes every account to a file, each with `emailVerified` and its providers. It reads only, but the file holds every account's details and password hashes: write it outside the repository, look for entries whose provider is `password` and whose `emailVerified` is `false`, and delete the file afterwards. Whether an account holds the teacher role is in its custom claims in the same file.
+- **Proposed, not written:** a small read-only operator tool that prints only the count, and with a flag the addresses, of password accounts that hold a teacher role and are unverified, through the same guarded opener as the other tools. Say if you want it; it would be its own small slice.
+
+**If any is found, before the release:**
+- Best: that teacher signs in with Google using the same address from now on. Google proves the address.
+- Or the address is verified: the live app has no "send me a verification email" button (`sendEmailVerification` is not in `src/`), so this means the owner marking the account verified through the Admin SDK, which is a production write and his decision, for an account he knows is that teacher's.
+- Or, for an account nobody uses, nothing: it loses nothing it needs.
+
 ## What changed in the rules between the two commits
 
-`git diff 7a5d4732a 95d3880e8 -- firestore.rules`: 174 lines added, 83 removed, from four pull requests. #777's rules were already in the live commit. There is no `storage.rules` in the repository at either commit and `firebase.json` names none, and `database.rules.json` did not change, so `firestore.rules` is the whole question.
+`git diff 7a5d4732a 95d3880e8 -- firestore.rules`: 174 lines added, 83 removed, from four pull requests. #777's rules were already in the live commit. There is no `storage.rules` in the repository at either commit and `firebase.json` names none, and `database.rules.json` did not change, so `firestore.rules` is the whole question. **Indexes:** `firestore.indexes.json` gains two composite indexes (the two district list indexes, with slice N) and loses none; an added index changes no query, and the release creates them as its first step.
 
 | # | The rules change | Where in the rules | The live build's browser code that touches it | Refused? | What a user would see | What to do |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | **#779: an unverified email is nobody's.** The caller's address is read through `verifiedEmail()` at 45 comparisons | Every rule that matches a record to a teacher by address: the roster, presence, support notes, contact logs, questions to the teacher, spotlight, Live Challenge rooms and reports, class rewards, grade transfer | Every teacher screen. The rule does not look at the request, only at the sign-in | **No**, for any sign-in whose token says the address is verified, or says nothing. **Yes**, for a teacher sign-in whose token says `email_verified: false` | Such a teacher would see empty rosters and "missing or insufficient permissions" | **Nothing.** A Google sign-in is always verified. A password account is given its teacher role by the server only from a verified address (`callerEmail`, the same in the live build), so no unverified account holds the role. Not a matter of old or new tab |
+| 1 | **#779: an unverified email is nobody's.** The caller's address is read through `verifiedEmail()` at 45 comparisons | Every rule that matches a record to a teacher by address: the roster, presence, support notes, contact logs, questions to the teacher, spotlight, Live Challenge rooms and reports, class rewards, grade transfer | Every teacher screen. The rule does not look at the request, only at the sign-in | **No**, for any sign-in whose token says the address is verified, or says nothing. **Yes**, for a teacher sign-in whose token says `email_verified: false` | Such a teacher would see empty rosters and "missing or insufficient permissions" | **Step B, before the release.** A Google sign-in is always verified. A password account given its role earlier and never verified is not ruled out by the code. Not a matter of old or new tab |
 | 2 | **#782: no browser writes the shared question bank** (`pathQuestionBank`: read only, teachers) | `match /pathQuestionBank` | One read: `src/platform/path/pathBankSimulationService.js:20`, `getDocs(collection(db, 'pathQuestionBank'))`, behind the path simulator and the coverage audit. **No write anywhere in `src/`** | **No.** The read is still allowed | Nothing | Nothing |
 | 3 | **#782: the exam question bank is closed to browsers** | `match /examQuestionBank` | None. The name appears once in `src/`, as a label in the preproduction reset screen, which works through a callable | **No** (nothing asks) | Nothing | Nothing |
 | 4 | **#784: a browser may write `district` only as its own** (`browserDistrictKeyAllowed()` on 18 create and update statements) | `studentSupportEvents`, `walkthroughSessions`, `liveSpotlightRequests`, `pathHistory`, `assignments`, `studentResponseCheckpoints`, `studentWorkspaceDrafts`, `assignmentAuthoringDrafts`, `assignmentQuestionReviews`, `assignmentReviewScreenshots`, `modelingLabDefinitions` | Every write site of the live build on these eleven was read (listed below). **None writes a `district` key of its own.** The only way one could appear is by copying a stored record that has one | **No, today:** no record is labelled (stamping is off in the live functions and in `main`'s), so no write carries the key, and a write with no key is decided exactly as before. **Later, yes, in one case:** see "After stamping" | Today nothing | **Nothing now.** Reload after the first release; see "After stamping" |
@@ -70,7 +110,7 @@ The handlers were then read: the whole difference in the modules that hold calla
 | `listClasses` | With one switch on, only the caller's district's classes. Off: every class, as before | **No** |
 | `setAssignmentReadScope` | The audit entry is written in the same transaction as the change | **No.** Same answer |
 | `permanentlyDeleteStudent` | Reworked so a stopped deletion can be finished; a dry run added. The request takes the same fields; the answer keeps every field it had and adds `byCollection` | **No.** An added field is ignored by the live screen |
-| `linkGoogleAccount` | The alias is written later, only once the class code is proved; "already linked to another Google account" is now counted against repeated guessing. The words and the error codes are the same | **No.** One difference a student could meet: enough wrong attempts at linking now reach the guess limit sooner |
+| `linkGoogleAccount` | **A behaviour change with every switch off, in two parts** (ledger box d: plumbing that changes with no switch). (1) "That student ID is already linked to a different Google account" is now counted against repeated guessing: after 8 wrong tries the link is locked for 10 minutes, where the live build answered it without counting. (2) A refused link no longer leaves an alias behind: the alias is written only once the class code is proved. The words and the error codes are the same | **No.** Same request, same answers. What a student can meet that they could not before: the 10-minute lock after 8 tries at an id that is linked elsewhere |
 | `authorHonorsAssignmentWithGemini` | The teacher's address used for attribution is the verified one or none | **No** |
 | `createLiveChallenge` and the other Live Challenge callables | A class, room, dry run or invitation of another district is refused. Only with a switch that is off | **No** |
 | Everything else under `functions/` (the request wrapper, stamping, deletion helpers, the Classroom push queue, scheduled jobs) | Behind switches that are off, or server-side jobs with no browser caller | **No** |
@@ -120,5 +160,5 @@ Two things follow for the release itself. The minutes between the rules step and
 ## What this page does not prove
 
 - **No real browser was driven.** The write sites were read in the source; a save reached only through an unusual screen path could have been missed. The isolation table and the old tests are the independent check on that, and they agree.
-- **Production was not looked at.** "No record is labelled yet" and "every teacher's address is verified" are from the code (stamping is off in both commits; the server gives the teacher role only from a verified address). The owner can confirm the second in the Firebase console, under Authentication, by looking at any account whose provider is email and password.
+- **Production was not looked at.** "No record is labelled yet" is from the code (stamping is off in both commits). Which rules are live, and whether an unverified password account holds a teacher role, are steps A and B: the owner's, before the release.
 - **The reverse direction** is covered only as far as the section "The release's own minutes, and a rollback" goes.

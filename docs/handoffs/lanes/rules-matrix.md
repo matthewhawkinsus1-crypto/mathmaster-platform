@@ -9,6 +9,10 @@ Enforcement design `docs/plans/2026-12-10-district-rules-enforcement-design.md` 
 
 Tests, test helpers, scripts and documents only: `firestore.rules`, `functions/` and `src/` are the spine's.
 
+## Update, 2026-12-17, 17:00 UTC: the audit's five points on the live-build study
+
+The audit's read (`8a3b2724e` on `claude/lane-rostering-designs`): the "no" stands for the code. Folded in: the publish path (already traced: Duplicate alone); indexes (two added, none removed); **step A** for the owner, read-only: confirm in the console that the live rules are `7a5d4732a`'s (`function callerDistrict` present, `function verifiedEmail` absent), and what changes if they are older; **step B**, before the first release: look for a password sign-in with a teacher role and an unverified address (the console cannot show it, no script lists it; `firebase auth:export` can, with care; a small read-only tool is proposed, not written); and `linkGoogleAccount` named plainly as a behaviour change with every switch off, both parts, ledger box d.
+
 ## Update, 2026-12-17, 16:30 UTC: the promotion rehearsed (the lead's ask; no head, no patch, no branch)
 
 `docs/plans/2026-12-17-rules-promotion-trial-cut.md`. A trial cut on `main` `95d3880e8` + the roles lane's `A1.patch` and `R.patch` (from `3e1591b1c`), in a scratch worktree that was then removed. **Nothing of it is committed but that page.** The real cut is for about 11 January and redoes everything.
