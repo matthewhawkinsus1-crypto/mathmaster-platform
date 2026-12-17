@@ -165,6 +165,15 @@ answered with the checks' own `already-exists` and the same words.
      in `src/` does it today.
    - The pasted-list screen goes through this function.
    - There is no bulk import or transfer-in path in this repository.
+3. **Other writers of the sign-in key itself** (audit two). `linkGoogleAccount` (`classroomFunctions.js`) and
+   `studentSignIn` through `resolveCanonicalStudentId` (`accountsFunctions.js`) both write the key with merge after
+   proving the student, and neither takes the lock. The second writes the key even when no roster record matches.
+   The sign-in is then refused, the key stays, and a later create for that ID is refused (already true before this
+   change). A real student reaches that today only with a PIN credential and no roster record:
+   - (a) by doing first-time setup during the seconds between two stages of their own permanent deletion or purge;
+   - (b) through a credential left behind by a roster record removed some other way in the past. A read-only count in
+     production would tell; this lane may not run one.
+   Typing an unknown ID cannot do it.
 
 Details: `docs/plans/switch-ledger/notes/create-student-account-lock.md`.
 
