@@ -9,6 +9,10 @@ Enforcement design `docs/plans/2026-12-10-district-rules-enforcement-design.md` 
 
 Tests, test helpers, scripts and documents only: `firestore.rules`, `functions/` and `src/` are the spine's.
 
+## Update, 2026-12-17, 05:30 UTC: the audit confirmed both pages; two additions to the proposal
+
+The audit confirmed the deploy page and takes the proposal as a design. On cost the view is settled (one more billed read for every request that reaches the flag check; from the billing rules, not measured; the gate's count settles it), and the "disagreement" wording is gone from both pages. Added to the proposal on the lead's word: the gate starts with a byte comparison of the promoted `firestore.rules` with `main`'s draft less its two comment lines; and the merge point is the day before the slice's own flag-off deploy (Paths 1 and 3: Monday 11 January), because any release after the merge, a hotfix included, carries the promoted rules. The point below about this lane "going further than the audit" is superseded. Nothing cut. The lead copies both pages onto the working branch.
+
 ## Update, 2026-12-17, 05:10 UTC: the audit's corrections and the lead's rulings, on both pages
 
 - **The deploy page** (`docs/plans/2026-12-17-two-district-rules-deploy-and-what-is-live.md`) carries the audit's changes (`81de0a497` on `claude/lane-rostering-designs`): the raw rules deploy and "it can be done now" are gone, replaced by the lead's ruling (rules only inside a release through the release tool, after the provenance check, outside class hours, never raw, never alone; cited from the owner-steps page); the cost is worded as one more billed read per request, from Google's billing rules, not measured; a lost receipt has its own section; #782's date; the refusal table marks its backfills as production writes.
