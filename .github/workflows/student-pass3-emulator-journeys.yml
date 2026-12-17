@@ -126,6 +126,13 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/graphFeatureRushGame.mjs
+      - name: Keep the report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: graph-feature-rush
+          path: /tmp/graph-feature-rush-shots
+          retention-days: 14
 
   # Systems of Equations Rush's round screen (#547), the one three rush games
   # share in class, in real browsers (it ran by hand until now): the real

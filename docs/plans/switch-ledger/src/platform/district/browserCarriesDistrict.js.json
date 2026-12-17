@@ -1,3 +1,4 @@
 [
-{"key":"6cf213c0adfbc665","at":"+1,127 (added)","box":"b","what":"the role-wide lists' switch QUERIES_ASK_BY_DISTRICT (off as shipped) and its helper db.callerDistrictWhere(), wired onto db only while a district switch is on (off: nothing runs and nothing is imported; first-load bytes unchanged); queriesAskByDistrict.test.mjs; its comment now names the readiness script as an importer outside src/ (browserCarriesDistrict.test.mjs pins every importer)"}
+{"key":"9f69746069d1c7d0","at":"+34,4","box":"c","what":"comment only: the module's comment names the readiness script (scripts/lib/districtReadiness.mjs) as the one importer outside src/ beside the build's config; browserCarriesDistrict.test.mjs pins that on the spine. No code in this hunk"},
+{"key":"deaedc815d4211a7","at":"+27","box":"c","what":"comment only: this lane's wording of the module's comment names the district-switches note and the readiness script as an importer outside src/ (which browserCarriesDistrict.test.mjs pins, as written on the spine); main's slice N words it as slice-n.md and omits the readiness script. No code in this hunk"}
 ]
