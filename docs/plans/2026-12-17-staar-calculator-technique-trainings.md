@@ -2,6 +2,8 @@
 
 **Design only. No code, no rules, no deploy.** Written 2026-12-17 on `claude/lane-learning-designs`. Every name in the pictures is made up.
 
+**Revised 2026-12-17 after audit two's second read** (row at `02a8afa5` on `claude/lane-audit-two`, TAKE WITH CHANGES): the item is a registry tool and its record rides inside the tool's own response, so no first-load module changes (2.5, 6); every server path that grades it is named (7); draft recovery gets a new draft kind (7); Show mode on DOL and quizzes is now an owner decision, since it reverses the gray-point rule (2.3, 2.4, D7); G8's adapter is named (3); the switch has a server side (8); line references fixed; two decisions added.
+
 The owner's ask: questions where **carrying out a specific technique on the MathMaster calculator is what is measured and graded**: the process, not only the final number. Which techniques, how the process is observed and graded, and how it is authored.
 
 ## What you are deciding (one page)
@@ -11,8 +13,8 @@ The owner's ask: questions where **carrying out a specific technique on the Math
 3. **Three modes on one item:** Learn (coached, classwork), Show (graded, no coach, practice and DOL), STAAR item (an ordinary STAAR-style question; the technique is recorded as evidence, not graded).
 4. **Twelve techniques**, in three groups, are proposed (section 3). The first slice builds one.
 5. **No new server function.** Grading goes through the existing tool grading path (section 7).
-6. **Nothing on the first load;** the calculator is already lazy.
-7. **Off switch:** a build constant, off as shipped; while off, technique items cannot be assigned.
+6. **Nothing on the first load:** the calculator is already lazy, the record rides inside the tool's own response, and the one shared browser module that changes folds out while off (section 6).
+7. **Off switch:** one constant read by both the build and the server, off as shipped; while off, technique items cannot be assigned or graded.
 
 ## 1. What exists today (read in the code)
 
@@ -20,7 +22,7 @@ The owner's ask: questions where **carrying out a specific technique on the Math
 - **The keypad calculator** is `src/components/CalculatorPanel.jsx`, with Basic, Square root and Scientific key sets (`src/platform/policies/calculatorPolicy.js` lines 19 to 29). After "=" it shows the decimal and the exact fraction. It can require an estimate first (`estimationRequired`).
 - **The plan already lists techniques to teach** (`2026-12-05-desmos-like-calculator.md` lines 112 to 125: eight routines mapped to TEKS) and says technique lessons were deliberately left out of that work (decision 12, line 40). The owner's request for these trainings is logged at `docs/commercial/owner-decisions.md` line 471. The STAAR mode plan asks for them too (`docs/plans/2026-12-04-staar-mode-and-dol5-review.md`, section 5, decision 2).
 - **Nothing the student does on the calculator is recorded.** The lines are kept only in the browser's session storage (`src/components/calculator/graphingLineMemory.js`). The only record is a yes/no `calculatorUsed` (`functions/shared/attemptPolicy.mjs`). The plan says the calculator "never sees the question, the answer or the grade."
-- **Two guards on the gray points** (`calculatorPolicy.js` lines 136 to 200): `keyPointsAllowed` (zeros, minimum and maximum, fits) is off on DOL, quiz and test work unless the item authors a graphing calculator; `solutionHintsAllowed` (crossings, solutions) is never on for assessment work.
+- **Two guards on the gray points** (`calculatorPolicy.js` lines 184 to 262): `keyPointsAllowed` (zeros, minimum and maximum, fits) is off on DOL, quiz and test work unless the item authors a graphing calculator; `solutionHintsAllowed` (crossings, solutions) is never on for assessment work.
 - **Process grading already exists in three places**, which this design reuses:
   - the **regression calculator** grades "the executed run is a linear regression on that same table": the operation the student actually ran, in four equal stages (`functions/shared/serverGrading/tools/regressionCalculator.mjs` lines 1 to 40);
   - **Process Mode** keeps a bounded, sanitized process log and recomputes correctness from it on the server every time (`functions/shared/processFacts/processFactsEngine.mjs`, header lines 1 to 40), with a Pre-Flight that proves each method can be completed (`src/platform/preflight/processModePreflight.js`);
@@ -72,12 +74,18 @@ A student who solves the routine a different valid way (a table showing where th
 | Mode | Where | Coach | Graded |
 | --- | --- | --- | --- |
 | **Learn** | Classwork, warm-up | The routine's checklist ticks as each stage is done; a coach line names the next step, or what is off ("the crossing is off the screen") | Yes, by stages; a stage done with the coach counts |
-| **Show** | Practice, DOL, quiz | The checklist names the routine but does not tick | Yes, by stages |
+| **Show** | Practice; DOL and quiz **only if D7 says yes** | The checklist names the routine but does not tick | Yes, by stages; on a DOL or quiz the stages are shown only when feedback is released, as every verdict there is (D8) |
 | **STAAR item** | STAAR review, tests | None; the item looks like any STAAR item and the student chooses whether to use the calculator | The answer only; the record is kept as evidence ("solved it by graphing each side") |
+
+### 2.4a Which question type carries it
+
+A technique item is a **registry tool item**, toolId `calculatorTechnique` (registered in `src/tools/toolRegistry.js`, `toolCatalog.js`, `toolSchemas.js`, and a grader in `functions/shared/serverGrading/`, as the regression tool is). Its screen is the item's prompt, the answer box, the routine's checklist and the graphing calculator. Its response is an ordinary tool response, `{ answer, techniqueRecord }`, so the tool graders' registry (keyed by tool) grades it like any other tool.
 
 ### 2.4 The gray-point guards
 
-A technique that *is* tapping a crossing cannot run while `solutionHintsAllowed` is off. For a technique item in Learn or Show mode the item authors the graphing calculator and the technique, so the guard is opened **for the points the technique names only** (a crossing technique gets crossings, not minima). On a STAAR item the guards stay as they are today. Decision D2 asks whether STAAR items should show crossings the way the test-day calculator does.
+A technique that *is* tapping a crossing cannot run while `solutionHintsAllowed` is off. For a technique item in Learn or Show mode the item authors the graphing calculator and the technique, so the guard is opened **for the points the technique names only** (a crossing technique gets crossings, not minima). That opening is a change to `src/platform/policies/calculatorPolicy.js` (the guards at lines 184 to 262): a third input, "the technique's own points", read only from a technique item.
+
+**On practice and classwork this is new but consistent** with today's rule. **On DOL and quizzes it reverses today's rule** (#705: crossings and solutions are never computed for assessment work). So Show mode on a DOL or quiz is the owner's decision (D7), not this design's; without a yes, Show mode is offered on practice only. On a STAAR item the guards stay as they are today (D2).
 
 ## 3. Which techniques
 
@@ -107,7 +115,7 @@ Grouped by what STAAR (grade 8 and Algebra I) rewards. TEKS codes are from memor
 
 G9 is the most STAAR-useful and the least taught: many multiple-choice items fall to it.
 
-G8 is already graded as a process by the regression calculator tool; G8 here reuses that grader rather than duplicating it.
+G8 reuses the regression calculator's mathematics, but **not its grader as it stands**: that grader reads the separate regression tool's work shape (its table and its executed run, `functions/shared/serverGrading/tools/regressionCalculator.mjs`), while G8's work is a graphing-calculator line `y1 ~ mx1 + b` on a table. G8 needs a small adapter that turns the technique record's table and fit into the shape `regressionCalculatorStats` reads (`functions/shared/toolMath/regressionCalculator/regressionCalculatorMath.mjs`). It is not in the first slice.
 
 ## 4. How it is authored
 
@@ -126,26 +134,42 @@ G8 is already graded as a process by the regression calculator tool; G8 here reu
 - The teacher sees, per response, each stage and what the calculator showed, and a class view per technique (picture above): which stage the class falls down on.
 - The technique record is part of the attempt record and is kept and deleted with it. It is not sent to any gradebook or outside service.
 
-## 6. What it costs the first load: nothing
+## 6. What it costs the first load
 
-Both calculators are lazy chunks today (`src/components/calculator/AssignmentGraphingCalculator.jsx` loads the graphing panel). The technique checklist and the record are a new chunk loaded only on an item that names a technique. The catalog's checks run on the server, and in the browser only inside that chunk. `npm run check:first-load` must show the same first-load files and sizes before and after.
+**Nothing, by the route the record takes.** The first version said the record "travels with the response" without saying how, and the audit rightly noted that the envelope modules (`submissionEnvelope.mjs` through `gradingControls.js`, `workspaceDraftSchema.mjs`, the checkpoint schema) are static from `src/App.jsx`. The record does not need any of them to change:
+
+- It is part of the **tool's own work**. A tool response already carries the tool's whole work as one JSON value, up to 24,000 characters, depth 8 and 300 array items (`TOOL_RESPONSE_LIMITS`, `functions/shared/serverGrading/toolResponseContract.mjs` line 38; `normalizeToolResponse` line 185). The record (20 lines, the window, tables, at most 60 actions) fits within that; slice 1 measures the largest G1 record and a test holds it under the limit.
+- The tool's draft is the tool's own state, kept by the existing tool-state persistence (`src/tools/toolStatePersistence.js`), which stores any tool's state as data.
+- The calculators are lazy chunks today (`src/components/calculator/AssignmentGraphingCalculator.jsx`). The technique tool and its checklist are a new lazy registry chunk; the catalog's checks run on the server, and in the browser only inside that chunk.
+- The one shared browser module that changes is `calculatorPolicy.js` (2.4), loaded with the question screens; its new input is written inside the switch's fold (section 8), so off it is byte for byte today's.
+
+`npm run check:first-load` must show the same first-load files and sizes before and after.
 
 ## 7. New server functions (named list)
 
-**None.**
+**None.** The grader is registered in the existing graders' registry (`toolGraders.mjs`, `gradingManifest.mjs`), so every function that grades a tool response reaches it. Each is named here, because each must be tested with a technique item:
 
-Changed, not new:
-1. `ingestStudentSubmissions` (`functions/gradingFunctions.js` line 1054): accepts and bounds the technique record on a response, and grades a technique item through the tool grading path with the new technique grader (registered in the existing grader list).
-2. `applyWorkspaceDraftRecovery` (`functions/gradingFunctions.js` line 3506): runs the same `ingestOneSubmission` path (line 3661), so a technique item recovered from a draft is graded the same way. The technique record must therefore be kept in the item's workspace draft, not only in session storage as the calculator's lines are today; a recovered item with no record earns only the answer stage.
-3. `inspectStudentResponse` (`functions/gradingFunctions.js` line 1595): shows the stages and the record to the teacher.
+**Grading at submit and after:**
+1. `ingestStudentSubmissions` (`functions/gradingFunctions.js` line 1054).
+2. The checkpoint finalizers: `finalizeStudentResponseCheckpoints` (line 411), `sweepStudentResponseCheckpoints` (line 3023), fed by `expediteCheckpointsOnSectionClose` (line 508).
+3. Section recovery: `advanceSectionRecovery` (line 1213) and `resolveHeldSectionRecovery` (line 1391).
+4. `overrideStudentResponseGrade` (line 1870): a teacher's override shows the stages it overrides.
 
-My Math Path and Live Challenge reach graders through their own functions; technique items are **not** offered in either at first (a timed round and a coached routine do not mix).
+**Draft recovery.** `functions/shared/workspaceDraftRecovery.mjs` recovers five draft kinds today (literal, ordered pair, system, multi-answer, table, lines 108 to 112). A technique item's draft is a tool draft, none of those. So either a sixth kind, `calculatorTechnique`, is added there (the draft holds the answer and the record; recovery proposes it graded by the same grader), or recovery reports it as not recoverable, as it reports any other tool draft today. **This design adds the kind** in slice 2, and until then says plainly that a technique item is not recovered from a draft. Reached by:
+5. `applyWorkspaceDraftRecovery` (line 3506), 6. `getStudentPersistenceRecoveryReport` (line 3405), and the count of recoverable drafts used by 7. `resolveStudentPersistenceHold` (line 2829) and 8. `syncGradeToClassroom` (`functions/classroomFunctions.js` line 3117).
+
+**Views:**
+9. `inspectStudentResponse` (line 1595): the stages and the record, for the teacher.
+10. `loadMyReviewWork` (line 1727): how "the student sees their own stages" reaches them.
+
+**Left as today:** My Math Path (`submitPathResponse`), Live Challenge and secure exams: technique items are **not** offered there at first (a timed round and a coached routine do not mix, and a secure exam is not a training).
 
 ## 8. The off switch
 
-1. A build constant, `CALCULATOR_TECHNIQUES`, off as shipped and folded at build time.
-2. While off: an item with `calculatorTechnique` fails Pre-Flight ("technique items are not available yet") and cannot be assigned. Nothing else changes; the calculator records nothing.
-3. Per assignment: the teacher's existing calculator setting still applies. An assignment set to "no calculator" cannot hold a technique item (Pre-Flight says so).
+1. **One constant, read by both sides:** `CALCULATOR_TECHNIQUES = false` in the shared switch module (proposed `functions/shared/learningDesignSwitches.mjs`), imported by the server; `vite.config.js`'s `define` reads the same module at build time for the browser (the `__BROWSER_CARRIES_DISTRICT__` pattern). A Vite `define` alone does not exist on the server. A test holds the two equal.
+2. **Server while off:** the `calculatorTechnique` grader refuses to grade and the response is kept ungraded for the teacher (what the registry does today for a tool it cannot grade is to be confirmed in slice 1; if it does otherwise, the grader returns an explicit "not gradable" result), and Pre-Flight refuses an item with `calculatorTechnique` ("technique items are not available yet"), so none can be assigned.
+3. **Browser while off:** the tool is not in the registry's build, and `calculatorPolicy.js`'s new input folds out.
+4. Per assignment: the teacher's existing calculator setting still applies. An assignment set to "no calculator" cannot hold a technique item (Pre-Flight says so).
 
 ## 9. What the owner must decide
 
@@ -155,11 +179,18 @@ My Math Path and Live Challenge reach graders through their own functions; techn
 - **D4. Weighting.** Should the final answer weigh more than one stage? *Recommended: equal stages, as the regression tool does; the author may change the weights.*
 - **D5. The record's size and what it holds.** *Recommended: as in 2.1, and say so in the privacy documents.*
 - **D6. TEKS wording.** The codes in section 3 are from memory; the owner (or a curriculum lead) checks them against TEA's current text.
+- **D7. Show mode on DOL and quizzes.** It opens the technique's own gray points on assessment work, which today's rule (#705) keeps off on all assessment work. *Recommended: practice only at first; decide DOL and quizzes after a grading period of use.*
+- **D8. When the stages are shown on a DOL or quiz,** if D7 is yes. Feedback there waits for the teacher's release today. *Recommended: the same: stages with the released verdict, never at once.*
+- **D9. Do coached stages earn credit in Learn mode?** *Recommended: yes, full credit; Learn is practice, and the coach only names the next step.*
 
 ## 10. Smallest first slice
 
-1. G1 only, Learn and Show modes, Algebra I, behind the build constant.
-2. The technique record in the graphing calculator (state at submit, and the named actions G1 uses: lines added or split, window set, crossing tapped).
+1. The shared switch module, and G1 only, Learn mode and Show mode on practice, Algebra I, behind the switch.
+2. The `calculatorTechnique` registry tool, and the technique record inside its tool response (state at submit, and the named actions G1 uses: lines added or split, window set, crossing tapped), with a test that the largest G1 record is under the tool response limit.
+2a. The technique's own crossing points in `calculatorPolicy.js`, inside the switch's fold.
 3. The G1 grader in the shared module, with tests: the full routine, the right number with no routine, a crossing tapped on the wrong lines, a window that never showed the crossing, a forged record whose tapped point is not on the lines (refused by the server's recomputation).
 4. Pre-Flight's reference routine for G1.
-5. One teacher-import set of ten G1 items, written as a question family.
+5. The graders' registry entry, with a test per grading path of section 7 (items 1 to 4, 9, 10).
+6. One teacher-import set of ten G1 items, written as a question family.
+
+Slice 2: the `calculatorTechnique` draft kind in recovery (items 5 to 8). Until then a technique item is not recovered from a draft, and the page says so to the teacher.

@@ -2,6 +2,8 @@
 
 **Design only. No code, no rules, no deploy.** Written 2026-12-17 on `claude/lane-learning-designs`. Every name in the pictures is made up.
 
+**Revised 2026-12-17 after audit two's second read** (row at `02a8afa5` on `claude/lane-audit-two`, TAKE WITH CHANGES): the account of today's goal-like features corrected (1); how a goal ends is fixed against the mastery history, not the day someone opens it (4); merge, deletion and a class move are each decided and named (4); D4's server work and the grade sentence corrected (3, 7); the district work completed (7); five decisions added (9).
+
 The owner's ask: T-TESS expects teachers to help students set and monitor goals. Offer two or three distinct models, with honest weaknesses, and recommend one. **Every idea is tested against four questions:**
 
 1. **The teacher does almost nothing extra.**
@@ -18,21 +20,23 @@ On T-TESS: from what this lane knows, the rubric's Instruction domain expects st
 - **Recommended: Model A, "one skill, three weeks".** The student picks one standard they are close to, from a short list built from their own mastery data. MathMaster tracks it from their ordinary work. A three-tap Friday look-back asks what helped and whether to keep, raise or switch. The teacher's only task is to look; a printable page serves the appraisal.
 - **Two alternatives** are laid out with their weaknesses: Model B (habit goals) and Model C (a test target with a plan).
 - **Two new kinds of record,** both top-level, both stamped with their district at their first write, both written only by the server.
-- **Five new server functions** (section 7), and a sixth for district counts if you want that view.
+- **Five new server functions** (section 7), a sixth for district counts if you want that view, and a seventh if a teacher may end or edit a goal (D11).
 - **Off switch:** a district feature, `studentGoals`, off for every district; and a build constant.
 - **Your decisions:** section 9. The smallest first slice is in section 10.
 
 ## 1. What exists today (read in the code)
 
-**Nothing lets a student set a goal.** The only student-set plan is the college, career and military readiness (CCMR) test plan. Everything else "goal-like" is set by the teacher or computed.
+**Nothing lets a student set a learning goal.** The only student-set plan is the college, career and military readiness (CCMR) test plan. Everything else "goal-like" is set by the teacher or computed:
 
 - **Weekly Path goal** (`src/platform/path/weeklyPathGoal.js`): a number of sessions a week (default 4, honors 5), set by the class's settings, counted from evidence (`deriveCompletionsFromEvidence`, line 378), graded 80% completion and 20% quality (`functions/shared/weeklyPathGrade.mjs` lines 127 to 133). Students see "0 of 4 done"; teachers see the weekly table.
-- **Streak, weeks hit** (`functions/shared/weeklyPathHistory.mjs`, `weeklyPathStreak` line 226), shown on My Progress (`src/components/student/MyMathPathProgress.jsx` lines 148 to 161), with a badge.
+- **TEAMS grade goals:** "you can still reach 70 or 80" targets computed for the student from their gradebook (`src/platform/student/teamsNextStepsModel.js` line 153; `planMyTeamsGrades` in `functions/shared/myTeamsGrades.mjs`). Grade goals, not learning goals.
+- **A `studentGoal` reason already exists** in the Path's transfer framework (`src/platform/path/weeklyTransferFramework.js` line 39), unused by any goal record; a goal-led Path session (D4) would use it.
+- **Streak, weeks hit** (`functions/shared/weeklyPathHistory.mjs`, `weeklyPathStreak` defined at line 164), shown on My Progress (`src/components/student/MyMathPathProgress.jsx` lines 148 to 161), with a badge.
 - **Mastery by standard:** `studentMasteryProfiles/{studentId}`, rewritten after each answer. "Mastered" needs an estimate of 85 or more and four eligible events (`functions/shared/masteryRule.mjs`). A weekly history is kept in `studentMasteryHistory` (`functions/shared/masteryHistory.mjs`), and My Progress compares this week with four weeks ago. The full standards dashboard is teacher-only (`src/TexasStandardsDashboard.jsx`).
 - **Evidence events** for every finalized answer: `grades/{studentId}/evidenceEvents`, carrying the standards (`alignmentKeys`), the source (assignment, Path session, week), and the support used (`functions/shared/attemptEvidenceEvent.mjs`).
-- **The CCMR plan is the pattern to copy:** `studentCcmrPlans/{studentId}` with `goals`, `testDate`, `testFramework` (`functions/shared/ccmrPlan.mjs`), written only by the `setMyCcmrPlan` callable (`functions/mathPathFunctions.js` lines 1465 to 1487), stamped with `districtStampFor` inside a transaction, listed as `'district'` in `tests/platform/tenancy/tenancyInventory.mjs` line 172.
+- **The CCMR plan is the pattern to copy:** `studentCcmrPlans/{studentId}` with `goals`, `testDate`, `testFramework` (`functions/shared/ccmrPlan.mjs`), written only by the `setMyCcmrPlan` callable (`functions/mathPathFunctions.js` lines 1466 to 1488), stamped with `districtStampFor` inside a transaction, listed as `'district'` in `tests/platform/tenancy/tenancyInventory.mjs` line 172.
 - **Growth rewards** (`functions/shared/growthRewardRules.mjs`) already reward retests, corrections, Path weeks and mastered skills.
-- **The planned student view** (`docs/plans/2026-12-14-student-view-design.md`) has no goal; its Home's right column and My Path → My Progress are the natural places. **The teacher's one-student page** (`docs/plans/2026-12-07-teacher-view-redesign.md` line 86) has tabs where a Goals panel fits. **The family message** ideas (`docs/plans/2026-12-08-family-message-creator.md` lines 286 to 302) include "did it work?" evidence and good-news notes, which a met goal could feed later.
+- **The planned student view** (`docs/plans/2026-12-14-student-view-design.md`) has no *learning* goal; it lists the TEAMS grade "goals" in the Report card row (line 190). Its Home's right column and My Path → My Progress are the natural places for a learning goal. **The teacher's one-student page** (`docs/plans/2026-12-07-teacher-view-redesign.md` line 86) has tabs where a Goals panel fits. **The family message** ideas (`docs/plans/2026-12-08-family-message-creator.md` lines 286 to 302) include "did it work?" evidence and good-news notes, which a met goal could feed later.
 - **District switches:** `DISTRICT_FEATURES` (`functions/shared/districtFeatures.mjs`), refused on the server by `functions/shared/districtFeatureGate.mjs` (`DISTRICT_FEATURE_FUNCTIONS`, `assertDistrictFeatureOn`).
 
 ## 2. Three models
@@ -98,7 +102,7 @@ On T-TESS: from what this lane knows, the rubric's Instruction domain expects st
 
 **Where they appear.** The student: a "My goal" card on Home's right column (the student view design's), and a tab on My Path → My Progress. The look-back appears on the first visit after Friday's last class (or Monday), never in the middle of an assignment, and "Not now" is always there. The teacher: a Goals panel on the one-student page, and a Goals view for the class under Grading → Mastery (the teacher view design's places).
 
-**Goals never count toward a grade.** They are not sent to Classroom or any gradebook.
+**A goal never counts toward a grade.** It is not sent to Classroom or any gradebook. (If D4 is yes, the Path sessions it leans toward count in the weekly Path grade as any session does; section 7.)
 
 ## 4. The records
 
@@ -133,9 +137,16 @@ Progress is **not stored**; it is read from the mastery profile and evidence eve
 | `snapshot` | This week's tries and right answers on the standard, computed by the server at the moment of the look-back |
 | `createdAt` | |
 
-### Retention and deletion
+### How a goal ends: against the mastery history, not the day it is opened
 
-Kept with the student's other records and deleted with them: `permanentlyDeleteStudent` gains both collections in its list; `combineStudentAccounts` moves them to the kept account. A district's deletion covers them by their `district` field.
+There is no nightly job, so a goal's verdict must not depend on when someone next looks. **The verdict is measured against `studentMasteryHistory/{studentId}`** (`functions/shared/masteryHistory.mjs`), which already keeps each week's estimate and status per standard: the week that contains `endsAt` decides `met`, `movedUp` or `notYet`, compared with `start`. A goal opened three weeks late gets the same verdict as one opened on the day. The first function that reads an ended goal (`listMyGoals`, `listClassGoals` or `getGoalDistrictCounts`) settles it in a transaction, and writes the verdict and the week it was read from. **The district counts settle every ended goal they count**, so a goal nobody opens is not left `active` in them. A student with no mastery-history week at `endsAt` (no work at all) is `notYet`.
+
+### Retention, deletion, merge and a class move
+
+- **Deletion.** Both collections join the student deletion lists in `functions/lib/admin.js`: `STUDENT_QUERY_COLLECTIONS` (line 5), whose stage deletes by `studentId`, and the pre-production reset list `PREPRODUCTION_RESET_COLLECTIONS` (line 83), with the deletion seed and the test that holds those lists' shapes. `permanentlyDeleteStudent` reaches them through those lists. A district's deletion covers them by their `district` field.
+- **Merging two accounts: they stay.** `combineStudentAccounts` leaves mastery and CCMR plans with the retired account (`COLLECTIONS_THAT_STAY`, `functions/shared/studentAccountMerge.mjs` line 191: "Teacher plans for the retired ID"). A goal is measured against mastery, so moving it would move it away from the history it is measured against. **Goals and look-backs stay with the retired account**, added to `COLLECTIONS_THAT_STAY` with that reason; the kept account starts with no goal and the student sets one at the next cycle (decision D10).
+- **A class move.** `reauthorizeStudentRecords` (`functions/accountsFunctions.js` line 120) re-copies access for the CCMR plan and mastery records when a student changes class. Goals carry `classId`, and the class decides which teacher sees them. **An active goal follows the student:** the move rewrites its `classId` and its check-ins' in the same function, so the new teacher sees it and the old one no longer does (decision D9).
+- **How long an ended goal is kept** (decision D12): *recommended* for the school year, then deleted with the year's other student records.
 
 ## 5. Who sees what
 
@@ -143,12 +154,14 @@ Kept with the student's other records and deleted with them: `permanentlyDeleteS
 | --- | --- |
 | The student | Their own goals and look-backs |
 | Their teacher (the class's) | The class's goals and look-backs; never another class's |
-| A school or district administrator | **Counts only, no names:** students with a goal, goals met or moved up, by campus and course; a campus or course with fewer than 10 students is not shown (the small-numbers rule the restroom pass design uses, its section 7.4) |
+| A school or district administrator | **Counts only, no names:** students with a goal, goals met or moved up, by campus and course; the platform's own small-numbers rule from the pilot report (`functions/shared/pilotReport.mjs` lines 21 to 31): every count rounded to the nearest 5, shares computed from rounded counts, and a figure from fewer than 10 students not shown |
 | Families | Nothing at first. Later, a met goal could feed the family message's "good news" idea (decision D6) |
 
 ## 6. What it costs the first load: nothing
 
-- **Student:** the "My goal" card is a separate chunk fetched only after Home has drawn and only when the server says goals are on for this student. It is started from a file already fetched later, not from Home's first-load files, as the restroom pass design does for its student starter (its section 11). The look-back is in the same chunk.
+The audit confirmed this holds as a plan; it is kept, with the one condition made explicit. Student Home is static from `src/App.jsx`, so:
+
+- **Student:** the "My goal" card is a separate chunk fetched only after Home has drawn and only when the server says goals are on for this student. It is started from a file already fetched later, not from Home's first-load files, as the restroom pass design does for its student starter (its section 11). The look-back is in the same chunk. **No static module changes**: the goal records are read only through the functions, so nothing in the envelope, draft or attempt modules changes.
 - **Teacher:** the Goals panel and view are lazy, loaded only when opened.
 - No first-load file imports the goals modules or a copy of the district switch. `npm run check:first-load` must show the same first-load files and sizes before and after.
 
@@ -159,15 +172,28 @@ Kept with the student's other records and deleted with them: `permanentlyDeleteS
 3. `checkInMyGoal`: writes the week's look-back, stamping its district; one per goal per week.
 4. `listMyGoals`: the student's goals with progress read at the moment.
 5. `listClassGoals`: for the class's teacher, the class's goals, look-backs and the "stalled" flags; also feeds the printable appraisal page (rendered in the browser from this answer, no separate function).
-6. *(Only if you want the administrator view now, decision D5)* `getGoalDistrictCounts`: counts with no names, by campus and course, with the small-numbers rule.
+6. *(Only if you want the administrator view now, decision D5)* `getGoalDistrictCounts`: counts with no names, by campus and course, with the small-numbers rule; settles every ended goal it counts (section 4).
+7. *(Only if D11 lets a teacher end or edit a goal)* `updateClassGoal`: the class's teacher ends a goal, or clears the student's own words; written with an audit field (who, when).
 
-Changed, not new: `permanentlyDeleteStudent` (through its list of collections) and `combineStudentAccounts` (moves the records).
+Changed, not new:
+- `permanentlyDeleteStudent`: through the lists in `functions/lib/admin.js` (section 4).
+- `combineStudentAccounts`: through `COLLECTIONS_THAT_STAY` in `functions/shared/studentAccountMerge.mjs` (the records stay).
+- `reauthorizeStudentRecords` (`functions/accountsFunctions.js` line 120) and the class-move functions that call it (line 1172): an active goal follows the student.
+- *(Only if D4 is yes)* the Path's weekly plan: today it is built in the browser (`src/platform/path/weeklyPathGoal.js`, `buildWeeklyGoal`), which cannot read a goal under this page's rules. So `listMyGoals` hands the active goal's standard to the browser, the plan builder takes it as an input with the reason `studentGoal` (`weeklyTransferFramework.js` line 39), and where the server freezes the week (`weeklyPathGoalSnapshots`, `functions/mathPathFunctions.js` line 1296) it reads the goal the same way.
+
+**The grade sentence, corrected.** A goal itself never counts toward a grade, and nothing about a goal is sent to Classroom or any gradebook. But if D4 is yes, the Path sessions that lean toward the goal are ordinary Path sessions, and the weekly Path *is* graded (`functions/shared/weeklyPathGrade.mjs` lines 127 to 133); they count there exactly as any session does.
+
+**District work, all of it** (the `setMyCcmrPlan` pattern, plus):
+- both collections listed `'district'` in `tests/platform/tenancy/tenancyInventory.mjs`, and every new function in that file's function list;
+- their entries in `scripts/lib/districtDataMapNotes.mjs`;
+- the rules blocks in `firestore.rules` **and** in `firestore.rules.district-draft` (which holds `studentCcmrPlans` too), with cases in the rules-coverage test and in `npm run test:rules`;
+- one composite index for `listClassGoals` (`studentGoals` by `district`, `classId`, `status`) in `firestore.indexes.json`, deployed before the functions.
 
 Every new function is wrapped in `withCallerDistrict`, is in `DISTRICT_FEATURE_FUNCTIONS` under `studentGoals`, and refuses where the district is not known (section 4).
 
 **Rules:** two new blocks that refuse every browser read and write; all access is through the functions above.
 
-**No nightly job.** A goal's end is read from `endsAt` when it is next shown; the status is set by the next `listMyGoals` or `listClassGoals` after the end, in a transaction.
+**No nightly job.** A goal is settled, against the mastery history at `endsAt`, by the first function that reads it after its end (section 4).
 
 ## 8. The off switch
 
@@ -187,6 +213,11 @@ While off: no card, no panel, every function refuses, nothing is written.
 - **D6. Families.** Tell families when a goal is met (through the family message feature, when that is on)? *Recommended: later, opt-in by the teacher.*
 - **D7. The T-TESS wording** on the appraisal page: the owner checks the dimension names against the current rubric.
 - **D8. Paid or core?** A district switch either way.
+- **D9. A class move:** the active goal follows the student to the new class and teacher, or ends as `switched`? *Recommended: it follows.*
+- **D10. Merging two accounts:** goals stay with the retired account (as mastery and CCMR plans do), or move? *Recommended: stay; the kept account sets a new goal at the next cycle.*
+- **D11. May a teacher end or edit a goal,** and is the student's own plan text (140 characters) checked? *Recommended: the teacher may end a goal and clear the text, with an audit field; the text passes the platform's existing typed-entry guard and is shown only to the student and their teacher.*
+- **D12. How long an ended goal is kept.** *Recommended: the school year.*
+- **D13. What the end verdict is measured against:** the mastery history's week at `endsAt` (this design), or the moment it is read? *Recommended: the history, so a late reader gets the same verdict.*
 
 ## 10. Smallest first slice
 

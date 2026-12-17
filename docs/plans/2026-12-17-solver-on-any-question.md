@@ -4,6 +4,8 @@
 
 **Revised 2026-12-17** at the lead's request, after audit two's read of the typed substitution page: every server-path claim re-checked against the code. Changes: draft recovery (`applyWorkspaceDraftRecovery`) is now covered (section 3 and 6); the draft gets its own kind so recovery never mistakes it for the answer; the draft document's entry limit is noted.
 
+**Revised again 2026-12-17 after audit two's second read** (row at `02a8afa5` on `claude/lane-audit-two`, TAKE WITH CHANGES): secure mode is taken out of the first build, with what it would need named (2.5); every server path that reaches ingestion or draft recovery is named (6); the first-load section is rewritten to say exactly which shared module changes and how it folds out (4); the off switch now has a server side (8); the teacher's setting is one value per assignment, like the calculator (2.4); five decisions added (9).
+
 The owner's ask: let a student set up their own equation and solve it for a variable they choose, on any question, even when the question does not ask for the solver. Say how a teacher allows or forbids it, and what it means for secure tests.
 
 ## What you are deciding (one page)
@@ -12,15 +14,15 @@ The owner's ask: let a student set up their own equation and solve it for a vari
 2. **MathMaster never says whether the student's equation fits the question.** Setting it up is the student's thinking. The solver only keeps the algebra honest, as it does everywhere.
 3. **It never writes the answer.** At the end the student may press "Put 14 in my answer"; the answer box is still theirs to submit.
 4. **The teacher allows it per activity**, next to the calculator: on for classwork and practice, off for DOL, quiz and test unless turned on. An item that measures computation never offers it.
-5. **Secure tests:** off unless the test allows it; when on, it gives no verdicts, and the solver is handed nothing from the question.
-6. **No new server function.** Two existing ones change (section 6).
-7. **Off switch:** a build constant, off as shipped.
+5. **Secure tests: not in the first build.** Secure work is saved and submitted through other functions than ordinary work, and none of them would carry the panel's work; section 2.5 names what it would take (decision D4).
+6. **No new server function.** Existing ones change only through shared modules (section 6 names every one).
+7. **Off switch:** one constant read by both the build and the server, off as shipped (section 8).
 
 ## 1. What exists today (read in the code)
 
 - **Which questions reach the solver** is decided in one place, `resolveAlgebraWorkspaceRoute` (`src/platform/algebra/algebraWorkspaceRoute.js` lines 197 to 247): a composed workflow's algebra stage, a registry tool (`stepAlgebra2`, `systemsWorkspace`), `type: 'stepAlgebra'` or `'algebra'`, or a literal-equation item that asks for the workspace (`functions/shared/runtime/literalWorkspaceRoute.mjs` lines 16 to 20). **Every other question has no solver.**
 - **Tools offered on every question today:** the Scratchpad, always shown (`src/QuestionEngine.jsx` line 3146; pages saved at `grades/{studentId}/scratchpads/{id}`), and the calculator, decided by `resolveCalculatorPolicy` (`src/platform/policies/calculatorPolicy.js`). There is **no general "open a tool" drawer** and **no "tools allowed" setting** besides the calculator.
-- **The teacher's tool setting** is the assignment's `toolPolicy: { calculator, keyboard }` (`src/platform/contract/assignmentSchemaV5.js` lines 221 to 225), edited in "Before you assign" (`src/components/teacher/LessonPreflightModal.jsx` lines 1040 to 1043). Hints are allowed per activity role (`functions/shared/activityPolicies.mjs`): off for DOL, quiz and test.
+- **The teacher's tool setting** is the assignment's `toolPolicy: { calculator, keyboard }` (`src/platform/contract/assignmentSchemaV5.js` lines 221 to 225), edited in the assignment's Pre-Flight (`src/components/teacher/LessonPreflightModal.jsx` lines 1040 to 1043). Hints are allowed per activity role (`functions/shared/activityPolicies.mjs`): off for DOL, quiz and test.
 - **Secure modes** are `secureTest` and `secureRetest` in `functions/shared/questionRuntimePolicy.mjs`. They turn off every *assistance* (hints, worked solutions, immediate feedback, checking before submit); *response tools* stay. The server strips assistance from secure payloads (`stripAssistanceForMode`). An exam's own tools (reference sheet, graphing calculator) come only from the exam's policy (`src/platform/assessment/secureExamTools.js`, `src/platform/policies/examPolicyResolver.js`).
 - **The solver already has a "verdicts withheld" mode:** Show the Step uses it on DOL, quiz and test work (`src/platform/supports/showTheStep/ShowTheStep.jsx` header lines 15 to 23), and the embedded solver hides its strategic hint where hints are withheld (`AlgebraicSystemMode.jsx`, `EmbeddedStepAlgebra`).
 - **Computation-construct guard:** a calculator is marked unsafe on computation tools (`src/platform/supports/toolSupportMatrix.js` lines 125 to 127), and the support resolver refuses a calculator accommodation that would do the measured computation unless it is an explicit override (`src/platform/supports/supportProfileResolver.js` lines 105 to 117). The same guard applies here.
@@ -69,7 +71,7 @@ All of these must be true:
 
 ### 2.4 How a teacher allows or forbids it
 
-A new key in the assignment's existing tool settings: `toolPolicy.ownSolver`, one of `inherit`, `on`, `off`, per activity role, shown in "Before you assign" beside the calculator. `inherit` means the platform default:
+A new key in the assignment's existing tool settings: `toolPolicy.ownSolver`, one of `inherit`, `on`, `off`: **one value per assignment, the same shape as `toolPolicy.calculator`** (`src/platform/contract/assignmentSchemaV5.js` lines 221 to 225). It is shown in the assignment's Pre-Flight beside the calculator row (`src/components/teacher/LessonPreflightModal.jsx` lines 1040 to 1043). `inherit` means the platform default for the activity's role:
 
 | Activity | Default | Why |
 | --- | --- | --- |
@@ -83,27 +85,39 @@ The stricter setting wins, as for the calculator on an exit ticket, quiz or test
 
 ![Teacher setting and what the teacher sees, laptop](assets/2026-12-17-solver-on-any-question/3-teacher-setting-laptop.png)
 
-### 2.5 Secure tests: the implications
+### 2.5 Secure tests: not in the first build
 
-- **Off unless the teacher turns it on** for a teacher-made quiz or test; never for an exam preset.
-- **When on in a secure mode:** it is a response tool, not an assistance, but its step checks are verdicts. So it runs in the solver's verdicts-withheld mode: moves are applied (as on paper, the student writes the result), Simplify is accepted without saying whether it is right, and the panel never says "solved". It becomes structured scratch paper.
-- **Nothing to strip:** the panel receives nothing from the question, so `stripAssistanceForMode` has nothing to remove and a secure payload is unchanged.
-- **Integrity:** it opens inside the page (no new window), so the exam's integrity logger (`src/platform/assessment/examIntegrityLogger.js`) sees no blur or focus loss from it.
-- **A real risk:** on an item that measures solving (an item that asks "solve 25 + 18m = 277" with only an answer box), the panel helps less than it seems (the student still does every move) but it does organize the work. Authors mark such items `ownSolver: false`; the authoring check warns when an item's construct is "solve an equation" and the field is missing.
+The first version of this page said the panel could run on a secure test in a "verdicts withheld" mode. **That has no route in the code today**, so the first build leaves the panel off on all secure work, whatever the assignment says:
+
+- Ordinary ingestion turns secure work away (`excludedAsSecureWork`, `functions/shared/submissionIngestion.mjs` line 164).
+- The rules allow a browser workspace draft only when it is not secure.
+- Secure exams save and submit through their own functions, `saveSecureExamDraft` and `submitSecureExamResponse` (`functions/testCycleFunctions.js` lines 844 and 933), and corrections through `submitTestCycleCorrectionResponse` (line 2993). None of them carries anything like `ownSolverWork`.
+
+**What a later secure version would need** (decision D4): those three functions to accept and bound the panel's work, a secure draft for it inside the exam's own draft, the solver's verdicts-withheld mode, and no "Put … in my answer" (decision D10). The rest of the reasoning stands: the panel is handed nothing from the question, so `stripAssistanceForMode` has nothing to remove; it opens inside the page, so the exam's integrity logger sees no focus loss; and an item that measures solving is marked `ownSolver: false`.
 
 ## 3. What is recorded, and what the teacher sees
 
 - The panel's work is saved as the solver's work always is (device draft and `studentWorkspaceDrafts`), under the question's draft key plus `:own`, **as its own draft kind, `ownSolver`**. That matters for draft recovery: `applyWorkspaceDraftRecovery` turns a proven draft into an attempt only when the draft was written by the surface that renders the question (`draftWrittenBySurface`, `functions/shared/workspaceDraftRecovery.mjs`). An `ownSolver` draft is never the question's answer, so recovery must skip it as an answer and never propose it as an attempt; it may attach it, bounded, as `ownSolverWork` to an attempt it recovers from the answer box's own draft. A test holds both.
 - **The draft document has a limit** of 120 entries per student per assignment (`MAX_WORKSPACE_DRAFT_ENTRIES`, `functions/shared/workspaceDraftSchema.mjs`). Each question where the panel is used adds one entry. Only a very long assignment could reach the limit; when it is reached the panel's draft is kept on the device only, and the answer's draft is never displaced by it.
-- At submit, a **bounded copy** (proposed: at most 3 equations of 40 steps each, each step bounded the way `normalizeStepWork` in `functions/shared/submissionEnvelope.mjs` bounds one) travels with the response as `ownSolverWork`. It earns **no credit** and is not graded. It is evidence for the teacher.
+- At submit, a **bounded copy** travels with the response as `ownSolverWork`: **one string** (the panel's work as JSON, at most 16 KB), built by the panel's own lazy chunk. The browser's envelope only passes it on if it is a string under the cap; the server, in a server-only module, parses it and bounds it (proposed: at most 3 equations of 40 steps each, each step bounded the way `normalizeStepWork` in `functions/shared/submissionEnvelope.mjs` bounds one), and drops it if it does not parse. It earns **no credit** and is not graded. It is evidence for the teacher.
 - The Response Inspector shows it under the answer: "Her own equation", the steps, and how many slips (picture above).
-- Whether the student used it is recorded like `calculatorUsed` (`functions/shared/attemptPolicy.mjs`), so the teacher can filter "used Solve it my way" in item analysis.
+- Whether the student used it is **derived on the server** from the presence of `ownSolverWork` and stored on the attempt as `ownSolverUsed` (as `calculatorUsed` is stored, `functions/shared/attemptPolicy.mjs`), so the teacher can filter "used Solve it my way" in item analysis. The browser's copy of `attemptPolicy.mjs` does not change.
+- **The student's own review** ("review my work", `loadMyReviewWork`) shows the panel's work back to them under their answer (decision D9).
 
 Whether setting up a correct equation should *earn* anything is decision D2; this design records it and grades nothing.
 
-## 4. What it costs the first load: nothing
+## 4. What it costs the first load
 
-The button is drawn by the question engine, which is its own lazy chunk (`src/app/lazyScreens.js`). The panel is a new lazy chunk that imports the Step Algebra the engine already holds (as Show the Step does: it is handed `StepByStepAlgebraCore` so it carries no second copy). It is fetched only when a student presses the button. `npm run check:first-load` must show the same first-load files and sizes before and after.
+The first version said "nothing". That was not right as written: three shared modules the page touched are static from `src/App.jsx` (`submissionEnvelope.mjs` through `gradingControls.js`, `workspaceDraftSchema.mjs`, and `attemptPolicy.mjs` through `src/attemptPolicy.js`). The design is changed so that only one of them changes, and it folds out while off:
+
+| Module | Static on the first load? | Change |
+| --- | --- | --- |
+| The panel and its chunk | No: a new lazy chunk, fetched when a student presses the button; it is handed the `StepByStepAlgebraCore` the question engine already holds (as Show the Step is), so it carries no second copy | All of the panel |
+| The question engine (the button) | No: its own lazy chunk (`src/app/lazyScreens.js`) | A button and a lazy import |
+| `functions/shared/submissionEnvelope.mjs` | **Yes** | One pass-through: keep `ownSolverWork` if it is a string under 16 KB. Written inside `if (globalThis.__OWN_SOLVER__)`, which the build folds: **off, the built file is byte for byte today's**; on, a few dozen bytes before compression. `npm run check:first-load` reports the exact number, and a test holds the off build identical |
+| `functions/shared/workspaceDraftSchema.mjs` | Yes | **None.** The panel's draft is an ordinary entry whose key ends in `:own`; the schema stores any key |
+| `functions/shared/attemptPolicy.mjs` | Yes | **None.** `ownSolverUsed` is set on the server only (section 3) |
+| Parsing and bounding `ownSolverWork`; draft recovery's handling | No: server-only modules (`submissionIngestion.mjs`, `workspaceDraftRecovery.mjs`) | All of it |
 
 ## 5. Authoring
 
@@ -113,10 +127,23 @@ One optional field on any item: `"ownSolver": false`. The authoring contract (`s
 
 **None.**
 
-Changed, not new:
-1. `ingestStudentSubmissions` (`functions/gradingFunctions.js` line 1054): accepts and bounds `ownSolverWork` and the `ownSolverUsed` flag on a response, through `functions/shared/submissionIngestion.mjs`. It refuses `ownSolverWork` on an item or activity where the tool is not allowed (a forged envelope), and credits nothing from it.
-2. `applyWorkspaceDraftRecovery` (`functions/gradingFunctions.js` line 3506; it calls `ingestOneSubmission`, the same path as item 1, at line 3661): through `functions/shared/workspaceDraftRecovery.mjs`, skips `ownSolver` drafts as answers and may carry them as `ownSolverWork` (section 3).
-3. `inspectStudentResponse` (`functions/gradingFunctions.js` line 1595): returns the bounded copy to the teacher, through `functions/shared/responseInspectorView.mjs`. Today that view reads the saved workspace's steps (`savedWorkSteps`, lines 232 to 244), which it must not confuse with the panel's: it reads the panel's copy from `ownSolverWork` only.
+Changed, not new. Each changes only through the shared modules named; none changes its name, inputs or callers.
+
+**Through ingestion** (`functions/shared/submissionIngestion.mjs`, reached through `ingestOneSubmission`, `functions/gradingFunctions.js` line 576): parse and bound `ownSolverWork`, refuse it where the tool is not allowed for that item or activity (a forged envelope), credit nothing from it, set `ownSolverUsed`.
+1. `ingestStudentSubmissions` (`functions/gradingFunctions.js` line 1054).
+2. `applyWorkspaceDraftRecovery` (line 3506; calls `ingestOneSubmission` at line 3661).
+3. The checkpoint finalizers, which also reach ingestion: `finalizeStudentResponseCheckpoints` (line 411), `sweepStudentResponseCheckpoints` (line 3023), and `expediteCheckpointsOnSectionClose` (line 508), which feeds them.
+
+**Through draft recovery** (`functions/shared/workspaceDraftRecovery.mjs`): an entry whose key ends in `:own` is the panel's, never an answer. It is never proposed as an attempt, never counted as a recoverable draft, and never reported to the teacher as a mismatch; it may ride, bounded, as `ownSolverWork` on an attempt recovered from the answer box's own draft. Four functions reach this module:
+4. `applyWorkspaceDraftRecovery` (as 2).
+5. `getStudentPersistenceRecoveryReport` (line 3405): the teacher's recovery report.
+6. `resolveStudentPersistenceHold` (line 2829) and 7. `syncGradeToClassroom` (`functions/classroomFunctions.js` line 3117): both use the count of recoverable drafts, which must not count `:own` entries, or a student's grade would be held for a draft that is not an answer.
+
+**Through the views:**
+8. `inspectStudentResponse` (line 1595), through `functions/shared/responseInspectorView.mjs`: shows `ownSolverWork`, and never confuses it with the saved workspace's steps (`savedWorkSteps`, lines 232 to 244).
+9. `loadMyReviewWork` (line 1727): shows it back to the student (if D9 says so).
+
+**Not changed in the first build** (secure work, section 2.5): `saveSecureExamDraft`, `submitSecureExamResponse`, `submitTestCycleCorrectionResponse`.
 
 No new collection and no rule change: the work lives in the existing attempt record and draft, which already carry their district.
 
@@ -128,25 +155,30 @@ No new collection and no rule change: the work lives in the existing attempt rec
 
 ## 8. The off switch
 
-1. A build constant, `OWN_SOLVER`, off as shipped and folded at build time (like `__BROWSER_CARRIES_DISTRICT__`, `vite.config.js` lines 47 to 50). While off there is no button and the server ignores `ownSolverWork`.
+1. **One constant, read by both sides.** `OWN_SOLVER = false` in a small shared module, proposed `functions/shared/learningDesignSwitches.mjs`. The **server** imports it: while it is false, ingestion drops `ownSolverWork` unread, and recovery treats `:own` entries as it treats any unknown entry today. The **browser** gets the same value as `globalThis.__OWN_SOLVER__` through `vite.config.js`'s `define`, read from that module at build time, the way `__BROWSER_CARRIES_DISTRICT__` gets its value from `src/platform/district/browserCarriesDistrict.js`. A Vite `define` alone does not exist on the server, which is why the module is the source. A test holds the two equal.
 2. Per assignment: `toolPolicy.ownSolver: 'off'`.
 3. Per item: `ownSolver: false`.
 
-Decision D5 asks whether a district needs its own switch (`DISTRICT_FEATURES` in `functions/shared/districtFeatures.mjs`).
+Turning it on is a release, and it changes every district at once; a district switch is decision D5.
 
 ## 9. What the owner must decide
 
 - **D1. Default for classwork and practice:** on or off? *Recommended: on.*
 - **D2. Credit:** should a correct own-equation setup ever earn anything? *Recommended: no; it is evidence for the teacher. A teacher can already give credit by hand.*
 - **D3. Multiple choice:** offer it there too, without "Put in my answer"? *Recommended: yes, in a later slice; many STAAR items are multiple choice, and the setup is the same skill.*
-- **D4. Teacher-made quizzes and tests:** may the teacher turn it on? *Recommended: yes, with verdicts withheld.*
-- **D5. A district switch?** *Recommended: no; it is core teaching, not an outside service.*
+- **D4. Secure work (teacher-made quizzes and tests on the secure path, exams):** build the secure version later (section 2.5)? *Recommended: not until the ordinary version has been used for a grading period.*
+- **D5. Every district at once, or a district switch?** A constant changes every district on the next release; a `DISTRICT_FEATURES` entry would let a district wait. *Recommended: the constant; it is core teaching, not an outside service.*
 - **D6. The name.** "Solve it my way" is a working name.
+- **D7. Work already assigned** when the switch turns on: show the button on existing assignments (their `toolPolicy.ownSolver` is absent, so `inherit`), or only on assignments created after? *Recommended: existing ones too, in classwork and practice only; nothing in a student's saved work changes.*
+- **D8. Defaults for Live Challenge, rushes and warm-ups.** *Recommended: off in Live Challenge and every rush; on in warm-ups.*
+- **D9. What the student sees in "review my work"** (`loadMyReviewWork`): their own panel work beside their answer? *Recommended: yes.*
+- **D10. "Put … in my answer" on secure work**, if D4 ever says yes. *Recommended: no; the student copies the number themselves.*
+- **D11. Who sees the kept work, and for how long.** *Recommended: the student and their teacher only; kept and deleted with the attempt record it rides on.*
 
 ## 10. Smallest first slice
 
-1. The button and the panel, on classwork and practice only, on items with a number answer, behind the build constant.
+1. The shared switch module, and the button and the panel, on classwork and practice only, on items with a number answer, behind the switch.
 2. Solve-for chips and "Put … in my answer".
-3. Its work saved as a draft. Not yet sent with the response.
+3. Its work saved as a draft under a key ending in `:own`, with recovery's `:own` rule (section 6, items 4 to 7) in the same slice, so no draft of the panel's is ever counted as a recoverable answer. Not yet sent with the response.
 
-Slice 2: `ownSolverWork` on the response and the Response Inspector. Slice 3: the teacher's setting, the item field and the secure-mode behaviour. Slice 4: multiple choice (if D3 is yes).
+Slice 2: `ownSolverWork` on the response, the eight changed functions above and the Response Inspector. Slice 3: the teacher's setting and the item field. Slice 4: multiple choice (if D3 is yes). Secure work only if D4 says so, as its own slice.
