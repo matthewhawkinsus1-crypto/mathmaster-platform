@@ -5,7 +5,7 @@ Each patch is `git format-patch --binary` of one slice against the base named. A
 | Slice | Base | Slice head commit | Tree of the slice head | sha256 of the patch | Contains |
 |---|---|---|---|---|---|
 | A1 | `a35d81551` | `143c2d19a4a7b65a8835fcd9e0a9f345bd73f315` | `606ef1bf4fe2f500797ea9f376ae7762dd02a5c2` | `1ecfc90a31d7bf9fe14c4d30e8bd7c3226009fc7ea9ee83859f88183c7d38e60` | One commit: step 1, behind `ROLE_SWITCHES.issueRoleClaims` (off). **Re-cut on `a35d81551` with the audit's changes (row `e2128ea72`).** Replaces the first cut (base `dc69e97c5`, commit `83443d806`). |
-| R | (superseded) | `6cf9901b6` | | | **Superseded: built on the first A1, and its tables changed cells of an existing person. Being re-cut on the corrected A1, with the tables' people restructured. Do not apply.** |
+| R | `143c2d19a` (A1's re-cut head, on `a35d81551`) | `059ec8d546f17f2c57ef59670337566daebd1273` | `78f05c5068c22283a75c12745133a8e6a4594106` | `e69b50df285a3983a365fcb7ae6ea9c4680ec615d550f4ea461087129c6b0f6e` | One commit: slice R, re-cut on the corrected A1, with the tables' people restructured. Apply A1.patch first. Replaces the first R (`6cf9901b6`). |
 
 ## A1 re-cut on `a35d81551` (the audit's take, row `e2128ea72`): the delta from the first cut
 
@@ -52,7 +52,26 @@ On `dc69e97c5` plus the slice, in its own worktree:
 - M9: an account's old `districtAdmin` carried over;
 - M10: a platform administrator accepted with a district label.
 
-## R: what was run on the slice alone (A1 then R, on `dc69e97c5`)
+## R re-cut: what was run (A1 then R, on `a35d81551`)
+
+**The tables:**
+- In both tables, **zero cells of the five existing people change**. The diff is added rows only: one new person, `districtAdministrator`, 810 rows per table, plus the header listing the people.
+- The new person opens 96 district-A cells (113 with the switch on), and is never refused where the administrator is allowed.
+- Its district-B cells equal the administrator's, cell for cell, and are never more open than the teacher's. The open ones (110 today, 70 enforced) are the teacher role's reach.
+- The flag-off run matches today's table.
+
+**The gate:**
+- lint 0, ledger 0, the manifest identical;
+- `test:rules` 377 of 377;
+- `test:platform` 21,194 tests, 21,192 passed, 0 failed, 2 skipped;
+- callable boundaries 73 of 73;
+- two-district rehearsal 28 of 28.
+
+**Mutations, each red:** RE1 to RE5 in the emulator, and RM1 to RM6 on the text tests.
+
+**Every changed test line** is listed in the lane's status file, as a table.
+
+## R (first cut, superseded): what was run on the slice alone (A1 then R, on `dc69e97c5`)
 
 - **The change:** 96 `rootAdmin()` uses in each rules file became `adminHere()` (58), `adminOfParent(<parent record>)` (26, beneath a record) or `platformAdminHere()` (5, on the platform's collections). Seven owner-tied creates and a roster row's creator keep `rootAdmin()` alone, as named exceptions: a district administrator must not inherit them (`tests/rules/districtListQueries.test.mjs`).
 - `npm run lint`: 0.

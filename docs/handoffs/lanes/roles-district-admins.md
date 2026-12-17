@@ -54,3 +54,26 @@
 ## Not done, on purpose
 
 - No step 1 to 6 code. No new function, no rules draft, no new test.
+
+## R re-cut (on the corrected A1, `main` `a35d81551`): every changed test line, for the audit
+
+Each change either adds the new person or drops a label that meant nothing before. **No existing expectation is loosened or removed.**
+
+| File:line (before) | Before | After | Why |
+| --- | --- | --- | --- |
+| `tests/rules/helpers/districtIsolationMatrix.mjs:59` | the matrix's `administrator` claims carry `districtAdmin: true` (both columns) | no `districtAdmin` (today's `admin` claim without `rootAdmin`) | The label meant nothing before R. Removed, so this person's cells stay byte-identical. The label is now the new person's. |
+| same file, new | (none) | a new person, `districtAdministrator`: `{ role: teacher, districtAdmin: true }`, plus each column's district | the person R lets in |
+| same file `:163`, and `districtIsolationSeeds.mjs:107,192,225,237,281,289,362` | list queries chosen for `['teacher', 'administrator']` | `[..., 'districtAdministrator']` | The new person asks the same queries as the administrator, so the two compare cell for cell. |
+| `tests/rules/districtIsolationHandChecks.test.mjs:53,67` | hand-check `administrator` sign-ins carry `districtAdmin: true` | dropped, matching the matrix's administrator | every expectation in the file stays as written |
+| `tests/rules/districtIsolationMatrix.test.mjs:63` | `* 25` | `* 30` | six people times five operations (comment) |
+| same file `:98,100` | `assignments` and `modelingLabDefinitions` create: `['teacher', 'administrator', 'rootAdministrator']` | adds `districtAdministrator` | the new person creates these as the teacher it also is, exactly as the administrator does |
+| same file `:120` | `assert.deepEqual(disagree.sort(), expected)` | the same assertion, on everything but the new person's own-district cells. Those are pinned by shape (A open, B refused), by count (96), and as "never beyond the root administrator" | the one person for whom the district decides with the switch off |
+| same file, new test | (none) | in both tables, the new person's district-B cells equal the administrator's cell for cell, and are never more open than the teacher's; the open ones are counted (110 today, 70 enforced) | the district-B gate, as ruled |
+| `tests/rules/districtIsolationMatrixEnforced.test.mjs:171` | `deepEqual(moved, keys)` | `deepEqual(moved.sort(), keys.sort())` | the same set, compared in any order |
+| same file, `DISTRICT_A_MOVES` | 1 entry | plus 18, each named: the new person's 17 lists (open only when the list asks by district), and its `grades create` refused like the administrator's | the new person's moves, one by one |
+| `tests/rules/districtListQueries.test.mjs:242` | kinds `['administrator', 'student', 'teacher']` | adds `districtAdministrator` | a fourth person with a different person of district B; the real assertion is untouched |
+| `tests/rules/sharedBankRules.test.mjs:36` | readers `teacher`, `administrator`, `rootAdministrator` | adds `districtAdministrator` | It reads the shared bank by the teacher role. The bank is the platform's, so R gives it `platformAdminHere()`, never `adminHere()`. |
+| same file, new test | (none) | the new person reads and writes both banks exactly as a teacher does, today and in the draft with the switch off and on | as ruled |
+| six platform tests: `attemptSignalsNeverGrade:227`, `caseReviewRulesParity:40`, `ccmrPlanServerWiring:74`, `gradeDocumentAuthority:74`, `liveSpotlight:164`, `supportEvidenceRulesParity:81` | the rule's text pinned as `rootAdmin() \|\| …` | the administrator branch as `adminHere()` or `adminOfParent(grades/$(studentId))` | The rule's other branches are unchanged. Mutation-checked (a student branch added: red). |
+
+**For the owner, in plain words:** the new district-administrator person can reach some district-B records: 110 cells under today's rules, 70 under the two-district rules. Every one of these is reach the existing administrator and the teacher already have today, through the teacher role, and R adds nothing in district B. The two-district rules and the rules lane close that reach.
