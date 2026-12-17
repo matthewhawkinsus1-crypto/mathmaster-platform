@@ -182,7 +182,7 @@ The owner is most concerned about this, rightly. A helper that hands out answers
 | --- | --- | --- | --- |
 | What the student does | Presses *Where do I start?*, *What does this word mean?*, *Check my step*, *Next hint* | Types a question; the helper picks the approved hint that fits and may reword it | Types freely; the helper asks questions back, as in the picture above |
 | What writes the words | **The teacher-approved hints**, shown as written. Vocabulary from a platform glossary. | Approved hints, chosen (and optionally reworded) by the model | The model, inside the rules below |
-| *Check my step* | **The math engine** says whether the new line is equivalent to the last one (the platform already checks steps in the step solver) | the engine | the engine |
+| *Check my step* | **The math engine** says whether the new line is equivalent to the last one (the platform already checks steps in the step solver). **Offered only where there is a previous line to check against:** a question with the step solver open, or, if it is built, the "Solve it my way" work panel the audit points to on the learning page (not on this branch, so not checked here). On an ordinary typed-answer question there is no earlier line, so the button is not shown there (offering it would need a new work-lines input, which this proposal does not add). | the engine, same places | the engine, same places |
 | Student text to the AI provider | **None** | Yes | Yes |
 | Needs the district's written agreement for student text | **No** | Yes | Yes |
 | Risk of giving the answer | Very low: hints are checked by the leak guard and approved by the teacher | Low: the model only chooses; rewording is checked | Real: see C3 |
@@ -343,7 +343,7 @@ Shown to the owner before any is built (his standing rule). Every one checks the
 **Changed**
 20. `authorAssignmentWithAI`: builds its request on the server from structured choices; metered; one provider. Becomes the no-file case of `draftAssignmentFromLesson` and is then retired.
 21. `repairAssignmentQuestionWithAI`: request built on the server from the question's id and the Preflight findings; metered.
-22. `assignmentAiSelfTest`: checks the one provider; writes no teacher's email.
+22. `assignmentAiSelfTest`: checks the one provider. (It writes no audit record today, so the email point does not apply to it.)
 
 23. `combineStudentAccounts`, `reauthorizeStudentRecords` (a helper inside class moves) and the pre-production reset: cover the new student collections (F1).
 
