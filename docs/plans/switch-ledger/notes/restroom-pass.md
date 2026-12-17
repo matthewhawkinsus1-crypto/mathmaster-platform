@@ -125,5 +125,5 @@ This section replaces what step 1's notes say about the browser.
 ## Audit two's X1
 
 - **A district setting that fails its full check makes the pass unavailable,** held by a test (`restroomPassStep2.test.mjs`): nothing starts and nothing is written.
-- **Saving a class's settings asks availability first.** Before, a failing district setting made that call throw an internal error, where every other call refused plainly.
+- **Saving a class's settings checks its policy against the district's setting only once the pass is available.** Before, a failing district setting made that call throw an internal error, where every other call refused plainly.
 - `functions/lib/restroomPassStore.js` keeps its box (b).

@@ -582,14 +582,13 @@ async function decide(db, { auth, teacherEmail, action, classId, requestId = nul
 async function saveClassPolicy(db, { auth, teacherEmail, classId, policy = {}, nowMs = Date.now() }) {
   const context = await districtContext(auth);
   const stamp = await strictStampFor(auth);
-  // Before the policy is checked against the district's setting: a setting that fails its full check makes the pass
-  // unavailable, and is refused as such, never read (audit two's X1).
-  requireAvailable(context);
-  const problems = context.rules.classPolicyProblems(policy, context.settings);
-  if (problems.length) refuse("invalid-argument", problems.join(" "));
   return db.runTransaction(async (transaction) => {
     const { classRecord, classId: cls } = await readClassForTeacher(db, transaction, { classId, teacherEmail });
     requireAvailable(context);
+    // Only once the pass is available: a district setting that fails its full check makes it unavailable, and is
+    // never read here (audit two's X1). Nothing is written before this.
+    const problems = context.rules.classPolicyProblems(policy, context.settings);
+    if (problems.length) refuse("invalid-argument", problems.join(" "));
     if (context.district !== classRecord.district) refuse("failed-precondition", "This class cannot use the restroom pass yet.", { restroomPassDistrictsDiffer: true });
     const ref = db.collection(COLLECTIONS.policies).doc(cls);
     const snap = await transaction.get(ref);
