@@ -4,15 +4,23 @@
 
 **Date:** 2026-12-17, about 21:30 UTC. **For:** the owner, through the lead, after an audit read. **By:** the first-release readiness lane. **Status:** a design and checks page. Nothing was deployed, nothing was run against any Firebase project, nothing was written to production. Every check below was run in a local checkout, with no project.
 
-**Compared:** what is live, `7a5d4732a` (Release 12, #778; Hosting and functions, by the owner's word on 2026-12-17), with `origin/main` at `92258ee18` (#812 merged at 19:34 UTC). Where #811, #813 and #814 matter, they were also merged together onto `92258ee18` in a scratch checkout (no conflict) and checked there; that trial is called "main + 811/813/814" below.
+**Compared:** what is live, `7a5d4732a` (Release 12, #778; Hosting and functions, by the owner's word on 2026-12-17), with `origin/main` at `92258ee18` (#812 merged at 19:34 UTC), **then refreshed on the release candidate `f27e5a596`** (tree `a935c4654`; #813 and #814 merged after `92258ee18`). What the refresh changed is in "Refreshed on `f27e5a596`" below; every other check named with `92258ee18` was run there, and the refresh says which of them `#813` and `#814` could change. Where #811, #813 and #814 matter, they were also merged together onto `92258ee18` in a scratch checkout (no conflict) and checked there; that trial is called "main + 811/813/814" below.
 
 **Source key.** AGENTS = `AGENTS.md`. Steps page = `docs/plans/2026-12-17-owner-steps-to-two-districts.md`. Decisions = `docs/commercial/owner-decisions.md`. Handoff = `docs/handoffs/district-platform-lead.md`. Live-build study = `docs/plans/2026-12-17-live-build-against-main-rules.md` on `claude/lane-rules-matrix`. Switches page = `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`. Deploy guide = `docs/DEPLOY_FROM_CLOUD_SHELL.md`.
 
 ---
 
+> **Agreed plan** (the owner's answers to section 6, relayed by the lead on 2026-12-17 and recorded on the decisions page):
+> 1. **The release is `main` after #813 and #814**: `f27e5a596`. **`main` is frozen from the evening before** the release.
+> 2. **Slice R (#811) is out** of the first release.
+> 3. **#814 is in** (merged).
+> 4. **FAULT5 and NOCALC are out.**
+> 5. **The documents are corrected now; the scripts after the release** (`slice-patches/RELEASEDOCS.patch`, section 2).
+> 6. **If the release stops part-way, run the printed `Finish with:` command**; no rollback unless the site is broken for users.
+
 ## For the owner, in plain words
 
-**What the release carries.** 33 merged pull requests (#779 to #812, less #811), not only #798 to #812: everything merged since Release 12 is in it, because none of it has been deployed. In release terms that is five parts, in this order: **two new indexes, all 268 server functions (one of them new), the four Path admin functions, new security rules, and a new web build.** The rules change comes from four pull requests (#779, #782, #784, #796); #777's rules were already live.
+**What the release carries.** 35 merged pull requests (#779 to #814, less #811), not only #798 to #814: everything merged since Release 12 is in it, because none of it has been deployed. In release terms that is five parts, in this order: **two new indexes, all 268 server functions (one of them new), the four Path admin functions, new security rules, and a new web build.** The rules change comes from four pull requests (#779, #782, #784, #796); #777's rules were already live.
 
 **What a teacher or student notices, with every district switch off.** Almost nothing, and nothing new to learn:
 - **Teachers** see TEKS & Mastery's Student Matrix and Item Analysis filled from today's lessons (#795, your decision 69).
@@ -117,6 +125,8 @@ If **#811** merges first, the release also carries slice R: `districtAdmin()`, `
 | #809 | Calculator test drivers wait for focus | none (tests) | Nothing |
 | #810 | Graphing calculator takes the focus when it opens | Hosting | **Students: yes.** A new row takes the keyboard focus as it appears, so typing works at once |
 | #812 | `createStudentAccount`: two calls for one ID cannot both create the account | functions | Only in a race: the second call gets "That student ID already exists…" |
+| #813 | Read-only report of password-sign-in teachers with an unverified address (the step B tool) | none (an operator script, its tests and one `package.json` line; the line puts Hosting in the plan, which is there anyway) | Nothing |
+| #814 | Only an answer builds a mastery evidence event; a step or an authorized replacement builds none | functions (`functions/shared/submissionIngestion.mjs`), Path admin's vendored copy, Hosting rebuild | Nothing on any screen at once. From the release on, mastery is built from answers only: a step or replacement no longer takes an answer's place (the owner's decision: no repair of mastery already stored) |
 
 ---
 
@@ -143,7 +153,7 @@ Read from `scripts/release-firebase.mjs`, `scripts/lib/releasePlan.mjs`, `script
 | 14 | **Hosting:** `npm run deploy:hosting` (`scripts/deploy-hosting-resilient.sh`): provenance again, `npm run build:firebase`, upload at concurrency 4, transport retries, then reads the live `mathmaster-build.json` until it names the built commit | AGENTS: "If Hosting times out, rerun only `npm run deploy:hosting`" | New functions and rules, old web build: the "old tab" state again, fine | Rerun `npm run deploy:hosting`. To go back: Firebase console → Hosting → Release history → the release built from `7a5d4732a` (the report prints this) |
 | 15 | **Live-site check:** `node scripts/check-live-site.mjs --project … --expect-sha <HEAD>` loads the page signed out in headless Chromium | Needs Playwright with a browser; without one it reports **skipped** and says to check by hand. Whether Cloud Shell has one: **not checked** | n/a | A failed check prints the Hosting rollback |
 
-The script exits 0 only when every step passed and the live-site check did not fail. Its last lines on success are `Release complete: firestore:indexes, functions, functions:path-admin, firestore:rules, hosting.`, `Functions verified: platformBuildInfo serves <sha>.`, `Browser access verified: …` and the live-site line.
+The script exits 0 only when every step passed and the live-site check did not fail. Its last lines on success are `Release complete: firestore:indexes, functions, access:functions, functions:path-admin, firestore:rules, hosting.`, `Functions verified: platformBuildInfo serves <sha>.`, `Browser access verified: …` and `Live site started cleanly.`
 
 **The functions rollback**, as the report will print it: the functions served `7a5d4732a` before; the grades split (#561, `97d61e261`) is inside `7a5d4732a` (GitHub compare: `7a5d4732a` is 1,497 commits ahead of it), so the rollback is **available**: `git checkout 7a5d4732a`, then `MATHMASTER_DEPLOY_ALLOW_BEHIND_MAIN=1 node scripts/release-firebase.mjs --execute --only functions`. `stampCreatedAskTeacherQuestion` keeps running after a rollback (inert while the switches are off) unless deleted with `npx firebase functions:delete stampCreatedAskTeacherQuestion`.
 
@@ -161,7 +171,38 @@ The lead's rulings (Handoff, 2026-12-17; Steps page, step 9 and section 7): the 
 4. **Other commands that deploy rules raw:** `npm run deploy:path-admin` (Path admin with `firestore:rules`, then Hosting, with no default functions first), `npm run deploy:persistence` (`scripts/deploy-persistence.sh`: rules and indexes by the raw command first, lines 68 to 97, then the persistence functions by name), `scripts/deploy-question-family-recovery.sh`, `scripts/deploy-response-inspector.sh` and `scripts/deploy-v5-preproduction.sh`. None is used by the release tool; any of them run during this release window would deploy the new rules outside the ruled order.
 5. **`--continue-after-function-failure`** exists and deploys rules and Hosting past a function that did not ship. Nothing rules on it; this page assumes it is never used.
 
-None of these is in the release tool's own path. Fixing them is a documents-and-scripts slice for the lead to order; this page changes none of them.
+None of these is in the release tool's own path.
+
+### What is fixed, and what is proposed
+
+**Fixed in documents (`slice-patches/RELEASEDOCS.patch` on this branch, one commit on `main`; not merged).** Disagreements 2 and 3: AGENTS's "For a normal release" block now runs the release tool and says never to deploy rules alone or raw; the Deploy guide's Block 2 runs the release tool (install, plan, `--execute`, in `tmux`), says why `deploy-v5-preproduction.sh` is not a release route, and quotes the tool's real finish lines. A new test, `tests/platform/releaseDocsRoute.test.mjs`, pins all of that, and also fails if a script that deploys rules or indexes raw is not named in AGENTS as not a release route. The Steps page's step 9 (not on `main`) now quotes the tool's finish line, on this branch only.
+
+The patch: base `f27e5a596b76f9d25d32e1751a20c610b0ee1a0b` (`origin/main`, the release candidate), commit `90e01ca4582f804c1186bf9491dcb48300dc15a2`, tree `1fbb1a5c3439684b764b1c2b2f1cdfa52fc3466b`, file sha256 `14e159336afc0ec8223e26029e839bde9b0da0e9087cc5a38d83011ac5273f48`. (Cuts before it: `44082b17` on `92258ee18`; `67bb70a3` and `1248199f` on `f27e5a596`. `1248199f` corrected the live-site line; this cut corrects the first finish line, which names `access:functions` too, audit three's finding: `scripts/release-firebase.mjs` line 452 drops only the verify step from the targets it prints, and `scripts/lib/releasePlan.mjs` line 370 adds the access step to every functions release. The test now builds that line from `buildReleasePlan` itself.) Three files: `AGENTS.md`, `docs/DEPLOY_FROM_CLOUD_SHELL.md`, `tests/platform/releaseDocsRoute.test.mjs`. Gates on `90e01ca4`: `npm run lint` exit 0 (warnings only); `npm run ledger:switches`: every hunk has a box, nothing under `functions/` or `src/` changes; the test 5 of 5, 4 of 5 with the old finish line put back (and on `1248199f`: 0 of 4 with both documents put back, 3 of 4 with the live-site line changed); the whole platform suite (`tests/platform/*.test.mjs`, 2,315 files, four parallel shards with `node --test`): **21,302 tests, 21,299 passed, 0 failed, 3 skipped** (the same three skips already in the code).
+
+**The rules way back (disagreement 1).** The tool has one, though its report does not print it. From a checkout of the earlier commit:
+
+```
+git checkout 7a5d4732a
+MATHMASTER_DEPLOY_ALLOW_BEHIND_MAIN=1 node scripts/release-firebase.mjs --execute --only rules,hosting
+```
+
+Why this should work: `--only` takes `rules` and `hosting` "regardless of the diff" (`scripts/release-firebase.mjs` lines 21 to 23); the tool runs them in its own order, rules then Hosting through the wrapper, with the provenance gate (behind `main` allowed by the same variable the report already uses for its functions and Path admin rollbacks); and `7a5d4732a`'s release tool is `main`'s apart from one line, the load-guard import (`git diff 7a5d4732a 92258ee18 -- scripts/release-firebase.mjs scripts/lib/releasePlan.mjs scripts/lib/releaseExecutor.mjs`). The plan step needs the newer commit in the clone (it diffs from the live build), which a normal clone has. **Not exercised:** it cannot be run here, and the provenance gate needs `7a5d4732a`'s CI run on `main` to have passed (not checked). It rolls back the web build with the rules, which the report itself asks for ("only together with Hosting").
+
+**Gap, and the smallest safe fix (proposed, not built):** change the one string `rollbackSteps().rules` in `scripts/lib/releasePlan.mjs` to print the two lines above (with the report's own base commit) instead of the raw command, and pin it in `tests/platform/releasePlan.test.mjs`. It changes no deploy, only what the report prints. It waits for the lead's word because it changes an operator tool.
+
+**The scripts that deploy rules or indexes raw (disagreement 4).** Each still runs the provenance check first. What each deploys, read from the files on `main`:
+
+| Script | What it deploys, in order | Proposal |
+| --- | --- | --- |
+| `npm run deploy:path-admin` (`package.json`) | Path release build and sync, then `firebase deploy --only functions:path-admin,firestore:rules` in one raw command, then Hosting | **Refuse**, pointing at `node scripts/release-firebase.mjs --only path-admin` (the tool's own Path admin route) |
+| `npm run deploy:persistence` (`scripts/deploy-persistence.sh`) | Build; rules and indexes raw (line 97); stops until the indexes read ENABLED (`scripts/check-persistence-indexes.mjs`); the persistence functions by exact name (line 151); the callable access check; Hosting | **Refuse.** It is the PR #247 release's helper. One thing it does that the tool does not: wait for indexes to be ENABLED before the functions that need them. Name that as a tool gap if a later release needs it |
+| `npm run deploy:response-inspector` (`scripts/deploy-response-inspector.sh`) | Rules raw (line 39); the response-inspector functions by name; Hosting | **Refuse** (a one-release helper; the tool deploys the same with `--functions`) |
+| `npm run deploy:question-family-recovery` (`scripts/deploy-question-family-recovery.sh`) | Rules raw first (line 50); that release's functions by name; the callable access check; Hosting | **Refuse** (same) |
+| `scripts/deploy-v5-preproduction.sh` | `OPENAI_API_KEY` secret check; `npm ci`; the V5 gates; build; every function in groups (`deploy-functions-in-groups.sh`); rules raw (line 78); Hosting; HTTP 200 | **Refuse**, keeping the secret check as a read-only line (Block 2 now gives it). `tests/platform/v5PreproductionDeployHelper.test.mjs` pins this script's steps and would change with it |
+
+The other choice for each is to leave it running with a loud warning and a typed confirmation. **Recommendation: refuse all five,** each with one plain message: "This is not a release route. Use node scripts/release-firebase.mjs (Deploy guide, Block 2)." Every target they deploy, the tool deploys too, in the ruled order. A warning still lets the raw rules command run during a release window. None of these script changes is built; they wait for the lead's word.
+
+**`--continue-after-function-failure` (disagreement 5).** What it leaves half-done: the functions that failed stay on their old code (or, if new, do not exist); rules, Path admin and Hosting go out anyway; the scheduled Live Challenge sweep (`closeOverdueLiveChallengeRounds`) is still held, because the "after the checks" rule ignores the flag (`scripts/lib/releaseExecutor.mjs`, lines 31 to 34 and 125 to 129); and the run ends "Release INCOMPLETE" with a non-zero exit, because `ok` is false while any function failed or was held (line 266). The new web build then talks to old code in the failed functions: in this release harmless (section 3), but in a release that adds a callable or a field, a screen breaks. **Proposed guard (not built):** the flag must name the functions it accepts, `--continue-after-function-failure=<name,name>`; the tool refuses unless that list is exactly the functions that failed, refuses outright if `platformBuildInfo` did not verify or browser access failed, and records the accepted names in the report. It waits for the lead's word.
 
 ---
 
@@ -220,6 +261,16 @@ Read from the code, and imported where the module loads in node (`DISTRICT_TENAN
 
 ---
 
+## Refreshed on `f27e5a596`
+
+`main` moved from `92258ee18` to `f27e5a596` with #813 (`9b9c31c97`) and #814. Re-run here on `f27e5a596`:
+
+- `git diff --stat 92258ee18 f27e5a596`: 16 files. **No change** to `firestore.rules`, `firestore.indexes.json`, `database.rules.json` or `firebase.json`. `git diff 7a5d4732a f27e5a596 -- firestore.rules` is still 146 lines added and 83 removed, so the rules section and "The rules change, measured" stand as written (the matrix file did not change either).
+- `node scripts/functions-manifest.mjs --compare 7a5d4732a`: still 267 → 268, **added `stampCreatedAskTeacherQuestion`, nothing removed, no definition changed**. Path admin: 4 and 4, every definition identical.
+- Under `functions/` and `src/`, one file changed: `functions/shared/submissionIngestion.mjs` (#814). It is loaded lazily by `functions/gradingFunctions.js` and reaches two callables, `ingestStudentSubmissions` (line 1054) and `applyWorkspaceDraftRecovery` (line 3506). **Neither changes what it accepts or answers:** only whether a step or a replacement stores a mastery evidence event. The browser does not import the file (`git grep "shared/submissionIngestion" -- src` finds one comment, `src/platform/performance/durableActionOutbox.js:913`). Hosting is rebuilt anyway, because the browser imports other `functions/shared/` files.
+- So the plan is the same five targets and all 268 functions (the predeploy scripts are still the reason), and **sections 1 to 3 do not change** apart from the two new rows in the pull-request list and the #814 row in the old-tab table. No switch file changed (`git diff 92258ee18 f27e5a596 -- functions/shared/districtTenancy.mjs functions/shared/platformRoles.mjs src/platform/district` is empty); #813 adds no switch.
+- `git diff --name-only 7a5d4732a f27e5a596`: 684 files (671 before).
+
 ## 4. In flight: in or out of the first release
 
 A rule that decides most of this: **whatever is on `main` when the release runs is in it.** The tool deploys from the checkout's diff against the live build, and the provenance gate requires the checkout to contain `origin/main`.
@@ -227,8 +278,8 @@ A rule that decides most of this: **whatever is on `main` when the release runs 
 | Item | What it is | Release part | In or out, and why (recommendation; the decision is yours) |
 | --- | --- | --- | --- |
 | **#811** slice R (open, green) | The rules admit a district administrator, own district only | rules | The lead's ruling: it merges the day before a planned release. **Recommend out of the first release:** nothing needs it before the owner's own account becomes a district administrator (Steps page, step 30: week of 19 Jan); it is inert until a label exists; the first release already carries four rules pull requests, and a smaller first rules change is easier to read if something goes wrong. If you want it in: merge it the day before, wait for `main`'s CI, and run the #813 count for administrator labels first. |
-| **#813** sign-in report tool (open; your yes to merge when green) | A read-only operator script | none (scripts; its `package.json` line puts Hosting in the plan, which is there anyway) | **In, harmless either way.** It is the tool for step B. Running it against production is a separate yes. |
-| **#814** mastery fix (open; your yes to merge when green; you want it released before the fresh start) | Only an answer builds a mastery evidence event | functions (the ingestion path), Path admin and Hosting rebuild (a `functions/shared/` file) | **In**, if it is on `main` with green CI by the release day. It changes what is stored from the release onward, not any screen's request. Mastery built after the release counts answers only. |
+| **#813** sign-in report tool (**merged**, `9b9c31c97`) | A read-only operator script | none (scripts; its `package.json` line puts Hosting in the plan, which is there anyway) | **In, harmless either way.** It is the tool for step B. Running it against production is a separate yes. |
+| **#814** mastery fix (**merged**, `f27e5a596`; you want it released before the fresh start) | Only an answer builds a mastery evidence event | functions (the ingestion path), Path admin and Hosting rebuild (a `functions/shared/` file) | **In**, if it is on `main` with green CI by the release day. It changes what is stored from the release onward, not any screen's request. Mastery built after the release counts answers only. |
 | **Address move** (`db5de2a20`, on the working branch only) | The platform's own address becomes the main one | Hosting, functions, `firebase.json` | **Out** (the lead's ruling, and the Steps page's hard rule: its pull request merges the day before its own release and not before the first release is out). Checked: not on `main`; `main` still has `CANONICAL_STUDENT_APP_BASE_URL = "https://mathmaster-aleks.web.app"` and `authDomain: 'mathmaster-aleks.firebaseapp.com'`. |
 | **FAULT5** (`slice-patches/systems-rush-cannot-determine-off-graph.patch` on `claude/lane-challenge-solver-faults`, base `62d65bd54`) | Systems Rush's "Can't Be Determined" only for lines that meet off the graph; `SYSTEMS_GENERATOR_VERSION` 1 → 2 | functions, Hosting | **Recommend out of the first release.** Not opened, not on today's `main`, no yes to open (only FAULT1 has one). If it ships, any Systems Rush room created before the deploy stops at its next call with "This Systems Rush was created before an update. Ask your teacher to start a new game." (`functions/liveChallengeFunctions.js:4444` on `main`, the check it would trip). Release outside class hours limits that, but no tool lists live rooms. |
 | **NOCALC** | Grades 6 and 7 get no calculator unless the student has the accommodation; ships switched **on** by your decision | Hosting (the calculator policy is in `src/`) | **Recommend out of the first release.** Not built: no patch or branch for it was found on any lane branch on 2026-12-17. Once built it changes what every grade 6 or 7 class sees on the day it is released, so it needs its own audit and a word to those teachers first. |
@@ -260,12 +311,12 @@ Every line is something you can see. Commands are run in Cloud Shell, in the clo
 
 ### After the release
 
-1. **The script's last lines:** `Release complete: firestore:indexes, functions, functions:path-admin, firestore:rules, hosting.`, `Functions verified: platformBuildInfo serves <first 12 of the commit>.`, `Browser access verified: …`, and exit code 0 (`echo $?`).
+1. **The script's last lines:** `Release complete: firestore:indexes, functions, access:functions, functions:path-admin, firestore:rules, hosting.`, `Functions verified: platformBuildInfo serves <first 12 of the commit>.`, `Browser access verified: …`, and exit code 0 (`echo $?`).
 2. **The report:** the newest `release-reports/*.json` has `"ok": true`, `"failedFunctions": []`, `"heldFunctions": []`, `"verification": { "status": "passed" … }`, `"access": { "status": "passed" … }`.
 3. **The wrapper's line** during Hosting: `=== Firebase Hosting deploy completed and verified ===` (not the Block 2 line).
 4. **What is live:** `node scripts/release-firebase.mjs --whats-live` shows Hosting `= local HEAD`, Functions `= local HEAD` with "clean tree", and the Labels line (`gcloud functions list: N function(s) by mm-git-sha`) shows every function at HEAD. The exact Labels output after a full release was not seen here.
 5. **Production contains `main`:** `npm run verify:deployed-build` exits 0.
-6. **The live site starts:** the script's `Live site started cleanly: <address>`; if it says skipped (no Playwright in Cloud Shell), run `node scripts/check-live-site.mjs --project mathmaster-aleks --expect-sha <commit>` where Playwright is installed. **Gap:** whether Cloud Shell has it is not known.
+6. **The live site starts:** the script's `Live site started cleanly.` (`scripts/release-firebase.mjs` line 577; the child check's own line, with the address, is captured, not printed); if it says skipped (no Playwright in Cloud Shell), run `node scripts/check-live-site.mjs --project mathmaster-aleks --expect-sha <commit>` where Playwright is installed. **Gap:** whether Cloud Shell has it is not known.
 7. **The rules:** the console's rules history has a new version at the release time, and the live text contains `function verifiedEmail`, `function browserDistrictKeyAllowed` and `classJoinedAtAbsentOnClientCreate` (and `function districtAdmin` if #811 was in).
 8. **The indexes:** `gcloud firestore indexes composite list --project mathmaster-aleks --format="table(collectionGroup,state)"` lists the two new ones (`assignments`, `studentAssignmentOverrides` with `district`) as READY. They may take a while; nothing in this release needs them. **Gap** (the Steps page's): whether READY there and Enabled in the console are the same.
 9. **By hand, signed in:** a teacher signs in with Google and sees their classes; opens TEKS & Mastery; a student signs in by PIN, opens an assignment, answers and submits; the graphing calculator takes typing at once; a test Live Challenge is created and joined. **Gap:** no tool signs in to production and checks these; `check-live-site.mjs` is signed out only.
@@ -276,7 +327,7 @@ Every line is something you can see. Commands are run in Cloud Shell, in the clo
 
 ## 6. Questions for you
 
-Each with options and a recommendation. Nothing here is decided.
+**Answered** (the Agreed plan box at the top). The questions as they were put, with options and a recommendation:
 
 1. **Which commit is released, and when does `main` stop moving before it?** Every merge starts a new CI run on `main`, and the provenance gate needs it green.
    - (a) Release `main` as it is after #813 and #814 merge, with a freeze from the evening before: no other merge until the release is done.
