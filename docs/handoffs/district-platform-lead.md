@@ -376,6 +376,17 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Pasted-list screen**: lane `session_01CM3eFkmUp5aHsuyyQUoDx5` on `claude/lane-pasted-list-rostering` (design note `09bfd7fd8`), building; root administrator only, switch off, no server change.
 - **A2a**: re-cut with the audit's changes in progress in the roles lane.
 
+### State, 14:40 UTC on 2026-12-17: #807 and #806 merged; `main` is `62d65bd54`; R goes back for a re-cut on today's `main`
+
+- **Merged on the owner's "Merge 806 and 807 when green and you find optimal"** (decisions page): #807 (slice A1) at 14:16 UTC, #806 (join fix) at 14:35 UTC. `main` is `62d65bd54` (tree `198cd0029`). No pull request is open. Nothing deployed; nothing written to production. `main`'s own runs on `120151091` and `62d65bd54` are to be read.
+- **Slice R must be re-cut.** The rules lane's promotion rehearsal (`docs/plans/2026-12-17-rules-promotion-trial-cut.md` at `79c111b44` on `claude/lane-rules-matrix`) found that on `main` + A1 + R, N's `tests/rules/browserCarriesDistrictRules.test.mjs` fails (pathHistory, the district administrator: a create with no district refused, flag off). R was gated before N was on `main`. The roles lane proves intent or gap cell by cell and re-cuts R on today's `main`; the audit's CONFIRMED stands for the old base only. A2a follows it (its first cut: TAKE WITH CHANGES, three changes ordered).
+- **Live build against `main`'s rules** (`docs/plans/2026-12-17-live-build-against-main-rules.md` at `967d3ef52` on `claude/lane-rules-matrix`; audit: the "no" stands for the code): a tab on the live build `7a5d4732a` is refused nothing it does today. Later case: Duplicate assignment once stamping and the backfill have run. Owner steps before the first release: A, the console's rules history (expect `callerDistrict` present, `verifiedEmail` absent); B, password teachers with an unverified address, for which a read-only tool (`VERIFY.patch`) is being built, which also counts live sign-ins already carrying an administrator label.
+- **Browser tests**: `FLAKE.patch` (tests only; audit TAKE with one pin to add) is being re-cut; a product slice `CALCFOCUS.patch` (the calculator's new row takes focus when it mounts) is ordered.
+- **Pasted-list screen**: `P.patch` (sha256 `63b15b02…`, on `95d3880e8`) is with the second audit (`session_01CM3eFnivq38z8jYXr7avjG`, `claude/lane-audit-two`); the owner's yes to open it once cleared is on the decisions page.
+- **Demo**: Path 3. The demo people writer (`DP.patch`, demo district only, audited guards) is being built on the spine; the training step uses existing screens, with a runbook to come.
+- **Restroom pass**: build step 1 in progress on the spine.
+- **Owed**: an integration round bringing `main` (#804 to #807) into the spine, by a lane.
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
