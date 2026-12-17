@@ -95,6 +95,14 @@ jobs:
         timeout-minutes: 10
         run: npm run test:demo-district-seed:emulator
 
+      # The demo people writer (scripts/write-demo-people.mjs; tests/integration/demoPeopleWriter/, run by
+      # nothing else; it refuses without the emulator host variable) against Firestore: its dry run writes
+      # nothing, a run writes exactly its plan, a rerun and every guard refuse, a cut-off run resumes.
+      - name: Certify the demo people writer against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:demo-people-writer:emulator
+
   # The rest of the emulator certifications, one after another, each in its
   # own emulator run as before. `!cancelled()` so one failure does not hide
   # the next suite's result.
