@@ -8,13 +8,13 @@
 
 ## For the owner, in plain words
 
-**No, with two checks for you to make first (steps A and B below, both read-only). A browser tab still running today's live build keeps working under `main`'s new rules, and under `main`'s new server functions.** At the first release there is nothing to hold and no order to change. The release tool's usual order (indexes, functions, path-admin, rules, then Hosting) is fine, and so is the short time in the middle when the rules are new and the pages are still the old ones.
+**No, with one check for you to make first (step A below, read-only) and one loose end to tidy when convenient (step B). A browser tab still running today's live build keeps working under `main`'s new rules, and under `main`'s new server functions.** At the first release there is nothing to hold and no order to change. The release tool's usual order (indexes, functions, path-admin, rules, then Hosting) is fine, and so is the short time in the middle when the rules are new and the pages are still the old ones.
 
 Three things are refused by the new rules that the live rules allowed. The live build does none of them:
 
 1. **Writing to the shared question bank, or reading or writing the old exam question bank, from a browser.** No screen in the live build does either. A teacher's *reading* of the question bank (the path simulator and the coverage audit) still works.
 2. **Saving a record that carries a district label that is not the saver's own.** No record in production carries a label yet, and the live build never writes one of its own, so no save can carry one.
-3. **Acting as a teacher from a sign-in whose email address is not verified.** This one does not depend on which build the tab runs; it is about the account. A Google sign-in is always verified. A password sign-in whose address was never verified is the one case to **check before the release** (step B below): the code does not show that none exists.
+3. **Acting as a teacher from a sign-in whose email address is not verified.** This one does not depend on which build the tab runs; it is about the account. A Google sign-in is always verified. A password sign-in whose address was never verified is the one case to look for (step B below). **It is a loose end, not a risk to the release:** measured since, such an account is given no role at sign-in today and is sent to the linking screen, so it does not reach the teacher screens now, and the new rules take nothing from it that it can use.
 
 **One thing to know for later, not for this release.** Item 2 changes on the day records start to be labelled (the release that turns stamping on, and the backfill after it). From then, a tab still running *today's* build that uses **Duplicate** on a labelled assignment is refused: the teacher sees "Could not duplicate assignment". The build on `main` does not have this problem. So: **teachers reload once after the first release** (the demo plan already asks for a reload on 5 January), and stamping is not turned on in the same release that first carries these rules. Nothing else is needed.
 
@@ -46,6 +46,8 @@ Your check covered Hosting and the functions. This page assumes the live **rules
 To be exact rather than by two words: copy the live text to a file outside the repository and `diff` it with `git show 7a5d4732a:firestore.rules`.
 
 ### Step B. Is there a password sign-in with a teacher role and an unverified address?
+
+**A loose end, not a blocker** (the lead and the audit, 2026-12-17: confirmed in the live commit that an unverified teacher cannot get into the app today).
 
 **Why it matters.** Under `main`'s rules (#779) such an account sees empty rosters and permission errors. Under the live rules it does not. "Every teacher has a verified address" is true of Google sign-ins; for a password account given its role some time ago and never verified, the code does not prove it. **How much it matters, now measured:** through the real callable, a staff address that was never verified is answered "no role, link an account" at sign-in, with or without an old teacher claim, and the browser goes to the linking screen on that answer (the tests are in the VERIFY slice; the lines involved are the same in the live build). So such an account does not reach the teacher screens today. What the new rules take from it is only what a tab opened before its last reload could still do. The check is still worth making once; a finding is a loose end, not a teacher about to be locked out.
 

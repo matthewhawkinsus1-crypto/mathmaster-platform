@@ -9,6 +9,10 @@ Enforcement design `docs/plans/2026-12-10-district-rules-enforcement-design.md` 
 
 Tests, test helpers, scripts and documents only: `firestore.rules`, `functions/` and `src/` are the spine's.
 
+## Update, 2026-12-17, 21:20 UTC: VERIFY read by the audit (TAKE); one re-cut owed
+
+The audit's row `963894e62`: TAKE, and it confirmed in the live commit that an unverified teacher cannot get into the app today. The study page now calls step B a loose end, not a blocker. **Owed, when the lead names the new `main` (after #808 and #809):** re-cut VERIFY once on it, with one wording fix in the library's header (the account list hands the program each password hash; the program KEEPS and prints none, it does not "never read" one), the whole gate, one head, to the audit for a confirm. Opening it is the owner's yes by name. Do not re-cut before the lead says.
+
 ## Update, 2026-12-17, 20:30 UTC: slice VERIFY filed (the lead's go): the read-only report of unverified teacher sign-ins
 
 - **Filed:** `slice-patches/VERIFY.patch`, base `main` `12015109135d1ed1a6421ee6b8805ecc382e23a2`, commit `8f3bd1f09c9ba9115eefc4642e1ef7a4ed7a10bc`, tree `921823c56efa976979d2f88400cd0fad24f32d0b` (both as `git am --committer-date-is-author-date` gives them), sha256 `1a052019ea32d2af61676454d9c087bc0363ed427852137830fb1b24ba047afe`. Nine files, +770; nothing under `src/` or `functions/`. Everything about it is in `slice-patches/README.md`, "VERIFY".
