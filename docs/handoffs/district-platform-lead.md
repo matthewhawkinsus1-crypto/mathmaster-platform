@@ -407,6 +407,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **With the second audit**: `CSA.patch`, restroom pass step 1 (TAKE WITH CHANGES, being re-cut), and five design pages from `claude/lane-learning-designs` written on the owner's additions of 16:15 UTC.
 - **New lanes on the owner's additions**: `claude/lane-challenge-solver-faults` (five reported faults and the grade 6 and 7 calculator rule, each its own patch), `claude/lane-learning-designs` (designs only), `claude/lane-platform-ai-design` (design only).
 
+### State, 17:00 UTC on 2026-12-17: #809 merged; `main` is `bf0c797f7`
+
+- **Merged on the owner's yes** (decisions page): #809 (calculator test drivers wait for focus, tests only) at 16:53 UTC; head `d22ece48b`, 23 checks passed, 12 skipped, none failed. `main` is `bf0c797f7` (tree `1f8240273`). Nothing deployed; nothing written to production. `main`'s own run on it is to be read.
+- **#808** (pasted-list screen, switch off) is still in its checks on `d21770b68`; it shares no file with #809 and is merged when green and still clean.
+- **Owed on the new `main`**: re-cuts of `CALCFOCUS.patch` and `VERIFY.patch` (both wait for #808 too); slice R's pull request is cut as R's commit plus a merge of `main`; the spine needs the next integration round after #808.
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
