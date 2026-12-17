@@ -102,6 +102,7 @@ The changes of the re-cut, kept:
 
 **Re-cut on `main` `f27e5a596`** (#813 and #814 merged; `main` is frozen for the first release, which A4S2 is not in). The confirmed cut (`dda6f6f79`, the first audit's TAKE with nothing owed, row `5331c019f`) was applied with `git am`, cleanly.
 - **The change is the same, line for line.** Against the confirmed cut's diff, the only difference is one hunk header's line number in `tests/platform/operatorToolDefaults.test.mjs` (`-75` became `-76`): #813 or #814 added a line above it.
+- **How the commit id was made (the first audit's read, `1f977f86a`):** `git am` of the patch on `f27e5a596`, with the patch author as committer (`Claude <noreply@anthropic.com>`), but **without** `--committer-date-is-author-date`. So its committer date is the time of the `git am`, `2026-12-17T22:18:32+00:00`, not the author date `2026-12-17T21:21:37+00:00`. That is why `--committer-date-is-author-date` gives another id (`26d9b9238`) for the same tree `d472469f1`. The content is unaffected. Both ids are reproduced from the patch on a fresh `f27e5a596`, with the patch author as committer: `git am --committer-date-is-author-date` gives `26d9b9238`, and `GIT_COMMITTER_DATE=2026-12-17T22:18:32+00:00 git am` gives `073ac0bf4`. Either commit is the same tree, and so the same change.
 - **Whole suite run,** because #813 and #814 also changed three files this patch touches (`.github/workflows/full-platform-suite.yml`, `package.json`, `tests/platform/operatorToolDefaults.test.mjs`).
 
 **Checked on `073ac0bf4` alone**, every step exit 0:
