@@ -57,3 +57,57 @@
 ## Started
 
 **A1 first** (it depends on nothing). R comes next, in parallel where the session allows.
+
+---
+
+## The audit's rulings on this list (lead, 2026-12-17), and how each is met
+
+1. **Today's administrator is never refused after R.** Every helper is `rootAdmin() || <the new check>`:
+   - `adminHere() = rootAdmin() || districtAdminOfThisRecord()`;
+   - `adminOfParent(p) = rootAdmin() || (districtAdmin() && get(p).data.get('district', '') == callerDistrict())`;
+   - `platformAdminHere() = rootAdmin() || platformAdmin()`.
+
+   Removing `rootAdmin()` is step 6, after step 5. Seven owner-tied creates and a roster row's creator keep `rootAdmin()` alone (the rules lane's rule of 2026-12-13).
+2. **R only adds rows to the isolation tables.** The matrix's existing "administrator" person keeps today's claims, with no `districtAdmin` label: it carried the label before the label meant anything. A new person, "districtAdministrator" (the label, plus each column's district), carries the cells that open. Its district-B cells are all refused. The gate: the three tables differ from `main`'s by added rows only.
+3. **R rides the next release of anything once it is on `main`,** because the release tool deploys `firestore.rules` whenever it changed. So R merges the day before a planned release. That is best the day before the promotion slice's own deploy (Monday 11 January), or as part of the promotion.
+4. **Counts.**
+   - `rootAdmin()` appears on 97 lines of `firestore.rules` and 98 of the draft, counting each definition. 96 and 97 of them are uses.
+   - `districtAdmin()` checks the label first, so a sign-in without it never reaches the parent read in `adminOfParent`.
+5. **Script 2 is drawn on paper below,** before it is built.
+6. **The order, and files shared with others.**
+   - A2a is **stacked on R**, not given its rules block in R. A2a's `platformAuditLog` rules block, its isolation-table rows and its permissions row are all regenerated from one rules text, so one order avoids two slices regenerating the same tables.
+   - **A3 shares two files with slice N** (#805): `src/App.jsx` and `src/platform/teacher/teacherClassControls.js`. Whichever reaches `main` second is re-cut on the first.
+   - **A5** changes the rules' platform list:
+     - if the owner's account exists by about 8 January, A5 merges before the January step 6 deploy and rides it;
+     - otherwise it is a second rules deploy, outside class hours, before step 5.
+7. **A2 is split** into A2a (gates, lists, no-district set, the platform's log and stamp) and A2b (the 52 address checks, `repairAuthority`, `setTeacherAccess`).
+
+**From the audit's read of A1 (row `e2128ea72`):** a staff entry's sign-in must ALWAYS carry `districtEntryUntil`. An entry sign-in without it never expires, so step 3's tests must hold that every minted entry has it.
+
+## A4 script 2, on paper (not built): a district's two messaging switches
+
+**What it is:** `scripts/set-district-messaging-switches.mjs`. It sets, for ONE named district:
+- family messaging (`off`, `test` with named test students, or `live`);
+- the TEAMS failure-notices switch (`on` or `off`).
+
+It is the platform's tier (R3), run by staff from the company account on the district's written request, while staff cannot enter districts through the app (option A).
+
+**Why the callables' library cannot simply be called from a script.**
+- The two callables write through `setSharedSetting`. That asks `requestDistrict()` for the district, and from a script there is no request, so it means the one current district.
+- With `dualWriteDistrictSettings` on, every write goes to **both** the district's own copy and the shared document. So writing district B's setting that way would also overwrite the shared document, which district A reads wherever it has no copy of its own.
+- And `live` family messaging texts real phones.
+
+**What it does:**
+
+| | |
+| --- | --- |
+| **Inputs** | `--project`, `--district <id>` (required; never defaulted), `--family-messaging off\|test\|live` with `--test-students <ids>` for `test`, `--teams-notices on\|off`. Dry run by default. |
+| **Opens** | Only `scripts/lib/districtDataCli.mjs` `openDatabase`, which checks the project first. |
+| **Refuses** | (1) the district has no record, its record is invalid, or its status is `ended`. (2) **The callables' own check** (`requireDistrictFeature`), done for the named district from its record: family messaging needs `features.familyMessaging` on, TEAMS notices `features.failureNotices`. (3) **Where it would write:** a district other than the current one is refused unless BOTH `readDistrictSettings` and `dualWriteDistrictSettings` are on in the code it runs from, because only then does that district read its own copy. (4) `test` with a student whose roster record is not of the named district. (5) `live` for a district whose status is `setup`. (6) Any missing confirmation. |
+| **Writes** | **The current district:** exactly what the callable writes today, through the library's own function, for the same result. **Any other district:** ONLY that district's own settings copy, at the path the shared-settings module gives for it. **Never the shared document.** The value is built by the library's own validation, split out as a pure function (a small change to `familyMessageOutbox.js` and `teamsNoticeOutbox.js`, box (c), held by their tests), so the script and the callable cannot disagree. Plus one line in that district's `adminAuditLog`, stamped with that district, naming the operator. |
+| **Dry run** | Prints the district, its status and features, the two switches as the code it runs from has them, the value stored now in the district's copy (and the shared document, for information), exactly what would be written and where, and a plan fingerprint. Writes nothing. |
+| **Run** | `--execute --confirm-project <id> --plan <fingerprint> --operator "<name>" --out <new folder> --i-understand-this-writes`, plus, for `live`, `--i-understand-live-texts-families`. A receipt holds what was there before. |
+| **Way back** | `--turn-back --receipt <file>` restores the district copy as the receipt says (deleted if it did not exist). It refuses if the copy has changed since. |
+| **Tests (emulator)** | Each refusal. A second district's run leaves the shared document **byte-identical**, and district A's copy too. Its feature off refuses. The current district's run equals the callable's write. A dry run writes nothing. The way back. |
+
+**New server function: none.**
