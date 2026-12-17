@@ -4,7 +4,7 @@ Apply a patch with `git am` on a checkout of its base, then confirm that `git re
 
 | Slice | Base | Slice head commit | Tree of the slice head | sha256 of the patch | Contains |
 |---|---|---|---|---|---|
-| DP | `eca270e9c` (the spine `claude/district-platform-phase2`, current when cut) | `d5e8ce6dc27c7b169814a22b3b0973460dca2929` | `9c6a3cbf213ac6f9a8c3c741a8af35060a445d73` | `83982abb2c7f7b78926fd3b90b454cb8c1ce9ec13f8a7b3393cdec13f4385604` | one commit, made with `git format-patch --binary`: the demo people writer, re-cut with the first audit's changes A to C and the second audit's notes |
+| DP | `60e8c2de4` (the spine `claude/district-platform-phase2`, current when cut; it holds `main` `62d65bd54`) | `647807016819a27bf47f7d37d7fd2542c532fa22` | `fd2558dc7f60f03eed6a55b929c17cf788358539` | `c8a792b8b538b9a4a046d55b13817384fd165a7e24ca8d72df91df87e4577e0c` | one commit, made with `git format-patch --binary`: the demo people writer, the final cut (the first audit's confirm at `df087f20b`, with its one ask) |
 
 **Why the spine, not `main` (agreed with the lead):**
 - the writer's three shapes are pinned to `tests/integration/breakRehearsal/realShapes.mjs`;
@@ -15,7 +15,16 @@ All three are on the spine only.
 
 ## DP: the demo people writer
 
-**Re-cut on 2026-12-17 on the spine `eca270e9c`** (it replaces the cut on `74a5b34dc`, `2b87c3859`). It now holds 15 files, +1379/−4. The changes since the first cut:
+**The final cut, 2026-12-17, on the spine `60e8c2de4`.** It replaces the re-cut on `eca270e9c` (`d5e8ce6dc`, which the first audit CONFIRMED at `df087f20b`) and the first cut on `74a5b34dc`. It now holds 15 files, +1392/−4.
+
+**What the final cut adds, the audit's one ask:** a static pin in `tests/platform/demoPeopleWriter.test.mjs` holds the command's own use of guard 16, which was untested before. The command must:
+- decide the backend first;
+- ask `deploymentProblems` with `--execute`, the backend, and this checkout (read only for a live `--execute`);
+- end the run with `process.exit(1)` on any problem from it, before `openDatabase`.
+
+With that block removed, the pin goes red (measured).
+
+The changes of the re-cut, kept:
 
 - **A (the first audit, `a2e61c334`): guard 16.** At `--execute` against a live project, this checkout must be exactly the commit the deployed functions run, clean. That is the purge tool's own check (`scripts/lib/deploymentVouches.mjs`, `deploymentVouches` with `readCheckout`). Guard 7 judges this checkout's switches, and the jobs run the deployed code. A dry run and the emulators ask nothing. Tested in `tests/platform/demoPeopleWriter.test.mjs`: a matching commit passes; another commit, a dirty tree, untracked files and a deployment from an unclean tree are each refused; a dry run and the emulators never ask. Mutated red.
 - **B (the first audit): the two green paths are now tested,** each mutated red:
@@ -71,18 +80,18 @@ All three are on the spine only.
 - the receipt given the teachers;
 - the demo mark written as `false` on every record.
 
-**Checked on the slice alone** (`d5e8ce6dc`, in its own worktree), every step exit 0:
+**Checked on the slice alone** (`647807016`, in its own worktree), every step exit 0:
 - `npm run lint`: 0 errors;
 - `npm run ledger:switches`: every hunk has a box;
-- `npm run test:platform`, whole: 21,424 tests, 21,422 pass, 0 fail, 2 skipped (the two existing "real callable" tests);
+- `npm run test:platform`, whole: 21,455 tests, 21,453 pass, 0 fail, 2 skipped (the two existing "real callable" tests);
 - `node --test tests/tools/*.test.mjs`: 2,001 pass, 0 fail, 0 skipped;
 - `npm run build` and `npm run build:firebase`;
 - `npm run test:rules`: 406 pass;
 - `npm run test:demo-people-writer:emulator`: 11 pass;
 - `npm run test:demo-district-seed:emulator`: 7 pass;
-- `node scripts/functions-manifest.mjs --compare eca270e9c`: 272 functions, every definition identical;
+- `node scripts/functions-manifest.mjs --compare 60e8c2de4`: 272 functions, every definition identical;
 - `node scripts/check-text-pinned-tests.mjs`: nothing beyond the baseline;
-- `git am` of the patch on a fresh checkout of `eca270e9c` gives tree `9c6a3cbf2`;
+- `git am` of the patch on a fresh checkout of `60e8c2de4` gives tree `fd2558dc7`;
 - the patch names no model, and has no co-author line and no session link.
 
 **Status:** for the second audit lane to read (the load guard's pinned lists are unchanged; the new tool goes through the opener). Running it against any real project is the owner's own later yes.

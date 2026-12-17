@@ -1,6 +1,6 @@
-From d5e8ce6dc27c7b169814a22b3b0973460dca2929 Mon Sep 17 00:00:00 2001
+From 647807016819a27bf47f7d37d7fd2542c532fa22 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 17 Dec 2026 16:00:47 +0000
+Date: Thu, 17 Dec 2026 17:11:40 +0000
 Subject: [PATCH] The demo people writer: an operator tool that writes the demo
  district's training teachers, classes and spare made-up students
 
@@ -30,7 +30,8 @@ first audit's changes A to C on the built tool (a2e61c334) and the second audit'
   every guard, guard 16), and tests/integration/demoPeopleWriter/ on the Firestore emulator (npm run
   test:demo-people-writer:emulator, in the full platform suite's workflow), now with a class written
   but not journaled, a class partly there or changed (change B; D22, D27), a journal of another plan
-  or project (D23), and zero-padded holders of a planned id. The operator tools' lists name the new tool.
+  or project (D23), and zero-padded holders of a planned id. A static pin holds the command's own refusal
+  on guard 16, before the database opens. The operator tools' lists name the new tool.
 
 No server function, rules or index change. Nothing runs against a real project here.
 ---
@@ -46,10 +47,10 @@ No server function, rules or index change. Nothing runs against a real project h
  scripts/write-district-record.mjs             |   2 +
  .../demoPeopleWriter.test.mjs                 | 374 ++++++++++++
  .../demoPeopleWriter/firebase.json            |  11 +
- tests/platform/demoPeopleWriter.test.mjs      | 249 ++++++++
+ tests/platform/demoPeopleWriter.test.mjs      | 262 +++++++++
  .../operatorToolConfirmProject.test.mjs       |   1 +
  tests/platform/operatorToolDefaults.test.mjs  |   1 +
- 15 files changed, 1379 insertions(+), 4 deletions(-)
+ 15 files changed, 1392 insertions(+), 4 deletions(-)
  create mode 100644 scripts/lib/demoPeopleNames.mjs
  create mode 100644 scripts/lib/demoPeopleWriter.mjs
  create mode 100644 scripts/write-demo-people.mjs
@@ -1332,15 +1333,16 @@ index 000000000..a8c3ac90b
 +}
 diff --git a/tests/platform/demoPeopleWriter.test.mjs b/tests/platform/demoPeopleWriter.test.mjs
 new file mode 100644
-index 000000000..161eda363
+index 000000000..4385dc5f8
 --- /dev/null
 +++ b/tests/platform/demoPeopleWriter.test.mjs
-@@ -0,0 +1,249 @@
+@@ -0,0 +1,262 @@
 +// THE DEMO PEOPLE WRITER, WITHOUT A DATABASE (docs/plans/2026-12-17-demo-people-writer-design.md, section 4).
 +// The plan, the shapes and every guard that needs no project. The writing itself, and the guards that read the
 +// project, are in the emulator suite: tests/integration/demoPeopleWriter/.
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
++import fs from 'node:fs';
 +import { createRequire } from 'node:module';
 +
 +import {
@@ -1584,6 +1586,18 @@ index 000000000..161eda363
 +  assert.deepEqual(await deploymentProblems({ ...base, execute: false, fetchImpl: answering({}) }), [], 'a dry run asks nothing');
 +  assert.deepEqual(await deploymentProblems({ ...base, backend: 'emulator', fetchImpl: answering({}) }), [], 'the emulators have no deployment');
 +  assert.equal(asked, 0);
++});
++
++test('the command itself refuses and exits on guard 16 before it opens the database (the first audit\'s ask: the function is tested above, this holds its use)', () => {
++  const source = fs.readFileSync(new URL('../../scripts/write-demo-people.mjs', import.meta.url), 'utf8');
++  const call = source.indexOf('const deployment = await deploymentProblems({ execute, backend: decision.backend, project, checkout: execute && decision.backend === \'live\' ? readCheckout(');
++  const open = source.indexOf('const { db } = openDatabase(project);');
++  assert.ok(call > 0, 'the command asks deploymentProblems, with --execute, the backend and this checkout read only for a live --execute');
++  assert.ok(open > call, 'and asks it before the database is opened');
++  const between = source.slice(call, open);
++  assert.match(between, /\nif \(deployment\.length\) \{\n[^}]*process\.exit\(1\);\n\}\n/, 'a refusal from it ends the run, before anything opens');
++  const decided = source.indexOf('const decision = decideBackend({ project, services: [\'firestore\'] });');
++  assert.ok(decided > 0 && decided < call, 'the backend is decided first, from the project typed');
 +});
 diff --git a/tests/platform/operatorToolConfirmProject.test.mjs b/tests/platform/operatorToolConfirmProject.test.mjs
 index 741c1d20d..0c34f17ee 100644
