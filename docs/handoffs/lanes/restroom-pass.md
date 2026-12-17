@@ -178,12 +178,14 @@ The first three were found by step 2's own tests before its push, and fixed in t
 - **States not reachable yet:** S18 and S27 ("closed at the bell") need the server to close a request when class ends. Step 2's job closes it that night, so the card never shows them by guess.
 - **No new server function, no rule, no index.** `restroomPassState`'s student answer gained the fields the card needs (the lane's ledger notes).
 - **Pictures:** `docs/plans/assets/restroom-pass/step3/`, each state at laptop and phone size.
+- **Gate (worktree, before the push):** lint, the ledger, build and build:firebase pass. The first-load check is within its baseline. The exact build matches `67263ea2` for sign-in, student Home and teacher Home once hashes are blanked; across the whole build only `WorkAtAGlance` differs (2035 to 2266 bytes), and no chunk of the pass is emitted. The functions are identical to `67263ea2` (282). Platform: 21575 pass. Tools: 2000 pass. Browser journeys and accessibility at both sizes: 400 pass.
 
 ## Owed
 
 - Functions 11 to 13, and anything for `schoolAdmin`, wait until the lead says the roles lane's slices are in.
 - The two later functions are not built.
-- Step 3 and the screens wait for the lead's word after step 2's read.
+- Step 3 item 4, the student's own pass history (N10), waits for the owner's answer.
+- The teacher's screens wait for the lead's word.
 
 ## Open questions for the owner
 
