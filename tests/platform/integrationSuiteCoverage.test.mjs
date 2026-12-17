@@ -1,5 +1,8 @@
-// Every integration suite runs in CI. Each file under tests/integration is
-// matched by the test pattern of an npm script that a workflow step runs, so
+// Every integration suite runs in CI. Each file under tests/integration that
+// is a test (a .test.mjs, or any other .mjs that imports node:test, such as the
+// two-district rehearsal's .rehearsal.mjs, which no workflow ran until
+// 2026-12-16) is matched by the test pattern of an npm script that a workflow
+// step runs, so
 // moving a suite into its own folder (and its own emulator) cannot quietly take
 // it out of CI. The Live Challenge launch certification keeps an emulator to
 // itself: the parallel suites' load failed its class-scale budgets and waits.
@@ -9,25 +12,28 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { readWorkflow, runCommandsOf, workflowFiles } from './helpers/ciWorkflows.mjs';
+
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const { scripts } = JSON.parse(readFileSync(path.join(repo, 'package.json'), 'utf8'));
-const workflowDir = path.join(repo, '.github/workflows');
-const workflows = readdirSync(workflowDir).filter((name) => /\.ya?ml$/.test(name)).map((name) => readFileSync(path.join(workflowDir, name), 'utf8')).join('\n');
-const runInCi = new Set([...workflows.matchAll(/npm run ([\w:.-]+)/g)].map((match) => match[1]));
+// What a workflow step can run, not what its text mentions: a YAML comment, or a step or job with `if: false`,
+// runs nothing (the audit, 2026-12-16; tests/platform/helpers/ciWorkflows.mjs runCommandsOf).
+const npmRunsOf = (commands) => new Set(commands.flatMap((command) => [...command.matchAll(/npm run ([\w:.-]+)/g)].map((match) => match[1])));
+const runInCi = npmRunsOf(workflowFiles().flatMap((name) => runCommandsOf(readWorkflow(name))));
 
 // `*` stays inside one folder, `**/` spans any number of folders (none
 // included), as node --test reads them.
 const escape = (text) => text.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
 const globPattern = (glob) => new RegExp(`^${glob.split('**/').map((part) => part.split('*').map(escape).join('[^/]*')).join('(?:.*/)?')}$`);
 const suites = Object.entries(scripts)
-  .map(([name, command]) => ({ name, patterns: (command.match(/tests\/integration\/[^\s"'\\]+\.test\.mjs/g) || []).map(globPattern) }))
+  .map(([name, command]) => ({ name, patterns: (command.match(/tests\/integration\/[^\s"'\\]+\.mjs/g) || []).map(globPattern) }))
   .filter((suite) => suite.patterns.length);
 const runnersOf = (file) => suites.filter((suite) => suite.patterns.some((pattern) => pattern.test(file))).map((suite) => suite.name);
 
 const files = readdirSync(path.join(repo, 'tests/integration'), { recursive: true })
   .map((file) => String(file).split(path.sep).join('/'))
-  .filter((file) => file.endsWith('.test.mjs'))
-  .map((file) => `tests/integration/${file}`);
+  .map((file) => `tests/integration/${file}`)
+  .filter((file) => file.endsWith('.test.mjs') || (file.endsWith('.mjs') && /from ['"]node:test['"]/.test(readFileSync(path.join(repo, file), 'utf8'))));
 
 test('every integration suite file is run by an npm script that CI runs', () => {
   assert.ok(files.length >= 20, `found ${files.length} integration suite files`);
@@ -36,6 +42,18 @@ test('every integration suite file is run by an npm script that CI runs', () => 
     assert.ok(runners.length, `${file} is run by no npm script`);
     assert.ok(runners.some((name) => runInCi.has(name)), `${file} is run only by ${runners.join(', ')}, which no workflow step runs`);
   }
+});
+
+test('a suite counts as run only by a step that can run it: not a YAML comment, not a step or job whose if is false', () => {
+  const workflow = (steps) => `name: x\non: push\njobs:\n  one:\n    runs-on: ubuntu-24.04\n    steps:\n${steps}`;
+  const runs = (text) => [...npmRunsOf(runCommandsOf(text))].sort();
+  assert.deepEqual(runs(workflow('      - run: npm run a\n      - name: b\n        run: npm run b -- --flag\n')), ['a', 'b']);
+  assert.deepEqual(runs(workflow('      - name: block\n        run: |\n          npm ci\n          # npm run commented\n          npm run c\n      - run: npm run d\n')), ['c', 'd'], 'a block, its shell comment left out');
+  assert.deepEqual(runs(workflow('      # npm run in-a-comment\n      - run: npm run a\n')), ['a'], 'a YAML comment runs nothing');
+  assert.deepEqual(runs(workflow('      - name: off\n        if: false\n        run: npm run off\n      - name: off too\n        if: ${{ false }}\n        run: npm run off-too\n      - name: maybe\n        if: ${{ !cancelled() }}\n        run: npm run maybe\n')), ['maybe'], 'a step whose if is false runs nothing');
+  assert.deepEqual(runs(`name: x\non: push\njobs:\n  off:\n    if: false\n    runs-on: ubuntu-24.04\n    steps:\n      - run: npm run in-an-off-job\n  on:\n    runs-on: ubuntu-24.04\n    steps:\n      - run: npm run in-a-job\n`), ['in-a-job'], 'a job whose if is false runs nothing');
+  // And the real workflows: every suite the old reading found is still found, apart from what it found in comments only.
+  assert.ok(runInCi.has('test:two-district-rehearsal:emulator') && runInCi.has('test:record-district:emulator'));
 });
 
 test('the Live Challenge launch certification has an emulator to itself', () => {

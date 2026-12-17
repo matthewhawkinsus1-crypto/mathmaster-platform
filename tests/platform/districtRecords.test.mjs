@@ -264,6 +264,9 @@ test('OFF, AND LOADED ONLY BEHIND TWO SWITCHES THAT ARE OFF: refuseInactiveDistr
     'functions/lib/districtRequest.js': [
       'let readActiveDistrictProfiles = async () => require("./districtRecords").activeDistrictProfiles();',
       'let readDistrictAnswer = async (district) => require("./districtRecords").districtAllowsSignIn(district);',
+      // The records marked active but left out, logged by currentDistrictOnly with knownDistrictsFromRecords on
+      // (the lead's order of 2026-12-14; tests/platform/districtRequest.test.mjs).
+      'let readDistrictRecordProblems = async () => require("./districtRecords").listDistrictRecordProblems();',
     ],
   }, 'wiring the reader in anywhere else is a step of its own, the lead\'s');
 });

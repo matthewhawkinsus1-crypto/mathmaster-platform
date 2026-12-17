@@ -14,8 +14,10 @@
 //   - stamping of NEW records is on (B3): a backfill with it off would leave
 //     every record written afterwards without a district;
 //   - the district's own record exists and says status "active" (B4), and
-//     every OTHER district's record is sound (gap 16 of the two-district
-//     rehearsal: before it, any other record refused the run);
+//     no OTHER district has a record (the lead's decision of 2026-12-13: with a
+//     second district, --district-from-anchors finds each record's district
+//     from its anchors, scripts/lib/districtBackfillAnchors.mjs; gap 16 had let
+//     the typed run go on past a second district's sound record);
 //   - the collection is one whose top-level documents a writer stamps
 //     (placeIsStamped, the writers' own rule), the tenancy inventory lists it
 //     as a district's, and, for the four the browser writes whole, the
@@ -23,11 +25,9 @@
 //
 // WHILE IT RUNS (B5, B6, B10, B11):
 //   - in order of document id, in batches, with a pause between batches;
-//   - a record already of this district is counted and left; a record of
-//     another district WITH a record is counted (report.otherDistricts) and
-//     left (gap 16), so the run no longer depends on whose ids sort first; a
-//     record naming a district with NO record stops the run, with its path
-//     (a broken record, not a second district);
+//   - a record already of this district is counted and left; a record
+//     naming any other district stops the run, with its path (with no other
+//     district's record, it is a broken record, not a second district);
 //   - each write is conditional on the record being exactly as read (its
 //     update time). A record that changed in between is read again once and
 //     tried again; one that was deleted is counted as gone;
@@ -72,6 +72,50 @@ export const BACKFILL_STAMPED_LIST_FILE = 'backfill-stamped.jsonl';
 export const writeTimeText = (time) => (time && Number.isInteger(time.seconds) && Number.isInteger(time.nanoseconds)
   ? `${time.seconds}.${String(time.nanoseconds).padStart(9, '0')}`
   : null);
+
+/**
+ * Two stored values the same: Firestore's own types (Timestamp, GeoPoint, a reference) by their isEqual, a date
+ * by its time, bytes by their content, lists and maps entry by entry.
+ */
+export const sameStoredValue = (a, b) => {
+  if (a === b) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return Number.isNaN(a) && Number.isNaN(b);
+  if (Object.getPrototypeOf(a) !== Object.getPrototypeOf(b)) return false;
+  if (typeof a.isEqual === 'function') return a.isEqual(b);
+  if (a instanceof Date) return a.getTime() === b.getTime();
+  if (ArrayBuffer.isView(a)) return Buffer.compare(Buffer.from(a.buffer, a.byteOffset, a.byteLength), Buffer.from(b.buffer, b.byteOffset, b.byteLength)) === 0;
+  if (Array.isArray(a)) return a.length === b.length && a.every((value, index) => sameStoredValue(value, b[index]));
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((key) => Object.hasOwn(b, key) && sameStoredValue(a[key], b[key]));
+};
+
+/**
+ * A stamp write that failed with an error other than failed-precondition or not-found may have committed with its
+ * answer lost (DEADLINE_EXCEEDED, UNAVAILABLE). The record is read again: this write committed only if it now
+ * carries `district`, its update time is newer than the time it was read at, AND, with `district` taken off, it
+ * is exactly the record as read (K2: a record someone else changed afterwards, or one another writer gave the
+ * same district with a change of its own, is not shown to be this write's). Answers the new update time (the
+ * stamp line's stampedAt, which the undo matches), or null when that cannot be shown: then it is
+ * couldNotBeStamped, and listed. What it cannot tell apart: another writer that added this same district and
+ * nothing else, after the read; then the record carries the district it would have been given.
+ */
+export const committedDespiteError = async (doc, district) => {
+  const before = doc.updateTime;
+  if (!before || !Number.isInteger(before.seconds) || !Number.isInteger(before.nanoseconds)) return null;
+  let again;
+  try {
+    again = await doc.ref.get();
+  } catch {
+    return null;
+  }
+  if (!again?.exists || again.data()?.[DISTRICT_FIELD] !== district) return null;
+  const { [DISTRICT_FIELD]: _stamped, ...rest } = again.data();
+  if (!sameStoredValue(rest, doc.data() ?? {})) return null;
+  const after = again.updateTime;
+  if (!after || !Number.isInteger(after.seconds) || !Number.isInteger(after.nanoseconds)) return null;
+  const newer = after.seconds > before.seconds || (after.seconds === before.seconds && after.nanoseconds > before.nanoseconds);
+  return newer ? after : null;
+};
 
 /**
  * The district collections the browser rewrites whole at a fixed id (B8): a
@@ -299,9 +343,16 @@ export const backfillCollection = async ({
   }
   if (reasons.length) throw new DistrictBackfillRefused(reasons);
   reasons.push(...await districtRecordReasons(db, district, { otherDistricts: 'count' }));
+  // Once a second district has a record, one district typed for a whole collection would stamp the other's
+  // unstamped records with it: the typed run refuses, and names the mode that finds each record's district
+  // from its anchors (the lead's decision, 2026-12-13; scripts/lib/districtBackfillAnchors.mjs).
+  const others = await otherDistrictIds(db, district);
+  if (others.length) {
+    reasons.push(`Another district has a record (${others.join(', ')}). With two districts in the database a typed --district would stamp every unstamped record with it, the other district's too: run --district-from-anchors instead, which finds each record's district from its class, its teacher or its student.`);
+  }
   if (reasons.length) throw new DistrictBackfillRefused(reasons);
-  // Districts with a sound record of their own: their records are counted and left, never a stop (gap 16).
-  const recordedDistricts = new Set(await otherDistrictIds(db, district));
+  // No other district has a record here; a record naming one still stops the run (B5).
+  const recordedDistricts = new Set(others);
 
   // ---- The first write of any kind: the journal. ----
   const startedAt = now();
@@ -312,12 +363,33 @@ export const backfillCollection = async ({
   let cursor = journal?.lastId ?? null;
   const writeJournal = () => {
     journal = { project, district, collection, operator, startedAt: journal?.startedAt ?? startedAt.toISOString(), lastId: cursor, counters, couldNotBeStamped, otherDistricts };
-    fs.writeFileSync(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
+    // Never through a link planted at the journal's name: a new file (wx), then renamed over the journal; a rename
+    // replaces a link, it does not follow it (the re-check of 1afd2ede).
+    const next = `${journalFile}.next`;
+    fs.rmSync(next, { force: true });
+    fs.writeFileSync(next, `${JSON.stringify(journal, null, 2)}\n`, { flag: 'wx', mode: 0o600 });
+    fs.renameSync(next, journalFile);
   };
   writeJournal();
   // The list of what was stamped: appended and flushed to disk before the journal moves on.
   const listFile = path.join(outDir, BACKFILL_STAMPED_LIST_FILE);
-  const listHandle = fs.openSync(listFile, 'a');
+  // A run killed inside a batch stamped records its journal never counted. On --resume they read as already of this
+  // district; the list's stamp lines say this run stamped them, so they are counted as stamped (once each), and the
+  // report's stamped equals the list's stamp lines and the dry run's count.
+  const stampedBeforeResume = new Set();
+  if (resume && journal && fs.existsSync(listFile)) {
+    for (const line of fs.readFileSync(listFile, 'utf8').split('\n')) {
+      let entry = null;
+      try {
+        entry = line ? JSON.parse(line) : null;
+      } catch {
+        entry = null;
+      }
+      if (entry && !entry.intent && typeof entry.path === 'string') stampedBeforeResume.add(entry.path);
+    }
+  }
+  // Appended to, never through a link planted at its name (O_NOFOLLOW).
+  const listHandle = fs.openSync(listFile, fs.constants.O_WRONLY | fs.constants.O_APPEND | fs.constants.O_CREAT | fs.constants.O_NOFOLLOW, 0o600);
   const list = (entries) => {
     if (!entries.length) return;
     fs.writeSync(listHandle, entries.map((entry) => `${JSON.stringify(entry)}\n`).join(''));
@@ -328,7 +400,8 @@ export const backfillCollection = async ({
   const stampOne = async (doc, reread = false) => {
     const value = doc.data()?.[DISTRICT_FIELD];
     if (value === district) {
-      counters.alreadyStamped += 1;
+      if (stampedBeforeResume.delete(doc.ref.path)) counters.stamped += 1;
+      else counters.alreadyStamped += 1;
       return;
     }
     if (value !== undefined && recordedDistricts.has(value)) {
@@ -358,6 +431,13 @@ export const backfillCollection = async ({
       }
       if (NOT_FOUND.has(error?.code)) {
         counters.gone += 1;
+        return;
+      }
+      // The answer may have been lost after the write committed: then it was stamped, and its stamp line is written.
+      const committedAt = await committedDespiteError(doc, district);
+      if (committedAt) {
+        counters.stamped += 1;
+        list([{ path: doc.ref.path, stampedAt: writeTimeText(committedAt) }]);
         return;
       }
       counters.couldNotBeStamped += 1;

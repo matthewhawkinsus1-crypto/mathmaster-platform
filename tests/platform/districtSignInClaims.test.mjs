@@ -76,6 +76,48 @@ test('on: the district comes from the account\'s own record, or is the current d
   });
 });
 
+// THE PREMISE OF THE OWNER-TIED LISTS (docs/plans/2026-12-13-owner-tied-lists.md;
+// tests/rules/districtIsolationMatrixEnforced.test.mjs names this test): the
+// draft rules let a list tied to its owner go without the district check,
+// because no token carries a district other than its account's. Whatever
+// claims a sign-in path hands in, the account's record decides the district,
+// and claims naming another one are refused, never re-issued.
+test('an account whose record is in one district is never issued a claim for another', async () => {
+  await withSwitches(ISSUING, () => {
+    const records = [{ [DISTRICT_FIELD]: HERE }, null, { classPeriod: 'Period 1' }];
+    const others = ['another-district', 'district-b', '', 'TX-DESOTO ', 7];
+    const handed = [
+      { role: 'student', studentId: 'S1' },
+      { role: 'teacher', email: 'teacher@example.test' },
+      { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL },
+      ...others.flatMap((other) => [
+        { role: 'student', studentId: 'S1', [DISTRICT_FIELD]: other },
+        { role: 'teacher', email: 'teacher@example.test', [DISTRICT_FIELD]: other },
+      ]),
+    ];
+    let issued = 0;
+    let refused = 0;
+    for (const record of records) {
+      for (const claims of handed) {
+        let out;
+        try {
+          out = signInClaims(claims, record);
+        } catch (error) {
+          assert.ok(error instanceof DistrictTenancyError && error.code === 'permission-denied', JSON.stringify({ claims, record }));
+          assert.ok(others.includes(claims[DISTRICT_FIELD]), `only claims naming another district are refused: ${JSON.stringify(claims)}`);
+          refused += 1;
+          continue;
+        }
+        assert.equal(out[DISTRICT_FIELD], accountDistrictId(record), JSON.stringify({ claims, record }));
+        assert.equal(out[DISTRICT_FIELD], HERE);
+        issued += 1;
+      }
+    }
+    assert.equal(issued, records.length * 3);
+    assert.equal(refused, records.length * others.length * 2);
+  });
+});
+
 test('on: claims that are being cleared stay empty', async () => {
   await withSwitches(ISSUING, () => {
     const cleared = {};

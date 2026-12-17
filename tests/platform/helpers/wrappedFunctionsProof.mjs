@@ -22,7 +22,7 @@ import { createRequire } from 'node:module';
 import { appendFileSync } from 'node:fs';
 
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
-import { ADMIN_ONLY_OPERATIONS } from '../../../functions/shared/rolePolicy.mjs';
+import { requiresRootAdmin } from '../../../functions/shared/rolePolicy.mjs';
 import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
 import { documentDb, loadFunctionsModule, runOnce } from './wrappedFunctionsHarness.mjs';
 
@@ -126,7 +126,7 @@ export const callerRequest = (name, auth) => {
 /*
  * A CALLER REFUSED FOR THEIR ROLE TOUCHES NOTHING (the lead, 2026-12-11;
  * docs/plans/2026-12-11-refused-before-reading-proposal.md). For a callable in
- * ADMIN_ONLY_OPERATIONS, every caller who is not the root administrator; for
+ * ADMIN_ONLY_OPERATIONS or PILOT_REPORT_ADMIN_OPERATIONS (requiresRootAdmin), every caller who is not the root administrator; for
  * every callable, the caller with no sign-in: refused (permission-denied or
  * unauthenticated) with no database read or write, no sign-in account call and
  * no network call. A read before the refusal is how a refused caller learns
@@ -136,7 +136,7 @@ export const callerRequest = (name, auth) => {
 const ROOT_ADMIN_CALLERS = new Set(['root administrator', 'root administrator, unknown district']);
 /** Whether this caller of this callable must be refused for their role. */
 export const refusedForRole = (name, caller) => caller === 'no sign-in'
-  || (ADMIN_ONLY_OPERATIONS.includes(name) && !ROOT_ADMIN_CALLERS.has(caller));
+  || (requiresRootAdmin(name) && !ROOT_ADMIN_CALLERS.has(caller));
 const touchedAnything = (touched) => touched.reads !== 0 || touched.writes !== 0 || touched.auth !== 0 || touched.network !== 0;
 /** What breaks the rule in one case, or null: its kind, the outcome and what was touched. */
 export const roleRefusalBreach = ({ name, caller, outcome, touched }) => {

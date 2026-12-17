@@ -325,7 +325,7 @@ test('2a. runbook step 12: the district\'s record, dry run then --execute with t
   saw('2a record', { dryRun: 'printed, wrote nothing', execute: 'written', secondRun: 'unchanged', teacherView: 'unchanged' });
 });
 
-test('2b. runbook step 11: stamping on; a new record carries the district; so does an EXISTING record the server rewrites with a merge (the runbook says existing records are not touched)', async () => {
+test('2b. runbook step 11: stamping on; a new record carries the district; an EXISTING staff record that names none is not stamped at sign-in (finding A2: its district is never decided by its absence)', async () => {
   switches({ stampNewWrites: true });
   // A new record: the administrator makes a class (saveClass, a set with merge on a new id).
   const made = await S.admin.call('saveClass', { name: 'Algebra I, period 2', period: '2', teacherOfRecord: PEOPLE.teacherA });
@@ -334,15 +334,17 @@ test('2b. runbook step 11: stamping on; a new record carries the district; so do
   assert.equal(await districtOf(`classes/${S.newClassA}`), A, 'a new record carries the district');
 
   // An existing record: the teacher's own staff record, rewritten with a merge at every sign-in (resolveSignedInRole).
+  // With claimRequired off, a record that names no district is the current district's only because it names none,
+  // so the sign-in leaves it as it is (finding A2); a set with merge on other records still stamps them (2b2).
   assert.equal(await districtOf(`teacherDirectory/${PEOPLE.teacherA}`), null);
   S.teacherA2 = await signInAgain('teacher-a-2', PEOPLE.teacherA);
   assert.equal(S.teacherA2.refusal, null);
-  assert.equal(await districtOf(`teacherDirectory/${PEOPLE.teacherA}`), A, 'MEASURED: an existing record is stamped when the server next sets it with a merge');
+  assert.equal(await districtOf(`teacherDirectory/${PEOPLE.teacherA}`), null, 'MEASURED (finding A2): the staff record is not stamped from its absence at sign-in');
   // Records nobody wrote since stay as they were.
   assert.equal(await districtOf(`classes/${A_CLASS}`), null);
   assert.equal(await districtOf(`grades/${A_STUDENTS[0]}`), null);
   assert.deepEqual(visibleClasses(await S.teacherA.call('listClasses', {})).filter((entry) => (entry.id ?? entry.classId) === A_CLASS), S.classesToday);
-  saw('2b stamping', { newRecord: A, existingRecordSetWithMerge: A, untouchedRecords: 'none' });
+  saw('2b stamping', { newRecord: A, existingStaffRecordAtSignIn: 'none', untouchedRecords: 'none' });
 });
 
 test('2b2. stamping on, ONE district: what a merge and an update do to an existing record with no district, and to one that already carries it', async () => {
@@ -514,15 +516,16 @@ test('3a. district B\'s record, by the real script from a profile file (gap 4, c
   saw('3a record B', { builtInList: 'refused: no district profile', fromFile: 'dry run, fingerprint, said inert; refused until A is complete (gap 8 closed), then written by the script (gap 4 closed)', leftInA: left, readerActive: [B, A].sort() });
 });
 
-test('3b. once B has a record, A\'s backfill still runs (gap 16, closed: B\'s sound record is no stop, and B\'s records would be counted and left); the claims tool still refuses', async () => {
+test('3b. once B has a record, A\'s typed backfill is refused, naming the anchors mode (gap 16: with two districts the backfill runs from anchors); the claims tool still refuses', async () => {
   const run = backfill('classes');
-  assert.equal(run.status, 0, run.stderr);
-  assert.equal(run.report.outcome, 'complete');
-  assert.deepEqual(run.report.otherDistricts, {}, 'B has a record and, as yet, no records of its own');
+  assert.equal(run.status, 1, run.stdout);
+  assert.equal(run.report, null, 'refused before anything is read or written');
+  assert.match(run.stderr, new RegExp(`Another district has a record \\(${B}\\)`));
+  assert.match(run.stderr, /--district-from-anchors/);
   const claims = claimsBackfill();
   assert.equal(claims.status, 1);
   assert.match(claims.stderr, /Other districts have records/);
-  saw('3b tools for A after B', { backfill: 'runs (gap 16 closed)', claims: 'refused' });
+  saw('3b tools for A after B', { backfill: 'refused: names --district-from-anchors', claims: 'refused' });
 });
 
 test('3b2. the readiness report (read only): A ready after its backfill; B not ready, and exactly why', async () => {

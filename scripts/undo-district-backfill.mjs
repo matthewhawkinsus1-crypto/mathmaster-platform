@@ -15,6 +15,9 @@
  *       # WRITES. Refuses while stamping of new records is on (the field would come straight back), and for a
  *       # list that is not the one the run's report describes.
  *
+ * A run made with --district-from-anchors is undone the same way with NO --district: each line of its list
+ * names the district that record was given, and a record is undone only while it still names that one.
+ *
  * The run's directory holds document ids (for grades, student numbers): keep it, and destroy it, as an export.
  */
 import './lib/operatorLoadGuard.mjs';
