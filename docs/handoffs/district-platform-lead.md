@@ -511,6 +511,10 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Documents:** RELEASEDOCS (documents only) is being built; a pull request for it is asked by name, since it would merge before the freeze.
 - Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
 
+### State, 23:24 UTC on 2026-12-17: #816 (A4 script 2, district messaging switches tool) opened on the owner's yes
+
+Open pull requests: #811 (slice R), #815 (Solver Race fix) and #816 (head 26d9b9238, tree d472469f1, on `main` `f27e5a596`). All three are open only; none is approved to merge and none is in the first release; `main` stays frozen at `f27e5a596`. The lead is subscribed to #815 and #816. A4S2 is the messaging switches tool, not a people-loading tool: the lead mislabelled it once to the owner and corrected it before opening (see the decisions page). Integration L was rebuilt on spine 899f852f6 and `main` `f27e5a596` (gated head f2a85b3cb, tree 80e1de624; the lane's whole suite 21,595 with none failed) and is with the first audit; the spine has only document commits above 899f852f6. Nothing deployed; nothing written to production.
+
 ### State, 23:20 UTC on 2026-12-17: #815 (the Solver Race fix) opened on the owner's yes
 
 Open pull requests: #811 (slice R, held out of the first release) and #815 (head d7930709f, tree f587f4c17, on `main` `f27e5a596`; audit two CONFIRMED, row 2f3eea5d3; lead lint 0, ledger 0, manifest identical, 185 of 185). #815 is open only: not approved to merge, and `main` stays frozen at `f27e5a596` for the first release unless the owner names a merge. The lead is subscribed to #815's checks. Also ready and waiting for the owner's word to open: A4S2 re-cut on `f27e5a596` (tree d472469f1, audit TAKE, row 6bf81a271). With audit three, sent back once for a misquoted success line (row 6dcd03802): the release operator plan, RELEASEDOCS and the readiness refresh. Nothing deployed; nothing written to production.
