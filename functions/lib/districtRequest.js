@@ -44,6 +44,11 @@ const { HttpsError } = require("firebase-functions/v2/https");
 const { runWithDistrictRequest, currentRequestIdentity, settleRequestDistrict } = require("./districtGuard");
 
 const DISTRICT_FIELD = "district";
+let platformRolesModule = null;
+const loadPlatformRoles = async () => {
+  if (!platformRolesModule) platformRolesModule = await import("../shared/platformRoles.mjs");
+  return platformRolesModule;
+};
 let tenancy = null;
 let profiles = null;
 const loadTenancy = async () => {
@@ -363,6 +368,9 @@ async function refuseInactiveSignIn(claims, record = null) {
   if (!loaded.districtTenancy().refuseInactiveDistrict) return;
   // Claims being cleared (an empty object) are not a sign-in.
   if (!claims || typeof claims !== "object" || Object.keys(claims).length === 0) return;
+  // A platform administrator's sign-in is in no district: skipped only with issueRoleClaims on, as signInClaims does.
+  const roles = await loadPlatformRoles();
+  if (roles.roleSwitches().issueRoleClaims && roles.isPlatformAdminClaims(claims)) return;
   const recorded = record?.[DISTRICT_FIELD];
   const named = typeof recorded === "string" && recorded !== ""
     ? recorded

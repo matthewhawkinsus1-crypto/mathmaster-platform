@@ -44,6 +44,8 @@
 
 import { resolveDistrictProfile } from './districtProfile.mjs';
 import { DISTRICT_FIELD } from './districtScope.mjs';
+// The role labels (platformAdmin, districtAdmin), behind ROLE_SWITCHES.issueRoleClaims, off as shipped.
+import { isPlatformAdminClaims, roleSwitches, signInRoleClaims } from './platformRoles.mjs';
 
 export { DISTRICT_FIELD };
 
@@ -304,10 +306,18 @@ export const accountDistrictId = (record = null) => {
  * already name another district are refused: a sign-in never moves an
  * account between districts.
  */
-export const signInClaims = (claims, record = null) => {
+export const signInClaims = (given, record = null) => {
+  // The role labels first (platformAdmin, districtAdmin: platformRoles.mjs). Off, as shipped: `given` itself.
+  // districtAdmin is given only with the district label, from the same record.
+  const claims = roleSwitches().issueRoleClaims
+    ? signInRoleClaims(given, record, { districtLabelIssued: districtTenancy().issueDistrictClaim === true })
+    : given;
   if (!districtTenancy().issueDistrictClaim) return claims;
   if (!claims || typeof claims !== 'object' || Array.isArray(claims)) throw new DistrictTenancyError('internal', 'Sign-in claims are an object.');
   if (Object.keys(claims).length === 0) return claims;
+  // A platform administrator's sign-in carries no district: it is in no district (the roles design, section 4).
+  // Such claims exist only with issueRoleClaims on.
+  if (roleSwitches().issueRoleClaims && isPlatformAdminClaims(claims)) return claims;
   const districtId = accountDistrictId(record);
   const already = claims[DISTRICT_FIELD];
   if (already !== undefined && already !== districtId) {
