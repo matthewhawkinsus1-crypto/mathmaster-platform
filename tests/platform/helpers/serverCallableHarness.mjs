@@ -390,6 +390,7 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
     studentDistrictIds: async () => import('../../../functions/shared/studentDistrictId.mjs'),
     classModel: async () => import('../../../functions/shared/classModel.mjs'),
     rolePolicy: async () => import('../../../functions/shared/rolePolicy.mjs'),
+    platformRoles: async () => import('../../../functions/shared/platformRoles.mjs'),
     CLASS_COLLECTION: constant('CLASS_COLLECTION'),
     STUDENT_NOT_ON_ROSTER_MESSAGE: constant('STUDENT_NOT_ON_ROSTER_MESSAGE'),
     serializableDate: (value) => value ?? null,
