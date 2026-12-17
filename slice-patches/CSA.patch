@@ -1,6 +1,6 @@
-From 59984be81943ca3add3017f9f5318524a0dd1f88 Mon Sep 17 00:00:00 2001
+From 611998d8a100e3496b2651c3bc4fd8b7740f3b8b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 17 Dec 2026 16:27:17 +0000
+Date: Thu, 17 Dec 2026 17:01:22 +0000
 Subject: [PATCH] createStudentAccount: the sign-in key is created, not merged,
  so two calls for one ID cannot both create it
 
@@ -22,6 +22,11 @@ or index; every function's deploy definition is identical.
 A residual is named in the ledger notes: the leading-zero rule ("0015" and
 "15") is still a plain read.
 
+No path through the function writes onto an existing key, and a call that
+loses the race writes nothing and sends no Live Challenge invite
+(createStudentAccountLock.test.mjs). Other writers of a new student's
+roster record that do not go through the key are listed in the notes.
+
 Tested on the emulator with real tokens (test:callable-boundaries:emulator),
 every commit held until both calls reach theirs so the race is certain: two
 at once, a resend while the first is running, a retry after a dropped
@@ -30,13 +35,15 @@ Firestore's meaning; every existing test of the function is unchanged.
 Switch ledger: 6 hunks, (d) 3, (c) 3, none unexplained.
 ---
  .../functions/accountsFunctions.js.json       |   6 +
- .../notes/create-student-account-lock.md      |  49 +++++
+ .../notes/create-student-account-lock.md      |  79 +++++++++
  functions/accountsFunctions.js                |  21 ++-
  .../createStudentAccountRace.test.mjs         | 167 ++++++++++++++++++
+ .../createStudentAccountLock.test.mjs         |  98 ++++++++++
  .../helpers/serverCallableHarness.mjs         |  12 +-
- 5 files changed, 250 insertions(+), 5 deletions(-)
+ 6 files changed, 378 insertions(+), 5 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/create-student-account-lock.md
  create mode 100644 tests/integration/callableBoundaries/createStudentAccountRace.test.mjs
+ create mode 100644 tests/platform/createStudentAccountLock.test.mjs
 
 diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
 index a80a94676..ebe9f85c1 100644
@@ -78,10 +85,10 @@ index a80a94676..ebe9f85c1 100644
  {"key":"f41e4851c7264374","at":"+338,4","box":"c","what":"KG13: the root administrator's staff record is read at sign-in like any teacher's; off, nothing it decides changes (an administrator is never given assignmentRepairer)"},
 diff --git a/docs/plans/switch-ledger/notes/create-student-account-lock.md b/docs/plans/switch-ledger/notes/create-student-account-lock.md
 new file mode 100644
-index 000000000..25b69fb57
+index 000000000..620935099
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/create-student-account-lock.md
-@@ -0,0 +1,49 @@
+@@ -0,0 +1,79 @@
 +# createStudentAccount's lock: why each box
 +
 +Slice CSA (from the pasted-list rostering lane, `claude/lane-pasted-list-rostering`), cut on `main` at `62d65bd54`.
@@ -104,6 +111,36 @@ index 000000000..25b69fb57
 +(`withCallerDistrict`, `districtStampFor`, the alias stamp's `stored: aliasSnapshot`), every switch, rules and indexes.
 +`node scripts/functions-manifest.mjs --compare origin/main`: every function's deploy definition is identical (268); only
 +createStudentAccount's code changes.
++
++**No path through the function legitimately writes onto an existing sign-in key.** The refusal
++`if (aliasSnapshot.exists || caseInsensitiveExisting)` comes before the only write to the key (`batch.create`), and
++nothing else in the function writes it. `tests/platform/createStudentAccountLock.test.mjs` holds this both by the
++function's source and by running it:
++- an existing key with no roster record, a key that points at another student, and a roster record with no key are
++  each refused with nothing written and no invite sent;
++- a call that loses the race, when the key and record are created after its checks, writes none of its three
++  documents and sends no Live Challenge invite (the harness records every invite);
++- the control: a winner writes the three documents in one commit, then invites.
++
++When the fix is undone (set with merge), three of the four tests fail. With the existing-key refusal removed, only
++the source test fails, because the create still refuses at commit: the lock is the backstop.
++
++**Other writers of a new student's `grades/{id}` that do not go through this key** (the lead's residual check; named,
++not fixed):
++- **No other server function creates a new student's roster record.** The only whole roster write in `functions/` is
++  this function's `batch.set(rosterRef, …)`. `linkGoogleAccount` (`classroomFunctions.js`) writes the key with merge
++  and merges `linkedEmail` into `grades/{id}`, but only after reading that the roster record exists (it refuses
++  otherwise), so it cannot race the creation of a new ID. `combineStudentAccounts` writes into an account that
++  already exists. `saveClass` and `migrateClassesFromPeriods` create classes, not students. Every other server write
++  to `grades/{id}` updates or merges into a student who already exists.
++- **The Firestore rules still allow a browser to create `grades/{id}`** (`match /grades/{studentId}`: `allow create`
++  for any `teacher()`, or for `ownsStudent(studentId)`), with no key. No code in `src/` does it today: every browser
++  write found updates an existing record or reads one in a transaction. If one did, and raced this function, this
++  function's `batch.set(rosterRef)` would overwrite that bare record, as it always has. This change neither widens nor
++  narrows that.
++- **The pasted-list screen (slice P)** calls this function once per row, so it goes through the lock.
++- **There is no bulk import or transfer-in path in this repository.** The operator script `student-identity-repair.mjs`
++  adds names to existing records; the district fixtures under `scripts/lib/` are for the emulator.
 +
 +**A residual, named and not fixed:** the leading-zero rule ("0015" and "15" are one district number) is still a plain
 +read (a query over `sisStudentId`). Two different spellings of one number sent at the same instant could both pass.
@@ -360,6 +397,110 @@ index 000000000..5586eb457
 +    studentId, firstName: 'Ines', lastName: 'Okafor', displayName: 'Ines Okafor', classId: null, classPeriod: 'Unassigned', assignedTeacherEmail: null, signInSetupRequired: true,
 +  });
 +  await assertOneAccount(before, studentId, 'Ines');
++});
+diff --git a/tests/platform/createStudentAccountLock.test.mjs b/tests/platform/createStudentAccountLock.test.mjs
+new file mode 100644
+index 000000000..8efdaa9f0
+--- /dev/null
++++ b/tests/platform/createStudentAccountLock.test.mjs
+@@ -0,0 +1,98 @@
++// CREATE STUDENT ACCOUNT'S LOCK: THE SIGN-IN KEY IS CREATED, NEVER MERGED
++// (docs/plans/switch-ledger/notes/create-student-account-lock.md).
++//
++// The function as written, against the stand-in database
++// (helpers/serverCallableHarness.mjs). The emulator suite
++// (tests/integration/callableBoundaries/createStudentAccountRace.test.mjs)
++// races two real calls; this file holds what a race cannot show by itself:
++// that no path through the function legitimately writes onto an existing
++// sign-in key, and that a call which loses the race writes nothing and sends
++// no Live Challenge invite.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { FakeFirestore, runServerCallable, teacherRequest } from './helpers/serverCallableHarness.mjs';
++import { functionsBackendSourceAsWritten, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
++import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const TAKEN = 'That student ID already exists in MathMaster. Refresh the account list before creating it again.';
++const STUDENT = '104512';
++const seed = (extra = {}) => new FakeFirestore({
++  classes: { 'class-alg1': { name: 'Algebra 1', period: 'Period 3', teacherOfRecord: 'teacher@example.org', status: 'active' } },
++  teacherDirectory: { 'teacher@example.org': { email: 'teacher@example.org', active: true } },
++  grades: {},
++  ...extra,
++});
++const create = (db) => runServerCallable('createStudentAccount', {
++  db,
++  request: teacherRequest(ROOT_ADMIN_EMAIL, { studentId: STUDENT, firstName: 'Ada', lastName: 'Student', classId: 'class-alg1' }, { rootAdmin: true }),
++});
++const refusalOf = async (promise) => {
++  try {
++    await promise;
++    return null;
++  } catch (error) {
++    return { code: error.code, message: error.message };
++  }
++};
++// The harness records each late invite the function asks for (serverCallableHarness.mjs).
++const invitesSent = (db) => db.liveChallengeLateInvites || [];
++// Collections a read touched but nothing was written to are left out.
++const contents = (db) => Object.fromEntries(Object.entries(db.dump()).filter(([, docs]) => Object.keys(docs).length));
++
++test('the only write to the sign-in key is a create, after the refusal of an existing key or roster record', () => {
++  const body = executableSource(topLevelDeclaration(functionsBackendSourceAsWritten(), 'exports.createStudentAccount'));
++  const refusal = body.indexOf('if (aliasSnapshot.exists || caseInsensitiveExisting) {');
++  const write = body.indexOf('batch.create(aliasRef,');
++  assert.ok(refusal > 0, 'the existing key or record is refused');
++  assert.ok(write > refusal, 'the key is created after that refusal');
++  assert.equal((body.match(/aliasRef/g) || []).length, 3, 'aliasRef: declared, stamped and created; nothing else writes it');
++  assert.doesNotMatch(body, /\.(set|update)\(aliasRef|merge: true/, 'no merge anywhere in the function');
++  assert.equal((body.match(/ALIAS_COLLECTION/g) || []).length, 2, 'the key is read once and its ref made once');
++});
++
++test('no path writes onto an existing sign-in key: an existing key, or a roster record without one, is refused and nothing is written', async () => {
++  for (const [label, extra] of [
++    ['a key with no roster record', { studentAliases: { [STUDENT]: { key: STUDENT, studentId: STUDENT } } }],
++    ['a key pointing at another student', { studentAliases: { [STUDENT]: { key: STUDENT, studentId: 'someone-else' } } }],
++    ['a roster record with no key', { grades: { [STUDENT]: { firstName: 'Old', lastName: 'Record' } } }],
++  ]) {
++    const db = seed(extra);
++    const before = contents(db);
++    assert.deepEqual(await refusalOf(create(db)), { code: 'already-exists', message: TAKEN }, label);
++    assert.deepEqual(db.writes, [], `${label}: nothing written`);
++    assert.deepEqual(contents(db), before, `${label}: nothing changed`);
++    assert.deepEqual(invitesSent(db), [], `${label}: no invite`);
++  }
++});
++
++test('a call that loses the race (the key is created after its checks) writes none of its three documents and sends no invite', async () => {
++  const db = seed();
++  // The other call's commit lands between this call's checks and its own commit.
++  const batch = db.batch.bind(db);
++  db.batch = () => {
++    const inner = batch();
++    const commit = inner.commit;
++    inner.commit = async () => {
++      db.docsOf('studentAliases').set(STUDENT, { key: STUDENT, studentId: STUDENT, by: 'the other call' });
++      db.docsOf('grades').set(STUDENT, { firstName: 'Other', lastName: 'Call' });
++      return commit();
++    };
++    return inner;
++  };
++  assert.deepEqual(await refusalOf(create(db)), { code: 'already-exists', message: TAKEN }, 'the checks\' own code and words');
++  assert.deepEqual(db.writes, [], 'no roster record, no key, no audit line');
++  assert.deepEqual(db.data('studentAliases', STUDENT), { key: STUDENT, studentId: STUDENT, by: 'the other call' }, 'the winner\'s key, untouched');
++  assert.deepEqual(db.data('grades', STUDENT), { firstName: 'Other', lastName: 'Call' }, 'the winner\'s record, untouched');
++  assert.deepEqual([...db.docsOf('adminAuditLog').keys()], [], 'no audit line');
++  assert.deepEqual(invitesSent(db), [], 'no Live Challenge invite: the invite is never reached');
++});
++
++test('the control: a call that wins writes the three documents in one commit and goes on to the invite', async () => {
++  const db = seed();
++  assert.equal(await refusalOf(create(db)), null);
++  const written = db.writes.map((write) => `${write.op} ${write.collection}${write.collection === 'adminAuditLog' ? '' : `/${write.id}`}`);
++  assert.deepEqual(written, [`set grades/${STUDENT}`, `create studentAliases/${STUDENT}`, 'set adminAuditLog']);
++  assert.equal(new Set(db.writes.map((write) => write.group)).size, 1, 'one commit');
++  assert.deepEqual(invitesSent(db), [STUDENT], 'the winner is invited to the class\'s game, if one is on');
 +});
 diff --git a/tests/platform/helpers/serverCallableHarness.mjs b/tests/platform/helpers/serverCallableHarness.mjs
 index 2802a2bed..18cb0bb07 100644

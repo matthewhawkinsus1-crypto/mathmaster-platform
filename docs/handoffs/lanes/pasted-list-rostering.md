@@ -139,46 +139,66 @@ reads, then wrote one atomic batch, so two calls for the same ID at the same mom
 to stay inside the existing function, with no new function, no rules or index change, and the request and response
 unchanged.
 
-**The lock is the sign-in key `studentAliases/{studentIdKey}`.** It is created (`batch.create`), no longer set with
-merge, inside the existing atomic batch with `grades/{id}` and the audit line. That batch writes every document the
-function writes, so the losing commit writes nothing, and its ALREADY_EXISTS is answered with the checks' own
-`already-exists` and the same words. The roster record was the first choice for the lock; I switched to the alias
-before writing code, and told the lead, because `studentIdentityServerContract.test.mjs` finds the roster write by its
-text and existing tests were to stay unchanged. **The residual** is the leading-zero variant check, which is still a
-read. Details: `docs/plans/switch-ledger/notes/create-student-account-lock.md`.
+**The lock is the sign-in key `studentAliases/{studentIdKey}`** (the lead accepted it in place of `grades/{id}`,
+because a text test finds the roster write by its wording and existing tests were to stay unchanged). The key is now
+created (`batch.create`), no longer set with merge, inside the existing atomic batch with `grades/{id}` and the audit
+line. That batch is every document the function writes, so the losing commit writes nothing. Its ALREADY_EXISTS is
+answered with the checks' own `already-exists` and the same words.
+
+**The lead's conditions:**
+
+| Condition | Held by |
+| --- | --- |
+| No path legitimately writes onto an existing key | `createStudentAccountLock.test.mjs` |
+| Two real concurrent calls: exactly one is created, the loser leaves no key, no audit line and sends no invite | `createStudentAccountRace.test.mjs` (emulator), and the harness test for the invite |
+| Undoing the fix (set with merge) turns tests red | both files |
+| Request, response and manifest identical | met |
+| Residuals written down | the notes and below |
+
+**Residuals, for the audit and the owner (named, not fixed):**
+1. **The leading-zero rule is still a plain read.** "0015" and "15" are one district number, but two different
+   spellings of it sent at the same instant could both pass, because that check is a query, not a lock.
+2. **Other writers of a new student's `grades/{id}` that skip the key:**
+   - No other server function creates a new student's roster record. `linkGoogleAccount` writes the key with merge,
+     but only for an existing record, and `combineStudentAccounts` writes into an existing account.
+   - The Firestore rules still let a teacher's browser, or the student's own, create a bare `grades/{id}`. No code
+     in `src/` does it today.
+   - The pasted-list screen goes through this function.
+   - There is no bulk import or transfer-in path in this repository.
+
+Details: `docs/plans/switch-ledger/notes/create-student-account-lock.md`.
 
 **Files:** `functions/accountsFunctions.js` (createStudentAccount only);
 `tests/integration/callableBoundaries/createStudentAccountRace.test.mjs` (new, 4 tests);
-`tests/platform/helpers/serverCallableHarness.mjs` (the unit harness learned `batch.create` as Firestore means it; no
-test changed); ledger records and notes.
+`tests/platform/createStudentAccountLock.test.mjs` (new, 4 tests); `tests/platform/helpers/serverCallableHarness.mjs`
+(the unit harness learned `batch.create` as Firestore means it; no existing test changed); ledger records and notes.
 
-**Gates** were run on the slice's own tree (`main` `62d65bd54` + CSA, tree `f16dd506`):
+**Gates** were run on the slice's own tree (`main` `62d65bd54` + CSA, tree `768542b0`). The emulator suites and the
+rules suite were run on the first cut (tree `f16dd506`); the re-cut adds only a unit test and the notes, so
+`functions/`, `firestore.rules` and the integration tests are byte for byte the same in both.
 
 | Gate | Result |
 | --- | --- |
-| `npm run lint` | exit 0 (warnings only, none on the changed lines) |
+| `npm run lint` | exit 0 |
 | `npm run ledger:switches` | 6 hunks: (d) 3, (c) 3, none unexplained |
-| `npm run test:platform` | 21,226 tests, 0 fail, 2 skipped (already in the suite) |
+| `npm run test:platform` | 21,230 tests, 0 fail, 2 skipped (already in the suite) |
 | `npm run test:rules` | 389 pass |
 | `npm run build` | exit 0 |
 | `npm run build:firebase` | exit 0 |
 | `functions-manifest --compare origin/main` | identical, 268 functions |
-| `test:callable-boundaries:emulator` | 77 pass, the 4 new ones included |
+| `test:callable-boundaries:emulator` | 77 pass, re-run on the re-cut |
 | `test:callable-isolation:emulator` | 5 pass |
 | `test:student-deletion:emulator` | 46 pass |
 | `test:student-purge:emulator` | 29 pass |
 | `test:identity-repair:emulator` | 4 pass |
 | `test:record-district:emulator` | 13 pass |
 
-Two deliberate breaks were made: going back to set-with-merge, and dropping the ALREADY_EXISTS mapping. Each turned
-the two race tests red.
-
 | `slice-patches/CSA.patch` | |
 | --- | --- |
-| base | `62d65bd54a1f062552fef6ea2dc4dbebe6795589` (#808 not yet merged; CSA touches none of P's files) |
-| commit | `59984be81943ca3add3017f9f5318524a0dd1f88` |
-| tree | `f16dd506e044850298956b6b1274832cccbad561` |
-| sha256 | `0ed3abff6980c39cd60d28124618d7fd05f8f0282706873598be513a5d0c2227` |
-| size | 5 files, +250 / -5 |
+| base | `62d65bd54a1f062552fef6ea2dc4dbebe6795589` (main as it stands; #808 not yet merged; CSA touches none of P's files) |
+| commit | `611998d8a100e3496b2651c3bc4fd8b7740f3b8b` |
+| tree | `768542b023dbdfa1763c2135a92195aab3277a94` |
+| sha256 | `122329380fd4c9c2c22474bd446985505527b46b33cda16761add4e75c023fb5` |
+| size | 6 files, +378 / -5 |
 
-`git am` on a clean `62d65bd54` gives tree `f16dd506`.
+`git am` on a clean `62d65bd54` gives tree `768542b0`. This supersedes the first cut (`59984be8`, sha256 `0ed3abff…`).
