@@ -1,6 +1,6 @@
-From 8f3bd1f09c9ba9115eefc4642e1ef7a4ed7a10bc Mon Sep 17 00:00:00 2001
+From 2fd1f99032fbe9e5360dbad47e816b8647409a61 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 17 Dec 2026 14:40:03 +0000
+Date: Thu, 17 Dec 2026 17:16:21 +0000
 Subject: [PATCH] A read-only report: teacher sign-ins whose address was never
  verified, and sign-ins already carrying an administrator claim
 
@@ -28,14 +28,14 @@ job). Nothing under src/ or functions/.
 ---
  .github/workflows/full-platform-suite.yml     |   9 +
  package.json                                  |   1 +
- scripts/lib/unverifiedTeacherSignIns.mjs      | 137 +++++++++
+ scripts/lib/unverifiedTeacherSignIns.mjs      | 138 +++++++++
  .../report-unverified-teacher-sign-ins.mjs    |  83 ++++++
  .../unverifiedTeacherSignIn.test.mjs          |  80 +++++
  .../unverifiedTeacherSignIns/firebase.json    |  14 +
  .../unverifiedTeacherSignIns.test.mjs         | 164 ++++++++++
  tests/platform/operatorToolDefaults.test.mjs  |   1 +
  .../unverifiedTeacherSignInsReport.test.mjs   | 281 ++++++++++++++++++
- 9 files changed, 770 insertions(+)
+ 9 files changed, 771 insertions(+)
  create mode 100644 scripts/lib/unverifiedTeacherSignIns.mjs
  create mode 100644 scripts/report-unverified-teacher-sign-ins.mjs
  create mode 100644 tests/integration/callableBoundaries/unverifiedTeacherSignIn.test.mjs
@@ -77,10 +77,10 @@ index 932e3a7c..b57c97a3 100644
      "test:schools:emulator": "firebase emulators:exec --only firestore --project demo-schools --config tests/integration/schools/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/schools/*.test.mjs\"",
 diff --git a/scripts/lib/unverifiedTeacherSignIns.mjs b/scripts/lib/unverifiedTeacherSignIns.mjs
 new file mode 100644
-index 00000000..925dfd1c
+index 00000000..d3ead8b8
 --- /dev/null
 +++ b/scripts/lib/unverifiedTeacherSignIns.mjs
-@@ -0,0 +1,137 @@
+@@ -0,0 +1,138 @@
 +/*
 + * WHICH TEACHER SIGN-INS HAVE AN ADDRESS THAT WAS NEVER VERIFIED, AND WHICH
 + * SIGN-INS ALREADY CARRY AN ADMINISTRATOR LABEL (scripts/report-unverified-teacher-sign-ins.mjs).
@@ -102,8 +102,9 @@ index 00000000..925dfd1c
 + *
 + * What it keeps of an account is only what it gives back: for a found
 + * account its address, the names of its sign-in providers and where its
-+ * teacher role comes from. It never reads a password hash or a token, and
-+ * never returns a uid. An account that is not found is counted, not kept.
++ * teacher role comes from. The account list hands this program every field
++ * of an account, its password hash among them; it keeps and prints none of
++ * a hash, a token or a uid. An account that is not found is counted, not kept.
 + */
 +import { isRootAdminEmail } from '../../functions/shared/rolePolicy.mjs';
 +import { TEACHER_RECORDS } from './districtClaimsBackfill.mjs';

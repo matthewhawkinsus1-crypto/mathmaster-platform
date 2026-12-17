@@ -7,7 +7,7 @@ Apply a patch with `git am` on a checkout of its base, then confirm that `git re
 | Slice | Base | Slice head commit | Tree of the slice head | sha256 of the patch | Contains |
 |---|---|---|---|---|---|
 | M | `88f2b6c1ae26c0372550ab98afd3a92b3337e1ad`: `main` alone (it holds K, K2, L, #796 the class-joined rules and #797) | `a821f6e2c6a5eb9a941545d1559ad7832b193c2b` | `405bb24e35f1029eeb82c86cb5cd1472450213f5` | `be58a68e5a9b4eb267b6b331bd8d87a00ab3b0b7fec5a022028a9fe32de8da54` | one commit, made with `git format-patch --binary`: the two-district draft rules and the flag tool (below) |
-| VERIFY | `12015109135d1ed1a6421ee6b8805ecc382e23a2` (tree `00b2d052c`): `main` alone | `8f3bd1f09c9ba9115eefc4642e1ef7a4ed7a10bc` (what `git am --committer-date-is-author-date` gives, the committer being `Claude <noreply@anthropic.com>`) | `921823c56efa976979d2f88400cd0fad24f32d0b` | `1a052019ea32d2af61676454d9c087bc0363ed427852137830fb1b24ba047afe` | one commit, made with `git format-patch --binary`: the read-only report of unverified teacher sign-ins (below) |
+| VERIFY | `ab041bd724fc95d716d1c5e3203e5dce07be4168` (tree `659f38c08`): `main` alone, after #808 and #809 | `2fd1f99032fbe9e5360dbad47e816b8647409a61` (what `git am --committer-date-is-author-date` gives, the committer being `Claude <noreply@anthropic.com>`) | `163be582db1ad407ff34033c056f14d014daeade` | `064c15d7118a283d3035651a708170001a565dc2aeaeaea915aedc09a7fad0b0` | one commit, made with `git format-patch --binary`: the read-only report of unverified teacher sign-ins (below). **The re-cut of 2026-12-17; it replaces `8f3bd1f09` on `120151091`** |
 
 ## M: the two-district draft rules and the flag tool
 
@@ -44,7 +44,9 @@ Apply a patch with `git am` on a checkout of its base, then confirm that `git re
 
 ## VERIFY: the read-only report of unverified teacher sign-ins
 
-**What it is.** 9 files, +770/−0. A new operator tool, its library and its tests. Nothing under `src/` or `functions/`, no rules file, no ledger record.
+**Re-cut once, as the lead asked, on `main` `ab041bd72` (after #808 and #809).** The first cut (`8f3bd1f09` on `120151091`, sha256 `1a052019…`) was read by the audit: TAKE (its row `963894e62`), with one wording fix. The re-cut is that patch applied on the new `main`, where it applies without a conflict, with that one change: the library's header no longer says it "never reads a password hash" (the account list hands the program every field of an account, its hash among them); it says the program **keeps and prints none** of a hash, a token or a uid. Three comment lines differ; no code and no test changed.
+
+**What it is.** 9 files, +771/−0. A new operator tool, its library and its tests. Nothing under `src/` or `functions/`, no rules file, no ledger record.
 
 - `scripts/report-unverified-teacher-sign-ins.mjs` and `scripts/lib/unverifiedTeacherSignIns.mjs`. The command: `--project <id> --confirm-project <id>` (the project typed twice), optionally `--out <new-directory>` and `--page-size <n>`. There is no `--execute`: it has no writing form.
 - **What it reads:** the sign-in accounts, page by page (`auth.listUsers`), and, only for an account whose address is not verified, that address's staff record (`db.getAll` on `teacherDirectory/<address>`). Nothing else.
@@ -62,15 +64,15 @@ Apply a patch with `git am` on a checkout of its base, then confirm that `git re
 
 **Mutation-checked**, each red and restored. In the library: lists verified accounts too; lists unverified non-teachers; keeps the uid; sets a claim; writes a record; counts an administrator claim only when true; reads every account's staff record; counts a switched-off staff record. In the emulator: writes a document; sets a claim. The browser not leaving on "link an account". The server accepting an unverified address (three callable tests red, two of them this slice's).
 
-**Checked on the slice alone** (`8f3bd1f09`, its own worktree on `main` `120151091`, root `npm ci` and `npm --prefix functions ci`):
-- **the whole gate, every step exit 0:** the four platform shards (5,625 / 5,341 / 5,201 / 5,058 passed, 0 failed, 3 skipped, the existing three; 21,228 tests) and all 55 `run:` steps of `.github/workflows/full-platform-suite.yml`, the new one among them: `npm run test:rules` 389 of 389; `npm run test:unverified-teacher-sign-ins:emulator` 4 of 4; `npm run test:callable-boundaries:emulator` 76 of 76 (three of them this slice's); the callable isolation suite 5 of 5; both rehearsals; `node --test tests/tools/*.test.mjs` 2,000 of 2,001 (1 skipped); the audits; `npm run build` and `npm run build:firebase`; the first load within baseline; `npm run lint` 0 errors; `npm run ledger:switches` (the slice adds no hunk);
-- `check-text-pinned-tests`: 26 findings, 26 in the baseline; the function manifest against `main`: 268 and 268, every definition identical;
-- **`main` moved during the gate** to `62d65bd54` (#806, the Live Challenge join retry: nine files, none of this slice's). The patch applies on it with `git am` without a conflict (tree `5367a34d`); run there: this slice's unit file, the operator-tool inventories and the three CI-wiring tests, 88 of 88. The whole gate was not repeated on it;
-- `git am --committer-date-is-author-date` of the patch on a fresh checkout of `120151091` gives commit `8f3bd1f09` and tree `921823c56`.
+**Checked on the re-cut alone** (`2fd1f9903`, its own worktree on `main` `ab041bd72`, root `npm ci` and `npm --prefix functions ci`):
+- **the whole gate, every step exit 0:** the four platform shards (5,142 / 5,351 / 5,374 / 5,413 passed, 0 failed, 3 skipped, the existing three; 21,283 tests) and all 55 `run:` steps of `.github/workflows/full-platform-suite.yml`, the new one among them: `npm run test:rules` 389 of 389; `npm run test:unverified-teacher-sign-ins:emulator` 4 of 4; `npm run test:callable-boundaries:emulator` 76 of 76 (three of them this slice's); the callable isolation suite; both rehearsals; the tool tests; the audits; `npm run build` and `npm run build:firebase`; the first load within baseline; `npm run lint` 0 errors; `npm run ledger:switches` (the slice adds no hunk);
+- `check-text-pinned-tests`: 26 findings, 26 in the baseline; the function manifest against `ab041bd72`: 268 and 268, every definition identical;
+- `git am --committer-date-is-author-date` of the patch on a fresh checkout of `ab041bd72` gives commit `2fd1f9903` and tree `163be582d`.
+- The mutations were run on the first cut and not repeated: the re-cut changes a comment only. The first cut's own gate (on `120151091`) was also green, every step.
 
 **Never run against a real project by this lane.** The owner's run is read-only, with his own credentials (a viewer role on Authentication and Firestore is enough).
 
-**Status (2026-12-17):** cut on the lead's go. It waits for the audit's read and the owner's yes. No branch is pushed and no pull request is opened for it.
+**Status (2026-12-17):** the audit took the first cut; this re-cut goes to it for a confirm. Opening it is the owner's yes by name. No branch is pushed and no pull request is opened for it.
 
 ## X: the two district list indexes — WITHDRAWN
 
