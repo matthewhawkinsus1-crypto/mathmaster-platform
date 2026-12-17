@@ -34,7 +34,7 @@ export default function RestroomPassTimer({ shown, startedAtMs, skewMs = 0, busy
     }}>
       <p style={{ margin: 0, fontSize: 'calc(14 * var(--mm-px))', fontWeight: 900, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'var(--mm-text-muted)' }}>Restroom pass</p>
       <h2 id="mm-restroom-pass-timer-title" style={{ margin: 0, fontSize: 'calc(32 * var(--mm-px))', color: 'var(--mm-text, #202124)' }}>{shown.title}</h2>
-      <div role="timer" aria-live="off" data-restroom-pass-elapsed style={{ fontSize: 'clamp(64px, 18vw, 140px)', fontWeight: 900, fontVariantNumeric: 'tabular-nums', lineHeight: 1, color: 'var(--mm-primary-text)' }}>
+      <div role="timer" aria-live="off" data-restroom-pass-elapsed style={{ fontSize: 'clamp(calc(64 * var(--mm-px)), calc(18vw * var(--mm-text-scale, 1)), calc(140 * var(--mm-px)))', fontWeight: 900, fontVariantNumeric: 'tabular-nums', lineHeight: 1, color: 'var(--mm-primary-text)' }}>
         {elapsedText(nowMs + skewMs - startedAtMs)}
       </div>
       {shown.lines.slice(0, -1).map((line) => <p key={line} style={{ margin: 0, fontSize: 'calc(17 * var(--mm-px))', maxWidth: 560 }}>{line}</p>)}
