@@ -511,6 +511,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Documents:** RELEASEDOCS (documents only) is being built; a pull request for it is asked by name, since it would merge before the freeze.
 - Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
 
+### State, 21:38 UTC on 2026-12-17: #814 merged; `main` is `f27e5a596`, the first release candidate
+
+- **`main`:** f27e5a596, tree a935c4654; holds #798 to #810 and #812 to #814. This is the commit the agreed first release ships unless the owner names another merge (RELEASEDOCS, documents only, would be asked by name). Its own CI run must be green before release day.
+- **Open:** #811 only (slice R; green; not in the first release).
+- **Owed:** integration L on this `main`; every lane cutting on `main` re-bases to f27e5a596.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
