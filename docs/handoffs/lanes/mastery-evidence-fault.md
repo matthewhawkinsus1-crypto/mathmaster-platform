@@ -16,7 +16,7 @@ Branch `claude/lane-mastery-evidence-fault`. Base `main` `ab041bd724fc95d716d1c5
 
 **Reproduced on `main`**, through the real server path: the emulator suite `tests/integration/stepEvidenceMastery.test.mjs` drives the real `ingestStudentSubmissions` callable and delivers each evidence document to the real `updateMyMathPathMasteryFromEvidence` once, when first created. On `main`: 3 of 4 fail for the fault's reason; the question with no steps passes. In-process, the step's event and the real first answer's event have the same key; the step's carries `{ score: 0.33, isCorrect: false, status: 'attempted' }` (its step credit: not always 0).
 
-**Wider than the audit said: question replacement.** An authorized replacement (the DOL "new version": attempts reset to 0, the variant moves on) builds an event keyed as the new variant's attempt 1 (score 0, `unattempted`); the real first answer on the new version is never applied.
+**Wider than the audit said: question replacement.** An authorized replacement that resets the count (only the DOL "new version", `clearHistory`; an ordinary replacement keeps the count and its event got its own key, applied as a 0 until the next answer) builds an event keyed as the new variant's attempt 1 (score 0, `unattempted`); the real first answer on the new version is never applied.
 
 **Only first tries.** The key's attempt number is floored at 1, so only a step before the first answer (or a replacement) creates a key. A step between later attempts writes over the previous answer's document, which mastery had already applied. Mastery scores the final attempt and an attempt 2 is applied, so the profile stays wrong only for a question whose first try is its final attempt.
 
@@ -30,7 +30,7 @@ Branch `claude/lane-mastery-evidence-fault`. Base `main` `ab041bd724fc95d716d1c5
 - The server's row alone is read by: the teacher's Texas Standards dashboard ("server record" column and its CSV), the Path's routing (`submitPathResponse`) and adaptive rigor (`issueNextQuestion`), the weekly freeze inputs, mastery history (growth over time) and the growth rewards minted from it.
 - The student's own screens (the wheel, skill card, Path map, Recommended, locks, Challenge, retention) read the more favourable of the server row and the assignment record; the assignment record is right, so they are masked unless the server side is the higher one for that skill.
 - The browser's own evidence readers (My Math Path, the weekly planner explainer, the roster) read the documents as they are now: right after "step, then answer" (the answer wrote over the step), wrong after "answer, then step".
-- Misconception codes: no classifier runs today on the types that take steps (family classifiers need a multiAnswer question), so none were lost; what a step erased was the answer's whole document.
+- Misconception codes: no classifier runs today on the types that take steps (no classifier of any kind covers stepAlgebra, algebra or literal), so none were lost; what a step erased was the answer's whole document.
 
 ## The fix (task 2)
 
@@ -45,3 +45,7 @@ Only an `ordinarySubmission` builds an evidence event. Not re-keyed: a step is n
 1. MASTERYSTEP is ready to apply. Deploy is functions only; until it is deployed, new damage continues.
 2. Then the owner's read-only count (MASTERYCOUNT), then the repair decisions on the design page.
 3. Modeling Lab: option B (change the sentence) is one line and a functions deploy; option A is a new capture.
+
+## After the third audit's read of 8e933f43 (2026-12-17)
+
+The audit confirmed both pages' facts and asked for changes, now made: the reset is the DOL replacement only; no classifier of any kind covers the step types; the repair must make the rescoring backfill honour it (rows have three writers); two owner decisions added (deploying the fix; the overwritten evidence documents); Option A's registry list completed (tenancy inventory, deletion seed and coverage, rules coverage, `PREPRODUCTION_RESET_COLLECTIONS`).

@@ -4,7 +4,7 @@ Lane `mastery-evidence-fault`, 2026-12-17. Design only: nothing here is built. T
 
 ## What went wrong, in one paragraph
 
-Since pull request #245 (merged 2026-09-14) the server has built an evidence event for every submission it ingests, keyed by the question and the record's attempt number (never less than 1). A Step Algebra step never adds an attempt, and an authorized question replacement (the DOL "new version") resets the count on a new version. So a step taken before the first answer, or a replacement, created **attempt 1's key**. The mastery trigger runs only when a key is first created and applies each key once. It applied the step's (or the replacement's) snapshot as attempt 1, and the real attempt 1, written over the same document, was never applied. A step taken after an answer wrote over that answer's document, but did not change mastery.
+Since pull request #245 (merged 2026-09-14) the server has built an evidence event for every submission it ingests, keyed by the question and the record's attempt number (never less than 1). A Step Algebra step never adds an attempt, and the DOL "new version" replacement (`requestReplacementQuestion` with `clearHistory`, `attemptPolicy.mjs` 670–677) resets the count on a new version. An ordinary replacement keeps the count: its event got a key of its own (the new version, the same attempt number), which the trigger applied as a score of 0 that stands until the next answer on the new version. So a step taken before the first answer, or a replacement, created **attempt 1's key**. The mastery trigger runs only when a key is first created and applies each key once. It applied the step's (or the replacement's) snapshot as attempt 1, and the real attempt 1, written over the same document, was never applied. A step taken after an answer wrote over that answer's document, but did not change mastery.
 
 ## What is wrong in the stored data
 
@@ -19,9 +19,9 @@ Since pull request #245 (merged 2026-09-14) the server has built an evidence eve
 
 The browser's own screens for the student (the wheel, skill card, Path map, Recommended, locks, Challenge, retention) read the more favourable of the server row and the assignment record, and the assignment record is right. So those are wrong only where the server side is the higher one for that skill. Screens that read the server row alone: the teacher's Texas Standards dashboard (its "server record" column and CSV), the Path's routing (`submitPathResponse`) and adaptive rigor (`issueNextQuestion`), the weekly freeze inputs, mastery history and growth rewards.
 
-## Step 0, before any repair (read only)
+## Step 0, before any repair
 
-1. Deploy the fix (functions only). Until then, new damage keeps arriving.
+1. **Owner decision 0.1:** deploy the fix (MASTERYSTEP, functions only). Until then, new damage keeps arriving, and a repair would be undone by the next step a student takes.
 2. The owner runs the count (slice MASTERYCOUNT, `scripts/report-step-evidence-mastery.mjs --project <id> --confirm-project <id>`): counts only, and with `--out` a private list of student id, assignment id, question index, skill and verdict. It is provably read only (no write member is named, a database that throws on every write is used in its test, and the emulator run compared every document before and after).
 3. Decide on the numbers. If `wrongFirstTry + phantom` is small, a hand repair of named students is an option; the design below is for any size.
 
@@ -35,8 +35,12 @@ The browser's own screens for the student (the wheel, skill card, Path map, Reco
 
 **Not recoverable, because only the latest attempt is kept:**
 - an earlier attempt's own evidence document written over by a step taken before the next attempt: its score, time and supports are gone. The record holds only the latest attempt, and the Response Inspector evidence is one document per question, overwritten too. It does not change today's mastery (a later attempt is final), but the evidence history for that question is the step's;
-- misconception codes on such documents. Today no classifier runs on the question types that take steps (stepAlgebra, algebra, the literal step workspace: every family classifier needs a multiAnswer question), so none were lost so far; any added before the fix lands would be;
+- misconception codes on such documents. Today no classifier runs on the question types that take steps (no classifier of any kind, family, tool or ordinary, covers stepAlgebra, algebra or literal; the tool classifiers are `misconceptionClassifiers.mjs` 418–519), so none were lost so far; any added before the fix lands would be;
 - past weekly snapshots in `studentMasteryHistory` as they should have been. They could be recomputed from the event order, but they were shown to students and teachers as they are; rewriting the past is not proposed.
+
+## Rows have three writers: the repair must survive the other two
+
+`studentMasteryProfiles` rows are written by the trigger (`applyMasteryEvent`), by the rescoring backfill (`scripts/backfill-mastery-scoring.mjs`: `rescoreProfilesFromEvidence` rebuilds every row from the evidence documents) and by the Path choice removal (a direct delete). A later rescore would rebuild a repaired row from the kept evidence, and where that evidence is a step's snapshot it would put the step back. So the repair also changes the backfill, in the same slice: `scripts/lib/masteryScoringBackfill.mjs` honours `stepEvidenceRepair` as it already honours `voidedEvidence` (lines 164–165): a repaired question's events are replaced by the repaired contribution (or left out, for a removed phantom) before rescoring, with a test that a rescore of a repaired profile changes no repaired row. The alternative, refusing to rescore any repaired profile, is simpler but leaves those students out of any future rescoring; not proposed. The trigger needs no change: after the fix, only a later real answer reaches a repaired row, and it should win.
 
 ## The repair tool (proposal)
 
@@ -56,4 +60,5 @@ The browser's own screens for the student (the wheel, skill card, Path map, Reco
 2. Repair the `wrongFirstTry` rows (only raises numbers)?
 3. Phantoms: remove where no screen shows less, remove all, or leave them?
 4. History and rewards: leave past weeks as they are (proposed); and whether the next reward sync should pay a Mastered reward the repaired row now earns (it would, unless told not to).
-5. `firstTryUnsure`: leave (proposed: the step's credit and the answer's are usually close, and the record cannot always say which the row holds), or repair from the record like the others.
+5. Overwritten evidence documents (`overwrittenFinal`): the browser's evidence readers (My Math Path, the weekly planner explainer, the roster) show the step's snapshot for these answers. Repair them (rewrite the final answer's document from the canonical record, marked as rebuilt, with its old content in the journal) or knowingly leave them (proposed for a decision, not a default: the repair invents nothing the record does not hold, but it does rewrite evidence).
+6. `firstTryUnsure`: leave (proposed: the step's credit and the answer's are usually close, and the record cannot always say which the row holds), or repair from the record like the others.
