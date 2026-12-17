@@ -1,0 +1,472 @@
+From 0fdbb5f8e305fff8cdc3fdfdbc1d20b0f92c2cd4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 19:28:05 +0000
+Subject: [PATCH] District administrators, step 2 part B, patch B1: the
+ question "a district administrator of this record's district", and
+ functionsCommon's own two address checks, behind
+ ROLE_SWITCHES.districtAdminGates (off)
+
+lib/districtAdminOfRecord.js districtAdminOfRecordFor(request) answers,
+for one record, whether the caller is a district administrator of the
+request's own, known district and the record carries that very district.
+Off it answers false for every record and every caller. The two address
+checks in functionsCommon.js (assertTeacherMayManageAssignment, the live
+requireClassTeacher) ask it beside the address; a table test holds each
+new expression equal to its old one over every input with the switch off.
+A second test names all 55 address checks of today's administrator on the
+server, each extended, kept with why, or later (B2 to B6). No signature
+change, no new server function, no change to any callable's input.
+---
+ .../functions/functionsCommon.js.json         |   6 +-
+ .../lib/districtAdminOfRecord.js.json         |   3 +
+ .../notes/roles-district-admins.md            |  14 ++
+ functions/functionsCommon.js                  |   9 +-
+ functions/lib/districtAdminOfRecord.js        |  42 +++++
+ .../districtAdminAddressChecks.test.mjs       | 106 +++++++++++
+ tests/platform/districtAdminOfRecord.test.mjs | 176 ++++++++++++++++++
+ .../helpers/serverCallableHarness.mjs         |   2 +
+ 8 files changed, 354 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/lib/districtAdminOfRecord.js.json
+ create mode 100644 functions/lib/districtAdminOfRecord.js
+ create mode 100644 tests/platform/districtAdminAddressChecks.test.mjs
+ create mode 100644 tests/platform/districtAdminOfRecord.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/functionsCommon.js.json b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+index c3b563fb5..ba9d869c4 100644
+--- a/docs/plans/switch-ledger/functions/functionsCommon.js.json
++++ b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+@@ -1,7 +1,9 @@
+ [
+-{"key":"5b0ced536d92a8f1","at":"+1526,4","box":"c","what":"A2a (roles lane): the export list: the three gates and writePlatformAudit in, requireRootAdmin out (no domain module awaits it any longer); functionsDomainModules.test.mjs"},
++{"key":"3f64e917519f0e04","at":"+575,55","box":"b","what":"A2a (roles lane): the three gates; off, each is requireRootAdmin exactly (districtAdminGates.test.mjs). A2b: the import of districtAdminOfRecordFor beside them; an import only"},
++{"key":"5b0ced536d92a8f1","at":"+1531,4","box":"c","what":"A2a (roles lane): the export list: the three gates and writePlatformAudit in, requireRootAdmin out (no domain module awaits it any longer); functionsDomainModules.test.mjs"},
+ {"key":"95ba493a5894655d","at":"+1440","box":"c","what":"A1 (roles lane): functionsCommon exports the lazy platformRoles loader; an export only"},
+-{"key":"c06b8dcc1ef68a54","at":"+575,51","box":"b","what":"A2a (roles lane): the three gates, writePlatformAudit and PLATFORM_AUDIT_COLLECTION; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly and writePlatformAudit is writeAdminAudit exactly; districtAdminGates.test.mjs"},
++{"key":"ad9870cbcf12d478","at":"+1434,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"d048be326db35157","at":"+190","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"d1b577d783bc1b6e","at":"+644,4","box":"b","what":"Finding 4a (the lead's item 3 of 2026-12-13): loadClasses takes a district and then reads that district's classes by a where; with none (every caller but listClasses, and listClasses with the switch off) it reads every class as before"},
+ {"key":"f6985ceb560753a2","at":"+660,6","box":"c","what":"A2a (roles lane): the lazy loader of districtTenancy.mjs (a dynamic import of a pure module, as classModel); it loads, reads and writes nothing else"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/districtAdminOfRecord.js.json b/docs/plans/switch-ledger/functions/lib/districtAdminOfRecord.js.json
+new file mode 100644
+index 000000000..6d72b78da
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/districtAdminOfRecord.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b69ff95a506c1634","at":"+1,42 (added)","box":"b","what":"A2b (roles lane): districtAdminOfRecordFor, the question every extended address check of today's administrator asks; with ROLE_SWITCHES.districtAdminGates off it answers false for every record and every caller (districtAdminOfRecord.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/roles-district-admins.md b/docs/plans/switch-ledger/notes/roles-district-admins.md
+index 78f51c010..6001fbd03 100644
+--- a/docs/plans/switch-ledger/notes/roles-district-admins.md
++++ b/docs/plans/switch-ledger/notes/roles-district-admins.md
+@@ -47,3 +47,17 @@ Lane `claude/lane-roles-district-admins`. Plan: `docs/plans/2026-12-17-district-
+   - Nine text pins of `requireRootAdmin(request)` now name the callable's own gate: `adminAuthority`, `assignmentIntegratedAiWiring`, `disciplineCallables`, `pathCoverageArchitectureV2`, `phase8DemoAdminPractice` (through `gateFor`), `preproductionReset` (2), `studentAccountMerge` and `teamsNoticeCallables`. Each protects "this callable is the administrator's alone, gated before anything", which holds: off, the gate is `requireRootAdmin` exactly.
+   - The stamping test's import pattern, and the stamp-stripping helper (`functionsBackendSource.mjs`), recognise the platform stamp as stamp wiring. It is the same capability, asking for no district.
+   - The harness takes the three gates and `currentDistrictRequest`.
++
++## A2b (step 2, part B), cut in patches B1 to B6 by module; B1: the question, and `functionsCommon.js`'s own two sites
++
++- **The switch:** `ROLE_SWITCHES.districtAdminGates`, off as shipped. It stays off for A2a's two reasons above.
++- **The question:** `lib/districtAdminOfRecord.js` `districtAdminOfRecordFor(request)` returns a function of one record. The function says whether the caller is a district administrator of the request's own, known district, AND the record is stamped with that very district. Off, it answers false for every record and every caller. On, a record with no district, or another district's, is refused, as the rules refuse it.
++- **(b), behind the switch:**
++  - the question;
++  - `assertTeacherMayManageAssignment` (the assignment) and the live `requireClassTeacher` (the class) ask it beside the address.
++
++  Off, each is its old expression exactly. `districtAdminAddressChecks.test.mjs` evaluates both expressions over one table of callers, records and ownership: off they are equal for every input; on, the new one only lets in more, and only a district administrator on a record of their own district.
++- **(c):** none. The question is exported from `functionsCommon.js` in B2, where a domain module first takes it. (`functionsDomainModules.test.mjs` refuses an export no module takes.)
++- **The inventory:** `districtAdminOfRecord.test.mjs` names all 55 address checks of today's administrator on the server: the plan's 52 `isRootAdminEmail` calls and 3 direct comparisons with `ROOT_ADMIN_EMAIL` that the plan's count missed. Each is EXTENDED, KEPT with why, or LATER (B2 to B6). A later one must not ask the question until its patch.
++- **No helper changed its signature:** every site already has the request in scope.
++- **Test helper changed:** `serverCallableHarness.mjs` supplies `districtTenancyModule` and `districtAdminOfRecordFor`. Before this, the district gate run in the harness fell back to `requireRootAdmin` for want of the first. No assertion was changed.
+diff --git a/functions/functionsCommon.js b/functions/functionsCommon.js
+index e85fd7687..3e22b88ae 100644
+--- a/functions/functionsCommon.js
++++ b/functions/functionsCommon.js
+@@ -188,7 +188,7 @@ async function assertTeacherMayManageAssignment(request, assignmentSnap) {
+   if (!teacherEmail) {
+     throw new HttpsError("permission-denied", "A verified teacher email is required.");
+   }
+-  if (authLib.isRootAdminEmail(teacherEmail)) return { teacherUid, teacherEmail };
++  if (authLib.isRootAdminEmail(teacherEmail) || (await districtAdminOfRecordFor(request))(assignmentSnap.data())) return { teacherUid, teacherEmail };
+ 
+   const assignment = assignmentSnap.data() || {};
+   const audience = assignmentAudience(assignment);
+@@ -608,6 +608,10 @@ async function requireEnteredPlatformAdmin(request) {
+   return requireRootAdmin(request);
+ }
+ 
++// A district administrator of this record's district: lib/districtAdminOfRecord.js (asked beside every address check
++// of today's administrator; off, it answers false for every record).
++const { districtAdminOfRecordFor } = require("./lib/districtAdminOfRecord");
++
+ // THE PLATFORM'S OWN LOG (step 2). The platform's own actions (the question bank, health) are no district's, so with
+ // ROLE_SWITCHES.districtAdminGates on they are written here, unstamped (a platform collection; server only). Off, as
+ // shipped: today's adminAuditLog line, exactly (writeAdminAudit).
+@@ -1430,7 +1434,8 @@ async function requireClassTeacher(request, classId) {
+   if (!classSnapshot.exists) throw new HttpsError("not-found", "That class no longer exists.");
+   const email = callerEmail(request);
+   const teacherOfRecord = String(classSnapshot.data()?.teacherOfRecord || "").trim().toLowerCase();
+-  if (email !== authLib.ROOT_ADMIN_EMAIL && (!email || teacherOfRecord !== email)) {
++  const districtAdminOf = await districtAdminOfRecordFor(request);
++  if (email !== authLib.ROOT_ADMIN_EMAIL && !districtAdminOf(classSnapshot.data()) && (!email || teacherOfRecord !== email)) {
+     throw new HttpsError("permission-denied", "Only the teacher of record for this class can review its persistence records.");
+   }
+   return { classSnapshot, email };
+diff --git a/functions/lib/districtAdminOfRecord.js b/functions/lib/districtAdminOfRecord.js
+new file mode 100644
+index 000000000..7b3540bdc
+--- /dev/null
++++ b/functions/lib/districtAdminOfRecord.js
+@@ -0,0 +1,42 @@
++"use strict";
++
++// Loaded lazily, as functionsCommon.js loads them: dynamic imports of pure modules.
++let platformRolesModule = null;
++async function platformRoles() {
++  if (!platformRolesModule) platformRolesModule = await import("../shared/platformRoles.mjs");
++  return platformRolesModule;
++}
++let districtTenancyLoaded = null;
++async function districtTenancyModule() {
++  if (!districtTenancyLoaded) districtTenancyLoaded = await import("../shared/districtTenancy.mjs");
++  return districtTenancyLoaded;
++}
++
++/*
++ * A DISTRICT ADMINISTRATOR OF THIS RECORD'S DISTRICT (the district-admin build plan, step 2, part B). Every place that
++ * lets today's administrator act on a record by address (isRootAdminEmail) asks this beside it:
++ *
++ *   const districtAdminOf = await districtAdminOfRecordFor(request);
++ *   if (!authLib.isRootAdminEmail(email) && !districtAdminOf(record) && !ownsIt) refuse;
++ *
++ * The answer is a plain function of a record, so it can be asked inside a transaction. With
++ * ROLE_SWITCHES.districtAdminGates off, as shipped, it answers false for every record, so each place decides exactly
++ * as today. On, it answers true only for a district administrator of the request's own, known district (the gate's
++ * test), and only for a record stamped with that very district: a record with no district, or another's, is refused,
++ * as the rules refuse it. `isDistrictAdmin` says whether the caller is one at all (for checks made before the record
++ * is read), and `district` which district that is (for a list of that district's records).
++ */
++async function districtAdminOfRecordFor(request) {
++  const no = Object.assign(() => false, { isDistrictAdmin: false });
++  const roles = await platformRoles();
++  if (!roles.roleSwitches().districtAdminGates) return no;
++  let district = null;
++  try { district = (await districtTenancyModule()).requestDistrict(request?.auth); } catch { district = null; }
++  if (!roles.isDistrictAdmin(request?.auth, district)) return no;
++  return Object.assign(
++    (record) => Boolean(record) && typeof record.district === "string" && record.district !== "" && record.district === district,
++    { isDistrictAdmin: true, district },
++  );
++}
++
++module.exports = { districtAdminOfRecordFor };
+diff --git a/tests/platform/districtAdminAddressChecks.test.mjs b/tests/platform/districtAdminAddressChecks.test.mjs
+new file mode 100644
+index 000000000..69de041f4
+--- /dev/null
++++ b/tests/platform/districtAdminAddressChecks.test.mjs
+@@ -0,0 +1,106 @@
++// EACH EXTENDED ADDRESS CHECK, ITS OLD EXPRESSION AND ITS NEW ONE, OVER ONE TABLE OF INPUTS (the district-admin build
++// plan, step 2, part B; the lead's condition 3: "a table test over the old expression, not only the syntax-tree pin").
++//
++// For each site extended so far: the new expression is in the source as written here, and the old one (as it stood on
++// main before A2b) is kept beside it. Both are evaluated in one scope over the same table (every kind of caller, a
++// record of the request's own district, of another, with none, none at all; the caller owning it or not):
++//   - with ROLE_SWITCHES.districtAdminGates off, as shipped, the new decision equals the old for every input;
++//   - with it on, the new decision never refuses what the old allowed (an allowing check only gains, a refusing check
++//     only loses), and it differs only for a district administrator, on a record of their own district.
++// districtAdminOfRecord.test.mjs names every site; this holds what each one decides.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { readFileSync } from 'node:fs';
++
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { standInRoleSwitchesForTest } from '../../functions/shared/platformRoles.mjs';
++
++const require = createRequire(import.meta.url);
++const authLib = require('../../functions/lib/auth.js');
++const { districtAdminOfRecordFor } = require('../../functions/lib/districtAdminOfRecord.js');
++
++const HERE = resolveDistrictProfile().id;
++const AsyncFunction = (async () => {}).constructor;
++
++const CALLERS = {
++  root: { uid: 'u-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: authLib.ROOT_ADMIN_EMAIL, email_verified: true, district: HERE } },
++  districtAdmin: { uid: 'u-da', token: { role: 'teacher', districtAdmin: true, district: HERE, email: 'admin@school.example', email_verified: true } },
++  districtAdminNoLabel: { uid: 'u-da2', token: { role: 'teacher', districtAdmin: true, email: 'admin2@school.example', email_verified: true } },
++  districtAdminUnknown: { uid: 'u-da3', token: { role: 'teacher', districtAdmin: true, district: 'no-such-district', email: 'admin3@school.example', email_verified: true } },
++  teacher: { uid: 'u-t', token: { role: 'teacher', email: 'teacher@school.example', email_verified: true, district: HERE } },
++  noEmail: { uid: 'u-x', token: { role: 'teacher', district: HERE } },
++};
++const RECORDS = { own: { district: HERE }, another: { district: 'district-b' }, none: {}, empty: { district: '' } };
++
++// The sites extended so far. `old` is the expression on main before A2b; `now` is the source as written; `setup`, when
++// given, is the line the site added before it (also in the source). `scope` builds the site's own variables from one
++// row of the table. polarity: 'allow' (true lets the caller in) or 'refuse' (true refuses).
++const SITES = [
++  {
++    patch: 'B1', file: 'functionsCommon.js', fn: 'assertTeacherMayManageAssignment', polarity: 'allow',
++    old: 'authLib.isRootAdminEmail(teacherEmail)',
++    now: 'authLib.isRootAdminEmail(teacherEmail) || (await districtAdminOfRecordFor(request))(assignmentSnap.data())',
++    scope: ({ email, request, record }) => ({ teacherEmail: email, request, assignmentSnap: { data: () => record } }),
++  },
++  {
++    patch: 'B1', file: 'functionsCommon.js', fn: 'requireClassTeacher', polarity: 'refuse',
++    setup: 'const districtAdminOf = await districtAdminOfRecordFor(request);',
++    old: 'email !== authLib.ROOT_ADMIN_EMAIL && (!email || teacherOfRecord !== email)',
++    now: 'email !== authLib.ROOT_ADMIN_EMAIL && !districtAdminOf(classSnapshot.data()) && (!email || teacherOfRecord !== email)',
++    scope: ({ email, request, record, owns }) => ({ email, request, classSnapshot: { data: () => record }, teacherOfRecord: owns ? email : 'someone.else@school.example' }),
++  },
++];
++
++const collapse = (text) => text.replace(/\s+/g, ' ');
++const withoutComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:"'`\\])\/\/[^\n]*/gm, '$1');
++const sourceOf = (file) => collapse(withoutComments(readFileSync(new URL(`../../functions/${file}`, import.meta.url), 'utf8')));
++
++const rows = () => Object.entries(CALLERS).flatMap(([who, auth]) => Object.entries(RECORDS).flatMap(([recordName, record]) => [true, false]
++  .map((owns) => ({ who, recordName, owns, email: auth.token.email ?? '', request: { auth }, record }))));
++
++const decide = async (site, row) => {
++  const run = new AsyncFunction('scope', `with (scope) { ${site.setup || ''} return [Boolean(${site.old}), Boolean(${site.now})]; }`);
++  return run({ authLib, districtAdminOfRecordFor, ...site.scope(row) });
++};
++
++test('each extended site is in the source exactly as this table has it', () => {
++  for (const site of SITES) {
++    const source = sourceOf(site.file);
++    assert.ok(source.includes(collapse(site.now)), `${site.file} ${site.fn}: the new expression as written`);
++    if (site.setup) assert.ok(source.includes(collapse(site.setup)), `${site.file} ${site.fn}: its added line`);
++  }
++});
++
++test('switch off, as shipped: every site decides exactly as its old expression, for every input', async () => {
++  for (const site of SITES) {
++    for (const row of rows()) {
++      const [before, after] = await decide(site, row);
++      assert.equal(after, before, `${site.fn}: ${row.who}, a record ${row.recordName}, owns ${row.owns}`);
++    }
++  }
++});
++
++test('switch on: a site only lets in more, and only a district administrator on a record of their own district', async () => {
++  const restore = standInRoleSwitchesForTest({ districtAdminGates: true });
++  try {
++    for (const site of SITES) {
++      let differs = 0;
++      for (const row of rows()) {
++        const [before, after] = await decide(site, row);
++        const where = `${site.fn}: ${row.who}, a record ${row.recordName}, owns ${row.owns}`;
++        if (site.polarity === 'allow') assert.ok(!before || after, `${where}: refuses what it allowed`);
++        else assert.ok(!after || before, `${where}: refuses what it allowed`);
++        if (before !== after) {
++          differs += 1;
++          assert.equal(row.who, 'districtAdmin', where);
++          assert.equal(row.recordName, 'own', where);
++        }
++      }
++      assert.ok(differs > 0, `${site.fn}: the district administrator is let in somewhere`);
++    }
++  } finally {
++    restore();
++  }
++});
+diff --git a/tests/platform/districtAdminOfRecord.test.mjs b/tests/platform/districtAdminOfRecord.test.mjs
+new file mode 100644
+index 000000000..37432016a
+--- /dev/null
++++ b/tests/platform/districtAdminOfRecord.test.mjs
+@@ -0,0 +1,176 @@
++// STEP 2 OF THE DISTRICT-ADMINISTRATOR PLAN, PART B (the work list's A2b), FIRST PATCH (B1): the question every place
++// that lets today's administrator act on a record by address will ask beside it, "a district administrator of this
++// record's district" (functions/lib/districtAdminOfRecord.js), and the inventory of those places
++// (docs/plans/2026-12-17-district-admin-build-plan.md, step 2).
++//
++// Held here:
++//   - the switch (ROLE_SWITCHES.districtAdminGates) is off as shipped, and off the question answers false for every
++//     record and every caller, so each place that asks it decides exactly as today
++//     (districtAdminAddressChecks.test.mjs holds each site's old and new expression equal over a table of inputs);
++//   - on, it answers true only for a district administrator of the request's own, known district, and only for a
++//     record stamped with that very district (never a record with none, never another's);
++//   - every address check of today's administrator on the server is named below: EXTENDED (it asks the question, in
++//     its own function, once per site at least), KEPT (with why), or LATER (the patch that will extend it; until then
++//     it does not ask). A new address check, or one moved, fails here.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { readFileSync, readdirSync, statSync } from 'node:fs';
++import { join, relative } from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { ROLE_SWITCHES, standInPlatformAdminEmailsForTest, standInRoleSwitchesForTest } from '../../functions/shared/platformRoles.mjs';
++
++const require = createRequire(import.meta.url);
++const { districtAdminOfRecordFor } = require('../../functions/lib/districtAdminOfRecord.js');
++const { ROOT_ADMIN_EMAIL } = require('../../functions/lib/auth.js');
++
++const FUNCTIONS = fileURLToPath(new URL('../../functions/', import.meta.url));
++const HERE = resolveDistrictProfile().id;
++const COMPANY = 'platform@company.example';
++
++const callers = {
++  root: { uid: 'u-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true, district: HERE } },
++  districtAdmin: { uid: 'u-da', token: { role: 'teacher', districtAdmin: true, district: HERE, email: 'admin@school.example', email_verified: true } },
++  districtAdminNoLabel: { uid: 'u-da2', token: { role: 'teacher', districtAdmin: true, email: 'admin2@school.example', email_verified: true } },
++  districtAdminUnknown: { uid: 'u-da3', token: { role: 'teacher', districtAdmin: true, district: 'no-such-district', email: 'admin3@school.example', email_verified: true } },
++  districtAdminExpired: { uid: 'u-da4', token: { role: 'teacher', districtAdmin: true, district: HERE, districtEntryUntil: 1, email: 'admin4@school.example', email_verified: true } },
++  teacher: { uid: 'u-t', token: { role: 'teacher', email: 'teacher@school.example', email_verified: true, district: HERE } },
++  student: { uid: 'u-s', token: { role: 'student', studentId: 'S1', district: HERE } },
++  platform: { uid: 'u-platform', token: { platformAdmin: true, email: COMPANY, email_verified: true } },
++  anonymous: null,
++};
++const records = {
++  own: { district: HERE, teacherOfRecord: 'someone@school.example' },
++  another: { district: 'district-b', teacherOfRecord: 'someone@school.example' },
++  none: { teacherOfRecord: 'someone@school.example' },
++  empty: { district: '' },
++  missing: null,
++};
++
++const withSwitchOn = async (run) => {
++  const restore = standInRoleSwitchesForTest({ districtAdminGates: true });
++  const restoreList = standInPlatformAdminEmailsForTest([COMPANY]);
++  try { return await run(); } finally { restore(); restoreList(); }
++};
++const answers = async (auth) => {
++  const ask = await districtAdminOfRecordFor({ auth });
++  return { isDistrictAdmin: ask.isDistrictAdmin, ...Object.fromEntries(Object.entries(records).map(([name, record]) => [name, ask(record)])) };
++};
++
++test('off as shipped: no caller is a district administrator of any record', async () => {
++  assert.equal(ROLE_SWITCHES.districtAdminGates, false);
++  for (const [who, auth] of Object.entries(callers)) {
++    assert.deepEqual(await answers(auth), { isDistrictAdmin: false, own: false, another: false, none: false, empty: false, missing: false }, who);
++  }
++});
++
++test('on: only a district administrator of the request\'s own, known district, and only for a record of that district', async () => {
++  await withSwitchOn(async () => {
++    assert.deepEqual(await answers(callers.districtAdmin), { isDistrictAdmin: true, own: true, another: false, none: false, empty: false, missing: false });
++    assert.equal((await districtAdminOfRecordFor({ auth: callers.districtAdmin })).district, HERE);
++    for (const who of ['root', 'districtAdminNoLabel', 'districtAdminUnknown', 'districtAdminExpired', 'teacher', 'student', 'platform', 'anonymous']) {
++      assert.deepEqual(await answers(callers[who]), { isDistrictAdmin: false, own: false, another: false, none: false, empty: false, missing: false }, who);
++    }
++  });
++});
++
++// EVERY ADDRESS CHECK OF TODAY'S ADMINISTRATOR ON THE SERVER: isRootAdminEmail(...) calls, and the address compared
++// with ROOT_ADMIN_EMAIL directly. By file and the function it sits in, with what it became.
++const EXTENDED = 'extended';
++// Extended in a later patch of A2b; until then it asks nothing new.
++const LATER = (patch) => `later: ${patch}`;
++const KEPT = {
++  identity: 'kept: who an account is, not authority over a district\'s record',
++  protect: 'kept: protects today\'s administrator\'s own account from being changed or removed',
++  platform: 'kept: the platform\'s own (a preview, a switch, a secure bank), not a district\'s',
++  classroom: 'kept: a Classroom mapping is its poster\'s own, and mappingStillOwned asks the mapping\'s saved teacher, not the caller',
++  shadowed: 'kept: dead code, shadowed by the later requireClassTeacher in the same module (a finding, reported)',
++};
++const SITES = {
++  'accountsFunctions.js': {
++    isAuthorizedTeacher: [KEPT.identity], resolveSignedInRole: [KEPT.identity], requireStudentsTeacherForAccount: [LATER('B3')],
++    issueClassJoinCode: [LATER('B3')], listClassJoinCodes: [LATER('B3')], listSignInAccess: [LATER('B3'), KEPT.identity],
++    setStudentAssignmentControls: [LATER('B3')], setTeacherAccess: [KEPT.protect], setAssignmentRepairerAccess: [KEPT.protect],
++    preproductionStudentAuthUsers: [KEPT.protect], beginPermanentDeletion: [KEPT.protect], setStudentSisId: [LATER('B3')], setStudentName: [LATER('B3')],
++  },
++  'authoringFunctions.js': {
++    requireContentUpgradeOwner: [LATER('B4')], commitAssignmentContentUpgrade: [LATER('B4')], commitRecoveryContentUpgrade: [LATER('B4')],
++    requireTeacherQuestionRepairAuthority: [LATER('B4')], commitTeacherQuestionRepair: [LATER('B4')],
++  },
++  'classroomFunctions.js': { saveClassroomCourseMapping: [KEPT.classroom] },
++  'disciplineFunctions.js': {
++    disciplineClassAuthority: [LATER('B6')], listDisciplineIncidents: [LATER('B6')], loadStudentConductEvidence: [LATER('B6')], familyMessageOutbox: [LATER('B6')],
++  },
++  'functionsCommon.js': { assertTeacherMayManageAssignment: [EXTENDED], requireClassTeacher: [KEPT.shadowed, EXTENDED] },
++  'gradingFunctions.js': {
++    resolveHeldSectionRecovery: [LATER('B2'), LATER('B2')], inspectStudentResponse: [LATER('B2'), LATER('B2')], loadStudentCaseEvidence: [LATER('B2')],
++    overrideStudentResponseGrade: [LATER('B2'), LATER('B2')], overrideStudentAssignmentGrade: [LATER('B2'), LATER('B2')],
++    applyStudentAttendanceExtension: [LATER('B2')], gradeTransferClassAuthority: [LATER('B2')],
++  },
++  'lib/classRewardStore.js': { teacherFromRequest: [LATER('B6')] },
++  'lib/classroomMappingOwnership.js': { mappingStillOwned: [KEPT.classroom] },
++  'lib/retroactiveAccommodation.js': { createRetroactiveAccommodationService: [LATER('B6')] },
++  'liveChallengeFunctions.js': {
++    requireOwnedChallenge: [LATER('B5')], createLiveChallenge: [LATER('B5'), KEPT.platform], requireOwnedDryRun: [LATER('B5')], recordLiveChallengeHostHeard: [LATER('B5')],
++  },
++  'mathPathFunctions.js': { getTeacherWeeklyPathCompletions: [LATER('B6')], setStudentPathIntervention: [LATER('B6')] },
++  'parentNoticeFunctions.js': { prepareTeamsNotices: [KEPT.platform] },
++  'rewardsFunctions.js': { awardClassPoints: [LATER('B6')], reverseClassPointAward: [LATER('B6')], rewardTeacher: [LATER('B6')] },
++  'testCycleFunctions.js': { createSecureExamSession: [LATER('B6')], teacherOwnedClassIds: [LATER('B6')], assertTestCycleCandidateAllowed: [KEPT.platform] },
++};
++
++const serverFiles = (dir) => readdirSync(dir).flatMap((name) => {
++  const path = join(dir, name);
++  if (['node_modules', 'vendor', 'shared'].includes(name)) return [];
++  if (statSync(path).isDirectory()) return serverFiles(path);
++  return /\.(?:js|mjs)$/.test(name) ? [path] : [];
++});
++const withoutComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, (block) => block.replace(/[^\n]/g, ' ')).replace(/(^|[^:"'`\\])\/\/[^\n]*/gm, '$1');
++const DEFINITION = /^\s*(?:async\s+)?function\s+(\w+)\s*\(|^exports\.(\w+)\s*=|^\s*const\s+(\w+)\s*=\s*(?:async\s*)?\(/;
++// Every site: { file, fn, line, body } with body the enclosing top-level definition's text (from its line to the next).
++const sites = () => serverFiles(FUNCTIONS).flatMap((path) => {
++  const file = relative(FUNCTIONS, path).replaceAll('\\', '/');
++  if (file === 'lib/auth.js') return [];
++  const lines = withoutComments(readFileSync(path, 'utf8')).split('\n');
++  const starts = lines.map((line, index) => (DEFINITION.test(line) && /^(?:async |function |exports\.|const )/.test(line) ? index : -1)).filter((index) => index >= 0);
++  return lines.flatMap((line, index) => {
++    const hits = (line.match(/\bisRootAdminEmail\(/g) || []).length + (line.match(/[!=]==\s*(?:authLib\.)?ROOT_ADMIN_EMAIL\b/g) || []).length;
++    if (!hits) return [];
++    const start = [...starts].reverse().find((at) => at <= index);
++    const end = starts.find((at) => at > index) ?? lines.length;
++    const head = start === undefined ? null : lines[start].match(DEFINITION);
++    const fn = head ? head.slice(1).find(Boolean) : '(module)';
++    return Array.from({ length: hits }, () => ({ file, fn, line: index + 1, body: start === undefined ? lines.join('\n') : lines.slice(start, end).join('\n') }));
++  });
++});
++
++test('every address check of today\'s administrator on the server is named, extended or kept, and none is new', () => {
++  const found = sites();
++  const byPlace = {};
++  for (const { file, fn } of found) ((byPlace[file] ||= {})[fn] ||= []).push(null);
++  const expectedCounts = Object.fromEntries(Object.entries(SITES).map(([file, fns]) => [file, Object.fromEntries(Object.entries(fns).map(([fn, kinds]) => [fn, kinds.length]))]));
++  const foundCounts = Object.fromEntries(Object.entries(byPlace).map(([file, fns]) => [file, Object.fromEntries(Object.entries(fns).map(([fn, list]) => [fn, list.length]))]));
++  assert.deepEqual(foundCounts, expectedCounts);
++  // The plan's 52 isRootAdminEmail calls (its definition not counted) and 3 direct comparisons with ROOT_ADMIN_EMAIL.
++  assert.equal(found.length, 55);
++});
++
++test('each function with an extended check asks the district administrator\'s question itself; each kept one names why', () => {
++  const bodies = {};
++  for (const { file, fn, body } of sites()) bodies[`${file} ${fn}`] = body;
++  for (const [file, fns] of Object.entries(SITES)) {
++    for (const [fn, kinds] of Object.entries(fns)) {
++      const body = bodies[`${file} ${fn}`];
++      assert.ok(body, `${file} ${fn}`);
++      // Each use of the answer: asked of a record, its isDistrictAdmin read, or handed to a store that asks it.
++      const asks = (body.match(/\bdistrictAdminOf\((?!\))|\(await districtAdminOfRecordFor\(request\)\)\(|\.isDistrictAdmin\b|districtAdminOf: (?:await|teacher)/g) || []).length;
++      const extended = kinds.filter((kind) => kind === EXTENDED).length;
++      if (!extended) assert.equal(asks, 0, `${file} ${fn} is kept or later, yet asks the district administrator's question`);
++      else assert.ok(asks >= extended, `${file} ${fn}: ${extended} extended check(s), but the answer is used ${asks} time(s)`);
++      kinds.filter((kind) => kind !== EXTENDED).forEach((kind) => assert.match(kind, /^(?:kept: |later: B[2-6]$)/));
++    }
++  }
++});
+diff --git a/tests/platform/helpers/serverCallableHarness.mjs b/tests/platform/helpers/serverCallableHarness.mjs
+index 15183c447..28f9ee407 100644
+--- a/tests/platform/helpers/serverCallableHarness.mjs
++++ b/tests/platform/helpers/serverCallableHarness.mjs
+@@ -399,6 +399,8 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
+     classModel: async () => import('../../../functions/shared/classModel.mjs'),
+     rolePolicy: async () => import('../../../functions/shared/rolePolicy.mjs'),
+     platformRoles: async () => import('../../../functions/shared/platformRoles.mjs'),
++    districtTenancyModule: async () => import('../../../functions/shared/districtTenancy.mjs'),
++    districtAdminOfRecordFor: require('../../../functions/lib/districtAdminOfRecord.js').districtAdminOfRecordFor,
+     CLASS_COLLECTION: constant('CLASS_COLLECTION'),
+     STUDENT_NOT_ON_ROSTER_MESSAGE: constant('STUDENT_NOT_ON_ROSTER_MESSAGE'),
+     serializableDate: (value) => value ?? null,
+-- 
+2.43.0
+

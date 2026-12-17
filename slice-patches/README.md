@@ -171,6 +171,147 @@ Main has no break rehearsal; it is on the spine only.
 - **Mutations, re-run on this tree, each red:** MX1 (at the by-name pin), MX2 (at the switch-off test), MX3 (at the precondition test).
 - **Applying the patches:** `git am` of R.patch and then A2a.patch on `62d65bd54` gives the tree above.
 
+## A2b, cut in seven patches B1 to B7, on main `f27e5a596` (the lead's four conditions and rulings, 2026-12-17)
+
+The patches are in `slice-patches/A2b/`: `R.patch`, `A2a.patch`, then `B1.patch` to `B7.patch`.
+
+**The base: main `f27e5a596`** (#810, #812, #813 and #814 in; R is not in the first release, so these open after R merges). The patches are applied in order with `git am`, R first; the last gives tree `daf312b1f`. Each patch passed lint, the ledger, the manifest and its own tests, including `switchLedger.test.mjs`, on every commit. Every re-base onto `f27e5a596` was clean, so the whole gate (below) ran on the tip. On the way through `92258ee18`, the accounts ledger record conflicted at A2a, B3 and B7, because #812 also adds to it. Both sides' entries are kept, sorted by key.
+
+| Patch | Base | Commit | Tree | sha256 of the patch | Contains |
+|---|---|---|---|---|---|
+| R | `f27e5a596` | `bad07763542478839b64fa17f1458cdd529a4b87` | `5525c0b1264dd31c3d688bdfdf84dca32ecfb772` | `1bd3f057333ee8afafb416d23a14fb7810e9fdfcb0a9d52193502545ae5d0b44` | slice R, cherry-picked (no conflict) |
+| A2a | `bad077635` | `c58be033259480b3e6fce88acddb0ceeb79de71b` | `66cb1e8ce349d739d47fb2fbef1b96a58b2a752d` | `45cb1e6e9ee8b74c4a95e174bc0cca09c6a755e05e51ebc9376ead7fdfad7e93` | A2a, cherry-picked |
+| B1 | `c58be0332` | `0fdbb5f8e305fff8cdc3fdfdbc1d20b0f92c2cd4` | `151aa56f85ae9ecf412af667a2b2e8013a6d50de` | `756443b1fe439fe7b4f84119eb3254316d6854a3442e06b1b9bde5ef74d0849d` | the question (`lib/districtAdminOfRecord.js`), `functionsCommon.js`'s 2 sites, the inventory and old-and-new table tests, the harness |
+| B2 | `0fdbb5f8e` | `7e27eb19d9e0f6dc52603891e732ef33d53922fc` | `69003460268fbda46208e7ecb057b7bac9be5693` | `2b7fdbe0830e5c06a9f70a5f1e1e122945e970a8e7a29bc2c0b600d677b1bc28` | `gradingFunctions.js`, 11 sites; the question exported |
+| B3 | `7e27eb19d` | `4f195cdfdb50183561430fdb958729782321f99a` | `8b879de49417620cf86e69cb93330350bcb76b9c` | `5bc767b7fa01304244466095972ac60d2e577e3c80d8be89897c9f77c55fda4c` | `accountsFunctions.js`, 9 sites in 7 functions, and the override store; condition 2's pin  |
+| B4 | `4f195cdfd` | `45e88b81cd633f605dd8ca0348499d751f816583` | `f244998e71de931ca0781ecb08541aa6c9d8bfaf` | `1953055ac0a1bbe3adeef9edc55d24369f06d0bd914b4528dc588b0bcf86e588` | `authoringFunctions.js`, 5 sites; `repairAuthority` |
+| B5 | `45e88b81c` | `e0b723c00269c8574a2aa73d0f9bfa6e9da331c8` | `f6821d3aad9263156e18873a4b76372316cea506` | `cce8e008da7ffca1fb7e585bf289aa84f6f139fed859be176edfe830d8e94117` | `liveChallengeFunctions.js`, 4 sites |
+| B6 | `e0b723c00` | `ca36a9a749d62f33bc4845a1c6fd9c2d83dba642` | `b001e3b1211679691ef7816e1de7addc7e2d974c` | `87c9642aaa1297e71efe9cff579a1e33400568db778661e3b745726e0dd40446` | discipline, test cycles, My Path, Class Points, rewards, class rewards, retroactive accommodation: 17 sites |
+| B7 | `ca36a9a74` | `a55c6f4de1574533cc24533958a7d761b55f2260` | `daf312b1f23c1c97b103e3fab996f111dfe2c8ab` | `df8efee64fe31e1cbb9c57feab52ecf880404a47c6fb3a9c7c207b0d3e3bb065` | `setTeacherAccess` and `setAssignmentRepairerAccess`: a district administrator only on an existing staff record of their own district holding no `districtAdmin`; the stamping reminder test  |
+
+**Your four conditions:**
+1. **`setTeacherAccess` and `['districtAdmin']`.** No `roles` input anywhere (your ruling): a district administrator grants or removes no role, and appointing stays with A4 script 1. B7, your ruling (2), confines both staff callables. A district administrator changes only an existing staff record of their own district holding no `districtAdmin`, and adds no new staff record while `DISTRICT_TENANCY.stampNewWrites` is off. A reminder test fails the day it goes on.
+2. **No extended site acts on today's administrator's account or another district administrator's.**
+   - The seven extended accounts functions act on a student (its grade record), a class, or a join code. None writes a staff record or changes a sign-in account.
+   - The staff list in `listSignInAccess` stays today's administrator's alone.
+   - `districtAdminOfRecord.test.mjs` ("condition 2") pins this.
+   - Per accounts site:
+     - `requireStudentsTeacherForAccount`: a student's grade record (resetting or unlinking a student's sign-in);
+     - `issueClassJoinCode`: the class;
+     - `listClassJoinCodes`: classes and their codes;
+     - `listSignInAccess`: students (by their class's own district) and classes, read only;
+     - `setStudentAssignmentControls`: the class, through the override store;
+     - `setStudentSisId` and `setStudentName`: the student's class.
+
+   `setTeacherAccess` and `setAssignmentRepairerAccess` (B7) refuse a district administrator:
+   - another district's staff record, or one with no district;
+   - one holding `districtAdmin` (their own included);
+   - a new one;
+   - the root address (refused for everyone, as today).
+
+   `districtAdminStaffRecords.test.mjs` pins each refusal, switch off and on.
+3. **By module, each gated, each with an old-and-new table test.** `districtAdminAddressChecks.test.mjs` evaluates each extended site's old expression (main's) and its new one, in one scope, over one table: every kind of caller × a record of the request's own district, another's, none, empty × the caller owning it or not.
+   - Off: equal for every input.
+   - On: the new one only lets in more, and differs only for a district administrator on a record of their own district. A record-free site, about the request's own district's settings or classes, differs only for a district administrator.
+
+   **No helper signature changed** (email to auth): every site already had the request in scope, so there is no separate signature patch.
+4. **No new or renamed server function, and no change to any callable's accepted input.** The one new file is a library module, `functions/lib/districtAdminOfRecord.js`, with one helper, `districtAdminOfRecordFor(request)`.
+
+**The 55 address checks of today's administrator on the server.** They are the plan's 52 `isRootAdminEmail` calls (not 51: the plan's 52 do not count the definition) and 3 direct comparisons with `ROOT_ADMIN_EMAIL` that the plan's count missed. 42 are extended and 13 kept. `districtAdminOfRecord.test.mjs` pins every row:
+
+| # | File | Function | What it became |
+| ---: | --- | --- | --- |
+| 1 | `accountsFunctions.js` | `isAuthorizedTeacher` | kept: who an account is, not authority over a district's record |
+| 2 | `accountsFunctions.js` | `resolveSignedInRole` | kept: who an account is, not authority over a district's record |
+| 3 | `accountsFunctions.js` | `requireStudentsTeacherForAccount` | extended (B3) |
+| 4 | `accountsFunctions.js` | `issueClassJoinCode` | extended (B3) |
+| 5 | `accountsFunctions.js` | `listClassJoinCodes` | extended (B3) |
+| 6 | `accountsFunctions.js` | `listSignInAccess` | extended (B3) |
+| 7 | `accountsFunctions.js` | `listSignInAccess` | kept: who an account is, not authority over a district's record |
+| 8 | `accountsFunctions.js` | `setStudentAssignmentControls` | extended (B3) |
+| 9 | `accountsFunctions.js` | `setTeacherAccess` | kept: protects today's administrator's own account from being changed or removed |
+| 10 | `accountsFunctions.js` | `setAssignmentRepairerAccess` | kept: protects today's administrator's own account from being changed or removed |
+| 11 | `accountsFunctions.js` | `preproductionStudentAuthUsers` | kept: protects today's administrator's own account from being changed or removed |
+| 12 | `accountsFunctions.js` | `beginPermanentDeletion` | kept: protects today's administrator's own account from being changed or removed |
+| 13 | `accountsFunctions.js` | `setStudentSisId` | extended (B3) |
+| 14 | `accountsFunctions.js` | `setStudentName` | extended (B3) |
+| 15 | `authoringFunctions.js` | `requireContentUpgradeOwner` | extended (B4) |
+| 16 | `authoringFunctions.js` | `commitAssignmentContentUpgrade` | extended (B4) |
+| 17 | `authoringFunctions.js` | `commitRecoveryContentUpgrade` | extended (B4) |
+| 18 | `authoringFunctions.js` | `requireTeacherQuestionRepairAuthority` | extended (B4) |
+| 19 | `authoringFunctions.js` | `commitTeacherQuestionRepair` | extended (B4) |
+| 20 | `classroomFunctions.js` | `saveClassroomCourseMapping` | kept: a Classroom mapping is its poster's own, and mappingStillOwned asks the mapping's saved teacher, not the caller |
+| 21 | `disciplineFunctions.js` | `disciplineClassAuthority` | extended (B6) |
+| 22 | `disciplineFunctions.js` | `listDisciplineIncidents` | extended (B6) |
+| 23 | `disciplineFunctions.js` | `loadStudentConductEvidence` | extended (B6) |
+| 24 | `disciplineFunctions.js` | `familyMessageOutbox` | extended (B6) |
+| 25 | `functionsCommon.js` | `assertTeacherMayManageAssignment` | extended (B1) |
+| 26 | `functionsCommon.js` | `requireClassTeacher` | kept: dead code, shadowed by the later requireClassTeacher in the same module (a finding, reported) |
+| 27 | `functionsCommon.js` | `requireClassTeacher` | extended (B1) |
+| 28 | `gradingFunctions.js` | `resolveHeldSectionRecovery` | extended (B2) |
+| 29 | `gradingFunctions.js` | `resolveHeldSectionRecovery` | extended (B2) |
+| 30 | `gradingFunctions.js` | `inspectStudentResponse` | extended (B2) |
+| 31 | `gradingFunctions.js` | `inspectStudentResponse` | extended (B2) |
+| 32 | `gradingFunctions.js` | `loadStudentCaseEvidence` | extended (B2) |
+| 33 | `gradingFunctions.js` | `overrideStudentResponseGrade` | extended (B2) |
+| 34 | `gradingFunctions.js` | `overrideStudentResponseGrade` | extended (B2) |
+| 35 | `gradingFunctions.js` | `overrideStudentAssignmentGrade` | extended (B2) |
+| 36 | `gradingFunctions.js` | `overrideStudentAssignmentGrade` | extended (B2) |
+| 37 | `gradingFunctions.js` | `applyStudentAttendanceExtension` | extended (B2) |
+| 38 | `gradingFunctions.js` | `gradeTransferClassAuthority` | extended (B2) |
+| 39 | `lib/classRewardStore.js` | `teacherFromRequest` | extended by its two callers (B6) |
+| 40 | `lib/classroomMappingOwnership.js` | `mappingStillOwned` | kept: a Classroom mapping is its poster's own, and mappingStillOwned asks the mapping's saved teacher, not the caller |
+| 41 | `lib/retroactiveAccommodation.js` | `createRetroactiveAccommodationService` | extended (B6) |
+| 42 | `liveChallengeFunctions.js` | `requireOwnedChallenge` | extended (B5) |
+| 43 | `liveChallengeFunctions.js` | `createLiveChallenge` | extended (B5) |
+| 44 | `liveChallengeFunctions.js` | `createLiveChallenge` | kept: the platform's own (a preview, a switch, a secure bank), not a district's |
+| 45 | `liveChallengeFunctions.js` | `requireOwnedDryRun` | extended (B5) |
+| 46 | `liveChallengeFunctions.js` | `recordLiveChallengeHostHeard` | extended (B5) |
+| 47 | `mathPathFunctions.js` | `getTeacherWeeklyPathCompletions` | extended (B6) |
+| 48 | `mathPathFunctions.js` | `setStudentPathIntervention` | extended (B6) |
+| 49 | `parentNoticeFunctions.js` | `prepareTeamsNotices` | kept: the platform's own (a preview, a switch, a secure bank), not a district's |
+| 50 | `rewardsFunctions.js` | `awardClassPoints` | extended (B6) |
+| 51 | `rewardsFunctions.js` | `reverseClassPointAward` | extended (B6) |
+| 52 | `rewardsFunctions.js` | `rewardTeacher` | extended (B6) |
+| 53 | `testCycleFunctions.js` | `createSecureExamSession` | extended (B6) |
+| 54 | `testCycleFunctions.js` | `teacherOwnedClassIds` | extended (B6) |
+| 55 | `testCycleFunctions.js` | `assertTestCycleCandidateAllowed` | kept: the platform's own (a preview, a switch, a secure bank), not a district's |
+
+**Findings:**
+- `functionsCommon.js` defines `requireClassTeacher` twice; the first is dead. The faults lane's DEADFN removes it. B1 does not touch it, but B1's inventory test counts its call (`requireClassTeacher: [KEPT.shadowed, EXTENDED]`, total 55). Whichever of B1 and DEADFN lands second changes that line to `[EXTENDED]`, and the total to 54.
+- Three address checks compare with `ROOT_ADMIN_EMAIL` directly: `getTeacherWeeklyPathCompletions`, the retroactive accommodation service, and the live `requireClassTeacher`. The plan's count missed them; they are now pinned.
+
+**Mutations, each red on the tip `a55c6f4de`:** (on B1, before the re-bases, also: a later site asking before its patch.)
+- the question:
+  - ignoring the switch;
+  - accepting a record with no district;
+- the sites:
+  - `requireClassTeacher` dropping the question;
+  - a grading site losing it;
+  - an authoring re-check's expression changed;
+  - the reward store ignoring the answer;
+  - `teacherOwnedClassIds`' district branch taken by everyone;
+  - an extended accounts site touching a sign-in account (condition 2);
+  - a Live Challenge site asking about a different record;
+- B7:
+  - the refusal never asked;
+  - a peer district administrator's record allowed;
+  - a new staff record allowed;
+  - another district's record allowed;
+  - the repairer callable no longer asking.
+
+**The gate:**
+- **On every commit** (R, A2a, B1 to B7): lint 0, ledger 0, the manifest identical, and the patch's own tests (`switchLedger.test.mjs` included), all passing.
+- **On the tip `a55c6f4de`:**
+  - `test:platform` 21,328 tests, 21,326 passed, 0 failed, 2 skipped;
+  - `test:rules` 399 of 399;
+  - callable boundaries 80 of 80;
+  - the two-district rehearsal 28 of 28.
+
+  Main has no break rehearsal.
+
+**Found on the way, in this container only:** two platform suites run at once from worktrees that share one `node_modules` can hang. They share vite's cache, and `myTeamsGradeRender.test.mjs` waited 40 minutes. Run one at a time, or with separate installs. The gate runners' own sessions are not affected.
+
 ## A2a with the audit's changes (row `aef00da43`): the delta from `313574a72`
 
 1. **Each list pinned by name.** `districtAdminGates.test.mjs` ("each of the three lists, pinned by name") names every callable of the three lists, and of the no-district set, in order. The counts and spot checks it replaces stayed green when the audit moved a migration callable into the district list and `setClassStatus` out, list and source together.

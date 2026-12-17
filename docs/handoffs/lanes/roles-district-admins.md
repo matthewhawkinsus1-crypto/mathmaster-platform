@@ -105,4 +105,13 @@ Each change either adds the new person or drops a label that meant nothing befor
 - the two-district rehearsal 28 of 28;
 - the break rehearsal 31 of 31.
 
-**Next:** A2b (the 52 address checks, `repairAuthority`, `setTeacherAccess`'s roles).
+**A2b (2026-12-17), in seven patches B1 to B7, on main `f27e5a596` + R + A2a:**
+- the patches are in `slice-patches/A2b/`, with the README section "A2b, cut in seven patches";
+- B1 to B6 extend 42 of the 55 address checks of today's administrator by module;
+- B7 confines the two staff callables;
+- no new server function, and no change to any callable's input;
+- the tip `a55c6f4de` is gated.
+
+The switch `districtAdminGates` stays off. Nine of the eleven district callables still do not refuse another district's record, and `platformAuditLog` has no reader yet (A3).
+
+**Next:** the lead's word on the A2b heads, then A3.
