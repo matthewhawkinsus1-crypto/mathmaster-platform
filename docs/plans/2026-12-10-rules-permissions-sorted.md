@@ -363,12 +363,12 @@ Granting permissions (not `if false`): 135. Role-wide reads or lists (a whole ro
 | 264 | 2789 | `/restroomPassRequests/{requestId}` | get, list | OWNER-TIED | owner | district |
 | 265 | 2790 | `/restroomPassRequests/{requestId}` | create, update, delete | NOBODY | nobody | district |
 | 266 | 2798 | `/restroomPassTickets/{requestId}` | get, list | OWNER-TIED | owner | district |
-| 267 | 2799 | `/restroomPassTickets/{requestId}` | create, update, delete | NOBODY | nobody | district |
-| 268 | 2805 | `/restroomPassStudentStatus/{statusId}` | get, list | OWNER-TIED | owner | district |
-| 269 | 2806 | `/restroomPassStudentStatus/{statusId}` | create, update, delete | NOBODY | nobody | district |
-| 270 | 2809 | `/restroomPassMarks/{markId}` | get, list | OWNER-TIED | owner | district |
-| 271 | 2810 | `/restroomPassMarks/{markId}` | create, update, delete | NOBODY | nobody | district |
-| 272 | 2815 | `/restroomPassShares/{shareId}` | get, list, create, update, delete | NOBODY | nobody | district |
-| 273 | 2816 | `/hallPassOutbox/{entryId}` | get, list, create, update, delete | NOBODY | nobody | district |
-| 274 | 2820 | `/{document=**}` | get, list, create, update, delete | NOBODY | nobody | not in inventory |
+| 267 | 2801 | `/restroomPassTickets/{requestId}` | create, update, delete | NOBODY | nobody | district |
+| 268 | 2807 | `/restroomPassStudentStatus/{statusId}` | get, list | OWNER-TIED | owner | district |
+| 269 | 2808 | `/restroomPassStudentStatus/{statusId}` | create, update, delete | NOBODY | nobody | district |
+| 270 | 2811 | `/restroomPassMarks/{markId}` | get, list | OWNER-TIED | owner | district |
+| 271 | 2812 | `/restroomPassMarks/{markId}` | create, update, delete | NOBODY | nobody | district |
+| 272 | 2817 | `/restroomPassShares/{shareId}` | get, list, create, update, delete | NOBODY | nobody | district |
+| 273 | 2818 | `/hallPassOutbox/{entryId}` | get, list, create, update, delete | NOBODY | nobody | district |
+| 274 | 2822 | `/{document=**}` | get, list, create, update, delete | NOBODY | nobody | not in inventory |
 <!-- generated:rules-permissions:end -->

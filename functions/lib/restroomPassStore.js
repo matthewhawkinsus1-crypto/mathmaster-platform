@@ -677,8 +677,11 @@ async function classPasses(db, { auth, teacherEmail, classId, nowMs = Date.now()
   const passes = snapshot.docs.map((doc) => doc.data() || {}).filter((pass) => pass.approvedAt && msOf(pass.requestedAt) >= cutoffMs);
   const ids = [...new Set(passes.map((pass) => pass.studentId))];
   if (ids.length) {
+    // The name as every teacher screen shows it (functions/shared/studentIdentity.mjs): the roster row's first and
+    // last name, its display name, or the other sources that helper knows (audit two, finding B).
+    const { resolveStudentIdentity } = await import("../shared/studentIdentity.mjs");
     const rows = await db.getAll(...ids.map((id) => db.collection("grades").doc(id)));
-    rows.forEach((row) => rosterNames.set(row.id, text(row.exists ? (row.data() || {}).studentName || (row.data() || {}).name : "", 120)));
+    rows.forEach((row) => rosterNames.set(row.id, row.exists ? resolveStudentIdentity({ ...(row.data() || {}), studentId: row.id }).displayName : ""));
   }
   return {
     shared,
@@ -839,6 +842,7 @@ module.exports = {
   requestPass,
   saveClassPolicy,
   setStudentStatus,
+  strictStampFor,
   studentState,
   teacherState,
   tidyDistrict,

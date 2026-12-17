@@ -38,7 +38,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { districtRecordFromProfile, districtRecordProblems } from '../../functions/shared/districtRecord.mjs';
-import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { programDistrictIds, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { districtTenancy } from '../../functions/shared/districtTenancy.mjs';
 import { completenessProblems } from './districtCompleteness.mjs';
 import { READ_AGAIN_NOTE } from './readAgainNote.mjs';
@@ -230,11 +230,21 @@ const restroomPassFingerprint = ({ project, district, before, after }) => create
  * deleteOn: 'MM-DD' } or { mode: 'days', days }). Answers { reasons, before, after, next, fingerprint }; `next` is
  * the record and settings as they would be.
  */
-export const planRestroomPassChange = ({ project = '', district = '', found = null, change = {} } = {}) => {
+/**
+ * Why this tool cannot change `district`, or null. A district of the program's own list (districtProfileData.mjs,
+ * the current one included) is read by the server from that file, never from its record, so a change to its record
+ * would change nothing: its switch, schools and retention change only by a reviewed release (audit two, finding A).
+ */
+export const restroomPassDistrictProblem = (district, programIds = programDistrictIds()) => (programIds.includes(district)
+  ? `The district "${district}" is in the program's own list (functions/shared/districtProfileData.mjs). The server reads its restroom pass switch, schools and retention from that file, never from its record, so they change only by a reviewed release of that file. This tool changes a district kept as a record. Nothing was written.`
+  : null);
+
+export const planRestroomPassChange = ({ project = '', district = '', found = null, change = {}, programIds = programDistrictIds() } = {}) => {
   const reasons = [];
   const isText = (value) => typeof value === 'string' && value.trim() !== '';
   if (!isText(project)) reasons.push('The project id is needed, typed out (--project).');
   if (!isText(district)) reasons.push('The district is needed, typed out (--district).');
+  else if (restroomPassDistrictProblem(district, programIds)) reasons.push(restroomPassDistrictProblem(district, programIds));
   const given = Object.entries(change).filter(([, value]) => value !== undefined);
   if (!given.length) reasons.push('Say what to change: --on or --off, --schools, --keep, --entitled.');
   if (!reasons.length && !found?.record) reasons.push(`There is no record for the district "${district}".`);

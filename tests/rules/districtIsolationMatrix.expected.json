@@ -4874,14 +4874,14 @@
     "restroomPassTickets": {
       "scope": "district",
       "get": {
-        "student": { "districtA": "allowed", "districtB": "allowed", "districtBOther": "refused" },
+        "student": { "districtA": "allowed", "districtB": "refused", "districtBOther": "refused" },
         "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
         "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
         "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
         "signedOut": { "districtA": "refused", "districtB": "refused" }
       },
       "list": {
-        "student": { "districtA": "allowed", "districtB": "allowed", "districtBOther": "allowedWithoutTheRecord" },
+        "student": { "districtA": "allowed", "districtB": "refused", "districtBOther": "refused" },
         "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
         "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
         "rootAdministrator": { "districtA": "refused", "districtB": "refused" },

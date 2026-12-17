@@ -483,6 +483,7 @@ const passMark = (studentId, classId) => ({ classId, studentId, setAt: '2026-12-
 
 test('a marked student\'s merge leaves the kept account marked, and the dry run says it will carry over', { skip: SKIP }, async () => {
   await seedWorld();
+  await gradeRef(RETIRE).update({ district: 'tx-desoto' });
   await db.recursiveDelete(db.collection('restroomPassMarks'));
   await db.collection('restroomPassMarks').doc(`${RETIRE_CLASS}__${RETIRE}`).set(passMark(RETIRE, RETIRE_CLASS));
   const dry = await call({});
@@ -498,6 +499,7 @@ test('a marked student\'s merge leaves the kept account marked, and the dry run 
 
 test('a merge while the retired account has a restroom pass open is refused and changes nothing', { skip: SKIP }, async () => {
   await seedWorld();
+  await gradeRef(RETIRE).update({ district: 'tx-desoto' });
   await db.recursiveDelete(db.collection('restroomPassRequests'));
   await db.collection('restroomPassRequests').doc('rp_open').set({ classId: RETIRE_CLASS, studentId: RETIRE, status: 'out', open: true, district: 'tx-desoto', requestedAt: '2026-12-07T15:30:00.000Z' });
   const before = await everything();
@@ -513,4 +515,21 @@ test('a merge while the retired account has a restroom pass open is refused and 
   const again = await call({});
   assert.equal(again.ok, true, again.blocking.join(' '));
   await db.recursiveDelete(db.collection('restroomPassRequests'));
+});
+
+test('another district\'s student with the same typed id: their open pass blocks nothing, and their mark is not copied', { skip: SKIP }, async () => {
+  await seedWorld();
+  await gradeRef(RETIRE).update({ district: 'tx-desoto' });
+  await db.recursiveDelete(db.collection('restroomPassRequests'));
+  await db.recursiveDelete(db.collection('restroomPassMarks'));
+  // District B's records of a student whose typed id is also RETIRE (audit two, finding C).
+  await db.collection('restroomPassRequests').doc('rp_other_district').set({ classId: 'b-class', studentId: RETIRE, status: 'out', open: true, district: 'district-b', requestedAt: '2026-12-07T15:30:00.000Z' });
+  await db.collection('restroomPassMarks').doc(`b-class__${RETIRE}`).set({ ...passMark(RETIRE, 'b-class'), district: 'district-b' });
+  const dry = await call({});
+  assert.equal(dry.ok, true, dry.blocking.join(' '));
+  assert.ok(!dry.warnings.some((line) => /no limits apply/.test(line)), dry.warnings.join(' | '));
+  await call({ dryRun: false, planDigest: dry.planDigest });
+  assert.equal((await db.collection('restroomPassMarks').doc(`b-class__${KEEP}`).get()).exists, false, 'district B\'s mark stays district B\'s');
+  await db.recursiveDelete(db.collection('restroomPassRequests'));
+  await db.recursiveDelete(db.collection('restroomPassMarks'));
 });

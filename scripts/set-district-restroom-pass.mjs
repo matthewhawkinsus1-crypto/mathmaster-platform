@@ -18,6 +18,10 @@
  *   --keep school-year[:MM-DD]    settings.restroomPass.keepRecords: the school year, deleted on MM-DD after it (07-01)
  *   --keep days:<N>               or N days after each pass, as a district's contract says
  *
+ * It refuses a district of the program's own list (functions/shared/districtProfileData.mjs, the current district
+ * included): the server reads that district's switch, schools and retention from that file, never from its record,
+ * so they change only by a reviewed release (audit two's finding A). It is for a district kept as a record.
+ *
  * The pass works only once stamping and the claim check are on as well (DISTRICT_TENANCY), and a browser asks
  * for it only once RESTROOM_PASS_MAY_ASK is on (a release): the dry run says what is still missing.
  *
@@ -32,6 +36,7 @@ import { districtTenancy } from '../functions/shared/districtTenancy.mjs';
 import { firestoreValues, keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import {
   RecordWrittenButReceiptFailed, RestroomPassChangeRefused, applyRestroomPassChange, planRestroomPassChange, readDistrictRecord,
+  restroomPassDistrictProblem,
 } from './lib/districtRecordWriter.mjs';
 
 const args = readArguments(process.argv.slice(2), {
@@ -46,6 +51,7 @@ keepOutputPrivate();
 if (outputPlaceProblem(args.values['--out'])) problems.push(outputPlaceProblem(args.values['--out']));
 if (!project) problems.push('--project <project-id> is needed, typed out.');
 if (!district) problems.push('--district <id> is needed, typed out.');
+else if (restroomPassDistrictProblem(district)) problems.push(restroomPassDistrictProblem(district));
 if (args.flags.has('--on') && args.flags.has('--off')) problems.push('Give --on or --off, not both.');
 
 /** What the operator typed, as the writer takes it; a value it cannot read is a problem, never a guess. */

@@ -2790,12 +2790,14 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
-    // What the student's own device reads while waiting or out: its own, nothing else. Its district is checked as
-    // every record's is, by the district draft (recordInCallerDistrict) once the rules enforce districts; the pass
-    // itself starts nothing until every sign-in carries one (claimRequired). Nothing on it differs for a student
-    // marked "no limits apply" (the audit's F2).
+    // What the student's own device reads while waiting or out: its own, in its own district, nothing else. The
+    // district is checked here, even before the general district enforcement (design section 10): a typed student
+    // id can be the same in two districts, and the pass starts nothing until every sign-in carries its district
+    // (claimRequired). Nothing on it differs for a student marked "no limits apply" (the audit's F2).
     match /restroomPassTickets/{requestId} {
-      allow read: if ownsStudent(resource.data.studentId);
+      allow read: if ownsStudent(resource.data.studentId)
+        && callerDistrict() != ''
+        && resource.data.district == callerDistrict();
       allow create, update, delete: if false;
     }
 

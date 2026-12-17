@@ -150,6 +150,25 @@ No collection, function, rule, index or screen.
   - A25 is an equivalent mutant (the lane's ledger notes).
 - **The nit:** `periodWindow` sits below `resolvePeriodWindow`.
 
+### Audit two's read of step 2, with the lead's rulings
+
+- **(4) The ticket's district check is in `firestore.rules` itself** (design section 10, "even before the general district enforcement"). A student whose typed id is the same in another district, or whose sign-in carries no district, is refused the ticket. The isolation table's three ticket cells for district B went from allowed to refused. No other cell changed, and the draft's manifest did not change.
+- **A. The operator script refuses a district of the program's own list**, the current one included, before anything is opened. The server reads such a district's switch, schools and retention from `districtProfileData.mjs`, never from its record, so they change only by a release. The design page's pilot step 3 says so now.
+- **B. A bug: class history showed no names.** It read `studentName` or `name`, which real roster rows do not have. It now uses the shared `resolveStudentIdentity`, and the tests' roster rows are in the shape `createStudentAccount` writes.
+- **C. The merge's two reads name the district** as well as the student. They read in the retired account's roster row's district, and none at all when the row has no district. A same-typed-id student of another district neither blocks the merge nor has a mark copied (emulator).
+- **D. Three more tests, each turning its mutation red:**
+  - the closing callables get past the switch when it is off (S04);
+  - a teacher handed a class does not see the previous teacher's passes (S11);
+  - the strict stamper refuses a record without its district, on its own (S03).
+
+### The bugs found and fixed
+
+The first three were found by step 2's own tests before its push, and fixed in the step 2 commit `69d80ca9`. The fourth was found by audit two.
+1. **Closing a pass would always have failed in production.** Leaving the line, "I'm back", Back, Clear and Not back yet updated the records and then read the class's line in the same transaction, and Firestore refuses a read after a write. The line is now read first.
+2. **"Clear and approve next" left the line wrong.** It approved a copy of the next student's request, so the line still showed that student waiting and nobody out. It now approves the request itself.
+3. **The store and the feature gate could disagree about whether the pass is on.** The store read the switch from the district's profile; the gate reads its own answer. They agree in production, but the store now asks the gate.
+4. **Class history showed no student names** (audit two's B, above). Fixed in the commit that follows `38e6267c`.
+
 ## Owed
 
 - Functions 11 to 13, and anything for `schoolAdmin`, wait until the lead says the roles lane's slices are in.

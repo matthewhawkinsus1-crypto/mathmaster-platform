@@ -50,6 +50,11 @@ test('refused: no change, the same state, a school list or retention while off, 
   assert.match(planRestroomPassChange({ project: PROJECT, district: 'someone-else', found: found(), change: { on: true } }).reasons.join(' '), /names a different district/);
   assert.match(planRestroomPassChange({ project: PROJECT, district: ID, found: { record: null, settings: null }, change: { on: true } }).reasons.join(' '), /no record/);
   assert.equal(plan({}).fingerprint, null, 'no fingerprint for a refused plan');
+  // A district of the program's own list: its switch is in districtProfileData.mjs, never its record (finding A).
+  const listed = planRestroomPassChange({ project: PROJECT, district: ID, found: found(), change: { on: true }, programIds: [ID] });
+  assert.match(listed.reasons.join(' '), /program's own list .* only by a reviewed release/);
+  assert.equal(listed.fingerprint, null);
+  assert.match(planRestroomPassChange({ project: PROJECT, district: 'tx-desoto', found: found(), change: { on: true } }).reasons.join(' '), /program's own list/, 'the current district, as shipped');
   // Off again: the settings this tool set go with it, and the record is valid.
   const off = plan({ on: false }, found(ON));
   assert.deepEqual(off.reasons, []);
@@ -164,6 +169,8 @@ test('the script reads its command line strictly and opens nothing on a mistake'
     [['--project', 'demo-x', '--district', ID, '--on', '--plan', 'abc'], /mean nothing without --execute/],
     [['--project', 'demo-x', '--district', ID, '--on', '--execute'], /--confirm-project/],
     [['--project', 'demo-x', '--district', ID, '--on', '--surprise'], /surprise/],
+    // The current district is in the program's own list: refused before anything is opened (finding A).
+    [['--project', 'demo-x', '--district', 'tx-desoto', '--on'], /program's own list/],
   ]) {
     const result = run(...argv);
     assert.equal(result.code, 2, argv.join(' '));

@@ -1049,8 +1049,8 @@ Every new test is broken once on purpose to see it fail. No step turns the switc
 **The pilot**, after steps 1 to 4, needs each of these, in order:
 1. Stamping on, and districts known rather than assumed (your yeses, N1).
 2. One Hosting release with `RESTROOM_PASS_MAY_ASK` true (your yes, N14).
-3. The switch on for one district, with the operator script (your yes).
-4. `schoolsOn: all`, and one class enabled by its teacher.
+3. The switch on for one district (your yes). **Corrected in the build (audit two's read of step 2, finding A):** for a district in the program's own list, the current one included, the server reads the district's switch, schools and retention from `functions/shared/districtProfileData.mjs`, never from its record, so the switch, `schoolsOn` and `keepRecords` change only by a reviewed release of that file. The operator script refuses such a district, before anything is written, and says so. It is for a district kept as a record (`knownDistrictsFromRecords` on).
+4. `schoolsOn: all` (in the same place as the switch), and one class enabled by its teacher.
 
 This is #775 decision 12.
 

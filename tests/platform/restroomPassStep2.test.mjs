@@ -13,6 +13,7 @@ import { createRequire } from 'node:module';
 
 import { standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { zonedMoment } from '../../functions/shared/restroomPass.mjs';
+import { rosterRow } from '../integration/breakRehearsal/realShapes.mjs';
 
 const require = createRequire(import.meta.url);
 const store = require('../../functions/lib/restroomPassStore.js');
@@ -137,12 +138,18 @@ const at = (clock, day = MONDAY, timeZone = CHICAGO) => zonedMoment(day, clock, 
 const student = (studentId, district = 'district-a') => ({ uid: `uid-${studentId}`, token: { role: 'student', studentId, district } });
 const teacher = (email = TEACHER, district = 'district-a') => ({ uid: `uid-${email}`, token: { role: 'teacher', email, email_verified: true, district } });
 
+// Roster rows in the shape createStudentAccount writes them (tests/integration/breakRehearsal/realShapes.mjs), stamped.
+const ROSTER_AT = new Date('2026-12-01T15:00:00.000Z');
+const row = (studentId, firstName, lastName, district) => ({
+  ...rosterRow({ studentId, firstName, lastName, klass: { classId: 'C1', name: 'Algebra I', period: 'Period 2', teacherOfRecord: TEACHER } }, { at: ROSTER_AT, by: 'uid-admin', byEmail: 'admin@example.org' }),
+  district,
+});
 const world = ({ district = 'district-a', policy = {}, marks = [], extra = {} } = {}) => memoryDb({
   'settings/classSchedule': SCHEDULE,
   'classes/C1': { teacherOfRecord: TEACHER, school: 'sch-1', period: 'Period 2', district },
-  'grades/S1': { classId: 'C1', studentName: 'Ada', district },
-  'grades/S2': { classId: 'C1', studentName: 'Ben', district },
-  'grades/S3': { classId: 'C1', studentName: 'Cy', district },
+  'grades/S1': row('S1', 'Ada', 'Lovelace', district),
+  'grades/S2': row('S2', 'Ben', 'Okafor', district),
+  'grades/S3': row('S3', 'Cy', 'Young', district),
   'restroomPassClassPolicies/C1': { classId: 'C1', enabled: true, weeklyLimit: 2, maxOutAtOnce: 1, district, ...policy },
   ...Object.fromEntries(marks.map((sid) => [`restroomPassMarks/C1__${sid}`, { classId: 'C1', studentId: sid, district, setAt: '2027-01-04T15:00:00.000Z', setBy: TEACHER }])),
   ...extra,
@@ -251,6 +258,33 @@ test('every writer refuses a caller with no district, and three districts that d
   }
   // A district B caller cannot reach district A's class.
   await assert.rejects(ask(world(), 'S1', '09:30', { district: 'district-b' }), refusal('failed-precondition', 'restroomPassDistrictsDiffer'));
+});
+
+test('the strict stamper on its own: a record the district writer hands back without a district is refused (guard 3)', async () => {
+  // With stamping off the district writer hands every record back as it was given, without a district. The pass's
+  // writer refuses it before any write, whatever the availability check would say (audit two's S03).
+  tenancy({ stampNewWrites: false, claimRequired: true });
+  const stamp = await store.strictStampFor(teacher());
+  const place = { path: 'restroomPassRequests/rp_1', id: 'rp_1' };
+  assert.throws(() => stamp(place, { classId: 'C1', studentId: 'S1' }), refusal('failed-precondition'));
+  assert.throws(() => stamp(place, { classId: 'C1', studentId: 'S1', district: '' }), refusal('failed-precondition'));
+  tenancy(ALL_ON);
+  const stamped = (await store.strictStampFor(teacher()))(place, { classId: 'C1', studentId: 'S1' });
+  assert.equal(stamped.district, 'district-a');
+});
+
+test('a teacher handed a class does not see the passes taken under the teacher before them', async () => {
+  const db = world();
+  const one = await ask(db, 'S1');
+  await decide(db, 'approve', { requestId: one.requestId });
+  await decide(db, 'back', { requestId: one.requestId }, '09:40');
+  db.docs.set('classes/C1', { ...record(db, 'classes/C1'), teacherOfRecord: OTHER_TEACHER });
+  const handedOver = await store.classPasses(db, { auth: teacher(OTHER_TEACHER), teacherEmail: OTHER_TEACHER, classId: 'C1', nowMs: at('09:45') });
+  assert.deepEqual(handedOver, { shared: false, passes: [] }, 'design 7.1 (the audit\'s F6): only passes taken under the caller');
+  // The new teacher's own passes are theirs.
+  const two = await store.decide(db, { auth: teacher(OTHER_TEACHER), teacherEmail: OTHER_TEACHER, classId: 'C1', action: 'givePass', studentId: 'S2', nowMs: at('09:50') });
+  await store.decide(db, { auth: teacher(OTHER_TEACHER), teacherEmail: OTHER_TEACHER, classId: 'C1', action: 'back', requestId: two.requestIds[0], nowMs: at('09:55') });
+  assert.equal((await store.classPasses(db, { auth: teacher(OTHER_TEACHER), teacherEmail: OTHER_TEACHER, classId: 'C1', nowMs: at('10:00') })).passes.length, 1);
 });
 
 test('every record written carries its district', async () => {
@@ -448,7 +482,7 @@ test('a class\'s history is its teacher\'s, or a teacher\'s it is shared with un
   const own = await store.classPasses(db, { auth: teacher(), teacherEmail: TEACHER, classId: 'C1', nowMs: at('09:45') });
   assert.equal(own.passes.length, 1);
   assert.deepEqual(Object.keys(own.passes[0]).sort(), ['date', 'end', 'kind', 'minutes', 'period', 'start', 'studentName']);
-  assert.equal(own.passes[0].studentName, 'Ada');
+  assert.equal(own.passes[0].studentName, 'Ada Lovelace', 'the roster row\'s name, as every teacher screen shows it');
   const shared = await store.classPasses(db, { auth: teacher(OTHER_TEACHER), teacherEmail: OTHER_TEACHER, classId: 'C1', nowMs: at('09:45') });
   assert.equal(shared.shared, true);
   assert.equal(shared.passes.length, 1);

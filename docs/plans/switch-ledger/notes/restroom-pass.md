@@ -112,3 +112,12 @@ This section replaces what step 1's notes say about the browser.
   - a class with an invalid policy is off (A8).
   - A24 and A8 now turn red. **A25 cannot:** the usual time's student floor is counted over the timed passes themselves, and ten different students means at least ten passes, so lowering the 10-pass floor to 9 changes no answer on any input (an equivalent mutant). The new test of an untimed pass catches the floors counted over the wrong passes instead.
 - **The spine's integration I** (`36e4e2940`) merged with no conflict.
+
+## After audit two's read of step 2
+
+- **The ticket's rule** checks the district in `firestore.rules` too, as design section 10 says (the lead's ruling). It is not in the ledger's files; it takes effect only at a rules deploy. `districtIsolationMatrix.test.mjs` names its two cells as reads that check the district before the general enforcement. They are refused for district B, the same sign-in with another district's claim.
+- **`functions/lib/restroomPassStore.js`** (box b, as before):
+  - class history names a student with the shared `resolveStudentIdentity`;
+  - it exports `strictStampFor` for its test.
+- **`functions/accountsFunctions.js`** (box c, as before): the merge's two reads name the district. With no pass record anywhere, the plan and its writes are unchanged.
+- **`scripts/lib/districtRecordWriter.mjs` and the script:** they refuse a district of the program's own list. Scripts are not in the ledger's files.

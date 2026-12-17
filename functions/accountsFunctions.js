@@ -3659,7 +3659,7 @@ async function buildAccountMergePlan({ db, transaction = null, keepId, retireId,
     measure: firestoreDocumentBytes,
     reauthorize: (data) => auth.reauthorizeContext(data, { classRecord: keepClass }),
   });
-  return { plan: withRestroomPass(plan, await readRestroomPassForMerge({ db, reader, keepId, retireId })), keepRef, retireRef, keepData, retireData };
+  return { plan: withRestroomPass(plan, await readRestroomPassForMerge({ db, reader, keepId, retireId, district: retireData.district })), keepRef, retireRef, keepData, retireData };
 }
 
 /*
@@ -3671,10 +3671,14 @@ async function buildAccountMergePlan({ db, transaction = null, keepId, retireId,
  *     the day of the merge.
  * With no pass record of either account, the plan, its key and every write are exactly as before.
  */
-async function readRestroomPassForMerge({ db, reader, keepId, retireId }) {
+async function readRestroomPassForMerge({ db, reader, keepId, retireId, district }) {
+  // By the student AND the district (design 8.3; audit two, finding C): a typed student id can be the same in two
+  // districts. A pass needs its roster row's district to agree (the pass's guard 2), so the retired account's pass
+  // records are in its roster row's district, and a row with no district has none.
+  if (typeof district !== "string" || !district) return { open: 0, copies: [] };
   const [openPasses, retireMarks] = await Promise.all([
-    reader.get(db.collection("restroomPassRequests").where("studentId", "==", retireId).where("open", "==", true)),
-    reader.get(db.collection("restroomPassMarks").where("studentId", "==", retireId)),
+    reader.get(db.collection("restroomPassRequests").where("district", "==", district).where("studentId", "==", retireId).where("open", "==", true)),
+    reader.get(db.collection("restroomPassMarks").where("district", "==", district).where("studentId", "==", retireId)),
   ]);
   const marks = retireMarks.docs.map((entry) => entry.data() || {}).filter((mark) => typeof mark.classId === "string" && mark.classId);
   const targets = await reader.getAll(marks.map((mark) => db.collection("restroomPassMarks").doc(`${mark.classId}__${keepId}`)));

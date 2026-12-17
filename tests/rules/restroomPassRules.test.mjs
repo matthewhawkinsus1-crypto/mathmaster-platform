@@ -95,12 +95,13 @@ test('a pass record: the class\'s current teacher reads open ones, even one take
   await assertFails(getDoc(doc(stranger(), 'restroomPassRequests/rpr_open')));
 });
 
-test('a ticket: only its own student; the district on the sign-in changes nothing until the rules enforce districts', async () => {
+test('a ticket: only its own student, signed in to its own district, even before the rules enforce districts', async () => {
   await assertSucceeds(getDoc(doc(studentA(), 'restroomPassTickets/rpr_open')));
   await assertSucceeds(getDocs(query(collection(studentA(), 'restroomPassTickets'), where('district', '==', DISTRICT), where('studentId', '==', 'RP_STUDENT_A'))));
-  // As every record: the district is the draft's to check (below), not this file's.
-  await assertSucceeds(getDoc(doc(studentANoDistrict(), 'restroomPassTickets/rpr_open')));
-  await assertSucceeds(getDoc(doc(studentAOtherDistrict(), 'restroomPassTickets/rpr_open')));
+  // The same typed student id in another district, or a sign-in with no district: refused (design section 10).
+  await assertFails(getDoc(doc(studentANoDistrict(), 'restroomPassTickets/rpr_open')));
+  await assertFails(getDoc(doc(studentAOtherDistrict(), 'restroomPassTickets/rpr_open')));
+  await assertFails(getDocs(query(collection(studentAOtherDistrict(), 'restroomPassTickets'), where('district', '==', DISTRICT), where('studentId', '==', 'RP_STUDENT_A'))));
   await assertFails(getDoc(doc(classmate(), 'restroomPassTickets/rpr_open')));
   await assertFails(getDocs(query(collection(classmate(), 'restroomPassTickets'), where('studentId', '==', 'RP_STUDENT_A'))));
   await assertFails(getDoc(doc(teacherA(), 'restroomPassTickets/rpr_open')));

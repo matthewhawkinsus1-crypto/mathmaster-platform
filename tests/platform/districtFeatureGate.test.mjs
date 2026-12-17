@@ -244,6 +244,29 @@ test('with its switch off, a caller who is not signed in is still told to sign i
   }
 });
 
+// THE RESTROOM PASS'S CLOSING CALLABLES (design 4.1, the audit's F9; audit two's S04). They are not behind the
+// switch: a student must be able to leave the line or say "I'm back", and a teacher to send them Back, after the
+// district's pass is turned off. With restroomPass off they get past the switch and go on to their own work.
+test('the restroom pass\'s closing callables are not refused when its switch is off; starting ones are', async () => {
+  const closing = [
+    ['leaveRestroomPassLine', studentAuth, { requestId: 'rp_1' }],
+    ['markRestroomPassBack', studentAuth, { requestId: 'rp_1' }],
+    ['decideRestroomPass', teacherAuth, { action: 'back', classId: 'alg1-p3', requestId: 'rp_1' }],
+    ['decideRestroomPass', teacherAuth, { action: 'clear', classId: 'alg1-p3', requestId: 'rp_1' }],
+    ['decideRestroomPass', teacherAuth, { action: 'notBackYet', classId: 'alg1-p3', requestId: 'rp_1' }],
+  ];
+  for (const [name, auth, data] of closing) {
+    const off = await withSwitches(allOnExcept('restroomPass'), () => outcome(() => backend[name].run({ auth, data })));
+    assert.notEqual(off.error?.message, DISTRICT_FEATURE_OFF_MESSAGE, `${name} ${data.action ?? ''} is not refused by the switch`);
+    assert.ok(off.touches > 0, `${name} ${data.action ?? ''} went on to its own work with the switch off (${off.error?.message})`);
+  }
+  for (const action of ['approve', 'notNow', 'clearAndApproveNext', 'givePass']) {
+    const off = await withSwitches(allOnExcept('restroomPass'), () => outcome(() => backend.decideRestroomPass.run({ auth: teacherAuth, data: { action, classId: 'alg1-p3', requestId: 'rp_1', studentId: 'u-ada' } })));
+    assert.equal(off.error?.message, DISTRICT_FEATURE_OFF_MESSAGE, `decideRestroomPass ${action} starts something: refused`);
+    assert.equal(off.touches, 0, action);
+  }
+});
+
 test('a scheduled job behind a switch does nothing when it is off, and its work when it is on', async () => {
   for (const { feature, name } of scheduled) {
     const off = await withSwitches(allOnExcept(feature), () => outcome(() => backend[name].run({ scheduleTime: new Date().toISOString() })));
