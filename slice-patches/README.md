@@ -5,7 +5,7 @@ Apply a patch with `git am` on a checkout of its base, then confirm that `git re
 | Slice | Base | Slice head commit | Tree of the slice head | sha256 of the patch | Contains |
 |---|---|---|---|---|---|
 | DP | `60e8c2de4` (the spine `claude/district-platform-phase2`, current when cut; it holds `main` `62d65bd54`) | `647807016819a27bf47f7d37d7fd2542c532fa22` | `fd2558dc7f60f03eed6a55b929c17cf788358539` | `c8a792b8b538b9a4a046d55b13817384fd165a7e24ca8d72df91df87e4577e0c` | one commit, made with `git format-patch --binary`: the demo people writer, the final cut (the first audit's confirm at `df087f20b`, with its one ask) |
-| A4S2 | `92258ee18b9de8d112bf9ed37b5bc7b52b67c0a1` (`main`, current when cut) | `ecd69cfe1ea976eaf7eb8ca8e73cd0136162250c` | `80f2457fe793246a397272c23248cf4d3b5bb79a` | `3704d7bb3eedc6c87d85ce69aed1a29cf3d1a48fa84849067503d04a7eeba694` | one commit, made with `git format-patch --binary`: A4 script 2, re-cut with the first audit's four changes (`d9ff1b3eb`) |
+| A4S2 | `92258ee18b9de8d112bf9ed37b5bc7b52b67c0a1` (`main`, current when cut) | `dda6f6f79f3f132b7c0418d2907f81fdba6e5464` | `a9301219a0eba49a9b1163bb30aa5d792e59c68b` | `61a404eaa27614d52132f70c9f3046282a0485c78fa3f64084810e783120b517` | one commit, made with `git format-patch --binary`: A4 script 2, with the first audit's four changes and its last pin (`97a3ebc71`) |
 
 **Why the spine, not `main` (agreed with the lead):**
 - the writer's three shapes are pinned to `tests/integration/breakRehearsal/realShapes.mjs`;
@@ -99,6 +99,25 @@ The changes of the re-cut, kept:
 
 
 ## A4S2: a district's two messaging switches
+
+**The final cut, 2026-12-17, on `main` `92258ee18`** (it replaces `ecd69cfe1`, which the first audit CONFIRMED at `97a3ebc71` with one pin owed). It now holds 14 files, +1120/−5. What it adds:
+- **The pin:** an emulator test where the database write fails. The folder already holds the receipt, marked pending, with what was there before; nothing was written; and the way back refuses that receipt as unfinished. With only the pending receipt's write removed (the folder still made), it goes red.
+- **The audit's small point, taken in part:** the way back refuses a receipt whose route does not fit its district ("current" only for the current district, "copy" only for any other). Tested both ways, mutated red. **Not taken:** checking that a receipt's `before` is a value the callable would write. The audit did not ask for it as a change.
+
+**Checked on `dda6f6f79` alone**, every step exit 0:
+- `npm run lint`: 0;
+- `npm run ledger:switches`: every hunk has a box;
+- `npm run test:platform`, whole: 21,283 tests, 21,281 pass, 0 fail, 2 skipped;
+- tools: 2,001 pass;
+- `npm run build` and `npm run build:firebase`;
+- `npm run test:rules`: 389 pass;
+- `npm run test:district-messaging-switches:emulator`: 14 pass;
+- the functions manifest against `92258ee18`: 268, identical;
+- text-pinned: nothing beyond the baseline;
+- `git am` on a fresh `92258ee18` gives tree `a9301219a`.
+
+**The earlier re-cut**, kept below for the record:
+
 
 **Re-cut on 2026-12-17 on `main` `92258ee18`, after the first audit's TAKE WITH CHANGES** (row `d9ff1b3eb`; it replaces `5733369e1` on `ab041bd72`). It now holds 14 files, +1081/−5. The four changes, each tested on the emulator and mutated red:
 1. **The receipt's folder, and what was there before, are written BEFORE any database write.** On either route, a run that cannot keep its receipt writes nothing. Tested with a folder that does not exist yet (made, and the receipt is there) and one that cannot be made (refused, nothing written).

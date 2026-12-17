@@ -1,6 +1,6 @@
-From ecd69cfe1ea976eaf7eb8ca8e73cd0136162250c Mon Sep 17 00:00:00 2001
+From dda6f6f79f3f132b7c0418d2907f81fdba6e5464 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 17 Dec 2026 21:15:10 +0000
+Date: Thu, 17 Dec 2026 21:21:37 +0000
 Subject: [PATCH] A4 script 2: a district's two messaging switches, for one
  named district
 
@@ -21,7 +21,8 @@ audit's TAKE WITH CHANGES, row 76a50a6f6), with its eight test requirements.
   project, a checkout that is not exactly what the deployed functions run (the purge tool's check).
   The receipt's folder and what was there before are written before any database write. The way back
   (--turn-back --receipt) restores what the run wrote, at documents it works out itself (a receipt that
-  is not this tool's, did not finish, is another project's or names other documents is refused), never
+  is not this tool's, did not finish, is another project's, names other documents or a route that does not
+  fit its district is refused), never
   deletes a document (an explicit off where there was none), refuses after a change, and, to switch real
   families on again, needs the families flag and passes the run's own refusals.
 - functions/lib/familyMessageOutbox.js and teamsNoticeOutbox.js: the value split out as
@@ -41,14 +42,14 @@ No server function, rules or index change. Nothing runs against a real project h
  functions/lib/familyMessageOutbox.js          |  15 +-
  functions/lib/teamsNoticeOutbox.js            |  16 +-
  package.json                                  |   1 +
- scripts/lib/districtMessagingSwitches.mjs     | 434 ++++++++++++++++++
- scripts/set-district-messaging-switches.mjs   | 129 ++++++
- .../districtMessagingSwitches.test.mjs        | 373 +++++++++++++++
+ scripts/lib/districtMessagingSwitches.mjs     | 439 ++++++++++++++++++
+ scripts/set-district-messaging-switches.mjs   | 129 +++++
+ .../districtMessagingSwitches.test.mjs        | 407 ++++++++++++++++
  .../districtMessagingSwitches/firebase.json   |  11 +
  .../districtMessagingSwitches.test.mjs        |  76 +++
  .../operatorToolConfirmProject.test.mjs       |   1 +
  tests/platform/operatorToolDefaults.test.mjs  |   1 +
- 14 files changed, 1081 insertions(+), 5 deletions(-)
+ 14 files changed, 1120 insertions(+), 5 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json
  create mode 100644 docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json
  create mode 100644 docs/plans/switch-ledger/notes/a4-script-2.md
@@ -202,10 +203,10 @@ index 932e3a7ce..1c6d232db 100644
      "test:path-choice-report:emulator": "firebase emulators:exec --only firestore --project mathmaster-path-choice-report --config tests/browser/emulator/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test tests/integration/pathChoiceReport/*.test.mjs\"",
 diff --git a/scripts/lib/districtMessagingSwitches.mjs b/scripts/lib/districtMessagingSwitches.mjs
 new file mode 100644
-index 000000000..38a196de8
+index 000000000..2c2a5c0cf
 --- /dev/null
 +++ b/scripts/lib/districtMessagingSwitches.mjs
-@@ -0,0 +1,434 @@
+@@ -0,0 +1,439 @@
 +// A4 SCRIPT 2: A DISTRICT'S TWO MESSAGING SWITCHES, FOR ONE NAMED DISTRICT (the option A work list,
 +// docs/plans/2026-12-17-district-admin-option-a-work-list.md on claude/lane-roles-district-admins, "A4 script 2,
 +// on paper", at 82616a5ed, as the audit took it: TAKE WITH CHANGES, row 76a50a6f6).
@@ -533,13 +534,18 @@ index 000000000..38a196de8
 + * the receipt's `after`, and it never writes a value that reaches further than the district read before the run.
 + */
 +/** A receipt this tool wrote, for a known district, settings and route: anything else is refused (the first audit's change 3). */
-+export const receiptProblems = ({ receipt, project }) => {
++export const receiptProblems = ({ receipt, project, currentDistrict }) => {
 +  const problems = [];
 +  if (!isRecord(receipt) || receipt.kind !== RECEIPT_KIND || receipt.toolName !== TOOL_NAME) problems.push('This is not a receipt of this tool (its kind or tool).');
 +  if (isRecord(receipt) && receipt.kind === RECEIPT_KIND && receipt.state !== 'written') problems.push(`The receipt says "${receipt.state}": its run did not finish, so there is nothing it can turn back exactly. Read what is stored and run the tool again instead.`);
 +  if (receipt?.project !== project) problems.push(`The receipt is for the project "${receipt?.project}", not "${project}".`);
 +  if (typeof receipt?.district !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(receipt.district)) problems.push('The receipt names no district.');
 +  if (!['current', 'copy'].includes(receipt?.route)) problems.push('The receipt names no route.');
++  // The route must fit the district (the first audit's last read): the current district's run goes through the
++  // library, any other district's through its own copy. A receipt that says otherwise is not this tool's.
++  else if ((receipt.route === 'current') !== (receipt.district === currentDistrict)) {
++    problems.push(`The receipt's route "${receipt.route}" does not fit "${receipt.district}" (the current district is "${currentDistrict}").`);
++  }
 +  if (!Array.isArray(receipt?.written) || !receipt.written.length || receipt.written.some((name) => !Object.hasOwn(SETTINGS, name))) problems.push('The receipt names no setting this tool writes.');
 +  if (problems.length) return problems;
 +  for (const name of receipt.written) {
@@ -602,7 +608,7 @@ index 000000000..38a196de8
 +export const turnBack = async ({
 +  db, project, receipt, operatorEmail, serverTime, execute = false, switches, currentDistrict, reachingFamiliesConfirmed = false,
 +}) => {
-+  const refused = receiptProblems({ receipt, project });
++  const refused = receiptProblems({ receipt, project, currentDistrict });
 +  if (refused.length) throw new MessagingSwitchesRefused(refused);
 +  const storedNow = await readStored(db, receipt.district);
 +  const facts = await gatherFacts({ db, district: receipt.district, testDistrictIds: [] });
@@ -777,10 +783,10 @@ index 000000000..1f4b3da44
 +}
 diff --git a/tests/integration/districtMessagingSwitches/districtMessagingSwitches.test.mjs b/tests/integration/districtMessagingSwitches/districtMessagingSwitches.test.mjs
 new file mode 100644
-index 000000000..a34d012e5
+index 000000000..bb2513ab0
 --- /dev/null
 +++ b/tests/integration/districtMessagingSwitches/districtMessagingSwitches.test.mjs
-@@ -0,0 +1,373 @@
+@@ -0,0 +1,407 @@
 +// A4 SCRIPT 2 ON THE FIRESTORE EMULATOR (scripts/set-district-messaging-switches.mjs,
 +// scripts/lib/districtMessagingSwitches.mjs). Run through `npm run test:district-messaging-switches:emulator`.
 +//
@@ -1152,6 +1158,40 @@ index 000000000..a34d012e5
 +    assert.match(await refusalOf(back({ receipt: { ...result.receipt, written: ['classSchedule'] } })), /names no setting this tool writes/);
 +    assert.deepEqual(await dump(), before, 'nothing written, grades/600001 included');
 +    assert.equal(canonicalText((await db.doc('grades/600001').get()).data()), canonicalText({ sisStudentId: '600001', district: A }));
++  });
++});
++
++test('a run whose database write fails has already kept its receipt, marked pending, with what was there before (the first audit\'s pin)', async () => {
++  await withSwitches(BOTH, async () => {
++    const outDir = path.join(tmp('failing'), 'run');
++    const failing = {
++      collection: (name) => db.collection(name),
++      doc: (where) => db.doc(where),
++      getAll: (...refs) => db.getAll(...refs),
++      batch: () => {
++        const batch = db.batch();
++        batch.commit = async () => { throw new Error('the write failed'); };
++        return batch;
++      },
++    };
++    const request = requestOf({ district: B, family: 'off' });
++    const dry = await run(request);
++    const before = await dump();
++    await assert.rejects(run(request, { db: failing, execute: true, planGiven: dry.plan.fingerprint, outDir }), /the write failed/);
++    const receipt = JSON.parse(fs.readFileSync(path.join(outDir, 'messaging-switches-receipt.json'), 'utf8'));
++    assert.match(receipt.state, /^pending/);
++    assert.equal(canonicalText(receipt.before.familyMessaging), canonicalText({ copy: dry.plan.before.familyMessaging.copy, shared: dry.plan.before.familyMessaging.shared }));
++    assert.deepEqual(await dump(), before, 'nothing was written');
++    // A pending receipt is not one the way back accepts.
++    assert.match(await refusalOf(back({ receipt })), /did not finish/);
++  });
++});
++
++test('the way back refuses a route that does not fit the district (the first audit\'s last read)', async () => {
++  await withSwitches(BOTH, async () => {
++    const result = await execute(requestOf({ district: B, teams: 'off' }));
++    assert.match(await refusalOf(back({ receipt: { ...result.receipt, district: A, targets: { teamsNotices: [`districts/${A}/status/teamsNotices`] } } })), /does not fit/);
++    assert.match(await refusalOf(back({ receipt: { ...result.receipt, route: 'current' } })), /does not fit/);
 +  });
 +});
 diff --git a/tests/integration/districtMessagingSwitches/firebase.json b/tests/integration/districtMessagingSwitches/firebase.json
