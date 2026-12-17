@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  SOLVER_RACE_CATALOG, generateSolverRaceQuestion, planSolverRace, solverRaceCatalogCounts, solverRaceFamilyPlan,
+  SOLVER_RACE_CATALOG, SOLVER_RACE_FOCUS, SOLVER_RACE_DIFFICULTIES, generateDistinctSolverRaceQuestion, generateSolverRaceQuestion, planSolverRace, solverRaceCatalogCounts,
+  solverRaceEquationKey, solverRaceFamilyPlan,
 } from '../../functions/shared/solverRace.mjs';
 import { buildPrivateToolGrading, buildPublicToolPayload, gradePathResponse } from '../../functions/shared/pathToolContracts.mjs';
 import { buildRawPathResponse, hasMeaningfulRawPathResponse } from '../../src/platform/path/pathToolResponses.js';
@@ -431,4 +432,60 @@ test('literal equations are never folded: arithmetic inside one is compared as t
   // Source-level: the fold is skipped for the literal family.
   const source = readFileSync(new URL('../../functions/shared/solverRaceEquivalence.mjs', import.meta.url), 'utf8');
   assert.match(source, /family === 'literalEquation' \? submitted : foldNumericArithmetic\(submitted\)/);
+});
+
+// One student never sees the same equation twice in a row. A long literal-
+// equation race (10 structures, three letter sets) used up every distinct
+// equation and then handed back the first draw, which could repeat the round
+// just played. Every focus, band and length is checked over many room seeds.
+test('no race ever asks the same equation twice in a row', () => {
+  const repeats = [];
+  for (const focus of SOLVER_RACE_FOCUS) {
+    for (const difficulty of SOLVER_RACE_DIFFICULTIES) {
+      for (const roundCount of [3, 10, 15, 20]) {
+        for (let seed = 0; seed < 12; seed += 1) {
+          const race = planSolverRace({ roundCount, focus, difficulty, seed: `room${seed}` });
+          race.forEach((question, index) => {
+            if (index && solverRaceEquationKey(question) === solverRaceEquationKey(race[index - 1])) {
+              repeats.push(`${focus}/${difficulty}/${roundCount}/room${seed} round ${index + 1}: ${question.equation}`);
+            }
+          });
+        }
+      }
+    }
+  }
+  assert.deepEqual(repeats.slice(0, 5), []);
+});
+
+test('a swap\'s last resort never hands back a neighbour or the round it replaces', () => {
+  const literal = SOLVER_RACE_CATALOG.filter((entry) => entry.challengeFamily === 'literalEquation');
+  const structure = literal.find((entry) => entry.id.endsWith('perimeter'));
+  // Every literal equation of this match is taken, so the draw can only be a repeat (the last resort).
+  const usedKeys = new Set(literal.flatMap((entry) => solverRaceEquationKey(generateSolverRaceQuestion(entry, 'all'))));
+  const seedKey = 'swap-last-resort';
+  const firstDraw = generateSolverRaceQuestion(structure, seedKey);
+  assert.ok(solverRaceEquationKey(firstDraw), 'the first draw is a literal equation');
+  // The first draw IS the neighbour: the old last resort (return first) hands it straight back.
+  for (const previous of [firstDraw, [firstDraw], [null, firstDraw, firstDraw]]) {
+    const swapped = generateDistinctSolverRaceQuestion({ structure, seedKey, usedKeys, previous });
+    assert.notEqual(solverRaceEquationKey(swapped), solverRaceEquationKey(firstDraw), 'not the neighbour\'s equation');
+  }
+  // And the round being replaced is on the list the swap passes, with both neighbours.
+  const source = functionsBackendSource();
+  assert.match(source, /previous: \[roundQuestions\[roundIndex - 1\], roundQuestions\[roundIndex \+ 1\], current\]/);
+});
+
+test('the mixed race passes the round before to its draw, and cannot reach the last resort', () => {
+  const source = readFileSync(new URL('../../functions/shared/solverRace.mjs', import.meta.url), 'utf8');
+  const mixed = source.slice(source.indexOf('  return families.map((family, roundIndex) => {'));
+  assert.match(mixed, /generateDistinctSolverRaceQuestion\(\{ structure: selected,[\s\S]*?usedKeys, previous \}\)/, 'the mixed branch passes previous');
+  assert.match(mixed, /previous = question;/, 'and keeps it');
+  // Why a behaviour case cannot be built: a mixed race of at most 20 rounds deals at most 4 rounds
+  // of one family, and every family has 8 or more structures, so a new equation always exists and
+  // the last resort (the only place `previous` is read) is never reached. Held over many seeds:
+  for (let seed = 0; seed < 40; seed += 1) {
+    const race = planSolverRace({ roundCount: 20, focus: 'mixed', difficulty: 'ramp', seed: `mixed${seed}` });
+    const keys = race.map(solverRaceEquationKey);
+    assert.equal(new Set(keys).size, keys.length, `mixed${seed}: every equation is new`);
+  }
 });
