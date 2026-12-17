@@ -1,0 +1,405 @@
+From 83a4c3f33ecc1f5fa4e1640a0c222678d47fcc9c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 22:36:09 +0000
+Subject: [PATCH] Systems Rush: Can't Be Determined is only for lines that meet
+ off the graph
+
+The kind no longer generates crossings in view between grid lines; it makes
+only lines that meet past the edge, from Easy up, for solution questions. The
+fallback system, setup words, button hint, preset text and reading guide say
+off the graph. SYSTEMS_GENERATOR_VERSION is 2: a room live at a release
+refuses to issue or grade. Tests that pinned the old design pin the new rule.
+Ledger box a is in this commit.
+---
+ .../shared/systemsGenerator.mjs.json          |  9 +++
+ .../functions/shared/systemsReading.mjs.json  |  3 +
+ .../functions/shared/systemsRush.mjs.json     |  6 ++
+ .../notes/challenge-solver-faults-fault5.md   |  5 ++
+ functions/shared/systemsGenerator.mjs         | 51 ++++---------
+ functions/shared/systemsReading.mjs           |  4 +-
+ functions/shared/systemsRush.mjs              | 12 +--
+ tests/browser/systemsRushScreens.mjs          |  4 +-
+ tests/integration/systemsRush.test.mjs        |  2 +-
+ ...ystemsCannotDetermineOnlyOffGraph.test.mjs | 74 +++++++++++++++++++
+ tests/platform/systemsRush.test.mjs           | 17 +++--
+ 11 files changed, 133 insertions(+), 54 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/systemsGenerator.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/systemsReading.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/systemsRush.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/challenge-solver-faults-fault5.md
+ create mode 100644 tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/shared/systemsGenerator.mjs.json b/docs/plans/switch-ledger/functions/shared/systemsGenerator.mjs.json
+new file mode 100644
+index 00000000..32f13490
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/systemsGenerator.mjs.json
+@@ -0,0 +1,9 @@
++[
++{"key":"119a1ba3099114e7","at":"+258,0","box":"a","what":"Systems Rush: removes the between-grid-lines crossing helpers now nothing generates (part of 'Can't Be Determined' only off the graph; same decision, box a); reads nothing, loaded by nothing; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs"},
++{"key":"26f7cc0cb90b436f","at":"+67,2","box":"a","what":"Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"},
++{"key":"2e87289003da7a8a","at":"+410","box":"a","what":"Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"},
++{"key":"401b7e6c731f1df4","at":"+696,2","box":"a","what":"Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"},
++{"key":"8d0b7d7ba2e620b3","at":"+252,5","box":"a","what":"Systems Rush: removes the between-grid-lines crossing helpers now nothing generates (part of 'Can't Be Determined' only off the graph; same decision, box a); reads nothing, loaded by nothing; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs"},
++{"key":"951612615562292d","at":"+405,3","box":"a","what":"Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"},
++{"key":"d2b376d4f0df5ce8","at":"+653,2","box":"a","what":"Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/systemsReading.mjs.json b/docs/plans/switch-ledger/functions/shared/systemsReading.mjs.json
+new file mode 100644
+index 00000000..066e484b
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/systemsReading.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"057e3a245cc96f91","at":"+30,2","box":"a","what":"Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/systemsRush.mjs.json b/docs/plans/switch-ledger/functions/shared/systemsRush.mjs.json
+new file mode 100644
+index 00000000..94499298
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/systemsRush.mjs.json
+@@ -0,0 +1,6 @@
++[
++{"key":"3fde8d06df0c9960","at":"+127","box":"a","what":"Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"},
++{"key":"502e3cfecac000a0","at":"+26,3","box":"a","what":"Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"},
++{"key":"ae5267a04da8e463","at":"+216","box":"a","what":"Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"},
++{"key":"fa2a796d61c7c4ab","at":"+109","box":"a","what":"Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"}
++]
+diff --git a/docs/plans/switch-ledger/notes/challenge-solver-faults-fault5.md b/docs/plans/switch-ledger/notes/challenge-solver-faults-fault5.md
+new file mode 100644
+index 00000000..00f4fee0
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/challenge-solver-faults-fault5.md
+@@ -0,0 +1,5 @@
++# Lane challenge-solver-faults: why each box
++
++5. Systems Rush, "Can't Be Determined" only off the graph: box a (owner-approved visible change): the owner's rule, given in the lane brief, reverses the earlier design, so what a teacher sees on the setup screen and what a student is dealt both change. `functions/shared/systemsGenerator.mjs` (the between variant removed, pastEdge from Easy, the fallback, `SYSTEMS_GENERATOR_VERSION` 2), `systemsRush.mjs` and `systemsReading.mjs` (words). No switch, no new function, nothing in the first load. Proof: `tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs` (red on main); `tests/platform/systemsRush.test.mjs` assertions that pinned the old design now pin the new rule.
++
++Release note: SYSTEMS_GENERATOR_VERSION is 2. A Systems Rush room that is live at the moment of a release refuses to issue or grade, so this release goes out outside class hours (as every release already must).
+diff --git a/functions/shared/systemsGenerator.mjs b/functions/shared/systemsGenerator.mjs
+index 955fb5b8..de748f05 100644
+--- a/functions/shared/systemsGenerator.mjs
++++ b/functions/shared/systemsGenerator.mjs
+@@ -64,7 +64,8 @@ import {
+ } from './systemsRush.mjs';
+ 
+ // 1: the first systems.
+-export const SYSTEMS_GENERATOR_VERSION = 1;
++// 2: "Can't Be Determined" is only ever a crossing off the graph (the between-grid-lines system is gone).
++export const SYSTEMS_GENERATOR_VERSION = 2;
+ 
+ export const SYSTEMS_BLOCK_SIZE = 6;
+ export const MAX_SYSTEM_ATTEMPTS = 80;
+@@ -248,21 +249,13 @@ const twoSlopes = (rng, tier) => {
+ };
+ const latticePoint = (rng, range) => exactPoint(rng.int(-range, range), rng.int(-range, range));
+ /*
+- * Where a crossing between grid lines may sit: a quarter, a third, two thirds
+- * or three quarters of the way across a grid square (systemsRush
+- * plainlyBetweenGridLines) — in from the origin by at most BETWEEN_RANGE, so
+- * it is well inside a window of 10 to 14 squares.
++ * Where the crossing of a past-the-edge system may sit: a quarter, a third, two
++ * thirds or three quarters of the way across a grid square (systemsRush
++ * plainlyBetweenGridLines), so it is never close to a grid point it could be
++ * mistaken for. It is always off the graph; no crossing in view is ever so
++ * placed (it is a grid point to tap).
+  */
+ const BETWEEN_FRACTIONS = Object.freeze([Q.rat(1, 4), Q.rat(1, 3), Q.rat(2, 3), Q.rat(3, 4)]);
+-const THIRDS = Object.freeze([Q.rat(1, 3), Q.rat(2, 3)]);
+-const BETWEEN_RANGE = 4;
+-const betweenValue = (rng, range, fractions = BETWEEN_FRACTIONS) => Q.add(Q.rat(rng.int(-range, range - 1)), rng.pick(fractions));
+-// A crossing inside a grid square: a quarter one way only with a third the
+-// other, so it is never a quarter from a grid point both ways at once.
+-const betweenPoint = (rng, range) => {
+-  const x = betweenValue(rng, range);
+-  return exactPoint(x, betweenValue(rng, range, Q.toRational(x).d === 4 ? THIRDS : BETWEEN_FRACTIONS));
+-};
+ // Values on a tier's grid (whole numbers at Easy, halves above), never 0: one, or two different ones.
+ const gridValues = (tier, range) => {
+   const steps = tier === 'easy' ? 1 : 2;
+@@ -401,27 +394,12 @@ const VARIANTS = Object.freeze({
+   ]),
+   [SYSTEM_KIND.CANNOT_DETERMINE]: Object.freeze([
+     {
+-      // They cross inside a grid square: built from that crossing for a
+-      // solution question, from the intercepts asked for otherwise.
+-      id: 'between', minTier: 'easy', weight: 3, questions: ALL_QUESTIONS, solutions: ONE,
+-      build: (rng, { tier, question }) => {
+-        const point = betweenPoint(rng, BETWEEN_RANGE);
+-        if (question === SYSTEM_QUESTION.SOLUTION) {
+-          const [first, second] = twoSlopes(rng, tier);
+-          return [lineThrough(first, point), lineThrough(second, point)];
+-        }
+-        // Each line through an intercept on the grid and the crossing: the
+-        // crossing is never on the axis, so neither line is level or upright.
+-        const [a, b] = twoGridValues(rng, tier, BETWEEN_RANGE);
+-        const onAxis = (value) => (question === SYSTEM_QUESTION.Y_INTERCEPT ? exactPoint(0, value) : exactPoint(value, 0));
+-        return [lineJoining(onAxis(a), point), lineJoining(onAxis(b), point)];
+-      },
+-    },
+-    {
+-      // They visibly close in on each other and meet past the edge: two
++      // The only way a system can be "can't be determined": it has one solution
++      // and the lines meet OUTSIDE the graph (a crossing in view is a grid point to
++      // tap, never this). They visibly close in on each other and meet past the edge: two
+       // slopes a clear but modest angle apart, their crossing out along the
+       // line halfway between them, so both lines run through the view.
+-      id: 'pastEdge', minTier: 'challenge', weight: 1, questions: SOLUTION_ONLY, solutions: ONE, pastEdge: true,
++      id: 'pastEdge', minTier: 'easy', weight: 1, questions: SOLUTION_ONLY, solutions: ONE, pastEdge: true,
+       build: (rng, { tier }) => {
+         let [first, second] = twoSlopes(rng, tier);
+         for (let tries = 0; tries < 12; tries += 1) {
+@@ -664,8 +642,8 @@ const FALLBACKS = Object.freeze({
+   [SYSTEM_KIND.SLANTED]: () => [slantedLine(1, 1), slantedLine(-1, 3)],
+   // x = 2 and y = −3 cross at (2, −3).
+   [SYSTEM_KIND.LEVEL_UPRIGHT]: () => [verticalLine(2), horizontalLine(-3)],
+-  // y = 2x − 2 and y = −x + 3 cross at (5/3, 4/3).
+-  [SYSTEM_KIND.CANNOT_DETERMINE]: () => [slantedLine(2, -2), slantedLine(-1, 3)],
++  // y = 2x − 12 and y = x − 2 meet at (10, 8): past the edge of the six-square window.
++  [SYSTEM_KIND.CANNOT_DETERMINE]: () => [slantedLine(2, -12), slantedLine(1, -2)],
+   // y = x + 2 and y = x − 2.
+   [SYSTEM_KIND.PARALLEL]: () => [slantedLine(1, 2), slantedLine(1, -2)],
+   // y = x + 2, twice.
+@@ -707,7 +685,8 @@ export const generateSystemItem = ({ slot, seedText, questionIndex = 0, avoid =
+   const targets = Object.freeze(item.targets.map(({ id, x, y }) => Object.freeze({ id, x, y })));
+   const solution = slot.question === SYSTEM_QUESTION.SOLUTION;
+   const answerPress = solution ? ANSWER_PRESS[slot.kind] || null : null;
+-  const pastEdge = !fallback && variantOf(slot.kind, slot.variant)?.pastEdge === true;
++  // Every "can't be determined" system meets off the graph, the fallback included.
++  const pastEdge = slot.kind === SYSTEM_KIND.CANNOT_DETERMINE || (!fallback && variantOf(slot.kind, slot.variant)?.pastEdge === true);
+   // Every point a student could tap of this system, for the teacher's report
+   // only (graphFeatureRush.rushTapDiagnosis: "Tapped a y-intercept when asked
+   // for the solution"). Never on the device's copy.
+diff --git a/functions/shared/systemsReading.mjs b/functions/shared/systemsReading.mjs
+index ba1af283..68f672e7 100644
+--- a/functions/shared/systemsReading.mjs
++++ b/functions/shared/systemsReading.mjs
+@@ -27,8 +27,8 @@ export const SYSTEMS_READING = Object.freeze({
+   solution: 'The solution of the system: where the two lines intersect — the one point on both lines.',
+   levelUpright: 'A horizontal line (y = 3) never crosses the x-axis; a vertical one (x = −2) never crosses the y-axis.',
+   levelUprightNone: 'y = 3 never crosses the x-axis; x = −2 never crosses the y-axis. Neither line crosses? Does Not Exist.',
+-  cannotDetermine: 'Can\'t Be Determined: they cross between grid lines — the point exists, but the graph can\'t show it.',
+-  cannotDeterminePastEdge: 'Can\'t Be Determined: they cross between grid lines or off the graph — it exists but can\'t be read.',
++  cannotDetermine: 'Can\'t Be Determined: they meet past the edge of the graph — the point exists, but the graph can\'t show it.',
++  cannotDeterminePastEdge: 'Can\'t Be Determined: they meet off the graph — it exists but can\'t be read from it.',
+   parallel: 'No Solution: parallel lines never meet, so no point is on both.',
+   sameLine: 'Infinitely Many: the same line twice — every point on it is on both lines.',
+ });
+diff --git a/functions/shared/systemsRush.mjs b/functions/shared/systemsRush.mjs
+index 5fc4af55..e12a190d 100644
+--- a/functions/shared/systemsRush.mjs
++++ b/functions/shared/systemsRush.mjs
+@@ -23,9 +23,9 @@
+  *     levelUpright     a horizontal or a vertical line: a line with no
+  *                      x-intercept or no y-intercept; from Standard, two of
+  *                      them, so an intercept question can have none at all
+- *     cannotDetermine  they cross between grid lines (at Challenge, also past
+- *                      the edge of the graph): one solution, which the graph
+- *                      cannot show exactly
++ *     cannotDetermine  they meet past the edge of the graph: one solution,
++ *                      which the graph cannot show. Lines that cross in view
++ *                      are never this: they cross on a grid point to tap
+  *     parallel         parallel lines: no solution
+  *     sameLine         the same line twice: infinitely many solutions
+  *
+@@ -106,7 +106,7 @@ export const SYSTEM_KIND_IDS = Object.freeze(Object.values(SYSTEM_KIND));
+ export const SYSTEM_KINDS = Object.freeze([
+   Object.freeze({ id: SYSTEM_KIND.SLANTED, label: 'Two slanted lines', example: 'one solution on the grid', description: 'Two slanted lines that cross at a grid point.' }),
+   Object.freeze({ id: SYSTEM_KIND.LEVEL_UPRIGHT, label: 'Horizontal & vertical lines', example: 'y\u00a0=\u00a03, x\u00a0=\u00a0−2', description: 'A horizontal or a vertical line: one with no x-intercept or no y-intercept.' }),
+-  Object.freeze({ id: SYSTEM_KIND.CANNOT_DETERMINE, label: 'Can\'t be determined', example: 'crossing between grid lines', description: 'The lines cross between grid lines: the solution exists, but the graph cannot show it exactly.' }),
++  Object.freeze({ id: SYSTEM_KIND.CANNOT_DETERMINE, label: 'Can\'t be determined', example: 'meeting past the edge of the graph', description: 'The lines meet past the edge of the graph: the solution exists, but the graph cannot show it.' }),
+   Object.freeze({ id: SYSTEM_KIND.PARALLEL, label: 'No solution', example: 'parallel lines', description: 'Parallel lines that never meet.' }),
+   Object.freeze({ id: SYSTEM_KIND.SAME_LINE, label: 'Infinitely many solutions', example: 'the same line twice', description: 'The same line twice, drawn so both lines show.' }),
+ ]);
+@@ -124,7 +124,7 @@ export const CROSSING_KINDS = Object.freeze([SYSTEM_KIND.SLANTED, SYSTEM_KIND.LE
+ export const SYSTEM_ANSWER_BUTTONS = Object.freeze([
+   Object.freeze({ kind: SYSTEM_KIND.PARALLEL, press: RUSH_ATTEMPT_KIND.DOES_NOT_EXIST, label: 'No Solution', hint: 'Parallel? No Solution.', ariaLabel: 'No solution: the lines never meet' }),
+   Object.freeze({ kind: SYSTEM_KIND.SAME_LINE, press: RUSH_ATTEMPT_KIND.INFINITELY_MANY, label: 'Infinitely Many', hint: 'The same line? Infinitely Many.', ariaLabel: 'Infinitely many solutions: every point of one line is on the other' }),
+-  Object.freeze({ kind: SYSTEM_KIND.CANNOT_DETERMINE, press: RUSH_ATTEMPT_KIND.CANNOT_DETERMINE, label: 'Can\'t Be Determined', hint: 'Between grid lines? Can\'t Be Determined.', ariaLabel: 'Can\'t be determined: one solution the graph cannot show exactly' }),
++  Object.freeze({ kind: SYSTEM_KIND.CANNOT_DETERMINE, press: RUSH_ATTEMPT_KIND.CANNOT_DETERMINE, label: 'Can\'t Be Determined', hint: 'Meeting past the edge? Can\'t Be Determined.', ariaLabel: 'Can\'t be determined: one solution, past the edge of the graph' }),
+ ]);
+ 
+ /** The buttons a game's solution questions offer, from its settings. */
+@@ -213,7 +213,7 @@ export const SYSTEMS_RUSH_PRESETS = Object.freeze([
+     id: 'cannotDetermine',
+     label: 'Level 5 · Can\'t Be Determined',
+     course: 'algebra1',
+-    description: 'Some lines cross between grid lines: the solution exists, but the graph cannot show it.',
++    description: 'Some lines meet past the edge of the graph: the solution exists, but the graph cannot show it.',
+     roundCount: 3,
+     roundSeconds: 60,
+     scoringStrategyId: 'grandPrix',
+diff --git a/tests/browser/systemsRushScreens.mjs b/tests/browser/systemsRushScreens.mjs
+index bfdd5662..6c3ad033 100644
+--- a/tests/browser/systemsRushScreens.mjs
++++ b/tests/browser/systemsRushScreens.mjs
+@@ -24,7 +24,7 @@
+ //                  ends — also in a contrast theme (forced colours)
+ //   answers        a tap on the solution, "No Solution" on parallel lines,
+ //                  "Infinitely Many" on the same line twice, "Can't Be
+-//                  Determined" on lines crossing between grid lines: each told
++//                  Determined" on lines meeting past the edge of the graph: each told
+ //                  it is right, in the system's words
+ //   holds still    the graph keeps its place from an intercept item to a
+ //                  solution item and back
+@@ -108,7 +108,7 @@ const CASES = [
+   { name: 'same-line', query: 'kind=sameLine&variant=slanted&question=solution&tier=standard', buttons: ['No Solution', 'Infinitely Many', 'Can\'t Be Determined', 'Skip'], answer: 'Infinitely Many', right: /^Correct — the same line: every point on it is a solution\.$/, sameLine: true },
+   { name: 'same-line-level', query: 'kind=sameLine&variant=level&question=solution&tier=standard', buttons: ['No Solution', 'Infinitely Many', 'Can\'t Be Determined', 'Skip'], answer: 'Infinitely Many', right: /^Correct — the same line/, sameLine: true },
+   { name: 'same-line-upright', query: 'kind=sameLine&variant=upright&question=solution&tier=standard', buttons: ['No Solution', 'Infinitely Many', 'Can\'t Be Determined', 'Skip'], answer: 'Infinitely Many', right: /^Correct — the same line/, sameLine: true },
+-  { name: 'cannot-determine', query: 'kind=cannotDetermine&variant=between&question=solution&tier=standard', buttons: ['No Solution', 'Infinitely Many', 'Can\'t Be Determined', 'Skip'], answer: 'Can\'t Be Determined', right: /^Correct — they cross at \(.+\), between grid lines\.$/ },
++  { name: 'cannot-determine', query: 'kind=cannotDetermine&variant=pastEdge&question=solution&tier=standard', buttons: ['No Solution', 'Infinitely Many', 'Can\'t Be Determined', 'Skip'], answer: 'Can\'t Be Determined', right: /^Correct — they meet at \(.+\), past the edge of the graph\.$/ },
+   { name: 'past-edge', query: 'kind=cannotDetermine&variant=pastEdge&question=solution&tier=challenge', buttons: ['No Solution', 'Infinitely Many', 'Can\'t Be Determined', 'Skip'], answer: 'Can\'t Be Determined', right: /^Correct — they meet at \(.+\), past the edge of the graph\.$/ },
+   { name: 'y-intercepts', query: 'kind=slanted&variant=cross&question=yIntercept&tier=easy', buttons: ['Does Not Exist', 'Skip'], answer: 'tap-all' },
+   { name: 'x-intercepts-vertical', query: 'kind=levelUpright&variant=uprightSlanted&question=xIntercept&tier=standard', buttons: ['Does Not Exist', 'Skip'], answer: 'tap-all' },
+diff --git a/tests/integration/systemsRush.test.mjs b/tests/integration/systemsRush.test.mjs
+index 6b8ac10d..f26d1b91 100644
+--- a/tests/integration/systemsRush.test.mjs
++++ b/tests/integration/systemsRush.test.mjs
+@@ -315,7 +315,7 @@ test('the round closes into results and publishes its guide to reading a system'
+   assert.ok(lines.some((line) => /where the two lines intersect/.test(line)), lines.join('\n'));
+   assert.ok(lines.some((line) => line.startsWith('No Solution: parallel lines')));
+   assert.ok(lines.some((line) => line.startsWith('Infinitely Many: the same line twice')));
+-  assert.ok(lines.some((line) => line.startsWith('Can\'t Be Determined: they cross between grid lines')));
++  assert.ok(lines.some((line) => line.startsWith('Can\'t Be Determined: they meet past the edge of the graph')));
+ });
+ 
+ test('the last round finishes the match; the report breaks it down by kind of system and counts each press', async () => {
+diff --git a/tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs b/tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs
+new file mode 100644
+index 00000000..7856b89d
+--- /dev/null
++++ b/tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs
+@@ -0,0 +1,74 @@
++// Systems of Equations Rush: "Can't Be Determined" is for lines that HAVE a
++// solution but meet OUTSIDE the visible graph, and only for those (the owner's
++// rule). Two lines that cross inside the picture must have an answer a student
++// can read: a point on a grid line to tap, never "can't be determined" because
++// the crossing fell between grid lines.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import * as S from '../../functions/shared/systemsRush.mjs';
++import * as G from '../../functions/shared/systemsGenerator.mjs';
++import { RUSH_ATTEMPT_KIND, rushPressAnswer } from '../../functions/shared/graphFeatureRushRules.mjs';
++
++const TIERS = ['easy', 'standard', 'challenge'];
++const standardForm = (line) => {
++  if (line.orientation === 'vertical') return [1, 0, line.x];
++  if (line.orientation === 'horizontal') return [0, 1, line.y];
++  return [-line.m, 1, line.b];
++};
++// The crossing, worked out again from the two lines alone; null when they never meet at one point.
++const crossingOf = (left, right) => {
++  const [a1, b1, c1] = standardForm(left);
++  const [a2, b2, c2] = standardForm(right);
++  const det = a1 * b2 - a2 * b1;
++  return Math.abs(det) < 1e-12 ? null : { x: (c1 * b2 - c2 * b1) / det, y: (a1 * c2 - a2 * c1) / det };
++};
++
++const everySlot = () => S.SYSTEM_KIND_IDS.flatMap((kind) => G.systemVariantsOf(kind).flatMap((variant) => variant.questions
++  .flatMap((question) => TIERS.filter((tier) => TIERS.indexOf(tier) >= TIERS.indexOf(variant.minTier))
++    .map((tier) => ({ question, kind, variant: variant.id, tier, solutions: variant.solutions, pastEdge: variant.pastEdge === true })))));
++
++test('lines that cross in view always have a point to tap, and "Can\'t Be Determined" is only ever off the graph', () => {
++  const seen = { cannotDetermine: 0, visibleCrossings: 0 };
++  for (const slot of everySlot()) {
++    if (slot.question !== S.SYSTEM_QUESTION.SOLUTION) continue;
++    for (let seed = 0; seed < 25; seed += 1) {
++      const item = G.generateSystemItem({ slot, seedText: `off-graph-${seed}` });
++      const where = `${slot.kind}/${slot.variant}/${slot.tier} #${seed}`;
++      const point = crossingOf(item.lines[0], item.lines[1]);
++      if (!point) continue;
++      const half = item.view.xMax;
++      const inView = Math.abs(point.x) <= half && Math.abs(point.y) <= half;
++      if (rushPressAnswer(item) === RUSH_ATTEMPT_KIND.CANNOT_DETERMINE) {
++        seen.cannotDetermine += 1;
++        assert.equal(inView, false, `${where}: (${point.x}, ${point.y}) is inside the graph, so it can be determined`);
++      }
++      if (inView) {
++        seen.visibleCrossings += 1;
++        assert.equal(item.targets.length, 1, `${where}: a crossing in view is a point to tap`);
++        assert.ok(Number.isInteger(item.targets[0].x) && Number.isInteger(item.targets[0].y), `${where}: on a grid point, readable`);
++      }
++    }
++  }
++  assert.ok(seen.cannotDetermine > 0, 'the game still has Can\'t Be Determined items');
++  assert.ok(seen.visibleCrossings > 0, 'and still has crossings to tap');
++});
++
++test('Can\'t Be Determined is described as off the graph, never as "between grid lines"', () => {
++  const words = [
++    S.SYSTEM_KINDS.find((entry) => entry.id === 'cannotDetermine'),
++    S.SYSTEM_ANSWER_BUTTONS.find((entry) => entry.kind === 'cannotDetermine'),
++    S.SYSTEMS_RUSH_PRESETS.find((entry) => entry.id === 'cannotDetermine'),
++  ].map((entry) => JSON.stringify(entry)).join(' ');
++  assert.doesNotMatch(words, /between grid lines/i);
++  assert.match(words, /past the edge|off the graph|outside the graph/i);
++});
++
++test('even the known-good fallback system meets off the graph', () => {
++  // A variant that does not exist cannot be built, so the item is the fallback.
++  const item = G.generateSystemItem({ slot: { question: 'solution', kind: 'cannotDetermine', variant: 'noSuchVariant', tier: 'standard' }, seedText: 'fallback' });
++  assert.equal(item.fallback, true);
++  const point = crossingOf(item.lines[0], item.lines[1]);
++  assert.ok(Math.abs(point.x) > item.view.xMax || Math.abs(point.y) > item.view.xMax, `(${point.x}, ${point.y}) is off the graph`);
++  assert.equal(rushPressAnswer(item), RUSH_ATTEMPT_KIND.CANNOT_DETERMINE);
++  assert.equal(item.pastEdge, true, 'and it is worded as past the edge');
++});
+diff --git a/tests/platform/systemsRush.test.mjs b/tests/platform/systemsRush.test.mjs
+index e5fc4fec..a4f75c6e 100644
+--- a/tests/platform/systemsRush.test.mjs
++++ b/tests/platform/systemsRush.test.mjs
+@@ -260,9 +260,11 @@ test('the kinds follow the levels: Easy asks plainly, Standard brings shared int
+   assert.deepEqual(variantIds('levelUpright', 'easy', 'xIntercept'), ['uprightSlanted', 'levelSlanted', 'uprightLevel']);
+   assert.deepEqual(variantIds('levelUpright', 'standard', 'xIntercept'), ['uprightSlanted', 'levelSlanted', 'uprightLevel', 'twoLevel', 'twoUpright']);
+   assert.deepEqual(variantIds('levelUpright', 'standard', 'solution'), ['uprightSlanted', 'levelSlanted', 'uprightLevel'], 'two level lines are never a solution question of this kind: No Solution belongs to parallel lines');
+-  assert.deepEqual(variantIds('cannotDetermine', 'standard', 'solution'), ['between']);
+-  assert.deepEqual(variantIds('cannotDetermine', 'challenge', 'solution'), ['between', 'pastEdge']);
+-  assert.deepEqual(variantIds('cannotDetermine', 'challenge', 'xIntercept'), ['between'], 'past the edge is a solution question\'s');
++  // "Can't be determined" is only ever lines that meet off the graph (the owner's rule): no variant puts a crossing in view.
++  assert.deepEqual(variantIds('cannotDetermine', 'easy', 'solution'), ['pastEdge']);
++  assert.deepEqual(variantIds('cannotDetermine', 'standard', 'solution'), ['pastEdge']);
++  assert.deepEqual(variantIds('cannotDetermine', 'challenge', 'solution'), ['pastEdge']);
++  assert.deepEqual(variantIds('cannotDetermine', 'challenge', 'xIntercept'), [], 'past the edge is a solution question\'s');
+   assert.deepEqual(variantIds('parallel', 'easy', 'solution'), ['slanted']);
+   assert.deepEqual(variantIds('sameLine', 'standard', 'solution'), ['slanted', 'level', 'upright']);
+   // The words: Easy asks where the lines intersect; Challenge, the solution of the system.
+@@ -478,7 +480,7 @@ const verdictOf = (question, attempt) => grade([{ ...question, questionIndex: 0
+ const ONE = { question: 'solution', kind: 'slanted', variant: 'cross', tier: 'standard' };
+ const NONE = { question: 'solution', kind: 'parallel', variant: 'slanted', tier: 'standard' };
+ const SAME = { question: 'solution', kind: 'sameLine', variant: 'slanted', tier: 'standard' };
+-const BETWEEN = { question: 'solution', kind: 'cannotDetermine', variant: 'between', tier: 'standard' };
++const BETWEEN = { question: 'solution', kind: 'cannotDetermine', variant: 'pastEdge', tier: 'standard' };
+ const PAST = { question: 'solution', kind: 'cannotDetermine', variant: 'pastEdge', tier: 'challenge' };
+ 
+ test('the server grades each press only where it is the answer, and a tap on the solution or each intercept', () => {
+@@ -501,7 +503,7 @@ test('the server grades each press only where it is the answer, and a tap on the
+   assert.equal(verdictOf(one, tap(0, one.targets[0])), 'hit');
+   assert.equal(grade([{ ...one, questionIndex: 0 }], [tap(0, one.targets[0])]).verdicts[0].completesQuestion, true);
+   const between = itemOf(BETWEEN);
+-  assert.equal(verdictOf(between, tap(0, between.crossing)), 'miss', 'between grid lines: Can\'t Be Determined, not a tap');
++  assert.equal(verdictOf(between, tap(0, between.crossing)), 'miss', 'off the graph: Can\'t Be Determined, not a tap');
+   const intercepts = itemOf({ question: 'yIntercept', kind: 'slanted', variant: 'cross', tier: 'easy' }, (item) => item.targets.length === 2);
+   const both = grade([{ ...intercepts, questionIndex: 0 }], intercepts.targets.map((target) => tap(0, target)));
+   assert.deepEqual(both.verdicts.map((row) => [row.verdict, row.completesQuestion]), [['hit', false], ['hit', true]], 'two y-intercepts, a point each');
+@@ -623,7 +625,8 @@ test('a student is told what is there — the line a tap landed on, a question b
+   const along = same.lines[0].orientation === 'vertical' ? { x: same.lines[0].x, y: 1.5 } : { x: 1.5, y: same.lines[0].orientation === 'horizontal' ? same.lines[0].y : same.lines[0].m * 1.5 + same.lines[0].b };
+   assert.equal(S.systemTapNote(same, along, TOLERANCE), 'That point is on both lines — and it is not the only one.');
+   const between = asItem(itemOf(BETWEEN), 0);
+-  assert.equal(S.systemTapNote(between, between.crossing, TOLERANCE), 'They cross between grid lines there — can you read that point exactly?');
++  // The lines meet off the graph, so there is no point on screen to tap: the rush's own words.
++  assert.equal(S.systemTapNote(between, { x: 0.5, y: 0.5 }, TOLERANCE), null);
+   assert.equal(S.systemTapNote(asItem(itemOf({ question: 'xIntercept', kind: 'slanted', variant: 'cross', tier: 'easy' }), 0), onFirst, TOLERANCE), null, 'an intercept question is told the rush\'s words');
+   // A wrong press is asked about what is there; no hint ever names its game's right button.
+   const labels = S.SYSTEM_ANSWER_BUTTONS.map((button) => button.label.toLowerCase());
+@@ -640,7 +643,7 @@ test('a student is told what is there — the line a tap landed on, a question b
+   assert.match(feedbackMessage({ kind: RUSH_FEEDBACK.COMPLETE, targetId: 'sol', questionIndex: 0 }, one), /^Correct — \(-?−?\d+, −?\d+\) is on both lines: the solution\.$/);
+   assert.equal(feedbackMessage({ kind: RUSH_FEEDBACK.COMPLETE, doesNotExist: true, questionIndex: 0 }, asItem(itemOf(NONE), 0)), 'Correct — parallel lines never meet: no solution.');
+   assert.equal(feedbackMessage({ kind: RUSH_FEEDBACK.COMPLETE, press: RUSH_ATTEMPT_KIND.INFINITELY_MANY, questionIndex: 0 }, same), 'Correct — the same line: every point on it is a solution.');
+-  assert.equal(feedbackMessage({ kind: RUSH_FEEDBACK.COMPLETE, press: RUSH_ATTEMPT_KIND.CANNOT_DETERMINE, questionIndex: 0 }, between), `Correct — they cross at ${between.crossingText}, between grid lines.`);
++  assert.equal(feedbackMessage({ kind: RUSH_FEEDBACK.COMPLETE, press: RUSH_ATTEMPT_KIND.CANNOT_DETERMINE, questionIndex: 0 }, between), `Correct — they meet at ${between.crossingText}, past the edge of the graph.`);
+   assert.match(feedbackMessage({ kind: RUSH_FEEDBACK.COMPLETE, press: RUSH_ATTEMPT_KIND.CANNOT_DETERMINE, questionIndex: 0 }, asItem(itemOf(PAST), 0)), /^Correct — they meet at \(.+\), past the edge of the graph\.$/);
+   assert.equal(feedbackMessage({ kind: RUSH_FEEDBACK.MISS, questionIndex: 0 }, one), 'Not the solution — try again.');
+ });
+-- 
+2.43.0
+
