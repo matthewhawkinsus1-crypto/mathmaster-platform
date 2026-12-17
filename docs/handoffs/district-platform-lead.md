@@ -487,6 +487,16 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo district command page is on the spine and with the owner; nothing run.
 - Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
 
+### State, 21:15 UTC on 2026-12-17: the restroom pass (steps 1 and 2) is on the spine
+
+- **Taken:** restroom pass lane head c6354a44 as spine merge fb3e893d0; ten functions, switch off; spine-only.
+- **Open:** #811 (slice R; green; hold), #813 and #814 (the owner's yes to merge each when green; checks running).
+- **Owner yeses waiting on a condition:** open FAULT1 (Solver Race fix) once audit two confirms the final cut on `main`; open ROSTERCREATE once the first audit confirms it and R is on `main`; NOCALC ships on when built.
+- **Audits:** the first has integration L, A4S2's four changes, B1 to B7, ROSTERCREATE; audit two has the faults chain, INEQSOLVED, NOCALC, DEADFN.
+- **New lane:** first release readiness (session_01CM3eFmzgqTbyaURBMazaw4, branch claude/lane-first-release-readiness): a page only; runs nothing on production.
+- **Note for integration:** the spine now holds the pass's rules and isolation tables; when slice R reaches `main` the next integration regenerates both isolation-matrix expectations and the sorted permissions page.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
