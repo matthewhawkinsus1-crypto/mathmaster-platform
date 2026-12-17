@@ -286,6 +286,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Integration H** is told this head and `main` `119759fe8`; it makes one merge and names one final head for the audit. `main` will move again when #802 and #803 merge; H's head is taken on the `main` it names, and a later `main` is a later integration.
 - **Times corrected:** #802 was opened at about 01:35 UTC and #803 at about 01:43 UTC; the two State headings above marked 01:50 and 02:00 were written a few minutes ahead of the clock.
 
+### State, 02:25 UTC on 2026-12-17: #802 (S6) and #803 (M) merged; `main` is `dc69e97c5`
+- **Merged** on the owner's answer to the lead's question naming both (decisions page, with how the lead read it: those two only, timing left to the lead; later pull requests are still asked for by number). `main` is `dc69e97c5`, tree `1ce6264aa`. No deploy; the rules in force are unchanged; the draft rules and the flag tool are on `main` and used by nothing. No pull request of this work is open.
+- **Told:** the slice N lane (N's base is now `main` `dc69e97c5` itself) and integration H (use `dc69e97c5` and this branch at `b0ddfa1ad` in its one merge round; five of M's files will be both-changed against this branch's later copies).
+- **Watch `main`'s run on `dc69e97c5`.** The Graph Feature Rush job can still fail by chance until the rush lane's test-only patch is on `main`; one re-run at most.
+- **With the owner:** option A or B for the second district (the administrator plan, `037d27de9` on `claude/lane-roles-district-admins`); the restroom pass design (`2640d7bc`).
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
