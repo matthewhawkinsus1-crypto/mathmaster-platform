@@ -1,0 +1,3 @@
+[
+{"key":"205a5880745e5695","at":"+914,11","box":"d","what":"a fix (third audit, C13): only an answer (ordinarySubmission) builds an evidence event; a step or an authorized replacement took an attempt's key, the create-only mastery trigger applied it as that attempt and the real answer never counted; tests/platform/stepEvidenceIngestion.test.mjs and the emulator suite tests/integration/stepEvidenceMastery.test.mjs; here: `-  const evidenceEvent = question?.type === 'modelingLab' ? null : buildAttemptEvidenceEvent({`"}
+]
