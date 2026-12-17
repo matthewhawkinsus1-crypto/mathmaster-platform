@@ -9,24 +9,44 @@ Continued by a successor session (2026-12-10).
 
 **State at handover (2026-12-10): all six backlog items are built, tested and pushed.** What is left is verification of the last commits by the full suite, and decisions that are not this lane's to make. A successor should not redesign anything below.
 
-## Where this lane stands (16 December, for a successor)
+## Where this lane stands (16 December, late evening, for a successor)
 
-- **Last gated head: e12b1435a** (D4 3e899117e, its wording fixes 65d416c0e, spine 361ab6690 merged). Lint, the four
-  shards (every failure a load-timing test or the KG24 agent's worktree inside the checkout, each green on rerun),
-  tools 2001/2001, ledger, text pins (nothing beyond the baseline) and the eight emulator suites (district-backfill
-  11, backfill-undo 3, export-purge 6, record-district 13, district-jobs 15, two-district 28, break-rehearsal 30,
-  student-purge 29) all pass.
-- **Above it, not code:** the merge of the spine's docs-only commits up to c538f222c, `slice-patches/J.patch` and
-  `slice-patches/KG24.patch` with their README rows, and this section.
-- **J on main 9865dcece:** commit 10b8a53e9 (branch slice-j-on-main, worktree /home/user/wt-j5, not pushed); full
-  gate green (two shard-4 timing tests green on rerun), manifest +1 (stampCreatedAskTeacherQuestion), first-load
-  bytes equal main's exactly. The patch in `slice-patches/` is the record.
-- **KG24** (a literal question keyed only by its authored `answer` was never graded right): built on branch
-  kg24-literal-keys, delivered only as `slice-patches/KG24.patch`. Platform shards, tools and build green; no
-  emulator suite run on it; first-load gzip +10/+11 bytes (student/teacher home), raw +107. Read-only count:
-  `scripts/report-literal-questions-without-accepted-answers.mjs`.
-- **In flight:** nothing. Next, once integration G is on the spine: switch four `districtTestFixture` records to the
-  rehearsal lane's `realShapes.mjs` builders.
+- **Last gated head: 292b1e3d1** (tree ba135389114e4a87be1f12129cd375991a6fe261): the depth pin d3eabb09a with the
+  spine's head 311c81322 merged in. Run on that tree, in a separate worktree, nothing rerun: lint; the switch ledger;
+  `npm run build` and the first-load budget (sign-in 133.6 KB, student home 690.1 KB, teacher home 802.2 KB, inside the
+  baseline); `npm run build:firebase`; the functions manifest against the spine (identical); the four shards (5346;
+  5393 + 1 skipped; 5136 + 2 skipped; 5506; none failing); tools 2000 + 1 skipped (the provenance test, which skips
+  itself in a shallow clone); the text-pinned check (nothing beyond the baseline); and the 17 emulator suites that use
+  the made-up district or are the two rehearsals: district-backfill 11, backfill-undo 3, export-purge 6,
+  record-district 13, district-jobs 15, two-district 28, break-rehearsal 31, student-purge 29, end-mark 7, readiness
+  8, teacher-tokens 4, outside-ids 11, district-records 6, pilot-report 32, settings-read 8, settings-copy 9, schools
+  6. All pass. Above it: only this status section (documents; lint and the fixture's test rerun on it).
+- **The spine is merged twice:** integration G (spine fba6151e0) as a1faeaec9, and the spine's head 311c81322 as
+  292b1e3d1. No file was changed on both sides of the second merge; the merged tree is the spine's plus this lane's own
+  changes. main 88f2b6c1a is inside; main c0801f902 (J and A2) is NOT, because the spine has not taken it.
+- **#62, option (a): this lane chose it, and the lead confirmed it afterwards** (the lead records it as decided
+  2026-12-16, after the fact). The commit b493201ce and the earlier wording of this section called it "the lead's
+  decision"; no lead had recorded one when it was built. What it is: the fixture
+  (`scripts/lib/districtTestFixture.mjs`) may not import from `tests/`, so it keeps its own copies, held to the
+  rehearsals' builders (`tests/integration/breakRehearsal/realShapes.mjs`) by
+  `tests/platform/districtTestFixture.test.mjs`. The fixture stays synchronous; no caller changed.
+- **#62 at depth (d3eabb09a), the audit's measured limit closed.** The audit found the assignment and the key record
+  pinned by top-level field names only. Now: classes and teacherDirectory equal `classRecord` and `teacherRecord` value
+  for value (as before); `assignments/{id}` equals `publishedAssignment` and `assignmentKeys/{id}` equals
+  `assignmentKeysFor` value for value at every depth, with two stated exceptions compared by presence and kind
+  because they follow the day of the run: the publish's six dates (`dueAt`, `dueDate`, `lateDueAt`,
+  `warmup.instructionDate`, `dol.instructionDate`, `createdAt`) and the key record's `sourceContentHash`. The fixture
+  gained what the real publish carries and it lacked (27 nested fields: three output profiles, the section policy's
+  grading and mastery, the question's alignment, weight, section title and exclusion flag) and three text values
+  (the instructions, the resources description, the notes file name). Nothing was removed and no top-level field
+  changed. Twelve mutations, each red: a made-up field inside the question; another class in `assignedClassIds`; a
+  wrong key value; a wrong key path; the policy without its grading; another standard on the question; a wrong answer
+  in the question; no due date; a due date that is a number; an output profile dropped; the old instructions text; a
+  changed key status.
+- **slice-patches/** stays on the lane; the lead leaves it out when taking the lane. J.patch is spent (J and A2 are on
+  main, c0801f902). KG24 stays with the owner.
+- **Delivered earlier and gated:** D4 with its wording fixes (65d416c0e), J on main, KG24 as a patch.
+- **In flight:** nothing.
 
 ## Done
 

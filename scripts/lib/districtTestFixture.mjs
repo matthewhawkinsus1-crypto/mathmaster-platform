@@ -51,7 +51,9 @@ export const FIXTURE_QUESTION_ID = 'q_section-1_1_1';
 /**
  * The made-up assignment as the teacher's publish writes it (src/app/teacher/workspaceAssignmentActions.js): every
  * field the publish writes, with its defaults, for one typed-answer question in one classwork section, assigned to
- * one class. The publish names no teacher on it. Its values are the publish's own for that lesson, the dates fixed.
+ * one class. The publish names no teacher on it. Its values are the publish's own for that lesson at every depth
+ * (the section's policy, the question's alignment and weight, the output profiles), the dates fixed: the fixture's
+ * test compares it with the publish value for value, the dates aside.
  */
 const publishedAssignmentFields = ({ classId, when, title = 'Slope from two points' }) => ({
   schemaVersion: 5, title, courseId: 'algebra1',
@@ -66,11 +68,11 @@ const publishedAssignmentFields = ({ classId, when, title = 'Slope from two poin
   publicationSettings: { strategy: 'hybrid', includeWarmupInClassroom: false, homeworkDueAt: null },
   classroomPackage: {
     enabled: true, topic: { name: title, createIfMissing: true },
-    assignmentPost: { title, instructions: `Complete “${title}” in MathMaster.`, maxPoints: 100, attachMathMasterLink: true, publishMode: 'whenAssigned' },
-    resourcesPost: { enabled: false, postingMode: 'separateMaterial', title: `${title} — Notes & Resources`, description: '' },
+    assignmentPost: { title, instructions: `Complete “${title}” in MathMaster. Open the MathMaster link, complete every assigned section, and submit your work there.`, maxPoints: 100, attachMathMasterLink: true, publishMode: 'whenAssigned' },
+    resourcesPost: { enabled: false, postingMode: 'separateMaterial', title: `${title} — Notes & Resources`, description: `Use these notes and reference materials during ${title} and for review.` },
     gradePassback: { enabled: true, when: 'finalized', mode: 'assignedGrade' }, additionalLinks: [],
   },
-  lessonResources: { notesPdf: { enabled: false, title: `${title} — Student Notes`, fileName: 'Student_Notes.pdf', targetPages: 2, subtitle: '', learningGoal: '', includeAnswerKey: false, sections: [], footer: 'MathMaster • Student Notes' } },
+  lessonResources: { notesPdf: { enabled: false, title: `${title} — Student Notes`, fileName: `${title.replace(/ /g, '_')}_Student_Notes.pdf`, targetPages: 2, subtitle: '', learningGoal: '', includeAnswerKey: false, sections: [], footer: 'MathMaster • Student Notes' } },
   instructionalPurpose: 'lesson', gradingPurpose: null,
   variantPolicy: { mode: 'personalized', sectionModes: {}, avoidRecentTemplates: true, avoidDuplicateParameters: true },
   differentiationPolicy: { mode: 'bounded', allowStandardChange: false, preserveAssessmentFidelity: true, honors: { mode: 'inheritDestinationClass', ccmrPracticeTargetShare: 0.15, shortSectionExemptionMaxQuestions: 3 } },
@@ -79,7 +81,12 @@ const publishedAssignmentFields = ({ classId, when, title = 'Slope from two poin
   deliveryPolicy: { sectionGating: 'rolePolicy' },
   gradingPolicy: { attemptPolicy: 'rolePolicy', scoring: 'platformDefault' },
   evidencePolicy: { gradeEligible: true, masteryEligible: true, recommendationEligible: true, analyticsEligible: true },
-  outputProfiles: { digital: { enabled: true }, studentWorksheetPdf: { enabled: false, includeAnswers: false, includeWorkspace: true } },
+  outputProfiles: {
+    digital: { enabled: true }, studentWorksheetPdf: { enabled: false, includeAnswers: false, includeWorkspace: true },
+    teacherWorksheetPdf: { enabled: false, includeAnswers: true, includeSolutions: true, includeWorkspace: true },
+    answerKeyPdf: { enabled: false, includeAnswers: true, includeSolutions: false, includeWorkspace: false },
+    lessonNotesPdf: { enabled: false, targetPages: 2 },
+  },
   classroomIntegration: {},
   provenance: { contentRelease: null, templateVersion: null, generatorVersion: null, graderVersion: null },
   preflight: { required: true },
@@ -87,8 +94,18 @@ const publishedAssignmentFields = ({ classId, when, title = 'Slope from two poin
   assignedClassPeriods: ['1'], assignedClassIds: [classId],
   sections: [{
     id: 'section-1', sectionId: 'section-1', title: 'Classwork', role: 'classwork',
-    questions: [{ questionId: FIXTURE_QUESTION_ID, sectionId: 'section-1', type: 'literal', solveFor: 'x', answer: '2/3', prompt: 'Find the slope.', activityRole: 'classwork', studentActions: ['enterAnswer'] }],
-    policy: { role: 'classwork', attemptsAllowed: 3 },
+    questions: [{
+      questionId: FIXTURE_QUESTION_ID, sectionId: 'section-1', sectionTitle: 'Classwork', type: 'literal', solveFor: 'x', answer: '2/3', prompt: 'Find the slope.',
+      activityRole: 'classwork', studentActions: ['enterAnswer'], teacherExcluded: false,
+      alignments: [{ framework: 'teks', code: 'A.5A', role: 'primary', evidenceLevel: 'assessed' }],
+      questionWeight: 1, questionWeightBasis: { source: 'auto', rule: 'workload-v1', units: 1 },
+    }],
+    policy: {
+      role: 'classwork', attemptsAllowed: 3, allowReplacement: true, feedbackMode: 'immediate', hintsAllowed: true, remediationAllowed: true,
+      adaptiveDuringAttempt: true, calculatorDefault: 'questionSpecific',
+      grading: { mode: 'accuracy', pointsPossible: 100, syncDefault: 'bundleWithLesson', compositeWeight: 0.4 },
+      mastery: { evidenceWeight: 0.9, evidenceType: 'instructional' },
+    },
   }],
   courseProfile: { course: 'algebra1', courseLevel: 'standard' },
   rigorVariant: 'standard', rigorVariantGroupId: null, assignmentKey: null, honorsContractVersion: null, honorsContractScope: null,
@@ -135,8 +152,9 @@ export const testDistrictFixture = ({ district, students = 3, stamped = true, va
     typeProbeGeopoint: values.geopoint(32.59, -96.85), typeProbeNull: null, typeProbeFraction: 0.5,
   });
   under(`classes/${classId}/classPointAnnouncements/n-1`, { label: 'Ada L.', points: 5, at: when });
-  // assignments/{id} and assignmentKeys/{id}: the field names of the teacher's publish and of the key shadow
-  // (realShapes.mjs publishedAssignment and assignmentKeysFor; the names pinned equal by the fixture's test).
+  // assignments/{id} and assignmentKeys/{id}: the teacher's publish and the key shadow's record, value for value at
+  // every depth but the publish's dates and the key record's content hash (realShapes.mjs publishedAssignment and
+  // assignmentKeysFor; pinned equal by the fixture's test).
   top(`assignments/${assignmentId}`, { ...publishedAssignmentFields({ classId, when }), typeProbeReference: values.reference(`classes/${classId}`) });
   top(`assignmentKeys/${assignmentId}`, {
     schemaVersion: 1, splitVersion: 2, sourceContentHash: `made-up-hash-${district}`, status: 'split',
