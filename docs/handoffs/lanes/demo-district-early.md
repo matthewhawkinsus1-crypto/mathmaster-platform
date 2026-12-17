@@ -38,3 +38,26 @@ Branch `claude/lane-demo-district-early`, from the spine `claude/district-platfo
   - its tests: pure tests, an emulator suite, and mutations.
 - **Added** to the page, section 3(f): the proposed rehearsal section as 19 numbered steps, each with its expected result.
 - **Commits** from here on carry no co-author line and no model name. The first commit (`53bf1e49a`) is left as it is; the lead takes the content by copying.
+
+## Third push (2026-12-17): revised after the audit (`9fe0ab982`)
+
+- **The page's summary now offers three paths:**
+  - Path 1: the demo inside the first district, with today's screens and functions;
+  - Path 2: the separate demo district before January, corrected;
+  - Path 3: Path 1 now, R1 to R3 in the break, and the separate district about 20 January. **Recommended.**
+- **Re-rostering the first district** is a numbered step in every path. It is done by hand, one student at a time ("Create student account"), because no bulk tool exists.
+- **Findings taken**, each checked in the code first:
+  - D1: eleven blocking pieces, each with an owner and a day;
+  - D2: re-rostering, stale tabs, and the condition on 5 to 9 January;
+  - D3: `refuseInactiveDistrict`, and the way back corrected;
+  - D4: the demo reads the first district's settings;
+  - D5: three more unproven things;
+  - D6: read the live rules first; the release tool's own order; outside class hours;
+  - D7: the way back before the first run;
+  - D8: R5 split into `claimRequired` and `scopeJobWalks`, now seven releases; the hour before enforcement; the `--assume-current-district` refusal; 0c narrowed;
+  - D9: Path 1.
+- **One correction to the audit (D2):** 5 January 2027 is a Tuesday. `publishWeeklyPathGrades` (Mondays 07:00) first runs scoped over a real week on Monday 11 January, not on 5 January.
+- **One disagreement with the lead's Path 3 list:**
+  - the draft rules and the flag stay in the week of 12 January, not the break;
+  - R4 goes in the first school week, not the break;
+  - reasons are in the page.
