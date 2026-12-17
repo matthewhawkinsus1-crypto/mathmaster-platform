@@ -55,7 +55,7 @@
 
 **Waiting for the owner's yes, each its own (nothing else is opened):**
 - **N**: the browser carries its district (being cut).
-- **X: the two district list indexes** (new; the lead is having it cut). No pull request carried the two composite indexes the January page's step 5 needs; the working branch's `firestore.indexes.json` differs from `main`'s by exactly those two entries. This slice puts them on `main` (the lead, 2026-12-17).
+- ~~**X: the two district list indexes**~~ **withdrawn (the lead, 2026-12-17).** No pull request carried the two composite indexes the January page's step 5 needs; they are now inside slice **N**. The first release after N merges creates them (`release-firebase` plans `firestore:indexes` as step 1); both must show Enabled before January step 5.
 - **P**, the server and browser part, and **P1**.
 - **KG24**: the typed-answer grading finding, in the break-rehearsal findings.
 - **Q**: the pilot report, alone.
@@ -144,7 +144,7 @@ Merging a pull request changes nothing in production. Code reaches teachers and 
 | **J** (**merged, #798, `f1804bbb2`**) | The creation stamp (one function) | Nothing | Done. It is deployed with the next functions release; from then a small charge for each new ask-teacher question | Done |
 | **M** (**merged, #803, `dc69e97c5`**) | The finished two-district rules (a draft file), the flag tool and the January page | Nothing | Done. In January step 6, **you deploy these rules** and run the tool | Done |
 | **N** | The browser labels what it saves with its district | Nothing | Your yes (being cut) | Before January step 2 |
-| **X** | The two district list indexes (new, being cut) | Nothing | Your yes. Then **you deploy the indexes** and wait until both are READY | Before January step 5 |
+| ~~**X**~~ | Withdrawn 2026-12-17: the two district list indexes are inside **N** | Nothing | Your yes to N. The first release after N merges creates the indexes; both must show Enabled before January step 5 | Before January step 5 |
 | **O** (**merged, #795, `bb371248e`**) | TEKS & Mastery uses today's lessons (decision 69) | **Yes, from the next release.** The Student Matrix and Item Analysis show my class's graded TEKS lessons where they said "0 question records" | Done | At the next release |
 | **P** | The weekly My Path goal is fixed when the week starts (decision 65) | **Yes, and in Google Classroom.** Where weekly Path to Classroom is on, a student who never opened My Path gets a 0 in Classroom for that week. A student who joined mid-week shows "Joined this class this week: not graded until next week." | **Your yes to the two lines; your item 11** (which teachers have automatic publishing on); **you deploy the rules** | After those three |
 | **Q** | The pilot report (decision 67) | Nothing (it is off) | Your yes; it ships alone | After January |
@@ -686,7 +686,7 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
 ## Files no pull request changes
 
 - `storage.rules`, `database.rules.json`, `firebase.json` and `vercel.json`: unchanged on the spine, so unchanged in every pull request.
-- `firestore.indexes.json` **was wrongly listed here until 2026-12-17** (the lead ruled the correction). The working branch adds two composite indexes (`assignments`: `assignedClassIds` CONTAINS, `district`; `studentAssignmentOverrides`: `classId`, `district`) that no pull request in this plan carried. Slice X, "the two district list indexes", carries them.
+- `firestore.indexes.json` **was wrongly listed here until 2026-12-17** (the lead ruled the correction). The working branch adds two composite indexes (`assignments`: `assignedClassIds` CONTAINS, `district`; `studentAssignmentOverrides`: `classId`, `district`) that no pull request in this plan carried. They are now inside slice N (the lead, 2026-12-17; slice X was withdrawn).
 - The root `package-lock.json` and both server lock files: unchanged since `main`.
 - Each `package.json` change is a script line listed above.
 

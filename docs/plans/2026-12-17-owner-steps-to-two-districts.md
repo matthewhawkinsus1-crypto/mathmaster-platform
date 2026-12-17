@@ -2,6 +2,7 @@
 
 **Date:** 2026-12-17. **For:** the owner. **Status:** a reading guide, not a go-ahead. Nothing here has been run, and this page changes no code, rule or workflow. Every step that touches production is the owner's own yes at the time.
 **Written from:** `main` at `dc69e97c5` (read from the repository on 2026-12-17), which also holds #802 (S6) and #803 (M: the draft rules, the flag tool and the January page). `main`'s CI run on `119759fe8` finished green; its run on `dc69e97c5` was still pending when this page was refreshed (read from GitHub). A deploy waits for a green run on the commit deployed [AGENTS, "Deploy"].
+**Dates may move.** The owner has three paths before him for the demo district and has not chosen; the January page's dates may move with his choice (`docs/plans/2026-12-17-demo-district-before-january.md`).
 **Second pass, 2026-12-17:** the lead ruled the points in section 5 and this page applies them. The pages that were wrong (the PR plan, the break plan, the January page) were edited, each edit saying what changed and that the lead ruled it. Where the owner's decisions page speaks, it wins over any plan page, the later decision over the earlier.
 
 ## How to read this page
@@ -379,7 +380,7 @@ Merges still to come, each its own yes, are in section 3.
 
 - **What it is.** Two composite indexes: `assignments` (`assignedClassIds` CONTAINS, `district`) and `studentAssignmentOverrides` (`classId`, `district`) [January order, step 5].
 - **Why it matters.** "A list whose index is missing or still building fails" [January order, step 5]. They are "not deployed by CI, and the emulator does not check indexes. The owner deploys them" [January order, "The indexes before step 5"].
-- **True first.** The two entries are in `firestore.indexes.json` on the working branch only, not on `main`. No pull request carried them. The lead is having a slice cut, **"X: the two district list indexes"**. Precondition (January page, "The indexes before step 5"): **X is on `main` and deployed by the owner, and both indexes read READY** [January order, "The indexes before step 5", added 2026-12-17]. Until X merges the owner cannot deploy them from `main`.
+- **True first.** The two entries are in `firestore.indexes.json` on the working branch only, not on `main`. No pull request carried them. They are now inside slice **N** (slice X was withdrawn; the lead, 2026-12-17). Precondition: N is on `main`; the first release after N merges creates the two indexes (`release-firebase` plans `firestore:indexes` as step 1 [AGENTS, "One command for a whole release"]); both must show Enabled before step 23 [January order, "The indexes before step 5"]. Until N merges the owner cannot deploy them from `main`.
 - **What he does.** The Deploy guide gives, for an earlier release:
   ```
   cd ~/mathmaster-platform && firebase deploy --only firestore:indexes --project mathmaster-aleks
@@ -503,8 +504,8 @@ None of these is merged by this page. "A general 'I accept your recommendations'
 
 | Slice | What it is | Needed for | The owner's yes first |
 |---|---|---|---|
-| **N** | The browser carries its district and its lists ask by district [PR plan, "N"] | Steps 18 and 23 | A yes to open: the standing yes covers B to L only [Decisions, "Standing yes to OPEN pull requests B through L"]. A yes to merge. It is being cut (the lead's brief, 2026-12-17). |
-| **X: the two district list indexes** (new; the lead is having it cut) | The two composite indexes the January page's step 5 needs [January order, "The indexes before step 5"] | Step 22 (and step 23) | His yes to open and to merge. Then his deploy of the indexes, both READY. |
+| **N** | The browser carries its district and its lists ask by district, and (since 2026-12-17) the two district list indexes [PR plan, "N"] | Steps 18, 22 and 23 | A yes to open: the standing yes covers B to L only [Decisions, "Standing yes to OPEN pull requests B through L"]. A yes to merge. It is being cut (the lead's brief, 2026-12-17). |
+| ~~X: the two district list indexes~~ | Withdrawn 2026-12-17: the two indexes are inside N | Steps 22 and 23 | See N. |
 | **P** (server and browser part; its rules part is #796, merged) | The weekly Path goal is fixed when the week starts (decision 65) [PR plan, "P"] | The `recordWeeklyPathClassWeekGoals` item in step 26 | "Your yes to the two lines; your item 11" [PR plan, "For the owner", row P]. Step 6 first. Also "you deploy the rules" [same]. Visible: a student who never opened My Path gets a 0 in Google Classroom where automatic publishing is on [PR plan, "P"]. |
 | **P1** (stamps from the class's district; report lane) | One of the second district's preconditions [PR plan, "Must be fixed before", P1] | Step 26 | "Being placed" [same table]. The lead's own change, with the audit's take. |
 | **S** | The break rehearsal as tests [PR plan, "S"] | Proof, not production | His yes. "Last". (S6 is merged.) |
@@ -552,7 +553,7 @@ The first version of this page listed nine disagreements and picked neither side
 | # | The ruling | Where it is applied |
 |---|---|---|
 | 1 | O (#795) is on `main`. The PR plan's lists and the owner's table are brought up to date from `git log origin/main` and the decisions page, each row with its pull request number and merge commit (through #803). | PR plan, header, "Merged", "Waiting", the owner's table and the lead's table |
-| 2 | No pull request carried the two composite indexes. A slice, "X: the two district list indexes", is being cut. Its precondition for step 5: on `main`, deployed by the owner, both READY. | PR plan ("Waiting", the owner's table, "Files no pull request changes"); January page, "The indexes before step 5"; step 22 and section 3 of this page |
+| 2 | No pull request carried the two composite indexes. Slice X was cut as an idea and then **withdrawn (lead, 2026-12-17)**: the indexes are inside slice N, and the first release after N merges creates them. Precondition for step 5: N on `main`, both indexes Enabled. | PR plan ("Waiting", the owner's table, "Files no pull request changes"); January page, "The indexes before step 5"; step 22 and section 3 of this page |
 | 3 | `AGENTS.md` wins: indexes, functions, path-admin, rules, Hosting. | Break plan, step 18; step 12 of this page |
 | 4 | The decisions page wins on the address move (decision 66; decision 64 for the extensions, "once the `.com` removal is released"). The break plan's "B1 to B6" and "A1 to A6" point at nothing; they stay "not written down yet". | Break plan, steps 17 and 19; step 12 and section 4 of this page |
 | 5 | A rules-deploy step before F22. One deploy carries #779, #782, #784, #796's class-joined rules and #777's `districts` rule. Which rules are live now is recorded nowhere; only the owner can see it in the console. | Break plan, new step 20a; step 7 of this page |
