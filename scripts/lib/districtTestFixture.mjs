@@ -43,6 +43,57 @@ export const PLAIN_VALUES = Object.freeze({
 /** A subcollection name no code uses: the fixture's example of one the tenancy inventory does not list. */
 export const UNLISTED_SUBCOLLECTION = 'fixtureUnlistedNotes';
 
+/** The uid of the administrator who saved the made-up classes and staff records. */
+export const FIXTURE_ADMINISTRATOR_UID = 'uid-fixture-administrator';
+/** The id Preflight gives the made-up assignment's one question (q_section-1_1_<n>). */
+export const FIXTURE_QUESTION_ID = 'q_section-1_1_1';
+
+/**
+ * The made-up assignment as the teacher's publish writes it (src/app/teacher/workspaceAssignmentActions.js): every
+ * field the publish writes, with its defaults, for one typed-answer question in one classwork section, assigned to
+ * one class. The publish names no teacher on it. Its values are the publish's own for that lesson, the dates fixed.
+ */
+const publishedAssignmentFields = ({ classId, when, title = 'Slope from two points' }) => ({
+  schemaVersion: 5, title, courseId: 'algebra1',
+  dueAt: '2026-09-16T23:59:00.000Z', lateDueAt: '2026-09-22T23:59:00.000Z', dueDate: '2026-09-16T23:59:00.000Z',
+  sectionAccess: { classwork: { defaultState: 'open', overridesByClassId: {}, overridesByClassPeriod: {} }, practice: { defaultState: 'open', overridesByClassId: {}, overridesByClassPeriod: {} } },
+  guidedNotesBySection: { classwork: 'automatic', practice: 'off' },
+  releaseAt: null, prerequisiteAssignmentId: null,
+  completionRule: { minEngagementMinutes: 10, minimumQuestionCompletionPercent: 80 },
+  warmup: { enabled: false, minutesBeforeStart: 7, closeMinutesAfterStart: 10, instructionDate: '2026-09-15', instructionDatesByClassPeriod: {}, closedByClassId: {}, closedByClassPeriod: {} },
+  dol: { enabled: false, minutesBeforeEnd: 10, closeMinutesBeforeEnd: 5, instructionDate: '2026-09-15', instructionDatesByClassPeriod: {}, questionIndex: 0, earlyUnlocksByClassId: {}, earlyUnlocks: {} },
+  folder: null,
+  publicationSettings: { strategy: 'hybrid', includeWarmupInClassroom: false, homeworkDueAt: null },
+  classroomPackage: {
+    enabled: true, topic: { name: title, createIfMissing: true },
+    assignmentPost: { title, instructions: `Complete “${title}” in MathMaster.`, maxPoints: 100, attachMathMasterLink: true, publishMode: 'whenAssigned' },
+    resourcesPost: { enabled: false, postingMode: 'separateMaterial', title: `${title} — Notes & Resources`, description: '' },
+    gradePassback: { enabled: true, when: 'finalized', mode: 'assignedGrade' }, additionalLinks: [],
+  },
+  lessonResources: { notesPdf: { enabled: false, title: `${title} — Student Notes`, fileName: 'Student_Notes.pdf', targetPages: 2, subtitle: '', learningGoal: '', includeAnswerKey: false, sections: [], footer: 'MathMaster • Student Notes' } },
+  instructionalPurpose: 'lesson', gradingPurpose: null,
+  variantPolicy: { mode: 'personalized', sectionModes: {}, avoidRecentTemplates: true, avoidDuplicateParameters: true },
+  differentiationPolicy: { mode: 'bounded', allowStandardChange: false, preserveAssessmentFidelity: true, honors: { mode: 'inheritDestinationClass', ccmrPracticeTargetShare: 0.15, shortSectionExemptionMaxQuestions: 3 } },
+  supportPolicy: { mode: 'inheritStudentProfile', modificationsAllowed: false },
+  toolPolicy: { calculator: 'inherit', keyboard: 'auto' },
+  deliveryPolicy: { sectionGating: 'rolePolicy' },
+  gradingPolicy: { attemptPolicy: 'rolePolicy', scoring: 'platformDefault' },
+  evidencePolicy: { gradeEligible: true, masteryEligible: true, recommendationEligible: true, analyticsEligible: true },
+  outputProfiles: { digital: { enabled: true }, studentWorksheetPdf: { enabled: false, includeAnswers: false, includeWorkspace: true } },
+  classroomIntegration: {},
+  provenance: { contentRelease: null, templateVersion: null, generatorVersion: null, graderVersion: null },
+  preflight: { required: true },
+  createdAt: when,
+  assignedClassPeriods: ['1'], assignedClassIds: [classId],
+  sections: [{
+    id: 'section-1', sectionId: 'section-1', title: 'Classwork', role: 'classwork',
+    questions: [{ questionId: FIXTURE_QUESTION_ID, sectionId: 'section-1', type: 'literal', solveFor: 'x', answer: '2/3', prompt: 'Find the slope.', activityRole: 'classwork', studentActions: ['enterAnswer'] }],
+    policy: { role: 'classwork', attemptsAllowed: 3 },
+  }],
+  courseProfile: { course: 'algebra1', courseLevel: 'standard' },
+  rigorVariant: 'standard', rigorVariantGroupId: null, assignmentKey: null, honorsContractVersion: null, honorsContractScope: null,
+});
+
 /** The record of a made-up district: the real record shape, for a district that is not in the checked-in file. */
 export const testDistrictRecord = (district, { status = 'active', endedAt = null, purgeAfterEndDays = DEFAULT_PURGE_AFTER_END_DAYS } = {}) => {
   const profile = buildDistrictProfile(district, { name: `Test District ${district}`, shortName: district, state: 'TX' });
@@ -75,15 +126,25 @@ export const testDistrictFixture = ({ district, students = 3, stamped = true, va
   // Each record in its real writer's shape (the real-shape sweep): what the app or the server writes, and where. The
   // `typeProbe…` fields are not the app's: they carry the value types an export must round-trip (a geopoint, a
   // reference, null, a fraction), named so that no test mistakes them for a real field.
+  // classes/{id} and teacherDirectory/{email}: the fields of saveClass and setTeacherAccess, value for value, as
+  // tests/integration/breakRehearsal/realShapes.mjs classRecord and teacherRecord build them (pinned equal there by
+  // tests/platform/districtTestFixture.test.mjs; this module may not import from tests/).
   top(`classes/${classId}`, {
-    name: 'Algebra 1, period 1', teacherOfRecord: teacher, period: '1', createdAt: when,
+    name: 'Algebra 1, period 1', course: 'algebra1', courseLevel: 'standard', period: '1', status: 'active', teacherOfRecord: teacher,
+    createdAt: when, createdBy: FIXTURE_ADMINISTRATOR_UID, updatedAt: when, updatedBy: FIXTURE_ADMINISTRATOR_UID,
     typeProbeGeopoint: values.geopoint(32.59, -96.85), typeProbeNull: null, typeProbeFraction: 0.5,
   });
   under(`classes/${classId}/classPointAnnouncements/n-1`, { label: 'Ada L.', points: 5, at: when });
-  top(`assignments/${assignmentId}`, { title: 'Slope from two points', assignedClassIds: [classId], ownerUid: `uid-${district}-teacher-1`, typeProbeReference: values.reference(`classes/${classId}`), questions: [{ id: 'q1', prompt: 'Find the slope.' }], publishedAt: when });
-  top(`assignmentKeys/${assignmentId}`, { answers: { q1: '2/3' }, digest: values.bytes(`key-${district}`) });
+  // assignments/{id} and assignmentKeys/{id}: the field names of the teacher's publish and of the key shadow
+  // (realShapes.mjs publishedAssignment and assignmentKeysFor; the names pinned equal by the fixture's test).
+  top(`assignments/${assignmentId}`, { ...publishedAssignmentFields({ classId, when }), typeProbeReference: values.reference(`classes/${classId}`) });
+  top(`assignmentKeys/${assignmentId}`, {
+    schemaVersion: 1, splitVersion: 2, sourceContentHash: `made-up-hash-${district}`, status: 'split',
+    keysByQuestionId: { [FIXTURE_QUESTION_ID]: { fields: [{ path: ['answer'], at: 2, value: '2/3' }] } }, updatedAt: when,
+    typeProbeBytes: values.bytes(`key-${district}`),
+  });
   // Keyed as their writers key them: the staff record by the email, trimmed and lower-cased; preferences by the uid.
-  top(`teacherDirectory/${teacher}`, { email: teacher, active: true, accessLevel: 'teacher', uid: `uid-${district}-teacher-1` });
+  top(`teacherDirectory/${teacher}`, { email: teacher, active: true, accessLevel: 'teacher', updatedAt: when, updatedBy: FIXTURE_ADMINISTRATOR_UID });
   top(`teacherPreferences/uid-${district}-teacher-1`, { classroomTopicStyle: 'module', updatedAt: when });
   top(`liveChallengeRooms/${district}-room-1`, { classId, status: 'finished', startedAt: when });
   top(`liveChallengePrivate/${district}-room-1`, { questionIds: ['q1'] });

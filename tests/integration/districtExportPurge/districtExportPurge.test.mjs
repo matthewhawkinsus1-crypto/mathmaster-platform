@@ -117,7 +117,7 @@ test('two stamped districts: one is exported and purged; the other and the platf
   assert.deepEqual(klass.data.createdAt, { __type: 'timestamp', value: '2026-09-15T14:30:00.000000000Z' });
   assert.deepEqual(klass.data.typeProbeGeopoint, { __type: 'geopoint', latitude: 32.59, longitude: -96.85 });
   assert.deepEqual(records['assignments/north-test-assignment-1'].data.typeProbeReference, { __type: 'reference', path: 'classes/north-test-class-1' });
-  assert.deepEqual(records['assignmentKeys/north-test-assignment-1'].data.digest, { __type: 'bytes', base64: Buffer.from('key-north-test').toString('base64') });
+  assert.deepEqual(records['assignmentKeys/north-test-assignment-1'].data.typeProbeBytes, { __type: 'bytes', base64: Buffer.from('key-north-test').toString('base64') });
   assert.match(klass.createTime, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{9}Z$/);
   // A record under a parent that is gone is found (the real database lists the place, not only documents).
   assert.ok(records['studentAccountMerges/north-test-merge-gone/parts/p-1']);
