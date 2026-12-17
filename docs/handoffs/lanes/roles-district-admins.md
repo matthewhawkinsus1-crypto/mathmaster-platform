@@ -86,6 +86,23 @@ Each change either adds the new person or drops a label that meant nothing befor
 - each of the eleven district callables refuses another district's record (a test holds this);
 - `platformAuditLog` has a reader (slice A3).
 
-**Next, in order:**
-1. the lane branch brought up to the re-cuts, with the full gate and both rehearsals. A first bring-up was gated before this A2a and will be redone;
-2. A2b (the 52 address checks, `repairAuthority`, `setTeacherAccess`), not started.
+**The lane branch, brought up (2026-12-17):**
+- it merges the spine `a7558edd7` (which holds main `62d65bd54`) at `b0c47863c`;
+- its tree is the spine's, with R's re-cut and A2a applied as on main, and this lane's pages;
+- on the spine only:
+  - the pilot report's two callables await `requireEnteredPlatformAdmin`;
+  - the lab test counts the district administrator as a teacher;
+  - the B-gate count is 106 (the spine's stricter lab rule);
+- the spine's copy of N's `browserCarriesDistrictRules.test.mjs` carries R's exception (the audit's carry-forward);
+- generated files regenerated. No existing cell of either table changed;
+- the ledger's records for A2a's hunks are carried by key (`d5ad64538`).
+
+**The gate:**
+- lint 0; ledger 0; the manifest identical;
+- `test:rules` 417 of 417;
+- `test:platform` 21,455 tests, 21,453 passed, 0 failed, 2 skipped;
+- callable boundaries 73 of 73;
+- the two-district rehearsal 28 of 28;
+- the break rehearsal 31 of 31.
+
+**Next:** A2b (the 52 address checks, `repairAuthority`, `setTeacherAccess`'s roles).
