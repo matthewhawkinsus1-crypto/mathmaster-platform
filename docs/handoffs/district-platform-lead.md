@@ -433,7 +433,7 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Timing of R:** merge #811 the day before a planned release, not earlier; rules ride the next release after they merge. A2a opens only after R has merged, by name.
 - Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
 
-### State, 18:30 UTC on 2026-12-17: the demo people writer is on the spine; #810 has the owner's yes to merge when green
+### State, 18:20 UTC on 2026-12-17: the demo people writer is on the spine; #810 has the owner's yes to merge when green
 
 - **Taken:** `DP.patch` (commit 647807016) onto the spine as 0c256628e, after the audit's TAKE (row 259467240) and the lead's own checks. Spine-only; not on `main`; never run against production.
 - **#810:** the owner said "Merge 810 when green" at about 18:15 UTC. The lead merges it once every check has finished with none failed and GitHub reports it clean, and records the yes and the merge together then.
