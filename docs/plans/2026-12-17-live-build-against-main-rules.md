@@ -39,7 +39,7 @@ Read in the tree at `7a5d4732a`. "Fresh" means the saved object is built from wh
 | Collection | Site | What it saves | Can it carry a stored `district`? |
 | --- | --- | --- | --- |
 | `assignments` | `workspaceAssignmentActions.js:1237` (**Duplicate**) | `...rest` of the source after `stripAssignmentInstanceState`, which keeps `district` | **Yes, once the source is labelled** |
-| `assignments`, `modelingLabDefinitions` | `workspaceAssignmentActions.js:599-600` (publish, and a library item given to a class) | A payload built for each class, and each lab's private definition copied from its source | Not traced to the end. If the source is a stored, labelled assignment or lab definition, possibly. Treated as "yes" below |
+| `assignments`, `modelingLabDefinitions` | `workspaceAssignmentActions.js:599-600` (publish, and a stored library item given to a class) | **Traced to the end (2026-12-17).** The assignment's payload is a list of named fields (`assignmentPayloadBase`, lines 386-461, then the per-class fields at 527): title, dates, policies, sections rebuilt from the reviewed lesson. It spreads three helpers, each of which returns named fields only (`testCycleContractFields`, `lessonSupportsFields`, `presentationPersistenceField`). The stored record is never spread into it. A lab's private definition is `normalizeLabDefinition` of the definition carried inside the question (line 474), not a copy of a stored `modelingLabDefinitions` document | **No.** Publishing a labelled library item to a class from the live build writes no `district`, so it is **not refused**, before or after stamping |
 | `assignments` | every other site (folder, due dates, warm-up, sections, question edits, runtime repair: `updateDoc` or `batch.update` with named fields) | A few fields | No. And an update that leaves a stored `district` alone is allowed |
 | `walkthroughSessions` | `App.jsx:2697`, `3505`; `teacherPreviewNavigation.js:127` | The session, rewritten whole | Only its own stored value back again, which is allowed |
 | `studentResponseCheckpoints` | `studentOutbox.js:123` | Fresh | No |
@@ -52,7 +52,7 @@ Read in the tree at `7a5d4732a`. "Fresh" means the saved object is built from wh
 
 ### After stamping (not the first release)
 
-Once assignments carry a label (the release that turns `stampNewWrites` on, and the teacher-content backfill), a tab still running the live build that **duplicates a labelled assignment** sends the source's label. From a sign-in that has no label of its own, `main`'s rules refuse it. Measured in the emulator (below). The same would hold for publishing a labelled library item to a class if that payload carries the label.
+Once assignments carry a label (the release that turns `stampNewWrites` on, and the teacher-content backfill), a tab still running the live build that **duplicates a labelled assignment** sends the source's label. From a sign-in that has no label of its own, `main`'s rules refuse it. Measured in the emulator (below). Publishing a labelled library item to a class is **not** affected: that payload is built from named fields and carries no label (traced; the table above). Duplicate is the only one.
 
 - **What the teacher sees:** the red message "Could not duplicate assignment", with the permission error beneath it. Nothing is lost; the source is untouched.
 - **For how long:** until that tab is reloaded (the build on `main` strips the label from a copy), or until sign-ins carry the label (the next step in the order) and the tab's token has refreshed, within the hour; then the copy's label equals the caller's own and is allowed.
@@ -76,6 +76,21 @@ The handlers were then read: the whole difference in the modules that hold calla
 | Everything else under `functions/` (the request wrapper, stamping, deletion helpers, the Classroom push queue, scheduled jobs) | Behind switches that are off, or server-side jobs with no browser caller | **No** |
 
 **So the functions step of the release, which runs first, does not break a tab on the live build.** The lane's own callable suites were not re-run for this page; they pass on `main` in CI.
+
+## The release's own minutes, and a rollback
+
+The release order (`AGENTS.md`): indexes, functions, path-admin, rules, Hosting. At each point, who serves what:
+
+| Moment | Pages | Functions | Rules | Anything refused or broken? |
+| --- | --- | --- | --- | --- |
+| After the functions step, before the rules step | live | **new** | live | **No.** The functions table above: no callable changed what it accepts or returns, and every switch is off |
+| After the rules step, before Hosting (minutes) | live | new | **new** | **No.** This is exactly the case studied on this page: the live pages under `main`'s rules and functions |
+| After Hosting | new | new | new | What `main`'s CI tests |
+| **Hosting rolled back alone** | live again | new | new | **No.** The same case as the second row, for as long as it lasts. The one later exception is the same too: Duplicate of a labelled assignment, once anything is labelled |
+| **Rules rolled back alone** (new pages, live rules) | new | new | live | **No.** Every change between the two rule sets is a restriction: nothing `main`'s rules allow is refused by the live rules, so the new pages lose nothing. What is lost is the protection of the four pull requests, until the rules go out again |
+| **Functions rolled back alone** (new pages, live functions) | new | live | new | **Not studied here.** The new pages call no callable the live functions lack (one function was added, a trigger with no browser caller), and their new behaviour is behind switches that are off; but the release tool's own note says a functions rollback is not always available, and that is its subject, not this page's |
+
+Two things follow for the release itself. The minutes between the rules step and the Hosting step need no special care. And if Hosting must be rolled back, it can go back alone: the rules and functions need not follow it.
 
 ## What was run (emulator only)
 
@@ -105,6 +120,5 @@ The handlers were then read: the whole difference in the modules that hold calla
 ## What this page does not prove
 
 - **No real browser was driven.** The write sites were read in the source; a save reached only through an unusual screen path could have been missed. The isolation table and the old tests are the independent check on that, and they agree.
-- **The publish path** (row 4, second line) was not traced to whether its payload can carry a stored label. It is treated as if it can, which costs nothing: the advice is the same.
 - **Production was not looked at.** "No record is labelled yet" and "every teacher's address is verified" are from the code (stamping is off in both commits; the server gives the teacher role only from a verified address). The owner can confirm the second in the Firebase console, under Authentication, by looking at any account whose provider is email and password.
-- **The reverse direction** (the new pages against the old rules or old functions) was not asked and not studied. In the release order the pages go last, so that case does not arise.
+- **The reverse direction** is covered only as far as the section "The release's own minutes, and a rollback" goes.
