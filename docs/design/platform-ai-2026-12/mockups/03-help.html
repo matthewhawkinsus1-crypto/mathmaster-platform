@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1366">
+<title>Help</title><style>
+:root{--bg:#f3f5f8;--surface:#fff;--sunken:#f7f8fa;--border:#d5dae1;--divider:#e7eaee;--text:#1b1f24;--strong:#0f1419;--muted:#50575f;
+--primary:#1a5fc8;--primary-text:#14509f;--primary-soft:#e8f0fc;--ok:#0d652d;--ok-bg:#e6f4ea;--warn:#7a4100;--warn-bg:#fff1d6;--bad:#a50e0e;--bad-bg:#fdecea;
+--ai:#5b21b6;--ai-bg:#f1eafe;--neutral-bg:#eceff2}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+h1,h2,h3{margin:0;color:var(--strong)}h1{font-size:19px}h2{font-size:15px}h3{font-size:14px}p{margin:0}
+.top{height:56px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 18px}
+.mark{width:34px;height:34px;border-radius:9px;background:var(--primary);color:#fff;font-weight:900;display:grid;place-items:center}
+.crumbs{color:var(--muted);font-weight:600}.crumbs b{color:var(--strong)}.grow{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;background:var(--sunken);border:1px solid var(--border);font-weight:700;font-size:12.5px;white-space:nowrap}
+.pill.ai{background:var(--ai-bg);border-color:#cdb8f5;color:var(--ai)}.pill.ok{background:var(--ok-bg);border-color:#a8d5b5;color:var(--ok)}
+.pill.warn{background:var(--warn-bg);border-color:#e8c27a;color:var(--warn)}.pill.bad{background:var(--bad-bg);border-color:#f0b4ae;color:var(--bad)}
+.wrap{padding:18px;display:grid;gap:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.btn{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:9px;border:1px solid #868f99;background:var(--surface);font-weight:800;color:var(--primary-text)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.row{display:flex;gap:10px;align-items:center}.col{display:grid;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.note{border-left:4px solid var(--ai);background:var(--ai-bg);padding:8px 12px;border-radius:6px}
+.chat{display:grid;gap:8px}.msg{padding:8px 11px;border-radius:10px;max-width:92%}
+.msg.me{justify-self:end;background:var(--primary-soft)}.msg.bot{background:var(--sunken);border:1px solid var(--divider)}
+.input{height:38px;border:1px solid #868f99;border-radius:9px;display:flex;align-items:center;padding:0 10px;color:var(--muted);background:#fff}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--divider);vertical-align:top}th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.bar{height:10px;background:var(--neutral-bg);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--primary)}
+.slide{background:#fffdf5;border:1px solid #e4dcc0;border-radius:6px;padding:12px;font-family:Georgia,serif;min-height:120px}
+.math{font-family:"Cambria Math",Georgia,serif;font-size:16px}
+.tag{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.lock{border:2px dashed var(--border);border-radius:12px;padding:14px;color:var(--muted);text-align:center}
+ul{margin:4px 0 0 18px;padding:0}li{margin:2px 0}
+.fig{font-size:11.5px;color:var(--muted);text-align:right;padding:0 18px 10px}
+</style></head><body>
+<div class="top"><div class="mark">M</div><div class="crumbs">Gradebook › <b>Grades</b></div><div class="grow"></div><span class="btn">? Help</span></div>
+<div class="wrap" style="grid-template-columns:1.4fr 1fr">
+ <div class="card col" style="opacity:.55">
+  <h1>Algebra I · Period 3 · Grades</h1>
+  <table class="small"><tr><th>Student</th><th>Unit 4 quiz</th><th>Classwork 4.2</th><th>Average</th></tr>
+  <tr><td>Student A</td><td>88</td><td>100</td><td>91</td></tr><tr><td>Student B</td><td>72</td><td>—</td><td>79</td></tr><tr><td>Student C</td><td>95</td><td>90</td><td>93</td></tr></table>
+ </div>
+ <div class="card col">
+  <div class="row"><h2>Help</h2><div class="grow"></div><span class="small muted">You are on: Gradebook › Grades</span></div>
+  <div class="msg me small" style="justify-self:end">how do I let one student retake the unit 4 quiz</div>
+  <div class="msg bot small" style="max-width:100%">
+   <b>Give one student a retake</b>
+   <ol style="margin:6px 0 0 18px;padding:0">
+    <li>Open <b>Assignments</b> and choose <b>Unit 4 quiz</b>. <span class="btn" style="height:24px;font-size:12px">Take me there</span></li>
+    <li>Press <b>Students</b>, then the student's name.</li>
+    <li>Choose <b>Allow another attempt</b>. The new score replaces the old one only if it is higher (your class's retake rule).</li>
+   </ol>
+   <div class="small muted" style="margin-top:8px">From: <u>Retakes and make-ups</u> (help page, checked against the platform on 12 Dec). Screens shown are today's.</div>
+  </div>
+  <div class="row small"><span class="btn" style="height:28px">That worked</span><span class="btn" style="height:28px">Not what I see</span><span class="btn" style="height:28px">Suggest a feature</span></div>
+  <div class="input">Ask how to do something…</div>
+  <span class="small muted">Answers come only from MathMaster's own help pages. If they do not cover it, Help says so and offers to pass the question on.</span>
+ </div>
+</div>
+<div class="fig">Design mock-up. Every name, class and number is invented. Nothing here is built.</div></body></html>
