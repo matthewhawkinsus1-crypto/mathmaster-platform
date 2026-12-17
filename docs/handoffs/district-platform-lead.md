@@ -479,6 +479,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Owed:** integration K must now take `main` 92258ee18; MASTERYSTEP re-cut on current `main`.
 - Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
 
+### State, 20:22 UTC on 2026-12-17: #814 (mastery fix) open; `main` is `92258ee18`
+
+- **Open:** #811 (slice R; green; hold until the day before a planned release), #813 (sign-in report tool; merge not given), #814 (mastery fix, head 4cfb2daae; merge not given; should be in a release before the fresh start).
+- **Owner decisions today:** no repair of existing mastery data; the no-calculator rule for grades 6 and 7 is being built behind a switch, shipped value asked of the owner (lead recommends on).
+- **In audit or re-cut:** integration L (spine + `main` 92258ee18); restroom pass c6354a44 (audit two); A4S2 (four changes); A2b B1 to B6; the faults chain on 92258ee18 with INEQSOLVED as commit 6 (absolute-value branches included, lead ruling under the owner's decision); NOCALC; DEADFN; ROSTERCREATE.
+- The demo district command page is on the spine and with the owner; nothing run.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
