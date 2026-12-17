@@ -9,6 +9,15 @@ Enforcement design `docs/plans/2026-12-10-district-rules-enforcement-design.md` 
 
 Tests, test helpers, scripts and documents only: `firestore.rules`, `functions/` and `src/` are the spine's.
 
+## Update, 2026-12-17, 14:40 UTC: the live build against `main`'s rules (the lead's read-only task)
+
+`docs/plans/2026-12-17-live-build-against-main-rules.md`. Live is `7a5d4732a` (the owner's word, through the lead); `main` was `95d3880e8`.
+
+- **Answer: a tab on the live build is not broken by `main`'s rules or functions at the first release.** The three things the new rules refuse (a browser writing the shared bank or touching the exam bank; a write carrying a district that is not the writer's; a teacher sign-in with an unverified address) are done by nothing in the live build today.
+- **For later:** once assignments are stamped, the live build's Duplicate copies the source's `district` and is refused from a sign-in with no label. So teachers reload after the first release, and stamping is not in the release that first carries these rules.
+- **Evidence, emulator only:** the live build's isolation table under `main`'s rules (91 cells moved: 64 on the two banks, 27 creates naming another district; nothing else); its rules tests under `main`'s rules (251 of 252 and 321 of 324, each failure one of those); a probe of eleven browser-shaped requests against both rule sets; the server diff of the modules holding callables read hunk by hunk (no request or response shape changed; one function added).
+- **Not done:** no real browser driven; production not looked at; the publish path not traced to the end (treated as affected). Scratch worktrees and the probe script were removed; nothing but the page and this status file is committed.
+
 ## Update, 2026-12-17, 05:30 UTC: the audit confirmed both pages; two additions to the proposal
 
 The audit confirmed the deploy page and takes the proposal as a design. On cost the view is settled (one more billed read for every request that reaches the flag check; from the billing rules, not measured; the gate's count settles it), and the "disagreement" wording is gone from both pages. Added to the proposal on the lead's word: the gate starts with a byte comparison of the promoted `firestore.rules` with `main`'s draft less its two comment lines; and the merge point is the day before the slice's own flag-off deploy (Paths 1 and 3: Monday 11 January), because any release after the merge, a hotfix included, carries the promoted rules. The point below about this lane "going further than the audit" is superseded. Nothing cut. The lead copies both pages onto the working branch.
