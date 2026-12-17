@@ -451,6 +451,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The mastery repair plan and the Modeling Lab options page are on the spine (audit three CONFIRMED) and with the owner.
 - Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
 
+### State, 19:15 UTC on 2026-12-17: integration J taken; the spine holds `main` ab041bd72
+
+- **Taken:** integration J (lane head 3e1a5d7cb) as spine merge 4ebe112d2, after the audit's TAKE (row c9b35db48) and the lead's checks.
+- **Open:** #810 (yes to merge when green), #811 (slice R, hold), #812 (student account lock, merge not given).
+- **Ready to ask by name:** VERIFY (audit CONFIRMED, row da65b1188; commit 2fd1f9903, tree 163be582d, sha256 064c15d7… on `main` ab041bd72).
+- **Ordered:** ROSTERCREATE (rules lane: close the browser create of a roster row, harms proved in the emulator first); A2b as patches B1 to B6 plus the staff-callable refusals, with no change to any callable's input.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 
