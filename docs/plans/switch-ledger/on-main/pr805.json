@@ -1,0 +1,320 @@
+{
+ "about": "ON MAIN SINCE 2026-12-17. The box of every hunk pull request #805 changed (merged as 95d3880e8, its head 35eb069a8), against the main it was merged into (a35d81551), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "35eb069a8",
+ "base": "a35d81551",
+ "files": {
+  "src/App.jsx": [
+   {
+    "key": "02857a7cc5dda07d",
+    "at": "+3509,6",
+    "box": "b",
+    "what": "the end of a walkthrough waits for the token, then adds `district` from the caller's own token claim (none on the token: no field), only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build inlines it to today's write, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   },
+   {
+    "key": "1baaed60821e70fa",
+    "at": "+2247,8",
+    "box": "b",
+    "what": "the sign-in path waits once for the token to be read before any list it sends, only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs A session left while it waits sends nothing (if (cancelled) return, inside the same switch: off, it folds away with the wait)."
+   },
+   {
+    "key": "3594c3ab38fde126",
+    "at": "+1942",
+    "box": "b",
+    "what": "a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"
+   },
+   {
+    "key": "46a49b774033d6f5",
+    "at": "+2699",
+    "box": "b",
+    "what": "the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   },
+   {
+    "key": "4a2f8bdb1b9054ce",
+    "at": "+3296",
+    "box": "b",
+    "what": "the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   },
+   {
+    "key": "5ead98e14307ed2b",
+    "at": "+1982",
+    "box": "b",
+    "what": "a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"
+   },
+   {
+    "key": "a10df9bba29480fa",
+    "at": "+3507",
+    "box": "b",
+    "what": "the end of a walkthrough waits for the token, then adds `district` from the caller's own token claim (none on the token: no field), only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build inlines it to today's write, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   },
+   {
+    "key": "a43c5583967f24c6",
+    "at": "+2252",
+    "box": "b",
+    "what": "a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"
+   },
+   {
+    "key": "dc3ad168f1818446",
+    "at": "+1821,3",
+    "box": "b",
+    "what": "a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"
+   }
+  ],
+  "src/app/shell/useAssignmentListeners.js": [
+   {
+    "key": "d8699c4eab4d2e43",
+    "at": "+13",
+    "box": "b",
+    "what": "a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"
+   },
+   {
+    "key": "d95315abbb4475c0",
+    "at": "+66,2",
+    "box": "b",
+    "what": "a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"
+   }
+  ],
+  "src/app/student/studentOutbox.js": [
+   {
+    "key": "bb055179861e4af6",
+    "at": "+133",
+    "box": "b",
+    "what": "the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   },
+   {
+    "key": "d622a2a4f5e8a85b",
+    "at": "+100",
+    "box": "b",
+    "what": "the write waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   }
+  ],
+  "src/app/student/useStudentSpotlight.js": [
+   {
+    "key": "3b839c2f1eafc26c",
+    "at": "+55",
+    "box": "b",
+    "what": "the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   }
+  ],
+  "src/app/teacher/teacherPreviewNavigation.js": [
+   {
+    "key": "cba5fb71353fd3fa",
+    "at": "+127,2",
+    "box": "b",
+    "what": "the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   }
+  ],
+  "src/app/teacher/workspaceAssignmentActions.js": [
+   {
+    "key": "0bc73b6ed5f9ab93",
+    "at": "+597",
+    "box": "b",
+    "what": "the write waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   },
+   {
+    "key": "0bc73b6ed5f9ab93#2",
+    "at": "+1243",
+    "box": "b",
+    "what": "Duplicate: the write waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   },
+   {
+    "key": "1a0935a29f06674d",
+    "at": "+600",
+    "box": "b",
+    "what": "publish: the assignment's create adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   },
+   {
+    "key": "9a1001c641961521",
+    "at": "+608",
+    "box": "b",
+    "what": "the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   },
+   {
+    "key": "e5a50eae3cf05b58",
+    "at": "+1264",
+    "box": "b",
+    "what": "the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   },
+   {
+    "key": "fb15e9ef3a5c22c2",
+    "at": "+1236,3",
+    "box": "c",
+    "what": "comment only: Duplicate's drop of the source's `district` is on main since #784 (5e38fb903); what is left beyond main is the comment's wording, which also names the browser-carried district set a few lines below (its own hunk, boxed b). No code in this hunk"
+   }
+  ],
+  "src/components/teacher/LiveClassMonitor.jsx": [
+   {
+    "key": "4d6ebc34bdd2698b",
+    "at": "+730",
+    "box": "b",
+    "what": "the write waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   },
+   {
+    "key": "64a92c5129366ad2",
+    "at": "+740",
+    "box": "b",
+    "what": "the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   }
+  ],
+  "src/firebase.js": [
+   {
+    "key": "9c0d7be5ec697b98",
+    "at": "+20,11",
+    "box": "b",
+    "what": "the role-wide lists' switch QUERIES_ASK_BY_DISTRICT (off as shipped) and its helper db.callerDistrictWhere(), wired onto db only while a district switch is on (off: nothing runs and nothing is imported; first-load bytes unchanged); queriesAskByDistrict.test.mjs"
+   },
+   {
+    "key": "c1f33e891e7bc9a0",
+    "at": "+8,2",
+    "box": "b",
+    "what": "the role-wide lists' switch QUERIES_ASK_BY_DISTRICT (off as shipped) and its helper db.callerDistrictWhere(), wired onto db only while a district switch is on (off: nothing runs and nothing is imported; first-load bytes unchanged); queriesAskByDistrict.test.mjs"
+   },
+   {
+    "key": "dbd65184a8018033",
+    "at": "+11",
+    "box": "b",
+    "what": "import used only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   }
+  ],
+  "src/platform/assignments/studentAssignmentScope.js": [
+   {
+    "key": "93848767be1df44d",
+    "at": "+57,13",
+    "box": "b",
+    "what": "a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"
+   }
+  ],
+  "src/platform/classroom/teacherTopicStyle.js": [
+   {
+    "key": "f69e324b4191337b",
+    "at": "+47",
+    "box": "b",
+    "what": "the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   }
+  ],
+  "src/platform/district/browserCarriesDistrict.js": [
+   {
+    "key": "0ea2bf06af06f336",
+    "at": "+1,125 (added)",
+    "box": "b",
+    "what": "the role-wide lists' switch QUERIES_ASK_BY_DISTRICT (off as shipped) and its helper db.callerDistrictWhere(), wired onto db only while a district switch is on (off: nothing runs and nothing is imported; first-load bytes unchanged); queriesAskByDistrict.test.mjs"
+   }
+  ],
+  "src/platform/path/pathStore.js": [
+   {
+    "key": "b88abb53170f09c2",
+    "at": "+424,2",
+    "box": "b",
+    "what": "the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   }
+  ],
+  "src/platform/persistence/workspaceDraftStore.js": [
+   {
+    "key": "32ed2562a333fa3b",
+    "at": "+64",
+    "box": "b",
+    "what": "the write waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   },
+   {
+    "key": "584c9f6e74d6aba6",
+    "at": "+29",
+    "box": "b",
+    "what": "the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   },
+   {
+    "key": "c661c58d8ba31064",
+    "at": "+43",
+    "box": "b",
+    "what": "the held-draft transaction waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   }
+  ],
+  "src/platform/preflight/assignmentQuestionReviewStore.js": [
+   {
+    "key": "f03561435e781ef4",
+    "at": "+63,2",
+    "box": "b",
+    "what": "the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   }
+  ],
+  "src/platform/preflight/incompleteAssignmentDraftStore.js": [
+   {
+    "key": "f9bc2f23963fbfd6",
+    "at": "+78,2",
+    "box": "b",
+    "what": "the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   }
+  ],
+  "src/platform/preflight/teacherReviewScreenshotStore.js": [
+   {
+    "key": "8f532cf344f91d49",
+    "at": "+36,2",
+    "box": "b",
+    "what": "the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   }
+  ],
+  "src/platform/recovery/recoveryAnswerDraftStore.js": [
+   {
+    "key": "32937ca3a89f9a46",
+    "at": "+40",
+    "box": "b",
+    "what": "the held-draft transaction waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   },
+   {
+    "key": "75d7d00ed79bdad9",
+    "at": "+49",
+    "box": "b",
+    "what": "the write waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   },
+   {
+    "key": "8f5bf266ebfbdc9d",
+    "at": "+26",
+    "box": "b",
+    "what": "the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   }
+  ],
+  "src/platform/supports/askTeacherStore.js": [
+   {
+    "key": "36f270832dcfc73d",
+    "at": "+80,2",
+    "box": "b",
+    "what": "the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   },
+   {
+    "key": "ebf7bd8fd7834e6d",
+    "at": "+99,2",
+    "box": "b",
+    "what": "the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   }
+  ],
+  "src/platform/teacher/parentContactStore.js": [
+   {
+    "key": "ed2daca15efed350",
+    "at": "+26,2",
+    "box": "b",
+    "what": "the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   },
+   {
+    "key": "ed2daca15efed350#2",
+    "at": "+43,2",
+    "box": "b",
+    "what": "the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   }
+  ],
+  "src/platform/teacher/studentSupportStore.js": [
+   {
+    "key": "c61bb7d85de36c2a",
+    "at": "+111,2",
+    "box": "b",
+    "what": "the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"
+   }
+  ],
+  "src/platform/teacher/teacherClassControls.js": [
+   {
+    "key": "bad99453d8af0dfb",
+    "at": "+122,7",
+    "box": "b",
+    "what": "a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"
+   }
+  ]
+ }
+}
