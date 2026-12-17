@@ -56,6 +56,8 @@ Latest run in a separate worktree at `04d5a1f0` (the lane, with the third column
 
 ## Next
 
+- **Open item, parked for a later rules slice (not M; the audit, 2026-12-16):** the browser's assignment create rule could refuse `archivedBy`, `unpublishedBy` and `lifecycleHistory` (and `archived`, `archivedAt`, `unpublished`, `unpublishedAt`) without breaking anything, since Duplicate destructures them out. Never `recoveryContent`. No code until that slice is cut.
+- **Slice M** is on this lane by the patch route: `slice-patches/M.patch`, with its base, commit, tree and sha256 in `slice-patches/README.md`. No pull-request branch for M until the owner says yes.
 - When the privacy lane's sort reaches the spine, regenerate the work list against it with the default path (it was made from the copy on `claude/lane-privacy-security-docs`, generated at commit f4893f1d).
 - The work list's step 9 holds 25 allow statements whose check is needed only for the root administrator's branch: settled by how the administrator enters a district (decision Q4).
 
