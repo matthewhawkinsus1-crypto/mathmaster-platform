@@ -117,7 +117,19 @@ test('with the switch off the district on the sign-in changes nothing, except wh
   }
   const expected = [...Object.entries(KEY_LIST_CELLS), ...Object.entries(BROWSER_DISTRICT_KEY_CELLS)].flatMap(([path, ops]) => Object.entries(ops)
     .flatMap(([op, kinds]) => kinds.map((kind) => `${path} ${op} ${kind}: A allowed, B refused`))).sort();
-  assert.deepEqual(disagree.sort(), expected);
+  // A district administrator (slice R of docs/plans/2026-12-17-district-admin-build-plan.md) is let in where today's
+  // administrator is, on records of their own district only, whatever the switch says: the one person for whom the
+  // district on the sign-in decides with the switch off. Each such cell opens for A and stays shut for B, and the
+  // root administrator is let in wherever the district administrator of A is (no power beyond today's).
+  const administrators = disagree.filter((line) => / administrator: /.test(line) && !expected.includes(line));
+  administrators.forEach((line) => assert.match(line, /: A (allowed|allowedWithoutTheRecord), B refused$/, line));
+  assert.equal(administrators.length, 96, `the district administrator's own-district cells:\n${administrators.join('\n')}`);
+  for (const [path, ops] of Object.entries(measured.collections)) {
+    for (const op of OPERATIONS) {
+      if (ops[op].administrator.districtA !== 'refused') assert.notEqual(ops[op].rootAdministrator.districtA, 'refused', `${path} ${op}: the district administrator of A, and not the root administrator`);
+    }
+  }
+  assert.deepEqual(disagree.filter((line) => !administrators.includes(line)).sort(), expected);
 });
 
 test('the summary: what a district B person could do to a district A record today', () => {

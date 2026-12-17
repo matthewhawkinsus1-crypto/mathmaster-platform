@@ -92,10 +92,17 @@ const outcome = async (request) => {
   }
 };
 
+// A district administrator (slice R of docs/plans/2026-12-17-district-admin-build-plan.md) is let in where today's
+// administrator is, on the records of their own district only, whatever the switch says: the same sign-in carrying
+// district B is refused on district A's records.
+const OWN_DISTRICT_ONLY = Object.freeze({ districtA: 'allowed', districtB: 'refused' });
+
 // Each request runs on a freshly seeded world, so a write that went through
 // does not change what the next one meets.
-const check = async (path, op, who, wanted, request) => {
+// `wanted` is one outcome for both districts, or { districtA, districtB } where the district on the sign-in decides.
+const check = async (path, op, who, wantedFor, request) => {
   for (const district of ['districtA', 'districtB']) {
+    const wanted = typeof wantedFor === 'string' ? wantedFor : wantedFor[district];
     await seedWorld();
     const got = await outcome(request(signIn(who, district)));
     assert.equal(got, wanted, `${path} ${op} by a ${who} of ${district}: by hand the rules say ${got}, this case expects ${wanted}`);
@@ -125,11 +132,11 @@ after(async () => { await env?.cleanup(); });
 test('walkthroughSessions: the teacher who owns it and the root administrator, whatever district the sign-in says', async () => {
   const at = (db) => doc(db, 'walkthroughSessions/walk-a');
   await check('walkthroughSessions', 'get', 'teacher', 'allowed', (db) => getDoc(at(db)));
-  await check('walkthroughSessions', 'get', 'administrator', 'refused', (db) => getDoc(at(db)));
+  await check('walkthroughSessions', 'get', 'administrator', OWN_DISTRICT_ONLY, (db) => getDoc(at(db)));
   await check('walkthroughSessions', 'get', 'student', 'refused', (db) => getDoc(at(db)));
   await check('walkthroughSessions', 'list', 'teacher', 'allowed', (db) => getDocs(query(collection(db, 'walkthroughSessions'), where('ownerUid', '==', 'uid-teacher'))));
   await check('walkthroughSessions', 'update', 'teacher', 'allowed', (db) => updateDoc(at(db), { step: 2 }));
-  await check('walkthroughSessions', 'update', 'administrator', 'refused', (db) => updateDoc(at(db), { step: 2 }));
+  await check('walkthroughSessions', 'update', 'administrator', OWN_DISTRICT_ONLY, (db) => updateDoc(at(db), { step: 2 }));
   await check('walkthroughSessions', 'delete', 'rootAdministrator', 'allowed', (db) => deleteDoc(at(db)));
   await check('walkthroughSessions', 'delete', 'signedOut', 'refused', (db) => deleteDoc(at(db)));
   // A create carrying `district` is accepted only as the caller's own claim (browserDistrictKeyAllowed, 2026-12-13):
@@ -149,7 +156,7 @@ test('presence: the student\'s teacher reads it; the student\'s own save of a st
   const at = (db) => doc(db, 'presence/S_A');
   await check('presence', 'get', 'teacher', 'allowed', (db) => getDoc(at(db)));
   await check('presence', 'get', 'student', 'refused', (db) => getDoc(at(db)));
-  await check('presence', 'get', 'administrator', 'refused', (db) => getDoc(at(db)));
+  await check('presence', 'get', 'administrator', OWN_DISTRICT_ONLY, (db) => getDoc(at(db)));
   await check('presence', 'delete', 'student', 'allowed', (db) => deleteDoc(at(db)));
   await check('presence', 'delete', 'teacher', 'refused', (db) => deleteDoc(at(db)));
   // The rule lists exactly the keys a heartbeat may have; `district` is one of them only as the caller's own.
@@ -170,7 +177,7 @@ test('grades/scratchpads: the student and their teacher, under the student\'s ro
   const at = (db) => doc(db, 'grades/S_A/scratchpads/asg-a');
   await check('grades/scratchpads', 'get', 'student', 'allowed', (db) => getDoc(at(db)));
   await check('grades/scratchpads', 'get', 'teacher', 'allowed', (db) => getDoc(at(db)));
-  await check('grades/scratchpads', 'get', 'administrator', 'refused', (db) => getDoc(at(db)));
+  await check('grades/scratchpads', 'get', 'administrator', OWN_DISTRICT_ONLY, (db) => getDoc(at(db)));
   await check('grades/scratchpads', 'update', 'student', 'allowed', (db) => updateDoc(at(db), { strokes: [{ x: 1 }] }));
   await check('grades/scratchpads', 'delete', 'teacher', 'allowed', (db) => deleteDoc(at(db)));
   await check('grades/scratchpads', 'delete', 'student', 'refused', (db) => deleteDoc(at(db)));

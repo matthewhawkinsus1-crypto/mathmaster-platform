@@ -161,7 +161,9 @@ test('Spotlight wiring remains separate from presence, drafts, grades, attempts,
   assert.match(shellViews, /Stop Presenting/);
   assert.doesNotMatch(presence, /liveSpotlightFrames|studentWorkspaceDrafts/);
   assert.match(rules, /match \/liveSpotlightFrames\/\{requestId\}/);
-  assert.match(rules, /match \/studentWorkspaceDrafts\/\{draftId\}[\s\S]*allow read: if rootAdmin\(\) \|\| ownsStudent/);
+  // Slice R (the district-admin plan): wherever today's administrator was let in, a district administrator of the
+  // record's own district is let in beside it (adminHere, or adminOfParent beneath a roster row); the rest of the rule is unchanged.
+  assert.match(rules, /match \/studentWorkspaceDrafts\/\{draftId\}[\s\S]*allow read: if (?:adminHere\(\)|adminOfParent\(\/databases\/\$\(database\)\/documents\/grades\/\$\(studentId\)\)) \|\| ownsStudent/);
   // The same region in the hook: from publishSpotlightWork to the hook's
   // return (in App it ran to the support-history comment that still follows
   // the hook's call).

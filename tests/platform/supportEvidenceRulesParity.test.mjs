@@ -78,7 +78,9 @@ test('the student roster row pins the profile, and attempt evidence has no clien
   // The owner's branch of the update pins the profile; the grade-authority
   // allow-list rides the same branch (tests/platform/gradeDocumentAuthority.test.mjs).
   const update = region(grades, 'allow update:', ';', 'grades update rule');
-  assert.match(update, /^allow update: if \(rootAdmin\(\) \|\| teachesStudent\(\)\s*\|\| \(ownsStudent\(studentId\) && supportProfileUnchanged\(\)( && [A-Za-z]+\(\))*\)\)/);
+  // Slice R (the district-admin plan): wherever today's administrator was let in, a district administrator of the
+  // record's own district is let in beside it (adminHere, or adminOfParent beneath a roster row); the rest of the rule is unchanged.
+  assert.match(update, /^allow update: if \((?:adminHere\(\)|adminOfParent\(\/databases\/\$\(database\)\/documents\/grades\/\$\(studentId\)\)) \|\| teachesStudent\(\)\s*\|\| \(ownsStudent\(studentId\) && supportProfileUnchanged\(\)( && [A-Za-z]+\(\))*\)\)/);
   assert.match(grades, /ownsStudent\(studentId\) && supportProfileAbsentOnStudentCreate\(\)/);
   const evidence = region(rules, 'match /evidenceEvents/{eventId} {', '}', 'evidenceEvents rules');
   assert.match(evidence, /allow create, update, delete: if false;/);

@@ -224,7 +224,9 @@ test('the assignment screen and App: one hand-off each, to the writer and to the
 test('the grade document is not a place a signal is stored, and its rules do not read one', () => {
   const rules = read('firestore.rules');
   const block = region(rules, 'match /attemptSignals/{signalId} {', 'allow delete: if false;', 'the attemptSignals rules');
-  assert.match(block, /allow read: if rootAdmin\(\) \|\| teachesPresenceStudent\(studentId\);/, 'teachers only: no student reads a signal');
+  // Slice R (the district-admin plan): wherever today's administrator was let in, a district administrator of the
+  // record's own district is let in beside it (adminHere, or adminOfParent beneath a roster row); the rest of the rule is unchanged.
+  assert.match(block, /allow read: if (?:adminHere\(\)|adminOfParent\(\/databases\/\$\(database\)\/documents\/grades\/\$\(studentId\)\)) \|\| teachesPresenceStudent\(studentId\);/, 'teachers only: no student reads a signal');
   assert.doesNotMatch(block, /ownsStudent\(studentId\)[^;]*\n?[^;]*allow read|allow read[^;]*ownsStudent/);
   // Outside its own block, its validators and the heartbeat's count, the
   // rules never name the signals: no grade rule depends on one.
