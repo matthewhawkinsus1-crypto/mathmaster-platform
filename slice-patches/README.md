@@ -6,7 +6,7 @@ Each patch is `git format-patch --binary` of one slice against the base named. A
 |---|---|---|---|---|---|
 | A1 | `a35d81551` | `143c2d19a4a7b65a8835fcd9e0a9f345bd73f315` | `606ef1bf4fe2f500797ea9f376ae7762dd02a5c2` | `1ecfc90a31d7bf9fe14c4d30e8bd7c3226009fc7ea9ee83859f88183c7d38e60` | One commit: step 1, behind `ROLE_SWITCHES.issueRoleClaims` (off). **Re-cut on `a35d81551` with the audit's changes (row `e2128ea72`).** Replaces the first cut (base `dc69e97c5`, commit `83443d806`). |
 | R | `143c2d19a` (A1's re-cut head, on `a35d81551`) | `6873c3dcbac33e789fa951322af1e37066ce9dbc` | `9da9ecbf2779731e687bf8c3edf893a477fa9130` | `ae538f8deb817001752edd01cb9198ef02f11a42b1fed17c7e8bde064e43e698` | One commit: slice R, second re-cut (the audit's TAKE, row `6c8029b79`, with the lead's rulings: tests and comments only). Apply A1.patch first. Replaces `059ec8d54`. |
-| A2a | (being re-based on R's second re-cut) | | | | **The head `da159a926` is superseded: it sat on the first R re-cut. A new head will be named after its gate.** |
+| A2a | `6873c3dcb` (R's second re-cut head) | `313574a72a65c6dd4a3dd9bcea935f9e93a3351e` | `e29d91753698b79dc71ecda25da7f7c5fe1273ec` | `8468079ec554bfc6532b4974e2b2bd9b0a2938206a8707f12ec67aa5fef35728` | One commit: step 2 part A, behind `ROLE_SWITCHES.districtAdminGates` (off). Apply A1.patch, R.patch, then this one. Replaces `da159a926`. |
 
 ## A1 re-cut on `a35d81551` (the audit's take, row `e2128ea72`): the delta from the first cut
 
@@ -129,6 +129,17 @@ The lane's gate:
 **What R means for the order:**
 - A district administrator's lists work only once the browser asks by district (January step 5), and records must carry a district (January step 4). Step 5 comes after both.
 - R reaches production in the owner's January step 6 deploy if it is on `main` before the promotion slice is cut.
+
+## A2a on R's second re-cut: what was run
+
+- A2a's commit, cherry-picked from `da159a926` with no change but the generated permissions page (line numbers);
+- the tables, compared without writing: unchanged;
+- lint 0; ledger 0;
+- `test:rules` 378 of 378;
+- `test:platform` 21,201 tests, 21,199 passed, 0 failed, 2 skipped;
+- callable boundaries 73 of 73.
+
+The mutations MA1 to MA7 (below) are the same code's.
 
 ## A2a: what was run (A1, R, A2a on `a35d81551`)
 
