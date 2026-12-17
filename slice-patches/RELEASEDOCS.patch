@@ -1,18 +1,19 @@
-From 1248199fc84bbf45b2711e56d0811398aae8167c Mon Sep 17 00:00:00 2001
+From 90e01ca4582f804c1186bf9491dcb48300dc15a2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 17 Dec 2026 22:29:37 +0000
+Date: Thu, 17 Dec 2026 23:11:11 +0000
 Subject: [PATCH] Release documents name one route: the release tool
 
 AGENTS.md's normal release and the Deploy guide's Block 2 now run
 scripts/release-firebase.mjs, not a raw rules command or
 deploy-v5-preproduction.sh. Block 2 quotes the tool's real finish lines.
 AGENTS.md names every script that still deploys rules or indexes raw as
-not a release route. tests/platform/releaseDocsRoute.test.mjs pins all four.
+not a release route. tests/platform/releaseDocsRoute.test.mjs pins all of
+it, the Release complete line from buildReleasePlan's own targets.
 ---
- AGENTS.md                                | 23 +++---
- docs/DEPLOY_FROM_CLOUD_SHELL.md          | 81 +++++++++++++++++----
- tests/platform/releaseDocsRoute.test.mjs | 93 ++++++++++++++++++++++++
- 3 files changed, 171 insertions(+), 26 deletions(-)
+ AGENTS.md                                |  23 +++--
+ docs/DEPLOY_FROM_CLOUD_SHELL.md          |  83 +++++++++++++----
+ tests/platform/releaseDocsRoute.test.mjs | 111 +++++++++++++++++++++++
+ 3 files changed, 191 insertions(+), 26 deletions(-)
  create mode 100644 tests/platform/releaseDocsRoute.test.mjs
 
 diff --git a/AGENTS.md b/AGENTS.md
@@ -57,7 +58,7 @@ index a0be8a89..2fbcaab1 100644
  - Default Hosting upload concurrency is intentionally low for Cloud Shell.
  - If Hosting times out, rerun only `npm run deploy:hosting`; do not rebuild or
 diff --git a/docs/DEPLOY_FROM_CLOUD_SHELL.md b/docs/DEPLOY_FROM_CLOUD_SHELL.md
-index daa9a028..8d62090c 100644
+index daa9a028..1220b0e8 100644
 --- a/docs/DEPLOY_FROM_CLOUD_SHELL.md
 +++ b/docs/DEPLOY_FROM_CLOUD_SHELL.md
 @@ -47,18 +47,14 @@ instead of a full deploy — it pushes Hosting plus `authorAssignmentWithAI`,
@@ -83,7 +84,7 @@ index daa9a028..8d62090c 100644
    older code comments that mention one are out of date.
  
  Open **https://console.cloud.google.com**, click the terminal icon (`>_`) top
-@@ -86,15 +82,69 @@ tick means its CI passed). After a merge main's checks take about 45 minutes.
+@@ -86,15 +82,71 @@ tick means its CI passed). After a merge main's checks take about 45 minutes.
  If one is red, fix main before deploying; for a deliberate hotfix the refusal
  names the override, `MATHMASTER_DEPLOY_ALLOW_UNVERIFIED_CI=1`.
  
@@ -142,10 +143,12 @@ index daa9a028..8d62090c 100644
 +the tool.
 +
 +Finish line (the tool's own last lines; the commit is the first 12 characters
-+of yours, and the targets are the ones this release deployed):
++of yours, and the targets are the ones this release deployed, here a release
++of all five parts; `access:functions` is the browser-access check that every
++functions release runs):
 +
 +```
-+Release complete: firestore:indexes, functions, functions:path-admin, firestore:rules, hosting.
++Release complete: firestore:indexes, functions, access:functions, functions:path-admin, firestore:rules, hosting.
 +Functions verified: platformBuildInfo serves <commit>.
 +Browser access verified: ...
 +Live site started cleanly.
@@ -158,7 +161,7 @@ index daa9a028..8d62090c 100644
  The Functions-first order is intentional. Digital SAT / ACT / TSIA2 and ASVAB
  now use release-aware Path sessions, so the new callable/runtime protections
  must be live before any release-managed bank is activated.
-@@ -127,11 +177,10 @@ All MathMaster release helpers route Hosting through this same safe path, so
+@@ -127,11 +179,10 @@ All MathMaster release helpers route Hosting through this same safe path, so
  Functions and Firestore rules are not repeatedly redeployed when only the
  Hosting upload transport is flaky.
  
@@ -174,10 +177,10 @@ index daa9a028..8d62090c 100644
  ---
 diff --git a/tests/platform/releaseDocsRoute.test.mjs b/tests/platform/releaseDocsRoute.test.mjs
 new file mode 100644
-index 00000000..47bdaeb7
+index 00000000..78214125
 --- /dev/null
 +++ b/tests/platform/releaseDocsRoute.test.mjs
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,111 @@
 +// The release documents name one release route: scripts/release-firebase.mjs.
 +//
 +// Pins, against the files themselves:
@@ -191,6 +194,7 @@ index 00000000..47bdaeb7
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import fs from 'node:fs';
++import { BUILD_INFO_FUNCTION, VERIFY_FUNCTIONS, buildReleasePlan } from '../../scripts/lib/releasePlan.mjs';
 +
 +const read = (file) => fs.readFileSync(file, 'utf8');
 +const agents = read('AGENTS.md');
@@ -250,6 +254,23 @@ index 00000000..47bdaeb7
 +  }
 +  assert.match(guide, /=== Firebase Hosting deploy completed and verified ===/);
 +  assert.match(hostingWrapper, /echo "=== Firebase Hosting deploy completed and verified ==="/);
++});
++
++test('Deploy guide: the quoted "Release complete" line is the one a release of all five parts prints', () => {
++  // release-firebase.mjs prints report.targets: every step's target but the
++  // verify step, so the browser-access check (access:functions) is in it.
++  assert.match(releaseScript, /targets: \[\.\.\.new Set\(steps\.map\(\(step\) => step\.target\)\.filter\(\(target\) => target !== VERIFY_FUNCTIONS\)\)\]/);
++  const steps = buildReleasePlan({
++    targets: ['firestore:indexes', 'functions', 'functions:path-admin', 'firestore:rules', 'hosting'],
++    allFunctions: [BUILD_INFO_FUNCTION, 'calibrateLiveChallengeClock', 'closeOverdueLiveChallengeRounds', 'syncGradeToClassroom', 'syncSectionGradeToClassroom', 'inspectStudentResponse', 'listClasses'],
++    groupSize: 8,
++    expectedGitSha: 'f'.repeat(40),
++  });
++  const targets = [...new Set(steps.map((step) => step.target).filter((target) => target !== VERIFY_FUNCTIONS))];
++  const line = `Release complete: ${targets.join(', ')}.`;
++  const block2 = section(guide, '## Block 2', /\n## /);
++  const quoted = codeBlocks(block2).join('\n').split('\n').filter((entry) => entry.startsWith('Release complete: '));
++  assert.deepEqual(quoted, [line]);
 +});
 +
 +test('AGENTS.md names every script that still deploys Firestore rules or indexes raw', () => {

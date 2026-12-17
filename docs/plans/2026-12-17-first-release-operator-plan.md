@@ -179,14 +179,14 @@ The last lines (lines 551 to 587):
 
 ```
 ============================================
-Release complete: firestore:indexes, functions, functions:path-admin, firestore:rules, hosting.
+Release complete: firestore:indexes, functions, access:functions, functions:path-admin, firestore:rules, hosting.
 Functions verified: platformBuildInfo serves f27e5a596b76.
 Browser access verified: ...
 Live site started cleanly.
 Report: release-reports/release-<time>-f27e5a596b76.json
 ```
 
-(If Playwright is not installed, the live-site line reads `Live-site check skipped: … Check by hand: node scripts/check-live-site.mjs --project mathmaster-aleks` instead.) The exit code is 0 (`echo $?`; line 588): 0 only when every step passed and the live-site check did not fail.
+`access:functions` in the first line is the browser-access check: the line lists every step's target except the verify step (`scripts/release-firebase.mjs` line 452; `scripts/lib/releasePlan.mjs` line 370 adds the access step to every functions release). (If Playwright is not installed, the live-site line reads `Live-site check skipped: … Check by hand: node scripts/check-live-site.mjs --project mathmaster-aleks` instead.) The exit code is 0 (`echo $?`; line 588): 0 only when every step passed and the live-site check did not fail.
 
 ---
 
@@ -201,7 +201,7 @@ Finish with:
 
 **Run that command, as printed, and nothing else** (the owner's decision). It is built from what failed and what was held (`retryCommandFor`, `scripts/lib/releasePlan.mjs` lines 548 to 561): it redeploys only the functions that failed or were held (and `platformBuildInfo`, when the verify failed), with `--execute --functions <names>`, then the held targets with `--execute --only <targets>`. Each `--execute` asks for the project id again and runs the provenance check again. If only browser access failed, the first half is `node scripts/verify-callable-access.mjs --fix --codebase default`.
 
-**If the terminal was cut off** and the end never printed: open the report file named at the start. Its `resumeCommand` field is the command that finishes the run (`resumeCommandFor`, `scripts/lib/releasePlan.mjs` lines 563 to 591). Running the whole `node scripts/release-firebase.mjs --execute` again is also safe; it diffs from the live build again (Hosting is still the old build until the Hosting step), so it plans the same targets.
+**If the terminal was cut off** and the end never printed: open the report file named at the start. Its `resumeCommand` field is the command that finishes the run (`resumeCommandFor`, `scripts/lib/releasePlan.mjs` lines 572 to 591). Running the whole `node scripts/release-firebase.mjs --execute` again is also safe; it diffs from the live build again (Hosting is still the old build until the Hosting step), so it plans the same targets.
 
 **If only Hosting failed** (a timeout): `npm run deploy:hosting` (AGENTS.md, "Deploy": "If Hosting times out, rerun only `npm run deploy:hosting`").
 

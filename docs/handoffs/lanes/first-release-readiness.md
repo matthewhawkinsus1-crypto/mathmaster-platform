@@ -8,7 +8,7 @@ A design-and-checks lane for the first release (live `7a5d4732a` to the candidat
 - **The page:** `docs/plans/2026-12-17-first-release-readiness.md`. Audit three confirmed `1a88f8e1d` and `0e9455f7`. Since then: the Agreed plan box (the owner's six answers), the refresh on `f27e5a596` (#813 and #814 merged), and section 2's "What is fixed, and what is proposed".
 - **The documents patch:** `slice-patches/RELEASEDOCS.patch`, one commit on `main` `f27e5a596`. Base, commit, tree and sha256 are on the readiness page, section 2. Documents and the test that pins them only: `AGENTS.md`, `docs/DEPLOY_FROM_CLOUD_SHELL.md`, `tests/platform/releaseDocsRoute.test.mjs`.
 - **The operator plan:** `docs/plans/2026-12-17-first-release-operator-plan.md`, for the agent who runs the release in the owner's terminal (the owner's decision: he does not run it himself). Every command and printed line quoted from `main` `f27e5a596` with file and line; nobody has run any of it against production.
-- **RELEASEDOCS is re-cut** as `1248199f` on `f27e5a596`: the earlier cuts quoted the child check's live-site line; the release tool prints `Live site started cleanly.` itself.
+- **RELEASEDOCS is re-cut** as `90e01ca4` on `f27e5a596`: `1248199f` fixed the live-site line (the tool prints `Live site started cleanly.` itself); `90e01ca4` fixes the first finish line, which also names `access:functions` (audit three).
 - **The Steps page, step 9:** now quotes the release tool's real finish line (spine document, not on `main`).
 
 ## After the release: the script changes (proposed, not built)
