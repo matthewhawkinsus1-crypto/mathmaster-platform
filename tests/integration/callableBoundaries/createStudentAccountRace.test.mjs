@@ -23,6 +23,7 @@ import path from 'node:path';
 
 import {
   NOTHING_CHANGED,
+  adminAuth,
   changesBetween,
   db,
   projectSnapshot,
@@ -73,13 +74,20 @@ const waitFor = async (condition, label) => {
   assert.fail(`timed out waiting for ${label}`);
 };
 
+// Another file in this emulator may have made the administrator's account
+// already (pathBankWithdrawal.test.mjs does the same): it is removed before
+// and after, so this file signs in as a fresh one.
+const removeAdmin = () => adminAuth.getUserByEmail(ROOT_ADMIN_EMAIL).then((user) => adminAuth.deleteUser(user.uid), () => null);
+
 let admin;
 test.before(async () => {
+  await removeAdmin();
   admin = await signedIn({ label: 'root-administrator', email: ROOT_ADMIN_EMAIL });
   assert.equal(admin.claims.rootAdmin, true);
 });
 test.after(async () => {
   WriteBatch.prototype.commit = originalCommit;
+  await removeAdmin();
   await shutdown();
 });
 
