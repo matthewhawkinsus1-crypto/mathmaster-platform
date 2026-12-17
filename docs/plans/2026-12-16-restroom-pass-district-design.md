@@ -7,6 +7,47 @@
 - Every name in this document and in its pictures is made up. No real student data was used.
 - **Revised 2026-12-17 after the audit lane's read** (`docs/plans/2026-12-16-restroom-pass-design-adversarial-read.md` on `claude/lane-rostering-designs` at `7f896d61c`). Each finding was checked against the code on the spine before it was acted on. Still design only.
 
+## What you are approving (one page)
+
+The audit's third read: **approve with changes**. The four changes are made in this version. Nothing is built until you say yes.
+
+**Eight new kinds of record.** All are a district's, all are stamped with their district at their first write, and no browser writes any of them.
+1. `restroomPassClassPolicies`: one class's pass settings.
+2. `restroomPassBoards`: the live line for one class, numbers and random tokens only.
+3. `restroomPassRequests`: one request and the pass it became. This is the pass record.
+4. `restroomPassTickets`: what the student's own device reads while waiting or out.
+5. `restroomPassStudentStatus`: one student's weekly count in one class. Teacher only.
+6. `restroomPassMarks`: the "no limits apply" mark. Teacher only, never deleted by the calendar.
+7. `restroomPassShares`: an administrator sharing one class's history with one teacher until a date.
+8. `hallPassOutbox`: neutral records waiting to go to a connected hall pass system. Built only with the first real connector.
+
+**Fifteen new server functions** (section 9):
+- **Thirteen for the first build:**
+  - for students: `restroomPassState`, `requestRestroomPass`, `leaveRestroomPassLine`, `markRestroomPassBack`, `listMyRestroomPasses`;
+  - for teachers: `decideRestroomPass`, `saveRestroomPassClassPolicy`, `setRestroomPassStudentStatus`, `listClassRestroomPasses`;
+  - the nightly job: `tidyRestroomPasses`;
+  - for school administrators: `listSchoolRestroomPasses`, `shareRestroomPassClass`;
+  - for district administrators: `getRestroomPassDistrictCounts`.
+- **Two later, each on its own condition:** `sendHallPassRecords` (the first real connector), `loadStudentRestroomEvidence` (your decision 6).
+
+**Three existing functions that change:**
+- `permanentlyDeleteStudent`: through its list of collections only.
+- `combineStudentAccounts`: copies the mark to the kept account, and refuses while a pass is open.
+- `setTeacherAccess`: appoints school administrators. The roles lane makes that change.
+
+**One new operator script, not a server function:** `scripts/set-district-restroom-pass.mjs`, for staff to turn the pass on or off for a district, choose its schools and set its retention. It has a dry run, a fingerprint typed back and a receipt. It opens the database through `districtDataCli` and writes through the district record writer.
+
+**Five switch levels.** All must be on, and all are off as shipped (6.1):
+1. the district's switch;
+2. a known district (stamping on, and no district assumed);
+3. the school list;
+4. the class, turned on by its teacher;
+5. the build constant that lets a device ask at all.
+
+**Rules:** eight new blocks, in both rules files, described in section 10. Once on `main`, they ride the next release of anything. They grant nothing while no pass exists.
+
+**Your questions:** section 13. #775's questions 1 to 6 are still open with their defaults; N1 to N15 are new.
+
 ## Changed after the audit's read
 
 One line per finding. "Fixed" means the design now says something different. Each was checked in the code first.
@@ -42,6 +83,10 @@ One line per finding. "Fixed" means the design now says something different. Eac
 | Note 1 | The ticket's rule should compare districts now. **Fixed.** | The ticket block also requires `resource.data.district` to equal the caller's own `district` label. So N1's narrower choice now needs the label on the sign-in (`issueDistrictClaim` on), not only on the account record. | 10, N1 |
 | Note 2 | After the first turn-on, every Home asks the server. **Fixed.** | N14 now says what it costs: one function call per Home load, platform-wide, cut to about one per person per hour by keeping the answer for an hour. | 11, N14 |
 | Note 3 | A hand-over while a student is out. **Fixed.** | An open pass is read and cleared by the class's current teacher, whatever its `teacherEmail`. | 10 |
+| T1 | The rules go in two files, and ride the next release (third read, change 1). **Fixed.** | Section 10 says both files in one pull request, with the manifest and both isolation tables regenerated, and tells you the next release of anything carries them. | 10 |
+| T2 | Line up with option A (third read, change 2). **Fixed.** | Functions 11 to 13 use the roles lane's gates and named lists. `schoolAdmin` and `schoolAdminOf` are the roles lane's. Step 6 names the slices it waits for. Field names follow that plan (`school`). | 7.2a, 9, 12 |
+| T3 | Row 10 still said "every district with a record" (third read, change 3). **Fixed.** | It says "every district the server knows", as 8.2 does. | 9 |
+| T4 | How the operator script opens and writes (third read, change 4). **Fixed.** | It opens the database through `scripts/lib/districtDataCli.mjs` and writes through `scripts/lib/districtRecordWriter.mjs`. | 6.4, 9 |
 | Lane | Found while redrawing: the counts picture showed an emergency figure of 5 for one school, which cannot come from 10 different students. **Fixed.** | That cell now reads "not shown", and the emergency total says it covers 2 schools. | picture 2.6 |
 
 ---
@@ -223,7 +268,7 @@ Everything in #775 that is not listed under "Changed" below is **carried over un
 | §1 R4 "visible to the class's teachers only" | **Changed** | Your decision 2 widens it: the class's current teacher; a school administrator for their school; a district administrator as counts with no names; a student for their own passes; never families. A teacher sees another teacher's class only through an administrator's share. Section 7. |
 | §1 R7 "nothing contacts anyone outside the classroom" | **Narrowed** | One exception, your decision 4: the neutral record may go out one way to a hall pass system the district connects. Default: none. Section 5. |
 | §9.1 "every record carries its district through `stamp(place, record)`" | **Made firm** | The pass is unavailable while stamping is off or a district can be assumed. A writer refuses an unstamped record, and refuses unless the stamp, the class and the roster row name the same district (section 4.1). #775 assumed stamping would be on. |
-| §9.2 records | **Changed** | Section 4:<br>- `restroomPassRequests` gains `schoolId` and `teacherEmail` (the teacher it was taken under).<br>- `deleteAfter` is replaced by the district's retention setting, read by the nightly job (8.2).<br>- The count and tier fields move off the request onto the teacher-only status record.<br>- `restroomPassStudentStatus` gains a `studentId` field so the existing deletion finds it (8.3), and loses the mark.<br>- Teachers' reads follow the teacher a pass was taken under, not the `authorizedTeacherEmails` history (7.1).<br>- New: `restroomPassTickets` (what the student's device reads, F2), `restroomPassMarks` (the mark, with its own life, F3), `restroomPassShares` (7.3) and `hallPassOutbox` (5.3). |
+| §9.2 records | **Changed** | Section 4:<br>- `restroomPassRequests` gains `school` and `teacherEmail` (the teacher it was taken under).<br>- `deleteAfter` is replaced by the district's retention setting, read by the nightly job (8.2).<br>- The count and tier fields move off the request onto the teacher-only status record.<br>- `restroomPassStudentStatus` gains a `studentId` field so the existing deletion finds it (8.3), and loses the mark.<br>- Teachers' reads follow the teacher a pass was taken under, not the `authorizedTeacherEmails` history (7.1).<br>- New: `restroomPassTickets` (what the student's device reads, F2), `restroomPassMarks` (the mark, with its own life, F3), `restroomPassShares` (7.3) and `hallPassOutbox` (5.3). |
 | §9.3 callables | **Changed** | Nine became thirteen for the first build: a student's own history, a teacher's class history, the school view, sharing and district counts. Two more come later. Section 9. |
 | §9.4 rules | **Changed** | Eight blocks instead of four. The student reads a ticket, not the request. No browser read by the root administrator. Section 10. |
 | §9.5 retention | **Changed** | Your decision 3: a per-district setting, default "this school year, deleted in the summer". Section 8. |
@@ -311,7 +356,7 @@ Settings are not a collection of their own: they live in the district's record (
 
 | Field | What | Written by |
 | --- | --- | --- |
-| `classId`, `schoolId` | Which class, and its school once classes carry one (6.3). | `saveRestroomPassClassPolicy` |
+| `classId`, `school` | Which class, and its school once classes carry one (6.3). | `saveRestroomPassClassPolicy` |
 | `enabled` | The teacher turned the pass on for this class. Default false. | same |
 | `weeklyLimit`, `maxOutAtOnce`, `reminderMinutes`, `longAbsenceMinutes`, `nudgeWaiting`, `passTiers` | As #775 §9.2 and §19.8, each within the district's bounds. | same |
 | `today` | "Today is different" for one date and period (#775 §10.3). | same |
@@ -345,7 +390,7 @@ Settings are not a collection of their own: they live in the district's record (
 
 | Field | What |
 | --- | --- |
-| `classId`, `schoolId`, `studentId` | Where and who. `schoolId` is empty until classes carry a school. |
+| `classId`, `school`, `studentId` | Where and who. `school` is empty until classes carry a school. |
 | `teacherEmail` | The class's teacher when the pass was asked for. A teacher's history is the passes taken under them (7.1; the audit's F6). |
 | `dateKey`, `period`, `weekKey` | When. |
 | `kind` | `regular`, `emergency` or `teacherGiven`. A marked student's pass is `regular`. |
@@ -432,7 +477,7 @@ The student needs a live record ("Go now" the moment the teacher approves). A ru
 
 | Field | What |
 | --- | --- |
-| `classId`, `schoolId` | The one class shared. |
+| `classId`, `school` | The one class shared. |
 | `teacherEmail` | The teacher it is shared with. |
 | `grantedBy`, `grantedAt` | Which school administrator, and when. |
 | `endsOn` | A date, at the latest the end of the school year (8.1). |
@@ -590,6 +635,8 @@ Your decision: "Not a paid tier for now; build it so that can change with a sett
 - The district switch is in the platform's part of the record (district project decision D7), so only MathMaster staff turn it on, on the district's written request.
 - The school list and the retention choice are in the district's settings part. A district administrator may change those once the district project's administrator screen exists; until then staff change them.
 - Staff use a **new operator script**, `scripts/set-district-restroom-pass.mjs`. It is a script, not a server function. The existing `scripts/write-district-record.mjs` writes a record once from its profile, and refuses if a record already exists and differs, so it cannot change a live district. The new script follows that tool's safeguards: a dry run that prints the change and a plan fingerprint, `--execute` only with the fingerprint and project typed back, and a receipt. It changes only `features.restroomPass`, `entitlements.restroomPass`, `settings.restroomPass.schoolsOn` and `settings.restroomPass.keepRecords`. Listed in section 9.
+  - **How it reaches the database, as the other operator tools do:** it reads its command line and opens the database through `scripts/lib/districtDataCli.mjs`, which reads arguments strictly and opens the database only when told to, for the project typed back. It writes the district's record through the existing district record writer, `scripts/lib/districtRecordWriter.mjs`, never with its own database calls.
+  - **What that means:** the record keeps the writer's own checks, and a change the record's checks refuse (for example the switch on with no entitlement, when the offer is paid) is refused before anything is written.
 
 **Which step is a release, and which is a record change (the audit's F7).**
 
@@ -621,7 +668,7 @@ The ledger is `docs/plans/2026-12-11-what-changes-with-every-switch-off.md` and 
   - the account-merge list (`COLLECTIONS_THAT_STAY`);
   - the inventory;
   - the readiness report's new lines (`scripts/district-readiness.mjs`, for 4.1, 5.3 and 8.2);
-  - `setTeacherAccess` learning `schoolAdmin` (step 6, refused unless the role's own switch is on).
+  - (`setTeacherAccess` learning `schoolAdmin` is the roles lane's change, boxed in its ledger, not here.)
 
 ## 7. Who sees what
 
@@ -647,9 +694,18 @@ These are facts read in the code:
 
 So:
 
+- **Since this was first written, you chose option A** (17 December), and the roles lane is building it (`docs/plans/2026-12-17-district-admin-build-plan.md` on `claude/lane-roles-district-admins`). This design follows that plan and adds no role of its own (7.2a).
 - The district administrator's counts wait for the `districtAdmin` role, steps 0 to 2 of the roles design.
-- The school administrator's view and sharing need a role the roles design deferred: **`schoolAdmin`**. The proposal is a `roles` entry `schoolAdmin` with a `schools` list on the same staff record, read on the server (never a sign-in claim, as the schools design asks), and appointed by a district administrator. That reopens the roles design's Q6, which is yours to decide (N2).
+- The school administrator's view and sharing need a role the roles design deferred: **`schoolAdmin`**. The proposal is a `roles` entry `schoolAdmin` with its own `schoolAdminOf` list on the same staff record (a teacher's `schools` already means "where I teach"), read on the server (never a sign-in claim, as the schools design asks), and appointed by a district administrator. The roles lane builds it (7.2a). That reopens the roles design's Q6, which is yours to decide (N2).
 - Until those exist, the teacher and student parts work on their own. The administrator pages are not built.
+
+### 7.2a How the pass uses the roles lane's work (option A)
+
+- **Gates.** `getRestroomPassDistrictCounts` uses `requireDistrictAdmin`. `listSchoolRestroomPasses` and `shareRestroomPassClass` use `requireSchoolAdmin(request, school)`. Each joins that gate's **named list**, which the roles lane's test holds equal to the gate's callables. The pass writes no administrator check of its own.
+- **The role.** `schoolAdmin` joins the staff roles **in the roles lane**, with its own field `schoolAdminOf`. A school administrator who teaches no class signs in as `schoolStaff`, which the rules grant nothing and which only the school views accept.
+- **Who appoints.** A district administrator of that district, through `setTeacherAccess`. That is the roles lane's change.
+- **The class's school.** It is `classes/{id}.school`, set by `saveClass` (the roles lane, behind `SCHOOL_SWITCHES.records`). A pass records the class's `school` when it starts.
+- **Words to repeat to you (the roles lane's D4):** "With 'all schools' on, a pass started in a class that has no school yet is seen by its teacher and counted for the district, but no school administrator ever sees it."
 
 ### 7.3 Sharing one class with another teacher
 
@@ -846,10 +902,10 @@ None is built before your yes to this list. Each is listed under the `restroomPa
 | 7 | `saveRestroomPassClassPolicy` | Teacher | Saves one class's settings and "today is different", within the district's bounds. | 2 |
 | 8 | `setRestroomPassStudentStatus` | Teacher | Sets, confirms or removes "no limits apply", and removes a pass recorded by mistake. | 2 |
 | 9 | `listClassRestroomPasses` | Teacher | One class's pass history: the passes taken under the caller, or, for a teacher it is shared with, the shared class's. **Returns per pass:** student's name, date, period, start, end, minutes, pass or emergency. Never the mark, the count or the tier. | 2 |
-| 10 | `tidyRestroomPasses` | Nightly job | For every district with a record, pass on or off: closes leftovers, clears boards, ends expired shares, checks marks, deletes by the district's retention. | 2 |
-| 11 | `listSchoolRestroomPasses` | School administrator | Their school's passes and its shares; logged. **Returns per pass:** student's name, class, teacher, date, period, start, end, minutes, pass or emergency. Never the mark, the count or the tier. | 6 |
-| 12 | `shareRestroomPassClass` | School administrator | Shares one class's history with one teacher until a date, or ends a share; logged. | 6 |
-| 13 | `getRestroomPassDistrictCounts` | District administrator | Counts with no names under the rules of 7.4, for one finished four-week block or the sum of the blocks shown; logged. **Returns:** only the figures of 7.4. | 6 |
+| 10 | `tidyRestroomPasses` | Nightly job | For every district the server knows, pass on or off: closes leftovers, clears boards, ends expired shares, checks marks, deletes by the district's retention. | 2 |
+| 11 | `listSchoolRestroomPasses` | School administrator | Gated by the roles lane's `requireSchoolAdmin(request, school)`, and on that gate's named list. Their school's passes and its shares; logged. **Returns per pass:** student's name, class, teacher, date, period, start, end, minutes, pass or emergency. Never the mark, the count or the tier. | 6 |
+| 12 | `shareRestroomPassClass` | School administrator | Gated by `requireSchoolAdmin` for the class's school, and on its named list. Shares one class's history with one teacher until a date, or ends a share; logged. | 6 |
+| 13 | `getRestroomPassDistrictCounts` | District administrator | Gated by the roles lane's `requireDistrictAdmin` (a district administrator of the request's own district, read from the sign-in's own label), and on that gate's named list. Counts with no names under the rules of 7.4, for one finished four-week block or the sum of the blocks shown; logged. **Returns:** only the figures of 7.4. | 6 |
 
 **Later, each only when its condition is met (2):**
 
@@ -870,14 +926,16 @@ None is built before your yes to this list. Each is listed under the `restroomPa
 | **Marked:** which actions keep working when the pass is off | F9 |
 
 **Not a server function, but new, and listed for your yes:**
-- **`scripts/set-district-restroom-pass.mjs`,** the operator script MathMaster staff use to turn the pass on or off for a district, set its schools and set its retention (6.4). It has a dry run, a plan fingerprint typed back, and a receipt.
+- **`scripts/set-district-restroom-pass.mjs`,** the operator script MathMaster staff use to turn the pass on or off for a district, set its schools and set its retention (6.4). It has a dry run, a plan fingerprint typed back, and a receipt. It opens the database through `scripts/lib/districtDataCli.mjs` and writes through the district record writer (`scripts/lib/districtRecordWriter.mjs`).
 
 **Existing code that changes (no new name):**
 - **`permanentlyDeleteStudent`** and its batch learn the new collections through the deletion list only (8.3).
 - **`combineStudentAccounts`** (revised after the second read, S4):
   - pass history joins `COLLECTIONS_THAT_STAY`;
   - the function itself now copies the "no limits apply" mark to the kept account, and refuses while the retired account has an open pass (8.3).
-- **`setTeacherAccess`** (`functions/accountsFunctions.js` line 2073) learns to appoint a **school administrator** (`roles: ['schoolAdmin']` with a `schools` list on the staff record), at step 6 and only once your N2 is answered. Today it sets a teacher's access level. Who may call it for a school administrator is part of N2.
+- **`setTeacherAccess`** (`functions/accountsFunctions.js` line 2073) learns to appoint a **school administrator** (`roles: ['schoolAdmin']`, with the schools in `schoolAdminOf`).
+  - **That change is the roles lane's, not this lane's** (its plan, section 5, behind `ROLE_SWITCHES.schoolAdmins`, off): a district administrator of that district appoints, through `setTeacherAccess`, written to the district's log.
+  - It is counted here because step 6 cannot work without it.
 - **`scripts/district-readiness.mjs`** gains lines for:
   - why the pass is unavailable (4.1);
   - entries waiting in the outbox (5.3);
@@ -888,7 +946,10 @@ None is built before your yes to this list. Each is listed under the `restroomPa
 
 ## 10. What would change in the security rules (description only)
 
-No rules file is written now. When built, the change is eight new `match` blocks in `firestore.rules`, and it takes effect **only when you deploy the rules**.
+No rules file is written now. When built, the change is eight new `match` blocks, and it takes effect **only when the rules are deployed**.
+
+- **Two files, one pull request.** While the district draft `firestore.rules.district-draft` exists, the eight blocks go into **both** `firestore.rules` and the draft, in the same pull request. The draft's manifest (`scripts/district-rules-draft-manifest.mjs`) and both isolation tables (`scripts/generate-district-isolation-matrix.mjs`) are regenerated in that pull request too. This is the promotion proposal's rule, which slice R of the roles lane follows.
+- **What "only when deployed" means in practice, for you.** The release tool deploys the rules whenever `firestore.rules` differs from what is live (`scripts/lib/releasePlan.mjs`). So once the eight blocks are on `main`, **the next release of anything carries them**, not only a release you make for the pass. They grant nothing while no pass record exists, which is true until the switch is on in a district. You should still know it before saying yes to that pull request.
 
 **Writes.** No browser writes anything in any of the eight collections. Every block is `allow create, update, delete: if false`, for students, teachers and the root administrator alike. Every change goes through the functions of section 9, which check the timer, the limits, the switch and the district.
 
@@ -925,7 +986,7 @@ Shares and the outbox grant nothing.
 2. tickets by `district` + `studentId`, for the student's own open pass;
 3. requests by `district` + `studentId` + `requestedAt`, for the student's history;
 4. requests by `classId` + `teacherEmail` + `requestedAt`, for class history;
-5. requests by `district` + `schoolId` + `requestedAt`, for the school view;
+5. requests by `district` + `school` + `requestedAt`, for the school view;
 6. requests by `district` + `requestedAt`, for deletion and counts.
 
 ---
@@ -981,7 +1042,7 @@ Every new test is broken once on purpose to see it fail. No step turns the switc
 | 3 | The student's side: the starter in `WorkAtAGlance.jsx` (with `RESTROOM_PASS_MAY_ASK` false), the pass card (#775 S1 to S27) and the timer screen, fetched later. | each state's model; a browser journey at 390 × 844 and 1366 × 768; the accessibility ratchet (keyboard, names, the timer not announced each second); section 11's proof; with the constant false, no call and no fetch | step 2 |
 | 4 | The teacher's side: the starter in `DistrictConnectorBridges.jsx`, the strip (every teacher screen, both views), the line, the chime, Give a pass, the class settings, the mark and its yearly "Still applies?"; history and "Shared with you". | the strip's states; no name in the strip with **Names** off, nor in the tab title; a journey with a teacher and a student; a previous teacher refused; a new teacher sees nothing from before; section 11's proof; the two constants equal | step 3 |
 | 5 | The `hallPass` slot with `none` only, its contract v1 (`passRecordsOut`, `emergencyFlag`), and the pass handing records to it (with `none`: nothing written). | slot and contract tests updated with reasons; with `none` no outbox write and no outside address; the outbound-services test unchanged | step 2 |
-| 6 | The administrator views: functions 11 to 13, the school page, sharing, the district counts; `setTeacherAccess` learning `schoolAdmin`. | the 7.4 oracle against the real function, blocks and the year's sum, differencing; no mark in the school view; a share ends on its date and on End share; a teacher of another school cannot be shared to; every view logged | the `districtAdmin` role (roles design steps 0 to 2), the `schoolAdmin` role (N2), classes carrying a school (N3) |
+| 6 | The administrator views: functions 11 to 13, the school page, sharing, the district counts, each on the roles lane's gate and named list. | the 7.4 oracle against the real function, blocks and the year's sum, differencing; no mark in the school view; a share ends on its date and on End share; a teacher of another school cannot be shared to; every view logged | The roles lane's slices (its plan `docs/plans/2026-12-17-district-admin-build-plan.md`, option A):<br>- step 1 (the platform list, the predicates, the labels);<br>- step 2 (the gates `requireDistrictAdmin` and the named lists, `districtAdminGates`);<br>- section 5 (`requireSchoolAdmin`, `schoolAdminOf`, `schoolStaff`, the class's `school` through `saveClass`, `listDistrictSchools`, `ROLE_SWITCHES.schoolAdmins`).<br><br>Each is merged and its switch on in that district. |
 | 7 | The settings screens (2.7, 2.8); until then, the operator script `scripts/set-district-restroom-pass.mjs` (built with step 2, so staff can turn on the pilot). | the script's dry run changes nothing; a fingerprint from another plan is refused; bounds enforced; school switch refused while the district is off | the district project's administrator screen (D7) for the screens |
 | Later | Function 14 with the first real connector; the pause and function 15 (#775 steps 6 and 7). | as #775 §17 | a real district's request; your decisions 5 and 6 and the campus administrator |
 

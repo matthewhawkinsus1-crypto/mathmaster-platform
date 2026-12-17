@@ -60,6 +60,17 @@ The second read (the section "Second read", at `4ab044c79`) found F1 to F13 clos
   - an open pass belongs to the current teacher.
 - **Picture redrawn:** the district counts page.
 
+## Revised after the audit's third read (2026-12-17)
+
+The verdict, in the section "Third read" at `31898f4f4` on `claude/lane-rostering-designs`: **approve with changes.** Each change was checked against the code or the roles lane's plan before it was made.
+
+1. **Rules in both files.** `firestore.rules` and `firestore.rules.district-draft` get the blocks in one pull request, with the draft's manifest and both isolation tables regenerated. The owner is told that the next release of anything carries them (`scripts/lib/releasePlan.mjs` deploys the rules whenever they differ).
+2. **Option A.** Functions 11 to 13 use the roles lane's `requireDistrictAdmin` and `requireSchoolAdmin` and join their named lists. `schoolAdmin` and `schoolAdminOf` are the roles lane's, and so is the `setTeacherAccess` change. Step 6 names the slices it waits for: steps 1 and 2, and section 5. The pass's school field is `school`, and the roles lane's D4 sentence is repeated to the owner.
+3. **Row 10** now says "every district the server knows".
+4. **The operator script** opens the database through `scripts/lib/districtDataCli.mjs` and writes through `scripts/lib/districtRecordWriter.mjs`.
+
+Also added: a one-page "What you are approving" at the top of the design.
+
 ## Owed
 
 Nothing until the owner answers. Then, on his yes to the function list and the plan, step 1 of section 12 as its own slice.
@@ -113,6 +124,11 @@ Also not answered: 9 to 23.
 - **`npm run test:platform`, the whole suite:** 21,379 tests; 21,376 passed, 0 failed, 3 skipped.
 
 **After the second read's revision:**
+
+- **`npm run lint`:** exit 0.
+- **`npm run test:platform`, the whole suite:** 21,379 tests; 21,376 passed, 0 failed, 3 skipped.
+
+**After the third read's revision:**
 
 - **`npm run lint`:** exit 0.
 - **`npm run test:platform`, the whole suite:** 21,379 tests; 21,376 passed, 0 failed, 3 skipped.
