@@ -17,6 +17,7 @@
 // gradebook, a term, the pass mark) come from its profile.
 
 import { LATER_DISTRICT_SWITCHES } from '../../src/platform/district/districtLaterScreens.js';
+import { SERVER_ASKED_SWITCHES } from './helpers/serverAskedSwitches.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -118,8 +119,10 @@ test('districtSwitchOn answers for the district, and a misspelt switch is a prog
   // The new view reads the first-load copy of the switches. A switch that only
   // a later-loaded screen asks about is not in the copy (it is read through
   // districtLaterScreens.js), and asking for it here is refused, not answered "off".
-  const laterOnly = Object.keys(LATER_DISTRICT_SWITCHES);
-  assert.ok(laterOnly.includes('aiAssist') && laterOnly.includes('pilotReport'));
+  // A switch whose screens ask the server (SERVER_ASKED_SWITCHES, the restroom pass) is not in the copy either,
+  // and is refused the same way.
+  const laterOnly = [...Object.keys(LATER_DISTRICT_SWITCHES), ...Object.keys(SERVER_ASKED_SWITCHES)];
+  assert.ok(laterOnly.includes('aiAssist') && laterOnly.includes('pilotReport') && laterOnly.includes('restroomPass'));
   DISTRICT_FEATURE_IDS.filter((id) => !laterOnly.includes(id)).forEach((id) => assert.equal(districtSwitchOn(id), currentDistrictFeatures()[id] === true, id));
   laterOnly.forEach((id) => assert.throws(() => districtSwitchOn(id), /Unknown feature switch/, id));
   assert.equal(districtSwitchOn('gradebookSync', without('gradebookSync')), false);

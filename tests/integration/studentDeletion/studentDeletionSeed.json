@@ -1546,6 +1546,67 @@
    "updatedAt": 1765400120000
   }
  },
+ "restroomPassMarks/zzp-class-1__zz-probe-7731": {
+  "collection": "restroomPassMarks",
+  "data": {
+   "classId": "zzp-class-1",
+   "confirmedForYear": "2026-07-01",
+   "district": "tx-desoto",
+   "flaggedNotInClassAt": null,
+   "setAt": "2026-12-07T15:40:00.000Z",
+   "setBy": "zzp.teacher@district.example.test",
+   "studentId": "zz-probe-7731"
+  }
+ },
+ "restroomPassRequests/rp_hzzp7731restroom0001": {
+  "collection": "restroomPassRequests",
+  "data": {
+   "approvedAt": "2026-12-07T15:31:00.000Z",
+   "approvedBy": "zzp.teacher@district.example.test",
+   "classId": "zzp-class-1",
+   "dateKey": "2026-12-07",
+   "district": "tx-desoto",
+   "kind": "regular",
+   "lineToken": "a4ef7551bb81408daf3564c9",
+   "open": true,
+   "period": "Period 3",
+   "requestedAt": "2026-12-07T15:30:00.000Z",
+   "school": "zzp-school-1",
+   "sequence": 1,
+   "status": "out",
+   "studentId": "zz-probe-7731",
+   "teacherEmail": "zzp.teacher@district.example.test",
+   "updatedAt": "2026-12-07T15:31:00.000Z",
+   "weekKey": "2026-12-07"
+  }
+ },
+ "restroomPassStudentStatus/zzp-class-1__zz-probe-7731": {
+  "collection": "restroomPassStudentStatus",
+  "data": {
+   "classId": "zzp-class-1",
+   "district": "tx-desoto",
+   "studentId": "zz-probe-7731",
+   "thisWeek": {
+    "rp_hzzp7731restroom0001": {
+     "counted": true
+    }
+   },
+   "updatedAt": "2026-12-07T15:31:00.000Z",
+   "usedThisWeek": 1,
+   "weekKey": "2026-12-07"
+  }
+ },
+ "restroomPassTickets/rp_hzzp7731restroom0001": {
+  "collection": "restroomPassTickets",
+  "data": {
+   "classId": "zzp-class-1",
+   "district": "tx-desoto",
+   "goAt": "2026-12-07T15:31:00.000Z",
+   "lineToken": "a4ef7551bb81408daf3564c9",
+   "status": "out",
+   "studentId": "zz-probe-7731"
+  }
+ },
  "rewardGrants/tgr_HASH40": {
   "collection": "rewardGrants",
   "data": {

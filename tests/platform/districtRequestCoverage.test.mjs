@@ -33,6 +33,9 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 export const WRAPPED = Object.freeze([
   // functions/pilotReportFunctions.js: the pilot results report's three callables.
   'createPilot', 'getPilotReport', 'storePilotWeeks',
+  // functions/restroomPassFunctions.js: the restroom pass's nine callables and its nightly job (build step 2).
+  'decideRestroomPass', 'leaveRestroomPassLine', 'listClassRestroomPasses', 'listMyRestroomPasses', 'markRestroomPassBack', 'requestRestroomPass',
+  'restroomPassState', 'saveRestroomPassClassPolicy', 'setRestroomPassStudentStatus', 'tidyRestroomPasses',
   // functions/parentNoticeFunctions.js: the seven TEAMS email callables.
   'listTeamsNotices', 'prepareTeamsNotices', 'queueTeamsNotices', 'resolveTeamsNotice', 'saveTeamsNoticeDefault', 'setTeamsNoticeSwitch', 'teamsNoticeOutbox',
   // functions/platformFunctions.js: three callables, the presence trigger, three scheduled jobs.
@@ -189,9 +192,9 @@ test('every deployed function, its kind, and whether it runs under the request w
     if (wrapper) byKind[kind].wrapped += 1;
   });
   assert.deepEqual(byKind, {
-    callable: { functions: 245, wrapped: 245 },
+    callable: { functions: 254, wrapped: 254 },
     event: { functions: 10, wrapped: 9 },
-    schedule: { functions: 14, wrapped: 14 },
+    schedule: { functions: 15, wrapped: 15 },
     https: { functions: 3, wrapped: 1 },
   });
   assert.deepEqual(report.filter(({ wrapper }) => wrapper).map(({ name }) => name).sort(), [...WRAPPED].sort(), 'which functions are wrapped moved: change WRAPPED on purpose, in the change that wraps');

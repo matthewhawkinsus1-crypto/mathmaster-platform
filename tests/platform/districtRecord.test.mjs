@@ -149,11 +149,17 @@ test('a feature a record does not store reads as off, and the record stays valid
     }
     assert.ok(off.length + validWithoutOne >= 1, `${profile.id}: some feature can be left out and the record stays valid`);
   }
-  // The case the audit measured: a record written before the newest feature existed. On the spine the newest is
-  // the pilot report, added after aiAssist.
-  assert.equal(DISTRICT_FEATURE_IDS.at(-1), 'pilotReport');
+  // The case the audit measured: a record written before the newest feature existed. The newest is now the
+  // restroom pass (2026-12-17), added after the pilot report: a record written before either existed stays
+  // valid and reads both as off.
+  assert.deepEqual(DISTRICT_FEATURE_IDS.slice(-2), ['pilotReport', 'restroomPass']);
+  const beforeRestroom = copy(districtRecordFromProfile(current));
+  delete beforeRestroom.record.features.restroomPass;
+  assert.deepEqual(districtRecordProblems(beforeRestroom), []);
+  assert.equal(buildDistrictProfile(beforeRestroom.record.id, profileOverridesFromRecord(beforeRestroom)).features.restroomPass, false);
   const beforePilot = copy(districtRecordFromProfile(current));
   delete beforePilot.record.features.pilotReport;
+  delete beforePilot.record.features.restroomPass;
   assert.deepEqual(districtRecordProblems(beforePilot), []);
   assert.equal(buildDistrictProfile(beforePilot.record.id, profileOverridesFromRecord(beforePilot)).features.pilotReport, false);
   // And a feature that is on for today's district (aiAssist, main's case): left out of the record, it reads as off.

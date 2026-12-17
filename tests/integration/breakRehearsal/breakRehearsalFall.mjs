@@ -116,7 +116,11 @@ export const fallWorld = async () => {
   const docs = {};
   // Not the district's own records (districts/...): production has none until step F writes the record, and
   // a district's copy of a shared setting only once the settings are copied. The purge runs before both.
-  for (const [place, { data }] of Object.entries(SEED)) if (!place.startsWith('districts/')) docs[place] = data;
+  // Nor the restroom pass's: it starts nothing until stamping and the claim check are on, so production holds
+  // none of its records on 19 December (docs/plans/2026-12-16-restroom-pass-district-design.md, 4.1). The
+  // deletion suites seed them, carrying their district from the first write.
+  const notYetInProduction = (place) => place.startsWith('districts/') || /^(restroomPass|hallPassOutbox)/.test(place);
+  for (const [place, { data }] of Object.entries(SEED)) if (!notYetInProduction(place)) docs[place] = data;
   STUDENTS.forEach((student, k) => {
     const rename = renameFor(student, k);
     for (const [place, { data }] of Object.entries(SEED)) {

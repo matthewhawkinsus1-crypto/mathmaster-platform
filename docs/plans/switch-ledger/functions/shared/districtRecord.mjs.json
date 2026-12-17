@@ -1,0 +1,6 @@
+[
+{"key":"014ceceb382ef257","at":"+66,24","box":"c","what":"FEATURE_OFFERS (restroomPass: core) and entitlementProblems: a core feature needs no entitlement"},
+{"key":"0e64da67a33846c9","at":"+204,3","box":"c","what":"the record check holds settings.restroomPass to its full check (moved here from the profile, which reaches the browser): no record stores the setting, and null has no problems (districtRecord.test.mjs, restroomPassStep1.test.mjs)"},
+{"key":"f550c1d0a22a8e79","at":"+182","box":"c","what":"the record check asks entitlementProblems: every feature is core today, so it finds none"},
+{"key":"f71218e5bf8087ee","at":"+39","box":"c","what":"the record check imports the setting's check (restroomPassSettings.mjs, which imports nothing); no browser file imports districtRecord.mjs (restroomPassStep1.test.mjs)"}
+]

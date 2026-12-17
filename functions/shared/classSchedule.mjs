@@ -168,3 +168,10 @@ export const resolvePeriodWindow = ({ schedule: scheduleValue, classPeriod, nowV
     dayTypeSource: dayTypeState.source,
   };
 };
+
+/**
+ * The same window, asked by the period's name (`period`), for a caller that is about a class period and not a
+ * student's single class (the restroom pass's timer, functions/shared/restroomPass.mjs). It adds nothing:
+ * resolvePeriodWindow, exactly.
+ */
+export const periodWindow = ({ period, ...rest } = {}) => resolvePeriodWindow({ ...rest, classPeriod: period });

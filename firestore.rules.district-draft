@@ -2920,6 +2920,63 @@ service cloud.firestore {
     match /assignmentDeletionLog/{docId} { allow read, write: if false; }
     match /examIntegrityEvents/{docId} { allow read, write: if false; }
 
+    // ---- THE RESTROOM PASS (docs/plans/2026-12-16-restroom-pass-district-design.md, section 10; approved by
+    // the owner on 2026-12-17; build step 2). Eight collections, one contiguous section. No browser writes any
+    // of them, not even the root administrator, and the root administrator reads none of them (design 7.1, N4):
+    // pass history can reveal a health need. Every change goes through the server's functions
+    // (functions/restroomPassFunctions.js). Off for every district (the restroomPass switch): with no pass
+    // record anywhere, these blocks grant nothing.
+
+    // A class's pass settings, and its live line (random tokens and an out-count; no name, no time out): the
+    // class's current teacher and the class's own students, one document at a time.
+    match /restroomPassClassPolicies/{classId} {
+      allow get: if (classRewardClassTeacher(classId) || classRewardClassStudent(classId)) && (recordInCallerDistrict());
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+    match /restroomPassBoards/{classId} {
+      allow get: if (classRewardClassTeacher(classId) || classRewardClassStudent(classId)) && (recordInCallerDistrict());
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // The pass record: the class's CURRENT teacher, open passes only (the live strip), whatever teacher the
+    // pass was taken under, so a hand-over while a student is out leaves the new teacher able to clear them.
+    // No student read: the student's device reads its ticket. History comes only through the functions.
+    match /restroomPassRequests/{requestId} {
+      allow read: if (resource.data.open == true && classRewardClassTeacher(resource.data.classId)) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+    }
+
+    // What the student's own device reads while waiting or out: its own, in its own district, nothing else. The
+    // district is checked here, even before the general district enforcement (design section 10): a typed student
+    // id can be the same in two districts, and the pass starts nothing until every sign-in carries its district
+    // (claimRequired). Nothing on it differs for a student marked "no limits apply" (the audit's F2).
+    match /restroomPassTickets/{requestId} {
+      allow read: if ownsStudent(resource.data.studentId)
+        && callerDistrict() != ''
+        && resource.data.district == callerDistrict()
+        && recordInCallerDistrict();
+      allow create, update, delete: if false;
+    }
+
+    // A student's weekly count and tiers, and the "no limits apply" mark: the class's current teacher only.
+    // Never the student, never a shared teacher, never an administrator.
+    match /restroomPassStudentStatus/{statusId} {
+      allow read: if (classRewardClassTeacher(resource.data.classId)) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+    }
+    match /restroomPassMarks/{markId} {
+      allow read: if (classRewardClassTeacher(resource.data.classId)) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+    }
+
+    // An administrator's share of one class's history, and neutral records waiting for a connected hall pass
+    // system: no browser reads or writes either.
+    match /restroomPassShares/{shareId} { allow read, write: if false; }
+    match /hallPassOutbox/{entryId} { allow read, write: if false; }
+    // ---- end of the restroom pass
+
     match /{document=**} {
       allow read, write: if false;
     }

@@ -15,6 +15,7 @@ import test from 'node:test';
 import { buildDistrictProfile, resolveDistrictProfile, DISTRICT_FEATURES, districtFeatureOn } from '../../functions/shared/districtProfile.mjs';
 import { DISTRICT_FEATURE_FUNCTIONS } from '../../functions/shared/districtFeatureGate.mjs';
 import { LATER_DISTRICT_SCREENS, LATER_DISTRICT_SWITCHES, laterScreenOn } from '../../src/platform/district/districtLaterScreens.js';
+import { SERVER_ASKED_SWITCHES } from './helpers/serverAskedSwitches.mjs';
 import { CURRENT_DISTRICT_SWITCHES } from '../../src/platform/district/districtProfile.js';
 import { executableSource } from './helpers/sourceContract.mjs';
 
@@ -45,7 +46,13 @@ test('the later screens\' copy of the switches is the district profile\'s, and w
   const profile = resolveDistrictProfile();
   const later = Object.keys(LATER_DISTRICT_SWITCHES);
   assert.deepEqual(LATER_DISTRICT_SWITCHES, Object.fromEntries(later.map((feature) => [feature, districtFeatureOn(feature, profile)])), 'change a switch in the profile data, then in the copy');
-  assert.deepEqual([...Object.keys(CURRENT_DISTRICT_SWITCHES), ...later].sort(), Object.keys(DISTRICT_FEATURES).sort(), 'every switch is in one copy and no switch is in both');
+  assert.deepEqual([...Object.keys(CURRENT_DISTRICT_SWITCHES), ...later, ...Object.keys(SERVER_ASKED_SWITCHES)].sort(), Object.keys(DISTRICT_FEATURES).sort(), 'every switch is in one copy, or asked of the server, and none in two');
+  // A switch asked of the server is in no copy, and no later screen asks a copy about it: it would read as off.
+  Object.keys(SERVER_ASKED_SWITCHES).forEach((feature) => {
+    assert.ok(!later.includes(feature) && !Object.hasOwn(CURRENT_DISTRICT_SWITCHES, feature), `${feature} is asked of the server, so no copy holds it`);
+    assert.ok(!Object.values(LATER_DISTRICT_SCREENS).includes(feature), `no later screen asks a copy about ${feature}`);
+    assert.equal(typeof SERVER_ASKED_SWITCHES[feature], 'string', `${feature} says how its screens ask the server`);
+  });
   // Every later screen's switch is one this copy holds (in the other copy it would read as off here).
   Object.entries(LATER_DISTRICT_SCREENS).forEach(([screen, feature]) => assert.ok(later.includes(feature), `${screen} asks about ${feature}`));
 });

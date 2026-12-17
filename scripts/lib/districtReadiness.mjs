@@ -54,6 +54,13 @@
  *                                  its class code's class (a period-only code: by the code itself), so one with
  *                                  no district is refused. READY at none in either; otherwise NOT READY once
  *                                  claimRequired is to go on or is on, else NOTED
+ *  15. the restroom pass           (docs/plans/2026-12-16-restroom-pass-district-design.md, 4.1, 8.2 and 9): NOTED
+ *                                  while the district's switch is off. On: NOT READY with what is missing while the
+ *                                  pass cannot start anything (restroomPassAvailable: stamping and the claim check,
+ *                                  as the CODE IN THIS CHECKOUT has them), or while classes or roster rows carry no
+ *                                  district (from line 3's count: the pass refuses those, and their students read
+ *                                  "not working right now"); else READY. Either way it says how many pass records
+ *                                  are past the district's retention date: what the next nightly run deletes
  *  14. anchors: classes, class     from line 3's count: classes, classJoinCodes and teacherDirectory without a
  *      codes and staff records     district (A1). With requestDistrictFromAccount on, these decide the district of
  *                                  what points at them, and nothing stamps them but the typed backfill. READY at
@@ -80,7 +87,8 @@ import { fileURLToPath } from 'node:url';
 
 import { DISTRICT_FIELD, DISTRICT_TENANCY, JOB_WALKED_COLLECTIONS, callerDistrictId, districtTenancy, jobWalksReadiness, setDistrictRecordProfiles } from '../../functions/shared/districtTenancy.mjs';
 import { districtRecordProblems, unstoredDistrictFeatures } from '../../functions/shared/districtRecord.mjs';
-import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
+import { PLATFORM_DEFAULT_PROFILE, programDistrictIds } from '../../functions/shared/districtProfile.mjs';
+import { restroomPassAvailable, restroomPassSettings, retentionCutoffMs } from '../../functions/shared/restroomPass.mjs';
 import { classIdsOfStudent } from '../../functions/shared/rosterMembership.mjs';
 import { isConnectionProbe } from '../../functions/shared/connectionProbe.js';
 import { countClaims } from './districtClaimsBackfill.mjs';
@@ -191,6 +199,7 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   const studentRows = gradeClasses.docs.filter((doc) => !isConnectionProbe('grades', doc.id));
   const gradesInNoClass = { grades: studentRows.length, inNoClass: studentRows.filter((doc) => classIdsOfStudent(doc.data()).length === 0).length, connectionProbe: gradeClasses.size - studentRows.length };
   const flag = await db.doc(RULES_FLAG_PATH).get();
+  const restroomPass = await restroomPassFacts({ db, reader, district, at });
   let known;
   try {
     // As the request wrapper does before each request: with knownDistrictsFromRecords on, the server knows a
@@ -209,7 +218,32 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
     known,
     unwalked,
     gradesInNoClass,
+    restroomPass,
   };
+};
+
+/**
+ * Line 15's facts: whether the record has the restroom pass on, and how many of the district's pass records
+ * started before its retention date (the district's own setting, in its own zone): the next nightly run of
+ * tidyRestroomPasses deletes them. A count only. null when the record's settings cannot say the date.
+ */
+const restroomPassFacts = async ({ db, reader, district, at }) => {
+  const found = await reader.readDistrictRecord(district);
+  const on = found?.record?.features?.restroomPass === true;
+  let pastRetention = null;
+  try {
+    const values = found?.settings?.values ?? {};
+    const cutoff = retentionCutoffMs({
+      keepRecords: restroomPassSettings(values.restroomPass ?? null).keepRecords,
+      nowValue: at.getTime(),
+      timeZone: values.timeZone ?? PLATFORM_DEFAULT_PROFILE.settings.timeZone,
+    });
+    const counted = await db.collection('restroomPassRequests').where(DISTRICT_FIELD, '==', district).where('requestedAt', '<', new Date(cutoff).toISOString()).count().get();
+    pastRetention = counted.data().count;
+  } catch {
+    pastRetention = null;
+  }
+  return { on, pastRetention };
 };
 
 const line = (number, topic, status, why, code = null, info = null) => ({ number, topic, status, why, ...(code ? { code } : {}), ...(info ? { info } : {}) });
@@ -444,6 +478,26 @@ export const readinessLines = (facts) => {
     ];
     lines.push(line(14, 'anchors: classes, class codes and staff records', deciding ? READINESS.NOT_READY : READINESS.NOTED,
       `${parts.join('; ')}. With requestDistrictFromAccount on, a class without a district drops out of its teacher's list and refuses its grade triggers, a class code without one refuses the join, and a staff record without one refuses its teacher: backfill them (typed, one collection a run) before the switch goes on`));
+  }
+
+  // 15. The restroom pass: why it cannot start anything, the classes and roster rows it would refuse, and what the
+  // next night deletes.
+  const pass = facts.restroomPass ?? { on: false, pastRetention: null };
+  const passInfo = pass.pastRetention === null ? null : `${plural(pass.pastRetention, 'pass record')} past the district's retention date: the next nightly run deletes ${pass.pastRetention === 1 ? 'it' : 'them'}`;
+  if (!pass.on) {
+    lines.push(line(15, 'restroom pass', READINESS.NOTED, 'off for this district (features.restroomPass)', null, passInfo));
+  } else {
+    const missing = restroomPassAvailable({ features: { restroomPass: true }, tenancy: facts.switches.tenancy }).missing;
+    const refused = ['classes', 'grades'].filter((name) => !noneIn.has(name) || noneIn.get(name) > 0)
+      .map((name) => (noneIn.has(name) ? `${name}: ${plural(noneIn.get(name), 'record')} without a district` : `${name}: not counted`));
+    if (missing.length || refused.length) {
+      lines.push(line(15, 'restroom pass', READINESS.NOT_READY, [
+        ...(missing.length ? [`on for this district, but it starts nothing until ${missing.join(' and ')} ${missing.length === 1 ? 'is' : 'are'} on`] : []),
+        ...(refused.length ? [`${refused.join('; ')}: the pass refuses a class or a student whose record carries no district, and the student reads "not working right now"`] : []),
+      ].join('. '), null, passInfo));
+    } else {
+      lines.push(line(15, 'restroom pass', READINESS.READY, 'on for this district, with stamping and the claim check on, and every class and roster row carrying a district', null, passInfo));
+    }
   }
   return lines;
 };

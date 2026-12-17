@@ -210,6 +210,9 @@ const WIRED = Object.freeze({
   'functions/shared/rewardActionStore.mjs': ['rewardGrants'],
   'functions/shared/liveChallengeClassPoints.mjs': ['classPointAccounts', 'classPointTransactions'],
   'functions/shared/latePassStore.mjs': ['latePassUses', 'latePassClassPolicies'],
+  // The restroom pass (build step 2): every create and set through its strict stamp, which refuses a record
+  // that comes back without its district. Closing actions only update.
+  'functions/lib/restroomPassStore.js': ['restroomPassRequests', 'restroomPassTickets', 'restroomPassStudentStatus', 'restroomPassBoards', 'restroomPassClassPolicies', 'restroomPassMarks'],
   'functions/shared/latePassBonus.mjs': ['classPointAccounts'],
   'functions/shared/rewardGrantStore.mjs': ['rewardGrants'],
   // The smaller writers: entry points, libraries and stores.
