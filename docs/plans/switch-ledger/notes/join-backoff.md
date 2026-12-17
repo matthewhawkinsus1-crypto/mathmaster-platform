@@ -1,0 +1,15 @@
+# A student's failed join is retried after a pause (lane: rush driver root cause)
+
+Hunks in two files, all box **d (a fix)**; the count is what `npm run ledger:switches` prints.
+
+**`src/components/liveChallenge/LiveChallengeStudent.jsx`.** The student screen joins its room by itself. A refusal that will not change (`permission-denied`, `failed-precondition`, `not-found`, `invalid-argument`) stops it, as before. Any other failure used to run the join effect again at once, because the effect depends on `joining` and the failure path set it back to false: about 58 joins a second from one device (the audit), 3,102 in 15 seconds in the driver here, and, measured by the audit with the join made to answer `internal` for 20 seconds, **5,657 refused joins from a class of twelve** (about 470 a student) against **60** with the pause (five a student), after which all twelve joined and the game played. It now waits 1 s, 2, 4, then 8 s and no more, each wait spread over its upper half, and the sentence a failed try put up is taken down once the join succeeds. It acts with every switch off. What a student sees is the same sentence on the same screen; a join that succeeds the first time is untouched.
+
+**The cap is 8 seconds, by the lead's ruling** (it was 15 in the first version): a student who joins a round that is already running waits at most 8 s after the server recovers. The 5,657 and 60 above are the audit's measurement with the 15 s cap. Re-measured here with the 8 s cap, in the real browser driver, a class of twelve with the join made to answer `internal` for 20 s: **50 joins, 4.2 a student** (1, 2, 4, 8 s, each spread). With the pauses 1, 2, 4, 8, 8… a device asks a little more often in a long outage than with 15 s, and still a handful of times a minute.
+
+**`src/platform/liveChallenge/challengeJoinRetry.js` (a new file).** The pause's arithmetic and the pause itself, with no screen in it, so a test runs it with the clock held.
+
+Test: `tests/platform/liveChallengeJoinBackoff.test.mjs`. The pause (its growth, its cap against the literal 8,000, the refusals that stop the join, the wake-up, the count starting over, the clearing on leaving) is run. The wiring on the screen is read, each assertion anchored to its line. Nine mutations each turn it red: `joinWake` out of the effect's dependencies, the cleanup on leaving removed, `failed-precondition` dropped from the stopping refusals, the cap at 15 s, the cap at 60 s, the wait's guard removed, the count not cleared on success, no pause started on a failure, and the pause's timer not cleared.
+
+**Known and left (the audit's two notes):**
+- The sentence stays up if this screen's own call failed but the join landed another way (seen through the student's own row): the clearing is tied to this screen's call succeeding. It is the same sentence the screen showed before this change, and it was never taken down before either.
+- A join that fails after the student has left the screen sets one timer that nothing clears. It runs once, calls a state setter on a screen that is gone, and does nothing.
