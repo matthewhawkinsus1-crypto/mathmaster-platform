@@ -22,7 +22,7 @@
 
 ## 1. Can be done today, and nothing waits on engineering
 
-Each of these is the owner's own hands or yes. Items 7 and 8 write to production. The rest only read, name someone or add a setting.
+Each of these is the owner's own hands or yes. **Which of them change production:** item 5 changes production consoles (a mis-saved referrer restriction on the browser key stops every sign-in); item 2's remedy, if it is needed, switches a production setting on; item 7 writes nothing today, because it is the plan only (running it with `--execute` is production, and is not for today). Items 1, 2 (the look), 3, 6 and 9 only read or name someone. Item 4 is a repository setting.
 
 1. **Count `examQuestionBank`** in the Firebase console [Shared banks, "For the owner"]. Step 1 below.
 2. **Read `platformFlags` → `assignmentReadScope` → `studentListScoped`** and write down true, false or missing [Decisions, "Still with you", item 10]. Step 2.
@@ -30,10 +30,9 @@ Each of these is the owner's own hands or yes. Items 7 and 8 write to production
 4. **Turn on GitHub secret scanning and push protection** [Decisions, "Still with you", item 12]. Step 4.
 5. **Add `app.mathmasterlearning.org` to the sign-in allowed domains and to the browser key's website list** [Address page, "The owner's steps", 3 and 4]. Step 5.
 6. **Look up which teachers have automatic Classroom publishing ON** [Decisions, "Still with you", item 11]. Step 6.
-7. **Deploy the rules from `main`** (carries #779, B, D and the class-joined rules slice) [PR plan, "Safe to merge today"]. Step 7. This one writes to production and needs his yes at the time.
-8. **Run the plan-only release** (`node scripts/release-firebase.mjs`, no `--execute`) to read what the merged fixes would ship [PR plan, "H"]. Step 8. The plan writes nothing. Running it with `--execute` is a separate yes.
-9. **Two console looks for the questionnaires:** where the database and stored files are located (item 5), and what backups are on (item 4) [Decisions, "Still with you"]. Section 6.
-10. **The three read-only modelling-lab counts** [Decisions, question 74 (c); Modeling lab page, section 2]. Section 6.
+7. **Run the plan-only release** (`node scripts/release-firebase.mjs`, no `--execute`) to read what the merged fixes, and the merged rules, would ship [PR plan, "H"]. Step 8. The plan writes nothing. The rules are **not** deployed alone and not today: they ride in the first release, outside class hours (step 7).
+8. **Two console looks for the questionnaires:** where the database and stored files are located (item 5), and what backups are on (item 4) [Decisions, "Still with you"]. Section 6.
+9. **The three read-only modelling-lab counts** [Decisions, question 74 (c); Modeling lab page, section 2]. Section 6.
 
 ---
 
@@ -47,8 +46,8 @@ Each of these is the owner's own hands or yes. Items 7 and 8 write to production
 | 4 | GitHub secret scanning on | can be done today | a repository setting |
 | 5 | Add the new address in two consoles | can be done today | console |
 | 6 | Look up teachers with automatic publishing ON | can be done today | console look |
-| 7 | **Rules deploy** (four merged changes) | can be done today | his deploy |
-| 8 | First release after the merges, plan first | can be done today (plan) / before the break (deploy) | his release |
+| 7 | **The rules, inside the first release** (not alone, not today) | before the break | his release (step 8) |
+| 8 | First release after the merges, plan first, carrying the rules | can be done today (plan only) / before the break (deploy) | his release |
 | 9 | Backup, then prove it by restoring (break A, B) | before the break | console / `gcloud` |
 | 10 | Rehearse the purge on the scratch copy (break C) | before the break | tool runs |
 | 11 | **The purge on production** (break D) | before the break | his explicit yes |
@@ -95,7 +94,7 @@ Merges still to come, each its own yes, are in section 3.
 - **True first.** Nothing.
 - **What he does.** "Firestore Database → Data → the collection `platformFlags` → the document `assignmentReadScope` → the field `studentListScoped`. Write down whether it says `true`, `false`, or is not there" [Decisions, "Still with you", item 10].
 - **How he knows it worked.** He has written down true, false or missing. If true, "the district work needs nothing more here". If false or missing, either the platform administrator switches it on from inside MathMaster (`setAssignmentReadScope`), or the student's assignment list is changed to ask by district [Decisions, "What item 10's answer means"]. The Deploy guide says to wait a full school day after a release, then use "Class-scoped assignment lists → Turn on" [Deploy guide, the release block that ends "Open tabs from the previous release still list every assignment"].
-- **Way back.** Reading changes nothing. The switch, if used, goes off from the same card: "Turn off ... It takes effect at once and needs no deploy" [Deploy guide, same block, "Rollback"].
+- **Way back.** Reading changes nothing. **The remedy, if the flag is off, changes production** (the switch is turned on from inside MathMaster, or the student list is changed). The switch, if used, goes off from the same card: "Turn off ... It takes effect at once and needs no deploy" [Deploy guide, same block, "Rollback"].
 
 ### Step 3. Name the person who may run a deletion — *can be done today*
 
@@ -117,7 +116,7 @@ Merges still to come, each its own yes, are in section 3.
 
 ### Step 5. Add the new address in two consoles — *can be done today*
 
-- **What it is.** Two settings that only the owner can change.
+- **What it is.** Two settings that only the owner can change. **This changes production**, and a mis-saved referrer restriction on the browser key stops every sign-in. Add the address; do not remove or retype the entries already there.
 - **Why it matters.** Without them, "Google sign-in by pop-up fails on the new address" and "nothing works on the new address" [Address page, "The owner's steps", 3 and 4].
 - **True first.** Nothing. Both only add an address.
 - **What he does.** [Address page, "The owner's steps"]:
@@ -136,35 +135,35 @@ Merges still to come, each its own yes, are in section 3.
 - **How he knows it worked.** He has a list of teachers and classes. What he does with it: it is his item 11 in the PR plan's table for P: "Your yes to the two lines; your item 11" [PR plan, "For the owner", row P].
 - **Way back.** None needed: it only reads.
 
-### Step 7. The rules deploy — *can be done today*
+### Step 7. The rules go out inside the first release, not alone — *before the break (not today)*
 
-- **What it is.** One deploy of `firestore.rules` as it stands on `main`. "A rules deploy sends the whole rules file as it is on `main`. So it carries every merged rules pull request at once" [PR plan, "Safe to merge today"].
+**Lead-ruled, corrected after the audit (2026-12-17).** The first version of this page had the owner deploy the rules by themselves, today, with a raw `firebase deploy --only firestore:rules`. That is withdrawn. It would put the rules out days before the functions and Hosting, the reverse of the order in `AGENTS.md`. `firebase.json` has no predeploy step for Firestore, so the raw command checks nothing about the checkout. And today is a school day. The rules now ride in step 8's release.
+
+- **What it is.** The rules in force (`firestore.rules`), as they stand on `main`, going out with the first release. "A rules deploy sends the whole rules file as it is on `main`. So it carries every merged rules pull request at once" [PR plan, "Safe to merge today"].
 - **What one deploy carries today** (`git log origin/main -- firestore.rules`, read 2026-12-17):
   - **#779.** "An unverified email decides nothing in the rules." It "fixes a hole open on `main` today": a teacher sign-in whose email was changed to another teacher's address, unverified, would be treated by the rules as that teacher. "In production, email enumeration protection closes the route (the owner checked on 2026-12-13); #779 makes the rules refuse it on their own" [PR plan, "What `main` should get first", 1].
   - **B (#782).** No browser may write the shared question banks, and the exam bank is closed to browsers. "On `main`, any signed-in teacher may create, change or delete any question in `pathQuestionBank`" and read and rewrite `examQuestionBank`. "This is the widest exposure on the list" [PR plan, same section, 3]. Teachers still read the shared bank; the path simulator's read is kept [Shared banks, "For the owner"].
   - **D (#784).** A browser may write only its own district on 11 kinds of record. It "must be in force before break step F stamps records, and before any of those tools runs against a second district" [PR plan, same section, 4].
-  - **The class-joined rules slice (#796).** `classJoinedAt` is kept on every update of `grades/{studentId}` and absent on a browser's create [PR plan, "P", "Paths, rules"]. It changes the deployed rules file and "takes effect only when the owner deploys the rules" [Decisions, "#796 merged; #795 to be merged when its checks are green"].
+  - **The class-joined rules slice (#796).** `classJoinedAt` is kept on every update of `grades/{studentId}` and absent on a browser's create [PR plan, "P", "Paths, rules"]. It "takes effect only when the owner deploys the rules" [Decisions, "#796 merged; #795 to be merged when its checks are green"].
   - **Also on `main`, from #777:** the rules "now name `districts` as server-only" [Go-ahead runbooks, "Step 12", "Before", 1].
-  - **Not in this deploy:** the two-district draft rules (M) and the modelling-lab rules (V). Neither is on `main`.
+  - **Not in this deploy:** M (#803) **is on `main`**: the draft rules, the flag tool and the January page. The draft is not in the deploy because it is a different file (`firestore.rules.district-draft`), and `firebase.json` names `firestore.rules` only [Rules draft page, "Where the draft lives"]. The modelling-lab rules (V) are not on `main`.
 - **True first.**
-  - "Only a clean checkout of current main that has passed CI is deployed" [AGENTS, "Deploy"]. `main` at `119759fe8` has a green CI run; `dc69e97c5`'s was pending on 2026-12-17. Check the run of the commit being deployed first.
-  - Step 1's console count is the one look the PR plan asks for before this deploy [PR plan, "For the owner", row B].
-  - **Which rules are live now is recorded nowhere in the repository. Only the owner can see it, in the console.** The break plan now carries this as step 20a, before stamping [Break plan, step 20a, added 2026-12-17].
-- **What he does.** AGENTS gives this form for server-side targets without Hosting [AGENTS, "Deploy", "For a normal release"]:
-  ```
-  npm run build
-  npm run build:firebase
-
-  # Deploy server-side targets without Hosting.
-  firebase deploy --project mathmaster-aleks --only firestore:rules[,functions:<exact-name>,...]
-  ```
-  For rules alone, the line is `firebase deploy --project mathmaster-aleks --only firestore:rules`. AGENTS also says "Do **not** put `hosting` in the same raw Firebase CLI command as functions or rules". Whether a rules-only deploy needs the two build lines, and whether it runs the deploy-provenance check, is **not written down yet.** The release tool (`node scripts/release-firebase.mjs`, then `--execute`) also deploys rules, but it deploys every target that changed since the live build, so read its plan first [AGENTS, "One command for a whole release"].
+  - Everything step 8 needs. In particular a clean checkout of current `main` whose own CI run is green [AGENTS, "Deploy"]; `dc69e97c5`'s run was pending on 2026-12-17.
+  - Run `node scripts/check-deploy-provenance.mjs` first [AGENTS, "Deploy": the script every listed deploy path runs]. Use the release tool; **never the raw `firebase deploy ... --only firestore:rules`**: nothing in `firebase.json` checks it.
+  - Outside class hours, not today [Decisions, G7 uses the same rule for the rules' district check; the lead's ruling, 2026-12-17].
+  - **The stated check that the live build has no browser write the new rules refuse.** Today's live build is the one Hosting runs now: `node scripts/release-firebase.mjs --whats-live` names its commit [Deploy guide, "Which commit is live"]. The claims to hold against that build:
+    - #782: "No browser code writes either collection" (the shared and exam banks); the only browser read is the path simulator's [Shared banks, "For the owner"; "What it is"].
+    - #784: "No browser writes `district` on `main`: the code that would does not exist there" [PR plan, "D", "Today's district"].
+    - Whether those two claims also hold for the older commit that is live is **not written down yet**: the documents state them for `main`, and what is live is recorded nowhere in the repository.
+  - Step 1's console count is the one look the PR plan asks for before the rules go out [PR plan, "For the owner", row B].
+  - **Which rules are live now is recorded nowhere in the repository. Only the owner can see it, in the console.**
+- **What he does.** Nothing separate: step 8. The break plan's step 20a says the same [Break plan, step 20a, corrected 2026-12-17].
 - **How he knows it worked.**
   - A teacher and a student each sign in and everything is as it was [Go-ahead runbooks, "Step 12", "Check it worked", the sign-in sentence]. "Normal sign-ins, the path simulator's read of the shared bank, and every save a browser makes today are decided as before" [PR plan, "Safe to merge today"].
   - A teacher cannot rewrite a shared question from a browser. That is a test result, not a console check [Shared banks, "What it is", "Test"].
-- **Way back.** Redeploy the previous rules. The Deploy guide's general rollback is "Redeploy the previous release" [Deploy guide, rollback lines]. A written rollback for this particular deploy: **not written down yet.**
+- **Way back.** Redeploy the previous rules. The Deploy guide's general rollback is "Redeploy the previous release" [Deploy guide, rollback lines]. The release report lists rollback steps [AGENTS, "One command for a whole release"]. A written rollback for this deploy alone: **not written down yet.**
 
-### Step 8. The first release after the merges, plan first — *can be done today (the plan); before the break (the deploy)*
+### Step 8. The first release after the merges, plan first — *can be done today (the plan only); before the break (the deploy, with the rules)*
 
 - **What it is.** A release of the merged server fixes and the web build, with every switch still off.
 - **Why it matters.** Fixes E, F and G act with every switch off, on purpose [PR plan, "What 'no change' covers"]:
@@ -173,7 +172,7 @@ Merges still to come, each its own yes, are in section 3.
   - G: My Path no longer retries a failing week's save on every redraw [PR plan, "What `main` should get first", 5].
   - **Visible to teachers once released:** O (#795) fills the Student Matrix and Item Analysis from today's lessons [PR plan, "O"; Decisions, "#795 ... merged at 15:31 UTC"].
   - **A small cost:** J's trigger "costs a billed call per new question" and does nothing until stamping is on [PR plan, "J", "Today's district"].
-- **True first.** A clean checkout of current `main` that has passed CI [AGENTS, "Deploy"].
+- **True first.** A clean checkout of current `main` that has passed CI [AGENTS, "Deploy"]; run `node scripts/check-deploy-provenance.mjs` first. The deploy itself is outside class hours. This release **also carries the rules** (step 7).
 - **What he does.** "On the first release after H: start with the plan-only `node scripts/release-firebase.mjs` (no `--execute`), to see the guard let the Firebase CLI through" [PR plan, "H"]. Then, on his yes:
   ```
   node scripts/release-firebase.mjs --execute  # deploy it (asks for the project id)
@@ -342,7 +341,7 @@ Merges still to come, each its own yes, are in section 3.
 
 ### Step 19. Give existing accounts the label — *January, before 12 Jan, same day as step 18 (January order step 3)*
 
-- **What it is.** "Gives every existing account its district label once, a few accounts a second" [Decisions, G5]. Runs `scripts/backfill-district-claims.mjs`, which refuses while `issueDistrictClaim` is off [January order, step 3].
+- **What it is.** **This changes production: it writes to every sign-in account, and there is no undo.** "Gives every existing account its district label once, a few accounts a second" [Decisions, G5]. Runs `scripts/backfill-district-claims.mjs`, which refuses while `issueDistrictClaim` is off [January order, step 3].
 - **Why it matters.** Existing accounts that do not sign in again (Google students, "keep me signed in" PIN students, the administrator) would otherwise never carry the label [DRAFT runbooks, "Runbook C", "What it is"].
 - **True first.** Step 18 released [January order, step 3]. The district's record exists and is the only one [DRAFT runbooks, "Runbook C", "Before you start"].
 - **What he does.** [DRAFT runbooks, "Runbook C"]:
@@ -381,12 +380,7 @@ Merges still to come, each its own yes, are in section 3.
 - **What it is.** Two composite indexes: `assignments` (`assignedClassIds` CONTAINS, `district`) and `studentAssignmentOverrides` (`classId`, `district`) [January order, step 5].
 - **Why it matters.** "A list whose index is missing or still building fails" [January order, step 5]. They are "not deployed by CI, and the emulator does not check indexes. The owner deploys them" [January order, "The indexes before step 5"].
 - **True first.** The two entries are in `firestore.indexes.json` on the working branch only, not on `main`. No pull request carried them. They are now inside slice **N** (slice X was withdrawn; the lead, 2026-12-17). Precondition: N is on `main`; the first release after N merges creates the two indexes (`release-firebase` plans `firestore:indexes` as step 1 [AGENTS, "One command for a whole release"]); both must show Enabled before step 23 [January order, "The indexes before step 5"]. Until N merges the owner cannot deploy them from `main`.
-- **What he does.** The Deploy guide gives, for an earlier release:
-  ```
-  cd ~/mathmaster-platform && firebase deploy --only firestore:indexes --project mathmaster-aleks
-  gcloud firestore indexes composite list --project mathmaster-aleks --format="table(collectionGroup,state)" | grep studentAssignmentOverrides
-  ```
-  [Deploy guide, Block for the student-assignment-overrides release]. The release tool "deploys only the targets that diff needs, in the order indexes → ..." and would also carry them [AGENTS, "One command for a whole release"]. The matching `grep` for `assignments`: **not written down yet.**
+- **What he does.** Nothing separate. The release creates the indexes: the release tool "deploys only the targets that diff needs, in the order indexes → functions ..." [AGENTS, "One command for a whole release"], and the lead's ruling is that it plans `firestore:indexes` as step 1 of the first release after N merges. **The raw `firebase deploy --only firestore:indexes` command that the first version of this page quoted is removed** (lead-ruled after the audit; the release does it). To read their state afterwards the Deploy guide shows `gcloud firestore indexes composite list --project mathmaster-aleks --format="table(collectionGroup,state)"` [Deploy guide, the student-assignment-overrides release]; the January page says "state READY", the lead says both must show Enabled. Whether READY and Enabled are the same word in that output: **not written down yet.**
 - **How he knows it worked.** "state READY in `gcloud firestore indexes composite list`" for both [January order, step 5]. "`firebase deploy --only firestore:indexes` returns before the exemptions finish building" [`docs/reviews/2026-11-release-readiness.md`, "Index step"]: wait for READY.
 - **Way back.** Not written down yet.
 
@@ -504,7 +498,7 @@ None of these is merged by this page. "A general 'I accept your recommendations'
 
 | Slice | What it is | Needed for | The owner's yes first |
 |---|---|---|---|
-| **N** | The browser carries its district and its lists ask by district, and (since 2026-12-17) the two district list indexes [PR plan, "N"] | Steps 18, 22 and 23 | A yes to open: the standing yes covers B to L only [Decisions, "Standing yes to OPEN pull requests B through L"]. A yes to merge. It is being cut (the lead's brief, 2026-12-17). |
+| **N** | The browser carries its district and its lists ask by district, and (since 2026-12-17) the two district list indexes [PR plan, "N"] | Steps 18, 22 and 23 | A yes to open: the standing yes covers B to L only [Decisions, "Standing yes to OPEN pull requests B through L"]. A yes to merge. **N is cut and has been read by two readers** (tree `a7e097921` on `dc69e97c5`); it is being re-cut once for small fixes, and awaits the owner's yes to open (the lead, 2026-12-17). |
 | ~~X: the two district list indexes~~ | Withdrawn 2026-12-17: the two indexes are inside N | Steps 22 and 23 | See N. |
 | **P** (server and browser part; its rules part is #796, merged) | The weekly Path goal is fixed when the week starts (decision 65) [PR plan, "P"] | The `recordWeeklyPathClassWeekGoals` item in step 26 | "Your yes to the two lines; your item 11" [PR plan, "For the owner", row P]. Step 6 first. Also "you deploy the rules" [same]. Visible: a student who never opened My Path gets a 0 in Google Classroom where automatic publishing is on [PR plan, "P"]. |
 | **P1** (stamps from the class's district; report lane) | One of the second district's preconditions [PR plan, "Must be fixed before", P1] | Step 26 | "Being placed" [same table]. The lead's own change, with the audit's take. |
@@ -526,7 +520,7 @@ Every item the page could not quote from a document:
 1. The exact console clicks to look up teachers with automatic publishing ON (step 6).
 2. Where the deletion person's name is written, and how to see it took (step 3).
 3. How to see that GitHub secret scanning is on, and how to turn it off (step 4).
-4. A rules-only deploy command that names the provenance check, and whether it needs the two build lines first (step 7). AGENTS gives the raw `firebase deploy ... --only firestore:rules`, and says the provenance check is run by the listed deploy paths, a list the raw command is not on [AGENTS, "Deploy"].
+4. (Withdrawn 2026-12-17: the rules go out through the release tool, never by a raw `firebase deploy ... --only firestore:rules`; see step 7.) AGENTS gives the raw `firebase deploy ... --only firestore:rules`, and says the provenance check is run by the listed deploy paths, a list the raw command is not on [AGENTS, "Deploy"].
 5. A written rollback for a rules deploy (step 7). Which rules are live now is not a gap in the documents: it is recorded nowhere, and only the owner can see it in the console.
 6. The command to export "the fall's usage numbers" (step 9, break step 1).
 7. The command to export the sign-in accounts (step 9, break step 2).
@@ -536,7 +530,7 @@ Every item the page could not quote from a document:
 11. The one-line switch changes for break F 22 and G 26 and January 2, 4a, 5, 7 and 8 (a): no lettered pull request carries them (section 3).
 12. How the draft rules file becomes the deployed rules (step 24).
 13. The `gcloud ... | grep` check for the `assignments` index (step 22). The Deploy guide gives it only for `studentAssignmentOverrides`.
-14. A way back for the two indexes (step 22). The slice that carries them (X) is not cut yet.
+14. A way back for the two indexes (step 22). Slice X was withdrawn; **N carries the indexes**, and N is cut, read and awaiting the owner's yes.
 15. The owner's wording for a student's "could not load" screen (step 23).
 16. An undo for the claims backfill: "NO TOOL YET (gap 11)" (step 19).
 17. A tool to import a made-up roster: "NO TOOL YET (gap 6)" (step 26).
@@ -556,7 +550,7 @@ The first version of this page listed nine disagreements and picked neither side
 | 2 | No pull request carried the two composite indexes. Slice X was cut as an idea and then **withdrawn (lead, 2026-12-17)**: the indexes are inside slice N, and the first release after N merges creates them. Precondition for step 5: N on `main`, both indexes Enabled. | PR plan ("Waiting", the owner's table, "Files no pull request changes"); January page, "The indexes before step 5"; step 22 and section 3 of this page |
 | 3 | `AGENTS.md` wins: indexes, functions, path-admin, rules, Hosting. | Break plan, step 18; step 12 of this page |
 | 4 | The decisions page wins on the address move (decision 66; decision 64 for the extensions, "once the `.com` removal is released"). The break plan's "B1 to B6" and "A1 to A6" point at nothing; they stay "not written down yet". | Break plan, steps 17 and 19; step 12 and section 4 of this page |
-| 5 | A rules-deploy step before F22. One deploy carries #779, #782, #784, #796's class-joined rules and #777's `districts` rule. Which rules are live now is recorded nowhere; only the owner can see it in the console. | Break plan, new step 20a; step 7 of this page |
+| 5 | (Lead-ruled, corrected after the audit.) The rules go out inside the first release, never as a separate deploy, never by the raw command, never today. The first version said a stand-alone rules deploy before F22. One deploy carries #779, #782, #784, #796's class-joined rules and #777's `districts` rule. Which rules are live now is recorded nowhere; only the owner can see it in the console. | Break plan, new step 20a; step 7 of this page |
 | 6 | Backups: three sources side by side, as one question for the owner. Not resolved. | Below |
 | 7 | January step 8 gains the precondition that the company-owned master account with a hardware key exists, with a pointer to the district-admin build plan, whose options A and B are the owner's choice. | January page, step 8; steps 26 and 27 of this page |
 | 8 | F22's check: readiness during the break (no school hours); the "after a school hour" look is the first school day's confirmation. Both are said. | Break plan, step 24; step 14 of this page |
