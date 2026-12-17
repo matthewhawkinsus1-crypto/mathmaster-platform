@@ -1,6 +1,6 @@
-From 78f324da0f0bfe2cb2806f6825bbbbf6fe56d8d2 Mon Sep 17 00:00:00 2001
+From 33d10c8476215271a35d9b13fa988a8db3820160 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 17 Dec 2026 13:21:10 +0000
+Date: Thu, 17 Dec 2026 15:29:12 +0000
 Subject: [PATCH] District administrators, step 2 part A (A2a): the three gates
  by named list, the no-district set, the platform's own log and stamp, behind
  ROLE_SWITCHES.districtAdminGates (off)
@@ -34,13 +34,13 @@ the four path-admin callables still call their own requireRootAdmin.
  .../functions/accountsFunctions.js.json       |  21 +-
  .../functions/authoringFunctions.js.json      |   4 +
  .../functions/disciplineFunctions.js.json     |   4 +
- .../functions/functionsCommon.js.json         |   4 +-
+ .../functions/functionsCommon.js.json         |   6 +-
  .../functions/lib/districtStamp.js.json       |   1 +
  .../functions/mathPathFunctions.js.json       |  17 ++
  .../functions/parentNoticeFunctions.js.json   |   4 +
  .../functions/platformFunctions.js.json       |   6 +-
  .../functions/shared/districtTenancy.mjs.json |   1 +
- .../functions/shared/platformRoles.mjs.json   |   2 +-
+ .../functions/shared/platformRoles.mjs.json   |   3 +-
  .../notes/roles-district-admins.md            |  28 ++
  firestore.rules                               |   6 +
  firestore.rules.district-draft                |   6 +
@@ -75,7 +75,7 @@ the four path-admin callables still call their own requireRootAdmin.
  ...rictIsolationMatrix.enforced.expected.json |  43 +++
  .../districtIsolationMatrix.expected.json     |  43 +++
  .../rules/helpers/districtIsolationSeeds.mjs  |   1 +
- 47 files changed, 836 insertions(+), 207 deletions(-)
+ 47 files changed, 838 insertions(+), 208 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/authoringFunctions.js.json
  create mode 100644 docs/plans/switch-ledger/functions/disciplineFunctions.js.json
  create mode 100644 docs/plans/switch-ledger/functions/mathPathFunctions.js.json
@@ -422,7 +422,7 @@ index 8f33eccf1..9f30b1b70 100644
 +| 257 | 2817 | `/{document=**}` | get, list, create, update, delete | NOBODY | nobody | not in inventory |
  <!-- generated:rules-permissions:end -->
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 9b5b8fec0..381d6dcd9 100644
+index f6b1099ea..6fc72279e 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -154,6 +154,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -430,14 +430,14 @@ index 9b5b8fec0..381d6dcd9 100644
  | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
  | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` | off | put `platformAdmin` on a platform administrator's sign-in (an address on `PLATFORM_ADMIN_EMAILS`, empty as shipped; with no role and no district) and `districtAdmin` on a teacher whose own staff record lists it, beside the district label | `platformRoles.test.mjs` ("off as shipped", "signInClaims: off, the very object given", "resolveSignedInRole off") |
 +| `ROLE_SWITCHES.districtAdminGates` | `functions/shared/platformRoles.mjs` | off | the administrator gates accept a platform administrator on the platform's 13 callables and a district administrator (of the request's own, known district) on a district's 11; the platform's own actions are logged in `platformAuditLog` and its own records stamped with a stamp that asks for no district. **Not to be turned on yet:** none of the 11 district callables refuses another district's record today (a test holds the switch off until each does), and nothing reads `platformAuditLog` yet, so today's administrator would stop seeing the platform's five logged actions on the audit screen until slice A3 adds the reader | `districtAdminGates.test.mjs` ("off as shipped", "off: every gate decides exactly as requireRootAdmin", "the platform's log: off, today's adminAuditLog line") |
+ | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
  | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
- | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
- | `FAMILY_MESSAGE_CREATOR_READY` | `src/platform/teacher/nextView/familiesModel.js` | off | (on `main` too, unchanged) | the same value as `main` |
 diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-index a80a94676..8f8a0a504 100644
+index a80a94676..62d3c2d79 100644
 --- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-@@ -2,6 +2,17 @@
+@@ -2,8 +2,19 @@
  {"key":"0069e86b4b67f561","at":"+2847,17","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+  stage(\"audit\");` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
  {"key":"0c20d83da10023e3","at":"+2808,0","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  const receipt = crypto.randomBytes(8).toString(\"hex\");`"},
  {"key":"0ddff8ea0e135566","at":"+3036,4","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); and a real run counts by collection as its dry run does (byCollection, the lead's request of 2026-12-13); here: `-    deletedAuthUsers,`"},
@@ -451,10 +451,12 @@ index a80a94676..8f8a0a504 100644
 +{"key":"2270e4b99da7d9c1#7","at":"+2063","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
 +{"key":"2270e4b99da7d9c1#8","at":"+2113","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
 +{"key":"2270e4b99da7d9c1#9","at":"+3012","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
-+{"key":"25914dcfc969f6ca","at":"+60,3","box":"c","what":"A2a (roles lane): the module's import list from functionsCommon: the gate(s) it now awaits in place of requireRootAdmin; an import only"},
  {"key":"279bba01009aaabf","at":"+341,11","box":"b","what":"A1 (roles lane): resolveSignedInRole's platform-administrator branch, before the teacher check; taken only with ROLE_SWITCHES.issueRoleClaims on and an address on PLATFORM_ADMIN_EMAILS (empty as shipped); off it reads and writes nothing; platformRoles.test.mjs (\"resolveSignedInRole off\")"},
  {"key":"2849a0bb0841f51b","at":"+347,4","box":"b","what":"KG13: the staff record is always a snapshot now, so its data is read without the null guard; KG14: a first sign-in is settled from it (requestDistrictFromAccount on; off: nothing)"},
++{"key":"2923c350b5e6dae9","at":"+61,2","box":"c","what":"A2a (roles lane): the module's import list from functionsCommon: the gates it now awaits in place of requireRootAdmin; an import only"},
  {"key":"2c57e6e0db54c7ec","at":"+2911,3","box":"d","what":"each student found before anything is written"},
+ {"key":"2d1dfb682e54fd43","at":"+1078,3","box":"b","what":"Finding 4a (the lead's item 3 of 2026-12-13): listClasses lists only the request's district's classes with requestDistrictFromAccount on; off, every class as before"},
+ {"key":"330b58b279e3e711","at":"+2733","box":"d","what":"stage mark: Live Challenge achievements"},
 @@ -13,6 +24,14 @@
  {"key":"387d21a0aee8a09f","at":"+2683,7","box":"d","what":"the callable's comment moves with the deletion into its runner"},
  {"key":"390fa03ddfa81293","at":"+379,4","box":"b","what":"A1 (roles lane): resolveSignedInRole rewrites a teacher's labels when districtAdmin differs from the staff record or platformAdmin is present; only with ROLE_SWITCHES.issueRoleClaims on; districtSignInClaims.test.mjs (\"off ... not written again\")"},
@@ -503,17 +505,18 @@ index 000000000..92d181ad1
 +{"key":"32874107ef078481","at":"+41","box":"c","what":"A2a (roles lane): the module's import list from functionsCommon: the gate(s) it now awaits in place of requireRootAdmin; an import only"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/functionsCommon.js.json b/docs/plans/switch-ledger/functions/functionsCommon.js.json
-index f193c3b0b..ba7e167d8 100644
+index f193c3b0b..c3b563fb5 100644
 --- a/docs/plans/switch-ledger/functions/functionsCommon.js.json
 +++ b/docs/plans/switch-ledger/functions/functionsCommon.js.json
 @@ -1,5 +1,7 @@
  [
-+{"key":"4bf99b3f16fe8cbf","at":"+658,14","box":"c","what":"A2a (roles lane): the lazy loaders of districtTenancy.mjs and platformRoles.mjs (dynamic imports of pure modules, as classModel); they load, read and write nothing else"},
 +{"key":"5b0ced536d92a8f1","at":"+1526,4","box":"c","what":"A2a (roles lane): the export list: the three gates and writePlatformAudit in, requireRootAdmin out (no domain module awaits it any longer); functionsDomainModules.test.mjs"},
  {"key":"95ba493a5894655d","at":"+1440","box":"c","what":"A1 (roles lane): functionsCommon exports the lazy platformRoles loader; an export only"},
 -{"key":"ba83dcd847c2ae40","at":"+607,8","box":"c","what":"A1 (roles lane): the lazy platformRoles loader (a dynamic import of a pure module, as classModel); loads, reads and writes nothing else"},
+-{"key":"d1b577d783bc1b6e","at":"+644,4","box":"b","what":"Finding 4a (the lead's item 3 of 2026-12-13): loadClasses takes a district and then reads that district's classes by a where; with none (every caller but listClasses, and listClasses with the switch off) it reads every class as before"}
 +{"key":"c06b8dcc1ef68a54","at":"+575,51","box":"b","what":"A2a (roles lane): the three gates, writePlatformAudit and PLATFORM_AUDIT_COLLECTION; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly and writePlatformAudit is writeAdminAudit exactly; districtAdminGates.test.mjs"},
- {"key":"d1b577d783bc1b6e","at":"+644,4","box":"b","what":"Finding 4a (the lead's item 3 of 2026-12-13): loadClasses takes a district and then reads that district's classes by a where; with none (every caller but listClasses, and listClasses with the switch off) it reads every class as before"}
++{"key":"d1b577d783bc1b6e","at":"+644,4","box":"b","what":"Finding 4a (the lead's item 3 of 2026-12-13): loadClasses takes a district and then reads that district's classes by a where; with none (every caller but listClasses, and listClasses with the switch off) it reads every class as before"},
++{"key":"f6985ceb560753a2","at":"+660,6","box":"c","what":"A2a (roles lane): the lazy loader of districtTenancy.mjs (a dynamic import of a pure module, as classModel); it loads, reads and writes nothing else"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/lib/districtStamp.js.json b/docs/plans/switch-ledger/functions/lib/districtStamp.js.json
 index e820c1ce7..eeec89d6f 100644
@@ -589,13 +592,14 @@ index 46bea2a95..49f46ae61 100644
  {"key":"d87a6cc5836aaea2","at":"+446,2","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): requestDistrict refuses a request awaiting its district, so it stamps nothing before it is settled"},
  {"key":"f247269019a8016c","at":"+167,4","box":"b","what":"jobWalksReadiness also refuses a count that is not a whole number of zero or more (audit item 6); called by the readiness script only"},
 diff --git a/docs/plans/switch-ledger/functions/shared/platformRoles.mjs.json b/docs/plans/switch-ledger/functions/shared/platformRoles.mjs.json
-index 9b5de2db6..040f2fe63 100644
+index 9b5de2db6..437a7362e 100644
 --- a/docs/plans/switch-ledger/functions/shared/platformRoles.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/platformRoles.mjs.json
-@@ -1,3 +1,3 @@
+@@ -1,3 +1,4 @@
  [
 -{"key":"71c7327b24f82921","at":"+1,168 (added)","box":"b","what":"A1 (roles lane): the new server-only module platformRoles.mjs: ROLE_SWITCHES.issueRoleClaims (off), PLATFORM_ADMIN_EMAILS (empty), the pure predicates; districtAdmin only for a staff record naming its own district; imported by nothing in src/; platformRoles.test.mjs"}
-+{"key":"d2f6ff41a67d8157","at":"+1,239 (added)","box":"b","what":"A1 and A2a (roles lane): the server-only module platformRoles.mjs: ROLE_SWITCHES.issueRoleClaims and districtAdminGates (both off; districtAdminGates held off until the eleven district callables refuse another district and platformAuditLog has a reader), PLATFORM_ADMIN_EMAILS (empty), the predicates (districtAdmin only for a staff record naming its own district), the three named lists, the no-district set; imported by nothing in src/; platformRoles.test.mjs, districtAdminGates.test.mjs, callableIsolationCoverage.test.mjs"}
++{"key":"c7d1e47aec005ac5","at":"+178,62","box":"b","what":"A2a (roles lane): the three named lists, the no-district set and gateFor; read only by the gates, which decide as requireRootAdmin with the switch off; districtAdminGates.test.mjs pins each list by name"},
++{"key":"f7b46b304e31bfae","at":"+37,9","box":"b","what":"A2a (roles lane): ROLE_SWITCHES.districtAdminGates, off; held off until the eleven district callables refuse another district (callableIsolationCoverage.test.mjs) and platformAuditLog has a reader (slice A3)"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/roles-district-admins.md b/docs/plans/switch-ledger/notes/roles-district-admins.md
 index 9dedee37a..78f51c010 100644
@@ -1688,7 +1692,7 @@ index 288eab494..0f3328e33 100644
      "/platformFlags/{flagId} get,list: reviewed",
      "/platformHealthDaily/{day} create,update,delete: nobody",
 diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
-index 1797b1667..9cf529fd3 100644
+index 8b40019e8..28df3476b 100644
 --- a/tests/platform/districtStamping.test.mjs
 +++ b/tests/platform/districtStamping.test.mjs
 @@ -278,7 +278,7 @@ test('in a wired file every create and set goes through the stamp, and an update
@@ -1875,10 +1879,10 @@ index f1c0ac3b5..e7c7b40f5 100644
  });
  
 diff --git a/tests/rules/districtAdminRules.test.mjs b/tests/rules/districtAdminRules.test.mjs
-index 856a44b22..5f480ef12 100644
+index 36eabdf59..8aebb3d72 100644
 --- a/tests/rules/districtAdminRules.test.mjs
 +++ b/tests/rules/districtAdminRules.test.mjs
-@@ -156,3 +156,14 @@ test('today\'s administrator and an ordinary teacher decide exactly as before',
+@@ -168,3 +168,14 @@ test('today\'s administrator and an ordinary teacher decide exactly as before',
      await allowed(getDoc(doc(as(env, 'teacherA'), 'grades/S_A/supportEvidence/e-1')), `${name}: and reads their own, as today`);
    }
  });

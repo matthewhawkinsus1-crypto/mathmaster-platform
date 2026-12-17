@@ -80,7 +80,7 @@ Each change either adds the new person or drops a label that meant nothing befor
 
 ## A2a (step 2, part A), on A1 and R's re-cuts
 
-`slice-patches/A2a.patch`: base R's second re-cut `6873c3dcb` (CONFIRMED, row `72957adda`), commit `78f324da0`, tree `258461802`. It carries the audit's five changes (row `aef00da43`), and is gated as in the patch README. Replaces `313574a72` and `da159a926`.
+`slice-patches/A2a.patch`: base R's re-cut on main `9efb578e2` (main `62d65bd54` plus R, re-cut for slice N's finding), commit `33d10c847`, tree `dc7727eb5`. It carries the audit's five changes (row `aef00da43`), and is gated as in the patch README. Replaces `78f324da0`, `313574a72` and `da159a926`.
 
 **Before `districtAdminGates` may go on**, both must be true:
 - each of the eleven district callables refuses another district's record (a test holds this);

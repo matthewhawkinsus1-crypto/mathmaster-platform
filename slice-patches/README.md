@@ -6,7 +6,7 @@ Each patch is `git format-patch --binary` of one slice against the base named. A
 |---|---|---|---|---|---|
 | A1 | `a35d81551` | `143c2d19a4a7b65a8835fcd9e0a9f345bd73f315` | `606ef1bf4fe2f500797ea9f376ae7762dd02a5c2` | `1ecfc90a31d7bf9fe14c4d30e8bd7c3226009fc7ea9ee83859f88183c7d38e60` | One commit: step 1, behind `ROLE_SWITCHES.issueRoleClaims` (off). **Re-cut on `a35d81551` with the audit's changes (row `e2128ea72`).** Replaces the first cut (base `dc69e97c5`, commit `83443d806`). |
 | R | `62d65bd54` (main, with A1, slice N and the join fix) | `9efb578e24e2258d0ff7709823f8dc153f095228` | `6f5a02fe848dacc32c0a953c0205c32a739bc23e` | `d3e32959cfb66363cbf43e83e8bf73aa5ed8fa8ba0ff11013a53aec4d2ac163e` | One commit: slice R, **re-cut on main `62d65bd54` for slice N's finding** (the lead, 2026-12-17 14:17 UTC). The confirmed R (`6873c3dcb`, row `72957adda`) plus three test files; no rules line changes. Replaces `6873c3dcb`. A1 is on main: apply this one alone. |
-| A2a | `6873c3dcb` (R's second re-cut head) | `78f324da0f0bfe2cb2806f6825bbbbf6fe56d8d2` | `258461802e60ddb278e58152d05965f84e30623a` | `20d44b4defae140c6b5233ecdb72e80b179b90c26df5ff7f6aa8183306177008` | One commit: step 2 part A, behind `ROLE_SWITCHES.districtAdminGates` (off), **with the audit's five changes (row `aef00da43`)**. Apply A1.patch, R.patch, then this one. Replaces `313574a72` (and `da159a926`). |
+| A2a | `9efb578e2` (R's re-cut on main `62d65bd54`) | `33d10c8476215271a35d9b13fa988a8db3820160` | `dc7727eb5aefb72e8151f704acb96021544a9536` | `dee4a13d4d1bcd785e6743c9d593b9826021feb55713cfb158e24ba1b8e807d0` | One commit: step 2 part A, behind `ROLE_SWITCHES.districtAdminGates` (off), with the audit's five changes (row `aef00da43`), **re-based on R's re-cut on main**. Apply R.patch, then this one, on `62d65bd54`. Replaces `78f324da0` (on `6873c3dcb`), `313574a72` and `da159a926`. |
 
 ## A1 re-cut on `a35d81551` (the audit's take, row `e2128ea72`): the delta from the first cut
 
@@ -156,6 +156,20 @@ Main has no break rehearsal; it is on the spine only.
 **Mutations, each red:**
 - NX1, a district administrator let in on a record with no district: red at "the district administrator's exception is its administrator's reach alone";
 - NX2b, the label taking away a teacher's create (`assignments`): red at the same test, by the check made before a refused row is skipped. The first form of that test missed this: N's measurement skips a person who cannot create at all. Hence the check.
+
+## A2a re-based on R's re-cut (main `62d65bd54`)
+
+- **What changed:** `78f324da0`'s change applied to `9efb578e2`, with no change to code or tests. Two things were redone for the new base:
+  - The switch page's table: the one conflict, rows only. The two rows of `ROLE_SWITCHES` come first, then slice N's two.
+  - The ledger, re-boxed for the new base (A1 is now on main, so A2a's hunks split differently). The four new hunks: the switch line and the lists, (b); the import list and the lazy loader, (c).
+- **The gate on `62d65bd54` + R + A2a:**
+  - lint 0; ledger 0; the manifest identical;
+  - `test:rules` 399 of 399;
+  - `test:platform` 21,241 tests, 21,239 passed, 0 failed, 2 skipped;
+  - callable boundaries 73 of 73;
+  - the two-district rehearsal 28 of 28.
+- **Mutations, re-run on this tree, each red:** MX1 (at the by-name pin), MX2 (at the switch-off test), MX3 (at the precondition test).
+- **Applying the patches:** `git am` of R.patch and then A2a.patch on `62d65bd54` gives the tree above.
 
 ## A2a with the audit's changes (row `aef00da43`): the delta from `313574a72`
 
