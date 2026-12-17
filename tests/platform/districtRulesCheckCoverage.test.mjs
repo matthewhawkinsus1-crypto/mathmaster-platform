@@ -58,8 +58,70 @@ test('the check walks every alternative: one that skips it is found, however the
 test('every granting allow on a district\'s collection passes the district check on every way in', () => {
   const rows = districtCheckCoverage(RULES_TEXT, DISTRICT_PATHS);
   assert.ok(rows.length > 100, 'the rules were read');
-  const open = rows.filter((row) => !row.guarded).map(({ line, path, operations }) => `the draft (firestore.rules.district-draft):${line} ${path} (${operations.join(', ')})`);
+  const open = rows.filter((row) => !row.guarded && !row.listByOwner).map(({ line, path, operations }) => `the draft (firestore.rules.district-draft):${line} ${path} (${operations.join(', ')})`);
   assert.deepEqual(open, [], 'these permissions let someone into a district\'s record without the district check');
+});
+
+/*
+ * The statements whose LIST passes by the owner tie alone (the lead,
+ * 2026-12-13; docs/plans/2026-12-13-owner-tied-lists.md): every one is here
+ * with why no browser can write its owner field naming someone else. A new one
+ * fails until it is added with its reason; a statement whose owner field a
+ * browser can write keeps the full check (recordInCallerDistrict) instead.
+ */
+const SERVER_WRITES_EVERY_OWNER_FIELD = 'Every write of the collection is the server\'s (`allow create, update, delete: if false`).';
+const PLATFORM_ADMIN = 'Otherwise written by the owner-tied user under their own constraints, or by the platform administrator.';
+const LISTED_BY_OWNER = Object.freeze({
+  studentPathInterventions: SERVER_WRITES_EVERY_OWNER_FIELD,
+  studentCcmrPlans: SERVER_WRITES_EVERY_OWNER_FIELD,
+  studentSessionSummaries: SERVER_WRITES_EVERY_OWNER_FIELD,
+  classPointAccounts: SERVER_WRITES_EVERY_OWNER_FIELD,
+  classPointTransactions: SERVER_WRITES_EVERY_OWNER_FIELD,
+  classPointRewardRedemptions: `${SERVER_WRITES_EVERY_OWNER_FIELD} The teacher's branch reads classes/{classId}, which only the server writes.`,
+  rewardGrants: SERVER_WRITES_EVERY_OWNER_FIELD,
+  latePassUses: SERVER_WRITES_EVERY_OWNER_FIELD,
+  classRewardRequests: `${SERVER_WRITES_EVERY_OWNER_FIELD} The class teacher's branch reads classes/{classId}, which only the server writes.`,
+  askTeacherQuestions: 'The student\'s branch: a create names the student who sends it (ownsStudent(data.studentId)), and no update moves studentId. The teacher\'s branch: teacherEmail is pinned to the roster row\'s assignedTeacherEmail, which names only the row\'s creator, the server\'s choice or the platform administrator\'s (grades, below).',
+  grades: 'The student\'s own row by id, and the teacher\'s roster by assignedTeacherEmail: a browser\'s create names only its creator or no one (rosterCreateNamesOnlyItsCreator; the root administrator, one platform-wide account, any teacher), and no browser update moves it (rosterAuthorizationUnchanged).',
+  liveChallengeInvites: SERVER_WRITES_EVERY_OWNER_FIELD,
+  liveChallengeRooms: SERVER_WRITES_EVERY_OWNER_FIELD,
+  liveChallengeTeacherActive: SERVER_WRITES_EVERY_OWNER_FIELD,
+  liveChallengeReports: SERVER_WRITES_EVERY_OWNER_FIELD,
+  liveChallengeClassMemory: SERVER_WRITES_EVERY_OWNER_FIELD,
+  studentAssignmentOverrides: SERVER_WRITES_EVERY_OWNER_FIELD,
+  studentResponseCheckpoints: 'A create names the student who sends it (ownsStudent(request.resource.data.studentId)); an update keeps the identity (checkpointIdentityUnchanged).',
+  studentWorkspaceDrafts: 'A create names the student who sends it, under an id that names them; an update keeps studentId.',
+  studentSubmissionReceipts: SERVER_WRITES_EVERY_OWNER_FIELD,
+  studentDevicePersistenceReports: SERVER_WRITES_EVERY_OWNER_FIELD,
+  studentPersistenceResolutions: SERVER_WRITES_EVERY_OWNER_FIELD,
+  studentMasteryProfiles: SERVER_WRITES_EVERY_OWNER_FIELD,
+  studentMasteryHistory: SERVER_WRITES_EVERY_OWNER_FIELD,
+  studentRetentionSchedules: SERVER_WRITES_EVERY_OWNER_FIELD,
+  gradeTransferSnapshots: 'A create names the teacher who sends it (teacherUid == request.auth.uid) for a class they teach (classes/{classId}, server-written); an update adds only the upload confirmation.',
+  // The root administrator's create branch may name anyone, but it is ONE
+  // platform-wide account, the owner's, not a district's (the lead,
+  // 2026-12-13): no district's user can name someone in another district.
+  // A district administrator does not inherit it (districtListQueries.test.mjs).
+  studentSupportEvents: `${PLATFORM_ADMIN} A teacher's create names only themselves (authorizedTeacherEmails is [their address]) for their own roster's student.`,
+  parentContactLogs: `${PLATFORM_ADMIN} A teacher's create names only themselves, for their own roster's student.`,
+  liveSpotlightRequests: `${PLATFORM_ADMIN} A teacher's create names themselves (teacherUid, teacherEmail) for a student of a class they teach; a student's update changes only the status.`,
+  walkthroughSessions: `${PLATFORM_ADMIN} A teacher's create names themselves (ownerUid); an update keeps the owner.`,
+  assignmentAuthoringDrafts: `${PLATFORM_ADMIN} A teacher's create names themselves (authoringReview.ownerUid); an update keeps it.`,
+  assignmentQuestionReviews: `${PLATFORM_ADMIN} A teacher's create names themselves (ownerUid); an update keeps it.`,
+  assignmentReviewScreenshots: `${PLATFORM_ADMIN} A teacher's create names themselves (ownerUid); an update keeps it.`,
+});
+
+test('a list passes by its owner tie alone only on the statements listed with why no browser can write their owner field', () => {
+  const byOwner = [...new Set(districtCheckCoverage(RULES_TEXT, DISTRICT_PATHS).filter((row) => row.listByOwner).map(({ key }) => key))].sort();
+  assert.deepEqual(byOwner, Object.keys(LISTED_BY_OWNER).sort());
+});
+
+test('the owner tie guards every method but a list', () => {
+  const statement = '(rootAdmin() && recordInCallerDistrict()) || (ownsStudent(resource.data.studentId) && ownerTiedInCallerDistrict())';
+  assert.equal(guarded(statement), true);
+  assert.equal(guarded(statement, { list: true }), false);
+  assert.equal(guarded('(rootAdmin() || ownsStudent(x)) && recordInCallerDistrict()', { list: true }), true);
+  assert.equal(guarded('rootAdmin() || (ownsStudent(x) && ownerTiedInCallerDistrict())'), false, 'the root administrator\'s branch unchecked');
 });
 
 test('every other granting allow is on the reviewed list with its reason, and the list holds nothing stale', () => {
