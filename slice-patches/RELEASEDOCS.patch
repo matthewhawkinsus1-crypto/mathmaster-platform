@@ -1,4 +1,4 @@
-From 44082b17f21df6bc936c902eb3b1f0dfc38ee7bb Mon Sep 17 00:00:00 2001
+From 67bb70a3edfdd8d36fc95518c954c9a44bc68573 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 21:27:40 +0000
 Subject: [PATCH] Release documents name one route: the release tool

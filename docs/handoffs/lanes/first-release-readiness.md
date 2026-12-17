@@ -1,0 +1,32 @@
+# Lane: first-release readiness
+
+Branch `claude/lane-first-release-readiness`, cut from the spine at `58219b98`.
+A design-and-checks lane for the first release (live `7a5d4732a` to the candidate `f27e5a596`). Nothing here is deployed, nothing was run against any Firebase project, and nothing is written to production. No pull request.
+
+## Where the lane stands (2026-12-17, evening UTC)
+
+- **The page:** `docs/plans/2026-12-17-first-release-readiness.md`. Audit three confirmed `1a88f8e1d` and `0e9455f7`. Since then: the Agreed plan box (the owner's six answers), the refresh on `f27e5a596` (#813 and #814 merged), and section 2's "What is fixed, and what is proposed".
+- **The documents patch:** `slice-patches/RELEASEDOCS.patch`, one commit on `main` `f27e5a596`. Base, commit, tree and sha256 are on the readiness page, section 2. Documents and the test that pins them only: `AGENTS.md`, `docs/DEPLOY_FROM_CLOUD_SHELL.md`, `tests/platform/releaseDocsRoute.test.mjs`.
+- **The Steps page, step 9:** now quotes the release tool's real finish line (spine document, not on `main`).
+
+## After the release: the script changes (proposed, not built)
+
+The owner's answer 5: documents now, scripts after the release. Each of these waits for the lead's word, because each changes an operator tool. Details and the reasons are on the readiness page, section 2.
+
+1. **The report's rules way back.** Change the one string `rollbackSteps().rules` in `scripts/lib/releasePlan.mjs` to print, with the report's own base commit:
+   `git checkout <base>` then `MATHMASTER_DEPLOY_ALLOW_BEHIND_MAIN=1 node scripts/release-firebase.mjs --execute --only rules,hosting`
+   instead of the raw `firebase deploy --only firestore:rules`. Pin it in `tests/platform/releasePlan.test.mjs`. It changes what the report prints, not any deploy.
+2. **The five raw rules deployers.** Recommendation: each refuses with one message, "This is not a release route. Use node scripts/release-firebase.mjs (Deploy guide, Block 2)."
+   - `npm run deploy:path-admin` (`package.json`): Path build and sync, `firebase deploy --only functions:path-admin,firestore:rules`, Hosting. The tool's route: `--only path-admin`.
+   - `npm run deploy:persistence` (`scripts/deploy-persistence.sh`): rules and indexes raw (line 97), stop until the indexes read ENABLED, persistence functions by name (line 151), access check, Hosting. Refusing loses its index gate; the tool has none (a gap if a later release needs one).
+   - `npm run deploy:response-inspector` (`scripts/deploy-response-inspector.sh`): rules raw (line 39), its functions by name, Hosting.
+   - `npm run deploy:question-family-recovery` (`scripts/deploy-question-family-recovery.sh`): rules raw (line 50), its functions by name, access check, Hosting.
+   - `scripts/deploy-v5-preproduction.sh`: secret check, `npm ci`, V5 gates, build, every function in groups, rules raw (line 78), Hosting, HTTP 200. `tests/platform/v5PreproductionDeployHelper.test.mjs` pins its steps and changes with it.
+   The other choice: keep each, with a loud warning and a typed confirmation.
+3. **`--continue-after-function-failure`.** The flag names the functions it accepts (`--continue-after-function-failure=<name,name>`); the tool refuses unless that is exactly the set that failed, refuses outright if `platformBuildInfo` did not verify or browser access failed, and records the accepted names in the report.
+
+## Not done here
+
+- No deploy, no `--execute`, no `firebase` or `gcloud` command against any project.
+- `scripts/check-deploy-provenance.mjs` could not read GitHub's CI API through this container's proxy (HTTP 401); `main`'s CI state was read with `gh api`.
+- Nothing in production was read: the live rules (step A), the settings documents, live Live Challenge rooms, IAM bindings, Cloud Shell's tools.
