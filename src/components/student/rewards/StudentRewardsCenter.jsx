@@ -166,29 +166,36 @@ export default function StudentRewardsCenter({
   // for the signed-in student's class — only for a real student (role,
   // id and class of record), never in a teacher's preview.
   classRewards = undefined,
-  // The Late Pass: { assignments, onCheck, onUse, loadUses }. Absent: no card.
+  // The Late Pass: { assignments, onCheck, onUse, loadUses, loadPolicy }. Absent: no card.
   latePass = null,
 }) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [latePassOpen, setLatePassOpen] = useState(false);
   const [latePassUses, setLatePassUses] = useState([]);
+  // The class's saved Late Pass settings: whether a second use on one
+  // assignment is allowed decides which closed work is offered. null: none saved.
+  const [latePassPolicy, setLatePassPolicy] = useState(null);
   // The caller may build `latePass` afresh each render: the loader is held in
   // a ref so the student's uses are read once when the screen opens, and again
   // only after a use or when the dialog closes, never on every render.
   const loadLatePassUsesRef = useRef(latePass?.loadUses);
   loadLatePassUsesRef.current = latePass?.loadUses;
+  const loadLatePassPolicyRef = useRef(latePass?.loadPolicy);
+  loadLatePassPolicyRef.current = latePass?.loadPolicy;
   const refreshLatePassUses = useCallback(() => {
     const load = loadLatePassUsesRef.current;
     if (typeof load !== 'function') return;
     load().then((uses) => setLatePassUses(Array.isArray(uses) ? uses : []), () => {});
+    const loadPolicy = loadLatePassPolicyRef.current;
+    if (typeof loadPolicy === 'function') loadPolicy().then((policy) => setLatePassPolicy(policy || null), () => {});
   }, []);
   const hasLatePass = Boolean(latePass);
   useEffect(() => { if (hasLatePass) refreshLatePassUses(); }, [hasLatePass, refreshLatePassUses]);
   const latePassWindows = useMemo(() => openLatePassWindows({ uses: latePassUses, assignments: latePass?.assignments || [], nowValue: nowMs }), [latePassUses, latePass?.assignments, nowMs]);
   const latePassAssignments = latePass?.assignments;
   const latePassChoices = useMemo(() => (hasLatePass ? latePassCandidates({
-    assignments: latePassAssignments || [], classId: student?.classId, classPeriod: student?.classPeriod, nowValue: nowMs, studentId: student?.id, uses: latePassUses,
-  }) : []), [hasLatePass, latePassAssignments, student?.classId, student?.classPeriod, student?.id, nowMs, latePassUses]);
+    assignments: latePassAssignments || [], classId: student?.classId, classPeriod: student?.classPeriod, nowValue: nowMs, studentId: student?.id, uses: latePassUses, policy: latePassPolicy,
+  }) : []), [hasLatePass, latePassAssignments, student?.classId, student?.classPeriod, student?.id, nowMs, latePassUses, latePassPolicy]);
   const showLatePass = Boolean(latePass) && ((wallet.latePasses?.count || 0) > 0 || latePassWindows.length > 0);
   const newIds = useMemo(() => (newGrantIds instanceof Set ? newGrantIds : new Set(newGrantIds || [])), [newGrantIds]);
   const ownClassRewards = useStudentClassRewards({

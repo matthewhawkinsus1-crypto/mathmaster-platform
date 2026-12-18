@@ -627,6 +627,8 @@ exports.setLatePassClassPolicy = onCall(withCallerDistrict("setLatePassClassPoli
       enabled: data.enabled,
       openAtOnce: data.openAtOnce,
       perWeek: data.perWeek,
+      // LP1 (owner 2026-12-18): uses on one assignment, 1 or 2. Left out: the stored value is kept.
+      ...(Object.prototype.hasOwnProperty.call(data, "perAssignment") ? { perAssignment: data.perAssignment } : {}),
       pricePoints: data.pricePoints ?? null,
       teacher,
     });

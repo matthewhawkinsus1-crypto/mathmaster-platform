@@ -1,7 +1,7 @@
 import { assignmentIsForStudent, getAssignmentLifecycle } from '../../assignmentLifecycle.js';
 import { projectCurrentAssignmentContent } from '../assignments/currentContentProjection.js';
 import { isTestCycleAssignment } from '../assessment/testCycle.js';
-import { latePassTimeWords } from '../../../functions/shared/latePass.mjs';
+import { latePassPerAssignment, latePassTimeWords } from '../../../functions/shared/latePass.mjs';
 
 /*
  * "WHICH CLOSED WORK SHOULD MY REWARDS OFFER A LATE PASS FOR?" A UX FILTER.
@@ -33,12 +33,30 @@ export const latePassLooksPossible = ({ assignment, classId, classPeriod, nowVal
   return getAssignmentLifecycle(assignment, nowValue, { studentId }).isClosed === true;
 };
 
-/** Closed work to offer, most recently due first, at most 20. */
+const stands = (use) => clean(use?.status || 'redeemed') === 'redeemed';
+
+/*
+ * Work the student already used a pass on is left out. With one use per
+ * assignment (the default), whenever a use stands, as before. With two
+ * (the class setting, latePass.mjs latePassPerAssignment), only while that
+ * window is open, or once two uses stand on it.
+ */
+const usedUp = (use, perAssignment, nowValue) => {
+  if (!stands(use)) return false;
+  if (perAssignment <= 1) return true;
+  const endsAtMs = Date.parse(use.windowEndsAt || '');
+  if (!Number.isFinite(endsAtMs) || endsAtMs > nowValue) return true;
+  const earlier = (Array.isArray(use.previousUses) ? use.previousUses : []).filter(stands).length;
+  return 1 + earlier >= perAssignment;
+};
+
+/** Closed work to offer, most recently due first, at most 20. `policy`: the class's saved Late Pass settings, or null. */
 export const latePassCandidates = ({
-  assignments = [], classId = null, classPeriod = null, nowValue = Date.now(), studentId = null, uses = [],
+  assignments = [], classId = null, classPeriod = null, nowValue = Date.now(), studentId = null, uses = [], policy = null,
 } = {}) => {
+  const perAssignment = latePassPerAssignment(policy);
   const usedAssignmentIds = new Set((Array.isArray(uses) ? uses : [])
-    .filter((use) => clean(use?.status || 'redeemed') === 'redeemed')
+    .filter((use) => usedUp(use, perAssignment, nowValue))
     .map((use) => clean(use.assignmentId)));
   return (Array.isArray(assignments) ? assignments : [])
     .filter((assignment) => latePassLooksPossible({ assignment, classId, classPeriod, nowValue, studentId, usedAssignmentIds }))

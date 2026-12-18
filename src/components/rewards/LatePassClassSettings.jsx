@@ -1,6 +1,12 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { db } from '../../firebase.js';
-import { LATE_PASS_DEFAULT_POLICY, normalizeLatePassPolicy } from '../../../functions/shared/latePass.mjs';
+import {
+  LATE_PASS_DEFAULT_POLICY,
+  LATE_PASS_PER_ASSIGNMENT_DEFAULT,
+  LATE_PASS_PER_ASSIGNMENT_MAX,
+  latePassPerAssignment,
+  normalizeLatePassPolicy,
+} from '../../../functions/shared/latePass.mjs';
 import { loadLatePassClassPolicy, setLatePassClassPolicy } from '../../platform/rewards/rewardsClient.js';
 import { teacherRewardErrorMessage } from '../../platform/rewards/teacherRewardsModel.js';
 import './rewards.css';
@@ -8,7 +14,12 @@ import './rewards.css';
 /*
  * ONE CLASS'S LATE PASS SETTINGS (docs/plans/2026-12-04-late-pass.md, phase 4,
  * Q8), beside the class's rewards: on or off, how many open at once, how many
- * a week. Not sold for Class Points (the owner's decision, 2026-12-04).
+ * a week, and how many uses one assignment may take (1 or 2: LP1, owner
+ * 2026-12-18). Not sold for Class Points (the owner's decision, 2026-12-04).
+ *
+ * Uses on one assignment is sent only when the teacher changes it, so a save
+ * that leaves it alone sends, stores and answers what it did before the
+ * setting existed (the server keeps a stored value when none is sent).
  *
  * One read when it opens (latePassClassPolicies/{classId}; firestore.rules let
  * the class's teacher read it) and one callable to save. The callable checks
@@ -19,6 +30,7 @@ import './rewards.css';
 
 const OPEN_CHOICES = [1, 2, 3, 4];
 const WEEK_CHOICES = [1, 2, 3, 4, 5, 6, 7];
+const PER_ASSIGNMENT_CHOICES = Array.from({ length: LATE_PASS_PER_ASSIGNMENT_MAX }, (_, index) => index + 1);
 
 // `onSaved(policy)`: told what the server saved, for a list on the same page that depends on it.
 export default function LatePassClassSettings({ classId, className = '', onSaved = null }) {
@@ -29,6 +41,9 @@ function SettingsBody({ classId, className, onSaved }) {
   const [status, setStatus] = useState('loading');
   const [saved, setSaved] = useState(() => normalizeLatePassPolicy(null));
   const [draft, setDraft] = useState(() => normalizeLatePassPolicy(null));
+  // Kept apart from the policy: onSaved and the list beside it read the policy as before.
+  const [savedPerAssignment, setSavedPerAssignment] = useState(LATE_PASS_PER_ASSIGNMENT_DEFAULT);
+  const [draftPerAssignment, setDraftPerAssignment] = useState(LATE_PASS_PER_ASSIGNMENT_DEFAULT);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const inFlight = useRef(false);
@@ -45,13 +60,16 @@ function SettingsBody({ classId, className, onSaved }) {
         const shown = { ...policy, perWeek: policy.perWeek || LATE_PASS_DEFAULT_POLICY.perWeek };
         setSaved(shown);
         setDraft(shown);
+        setSavedPerAssignment(latePassPerAssignment(stored));
+        setDraftPerAssignment(latePassPerAssignment(stored));
         setStatus('ready');
       })
       .catch(() => { if (live) setStatus('error'); });
     return () => { live = false; };
   }, [classId]);
 
-  const changed = draft.enabled !== saved.enabled || draft.openAtOnce !== saved.openAtOnce || draft.perWeek !== saved.perWeek;
+  const perAssignmentChanged = draftPerAssignment !== savedPerAssignment;
+  const changed = draft.enabled !== saved.enabled || draft.openAtOnce !== saved.openAtOnce || draft.perWeek !== saved.perWeek || perAssignmentChanged;
   const set = (patch) => { setDraft((current) => ({ ...current, ...patch })); setFeedback(null); };
 
   const save = async () => {
@@ -60,11 +78,17 @@ function SettingsBody({ classId, className, onSaved }) {
     setBusy(true);
     setFeedback(null);
     try {
-      const result = await setLatePassClassPolicy({ classId, enabled: draft.enabled, openAtOnce: draft.openAtOnce, perWeek: draft.perWeek });
+      // Left alone, the call is exactly the one before the setting existed.
+      const result = perAssignmentChanged
+        ? await setLatePassClassPolicy({ classId, enabled: draft.enabled, openAtOnce: draft.openAtOnce, perWeek: draft.perWeek, perAssignment: draftPerAssignment })
+        : await setLatePassClassPolicy({ classId, enabled: draft.enabled, openAtOnce: draft.openAtOnce, perWeek: draft.perWeek });
       const next = normalizeLatePassPolicy(result?.policy || draft);
       setSaved(next);
       setDraft(next);
       if (onSaved) onSaved(next);
+      const nextPerAssignment = latePassPerAssignment(result?.policy || { perAssignment: draftPerAssignment });
+      setSavedPerAssignment(nextPerAssignment);
+      setDraftPerAssignment(nextPerAssignment);
       setFeedback({ tone: 'ok', text: next.enabled ? 'Saved. It applies to the next Late Pass a student uses.' : 'Saved. Students in this class cannot use a Late Pass now. Windows already open stay open.' });
     } catch (error) {
       setFeedback({ tone: 'bad', text: teacherRewardErrorMessage(error) });
@@ -103,6 +127,13 @@ function SettingsBody({ classId, className, onSaved }) {
                 {WEEK_CHOICES.map((value) => <option key={value} value={value}>{value}{value === LATE_PASS_DEFAULT_POLICY.perWeek ? ' (default)' : ''}</option>)}
               </select>
               <span className="rw-muted" style={{ fontWeight: 400 }}>Monday to Sunday.</span>
+            </div>
+            <div className="rw-label">
+              <label htmlFor={`${formId}-per-assignment`}>Uses on one assignment</label>
+              <select id={`${formId}-per-assignment`} className="rw-input" data-late-pass-per-assignment="" value={draftPerAssignment} disabled={busy || !draft.enabled} onChange={(event) => { setDraftPerAssignment(Number(event.target.value)); setFeedback(null); }}>
+                {PER_ASSIGNMENT_CHOICES.map((value) => <option key={value} value={value}>{value}{value === LATE_PASS_PER_ASSIGNMENT_DEFAULT ? ' (default)' : ''}</option>)}
+              </select>
+              <span className="rw-muted" style={{ fontWeight: 400 }}>With 2, a student can reopen the same work once more after its 24 hours end. Each use counts toward the week.</span>
             </div>
           </div>
           <div className="rw-actions" style={{ marginTop: 0 }}>

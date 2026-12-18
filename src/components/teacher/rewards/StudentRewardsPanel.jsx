@@ -413,11 +413,12 @@ export default function StudentRewardsPanel({ studentId, classId, studentName = 
               {view.latePassUses.length === 0 ? <p className="rw-muted">No Late Pass has been used yet.</p> : (
                 <ul className="rw-list">
                   {view.latePassUses.map((use) => (
-                    <li key={use.useId} className="rw-row" style={{ flexWrap: 'wrap' }}>
+                    <li key={use.rowKey} className="rw-row" style={{ flexWrap: 'wrap' }}>
                       <span className="rw-row__main">
                         <span className="rw-row__title">{use.assignmentTitle}</span>
                         <span className="rw-muted" style={{ display: 'block' }}>{use.windowLabel}</span>
                         {use.gradeLabel && <span className="rw-muted" style={{ display: 'block' }}>{use.gradeLabel}</span>}
+                        {use.earlierLabel && <span className="rw-muted" style={{ display: 'block' }} data-late-pass-earlier="">{use.earlierLabel}</span>}
                         {!use.active && (
                           <span className="rw-muted" style={{ display: 'block' }}>
                             Undone {use.undoneLabel || ''}{use.undoneBy ? ` by ${use.undoneBy}` : ''}{use.undoReason ? ` — “${use.undoReason}”` : ''}. Pass returned to the student.
@@ -425,7 +426,7 @@ export default function StudentRewardsPanel({ studentId, classId, studentName = 
                         )}
                       </span>
                       <span className={`rw-chip ${use.tone ? `rw-chip--${use.tone}` : ''}`}>{use.chip}</span>
-                      {use.active && (
+                      {use.canUndo && (
                         <ReasonAction
                           label="Undo"
                           confirmLabel="Undo and return the pass"

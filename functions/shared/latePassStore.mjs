@@ -54,7 +54,9 @@ import {
   LATE_PASS_MIN_WINDOW_MS,
   LATE_PASS_REWARD_CODE,
   LATE_PASS_TIME_ZONE,
+  LATE_PASS_PER_ASSIGNMENT_MAX,
   evaluateLatePassEligibility,
+  latePassPerAssignment,
   normalizeLatePassPolicy,
   latePassSectionsSentence,
   latePassTimeWords,
@@ -134,6 +136,36 @@ export const latePassUseFacts = (use) => ({
   windowEndsAtMs: toMs(use.windowEndsAt),
   status: text(use.status || LATE_PASS_USE_STATUS.REDEEMED),
 });
+
+/*
+ * A SECOND USE ON ONE ASSIGNMENT (owner, 2026-12-18; latePass.mjs
+ * latePassPerAssignment). The use document is one per (student, class,
+ * assignment), so a second use overwrites it and the first is kept in its
+ * `previousUses`. Every count of uses (the weekly limit, "one open at a
+ * time", "With your passes", the gradebook's class line, the teacher's list)
+ * must therefore read the earlier uses too, or two uses on one assignment
+ * would count once (audit three on the faults page).
+ *
+ * An earlier use counts here when it STANDS: it was not undone when it was
+ * kept. An earlier use that was undone and then overwritten is left out, as
+ * it always has been: the teacher gave that pass back. Only a second use
+ * (perAssignment 2) keeps a standing earlier use, so with the default of 1
+ * these lists are exactly the documents, as before.
+ */
+export const standingEarlierUses = (use) => (isObject(use) && Array.isArray(use.previousUses) ? use.previousUses : [])
+  .filter((entry) => isActiveLatePassUse(entry));
+
+/** Each use document as the limits read it: itself, then each earlier use on it that stands. */
+export const latePassUsesAsFacts = (uses = []) => (Array.isArray(uses) ? uses : []).flatMap((use) => {
+  const document = use || {};
+  return [
+    latePassUseFacts(document),
+    ...standingEarlierUses(document).map((entry) => latePassUseFacts({ ...entry, assignmentId: document.assignmentId })),
+  ];
+});
+
+/** Uses on one assignment that stand: the document's own, when it stands, and each standing earlier one. */
+export const latePassUsesStanding = (use) => (isActiveLatePassUse(use) ? 1 : 0) + standingEarlierUses(use).length;
 
 /*
  * WHEN THE CURRENT MARKING PERIOD STARTED, as TEAMS shows it: the class's
@@ -344,7 +376,7 @@ export const decideLatePassUse = ({
   const usable = (Array.isArray(grants) ? grants : []).filter((grant) => pickGrantToSpend([grant], LATE_PASS_REWARD_CODE, nowMs));
   const chosen = pickLatePassToSpend(usable, nowMs);
   const passExpiresAtMs = chosen ? toMs(chosen.expiresAt) : null;
-  const useFacts = (Array.isArray(uses) ? uses : []).map((entry) => latePassUseFacts(entry || {}));
+  const useFacts = latePassUsesAsFacts(uses);
   const periodStartKey = teamsCurrentPeriodStart(syncState, zonedDateKey(nowMs, timeZone))
     || LATE_PASS_FALLBACK_PERIOD_START;
 
@@ -353,6 +385,8 @@ export const decideLatePassUse = ({
     policy,
     assignment,
     alreadyUsed: isActiveLatePassUse(existingUse),
+    usedWindowOpen: latePassWindowOpen(existingUse, nowMs),
+    usesOnAssignment: latePassUsesStanding(existingUse),
     isAssessment: Boolean(facts.isAssessment),
     isMakeup: isTeamsMakeupAssignment(syncState, assignmentKey),
     integrityZero: hasConfirmedIntegrityVerdict(gradeData, assignmentKey),
@@ -463,8 +497,12 @@ export async function spendLatePass(db, {
     const existing = useSnap.exists ? useSnap.data() : null;
 
     // The same assignment again (a double click, a second tab, a retry):
-    // the window it opened stands, and nothing more is spent.
-    if (isActiveLatePassUse(existing) && !check) {
+    // the window it opened stands, and nothing more is spent. With a second
+    // use allowed (latePassPerAssignment 2), only while that window is still
+    // open: after it, a use is a real second use, decided by the rules below.
+    const replay = isActiveLatePassUse(existing)
+      && (latePassPerAssignment(policySnap.exists ? policySnap.data() : null) <= 1 || latePassWindowOpen(existing, nowMs));
+    if (replay && !check) {
       return { outcome: 'alreadyUsed', replay: true, useId, use: existing };
     }
 
@@ -571,13 +609,45 @@ export async function spendLatePass(db, {
   });
 }
 
+/*
+ * What an earlier use keeps when a later one overwrites its document. An
+ * undone use keeps what it always kept. A use that stands (only a second use
+ * keeps one: latePassPerAssignment 2) also keeps what its teacher reads:
+ * which sections it reopened, and what they had earned before it, so "before
+ * and after" and "finished in time" are still its own.
+ */
 const summarizeUse = (use = {}) => ({
   grantId: text(use.grantId) || null,
   usedAt: use.usedAt || null,
   windowEndsAt: use.windowEndsAt || null,
   status: text(use.status) || null,
   reversal: use.reversal || null,
+  ...(isActiveLatePassUse(use) ? {
+    reopens: Array.isArray(use.reopens) ? use.reopens : [],
+    creditBefore: isObject(use.creditBefore) ? use.creditBefore : {},
+    markingPeriodId: use.markingPeriodId || null,
+  } : {}),
 });
+
+/**
+ * Each use on a document as its teacher reads it, newest first: the
+ * document's own, then each earlier use on it that stands. An earlier use is
+ * `earlier: true`, and cannot be undone on its own (an undo acts on the
+ * document's own use). With the default of one use per assignment, a document
+ * has no standing earlier use, and this is one entry, as before.
+ */
+export const describeLatePassUsesForTeacher = (use = {}, gradeData = null, nowMs = Date.now()) => [
+  describeLatePassUseForTeacher(use, gradeData, nowMs),
+  ...standingEarlierUses(use).slice().reverse().map((entry) => ({
+    ...describeLatePassUseForTeacher({
+      ...entry,
+      useId: use.useId,
+      assignmentId: use.assignmentId,
+      assignmentTitle: use.assignmentTitle,
+    }, gradeData, nowMs),
+    earlier: true,
+  })),
+];
 
 /** The shared-copy writes the override plan asks for (gradingFunctions.js applySharedCopyWrites, restated: functions/shared cannot load it). */
 const applySharedWrites = (transaction, ref, writes = []) => {
@@ -694,6 +764,7 @@ export const latePassWindowOpen = (use, nowMs) => isActiveLatePassUse(use) && (t
 export const LATE_PASS_POLICY_LIMITS = Object.freeze({
   openAtOnce: Object.freeze({ min: 1, max: 4 }),
   perWeek: Object.freeze({ min: 1, max: 7 }),
+  perAssignment: Object.freeze({ min: 1, max: LATE_PASS_PER_ASSIGNMENT_MAX }),
 });
 
 /**
@@ -721,12 +792,20 @@ const wholeIn = (value, { min, max }, words) => {
  * A teacher saves the class's Late Pass settings: on or off, how many may be
  * open at once, how many a week. Read at the moment a pass is used, so a
  * change never touches a window already open or a pass already spent.
+ *
+ * `perAssignment` (LP1, owner 2026-12-18: "at most two, as a class
+ * setting"): how many uses one assignment may take, 1 or 2; any other value
+ * is refused. Left out (undefined), the class's stored value is kept, and a
+ * class that never stored one stores none: its document, and this answer,
+ * are exactly what they were before the setting existed (latePass.mjs reads
+ * no value as 1).
  */
 export async function setLatePassClassPolicy(db, {
   classId,
   enabled,
   openAtOnce,
   perWeek,
+  perAssignment = undefined,
   pricePoints = null,
   teacher = {},
   nowMs = Date.now(),
@@ -736,6 +815,8 @@ export async function setLatePassClassPolicy(db, {
   if (typeof enabled !== 'boolean') fail('invalid-argument', 'Say whether Late Passes are on or off.');
   const open = wholeIn(openAtOnce, LATE_PASS_POLICY_LIMITS.openAtOnce, 'Open at once');
   const week = wholeIn(perWeek, LATE_PASS_POLICY_LIMITS.perWeek, 'A week');
+  const perAssignmentGiven = perAssignment !== undefined;
+  const uses = perAssignmentGiven ? wholeIn(perAssignment, LATE_PASS_POLICY_LIMITS.perAssignment, 'Uses on one assignment') : null;
   if (pricePoints !== null && pricePoints !== undefined) fail('invalid-argument', 'Late Passes are not sold for Class Points.');
   const teacherEmail = text(teacher.email).toLowerCase();
   if (!teacherEmail) fail('permission-denied', 'A verified teacher email is required.');
@@ -746,19 +827,31 @@ export async function setLatePassClassPolicy(db, {
     const [classSnap, policySnap] = await Promise.all([transaction.get(classRef), transaction.get(policyRef)]);
     authorizeLatePassClassTeacher({ classRecord: classSnap.exists ? classSnap.data() : null, teacher: { ...teacher, email: teacherEmail } });
     const previous = policySnap.exists ? policySnap.data() || {} : {};
+    // Given, or kept from what the class stored (only a value the rules read: 1 or 2).
+    const keptUses = Number.isInteger(previous.perAssignment) && previous.perAssignment >= LATE_PASS_POLICY_LIMITS.perAssignment.min
+      && previous.perAssignment <= LATE_PASS_POLICY_LIMITS.perAssignment.max ? previous.perAssignment : null;
+    const perAssignmentSaved = perAssignmentGiven ? uses : keptUses;
     const policy = {
       schemaVersion: 1,
       classId: cls,
       enabled,
       openAtOnce: open,
       perWeek: week,
+      ...(perAssignmentSaved === null ? {} : { perAssignment: perAssignmentSaved }),
       pricePoints: null,
       revision: (Number(previous.revision) || 0) + 1,
       updatedAt: new Date(nowMs).toISOString(),
       updatedByEmail: teacherEmail,
     };
     transaction.set(policyRef, districtStamp(policyRef, policy, { stored: policySnap }));
-    return { outcome: 'saved', policy: { ...normalizeLatePassPolicy(policy), revision: policy.revision } };
+    return {
+      outcome: 'saved',
+      policy: {
+        ...normalizeLatePassPolicy(policy),
+        revision: policy.revision,
+        ...(perAssignmentSaved === null ? {} : { perAssignment: perAssignmentSaved }),
+      },
+    };
   });
 }
 
@@ -842,8 +935,13 @@ export async function loadLatePassClassSummary(db, { classId, teacher = {}, nowM
   authorizeLatePassClassTeacher({ classRecord: classSnap.exists ? classSnap.data() : null, teacher: { ...teacher, email: teacherEmail }, allowArchived: true });
   const settings = periodsSnap.exists ? periodsSnap.data() : null;
   const usesSnap = await db.collection(LATE_PASS_USES_COLLECTION).where('classId', '==', cls).get();
+  // Each use that stands, the earlier ones on a document included (a second
+  // use on one assignment is a second use here too).
   const uses = usesSnap.docs.map((entry) => ({ useId: entry.id, ...entry.data() }))
-    .filter((use) => isActiveLatePassUse(use))
+    .flatMap((use) => [
+      ...(isActiveLatePassUse(use) ? [use] : []),
+      ...standingEarlierUses(use).map((entry) => ({ ...entry, useId: use.useId, studentId: use.studentId, assignmentId: use.assignmentId, assignmentTitle: use.assignmentTitle })),
+    ])
     .filter((use) => latePassInCurrentMarkingPeriod(use.markingPeriodId ? { gradingPeriod: { id: use.markingPeriodId } } : null, settings));
   const studentIds = [...new Set(uses.map((use) => text(use.studentId)).filter(Boolean))];
   const gradeSnaps = await Promise.all(studentIds.map((id) => db.collection('grades').doc(id).get()));

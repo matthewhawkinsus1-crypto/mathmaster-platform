@@ -77,6 +77,15 @@ export const LATE_PASS_TIME_ZONE = 'America/Chicago';
  *   pricePoints  null: not sold for Class Points
  *   perWeek      uses a student may start in one school week (Mon to Sun)
  *   openAtOnce   windows a student may have open at the same time
+ *
+ * PER ASSIGNMENT (owner, 2026-12-18, "Accept all suggestions" on
+ * docs/plans/2026-12-18-five-classroom-faults.md, section 1): at most two, as
+ * a class setting. The default is 1, the plan's rule (one Late Pass per
+ * assignment), so a class that saved nothing answers exactly as before. At 2,
+ * a second use on the same assignment is blocked only while the first's
+ * window is still open, and each use counts against the weekly limit. It is
+ * read on its own (`latePassPerAssignment`), not by normalizeLatePassPolicy,
+ * so the policy every screen and answer already carries keeps its shape.
  */
 export const LATE_PASS_DEFAULT_POLICY = Object.freeze({
   enabled: true,
@@ -84,6 +93,11 @@ export const LATE_PASS_DEFAULT_POLICY = Object.freeze({
   perWeek: 4,
   openAtOnce: 1,
 });
+
+/** Uses one assignment may take when the class saved nothing: the plan's one. */
+export const LATE_PASS_PER_ASSIGNMENT_DEFAULT = 1;
+/** The most uses one assignment may take (the owner's "at most two"). */
+export const LATE_PASS_PER_ASSIGNMENT_MAX = 2;
 
 /** The owner's first grant (plan Q2). */
 export const LATE_PASS_GRANT_DEFAULTS = Object.freeze({
@@ -145,6 +159,12 @@ export const normalizeLatePassPolicy = (stored = null) => {
     perWeek: wholeOr(policy.perWeek, LATE_PASS_DEFAULT_POLICY.perWeek, 7),
     openAtOnce: Math.max(1, wholeOr(policy.openAtOnce, LATE_PASS_DEFAULT_POLICY.openAtOnce, 4)),
   };
+};
+
+/** How many uses the class lets one assignment take: 1 or 2, anything else is the default, 1. */
+export const latePassPerAssignment = (stored = null) => {
+  const value = stored && typeof stored === 'object' ? stored.perAssignment : undefined;
+  return Number.isInteger(value) && value >= 1 && value <= LATE_PASS_PER_ASSIGNMENT_MAX ? value : LATE_PASS_PER_ASSIGNMENT_DEFAULT;
 };
 
 /**
@@ -276,6 +296,11 @@ export const latePassTimeWords = (ms, timeZone = LATE_PASS_TIME_ZONE) => {
  *   policy                 the class policy (normalizeLatePassPolicy)
  *   assignment             only `rewardPolicy.latePassEligible` is read here
  *   alreadyUsed            an active use on this assignment exists
+ *   usedWindowOpen         that active use's window has not ended (missing: true,
+ *                          so a caller that does not say is refused as before)
+ *   usesOnAssignment       uses on this assignment that stand: the active use and
+ *                          each earlier one kept in its `previousUses` that was
+ *                          not undone (missing: 1 when alreadyUsed, else 0)
  *   isAssessment           a test, quiz, Test Cycle, retest or corrections
  *   isMakeup               the assignment is a make-up in a TEAMS make-up rule
  *   integrityZero          a confirmed integrity zero on this work
@@ -307,6 +332,8 @@ export const evaluateLatePassEligibility = ({
   policy = null,
   assignment = null,
   alreadyUsed = false,
+  usedWindowOpen = true,
+  usesOnAssignment = null,
   isAssessment = false,
   isMakeup = false,
   integrityZero = false,
@@ -327,11 +354,21 @@ export const evaluateLatePassEligibility = ({
   if (now === null) throw new TypeError('Late Pass eligibility needs the server clock.');
   const fail = (code, message) => ({ eligible: false, code, message, reopens: [], staysClosed: [] });
   const rules = normalizeLatePassPolicy(policy);
+  const perAssignment = latePassPerAssignment(policy);
   const codes = LATE_PASS_INELIGIBLE;
 
   if (!assignedToClass) return fail(codes.NOT_ASSIGNED_TO_CLASS, 'This assignment is not in your class.');
   if (!rules.enabled) return fail(codes.CLASS_DISABLED, 'Late Passes are turned off in your class.');
-  if (alreadyUsed) return fail(codes.ALREADY_USED, 'You already used a Late Pass here.');
+  // One per assignment (the default): any active use blocks, as the plan says.
+  // Two (the class setting): the active use blocks only while its window is
+  // open, and the assignment takes no more than two uses that stand.
+  if (alreadyUsed && (perAssignment <= 1 || usedWindowOpen !== false)) {
+    return fail(codes.ALREADY_USED, 'You already used a Late Pass here.');
+  }
+  const standing = Number.isInteger(usesOnAssignment) && usesOnAssignment >= 0 ? usesOnAssignment : (alreadyUsed ? 1 : 0);
+  if (perAssignment > 1 && standing >= perAssignment) {
+    return fail(codes.ALREADY_USED, `You already used ${perAssignment} Late Passes here.`);
+  }
   // Absolute, like the Practice Pass: no teacher switch reaches past a test.
   if (isAssessment) return fail(codes.TEST, 'This is a test. Use the retest instead.');
   if (!latePassAssignmentAllowed(assignment, { isMakeup })) {

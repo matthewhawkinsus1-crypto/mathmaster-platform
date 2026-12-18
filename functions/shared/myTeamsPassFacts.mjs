@@ -38,7 +38,7 @@
 // in: it reads nothing.
 
 import { latePassUsesPossible, LATE_PASS_REWARD_CODE } from './latePass.mjs';
-import { decideLatePassUse, latePassUseFacts, latePassWindowOpen } from './latePassStore.mjs';
+import { decideLatePassUse, latePassUsesAsFacts, latePassWindowOpen } from './latePassStore.mjs';
 import { pickGrantToSpend } from './rewardGrants.mjs';
 import {
   PRACTICE_PASS_COST,
@@ -85,7 +85,7 @@ export const passesCanUse = ({ grants = [], uses = [], redemptions = [], account
   const late = list.filter((grant) => pickGrantToSpend([grant], LATE_PASS_REWARD_CODE, nowMs));
   const latePasses = latePassUsesPossible({
     expiries: late.map((grant) => toMs(grant.expiresAt)),
-    uses: (Array.isArray(uses) ? uses : []).map((use) => latePassUseFacts(use || {})),
+    uses: latePassUsesAsFacts(uses),
     policy,
     nowMs,
   });
