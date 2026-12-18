@@ -574,6 +574,26 @@ exports.checkLatePassUse = onCall(withCallerDistrict("checkLatePassUse", (reques
 /** A student uses a Late Pass: one transaction spends the pass and opens the 24 hours. */
 exports.useLatePass = onCall(withCallerDistrict("useLatePass", (request) => runLatePass(request, { check: false })));
 
+/**
+ * A student ends their own Late Pass early (LP2, owner 2026-12-18, "Build
+ * finishLatePass"): what they finished counts, Classwork and Practice close
+ * again, the pass is not given back. Behind LATE_PASS_FINISH (latePass.mjs),
+ * off as shipped: off, it refuses before it reads anything. The student comes
+ * from the verified token, never from the request. After the commit, the
+ * student's Google Classroom grade is queued to return now
+ * (lib/latePassFinishReturn.js).
+ */
+exports.finishLatePass = onCall(withCallerDistrict("finishLatePass", async (request) => {
+  const { runFinishLatePass } = require("./lib/latePassFinishReturn");
+  return runFinishLatePass(request, {
+    store: await latePassStore(),
+    db: getFirestore,
+    requireStudent,
+    HttpsError,
+    translateError: translateLatePassError,
+  });
+}));
+
 /** A teacher undoes a Late Pass use: the pass comes back; work done in the window stands. */
 exports.undoLatePassUse = onCall(withCallerDistrict("undoLatePassUse", async (request) => {
   const teacher = await rewardTeacher(request);

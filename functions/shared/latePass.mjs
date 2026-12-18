@@ -94,6 +94,23 @@ export const LATE_PASS_DEFAULT_POLICY = Object.freeze({
   openAtOnce: 1,
 });
 
+/*
+ * "I'M DONE WITH THIS LATE PASS" (LP2, owner 2026-12-18, "Build
+ * finishLatePass"; faults page, section 2). The student ends their own window
+ * early: what they finished counts, Classwork and Practice close again, and
+ * this pass cannot be reopened. Off as shipped. Off: the callable refuses
+ * before it reads anything, My Rewards draws no button, nothing is written.
+ * Turning it on is this one line, a release, and the owner's yes.
+ */
+export const LATE_PASS_FINISH = false;
+
+/** The confirm step, in the owner's words (accepted 2026-12-18). */
+export const LATE_PASS_FINISH_CONFIRM = Object.freeze({
+  question: "End your Late Pass now? What you finished counts. Classwork and Practice close again, and you can't reopen this one.",
+  confirm: 'End my Late Pass',
+  cancel: 'Keep working',
+});
+
 /** Uses one assignment may take when the class saved nothing: the plan's one. */
 export const LATE_PASS_PER_ASSIGNMENT_DEFAULT = 1;
 /** The most uses one assignment may take (the owner's "at most two"). */

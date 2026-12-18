@@ -128,6 +128,18 @@ export const OVERRIDE_CHANGE = Object.freeze({
  */
 export const TEACHER_EXTENSION_CHANGE = 'teacherExtension';
 
+/*
+ * The student ended their Late Pass early (LP2, owner 2026-12-18, "Build
+ * finishLatePass"; latePassStore.mjs finishLatePass): the final cutoff is
+ * written AS GIVEN, earlier than it was, as the attendance extension writes
+ * its cutoff. The attendance stub is left alone (the return check-in reads
+ * any stub as an absence extension), and the Late Pass marker drops, because
+ * the cutoff is no longer what the pass set. Kept out of OVERRIDE_CHANGE for
+ * the same reason as the teacher's extension: the teacher's first load
+ * carries that object.
+ */
+export const LATE_PASS_FINISHED_CHANGE = 'latePassFinished';
+
 export const OVERRIDE_EVENT_KIND = Object.freeze({
   ...OVERRIDE_CHANGE,
   MIGRATED: 'migrated',
@@ -854,6 +866,13 @@ const applyChange = ({ base, change, actorRole, nowMs }) => {
     case OVERRIDE_CHANGE.ATTENDANCE_EXTENSION: {
       next.lateDueAt = deadlineValue(change.lateDueAt);
       next.extension = extensionStub({ dateKey: change.dateKey, grantedAt: change.grantedAtMs ?? nowMs });
+      return next;
+    }
+    // Written as given, earlier or not; the stub stays as it was.
+    case LATE_PASS_FINISHED_CHANGE: {
+      const ended = deadlineValue(change.lateDueAt);
+      if (deadlineMs(ended) === null) throw new Error('Ending a Late Pass needs the moment it ends.');
+      next.lateDueAt = ended;
       return next;
     }
     // A Late Pass and a teacher's extra time move the cutoff the same way.

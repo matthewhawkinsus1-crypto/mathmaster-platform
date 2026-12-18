@@ -82,6 +82,15 @@ export const openLatePassWindows = ({ uses = [], assignments = [], nowValue = Da
     }));
 };
 
+/** What the student reads when ending a Late Pass early fails: the window is still open. */
+export const finishLatePassErrorMessage = (error) => {
+  const code = clean(error?.code).replace(/^functions\//, '');
+  if (['unavailable', 'deadline-exceeded', 'internal', 'unknown'].includes(code)) {
+    return 'MathMaster could not be reached. Your Late Pass is still open. Try again.';
+  }
+  return clean(error?.message) || 'That did not work. Your Late Pass is still open.';
+};
+
 /** What the student reads when the server refuses or cannot be reached. Nothing is ever spent on a failure. */
 export const latePassErrorMessage = (error) => {
   const code = clean(error?.code).replace(/^functions\//, '');

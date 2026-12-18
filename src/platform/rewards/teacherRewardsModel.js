@@ -174,6 +174,8 @@ export const describeLatePassUses = (uses = [], nowMs = Date.now()) => (Array.is
       rowKey: `${use.useId}:${usedMs ?? ''}`,
       earlier,
       earlierLabel: earlier ? 'An earlier Late Pass on this assignment.' : null,
+      // The student ended it early ("I'm done", LP2): their window closed then.
+      finishedEarlyLabel: toMillis(use.finishedEarlyAt) === null ? null : `The student ended it early, ${latePassTimeWords(toMillis(use.finishedEarlyAt))}.`,
       assignmentTitle: use.assignmentTitle || 'Assignment',
       // By the clock, not the state: an undone use's window still runs out on its own.
       windowLabel: `Opened ${usedMs === null ? '—' : latePassTimeWords(usedMs)} · ${endsMs !== null && endsMs > nowMs ? 'closes' : 'closed'} ${endsMs === null ? '—' : latePassTimeWords(endsMs)}`,
