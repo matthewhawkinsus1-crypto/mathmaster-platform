@@ -326,6 +326,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 22:13 UTC on 2026-12-18: the school administrators' design is on this branch and goes to the owner; nothing is built
+
+- **What it is:** `docs/design/school-admin-2026-12/design.md`, copied from the roles lane at 47220df93. A design only. No code is written and none will be until the owner approves.
+- **Checks:** audit three read the first cut (38f05a4fc) as TAKE WITH CHANGES, four. The lane took all four. Audit three confirmed the re-cut at 47220df93 with nothing owed (row 971b77b0d on `claude/lane-audit-three`).
+- **The finding that mattered:** seven rule grants ask only for a sign-in. Two of them (`assignments` get and list) would let a `schoolStaff` sign-in read any assignment while the assignment read-scope flags are off. The design now makes both scope flags a precondition of `ROLE_SWITCHES.schoolAdmins`, checked by readiness. No rule changes.
+- **For the owner to see first:** one new server function, `listDistrictSchools` (S-1); changed callables `resolveSignedInRole` (S-2), `saveClass` (S-3), `listSignInAccess` (S-4); changed checks S-6, S-7, S-8; twelve questions, O-S1 to O-S12, each with a suggestion.
+- **What it unblocks once approved and built:** the restroom pass's step 6 (its functions 11 and 12), which stays the owner's own yes.
+- **Unchanged:** `main` is 33782fbd1 and frozen for the first release; the lead has not been told the release has run. #811, #815, #816, #818, #819, #820 and #821 are open; none is approved to merge except #815 "after release".
+
 ### State, 22:00 UTC on 2026-12-18: #821 (second Late Pass) opened under the standing yes; the owner has the release prompt
 
 Open pull requests: #811, #815, #816, #818, #819, #820 and now #821 (branch `claude/pr-late-pass-second-use`, head d5c99c546, tree 34f99f8c4, on `main` `33782fbd1`; audit two TAKE, row 9821fc209). None approved to merge; `main` frozen at `33782fbd1`. The lead is subscribed to #821. The owner accepted the five-faults suggestions except re-grading and approved `finishLatePass` to build; LP2 is built on the restroom lane behind `LATE_PASS_FINISH` false and is in its gate; CF1 to CF4 are with the classroom-faults lane. The owner asked for, and was given, the prompt for the agent in his Linux terminal: it reads the operator plan at spine 9fbed4fce, releases `main` `33782fbd1` only, plan-only first, and waits for his own yes there. The lead has not been told the release has run. Nothing deployed by this session; nothing written to production.
