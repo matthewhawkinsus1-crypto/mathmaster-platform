@@ -1,6 +1,6 @@
-From 5f6be26e1edfae6abdafee4db9d50fe7991febaa Mon Sep 17 00:00:00 2001
+From 5ab1b3ad0d7f5b97b3c75a03a46859a1532ec341 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 18 Dec 2026 12:04:30 +0000
+Date: Fri, 18 Dec 2026 12:54:58 +0000
 Subject: [PATCH] Add a local command that lists the platform tests a change
  can reach
 
@@ -11,16 +11,16 @@ or package files) and the whole suite is required. It never replaces the
 whole-suite gate. Scripts and tests only.
 ---
  scripts/lib/testsAffected.mjs         | 156 ++++++++++++++++++++++++++
- scripts/tests-affected.mjs            |  73 ++++++++++++
+ scripts/tests-affected.mjs            |  74 ++++++++++++
  tests/platform/testsAffected.test.mjs | 131 +++++++++++++++++++++
- 3 files changed, 360 insertions(+)
+ 3 files changed, 361 insertions(+)
  create mode 100644 scripts/lib/testsAffected.mjs
  create mode 100644 scripts/tests-affected.mjs
  create mode 100644 tests/platform/testsAffected.test.mjs
 
 diff --git a/scripts/lib/testsAffected.mjs b/scripts/lib/testsAffected.mjs
 new file mode 100644
-index 00000000..a5d97401
+index 00000000..bacaf5f6
 --- /dev/null
 +++ b/scripts/lib/testsAffected.mjs
 @@ -0,0 +1,156 @@
@@ -53,7 +53,7 @@ index 00000000..a5d97401
 + * suite runs for every change; it has nothing to say about which platform
 + * test reaches which file, so it is not read here.
 + */
-+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
++import { readFileSync, readdirSync, statSync } from 'node:fs';
 +import path from 'node:path';
 +
 +export const TEST_DIRS = ['tests/platform', 'tests/tools'];
@@ -182,10 +182,10 @@ index 00000000..a5d97401
 +};
 diff --git a/scripts/tests-affected.mjs b/scripts/tests-affected.mjs
 new file mode 100644
-index 00000000..49e2af0c
+index 00000000..08ae38da
 --- /dev/null
 +++ b/scripts/tests-affected.mjs
-@@ -0,0 +1,73 @@
+@@ -0,0 +1,74 @@
 +#!/usr/bin/env node
 +/*
 + * Tests affected by this change.
@@ -206,6 +206,7 @@ index 00000000..49e2af0c
 + * `npm run test:platform` before a head is named: it is for a first look, an
 + * audit's quick read, and the lead's own checks.
 + */
++import './lib/operatorLoadGuard.mjs';
 +import { spawnSync } from 'node:child_process';
 +import path from 'node:path';
 +import { fileURLToPath } from 'node:url';
