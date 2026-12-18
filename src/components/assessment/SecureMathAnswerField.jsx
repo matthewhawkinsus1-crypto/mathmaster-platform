@@ -5,6 +5,7 @@ import {
   READ_ONLY_EDITOR_ACTIONS, SECURE_ANSWER_EDITORS, SECURE_EDITOR_HELD_EVENTS, SECURE_INLINE_SHORTCUTS, readOnlyEditorAction, secureAnswerEntryFor,
 } from '../../platform/assessment/secureAnswerEntry.js';
 import { speechTextFor } from '../../platform/language/speechText.js';
+import { withoutTypingTraps } from '../../platform/math/mathInlineShortcuts.js';
 
 /*
  * ONE TYPED ANSWER ON A SECURE ITEM, IN THE EDITOR STUDENTS USE EVERYWHERE ELSE.
@@ -86,7 +87,8 @@ function MathEditor({ entry, value, emit, readOnly, readOnlyRef, autoFocus, labe
     const applyWordShortcuts = () => {
       const mathField = wrapper.querySelector('math-field');
       if (cancelled || !mathField || !mathField.inlineShortcuts) return;
-      mathField.inlineShortcuts = { ...mathField.inlineShortcuts, ...SECURE_INLINE_SHORTCUTS };
+      // Without MathLive's xx and +- pairs, whichever runs first (mathInlineShortcuts.js, CF1).
+      mathField.inlineShortcuts = { ...withoutTypingTraps(mathField.inlineShortcuts), ...SECURE_INLINE_SHORTCUTS };
     };
     applyWordShortcuts();
     window.customElements?.whenDefined?.('math-field').then(applyWordShortcuts);

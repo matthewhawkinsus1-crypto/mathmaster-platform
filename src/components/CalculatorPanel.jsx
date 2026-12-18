@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { bindMathFieldFocusHandoff } from '../platform/interaction/mathFieldFocusHandoff.js';
 import '../platform/math/mathliveRuntime.js';
+import { dropTypingTraps } from '../platform/math/mathInlineShortcuts.js';
 import { getCalculatorButtonsForMode, getCalculatorDrawerLabel } from '../platform/policies/calculatorPolicy';
 import { evaluateCalculatorExpressionExact, groupBuiltFractions } from '../platform/policies/calculatorExpression';
 import {
@@ -121,6 +122,8 @@ export const CalculatorPanel = ({
     mathField.onScrollIntoView = revealMathFieldHost;
     mathField.setAttribute('inputmode', 'none');
     mathField.menuItems = [];
+    // 5+-2 stays 5+-2 (platform/math/mathInlineShortcuts.js, CF1).
+    dropTypingTraps(mathField);
     mathField.smartFence = true;
     mathField.smartSuperscript = true;
     if (mathField.value !== display) mathField.value = display;

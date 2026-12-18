@@ -77,6 +77,25 @@ const ANSWER_CASES = [
   // A key the rule does not follow (Backspace) leaves the field exactly as
   // MathLive builds it: the old behaviour, and never a stray bracket.
   ['sqrt(x+2{Backspace}1)/2', '\\sqrt{\\frac{\\left(x+1\\right)}{2}}'],
+  // TYPING SHORTCUTS (classroom faults CF1, platform/math/mathInlineShortcuts.js):
+  // a variable typed twice stays two letters, + then - stays two signs, and
+  // one Backspace takes back one character. MathLive's xx → × and +- → ± took
+  // both characters, and one Backspace removed the symbol and both with it.
+  ['2xx', '2xx'],
+  ['x+-3', 'x+-3'],
+  ['2xx{Backspace}', '2x'],
+  ['x+-{Backspace}', 'x+'],
+  // The shortcuts the owner kept (2026-12-18). * and pi still turn into the
+  // symbol. <=, >= and != are MathLive shortcuts too, but in MathInput they
+  // have never fired: typing = leaves every group (leaveAllGroups, below),
+  // and MathLive drops its shortcut buffer on any command. So they stay as
+  // typed, as on main, and every grader reads <= as ≤ (answerEquivalence.mjs
+  // normalizeAnswer). Pinned so that a change to either is seen.
+  ['x<=3', 'x<=3'],
+  ['x>=3', 'x>=3'],
+  ['x!=3', 'x!=3'],
+  ['3*4', '3\\cdot4'],
+  ['2pi', '2\\pi'],
   // TWO-DIGIT EXPONENTS (typedExponentEntry.js; audits of #702, #714): a run
   // of digits after `^` is the exponent, x¹⁰ and never x¹0, and a bracket
   // typed straight after `^` is the exponent's own: not drawn, and its `)`
@@ -300,6 +319,16 @@ for (const [typed, expected] of CALCULATOR_CASES) {
   const verdict = actual === expected ? 'ok  ' : 'FAIL';
   if (verdict === 'FAIL') failures.push(`calculator "${typed}": expected ${expected}, got ${actual}`);
   console.log(`${verdict} calculator  ${typed.padEnd(14)} = ${actual}`);
+}
+
+// CF1: in the calculator too, + then - is two signs, and one Backspace takes
+// back one, read from the field before Enter (MathLive made 5±2).
+for (const [typed, expected] of [['5+-2', '5+-2'], ['5+-{Backspace}', '5+']]) {
+  await typeInto('[data-entry="calculator"] math-field', typed);
+  const actual = await page.evaluate(() => document.querySelector('[data-entry="calculator"] math-field').value);
+  const verdict = actual === expected ? 'ok  ' : 'FAIL';
+  if (verdict === 'FAIL') failures.push(`calculator typing "${typed}": expected ${expected}, got ${actual}`);
+  console.log(`${verdict} calculator  ${typed.padEnd(14)} -> ${actual}`);
 }
 
 pageErrors.forEach((message) => failures.push(`page error: ${message}`));
