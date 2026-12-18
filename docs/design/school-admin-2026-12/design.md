@@ -7,6 +7,17 @@
 
 *Facts about the code were read on `main` at `33782fbd1` and on the spine at `de2c5adbe`.*
 
+## Changed after audit three's read (TAKE WITH CHANGES, four; row on `claude/lane-audit-three`)
+
+Each finding was checked against the code on `main` `33782fbd1` before it was taken.
+
+| # | Finding | Checked | What changed |
+|---|---|---|---|
+| 1 | Seven rule grants ask only for a sign-in, so "the rules grant `schoolStaff` nothing" was wrong. Two of them (`assignments` get and list) are the D1 exposure itself. | **Confirmed.** The audit named six; this lane found the seventh, the `assignments` list at 2054. The other `signedIn()` uses all also ask for the student role. | Named in 1.1. Both assignment scope flags become a precondition of `ROLE_SWITCHES.schoolAdmins`, checked by readiness. No rule changes. The other five reads are O-S12. |
+| 2 | `accountRecordPathFor` knows only teacher and student. | **Confirmed** (`districtTenancy.mjs:482-489`). | A new named change, S-8. S-2 never issues `schoolStaff` without its district label, held by a test. |
+| 3 | `resolveSignedInRole` calls `isAuthorizedTeacher` at 359, so with S-6 a `teaches: false` record would be turned away. | **Confirmed.** | The `schoolStaff` branch comes before 359, held by a test (S-2). |
+| 4 | The app re-checks only a sign-in with no role or a teacher's (`AuthProvider.jsx:121`). | **Confirmed.** | With `SCHOOL_ADMIN_SCREENS` on, it re-checks `schoolStaff` too (2.1). The server refuses at once anyway, because the gate reads the staff record on every call. |
+
 ## What this page decides
 
 The owner decided on 2026-12-16 that **"school administrators see their school"**, for the restroom pass. Two pieces of the pass need one:
@@ -62,9 +73,24 @@ Today **every active staff record signs in as a teacher** (`resolveSignedInRole`
 - making assignments.
 
 So a staff record with `teaches: false` gets a sign-in role of its own, **`schoolStaff`**:
-- **The rules grant `schoolStaff` nothing.** The rules' `teacher()` asks for the role `teacher` (`firestore.rules:13-15`). A test holds this for every rule.
-- **Every callable that asks for a teacher refuses it.** `requireTeacher` asks for the role `teacher` (`functionsCommon.js:493`).
-- **It cannot be a class's teacher.** `isAuthorizedTeacher` is the check that a class's teacher of record, or a student's assigned teacher, is a real teacher (`accountsFunctions.js:921, 938, 1087, 1156`). It must also say no to a `teaches: false` record. That is a named change (section 4, S-6).
+- **The rules grant `schoolStaff` nothing that is a teacher's.** The rules' `teacher()` asks for the role `teacher` (`firestore.rules:13-15`). A test holds this for every rule.
+- **But seven grants ask only for a sign-in (`signedIn()`), so `schoolStaff` gets them, as any signed-in student does today** (audit three, row on `claude/lane-audit-three`; line numbers are `firestore.rules` on `main` `33782fbd1`):
+
+  | Rule | Line | What it grants any sign-in | In the district draft |
+  |---|---|---|---|
+  | `assignments` get | 2046 | **any assignment it can name by id,** while `platformFlags/assignmentReadScope.studentGetScoped` is not true | the same, within its district (2191) |
+  | `assignments` list | 2054 | **every assignment,** while `studentListScoped` is not true | the same, within its district (2207) |
+  | `settings` read | 2406 | the settings documents | the same (2560) |
+  | `platformFlags` read | 2434 | the platform's flags | the same (2588) |
+  | `classes` read | 2463 | every class record | within its district (2617) |
+  | `pathCoverage` read | 2503 | the path coverage summary | the same (2657) |
+  | `pathReleaseState` read | 2516 | the question bank's release state | the same (2670) |
+
+  The two `assignments` grants are the D1 exposure that `schoolStaff` exists to stop. So **both scope flags must be on (`studentGetScoped` and `studentListScoped` true) before `ROLE_SWITCHES.schoolAdmins` goes on.** The district readiness check (`scripts/lib/districtReadiness.mjs`) gains a line that says so and refuses READY without it. No rule changes. With both flags on, `schoolStaff` reads no assignment: it is not a teacher, and it is no student of the assignment's class.
+
+  The other five (`settings`, `platformFlags`, `classes`, `pathCoverage`, `pathReleaseState`) hold no student's work, grade or answer, and every signed-in student already reads them. **The suggestion is that `schoolStaff` may read them as a student does** (O-S12). The alternative is a rule change that excludes `schoolStaff` from those five. That would be named, a draft for the owner's deploy, and it would end "rules: none new".
+- **Every callable that asks for a teacher refuses it.** `requireTeacher` asks for the role `teacher` (`functionsCommon.js:493`). Audit three swept every server gate, including the 29 callables whose gate lives in a helper (`assignmentForTeacherCall`, `rewardTeacher`, `runAssignmentAiRequest`, Live Challenge's `verifiedTeacherEmail` and others). Each asks for the role teacher or student by name.
+- **It cannot be a class's teacher.** `isAuthorizedTeacher` is the check that a class's teacher of record, or a student's assigned teacher, is a real teacher, in `createStudentAccount`, `assignStudentToTeacher` and `saveClass` (`accountsFunctions.js:921, 938, 1087, 1156` on `main`; 1089 and 1158 on the spine). It must also say no to a `teaches: false` record. That is a named change (section 4, S-6).
 - **Only the school views accept it:** functions 11 and 12, through `requireSchoolAdmin`.
 
 **A school administrator who also teaches** has no `teaches: false`. They keep the teacher sign-in, with exactly what every teacher has, and gain the school views on top.
@@ -91,7 +117,7 @@ So a staff record with `teaches: false` gets a sign-in role of its own, **`schoo
 | **Empty** | "No passes at your school today." This text is the restroom lane's, on its own page. |
 | **Refused** | the server's own sentence, for example "A school administrator sees the schools they look after only." Nothing is shown of that record. |
 | **Failed** | "Loading your school failed. Try again in a moment." |
-| **The role taken away** | at the next sign-in, a `schoolStaff` account is signed out with "Your account is not set up for MathMaster yet", as today for a sign-in with no role |
+| **The role taken away** | **On the server, at once:** `requireSchoolAdmin` reads the staff record on every call, so functions 11 and 12 refuse at the next call. **In the browser, at the next start-up:** today the app asks the server again only for a sign-in with no role, or a teacher's (`AuthProvider.jsx:121`). With `SCHOOL_ADMIN_SCREENS` on, it asks again for a `schoolStaff` sign-in too, and a removed role is then signed out with "Your account is not set up for MathMaster yet". Until the page is reloaded, the open shell keeps showing, but every call it makes is refused. |
 | **Switches off** | exactly today's screens. A staff record with `teaches: false` signs in as a teacher, as today (O-S3). |
 
 **Pictures.** The school page itself is the restroom lane's design (its step 6, 2.3). The roles lane adds only:
@@ -158,7 +184,7 @@ Each is behind a switch that is off as shipped. Off, every answer is today's byt
 
 | # | Callable | Change | Who gains what |
 |---|---|---|---|
-| **S-2** | `resolveSignedInRole` | A staff record with `roles` holding `'schoolAdmin'` and `teaches: false` signs in as **`schoolStaff`**. The answer is `{ role: 'schoolStaff', email }`, and the sign-in's labels are `{ role: 'schoolStaff', district }`. No `admin`, `rootAdmin`, `assignmentRepairer` or `districtAdmin`. | **A school administrator who teaches no class** gets a sign-in that opens only the school views. Compared with today, this **takes away** the teacher powers such a person would otherwise have. It applies only to records the script marks. |
+| **S-2** | `resolveSignedInRole` | A staff record with `roles` holding `'schoolAdmin'` and `teaches: false` signs in as **`schoolStaff`**. The answer is `{ role: 'schoolStaff', email }`, and the sign-in's labels are `{ role: 'schoolStaff', district }`. No `admin`, `rootAdmin`, `assignmentRepairer` or `districtAdmin`.<br><br>**This branch comes before the teacher check** (`isAuthorizedTeacher`, `accountsFunctions.js:359`). With S-6, that check says no to a `teaches: false` record, so the person would otherwise be turned away. A test pins the order.<br><br>**`schoolStaff` is never issued without its `district` label.** With the district claim off, or with a staff record that names no district, the answer is today's: a teacher sign-in while `teaches` is ignored (5.1), or a refusal. A test holds that no `schoolStaff` sign-in lacks its district. | **A school administrator who teaches no class** gets a sign-in that opens only the school views. Compared with today, this **takes away** the teacher powers such a person would otherwise have. It applies only to records the script marks. |
 | **S-3** | `saveClass` | **A new input,** `school` (optional, a school id). **A new stored field,** `classes/{id}.school` (3.1). New refusals: a closed school, another district's school, or a school not among the teacher of record's schools (for a teacher). | **Whoever saves a class** can say its school. That decides which school administrator sees its passes. |
 | **S-4** | `listSignInAccess` | **A new answer field,** `school`, on each class, for today's administrator and a district administrator (their own district's classes, W1). | **Those two** see which school each class is in, so Classes can show it and the class form can keep it. A teacher's answer is unchanged. |
 | **S-5** | `listSignInAccess` (teachers, W2) | **Not proposed.** A district administrator's staff rows stay at W2's exact five fields. A school administrator would show as `accessLevel: 'teacher'`. | Nobody. If the owner wants a "School administrator" badge, it is a later, named change (O-S8). |
@@ -169,6 +195,7 @@ Each is behind a switch that is off as shipped. Off, every answer is today's byt
 |---|---|---|---|
 | **S-6** | `isAuthorizedTeacher` (`accountsFunctions.js:77`) | Answers **no** for a staff record with `teaches: false`. | **Nobody gains.** A `schoolStaff` person cannot be made a class's teacher of record, nor a student's assigned teacher (`saveClass`, `createStudentAccount`, `assignStudentToTeacher`). |
 | **S-7** | `requireSchoolAdmin(request, school)` and `isSchoolAdminOf` (new, in `functionsCommon.js` and `rolePolicy.mjs`) | Passes:<br>• a sign-in whose staff record holds `'schoolAdmin'` and lists that school in `schoolAdminOf`, **when the staff record's district and the school's district both equal the sign-in's district label** (the build plan's D2), and the school is active;<br>• or a district administrator of that district;<br>• or staff inside an entry into that district, once `districtEntry` exists (not built).<br><br>It refuses everyone else, and refuses everything while `SCHOOL_SWITCHES.records` is off (no school can be read). | Nobody gains anything from the gate alone. **Functions 11 and 12 join its named list** (the restroom lane's, its own yes). It is the only door to them. |
+| **S-8** | `accountRecordPathFor` (`functions/shared/districtTenancy.mjs:482-489`) | Knows `teacher` (the staff record) and `student` (the roster row) only. It gains **`schoolStaff` → `teacherDirectory/{email}`**, with the same verified-email check as a teacher. Then a `schoolStaff` sign-in's district can be read from its own staff record under `requestDistrictFromAccount`, as a teacher's can. Even so, S-2 never issues the role without its label. | Nobody gains. Without this, such a sign-in would have no record to take its district from. |
 
 **Staff record fields** (written by the operator scripts only; the staff record stays server-only in the rules):
 - `roles` may hold `'schoolAdmin'` (`STAFF_ROLES` gains it);
@@ -178,7 +205,7 @@ Each is behind a switch that is off as shipped. Off, every answer is today's byt
 
 **Rules: none new.**
 - `schools` stays closed to every browser (`allow read, write: if false`).
-- `schoolStaff` is granted nothing. A test holds that every rule refuses it, in both the deployed file and the district draft.
+- `schoolStaff` is granted nothing that is a teacher's. A test signs it in against both the deployed file and the district draft, and holds that it reads only the five records a student reads (1.1). It reads no assignment once both scope flags are on, which is a precondition of `ROLE_SWITCHES.schoolAdmins`, checked by readiness.
 - No rule reads `schoolAdmin`, `schoolAdminOf` or `school`.
 
 **Indexes: none new.**
@@ -200,8 +227,8 @@ Each is behind a switch that is off as shipped. Off, every answer is today's byt
 | Switch | Where | What it turns on |
 |---|---|---|
 | `SCHOOL_SWITCHES.records` (exists) | `functions/lib/schoolStore.js` | School records can be read and written: `saveClass`'s school (S-3), `listSignInAccess`'s field (S-4), `listDistrictSchools` (S-1). Off, these answer as today and `listDistrictSchools` answers `{ schools: [] }`. |
-| `ROLE_SWITCHES.schoolAdmins` (new) | `functions/shared/platformRoles.mjs` | `requireSchoolAdmin` can pass a school administrator (S-7); `resolveSignedInRole` can give `schoolStaff` (S-2); `isAuthorizedTeacher` reads `teaches` (S-6). Off: the gate passes only a district administrator (if `districtAdminGates` is on), `teaches` is ignored, and nobody is `schoolStaff`. |
-| `SCHOOL_ADMIN_SCREENS` (new) | the browser, built in as a constant, like `DISTRICT_ADMIN_SCREENS` | The `schoolStaff` shell, the "Your school" entry, and the class form's school. Off, the built files are byte for byte today's. |
+| `ROLE_SWITCHES.schoolAdmins` (new) | `functions/shared/platformRoles.mjs` | `requireSchoolAdmin` can pass a school administrator (S-7); `resolveSignedInRole` can give `schoolStaff` (S-2); `isAuthorizedTeacher` reads `teaches` (S-6); `accountRecordPathFor` knows `schoolStaff` (S-8). It may go on only with both assignment scope flags on (1.1). Off: the gate passes only a district administrator (if `districtAdminGates` is on), `teaches` is ignored, and nobody is `schoolStaff`. |
+| `SCHOOL_ADMIN_SCREENS` (new) | the browser, built in as a constant, like `DISTRICT_ADMIN_SCREENS` | The `schoolStaff` shell, the "Your school" entry, the class form's school, and re-checking a `schoolStaff` sign-in at start-up (2.1). Off, the built files are byte for byte today's. |
 
 ### 5.2 The first-load cost
 
@@ -227,7 +254,7 @@ Each is behind a switch that is off as shipped. Off, every answer is today's byt
 1. The sign-in labels and the district on every sign-in: `issueRoleClaims` and the district claim (the road's steps 18 to 23). `requireSchoolAdmin` compares the sign-in's district label, so nothing passes before this.
 2. `districtAdminGates` (the district administrators' step 5).
 3. `SCHOOL_SWITCHES.records`, then the operator scripts: the district's schools, the teachers' schools, then **the class pass (3.2)**, after the district backfill of `classes`.
-4. `ROLE_SWITCHES.schoolAdmins`, then appointing each school administrator by script.
+4. **Both assignment scope flags on** (`platformFlags/assignmentReadScope`: `studentGetScoped` and `studentListScoped`, readiness READY). Then `ROLE_SWITCHES.schoolAdmins`, then appointing each school administrator by script.
 5. `SCHOOL_ADMIN_SCREENS`, in a release.
 6. **The restroom pass's function 11**, deployed and on, after the pass itself (its own steps).
 
@@ -247,6 +274,7 @@ Each is behind a switch that is off as shipped. Off, every answer is today's byt
 | **O-S8** | A "School administrator" badge in the district administrator's staff list? | **Not in version 1.** W2's five fields stay exactly as approved. |
 | **O-S9** | Which campuses, and which teacher teaches at which (schools design S5 and O6)? | **The owner's list of campuses,** names and numbers from the state's directory on the day, each teacher's school confirmed by the owner or the district, never guessed. |
 | **O-S10** | Pictures of the `schoolStaff` shell and "Your school" before the yes, or with the build? | **With the build,** before it merges. About half a day if wanted first. |
+| **O-S12** | May a `schoolStaff` sign-in read the five records every signed-in student reads (`settings`, `platformFlags`, `classes`, `pathCoverage`, `pathReleaseState`; section 1.1)? | **Yes, as a student does,** with both assignment scope flags on before `ROLE_SWITCHES.schoolAdmins` (checked by readiness), and no rule change. The alternative is a named rule draft that excludes `schoolStaff`. |
 | **O-S11** | The words of D4 (section 3.2): a pass started before its class had a school is never seen by a school administrator. | **Accept, and run the class pass (3.2) before the restroom pass is on for a school.** |
 
 **After the owner's yes,** the build follows section 5.3. Each patch comes to the first audit as the district administrators' did, and any change beyond this named list comes back first.
