@@ -1,5 +1,6 @@
 import { EXAM_TYPES } from '../assessment/examDomainRegistry.js';
 import { CALCULATOR_MODES } from './calculatorPolicy.js';
+import { courseHasNoCalculator, isComputationItem } from '../../../functions/shared/courseCalculatorRule.mjs';
 
 export const EXAM_POLICIES = Object.freeze({
   [EXAM_TYPES.DIGITAL_SAT]: Object.freeze({
@@ -128,9 +129,22 @@ export const getExamPolicy = (examType) => (
     : EXAM_POLICIES[examType] || EXAM_POLICIES[EXAM_TYPES.DIGITAL_SAT]
 );
 
-export const resolveExamCalculatorPolicy = ({ examType, questionSpec = {}, studentSupportProfile = null, isComputationSkill = false, accommodationConfirmed = false } = {}) => {
+export const resolveExamCalculatorPolicy = ({ examType, questionSpec = {}, studentSupportProfile = null, isComputationSkill = false, accommodationConfirmed = false, course = null } = {}) => {
   const policy = getExamPolicy(examType);
   const support = calculatorSupport(studentSupportProfile);
+  // THE COURSE RULE first, before any exam preset's grant (an SAT practice test
+  // included): a grade 6 or 7 class gets no calculator unless the student has a
+  // calculator accommodation, and a computation item also needs
+  // calculator-override-computation (courseCalculatorRule.mjs). Off, or with no
+  // course, this is skipped.
+  if (globalThis.__COURSE_CALCULATOR_RULE__ && courseHasNoCalculator(course)) {
+    const computation = isComputationSkill || isComputationItem(questionSpec) || questionSpec.calculatorPolicy === CALCULATOR_MODES.NONE;
+    // Only takes a calculator away, never gives one: an accommodated student goes on to
+    // today's steps, so a no-calculator simulation still waits for a proctor's confirmation.
+    if (!(support.active && (!computation || support.overrideComputation))) {
+      return { available: false, mode: CALCULATOR_MODES.NONE, source: 'courseRule', reason: 'No calculator is used in this course.' };
+    }
+  }
   if (support.active && (!isComputationSkill || support.overrideComputation)) {
     /*
      * A simulation's calculator rule is a published exam regulation, so a
@@ -191,7 +205,7 @@ export const resolveExamCalculatorPolicy = ({ examType, questionSpec = {}, stude
   return { available: true, mode: policy.calculatorMode, source: 'examRegulation', reason: `Calculator access follows the ${policy.title} simulation policy.` };
 };
 
-export const examAssessmentCalculatorContext = ({ examType, questionSpec = {}, studentSupportProfile = null, accommodationConfirmed = false } = {}) => {
-  const resolved = resolveExamCalculatorPolicy({ examType, questionSpec, studentSupportProfile, accommodationConfirmed, isComputationSkill: questionSpec.assessedConstruct === 'computation' });
+export const examAssessmentCalculatorContext = ({ examType, questionSpec = {}, studentSupportProfile = null, accommodationConfirmed = false, course = null } = {}) => {
+  const resolved = resolveExamCalculatorPolicy({ examType, questionSpec, studentSupportProfile, accommodationConfirmed, course, isComputationSkill: questionSpec.assessedConstruct === 'computation' });
   return { mode: resolved.mode, forceAvailable: resolved.available, accommodationOverride: resolved.source === 'accommodation' };
 };

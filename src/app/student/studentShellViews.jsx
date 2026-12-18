@@ -10,6 +10,8 @@ import {
 import { SPOTLIGHT_STATUS } from '../../platform/liveSpotlight.js';
 import { getStudentSupportPresentation } from '../../studentSupport';
 import Dialog from '../../ui/Dialog.jsx';
+import { CourseRuleContext } from '../../platform/policies/courseRuleContext.js';
+import { ruleCourseFor } from '../../../functions/shared/courseCalculatorRule.mjs';
 import { MAIN_CONTENT_ID, SkipToContent } from '../../components/common/pageChrome.jsx';
 import DOLCountdown from '../../components/student/DOLCountdown.jsx';
 import { questionRecordView } from '../../platform/performance/questionRecordView.js';
@@ -356,6 +358,8 @@ export function createStudentShellViews(
       {/* How much is late or missing, for the navigation of whichever
           screen is inside: it marks Assignments (StudentGlobalNav.jsx). */}
       <StudentNavAttention.Provider value={preview ? 0 : studentLateOrMissingNow()}>
+      {/* The course the no-calculator rule for grades 6 and 7 reads: the student's class course, never in a teacher's preview. */}
+      <CourseRuleContext.Provider value={preview ? null : ruleCourseFor({ user })}>
       {main ? (
         // The screen's main landmark; the skip link enters it at its h1.
         <main id={MAIN_CONTENT_ID} tabIndex={-1} data-student-screen-main>
@@ -368,6 +372,7 @@ export function createStudentShellViews(
           {content}
         </>
       )}
+      </CourseRuleContext.Provider>
       </StudentNavAttention.Provider>
     </div>
     );

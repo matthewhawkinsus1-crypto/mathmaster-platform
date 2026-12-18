@@ -11,6 +11,7 @@ import PathQuestionStimulus from './PathQuestionStimulus.jsx';
 import PathSolutionReview from './PathSolutionReview.jsx';
 import { getEffectiveActivityPolicy, isActivityRole } from '../../platform/policies/activityPolicies.js';
 import { resolveCalculatorPolicy } from '../../platform/policies/calculatorPolicy.js';
+import { useRuleCourse } from '../../platform/policies/courseRuleContext.js';
 import PathSupportBar, { speechTextFor, supportPresentationStyle } from './PathSupportBar.jsx';
 import { questionFromToolPayload } from '../../platform/path/pathToolResponses.js';
 import { foldPathDelivery, pathUniversalDesignRole, toolsEntitlementFromPath } from '../../platform/language/supportToolsEntitlement.js';
@@ -361,11 +362,13 @@ export const PathSessionPlayer = ({
     () => (isActivityRole(activityRole) ? { ...activityPolicy, allowReplacement: false } : null),
     [activityRole, activityPolicy],
   );
+  const ruleCourse = useRuleCourse();
   const calculatorPolicy = useMemo(() => resolveCalculatorPolicy({
     questionSpec: questionInstance || {},
     activityPolicy,
     studentSupportProfile: studentProfile,
-  }), [questionInstance, activityPolicy, studentProfile]);
+    course: ruleCourse,
+  }), [questionInstance, activityPolicy, studentProfile, ruleCourse]);
 
   // Keyed on the question instance, not on the payload object: the container
   // replaces `questionInstance` after every attempt to update the attempt

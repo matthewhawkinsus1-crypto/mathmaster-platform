@@ -23,6 +23,7 @@ import { workedSolutionSupports } from '../../platform/supports/workedSolutionSu
 import { speechAvailable } from '../../platform/language/speechText.js';
 import { resolveExamCalculatorPolicy } from '../../platform/policies/examPolicyResolver.js';
 import { resolveCalculatorPolicy } from '../../platform/policies/calculatorPolicy.js';
+import { useRuleCourse } from '../../platform/policies/courseRuleContext.js';
 import { questionFromToolPayload } from '../../platform/path/pathToolResponses.js';
 import { engineActivityPolicyForMode, resolveQuestionRuntimePolicy } from '../../platform/assessment/questionRuntimePolicy.js';
 import { readQuestionDraftFamily, restoreQuestionDrafts, subscribeToQuestionDrafts } from '../../questionDraftStorage.js';
@@ -763,6 +764,7 @@ export default function RichQuestionRuntime({
     () => (policy.secure && studentSupportProfile ? assessmentSupportProfile(studentSupportProfile) : studentSupportProfile),
     [policy.secure, studentSupportProfile],
   );
+  const ruleCourse = useRuleCourse();
   const calculatorPolicy = useMemo(() => {
     if (!question) return null;
     if (examType) {
@@ -773,6 +775,7 @@ export default function RichQuestionRuntime({
         questionSpec: { ...question, sessionCalculatorMode },
         studentSupportProfile: supportProfile,
         accommodationConfirmed,
+        course: ruleCourse,
         isComputationSkill: question.assessedConstruct === 'computation',
       });
     }
@@ -780,8 +783,9 @@ export default function RichQuestionRuntime({
       questionSpec: question,
       activityPolicy: engineActivityPolicyForMode(policy.mode),
       studentSupportProfile: supportProfile,
+      course: ruleCourse,
     });
-  }, [question, examType, sessionCalculatorMode, supportProfile, accommodationConfirmed, policy.mode]);
+  }, [question, examType, sessionCalculatorMode, supportProfile, accommodationConfirmed, policy.mode, ruleCourse]);
   // GRAPH READ-OUT (AX03), from the student's OWN plan — the flattened
   // assessment profile has lost its per-activity limits — for a test on a
   // secure item (as secureItemAccess.js decides the language tools), else for
