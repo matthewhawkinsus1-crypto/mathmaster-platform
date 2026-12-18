@@ -1,0 +1,3 @@
+[
+{"key":"1594af1abecd6bfd","at":"+1,88 (added)","box":"b","what":"the teacher's strip's pure model, loaded only by the strip, behind RESTROOM_PASS_TEACHER_MAY_ASK (the teacher's starter in DistrictConnectorBridges.jsx), off as shipped: the starter makes no call and fetches nothing, and the build drops the branch, so no chunk of the pass is emitted (restroomPassStep4.test.mjs; tests/browser/restroomPassTeacher.mjs)"}
+]
