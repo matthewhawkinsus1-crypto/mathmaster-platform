@@ -28,6 +28,12 @@ three existing source contracts its stage lines sat inside (the lines moved,
 the contracts unchanged; third and fourth commits); CF3 had no failure before
 the stop; CF4 was not reached. Each tree is now run again on its own.
 
+Whole `npm run test:platform`, second run:
+
+- CF1 (tree 91cda590): passed, 21,306 tests, 0 failed, 3 skipped (the same
+  three skip on main in this clone: a missing old commit and two tests that
+  need the emulator).
+
 First load, gzip bytes against main (signIn / studentHome / teacherHome):
 CF1 −4 / −6 / −3 (chunk names), CF2 +454 / +558 / +557, CF3 −7 / −11 / +176,
 CF4 −3 / +18 / +16 (chunk names; the fold is not in the build while its
