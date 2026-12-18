@@ -1,0 +1,19 @@
+// Prototype of the audit's narrower fold, applied BEFORE the grader (the real fold would sit after asEditorSpelling inside it).
+const root = '/home/user/mathmaster-platform/functions/shared/';
+const { matchesFieldAnswer } = await import(root + 'answerUtils.mjs');
+const fold = (s) => String(s)
+  .replace(/[\u{1D400}-\u{1D7FF}]/gu, (c) => c.normalize('NFKC'))
+  .replace(/[\uFF01-\uFF5E]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+  .replace(/\u210E/g, 'h');
+const grade = (s, k, f) => matchesFieldAnswer(f ? fold(s) : s, { answer: k, inputProfile: 'expression' });
+const pairs = [
+  ['must become right', '𝑥+1', 'x+1'], ['must become right', 'ｘ＋１', 'x+1'], ['must become right', '2𝑥', '2x'], ['must become right', '𝟐𝑥', '2x'], ['must become right', 'ℎ+1', 'h+1'], ['must become right', '𝑥²', 'x^2'],
+  ['must stay right', 'x²', 'x^2'], ['must stay right', 'x^2', 'x^2'], ['must stay right', '5²', '25'], ['must stay right', '2x-3', '2x-3'], ['must stay right', '2x−3', '2x-3'],
+  ['must stay wrong', '5²', '52'], ['must stay wrong', '2ⁿ', '2n'], ['must stay wrong', 'eˣ', 'ex'], ['must stay wrong', 'a₁+a₂', 'a1+a2'], ['must stay wrong', '½', '12'], ['must stay wrong', 'x\\pm3', 'x-3'], ['must stay wrong', '𝑥+1', 'x+2'],
+];
+for (const [kind, s, k] of pairs) {
+  let before, after;
+  try { before = grade(s, k, false); } catch (e) { before = 'ERR'; }
+  try { after = grade(s, k, true); } catch (e) { after = 'ERR'; }
+  console.log(`${kind.padEnd(18)} ${JSON.stringify(s).padEnd(14)} vs ${JSON.stringify(k).padEnd(10)} today ${String(before).padEnd(5)} with fold ${after}`);
+}

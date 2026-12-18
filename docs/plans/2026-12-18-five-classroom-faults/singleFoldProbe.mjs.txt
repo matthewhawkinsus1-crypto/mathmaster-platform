@@ -1,0 +1,7 @@
+// Prototype of the explicit single-character folds, applied before the grader.
+const { matchesFieldAnswer } = await import('/home/user/mathmaster-platform/functions/shared/answerUtils.mjs');
+const fold = (s) => String(s).replace(/\\div|÷/g, '/').replace(/[\u2032]/g, "'").replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
+const g = (s, k, f) => matchesFieldAnswer(f ? fold(s) : s, { answer: k, inputProfile: 'expression' });
+for (const [s, k] of [['6\\div2', '3'], ['6÷2', '3'], ['6\\div2', '6/2'], ['x\\div2', '\\frac{x}{2}'], ["f′(x)", "f'(x)"], ['‘a’', "'a'"], ['6\\div2', '4'], ['x\\div2', '2x']]) {
+  console.log(JSON.stringify(s).padEnd(14), 'vs', JSON.stringify(k).padEnd(14), 'today', String(g(s, k, false)).padEnd(5), 'with fold', g(s, k, true));
+}

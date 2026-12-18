@@ -1,0 +1,8 @@
+"6\\div2"      vs "3"            today false with fold true
+"6÷2"          vs "3"            today false with fold true
+"6\\div2"      vs "6/2"          today false with fold true
+"x\\div2"      vs "\\frac{x}{2}" today false with fold true
+"f′(x)"        vs "f'(x)"        today false with fold true
+"‘a’"          vs "'a'"          today false with fold true
+"6\\div2"      vs "4"            today false with fold false
+"x\\div2"      vs "2x"           today false with fold false

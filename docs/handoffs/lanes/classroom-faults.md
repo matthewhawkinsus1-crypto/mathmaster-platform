@@ -20,18 +20,35 @@ next step is an audit of the page, then the lead's choice of what to build.
 | 4b/c | `xx` → ×, `+-` → ±, Backspace removes both | Yes (real browser) | Browser only: `inlineShortcuts` | Ledger box |
 | 5 | Classroom topics by week | Read only | Browser label and time zone, `ensureTopic` matching | Optional |
 
+## Audit three
+
+Audit three read 4c45ce74 and said "take with changes", with four changes.
+All four are made on the page (its section "Corrected after audit three"):
+
+1. Fault 2: the attendance-extension precedent for shortening.
+2. Fault 4b: the `-+` item removed.
+3. Fault 4a: NFKC replaced by a two-block fold, with must-stay tests.
+4. Fault 1: the weekly count must read `previousUses`.
+
+The page also gained an "Owner decides" list per fault and a suggested build
+order with sizes.
+
 ## Things the next lane must not miss
 
 - **Fault 1.** "One per assignment" is a written plan rule
   (`docs/plans/2026-12-04-late-pass.md:96, 284`). The owner never decided it
-  as a question. Changing it reverses the plan.
-- **Fault 2.** Shortening a cutoff is refused by every override change today,
-  and the shared-copy merge keeps the later cutoff while
-  `sharedRetired` is false. Its production value was not read.
+  as a question. Changing it reverses the plan. A second use overwrites the
+  one use document, so the weekly limit and the gradebook's class line must
+  read `previousUses`.
+- **Fault 2.** The attendance extension already writes a shorter cutoff, but
+  its stub is what the return check-in reads as an absence
+  (`returnCheckIn.js:125-126`), so "I'm done" cannot borrow the stub. The
+  production value of `sharedRetired` was not read.
 - **Fault 3.** The repair must never delete the student action outbox: it can
   hold unsent answers.
-- **Fault 4.** NFKC turns ² into 2. The superscript rewrite must run first.
-  Sweep the authored keys before changing the grader.
+- **Fault 4.** Never NFKC the whole answer. Fold only U+1D400–1D7FF and
+  U+FF01–FF5E, plus the single folds listed. Sweep the authored keys before
+  changing the grader.
 - **Fault 5.** Google's topic order, and whether `courseWork.patch` accepts
   `topicId`, are unconfirmed. Ask the owner to check the order in one class
   before anything is built.

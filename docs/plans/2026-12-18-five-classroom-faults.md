@@ -12,7 +12,22 @@ faults. For each one, this page gives:
 - the smallest fix, and what it touches (browser, server function, rules,
   data);
 - whether it needs a switch;
-- the decisions that belong to the owner.
+- an "Owner decides" list, each with a suggestion.
+
+A suggested build order, with sizes, is at the end ("Suggested build order").
+
+**Corrected after audit three** (its read of 4c45ce74, "take with changes"):
+
+1. Fault 2: not every override change refuses to shorten. The attendance
+   extension writes the cutoff it is given. The "I'm done" design now builds
+   on that, and says how the stub differs.
+2. Fault 4b: MathLive has no `-+` → ∓ shortcut. The item is removed.
+3. Fault 4a: a whole-string NFKC breaks grading both ways. It is replaced by
+   a fold of two Unicode blocks only, plus single-character folds listed one
+   by one, with must-stay-right and must-stay-wrong tests.
+4. Fault 1: a second use overwrites the one use document, so the weekly limit
+   would count it once. The count must read `previousUses`. Whether a second
+   pass counts is now an explicit owner decision (recommended: yes).
 
 Every reproduction is saved beside this page, in
 `docs/plans/2026-12-18-five-classroom-faults/`. The scripts are saved as
@@ -108,6 +123,28 @@ Treat a use as blocking only while its window is still open:
     `summarizeUse` (`:574`) would also carry `creditBefore` and `reopens`.
   - `creditBefore` for the new window is taken at the new use, so "before"
     means before this window.
+- **The weekly limit must read `previousUses` (audit three).**
+  - `latePassUsesThisWeek` (`latePass.mjs:193`) counts one `usedAtMs` per use
+    document. The store builds its `uses` list one entry per document
+    (`latePassStore.mjs:498`, `usesSnap.docs.map`, through
+    `latePassUseFacts`).
+  - A second use overwrites the one document for the assignment. So two uses
+    on one assignment in the same week would count **once** against the
+    weekly limit.
+  - Fix: `latePassUseFacts` (or the store, before the decision) expands each
+    document into itself plus each `previousUses` entry, as
+    `{ usedAtMs, windowEndsAtMs, status }`. `summarizeUse` already keeps
+    `usedAt`, `windowEndsAt` and `status` (`:574-580`).
+    - The gradebook's class line ("Late Passes used this marking period",
+      `:845`) maps the same documents one per assignment. It needs the same
+      expansion, or it under-counts uses.
+    - A reversed earlier use keeps counting only while its window runs, as
+      today (`usedOrStillOpen`, `:181`).
+    - `latePassUsesPossible` and the TEAMS card's "with your passes" count
+      read the same expanded list.
+  - Test: two uses on a1 in one week, then a policy of `perWeek: 2` refuses a
+    third on a2 with `week-limit`. It must go red against the uncorrected
+    count.
 - `latePassCandidates.js:40-42`: hide an assignment only while its window is
   open.
 - The use dialog's refusal text (`UseLatePassDialog.jsx:128`) and the teacher
@@ -125,14 +162,19 @@ class policy field (for example `latePassClassPolicies/{classId}.perAssignment`,
 1 or 2, default 1) or a platform flag. That also answers "off means off" in the
 switch ledger.
 
-**The owner's decisions:**
+**Owner decides:**
 
-- Allow a second pass on the same assignment: always, at most two, or only
-  when the first window "did not get to 100"?
-- Should the second window keep the "a grade only goes up" guard against the
-  grade from before the first pass, or before the second? The guard is the
-  same either way, because per-question best credit only rises.
-- Do both uses count toward the weekly limit of 4? (Today every use does.)
+- **May a second pass be used on the same assignment, and how many?**
+  Always (any number), at most two, or only when the first window "did not
+  get to 100"? Suggested: at most two, as a class setting.
+- **Does a second pass on the same assignment count against the weekly limit
+  of 4?** Recommended: **yes, each use counts**, the same as a pass on a
+  different assignment. Each use spends a pass and opens a full 24 hours, so
+  it should cost the same. The fix above makes the count read `previousUses`
+  so this holds.
+- The "a grade only goes up" guard: measured from before the first pass or
+  before the second? Suggested: no decision needed, because per-question best
+  credit only rises and both give the same grade.
 
 ---
 
@@ -188,16 +230,51 @@ transaction:
 1. Reads the student's use for the assignment. Refuses unless the use is
    active and its window is open.
 2. Sets the use's `windowEndsAt` to now and records `finishedEarlyAt: now`.
-   - "One open at a time" and the weekly-limit readers already read
-     `windowEndsAt`, so the next pass becomes possible straight away.
+   - "One open at a time" reads `windowEndsAt` (`openLatePassUses`), so the
+     next pass becomes possible straight away. The weekly limit is unchanged:
+     it counts the use by when it started (`usedAtMs`).
 3. Moves the student's `lateDueAt` back. Use `cutoffBefore` (already stored on
    the use and in the override's `latePass` marker) when it is later than
    now, otherwise now.
    - Since the cutoff before the pass was in the past (that is why the pass
      was needed), this is "now" in practice.
-   - The override change kind is a new one, `latePassFinished`. It needs
-     `planStudentOverrideChange` to accept a cutoff that moves earlier, for
-     this kind only. Today every change kind refuses to shorten.
+   - The override change kind is a new one, `latePassFinished`.
+   - **There is a precedent for a change that shortens** (corrected after
+     audit three). In `applyChange`
+     (`functions/shared/studentAssignmentOverrides.mjs:851-871`):
+     - Only `latePass` and the teacher's extension refuse to shorten
+       (`:859-870`, "Never shortens a cutoff the student already has").
+     - The attendance extension writes the cutoff it is given, whatever it
+       is, with a new `grantedAt` (`:854-856`).
+   - `latePassFinished` follows the attendance extension in writing
+     `lateDueAt` as given, earlier or not. It drops the `latePass` marker,
+     because `lateDueAt` no longer equals what the pass set
+     (`latePassMarkerFor`, `:703-709`).
+   - How the shorter cutoff survives the shared-copy merge (`newerDeadline`,
+     `:388-411`) is the part that differs from the attendance extension. See
+     the next point.
+   - **One difference from the attendance extension: the stub.** Its
+     `grantedAt` lives in the extension stub, `{ dateKey, grantedAt }`. The
+     stub keeps only those two fields (`extensionStub`, `:175-183`), so no
+     marker can ride on it.
+     - The return check-in treats **any** stub as an absence extension
+       (`src/platform/attendance/returnCheckIn.js:125-126`). That is why a
+       Late Pass leaves the stub alone (`LATE_PASS` comment, `:108-111`).
+     - So `latePassFinished` cannot simply borrow the stub. Two ways, and the
+       build lane picks one with a test:
+       - (a) Write the shortened `lateDueAt` to the private record **and**
+         mirror it to the shared copy in the same transaction. The store
+         already mirrors while `mirrorShared` is on (`applySharedWrites`).
+         Both sides then agree, so "the later one wins" has nothing later to
+         pick. The remaining risk: a tab from before the release writes the
+         old, later cutoff back. The absorber turns that into a private
+         write, so the window would reopen until its old end. This is
+         bounded: at most the rest of the original 24 hours.
+       - (b) Add a `grantedAt` field to the private record outside the stub,
+         read by `newerDeadline`. This changes the merge rule every deadline
+         reader shares, so it is larger and needs the override suites.
+     - Suggested: (a), and when `sharedRetired` is true nothing more is
+       needed.
 4. Writes the staff history event, like every override change.
 
 What it does to each place:
@@ -211,28 +288,24 @@ What it does to each place:
 | Google Classroom | The final checkpoint was scheduled for the old window's end (`pendingStudentFinalAt`, `functions/lib/classroomStudentCheckpoints.js:18,27`). Without more work, the grade goes back at that old time, up to 24 hours later. Smallest correct addition: the callable also queues the student's final passback now, through the same path the checkpoint scheduler uses. **Not built or proven: the audit should read this path.** |
 | Warm-Up / exit-ticket Recovery | Recovery for this lesson ends with the window (plan line 325). Finishing early ends it too. The confirm step must say so. |
 
-**The blocker for shortening:** while the shared copy is mirrored, an older
-tab can write the later cutoff back, and the merge keeps the later one.
-
-- Either ship this only when `sharedRetired` is true (check the flag's live
-  value in production; this lane did not read production),
-- or record the finish on the private record with a grant time, so that
-  `newerDeadline` picks it as the newer decision. It already prefers the side
-  with the newer `extension.grantedAt` (`:394-401`).
+**The production flag decides how much of (a) matters.** While the shared
+copy is mirrored (`sharedRetired` false), (a)'s bounded risk applies. Once it
+is retired, it does not. This lane did not read the flag's live value.
 
 **Switch:** yes, a platform flag. Off: the button does not appear and the
 callable refuses.
 
-**The owner's decisions:**
+**Owner decides:**
 
-- Is the student's "I'm done" final, with no undo by the student? (Suggested:
-  final. The teacher can still give an extension.)
-- Should finishing early be allowed only when they are not at 100, or always?
-- The wording of the confirm step, for example: "End your Late Pass now? What
-  you finished counts. Classwork and Practice close again, and you can't
+- **Is "I'm done" final for the student?** Suggested: yes. The teacher can
+  still give an extension.
+- **Allowed always, or only when the work is below 100?** Suggested: always.
+  A student at 100 has no reason to press it, and it costs nothing.
+- **The wording of the confirm step.** Suggested: "End your Late Pass now?
+  What you finished counts. Classwork and Practice close again, and you can't
   reopen this one."
-- Classroom: return the grade immediately on finish, or at the next scheduled
-  checkpoint?
+- **Google Classroom: return the grade at once on finish, or at the next
+  scheduled checkpoint (up to 24 hours later)?** Suggested: at once.
 
 ---
 
@@ -327,15 +400,17 @@ against the emulator harness `tests/browser/emulator/`):
 **Switch:** the repair should have one (a build flag), because it signs a
 student out. The measurement does not need one.
 
-**The owner's decisions:**
+**Owner decides:**
 
-- Is it acceptable for the repair to sign the student out? Their work is
-  saved on the server; only the device's cache is cleared.
-- The deadline: 20 seconds suggested. School Wi-Fi in the morning can be
-  slow, so too short a deadline repairs a healthy start.
-- Can he capture one case before the fix? On the stuck screen: Ctrl+Shift+J,
-  the Application tab, IndexedDB, a screenshot of the databases listed. That
-  alone would confirm the store.
+- **May the repair sign the student out?** Their work is saved on the
+  server; only the device's cache is cleared. Suggested: yes.
+- **How long before the start counts as stuck?** Suggested: 20 seconds.
+  School Wi-Fi in the morning can be slow, so a shorter deadline would
+  "repair" a healthy start.
+- **Can he capture one case before anything is built?** On the stuck screen:
+  Ctrl+Shift+J, the Application tab, IndexedDB, and a screenshot of the
+  databases listed. That alone would confirm which store it is. Suggested:
+  yes, while the measurement step ships first.
 
 ---
 
@@ -469,7 +544,10 @@ math field, keeping the defaults minus the ones that turn ordinary student
 typing into a different symbol:
 
 - **Drop:** `xx` → × (a student types a variable twice far more often than
-  they mean ×; there is a × key), `+-` → ± (± has its own key), and `-+` → ∓.
+  they mean ×; there is a × key) and `+-` → ± (± has its own key).
+  - MathLive has no `-+` → ∓ default. The table has `\mp` as a command
+    (`mathlive.mjs:24039`), not as a shortcut, and the probe shows `x-+3`
+    stays `x-+3`. An earlier draft listed it; corrected after audit three.
 - **Keep (assumed, the owner may differ):** `<=`, `>=`, `!=` (they make the
   symbol the student meant), `sqrt` and `pi`.
 - **Review:** `*` → `\cdot`. It is harmless to grading (folded to `*`), but it
@@ -483,41 +561,98 @@ typing into a different symbol:
 **Grader-side normalization list (server and browser at once).**
 `answerEquivalence.mjs` is shared, so every change here reaches the browser's
 instant check, the Path Simulator and the Cloud Functions graders together.
-Secure tests are graded only on the server. Add to `normalizeStructuralMathLive`:
+Secure tests are graded only on the server.
 
-1. `value.normalize('NFKC')`, before everything else. It folds full-width
-   letters, digits and operators (ｘ＋１ → x+1) and the mathematical
-   alphanumeric letters (𝑥 U+1D465 → x, and the whole U+1D400–1D7FF block).
-   - **Check before relying on it:** NFKC also turns superscript ² into a
-     plain 2. That would make `x²` read as `x2`, so the superscript rewrite
-     (`asEditorSpelling`) must run first.
-   - NFKC also maps U+2032 ′ to itself, not to `'`.
-2. `\mathit{…}`, `\mathsf{…}`, `\mathcal{…}`: unwrap, as `\mathrm` already is.
-3. `\div` and ÷ → `/`.
-4. ′ U+2032 → `'`. Smart quotes ‘ ’ “ ” → `'` and `"`.
-5. `\pm` alone: **not** folded to `+-`. ± has a meaning (`answerUtils.mjs:38`
-   uses it for "±" answer lists). With the `+-` shortcut dropped, a student
-   who types `+-` gets `+-` again, which grades as before.
+**Not a whole-string NFKC** (corrected after audit three). An earlier draft
+proposed `value.normalize('NFKC')`. That breaks grading both ways:
 
-Each needs a pair test in `tests/platform/typedAnswerSpellings.test.mjs` (or a
-new file next to it), and a check that no authored key changes meaning. A
-sweep of the question banks for keys containing these characters should come
-first.
+- `x²` vs `x^2` would turn wrong;
+- `5²` = `52`, `2ⁿ` = `2n`, `eˣ` = `ex` and `a₁+a₂` = `a1+a2` would turn
+  right;
+- `½` is not folded at all.
+
+**The fold, in `normalizeStructuralMathLive`, right after `asEditorSpelling`
+(which keeps turning superscript digits into `^{n}`):**
+
+1. **The mathematical-alphanumeric block, U+1D400–1D7FF, only.** Each
+   character there becomes its plain letter or digit: 𝑥 U+1D465 → x, 𝐱 → x,
+   𝟐 → 2. NFKC applied to one character of this block gives exactly that, so
+   it can be the implementation, applied per character, never to the string.
+   - *Reason:* these are the same letter in another typeface. They come from
+     pasted equations and from the character palette, and the grader has no
+     other meaning for them.
+2. **The full-width block, U+FF01–FF5E, only.** Each character becomes the
+   ASCII character 0xFEE0 below it: ｘ → x, ＋ → +, １ → 1.
+   - *Reason:* a Japanese or Chinese input method types these instead of
+     ASCII. They are the same characters at a different width.
+3. **Superscripts and subscripts are left as they are.** ² and ⁻ are already
+   rewritten to `^{…}` by `asEditorSpelling`. ⁿ, ˣ and ₁ stay unfolded, so
+   `2ⁿ` never reads as `2n` and `a₁` never as `a1`.
+
+**Explicit single-character folds, one by one:**
+
+| Character | Fold to | Reason | Today |
+| --- | --- | --- | --- |
+| U+2212 − (and U+2013 –, U+2014 —) | `-` | The same minus. | **Already folded** (`UNICODE_MINUS`, `:30`, applied at `:194`). Nothing to add. |
+| U+210E ℎ (Planck constant, the italic h) | `h` | The mathematical-alphanumeric block has a hole where italic h would be (U+1D455 is unassigned), and ℎ is used in its place. Without it, italic h alone would stay unfolded. | Not folded |
+| ÷ U+00F7 and `\div` | `/` | The same division. `6÷2` against a key of `3` then grades exactly as `6/2` does today (right), and `6÷2` against `4` stays wrong. | Not folded |
+| ′ U+2032 (prime) | `'` | The derivative and transformation prime (`f′(x)`, `A′`). Keys are written with `'`. | Not folded |
+| ‘ ’ U+2018 / U+2019 | `'` | Smart quotes from pasted text or a Chromebook's text substitution. | Not folded |
+| “ ” U+201C / U+201D | `"` | As above. | Not folded |
+| `\mathit{…}`, `\mathsf{…}`, `\mathcal{…}` | their contents | Font commands, unwrapped as `\mathrm` already is (`:38-47`). | Not unwrapped |
+| ± / `\pm` | **not folded** | ± has its own meaning: `answerUtils.mjs:38` reads it for "±" answer lists. With the `+-` shortcut dropped, typing `+-` gives `+-` again, which grades as before. | — |
+| ½ and other vulgar fractions | **not folded here** | Out of scope. Folding ½ to `1/2` is safe but no report asks for it; a later list can take it. | — |
+
+**Proposed tests**, in `tests/platform/typedAnswerSpellings.test.mjs` or a new
+file beside it. Every row was checked with a prototype of the fold above
+(`foldProbe.mjs.txt` and `singleFoldProbe.mjs.txt`, outputs beside them), in
+the expression profile:
+
+| Kind | Student | Key | Today | With the fold |
+| --- | --- | --- | --- | --- |
+| must become right | `𝑥+1` | `x+1` | wrong | right |
+| must become right | `ｘ＋１` | `x+1` | wrong | right |
+| must become right | `2𝑥` | `2x` | wrong | right |
+| must become right | `𝟐𝑥` | `2x` | wrong | right |
+| must become right | `ℎ+1` | `h+1` | wrong | right |
+| must become right | `𝑥²` | `x^2` | wrong | right |
+| must become right | `6\div2` | `3` | wrong | right |
+| must become right | `x\div2` | `\frac{x}{2}` | wrong | right |
+| must become right | `f′(x)` | `f'(x)` | wrong | right |
+| must become right | `‘a’` | `'a'` | wrong | right |
+| must stay right | `x²` | `x^2` | right | right |
+| must stay right | `5²` | `25` | right | right |
+| must stay right | `2x−3` | `2x-3` | right | right |
+| must stay wrong | `5²` | `52` | wrong | wrong |
+| must stay wrong | `2ⁿ` | `2n` | wrong | wrong |
+| must stay wrong | `eˣ` | `ex` | wrong | wrong |
+| must stay wrong | `a₁+a₂` | `a1+a2` | wrong | wrong |
+| must stay wrong | `½` | `12` | wrong | wrong |
+| must stay wrong | `x\pm3` | `x-3` | wrong | wrong |
+| must stay wrong | `𝑥+1` | `x+2` | wrong | wrong |
+| must stay wrong | `6\div2` | `4` | wrong | wrong |
+
+Before the change, sweep the question banks for **keys** that contain any of
+these characters. A key with ′ or 𝑥 in it would change meaning.
 
 **Switch:** the grader change touches every typed answer on the platform, so
 it needs a switch. The shortcut change is browser-only and reversible. The
 owner may accept it without one, but by the ledger rule every hunk under
 `src/` has a box.
 
-**The owner's decisions:**
+**Owner decides:**
 
-- Which shortcuts to keep. `<=`, `>=` and `!=` are useful. Does he want `*`
-  to show as `·`?
-- Should students be told about Ctrl+Z, for example a one-line hint under the
-  field the first time a shortcut fires?
-- Re-grading: should past attempts marked wrong only because of these
-  characters be re-graded? That is a data change, a separate job, and his
-  call.
+- **Which typing shortcuts stay?** Suggested: drop `xx` → × and `+-` → ±;
+  keep `<=`, `>=`, `!=`, `sqrt` and `pi`.
+- **Should `*` keep showing as `·`?** Suggested: yes. It grades the same, and
+  it is the usual way to write multiplication.
+- **Should students be told about Ctrl+Z?** For example a one-line hint
+  under the field the first time a shortcut fires. Suggested: not needed
+  once the two shortcuts are gone.
+- **Should past attempts marked wrong only because of these characters be
+  re-graded?** That is a data change and a separate job. Suggested: not
+  automatically. First list the affected attempts from the stored
+  responses, then decide.
 
 ---
 
@@ -634,23 +769,46 @@ record:**
 Every hunk under `src/` and `functions/` needs a ledger box all the same; a
 flag is optional.
 
-**The owner's decisions:**
+**Owner decides:**
 
-- **Week boundaries:** Monday to Friday (suggested), or Sunday to Saturday?
-  Does a post published on Saturday or Sunday go to the week just ended or
-  the next one? (Today: Monday-start, so Sunday belongs to the week before.)
-- **The format:** exactly `Week of Nov 16 – 20`? With the en dash? With the
-  year in January?
-- **Old topics:** leave the "Module …" topics as they are (suggested), or try
-  moving old posts into week topics (needs the API confirmed, and touches
-  live student posts)?
-- **Which date decides the week:** the release or publish date (today), or
-  the due date (moves when the due date moves)?
-- **Scope:** his own preference (today: per teacher), or a district or class
-  setting? There is no per-district or per-class Classroom setting today.
-- **Order:** if Google does not put a new topic first, he may need to drag a
-  week up by hand once. Can he check this in one class before anything is
-  built?
+- **Which days make a week?** Suggested: Monday to Friday, named for those
+  days. A post published on a Saturday or Sunday goes to the week before, as
+  today.
+- **The exact name.** Suggested: `Week of Nov 16 – 20`, with an en dash, no
+  year, and the month on both ends when the week crosses one
+  (`Week of Nov 30 – Dec 4`).
+- **What happens to the old "Module …" topics and the posts in them?**
+  Suggested: leave them as they are. Moving old posts needs an API call this
+  lane could not confirm, and it touches live student posts.
+- **Which date decides the week?** Suggested: the release or publish date,
+  as today. The due date moves when the teacher moves it, and a post cannot
+  be moved after it.
+- **Is it his own setting, or a district or class one?** Suggested: his own,
+  as today. There is no district or class Classroom setting, and adding one
+  is a larger change.
+- **Will he check the order in one class first?** If Google does not put a
+  new topic at the top, he would drag a week up by hand once. Suggested:
+  yes, check before anything is built.
+
+---
+
+## Suggested build order
+
+Smallest and most certain first. "Small" is about a day with its tests;
+"medium" is a few days and touches more than one reader.
+
+| Order | What | Size | Touches | Switch | Waits for |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **4b/c: drop the `xx` and `+-` shortcuts.** One shared `inlineShortcuts` list for `MathInput`, `CalculatorPanel` and `SecureMathAnswerField`, and a browser driver like `shortcutProbe`. | Small | Browser only (`src/`) | Ledger box; a flag is optional | The owner's list of shortcuts to keep |
+| 2 | **3, step 1: log each start-up stage** in the local diagnostics log, so the next stuck Chromebook says which wait never ended. | Small | Browser only | None needed (only records) | Nothing |
+| 3 | **5: week topic names.** The `Week of Nov 16 – 20` label, the school time zone, the old spelling matched in `ensureTopic`, and repair paths that keep the week name. | Small | Browser (`classroomTopicNaming.js`) and one server helper (`functions/lib/classroom.js` `ensureTopic`) | Ledger box | The owner's checks in one class (order, name, week days) |
+| 4 | **4a: fold look-alike characters in the grader.** The two blocks and the single folds above, with the must-stay tests. Sweep the authored keys first. | Medium (because it changes every typed answer) | `functions/shared/answerEquivalence.mjs`, shared by browser and server | Yes | The key sweep |
+| 5 | **1: a second pass on the same assignment.** The rule, the replay check, the browser list, the weekly count reading `previousUses`, and the teacher's lists. | Medium | Server (`latePass.mjs`, `latePassStore.mjs`), browser (candidates, dialog, rewards panel), no data migration | Yes (a class policy field) | The owner's two decisions (how many; counted weekly) |
+| 6 | **2: "I'm done with this Late Pass".** A new callable, an override change kind that shortens (option (a)), the Classroom passback at once, and a confirm step. | Medium | New server function, `studentAssignmentOverrides.mjs`, the Classroom checkpoint path, browser | Yes (a platform flag) | The live value of `sharedRetired`, and the owner's wording |
+| 7 | **3, step 2: start-up deadline and one-time repair**, proven with an emulator driver that hangs Firestore's IndexedDB. | Medium | Browser only | Yes (it signs a student out) | Step 2's measurements, or the owner's screenshot, saying which store it is |
+
+Items 5 and 6 touch the same use document and the same limits. Build them in
+one lane, 5 first.
 
 ---
 
@@ -680,3 +838,4 @@ flag is optional.
 | `pasteProbe.driver.mjs.txt`, `.output.txt` | Fault 4a: look-alike text inserted into the real field (labelled "pasted"; it uses `keyboard.insertText`) |
 | `lookAlike.driver.mjs.txt`, `look-alike-*.png` | Fault 4a: screenshots |
 | `normProbe.mjs.txt`, `divProbe.mjs.txt`, `.output.txt` | Fault 4a: the shared grader on each pair |
+| `foldProbe.mjs.txt`, `singleFoldProbe.mjs.txt`, `.output.txt` | Fault 4a: a prototype of the proposed fold, applied before the grader, on the must-stay pairs |
