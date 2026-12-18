@@ -511,6 +511,10 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Documents:** RELEASEDOCS (documents only) is being built; a pull request for it is asked by name, since it would merge before the freeze.
 - Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
 
+### State, 02:34 UTC on 2026-12-18: restroom pass step 3 taken (the student's side, switched off)
+
+The spine contains the restroom pass lane's head 710c10a2f (audit two CONFIRMED, row 151572767; lane whole suite 21,609 with 0 failed, browser 580; lead: lint, ledger, build, first-load 0, manifest identical to the spine, 2,328 related tests). All three steps of the restroom pass are on the spine, switched off; none is on `main` and no pull request is open for it. Its lane status file still shows the numbers of an earlier head (the lane corrects it with its next change). `main` is `33782fbd1`; its own checks are not yet read. Nothing deployed; nothing written to production.
+
 ### State, 01:52 UTC on 2026-12-18: integration N taken; the spine holds `main` `33782fbd1`
 
 The spine contains integration N (lane head 905806460; audit TAKE row 9dffef5d8; lead: lint 0, ledger 0, manifest +14 exactly, 2,348 document, ledger and release-route tests with 0 failed; whole suite carried from M, not rerun). The spine is level with `main` `33782fbd1`, the first release candidate. `main`'s own checks on `33782fbd1` are not yet read (check-in at about 02:50 UTC). Lanes: restroom step 3 is merging spine 8b6042449 and gating (N adds only #817's three files; the lane need not re-merge for it); NOCALC is being re-cut (take-away-only, the owner's reading 2, the switch's row); A3's C1 owes the saveClass teacher check. Asked of the owner: the audit log index N1 and rule N2; the teacher-facing calculator line; a standing yes to open pull requests once audit-confirmed and checked. Nothing deployed; nothing written to production.
