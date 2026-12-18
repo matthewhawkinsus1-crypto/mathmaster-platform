@@ -1,0 +1,152 @@
+From 0e16155fb735ad7ba8cf635da5e7c37f3d104c84 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 03:50:28 +0000
+Subject: [PATCH] Pre-flight: say that the calculator setting is not used for a
+ grade 6 or 7 class
+
+Under the assignment's calculator setting, for a chosen class whose course is
+grade6 or grade7, the teacher sees the owner-approved line: 'Not used for this
+class: Grade 6 and Grade 7 classes have no calculator, except students with a
+calculator accommodation.' The control is unchanged, no other course shows it,
+and it shows only while the rule is on. A teacher dialog: nothing on the first
+load. A test pins the exact words. Ledger box a is in this commit.
+---
+ .../notes/challenge-solver-faults-nocalc.md   |  2 +-
+ .../teacher/LessonPreflightModal.jsx.json     |  4 +++
+ .../teacher/calculatorRuleLine.js.json        |  3 ++
+ .../teacher/LessonPreflightModal.jsx          |  2 ++
+ src/components/teacher/calculatorRuleLine.js  | 17 +++++++++++
+ tests/platform/courseCalculatorRule.test.mjs  | 29 ++++++++++++++++++-
+ 6 files changed, 55 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/calculatorRuleLine.js.json
+ create mode 100644 src/components/teacher/calculatorRuleLine.js
+
+diff --git a/docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md b/docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md
+index c3a0fb28..7fe2ba03 100644
+--- a/docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md
++++ b/docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md
+@@ -14,6 +14,6 @@ Box a (owner-approved visible change), and it ships ON. The owner's decision, re
+ 
+ **First load.** Measured with `npm run check:first-load`: main studentHome 689.9 KB gzip in 193 files, teacherHome 802.0 in 233; with the rule on, 690.3 in 194 and 802.5 in 234 (+0.4 and +0.5 KB gzip, one more file each), within the baseline. With the switch off the build is NOT byte for byte today's: the rule's step folds away, but the context and the course passed to the resolvers stay (0.3 KB and a changed chunk graph), so "off" is "the rule does not run, and grades 6 and 7 follow the assignment's calculator setting as today", not "the build is identical"; the design page's byte-for-byte claim is corrected here (the lead accepted this). The module sits in the first load because `calculatorPolicy.js` is also imported by the authoring contract.
+ 
+-**Not built, as the lead ruled.** The teacher-facing line where a teacher's calculator setting is overridden (the wording is proposed to the lead first). Not changed: the plain `calculator` accommodation still gives a scientific calculator (the owner's D9); the calculator-use note on the server; Live Challenge's course mapping.
++**The teacher's line (owner-approved wording, 2026-12-18).** Under the assignment's calculator setting in the pre-flight, for a chosen class whose course is grade6 or grade7: "Not used for this class: Grade 6 and Grade 7 classes have no calculator, except students with a calculator accommodation." The control is unchanged; no other course shows it; it shows only while the rule is on; it is in a teacher dialog (`LessonPreflightModal`, via `calculatorRuleLine.js`), so nothing is added to the first load. Not changed: the plain `calculator` accommodation still gives a scientific calculator (the owner's D9); the calculator-use note on the server; Live Challenge's course mapping.
+ 
+ Proof: `tests/platform/courseCalculatorRule.test.mjs` (every surface, grades 6, 7, 8 and no course, with and without an accommodation, computation items, the SAT preset, the switch in both states, the caller scan; mutations red).
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+new file mode 100644
+index 00000000..908ec161
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"4bc22a61ee5e3d5d","at":"+1861","box":"a","what":"The teacher's line under the assignment's calculator setting in the pre-flight, for a class whose course is grade6 or grade7, in the owner's exact words (2026-12-18): 'Not used for this class: Grade 6 and Grade 7 classes have no calculator, except students with a calculator accommodation.' The control is unchanged; shown only while the no-calculator rule is on; no other course shows it; a teacher dialog, nothing on the first load; tests/platform/courseCalculatorRule.test.mjs"},
++{"key":"fdd9faf8a29ea419","at":"+84","box":"a","what":"The teacher's line under the assignment's calculator setting in the pre-flight, for a class whose course is grade6 or grade7, in the owner's exact words (2026-12-18): 'Not used for this class: Grade 6 and Grade 7 classes have no calculator, except students with a calculator accommodation.' The control is unchanged; shown only while the no-calculator rule is on; no other course shows it; a teacher dialog, nothing on the first load; tests/platform/courseCalculatorRule.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/calculatorRuleLine.js.json b/docs/plans/switch-ledger/src/components/teacher/calculatorRuleLine.js.json
+new file mode 100644
+index 00000000..56c7a76c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/calculatorRuleLine.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a8ed35c80350b66c","at":"+1,17 (added)","box":"a","what":"The teacher's line under the assignment's calculator setting in the pre-flight, for a class whose course is grade6 or grade7, in the owner's exact words (2026-12-18): 'Not used for this class: Grade 6 and Grade 7 classes have no calculator, except students with a calculator accommodation.' The control is unchanged; shown only while the no-calculator rule is on; no other course shows it; a teacher dialog, nothing on the first load; tests/platform/courseCalculatorRule.test.mjs"}
++]
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index 08a079ff..5c22084a 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -81,6 +81,7 @@ import {
+   describePreflightAction, stepIndex, summarizePreflightReadiness,
+ } from './preflightSteps';
+ import AdaptivePreview from './AdaptivePreview.jsx';
++import { calculatorRuleLineFor } from './calculatorRuleLine.js';
+ import { ASSIGNMENT_CALCULATOR_SETTINGS, buildPreflightReviewedAssignmentV5, reviewedCalculatorSetting } from './preflightV5Review.js';
+ import { practicePassSwitchApplies } from '../../platform/rewards/practicePassPolicy.js';
+ import { LATE_PASS_CHOICE, latePassSwitchState } from '../../platform/rewards/latePassAssignmentPolicy.js';
+@@ -1857,6 +1858,7 @@ export const LessonPreflightModal = ({
+             {ASSIGNMENT_CALCULATOR_SETTINGS.map((setting) => <option key={setting.value} value={setting.value}>{setting.label}</option>)}
+           </select>
+         </label>
++        {calculatorRuleLineFor(selectedClassChoices) && <p data-calculator-rule-line style={{ margin: '8px 0 0', fontWeight: 700, color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))' }}>{calculatorRuleLineFor(selectedClassChoices)}</p>}
+         <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>
+           Used for questions that set no calculator of their own; a question&apos;s own setting is kept. On an exit ticket, quiz or test it can only make a question&apos;s calculator stricter, never add one, and a skill assessed without a calculator stays without one. A student&apos;s calculator accommodation still applies.
+         </p>
+diff --git a/src/components/teacher/calculatorRuleLine.js b/src/components/teacher/calculatorRuleLine.js
+new file mode 100644
+index 00000000..edd8a9e6
+--- /dev/null
++++ b/src/components/teacher/calculatorRuleLine.js
+@@ -0,0 +1,17 @@
++import { courseHasNoCalculator } from '../../../functions/shared/courseCalculatorRule.mjs';
++
++/*
++ * THE TEACHER'S LINE UNDER THE ASSIGNMENT'S CALCULATOR SETTING, for a class the
++ * no-calculator rule covers (owner-approved wording, 2026-12-18). The control
++ * itself is unchanged; this only says that, for such a class, it has no effect,
++ * so the screen never silently ignores the teacher's choice. Shown only while
++ * the rule is on (courseCalculatorSwitch.js) and only when a class chosen for
++ * the assignment has the course grade6 or grade7.
++ */
++export const CALCULATOR_RULE_LINE = 'Not used for this class: Grade 6 and Grade 7 classes have no calculator, except students with a calculator accommodation.';
++
++export const calculatorRuleLineFor = (classChoices) => (
++  globalThis.__COURSE_CALCULATOR_RULE__ && (Array.isArray(classChoices) ? classChoices : []).some((entry) => courseHasNoCalculator(entry?.course))
++    ? CALCULATOR_RULE_LINE
++    : null
++);
+diff --git a/tests/platform/courseCalculatorRule.test.mjs b/tests/platform/courseCalculatorRule.test.mjs
+index 653d536b..636073f1 100644
+--- a/tests/platform/courseCalculatorRule.test.mjs
++++ b/tests/platform/courseCalculatorRule.test.mjs
+@@ -18,6 +18,7 @@ import { executableSource, region } from './helpers/sourceContract.mjs';
+ import { resolveCalculatorPolicy, CALCULATOR_MODES } from '../../src/platform/policies/calculatorPolicy.js';
+ import { resolveExamCalculatorPolicy, examAssessmentCalculatorContext } from '../../src/platform/policies/examPolicyResolver.js';
+ import { resolveSecureExamTools } from '../../src/platform/assessment/secureExamTools.js';
++import { CALCULATOR_RULE_LINE, calculatorRuleLineFor } from '../../src/components/teacher/calculatorRuleLine.js';
+ import { studentClassFields } from '../../src/platform/student/rosterMembership.js';
+ import { COURSE_CALCULATOR_RULE } from '../../src/platform/policies/courseCalculatorSwitch.js';
+ import {
+@@ -219,7 +220,7 @@ test('the rule\'s module is its own: only the two resolvers import it, and class
+     else if (/\.(jsx?|mjs)$/.test(entry.name) && /from '[^']*courseCalculatorRule\.mjs'/.test(readFileSync(path, 'utf8'))) importers.push(path.replace(/^.*\/(src|functions)\//, '$1/'));
+   });
+   walk(fileURLToPath(new URL('../../src', import.meta.url)));
+-  assert.deepEqual(importers.sort(), ['src/app/student/studentShellViews.jsx', 'src/platform/policies/calculatorPolicy.js', 'src/platform/policies/examPolicyResolver.js']);
++  assert.deepEqual(importers.sort(), ['src/app/student/studentShellViews.jsx', 'src/components/teacher/calculatorRuleLine.js', 'src/platform/policies/calculatorPolicy.js', 'src/platform/policies/examPolicyResolver.js']);
+   assert.doesNotMatch(read('../../functions/shared/classModel.mjs'), /courseCalculatorRule/, 'classModel.mjs is static from App.jsx: nothing is added to it');
+   const policy = executableSource(read('../../src/platform/policies/calculatorPolicy.js'));
+   assert.match(region(policy, 'if (globalThis.__COURSE_CALCULATOR_RULE__ && courseHasNoCalculator(course)) {', 'const assessment = normalizeAssessmentContext', 'the rule step'), /courseRule/);
+@@ -266,3 +267,29 @@ test('which course the rule reads for a student (the owner, 2026-12-18): the cla
+   assert.equal(withRule(true, () => resolveCalculatorPolicy({ course: courseOf({ classId: null, classPeriod: 'Period 3' }) })).available, false);
+   assert.equal(withRule(true, () => resolveCalculatorPolicy({ course: courseOf({ classId: null, classPeriod: 'Period 4' }) })).available, true);
+ });
++
++test('the teacher\'s line under the assignment\'s calculator setting: the owner\'s exact words, only for a grade 6 or 7 class, the control unchanged', () => {
++  assert.equal(CALCULATOR_RULE_LINE, 'Not used for this class: Grade 6 and Grade 7 classes have no calculator, except students with a calculator accommodation.');
++  const line = (classes, state = true) => withRule(state, () => calculatorRuleLineFor(classes));
++  assert.equal(line([{ course: 'grade6' }]), CALCULATOR_RULE_LINE);
++  assert.equal(line([{ course: 'grade7' }]), CALCULATOR_RULE_LINE);
++  assert.equal(line([{ course: 'algebra1' }, { course: 'grade7' }]), CALCULATOR_RULE_LINE, 'any chosen class the rule covers');
++  for (const other of ['grade8', 'algebra1', 'algebra2', undefined, null]) assert.equal(line([{ course: other }]), null, `${other}: no line`);
++  assert.equal(line([]), null);
++  assert.equal(line(undefined), null);
++  assert.equal(line([{ course: 'grade7' }], false), null, 'with the switch off the rule does not run, so nothing is said');
++  const modal = read('../../src/components/teacher/LessonPreflightModal.jsx');
++  const fieldset = region(executableSource(modal), '<fieldset style={fieldsetStyle} data-preflight-calculator>', '</fieldset>', 'the calculator fieldset');
++  assert.match(fieldset, /<select value=\{calculatorSetting\} onChange=\{\(event\) => setCalculatorSetting\(event\.target\.value\)\}/, 'the control is unchanged');
++  assert.match(fieldset, /ASSIGNMENT_CALCULATOR_SETTINGS\.map/, 'with every setting');
++  assert.match(fieldset, /calculatorRuleLineFor\(selectedClassChoices\)/, 'the line asks the chosen classes');
++  // Nowhere else: only the modal reads the helper.
++  const users = [];
++  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
++    const path = `${dir}/${entry.name}`;
++    if (entry.isDirectory()) walk(path);
++    else if (/\.(jsx?|mjs)$/.test(entry.name) && /calculatorRuleLine/.test(readFileSync(path, 'utf8'))) users.push(path.replace(/^.*\/src\//, 'src/'));
++  });
++  walk(fileURLToPath(new URL('../../src', import.meta.url)));
++  assert.deepEqual(users.sort(), ['src/components/teacher/LessonPreflightModal.jsx', 'src/components/teacher/calculatorRuleLine.js']);
++});
+-- 
+2.43.0
+
