@@ -1,20 +1,25 @@
 // THE RESTROOM PASS, STEP 4: THE TEACHER'S SIDE (docs/plans/2026-12-16-restroom-pass-district-design.md, 2.1, 11
-// and 12, step 4), the parts that need no change on the server. Waiting for the owner: the class settings, the
-// server's clock for the strip and the yearly "Still applies?" (the lane's named list, T1 to T4), and R-CLOSE.
+// and 12, step 4), R-CLOSE, and the owner's T1 to T4 of 2026-12-18 (the class settings, the server's clock for the
+// strip, and the yearly "Still applies?"), which are new fields on the teacher's restroomPassState answer only.
 //
 //   1. Nothing joins a first load: no first load reaches the teacher's starter's chunk, the strip or its model.
 //   2. The starter: RESTROOM_PASS_TEACHER_MAY_ASK is false, written inline in RestroomPassTeacherStarter.jsx (drawn by DistrictConnectorBridges.jsx), equal to
 //      the student's RESTROOM_PASS_MAY_ASK, and the only way to the pass is an import() inside its branch.
 //   3. The strip's model: quiet, one out, a line (amber), an Emergency (red); Names off draws no name anywhere; the
 //      browser tab never carries a name.
-//   4. The teacher's start: an "off" answer, the district's own switch-off refusal, or no class on, kept the hour.
+//   4. The teacher's start: an "off" answer, the district's own switch-off refusal, or no class on, kept the hour;
+//      the quiet strip when a class may be turned on (T1).
+//   5. The class settings form: every choice it offers is one the server accepts (T1, T2); the clock is the server's (T3).
 // The browser journeys, the pictures and the accessibility checks are tests/browser/restroomPassTeacher.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { clockOf, refusalWords, shortName, teacherStrip } from '../../src/platform/restroomPass/teacherPassModel.js';
+import {
+  classSettingsForm, clockOf, localDateKey, policyFromForm, refusalWords, shortName, skewOf, teacherStrip, todayChoiceOf,
+} from '../../src/platform/restroomPass/teacherPassModel.js';
+import { classPolicyProblems } from '../../functions/shared/restroomPass.mjs';
 import { OFF_KEPT_MS, startRestroomPassForTeacher } from '../../src/platform/restroomPass/restroomPassStart.js';
 import { firstLoadGraph, repo, signInGraph, teacherFirstLoadGraph } from './helpers/firstLoadGraph.mjs';
 
@@ -59,8 +64,8 @@ test('the teacher\'s starter: RESTROOM_PASS_TEACHER_MAY_ASK false, inline, equal
   assert.equal(start.match(/import\('\.\.\/\.\.\/components\/teacher\/restroomPass\/RestroomPassStrip\.jsx'\)/g).length, 1, 'one place fetches the strip');
   const teacher = start.slice(start.indexOf('export const startRestroomPassForTeacher'));
   const fetched = teacher.indexOf('await loadStrip()');
-  const refused = teacher.indexOf('if (!onClasses.length && !closingClasses.length)');
-  assert.ok(refused > 0 && fetched > refused, 'the strip is fetched only after "no class on and nobody out" has returned');
+  const refused = teacher.indexOf('if (!onClasses.length && !closingClasses.length && !mayTurnOn)');
+  assert.ok(refused > 0 && fetched > refused, 'the strip is fetched only after "no class on, nobody out and none may be turned on" has returned');
 });
 
 /* ------------------------------------------------------------------ 3. the strip's model */
@@ -214,7 +219,8 @@ test('the teacher\'s start keeps "off", the district\'s own switch-off refusal a
 test('the teacher\'s calls are the step 2 callables, with no new name, input or answer field', () => {
   const client = read('src/platform/restroomPass/restroomPassClient.js');
   const called = [...client.matchAll(/call\('([A-Za-z]+)'/g)].map((match) => match[1]).sort();
-  assert.deepEqual(called, ['decideRestroomPass', 'leaveRestroomPassLine', 'listClassRestroomPasses', 'listMyRestroomPasses', 'markRestroomPassBack', 'requestRestroomPass', 'restroomPassState', 'setRestroomPassStudentStatus']);
+  // saveRestroomPassClassPolicy is step 2's function 7, called by the class settings (T1 and T2, the owner's yes of 2026-12-18).
+  assert.deepEqual(called, ['decideRestroomPass', 'leaveRestroomPassLine', 'listClassRestroomPasses', 'listMyRestroomPasses', 'markRestroomPassBack', 'requestRestroomPass', 'restroomPassState', 'saveRestroomPassClassPolicy', 'setRestroomPassStudentStatus']);
   const functions = read('functions/restroomPassFunctions.js');
   for (const name of called) assert.match(functions, new RegExp(`exports\\.${name} = onCall`), name);
   // The teacher's decide sends only the inputs decideRestroomPass already reads.
@@ -222,6 +228,9 @@ test('the teacher\'s calls are the step 2 callables, with no new name, input or 
   for (const field of [...decide.matchAll(/\b(action|classId|requestId|studentId|approveOverMax|countToLimit)\b/g)].map((match) => match[1])) {
     assert.match(functions, new RegExp(`\\b${field}\\b`), field);
   }
+  // The class settings send only the two inputs saveRestroomPassClassPolicy already reads.
+  assert.match(client, /saveClassPolicy: \(classId, policy\) => call\('saveRestroomPassClassPolicy', \{ classId: clean\(classId\), policy \}\)/);
+  assert.match(functions, /const \{ classId, policy \} = data\(request\);/);
   // The live reads are the two the rules allow the class's current teacher: open requests and marks of one class.
   assert.match(client, /collection\(db, 'restroomPassRequests'\), where\('classId', '==', clean\(classId\)\), where\('open', '==', true\), where\('district', '==', clean\(district\)\)/, 'the open passes, in the sign-in\'s own district (the rules ask it)');
   assert.match(client, /collection\(db, 'restroomPassMarks'\), where\('classId', '==', clean\(classId\)\), where\('district', '==', clean\(district\)\)/, 'the marks, in the sign-in\'s own district');
@@ -233,4 +242,125 @@ test('the teacher\'s browser journeys run in CI, in the restroom pass job of the
   assert.match(job, /run: node tests\/browser\/restroomPassTeacher\.mjs/);
   assert.match(job, /tests\/browser\/artifacts\/restroomPassTeacher/);
   assert.match(read('scripts/lib/ciAreas.mjs'), /'tests\/browser\/restroomPass\*'/, 'its files are in the area');
+});
+
+test('T4: "Still applies?" is asked only of a mark confirmed for an earlier school year than the server names, never guessed', () => {
+  const strip = read('src/components/teacher/restroomPass/RestroomPassStrip.jsx');
+  assert.match(strip, /schoolYear=\{answer\?\.schoolYear \?\? null\}/, 'the year comes from the server\'s answer');
+  assert.match(strip, /\.filter\(\(mark\) => schoolYear && mark\.confirmedForYear !== schoolYear\)/, 'no year, no question');
+  assert.match(strip, /change\(student\.id, 'confirmMark'\)/, 'the confirm is the step 2 action');
+  assert.doesNotMatch(strip, /new Date\(\)\.getFullYear|getMonth\(\)/, 'the browser works out no school year of its own');
+});
+
+/* ------------------------------------------------------------------ 4. the quiet strip (T1) */
+
+test('T1: with no class on, the strip is drawn quietly only when one of the teacher\'s own classes may be turned on', async () => {
+  const stored = new Map();
+  const hadWindow = 'window' in globalThis;
+  const before = globalThis.window;
+  globalThis.window = { sessionStorage: { getItem: (key) => (stored.has(key) ? stored.get(key) : null), setItem: (key, value) => stored.set(key, String(value)) } };
+  try {
+    const loadStrip = async () => 'Strip';
+    const client = (answer, district = 'district-a') => ({ state: async () => answer, callerDistrict: async () => district, readOpenRequests: async () => [] });
+    const state = (mayTurnOn) => ({ classId: 'C1', enabled: false, mayTurnOn, why: mayTurnOn ? null : 'The restroom pass is not on for this school.', policy: {} });
+    const may = { on: false, classes: [], classStates: [state(true)], allowed: {}, at: new Date(NOW).toISOString() };
+    const found = await startRestroomPassForTeacher({ client: client(may), nowMs: NOW, classIds: ['C1'], loadStrip });
+    assert.equal(found.Strip, 'Strip');
+    assert.deepEqual([found.answer.classes, found.closingClasses], [[], []], 'quiet: no class on, nothing closing');
+    assert.equal(stored.has('mm.restroomPass.teacherOffUntil'), false, 'not kept as off: the teacher may turn a class on');
+    // No class may be turned on: nothing drawn, kept the hour, as today.
+    stored.clear();
+    const mayNot = { ...may, classStates: [state(false)] };
+    assert.equal(await startRestroomPassForTeacher({ client: client(mayNot), nowMs: NOW, classIds: ['C1'], loadStrip }), null);
+    assert.equal(stored.get('mm.restroomPass.teacherOffUntil'), String(NOW + OFF_KEPT_MS));
+    // A sign-in with no district: no strip, even for the settings (the lead's ruling: no strip without a district).
+    stored.clear();
+    assert.equal(await startRestroomPassForTeacher({ client: client(may, ''), nowMs: NOW, classIds: ['C1'], loadStrip }), null);
+  } finally {
+    if (hadWindow) globalThis.window = before; else delete globalThis.window;
+  }
+});
+
+/* ------------------------------------------------------------------ 5. the class settings form (T1 to T3) */
+
+const ANSWERED_BOUNDS = { weeklyLimit: [1, 10], maxOutAtOnce: [1, 5], reminderMinutes: [3, 10], longAbsenceMinutes: [8, 20] };
+const DISTRICTS = [
+  ['a weekly limit allowed, no tiers', { schoolsOn: 'all' }],
+  ['no weekly limit, tiers allowed', { schoolsOn: 'all', weeklyLimitAllowed: false, passTiersAllowed: true }],
+  ['both allowed', { schoolsOn: 'all', passTiersAllowed: true }],
+  ['neither', { schoolsOn: 'all', weeklyLimitAllowed: false }],
+];
+const allowedOf = (setting) => ({
+  weeklyLimitAllowed: setting.weeklyLimitAllowed !== false, passTiersAllowed: setting.passTiersAllowed === true, bounds: ANSWERED_BOUNDS,
+  noPassStartMinutes: 0, noPassEndMinutes: 0, noPassPeriods: [],
+});
+
+test('T2: every choice the class settings form offers is one the server accepts, in every kind of district', () => {
+  const dateKey = '2027-01-11';
+  const state = { classId: 'C1', enabled: false, mayTurnOn: true, why: null, policy: { enabled: false, weeklyLimit: null, maxOutAtOnce: 1, reminderMinutes: 5, longAbsenceMinutes: 10, nudgeWaiting: false, passTiers: false, today: null } };
+  let checked = 0;
+  for (const [label, setting] of DISTRICTS) {
+    const allowed = allowedOf(setting);
+    for (const period of ['Period 2', 'Homeroom', '']) {
+      const form = classSettingsForm({ state, allowed, period });
+      assert.equal(form.weeklyLimits === null, !allowed.weeklyLimitAllowed, `${label}: a weekly limit offered only where allowed`);
+      assert.equal(form.tiers, allowed.passTiersAllowed, `${label}: tiers offered only where allowed`);
+      assert.equal(form.today, period === 'Period 2', `${label}: "today" only for a numbered period`);
+      for (const weeklyLimit of [null, ...(form.weeklyLimits || [])]) {
+        for (const passTiers of form.tiers ? [false, true] : [false]) {
+          for (const maxOutAtOnce of form.maxOut) {
+            for (const todayChoice of form.today ? ['usual', 'closed', 'openNow'] : ['usual']) {
+              for (const [reminderMinutes, longAbsenceMinutes] of [[form.reminder[0], form.longAbsence.at(-1)], [form.reminder.at(-1), form.longAbsence[0]]]) {
+                const draft = { enabled: true, weeklyLimit, passTiers, maxOutAtOnce, reminderMinutes, longAbsenceMinutes, nudgeWaiting: passTiers };
+                const policy = policyFromForm({ draft, form, todayChoice, dateKey, period, nowMs: NOW });
+                assert.deepEqual(classPolicyProblems(policy, setting), [], `${label} ${JSON.stringify(policy)}`);
+                assert.deepEqual(Object.keys(policy).sort(), ['enabled', 'longAbsenceMinutes', 'maxOutAtOnce', 'nudgeWaiting', 'passTiers', 'reminderMinutes', 'today', 'weeklyLimit']);
+                checked += 1;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  assert.ok(checked > 1000, `every combination checked (${checked})`);
+  // The numbers offered are exactly the answer's bounds: never one past either end.
+  const form = classSettingsForm({ state, allowed: allowedOf({}), period: 'Period 2' });
+  assert.deepEqual([form.maxOut.at(0), form.maxOut.at(-1), form.reminder.at(0), form.reminder.at(-1), form.longAbsence.at(0), form.longAbsence.at(-1), form.weeklyLimits.at(0), form.weeklyLimits.at(-1)], [1, 5, 3, 10, 8, 20, 1, 10]);
+  // A value the form did not offer is never sent: it falls back to the first offered.
+  const odd = policyFromForm({ draft: { enabled: true, weeklyLimit: 99, maxOutAtOnce: 9, reminderMinutes: 1, longAbsenceMinutes: 99, passTiers: true }, form, todayChoice: 'usual', dateKey, period: 'Period 2', nowMs: NOW });
+  assert.deepEqual(odd, { enabled: true, weeklyLimit: null, maxOutAtOnce: 1, reminderMinutes: 3, longAbsenceMinutes: 8, nudgeWaiting: false, passTiers: false, today: null });
+});
+
+test('T1: a class that may not be turned on offers no choice, only its reason; "today" keeps what was stored', () => {
+  const allowed = allowedOf({});
+  const closed = classSettingsForm({ state: { classId: 'C1', mayTurnOn: false, why: 'The restroom pass is not on for this school.' }, allowed, period: 'Period 2' });
+  assert.deepEqual([closed.mayTurnOn, closed.why], [false, 'The restroom pass is not on for this school.']);
+  assert.equal(policyFromForm({ draft: { enabled: true }, form: closed, todayChoice: 'usual', dateKey: '2027-01-11', period: 'Period 2', nowMs: NOW }).enabled, false, 'never turned on');
+  const open = classSettingsForm({ state: { classId: 'C1', mayTurnOn: true, why: null }, allowed, period: 'Period 2' });
+  const stored = { dateKey: '2027-01-11', period: 'Period 2', mode: 'openNow', atMs: NOW - 60_000 };
+  assert.equal(todayChoiceOf(stored, { dateKey: '2027-01-11', period: 'Period 2' }), 'openNow');
+  assert.equal(todayChoiceOf(stored, { dateKey: '2027-01-12', period: 'Period 2' }), 'usual', 'yesterday\'s choice is not today\'s');
+  const base = { draft: { enabled: true, maxOutAtOnce: 1, reminderMinutes: 5, longAbsenceMinutes: 10 }, form: open, stored, dateKey: '2027-01-11', period: 'Period 2', nowMs: NOW };
+  assert.deepEqual(policyFromForm({ ...base, todayChoice: 'openNow' }).today, stored, 'unchanged: the moment it was chosen is kept');
+  assert.deepEqual(policyFromForm({ ...base, todayChoice: 'closed' }).today, { dateKey: '2027-01-11', period: 'Period 2', mode: 'closed' });
+  assert.equal(policyFromForm({ ...base, todayChoice: 'usual' }).today, null);
+  assert.equal(localDateKey(Date.UTC(2027, 0, 11, 12)).length, 10);
+});
+
+test('T3: the strip\'s time out is worked out on the server\'s clock (the answer\'s at), not the device\'s', () => {
+  // The device's clock is five minutes slow; the server says 15:30.
+  const deviceNow = NOW - 5 * 60_000;
+  const skew = skewOf({ at: new Date(NOW).toISOString() }, deviceNow);
+  assert.equal(skew, 5 * 60_000);
+  const open = [{ id: 'r1', classId: 'C1', studentId: 'S1', status: 'out', approvedAt: new Date(NOW - 65_000).toISOString() }];
+  assert.equal(teacherStrip({ open, nowMs: deviceNow + skew }).out[0].clock, '1:05', 'the server\'s time out');
+  assert.equal(skewOf({}, deviceNow), 0, 'no `at`: the device\'s clock');
+  const strip = read('src/components/teacher/restroomPass/RestroomPassStrip.jsx');
+  assert.match(strip, /teacherStrip\(\{ open, namesById, namesOn, nowMs: nowMs \+ skewMs,/, 'the strip asks its model with the server\'s time');
+  assert.match(strip, /setSkewMs\(skewOf\(next\)\)/, 'asked again after a save, the clock follows the new answer');
+  // The form's choices come only from the answer: the strip passes classStates and allowed, nothing of its own.
+  assert.match(strip, /classStates=\{classStates\} allowed=\{answer\?\.allowed \?\? null\}/);
+  assert.match(strip, /client\.saveClassPolicy\(state\.classId, policy\)/);
+  assert.doesNotMatch(strip, /localStorage\.setItem\([^)]*[Pp]olicy/, 'nothing of the settings kept in the browser');
 });

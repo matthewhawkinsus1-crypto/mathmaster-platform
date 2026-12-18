@@ -93,3 +93,65 @@ export const refusalWords = (error) => {
   if (details.restroomPassLimit) return { overLimit: true, words: error.message };
   return { words: error?.message || 'That did not go through. Try again.' };
 };
+
+/*
+ * THE CLASS SETTINGS FORM (T1 to T3, the owner's yes of 2026-12-18). What the form offers comes only from the
+ * teacher's answer: the class's own state (`classStates[i]`: enabled, mayTurnOn, why, policy) and the district's pass
+ * rules (`allowed`). Every choice it offers is one saveRestroomPassClassPolicy accepts (restroomPassStep4.test.mjs
+ * checks every one against the server's own check), so the form never offers what will be refused.
+ */
+const CLASS_PERIOD = /^Period [1-8]$/;
+const range = ([low, high] = []) => (Number.isInteger(low) && Number.isInteger(high) && low <= high ? Array.from({ length: high - low + 1 }, (_, index) => low + index) : []);
+
+/** The device's calendar date (YYYY-MM-DD) at a moment: the day "today is different" is for. */
+export const localDateKey = (ms) => new Date(ms).toLocaleDateString('en-CA');
+
+/** Which "today" a stored `today` is: 'usual' unless it is for this date and this period. */
+export const todayChoiceOf = (today, { dateKey, period }) => (
+  today && today.dateKey === dateKey && today.period === period && (today.mode === 'closed' || today.mode === 'openNow') ? today.mode : 'usual'
+);
+
+/**
+ * The form for one class: { mayTurnOn, why, weeklyLimits, maxOut, reminder, longAbsence, tiers, today }.
+ *   weeklyLimits  null (none offered: the district allows none), or the numbers within the district's bounds
+ *   tiers         whether passes (tiers) may be chosen
+ *   today         whether "today is different" may be chosen (the class meets in a numbered period)
+ */
+export const classSettingsForm = ({ state, allowed, period }) => ({
+  mayTurnOn: state?.mayTurnOn === true,
+  why: typeof state?.why === 'string' ? state.why : null,
+  weeklyLimits: allowed?.weeklyLimitAllowed === true ? range(allowed.bounds?.weeklyLimit) : null,
+  maxOut: range(allowed?.bounds?.maxOutAtOnce),
+  reminder: range(allowed?.bounds?.reminderMinutes),
+  longAbsence: range(allowed?.bounds?.longAbsenceMinutes),
+  tiers: allowed?.passTiersAllowed === true,
+  today: CLASS_PERIOD.test(String(period ?? '')),
+});
+
+/**
+ * The settings to save, from the form's draft: only the fields the server accepts, each within what the form offered.
+ * A "today" the teacher did not change is kept as stored (an "open now" keeps the moment it was chosen).
+ */
+export const policyFromForm = ({ draft, form, stored = null, todayChoice = 'usual', dateKey, period, nowMs }) => {
+  const passTiers = form.tiers && draft.passTiers === true;
+  const keepToday = stored && todayChoiceOf(stored, { dateKey, period }) === todayChoice && todayChoice !== 'usual';
+  let today = null;
+  if (form.today && todayChoice === 'closed') today = keepToday ? stored : { dateKey, period, mode: 'closed' };
+  if (form.today && todayChoice === 'openNow') today = keepToday ? stored : { dateKey, period, mode: 'openNow', atMs: nowMs };
+  return {
+    enabled: form.mayTurnOn && draft.enabled === true,
+    weeklyLimit: !passTiers && form.weeklyLimits && form.weeklyLimits.includes(draft.weeklyLimit) ? draft.weeklyLimit : null,
+    maxOutAtOnce: form.maxOut.includes(draft.maxOutAtOnce) ? draft.maxOutAtOnce : form.maxOut[0],
+    reminderMinutes: form.reminder.includes(draft.reminderMinutes) ? draft.reminderMinutes : form.reminder[0],
+    longAbsenceMinutes: form.longAbsence.includes(draft.longAbsenceMinutes) ? draft.longAbsenceMinutes : form.longAbsence[0],
+    nudgeWaiting: draft.nudgeWaiting === true,
+    passTiers,
+    today,
+  };
+};
+
+/** The server's clock from the device's (T3): how far the device's clock is from the answer's `at`. */
+export const skewOf = (answer, deviceNowMs = Date.now()) => {
+  const serverMs = Date.parse(answer?.at ?? '');
+  return Number.isFinite(serverMs) ? serverMs - deviceNowMs : 0;
+};
