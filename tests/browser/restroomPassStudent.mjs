@@ -220,6 +220,15 @@ for (const device of DEVICES) {
     ]), `${device.name} history: one row a pass, newest first`, JSON.stringify(rows));
     const headers = await page.locator('#mm-restroom-pass-history th').allInnerTexts();
     check(JSON.stringify(headers.map((text) => text.trim())) === JSON.stringify(['Date', 'Period', 'Time out', 'Type']), `${device.name} history: the columns`, headers.join(','));
+    // The heading is exactly the title, and no number appears anywhere in the list but in its rows.
+    check((await page.locator('#mm-restroom-pass-history-title').innerText()).trim() === 'My passes this school year', `${device.name} history: the heading is the title, with no count`);
+    const outsideRows = await page.locator('#mm-restroom-pass-history').evaluate((list) => {
+      const copy = list.cloneNode(true);
+      copy.querySelectorAll('tbody').forEach((body) => body.remove());
+      return copy.textContent;
+    });
+    check(!/\d/.test(outsideRows), `${device.name} history: no number outside the rows`, outsideRows.replace(/\s+/g, ' ').slice(0, 120));
+    check((await toggle.innerText()).trim() === 'Hide my passes', `${device.name} history: the button has no count either`);
     const listText = await page.locator('#mm-restroom-pass-history').innerText();
     check(!/total|average|count|limit|left this week|class/i.test(listText), `${device.name} history: no total, count or comparison`, listText.replace(/\s+/g, ' ').slice(0, 160));
     await holds(page, device, 'history-list', { fullPage: true });

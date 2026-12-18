@@ -210,6 +210,9 @@ test('the list comes through listMyRestroomPasses, in its own chunk, asked for o
   assert.match(card, /const \[historyOpen, setHistoryOpen\] = useState\(false\);/, 'closed until pressed');
   const history = read('src/components/student/restroomPass/RestroomPassHistory.jsx');
   assert.equal(history.match(/client\.history\(\)/g).length, 1, 'one ask, when shown');
+  // The heading is the title, nothing else: no count beside it (audit two's M on "My passes this school year (4)").
+  assert.match(history, /<h3 id="mm-restroom-pass-history-title"[^>]*>\{HISTORY_WORDS\.title\}<\/h3>/);
+  assert.doesNotMatch(history, /\.length/, 'nothing in the list is counted');
   // No other function, rule or index: step 2's function 5 serves it.
   assert.match(read('functions/restroomPassFunctions.js'), /exports\.listMyRestroomPasses = onCall/);
 });
