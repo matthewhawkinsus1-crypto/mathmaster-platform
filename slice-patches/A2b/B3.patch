@@ -1,4 +1,4 @@
-From 4f195cdfdb50183561430fdb958729782321f99a Mon Sep 17 00:00:00 2001
+From eb897115e9bbc715c1e50c50687183e08a0bb0d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 19:13:42 +0000
 Subject: [PATCH] District administrators, step 2 part B, patch B3:
@@ -329,7 +329,7 @@ index 29a80e0c1..60ff3ca7a 100644
          classRecord,
          studentRecord: gradeSnaps[index].exists ? gradeSnaps[index].data() : null,
 diff --git a/tests/platform/districtAdminAddressChecks.test.mjs b/tests/platform/districtAdminAddressChecks.test.mjs
-index e40215333..8bde8a273 100644
+index 72b92e234..8033cf431 100644
 --- a/tests/platform/districtAdminAddressChecks.test.mjs
 +++ b/tests/platform/districtAdminAddressChecks.test.mjs
 @@ -101,6 +101,83 @@ const SITES = [
@@ -416,7 +416,7 @@ index e40215333..8bde8a273 100644
  ];
  
  const collapse = (text) => text.replace(/\s+/g, ' ');
-@@ -111,7 +188,7 @@ const rows = () => Object.entries(CALLERS).flatMap(([who, auth]) => Object.entri
+@@ -125,7 +202,7 @@ const rows = () => Object.entries(CALLERS).flatMap(([who, auth]) => Object.entri
    .map((owns) => ({ who, recordName, owns, email: auth.token.email ?? '', request: { auth }, record }))));
  
  const decide = async (site, row) => {
@@ -425,8 +425,8 @@ index e40215333..8bde8a273 100644
    return run({ authLib, districtAdminOfRecordFor, ...site.scope(row) });
  };
  
-@@ -120,6 +197,7 @@ test('each extended site is in the source exactly as this table has it', () => {
-     const source = sourceOf(site.file);
+@@ -134,6 +211,7 @@ test('each extended site is in its own function exactly as this table has it', (
+     const source = functionText(site.file, site.fn);
      assert.ok(source.includes(collapse(site.now)), `${site.file} ${site.fn}: the new expression as written`);
      if (site.setup) assert.ok(source.includes(collapse(site.setup)), `${site.file} ${site.fn}: its added line`);
 +    if (site.handedBy) assert.ok(sourceOf(site.handedBy[0]).includes(collapse(site.handedBy[1])), `${site.fn}: handed the answer by ${site.handedBy[0]}`);

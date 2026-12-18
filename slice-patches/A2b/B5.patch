@@ -1,4 +1,4 @@
-From e0b723c00269c8574a2aa73d0f9bfa6e9da331c8 Mon Sep 17 00:00:00 2001
+From 810bd309040c1c0ca79681b8ccf7fa81a4fdb4b2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 19:15:01 +0000
 Subject: [PATCH] District administrators, step 2 part B, patch B5:
@@ -100,7 +100,7 @@ index cd5d380dd..5f94eb303 100644
      if (!serverSweep.hostHeartbeatDue({ hostHeardAt: privateState.hostHeardAt ?? null, nowMs })) return;
      // update, not set: a finished game's private state, deleted meanwhile,
 diff --git a/tests/platform/districtAdminAddressChecks.test.mjs b/tests/platform/districtAdminAddressChecks.test.mjs
-index a22724781..9ed7711e7 100644
+index afd8d4347..3b9a817d4 100644
 --- a/tests/platform/districtAdminAddressChecks.test.mjs
 +++ b/tests/platform/districtAdminAddressChecks.test.mjs
 @@ -200,6 +200,20 @@ const SITES = [

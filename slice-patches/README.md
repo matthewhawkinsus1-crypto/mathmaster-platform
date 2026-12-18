@@ -406,3 +406,35 @@ Apply them in order with `git am` after B7. The last gives tree `0a90dd9a9`.
   - lines neither merged by time nor limited.
 
 **No new server function, rule or index, and no callable's input changed.** The named list N1 (an index) and N2 (a rule) waits for the owner.
+
+## The first audit's changes to A2b (row `496fa8c4f`), and the chain re-cut from them
+
+- **B1:** `districtAdminAddressChecks.test.mjs` matches each site's new expression inside its own function: from its definition to the next top-level one. For `requireClassTeacher`, defined twice, that is the later definition, the one every caller gets. The audit's green mutation (one of three identical grading lines changed to `districtAdminOf.isDistrictAdmin`) is now red.
+- **B6:** a new test runs `teacherOwnedClassIds` from its own source:
+  - today's administrator gets null (every class), switch off or on;
+  - a district administrator, switch off, gets their own classes as any teacher; switch on, their own district's classes, and only those.
+
+  The audit's green mutation (null for a district administrator) is now red.
+- **B2 to B5, B7, C1 and C2** are re-picked on them, unchanged. R and A2a are as before.
+
+**Applying them:** in `slice-patches/A2b/` and `slice-patches/A3/`, in order R, A2a, B1 to B7, C1, C2, with `git am` on `f27e5a596`. The last gives tree `8a6ce937e`.
+
+| Patch | Base | Commit | Tree | sha256 |
+|---|---|---|---|---|
+| B1 | `c58be0332` | `97f642d609004ca6b7be48c03bcf3250fe9c58e2` | `096c8515b96650b1e3a865cb57eaf0266efcc5a1` | `51e6545128682efdd8d8b19bd1ecb94bde9455731f585d3e17cfe76509116714` |
+| B2 | `97f642d60` | `7ef4dda49047e7cc60f3876538d71b90c8759c0d` | `95776a7a768c2de13d0b942d0984926d6c0a9e00` | `e41724c5678467d82c47ad247a2cd1b6ce8d2a0535e25ede7a07868cdcac7273` |
+| B3 | `7ef4dda49` | `eb897115e9bbc715c1e50c50687183e08a0bb0d0` | `2cc12804e46d286f626cbdf9f7b3c2ce6228e507` | `61fba6fb0e7bce9401a502ab90635fa57c98456abcc50589f81240a2d9c84ec4` |
+| B4 | `eb897115e` | `85115415d4a38089bc61063a76ee8ed35b119a26` | `42d4d808f086f9b1bc34c71a95794c0dc7658a02` | `4af5f940aad3bead3fd3ad1bc120bb45b85725d5d86493479163bdba58b5afa6` |
+| B5 | `85115415d` | `810bd309040c1c0ca79681b8ccf7fa81a4fdb4b2` | `cec9bb08381121e3f7deba5e21c033b983aae204` | `408a7f8cc343e79eba66e775ab7243c2ab368a8efc32039701be3ba7bf54314c` |
+| B6 | `810bd3090` | `cbbe4fd97ebf3b90da2b3cc76ee97bdae3ec1fac` | `2a6e0d261abd0b5e623f0f02d4c5ecde98caf432` | `3624a2f0b05ab29432d91e58b34cd3140c5fef15a39899ee8ffa134c7db9e545` |
+| B7 | `cbbe4fd97` | `5ea35673af7f24b89dc11a697bbb4be56240e0d1` | `4e939632c9ffc5d6d5c0558b85f13db9ee3118b6` | `57732a104989f44d5da3de9f1436014a888f080bb3a3550fcffeb22349bfddd0` |
+| C1 | `5ea35673a` | `734166af898950b9235dfcce296b03da4df26126` | `6087d1bdbe8e53d7bea22d5ac0fc0c05971c40b0` | `dd525df1102961614e1a9ab4997cca7f2d4c44e22239aa93c4d5d30f7e079031` |
+| C2 | `734166af8` | `d339926f208c159170b962c4d790aea778316ee9` | `8a6ce937e546bd963a6b360d75878baf1764ec86` | `5967f110664d3d5d52fc1c70e1f70fa30479b49e55361122996ddec660e4b7b5` |
+
+**The gate:**
+- every commit: lint, ledger and manifest 0, and its own tests;
+- on C2: `test:platform` 21,335 tests, 21,333 passed, 0 failed, 2 skipped; rules 399 of 399; callable boundaries 80 of 80; the two-district rehearsal 28 of 28.
+
+**Notes from the audit, kept for the switch-on review:**
+- (a) `districtAdminGates` must not go on for a district that still reads the shared settings document. `listDisciplineIncidents` and the outbox status show "their district's" messaging settings without a record.
+- (b) Where the audience check is skipped (`inspectStudentResponse`, the overrides), it is skipped by the student's district alone. The assignment's district is not asked. No read it opens was found.

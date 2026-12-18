@@ -1,4 +1,4 @@
-From ca36a9a749d62f33bc4845a1c6fd9c2d83dba642 Mon Sep 17 00:00:00 2001
+From cbbe4fd97ebf3b90da2b3cc76ee97bdae3ec1fac Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 19:16:29 +0000
 Subject: [PATCH] District administrators, step 2 part B, patch B6: the
@@ -16,26 +16,26 @@ they read. Off, each is its old expression exactly (the table test). No
 signature change, no new server function, no change to any callable's
 input.
 ---
- .../functions/disciplineFunctions.js.json     |  9 +-
- .../functions/lib/classRewardStore.js.json    |  6 ++
- .../lib/retroactiveAccommodation.js.json      |  5 +
- .../functions/mathPathFunctions.js.json       |  4 +-
- .../functions/rewardsFunctions.js.json        |  8 ++
- .../shared/rewardActionStore.mjs.json         |  7 ++
- .../functions/testCycleFunctions.js.json      |  5 +
- .../notes/roles-district-admins.md            | 23 +++++
- functions/disciplineFunctions.js              | 16 +++-
- functions/lib/classRewardStore.js             |  7 +-
- functions/lib/retroactiveAccommodation.js     |  4 +-
- functions/mathPathFunctions.js                |  5 +-
- functions/rewardsFunctions.js                 | 10 +-
- functions/shared/rewardActionStore.mjs        | 13 ++-
- functions/testCycleFunctions.js               | 10 +-
- tests/platform/caseReviewConduct.test.mjs     |  8 +-
- tests/platform/disciplineCallables.test.mjs   |  6 +-
- .../districtAdminAddressChecks.test.mjs       | 91 ++++++++++++++++++-
- tests/platform/districtAdminOfRecord.test.mjs | 33 ++++---
- 19 files changed, 236 insertions(+), 34 deletions(-)
+ .../functions/disciplineFunctions.js.json     |   9 +-
+ .../functions/lib/classRewardStore.js.json    |   6 +
+ .../lib/retroactiveAccommodation.js.json      |   5 +
+ .../functions/mathPathFunctions.js.json       |   4 +-
+ .../functions/rewardsFunctions.js.json        |   8 ++
+ .../shared/rewardActionStore.mjs.json         |   7 +
+ .../functions/testCycleFunctions.js.json      |   5 +
+ .../notes/roles-district-admins.md            |  23 ++++
+ functions/disciplineFunctions.js              |  16 ++-
+ functions/lib/classRewardStore.js             |   7 +-
+ functions/lib/retroactiveAccommodation.js     |   4 +-
+ functions/mathPathFunctions.js                |   5 +-
+ functions/rewardsFunctions.js                 |  10 +-
+ functions/shared/rewardActionStore.mjs        |  13 +-
+ functions/testCycleFunctions.js               |  10 +-
+ tests/platform/caseReviewConduct.test.mjs     |   8 +-
+ tests/platform/disciplineCallables.test.mjs   |   6 +-
+ .../districtAdminAddressChecks.test.mjs       | 124 +++++++++++++++++-
+ tests/platform/districtAdminOfRecord.test.mjs |  33 +++--
+ 19 files changed, 269 insertions(+), 34 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/lib/classRewardStore.js.json
  create mode 100644 docs/plans/switch-ledger/functions/lib/retroactiveAccommodation.js.json
  create mode 100644 docs/plans/switch-ledger/functions/rewardsFunctions.js.json
@@ -508,7 +508,7 @@ index f4eb2070a..d9694b1a8 100644
 +  assert.match(outboxCall, /const isRootAdmin = \(request\.auth\?\.token\?\.rootAdmin === true && authLib\.isRootAdminEmail\(email\)\)\s*\|\| \(await districtAdminOfRecordFor\(request\)\)\.isDistrictAdmin;\s*return familyOutbox\.familyMessageStatus\(\{ db, teacherEmail: email, nowMs, isRootAdmin \}\);/);
  });
 diff --git a/tests/platform/districtAdminAddressChecks.test.mjs b/tests/platform/districtAdminAddressChecks.test.mjs
-index 9ed7711e7..6ca442314 100644
+index 3b9a817d4..34d7b969d 100644
 --- a/tests/platform/districtAdminAddressChecks.test.mjs
 +++ b/tests/platform/districtAdminAddressChecks.test.mjs
 @@ -214,6 +214,94 @@ const SITES = [
@@ -606,7 +606,7 @@ index 9ed7711e7..6ca442314 100644
  ];
  
  const collapse = (text) => text.replace(/\s+/g, ' ');
-@@ -259,7 +347,8 @@ test('switch on: a site only lets in more, and only a district administrator on
+@@ -273,7 +361,8 @@ test('switch on: a site only lets in more, and only a district administrator on
          if (before !== after) {
            differs += 1;
            assert.equal(row.who, 'districtAdmin', where);
@@ -616,6 +616,43 @@ index 9ed7711e7..6ca442314 100644
          }
        }
        assert.ok(differs > 0, `${site.fn}: the district administrator is let in somewhere`);
+@@ -310,3 +399,36 @@ test('repairAuthority: its old answer and its new one, off and on', async () =>
+   assert.equal(authoring.split(collapse('requireRepairAuthority(request.auth, { districtAdmin: districtAdminOf.isDistrictAdmin })')).length - 1, 2);
+   assert.equal(authoring.split(collapse('if (authorizationType === "districtAdministrator" && !districtAdminOf(stored)) {')).length - 1, 2);
+ });
++
++// teacherOwnedClassIds (testCycleFunctions.js): the class ids a caller may see course-test sessions for. Today's
++// administrator: null (every class), as before. A district administrator, with the switch on: their own district's
++// classes only, never null (the first audit, row 496fa8c4f). Off: their own classes, as any teacher.
++test('teacherOwnedClassIds: a district administrator gets their own district\'s classes only, never every class', async () => {
++  const { FakeFirestore, HttpsError } = await import('./helpers/serverCallableHarness.mjs');
++  const fnSource = readFileSync(new URL('../../functions/testCycleFunctions.js', import.meta.url), 'utf8');
++  const start = fnSource.indexOf('async function teacherOwnedClassIds(db, request) {');
++  const body = fnSource.slice(start, fnSource.indexOf('\n}\n', start) + 2);
++  const teacherOwnedClassIds = new Function('authLib', 'HttpsError', 'callerEmail', 'districtAdminOfRecordFor', `${body}\nreturn teacherOwnedClassIds;`)(
++    authLib, HttpsError, (request) => request.auth?.token?.email ?? '', districtAdminOfRecordFor,
++  );
++  const db = () => new FakeFirestore({ classes: {
++    'class-own': { teacherOfRecord: 'someone@school.example', district: HERE },
++    'class-mine': { teacherOfRecord: 'admin@school.example', district: HERE },
++    'class-other': { teacherOfRecord: 'admin@school.example', district: 'district-b' },
++    'class-none': { teacherOfRecord: 'someone@school.example' },
++  } });
++  const ids = async (who) => {
++    const result = await teacherOwnedClassIds(db(), { auth: CALLERS[who] });
++    return result === null ? null : [...result].sort();
++  };
++  assert.equal(await ids('root'), null);
++  assert.deepEqual(await ids('districtAdmin'), ['class-mine', 'class-other'], 'off: their own classes, as any teacher');
++  const restore = standInRoleSwitchesForTest({ districtAdminGates: true });
++  try {
++    assert.equal(await ids('root'), null, 'on: today\'s administrator, every class');
++    assert.deepEqual(await ids('districtAdmin'), ['class-mine', 'class-own'], 'on: their district\'s classes, and only those');
++    assert.deepEqual(await ids('teacher'), [], 'on: a teacher, their own classes (none here)');
++  } finally {
++    restore();
++  }
++});
 diff --git a/tests/platform/districtAdminOfRecord.test.mjs b/tests/platform/districtAdminOfRecord.test.mjs
 index c95fbdf05..91c569c09 100644
 --- a/tests/platform/districtAdminOfRecord.test.mjs

@@ -1,4 +1,4 @@
-From 7e27eb19d9e0f6dc52603891e732ef33d53922fc Mon Sep 17 00:00:00 2001
+From 7ef4dda49047e7cc60f3876538d71b90c8759c0d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 19:28:27 +0000
 Subject: [PATCH] District administrators, step 2 part B, patch B2:
@@ -238,7 +238,7 @@ index f191ab987..bcbea4c87 100644
    if (!isRootAdmin && (!email || teacherOfRecord !== email)) {
      throw new HttpsError("permission-denied", "Only the teacher of record for this class can use Grade Transfer.");
 diff --git a/tests/platform/districtAdminAddressChecks.test.mjs b/tests/platform/districtAdminAddressChecks.test.mjs
-index 69de041f4..e40215333 100644
+index 07a1ad791..72b92e234 100644
 --- a/tests/platform/districtAdminAddressChecks.test.mjs
 +++ b/tests/platform/districtAdminAddressChecks.test.mjs
 @@ -36,7 +36,8 @@ const RECORDS = { own: { district: HERE }, another: { district: 'district-b' },
@@ -307,7 +307,7 @@ index 69de041f4..e40215333 100644
  ];
  
  const collapse = (text) => text.replace(/\s+/g, ' ');
-@@ -61,7 +111,7 @@ const rows = () => Object.entries(CALLERS).flatMap(([who, auth]) => Object.entri
+@@ -75,7 +125,7 @@ const rows = () => Object.entries(CALLERS).flatMap(([who, auth]) => Object.entri
    .map((owns) => ({ who, recordName, owns, email: auth.token.email ?? '', request: { auth }, record }))));
  
  const decide = async (site, row) => {

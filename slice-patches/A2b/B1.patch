@@ -1,4 +1,4 @@
-From 0fdbb5f8e305fff8cdc3fdfdbc1d20b0f92c2cd4 Mon Sep 17 00:00:00 2001
+From 97f642d609004ca6b7be48c03bcf3250fe9c58e2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 19:28:05 +0000
 Subject: [PATCH] District administrators, step 2 part B, patch B1: the
@@ -22,10 +22,10 @@ change, no new server function, no change to any callable's input.
  .../notes/roles-district-admins.md            |  14 ++
  functions/functionsCommon.js                  |   9 +-
  functions/lib/districtAdminOfRecord.js        |  42 +++++
- .../districtAdminAddressChecks.test.mjs       | 106 +++++++++++
+ .../districtAdminAddressChecks.test.mjs       | 120 ++++++++++++
  tests/platform/districtAdminOfRecord.test.mjs | 176 ++++++++++++++++++
  .../helpers/serverCallableHarness.mjs         |   2 +
- 8 files changed, 354 insertions(+), 4 deletions(-)
+ 8 files changed, 368 insertions(+), 4 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/lib/districtAdminOfRecord.js.json
  create mode 100644 functions/lib/districtAdminOfRecord.js
  create mode 100644 tests/platform/districtAdminAddressChecks.test.mjs
@@ -162,10 +162,10 @@ index 000000000..7b3540bdc
 +module.exports = { districtAdminOfRecordFor };
 diff --git a/tests/platform/districtAdminAddressChecks.test.mjs b/tests/platform/districtAdminAddressChecks.test.mjs
 new file mode 100644
-index 000000000..69de041f4
+index 000000000..07a1ad791
 --- /dev/null
 +++ b/tests/platform/districtAdminAddressChecks.test.mjs
-@@ -0,0 +1,106 @@
+@@ -0,0 +1,120 @@
 +// EACH EXTENDED ADDRESS CHECK, ITS OLD EXPRESSION AND ITS NEW ONE, OVER ONE TABLE OF INPUTS (the district-admin build
 +// plan, step 2, part B; the lead's condition 3: "a table test over the old expression, not only the syntax-tree pin").
 +//
@@ -222,6 +222,20 @@ index 000000000..69de041f4
 +];
 +
 +const collapse = (text) => text.replace(/\s+/g, ' ');
++// A function's own text: from the line that defines it (exports.NAME =, [async] function NAME(, [export] const NAME =)
++// to the next top-level definition. Each site is matched inside its own function, never elsewhere in the file (the
++// first audit, row 496fa8c4f: three functions share one line, and a site changed in one must not pass on another's).
++const functionText = (file, fn) => {
++  const name = fn.split(' ')[0];
++  const lines = withoutComments(readFileSync(new URL(`../../functions/${file}`, import.meta.url), 'utf8')).split('\n');
++  const head = new RegExp(`^(?:exports\\.${name}\\s*=|(?:export\\s+)?(?:async\\s+)?function\\s+${name}\\s*\\(|(?:export\\s+)?const\\s+${name}\\s*=)`);
++  const starts = lines.map((line, index) => (head.test(line) ? index : -1)).filter((index) => index >= 0);
++  assert.ok(starts.length >= 1, `${file}: ${name} is defined`);
++  // Defined twice in one module, the later declaration is the one every caller gets (requireClassTeacher: DEADFN).
++  const start = starts.at(-1);
++  const end = lines.findIndex((line, index) => index > start && /^(?:exports\.|async function |function |const |let |export |module\.exports)/.test(line));
++  return collapse(lines.slice(start, end === -1 ? lines.length : end).join('\n'));
++};
 +const withoutComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:"'`\\])\/\/[^\n]*/gm, '$1');
 +const sourceOf = (file) => collapse(withoutComments(readFileSync(new URL(`../../functions/${file}`, import.meta.url), 'utf8')));
 +
@@ -233,9 +247,9 @@ index 000000000..69de041f4
 +  return run({ authLib, districtAdminOfRecordFor, ...site.scope(row) });
 +};
 +
-+test('each extended site is in the source exactly as this table has it', () => {
++test('each extended site is in its own function exactly as this table has it', () => {
 +  for (const site of SITES) {
-+    const source = sourceOf(site.file);
++    const source = functionText(site.file, site.fn);
 +    assert.ok(source.includes(collapse(site.now)), `${site.file} ${site.fn}: the new expression as written`);
 +    if (site.setup) assert.ok(source.includes(collapse(site.setup)), `${site.file} ${site.fn}: its added line`);
 +  }
