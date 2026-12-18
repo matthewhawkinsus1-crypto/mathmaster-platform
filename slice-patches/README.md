@@ -490,14 +490,14 @@ Base: C3 `3c59c94ba`. Commit `0e2e25b2200bfddc3141089319ccaa07a863aae3`, tree `3
 
 ## A3, patch W2: a district administrator's own district's staff (the owner approved the screens design with W2, 2026-12-18)
 
-Base: N1 `0e2e25b22`. Commit `3323ba676dbf2293676c319169db70daa41a1b72`, tree `86f48257de21174296a2a2128e1a43bd615f8afc`, sha256 `6e4bd4c4e5f5ef2cc9ab7f47ea81539562200d29ef1f2623108b24419523efd2`. Apply after N1 with `git am`; checked by reapplying it on N1 to the same tree.
+Base: N1 `0e2e25b22`. Commit `ea036aa070e729c4d6ec49728e2dbcef6e22f906`, tree `7789348ff94c9e91c0ad776f79edf0340aa83644`, sha256 `d6787a0c1388bc0d4ae1c28106b1d7192e8bae24d53b8e72b710bf30e9a0cab9`. Re-cut after the first audit's row 93a2727bc (the earlier cut was `3323ba676`). Apply after N1 with `git am`; checked by reapplying it on N1 to the same tree.
 
 - **What it does:** with `districtAdminGates` on, `listSignInAccess`'s staff list (`teachers`) also goes to a district administrator, read only. It holds the staff records stamped with their own district: never another district's, never one with no district or an empty one, never today's administrator's own row.
-- **Five fields per row:** address, on or off, repairer or not, signed in yet (with when), and `accessLevel`. In a district administrator's list, `accessLevel` says `"districtAdmin"` for a district administrator, otherwise `"teacher"`: the lead's ruling, since the approved d2 picture shows that badge.
+- **Exactly five fields per row:** `email`, `active`, `assignmentRepairer`, `accessLevel` and `hasSignedIn`. Never when they last signed in (`lastSignInAt` is left out: the first audit's row 93a2727bc and the lead's ruling). The test pins the exact key set. In a district administrator's list, `accessLevel` says `"districtAdmin"` for a district administrator, otherwise `"teacher"`: the lead's ruling, since the approved d2 picture shows that badge.
 - **Off, and for today's administrator:** the answer is today's byte for byte. Today's administrator's rows are pinned exactly, key order included.
 - **Tests:**
   - `districtAdminStaffList.test.mjs`: off; on; and every seeded staff record tried alone, so no other district's row and no `rootAdmin` row ever reaches a district administrator. A staff record with no district, or an empty one, is left out (audit three's question).
-  - Four mutations are red: the district filter dropped; today's administrator's row allowed; the label given in today's administrator's rows; the label dropped.
+  - Five mutations are red: the district filter dropped; today's administrator's row allowed; the label given in today's administrator's rows; the label dropped; the last sign-in time put back.
   - `districtAdminOfRecord.test.mjs`: the exclusion of today's administrator's row is the 56th named address check (KEPT.protect), and condition 2 pins the exact W2 filter.
 - **The callable isolation table:** no cell changes. Run with the district filter removed, it reports district A reached (`readA` and `dependsOnA` true for the district administrator's `listSignInAccess`).
 - **No new server function, rule, index or callable input.**
