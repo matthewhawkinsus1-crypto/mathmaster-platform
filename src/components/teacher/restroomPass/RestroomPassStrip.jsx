@@ -207,7 +207,7 @@ export default function RestroomPassStrip({ client, answer, district = '', class
       </section>
       {dialog === 'line' && <LineDialog strip={strip} busy={busy} problem={problem} act={act} onClose={() => { setDialog(null); setProblem(null); }} />}
       {dialog === 'give' && <GiveDialog classes={classes} classIds={classIds} students={students} open={open} busy={busy} problem={problem} act={act} onClose={() => { setDialog(null); setProblem(null); }} />}
-      {dialog === 'more' && <MoreDialog client={client} strip={strip} classes={classes} classIds={classIds} closingOnly={closingOnly} students={students} busy={busy} problem={problem} act={act} onClose={() => { setDialog(null); setProblem(null); }} />}
+      {dialog === 'more' && <MoreDialog client={client} district={district} strip={strip} classes={classes} classIds={classIds} closingOnly={closingOnly} students={students} busy={busy} problem={problem} act={act} onClose={() => { setDialog(null); setProblem(null); }} />}
     </>
   );
 }
@@ -291,7 +291,7 @@ function GiveDialog({ classes, classIds, students, open, busy, problem, act, onC
 }
 
 /** Everything else: who is out (Back, Clear, Not back yet), the "no limits apply" mark, and the class history. */
-function MoreDialog({ client, strip, classes, classIds, closingOnly = false, students, busy, problem, act, onClose }) {
+function MoreDialog({ client, district, strip, classes, classIds, closingOnly = false, students, busy, problem, act, onClose }) {
   const [part, setPart] = useState('out');
   const [classId, setClassId] = useState(classIds[0] || '');
   const nameOfClass = (id) => {
@@ -315,7 +315,7 @@ function MoreDialog({ client, strip, classes, classIds, closingOnly = false, stu
       )}
       {problem && <p role="alert" style={{ margin: '0 0 10px', fontWeight: 700 }} data-restroom-pass-problem>{problem.words}</p>}
       {part === 'out' && <OutList strip={strip} busy={busy} act={act} />}
-      {part === 'marks' && <MarksList client={client} classId={classId} students={students} />}
+      {part === 'marks' && <MarksList client={client} district={district} classId={classId} students={students} />}
       {part === 'history' && <HistoryList client={client} classId={classId} />}
     </Modal>
   );
@@ -346,11 +346,11 @@ function OutList({ strip, busy, act }) {
 }
 
 /** The "no limits apply" mark (design 4.2): the teacher's, per student, per class. Nothing the student sees changes. */
-function MarksList({ client, classId, students }) {
+function MarksList({ client, district, classId, students }) {
   const [marks, setMarks] = useState(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
-  useEffect(() => (classId ? client.watchMarks(classId, setMarks, () => setProblem('The marks could not load.')) : undefined), [client, classId]);
+  useEffect(() => (classId ? client.watchMarks(classId, district, setMarks, () => setProblem('The marks could not load.')) : undefined), [client, classId, district]);
   const marked = new Set((marks || []).map((mark) => mark.studentId));
   const roster = students.filter((student) => student.classId === classId)
     .map((student) => ({ id: studentIdOf(student), name: shortName(studentNameParts(student)) }))

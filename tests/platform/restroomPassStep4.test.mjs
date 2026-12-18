@@ -211,7 +211,7 @@ test('the teacher\'s calls are the step 2 callables, with no new name, input or 
   }
   // The live reads are the two the rules allow the class's current teacher: open requests and marks of one class.
   assert.match(client, /collection\(db, 'restroomPassRequests'\), where\('classId', '==', clean\(classId\)\), where\('open', '==', true\), where\('district', '==', clean\(district\)\)/, 'the open passes, in the sign-in\'s own district (the rules ask it)');
-  assert.match(client, /collection\(db, 'restroomPassMarks'\), where\('classId', '==', clean\(classId\)\)/);
+  assert.match(client, /collection\(db, 'restroomPassMarks'\), where\('classId', '==', clean\(classId\)\), where\('district', '==', clean\(district\)\)/, 'the marks, in the sign-in\'s own district');
 });
 
 test('the teacher\'s browser journeys run in CI, in the restroom pass job of the student runtime browser workflow', () => {

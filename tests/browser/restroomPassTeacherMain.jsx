@@ -107,7 +107,7 @@ const teacher = {
   },
   callerDistrict: async () => 'district-a',
   watchOpenRequests: (classId, district, send) => { listeners.open.add(send); send(openList().map((entry) => ({ ...entry }))); return () => listeners.open.delete(send); },
-  watchMarks: (classId, send) => { listeners.marks.add(send); send([...marks.values()]); return () => listeners.marks.delete(send); },
+  watchMarks: (classId, district, send) => { listeners.marks.add(send); send([...marks.values()]); return () => listeners.marks.delete(send); },
 };
 
 const studentAsks = (studentId, kind = 'regular') => {

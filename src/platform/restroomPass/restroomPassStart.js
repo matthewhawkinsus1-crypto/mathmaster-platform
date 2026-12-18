@@ -44,6 +44,9 @@ export const startRestroomPass = async ({ client: given = null, nowMs = Date.now
   let answer;
   try {
     client = given || await realClient();
+    // The rules let a sign-in read the pass only in its own district (build step 4): with no district on the sign-in,
+    // nothing is asked or read, and the card stays off.
+    if (!await client.callerDistrict()) return null;
     answer = await client.state();
   } catch (error) {
     // The district's own switch is off: the same as an "off" answer, kept the hour.

@@ -15,7 +15,10 @@ import { auth, db, functions } from '../../firebase.js';
  *
  *   open     restroomPassRequests where classId == the class, open == true and district == the sign-in's own: who is
  *            waiting or out, by student id
- *   marks    restroomPassMarks where classId == the class: the "no limits apply" mark
+ *   marks    restroomPassMarks where classId == the class and district == the sign-in's own: the "no limits apply" mark
+ *
+ * Every one of these reads compares the reader's district with the record's (firestore.rules, build step 4): a list
+ * asks the sign-in's own district, and a sign-in with no district reads nothing at all.
  *
  * Loaded only by the pass's own later chunk (components/student/restroomPass/), never by a first load. The card
  * takes a client as a prop, so the browser journeys hand it a stand-in with the same shape.
@@ -79,13 +82,13 @@ export const readRestroomPassOpenRequests = async (classId, district) => {
   return (await getDocs(openRequestsOf(classId, district))).docs.map((entry) => ({ id: entry.id, ...entry.data() }));
 };
 
-/** A class's "no limits apply" marks, live, for its current teacher; released by the caller. */
-export const watchRestroomPassMarks = (classId, onValue, onError = () => {}) => {
-  if (!clean(classId)) {
+/** A class's "no limits apply" marks, live, for its current teacher in its own district; released by the caller. */
+export const watchRestroomPassMarks = (classId, district, onValue, onError = () => {}) => {
+  if (!clean(classId) || !clean(district)) {
     onValue([]);
     return () => {};
   }
-  const marks = query(collection(db, 'restroomPassMarks'), where('classId', '==', clean(classId)));
+  const marks = query(collection(db, 'restroomPassMarks'), where('classId', '==', clean(classId)), where('district', '==', clean(district)));
   return onSnapshot(marks, (snapshot) => onValue(snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }))), onError);
 };
 

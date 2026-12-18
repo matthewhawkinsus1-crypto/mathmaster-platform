@@ -519,6 +519,29 @@ const passOn = (district, studentId, requestedAt, extra = {}) => ({
   status: 'back', open: false, kind: 'regular', ...extra,
 });
 
+// EVERY RECORD THE BROWSER MAY READ CARRIES ITS DISTRICT FROM ITS FIRST WRITE (the owner's condition; the lead's
+// ruling that the rules compare the reader's district with the record's for these collections, build step 4).
+test('every pass record a browser may read carries its district from its first write, through every writer', async () => {
+  const db = world({ policy: { maxOutAtOnce: 3 }, extra: {} });
+  delete db.docs.get('restroomPassClassPolicies/C1').district;
+  // The class's settings, written again by its teacher: the writer stamps it.
+  await store.saveClassPolicy(db, { auth: teacher(), teacherEmail: TEACHER, classId: 'C1', policy: { enabled: true, maxOutAtOnce: 3, weeklyLimit: 2 }, nowMs: at('09:20') });
+  const one = await ask(db, 'S1');
+  const two = await ask(db, 'S2');
+  await ask(db, 'S3', '09:31', { kind: 'emergency' });
+  await decide(db, 'approve', { requestId: one.requestId });
+  await decide(db, 'notNow', { requestId: two.requestId });
+  await store.markBack(db, { studentId: 'S1', requestId: one.requestId, nowMs: at('09:40') });
+  await decide(db, 'clearAndApproveNext', { requestId: one.requestId }, '09:41');
+  await store.setStudentStatus(db, { auth: teacher(), teacherEmail: TEACHER, classId: 'C1', studentId: 'S1', action: 'mark', nowMs: at('09:42') });
+  await store.tidyDistrict(db, { district: 'district-a', nowMs: at('02:41', '2027-01-12') });
+  for (const collection of ['restroomPassClassPolicies', 'restroomPassBoards', 'restroomPassStudentStatus', 'restroomPassMarks', 'restroomPassRequests', 'restroomPassTickets']) {
+    const records = [...db.docs.entries()].filter(([path]) => path.startsWith(`${collection}/`));
+    if (collection !== 'restroomPassTickets') assert.ok(records.length > 0, `${collection}: written in this day`);
+    for (const [path, record] of records) assert.equal(record.district, 'district-a', path);
+  }
+});
+
 // THE DISTRICT'S OWN SWITCH TURNED OFF WITH PASSES OPEN (the lane's turning-on page, "the way back"; the lead's ask of
 // 2026-12-18). districtFeatureGate.test.mjs holds that the closing callables get past the switch; this holds what
 // they then do, in the store, with the district's own switch off: nobody is left in line or out.

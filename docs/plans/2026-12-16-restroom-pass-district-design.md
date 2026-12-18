@@ -958,13 +958,14 @@ No rules file is written now. When built, the change is eight new `match` blocks
 - **`restroomPassClassPolicies/{classId}` and `restroomPassBoards/{classId}`:**
   - `get` by the class's current teacher (`classRewardClassTeacher(classId)`, `firestore.rules` line 1297) or a student of that class (`classRewardClassStudent(classId)`). That check reads the student's single `classId`: a student placed in a second class (the memberships design, not built) reads only the first, until memberships are built;
   - `list` by nobody.
+  - Only in the sign-in's own district: the sign-in must carry a district, and a record that exists must carry the same one. A record not written yet may be asked for, so the student's card can follow its class's line from the start (tightened 2026-12-18, build step 4).
 - **`restroomPassRequests/{id}`:** `get` and `list` by the class's current teacher, only where the query names the class and `open == true`, and only in the sign-in's own district: the sign-in must carry a district and the record's must equal it, as the ticket's rule does (tightened 2026-12-18, build step 4, the lead's ruling; it takes effect when the owner deploys the rules). An open pass is the current teacher's whatever its `teacherEmail` says, so a hand-over while a student is out leaves the new teacher able to see the pass and clear them (the audit's note 3). **No student read.** History never comes through the rules: it comes through the functions.
 - **`restroomPassTickets/{id}`:** `get` by the student whose `studentId` it is, **and** only where `resource.data.district` equals the caller's own `district` label. Two districts that typed the same student id cannot read each other's tickets, even before the general district enforcement (the audit's note 1). Nobody else in a browser.
-- **`restroomPassStudentStatus/{id}` and `restroomPassMarks/{id}`:** `get` by the current teacher of `resource.data.classId` only. Never the student.
+- **`restroomPassStudentStatus/{id}` and `restroomPassMarks/{id}`:** `get` (and, for marks, `list` by one class and the district) by the current teacher of `resource.data.classId` only, in the sign-in's own district (tightened 2026-12-18, build step 4). Never the student.
 - **`restroomPassShares/{id}` and `hallPassOutbox/{id}`:** no browser read at all.
 - **No `rootAdmin()` read** on requests, tickets, status, marks, shares or the outbox (7.1, N4).
 
-**When the district project's rules enforcement lands,** each block takes the same district check as every other block. For its isolation matrix, the six blocks that grant a read are new granting permissions:
+**Every block that grants a read now compares the reader's district with the record's** (2026-12-18, build step 4, the lead's ruling). It takes effect when the owner deploys the rules through the release tool. Every record carries its district from its first write (the strict writer, pinned in `restroomPassStep2.test.mjs`). **When the district project's rules enforcement lands,** each block takes the same district check as every other block. For its isolation matrix, the six blocks that grant a read are new granting permissions:
 - policies and boards: reads by the class's teacher and students;
 - requests, status and marks: reads tied to the class's current teacher;
 - tickets: a read tied to the student who owns it.
