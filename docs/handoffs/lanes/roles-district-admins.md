@@ -116,4 +116,4 @@ The switch `districtAdminGates` stays off. Nine of the eleven district callables
 
 **DEADFN, not to be lost:** the faults lane's DEADFN deletes the dead first `requireClassTeacher` in `functionsCommon.js`. B1's inventory test (`districtAdminOfRecord.test.mjs`) counts its call. Whichever of DEADFN and B1 lands second changes that entry from `requireClassTeacher: [KEPT.shadowed, EXTENDED]` to `[EXTENDED]`, and the total from 55 to 54.
 
-**A3:** the plan is `docs/plans/2026-12-17-district-admin-a3-plan.md`, with a named list N1 (an index) and N2 (a rule) for the owner. Building C1 (the nine's refusals) and C2 (the platform log's reader) on the A2b tip; nothing opens before R is on main.
+**A3:** the plan is `docs/plans/2026-12-17-district-admin-a3-plan.md`, with a named list N1 (an index) and N2 (a rule) for the owner. C1 (the nine's refusals) and C2 (the platform log's reader) are built and gated on the A2b tip (`slice-patches/A3/`). Next: C3, a district administrator in the callable isolation table, measured with the switch stood in on; then the browser. Nothing opens before R is on main.

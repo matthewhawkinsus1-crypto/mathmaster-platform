@@ -379,3 +379,30 @@ The mutations MA1 to MA7 (below) are the same code's.
 **Changed test assertions:** nine text pins of `requireRootAdmin(request)` now name the callable's own gate. The stamping test and the stamp-stripping helper also recognise the platform stamp as stamp wiring. Both are listed in the notes file.
 
 **Found on the way, and fixed in A2a:** with `claimRequired` on (January step 7), every platform callable that stamps or logs asked for a district the company account does not have, so it would have been refused.
+
+## A3, patches C1 and C2, on the A2b tip `a55c6f4de` (the plan: `docs/plans/2026-12-17-district-admin-a3-plan.md`)
+
+Apply them in order with `git am` after B7. The last gives tree `0a90dd9a9`.
+
+| Patch | Base | Commit | Tree | sha256 | Contains |
+|---|---|---|---|---|---|
+| C1 | `a55c6f4de` | `e0e7f30b21ee5d9a5fff37fb363022e808a9b198` | `a0a840be6c558f7aeafd4395711ba0299c81cd03` | `c90ad64376eac549d885a1d25966e6fbe8fe32ea3995b793ce733cb4f6f01ed7` | the nine district callables refuse a district administrator another district's students, classes and staff; no new student, class or log read yet |
+| C2 | `e0e7f30b2` | `9dc1f0747db88a918e909145e00c001d8566f4c8` | `0a90dd9a9284e58b42aa00cd7c339a7475ceadb8` | `2b48090829b08d8909f3872b57cab69cfb195ce33028bbaba31786d018c088e3` | `listAdminAuditLog` shows today's administrator `platformAuditLog` too, with the switch on |
+
+**The gate:**
+- C1 on its own commit: lint, ledger and manifest 0; its own tests 42 of 42.
+- On C2: `test:platform` 21,334 tests, 21,332 passed, 0 failed, 2 skipped; rules 399 of 399; callable boundaries 80 of 80; the two-district rehearsal 28 of 28.
+
+**Mutations, each red:**
+- C1:
+  - the refusal never asked;
+  - another district's record accepted;
+  - `combineStudentAccounts` no longer asking;
+  - new records and the log allowed;
+  - `setClassStatus` asking only after its own read.
+- C2:
+  - the platform log read with the switch off;
+  - platform lines left unmarked;
+  - lines neither merged by time nor limited.
+
+**No new server function, rule or index, and no callable's input changed.** The named list N1 (an index) and N2 (a rule) waits for the owner.
