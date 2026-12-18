@@ -277,7 +277,7 @@ Read from the code, and imported where the module loads in node (`DISTRICT_TENAN
 `main` moved from `f27e5a596` to `33782fbd1` with #817 only (`git log --first-parent f27e5a596..33782fbd1`). Re-run here on `33782fbd1`:
 
 - `git diff --stat f27e5a596 33782fbd1`: three files, `AGENTS.md`, `docs/DEPLOY_FROM_CLOUD_SHELL.md` and `tests/platform/releaseDocsRoute.test.mjs`. **Nothing under `scripts/`, `functions/`, `functions-path-admin/`, `src/`, and no rules, index or `firebase.json` change.** So every script line quoted on this page and on the operator plan is unchanged (checked by this diff, after the move, not assumed).
-- The release tool's planning functions, offline, `7a5d4732a..33782fbd1`: 686 changed files (684 before, plus `AGENTS.md` and the new test), the same five targets, all 268 functions for the same three reasons, the same two NOTE files, and **the same 42 steps** (compared line by line with the `f27e5a596` plan).
+- The release tool's planning functions, offline, `7a5d4732a..33782fbd1`: 686 changed files (684 before, plus the Deploy guide and the new test; `AGENTS.md` had already changed since `7a5d4732a`), the same five targets, all 268 functions for the same three reasons, the same two NOTE files, and **the same 42 steps** (compared line by line with the `f27e5a596` plan).
 - `node scripts/functions-manifest.mjs --compare 7a5d4732a`: 267 → 268, added `stampCreatedAskTeacherQuestion`, nothing else.
 - **CI:** `main`'s CI on `f27e5a596` finished all green, read by the lead at 23:06 UTC on 2026-12-17 (89 passed, 3 skipped, none failed). `main`'s CI on `33782fbd1` has not been read by this lane.
 

@@ -44,7 +44,7 @@ git cat-file -e 7a5d4732a^{commit} && echo "live commit present"
 Good result: both `rev-parse` lines print `33782fbd13e634fb070afce3ce4dc6ddcfe4c880`; `git status` prints nothing; the last line prints `live commit present`.
 
 **STOP** and tell the owner and the lead if:
-- `origin/main` is not `33782fbd1…`. Someone merged during the freeze. Do not release a different commit without the owner's new word. (The provenance check would also refuse `f27e5a596` once `main` has moved past it: `scripts/check-deploy-provenance.mjs` lines 29 to 33 require the checkout to contain `origin/main`.)
+- `origin/main` is not `33782fbd1…`. Someone merged during the freeze. Do not release a different commit without the owner's new word. (The provenance check would also refuse `33782fbd1` once `main` has moved past it: `scripts/check-deploy-provenance.mjs` lines 29 to 33 require the checkout to contain `origin/main`.)
 - `git status` lists files. The release refuses a dirty tree (same file, line 40, and `scripts/lib/deployProvenance.mjs`).
 - The live commit is missing. The clone is shallow: run `git fetch --unshallow origin`, then check again. The release tool diffs from the live commit and stops if it is not in the checkout (`scripts/release-firebase.mjs` lines 289 to 291).
 
