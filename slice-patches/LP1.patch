@@ -1,0 +1,1449 @@
+From d5c99c5467406a2b8542ffde83fce8a9545bc6db Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 19:05:38 +0000
+Subject: [PATCH] LP1: a second Late Pass on one assignment, behind the class
+ setting perAssignment (default 1, the old rule)
+
+The owner's "at most two, as a class setting" (five-classroom-faults page,
+section 1, accepted 2026-12-18). latePassClassPolicies/{classId}.perAssignment
+is 1 or 2; anything else is 1. With 1 every answer is as before.
+
+With 2: a second use is blocked only while the first's window is open (the
+rule, latePass.mjs; the replay, latePassStore.mjs; the student's list,
+latePassCandidates.js). The first use is kept in previousUses, and each use
+counts against the weekly limit, one open at a time, With your passes, the
+gradebook's class line and the teacher's list. A double click still spends
+nothing. The grade-only-goes-up guard is unchanged.
+
+A new input on an existing function: setLatePassClassPolicy.perAssignment,
+1 or 2, optional, kept when left out; left out on a class that never stored
+one, the call, the stored document and the answer are today's byte for byte.
+The teacher's Late Pass settings gain the select "Uses on one assignment".
+---
+ .../functions/lib/latePassSteps.js.json       |   3 +
+ .../functions/rewardsFunctions.js.json        |   3 +
+ .../functions/shared/latePass.mjs.json        |   9 +
+ .../functions/shared/latePassStore.mjs.json   |  20 +
+ .../shared/myTeamsPassFacts.mjs.json          |   4 +
+ .../shared/rewardActionStore.mjs.json         |   5 +
+ .../switch-ledger/notes/late-pass-lp1.md      |  77 +++
+ docs/plans/switch-ledger/src/App.jsx.json     |   2 +
+ .../rewards/LatePassClassSettings.jsx.json    |  11 +
+ .../rewards/StudentRewardsCenter.jsx.json     |   7 +
+ .../rewards/StudentRewardsPanel.jsx.json      |   5 +
+ .../rewards/latePassCandidates.js.json        |   7 +
+ .../rewards/teacherRewardsModel.js.json       |   5 +
+ functions/lib/latePassSteps.js                |   2 +-
+ functions/rewardsFunctions.js                 |   2 +
+ functions/shared/latePass.mjs                 |  39 +-
+ functions/shared/latePassStore.mjs            | 108 +++-
+ functions/shared/myTeamsPassFacts.mjs         |   4 +-
+ functions/shared/rewardActionStore.mjs        |   6 +-
+ src/App.jsx                                   |   3 +
+ .../rewards/LatePassClassSettings.jsx         |  39 +-
+ .../student/rewards/StudentRewardsCenter.jsx  |  13 +-
+ .../teacher/rewards/StudentRewardsPanel.jsx   |   5 +-
+ src/platform/rewards/latePassCandidates.js    |  26 +-
+ src/platform/rewards/teacherRewardsModel.js   |   7 +
+ tests/platform/latePassSecondUse.test.mjs     | 490 ++++++++++++++++++
+ 26 files changed, 878 insertions(+), 24 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/lib/latePassSteps.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/rewardsFunctions.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/latePass.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/myTeamsPassFacts.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/rewardActionStore.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/late-pass-lp1.md
+ create mode 100644 docs/plans/switch-ledger/src/components/rewards/LatePassClassSettings.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/rewards/StudentRewardsPanel.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/rewards/latePassCandidates.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/rewards/teacherRewardsModel.js.json
+ create mode 100644 tests/platform/latePassSecondUse.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/lib/latePassSteps.js.json b/docs/plans/switch-ledger/functions/lib/latePassSteps.js.json
+new file mode 100644
+index 00000000..2a06b046
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/latePassSteps.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6c053871b178dee5","at":"+247","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -    uses: uses.map((use) => m.store.latePassUseFacts(use)),"}
++]
+diff --git a/docs/plans/switch-ledger/functions/rewardsFunctions.js.json b/docs/plans/switch-ledger/functions/rewardsFunctions.js.json
+new file mode 100644
+index 00000000..36aa7013
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/rewardsFunctions.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ceaaba9e5ed63a84","at":"+626,2","box":"c","what":"LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +      ...(Object.prototype.hasOwnProperty.call(data, \"perAssignment\") ? { perAssignment: data.perAssignment } : {}),"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/latePass.mjs.json b/docs/plans/switch-ledger/functions/shared/latePass.mjs.json
+new file mode 100644
+index 00000000..13720dec
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/latePass.mjs.json
+@@ -0,0 +1,9 @@
++[
++{"key":"05bd6908271b4918","at":"+80,9","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). + *"},
++{"key":"2f5d34ead1b2252c","at":"+97,5","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +export const LATE_PASS_PER_ASSIGNMENT_DEFAULT = 1;"},
++{"key":"3ed700d020c58a7e","at":"+362,10","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -  if (alreadyUsed) return fail(codes.ALREADY_USED, 'You already used a Late Pass here.');"},
++{"key":"9a31a495d798c7ea","at":"+357","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  const perAssignment = latePassPerAssignment(policy);"},
++{"key":"a08edf36165f427b","at":"+164,6","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +export const latePassPerAssignment = (stored = null) => {"},
++{"key":"b950d4a2a2f209c3","at":"+299,5","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). + *   usedWindowOpen         that active use's window has not ended (missing: true,"},
++{"key":"c781557a86e03147","at":"+335,2","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  usedWindowOpen = true,"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json b/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
+new file mode 100644
+index 00000000..a6595da2
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
+@@ -0,0 +1,20 @@
++[
++{"key":"0fe0c364142d7dfc","at":"+843,8","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -    return { outcome: 'saved', policy: { ...normalizeLatePassPolicy(policy), revision: policy.revision } };"},
++{"key":"11ded0c0e9a1dfae","at":"+764","box":"c","what":"LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +  perAssignment: Object.freeze({ min: 1, max: LATE_PASS_PER_ASSIGNMENT_MAX }),"},
++{"key":"220c0f0eae9f19b0","at":"+826,4","box":"c","what":"LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +    const keptUses = Number.isInteger(previous.perAssignment) && previous.perAssignment >= LATE_PASS_POLICY_LIMITS.perAssignment.min"},
++{"key":"23d46071c06511ea","at":"+805","box":"c","what":"LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +  perAssignment = undefined,"},
++{"key":"308ea12d8efc6a94","at":"+913,4","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -    .filter((use) => isActiveLatePassUse(use))"},
++{"key":"6d81c71972de649e","at":"+609,7","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +/*"},
++{"key":"701118895f99f0da","at":"+497,6","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -    if (isActiveLatePassUse(existing) && !check) {"},
++{"key":"7f4939f967c47110","at":"+138,30","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +export const standingEarlierUses = (use) => (isObject(use) && Array.isArray(use.previousUses) ? use.previousUses : [])"},
++{"key":"82bdc12d955b30e5","at":"+815,2","box":"c","what":"LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +  const perAssignmentGiven = perAssignment !== undefined;"},
++{"key":"85aa508f50e7b2b5","at":"+377","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -  const useFacts = (Array.isArray(uses) ? uses : []).map((entry) => latePassUseFacts(entry || {}));"},
++{"key":"a3754f701673dcac","at":"+910,2","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  // Each use that stands, the earlier ones on a document included (a second"},
++{"key":"b713392f3f605986","at":"+622,5","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  ...(isActiveLatePassUse(use) ? {"},
++{"key":"d28122c61794d44f","at":"+386,2","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +    usedWindowOpen: latePassWindowOpen(existingUse, nowMs),"},
++{"key":"d9491c347d53952f","at":"+629,20","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +export const describeLatePassUsesForTeacher = (use = {}, gradeData = null, nowMs = Date.now()) => ["},
++{"key":"da8e3720dbaa23a2","at":"+792,7","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). + *"},
++{"key":"daa9a1fa6f75b348","at":"+58","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  latePassPerAssignment,"},
++{"key":"e03ba841b6196431","at":"+57","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  LATE_PASS_PER_ASSIGNMENT_MAX,"},
++{"key":"f4afe0470ef590af","at":"+836","box":"c","what":"LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +      ...(perAssignmentSaved === null ? {} : { perAssignment: perAssignmentSaved }),"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/myTeamsPassFacts.mjs.json b/docs/plans/switch-ledger/functions/shared/myTeamsPassFacts.mjs.json
+new file mode 100644
+index 00000000..e040ac4c
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/myTeamsPassFacts.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"23558a99f671e98f","at":"+41","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -import { decideLatePassUse, latePassUseFacts, latePassWindowOpen } from './latePassStore.mjs';"},
++{"key":"a657840b9964daff","at":"+88","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -    uses: (Array.isArray(uses) ? uses : []).map((use) => latePassUseFacts(use || {})),"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/rewardActionStore.mjs.json b/docs/plans/switch-ledger/functions/shared/rewardActionStore.mjs.json
+new file mode 100644
+index 00000000..a59fda05
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/rewardActionStore.mjs.json
+@@ -0,0 +1,5 @@
++[
++{"key":"9f2b6bc169fe9224","at":"+842","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -      .map((entry) => describeLatePassUseForTeacher({ useId: entry.id, ...entry.data() }, gradeSnap.exists ? gradeSnap.data() : null, nowMs"},
++{"key":"e63a45cd24875232","at":"+839,2","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +    // A second use on one assignment (latePassPerAssignment 2) lists the first"},
++{"key":"e65b6bf96fc2aa72","at":"+46","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -import { LATE_PASS_USES_COLLECTION, describeLatePassUseForTeacher, latePassUseId, latePassWindowOpen, loadLatePassSolutionLocks } from './l"}
++]
+diff --git a/docs/plans/switch-ledger/notes/late-pass-lp1.md b/docs/plans/switch-ledger/notes/late-pass-lp1.md
+new file mode 100644
+index 00000000..7a40fa34
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/late-pass-lp1.md
+@@ -0,0 +1,77 @@
++# LP1: a second Late Pass on one assignment
++
++Slice LP1, built on `main` `33782fbd1` as `slice-patches/LP1.patch` (carried on
++`claude/lane-restroom-pass`). The design is section 1 of
++`docs/plans/2026-12-18-five-classroom-faults.md`. Audit three confirmed it, and
++on 2026-12-18 (about 16:10 UTC) the owner said "Accept all suggestions".
++
++**Every hunk is box (c): no behaviour change for today's district.** The new
++behaviour sits behind a class setting whose default is the old rule:
++`latePassClassPolicies/{classId}.perAssignment`, read by
++`latePassPerAssignment` in `functions/shared/latePass.mjs`. The setting takes 1
++or 2. Anything else, a missing setting included, reads as 1: "one Late Pass per
++assignment", as the plan says. No class has the field today, so every class
++reads 1.
++
++With 1, the tests in `tests/platform/latePassSecondUse.test.mjs` show that
++today's answers stand:
++
++- The same assignment is refused after its window ends, and a second press is a
++  replay that writes nothing. This holds with no setting saved, with 1, and
++  with 7.
++- An undone use kept in `previousUses` keeps the same five fields as before,
++  and counts as before. Once it is overwritten, it does not count.
++- The teacher's list has one entry per use document, with no new field.
++- The gradebook's class line counts as before.
++- The student's list hides used work for good.
++- `normalizeLatePassPolicy` keeps its four fields, so no answer that carries
++  the policy gains one.
++
++**The one difference with 1.** My Rewards now reads the class's Late Pass
++settings document (`loadLatePassClassPolicy`, which already existed) beside
++the student's uses when it opens. That is one more read, which the rules
++already allowed. It changes nothing on the screen, because with 1 the list is
++the same.
++
++**With 2.** This is the owner's "at most two":
++
++- A second use is blocked only while the first's window is open. A double
++  click still spends nothing.
++- The first use is kept in `previousUses`, with `reopens`, `creditBefore` and
++  `markingPeriodId`.
++- Each use counts against the weekly limit, "one open at a time", "With your
++  passes", the class line and the teacher's list. An earlier use is marked
++  `earlier` and can't be undone on its own.
++- A third use is refused.
++
++**A new input on an existing function: `setLatePassClassPolicy.perAssignment`.**
++The lead approved it on 2026-12-18 and is telling the owner.
++
++- It takes 1 or 2, and is optional. Any other value is refused with
++  `invalid-argument`, and nothing is written. As before, only the class's
++  teacher of record (or the root administrator) can save.
++- Left out, the stored value is kept. A class that never stored one stores
++  none. Its document (the same keys, in the same order) and the answer
++  `{ outcome, policy: { enabled, pricePoints, perWeek, openAtOnce, revision } }`
++  are then today's, byte for byte.
++- Given, or kept, it is stored on the document, and the answer's `policy`
++  carries `perAssignment`. A stored value outside 1 or 2 is not kept.
++- The teacher's Late Pass settings gain a select, "Uses on one assignment",
++  with "1 (default)" and "2". It is sent only when the teacher changes it.
++  Otherwise the call is exactly today's.
++- The teacher's read of a student's rewards gains one field, `earlier: true`,
++  and only on the entry of an earlier use. That happens only with 2.
++
++The tests pin both key sets, with the setting and without it.
++
++Mutations: 22 were run (15, then 7 on the input), and 21 went red. The green one
++(`perAssignment <= 1` changed to `< 1` in `latePassCandidates.js`) changes
++nothing: the next line returns true for 1 anyway.
++
++**Flagged for the owner (the lead agreed, 2026-12-18).** The counts read only
++earlier uses that stand. An earlier use that was undone and then overwritten
++by a new use on the same assignment stays forgotten, as it is today. That can
++happen with "open at once" of 2 or more: the undo comes in the middle of the
++window, and the student starts a new use on the same work at once. It is one
++filter in `standingEarlierUses`, if the owner wants that use counted while its
++window runs.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 51ac2c07..5784162e 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"02857a7cc5dda07d","at":"+3509,6","box":"b","what":"the end of a walkthrough waits for the token, then adds `district` from the caller's own token claim (none on the token: no field), only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build inlines it to today's write, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
++{"key":"1761f557c164a2eb","at":"+1277,2","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +    loadPolicy: () => loadLatePassClassPolicy({ db, classId: user?.classId }),"},
+ {"key":"1baaed60821e70fa","at":"+2247,8","box":"b","what":"the sign-in path waits once for the token to be read before any list it sends, only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs A session left while it waits sends nothing (if (cancelled) return, inside the same switch: off, it folds away with the wait)."},
++{"key":"323fe4fc33dadc42","at":"+266","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  loadLatePassClassPolicy,"},
+ {"key":"3594c3ab38fde126","at":"+1942","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"},
+ {"key":"46a49b774033d6f5","at":"+2699","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
+ {"key":"4a2f8bdb1b9054ce","at":"+3296","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
+diff --git a/docs/plans/switch-ledger/src/components/rewards/LatePassClassSettings.jsx.json b/docs/plans/switch-ledger/src/components/rewards/LatePassClassSettings.jsx.json
+new file mode 100644
+index 00000000..3566360a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/rewards/LatePassClassSettings.jsx.json
+@@ -0,0 +1,11 @@
++[
++{"key":"0a2b2ec8a7a24e1b","at":"+44,3","box":"c","what":"LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +  const [savedPerAssignment, setSavedPerAssignment] = useState(LATE_PASS_PER_ASSIGNMENT_DEFAULT);"},
++{"key":"1186e0c5403aa3e4","at":"+17,6","box":"c","what":"LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). - * a week. Not sold for Class Points (the owner's decision, 2026-12-04)."},
++{"key":"1fcdcc68ae036abc","at":"+71,2","box":"c","what":"LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). -  const changed = draft.enabled !== saved.enabled || draft.openAtOnce !== saved.openAtOnce || draft.perWeek !== saved.perWeek;"},
++{"key":"6be7512361c185c0","at":"+81,4","box":"c","what":"LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). -      const result = await setLatePassClassPolicy({ classId, enabled: draft.enabled, openAtOnce: draft.openAtOnce, perWeek: draft.perWeek }"},
++{"key":"72af8abf3aa2e73f","at":"+3,7","box":"c","what":"LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). -import { LATE_PASS_DEFAULT_POLICY, normalizeLatePassPolicy } from '../../../functions/shared/latePass.mjs';"},
++{"key":"76fb1282d56ce112","at":"+131,7","box":"c","what":"LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +            <div className=\"rw-label\">"},
++{"key":"8a996e7ce4445849","at":"+33","box":"c","what":"LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +const PER_ASSIGNMENT_CHOICES = Array.from({ length: LATE_PASS_PER_ASSIGNMENT_MAX }, (_, index) => index + 1);"},
++{"key":"ab97c2272e725175","at":"+89,3","box":"c","what":"LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +      const nextPerAssignment = latePassPerAssignment(result?.policy || { perAssignment: draftPerAssignment });"},
++{"key":"b48d31d2f5321a14","at":"+63,2","box":"c","what":"LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +        setSavedPerAssignment(latePassPerAssignment(stored));"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json
+new file mode 100644
+index 00000000..add78456
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"2e9c47f8e4b7a828","at":"+175,3","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  const [latePassPolicy, setLatePassPolicy] = useState(null);"},
++{"key":"7cfd04121756f44a","at":"+189,2","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +    const loadPolicy = loadLatePassPolicyRef.current;"},
++{"key":"a868861cae1667b0","at":"+169","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -  // The Late Pass: { assignments, onCheck, onUse, loadUses }. Absent: no card."},
++{"key":"b439e94a5ab446dd","at":"+197,2","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -    assignments: latePassAssignments || [], classId: student?.classId, classPeriod: student?.classPeriod, nowValue: nowMs, studentId: stude"},
++{"key":"fa626bec0cd4507b","at":"+183,2","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  const loadLatePassPolicyRef = useRef(latePass?.loadPolicy);"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/rewards/StudentRewardsPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/rewards/StudentRewardsPanel.jsx.json
+new file mode 100644
+index 00000000..f9aa9a99
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/rewards/StudentRewardsPanel.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"75634f07a5425265","at":"+421","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +                        {use.earlierLabel && <span className=\"rw-muted\" style={{ display: 'block' }} data-late-pass-earlier=\"\">{use.earlier"},
++{"key":"9e1a83b9cf740893","at":"+429","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -                      {use.active && ("},
++{"key":"c5bb341a957758ab","at":"+416","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -                    <li key={use.useId} className=\"rw-row\" style={{ flexWrap: 'wrap' }}>"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/rewards/latePassCandidates.js.json b/docs/plans/switch-ledger/src/platform/rewards/latePassCandidates.js.json
+new file mode 100644
+index 00000000..e395f211
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/rewards/latePassCandidates.js.json
+@@ -0,0 +1,7 @@
++[
++{"key":"0184367015823821","at":"+4","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -import { latePassTimeWords } from '../../../functions/shared/latePass.mjs';"},
++{"key":"0c6bf28a3df5f2f8","at":"+55","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -  assignments = [], classId = null, classPeriod = null, nowValue = Date.now(), studentId = null, uses = [],"},
++{"key":"2055c2ee9bef4b76","at":"+57","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  const perAssignment = latePassPerAssignment(policy);"},
++{"key":"4daac673bebb2fed","at":"+36,18","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +const stands = (use) => clean(use?.status || 'redeemed') === 'redeemed';"},
++{"key":"8f525ad6f2ef6c07","at":"+59","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -    .filter((use) => clean(use?.status || 'redeemed') === 'redeemed')"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/rewards/teacherRewardsModel.js.json b/docs/plans/switch-ledger/src/platform/rewards/teacherRewardsModel.js.json
+new file mode 100644
+index 00000000..788f3132
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/rewards/teacherRewardsModel.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"21109ec4abc6684c","at":"+186","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +      canUndo: state !== 'undone' && !earlier,"},
++{"key":"48e9479481c11bf7","at":"+169,3","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +    const earlier = use.earlier === true;"},
++{"key":"e5f7b55a33621750","at":"+174,3","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +      rowKey: `${use.useId}:${usedMs ?? ''}`,"}
++]
+diff --git a/functions/lib/latePassSteps.js b/functions/lib/latePassSteps.js
+index 7a3d98a5..6e45d76b 100644
+--- a/functions/lib/latePassSteps.js
++++ b/functions/lib/latePassSteps.js
+@@ -244,7 +244,7 @@ async function addLatePassSteps({
+   };
+   const startable = m.rules.latePassUsesPossible({
+     expiries: usable.map((grant) => toMs(grant.expiresAt)),
+-    uses: uses.map((use) => m.store.latePassUseFacts(use)),
++    uses: m.store.latePassUsesAsFacts(uses),
+     policy: classFacts.policy,
+     nowMs: now,
+   });
+diff --git a/functions/rewardsFunctions.js b/functions/rewardsFunctions.js
+index 80c251e8..f88a7e62 100644
+--- a/functions/rewardsFunctions.js
++++ b/functions/rewardsFunctions.js
+@@ -627,6 +627,8 @@ exports.setLatePassClassPolicy = onCall(withCallerDistrict("setLatePassClassPoli
+       enabled: data.enabled,
+       openAtOnce: data.openAtOnce,
+       perWeek: data.perWeek,
++      // LP1 (owner 2026-12-18): uses on one assignment, 1 or 2. Left out: the stored value is kept.
++      ...(Object.prototype.hasOwnProperty.call(data, "perAssignment") ? { perAssignment: data.perAssignment } : {}),
+       pricePoints: data.pricePoints ?? null,
+       teacher,
+     });
+diff --git a/functions/shared/latePass.mjs b/functions/shared/latePass.mjs
+index 24d4300d..cf6b25e9 100644
+--- a/functions/shared/latePass.mjs
++++ b/functions/shared/latePass.mjs
+@@ -77,6 +77,15 @@ export const LATE_PASS_TIME_ZONE = 'America/Chicago';
+  *   pricePoints  null: not sold for Class Points
+  *   perWeek      uses a student may start in one school week (Mon to Sun)
+  *   openAtOnce   windows a student may have open at the same time
++ *
++ * PER ASSIGNMENT (owner, 2026-12-18, "Accept all suggestions" on
++ * docs/plans/2026-12-18-five-classroom-faults.md, section 1): at most two, as
++ * a class setting. The default is 1, the plan's rule (one Late Pass per
++ * assignment), so a class that saved nothing answers exactly as before. At 2,
++ * a second use on the same assignment is blocked only while the first's
++ * window is still open, and each use counts against the weekly limit. It is
++ * read on its own (`latePassPerAssignment`), not by normalizeLatePassPolicy,
++ * so the policy every screen and answer already carries keeps its shape.
+  */
+ export const LATE_PASS_DEFAULT_POLICY = Object.freeze({
+   enabled: true,
+@@ -85,6 +94,11 @@ export const LATE_PASS_DEFAULT_POLICY = Object.freeze({
+   openAtOnce: 1,
+ });
+ 
++/** Uses one assignment may take when the class saved nothing: the plan's one. */
++export const LATE_PASS_PER_ASSIGNMENT_DEFAULT = 1;
++/** The most uses one assignment may take (the owner's "at most two"). */
++export const LATE_PASS_PER_ASSIGNMENT_MAX = 2;
++
+ /** The owner's first grant (plan Q2). */
+ export const LATE_PASS_GRANT_DEFAULTS = Object.freeze({
+   campaign: 'late-pass-2026-27-mp3',
+@@ -147,6 +161,12 @@ export const normalizeLatePassPolicy = (stored = null) => {
+   };
+ };
+ 
++/** How many uses the class lets one assignment take: 1 or 2, anything else is the default, 1. */
++export const latePassPerAssignment = (stored = null) => {
++  const value = stored && typeof stored === 'object' ? stored.perAssignment : undefined;
++  return Number.isInteger(value) && value >= 1 && value <= LATE_PASS_PER_ASSIGNMENT_MAX ? value : LATE_PASS_PER_ASSIGNMENT_DEFAULT;
++};
++
+ /**
+  * The teacher's per-assignment switch, `rewardPolicy.latePassEligible`, read
+  * like the Practice Passes switch: only an explicit boolean says anything.
+@@ -276,6 +296,11 @@ export const latePassTimeWords = (ms, timeZone = LATE_PASS_TIME_ZONE) => {
+  *   policy                 the class policy (normalizeLatePassPolicy)
+  *   assignment             only `rewardPolicy.latePassEligible` is read here
+  *   alreadyUsed            an active use on this assignment exists
++ *   usedWindowOpen         that active use's window has not ended (missing: true,
++ *                          so a caller that does not say is refused as before)
++ *   usesOnAssignment       uses on this assignment that stand: the active use and
++ *                          each earlier one kept in its `previousUses` that was
++ *                          not undone (missing: 1 when alreadyUsed, else 0)
+  *   isAssessment           a test, quiz, Test Cycle, retest or corrections
+  *   isMakeup               the assignment is a make-up in a TEAMS make-up rule
+  *   integrityZero          a confirmed integrity zero on this work
+@@ -307,6 +332,8 @@ export const evaluateLatePassEligibility = ({
+   policy = null,
+   assignment = null,
+   alreadyUsed = false,
++  usedWindowOpen = true,
++  usesOnAssignment = null,
+   isAssessment = false,
+   isMakeup = false,
+   integrityZero = false,
+@@ -327,11 +354,21 @@ export const evaluateLatePassEligibility = ({
+   if (now === null) throw new TypeError('Late Pass eligibility needs the server clock.');
+   const fail = (code, message) => ({ eligible: false, code, message, reopens: [], staysClosed: [] });
+   const rules = normalizeLatePassPolicy(policy);
++  const perAssignment = latePassPerAssignment(policy);
+   const codes = LATE_PASS_INELIGIBLE;
+ 
+   if (!assignedToClass) return fail(codes.NOT_ASSIGNED_TO_CLASS, 'This assignment is not in your class.');
+   if (!rules.enabled) return fail(codes.CLASS_DISABLED, 'Late Passes are turned off in your class.');
+-  if (alreadyUsed) return fail(codes.ALREADY_USED, 'You already used a Late Pass here.');
++  // One per assignment (the default): any active use blocks, as the plan says.
++  // Two (the class setting): the active use blocks only while its window is
++  // open, and the assignment takes no more than two uses that stand.
++  if (alreadyUsed && (perAssignment <= 1 || usedWindowOpen !== false)) {
++    return fail(codes.ALREADY_USED, 'You already used a Late Pass here.');
++  }
++  const standing = Number.isInteger(usesOnAssignment) && usesOnAssignment >= 0 ? usesOnAssignment : (alreadyUsed ? 1 : 0);
++  if (perAssignment > 1 && standing >= perAssignment) {
++    return fail(codes.ALREADY_USED, `You already used ${perAssignment} Late Passes here.`);
++  }
+   // Absolute, like the Practice Pass: no teacher switch reaches past a test.
+   if (isAssessment) return fail(codes.TEST, 'This is a test. Use the retest instead.');
+   if (!latePassAssignmentAllowed(assignment, { isMakeup })) {
+diff --git a/functions/shared/latePassStore.mjs b/functions/shared/latePassStore.mjs
+index fcb7ed80..02230d8c 100644
+--- a/functions/shared/latePassStore.mjs
++++ b/functions/shared/latePassStore.mjs
+@@ -54,7 +54,9 @@ import {
+   LATE_PASS_MIN_WINDOW_MS,
+   LATE_PASS_REWARD_CODE,
+   LATE_PASS_TIME_ZONE,
++  LATE_PASS_PER_ASSIGNMENT_MAX,
+   evaluateLatePassEligibility,
++  latePassPerAssignment,
+   normalizeLatePassPolicy,
+   latePassSectionsSentence,
+   latePassTimeWords,
+@@ -135,6 +137,36 @@ export const latePassUseFacts = (use) => ({
+   status: text(use.status || LATE_PASS_USE_STATUS.REDEEMED),
+ });
+ 
++/*
++ * A SECOND USE ON ONE ASSIGNMENT (owner, 2026-12-18; latePass.mjs
++ * latePassPerAssignment). The use document is one per (student, class,
++ * assignment), so a second use overwrites it and the first is kept in its
++ * `previousUses`. Every count of uses (the weekly limit, "one open at a
++ * time", "With your passes", the gradebook's class line, the teacher's list)
++ * must therefore read the earlier uses too, or two uses on one assignment
++ * would count once (audit three on the faults page).
++ *
++ * An earlier use counts here when it STANDS: it was not undone when it was
++ * kept. An earlier use that was undone and then overwritten is left out, as
++ * it always has been: the teacher gave that pass back. Only a second use
++ * (perAssignment 2) keeps a standing earlier use, so with the default of 1
++ * these lists are exactly the documents, as before.
++ */
++export const standingEarlierUses = (use) => (isObject(use) && Array.isArray(use.previousUses) ? use.previousUses : [])
++  .filter((entry) => isActiveLatePassUse(entry));
++
++/** Each use document as the limits read it: itself, then each earlier use on it that stands. */
++export const latePassUsesAsFacts = (uses = []) => (Array.isArray(uses) ? uses : []).flatMap((use) => {
++  const document = use || {};
++  return [
++    latePassUseFacts(document),
++    ...standingEarlierUses(document).map((entry) => latePassUseFacts({ ...entry, assignmentId: document.assignmentId })),
++  ];
++});
++
++/** Uses on one assignment that stand: the document's own, when it stands, and each standing earlier one. */
++export const latePassUsesStanding = (use) => (isActiveLatePassUse(use) ? 1 : 0) + standingEarlierUses(use).length;
++
+ /*
+  * WHEN THE CURRENT MARKING PERIOD STARTED, as TEAMS shows it: the class's
+  * TEAMS copy (teamsSyncClasses/{classId}.teamsColumns[sectionRef]
+@@ -344,7 +376,7 @@ export const decideLatePassUse = ({
+   const usable = (Array.isArray(grants) ? grants : []).filter((grant) => pickGrantToSpend([grant], LATE_PASS_REWARD_CODE, nowMs));
+   const chosen = pickLatePassToSpend(usable, nowMs);
+   const passExpiresAtMs = chosen ? toMs(chosen.expiresAt) : null;
+-  const useFacts = (Array.isArray(uses) ? uses : []).map((entry) => latePassUseFacts(entry || {}));
++  const useFacts = latePassUsesAsFacts(uses);
+   const periodStartKey = teamsCurrentPeriodStart(syncState, zonedDateKey(nowMs, timeZone))
+     || LATE_PASS_FALLBACK_PERIOD_START;
+ 
+@@ -353,6 +385,8 @@ export const decideLatePassUse = ({
+     policy,
+     assignment,
+     alreadyUsed: isActiveLatePassUse(existingUse),
++    usedWindowOpen: latePassWindowOpen(existingUse, nowMs),
++    usesOnAssignment: latePassUsesStanding(existingUse),
+     isAssessment: Boolean(facts.isAssessment),
+     isMakeup: isTeamsMakeupAssignment(syncState, assignmentKey),
+     integrityZero: hasConfirmedIntegrityVerdict(gradeData, assignmentKey),
+@@ -463,8 +497,12 @@ export async function spendLatePass(db, {
+     const existing = useSnap.exists ? useSnap.data() : null;
+ 
+     // The same assignment again (a double click, a second tab, a retry):
+-    // the window it opened stands, and nothing more is spent.
+-    if (isActiveLatePassUse(existing) && !check) {
++    // the window it opened stands, and nothing more is spent. With a second
++    // use allowed (latePassPerAssignment 2), only while that window is still
++    // open: after it, a use is a real second use, decided by the rules below.
++    const replay = isActiveLatePassUse(existing)
++      && (latePassPerAssignment(policySnap.exists ? policySnap.data() : null) <= 1 || latePassWindowOpen(existing, nowMs));
++    if (replay && !check) {
+       return { outcome: 'alreadyUsed', replay: true, useId, use: existing };
+     }
+ 
+@@ -571,14 +609,46 @@ export async function spendLatePass(db, {
+   });
+ }
+ 
++/*
++ * What an earlier use keeps when a later one overwrites its document. An
++ * undone use keeps what it always kept. A use that stands (only a second use
++ * keeps one: latePassPerAssignment 2) also keeps what its teacher reads:
++ * which sections it reopened, and what they had earned before it, so "before
++ * and after" and "finished in time" are still its own.
++ */
+ const summarizeUse = (use = {}) => ({
+   grantId: text(use.grantId) || null,
+   usedAt: use.usedAt || null,
+   windowEndsAt: use.windowEndsAt || null,
+   status: text(use.status) || null,
+   reversal: use.reversal || null,
++  ...(isActiveLatePassUse(use) ? {
++    reopens: Array.isArray(use.reopens) ? use.reopens : [],
++    creditBefore: isObject(use.creditBefore) ? use.creditBefore : {},
++    markingPeriodId: use.markingPeriodId || null,
++  } : {}),
+ });
+ 
++/**
++ * Each use on a document as its teacher reads it, newest first: the
++ * document's own, then each earlier use on it that stands. An earlier use is
++ * `earlier: true`, and cannot be undone on its own (an undo acts on the
++ * document's own use). With the default of one use per assignment, a document
++ * has no standing earlier use, and this is one entry, as before.
++ */
++export const describeLatePassUsesForTeacher = (use = {}, gradeData = null, nowMs = Date.now()) => [
++  describeLatePassUseForTeacher(use, gradeData, nowMs),
++  ...standingEarlierUses(use).slice().reverse().map((entry) => ({
++    ...describeLatePassUseForTeacher({
++      ...entry,
++      useId: use.useId,
++      assignmentId: use.assignmentId,
++      assignmentTitle: use.assignmentTitle,
++    }, gradeData, nowMs),
++    earlier: true,
++  })),
++];
++
+ /** The shared-copy writes the override plan asks for (gradingFunctions.js applySharedCopyWrites, restated: functions/shared cannot load it). */
+ const applySharedWrites = (transaction, ref, writes = []) => {
+   if (!writes.length) return;
+@@ -694,6 +764,7 @@ export const latePassWindowOpen = (use, nowMs) => isActiveLatePassUse(use) && (t
+ export const LATE_PASS_POLICY_LIMITS = Object.freeze({
+   openAtOnce: Object.freeze({ min: 1, max: 4 }),
+   perWeek: Object.freeze({ min: 1, max: 7 }),
++  perAssignment: Object.freeze({ min: 1, max: LATE_PASS_PER_ASSIGNMENT_MAX }),
+ });
+ 
+ /**
+@@ -721,12 +792,20 @@ const wholeIn = (value, { min, max }, words) => {
+  * A teacher saves the class's Late Pass settings: on or off, how many may be
+  * open at once, how many a week. Read at the moment a pass is used, so a
+  * change never touches a window already open or a pass already spent.
++ *
++ * `perAssignment` (LP1, owner 2026-12-18: "at most two, as a class
++ * setting"): how many uses one assignment may take, 1 or 2; any other value
++ * is refused. Left out (undefined), the class's stored value is kept, and a
++ * class that never stored one stores none: its document, and this answer,
++ * are exactly what they were before the setting existed (latePass.mjs reads
++ * no value as 1).
+  */
+ export async function setLatePassClassPolicy(db, {
+   classId,
+   enabled,
+   openAtOnce,
+   perWeek,
++  perAssignment = undefined,
+   pricePoints = null,
+   teacher = {},
+   nowMs = Date.now(),
+@@ -736,6 +815,8 @@ export async function setLatePassClassPolicy(db, {
+   if (typeof enabled !== 'boolean') fail('invalid-argument', 'Say whether Late Passes are on or off.');
+   const open = wholeIn(openAtOnce, LATE_PASS_POLICY_LIMITS.openAtOnce, 'Open at once');
+   const week = wholeIn(perWeek, LATE_PASS_POLICY_LIMITS.perWeek, 'A week');
++  const perAssignmentGiven = perAssignment !== undefined;
++  const uses = perAssignmentGiven ? wholeIn(perAssignment, LATE_PASS_POLICY_LIMITS.perAssignment, 'Uses on one assignment') : null;
+   if (pricePoints !== null && pricePoints !== undefined) fail('invalid-argument', 'Late Passes are not sold for Class Points.');
+   const teacherEmail = text(teacher.email).toLowerCase();
+   if (!teacherEmail) fail('permission-denied', 'A verified teacher email is required.');
+@@ -746,19 +827,31 @@ export async function setLatePassClassPolicy(db, {
+     const [classSnap, policySnap] = await Promise.all([transaction.get(classRef), transaction.get(policyRef)]);
+     authorizeLatePassClassTeacher({ classRecord: classSnap.exists ? classSnap.data() : null, teacher: { ...teacher, email: teacherEmail } });
+     const previous = policySnap.exists ? policySnap.data() || {} : {};
++    // Given, or kept from what the class stored (only a value the rules read: 1 or 2).
++    const keptUses = Number.isInteger(previous.perAssignment) && previous.perAssignment >= LATE_PASS_POLICY_LIMITS.perAssignment.min
++      && previous.perAssignment <= LATE_PASS_POLICY_LIMITS.perAssignment.max ? previous.perAssignment : null;
++    const perAssignmentSaved = perAssignmentGiven ? uses : keptUses;
+     const policy = {
+       schemaVersion: 1,
+       classId: cls,
+       enabled,
+       openAtOnce: open,
+       perWeek: week,
++      ...(perAssignmentSaved === null ? {} : { perAssignment: perAssignmentSaved }),
+       pricePoints: null,
+       revision: (Number(previous.revision) || 0) + 1,
+       updatedAt: new Date(nowMs).toISOString(),
+       updatedByEmail: teacherEmail,
+     };
+     transaction.set(policyRef, districtStamp(policyRef, policy, { stored: policySnap }));
+-    return { outcome: 'saved', policy: { ...normalizeLatePassPolicy(policy), revision: policy.revision } };
++    return {
++      outcome: 'saved',
++      policy: {
++        ...normalizeLatePassPolicy(policy),
++        revision: policy.revision,
++        ...(perAssignmentSaved === null ? {} : { perAssignment: perAssignmentSaved }),
++      },
++    };
+   });
+ }
+ 
+@@ -842,8 +935,13 @@ export async function loadLatePassClassSummary(db, { classId, teacher = {}, nowM
+   authorizeLatePassClassTeacher({ classRecord: classSnap.exists ? classSnap.data() : null, teacher: { ...teacher, email: teacherEmail }, allowArchived: true });
+   const settings = periodsSnap.exists ? periodsSnap.data() : null;
+   const usesSnap = await db.collection(LATE_PASS_USES_COLLECTION).where('classId', '==', cls).get();
++  // Each use that stands, the earlier ones on a document included (a second
++  // use on one assignment is a second use here too).
+   const uses = usesSnap.docs.map((entry) => ({ useId: entry.id, ...entry.data() }))
+-    .filter((use) => isActiveLatePassUse(use))
++    .flatMap((use) => [
++      ...(isActiveLatePassUse(use) ? [use] : []),
++      ...standingEarlierUses(use).map((entry) => ({ ...entry, useId: use.useId, studentId: use.studentId, assignmentId: use.assignmentId, assignmentTitle: use.assignmentTitle })),
++    ])
+     .filter((use) => latePassInCurrentMarkingPeriod(use.markingPeriodId ? { gradingPeriod: { id: use.markingPeriodId } } : null, settings));
+   const studentIds = [...new Set(uses.map((use) => text(use.studentId)).filter(Boolean))];
+   const gradeSnaps = await Promise.all(studentIds.map((id) => db.collection('grades').doc(id).get()));
+diff --git a/functions/shared/myTeamsPassFacts.mjs b/functions/shared/myTeamsPassFacts.mjs
+index 014c9186..e397d357 100644
+--- a/functions/shared/myTeamsPassFacts.mjs
++++ b/functions/shared/myTeamsPassFacts.mjs
+@@ -38,7 +38,7 @@
+ // in: it reads nothing.
+ 
+ import { latePassUsesPossible, LATE_PASS_REWARD_CODE } from './latePass.mjs';
+-import { decideLatePassUse, latePassUseFacts, latePassWindowOpen } from './latePassStore.mjs';
++import { decideLatePassUse, latePassUsesAsFacts, latePassWindowOpen } from './latePassStore.mjs';
+ import { pickGrantToSpend } from './rewardGrants.mjs';
+ import {
+   PRACTICE_PASS_COST,
+@@ -85,7 +85,7 @@ export const passesCanUse = ({ grants = [], uses = [], redemptions = [], account
+   const late = list.filter((grant) => pickGrantToSpend([grant], LATE_PASS_REWARD_CODE, nowMs));
+   const latePasses = latePassUsesPossible({
+     expiries: late.map((grant) => toMs(grant.expiresAt)),
+-    uses: (Array.isArray(uses) ? uses : []).map((use) => latePassUseFacts(use || {})),
++    uses: latePassUsesAsFacts(uses),
+     policy,
+     nowMs,
+   });
+diff --git a/functions/shared/rewardActionStore.mjs b/functions/shared/rewardActionStore.mjs
+index fa9ba907..a53d3290 100644
+--- a/functions/shared/rewardActionStore.mjs
++++ b/functions/shared/rewardActionStore.mjs
+@@ -43,7 +43,7 @@ import { explainStudentChallengeRewards } from './rewardDiagnostics.mjs';
+ import { assignmentInCurrentMarkingPeriod, currentMarkingPeriodId } from './currentMarkingPeriod.mjs';
+ import { hasConfirmedIntegrityVerdict, hasTeacherQuestionGrade, hasTeacherSetAssignmentGrade } from './integrityOverridePrivacy.mjs';
+ import { practicePassLimit, practicePassTeamsEffect } from './teamsPracticePass.mjs';
+-import { LATE_PASS_USES_COLLECTION, describeLatePassUseForTeacher, latePassUseId, latePassWindowOpen, loadLatePassSolutionLocks } from './latePassStore.mjs';
++import { LATE_PASS_USES_COLLECTION, describeLatePassUsesForTeacher, latePassUseId, latePassWindowOpen, loadLatePassSolutionLocks } from './latePassStore.mjs';
+ import { districtStamper } from './districtTenancy.mjs';
+ import { sharedSettingsDocs } from './sharedSettingsDocs.mjs';
+ 
+@@ -841,8 +841,10 @@ export async function loadStudentRewardsForTeacher(db, {
+     })),
+     // Each use with its window, before and after, and whether it was finished in time,
+     // worked out from the grade record this read already holds.
++    // A second use on one assignment (latePassPerAssignment 2) lists the first
++    // too, marked `earlier`; with one use per assignment, one entry each, as before.
+     latePassUses: latePassSnap.docs
+-      .map((entry) => describeLatePassUseForTeacher({ useId: entry.id, ...entry.data() }, gradeSnap.exists ? gradeSnap.data() : null, nowMs)),
++      .flatMap((entry) => describeLatePassUsesForTeacher({ useId: entry.id, ...entry.data() }, gradeSnap.exists ? gradeSnap.data() : null, nowMs)),
+     // Where a Late Pass is refused because the student opened the solutions,
+     // and where a teacher allowed it again (latePassStore.mjs). Left out,
+     // never a reason for the whole read to fail.
+diff --git a/src/App.jsx b/src/App.jsx
+index 781cd22c..86d88736 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -263,6 +263,7 @@ import {
+   checkPracticePassUse,
+   checkLatePassUse as checkLatePassUseCallable,
+   loadMyLatePassUses,
++  loadLatePassClassPolicy,
+   spendLatePass as spendLatePassCallable,
+ } from './platform/rewards/rewardsClient.js';
+ import { buildRewardWallet } from './platform/rewards/rewardWallet.js';
+@@ -1273,6 +1274,8 @@ function App() {
+     onCheck: ({ assignmentId }) => checkLatePassUseCallable({ assignmentId }),
+     onUse: ({ assignmentId }) => spendLatePassCallable({ assignmentId }),
+     loadUses: () => loadMyLatePassUses({ db, studentId: user?.id, classId: user?.classId }),
++    // Whether the class allows a second use on one assignment (latePass.mjs latePassPerAssignment).
++    loadPolicy: () => loadLatePassClassPolicy({ db, classId: user?.classId }),
+   };
+ 
+   // "New" lasts for one visit to My Rewards: leaving it clears the marks.
+diff --git a/src/components/rewards/LatePassClassSettings.jsx b/src/components/rewards/LatePassClassSettings.jsx
+index 9113561a..81564170 100644
+--- a/src/components/rewards/LatePassClassSettings.jsx
++++ b/src/components/rewards/LatePassClassSettings.jsx
+@@ -1,6 +1,12 @@
+ import React, { useEffect, useId, useRef, useState } from 'react';
+ import { db } from '../../firebase.js';
+-import { LATE_PASS_DEFAULT_POLICY, normalizeLatePassPolicy } from '../../../functions/shared/latePass.mjs';
++import {
++  LATE_PASS_DEFAULT_POLICY,
++  LATE_PASS_PER_ASSIGNMENT_DEFAULT,
++  LATE_PASS_PER_ASSIGNMENT_MAX,
++  latePassPerAssignment,
++  normalizeLatePassPolicy,
++} from '../../../functions/shared/latePass.mjs';
+ import { loadLatePassClassPolicy, setLatePassClassPolicy } from '../../platform/rewards/rewardsClient.js';
+ import { teacherRewardErrorMessage } from '../../platform/rewards/teacherRewardsModel.js';
+ import './rewards.css';
+@@ -8,7 +14,12 @@ import './rewards.css';
+ /*
+  * ONE CLASS'S LATE PASS SETTINGS (docs/plans/2026-12-04-late-pass.md, phase 4,
+  * Q8), beside the class's rewards: on or off, how many open at once, how many
+- * a week. Not sold for Class Points (the owner's decision, 2026-12-04).
++ * a week, and how many uses one assignment may take (1 or 2: LP1, owner
++ * 2026-12-18). Not sold for Class Points (the owner's decision, 2026-12-04).
++ *
++ * Uses on one assignment is sent only when the teacher changes it, so a save
++ * that leaves it alone sends, stores and answers what it did before the
++ * setting existed (the server keeps a stored value when none is sent).
+  *
+  * One read when it opens (latePassClassPolicies/{classId}; firestore.rules let
+  * the class's teacher read it) and one callable to save. The callable checks
+@@ -19,6 +30,7 @@ import './rewards.css';
+ 
+ const OPEN_CHOICES = [1, 2, 3, 4];
+ const WEEK_CHOICES = [1, 2, 3, 4, 5, 6, 7];
++const PER_ASSIGNMENT_CHOICES = Array.from({ length: LATE_PASS_PER_ASSIGNMENT_MAX }, (_, index) => index + 1);
+ 
+ // `onSaved(policy)`: told what the server saved, for a list on the same page that depends on it.
+ export default function LatePassClassSettings({ classId, className = '', onSaved = null }) {
+@@ -29,6 +41,9 @@ function SettingsBody({ classId, className, onSaved }) {
+   const [status, setStatus] = useState('loading');
+   const [saved, setSaved] = useState(() => normalizeLatePassPolicy(null));
+   const [draft, setDraft] = useState(() => normalizeLatePassPolicy(null));
++  // Kept apart from the policy: onSaved and the list beside it read the policy as before.
++  const [savedPerAssignment, setSavedPerAssignment] = useState(LATE_PASS_PER_ASSIGNMENT_DEFAULT);
++  const [draftPerAssignment, setDraftPerAssignment] = useState(LATE_PASS_PER_ASSIGNMENT_DEFAULT);
+   const [busy, setBusy] = useState(false);
+   const [feedback, setFeedback] = useState(null);
+   const inFlight = useRef(false);
+@@ -45,13 +60,16 @@ function SettingsBody({ classId, className, onSaved }) {
+         const shown = { ...policy, perWeek: policy.perWeek || LATE_PASS_DEFAULT_POLICY.perWeek };
+         setSaved(shown);
+         setDraft(shown);
++        setSavedPerAssignment(latePassPerAssignment(stored));
++        setDraftPerAssignment(latePassPerAssignment(stored));
+         setStatus('ready');
+       })
+       .catch(() => { if (live) setStatus('error'); });
+     return () => { live = false; };
+   }, [classId]);
+ 
+-  const changed = draft.enabled !== saved.enabled || draft.openAtOnce !== saved.openAtOnce || draft.perWeek !== saved.perWeek;
++  const perAssignmentChanged = draftPerAssignment !== savedPerAssignment;
++  const changed = draft.enabled !== saved.enabled || draft.openAtOnce !== saved.openAtOnce || draft.perWeek !== saved.perWeek || perAssignmentChanged;
+   const set = (patch) => { setDraft((current) => ({ ...current, ...patch })); setFeedback(null); };
+ 
+   const save = async () => {
+@@ -60,11 +78,17 @@ function SettingsBody({ classId, className, onSaved }) {
+     setBusy(true);
+     setFeedback(null);
+     try {
+-      const result = await setLatePassClassPolicy({ classId, enabled: draft.enabled, openAtOnce: draft.openAtOnce, perWeek: draft.perWeek });
++      // Left alone, the call is exactly the one before the setting existed.
++      const result = perAssignmentChanged
++        ? await setLatePassClassPolicy({ classId, enabled: draft.enabled, openAtOnce: draft.openAtOnce, perWeek: draft.perWeek, perAssignment: draftPerAssignment })
++        : await setLatePassClassPolicy({ classId, enabled: draft.enabled, openAtOnce: draft.openAtOnce, perWeek: draft.perWeek });
+       const next = normalizeLatePassPolicy(result?.policy || draft);
+       setSaved(next);
+       setDraft(next);
+       if (onSaved) onSaved(next);
++      const nextPerAssignment = latePassPerAssignment(result?.policy || { perAssignment: draftPerAssignment });
++      setSavedPerAssignment(nextPerAssignment);
++      setDraftPerAssignment(nextPerAssignment);
+       setFeedback({ tone: 'ok', text: next.enabled ? 'Saved. It applies to the next Late Pass a student uses.' : 'Saved. Students in this class cannot use a Late Pass now. Windows already open stay open.' });
+     } catch (error) {
+       setFeedback({ tone: 'bad', text: teacherRewardErrorMessage(error) });
+@@ -104,6 +128,13 @@ function SettingsBody({ classId, className, onSaved }) {
+               </select>
+               <span className="rw-muted" style={{ fontWeight: 400 }}>Monday to Sunday.</span>
+             </div>
++            <div className="rw-label">
++              <label htmlFor={`${formId}-per-assignment`}>Uses on one assignment</label>
++              <select id={`${formId}-per-assignment`} className="rw-input" data-late-pass-per-assignment="" value={draftPerAssignment} disabled={busy || !draft.enabled} onChange={(event) => { setDraftPerAssignment(Number(event.target.value)); setFeedback(null); }}>
++                {PER_ASSIGNMENT_CHOICES.map((value) => <option key={value} value={value}>{value}{value === LATE_PASS_PER_ASSIGNMENT_DEFAULT ? ' (default)' : ''}</option>)}
++              </select>
++              <span className="rw-muted" style={{ fontWeight: 400 }}>With 2, a student can reopen the same work once more after its 24 hours end. Each use counts toward the week.</span>
++            </div>
+           </div>
+           <div className="rw-actions" style={{ marginTop: 0 }}>
+             <button type="button" className="rw-button rw-button--small" disabled={busy || !changed} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
+diff --git a/src/components/student/rewards/StudentRewardsCenter.jsx b/src/components/student/rewards/StudentRewardsCenter.jsx
+index 75c27398..8c35b3a1 100644
+--- a/src/components/student/rewards/StudentRewardsCenter.jsx
++++ b/src/components/student/rewards/StudentRewardsCenter.jsx
+@@ -166,29 +166,36 @@ export default function StudentRewardsCenter({
+   // for the signed-in student's class — only for a real student (role,
+   // id and class of record), never in a teacher's preview.
+   classRewards = undefined,
+-  // The Late Pass: { assignments, onCheck, onUse, loadUses }. Absent: no card.
++  // The Late Pass: { assignments, onCheck, onUse, loadUses, loadPolicy }. Absent: no card.
+   latePass = null,
+ }) {
+   const [dialogOpen, setDialogOpen] = useState(false);
+   const [latePassOpen, setLatePassOpen] = useState(false);
+   const [latePassUses, setLatePassUses] = useState([]);
++  // The class's saved Late Pass settings: whether a second use on one
++  // assignment is allowed decides which closed work is offered. null: none saved.
++  const [latePassPolicy, setLatePassPolicy] = useState(null);
+   // The caller may build `latePass` afresh each render: the loader is held in
+   // a ref so the student's uses are read once when the screen opens, and again
+   // only after a use or when the dialog closes, never on every render.
+   const loadLatePassUsesRef = useRef(latePass?.loadUses);
+   loadLatePassUsesRef.current = latePass?.loadUses;
++  const loadLatePassPolicyRef = useRef(latePass?.loadPolicy);
++  loadLatePassPolicyRef.current = latePass?.loadPolicy;
+   const refreshLatePassUses = useCallback(() => {
+     const load = loadLatePassUsesRef.current;
+     if (typeof load !== 'function') return;
+     load().then((uses) => setLatePassUses(Array.isArray(uses) ? uses : []), () => {});
++    const loadPolicy = loadLatePassPolicyRef.current;
++    if (typeof loadPolicy === 'function') loadPolicy().then((policy) => setLatePassPolicy(policy || null), () => {});
+   }, []);
+   const hasLatePass = Boolean(latePass);
+   useEffect(() => { if (hasLatePass) refreshLatePassUses(); }, [hasLatePass, refreshLatePassUses]);
+   const latePassWindows = useMemo(() => openLatePassWindows({ uses: latePassUses, assignments: latePass?.assignments || [], nowValue: nowMs }), [latePassUses, latePass?.assignments, nowMs]);
+   const latePassAssignments = latePass?.assignments;
+   const latePassChoices = useMemo(() => (hasLatePass ? latePassCandidates({
+-    assignments: latePassAssignments || [], classId: student?.classId, classPeriod: student?.classPeriod, nowValue: nowMs, studentId: student?.id, uses: latePassUses,
+-  }) : []), [hasLatePass, latePassAssignments, student?.classId, student?.classPeriod, student?.id, nowMs, latePassUses]);
++    assignments: latePassAssignments || [], classId: student?.classId, classPeriod: student?.classPeriod, nowValue: nowMs, studentId: student?.id, uses: latePassUses, policy: latePassPolicy,
++  }) : []), [hasLatePass, latePassAssignments, student?.classId, student?.classPeriod, student?.id, nowMs, latePassUses, latePassPolicy]);
+   const showLatePass = Boolean(latePass) && ((wallet.latePasses?.count || 0) > 0 || latePassWindows.length > 0);
+   const newIds = useMemo(() => (newGrantIds instanceof Set ? newGrantIds : new Set(newGrantIds || [])), [newGrantIds]);
+   const ownClassRewards = useStudentClassRewards({
+diff --git a/src/components/teacher/rewards/StudentRewardsPanel.jsx b/src/components/teacher/rewards/StudentRewardsPanel.jsx
+index 2effd12d..a2d09383 100644
+--- a/src/components/teacher/rewards/StudentRewardsPanel.jsx
++++ b/src/components/teacher/rewards/StudentRewardsPanel.jsx
+@@ -413,11 +413,12 @@ export default function StudentRewardsPanel({ studentId, classId, studentName =
+               {view.latePassUses.length === 0 ? <p className="rw-muted">No Late Pass has been used yet.</p> : (
+                 <ul className="rw-list">
+                   {view.latePassUses.map((use) => (
+-                    <li key={use.useId} className="rw-row" style={{ flexWrap: 'wrap' }}>
++                    <li key={use.rowKey} className="rw-row" style={{ flexWrap: 'wrap' }}>
+                       <span className="rw-row__main">
+                         <span className="rw-row__title">{use.assignmentTitle}</span>
+                         <span className="rw-muted" style={{ display: 'block' }}>{use.windowLabel}</span>
+                         {use.gradeLabel && <span className="rw-muted" style={{ display: 'block' }}>{use.gradeLabel}</span>}
++                        {use.earlierLabel && <span className="rw-muted" style={{ display: 'block' }} data-late-pass-earlier="">{use.earlierLabel}</span>}
+                         {!use.active && (
+                           <span className="rw-muted" style={{ display: 'block' }}>
+                             Undone {use.undoneLabel || ''}{use.undoneBy ? ` by ${use.undoneBy}` : ''}{use.undoReason ? ` — “${use.undoReason}”` : ''}. Pass returned to the student.
+@@ -425,7 +426,7 @@ export default function StudentRewardsPanel({ studentId, classId, studentName =
+                         )}
+                       </span>
+                       <span className={`rw-chip ${use.tone ? `rw-chip--${use.tone}` : ''}`}>{use.chip}</span>
+-                      {use.active && (
++                      {use.canUndo && (
+                         <ReasonAction
+                           label="Undo"
+                           confirmLabel="Undo and return the pass"
+diff --git a/src/platform/rewards/latePassCandidates.js b/src/platform/rewards/latePassCandidates.js
+index e402175c..d9bc48bc 100644
+--- a/src/platform/rewards/latePassCandidates.js
++++ b/src/platform/rewards/latePassCandidates.js
+@@ -1,7 +1,7 @@
+ import { assignmentIsForStudent, getAssignmentLifecycle } from '../../assignmentLifecycle.js';
+ import { projectCurrentAssignmentContent } from '../assignments/currentContentProjection.js';
+ import { isTestCycleAssignment } from '../assessment/testCycle.js';
+-import { latePassTimeWords } from '../../../functions/shared/latePass.mjs';
++import { latePassPerAssignment, latePassTimeWords } from '../../../functions/shared/latePass.mjs';
+ 
+ /*
+  * "WHICH CLOSED WORK SHOULD MY REWARDS OFFER A LATE PASS FOR?" A UX FILTER.
+@@ -33,12 +33,30 @@ export const latePassLooksPossible = ({ assignment, classId, classPeriod, nowVal
+   return getAssignmentLifecycle(assignment, nowValue, { studentId }).isClosed === true;
+ };
+ 
+-/** Closed work to offer, most recently due first, at most 20. */
++const stands = (use) => clean(use?.status || 'redeemed') === 'redeemed';
++
++/*
++ * Work the student already used a pass on is left out. With one use per
++ * assignment (the default), whenever a use stands, as before. With two
++ * (the class setting, latePass.mjs latePassPerAssignment), only while that
++ * window is open, or once two uses stand on it.
++ */
++const usedUp = (use, perAssignment, nowValue) => {
++  if (!stands(use)) return false;
++  if (perAssignment <= 1) return true;
++  const endsAtMs = Date.parse(use.windowEndsAt || '');
++  if (!Number.isFinite(endsAtMs) || endsAtMs > nowValue) return true;
++  const earlier = (Array.isArray(use.previousUses) ? use.previousUses : []).filter(stands).length;
++  return 1 + earlier >= perAssignment;
++};
++
++/** Closed work to offer, most recently due first, at most 20. `policy`: the class's saved Late Pass settings, or null. */
+ export const latePassCandidates = ({
+-  assignments = [], classId = null, classPeriod = null, nowValue = Date.now(), studentId = null, uses = [],
++  assignments = [], classId = null, classPeriod = null, nowValue = Date.now(), studentId = null, uses = [], policy = null,
+ } = {}) => {
++  const perAssignment = latePassPerAssignment(policy);
+   const usedAssignmentIds = new Set((Array.isArray(uses) ? uses : [])
+-    .filter((use) => clean(use?.status || 'redeemed') === 'redeemed')
++    .filter((use) => usedUp(use, perAssignment, nowValue))
+     .map((use) => clean(use.assignmentId)));
+   return (Array.isArray(assignments) ? assignments : [])
+     .filter((assignment) => latePassLooksPossible({ assignment, classId, classPeriod, nowValue, studentId, usedAssignmentIds }))
+diff --git a/src/platform/rewards/teacherRewardsModel.js b/src/platform/rewards/teacherRewardsModel.js
+index a5a0b431..73c500b5 100644
+--- a/src/platform/rewards/teacherRewardsModel.js
++++ b/src/platform/rewards/teacherRewardsModel.js
+@@ -166,8 +166,14 @@ export const describeLatePassUses = (uses = [], nowMs = Date.now()) => (Array.is
+     const state = LATE_PASS_STATE_WORDS[use.state] ? use.state : 'nothing';
+     const open = state === 'open' && endsMs !== null;
+     const hasGrade = Number.isFinite(use.beforePercent) && Number.isFinite(use.afterPercent);
++    // An earlier use on the same assignment (a second use was allowed, latePassStore
++    // describeLatePassUsesForTeacher): shown, never undone on its own.
++    const earlier = use.earlier === true;
+     return {
+       useId: use.useId,
++      rowKey: `${use.useId}:${usedMs ?? ''}`,
++      earlier,
++      earlierLabel: earlier ? 'An earlier Late Pass on this assignment.' : null,
+       assignmentTitle: use.assignmentTitle || 'Assignment',
+       // By the clock, not the state: an undone use's window still runs out on its own.
+       windowLabel: `Opened ${usedMs === null ? '—' : latePassTimeWords(usedMs)} · ${endsMs !== null && endsMs > nowMs ? 'closes' : 'closed'} ${endsMs === null ? '—' : latePassTimeWords(endsMs)}`,
+@@ -177,6 +183,7 @@ export const describeLatePassUses = (uses = [], nowMs = Date.now()) => (Array.is
+       chip: open ? `Open · ${hoursLeft(endsMs, nowMs)} h left` : LATE_PASS_STATE_WORDS[state].chip,
+       tone: LATE_PASS_STATE_WORDS[state].tone,
+       active: state !== 'undone',
++      canUndo: state !== 'undone' && !earlier,
+       open,
+       undoneLabel: use.reversal?.at ? formatRewardDate(use.reversal.at, nowMs) : null,
+       undoneBy: use.reversal?.actorEmail || null,
+diff --git a/tests/platform/latePassSecondUse.test.mjs b/tests/platform/latePassSecondUse.test.mjs
+new file mode 100644
+index 00000000..d62d4fb4
+--- /dev/null
++++ b/tests/platform/latePassSecondUse.test.mjs
+@@ -0,0 +1,490 @@
++// LP1: a second Late Pass on the same assignment (owner, 2026-12-18, "Accept
++// all suggestions" on docs/plans/2026-12-18-five-classroom-faults.md, section 1).
++//
++// At most two, as a class setting: latePassClassPolicies/{classId}.perAssignment,
++// 1 or 2, default 1. With the default every answer is today's: one use per
++// assignment, ever (apart from a teacher's undo). At 2:
++//   - a second use is blocked only while the first's window is still open;
++//   - a double click or a second tab still spends nothing (the replay);
++//   - the first use is kept in previousUses, with what its teacher reads;
++//   - EACH use counts against the weekly limit, "one open at a time", "With
++//     your passes", the gradebook's class line and the teacher's list;
++//   - a grade only goes up, unchanged.
++// The three places that enforced "one per assignment" are each tested:
++// latePass.mjs (the rule), latePassStore.mjs (the replay), latePassCandidates.js
++// (the student's list).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import {
++  LATE_PASS_POLICIES_COLLECTION,
++  LATE_PASS_USES_COLLECTION,
++  describeLatePassUsesForTeacher,
++  latePassUseFacts,
++  latePassUseId,
++  latePassUsesAsFacts,
++  latePassUsesStanding,
++  loadLatePassClassSummary,
++  setLatePassClassPolicy,
++  spendLatePass,
++  undoLatePassUse,
++} from '../../functions/shared/latePassStore.mjs';
++import {
++  LATE_PASS_INELIGIBLE,
++  LATE_PASS_PER_ASSIGNMENT_DEFAULT,
++  LATE_PASS_PER_ASSIGNMENT_MAX,
++  evaluateLatePassEligibility,
++  latePassPerAssignment,
++  latePassUsesPossible,
++  latePassUsesThisWeek,
++  normalizeLatePassPolicy,
++} from '../../functions/shared/latePass.mjs';
++import { loadStudentRewardsForTeacher } from '../../functions/shared/rewardActionStore.mjs';
++import { latePassCandidates } from '../../src/platform/rewards/latePassCandidates.js';
++import { describeLatePassUses } from '../../src/platform/rewards/teacherRewardsModel.js';
++import { resolveStudentDeadlines, resolveStudentOverride, studentAssignmentOverrideId } from '../../functions/shared/studentAssignmentOverrides.mjs';
++import { memoryDb } from './helpers/latePassMemoryDb.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++import { topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
++
++const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++const HOUR = 3_600_000;
++const NOW = Date.parse('2026-12-09T16:00:00Z'); // Wed 10:00 am Chicago
++const AFTER = NOW + 25 * HOUR; // Thu 11:00 am: the first window ended an hour ago
++const TEACHER = 'teacher@school.org';
++const me = { email: TEACHER };
++
++const LESSON = {
++  title: 'Lesson 4.3',
++  assignedClassIds: ['c1'],
++  dueAt: '2026-12-07T23:59:00-06:00',
++  gradingPeriod: { id: 'mp3' },
++  questions: [{ activityRole: 'warmup' }, { activityRole: 'classwork' }, { activityRole: 'practice' }, { activityRole: 'dol' }],
++};
++const assess = ({ assignment }) => ({
++  assignedToClass: (assignment.assignedClassIds || []).includes('c1'),
++  isAssessment: false,
++  indicesByRole: { warmup: [0], classwork: [1], practice: [2], dol: [3] },
++  manuallyClosedRoles: [],
++});
++const pass = (id, extra = {}) => ({
++  grantId: id, rewardCode: 'latePass', category: 'pass', studentId: 's1', classId: 'c1', status: 'available',
++  expiresAt: '2027-03-13T05:59:59.999Z', awardedAt: '2026-12-07T15:00:00.000Z', history: [], authorizedTeacherEmails: [TEACHER], ...extra,
++});
++const policyDoc = (extra = {}) => ({ [`${LATE_PASS_POLICIES_COLLECTION}/c1`]: { classId: 'c1', enabled: true, openAtOnce: 1, perWeek: 4, pricePoints: null, ...extra } });
++const world = (extra = {}) => ({
++  'grades/s1': { classId: 'c1', assignedTeacherEmail: TEACHER, gradesByAssignment: { a1: { 1: { attemptCount: 1, totalAttempts: 1, partialCredit: 40, bestPartialCredit: 40, status: 'partial' } } } },
++  'classes/c1': { teacherOfRecord: TEACHER, status: 'active' },
++  'settings/gradingPeriods': { periods: [{ id: 'mp3', order: 3 }], currentPeriodId: 'mp3' },
++  'assignments/a1': LESSON,
++  'assignments/a2': { ...LESSON, title: 'Lesson 4.4' },
++  'rewardGrants/lp1': pass('lp1', { expiresAt: '2027-03-13T05:59:59.999Z' }),
++  'rewardGrants/lp2': pass('lp2', { expiresAt: '2027-03-12T05:59:59.999Z' }),
++  'rewardGrants/lp3': pass('lp3', { expiresAt: '2027-03-11T05:59:59.999Z' }),
++  ...extra,
++});
++const two = (extra = {}) => world({ ...policyDoc({ perAssignment: 2 }), ...extra });
++const use = (db, assignmentId = 'a1', options = {}) => spendLatePass(db, { studentId: 's1', assignmentId, assess, nowMs: NOW, ...options });
++const useIdOf = (assignmentId = 'a1') => latePassUseId({ studentId: 's1', classId: 'c1', assignmentId });
++const useDoc = (db, assignmentId = 'a1') => db.store.get(`${LATE_PASS_USES_COLLECTION}/${useIdOf(assignmentId)}`);
++const grantsAvailable = (db) => [...db.store].filter(([path, data]) => path.startsWith('rewardGrants/') && data.status === 'available').map(([path]) => path).sort();
++const finalCloseOf = (db, assignmentId = 'a1') => {
++  const override = resolveStudentOverride({
++    assignment: db.store.get(`assignments/${assignmentId}`),
++    studentId: 's1',
++    privateOverride: db.store.get(`studentAssignmentOverrides/${studentAssignmentOverrideId('s1', assignmentId)}`) || null,
++  });
++  return resolveStudentDeadlines({ assignment: db.store.get(`assignments/${assignmentId}`), override }).finalCloseAtMs;
++};
++const snapshot = (db) => JSON.stringify([...db.store].sort(([a], [b]) => a.localeCompare(b)));
++
++/* ------------------------------------------------------- the class setting */
++
++test('the class setting: 1 or 2, and anything else is the default, 1; the policy every screen reads keeps its shape', () => {
++  assert.equal(LATE_PASS_PER_ASSIGNMENT_DEFAULT, 1);
++  assert.equal(LATE_PASS_PER_ASSIGNMENT_MAX, 2);
++  assert.equal(latePassPerAssignment(null), 1);
++  assert.equal(latePassPerAssignment({}), 1);
++  assert.equal(latePassPerAssignment({ perAssignment: 1 }), 1);
++  assert.equal(latePassPerAssignment({ perAssignment: 2 }), 2);
++  for (const bad of [0, 3, -1, 1.5, '2', null, true, Number.NaN]) {
++    assert.equal(latePassPerAssignment({ perAssignment: bad }), 1, `${String(bad)} reads as the default`);
++  }
++  assert.deepEqual(normalizeLatePassPolicy({ perAssignment: 2 }), { enabled: true, pricePoints: null, perWeek: 4, openAtOnce: 1 },
++    'normalizeLatePassPolicy is unchanged: no answer that carries it gains a field');
++});
++
++/* ------------------------------------------------- the rule (latePass.mjs) */
++
++const closedFacts = (extra = {}) => ({
++  assignedToClass: true,
++  classDueAtMs: NOW - 48 * HOUR,
++  finalCloseAtMs: NOW - HOUR,
++  sections: [{ role: 'classwork' }, { role: 'practice' }],
++  passesHeld: 2,
++  nowMs: NOW,
++  ...extra,
++});
++
++test('the rule: with the default, any active use refuses, whether its window is open or ended', () => {
++  for (const usedWindowOpen of [true, false, undefined]) {
++    const answer = evaluateLatePassEligibility(closedFacts({ alreadyUsed: true, usedWindowOpen, usesOnAssignment: 1 }));
++    assert.equal(answer.eligible, false);
++    assert.equal(answer.code, LATE_PASS_INELIGIBLE.ALREADY_USED);
++    assert.equal(answer.message, 'You already used a Late Pass here.');
++  }
++});
++
++test('the rule: at 2, an active use refuses only while its window is open; a caller that does not say is refused', () => {
++  const policy = { perAssignment: 2 };
++  const open = evaluateLatePassEligibility(closedFacts({ policy, alreadyUsed: true, usedWindowOpen: true, usesOnAssignment: 1 }));
++  assert.deepEqual([open.eligible, open.code, open.message], [false, LATE_PASS_INELIGIBLE.ALREADY_USED, 'You already used a Late Pass here.']);
++  const unsaid = evaluateLatePassEligibility(closedFacts({ policy, alreadyUsed: true, usesOnAssignment: 1 }));
++  assert.equal(unsaid.code, LATE_PASS_INELIGIBLE.ALREADY_USED, 'usedWindowOpen missing reads as open');
++  const ended = evaluateLatePassEligibility(closedFacts({ policy, alreadyUsed: true, usedWindowOpen: false, usesOnAssignment: 1 }));
++  assert.equal(ended.eligible, true);
++  assert.deepEqual(ended.reopens, ['classwork', 'practice']);
++});
++
++test('the rule: at 2, two uses that stand are the most; an undone one does not stand', () => {
++  const policy = { perAssignment: 2 };
++  const full = evaluateLatePassEligibility(closedFacts({ policy, alreadyUsed: true, usedWindowOpen: false, usesOnAssignment: 2 }));
++  assert.deepEqual([full.eligible, full.code, full.message], [false, LATE_PASS_INELIGIBLE.ALREADY_USED, 'You already used 2 Late Passes here.']);
++  // The document's own use was undone; one earlier use stands: one more is allowed.
++  const afterUndo = evaluateLatePassEligibility(closedFacts({ policy, alreadyUsed: false, usedWindowOpen: false, usesOnAssignment: 1 }));
++  assert.equal(afterUndo.eligible, true);
++  // Missing count: 1 when a use is active, so a caller that passes only alreadyUsed stays safe.
++  const missing = evaluateLatePassEligibility(closedFacts({ policy, alreadyUsed: true, usedWindowOpen: false }));
++  assert.equal(missing.eligible, true);
++});
++
++/* ---------------------------------------------- the store, with the default */
++
++test('the default (no setting saved, or 1): after the window ends, the same assignment is still refused and a use is a replay that spends nothing', async () => {
++  for (const seed of [world(), world(policyDoc({ perAssignment: 1 })), world(policyDoc({ perAssignment: 7 }))]) {
++    const db = memoryDb(seed);
++    assert.equal((await use(db)).outcome, 'used');
++    const before = snapshot(db);
++    const checked = await use(db, 'a1', { check: true, nowMs: AFTER });
++    assert.deepEqual([checked.allowed, checked.reason, checked.message], [false, 'already-used', 'You already used a Late Pass here.']);
++    const again = await use(db, 'a1', { nowMs: AFTER });
++    assert.deepEqual([again.outcome, again.replay], ['alreadyUsed', true]);
++    assert.equal(snapshot(db), before, 'nothing written');
++  }
++});
++
++/* -------------------------------------------------- the store, at 2 per assignment */
++
++test('at 2: while the first window is open, the same assignment is refused, and a double click spends nothing', async () => {
++  const db = memoryDb(two());
++  assert.equal((await use(db)).outcome, 'used');
++  const before = snapshot(db);
++  const checked = await use(db, 'a1', { check: true, nowMs: NOW + 23 * HOUR });
++  assert.deepEqual([checked.allowed, checked.reason], [false, 'already-used']);
++  const doubleClick = await use(db, 'a1', { nowMs: NOW + 1000 });
++  assert.deepEqual([doubleClick.outcome, doubleClick.replay], ['alreadyUsed', true]);
++  assert.equal(snapshot(db), before, 'nothing written, nothing spent');
++});
++
++test('at 2: after the first window ends, a second use spends a second pass, opens a new 24 hours, and keeps the first in previousUses', async () => {
++  const db = memoryDb(two());
++  const first = await use(db);
++  const firstUse = useDoc(db);
++  // Work done in the first window: Classwork from 40 to 70.
++  db.store.get('grades/s1').gradesByAssignment.a1[1] = { attemptCount: 2, totalAttempts: 2, partialCredit: 70, bestPartialCredit: 70, status: 'partial' };
++  assert.ok(finalCloseOf(db) < AFTER, 'the work is closed again');
++
++  const checked = await use(db, 'a1', { check: true, nowMs: AFTER });
++  assert.equal(checked.allowed, true);
++  const second = await use(db, 'a1', { nowMs: AFTER });
++  assert.deepEqual([second.outcome, second.replay], ['used', false]);
++  assert.notEqual(second.grantId, first.grantId, 'a second pass is spent');
++  assert.equal(db.store.get(`rewardGrants/${first.grantId}`).status, 'redeemed');
++  assert.equal(db.store.get(`rewardGrants/${second.grantId}`).status, 'redeemed');
++  assert.equal(grantsAvailable(db).length, 1);
++
++  const stored = useDoc(db);
++  assert.equal(stored.status, 'redeemed');
++  assert.equal(stored.usedAt, new Date(AFTER).toISOString());
++  assert.equal(stored.windowEndsAt, new Date(AFTER + 24 * HOUR).toISOString());
++  assert.deepEqual(stored.creditBefore, { 1: 70, 2: 0 }, '"before" is before this window');
++  assert.equal(finalCloseOf(db), AFTER + 24 * HOUR, 'open again, to the new window\'s end');
++  assert.deepEqual(stored.previousUses, [{
++    grantId: first.grantId,
++    usedAt: firstUse.usedAt,
++    windowEndsAt: firstUse.windowEndsAt,
++    status: 'redeemed',
++    reversal: null,
++    reopens: ['classwork', 'practice'],
++    creditBefore: { 1: 40, 2: 0 },
++    markingPeriodId: 'mp3',
++  }]);
++
++  // A double click on the second use: nothing more.
++  const before = snapshot(db);
++  const doubleClick = await use(db, 'a1', { nowMs: AFTER + 1000 });
++  assert.deepEqual([doubleClick.outcome, doubleClick.replay], ['alreadyUsed', true]);
++  assert.equal(snapshot(db), before);
++});
++
++test('at 2: a third use on the same assignment is refused after the second window ends, and spends nothing', async () => {
++  const db = memoryDb(two());
++  await use(db);
++  await use(db, 'a1', { nowMs: AFTER });
++  const later = AFTER + 25 * HOUR;
++  const before = snapshot(db);
++  const checked = await use(db, 'a1', { check: true, nowMs: later });
++  assert.deepEqual([checked.allowed, checked.reason, checked.message], [false, 'already-used', 'You already used 2 Late Passes here.']);
++  await assert.rejects(use(db, 'a1', { nowMs: later }), (error) => error.code === 'failed-precondition' && error.detail?.reason === 'already-used');
++  assert.equal(snapshot(db), before);
++});
++
++test('at 2: each use counts against the weekly limit (perWeek 2: two on a1 this week, so a2 is refused)', async () => {
++  const db = memoryDb(world(policyDoc({ perAssignment: 2, perWeek: 2 })));
++  await use(db);
++  await use(db, 'a1', { nowMs: AFTER });
++  const friday = AFTER + 25 * HOUR; // Fri noon, same school week, both windows ended
++  const checked = await use(db, 'a2', { check: true, nowMs: friday });
++  assert.deepEqual([checked.allowed, checked.reason], [false, 'week-limit']);
++  // The uncounted way (one per document) would have let it through.
++  const perDocument = [useDoc(db)].map(latePassUseFacts);
++  assert.equal(latePassUsesThisWeek(perDocument, friday), 1, 'one per document: the bug the count must not have');
++  assert.equal(latePassUsesThisWeek(latePassUsesAsFacts([useDoc(db)]), friday), 2);
++  // On Monday the week starts again.
++  const monday = Date.parse('2026-12-14T16:00:00Z');
++  assert.equal((await use(db, 'a2', { check: true, nowMs: monday })).allowed, true);
++});
++
++test('at 2: "one open at a time" sees the second window', async () => {
++  const db = memoryDb(two());
++  await use(db);
++  await use(db, 'a1', { nowMs: AFTER });
++  const checked = await use(db, 'a2', { check: true, nowMs: AFTER + HOUR });
++  assert.deepEqual([checked.allowed, checked.reason], [false, 'window-open']);
++});
++
++test('at 2: the teacher\'s undo of the second use gives its pass back; the first still stands and still counts', async () => {
++  const db = memoryDb(two());
++  await use(db);
++  const second = await use(db, 'a1', { nowMs: AFTER });
++  const undone = await undoLatePassUse(db, { useId: second.useId, reason: 'Wrong one', teacher: me, nowMs: AFTER + HOUR });
++  assert.equal(undone.outcome, 'undone');
++  assert.equal(db.store.get(`rewardGrants/${undone.restoredGrantId}`).status, 'available');
++  const stored = useDoc(db);
++  assert.equal(stored.status, 'reversed');
++  assert.equal(latePassUsesStanding(stored), 1);
++  assert.deepEqual(latePassUsesAsFacts([stored]).map((entry) => entry.status), ['reversed', 'redeemed']);
++});
++
++test('with the default, an undone earlier use kept in previousUses counts exactly as before (not at all once overwritten)', async () => {
++  const db = memoryDb(world());
++  const first = await use(db);
++  await undoLatePassUse(db, { useId: first.useId, reason: 'Meant 4.4', teacher: me, nowMs: NOW + HOUR });
++  const again = await use(db, 'a1', { nowMs: AFTER });
++  assert.equal(again.outcome, 'used');
++  const stored = useDoc(db);
++  assert.equal(stored.previousUses.length, 1);
++  assert.deepEqual(Object.keys(stored.previousUses[0]).sort(), ['grantId', 'reversal', 'status', 'usedAt', 'windowEndsAt'],
++    'an undone use keeps what it always kept');
++  assert.deepEqual(latePassUsesAsFacts([stored]), [latePassUseFacts(stored)], 'one fact per document, as before');
++  assert.equal(latePassUsesStanding(stored), 1);
++});
++
++/* ------------------------------------------- the teacher's list and the class line */
++
++test('at 2: the teacher\'s list shows both uses, the earlier marked and not undoable on its own; the class line counts both', async () => {
++  const db = memoryDb(two());
++  await use(db);
++  await use(db, 'a1', { nowMs: AFTER });
++  const data = await loadStudentRewardsForTeacher(db, { studentId: 's1', classId: 'c1', teacher: me, nowMs: AFTER + HOUR });
++  // Newest first: the second use (open), then the first (ended; nothing was answered in it here).
++  assert.deepEqual(data.latePassUses.map((entry) => [entry.state, entry.earlier === true, entry.usedAt, entry.useId]), [
++    ['open', false, new Date(AFTER).toISOString(), useIdOf('a1')],
++    ['nothing', true, new Date(NOW).toISOString(), useIdOf('a1')],
++  ]);
++  assert.equal(data.latePassUses[1].beforePercent, 20, 'its own "before": the first window\'s snapshot');
++  const view = describeLatePassUses(data.latePassUses, AFTER + HOUR);
++  assert.deepEqual(view.map((row) => [row.canUndo, row.earlier, row.earlierLabel]), [
++    [true, false, null],
++    [false, true, 'An earlier Late Pass on this assignment.'],
++  ]);
++  assert.equal(new Set(view.map((row) => row.rowKey)).size, 2, 'each row has its own key');
++  const summary = await loadLatePassClassSummary(db, { classId: 'c1', teacher: me, nowMs: AFTER + HOUR });
++  assert.deepEqual([summary.used, summary.open, summary.students], [2, 1, 1]);
++});
++
++test('with the default, the teacher\'s list and the class line are one entry per document, as before', async () => {
++  const db = memoryDb(world());
++  await use(db);
++  const data = await loadStudentRewardsForTeacher(db, { studentId: 's1', classId: 'c1', teacher: me, nowMs: NOW + HOUR });
++  assert.equal(data.latePassUses.length, 1);
++  assert.equal('earlier' in data.latePassUses[0], false, 'no new field on today\'s entries');
++  assert.deepEqual(describeLatePassUsesForTeacher(useDoc(db), null, NOW + HOUR).length, 1);
++  assert.equal(describeLatePassUses(data.latePassUses, NOW + HOUR)[0].canUndo, true);
++  const summary = await loadLatePassClassSummary(db, { classId: 'c1', teacher: me, nowMs: NOW + HOUR });
++  assert.equal(summary.used, 1);
++});
++
++/* ---------------------------------------------- "With your passes" and the TEAMS card */
++
++test('"With your passes" reads each use: two uses on a1 this week leave none startable at perWeek 2', () => {
++  const doc = {
++    assignmentId: 'a1', status: 'redeemed', usedAt: new Date(AFTER).toISOString(), windowEndsAt: new Date(AFTER + 24 * HOUR).toISOString(),
++    previousUses: [{ status: 'redeemed', usedAt: new Date(NOW).toISOString(), windowEndsAt: new Date(NOW + 24 * HOUR).toISOString() }],
++  };
++  const friday = AFTER + 25 * HOUR;
++  const possible = (uses) => latePassUsesPossible({ expiries: [Date.parse('2026-12-14T05:00:00Z')], uses, policy: { perWeek: 2 }, nowMs: friday });
++  assert.equal(possible(latePassUsesAsFacts([doc])), 0);
++  assert.equal(possible([latePassUseFacts(doc)]), 1, 'the one-per-document count would over-offer');
++});
++
++test('every reader that counts uses reads the expanded list', () => {
++  const store = executableSource(read('functions/shared/latePassStore.mjs'));
++  assert.match(store, /const useFacts = latePassUsesAsFacts\(uses\);/);
++  assert.match(store, /usedWindowOpen: latePassWindowOpen\(existingUse, nowMs\),\s*usesOnAssignment: latePassUsesStanding\(existingUse\),/);
++  assert.match(executableSource(read('functions/shared/myTeamsPassFacts.mjs')), /uses: latePassUsesAsFacts\(uses\),/);
++  const steps = executableSource(read('functions/lib/latePassSteps.js'));
++  assert.match(steps, /uses: m\.store\.latePassUsesAsFacts\(uses\),/);
++  assert.doesNotMatch(steps, /latePassUseFacts\(/);
++  assert.match(executableSource(read('functions/shared/rewardActionStore.mjs')), /\.flatMap\(\(entry\) => describeLatePassUsesForTeacher\(/);
++});
++
++/* ---------------------------------------------- the student's list (latePassCandidates.js) */
++
++const closedLesson = {
++  id: 'a1',
++  title: 'Lesson 4.3',
++  assignedClassIds: ['c1'],
++  releaseAt: '2026-11-30T15:00:00.000Z',
++  dueAt: '2026-12-07T23:59:00-06:00',
++  sections: [
++    { id: 'cw', role: 'classwork', questions: [{ id: 'a1-c', activityRole: 'classwork', prompt: 'c' }] },
++    { id: 'pr', role: 'practice', questions: [{ id: 'a1-p', activityRole: 'practice', prompt: 'p' }] },
++  ],
++};
++const offered = (uses, policy, nowValue) => latePassCandidates({ assignments: [closedLesson], classId: 'c1', nowValue, studentId: 's1', uses, policy })
++  .map((entry) => entry.assignmentId);
++const usedOn = (extra = {}) => ({ assignmentId: 'a1', status: 'redeemed', usedAt: new Date(NOW).toISOString(), windowEndsAt: new Date(NOW + 24 * HOUR).toISOString(), ...extra });
++
++test('the student\'s list: the default hides used work for good; at 2 it comes back once the window ends, until two stand', () => {
++  assert.deepEqual(offered([], null, AFTER), ['a1'], 'closed work with no use is offered');
++  assert.deepEqual(offered([usedOn()], null, AFTER), [], 'default: hidden after the window, as before');
++  assert.deepEqual(offered([usedOn()], { perAssignment: 1 }, AFTER), []);
++  assert.deepEqual(offered([usedOn({ status: 'reversed' })], null, AFTER), ['a1'], 'an undone use, as before');
++  const policy = { perAssignment: 2 };
++  assert.deepEqual(offered([usedOn()], policy, NOW + HOUR), [], 'at 2: hidden while the window is open');
++  assert.deepEqual(offered([usedOn()], policy, AFTER), ['a1'], 'at 2: offered once it ends');
++  const secondDone = usedOn({ usedAt: new Date(AFTER).toISOString(), windowEndsAt: new Date(AFTER + 24 * HOUR).toISOString(), previousUses: [{ status: 'redeemed' }] });
++  assert.deepEqual(offered([secondDone], policy, AFTER + 25 * HOUR), [], 'at 2: two stand, hidden');
++  const undoneEarlier = { ...secondDone, previousUses: [{ status: 'reversed' }] };
++  assert.deepEqual(offered([undoneEarlier], policy, AFTER + 25 * HOUR), ['a1'], 'an undone earlier use does not stand');
++});
++
++test('My Rewards reads the class setting with the uses, and passes it to the list', () => {
++  const center = executableSource(read('src/components/student/rewards/StudentRewardsCenter.jsx'));
++  assert.match(center, /uses: latePassUses, policy: latePassPolicy,/);
++  assert.match(center, /if \(typeof loadPolicy === 'function'\) loadPolicy\(\)\.then\(\(policy\) => setLatePassPolicy\(policy \|\| null\), \(\) => \{\}\);/);
++  assert.match(executableSource(read('src/App.jsx')), /loadPolicy: \(\) => loadLatePassClassPolicy\(\{ db, classId: user\?\.classId \}\),/);
++});
++
++test('the teacher\'s panel keys each row on its own, shows the earlier line, and offers Undo only where the model says', () => {
++  const panel = executableSource(read('src/components/teacher/rewards/StudentRewardsPanel.jsx'));
++  assert.match(panel, /<li key=\{use\.rowKey\} className="rw-row"/);
++  assert.match(panel, /\{use\.earlierLabel && <span className="rw-muted" style=\{\{ display: 'block' \}\} data-late-pass-earlier="">\{use\.earlierLabel\}<\/span>\}/);
++  assert.match(panel, /\{use\.canUndo && \(\s*<ReasonAction\s*label="Undo"/);
++  assert.doesNotMatch(panel, /\{use\.active && \(\s*<ReasonAction/);
++});
++
++/* ------------------------- the input on an existing function: setLatePassClassPolicy.perAssignment */
++
++const save = (db, input = {}, teacher = me) => setLatePassClassPolicy(db, { classId: 'c1', enabled: true, openAtOnce: 1, perWeek: 4, teacher, nowMs: NOW, ...input });
++const storedPolicy = (db) => db.store.get(`${LATE_PASS_POLICIES_COLLECTION}/c1`);
++const TODAY_STORED_KEYS = ['classId', 'enabled', 'openAtOnce', 'perWeek', 'pricePoints', 'revision', 'schemaVersion', 'updatedAt', 'updatedByEmail'];
++const TODAY_ANSWER_KEYS = ['enabled', 'openAtOnce', 'perWeek', 'pricePoints', 'revision'];
++
++test('without perAssignment, the save stores and answers exactly what it did before the setting existed', async () => {
++  const db = memoryDb(world());
++  const answer = await save(db);
++  assert.deepEqual(Object.keys(answer).sort(), ['outcome', 'policy']);
++  assert.deepEqual(Object.keys(answer.policy).sort(), TODAY_ANSWER_KEYS);
++  assert.deepEqual(answer.policy, { enabled: true, pricePoints: null, perWeek: 4, openAtOnce: 1, revision: 1 });
++  assert.deepEqual(Object.keys(storedPolicy(db)).sort(), TODAY_STORED_KEYS);
++  assert.deepEqual(Object.keys(storedPolicy(db)), ['schemaVersion', 'classId', 'enabled', 'openAtOnce', 'perWeek', 'pricePoints', 'revision', 'updatedAt', 'updatedByEmail'],
++    'in the same order, so the stored document is byte for byte today\'s');
++});
++
++test('with perAssignment 2: stored, answered, read by a use; left out next time, kept; 1 is stored as 1', async () => {
++  const db = memoryDb(world());
++  const two = await save(db, { perAssignment: 2 });
++  assert.deepEqual(Object.keys(two.policy).sort(), [...TODAY_ANSWER_KEYS, 'perAssignment'].sort());
++  assert.equal(two.policy.perAssignment, 2);
++  assert.deepEqual(Object.keys(storedPolicy(db)).sort(), [...TODAY_STORED_KEYS, 'perAssignment'].sort());
++  assert.equal(storedPolicy(db).perAssignment, 2);
++  // A use reads it: after the first window ends, a second use is allowed.
++  await use(db);
++  assert.equal((await use(db, 'a1', { check: true, nowMs: AFTER })).allowed, true);
++  // Left out: kept.
++  const kept = await save(db, { perWeek: 3 });
++  assert.deepEqual([kept.policy.perAssignment, storedPolicy(db).perAssignment, storedPolicy(db).perWeek], [2, 2, 3]);
++  // Back to 1: stored as 1, and the same assignment is refused again.
++  const one = await save(db, { perAssignment: 1 });
++  assert.deepEqual([one.policy.perAssignment, storedPolicy(db).perAssignment], [1, 1]);
++  const refused = await use(db, 'a1', { check: true, nowMs: AFTER });
++  assert.deepEqual([refused.allowed, refused.reason], [false, 'already-used']);
++});
++
++test('perAssignment: any value but 1 or 2 is refused and nothing is written; only the class\'s own teacher may set it', async () => {
++  const db = memoryDb(world());
++  for (const perAssignment of [0, 3, -1, 1.5, '2', null, true, Number.NaN, {}]) {
++    // eslint-disable-next-line no-await-in-loop
++    await assert.rejects(save(db, { perAssignment }), (error) => error.code === 'invalid-argument', String(perAssignment));
++  }
++  assert.equal(db.store.has(`${LATE_PASS_POLICIES_COLLECTION}/c1`), false);
++  await assert.rejects(save(db, { perAssignment: 2 }, { email: 'other@school.org' }), (error) => error.code === 'permission-denied');
++  assert.equal(db.store.has(`${LATE_PASS_POLICIES_COLLECTION}/c1`), false);
++});
++
++test('a stored value the rules do not read (say 5) is not kept by a save that leaves the setting out', async () => {
++  const db = memoryDb(world(policyDoc({ perAssignment: 5, revision: 3 })));
++  const answer = await save(db);
++  assert.equal('perAssignment' in answer.policy, false);
++  assert.equal('perAssignment' in storedPolicy(db), false);
++});
++
++test('the callable hands the store perAssignment only when the request names it', () => {
++  const body = executableSource(topLevelDeclaration(read('functions/rewardsFunctions.js'), 'exports.setLatePassClassPolicy'));
++  assert.match(body, /\.\.\.\(Object\.prototype\.hasOwnProperty\.call\(data, "perAssignment"\) \? \{ perAssignment: data\.perAssignment \} : \{\}\),/);
++  assert.match(body, /const teacher = await rewardTeacher\(request\);/);
++});
++
++test('the check\'s answer keeps its key set at 1 and at 2', async () => {
++  const one = memoryDb(world());
++  const twoDb = memoryDb(two());
++  const keysOne = Object.keys(await use(one, 'a1', { check: true })).sort();
++  const keysTwo = Object.keys(await use(twoDb, 'a1', { check: true })).sort();
++  assert.deepEqual(keysTwo, keysOne);
++});
++
++test('the teacher\'s settings: a select for uses on one assignment, 1 (default) or 2, sent only when changed', () => {
++  const form = executableSource(read('src/components/rewards/LatePassClassSettings.jsx'));
++  assert.match(form, /const PER_ASSIGNMENT_CHOICES = Array\.from\(\{ length: LATE_PASS_PER_ASSIGNMENT_MAX \}, \(_, index\) => index \+ 1\);/);
++  assert.match(form, /<label htmlFor=\{`\$\{formId\}-per-assignment`\}>Uses on one assignment<\/label>/);
++  assert.match(form, /value === LATE_PASS_PER_ASSIGNMENT_DEFAULT \? ' \(default\)' : ''/);
++  assert.match(form, /const perAssignmentChanged = draftPerAssignment !== savedPerAssignment;/);
++  assert.match(form, /perAssignmentChanged\s*\? await setLatePassClassPolicy\(\{ classId, enabled: draft\.enabled, openAtOnce: draft\.openAtOnce, perWeek: draft\.perWeek, perAssignment: draftPerAssignment \}\)\s*: await setLatePassClassPolicy\(\{ classId, enabled: draft\.enabled, openAtOnce: draft\.openAtOnce, perWeek: draft\.perWeek \}\);/);
++  assert.match(form, /setSavedPerAssignment\(latePassPerAssignment\(stored\)\);/);
++  assert.match(form, /if \(onSaved\) onSaved\(next\);/);
++});
++
++test('the teacher\'s read: an earlier use\'s entry is today\'s entry plus `earlier`, and nothing else', async () => {
++  const db = memoryDb(two());
++  await use(db);
++  await use(db, 'a1', { nowMs: AFTER });
++  const { latePassUses } = await loadStudentRewardsForTeacher(db, { studentId: 's1', classId: 'c1', teacher: me, nowMs: AFTER + HOUR });
++  const today = Object.keys(latePassUses[0]).sort();
++  assert.deepEqual(Object.keys(latePassUses[1]).sort(), [...today, 'earlier'].sort());
++  const single = memoryDb(world());
++  await use(single);
++  const { latePassUses: one } = await loadStudentRewardsForTeacher(single, { studentId: 's1', classId: 'c1', teacher: me, nowMs: NOW + HOUR });
++  assert.deepEqual(Object.keys(one[0]).sort(), today);
++});
+-- 
+2.43.0
+

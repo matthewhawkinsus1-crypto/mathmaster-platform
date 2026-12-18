@@ -244,6 +244,34 @@ The first three were found by step 2's own tests before its push, and fixed in t
   - the smallest pilot needs neither step, and lacks only steps outside the pass's code, with the claim check (Tue 19 Jan at the earliest) as the date that decides.
 - Nothing built. The turning-on page now records step 4 as on the spine.
 
+## Other work for the lead: the Late Pass (LP1, LP2)
+
+The lead's order of 2026-12-18 covers sections 1 and 2 of
+`docs/plans/2026-12-18-five-classroom-faults.md`. The owner said "Accept all
+suggestions" at about 16:10 UTC, and "Build finishLatePass" at about 19:15
+UTC. Both are built on `main` as patches, not on the spine, and are carried
+in `slice-patches/` here.
+
+**LP1, a second Late Pass on one assignment: `slice-patches/LP1.patch`.**
+
+- Base `main` `33782fbd1`, commit `d5c99c54`, tree `34f99f8c4`, sha256
+  `a6341c03…`. The patch applies with `git am` and rebuilds that tree.
+- It works through the class setting `perAssignment`, 1 or 2. The default
+  is 1, the old rule, so every class behaves as today.
+- One new input on an existing function: `setLatePassClassPolicy.perAssignment`
+  (the lead's yes). The teacher's settings gain the select "Uses on one
+  assignment".
+- The ledger notes are in `docs/plans/switch-ledger/notes/late-pass-lp1.md`.
+- The gate on that tree:
+  - lint 0, ledger clean, build 0, first load within baseline,
+    build:firebase 0;
+  - 268 functions, every definition identical to `main`'s;
+  - tools 2000/0, rules 389/0, platform 21,326/0 (3 skipped).
+- 22 mutations, 21 red. The green one changes nothing.
+
+**LP2, "I'm done" (`finishLatePass`):** built on LP1 behind
+`LATE_PASS_FINISH`, off. It is in its gate now.
+
 ## Owed
 
 - Functions 11 to 13, and anything for `schoolAdmin`, wait until the lead says the roles lane's slices are in.
