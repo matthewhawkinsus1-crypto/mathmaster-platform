@@ -196,8 +196,15 @@ export const writeDistrictRecordWithReceipt = async ({ outDir, fields = {}, now 
  *
  * Refused before anything is written: a record that is missing or not valid; a record the change would make not
  * valid (for example the switch on with no entitlement, once the pass is offered as paid); a school list or a
- * retention while the pass is off for the district; turning the pass off while its settings hold anything this
- * tool did not set (they would be lost: a district's own settings are changed by its administrator); and no change.
+ * retention while the pass is off for the district; and no change.
+ *
+ * TURNING OFF ALWAYS WORKS (the lead's ruling B on audit three's read of the turning-on page, 2026-12-18). The
+ * record's own check refuses a district that stores its pass settings with the switch off (districtProfile.mjs,
+ * design 6.2), so off removes `settings.restroomPass` as before. The whole stored object goes into the receipt,
+ * exactly, as `removedSettings`, including the district-wide rules this tool does not set. `--on --restore <receipt>`
+ * puts that object back exactly, only for the receipt's own district and project, only where the district stores
+ * no pass settings now, and only if the record's own check still accepts it. Design 6.2 and functions/shared are
+ * unchanged.
  */
 export const RESTROOM_PASS_RECEIPT_FILE = 'district-restroom-pass-receipt.json';
 export const RESTROOM_PASS_RECEIPT_KIND = 'mathmaster-district-restroom-pass';
@@ -226,9 +233,23 @@ const restroomPassFields = ({ record, settings }) => ({
   keepRecords: settings?.values?.restroomPass?.keepRecords ?? null,
 });
 
-const restroomPassFingerprint = ({ project, district, before, after }) => createHash('sha256')
-  .update(JSON.stringify({ kind: RESTROOM_PASS_RECEIPT_KIND, project, district, before, after }))
+const restroomPassFingerprint = ({ project, district, before, after, removed = null, restored = null }) => createHash('sha256')
+  .update(JSON.stringify({ kind: RESTROOM_PASS_RECEIPT_KIND, project, district, before, after, removed, restored }))
   .digest('hex').slice(0, 16);
+
+const isPlainObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+/** Why a receipt cannot be restored to `district` of `project`, or []. */
+const restoreProblems = (receipt, { project, district }) => {
+  if (!isPlainObject(receipt)) return ['The receipt to restore from could not be read as a receipt.'];
+  const problems = [];
+  if (receipt.kind !== RESTROOM_PASS_RECEIPT_KIND) problems.push(`The file is not a restroom pass receipt (its kind is ${JSON.stringify(receipt.kind ?? null)}).`);
+  if (receipt.status !== 'written') problems.push(`The receipt says "${receipt.status}", not "written": that change was not made, so there is nothing to restore.`);
+  if (receipt.district !== district) problems.push(`The receipt is for the district "${receipt.district}", not "${district}".`);
+  if (receipt.project !== project) problems.push(`The receipt is for the project "${receipt.project}", not "${project}".`);
+  if (!isPlainObject(receipt.removedSettings)) problems.push('The receipt holds no pass settings that were removed (it was not a receipt for turning the pass off with settings).');
+  return problems;
+};
 
 /**
  * What a change would do. `change` holds what the operator typed, each optional: `on` (true or false),
@@ -252,7 +273,13 @@ export const planRestroomPassChange = ({ project = '', district = '', found = nu
   if (!isText(district)) reasons.push('The district is needed, typed out (--district).');
   else if (restroomPassDistrictProblem(district, programIds)) reasons.push(restroomPassDistrictProblem(district, programIds));
   const given = Object.entries(change).filter(([, value]) => value !== undefined);
-  if (!given.length) reasons.push('Say what to change: --on or --off, --schools, --keep, --entitled.');
+  if (!given.length) reasons.push('Say what to change: --on or --off, --schools, --keep, --entitled, --restore.');
+  const restoring = change.restore !== undefined;
+  if (restoring) {
+    if (change.on !== true) reasons.push('--restore puts the pass\'s settings back while turning it on: give --on with it.');
+    if (change.schoolsOn !== undefined || change.keepRecords !== undefined) reasons.push('--restore puts back exactly what the receipt holds: leave out --schools and --keep.');
+    if (isText(district) && isText(project)) reasons.push(...restoreProblems(change.restore, { project, district }));
+  }
   if (!reasons.length && !found?.record) reasons.push(`There is no record for the district "${district}".`);
   if (!reasons.length && found.record.id !== district) reasons.push(`The record names a different district ("${found.record.id}").`);
   if (!reasons.length && !found.settings) reasons.push(`The district "${district}" has no settings document.`);
@@ -266,13 +293,19 @@ export const planRestroomPassChange = ({ project = '', district = '', found = nu
   const on = change.on ?? before.on;
   const stored = found.settings.values?.restroomPass ?? null;
   let restroomPass = stored === null ? null : { ...stored };
+  // Off removes the whole stored object; the receipt keeps it exactly (`removed`). On with --restore puts one back.
+  let removed = null;
+  let restored = null;
   if (!on) {
     if (change.schoolsOn !== undefined || change.keepRecords !== undefined) {
       reasons.push('The school list and how long records are kept are set only while the pass is on for the district: turn it on in the same command (--on), or leave them out.');
     }
-    const others = Object.keys(stored ?? {}).filter((key) => !RESTROOM_PASS_TOOL_FIELDS.includes(key));
-    if (others.length) reasons.push(`The district's pass settings hold ${others.join(', ')}, which this tool did not set: turning the pass off would lose them. Nothing was changed.`);
+    removed = stored === null ? null : structuredClone(stored);
     restroomPass = null;
+  } else if (restoring) {
+    if (stored !== null) reasons.push(`The district stores pass settings now (${Object.keys(stored).join(', ')}): --restore puts settings back only where there are none. Nothing was changed.`);
+    restored = structuredClone(change.restore.removedSettings);
+    restroomPass = structuredClone(restored);
   } else {
     restroomPass = { ...restroomPass };
     if (change.schoolsOn !== undefined) restroomPass.schoolsOn = change.schoolsOn;
@@ -290,9 +323,13 @@ export const planRestroomPassChange = ({ project = '', district = '', found = nu
     const problems = districtRecordProblems(next);
     if (problems.length) reasons.push(`The record would not be valid after the change: ${problems.join(' ')}`);
   }
-  if (!reasons.length && JSON.stringify(before) === JSON.stringify(after)) reasons.push('The district is already as asked. Nothing to change.');
+  // A restore is a change even when the four fields read the same (the district-wide rules are not among them).
+  if (!reasons.length && restored === null && JSON.stringify(before) === JSON.stringify(after)) reasons.push('The district is already as asked. Nothing to change.');
   if (reasons.length) return { reasons, before, after, next: null, fingerprint: null };
-  return { reasons: [], before, after, next, hadSettings: stored !== null, fingerprint: restroomPassFingerprint({ project, district, before, after }) };
+  return {
+    reasons: [], before, after, next, hadSettings: stored !== null, removed, restored,
+    fingerprint: restroomPassFingerprint({ project, district, before, after, removed, restored }),
+  };
 };
 
 /**
@@ -321,7 +358,11 @@ export const applyRestroomPassChange = async ({
   const receiptFile = path.join(outDir, RESTROOM_PASS_RECEIPT_FILE);
   const receiptOf = (status, extra = {}) => ({
     kind: RESTROOM_PASS_RECEIPT_KIND, schemaVersion: 1, status, project, district, operator, tool, at: now().toISOString(),
-    fingerprint: read.fingerprint, before: read.before, after: read.after, ...extra,
+    fingerprint: read.fingerprint, before: read.before, after: read.after,
+    // The district's whole pass settings as they were, exactly, when this turns the pass off: what --restore puts back.
+    ...(read.removed !== null ? { removedSettings: read.removed } : {}),
+    ...(read.restored !== null ? { restoredFrom: change.restore.fingerprint ?? null, restoredSettings: read.restored } : {}),
+    ...extra,
   });
   fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
   fs.writeFileSync(receiptFile, `${JSON.stringify(receiptOf('pending'), null, 2)}\n`, { flag: 'wx', mode: 0o600 });
@@ -338,9 +379,11 @@ export const applyRestroomPassChange = async ({
         ...(record.entitlements && Object.hasOwn(record.entitlements, 'restroomPass') ? { 'entitlements.restroomPass': record.entitlements.restroomPass } : {}),
       });
       const passSettings = settings.values.restroomPass;
-      const settingsUpdate = passSettings === undefined
-        ? (worked.hadSettings ? { 'values.restroomPass': deleteField } : {})
-        : Object.fromEntries(RESTROOM_PASS_TOOL_FIELDS.filter((field) => Object.hasOwn(passSettings, field)).map((field) => [`values.restroomPass.${field}`, passSettings[field]]));
+      let settingsUpdate;
+      if (passSettings === undefined) settingsUpdate = worked.hadSettings ? { 'values.restroomPass': deleteField } : {};
+      // A restore writes the receipt's whole object, exactly; anything else only the tool's own two fields.
+      else if (worked.restored !== null) settingsUpdate = { 'values.restroomPass': worked.restored };
+      else settingsUpdate = Object.fromEntries(RESTROOM_PASS_TOOL_FIELDS.filter((field) => Object.hasOwn(passSettings, field)).map((field) => [`values.restroomPass.${field}`, passSettings[field]]));
       // Turning the pass on with no school list or retention changes nothing in the settings.
       if (Object.keys(settingsUpdate).length) transaction.update(db.doc(settingsPath), settingsUpdate);
     });
