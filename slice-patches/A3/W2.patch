@@ -1,0 +1,290 @@
+From 3323ba676dbf2293676c319169db70daa41a1b72 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 05:33:11 +0000
+Subject: [PATCH] District administrators, A3 patch W2: a district
+ administrator's own district's staff in listSignInAccess
+
+The owner approved the screens design with W2. With
+ROLE_SWITCHES.districtAdminGates on, listSignInAccess's staff list also
+goes to a district administrator, read only: the staff records stamped
+with their own district, never another district's, never one with no
+district, never today's administrator's own row. Each row carries
+address, on or off, repairer or not, signed in yet, and accessLevel,
+which in their list says districtAdmin for a district administrator (the
+lead's ruling: the approved d2 picture shows that badge). Off, and for
+today's administrator, the answer is today's byte for byte. No new
+function, rule, index or input.
+---
+ .../functions/accountsFunctions.js.json       |   3 +
+ .../notes/roles-district-admins.md            |  17 +++
+ functions/accountsFunctions.js                |  13 +-
+ tests/platform/districtAdminOfRecord.test.mjs |  19 ++-
+ .../platform/districtAdminStaffList.test.mjs  | 112 ++++++++++++++++++
+ 5 files changed, 156 insertions(+), 8 deletions(-)
+ create mode 100644 tests/platform/districtAdminStaffList.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index 18019e31d..667f203c6 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -20,6 +20,7 @@
+ {"key":"2849a0bb0841f51b","at":"+347,4","box":"b","what":"KG13: the staff record is always a snapshot now, so its data is read without the null guard; KG14: a first sign-in is settled from it (requestDistrictFromAccount on; off: nothing)"},
+ {"key":"2c57e6e0db54c7ec","at":"+2911,3","box":"d","what":"each student found before anything is written"},
+ {"key":"2d1dfb682e54fd43","at":"+1078,3","box":"b","what":"Finding 4a (the lead's item 3 of 2026-12-13): listClasses lists only the request's district's classes with requestDistrictFromAccount on; off, every class as before"},
++{"key":"2e99764802e9c6cd","at":"+844,6","box":"b","what":"A3 W2 (roles lane; approved by the owner 2026-12-18, with the lead's ruling on accessLevel): with ROLE_SWITCHES.districtAdminGates on, listSignInAccess gives a district administrator their own district's staff, read only (address, on or off, repairer or not, signed in yet, and accessLevel \"districtAdmin\" for a district administrator), never another district's and never today's administrator's row; off, and for today's administrator, the list is today's byte for byte (districtAdminStaffList.test.mjs)"},
+ {"key":"32a383c00aeefe9e","at":"+893,2","box":"b","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate) C1: A3 C1 (roles lane): a district callable refuses a district administrator another district's student, class or staff record (refuseBeyondDistrictAdmin), or adding a student or class, or reading the audit log, for now (refuseForDistrictAdminYet); both ask nothing unless districtAdminOfRecordFor says the caller is a district administrator, which it never does while ROLE_SWITCHES.districtAdminGates is off (districtAdminDistrictCallables.test.mjs)"},
+ {"key":"32b895274c9bbe81","at":"+682","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"32b895274c9bbe81#2","at":"+749","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+@@ -47,6 +48,7 @@
+ {"key":"4b6190c15b8f0107#2","at":"+3114","box":"b","what":"A3 C1 (roles lane): a district callable refuses a district administrator another district's student, class or staff record (refuseBeyondDistrictAdmin), or adding a student or class, or reading the audit log, for now (refuseForDistrictAdminYet); both ask nothing unless districtAdminOfRecordFor says the caller is a district administrator, which it never does while ROLE_SWITCHES.districtAdminGates is off (districtAdminDistrictCallables.test.mjs)"},
+ {"key":"4cf0bcbff5f5f3bf","at":"+352,5","box":"b","what":"KG13: a sign-in whose record names another district than its token carries is refused before anything is written; acts only with issueDistrictClaim on"},
+ {"key":"521585b6324a058e","at":"+2539,2","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+const PERMANENT_DELETION_RECEIPT = \"permanentDeletionReceipt\";`"},
++{"key":"52f71d341cf218b1","at":"+855,2","box":"b","what":"A3 W2 (roles lane; approved by the owner 2026-12-18, with the lead's ruling on accessLevel): with ROLE_SWITCHES.districtAdminGates on, listSignInAccess gives a district administrator their own district's staff, read only (address, on or off, repairer or not, signed in yet, and accessLevel \"districtAdmin\" for a district administrator), never another district's and never today's administrator's row; off, and for today's administrator, the list is today's byte for byte (districtAdminStaffList.test.mjs)"},
+ {"key":"56320f1215ba8973","at":"+2818,2","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  await studentSharedRecordScrub().scrubStudentFromSharedRecords({`"},
+ {"key":"5e67507c8579a5ff","at":"+2114","box":"b","what":"A2b (roles lane), B7: setTeacherAccess and setAssignmentRepairerAccess refuse a district administrator a staff record that is not of their own district, holds districtAdmin, or does not exist yet; asked only when districtAdminOfRecordFor says the caller is a district administrator, which it never does while ROLE_SWITCHES.districtAdminGates is off (districtAdminStaffRecords.test.mjs)"},
+ {"key":"5fe26bff700d4ab7","at":"+2690,0","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-exports.permanentlyDeleteStudent = onCall(async (request) => {`"},
+@@ -81,6 +83,7 @@
+ {"key":"adb92455a0a47261","at":"+2721","box":"d","what":"the receipt is written with the deletion mark"},
+ {"key":"b0cabf4e48914d4d","at":"+698","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"b1531178b607e720","at":"+755","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"bbe11ad557b4dfe9","at":"+828,3","box":"b","what":"A3 W2 (roles lane; approved by the owner 2026-12-18, with the lead's ruling on accessLevel): with ROLE_SWITCHES.districtAdminGates on, listSignInAccess gives a district administrator their own district's staff, read only (address, on or off, repairer or not, signed in yet, and accessLevel \"districtAdmin\" for a district administrator), never another district's and never today's administrator's row; off, and for today's administrator, the list is today's byte for byte (districtAdminStaffList.test.mjs)"},
+ {"key":"bff6d55f0cf7ea45","at":"+599,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"c3c459ffc22c0248","at":"+3305","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"c5523e7cfd856cf0","at":"+3034","box":"d","what":"a dry run answers what it would delete and rewrite, by collection, and what it would keep"},
+diff --git a/docs/plans/switch-ledger/notes/roles-district-admins.md b/docs/plans/switch-ledger/notes/roles-district-admins.md
+index f13e18cf7..86d93d3d0 100644
+--- a/docs/plans/switch-ledger/notes/roles-district-admins.md
++++ b/docs/plans/switch-ledger/notes/roles-district-admins.md
+@@ -190,3 +190,20 @@ Lane `claude/lane-roles-district-admins`. Plan: `docs/plans/2026-12-17-district-
+ - **Tests:** `platformAuditLogReader.test.mjs` — off, the district administrator is refused and today's administrator reads the whole log unfiltered; on, the district administrator gets only their own district's lines (not another district's, not an unstamped line) and the platform log is not read for them; the index is declared exactly once. `districtAdminDistrictCallables.test.mjs` pins the district filter in place of the refusal.
+ - **The callable isolation table:** the district B district administrator's `listAdminAuditLog` cell becomes `accepted`, with nothing of district A read, depended on or written. A2a's precondition test still finds no gap (it accepts a row that reaches nothing of district A). The harness world seeds no audit lines, so this cell shows the call is confined only weakly; the district filter itself is proved by the reader test above.
+ - **No new server function, rule or callable input.** One index (the owner's N1). N2, a direct browser read of `platformAuditLog`, is not built.
++
++### W2: a district administrator's own district's staff (approved by the owner, 2026-12-18, with the screens design)
++
++- **(b):** with `districtAdminGates` on, `listSignInAccess`'s staff list (`teachers`) also goes to a district administrator, read only, with their own district's staff only:
++  - each staff record stamped with their district; never another district's, never one with no district;
++  - never today's administrator's own row, even if it carries their district;
++  - five fields per row, as for today's administrator: address, on or off, repairer or not, signed in yet (with when), and `accessLevel`. In their list, `accessLevel` says `"districtAdmin"` for a district administrator (the lead's ruling: the approved design's d2 picture shows that badge), otherwise `"teacher"`.
++  - The bootstrap list and their own `authority` stay as today's.
++- **Off, and for today's administrator:** the answer is today's byte for byte. Today's administrator's rows never say `"districtAdmin"`, and the platform's roles module is not even asked for them.
++- **Tests:** `districtAdminStaffList.test.mjs` covers the following.
++  - Off: today's administrator's rows are pinned exactly, and everyone else gets none.
++  - On: own district only, the five fields, the `accessLevel` values, and an unknown district or a plain teacher getting none; today's administrator's answer is the same as off.
++  - Every seeded staff record tried alone: no other district's row and no `rootAdmin` row ever reaches a district administrator.
++  - Four mutations are red: the district filter dropped; today's administrator's row allowed; the label given in today's administrator's rows; the label dropped.
++- **The address-check inventory** (`districtAdminOfRecord.test.mjs`): one new check of today's administrator's address, the exclusion of their row, is named KEPT.protect; the count goes from 55 to 56. Condition 2's pin "the staff list stays today's administrator's" becomes the exact W2 filter: one question about a staff record, the read-only filter of the list returned.
++- **The callable isolation table:** no cell changes. District B's district administrator gets district B's staff, its own. With the district filter removed, the table reports district A reached: `readA` and `dependsOnA` turn true.
++- **No new server function, rule, index or callable input.**
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index 88c653bc4..4b8cbe072 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -835,6 +835,9 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
+     }))
+     .sort(identity.compareStudentIdentities);
+ 
++  // W2: who among a district administrator's own district's staff is a district administrator too. Asked only for a
++  // district administrator who is not today's administrator; today's administrator's rows are today's.
++  const districtStaffRolesOf = districtAdminOf.isDistrictAdmin && !isRootAdmin ? (await platformRoles()).staffRolesOf : null;
+   return {
+     students,
+     // The classes every roster row refers to, so no screen has to guess what a
+@@ -848,13 +851,19 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
+       isRootAdmin,
+       email: callerEmail(request),
+     },
+-    teachers: isRootAdmin ? teachers.docs.map((teacherDoc) => {
++    // W2 (approved by the owner 2026-12-18): a district administrator also sees their own district's staff, read
++    // only: each staff record stamped with their district, never today's administrator's, and nothing of any other.
++    // Each of their rows says "districtAdmin" for a district administrator (the lead's ruling, the design's d2 badge).
++    // Off, as shipped, and for anyone else, the list is today's: today's administrator's alone, byte for byte.
++    teachers: isRootAdmin || districtAdminOf.isDistrictAdmin ? teachers.docs.filter((teacherDoc) => isRootAdmin
++      || (districtAdminOf(teacherDoc.data()) && !authLib.isRootAdminEmail(teacherDoc.id))).map((teacherDoc) => {
+       const data = teacherDoc.data() || {};
+       return {
+         email: teacherDoc.id,
+         active: data.active !== false,
+         assignmentRepairer: data.assignmentRepairer === true,
+-        accessLevel: authLib.isRootAdminEmail(teacherDoc.id) ? "rootAdmin" : "teacher",
++        accessLevel: authLib.isRootAdminEmail(teacherDoc.id) ? "rootAdmin"
++          : (districtStaffRolesOf && districtStaffRolesOf(data).includes("districtAdmin") ? "districtAdmin" : "teacher"),
+         hasSignedIn: Boolean(data.uid),
+         lastSignInAt: serializableDate(data.lastSignInAt),
+       };
+diff --git a/tests/platform/districtAdminOfRecord.test.mjs b/tests/platform/districtAdminOfRecord.test.mjs
+index 91c569c09..47624c87c 100644
+--- a/tests/platform/districtAdminOfRecord.test.mjs
++++ b/tests/platform/districtAdminOfRecord.test.mjs
+@@ -93,7 +93,7 @@ const KEPT = {
+ const SITES = {
+   'accountsFunctions.js': {
+     isAuthorizedTeacher: [KEPT.identity], resolveSignedInRole: [KEPT.identity], requireStudentsTeacherForAccount: [EXTENDED],
+-    issueClassJoinCode: [EXTENDED], listClassJoinCodes: [EXTENDED], listSignInAccess: [EXTENDED, KEPT.identity],
++    issueClassJoinCode: [EXTENDED], listClassJoinCodes: [EXTENDED], listSignInAccess: [EXTENDED, KEPT.protect, KEPT.identity],
+     setStudentAssignmentControls: [EXTENDED], setTeacherAccess: [KEPT.protect], setAssignmentRepairerAccess: [KEPT.protect],
+     preproductionStudentAuthUsers: [KEPT.protect], beginPermanentDeletion: [KEPT.protect], setStudentSisId: [EXTENDED], setStudentName: [EXTENDED],
+   },
+@@ -155,8 +155,10 @@ test('every address check of today\'s administrator on the server is named, exte
+   const expectedCounts = Object.fromEntries(Object.entries(SITES).map(([file, fns]) => [file, Object.fromEntries(Object.entries(fns).map(([fn, kinds]) => [fn, kinds.length]))]));
+   const foundCounts = Object.fromEntries(Object.entries(byPlace).map(([file, fns]) => [file, Object.fromEntries(Object.entries(fns).map(([fn, list]) => [fn, list.length]))]));
+   assert.deepEqual(foundCounts, expectedCounts);
+-  // The plan's 52 isRootAdminEmail calls (its definition not counted) and 3 direct comparisons with ROOT_ADMIN_EMAIL.
+-  assert.equal(found.length, 55);
++  // The plan's 52 isRootAdminEmail calls (its definition not counted) and 3 direct comparisons with ROOT_ADMIN_EMAIL,
++  // and since W2 one more: listSignInAccess never hands today's administrator's staff row to a district administrator
++  // (KEPT.protect).
++  assert.equal(found.length, 56);
+ });
+ 
+ test('each function with an extended check asks the district administrator\'s question itself; each kept one names why', () => {
+@@ -193,7 +195,7 @@ test('the two stores that decide inside themselves ask the question of the class
+ const ACCOUNT_SITES = {
+   requireStudentsTeacherForAccount: 'a student\'s grade record (resetting or unlinking a student\'s sign-in)',
+   issueClassJoinCode: 'a class and its join code', listClassJoinCodes: 'classes and their join codes',
+-  listSignInAccess: 'students and classes, read only (the staff list stays today\'s administrator\'s)',
++  listSignInAccess: 'students and classes, read only; since W2 (the owner, 2026-12-18) also their own district\'s staff, read only',
+   setStudentAssignmentControls: 'a class\'s students\' assignment controls', setStudentSisId: 'a student\'s district id', setStudentName: 'a student\'s name',
+ };
+ test('condition 2: every extended accounts site acts on a student, a class or a join code, never a staff account', () => {
+@@ -201,12 +203,17 @@ test('condition 2: every extended accounts site acts on a student, a class or a
+   assert.deepEqual(extended, Object.keys(ACCOUNT_SITES).sort());
+   const bodies = {};
+   for (const { file, fn, body } of sites()) if (file === 'accountsFunctions.js') bodies[fn] = body;
++  // W2: listSignInAccess's one question about a staff record is the read-only filter of the staff list it returns.
++  const W2_STAFF_FILTER = `teachers: isRootAdmin || districtAdminOf.isDistrictAdmin ? teachers.docs.filter((teacherDoc) => isRootAdmin
++      || (districtAdminOf(teacherDoc.data()) && !authLib.isRootAdminEmail(teacherDoc.id))).map((teacherDoc) => {`;
++  assert.equal(bodies.listSignInAccess.split(W2_STAFF_FILTER).length, 2, 'listSignInAccess filters its staff list exactly once, by the district administrator\'s own district');
++  bodies.listSignInAccess = bodies.listSignInAccess.replace(W2_STAFF_FILTER, '');
+   for (const fn of extended) {
+     assert.doesNotMatch(bodies[fn], /getAuth\(\)\.(?:updateUser|deleteUser|revokeRefreshTokens|setCustomUserClaims)|assignClaims\(|TEACHER_COLLECTION\)\.doc\([^)]*\)\.(?:set|update|delete)\(/, `${fn} changes a staff account`);
+     assert.doesNotMatch(bodies[fn], /districtAdminOf\((?:teacher|staff|directory)/i, `${fn} asks about a staff record`);
+   }
+-  // The staff list in listSignInAccess stays today's administrator's alone.
+-  assert.match(bodies.listSignInAccess, /teachers: isRootAdmin \? teachers\.docs\.map/);
++  // The staff list in listSignInAccess: today's administrator's, and (W2) a district administrator's own district's.
++  // The bootstrap list stays today's administrator's alone.
+   assert.match(bodies.listSignInAccess, /bootstrapTeachers: isRootAdmin \? authLib\.bootstrapTeacherEmails\(\) : \[\]/);
+ });
+ 
+diff --git a/tests/platform/districtAdminStaffList.test.mjs b/tests/platform/districtAdminStaffList.test.mjs
+new file mode 100644
+index 000000000..6235c5666
+--- /dev/null
++++ b/tests/platform/districtAdminStaffList.test.mjs
+@@ -0,0 +1,112 @@
++// W2 (approved by the owner, 2026-12-18, with the district administrators' screens design): listSignInAccess gives a
++// district administrator their own district's staff (address, on or off, repairer or not, signed in yet), read only,
++// and nothing of any other district. The lead's ruling (the design's d2 badge): each of their rows also says, in
++// accessLevel, "districtAdmin" for a district administrator, and today's administrator's row is never theirs. With ROLE_SWITCHES.districtAdminGates off, as shipped, the answer is today's
++// exactly: the staff list is today's administrator's alone, and any other teacher gets none.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { FakeFirestore, fakeAdminAuth, runServerCallable } from './helpers/serverCallableHarness.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { standInRoleSwitchesForTest } from '../../functions/shared/platformRoles.mjs';
++
++const require = createRequire(import.meta.url);
++const { ROOT_ADMIN_EMAIL } = require('../../functions/lib/auth.js');
++
++const HERE = resolveDistrictProfile().id;
++const callers = {
++  root: { uid: 'u-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true, district: HERE } },
++  districtAdmin: { uid: 'u-da', token: { role: 'teacher', districtAdmin: true, district: HERE, email: 'admin@school.example', email_verified: true } },
++  districtAdminUnknown: { uid: 'u-da3', token: { role: 'teacher', districtAdmin: true, district: 'no-such-district', email: 'admin3@school.example', email_verified: true } },
++  teacher: { uid: 'u-t', token: { role: 'teacher', email: 'teacher@school.example', email_verified: true, district: HERE } },
++};
++
++const STAFF = {
++  [ROOT_ADMIN_EMAIL]: { active: true, district: HERE, uid: 'u-root' },
++  'admin@school.example': { active: true, district: HERE, roles: ['districtAdmin'], uid: 'u-da' },
++  'second-admin@school.example': { active: true, district: HERE, roles: ['districtAdmin', 'teacher'] },
++  'other-admin@school.example': { active: true, district: 'district-b', roles: ['districtAdmin'] },
++  'own-on@school.example': { active: true, district: HERE, uid: 'u-1' },
++  'own-off@school.example': { active: false, district: HERE },
++  'own-repairer@school.example': { active: true, district: HERE, assignmentRepairer: true, uid: 'u-2' },
++  'other@school.example': { active: true, district: 'district-b', uid: 'u-3' },
++  'unstamped@school.example': { active: true, uid: 'u-4' },
++  'empty@school.example': { active: true, district: '' },
++};
++const seed = () => new FakeFirestore({ teacherDirectory: structuredClone(STAFF) });
++const staffOf = async (auth) => {
++  const result = await runServerCallable('listSignInAccess', { db: seed(), auth: fakeAdminAuth(), request: { auth, data: {} } });
++  return { teachers: result.teachers, bootstrap: result.bootstrapTeachers, accessLevel: result.authority.accessLevel };
++};
++const emails = ({ teachers }) => teachers.map(({ email }) => email).sort();
++const withSwitchOn = async (run) => {
++  const restore = standInRoleSwitchesForTest({ districtAdminGates: true });
++  try { return await run(); } finally { restore(); }
++};
++
++// Today's administrator's rows, pinned: every staff record, theirs first, accessLevel "rootAdmin" or "teacher" only.
++const ROOT_ROWS = [ROOT_ADMIN_EMAIL, ...Object.keys(STAFF).filter((email) => email !== ROOT_ADMIN_EMAIL).sort()].map((email) => ({
++  email,
++  active: STAFF[email].active !== false,
++  assignmentRepairer: STAFF[email].assignmentRepairer === true,
++  accessLevel: email === ROOT_ADMIN_EMAIL ? 'rootAdmin' : 'teacher',
++  hasSignedIn: Boolean(STAFF[email].uid),
++  lastSignInAt: null,
++}));
++
++test('W2, off: the staff list is today\'s administrator\'s alone; a district administrator and a teacher get none', async () => {
++  const root = await staffOf(callers.root);
++  assert.deepEqual(root.teachers, ROOT_ROWS);
++  assert.equal(JSON.stringify(root.teachers), JSON.stringify(ROOT_ROWS), 'byte for byte, key order included');
++  for (const caller of [callers.districtAdmin, callers.districtAdminUnknown, callers.teacher]) {
++    const answer = await staffOf(caller);
++    assert.deepEqual(answer.teachers, []);
++    assert.deepEqual(answer.bootstrap, []);
++    assert.equal(answer.accessLevel, 'teacher');
++  }
++});
++
++test('W2, on: a district administrator gets their own district\'s staff only, with the four approved fields; others as off', async () => {
++  const off = await staffOf(callers.root);
++  await withSwitchOn(async () => {
++    const answer = await staffOf(callers.districtAdmin);
++    assert.deepEqual(emails(answer), ['admin@school.example', 'own-off@school.example', 'own-on@school.example', 'own-repairer@school.example', 'second-admin@school.example'],
++      'not another district\'s, not one with no district, not today\'s administrator\'s');
++    assert.deepEqual(Object.fromEntries(answer.teachers.map(({ email, accessLevel }) => [email, accessLevel])), {
++      'admin@school.example': 'districtAdmin', 'own-off@school.example': 'teacher', 'own-on@school.example': 'teacher',
++      'own-repairer@school.example': 'teacher', 'second-admin@school.example': 'districtAdmin',
++    });
++    const byEmail = Object.fromEntries(answer.teachers.map((row) => [row.email, row]));
++    assert.deepEqual(Object.keys(byEmail['own-repairer@school.example']).sort(),
++      ['accessLevel', 'active', 'assignmentRepairer', 'email', 'hasSignedIn', 'lastSignInAt']);
++    assert.equal(byEmail['own-off@school.example'].active, false);
++    assert.equal(byEmail['own-off@school.example'].hasSignedIn, false);
++    assert.equal(byEmail['own-repairer@school.example'].assignmentRepairer, true);
++    assert.equal(byEmail['own-on@school.example'].hasSignedIn, true);
++    assert.deepEqual(answer.bootstrap, [], 'the bootstrap list stays today\'s administrator\'s');
++    assert.equal(answer.accessLevel, 'teacher', 'their own authority is not raised');
++    assert.deepEqual((await staffOf(callers.districtAdminUnknown)).teachers, [], 'a district this server does not know: none');
++    assert.deepEqual((await staffOf(callers.teacher)).teachers, [], 'a plain teacher: none');
++    const rootOn = await staffOf(callers.root);
++    assert.deepEqual(rootOn, off, 'today\'s administrator: exactly as off');
++    assert.equal(JSON.stringify(rootOn.teachers), JSON.stringify(ROOT_ROWS), 'byte for byte: no "districtAdmin" in today\'s administrator\'s rows');
++  });
++});
++
++test('W2: no row of another district, and no rootAdmin row, ever reaches a district administrator', async () => {
++  // Every staff record of the seed, each tried as the only one, on: a row reaches the district administrator only when
++  // it is stamped with their own district and is not today's administrator's.
++  const restore = standInRoleSwitchesForTest({ districtAdminGates: true });
++  try {
++    for (const [email, record] of Object.entries(STAFF)) {
++      const db = new FakeFirestore({ teacherDirectory: { [email]: structuredClone(record) } });
++      const { teachers } = await runServerCallable('listSignInAccess', { db, auth: fakeAdminAuth(), request: { auth: callers.districtAdmin, data: {} } });
++      const shouldReach = record.district === HERE && email !== ROOT_ADMIN_EMAIL;
++      assert.equal(teachers.length, shouldReach ? 1 : 0, email);
++      for (const row of teachers) assert.notEqual(row.accessLevel, 'rootAdmin', email);
++    }
++  } finally {
++    restore();
++  }
++});
+-- 
+2.43.0
+
