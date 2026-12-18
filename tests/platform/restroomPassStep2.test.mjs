@@ -582,6 +582,64 @@ test('with the district\'s own switch off, a pass nobody closed is closed by the
   }
 });
 
+// "CLOSED AT THE BELL" AS IT IS TODAY (S18 and S27 are not reachable; the proposal is
+// docs/plans/2026-12-18-restroom-pass-closed-at-the-bell-proposal.md, audit three's point 3). These pin today's
+// behaviour, so the proposal's change shows as a deliberate change of these tests: nothing closes a waiting request
+// when passes stop; Approve refuses it; the nightly job closes it.
+const waitingStill = async (db, requestId, nowMs, label) => {
+  const state = await store.studentState(db, { auth: student('S1'), studentId: 'S1', nowMs });
+  assert.equal(state.requestId, requestId, label);
+  assert.equal(state.ticket.status, 'waiting', label);
+  assert.equal(record(db, `restroomPassRequests/${requestId}`).open, true, label);
+  return state;
+};
+
+test('today: a request waiting when the period ends stays waiting (notInSession, a weekend), Approve refuses it, and the nightly job closes it', async () => {
+  const db = world();
+  const asked = await ask(db, 'S1', '09:30');
+  assert.equal((await waitingStill(db, asked.requestId, at('10:31'), 'after the period')).window, 'notInSession');
+  await assert.rejects(decide(db, 'approve', { requestId: asked.requestId }, '10:31'), refusal('failed-precondition'));
+  assert.equal(record(db, `restroomPassRequests/${asked.requestId}`).status, 'waiting');
+  // The same evening the job leaves today's requests alone.
+  assert.equal((await store.tidyDistrict(db, { district: 'district-a', nowMs: at('20:00') })).closed, 0);
+  // A weekend: still the student's waiting request until a night closes it.
+  assert.equal((await waitingStill(db, asked.requestId, at('09:30', '2027-01-16'), 'Saturday')).window, 'notInSession');
+  await store.tidyDistrict(db, { district: 'district-a', nowMs: at('02:41', '2027-01-12') });
+  assert.equal(record(db, `restroomPassRequests/${asked.requestId}`).status, 'closedAtBell');
+  assert.equal(db.docs.has(`restroomPassTickets/${asked.requestId}`), false);
+});
+
+test('today: a request waiting into the last no-pass minutes (afterClose) stays waiting, and Approve refuses it', async () => {
+  standInDistrictProfilesForTest({ ...PROFILES, 'district-a': { ...PROFILES['district-a'], settings: { timeZone: CHICAGO, restroomPass: { schoolsOn: 'all', noPassEndMinutes: 20 } } } });
+  try {
+    const db = world();
+    const asked = await ask(db, 'S1', '09:30');
+    assert.equal((await waitingStill(db, asked.requestId, at('10:15'), 'afterClose')).window, 'afterClose');
+    await assert.rejects(decide(db, 'approve', { requestId: asked.requestId }, '10:15'), refusal('failed-precondition'));
+  } finally {
+    standInDistrictProfilesForTest(PROFILES);
+  }
+});
+
+test('today: when the bell times are unknown (timesUnknown) nothing closes, and Approve is allowed', async () => {
+  const friday = '2027-01-15';
+  const db = world();
+  const asked = await store.requestPass(db, { auth: student('S1'), studentId: 'S1', nowMs: at('09:30', friday) });
+  assert.equal((await waitingStill(db, asked.requestId, at('11:30', friday), 'timesUnknown, after the usual end')).window, 'timesUnknown');
+  await store.decide(db, { auth: teacher(), teacherEmail: TEACHER, classId: 'C1', action: 'approve', requestId: asked.requestId, nowMs: at('11:31', friday) });
+  assert.equal(record(db, `restroomPassRequests/${asked.requestId}`).status, 'out');
+});
+
+test('today: a class turned off while a student waits answers "off" to the student, and the nightly job closes the request', async () => {
+  const db = world();
+  const asked = await ask(db, 'S1', '09:30');
+  await store.saveClassPolicy(db, { auth: teacher(), teacherEmail: TEACHER, classId: 'C1', policy: { enabled: false }, nowMs: at('09:35') });
+  assert.deepEqual(await store.studentState(db, { auth: student('S1'), studentId: 'S1', nowMs: at('09:36') }), { on: false });
+  assert.equal(record(db, `restroomPassRequests/${asked.requestId}`).open, true, 'not closed by the class turning off');
+  await store.tidyDistrict(db, { district: 'district-a', nowMs: at('02:41', '2027-01-12') });
+  assert.equal(record(db, `restroomPassRequests/${asked.requestId}`).status, 'closedAtBell');
+});
+
 test('the nightly job closes what an earlier day left open, and only its own district\'s', async () => {
   const db = world({ policy: { maxOutAtOnce: 3 } });
   const one = await ask(db, 'S1');
