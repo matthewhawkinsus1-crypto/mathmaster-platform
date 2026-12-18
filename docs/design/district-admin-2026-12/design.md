@@ -1,25 +1,32 @@
 # District administrators in the app: the screens (design for the owner; nothing is built yet)
 
-*2026-12-18. The roles lane. The plan this belongs to is `docs/plans/2026-12-17-district-admin-a3-plan.md`, and the build plan is `docs/plans/2026-12-17-district-admin-build-plan.md` ("the browser change before 5a"). The owner approves this page before any screen is built.*
+*2026-12-18, revised the same day with audit three's five changes (row `71dbc199f`) and the owner's word on N1 and N2. The roles lane. This page belongs to the plan in `docs/plans/2026-12-17-district-admin-a3-plan.md`. The build plan is `docs/plans/2026-12-17-district-admin-build-plan.md` ("the browser change before 5a"). The owner approves this page before any screen is built.*
 
 ## What this page decides
 
-Today one person, the MathMaster administrator, sees the **Administration** workspace. It has five tabs: Classes (with Platform health), Accounts, Coverage, AI and Reset. This page says what two new kinds of administrator see, what today's administrator keeps, and what everyone sees when something is not allowed.
+Today one person, the MathMaster administrator, sees the **Administration** workspace. It has five tabs: Classes (with Platform health), Accounts, Coverage, AI and Reset. This page says three things:
+- what two new kinds of administrator see;
+- what today's administrator keeps;
+- what everyone sees when something is not allowed.
 
-**Nothing changes for anyone until two things are true:**
-- the server's district-administrator switch is on (the owner's decision, later);
-- the new screens' own switch in the browser is on (also the owner's, later).
+**The screens need the server to answer some people more than it does today.** The first version of this page said "no new server function and no new callable input". That holds for functions and inputs, but **several existing callables must give a district administrator, or the platform's account, more than they give them today.** Section 4 names each of these changes, says who gains what, and says whether it is already built behind a switch or still needs the owner's word.
+
+**Nothing changes for anyone until both switches are on:**
+- the server's district-administrator switch (`districtAdminGates`; the owner's decision, later);
+- the new screens' own switch in the browser (`DISTRICT_ADMIN_SCREENS`; also the owner's, later).
 
 ## 1. Who sees what
 
 | Who | Signs in as | Sees | Does not see |
 |---|---|---|---|
-| **District administrator** (for example, a district's math coordinator) | a teacher of their district, whose staff record holds `districtAdmin` (given by the operator script, never in the app) | Administration with **two tabs**:<br>• **Classes**: their district's classes; edit, archive, change the teacher to another teacher of their district.<br>• **Accounts**: their district's students (move to a class, reset a PIN, turn an account off) and their district's teachers (turn access on or off). | another district's anything; adding a student or a class (for now); the audit log (for now); Coverage, AI, Reset, Platform health; changing another district administrator's access, or their own |
-| **Platform administrator** (the company's own account) | the platform's address, with no district | **Coverage** and **Platform health** only | any district's students, classes or grades; the teacher screens |
-| **Today's MathMaster administrator** | as today | everything as today, plus the platform's own actions in the audit log, marked **Platform** (once the server switch is on) | nothing new is hidden |
+| **District administrator** (for example, a district's math coordinator) | a teacher of their district, whose staff record holds `districtAdmin` (set by the operator script, never in the app) | **Their own teacher screens, unchanged**, as today, if they teach. Plus an **Administration** workspace with two tabs:<br>• **Classes**: their district's classes. They can edit a class, archive it, or hand it to another teacher of their district.<br>• **Accounts**: **all their district's students, not only their own.** They can move a student to a class, reset a PIN, change a name or district ID, or turn an account off. They also see their district's teachers and can turn access on or off. And they see **their district's lines of the audit log.** | anything of another district; adding a student or a class (for now); audit-log lines from before their district's records were labelled; Coverage, AI, Reset, Platform health; changing their own access or another district administrator's |
+| **Platform administrator** (the company's own account) | the platform's own address, with no district and no teacher role | **a screen of its own** (not the teacher app) with **Coverage** and **Platform health** only | any district's students, classes or grades; the teacher screens |
+| **Today's MathMaster administrator** | as today | everything as today. Once the server switch is on, the audit log also shows the platform's own actions, marked **Platform**. | nothing new is hidden |
 | **School staff** (a school's administrator) | — | nothing new. School administrators are a later design (`schoolAdminOf` in the build plan). | — |
 
-**What "for now" means.** A new student or class would be saved with no district until new records carry their district. The owner turns that on separately (`stampNewWrites`). Until then, only today's administrator adds them. The audit log needs one index (N1 below) before a district administrator can be shown their own district's lines.
+**What "for now" means.** A new student or class would be saved with no district until new records carry their district. The owner turns that on separately (`stampNewWrites`). Until then, only today's administrator adds students and classes.
+
+The same rule limits the audit log. A district administrator is shown only lines that carry their district, so lines written before that switch is on are never shown to them.
 
 ## 2. The screens, with pictures
 
@@ -32,18 +39,33 @@ Each picture is a mock-up, not the real screen: the real screens keep today's lo
 
 - Lists only their district's classes.
 - The **Add a class** button shows but cannot be used, with a one-line reason.
-- Changing a class's teacher offers only teachers of their district. The server refuses anything else, whatever the screen offers.
-- Callables used, all existing: `listClasses`, `saveClass` (an existing class only), `setClassStatus`.
+- **Where the list of teachers for "hand to another teacher" comes from:** the same place today's screen gets it, the teacher list in `listSignInAccess`'s answer (`ClassesAdmin.jsx` reads it at lines 56–59). Today that list is empty for anyone but today's administrator. It needs change **W2** in section 4: the list gives a district administrator their own district's teachers. Without W2 the picker is empty, and the screen says "Ask the MathMaster administrator to hand this class to another teacher."
+- Whatever the screen offers, the server refuses a teacher of another district, and an address with no staff record (C1).
+- **Callables used, all existing:**
+  - `listSignInAccess`, for the classes and the teachers. The screen does **not** use `listClasses`; see W5.
+  - `saveClass`, for an existing class only.
+  - `setClassStatus`.
 
 ### 2.2 District administrator: Accounts
 
 ![Accounts, laptop](pictures/d2-district-admin-accounts-laptop.png)
 ![Accounts, phone](pictures/d2-district-admin-accounts-phone.png)
 
-- **Students:** move to a class, reset a PIN, turn an account off; combine two accounts and delete permanently, as today's administrator does, for their own district's students only. **Add a student** cannot be used, with a reason.
-- **Teachers:** turn access on or off for their own district's teachers. Their own row, and any other district administrator's, cannot be changed here: it says "Changed by the MathMaster administrator".
-- **Audit log:** a one-line note in its place.
-- Callables used, all existing: `listSignInAccess`, `setStudentClass`, `setStudentAccountStatus`, `resetStudentPasscode`, `combineStudentAccounts`, `permanentlyDeleteStudent`, `assignStudentToTeacher`, `setTeacherAccess`, `setAssignmentRepairerAccess`, `setStudentName`, `setStudentSisId`.
+- **Students: all of their district's students,** whoever teaches them (W1). They can:
+  - move a student to a class;
+  - reset a PIN (W3);
+  - change a name or district ID (W4);
+  - turn an account off;
+  - combine two accounts, or delete one permanently, as today's administrator does.
+
+  All of this is for their own district's students only. **Add a student** cannot be used, with a reason.
+- **Teachers: their own district's teachers** (W2). They can turn access on or off. Their own row, and any other district administrator's, cannot be changed here: it says "Changed by the MathMaster administrator".
+- **Audit log:** their district's lines, newest first (W7). A note says that changes from before their district's records were labelled are not shown.
+- **Callables used, all existing:**
+  - `listSignInAccess`, `setStudentClass`, `setStudentAccountStatus`, `resetStudentPasscode`;
+  - `combineStudentAccounts`, `permanentlyDeleteStudent`, `assignStudentToTeacher`;
+  - `setTeacherAccess`, `setAssignmentRepairerAccess`, `setStudentName`, `setStudentSisId`;
+  - `listAdminAuditLog`.
 
 ### 2.3 Every state: loading, empty, refused, failed
 
@@ -53,19 +75,24 @@ Each picture is a mock-up, not the real screen: the real screens keep today's lo
 | State | What the screen shows |
 |---|---|
 | **Loading** | today's loading row, unchanged |
-| **Empty** | "Your district has no classes yet. The MathMaster administrator adds them." (and the same for students and teachers) |
+| **Empty** | "Your district has no classes yet. The MathMaster administrator adds them." (and the same for students, teachers and the audit log) |
 | **Refused** | the server's own sentence, in red, for example "A district administrator acts on the students, classes and staff of their own district only." Then: nothing was changed. |
 | **Failed** | "Loading your district failed. Try again in a moment." |
 | **Not for you** (a link to another district's class, an old bookmark) | the refused state; nothing of that record is shown |
 | **Switch off** | exactly today's screens: a district administrator sees the teacher app only, as today |
 
-### 2.4 Platform administrator: Coverage and Platform health
+### 2.4 Platform administrator: Coverage and Platform health, on a screen of its own
 
 ![Platform, laptop](pictures/d4-platform-admin-laptop.png)
 ![Platform, phone](pictures/d4-platform-admin-phone.png)
 
+- **Today the platform's account cannot reach any screen.** Its sign-in carries no teacher or student role, and the app signs out any sign-in with no role ("Your account is not set up for MathMaster yet", `AuthProvider.jsx`). The app shows only the teacher or the student app (`App.jsx`).
+- So, behind `DISTRICT_ADMIN_SCREENS` (section 3):
+  - `AuthProvider.jsx` lets through a sign-in whose labels say platform administrator, instead of signing it out;
+  - `App.jsx` gains a third branch for it;
+  - that branch opens a **shell of its own**, a new file loaded only when this branch is taken (for example `src/app/platform/PlatformShell.jsx`), outside the teacher workspace.
 - A standing note: "You are signed in as the platform. You see no district's students, classes or grades."
-- Callables used, all existing, on the platform's list: `rebuildPathCoverage`, `getPathRuntimeStatus`, `managePlatformHealthReporting` and the other coverage tools of `PLATFORM_OPERATIONS`.
+- **Callables used, all existing,** on the platform's list (`PLATFORM_OPERATIONS`): `rebuildPathCoverage`, `getPathRuntimeStatus`, `managePlatformHealthReporting` and the other coverage tools. Each already admits the platform's account when the server switch is on (W6).
 
 ### 2.5 Today's administrator: the audit log
 
@@ -73,32 +100,56 @@ Each picture is a mock-up, not the real screen: the real screens keep today's lo
 ![Audit log, phone](pictures/d5-todays-admin-audit-phone.png)
 
 - The platform's own actions appear among the lines, marked **Platform**. This happens only once the server switch is on; before that, nothing changes.
-- Callable used, existing: `listAdminAuditLog` (A3's C2).
+- Callable used, existing: `listAdminAuditLog` (C2; W7).
 
 ## 3. The browser switch, and proof that nothing is added to the first load
 
-- **One switch of its own,** `DISTRICT_ADMIN_SCREENS`, off. It is defined at build time, the way slice N's two browser switches are (`vite.config.js` defines a global from it). With it off, the code that reads the new labels is removed from the built files altogether.
-- **The new screens live in the Administration workspace,** which is already loaded only when it is opened (`useOnDemandCode` in `TeacherWorkspace.jsx`). Nothing a teacher or student opens first grows.
-- **Proof, run with the build:**
-  - `npm run budget:exact`, switch off: the first load is the same files at the same raw sizes as without the change (slice N's measure);
-  - switch on: the growth is in the Administration piece only.
+- **One switch of its own,** `DISTRICT_ADMIN_SCREENS`, off. It is set when the app is built, the way slice N's two browser switches are (`vite.config.js` defines a global from it). With it off, the new code is removed from the built files altogether.
+- **The files it touches**, named because some of them are part of what every person loads first:
 
-  Both results go in the build's README.
+  | File | Change | Loaded |
+  |---|---|---|
+  | `src/auth/AuthProvider.jsx` | lets the platform's sign-in through (2.4) | first load: sign-in code |
+  | `src/App.jsx` | a third branch for the platform's sign-in (2.4) | first load |
+  | `src/app/platform/PlatformShell.jsx` (new) | the platform's own screen | only when that branch is taken |
+  | `src/app/teacher/TeacherWorkspace.jsx` | the Administration workspace also opens for a district administrator. Today it opens only for today's administrator (`rootAdminUiEligible`, line 317). | the teacher piece, loaded once a teacher signs in |
+  | `src/app/teacher/administrationView.jsx` and `src/components/admin/*` (Classes, Accounts) | the district administrator's view of the two tabs | the Administration piece, loaded only when it is opened (`useOnDemandCode`, line 321) |
+
+- **Proof, run with the build, both results written in the build's README:**
+  - **Switch off:** with `npm run budget:exact`, the first load is byte for byte today's: the same files at the same sizes (slice N's measure). The teacher piece and the Administration piece are byte for byte today's too.
+  - **Switch on:** the growth is measured and named, file by file. It is in the first load (the sign-in code and `App.jsx`: the platform branch and the label check), in the teacher piece (`TeacherWorkspace.jsx`: who may open Administration), in the Administration piece, and in the new platform shell. The first version of this page said "the growth is in the Administration piece only". That was wrong: the sign-in code and the teacher piece grow too.
 - **The labels the screens read** (`districtAdmin`, `platformAdmin`, `district`) come from the sign-in itself. The screens never decide anything on their own: every action is the server's, which refuses what is not allowed (A2b, B7, C1). A screen that offered too much would only show a refusal.
 
-## 4. Named list for the owner: anything new
+## 4. Named list for the owner: what the server answers differently
 
-| # | Kind | What | Recommendation |
+**The server answers that widen.** Each is under the server's switch (`districtAdminGates`, or `issueRoleClaims` for the platform's sign-in), off as shipped; off, every answer is today's.
+- "Built" means it is in the lane's patches and has been checked by the audits. It is not on `main` and not deployed.
+- "Not built" means it needs the owner's word before it is built.
+
+| # | Callable | Who gains what | State |
 |---|---|---|---|
-| N1 | **Index** | on the audit log, by district and time | **Yes** (the lead): a district administrator then sees their own district's lines. Only lines written after new records carry their district are found. |
-| N2 | **Rule** | the browser reads the platform's log directly | **No** (the lead): the server already shows it to today's administrator (`listAdminAuditLog`) |
-| — | **Changed answer** | `listAdminAuditLog` also returns the platform's lines to today's administrator, once the server switch is on (C2) | on the owner's list as a change under the switch |
+| **W1** | `listSignInAccess` (students, classes) | **A district administrator** gains **their district's students** (by their class's district), whoever teaches them, and **their district's classes**. Today they see only their own students and classes, as any teacher does. | Built (A2b). |
+| **W2** | `listSignInAccess` (teachers) | **A district administrator** gains **their district's teachers**: address, on or off, repairer or not, signed in yet. Today the list is empty for anyone but today's administrator. This is the teacher picker's source (2.1). | **Not built: the owner's word is needed.** Without it the Classes screen cannot hand a class to another teacher, and the Accounts screen shows no teachers. |
+| **W3** | `resetStudentPasscode` | **A district administrator** gains **"reset a PIN" for any student of their district**. Today only the student's own teacher (or today's administrator) can. | Built (A2b). |
+| **W4** | `setStudentName`, `setStudentSisId` | **A district administrator** gains **changing the name and the district ID of any student of their district**. Today only the student's own teacher (or today's administrator) can. | Built (A2b). |
+| **W5** | `listClasses` | **Nobody gains anything.** The screens do not call it (they read classes from `listSignInAccess`, W1). Today it gives every teacher every district's classes while the listing switch is off. That is a known finding of the district work, closed by that switch, and a district administrator gains nothing there that every teacher does not already have. | **No change proposed.** If the owner prefers, it can be confined to the district administrator's district even while the listing switch is off, as a later named change. |
+| **W6** | the platform's sign-in (`resolveSignedInRole`), and the platform tools | **The platform's account** gains a sign-in with no role and no district, labelled platform administrator, and gains the coverage and health tools of `PLATFORM_OPERATIONS`. It gains no district's records: it is no teacher, so every callable that asks for a teacher refuses it, and so does every district administrator's gate. | The sign-in is already on `main`, under `issueRoleClaims` (off). The tools' admitting it is built (A2a). The screen that uses it (2.4) is not built. |
+| **W7** | `listAdminAuditLog` | **Today's administrator** gains the platform's own lines, marked **Platform** (C2). **A district administrator** gains **their own district's lines**, newest first, written after their district's records were labelled (N1). | Built (C2; N1, the owner approved it on 2026-12-18). |
 
-**No new server function, and no new callable input.** Every screen above uses callables that exist today.
+**Index and rule:**
+
+| # | Kind | What | The owner's word |
+|---|---|---|---|
+| N1 | **Index** | on the audit log, by district and time | **Approved** (2026-12-18). Built with W7. It takes effect only when deployed in a release. |
+| N2 | **Rule** | the browser reads the platform's log directly | **Not built** (2026-12-18). The server already shows it to today's administrator (W7). |
+
+**No new server function, and no new callable input.** What changes is what existing callables answer (W1–W7 above).
+
+**If the owner says no to W2:** the screens are built without the teacher list. Handing a class to another teacher and the Teachers card are left out, and each place says the MathMaster administrator does it.
 
 ## 5. What the owner is asked
 
-1. Who sees what (section 1), and the "for now" limits (no adding, no audit log).
-2. The screens and their states (section 2).
-3. The browser switch, and nothing added to the first load (section 3).
-4. N1 and N2 (section 4).
+1. Who sees what (section 1), and the "for now" limits: no adding, and no audit lines from before labelling.
+2. The screens and their states (section 2), including the platform's own screen.
+3. The browser switch, the files it touches, and the proof (section 3).
+4. The changed answers W1–W7 (section 4). **W2 is the one still needing a yes**: the district's teachers for a district administrator.
