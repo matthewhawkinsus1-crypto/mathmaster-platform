@@ -326,6 +326,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 22:55 UTC on 2026-12-18: #811, #816, #818, #819 and #820 merged on the owner's "Merge all six"; `main` is 3873c6ac0
+
+- **The check before merging:** the lead's whole platform suite on the combined tree of all six on 059916503 (tree e9ea9edb2): 21,364 tests, 21,362 passed, 0 failed, 2 skipped. With it: lint 0, ledger 0, functions identical (268), build 0, first load within baseline.
+- **Merged, in order, each with its head unchanged and state clean:** #811 (a7e73bb72 → 215876178), #816 (26d9b9238 → ed98579bd), #818 (de5b79f5d → 2f4f8d0ee), #819 (0e16155fb → cb2d79818), #820 (5ab1b3ad0 → 3873c6ac0).
+- **`main` is now 3873c6ac0.** `main` plus #821 reproduces the tested tree e9ea9edb2 exactly. Nothing is deployed; live stays 33782fbd1.
+- **Still to merge on the owner's yes:** #821, when its own checks finish (72 passed, none failed, 8 running); #822 ("Merge 822 when green"), checks running.
+- **Lanes are told the new `main`** and re-cut on it: the roles chain (with the two test edits where it meets #818, and the `vite.config.js` keep-both with #819), CF2 to CF4, R1, and the school administrators' build.
+
 ### State, 22:40 UTC on 2026-12-18: #822 (the xx and +- typing shortcuts dropped) opened under the standing yes; R1 is being cut
 
 - **#822:** branch `claude/pr-typing-shortcuts-dropped` at dc09a71ee, tree 91cda590, cut on 33782fbd1 (classroom faults CF1; patch sha256 007c9219…).
