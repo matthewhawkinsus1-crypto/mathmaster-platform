@@ -100,6 +100,8 @@ const SCENARIOS = [
   ['inLine', 'S8'], ['next', 'S9'], ['notNow', 'S12'], ['out', 'S10'], ['back', 'S11'], ['inLineBeforeOpen', 'S25'],
   // After a reload, an Emergency pass still says the teacher has been told (the server's answer carries it).
   ['emergencyOut', 'S17'],
+  // A pass the teacher gave, after a reload: the ordinary timer, never the Emergency words.
+  ['givenOut', 'S10'],
 ];
 
 for (const device of DEVICES) {
@@ -110,6 +112,7 @@ for (const device of DEVICES) {
     check(await stateOf(page) === state, `${device.name} ${scenario}: shows ${state}`, await stateOf(page));
     if (state === 'S10') {
       const timer = page.locator('[role="timer"]');
+      check(!/told/i.test(await page.locator('[data-restroom-pass-timer]').innerText()), `${device.name} ${scenario}: not shown as an Emergency pass`);
       check(await timer.getAttribute('aria-live') === 'off', `${device.name} the timer is never announced`);
       check(/^3:0\d$/.test((await timer.innerText()).trim()), `${device.name} the timer counts from the approval`, await timer.innerText());
       check(await page.evaluate(() => document.activeElement?.getAttribute('data-restroom-pass-action')) === 'back', `${device.name} focus starts on I'm back`);
