@@ -12,6 +12,13 @@ A design-and-checks lane for the first release (live `7a5d4732a` to the candidat
 - **2026-12-18:** RELEASEDOCS merged as #817 (`main` `33782fbd1`, tree `1fbb1a5c3`, the audited tree). The readiness page and the operator plan now name `33782fbd1`, 36 pull requests, and mark disagreements 2 and 3 closed; 1, 4 and 5 (all scripts) remain for after the release. Every script quote re-checked: `git diff --stat f27e5a596 33782fbd1` touches no script; the offline plan gives the same 42 steps.
 - **The Steps page, step 9:** now quotes the release tool's real finish line (spine document, not on `main`).
 
+## The owner's decisions since (relayed by the lead, 2026-12-18)
+
+- The release is run by the agent in his own terminal, under his word there (the operator plan is written for that agent).
+- #815 merges after the release.
+- Nothing else merges before the release unless he names it.
+- `main`'s CI on the candidate `33782fbd1` is all green (read by the lead at 02:49 UTC: 89 passed, 3 skipped, none failed).
+
 ## After the release: the script changes (proposed, not built)
 
 The owner's answer 5: documents now, scripts after the release. Each of these waits for the lead's word, because each changes an operator tool. Details and the reasons are on the readiness page, section 2.

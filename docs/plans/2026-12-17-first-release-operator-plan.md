@@ -58,7 +58,7 @@ node scripts/check-deploy-provenance.mjs
 
 It is read-only: it fetches `origin/main`, reads `git status`, and asks GitHub's API for the CI run (`scripts/check-deploy-provenance.mjs`, the whole file, 61 lines). It exits 0 when everything passes and 5 when it refuses (line 61), and prints why. If GitHub refuses the request without a token, set `GITHUB_TOKEN` or `GH_TOKEN` in the shell (line 42 reads either); it is only read.
 
-Good result: exit 0 (`echo $?` prints `0`). The run for the earlier candidate `f27e5a596` finished all green (read by the lead at 23:06 UTC on 2026-12-17: 89 passed, 3 skipped, none failed). The run for `33782fbd1` had not been read when this page was written: read it here. A green tick on the commit at `github.com/matthewhawkinsus1-crypto/mathmaster-platform/commits/main` means the same.
+Good result: exit 0 (`echo $?` prints `0`). The run for the earlier candidate `f27e5a596` finished all green (read by the lead at 23:06 UTC on 2026-12-17: 89 passed, 3 skipped, none failed). The run for `33782fbd1` (run `50201896526`) finished all green: read by the lead at 02:49 UTC on 2026-12-18 (89 passed, 3 skipped, none failed), and its conclusion `success` read again by this lane through GitHub's API. Read it again on the day: the check above does. A green tick on the commit at `github.com/matthewhawkinsus1-crypto/mathmaster-platform/commits/main` means the same.
 
 **STOP** if it refuses. **Never set any `MATHMASTER_DEPLOY_ALLOW_*` variable** (`scripts/lib/deployProvenance.mjs` lines 25 to 29 name four); each one switches a check off, and none is part of this release.
 
