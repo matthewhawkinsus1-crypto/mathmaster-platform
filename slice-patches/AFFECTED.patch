@@ -1,0 +1,401 @@
+From 5f6be26e1edfae6abdafee4db9d50fe7991febaa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 12:04:30 +0000
+Subject: [PATCH] Add a local command that lists the platform tests a change
+ can reach
+
+node scripts/tests-affected.mjs --base <ref> reads the changed files and
+lists the test files that import, name, or scan the folder holding them.
+It says plainly when a change is too wide (shared graders, rules, build
+or package files) and the whole suite is required. It never replaces the
+whole-suite gate. Scripts and tests only.
+---
+ scripts/lib/testsAffected.mjs         | 156 ++++++++++++++++++++++++++
+ scripts/tests-affected.mjs            |  73 ++++++++++++
+ tests/platform/testsAffected.test.mjs | 131 +++++++++++++++++++++
+ 3 files changed, 360 insertions(+)
+ create mode 100644 scripts/lib/testsAffected.mjs
+ create mode 100644 scripts/tests-affected.mjs
+ create mode 100644 tests/platform/testsAffected.test.mjs
+
+diff --git a/scripts/lib/testsAffected.mjs b/scripts/lib/testsAffected.mjs
+new file mode 100644
+index 00000000..a5d97401
+--- /dev/null
++++ b/scripts/lib/testsAffected.mjs
+@@ -0,0 +1,156 @@
++/*
++ * WHICH PLATFORM TESTS A CHANGE CAN REACH (scripts/tests-affected.mjs).
++ *
++ * A local aid for audits and the lead's own checks. It NEVER replaces the
++ * whole-suite gate before a head is named; it says which test files a change
++ * can reach so a first look can be cheap, and says plainly when the change is
++ * too wide for that.
++ *
++ * HOW IT READS A TEST. A test file reaches:
++ *   - every file it imports, transitively (static `import`, `export … from`,
++ *     `import('…')`, `require('…')`), through the helpers it shares;
++ *   - every file or folder it names in a string: `new URL('../../src/x.jsx',
++ *     import.meta.url)`, `readFileSync('functions/index.js')`, a folder it
++ *     walks. About a quarter of the suite reads source as text, and an import
++ *     graph alone is blind to those. A named folder reaches everything under it.
++ * It errs toward more tests: a string that merely looks like a path to a
++ * real file counts, and so does a path named in a shared helper by every test
++ * that imports the helper.
++ *
++ * WHAT IS TOO WIDE. Some changes reach so much that a short list would mislead:
++ * functions/shared (the graders and rules every layer imports), the Firestore
++ * rules and indexes, the build and lint configuration, the package files, CI's
++ * own files. For those the answer says "the whole suite is required", and the
++ * list it prints is only the minimum.
++ *
++ * The CI area map (ciAreas.mjs) sizes browser workflows, and the platform
++ * suite runs for every change; it has nothing to say about which platform
++ * test reaches which file, so it is not read here.
++ */
++import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
++import path from 'node:path';
++
++export const TEST_DIRS = ['tests/platform', 'tests/tools'];
++
++// Changes whose reach is the whole repository: run the whole suite.
++export const WIDE_CHANGES = [
++  { match: /^functions\/shared\//, why: 'functions/shared: the graders and rules that the browser, the server and most tests import' },
++  { match: /^(firestore\.rules|firestore\.indexes\.json|storage\.rules)$/, why: 'the Firestore (or storage) rules and indexes' },
++  { match: /^(package\.json|package-lock\.json|functions\/package\.json|functions\/package-lock\.json)$/, why: 'a package file' },
++  { match: /^(vite\.config\.[cm]?js|oxlint\.json|\.oxlintrc\.json|eslint\.config\.[cm]?js|tsconfig[^/]*\.json|firebase\.json|index\.html)$/, why: 'build, lint or hosting configuration' },
++  { match: /^(\.github\/|scripts\/lib\/ciAreas\.mjs$|scripts\/ci-)/, why: 'CI itself' },
++  { match: /^tests\/platform\/helpers\//, why: 'a helper shared by many tests' },
++];
++
++const SOURCE_EXTENSIONS = ['', '.js', '.mjs', '.cjs', '.jsx', '.json', '.ts', '.tsx'];
++
++const isFile = (file) => { try { return statSync(file).isFile(); } catch { return false; } };
++const isDirectory = (file) => { try { return statSync(file).isDirectory(); } catch { return false; } };
++const readText = (file) => { try { return readFileSync(file, 'utf8'); } catch { return ''; } };
++const posix = (file) => file.split(path.sep).join('/');
++
++/** Resolve an import specifier from `fromFile`; null for a package or an unresolved one. */
++export const resolveImport = (root, fromFile, specifier) => {
++  if (!specifier.startsWith('.') && !specifier.startsWith('/')) return null;
++  const base = path.resolve(root, path.dirname(fromFile), specifier);
++  for (const extension of SOURCE_EXTENSIONS) if (isFile(base + extension)) return posix(path.relative(root, base + extension));
++  for (const extension of SOURCE_EXTENSIONS.slice(1)) {
++    const index = path.join(base, `index${extension}`);
++    if (isFile(index)) return posix(path.relative(root, index));
++  }
++  return null;
++};
++
++const IMPORT_PATTERNS = [
++  /\bfrom\s*['"]([^'"\n]+)['"]/g,
++  /\bimport\s*\(\s*['"]([^'"\n]+)['"]\s*\)/g,
++  /\bimport\s*['"]([^'"\n]+)['"]/g,
++  /\brequire\s*\(\s*['"]([^'"\n]+)['"]\s*\)/g,
++];
++// A string that looks like a path: it has a slash, or a file extension we know.
++const STRING_PATTERN = /(['"`])((?:\.{1,2}\/|[A-Za-z0-9_@.-]+\/)[A-Za-z0-9_@./+-]*|[A-Za-z0-9_-]+\.(?:rules|json|jsx?|mjs|md|html|css))\1/g;
++
++/** The files a source file imports, and the repo paths its strings name (files and folders). */
++export const edgesOf = (root, file, text = readText(path.join(root, file))) => {
++  const imports = new Set();
++  for (const pattern of IMPORT_PATTERNS) {
++    for (const match of text.matchAll(pattern)) {
++      const resolved = resolveImport(root, file, match[1]);
++      if (resolved) imports.add(resolved);
++    }
++  }
++  const named = new Set();
++  const nameIt = (literal) => {
++    for (const base of [path.resolve(root, path.dirname(file)), root]) {
++      const candidate = path.resolve(base, literal);
++      if (!candidate.startsWith(root + path.sep)) continue;
++      if (isFile(candidate) || isDirectory(candidate)) { named.add(posix(path.relative(root, candidate))); return; }
++    }
++  };
++  for (const match of text.matchAll(STRING_PATTERN)) {
++    const literal = match[2].replace(/\/+$/, '');
++    if (literal) nameIt(literal);
++  }
++  // A path built in a template (`../browser/${name}`): its fixed front is a folder it reads from.
++  for (const match of text.matchAll(/`((?:\.{1,2}\/|[A-Za-z0-9_@.-]+\/)[A-Za-z0-9_@./+-]*)\$\{/g)) nameIt(match[1].replace(/\/+$/, ''));
++  // A bare folder name handed to a path join or a directory read ('functions', 'src').
++  for (const match of text.matchAll(/['"](src|functions|scripts|docs|public|seed|drafts|tests)['"]/g)) nameIt(match[1]);
++  return { imports: [...imports], named: [...named] };
++};
++
++const listTests = (root) => TEST_DIRS.flatMap((dir) => {
++  try { return readdirSync(path.join(root, dir)).filter((name) => name.endsWith('.test.mjs')).map((name) => `${dir}/${name}`); } catch { return []; }
++});
++
++/** For every test: the files it imports (transitively) and the paths it names (itself and through its imports). */
++export const buildReach = (root) => {
++  const cache = new Map();
++  const edges = (file) => { if (!cache.has(file)) cache.set(file, edgesOf(root, file)); return cache.get(file); };
++  const reach = new Map();
++  for (const test of listTests(root)) {
++    const files = new Set([test]);
++    const named = new Set();
++    const queue = [test];
++    while (queue.length) {
++      const file = queue.pop();
++      const { imports, named: literals } = edges(file);
++      literals.forEach((entry) => named.add(entry));
++      for (const imported of imports) if (!files.has(imported)) { files.add(imported); if (/\.(m?js|cjs|jsx?)$/.test(imported)) queue.push(imported); }
++    }
++    reach.set(test, { files, named });
++  }
++  return reach;
++};
++
++const under = (changed, entry) => changed === entry || changed.startsWith(`${entry}/`);
++
++/** The tests that can reach the changed files, and whether the change is too wide for a short list. */
++export const affectedBy = (root, changedFiles, reach = buildReach(root)) => {
++  const changed = [...new Set(changedFiles.map((file) => file.trim()).filter(Boolean))];
++  const wide = [];
++  for (const file of changed) {
++    const rule = WIDE_CHANGES.find((entry) => entry.match.test(file));
++    if (rule) wide.push({ file, why: rule.why });
++  }
++  const affected = new Map();
++  const direct = new Set();
++  const add = (test, because, isDirect) => {
++    if (!affected.has(test)) affected.set(test, []);
++    if (affected.get(test).length < 3) affected.get(test).push(because);
++    if (isDirect) direct.add(test);
++  };
++  for (const [test, { files, named }] of reach) {
++    for (const file of changed) {
++      if (file === test) add(test, `${file} (the test itself)`, true);
++      else if (files.has(file)) add(test, `${file} (imported)`, true);
++      else {
++        for (const entry of named) {
++          if (entry === file) { add(test, `${file} (named)`, true); break; }
++          if (under(file, entry)) { add(test, `${file} (a folder it scans: ${entry})`, false); break; }
++        }
++      }
++    }
++  }
++  const outside = changed.filter((file) => !TEST_DIRS.some((dir) => file.startsWith(`${dir}/`)) && ![...affected.values()].some((reasons) => reasons.some((reason) => reason.startsWith(`${file} `))));
++  return { changed, wide, affected: [...affected.keys()].sort(), direct: [...direct].sort(), reasons: affected, reachesNothing: outside };
++};
+diff --git a/scripts/tests-affected.mjs b/scripts/tests-affected.mjs
+new file mode 100644
+index 00000000..49e2af0c
+--- /dev/null
++++ b/scripts/tests-affected.mjs
+@@ -0,0 +1,73 @@
++#!/usr/bin/env node
++/*
++ * Tests affected by this change.
++ *
++ *   node scripts/tests-affected.mjs                       # against origin/main, this branch and the working tree
++ *   node scripts/tests-affected.mjs --base <ref>          # against another base
++ *   node scripts/tests-affected.mjs --files a.js,b.jsx    # named files instead of git
++ *   node scripts/tests-affected.mjs --run                 # run the list (node --test)
++ *   node scripts/tests-affected.mjs --why                 # say why each test is on the list
++ *   node scripts/tests-affected.mjs --direct              # only tests that import, name or ARE a changed file (not folder scans)
++ *   node scripts/tests-affected.mjs --json
++ *
++ * It reads the changed files and the import graph and named paths of every
++ * test (scripts/lib/testsAffected.mjs) and prints the platform test files the
++ * change can reach, erring toward more. It says plainly when the change is too
++ * wide for that (functions/shared, rules, build configuration, package files,
++ * CI) and the whole suite is required. It NEVER replaces
++ * `npm run test:platform` before a head is named: it is for a first look, an
++ * audit's quick read, and the lead's own checks.
++ */
++import { spawnSync } from 'node:child_process';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { affectedBy, buildReach } from './lib/testsAffected.mjs';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
++const args = process.argv.slice(2);
++const option = (name, fallback = null) => { const i = args.indexOf(name); return i === -1 ? fallback : args[i + 1]; };
++const flag = (name) => args.includes(name);
++
++const git = (gitArgs) => {
++  const run = spawnSync('git', gitArgs, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
++  if (run.status !== 0) { console.error(`git ${gitArgs.join(' ')} failed:\n${run.stderr}`); process.exit(2); }
++  return run.stdout.split('\n').filter(Boolean);
++};
++
++const changedFiles = () => {
++  if (option('--files')) return option('--files').split(',').map((file) => file.trim()).filter(Boolean);
++  const base = option('--base', 'origin/main');
++  const committed = git(['diff', '--name-only', '--no-renames', `${base}...HEAD`]);
++  const working = git(['diff', '--name-only', '--no-renames', 'HEAD']);
++  const untracked = git(['ls-files', '--others', '--exclude-standard']);
++  return [...new Set([...committed, ...working, ...untracked])];
++};
++
++const result = affectedBy(root, changedFiles(), buildReach(root));
++if (flag('--json')) {
++  console.log(JSON.stringify({ changed: result.changed, wide: result.wide, direct: result.direct, affected: result.affected, wholeSuiteRequired: result.wide.length > 0 }, null, 2));
++} else {
++  console.log(`${result.changed.length} changed file(s); ${result.affected.length} test file(s) can reach them: ${result.direct.length} import, name or are a changed file; ${result.affected.length - result.direct.length} more only scan a folder that holds one.`);
++  if (result.wide.length) {
++    console.log('\nWHOLE SUITE REQUIRED: this change is too wide for a short list.');
++    result.wide.slice(0, 8).forEach(({ file, why }) => console.log(`  ${file}: ${why}`));
++    console.log('The list below is only the minimum. Run `npm run test:platform`.');
++  }
++  if (result.reachesNothing.length) {
++    console.log(`\nNo test reaches: ${result.reachesNothing.slice(0, 12).join(', ')}${result.reachesNothing.length > 12 ? ', …' : ''}`);
++    console.log('(That is a statement about these tests, not a promise: a change no test reads is still checked by the whole suite.)');
++  }
++  const show = (test) => console.log(flag('--why') ? `${test}  <- ${result.reasons.get(test).join('; ')}` : test);
++  console.log('\nDirect:');
++  result.direct.forEach(show);
++  if (!flag('--direct')) {
++    console.log('\nFolder scans (a test that walks a folder reaches every file under it):');
++    result.affected.filter((test) => !result.direct.includes(test)).forEach(show);
++  }
++  console.log('\nThis never replaces the whole-suite gate (`npm run test:platform`) before a head is named.');
++}
++const toRun = flag('--direct') ? result.direct : result.affected;
++if (flag('--run') && toRun.length) {
++  const run = spawnSync(process.execPath, ['--test', ...toRun], { cwd: root, stdio: 'inherit' });
++  process.exitCode = run.status ?? 1;
++}
+diff --git a/tests/platform/testsAffected.test.mjs b/tests/platform/testsAffected.test.mjs
+new file mode 100644
+index 00000000..7a93a4a2
+--- /dev/null
++++ b/tests/platform/testsAffected.test.mjs
+@@ -0,0 +1,131 @@
++// "Tests affected by this change" (scripts/tests-affected.mjs): a local aid that
++// says which platform test files a change can reach. It never replaces the
++// whole-suite gate. These tests hold (1) how it reads imports, named paths and
++// folders, and when it says the whole suite is required, on a small synthetic
++// repository; and (2) that, over real history, it would have listed every test
++// that was changed alongside the code it was changed for.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { TEST_DIRS, WIDE_CHANGES, affectedBy, buildReach, edgesOf, resolveImport } from '../../scripts/lib/testsAffected.mjs';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++
++const withTree = (files, run) => {
++  const root = mkdtempSync(path.join(os.tmpdir(), 'affected-'));
++  try {
++    for (const [name, text] of Object.entries(files)) {
++      mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
++      writeFileSync(path.join(root, name), text);
++    }
++    return run(root);
++  } finally { rmSync(root, { recursive: true, force: true }); }
++};
++
++const TREE = {
++  'src/a.js': "import { b } from './b.js';\nexport const a = b;",
++  'src/b.js': "export const b = 1;",
++  'src/c.js': "export const c = 1;",
++  'src/deep/d.js': "export const d = 1;",
++  'public/lonely.txt': 'nothing reads this',
++  'functions/shared/rule.mjs': "export const rule = 1;",
++  'docs/note.md': '# note',
++  'tests/platform/helpers/h.mjs': "import { c } from '../../../src/c.js';\nexport const h = c;",
++  'tests/platform/imports.test.mjs': "import { a } from '../../src/a.js';",
++  'tests/platform/helper.test.mjs': "import { h } from './helpers/h.mjs';",
++  'tests/platform/reads.test.mjs': "import { readFileSync } from 'node:fs';\nreadFileSync(new URL('../../src/deep/d.js', import.meta.url));\nreadFileSync('docs/note.md');",
++  'tests/platform/walks.test.mjs': "const root = new URL('../../src/', import.meta.url).pathname;",
++  'tests/platform/template.test.mjs': "const read = (name) => readFileSync(new URL(`../../docs/${name}`, import.meta.url));",
++  'tests/platform/quiet.test.mjs': "import assert from 'node:assert';",
++};
++
++test('a test reaches what it imports (transitively, through a helper), what it names, and any file under a folder it names', () => {
++  withTree(TREE, (root) => {
++    const reach = buildReach(root);
++    const of = (files) => affectedBy(root, files, reach);
++    assert.deepEqual(of(['src/b.js']).direct, ['tests/platform/imports.test.mjs'], 'a transitive import');
++    assert.deepEqual(of(['src/c.js']).direct, ['tests/platform/helper.test.mjs'], 'through a shared helper');
++    assert.deepEqual(of(['src/deep/d.js']).direct, ['tests/platform/reads.test.mjs'], 'a file named in a string');
++    assert.ok(of(['src/deep/d.js']).affected.includes('tests/platform/walks.test.mjs'), 'a folder walk reaches every file under it');
++    assert.ok(!of(['src/deep/d.js']).direct.includes('tests/platform/walks.test.mjs'), 'but only as a folder scan, said apart');
++    assert.ok(of(['docs/note.md']).direct.includes('tests/platform/reads.test.mjs'));
++    assert.ok(of(['docs/other.md']).affected.includes('tests/platform/template.test.mjs'), 'a path built in a template reads from its fixed folder');
++    assert.deepEqual(of(['tests/platform/quiet.test.mjs']).direct, ['tests/platform/quiet.test.mjs'], 'a changed test is affected');
++    assert.deepEqual(of(['public/lonely.txt']).reachesNothing, ['public/lonely.txt'], 'a file nothing reads is said so');
++  });
++});
++
++test('imports resolve like the code does: extensions, index files, packages ignored', () => {
++  withTree({ 'src/x.js': '', 'src/dir/index.js': '', 'src/y.jsx': '' }, (root) => {
++    assert.equal(resolveImport(root, 'src/a.js', './x.js'), 'src/x.js');
++    assert.equal(resolveImport(root, 'src/a.js', './x'), 'src/x.js');
++    assert.equal(resolveImport(root, 'src/a.js', './dir'), 'src/dir/index.js');
++    assert.equal(resolveImport(root, 'src/a.js', './y'), 'src/y.jsx');
++    assert.equal(resolveImport(root, 'src/a.js', 'react'), null);
++    assert.equal(resolveImport(root, 'src/a.js', 'node:fs'), null);
++    assert.equal(resolveImport(root, 'src/a.js', './missing.js'), null);
++    assert.deepEqual(edgesOf(root, 'src/a.js', "import('./x.js'); require('./y.jsx'); export * from './dir';").imports.sort(), ['src/dir/index.js', 'src/x.js', 'src/y.jsx']);
++  });
++});
++
++test('a change too wide for a short list says the whole suite is required', () => {
++  withTree(TREE, (root) => {
++    const reach = buildReach(root);
++    for (const file of ['functions/shared/rule.mjs', 'firestore.rules', 'package.json', 'functions/package-lock.json', 'vite.config.js', '.github/workflows/ci.yml', 'scripts/lib/ciAreas.mjs', 'tests/platform/helpers/h.mjs']) {
++      assert.equal(affectedBy(root, [file], reach).wide.length, 1, `${file} is wide`);
++    }
++    for (const file of ['src/a.js', 'docs/note.md', 'tests/platform/imports.test.mjs']) assert.equal(affectedBy(root, [file], reach).wide.length, 0, `${file} is not`);
++  });
++  assert.ok(WIDE_CHANGES.every((entry) => entry.why && entry.match instanceof RegExp));
++  assert.deepEqual(TEST_DIRS, ['tests/platform', 'tests/tools'], 'the two folders CI globs');
++});
++
++test('the command prints the whole-suite warning and never claims to replace the gate', () => {
++  const run = (args) => spawnSync(process.execPath, ['scripts/tests-affected.mjs', ...args], { cwd: repo, encoding: 'utf8' }).stdout;
++  const wide = run(['--files', 'functions/shared/solverRace.mjs']);
++  assert.match(wide, /WHOLE SUITE REQUIRED/);
++  assert.match(wide, /npm run test:platform/);
++  const narrow = run(['--files', 'tests/platform/testsAffected.test.mjs', '--direct']);
++  assert.doesNotMatch(narrow, /WHOLE SUITE REQUIRED/);
++  assert.match(narrow, /tests\/platform\/testsAffected\.test\.mjs/);
++  assert.match(narrow, /never replaces the whole-suite gate/i);
++  const json = JSON.parse(run(['--files', 'src/QuestionEngine.jsx', '--json']));
++  assert.equal(json.wholeSuiteRequired, false);
++  assert.ok(json.affected.length >= json.direct.length && json.direct.length > 0);
++});
++
++// Over real history: for the pull requests merged before PINNED, every test file that was changed alongside the
++// code it was changed for must be in the set computed from that code alone. (A test changed with code is a test
++// that code could reach: it was changed because the code broke or newly needed it.)
++const PINNED = '33782fbd13e634fb070afce3ce4dc6ddcfe4c880';
++// A test the command cannot reach, and why. Each is a gap in what a static read can see, said here, never silent.
++const KNOWN_GAPS = new Map([
++  ['tests/platform/calculatorDriversWaitForFocus.test.mjs', 'it reads browser drivers (tests/browser) that drive GraphingCalculatorPanel; the link is the drivers\' behaviour, not a path'],
++]);
++
++test('over past pull requests, the affected set includes every test changed alongside the code (known gaps named)', { skip: spawnSync('git', ['cat-file', '-e', `${PINNED}^{commit}`], { cwd: repo }).status === 0 ? false : 'the pinned commit is not in this clone (shallow checkout)' }, () => {
++  const git = (args) => spawnSync('git', args, { cwd: repo, encoding: 'utf8', maxBuffer: 1 << 28 }).stdout.split('\n').filter(Boolean);
++  const merges = git(['log', '--first-parent', '--merges', '--format=%H', '-n', '80', PINNED]);
++  const reach = buildReach(repo);
++  const isTest = (file) => TEST_DIRS.some((dir) => file.startsWith(`${dir}/`) && file.endsWith('.test.mjs'));
++  let checked = 0;
++  const missed = [];
++  for (const merge of merges) {
++    const files = git(['diff', '--name-only', '--no-renames', `${merge}^1`, merge]);
++    const tests = files.filter((file) => isTest(file) && existsSync(path.join(repo, file)));
++    const code = files.filter((file) => !isTest(file) && existsSync(path.join(repo, file)) && /^(src|functions|scripts|firestore)/.test(file));
++    if (!tests.length || !code.length) continue;
++    const result = affectedBy(repo, code, reach);
++    const listed = new Set(result.affected);
++    for (const changedTest of tests) {
++      checked += 1;
++      if (!listed.has(changedTest) && !result.wide.length && !KNOWN_GAPS.has(changedTest)) missed.push(`${merge.slice(0, 8)} ${changedTest}`);
++    }
++  }
++  assert.ok(checked >= 100, `a real sample was checked (${checked})`);
++  assert.deepEqual(missed, []);
++});
+-- 
+2.43.0
+
