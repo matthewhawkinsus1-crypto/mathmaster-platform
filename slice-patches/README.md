@@ -6,8 +6,8 @@ with `git am`. Plan: `docs/plans/2026-12-18-five-classroom-faults.md`.
 
 | Slice | Patch | Head | Tree | Commits |
 | --- | --- | --- | --- | --- |
-| CF1 | `CF1-typing-shortcuts.patch` | 12e0281f0d2e0c61ea060a1c6ecb031f7a26e9f8 | 6f36a0a3863f05fcedb05ec0a001d2d1f0d5fc92 | 1 |
-| CF2 | `CF2-startup-stages.patch` | 6fb76cea312c86f47a6e47989127cc38aad7e571 | 994609abb2f237103e2e9b6af68c111c309e1707 | 2 |
+| CF1 | `CF1-typing-shortcuts.patch` | dc09a71eec1b1c695a82ead62cbc43406066e3ba | 91cda590399786d3d159e784ed414476c3a011cf | 2 |
+| CF2 | `CF2-startup-stages.patch` | 4a44a3de8d050107c9040f057fa59feef7ceda83 | 61708fcbc49353640b864860207b49b9396c724d | 4 |
 | CF3 | `CF3-week-topics.patch` | 3dc2ed5706dd2f9ca73dd199964ae18c84593ce3 | 3d0a1a7f30c9a2f4939d4062f67ba8c75e660987 | 2 |
 | CF4 | `CF4-look-alike-fold.patch` | 110f588333604c1a200c444d9b32545902df4a52 | 620943e226ad08637c6fc18332df1f461b2f2c8d | 2 |
 
@@ -22,8 +22,14 @@ is running, one tree after another; this page says when each passes. A
 slice goes to audit two only after its suite passes, one at a time, CF1
 first.
 
+First whole run (stopped at its time limit): CF1 failed `switchLedger`
+(ledger lines were not compact; fixed in its second commit); CF2 failed
+three existing source contracts its stage lines sat inside (the lines moved,
+the contracts unchanged; third and fourth commits); CF3 had no failure before
+the stop; CF4 was not reached. Each tree is now run again on its own.
+
 First load, gzip bytes against main (signIn / studentHome / teacherHome):
-CF1 −4 / −6 / −3 (chunk names), CF2 +447 / +580 / +580, CF3 −7 / −11 / +176,
+CF1 −4 / −6 / −3 (chunk names), CF2 +454 / +558 / +557, CF3 −7 / −11 / +176,
 CF4 −3 / +18 / +16 (chunk names; the fold is not in the build while its
 switch is off).
 
