@@ -1,0 +1,3 @@
+[
+{"key":"49cbb5e61519eee4","at":"+129,6","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+  try {`"}
+]
