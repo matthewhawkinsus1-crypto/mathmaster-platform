@@ -9,6 +9,7 @@ import { ToastProvider } from './ui/Toast.jsx';
 import BuildFreshnessNotice from './components/common/BuildFreshnessNotice.jsx';
 import AppErrorBoundary from './components/common/AppErrorBoundary.jsx';
 import { installClientDiagnostics } from './platform/runtime/clientDiagnostics.js';
+import { markStartupStage } from './platform/runtime/startupStages.js';
 import { getMathMasterBuildInfo } from './platform/runtime/buildInfo.js';
 import { installPerformanceDiagnostics, startPerformanceSpan } from './platform/performance/performanceTelemetry.js';
 import { installMathMasterTheme } from './theme/mathMasterTheme.js';
@@ -37,6 +38,8 @@ if (typeof window !== 'undefined') {
   // Failures nothing else caught are kept (scrubbed, on this device only) so an
   // error panel can offer them to a teacher — clientDiagnostics.js.
   installClientDiagnostics(window);
+  // How far each start gets, on this device only (startupStages.js, CF2).
+  markStartupStage('page');
 }
 
 const startupSpan = startPerformanceSpan('initial_app_usable_ms', { flow: 'startup' });

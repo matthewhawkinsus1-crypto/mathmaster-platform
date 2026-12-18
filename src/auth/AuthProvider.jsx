@@ -20,6 +20,7 @@ import {
 import { shouldPromoteClassroomStudentSession } from './classroomSession.js';
 import { clearAccountTabStorage } from './accountTabStorage.js';
 import { clearTeamsProgressRecords } from './deviceProgressStorage.js';
+import { markStartupStage } from '../platform/runtime/startupStages.js';
 // From the shared resolver itself, which src/platform/studentName.js
 // re-exports to every screen: the same function, without the name formatting,
 // sorting and search the sign-in screen does not use.
@@ -72,6 +73,9 @@ export function AuthProvider({ children }) {
   const sessionUidRef = useRef(null);
 
   const applyFirebaseUser = useCallback(async (firebaseUser) => {
+    // Each wait below has no time limit; the stages say which one a stuck
+    // start never left (platform/runtime/startupStages.js, CF2).
+    markStartupStage('auth', firebaseUser ? 'signed-in' : 'signed-out');
     if (!firebaseUser) {
       resolvingRef.current = null;
       sessionUidRef.current = null;
@@ -113,6 +117,7 @@ export function AuthProvider({ children }) {
 
     try {
       let { claims } = await firebaseUser.getIdTokenResult();
+      markStartupStage('claims');
 
       // Student custom tokens already carry their identity. Teachers are
       // intentionally re-resolved on session startup so an existing teacher
@@ -121,6 +126,7 @@ export function AuthProvider({ children }) {
       if (!claims.role || claims.role === 'teacher') {
         const resolution = await resolveSignedInRole();
         if (resolution.needsLink) {
+          markStartupStage('role', 'needs-link');
           setState({
             status: 'linking',
             session: null,
@@ -128,6 +134,7 @@ export function AuthProvider({ children }) {
           });
           return;
         }
+        markStartupStage('role');
         ({ claims } = await firebaseUser.getIdTokenResult(true));
       }
 
@@ -148,10 +155,12 @@ export function AuthProvider({ children }) {
       }
 
       writeLoginHints({ role: claims.role });
+      markStartupStage('session', claims.role);
       sessionUidRef.current = firebaseUser.uid;
       setState({ status: 'ready', session: toSession(firebaseUser, claims), linkRequest: null });
     } catch (caught) {
       console.error('Could not establish the MathMaster session:', caught);
+      markStartupStage('session-failed', caught?.code);
       resolvingRef.current = null;
       setError(describeAuthError(caught));
       await signOutSession().catch(() => {});
