@@ -192,6 +192,17 @@ name: Student Runtime Browser Gates
 #                       item unchanged, a DOL that reveals nothing, and every
 #                       question of the lesson opening at Chromebook widths
 #
+# The student's restroom pass card (docs/plans/2026-12-16-restroom-pass-district-
+# design.md, 2.2 to 2.4; build step 3), in a job of its own, restroom-pass-student
+# (plain Vite, 5199), against a stand-in server:
+#
+#   restroomPassStudent every state of the card at 1366x768 and 390x844 (its
+#                       words end with the in-person line, axe finds nothing,
+#                       every button by Tab), the journeys (ask, wait, go, back,
+#                       closed; Emergency; leave; two passes; the student's own
+#                       passes this year), and as shipped the real starter with
+#                       RESTROOM_PASS_MAY_ASK false: no call, no file of the pass
+#
 # ci.yml calls this when a pull request changes a file in its area
 # (scripts/lib/ciAreas.mjs), and on every push to main.
 
@@ -752,6 +763,32 @@ jobs:
         with:
           name: radical-workshop
           path: tests/browser/artifacts/radicalWorkshop
+          if-no-files-found: ignore
+
+  # The student's restroom pass card (see the header). About 4 minutes.
+  restroom-pass-student:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+        with: { browser: "true" }
+      - name: Start the harness server
+        run: |
+          npx vite --host 127.0.0.1 --port 5199 --strictPort >/tmp/restroom-pass-student-vite.log 2>&1 &
+          for i in {1..60}; do curl -fsS http://127.0.0.1:5199/tests/browser/restroomPassStudent.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/restroom-pass-student-vite.log; exit 1
+      - name: The student's restroom pass card, every state and journey, laptop and phone; as shipped, no call and no fetch
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: "http://127.0.0.1:5199"
+        run: node tests/browser/restroomPassStudent.mjs
+      - name: Upload restroom pass artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: restroom-pass-student
+          path: tests/browser/artifacts/restroomPassStudent
           if-no-files-found: ignore
 
   response-formats:

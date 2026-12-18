@@ -434,7 +434,9 @@ test('no screen and nothing in a first load; in the backend, only the pass\'s ow
   const importers = (dir) => walk(path.join(ROOT, dir)).filter((file) => /\.(m?js|jsx)$/.test(file))
     .filter((file) => /(?:^|\n)\s*(?:import|export)\b[^;]*?from\s+['"][^'"]*(?:restroomPass(?:Settings)?|hallPassRecord)\.mjs['"]/.test(readFileSync(file, 'utf8')))
     .map((file) => path.relative(ROOT, file)).sort();
-  assert.deepEqual(importers('src'), [], 'no browser file');
+  // Step 3: the student's card reads the words through its model, a later chunk. The closure test in
+  // restroomPassStep3.test.mjs holds that no first-load file reaches it; here, nothing else in the browser imports the pass.
+  assert.deepEqual(importers('src'), ['src/platform/restroomPass/studentPassModel.js'], 'only the student card\'s model, a later chunk');
   assert.deepEqual(importers('functions').filter((file) => !file.startsWith('functions/node_modules')), [
     'functions/shared/districtRecord.mjs', 'functions/shared/restroomPass.mjs',
   ], 'the district record\'s check reads the setting\'s check (the server\'s); nothing else imports the pass statically');
@@ -446,7 +448,16 @@ test('no screen and nothing in a first load; in the backend, only the pass\'s ow
   const loaders = (dir) => walk(path.join(ROOT, dir)).filter((file) => /\.(m?js|jsx|cjs)$/.test(file) && !file.includes('node_modules'))
     .filter((file) => /(?:import|require)\s*\(\s*['"][^'"]*(?:restroomPass(?:Settings|Store|Functions)?|hallPassRecord)(?:\.m?js)?['"]/.test(readFileSync(file, 'utf8')))
     .map((file) => path.relative(ROOT, file)).sort();
-  assert.deepEqual(loaders('src'), [], 'no browser file loads the pass, even later');
+  assert.deepEqual(loaders('src'), [], 'no browser file loads the pass\'s server modules, even later');
+  // The browser's only later loads of the student's pass: Home's starter (behind its constant), the starter's card, the card's timer.
+  const passLoads = walk(path.join(ROOT, 'src')).filter((file) => /\.(m?js|jsx)$/.test(file))
+    .filter((file) => /import\s*\(\s*['"][^'"]*(?:restroomPass|RestroomPass)[^'"]*['"]/.test(readFileSync(file, 'utf8')))
+    .map((file) => path.relative(ROOT, file)).sort();
+  assert.deepEqual(passLoads, [
+    'src/components/student/WorkAtAGlance.jsx',
+    'src/components/student/restroomPass/RestroomPassCard.jsx',
+    'src/platform/restroomPass/restroomPassStart.js',
+  ]);
   assert.deepEqual(loaders('functions'), ['functions/index.js', 'functions/lib/restroomPassStore.js', 'functions/restroomPassFunctions.js']);
   // The setting's check imports nothing, so the profile gains no timer, calendar or words.
   assert.doesNotMatch(read('functions/shared/restroomPassSettings.mjs'), /^\s*import\s/m);

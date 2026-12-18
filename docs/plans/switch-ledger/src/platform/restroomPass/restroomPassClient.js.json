@@ -1,0 +1,3 @@
+[
+{"key":"225b878c643a559b","at":"+1,50 (added)","box":"b","what":"the student's callable and live-read seam, loaded only by the pass's start, behind RESTROOM_PASS_MAY_ASK, off as shipped: the starter makes no call and fetches nothing, and the build drops the branch, so no chunk of the pass is emitted (restroomPassStep3.test.mjs; tests/browser/restroomPassStudent.mjs, as shipped) Item 4 (N10): the student's own passes this year, through listMyRestroomPasses (step 2's function 5), asked for only when the student presses \"My passes this year\"; no total, no count, no comparison (restroomPassStep3.test.mjs; tests/browser/restroomPassStudent.mjs)."}
+]

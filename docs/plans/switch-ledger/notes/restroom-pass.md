@@ -127,3 +127,19 @@ This section replaces what step 1's notes say about the browser.
 - **A district setting that fails its full check makes the pass unavailable,** held by a test (`restroomPassStep2.test.mjs`): nothing starts and nothing is written.
 - **Saving a class's settings checks its policy against the district's setting only once the pass is available.** Before, a failing district setting made that call throw an internal error, where every other call refused plainly.
 - `functions/lib/restroomPassStore.js` keeps its box (b).
+
+## Step 3: the student's side (off)
+
+- **A new switch row:** `RESTROOM_PASS_MAY_ASK`, false, written inline in `src/components/student/WorkAtAGlance.jsx`. The teacher's copy comes with step 4.
+- **Box b:**
+  - the starter in `WorkAtAGlance.jsx`, whose only `import()` is inside `if (RESTROOM_PASS_MAY_ASK)`;
+  - the five new browser files: the start, the client, the model, the card and the timer. Nothing loads them while the constant is false.
+  - The build drops the branch: no chunk of the pass is emitted. The first-load files are identical to step 2's once hashes are blanked. `WorkAtAGlance`'s own later chunk gains 231 bytes (the starter's empty shell).
+- **Box c:** `WorkAtAGlance.jsx` draws its row exactly as before, now in a fragment beside the starter, which draws nothing as shipped.
+- **Box b, the store:** `restroomPassState`'s student answer gains the times the words need (when class ends, the no-pass minutes, the next school week's first day), the class and the student's own request id (to follow the ticket and the line live), and the server's time. For an unmarked student it also gains the weekly limit, or the passes usable now. A marked student's answer still has exactly the keys of an unmarked student's in a class with no limit (`restroomPassStep2.test.mjs`).
+- **Tests:**
+  - `restroomPassStep3.test.mjs`: the closure from all three first loads; the constant and its branch; every state's model; four mutations turn it red.
+  - `tests/browser/restroomPassStudent.mjs`: 400 checks at 1366×768 and 390×844. Every state's words end with the in-person line; axe finds nothing; every button is reached by Tab and at least 44px tall; nothing scrolls sideways; the timer is a role="timer" that is never announced; and the journeys.
+  - The pictures are in `docs/plans/assets/restroom-pass/step3/`.
+- **Item 4, the student's own passes this year (the owner's answer to N10, 2026-12-17), box b:** a "My passes this year" button on the card opens `RestroomPassHistory.jsx`, a sixth browser file and its own chunk, fetched only on the press. It asks `listMyRestroomPasses` (function 5, built in step 2) once. It lists date, period, time out, and pass or emergency, newest first, with no total, no count and no comparison. No new function, no rule and no index: the design's index 3 (`district` + `studentId` + `requestedAt`) was added in step 2. `restroomPassStep3.test.mjs` holds the words and that the list is asked for only on the press; the browser journeys add the list, an empty year and a failed load at both sizes (520 checks).
+- **Audit two's read of step 3 (the lead's ruling), box b:** `restroomPassState`'s student answer gains `emergency` (true or false, only with an open pass, from the record's `kind`), so a reload still shows S17. `restroomPassStart.js` fetches the real client lazily unless one is given, which lets a node test pin the hour an "off" answer is kept. The browser journeys gain Escape on the timer and the Emergency pass after a reload (544 checks), and run in CI in their own job (`restroom-pass-student`). Still off as shipped; the build emits no chunk of the pass.

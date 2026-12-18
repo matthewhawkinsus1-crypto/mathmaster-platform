@@ -1,0 +1,6 @@
+[
+{"key":"381b48f958dd22ea","at":"+43,27","box":"b","what":"the restroom pass's starter and its constant RESTROOM_PASS_MAY_ASK = false, behind RESTROOM_PASS_MAY_ASK, off as shipped: the starter makes no call and fetches nothing, and the build drops the branch, so no chunk of the pass is emitted (restroomPassStep3.test.mjs; tests/browser/restroomPassStudent.mjs, as shipped)"},
+{"key":"3d13e96ed06042a7","at":"+1","box":"c","what":"WorkAtAGlance imports useEffect and useState for the starter: an import, nothing else"},
+{"key":"71cfacd9848985a4","at":"+73","box":"c","what":"WorkAtAGlance's row is drawn exactly as before, now beside the starter, which draws nothing while the pass is off: no change to what a student sees (restroomPassStep3.test.mjs; the row's own tests unchanged)"},
+{"key":"e89a6551e68ddaa4","at":"+97,6","box":"c","what":"the same: the row, or nothing, inside a fragment with the starter, which draws nothing as shipped"}
+]

@@ -377,12 +377,34 @@ async function studentState(db, { auth, studentId, nowMs = Date.now() }) {
     const mine = open.find((entry) => entry.data.studentId === studentId) || null;
     const window = await windowNow(db, context, { classRecord: facts.classRecord, policy, nowMs });
     const board = boardFrom(passRules, open, { dateKey: null, period: null, maxOutAtOnce: policy.maxOutAtOnce, nextSequence: 0 });
-    const answer = { on: true, window: window.state, opensAt: window.opensAtMs ? iso(window.opensAtMs) : null, closesAt: window.closesAtMs ? iso(window.closesAtMs) : null, waiting: board.waiting.length };
-    if (mine) answer.ticket = ticketOf(mine.id, mine.data, mine.data.status);
+    // The state and the times the student's words need (design 9, function 1; build step 3): when passes open and
+    // close, when class ends, the class's no-pass minutes, and the day the next school week starts.
+    const weekKey = passRules.passWeekKey(nowMs, context.timeZone);
+    const answer = {
+      on: true, window: window.state, opensAt: window.opensAtMs ? iso(window.opensAtMs) : null, closesAt: window.closesAtMs ? iso(window.closesAtMs) : null,
+      endsAt: window.endMs ? iso(window.endMs) : null, noPassStartMinutes: policy.noPassStartMinutes, noPassEndMinutes: policy.noPassEndMinutes,
+      nextWeekStarts: passRules.nextWeekKey(weekKey), waiting: board.waiting.length,
+      // What the device needs to follow its own ticket and the class's line live (numbers only, never names), and
+      // the server's clock, which the timer and the window's changes are worked out from.
+      classId: facts.classId, at: iso(nowMs),
+    };
+    if (mine) {
+      answer.ticket = ticketOf(mine.id, mine.data, mine.data.status);
+      answer.requestId = mine.id;
+      // Whether the student's own open pass is an Emergency pass, from its record, so a reload still says the
+      // teacher has been told (S17, not S10). The student's own fact; the same for a marked student.
+      answer.emergency = mine.data.kind === "emergency";
+    }
+    // A marked student's answer is exactly an unmarked student's in a class with no limit (S2): none of these.
     if (!facts.marked) {
-      const status = settledStatus(passRules, facts.status, { weekKey: passRules.passWeekKey(nowMs, context.timeZone), policy });
-      if (policy.passTiers) answer.passes = status.passes;
-      else if (policy.weeklyLimit !== null) answer.passesLeftThisWeek = Math.max(0, policy.weeklyLimit - status.usedThisWeek);
+      const status = settledStatus(passRules, facts.status, { weekKey, policy });
+      if (policy.passTiers) {
+        answer.passes = status.passes;
+        answer.usableTiers = status.passes.filter((tier, index, list) => list.indexOf(tier) === index && passRules.mayUsePass(status, tier).ok);
+      } else if (policy.weeklyLimit !== null) {
+        answer.passesLeftThisWeek = Math.max(0, policy.weeklyLimit - status.usedThisWeek);
+        answer.weeklyLimit = policy.weeklyLimit;
+      }
     }
     return answer;
   });
