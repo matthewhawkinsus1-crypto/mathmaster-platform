@@ -439,6 +439,13 @@ Apply them in order with `git am` after B7. The last gives tree `0a90dd9a9`.
 - (a) `districtAdminGates` must not go on for a district that still reads the shared settings document. `listDisciplineIncidents` and the outbox status show "their district's" messaging settings without a record.
 - (b) Where the audience check is skipped (`inspectStudentResponse`, the overrides), it is skipped by the student's district alone. The assignment's district is not asked. No read it opens was found.
 
-## A3, patch C3 (GATE RUNNING, not yet a head): a district administrator in the callable isolation table
+## A3, patch C3: a district administrator in the callable isolation table
 
 Base: C2 `d339926f2`. Commit `29ba7774bb6c38cb1880123d3614f807b388d160`, tree `4bf1edbc581634f1fef2f86b1d969bc7770a9e4c`, sha256 `ec7796d1b67fbf1311d2e642676ad1b8545795aa494477f04f149d8b86298f4e`. It is test machinery only. The notes file's "C3" section says what the table shows.
+
+**The gate on C3:**
+- `test:platform` 21,335 tests, 21,333 passed, 0 failed, 2 skipped;
+- `test:callable-isolation:emulator` 5 of 5: the checked-in table matches a fresh measurement;
+- rules 399 of 399;
+- callable boundaries 80 of 80;
+- the two-district rehearsal 28 of 28.
