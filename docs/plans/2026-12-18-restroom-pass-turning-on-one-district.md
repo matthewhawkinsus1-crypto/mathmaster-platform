@@ -9,7 +9,7 @@ On paper only, for the owner. Nothing here is built, no switch is flipped, and n
 - **For tx-desoto, the district the program already knows,** the district's switch, schools, retention and district-wide limits would be set in `functions/shared/districtProfileData.mjs`. Its entry holds no restroom pass under `features` or `settings` today, which reads as off. They would change only by a reviewed release, never by the operator script, which refuses that district by design.
 - **The way back is one step at a time**, smallest first: the class, then the district, then the release. Two gaps must be closed first (section 5):
   - With the district's switch off, neither the teacher nor the student has a screen to close a pass. Only the nightly job closes it, that night.
-  - For a district kept as a record whose district-wide rules are set, the operator script refuses `--off` today.
+  - For a district kept as a record whose district-wide rules are set, the operator script refused `--off`. It now always works, keeping the rules in its receipt for `--restore`, once audited.
 
 ## 1. What must be on main and released first
 
@@ -27,7 +27,7 @@ The deploys can go out before any switch: with the district's switch off, the fu
 
 The design meant a device to keep an "off" answer for an hour, about one small call per person per hour. Today that holds only for an answer of `{ on: false }`. In a district whose switch is off, `restroomPassState` is refused with an error (`districtFeatureOff`) instead of answering. The starter keeps nothing after a failed call, so it would ask on every Home.
 
-**This must be fixed before the release.** The fix is in the browser only: the starter treats that refusal as "off" and keeps it the hour, with a test. It is put to the lead, not built.
+**Fixed on the lane** (the lead's yes): the starter treats that refusal as "off" and keeps it the hour; any other failure keeps nothing, as before. It is browser-only, with a test, and adds nothing to the first load.
 
 ## 2. The switches, in order
 
@@ -110,10 +110,13 @@ Smallest first. Each step leaves the earlier ones in place.
      - the teacher's `restroomPassState` and `listClassRestroomPasses` are refused too, so the teacher has no strip to press Back on.
    - **So today only the nightly job closes a pass that is out,** as "not marked back" (pinned with the switch off). It closes only requests from an earlier day, so the student stays "out" in the record until that night.
    - **Step 4 must close this gap.** It is now a named requirement in step 4's design (`2026-12-16-restroom-pass-district-design.md`, section 12, "R-CLOSE"): with the district's switch off, a teacher can still see and mark back students who are out, and nothing new can be asked or approved.
-   - **For a district kept as a record, `--off` is refused today** when the district's pass settings hold any field besides `schoolsOn` and `keepRecords`. The message is "turning the pass off would lose them" (`setDistrictRestroomPass.test.mjs`). Those fields come from `--profile`, and nothing changes them, so such a district could not be turned off by any tool.
-     - The rule is that **turning off must always work**. The script change that gives it is put to the lead, operator tool only.
-     - The record's own check refuses a district that stores its pass settings with the switch off (`districtProfile.mjs`, design 6.2), so "keep the rules in the record" would need that rule changed. The alternative is to keep them byte-for-byte in the receipt, for `--on` to restore.
-     - **Until that change is built and audited, the pilot is limited** to tx-desoto (on and off by a release) or to a record district with no district-wide rules set.
+   - **For a district kept as a record, turning off now always works** (the lead's ruling B; operator tool only, nothing outside `scripts/` and its tests):
+     - `--off` is never refused, whatever the district's pass settings hold. Until this change it was refused when they held any field besides `schoolsOn` and `keepRecords` ("turning the pass off would lose them"). Those fields come from `--profile` and nothing changes them, so such a district could not have been turned off by any tool.
+     - Off removes `settings.restroomPass`, as the record's own check requires: a district may not store its pass settings with the switch off (`districtProfile.mjs`, design 6.2, unchanged). The receipt keeps the whole stored object exactly, as `removedSettings`, district-wide rules included.
+     - `--on --restore <receipt>` puts that object back exactly. It is refused for another district or project, for a receipt that was not written or removed nothing, together with `--schools` or `--keep`, or where the district stores pass settings now. The record's own check still runs on the result.
+     - `setDistrictRestroomPass.test.mjs` pins it. Its old test of the refusal is replaced, which the gate note says.
+     - **The alternative not taken (A):** let a record keep its pass settings with the switch off, so off only flips the switch. That changes the record's own rule (design 6.2) in `functions/shared/districtProfile.mjs`, which reaches every browser's first load. So it is a change to the records' rules for the owner, not an operator tool.
+     - **Until this change is audited and on main,** the pilot should stay with tx-desoto (on and off by a release) or a record district with no district-wide rules set.
 3. **Every district:** a Hosting release with `RESTROOM_PASS_MAY_ASK` false. No device asks again, and no file of the pass is fetched (pinned by the browser test).
 4. **The records:** turning off deletes nothing. Records already written stay under the district's retention: the nightly job closes anything left open and deletes on the retention date. They are also removed with a student's deletion, and exported or deleted with the district. If you want them gone sooner, that is a deliberate deletion with its own yes, not part of turning off.
 5. **Undoing the platform switches** (stamping, the claim check) is not part of the pass's way back. They serve other features and have their own designs.

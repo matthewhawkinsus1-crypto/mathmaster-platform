@@ -194,10 +194,10 @@ The first three were found by step 2's own tests before its push, and fixed in t
 - **Audit three's read of the two pages (TAKE WITH CHANGES, row `f13d9b33a`) and the lead's rulings, applied:**
   - The way back now says what is true today. With the district's switch off, neither the student nor the teacher has a screen (`restroomPassState` and `listClassRestroomPasses` are refused), so only the nightly job closes a pass that is out, that night.
   - Step 4's design now carries a named requirement, R-CLOSE: a closing-only path with the switch off. Design only.
-  - For a record district with district-wide rules set, `--off` is refused today. The script change that makes off always work waits for the lead's choice: the record's own check refuses pass settings stored with the switch off (`districtProfile.mjs`). Until then the pilot is limited to tx-desoto, or to a record district with no district-wide rules.
+  - **Turning off always works now** (the lead's ruling B). `--off` is never refused; the receipt keeps the district's whole pass settings exactly; `--on --restore <receipt>` puts them back after the record's own check. It is operator tool only: `scripts/` and its tests, with design 6.2 and `functions/shared` unchanged. The old refusal test in `setDistrictRestroomPass.test.mjs` is replaced by tests of the new rule.
   - The S18 trigger is "waiting while `notInSession`". The board is read before any write. tx-desoto "would be set".
   - Tests of today's behaviour pin what happens when passes stop with a student waiting, and what the closing actions do with the district's own switch off.
-- **Found while checking:** with the district's switch off, `restroomPassState` is refused rather than answering "off", so the starter's hour-long "off" never applies there, and every Home would ask. It is harmless as shipped (the constant is false), but must be fixed before the release. The fix is browser-only and put to the lead; not built.
+- **Found while checking, fixed with the lead's yes:** with the district's switch off, `restroomPassState` is refused rather than answering "off". So the starter's hour-long "off" never applied there, and every Home would have asked. The starter now keeps that refusal (`districtFeatureOff: 'restroomPass'`) as "off" for the hour; any other failure keeps nothing. Browser-only, with a test.
 
 ## Owed
 
