@@ -449,3 +449,23 @@ Base: C2 `d339926f2`. Commit `29ba7774bb6c38cb1880123d3614f807b388d160`, tree `4
 - rules 399 of 399;
 - callable boundaries 80 of 80;
 - the two-district rehearsal 28 of 28.
+
+## A3 re-cut: C1 with the first audit's change (row `a14cf4126`), with C2 and C3 re-picked on it
+
+- **C1:** `saveClass` also asks about the teacher it names. A district administrator cannot hand a class to another district's teacher, nor to an address with no staff record. This is pinned in `districtAdminDistrictCallables.test.mjs`, and the mutation (the check removed) is red.
+- **C2 and C3:** unchanged, re-picked.
+
+**Applying them:** in `slice-patches/A2b/` and `slice-patches/A3/`, in order R, A2a, B1 to B7, then C1 to C3, with `git am` on `f27e5a596`. The last gives tree `16836bf2f`. The same chain also applies clean on main `33782fbd1` (tree `457fb0ea9`).
+
+| Patch | Base | Commit | Tree | sha256 |
+|---|---|---|---|---|
+| C1 | `5ea35673a` | `0e23c5f851d254d1d0697f3d9a73af0ecb819528` | `09bc63ce9d6c2b6bbe4d2cdaaf432dba96974b07` | `35b28e60111ebbe331441ab2eef9eb08e798962773b187c9c049866553044cc1` |
+| C2 | `0e23c5f85` | `9d3923097d817d4ee1fe8a3755615819505b3916` | `8fc5fc5b5a1e524b30e82e9a7be43c9c65a0d32f` | `434562d4f6e92ef497a311fb412e8af21c4823faa13425268aef6a6e65575489` |
+| C3 | `9d3923097` | `3c59c94bab08ecfe877ab942c6b7011baddda889` | `16836bf2faada2ba5f528481a93dcb0138e9f2d9` | `3e6709cb87e784e8bd06b2502918f5de600ece456745ca3a6d6498ffe0fa4fba` |
+
+**The gate on C3:**
+- `test:platform` 21,335 tests, 21,333 passed, 0 failed, 2 skipped;
+- `test:callable-isolation:emulator` 5 of 5;
+- rules 399 of 399;
+- callable boundaries 80 of 80;
+- the two-district rehearsal 28 of 28.
