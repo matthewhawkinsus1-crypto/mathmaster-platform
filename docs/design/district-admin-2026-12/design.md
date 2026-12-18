@@ -67,7 +67,7 @@ Each picture is a mock-up, not the real screen: the real screens keep today's lo
 
   All of this is for their own district's students only. **Add a student** cannot be used, with a reason.
 - **Teachers: their own district's teachers** (W2). They can turn access on or off. Their own row, and any other district administrator's, cannot be changed here: it says "Changed by the MathMaster administrator".
-- **Audit log:** their district's lines, newest first (W7). A note says that changes from before their district's records were labelled are not shown. Until N1 is audited, the card shows "The audit log is not available to district administrators yet." instead (the picture shows the card as it will be after N1).
+- **Audit log:** their district's lines, newest first (W7). A note says that changes from before their district's records were labelled are not shown.
 - **Callables used, all existing:**
   - `listSignInAccess`, `setStudentClass`, `setStudentAccountStatus`, `resetStudentPasscode`;
   - `combineStudentAccounts`, `permanentlyDeleteStudent`, `assignStudentToTeacher`;
@@ -141,13 +141,13 @@ Each picture is a mock-up, not the real screen: the real screens keep today's lo
 | **W4** | `setStudentName`, `setStudentSisId` | **A district administrator** gains **changing the name and the district ID of any student of their district**. Today only the student's own teacher (or today's administrator) can. | Built (A2b). |
 | **W5** | `listClasses` | **Nobody gains anything.** The screens do not call it (they read classes from `listSignInAccess`, W1). Today it gives every teacher every district's classes while the listing switch is off. That is a known finding of the district work, closed by that switch, and a district administrator gains nothing there that every teacher does not already have. | **No change proposed.** If the owner prefers, it can be confined to the district administrator's district even while the listing switch is off, as a later named change. |
 | **W6** | the platform's sign-in (`resolveSignedInRole`), and the platform tools | **The platform's account** gains a sign-in with no role and no district, labelled platform administrator, and gains the coverage and health tools of `PLATFORM_OPERATIONS`. It gains no district's records: it is no teacher, so every callable that asks for a teacher refuses it, and so does every district administrator's gate. | The sign-in is already on `main`, under `issueRoleClaims` (off). The tools' admitting it is built (A2a). The screen that uses it (2.4) is not built. |
-| **W7** | `listAdminAuditLog` | **Today's administrator** gains the platform's own lines, marked **Platform** (C2). **A district administrator** gains **their own district's lines**, newest first, written after their district's records were labelled (N1). Today's administrator's half: built (C2). The district administrator's half: **approved by the owner on 2026-12-18 (N1), built (patch `slice-patches/A3/N1.patch`, commit `0e2e25b22`), not yet audited.** Until the audit confirms it, the screen shows the "not yet" card in its place: "The audit log is not available to district administrators yet." |
+| **W7** | `listAdminAuditLog` | **Today's administrator** gains the platform's own lines, marked **Platform** (C2). **A district administrator** gains **their own district's lines**, newest first, written after their district's records were labelled (N1). Today's administrator's half: built (C2). The district administrator's half: **approved by the owner on 2026-12-18 (N1), built (`slice-patches/A3/N1.patch`) and passed by the first audit (row `f299b5282`).** Not on `main`, not deployed. |
 
 **Index and rule:**
 
 | # | Kind | What | The owner's word |
 |---|---|---|---|
-| N1 | **Index** | on the audit log, by district and time | **Approved** (2026-12-18). Built with W7's district half, not yet audited. It takes effect only when deployed in a release. |
+| N1 | **Index** | on the audit log, by district and time | **Approved** (2026-12-18). Built with W7's district half and passed by the first audit. **Two things for the day the switch goes on:**<br>• the index ships with the next release after the merge, whatever the switch says;<br>• the index must be finished building before `districtAdminGates` goes on, or a district administrator's audit log fails to load. |
 | N2 | **Rule** | the browser reads the platform's log directly | **Not built** (2026-12-18). The server already shows it to today's administrator (W7). |
 
 **No new server function, and no new callable input.** What changes is what existing callables answer (W1–W7 above).

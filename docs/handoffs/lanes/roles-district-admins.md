@@ -122,3 +122,6 @@ The switch `districtAdminGates` stays off. Nine of the eleven district callables
 - **The first audit:** A3 is passed. C1's re-cut and C3 are confirmed (rows at `c7ccfbbed`), so nothing is owed on the chain.
 - **N1 is built and gated green.** The owner approved it. The patch is `slice-patches/A3/N1.patch`, on C3; it is with the first audit. N2 is not built.
 - **The screens design page** (`docs/design/district-admin-2026-12/design.md`) is CONFIRMED by audit three (row `f1d59da83`). It names the changed answers W1–W7. **W2 waits for the owner:** it would give a district administrator their district's teachers in `listSignInAccess`. Nothing of the screens is built.
+- **N1 is passed by the first audit** (row `f299b5282`; six mutations, all red). For the switch-on page:
+  - the index ships with the next release after the merge, whatever the switch says;
+  - the index must be finished building before `districtAdminGates` goes on.
