@@ -154,4 +154,5 @@ This section replaces what step 1's notes say about the browser.
   
   Nothing loads them while the constant is false. The bridges are already their own chunk (`lazyScreens.js`), so no first load changes. The build drops the branch: no chunk of the pass is emitted.
 - **Box c:** `DistrictConnectorBridges.jsx` now returns the starter, which draws nothing as shipped, where it returned null. The three bridges are unchanged.
-- **Tests:** `restroomPassStep4.test.mjs`; `tests/browser/restroomPassTeacher.mjs` (298 checks); the marks query in `tests/rules/restroomPassRules.test.mjs`.
+- **R-CLOSE, box b:** the teacher's start reads each of the teacher's other classes once (the rules' own list of open passes), keeping an empty result the hour, and the strip follows a class with a student still out only to mark them back. Both sit behind the same constant.
+- **Tests:** `restroomPassStep4.test.mjs`; `tests/browser/restroomPassTeacher.mjs` (328 checks); the marks query in `tests/rules/restroomPassRules.test.mjs`.

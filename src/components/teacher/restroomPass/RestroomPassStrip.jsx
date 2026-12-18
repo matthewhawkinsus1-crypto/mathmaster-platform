@@ -18,6 +18,7 @@ import { refusalWords, shortName, teacherStrip } from '../../../platform/restroo
  * within what), the server's clock for the time out (until then the device's), and the mark's yearly "Still applies?".
  */
 const NAMES_KEY = 'mm.restroomPass.namesOn';
+const NONE = Object.freeze([]);
 const PHONE = '(max-width: 760px)';
 const TONES = {
   quiet: { background: 'var(--mm-surface-muted, #f1f3f4)', color: 'var(--mm-text-muted, #5f6368)', border: 'var(--mm-border, #dadce0)' },
@@ -87,8 +88,15 @@ function Modal({ titleId, title, onClose, children, busy = false }) {
   );
 }
 
-export default function RestroomPassStrip({ client, answer, classes = [], students = [] }) {
-  const classIds = useMemo(() => (Array.isArray(answer?.classes) ? answer.classes : []), [answer]);
+export default function RestroomPassStrip({ client, answer, classes = [], students = [], closingClasses = NONE }) {
+  // Keyed by their ids, so a new array with the same classes never restarts the live reads.
+  const onKey = (Array.isArray(answer?.classes) ? answer.classes : NONE).join(',');
+  const closingKey = (Array.isArray(closingClasses) ? closingClasses : NONE).join(',');
+  const classIds = useMemo(() => (onKey ? onKey.split(',') : NONE), [onKey]);
+  // R-CLOSE: classes the server answers nothing for, followed only to mark back a student still out.
+  const closingIds = useMemo(() => (closingKey ? closingKey.split(',').filter((id) => !classIds.includes(id)) : NONE), [closingKey, classIds]);
+  const watched = useMemo(() => [...classIds, ...closingIds], [classIds, closingIds]);
+  const closingOnly = !classIds.length && closingIds.length > 0;
   const [openByClass, setOpenByClass] = useState({});
   const [namesOn, setNamesOn] = useState(readNamesOn);
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -101,13 +109,13 @@ export default function RestroomPassStrip({ client, answer, classes = [], studen
 
   // The open passes of each class the server says has the pass on, live.
   useEffect(() => {
-    const stops = classIds.map((classId) => client.watchOpenRequests(classId, (list) => setOpenByClass((current) => ({ ...current, [classId]: list }))));
+    const stops = watched.map((classId) => client.watchOpenRequests(classId, (list) => setOpenByClass((current) => ({ ...current, [classId]: list }))));
     return () => stops.forEach((stop) => stop());
-  }, [client, classIds]);
+  }, [client, watched]);
 
-  const open = useMemo(() => classIds.flatMap((classId) => openByClass[classId] || []), [classIds, openByClass]);
+  const open = useMemo(() => watched.flatMap((classId) => openByClass[classId] || []), [watched, openByClass]);
   const namesById = useMemo(() => Object.fromEntries(students.map((student) => [studentIdOf(student), studentNameParts(student)])), [students]);
-  const strip = teacherStrip({ open, namesById, namesOn, nowMs });
+  const strip = teacherStrip({ open, namesById, namesOn, nowMs, closing: closingIds, closingOnly });
 
   // The time out counts up while anyone is out.
   useEffect(() => {
@@ -192,14 +200,14 @@ export default function RestroomPassStrip({ client, answer, classes = [], studen
         {strip.waiting.length > 0 && <button type="button" style={button('primary')} data-restroom-pass-action="seeLine" onClick={() => setDialog('line')}>See the line</button>}
         {singleOut && !singleOut.backClaimed && <button type="button" style={button()} disabled={busy} data-restroom-pass-action="back" onClick={() => act({ action: 'back', classId: singleOut.classId, requestId: singleOut.id })}>Back</button>}
         {singleOut && singleOut.backClaimed && <button type="button" style={button()} disabled={busy} data-restroom-pass-action="clear" onClick={() => act({ action: 'clear', classId: singleOut.classId, requestId: singleOut.id })}>Clear</button>}
-        <button type="button" style={button()} data-restroom-pass-action="give" onClick={() => setDialog('give')}>Give a pass</button>
+        {!closingOnly && <button type="button" style={button()} data-restroom-pass-action="give" onClick={() => setDialog('give')}>Give a pass</button>}
         <button type="button" style={button()} aria-pressed={namesOn} data-restroom-pass-action="names" onClick={toggleNames}>Names</button>
         <button type="button" style={button()} data-restroom-pass-action="more" onClick={() => setDialog('more')}>More</button>
         {problem && !dialog && <p role="alert" style={{ margin: 0, flexBasis: '100%', fontWeight: 700 }} data-restroom-pass-problem>{problem.words}</p>}
       </section>
       {dialog === 'line' && <LineDialog strip={strip} busy={busy} problem={problem} act={act} onClose={() => { setDialog(null); setProblem(null); }} />}
       {dialog === 'give' && <GiveDialog classes={classes} classIds={classIds} students={students} open={open} busy={busy} problem={problem} act={act} onClose={() => { setDialog(null); setProblem(null); }} />}
-      {dialog === 'more' && <MoreDialog client={client} strip={strip} classes={classes} classIds={classIds} students={students} busy={busy} problem={problem} act={act} onClose={() => { setDialog(null); setProblem(null); }} />}
+      {dialog === 'more' && <MoreDialog client={client} strip={strip} classes={classes} classIds={classIds} closingOnly={closingOnly} students={students} busy={busy} problem={problem} act={act} onClose={() => { setDialog(null); setProblem(null); }} />}
     </>
   );
 }
@@ -283,7 +291,7 @@ function GiveDialog({ classes, classIds, students, open, busy, problem, act, onC
 }
 
 /** Everything else: who is out (Back, Clear, Not back yet), the "no limits apply" mark, and the class history. */
-function MoreDialog({ client, strip, classes, classIds, students, busy, problem, act, onClose }) {
+function MoreDialog({ client, strip, classes, classIds, closingOnly = false, students, busy, problem, act, onClose }) {
   const [part, setPart] = useState('out');
   const [classId, setClassId] = useState(classIds[0] || '');
   const nameOfClass = (id) => {
@@ -293,7 +301,7 @@ function MoreDialog({ client, strip, classes, classIds, students, busy, problem,
   return (
     <Modal titleId="mm-restroom-pass-more-title" title="Restroom pass" onClose={onClose} busy={busy}>
       <div role="group" aria-label="Show" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 12px' }}>
-        {[['out', 'Who is out'], ['marks', 'No limits apply'], ['history', 'History']].map(([id, label]) => (
+        {(closingOnly ? [['out', 'Who is out']] : [['out', 'Who is out'], ['marks', 'No limits apply'], ['history', 'History']]).map(([id, label]) => (
           <button key={id} type="button" style={button(part === id ? 'primary' : 'plain')} aria-pressed={part === id} data-restroom-pass-part={id} onClick={() => setPart(id)}>{label}</button>
         ))}
       </div>

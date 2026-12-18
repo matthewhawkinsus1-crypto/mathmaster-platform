@@ -5,6 +5,8 @@
 //   ?scenario=quiet|out|line|emergency|backClaimed   what is open when the page opens
 //   &view=classic|new                                 the teacher's view (on a phone the new view has a bottom rail)
 //   &student=1                                        also draw the student S1's card beside it (one server)
+//   &mode=closing                                     R-CLOSE: the server answers no class on (the district's switch
+//                                                     off), and the class is followed only to mark back who is out
 //
 // window.__calls lists the callables made; window.__open() the open passes; window.__studentAsks(sid) asks for a
 // student as their own card would.
@@ -135,7 +137,9 @@ function Page() {
   const withStudent = params.get('student') === '1';
   return (
     <div style={{ fontFamily: '"Segoe UI", sans-serif', background: 'var(--mm-surface-sunken, #f8f9fa)', minHeight: '100vh', padding: 20 }}>
-      <RestroomPassStrip client={teacher} answer={{ on: true, classes: ['C1'] }} classes={CLASSES} students={STUDENTS} />
+      {params.get('mode') === 'closing'
+        ? <RestroomPassStrip client={teacher} answer={{ on: false, classes: [] }} closingClasses={['C1']} classes={CLASSES} students={STUDENTS} />
+        : <RestroomPassStrip client={teacher} answer={{ on: true, classes: ['C1'] }} classes={CLASSES} students={STUDENTS} />}
       <div style={{ display: 'grid', gridTemplateColumns: withStudent ? 'repeat(auto-fit, minmax(320px, 1fr))' : '1fr', gap: 20 }}>
         <section aria-label="A teacher screen" style={{ background: 'var(--mm-surface, #fff)', borderRadius: 14, padding: 20, minHeight: 300 }}>
           <h1 style={{ marginTop: 0, fontSize: 'calc(24 * var(--mm-px))' }}>Algebra I · Period 2</h1>

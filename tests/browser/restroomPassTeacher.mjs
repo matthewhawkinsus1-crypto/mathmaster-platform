@@ -14,6 +14,8 @@
 //   Names off    no name anywhere on the strip or its line; the browser tab never carries a name, on or off
 //   the line     Approve, refused over the class's limit with "Approve anyway"; Not now; Clear and approve next
 //   Back, Clear, Not back yet, Give a pass (counted when chosen), the "no limits apply" mark, the class's history
+//   R-CLOSE      the district's switch off and a student still out: the strip says the pass is off and who is out,
+//                Back closes it; no Give a pass, no line, no mark, no history
 //   a journey    a student asks on their card -> the teacher's strip shows the line -> Approve -> the student's timer
 //                -> "I'm back" -> the teacher clears -> both quiet
 //
@@ -213,6 +215,24 @@ for (const device of DEVICES) {
     await page.locator('[data-restroom-pass-history]').waitFor();
     check(await page.locator('[data-restroom-pass-history] tbody tr').count() === 2, `${device.name} the history: the class's passes`);
     await holds(page, device, 'more-history', '[data-restroom-pass-dialog]');
+    await context.close();
+  }
+
+  // R-CLOSE: the district's switch off, a student still out.
+  {
+    const { page, context } = await open(device, 'scenario=out&mode=closing');
+    const summary = (await page.locator('[data-restroom-pass-summary]').innerText()).trim();
+    check(summary.includes('The restroom pass is off. Still out: Ada L.'), `${device.name} R-CLOSE: the pass is off, and who is still out`, summary);
+    check(await page.locator('[data-restroom-pass-action="give"]').count() === 0, `${device.name} R-CLOSE: no Give a pass`);
+    await holds(page, device, 'r-close-still-out');
+    await press(page, 'more');
+    check(await page.locator('[data-restroom-pass-part]').count() === 1, `${device.name} R-CLOSE: More offers only who is out`);
+    await page.locator('[data-restroom-pass-close]').click();
+    await press(page, 'back');
+    await page.waitForFunction(() => window.__calls.includes('decideRestroomPass:back'));
+    await page.locator('[data-restroom-pass-summary]', { hasText: 'The restroom pass is off. Nobody is out.' }).waitFor();
+    check(true, `${device.name} R-CLOSE: Back closes it`);
+    await holds(page, device, 'r-close-nobody-out');
     await context.close();
   }
 

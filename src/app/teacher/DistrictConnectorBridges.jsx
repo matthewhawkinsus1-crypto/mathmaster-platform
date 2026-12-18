@@ -32,19 +32,21 @@ const RESTROOM_PASS_TEACHER_MAY_ASK = false;
 
 function RestroomPassTeacherStarter({ classes, students }) {
   const [started, setStarted] = useState(null);
+  // The teacher's own classes, for R-CLOSE's one read each (a student still out where the server answers nothing).
+  const classIds = (classes || []).map((classRecord) => classRecord?.classId || classRecord?.id).filter(Boolean).sort().join(',');
   useEffect(() => {
     let live = true;
     if (RESTROOM_PASS_TEACHER_MAY_ASK) {
       import('../../platform/restroomPass/restroomPassStart.js')
-        .then(({ startRestroomPassForTeacher }) => startRestroomPassForTeacher())
+        .then(({ startRestroomPassForTeacher }) => startRestroomPassForTeacher({ classIds: classIds ? classIds.split(',') : [] }))
         .then((found) => { if (live && found) setStarted(found); })
         .catch(() => {});
     }
     return () => { live = false; };
-  }, []);
+  }, [classIds]);
   if (!started) return null;
-  const { Strip, client, answer } = started;
-  return <Strip client={client} answer={answer} classes={classes || []} students={students || []} />;
+  const { Strip, client, answer, closingClasses } = started;
+  return <Strip client={client} answer={answer} closingClasses={closingClasses || []} classes={classes || []} students={students || []} />;
 }
 
 export default function DistrictConnectorBridges({ user, classes, students, recordAttendance }) {

@@ -51,8 +51,11 @@ test('the teacher\'s starter: RESTROOM_PASS_TEACHER_MAY_ASK false, inline, equal
   assert.equal(bridges.match(/import\('/g).length, 1, 'the only dynamic import in the file');
   // The strip's chunk is fetched only when the answer names a class with the pass on.
   const start = read('src/platform/restroomPass/restroomPassStart.js');
+  assert.equal(start.match(/import\('\.\.\/\.\.\/components\/teacher\/restroomPass\/RestroomPassStrip\.jsx'\)/g).length, 1, 'one place fetches the strip');
   const teacher = start.slice(start.indexOf('export const startRestroomPassForTeacher'));
-  assert.ok(teacher.indexOf('answer.classes.length') < teacher.indexOf("import('../../components/teacher/restroomPass/RestroomPassStrip.jsx')"));
+  const fetched = teacher.indexOf('await loadStrip()');
+  const refused = teacher.indexOf('if (!onClasses.length && !closingClasses.length)');
+  assert.ok(refused > 0 && fetched > refused, 'the strip is fetched only after "no class on and nobody out" has returned');
 });
 
 /* ------------------------------------------------------------------ 3. the strip's model */
@@ -99,6 +102,18 @@ test('Names off draws no name anywhere on the strip or its line, and the browser
   assert.equal(off.title, strip(open, true).title);
 });
 
+test('R-CLOSE on the strip: a closing class shows only who is out, never its line; with every class closing, the pass is off', () => {
+  const open = [pass('r1', 'S1', 'out', { approvedAt: ago(3), classId: 'C2' }), pass('r2', 'S2', 'waiting', { classId: 'C2' }), pass('r3', 'S3', 'waiting', { classId: 'C1' })];
+  const mixed = teacherStrip({ open, namesById: NAMES, nowMs: NOW, closing: ['C2'] });
+  assert.deepEqual(mixed.out.map((entry) => entry.id), ['r1'], 'the student still out, to mark back');
+  assert.deepEqual(mixed.waiting.map((entry) => entry.id), ['r3'], 'only the line of the class that is on');
+  const off = teacherStrip({ open: open.filter((entry) => entry.classId === 'C2'), namesById: NAMES, nowMs: NOW, closing: ['C2'], closingOnly: true });
+  assert.equal(off.summary, 'The restroom pass is off. Still out: Ada L.');
+  assert.equal(off.waiting.length, 0);
+  assert.equal(teacherStrip({ open: off.out.length ? [] : [], closing: ['C2'], closingOnly: true, nowMs: NOW }).summary, 'The restroom pass is off. Nobody is out.');
+  assert.equal(teacherStrip({ open: open.filter((entry) => entry.classId === 'C2'), namesById: NAMES, nowMs: NOW, closing: ['C2'], closingOnly: true, namesOn: false }).summary, 'The restroom pass is off. Still out: 1.');
+});
+
 test('names, clocks and refusals read plainly', () => {
   assert.equal(shortName({ firstName: 'Ada', lastName: 'lovelace' }), 'Ada L.');
   assert.equal(shortName({ firstName: 'Ada' }), 'Ada');
@@ -137,6 +152,39 @@ test('the teacher\'s start keeps "off", the district\'s own switch-off refusal a
     stored.clear();
     await startRestroomPassForTeacher({ client: { state: async () => { throw new Error('internal'); } }, nowMs: NOW });
     assert.equal(stored.size, 0, 'any other failure keeps nothing');
+
+    // R-CLOSE: with the district's switch off, each of the teacher's classes is read once for a student still out.
+    stored.clear();
+    const reads = [];
+    const offWith = (openByClass) => ({
+      state: async () => { throw Object.assign(new Error('off'), { details: { districtFeatureOff: 'restroomPass' } }); },
+      readOpenRequests: async (classId) => { reads.push(classId); return openByClass[classId] || []; },
+    });
+    const loadStrip = async () => 'Strip';
+    const nobody = await startRestroomPassForTeacher({ client: offWith({ C1: [{ status: 'waiting' }] }), nowMs: NOW, classIds: ['C1', 'C2', 'C1'], loadStrip });
+    assert.equal(nobody, null, 'nobody out (a waiting request is not out): nothing drawn');
+    assert.deepEqual(reads, ['C1', 'C2'], 'one read per class');
+    assert.equal(stored.get('mm.restroomPass.teacherClosingCheckedUntil'), String(NOW + OFF_KEPT_MS), 'nothing found: kept the hour');
+    assert.equal(stored.get('mm.restroomPass.teacherOffUntil'), String(NOW + OFF_KEPT_MS));
+    reads.length = 0;
+    assert.equal(await startRestroomPassForTeacher({ client: offWith({}), nowMs: NOW + 60_000, classIds: ['C1', 'C2'], loadStrip }), null);
+    assert.deepEqual(reads, [], 'within the hour: no read at all');
+    stored.clear();
+    const found = await startRestroomPassForTeacher({ client: offWith({ C2: [{ status: 'out' }] }), nowMs: NOW, classIds: ['C1', 'C2'], loadStrip });
+    assert.equal(found.Strip, 'Strip');
+    assert.deepEqual(found.answer.classes, [], 'no class on');
+    assert.deepEqual(found.closingClasses, ['C2'], 'the class with a student still out, to mark back');
+    assert.equal(stored.size, 0, 'someone out: nothing kept, so the next Home looks again');
+    // The district on, one class turned off: the others are read once; the class that is on is not read.
+    stored.clear();
+    reads.length = 0;
+    const mixed = {
+      state: async () => ({ on: true, classes: ['C1'] }),
+      readOpenRequests: async (classId) => { reads.push(classId); return classId === 'C3' ? [{ status: 'backClaimed' }] : []; },
+    };
+    const both = await startRestroomPassForTeacher({ client: mixed, nowMs: NOW, classIds: ['C1', 'C2', 'C3'], loadStrip });
+    assert.deepEqual(reads, ['C2', 'C3']);
+    assert.deepEqual([both.answer.classes, both.closingClasses], [['C1'], ['C3']]);
   } finally {
     if (hadWindow) globalThis.window = before; else delete globalThis.window;
   }

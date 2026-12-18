@@ -10,6 +10,9 @@
  *   namesById  { [studentId]: { firstName, lastName } } from the roster the teacher's screen already holds
  *   namesOn    the strip's Names switch: off for a projector, so no name is drawn anywhere on the strip
  *   nowMs      the time now
+ *   closing    classes the server answers nothing for (R-CLOSE: the district's switch off, or the class turned
+ *              off): only who is out is shown for them, to be marked back; never their line
+ *   closingOnly every class is such a class: the strip says the pass is off
  *
  * Answers { tone, summary, out, waiting, next, title }:
  *   tone     'quiet' (nobody out, nobody waiting), 'out', 'line' (someone waiting: amber) or 'emergency' (red)
@@ -41,8 +44,9 @@ export const clockOf = (startedAtMs, nowMs) => {
 
 const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 
-export const teacherStrip = ({ open = [], namesById = {}, namesOn = true, nowMs = Date.now() } = {}) => {
+export const teacherStrip = ({ open = [], namesById = {}, namesOn = true, nowMs = Date.now(), closing = [], closingOnly = false } = {}) => {
   const list = Array.isArray(open) ? open.filter((entry) => entry && entry.open !== false) : [];
+  const closingSet = new Set(closing);
   const nameOf = (entry) => (namesOn ? shortName(namesById[entry.studentId]) : null);
   const out = list
     .filter((entry) => entry.status === 'out' || entry.status === 'backClaimed')
@@ -56,7 +60,7 @@ export const teacherStrip = ({ open = [], namesById = {}, namesOn = true, nowMs 
     })
     .sort((left, right) => left.startedAt - right.startedAt);
   const waiting = list
-    .filter((entry) => entry.status === 'waiting' || entry.status === 'notNow')
+    .filter((entry) => (entry.status === 'waiting' || entry.status === 'notNow') && !closingSet.has(entry.classId))
     .sort((left, right) => (Number(left.sequence) || 0) - (Number(right.sequence) || 0))
     .map((entry) => Object.freeze({ id: entry.id, classId: entry.classId, name: nameOf(entry), notNow: entry.status === 'notNow' }));
   const emergency = out.some((entry) => entry.emergency);
@@ -68,7 +72,10 @@ export const teacherStrip = ({ open = [], namesById = {}, namesOn = true, nowMs 
 
   const counts = [out.length ? `${out.length} out` : null, waiting.length ? `${waiting.length} waiting` : null].filter(Boolean).join(' · ');
   let summary;
-  if (tone === 'quiet') summary = 'Nobody is out.';
+  if (closingOnly) {
+    const still = namesOn ? out.map((entry) => entry.name).join(', ') : `${out.length}`;
+    summary = out.length ? `The restroom pass is off. Still out: ${still}${still.endsWith('.') ? '' : '.'}` : 'The restroom pass is off. Nobody is out.';
+  } else if (tone === 'quiet') summary = 'Nobody is out.';
   else if (!namesOn) summary = counts;
   else if (emergency) {
     const first = out.find((entry) => entry.emergency);

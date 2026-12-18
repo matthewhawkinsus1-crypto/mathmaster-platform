@@ -1,5 +1,5 @@
 import { httpsCallable } from 'firebase/functions';
-import { collection, doc, onSnapshot, query, where } from 'firebase/firestore';
+import { collection, doc, getDocs, onSnapshot, query, where } from 'firebase/firestore';
 import { db, functions } from '../../firebase.js';
 
 /*
@@ -51,6 +51,17 @@ export const watchRestroomPassOpenRequests = (classId, onValue, onError = () => 
   return onSnapshot(open, (snapshot) => onValue(snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }))), onError);
 };
 
+/**
+ * A class's open passes, read once (R-CLOSE, build step 4): with the district's switch off, or the class turned off,
+ * the server answers nothing for it, so the teacher's start asks the rules' own list once per class to find a student
+ * still out. The same query as the live one; the same rule.
+ */
+export const readRestroomPassOpenRequests = async (classId) => {
+  if (!clean(classId)) return [];
+  const open = query(collection(db, 'restroomPassRequests'), where('classId', '==', clean(classId)), where('open', '==', true));
+  return (await getDocs(open)).docs.map((entry) => ({ id: entry.id, ...entry.data() }));
+};
+
 /** A class's "no limits apply" marks, live, for its current teacher; released by the caller. */
 export const watchRestroomPassMarks = (classId, onValue, onError = () => {}) => {
   if (!clean(classId)) {
@@ -83,5 +94,6 @@ export const restroomPassClient = Object.freeze({
   /** One class's passes this school year, taken under this teacher (listClassRestroomPasses). */
   classHistory: (classId) => call('listClassRestroomPasses', { classId: clean(classId) }),
   watchOpenRequests: watchRestroomPassOpenRequests,
+  readOpenRequests: readRestroomPassOpenRequests,
   watchMarks: watchRestroomPassMarks,
 });

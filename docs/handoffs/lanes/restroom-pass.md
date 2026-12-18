@@ -207,7 +207,7 @@ The first three were found by step 2's own tests before its push, and fixed in t
   - T3: the server's time;
   - T4: the district's school-year start, for the mark's "Still applies?".
   
-  They are not built. R-CLOSE goes by direct reads the rules already allow, if the lead confirms. "Shared with you" moves to step 6, where shares are first written.
+  They are not built. "Shared with you" moves to step 6, where shares are first written; the design's build plan says so.
 - **Built, behind `RESTROOM_PASS_TEACHER_MAY_ASK = false`** (in `DistrictConnectorBridges.jsx`, held equal to the student's `RESTROOM_PASS_MAY_ASK`; its own name because the switch ledger lists each constant once):
   - the strip on every teacher screen, both views: quiet, out with the time counting up, the line in amber with who is next, an Emergency in red, "says they are back". On a laptop it sits at the top; on a phone, just above the new view's bottom rail.
   - the chime, and the Names switch: no name anywhere with it off, and never a name in the tab title.
@@ -215,11 +215,15 @@ The first three were found by step 2's own tests before its push, and fixed in t
   - Back, Clear, Not back yet, Give a pass (counted only when chosen), the "no limits apply" mark, and the class's history.
   
   Names come from the roster the teacher's screen already holds. Every change is a step 2 callable; the live reads are the two the rules allow the class's current teacher (open passes, marks; the marks query is now pinned in `tests/rules`).
-- **Not built, waiting for the owner:** the class settings form (T1, T2), the server's clock for the time out (T3; until then the device's), "Still applies?" (T4), and R-CLOSE (the route).
+- **R-CLOSE, by direct reads** (the lead's route and conditions):
+  - With the district's switch off, or a class turned off, the teacher's start reads each of the teacher's other classes once (`readOpenRequests`, the rules' own list of open passes). The empty result is kept the hour. It is in the lazy chunk, behind the constant.
+  - A class with a student still out is followed only to mark them back; with every class closing, the strip says "The restroom pass is off. Still out: …". There is no line, no Give a pass, no mark and no history.
+- **A rules question waiting for the lead:** the open-pass list query today also succeeds for the class's teacher's own address signed in to another district, or with no district on the sign-in. The rule compares the teacher's email only. The tightening (the ticket rule's district check), and its rules test, are not in this head.
+- **Not built, waiting for the owner:** the class settings form (T1, T2), the server's clock for the time out (T3; until then the device's), and "Still applies?" (T4).
 - **Tests:**
   - `restroomPassStep4.test.mjs`: no first load reaches the strip; the constant and its branch; the two constants equal; every strip state; Names off; the tab; the teacher's start; the callables unchanged; the CI wiring. Mutations turn it red.
-  - `tests/browser/restroomPassTeacher.mjs`: 298 checks at both sizes, including a journey with a student's card on one stand-in server. It runs in CI in the restroom pass job.
-- **Pictures:** `docs/plans/assets/restroom-pass/step4/` (27).
+  - `tests/browser/restroomPassTeacher.mjs`: 328 checks at both sizes, including R-CLOSE and a journey with a student's card on one stand-in server. It runs in CI in the restroom pass job.
+- **Pictures:** `docs/plans/assets/restroom-pass/step4/` (31).
 
 ## Owed
 
