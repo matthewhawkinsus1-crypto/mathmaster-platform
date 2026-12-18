@@ -117,3 +117,8 @@ The switch `districtAdminGates` stays off. Nine of the eleven district callables
 **DEADFN, not to be lost:** the faults lane's DEADFN deletes the dead first `requireClassTeacher` in `functionsCommon.js`. B1's inventory test (`districtAdminOfRecord.test.mjs`) counts its call. Whichever of DEADFN and B1 lands second changes that entry from `requireClassTeacher: [KEPT.shadowed, EXTENDED]` to `[EXTENDED]`, and the total from 55 to 54.
 
 **A3:** the plan is `docs/plans/2026-12-17-district-admin-a3-plan.md`, with a named list N1 (an index) and N2 (a rule) for the owner. C1 (the nine's refusals) and C2 (the platform log's reader) are built and gated on the A2b tip (`slice-patches/A3/`). C3, a district administrator in the callable isolation table, is gated too (`slice-patches/A3/C3.patch`). Next: the browser screens. Nothing opens before R is on main.
+
+**2026-12-18, later:**
+- **The first audit:** A3 is passed. C1's re-cut and C3 are confirmed (rows at `c7ccfbbed`), so nothing is owed on the chain.
+- **N1 is built and gated green.** The owner approved it. The patch is `slice-patches/A3/N1.patch`, on C3; it is with the first audit. N2 is not built.
+- **The screens design page** (`docs/design/district-admin-2026-12/design.md`) is CONFIRMED by audit three (row `f1d59da83`). It names the changed answers W1–W7. **W2 waits for the owner:** it would give a district administrator their district's teachers in `listSignInAccess`. Nothing of the screens is built.
