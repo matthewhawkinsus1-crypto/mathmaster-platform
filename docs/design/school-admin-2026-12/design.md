@@ -18,6 +18,10 @@ Each finding was checked against the code on `main` `33782fbd1` before it was ta
 | 3 | `resolveSignedInRole` calls `isAuthorizedTeacher` at 359, so with S-6 a `teaches: false` record would be turned away. | **Confirmed.** | The `schoolStaff` branch comes before 359, held by a test (S-2). |
 | 4 | The app re-checks only a sign-in with no role or a teacher's (`AuthProvider.jsx:121`). | **Confirmed.** | With `SCHOOL_ADMIN_SCREENS` on, it re-checks `schoolStaff` too (2.1). The server refuses at once anyway, because the gate reads the staff record on every call. |
 
+## Changed after the owner's approval (the lead's ruling (a), 2026-12-18)
+
+The approved page said S-4 gives `school` to the two administrators and that "a teacher's answer is unchanged". The code cannot keep that sentence: `listSignInAccess` and `listClasses` return whole class records (`loadClasses`, `functionsCommon.js:716-719`), and the rules let any sign-in read a class record. **The lead ruled (a):** `school` travels with the class record like `district`, with no stripping code and no rule change. S-4 below now says so. The lead records the ruling on the decisions page and tells the owner, because it changes a sentence he approved.
+
 ## What this page decides
 
 The owner decided on 2026-12-16 that **"school administrators see their school"**, for the restroom pass. Two pieces of the pass need one:
@@ -103,7 +107,7 @@ So a staff record with `teaches: false` gets a sign-in role of its own, **`schoo
 | **School administrator who does not teach** | `schoolStaff` | **A screen of its own**, like the platform's (`PlatformShell.jsx`): a header with their address and school, and **"Your school"** with the same restroom pages. A standing note: "You see your school's restroom passes. You see no grades, assignments or answer keys." | The teacher app. Any assignment, answer key, grade, roster, question bank or modelling lab. Another school. |
 | **District administrator** | as on the district page | Everything on that page. They also pass `requireSchoolAdmin` for every school of their own district, and so see every school's restroom page (the build plan's section 5, point 2). | Another district's schools. |
 | **Today's MathMaster administrator** | as today | Nothing new is hidden. They do **not** pass `requireSchoolAdmin` unless the owner chooses so (O-S5). | — |
-| **Teacher** | as today | Nothing new, except "Shared with you" (the pass's step 6, its own field) when a school administrator shares a class with them. | Anything of a school administrator's. |
+| **Teacher** | as today | Nothing new, except their own classes' school id once a class has one (S-4), and "Shared with you" (the pass's step 6, its own field) when a school administrator shares a class with them. | Anything of a school administrator's. |
 
 **In version 1, a school administrator sees only what a feature grants by name:** the restroom pass's school page and its sharing. **No rule reads the role.** Classes, rosters, grades and reports by school are not in version 1. Each would be its own named change, with its own yes.
 
@@ -140,7 +144,7 @@ Behind `SCHOOL_SWITCHES.records`, which is off:
 - **If they have none,** the class has no school, and nothing is refused.
 - **A school chosen by hand** must be active, of the class's own district, and one of the teacher of record's schools.
   - Today's administrator and a district administrator may choose any active school of that district (O-S6).
-  - A teacher may choose only among their own schools.
+  - A teacher may choose only among their own schools. (`saveClass` is today's administrator's and a district administrator's only, `requireDistrictAdmin`; no teacher saves a class today, so this line takes effect only if one ever does.)
 - **A class handed to another teacher keeps its school** unless the person saving changes it.
 - **Off:** `saveClass` writes no `school`, reads no school, and its answer is today's byte for byte.
 
@@ -186,7 +190,7 @@ Each is behind a switch that is off as shipped. Off, every answer is today's byt
 |---|---|---|---|
 | **S-2** | `resolveSignedInRole` | A staff record with `roles` holding `'schoolAdmin'` and `teaches: false` signs in as **`schoolStaff`**. The answer is `{ role: 'schoolStaff', email }`, and the sign-in's labels are `{ role: 'schoolStaff', district }`. No `admin`, `rootAdmin`, `assignmentRepairer` or `districtAdmin`.<br><br>**This branch comes before the teacher check** (`isAuthorizedTeacher`, `accountsFunctions.js:359`). With S-6, that check says no to a `teaches: false` record, so the person would otherwise be turned away. A test pins the order.<br><br>**`schoolStaff` is never issued without its `district` label.** With the district claim off, or with a staff record that names no district, the answer is today's: a teacher sign-in while `teaches` is ignored (5.1), or a refusal. A test holds that no `schoolStaff` sign-in lacks its district. | **A school administrator who teaches no class** gets a sign-in that opens only the school views. Compared with today, this **takes away** the teacher powers such a person would otherwise have. It applies only to records the script marks. |
 | **S-3** | `saveClass` | **A new input,** `school` (optional, a school id). **A new stored field,** `classes/{id}.school` (3.1). New refusals: a closed school, another district's school, or a school not among the teacher of record's schools (for a teacher). | **Whoever saves a class** can say its school. That decides which school administrator sees its passes. |
-| **S-4** | `listSignInAccess` | **A new answer field,** `school`, on each class, for today's administrator and a district administrator (their own district's classes, W1). | **Those two** see which school each class is in, so Classes can show it and the class form can keep it. A teacher's answer is unchanged. |
+| **S-4** | `listSignInAccess`, `listClasses` | **No new code (the lead's ruling (a), 2026-12-18).** Both already return whole class records, so once a class has a school, its `school` id travels with the record wherever the record already goes, like `district`: today's administrator's and a district administrator's rows, and **a teacher's own class rows too**. It is the opaque id (`sch-…`), never a name; the name is only in `schools`, which stays closed, and through S-1. With `SCHOOL_SWITCHES.records` off no class has a school, so every answer is byte for byte today's. Pinned by a test. (The rules already let any sign-in read a class record, `firestore.rules:2463`, so stripping it from the answers would hide nothing.) | **Whoever already sees a class record** sees which school it is in, by id. |
 | **S-5** | `listSignInAccess` (teachers, W2) | **Not proposed.** A district administrator's staff rows stay at W2's exact five fields. A school administrator would show as `accessLevel: 'teacher'`. | Nobody. If the owner wants a "School administrator" badge, it is a later, named change (O-S8). |
 
 **Changed shared checks (no callable of their own):**
