@@ -133,3 +133,48 @@ The switch `districtAdminGates` stays off. Nine of the eleven district callables
   - Left out, not on the approved page: join codes, Unlink Google and per-class rosters.
   - Pictures: `docs/design/district-admin-2026-12/built/`.
 - **Not done:** N2 (a rule, on the owner's named list) is not built. Nothing opens before R is on main.
+
+## Ready for the hour R merges (2026-12-18): the chain on main `33782fbd1` + #811 `a7e73bb72`, merged locally, never pushed
+
+- **The merge:** #811's head `a7e73bb72`, merged into main `33782fbd1` in a scratch worktree, gives tree `545261061`. That is exactly the audited R (`bad077635`) plus main's changes, checked with `git merge-tree` against R's audited base `f27e5a596`.
+- **Applying the chain:** the 14 patch files, in order, with plain `git am`. Every one applies clean. In the table:
+  - the "audited tree plus main's delta" column checks each tree against `git merge-tree --merge-base=<audited parent> <audited commit> <new parent>`;
+  - the "own diff" column compares each patch's own diff with its audited diff, leaving out the `index` lines.
+- **Nothing needs re-cutting.**
+
+| Patch | Applies | Tree on main + R | Audited tree | Audited tree plus main's delta only | Own diff |
+|---|---|---|---|---|---|
+| A2a | clean | `e9df71d5e` | `66cb1e8ce` | yes | same |
+| B1 | clean | `fc2c8cb61` | `096c8515b` | yes | same |
+| B2 | clean | `ec5bf503c` | `95776a7a7` | yes | same |
+| B3 | clean | `a69896fc8` | `2cc12804e` | yes | same |
+| B4 | clean | `264935e4a` | `42d4d808f` | yes | same |
+| B5 | clean | `650f517dc` | `cec9bb083` | yes | same |
+| B6 | clean | `8c0a85d3a` | `2a6e0d261` | yes | same |
+| B7 | clean | `3ef2880e1` | `4e939632c` | yes | same |
+| C1 | clean | `362b16abe` | `09bc63ce9` | yes | same |
+| C2 | clean | `dd37bf3f5` | `8fc5fc5b5` | yes | same |
+| C3 | clean | `457fb0ea9` | `16836bf2f` | yes | same |
+| N1 | clean | `d9c523d7e` | `3156b110a` | yes | same |
+| W2 | clean | `3b6ab7078` | `7789348ff` | yes | same |
+| S | clean | `206a4d3b5` | `8b286e307` | yes | same |
+
+**The gate on the final tree `206a4d3b5`** (main + R + the chain):
+- `test:platform` 21,351 tests, 21,349 passed, 0 failed, 2 skipped;
+- rules 399 of 399;
+- callable boundaries 80 of 80;
+- callable isolation 5 of 5;
+- the two-district rehearsal 28 of 28;
+- lint, the switch ledger (base `33782fbd1`), `functions-manifest --compare`, the build and `check:first-load` pass. The first load is 133.6 / 690.0 / 802.1 KB, as on main.
+
+**Proposed pull requests (proposed, not built; nothing opens before R is on main).** Each pull request keeps one commit per patch: no squash, so each audited tree stays checkable. They stack in chain order.
+
+| # | Patches | What the owner sees changed | Why on its own |
+|---|---|---|---|
+| 1 | A2a | The `districtAdminGates` switch (off). The three gates by named list. The platform's own log and its stamp. **The one `firestore.rules` change in the chain:** `platformAuditLog` is closed to every reader and writer, which is what Firestore does already for an unlisted path. | The only rules file. A rules deploy can then be tied to one pull request. |
+| 2 | B1–B7 | The address checks in `functions/` (B1 to B6, file by file) that also admit a district administrator of the record's district. **Off, every answer is today's.** B7 limits what a district administrator may change on staff records. | One kind of change, read check by check. Each commit is one file's checks. |
+| 3 | C1, C2, C3 | C1: nine callables refuse another district's records. C2: **today's administrator's answer changes with the switch on**, because `listAdminAuditLog` also shows the platform's own log. The title says so. C3 is tests only, the isolation table. | Refusals and the one change for today's administrator, together with the table that measures them. |
+| 4 | N1, W2 | Two new reads for a district administrator, both approved by the owner on 2026-12-18: their district's audit lines, and their district's staff (five fields). **N1 adds a Firestore index, and it ships with the release whatever the switch says.** The index must be built before `districtAdminGates` goes on. | The owner's two approvals of the day. The index is named in the title. |
+| 5 | S | The browser screens, behind `DISTRICT_ADMIN_SCREENS` (off). Off, the build is byte for byte today's. **No server change.** | Browser only, with its pictures. |
+
+The fewest that stay reviewable is five. Folding 1 into 2 would make four, but it would put the rules file among the address checks. Putting W2 into 5 would hide a server-answer change inside browser code. I do not recommend either.
