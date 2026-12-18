@@ -31,9 +31,10 @@ the stop; CF4 was not reached. Each tree is now run again on its own.
 Whole `npm run test:platform`, second run:
 
 - CF1 (tree 91cda590): passed, 21,306 tests, 0 failed, 3 skipped (a commit
-  missing from this clone, and two tests that need the emulator). Sent to
+  missing from this clone, and two tests that need the emulator). Audit two:
+  TAKE, nothing owed (their row f3fb27043 on claude/lane-audit-two).
+- CF2 (tree 61708fcb): passed, 21,309 tests, 0 failed, the same 3 skipped. Sent to
   audit two.
-- CF2 (tree 61708fcb): passed, 21,309 tests, 0 failed, the same 3 skipped.
 
 First load, gzip bytes against main (signIn / studentHome / teacherHome):
 CF1 −4 / −6 / −3 (chunk names), CF2 +454 / +558 / +557, CF3 −7 / −11 / +176,
