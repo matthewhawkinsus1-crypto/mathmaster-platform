@@ -1,6 +1,6 @@
-From 7940de1fa2819c820210216ce3e045bb74515cb3 Mon Sep 17 00:00:00 2001
+From e66602c579bf14b9bfa875862609895c54d80a8b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 18 Dec 2026 01:42:17 +0000
+Date: Fri, 18 Dec 2026 02:26:49 +0000
 Subject: [PATCH] No calculator for grade 6 and grade 7 classes, switched on
 
 STAAR grades 6 and 7 are no-calculator. A student in a Grade 6 or Grade 7 class
@@ -18,7 +18,7 @@ in this commit.
 ---
  ...2-11-what-changes-with-every-switch-off.md |   1 +
  .../shared/courseCalculatorRule.mjs.json      |   3 +
- .../notes/challenge-solver-faults-nocalc.md   |  17 ++
+ .../notes/challenge-solver-faults-nocalc.md   |  19 ++
  .../switch-ledger/src/QuestionEngine.jsx.json |   5 +
  .../app/student/studentShellViews.jsx.json    |   5 +
  .../assessment/SecureExamContainer.jsx.json   |   5 +
@@ -29,20 +29,20 @@ in this commit.
  .../policies/courseCalculatorSwitch.js.json   |   3 +
  .../policies/courseRuleContext.js.json        |   3 +
  .../policies/examPolicyResolver.js.json       |   6 +
- functions/shared/courseCalculatorRule.mjs     |  52 ++++
+ functions/shared/courseCalculatorRule.mjs     |  54 ++++
  src/QuestionEngine.jsx                        |   6 +-
  src/app/student/studentShellViews.jsx         |   5 +
  .../assessment/SecureExamContainer.jsx        |   4 +
  .../question/RichQuestionRuntime.jsx          |   6 +-
  src/components/student/PathSessionPlayer.jsx  |   5 +-
  src/platform/assessment/secureExamTools.js    |   3 +
- src/platform/policies/calculatorPolicy.js     |  26 ++
+ src/platform/policies/calculatorPolicy.js     |  23 ++
  .../policies/courseCalculatorSwitch.js        |  17 ++
  src/platform/policies/courseRuleContext.js    |  11 +
- src/platform/policies/examPolicyResolver.js   |  19 +-
- tests/platform/courseCalculatorRule.test.mjs  | 225 ++++++++++++++++++
+ src/platform/policies/examPolicyResolver.js   |  20 +-
+ tests/platform/courseCalculatorRule.test.mjs  | 268 ++++++++++++++++++
  vite.config.js                                |   3 +
- 26 files changed, 445 insertions(+), 6 deletions(-)
+ 26 files changed, 490 insertions(+), 6 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/courseCalculatorRule.mjs.json
  create mode 100644 docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md
  create mode 100644 docs/plans/switch-ledger/src/QuestionEngine.jsx.json
@@ -61,163 +61,165 @@ in this commit.
  create mode 100644 tests/platform/courseCalculatorRule.test.mjs
 
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 50a955d7..b6136763 100644
+index 50a955d7..bb06d934 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -156,6 +156,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` | off | put `platformAdmin` on a platform administrator's sign-in (an address on `PLATFORM_ADMIN_EMAILS`, empty as shipped; with no role and no district) and `districtAdmin` on a teacher whose own staff record lists it, beside the district label | `platformRoles.test.mjs` ("off as shipped", "signInClaims: off, the very object given", "resolveSignedInRole off") |
  | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
  | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
-+| `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the course of the student's own class, no class means no rule; browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
++| `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
  | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
  | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
  | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
 diff --git a/docs/plans/switch-ledger/functions/shared/courseCalculatorRule.mjs.json b/docs/plans/switch-ledger/functions/shared/courseCalculatorRule.mjs.json
 new file mode 100644
-index 00000000..6520ce90
+index 00000000..a0e984a1
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/courseCalculatorRule.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"d569ac4e659c15f5","at":"+1,52 (added)","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
++{"key":"e5111585c375749f","at":"+1,54 (added)","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17; readings decided 2026-12-18): a student in a Grade 6 or Grade 7 class, or with no class and grade6 or grade7 as the one legacy course on record, gets no calculator unless accommodated (a computation item also needs calculator-override-computation); the rule only takes a calculator away and never gives one; a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; no server function; surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md b/docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md
 new file mode 100644
-index 00000000..a0e5803d
+index 00000000..c3a0fb28
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md
-@@ -0,0 +1,17 @@
+@@ -0,0 +1,19 @@
 +# Lane challenge-solver-faults, NOCALC: why the box
 +
 +Box a (owner-approved visible change), and it ships ON. The owner's decision, recorded on the decisions page, 2026-12-17: **"the no-calculator rule for grades 6 and 7 ships switched on."** STAAR grades 6 and 7 are no-calculator, so a student in a Grade 6 or Grade 7 class gets no calculator unless the student has a calculator accommodation.
 +
 +**The cost, in words.** At release, a grade 6 or 7 class loses the calculator: the keypad and the graphing calculator go from assignments, My Math Path, practice and course tests, and STAAR mode, for every student in that class except a student whose support profile has a calculator accommodation (and on an item that measures the computation, the fluency standards 6.3D, 6.3E and 7.3A, only a student whose profile also has `calculator-override-computation`). A teacher's calculator setting on such an assignment no longer has any effect. There is no button and no message for the student; an accommodated student sees the Calculator button as before.
 +
-+**What the rule is and where.** `functions/shared/courseCalculatorRule.mjs` (the courses, the fluency list, `isComputationItem`, `ruleCourseFor`); one step at the top of `resolveCalculatorPolicy` (`calculatorPolicy.js`) and of `resolveExamCalculatorPolicy` (`examPolicyResolver.js`), before the assessment context's grant, so an SAT practice-test preset gives a grade 6 or 7 class none too (decision D14's default; the owner may change it). One switch: `src/platform/policies/courseCalculatorSwitch.js`, `COURSE_CALCULATOR_RULE = true`, which `vite.config.js` turns into `globalThis.__COURSE_CALCULATOR_RULE__`; flipping it is that one line, and both states are tested. It is keyed to the course of the class: the student shell hands the screens the course of the student's own class (`CourseRuleContext`), and only when the student has a class; a student with no class, or only a period's legacy course profile, gets no rule, exactly as before.
++**What the rule is and where.** `functions/shared/courseCalculatorRule.mjs` (the courses, the fluency list, `isComputationItem`, `ruleCourseFor`); one step at the top of `resolveCalculatorPolicy` (`calculatorPolicy.js`) and of `resolveExamCalculatorPolicy` (`examPolicyResolver.js`), before the assessment context's grant, so an SAT practice-test preset gives a grade 6 or 7 class none too (decision D14's default; the owner may change it). One switch: `src/platform/policies/courseCalculatorSwitch.js`, `COURSE_CALCULATOR_RULE = true`, which `vite.config.js` turns into `globalThis.__COURSE_CALCULATOR_RULE__`; flipping it is that one line, and both states are tested. The rule only TAKES a calculator away, never gives one: a student it lets through (an accommodation, with the override on a computation item) goes on to today's steps, so an assessment context that says none, or a no-calculator simulation (tsia2, asvab) waiting for a proctor's confirmation, still decides, as it does for a grade 8 student (audit two's probes, pinned).
++
++**Which course (the owner's readings, 2026-12-17/18; each pinned).** (1) By the class's course, not the student's grade: a grade 8 student in an Algebra I class follows Algebra I. (2) A student with no class is read from the one course on record, the period's legacy course profile: grade6 or grade7 there means the rule applies; algebra1 there is unchanged; no course on record means no rule, and nothing is guessed from anything else; a student with a class follows the class even when the period's legacy profile says otherwise. The session already holds that course (`profile.course`, from `resolveStudentCourseContext`), so no new read is made and nothing new loads. (3) A computation item (the fluency standards, or an item marked computation) needs `calculator-override-computation` as well as the accommodation.
 +
 +**Every surface that changes (for a student in a grade 6 or 7 class).** Assignments and classwork (`QuestionEngine`), exit tickets and quizzes (same), My Math Path (`PathSessionPlayer`), section recovery (`QuestionEngine`), secure practice tests and course tests, their graphing calculator and the corrections (`RichQuestionRuntime`, `SecureExamContainer`, `secureExamTools`), and STAAR mode, which reads the same answers.
 +
 +**Every surface that does not.** Grade 8, Algebra I, Algebra II, and every student with no class (no course is passed). Teacher previews and demos (no provider). The pre-flight check the teacher runs on an assignment (`graphingCalculatorPromptPreflight.js`: no student, no class). The server: it never graded by calculator, and no server function changes (the integrity note in the design is not built). Live Challenge and Rush: grade 6 and 7 classes cannot reach them today (`challengeCourseId` turns every course that is not Algebra II into Algebra I, and the teacher's screen lists Algebra I and II classes only), so there is nothing to change there; `courseCalculatorRule.test.mjs` pins that mapping and fails by name the day rooms carry a real course, as a reminder to add the rule's Live Challenge tests. The rushes draw no calculator at all.
 +
-+**First load.** Measured with `npm run check:first-load`: main studentHome 689.9 KB gzip in 193 files, teacherHome 802.0 in 233; with the rule on, 690.3 in 194 and 802.5 in 234 (+0.4 and +0.5 KB gzip, one more file each), within the baseline. With the switch off the build is NOT byte for byte today's: the rule's step folds away, but the context and the course passed to the resolvers stay (0.3 KB and a changed chunk graph), so "off" is "the rule does not run", not "the build is identical". The module sits in the first load because `calculatorPolicy.js` is also imported by the authoring contract.
++**First load.** Measured with `npm run check:first-load`: main studentHome 689.9 KB gzip in 193 files, teacherHome 802.0 in 233; with the rule on, 690.3 in 194 and 802.5 in 234 (+0.4 and +0.5 KB gzip, one more file each), within the baseline. With the switch off the build is NOT byte for byte today's: the rule's step folds away, but the context and the course passed to the resolvers stay (0.3 KB and a changed chunk graph), so "off" is "the rule does not run, and grades 6 and 7 follow the assignment's calculator setting as today", not "the build is identical"; the design page's byte-for-byte claim is corrected here (the lead accepted this). The module sits in the first load because `calculatorPolicy.js` is also imported by the authoring contract.
 +
 +**Not built, as the lead ruled.** The teacher-facing line where a teacher's calculator setting is overridden (the wording is proposed to the lead first). Not changed: the plain `calculator` accommodation still gives a scientific calculator (the owner's D9); the calculator-use note on the server; Live Challenge's course mapping.
 +
 +Proof: `tests/platform/courseCalculatorRule.test.mjs` (every surface, grades 6, 7, 8 and no course, with and without an accommodation, computation items, the SAT preset, the switch in both states, the caller scan; mutations red).
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 new file mode 100644
-index 00000000..17010613
+index 00000000..d2893397
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 @@ -0,0 +1,5 @@
 +[
-+{"key":"6e81a2d24fd0b94f","at":"+87","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
-+{"key":"8a09438d2b4cd5ad","at":"+1337,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
-+{"key":"a65876071542ca79","at":"+1346,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
++{"key":"6e81a2d24fd0b94f","at":"+87","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
++{"key":"8a09438d2b4cd5ad","at":"+1337,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
++{"key":"a65876071542ca79","at":"+1346,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json b/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
 new file mode 100644
-index 00000000..e7b3a435
+index 00000000..3a4e955a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
 @@ -0,0 +1,5 @@
 +[
-+{"key":"19acbde46c262ded","at":"+13,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
-+{"key":"51be3092fd91cf4c","at":"+375","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
-+{"key":"cf68ce760238ab79","at":"+361,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
++{"key":"19acbde46c262ded","at":"+13,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
++{"key":"51be3092fd91cf4c","at":"+375","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
++{"key":"cf68ce760238ab79","at":"+361,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 new file mode 100644
-index 00000000..52fe105f
+index 00000000..e4d69f52
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 @@ -0,0 +1,5 @@
 +[
-+{"key":"2a1f7d45fd41c656","at":"+353,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
-+{"key":"f0ad106b56d4876e","at":"+15","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
-+{"key":"f1f8cff2d19d6e91","at":"+1130","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
++{"key":"2a1f7d45fd41c656","at":"+353,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
++{"key":"f0ad106b56d4876e","at":"+15","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
++{"key":"f1f8cff2d19d6e91","at":"+1130","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
 new file mode 100644
-index 00000000..29ce64e7
+index 00000000..ea2c230f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
 @@ -0,0 +1,7 @@
 +[
-+{"key":"075cfa83ce701fb2","at":"+778","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
-+{"key":"8fad6537c3e6a1ab","at":"+786","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
-+{"key":"aec5c216f7620bd1","at":"+788","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
-+{"key":"b141d78a8818e9a2","at":"+26","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
-+{"key":"e5139c57dcddd19d","at":"+767","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
++{"key":"075cfa83ce701fb2","at":"+778","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
++{"key":"8fad6537c3e6a1ab","at":"+786","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
++{"key":"aec5c216f7620bd1","at":"+788","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
++{"key":"b141d78a8818e9a2","at":"+26","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
++{"key":"e5139c57dcddd19d","at":"+767","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
 new file mode 100644
-index 00000000..091b008b
+index 00000000..c7ffb865
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
 @@ -0,0 +1,5 @@
 +[
-+{"key":"55c875f117abc11b","at":"+370,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
-+{"key":"77da9d5a902b2b74","at":"+365","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
-+{"key":"7c34dc9129e217db","at":"+14","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
++{"key":"55c875f117abc11b","at":"+370,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
++{"key":"77da9d5a902b2b74","at":"+365","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
++{"key":"7c34dc9129e217db","at":"+14","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/assessment/secureExamTools.js.json b/docs/plans/switch-ledger/src/platform/assessment/secureExamTools.js.json
 new file mode 100644
-index 00000000..e72db0d2
+index 00000000..8b2b1d3c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/assessment/secureExamTools.js.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"680488763d25a2ad","at":"+94","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
-+{"key":"e333a8716179648e","at":"+81,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
++{"key":"680488763d25a2ad","at":"+94","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
++{"key":"e333a8716179648e","at":"+81,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/policies/calculatorPolicy.js.json b/docs/plans/switch-ledger/src/platform/policies/calculatorPolicy.js.json
 new file mode 100644
-index 00000000..d26434a6
+index 00000000..8c03ce21
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/policies/calculatorPolicy.js.json
 @@ -0,0 +1,5 @@
 +[
-+{"key":"144de4545b9a2058","at":"+1,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
-+{"key":"47e54dc4dc4338e2","at":"+268,22","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
-+{"key":"c376b09a140407a8","at":"+255,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
++{"key":"144de4545b9a2058","at":"+1,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
++{"key":"c376b09a140407a8","at":"+255,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
++{"key":"ffd9403ab5a145b6","at":"+268,19","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17; readings decided 2026-12-18): a student in a Grade 6 or Grade 7 class, or with no class and grade6 or grade7 as the one legacy course on record, gets no calculator unless accommodated (a computation item also needs calculator-override-computation); the rule only takes a calculator away and never gives one; a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; no server function; surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/policies/courseCalculatorSwitch.js.json b/docs/plans/switch-ledger/src/platform/policies/courseCalculatorSwitch.js.json
 new file mode 100644
-index 00000000..1d170ff5
+index 00000000..2425b2c1
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/policies/courseCalculatorSwitch.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"e1e938083e1d5c2a","at":"+1,17 (added)","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
++{"key":"e1e938083e1d5c2a","at":"+1,17 (added)","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/policies/courseRuleContext.js.json b/docs/plans/switch-ledger/src/platform/policies/courseRuleContext.js.json
 new file mode 100644
-index 00000000..7b96f4f1
+index 00000000..a75856f2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/policies/courseRuleContext.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"10069a6aa82f1a87","at":"+1,11 (added)","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
++{"key":"10069a6aa82f1a87","at":"+1,11 (added)","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/policies/examPolicyResolver.js.json b/docs/plans/switch-ledger/src/platform/policies/examPolicyResolver.js.json
 new file mode 100644
-index 00000000..25744f41
+index 00000000..6ff9bef5
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/policies/examPolicyResolver.js.json
 @@ -0,0 +1,6 @@
 +[
-+{"key":"36b22580d1bb0b3d","at":"+3","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
-+{"key":"7be6b39d98257889","at":"+135,12","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
-+{"key":"c185da6dc56d06d1","at":"+132","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
-+{"key":"ea8cfd5dce8c123c","at":"+207,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the student's class course, no class means no rule; no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
++{"key":"36b22580d1bb0b3d","at":"+3","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
++{"key":"c0faea8fe3a034ac","at":"+135,13","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17; readings decided 2026-12-18): a student in a Grade 6 or Grade 7 class, or with no class and grade6 or grade7 as the one legacy course on record, gets no calculator unless accommodated (a computation item also needs calculator-override-computation); the rule only takes a calculator away and never gives one; a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; no server function; surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
++{"key":"c185da6dc56d06d1","at":"+132","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
++{"key":"ea8cfd5dce8c123c","at":"+207,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
 +]
 diff --git a/functions/shared/courseCalculatorRule.mjs b/functions/shared/courseCalculatorRule.mjs
 new file mode 100644
-index 00000000..ccd59d7f
+index 00000000..4957472d
 --- /dev/null
 +++ b/functions/shared/courseCalculatorRule.mjs
-@@ -0,0 +1,52 @@
+@@ -0,0 +1,54 @@
 +/**
 + * THE NO-CALCULATOR RULE FOR GRADES 6 AND 7 (the owner's rule; STAAR grades 6
 + * and 7 are no-calculator).
@@ -256,16 +258,18 @@ index 00000000..ccd59d7f
 +};
 +
 +/**
-+ * The course the rule reads for a student's work: the course of the class the
-+ * student is in, and only when the student is in one (`classId`). A student with
-+ * no class has only a legacy period course profile, which is not a class: no
-+ * rule. `assignment.classIds`, where the work names its classes, must include
-+ * the student's class.
++ * The course the rule reads for a student's work (the owner, 2026-12-18): the
++ * course of the class the student is in, which the session's profile already
++ * holds (a class wins over any legacy period profile); for a student with no
++ * class, the one course on record, the period's legacy course profile, which
++ * the profile holds then. No course on record: nothing (no rule), and nothing
++ * is guessed from anything else. `assignment.classIds`, where the work names
++ * its classes, must include the student's class.
 + */
 +export const ruleCourseFor = ({ user = null, assignment = null } = {}) => {
 +  const classId = user?.classId || null;
 +  const course = user?.profile?.course || null;
-+  if (!classId || !course) return null;
++  if (!course) return null;
 +  const named = Array.isArray(assignment?.classIds) ? assignment.classIds : null;
 +  if (named && named.length && !named.includes(classId)) return null;
 +  return course;
@@ -448,7 +452,7 @@ index 17951e24..4ab42df6 100644
      });
    return {
 diff --git a/src/platform/policies/calculatorPolicy.js b/src/platform/policies/calculatorPolicy.js
-index 422eb1fc..f19ab4c6 100644
+index 422eb1fc..5fa902e2 100644
 --- a/src/platform/policies/calculatorPolicy.js
 +++ b/src/platform/policies/calculatorPolicy.js
 @@ -1,3 +1,5 @@
@@ -466,7 +470,7 @@ index 422eb1fc..f19ab4c6 100644
  } = {}) => {
    const explicitQuestionMode = normalizeMode(questionSpec.calculatorPolicy) || CALCULATOR_MODES.INHERIT;
    const embeddedQuestionMode = normalizeMode(questionSpec?.rawSpec?.calculatorMode)
-@@ -261,6 +265,28 @@ export const resolveCalculatorPolicy = ({
+@@ -261,6 +265,25 @@ export const resolveCalculatorPolicy = ({
    const solutionHintsAllowed = solutionHintsAllowedFor({ activityPolicy, assessmentContext });
    const policy = (result) => ({ ...result, keyPointsAllowed, solutionHintsAllowed });
  
@@ -480,16 +484,13 @@ index 422eb1fc..f19ab4c6 100644
 +    const computation = explicitQuestionMode === CALCULATOR_MODES.NONE
 +      || embeddedQuestionMode === CALCULATOR_MODES.NONE
 +      || isComputationItem(questionSpec);
-+    if (ruleSupport.calculator && (!computation || ruleSupport.overrideComputation)) {
-+      const contextMode = normalizeAssessmentContext(assessmentContext)?.mode;
-+      return policy({
-+        available: true,
-+        mode: contextMode && contextMode !== CALCULATOR_MODES.NONE ? contextMode : ruleSupport.mode,
-+        source: 'accommodation',
-+        reason: 'Enabled per the student support plan.',
-+      });
++    // The rule only TAKES a calculator away, never gives one: a student the rule
++    // lets through (a calculator accommodation, with the override on a
++    // computation item) goes on to today's steps below, so an assessment
++    // context that says none, or a proctor's confirmation, still decides.
++    if (!(ruleSupport.calculator && (!computation || ruleSupport.overrideComputation))) {
++      return policy({ available: false, mode: CALCULATOR_MODES.NONE, source: 'courseRule', reason: 'No calculator is used in this course.' });
 +    }
-+    return policy({ available: false, mode: CALCULATOR_MODES.NONE, source: 'courseRule', reason: 'No calculator is used in this course.' });
 +  }
 +
    const assessment = normalizeAssessmentContext(assessmentContext);
@@ -536,7 +537,7 @@ index 00000000..9dd24369
 +export const CourseRuleContext = createContext(null);
 +export const useRuleCourse = () => useContext(CourseRuleContext);
 diff --git a/src/platform/policies/examPolicyResolver.js b/src/platform/policies/examPolicyResolver.js
-index 6e004f90..b09d3db0 100644
+index 6e004f90..52286ab3 100644
 --- a/src/platform/policies/examPolicyResolver.js
 +++ b/src/platform/policies/examPolicyResolver.js
 @@ -1,5 +1,6 @@
@@ -546,7 +547,7 @@ index 6e004f90..b09d3db0 100644
  
  export const EXAM_POLICIES = Object.freeze({
    [EXAM_TYPES.DIGITAL_SAT]: Object.freeze({
-@@ -128,9 +129,21 @@ export const getExamPolicy = (examType) => (
+@@ -128,9 +129,22 @@ export const getExamPolicy = (examType) => (
      : EXAM_POLICIES[examType] || EXAM_POLICIES[EXAM_TYPES.DIGITAL_SAT]
  );
  
@@ -561,15 +562,16 @@ index 6e004f90..b09d3db0 100644
 +  // course, this is skipped.
 +  if (globalThis.__COURSE_CALCULATOR_RULE__ && courseHasNoCalculator(course)) {
 +    const computation = isComputationSkill || isComputationItem(questionSpec) || questionSpec.calculatorPolicy === CALCULATOR_MODES.NONE;
-+    if (support.active && (!computation || support.overrideComputation)) {
-+      return { available: true, mode: support.mode, source: 'accommodation', reason: 'Calculator enabled by your documented support plan.', simulationDeviation: false, requiresHumanConfirmation: false };
++    // Only takes a calculator away, never gives one: an accommodated student goes on to
++    // today's steps, so a no-calculator simulation still waits for a proctor's confirmation.
++    if (!(support.active && (!computation || support.overrideComputation))) {
++      return { available: false, mode: CALCULATOR_MODES.NONE, source: 'courseRule', reason: 'No calculator is used in this course.' };
 +    }
-+    return { available: false, mode: CALCULATOR_MODES.NONE, source: 'courseRule', reason: 'No calculator is used in this course.' };
 +  }
    if (support.active && (!isComputationSkill || support.overrideComputation)) {
      /*
       * A simulation's calculator rule is a published exam regulation, so a
-@@ -191,7 +204,7 @@ export const resolveExamCalculatorPolicy = ({ examType, questionSpec = {}, stude
+@@ -191,7 +205,7 @@ export const resolveExamCalculatorPolicy = ({ examType, questionSpec = {}, stude
    return { available: true, mode: policy.calculatorMode, source: 'examRegulation', reason: `Calculator access follows the ${policy.title} simulation policy.` };
  };
  
@@ -581,10 +583,10 @@ index 6e004f90..b09d3db0 100644
  };
 diff --git a/tests/platform/courseCalculatorRule.test.mjs b/tests/platform/courseCalculatorRule.test.mjs
 new file mode 100644
-index 00000000..8e2fc769
+index 00000000..653d536b
 --- /dev/null
 +++ b/tests/platform/courseCalculatorRule.test.mjs
-@@ -0,0 +1,225 @@
+@@ -0,0 +1,268 @@
 +// THE NO-CALCULATOR RULE FOR GRADES 6 AND 7 (the owner: "ships switched on").
 +//
 +// A class whose course is Grade 6 or Grade 7 gets no calculator on anything: no
@@ -605,6 +607,7 @@ index 00000000..8e2fc769
 +import { resolveCalculatorPolicy, CALCULATOR_MODES } from '../../src/platform/policies/calculatorPolicy.js';
 +import { resolveExamCalculatorPolicy, examAssessmentCalculatorContext } from '../../src/platform/policies/examPolicyResolver.js';
 +import { resolveSecureExamTools } from '../../src/platform/assessment/secureExamTools.js';
++import { studentClassFields } from '../../src/platform/student/rosterMembership.js';
 +import { COURSE_CALCULATOR_RULE } from '../../src/platform/policies/courseCalculatorSwitch.js';
 +import {
 +  COMPUTATION_FLUENCY_STANDARDS, courseHasNoCalculator, isComputationItem, ruleCourseFor,
@@ -790,7 +793,7 @@ index 00000000..8e2fc769
 +  assert.match(shell, /<CourseRuleContext\.Provider value=\{preview \? null : ruleCourseFor\(\{ user \}\)\}>/);
 +  // Which course: the class's, and only a student who has a class.
 +  assert.equal(ruleCourseFor({ user: { classId: 'C1', profile: { course: 'grade7' } } }), 'grade7');
-+  assert.equal(ruleCourseFor({ user: { classId: null, profile: { course: 'grade7' } } }), null, 'a period\'s legacy course is not a class');
++  assert.equal(ruleCourseFor({ user: { classId: null, profile: { course: 'grade7' } } }), 'grade7', 'no class: the period\'s legacy course on record is read (the owner, 2026-12-18)');
 +  assert.equal(ruleCourseFor({ user: { classId: 'C1', profile: {} } }), null);
 +  assert.equal(ruleCourseFor({ user: { classId: 'C1', profile: { course: 'grade7' } }, assignment: { classIds: ['C2'] } }), null, 'an assignment given to another class');
 +  assert.equal(ruleCourseFor({ user: { classId: 'C1', profile: { course: 'grade7' } }, assignment: { classIds: ['C1', 'C2'] } }), 'grade7');
@@ -809,6 +812,48 @@ index 00000000..8e2fc769
 +  assert.doesNotMatch(read('../../functions/shared/classModel.mjs'), /courseCalculatorRule/, 'classModel.mjs is static from App.jsx: nothing is added to it');
 +  const policy = executableSource(read('../../src/platform/policies/calculatorPolicy.js'));
 +  assert.match(region(policy, 'if (globalThis.__COURSE_CALCULATOR_RULE__ && courseHasNoCalculator(course)) {', 'const assessment = normalizeAssessmentContext', 'the rule step'), /courseRule/);
++});
++
++test('the rule only takes a calculator away, never gives one: an accommodated student goes on to today\'s steps', () => {
++  const on = (run) => withRule(true, run);
++  // (a) an assessment context that says none, with no override: grade 6 and 7 get none, as grade 8 does.
++  for (const course of ['grade6', 'grade7', 'grade8', null]) {
++    const result = on(() => resolveCalculatorPolicy({ studentSupportProfile: PLAIN_PLAN, course, assessmentContext: { mode: 'none' } }));
++    assert.equal(result.available, false, `${course}: the context's none stands`);
++    assert.equal(result.source, 'assessmentContext', course);
++  }
++  // (b) a no-calculator simulation: an accommodated grade 6 or 7 student waits for a proctor, as everyone does today.
++  for (const examType of ['tsia2', 'asvab']) {
++    for (const course of ['grade6', 'grade7', 'grade8', null]) {
++      const result = on(() => resolveExamCalculatorPolicy({ examType, studentSupportProfile: PLAIN_PLAN, course, accommodationConfirmed: false }));
++      assert.equal(result.source, 'accommodationPending', `${examType} ${course}`);
++      assert.equal(result.requiresHumanConfirmation, true, `${examType} ${course}`);
++      const confirmed = on(() => resolveExamCalculatorPolicy({ examType, studentSupportProfile: PLAIN_PLAN, course, accommodationConfirmed: true }));
++      assert.equal(confirmed.available, true, `${examType} ${course} once confirmed`);
++    }
++  }
++  // And an accommodated grade 7 student with no such context is exactly what grade 8 gets with the same plan.
++  assert.deepEqual(on(() => resolveCalculatorPolicy({ studentSupportProfile: BASIC_PLAN, course: 'grade7' })), on(() => resolveCalculatorPolicy({ studentSupportProfile: BASIC_PLAN, course: 'grade8' })));
++});
++
++test('which course the rule reads for a student (the owner, 2026-12-18): the class wins; with no class the one legacy course on record; nothing on record, no rule; nothing is guessed', () => {
++  const classes = { C7: { classId: 'C7', course: 'grade7', name: 'Grade 7 - P1', period: 'Period 1' }, A1: { classId: 'A1', course: 'algebra1', name: 'Algebra I - P2', period: 'Period 2' } };
++  const profiles = { 'Period 3': { course: 'grade6' }, 'Period 4': { course: 'algebra1' } };
++  const courseOf = (rosterRow) => {
++    const fields = studentClassFields({ rosterRow, classesById: classes, courseProfiles: profiles });
++    return ruleCourseFor({ user: { classId: rosterRow.classId || null, profile: { course: fields.course } } });
++  };
++  assert.equal(courseOf({ classId: null, classPeriod: 'Period 3' }), 'grade6', 'no class + legacy grade6: the rule applies');
++  assert.equal(courseOf({ classId: null, classPeriod: 'Period 4' }), 'algebra1', 'no class + legacy algebra1: unchanged');
++  assert.equal(courseHasNoCalculator(courseOf({ classId: null, classPeriod: 'Period 4' })), false);
++  assert.equal(courseOf({ classId: null, classPeriod: 'Period 9' }), 'algebra1', 'no class, no course on record: the platform default, which the rule does not name');
++  assert.equal(courseHasNoCalculator(courseOf({ classId: null, classPeriod: 'Period 9' })), false);
++  assert.equal(courseOf({ classId: 'A1', classPeriod: 'Period 3' }), 'algebra1', 'class algebra1 + legacy grade6 for its period: the class wins');
++  assert.equal(courseOf({ classId: 'C7', classPeriod: 'Period 4' }), 'grade7', 'class grade7 + legacy algebra1: the class wins');
++  assert.equal(ruleCourseFor({ user: { classId: null, profile: {} } }), null, 'no course at all: no rule');
++  // And through the resolver: a no-class grade 6 student gets none, a no-class Algebra I student is as before.
++  assert.equal(withRule(true, () => resolveCalculatorPolicy({ course: courseOf({ classId: null, classPeriod: 'Period 3' }) })).available, false);
++  assert.equal(withRule(true, () => resolveCalculatorPolicy({ course: courseOf({ classId: null, classPeriod: 'Period 4' }) })).available, true);
 +});
 diff --git a/vite.config.js b/vite.config.js
 index e23f4927..2117bd5f 100644
