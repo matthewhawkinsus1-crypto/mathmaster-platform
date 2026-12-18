@@ -45,5 +45,5 @@ Answered by message; NOCALC is the next patch after this chain (the lead's rulin
 
 ## Later additions
 
-- **Emulator suites on the chain tip  (pushed head ):** live-challenge launch 10 of 10, challenge-finish 656 of 656, callable-isolation 5 of 5.
-- **NOCALC teacher line** (owner-approved wording, 2026-12-18), its own commit on : `slice-patches/NOCALC-2-teacher-line.patch`, commit `0e16155fb735ad7ba8cf635da5e7c37f3d104c84`, tree `162043e3deafd43e6f3dba344762d1c736532f6b`, sha256 `a4a6e93635e6848abbab5056b689f3c42b3a32b7eb475ffb86492a76b019eee4`. Whole suite on that tree **21318 tests, 21315 pass, 0 fail, 3 skipped**; build ok; first load unchanged by the commit (studentHome 690.5 KB, teacherHome 802.6 KB gzip, both with and without it); lint warnings only, none new; ledger clean.
+- **Emulator suites on the chain tip f8db09677cd9cba2a04a4d1ce83d31835c6688ce (pushed head a7c8d228):** live-challenge launch 10 of 10, challenge-finish 656 of 656, callable-isolation 5 of 5.
+- **NOCALC teacher line** (owner-approved wording, 2026-12-18), its own commit on e66602c579bf14b9bfa875862609895c54d80a8b: `slice-patches/NOCALC-2-teacher-line.patch`, commit `0e16155fb735ad7ba8cf635da5e7c37f3d104c84`, tree `162043e3deafd43e6f3dba344762d1c736532f6b`, sha256 `a4a6e93635e6848abbab5056b689f3c42b3a32b7eb475ffb86492a76b019eee4`. Whole suite on that tree: 21318 tests, 21315 pass, 0 fail, 3 skipped; build ok; first load unchanged by the commit (studentHome 690.5 KB, teacherHome 802.6 KB gzip, with and without it); lint warnings only, none new; ledger clean.
