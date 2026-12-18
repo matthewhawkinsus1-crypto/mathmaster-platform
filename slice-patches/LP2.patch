@@ -1,0 +1,1657 @@
+From d9d2586c50ae1a7affd75034cd803e9a5e498bf1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 20:19:45 +0000
+Subject: [PATCH] LP2: "I'm done with this Late Pass" (finishLatePass), behind
+ LATE_PASS_FINISH (off)
+
+The owner's "Build finishLatePass" (2026-12-18), as the lane named it.
+finishLatePass({ assignmentId }): the signed-in student ends their own open
+window now, in one transaction: the use (windowEndsAt and finishedEarlyAt
+now, originalWindowEndsAt kept), the override (new change kind
+latePassFinished, written as given), the shared copy while it is mirrored,
+and the staff history line. After it, one final-deadline Google Classroom
+push is queued and the old pending final retired. Nothing touches the score
+and the pass is not given back.
+
+Off as shipped: the callable and the store refuse before any read, My
+Rewards draws no button, nothing is written. The confirm step is in the
+owner's words. A finished use stands, and with perAssignment 2 counts as one
+of the two (the lead's ruling).
+---
+ ...2-11-what-changes-with-every-switch-off.md |   1 +
+ .../lib/latePassFinishReturn.js.json          |   3 +
+ .../functions/rewardsFunctions.js.json        |   1 +
+ .../functions/shared/latePass.mjs.json        |   2 +-
+ .../functions/shared/latePassStore.mjs.json   |   9 +-
+ .../studentAssignmentOverrides.mjs.json       |   4 +
+ .../switch-ledger/notes/late-pass-lp2.md      | 139 +++++
+ docs/plans/switch-ledger/src/App.jsx.json     |   6 +-
+ .../rewards/StudentRewardsCenter.jsx.json     |   6 +-
+ .../rewards/StudentRewardsPanel.jsx.json      |   2 +-
+ .../rewards/latePassCandidates.js.json        |   3 +-
+ .../platform/rewards/rewardsClient.js.json    |   3 +
+ .../rewards/teacherRewardsModel.js.json       |   2 +-
+ functions/lib/latePassFinishReturn.js         |  84 +++
+ functions/rewardsFunctions.js                 |  30 +
+ functions/shared/latePass.mjs                 |  17 +
+ functions/shared/latePassStore.mjs            | 127 +++++
+ .../shared/studentAssignmentOverrides.mjs     |  19 +
+ src/App.jsx                                   |   3 +
+ .../student/rewards/StudentRewardsCenter.jsx  |  69 ++-
+ .../teacher/rewards/StudentRewardsPanel.jsx   |   1 +
+ src/platform/rewards/latePassCandidates.js    |   9 +
+ src/platform/rewards/rewardsClient.js         |   3 +
+ src/platform/rewards/teacherRewardsModel.js   |   2 +
+ .../callableIsolation.expected.json           |   1 +
+ .../callableIsolationCases.mjs                |   1 +
+ .../latePassFinishReturn.test.mjs             | 130 +++++
+ .../platform/districtRequestCoverage.test.mjs |   6 +-
+ .../districtStampStoredUnmerged.test.mjs      |   3 +-
+ tests/platform/latePassFinish.test.mjs        | 512 ++++++++++++++++++
+ tests/platform/tenancy/tenancyInventory.mjs   |   2 +-
+ 31 files changed, 1179 insertions(+), 21 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/lib/latePassFinishReturn.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/studentAssignmentOverrides.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/late-pass-lp2.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/rewards/rewardsClient.js.json
+ create mode 100644 functions/lib/latePassFinishReturn.js
+ create mode 100644 tests/integration/classroomPushDrain/latePassFinishReturn.test.mjs
+ create mode 100644 tests/platform/latePassFinish.test.mjs
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 50a955d7..98045071 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -157,6 +157,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
++| `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+ | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
+ | `FAMILY_MESSAGE_CREATOR_READY` | `src/platform/teacher/nextView/familiesModel.js` | off | (on `main` too, unchanged) | the same value as `main` |
+diff --git a/docs/plans/switch-ledger/functions/lib/latePassFinishReturn.js.json b/docs/plans/switch-ledger/functions/lib/latePassFinishReturn.js.json
+new file mode 100644
+index 00000000..28aa8650
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/latePassFinishReturn.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"2750c2480f82633b","at":"+1,84 (added)","box":"b","what":"LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +\"use strict\";"}
++]
+diff --git a/docs/plans/switch-ledger/functions/rewardsFunctions.js.json b/docs/plans/switch-ledger/functions/rewardsFunctions.js.json
+index 36aa7013..70cdfe33 100644
+--- a/docs/plans/switch-ledger/functions/rewardsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/rewardsFunctions.js.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"c5b86f3ee578790e","at":"+573,30","box":"b","what":"LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +exports.finishLatePass = onCall(async (request) => {"},
+ {"key":"ceaaba9e5ed63a84","at":"+626,2","box":"c","what":"LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +      ...(Object.prototype.hasOwnProperty.call(data, \"perAssignment\") ? { perAssignment: data.perAssignment } : {}),"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/latePass.mjs.json b/docs/plans/switch-ledger/functions/shared/latePass.mjs.json
+index 13720dec..6ab79139 100644
+--- a/docs/plans/switch-ledger/functions/shared/latePass.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/latePass.mjs.json
+@@ -1,7 +1,7 @@
+ [
+ {"key":"05bd6908271b4918","at":"+80,9","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). + *"},
+-{"key":"2f5d34ead1b2252c","at":"+97,5","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +export const LATE_PASS_PER_ASSIGNMENT_DEFAULT = 1;"},
+ {"key":"3ed700d020c58a7e","at":"+362,10","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -  if (alreadyUsed) return fail(codes.ALREADY_USED, 'You already used a Late Pass here.');"},
++{"key":"7701136564020d99","at":"+97,22","box":"c","what":"LP1 and LP2 lines in one hunk. LP1's lines (a second Late Pass, read through latePassClassPolicies/{classId}.perAssignment, default 1, the old rule) change nothing for today's district (tests/platform/latePassSecondUse.test.mjs, the default tests); LP2's lines (finishLatePass) sit behind LATE_PASS_FINISH, false as shipped (tests/platform/latePassFinish.test.mjs, the switch tests). Together: no behaviour change for today's district. +export const LATE_PASS_FINISH = false;"},
+ {"key":"9a31a495d798c7ea","at":"+357","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  const perAssignment = latePassPerAssignment(policy);"},
+ {"key":"a08edf36165f427b","at":"+164,6","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +export const latePassPerAssignment = (stored = null) => {"},
+ {"key":"b950d4a2a2f209c3","at":"+299,5","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). + *   usedWindowOpen         that active use's window has not ended (missing: true,"},
+diff --git a/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json b/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
+index a6595da2..cd20bc11 100644
+--- a/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
+@@ -4,17 +4,22 @@
+ {"key":"220c0f0eae9f19b0","at":"+826,4","box":"c","what":"LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +    const keptUses = Number.isInteger(previous.perAssignment) && previous.perAssignment >= LATE_PASS_POLICY_LIMITS.perAssignment.min"},
+ {"key":"23d46071c06511ea","at":"+805","box":"c","what":"LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +  perAssignment = undefined,"},
+ {"key":"308ea12d8efc6a94","at":"+913,4","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -    .filter((use) => isActiveLatePassUse(use))"},
++{"key":"3ac779c604156622","at":"+97,2","box":"b","what":"LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +export { LATE_PASS_FINISH };"},
++{"key":"575635765023dff2","at":"+76","box":"b","what":"LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +  LATE_PASS_FINISHED_CHANGE,"},
+ {"key":"6d81c71972de649e","at":"+609,7","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +/*"},
+ {"key":"701118895f99f0da","at":"+497,6","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -    if (isActiveLatePassUse(existing) && !check) {"},
+ {"key":"7f4939f967c47110","at":"+138,30","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +export const standingEarlierUses = (use) => (isObject(use) && Array.isArray(use.previousUses) ? use.previousUses : [])"},
+ {"key":"82bdc12d955b30e5","at":"+815,2","box":"c","what":"LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +  const perAssignmentGiven = perAssignment !== undefined;"},
+ {"key":"85aa508f50e7b2b5","at":"+377","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -  const useFacts = (Array.isArray(uses) ? uses : []).map((entry) => latePassUseFacts(entry || {}));"},
+ {"key":"a3754f701673dcac","at":"+910,2","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  // Each use that stands, the earlier ones on a document included (a second"},
+-{"key":"b713392f3f605986","at":"+622,5","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  ...(isActiveLatePassUse(use) ? {"},
++{"key":"c87e581b47bc79f9","at":"+755,118","box":"b","what":"LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +export async function finishLatePass(db, {"},
+ {"key":"d28122c61794d44f","at":"+386,2","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +    usedWindowOpen: latePassWindowOpen(existingUse, nowMs),"},
+ {"key":"d9491c347d53952f","at":"+629,20","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +export const describeLatePassUsesForTeacher = (use = {}, gradeData = null, nowMs = Date.now()) => ["},
+ {"key":"da8e3720dbaa23a2","at":"+792,7","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). + *"},
+ {"key":"daa9a1fa6f75b348","at":"+58","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  latePassPerAssignment,"},
++{"key":"dc73dd6e79a7a289","at":"+54","box":"b","what":"LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +  LATE_PASS_FINISH,"},
+ {"key":"e03ba841b6196431","at":"+57","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  LATE_PASS_PER_ASSIGNMENT_MAX,"},
+-{"key":"f4afe0470ef590af","at":"+836","box":"c","what":"LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +      ...(perAssignmentSaved === null ? {} : { perAssignment: perAssignmentSaved }),"}
++{"key":"ec9cb1330c1aa5b9","at":"+627,7","box":"c","what":"LP1 and LP2 lines in one hunk. LP1's lines (a second Late Pass, read through latePassClassPolicies/{classId}.perAssignment, default 1, the old rule) change nothing for today's district (tests/platform/latePassSecondUse.test.mjs, the default tests); LP2's lines (finishLatePass) sit behind LATE_PASS_FINISH, false as shipped (tests/platform/latePassFinish.test.mjs, the switch tests). Together: no behaviour change for today's district. +  ...(isActiveLatePassUse(use) ? {"},
++{"key":"f4afe0470ef590af","at":"+836","box":"c","what":"LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +      ...(perAssignmentSaved === null ? {} : { perAssignment: perAssignmentSaved }),"},
++{"key":"fedc47ed9a7a09a3","at":"+1033,2","box":"b","what":"LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +    ...(use.finishedEarlyAt ? { finishedEarlyAt: use.finishedEarlyAt } : {}),"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrides.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrides.mjs.json
+new file mode 100644
+index 00000000..cdb3275e
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrides.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"041e44ef34506b50","at":"+131,12","box":"b","what":"LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +export const LATE_PASS_FINISHED_CHANGE = 'latePassFinished';"},
++{"key":"c1ccd3b6fd74f703","at":"+871,7","box":"b","what":"LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +    case LATE_PASS_FINISHED_CHANGE: {"}
++]
+diff --git a/docs/plans/switch-ledger/notes/late-pass-lp2.md b/docs/plans/switch-ledger/notes/late-pass-lp2.md
+new file mode 100644
+index 00000000..466c0725
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/late-pass-lp2.md
+@@ -0,0 +1,139 @@
++# LP2: "I'm done with this Late Pass" (`finishLatePass`)
++
++Slice LP2, built on LP1 (`main` `33782fbd1` plus LP1's commit) as
++`slice-patches/LP2.patch`, carried on `claude/lane-restroom-pass`. The design
++is section 2 of `docs/plans/2026-12-18-five-classroom-faults.md`. The lane
++named the item to the lead on 2026-12-18, and the owner answered "Build
++finishLatePass" (about 19:15 UTC). One ruling is the lead's, told to the
++owner: a finished use stands and counts as one of the two uses on an
++assignment, so with LP1's `perAssignment` at 2, the second pass may be used
++later.
++
++**15 hunks are box (b), behind a switch that is off as shipped. 7 are box
++(c).** The 7 hold LP1 lines and LP2 lines together, because the two changes
++sit side by side in the file. LP1's lines change nothing for today's district
++(its default is the old rule), and LP2's lines are behind the switch. The switch
++is `LATE_PASS_FINISH` in `functions/shared/latePass.mjs`, `false`. With it
++off:
++
++- the callable refuses every caller, before it reads anything, with
++  `failed-precondition` (`reason: 'switched-off'`);
++- the store refuses the same way;
++- My Rewards draws no button;
++- nothing is written.
++
++`tests/platform/latePassFinish.test.mjs` tests all four: the switch, no read,
++every caller refused, and no button.
++
++Hunks that run with the switch off and change nothing today:
++
++- **Three tests updated.** The new callable is added to the request-wrapper
++  list, 242 → 243 (`districtRequestCoverage.test.mjs`). It is added to the
++  stamped-set list as one more history line under the grade record
++  (`districtStampStoredUnmerged.test.mjs`). It is added to the callable
++  isolation baseline as `notYetDriven`: off, even district A's own student is
++  refused, so no caller can be the control.
++- **The teacher's read** gains `finishedEarlyAt` only on a use that was ended
++  early. A use's earlier summary keeps `finishedEarlyAt` and
++  `originalWindowEndsAt` only when they exist. No use has them while the
++  switch is off.
++- **App.jsx** passes `onFinish` to My Rewards. It is called only from the
++  button, which is not drawn.
++
++## The new function, as named and built
++
++- **Callable:** `finishLatePass({ assignmentId })`, in
++  `functions/rewardsFunctions.js`, under `withCallerDistrict`.
++  - The order is: the switch; then `requireStudent` (the student comes from
++    the verified token); then the store; then the Classroom return.
++  - A teacher, an administrator, a student claim with no student id, and a
++    caller who isn't signed in are refused by `requireStudent`.
++  - Another student is refused by the store with `not-found`, because they
++    have no use of their own there.
++- **Answer:**
++  `{ outcome: 'finished', replay: false, useId, finishedAt, windowEndsAt, lateDueAt, classroomReturnQueued }`.
++  A second press answers `{ outcome: 'alreadyFinished', replay: true, useId, finishedAt }`
++  and writes nothing.
++- **Refusals:**
++  - `not-found` "You have no Late Pass on this assignment." (`no-use`);
++  - `failed-precondition` "This Late Pass has already ended." (`not-open`:
++    the window ended, or the teacher undid the use);
++  - `failed-precondition` while the switch is off.
++- **One transaction** (`latePassStore.mjs finishLatePass`):
++  - the use: `windowEndsAt` and `finishedEarlyAt` are set to now, and
++    `originalWindowEndsAt` keeps the old end. The use stays `redeemed`.
++  - the override: the new change kind `latePassFinished`
++    (`LATE_PASS_FINISHED_CHANGE`). It writes `lateDueAt` as given: the cutoff
++    before the pass when that is later than now, else now. It is kept out of
++    `OVERRIDE_CHANGE` so the teacher's first load is unchanged. The Late Pass
++    marker drops, and the attendance stub is not touched.
++  - the shared copy, mirrored while `sharedRetired` is false, or deleted
++    while it is true;
++  - the staff history line.
++- **After the commit** (`functions/lib/latePassFinishReturn.js`):
++  - one `classroomPushQueue` entry for the student and assignment, with
++    reason `final-deadline` and source `latePassFinished`;
++  - the student's `pendingStudentFinalAt` entry is removed from
++    `classroomGradeCheckpointState` and `classroomSectionGradeCheckpointState`.
++    Other students' entries are kept.
++
++  If this step fails, the finish still stands. The answer says
++  `classroomReturnQueued: false`, and the old pending entry returns the grade
++  at the old time, as it would today.
++- **The browser:** an "End my Late Pass" button on each open window's line
++  on My Rewards. The confirm step uses the owner's words. Its buttons are
++  "End my Late Pass" and "Keep working". After it, My Rewards reads the uses
++  again. The teacher's list says "The student ended it early, ⟨time⟩."
++
++## What it does to each place
++
++- **Score:** nothing. Tested: the grade record is byte for byte the same
++  after a finish, at 40 and at 100.
++- **The pass:** spent, and nothing comes back. A teacher's undo still gives
++  it back.
++- **The weekly limit:** unchanged, because a use counts by when it started.
++  "One open at a time" frees at once. Both are tested.
++- **TEAMS, traced line by line and pinned by a test:**
++  1. `teamsSyncScheduledTargets.js` `readTeamsSyncRecords` reads every
++     `studentAssignmentOverrides` record of the class.
++  2. `teamsSync.js` `buildTeamsSyncTargetsFromRecords` merges them into each
++     assignment with `teacherAssignmentView`.
++  3. `studentDeadlineResolver.js` `resolveStudentFinalDeadlineFromAssignment`
++     gives the student's own cutoff.
++  4. `gradeTransferModel.js` `buildTransferUnit` withholds "Active individual
++     extension" only while `now < effectiveDeadline`.
++
++  After a finish that cutoff is now, so the next 30-minute sync sends the
++  grade. The test runs steps 2 and 3 for real, and holds steps 1 and 4 to
++  their source lines.
++- **Google Classroom, returned at once:**
++  - Proven in the emulator (`tests/integration/classroomPushDrain/latePassFinishReturn.test.mjs`,
++    with the real store, queue writer and drain): the push is queued, the old
++    pending final is retired on both state documents, and the next drain
++    writes the `final-deadline` release signal on the student's grade
++    record.
++  - Proven by the grade trigger's own pure rules
++    (`classroomGradeRuntime.js`): before a finish, a final wake-up is set
++    aside to the old end; after it, it is not set aside, and the grade is
++    student-visible and returned.
++  - **Not proven:** the trigger running on that signal, and the call to
++    Google. The emulator runs no Cloud Functions triggers and no Classroom.
++- **Recovery:** Warm-Up and exit-ticket Recovery for the lesson end with the
++  cutoff, and the confirm step says what closes.
++
++## The old-tab case, bounded
++
++While the shared copy is mirrored, a teacher's tab from before this release
++can save the assignment's per-student settings and write the old cutoff back.
++The work then reopens, but never past `originalWindowEndsAt`, and the score is
++unchanged. A test drives the merge every reader uses and the absorber against
++exactly that stale write.
++
++A student's tab cannot write an assignment. Once `sharedRetired` is true,
++there is no shared copy left to write back.
++
++## Mutations
++
++16 were run, and 15 went red. The green one: dropping the "names this
++student" check before removing a pending entry. A test now holds a state
++document that names another student only, and that mutation goes red.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 5784162e..e5044445 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -1,13 +1,13 @@
+ [
+ {"key":"02857a7cc5dda07d","at":"+3509,6","box":"b","what":"the end of a walkthrough waits for the token, then adds `district` from the caller's own token claim (none on the token: no field), only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build inlines it to today's write, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
+-{"key":"1761f557c164a2eb","at":"+1277,2","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +    loadPolicy: () => loadLatePassClassPolicy({ db, classId: user?.classId }),"},
+ {"key":"1baaed60821e70fa","at":"+2247,8","box":"b","what":"the sign-in path waits once for the token to be read before any list it sends, only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs A session left while it waits sends nothing (if (cancelled) return, inside the same switch: off, it folds away with the wait)."},
+-{"key":"323fe4fc33dadc42","at":"+266","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  loadLatePassClassPolicy,"},
+ {"key":"3594c3ab38fde126","at":"+1942","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"},
+ {"key":"46a49b774033d6f5","at":"+2699","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
+ {"key":"4a2f8bdb1b9054ce","at":"+3296","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
+ {"key":"5ead98e14307ed2b","at":"+1982","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"},
+ {"key":"a10df9bba29480fa","at":"+3507","box":"b","what":"the end of a walkthrough waits for the token, then adds `district` from the caller's own token claim (none on the token: no field), only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build inlines it to today's write, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
+ {"key":"a43c5583967f24c6","at":"+2252","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"},
+-{"key":"dc3ad168f1818446","at":"+1821,3","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"}
++{"key":"b5a0c6c3ccd8ad88","at":"+1278,4","box":"c","what":"LP1 and LP2 lines in one hunk. LP1's lines (a second Late Pass, read through latePassClassPolicies/{classId}.perAssignment, default 1, the old rule) change nothing for today's district (tests/platform/latePassSecondUse.test.mjs, the default tests); LP2's lines (finishLatePass) sit behind LATE_PASS_FINISH, false as shipped (tests/platform/latePassFinish.test.mjs, the switch tests). Together: no behaviour change for today's district. +    loadPolicy: () => loadLatePassClassPolicy({ db, classId: user?.classId }),"},
++{"key":"dc3ad168f1818446","at":"+1821,3","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"},
++{"key":"f2a23f22ee9a0bfc","at":"+266,2","box":"c","what":"LP1 and LP2 lines in one hunk. LP1's lines (a second Late Pass, read through latePassClassPolicies/{classId}.perAssignment, default 1, the old rule) change nothing for today's district (tests/platform/latePassSecondUse.test.mjs, the default tests); LP2's lines (finishLatePass) sit behind LATE_PASS_FINISH, false as shipped (tests/platform/latePassFinish.test.mjs, the switch tests). Together: no behaviour change for today's district. +  loadLatePassClassPolicy,"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json
+index add78456..1a4397b9 100644
+--- a/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json
+@@ -1,7 +1,11 @@
+ [
++{"key":"01269d492e9f6971","at":"+181,6","box":"b","what":"LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). -        <p key={entry.assignmentId} className=\"rw-feedback rw-feedback--info\" role=\"status\" data-qa=\"late-pass-open\">"},
+ {"key":"2e9c47f8e4b7a828","at":"+175,3","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  const [latePassPolicy, setLatePassPolicy] = useState(null);"},
++{"key":"45e3e0c16b0139dc","at":"+224","box":"c","what":"LP1 and LP2 lines in one hunk. LP1's lines (a second Late Pass, read through latePassClassPolicies/{classId}.perAssignment, default 1, the old rule) change nothing for today's district (tests/platform/latePassSecondUse.test.mjs, the default tests); LP2's lines (finishLatePass) sit behind LATE_PASS_FINISH, false as shipped (tests/platform/latePassFinish.test.mjs, the switch tests). Together: no behaviour change for today's district. -  // The Late Pass: { assignments, onCheck, onUse, loadUses }. Absent: no card."},
++{"key":"4fb52a57eba3cbeb","at":"+20,2","box":"b","what":"LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). -import { latePassCandidates, openLatePassWindows } from '../../../platform/rewards/latePassCandidates.js';"},
++{"key":"6ae3403fc8eeaf1a","at":"+307,2","box":"b","what":"LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +            onFinish={latePass?.onFinish || null}"},
+ {"key":"7cfd04121756f44a","at":"+189,2","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +    const loadPolicy = loadLatePassPolicyRef.current;"},
+-{"key":"a868861cae1667b0","at":"+169","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -  // The Late Pass: { assignments, onCheck, onUse, loadUses }. Absent: no card."},
++{"key":"aca33910bf2d3593","at":"+115,52","box":"b","what":"LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). -function LatePassCard({ wallet, windows, candidateCount, onOpen, unavailable, nowMs }) {"},
+ {"key":"b439e94a5ab446dd","at":"+197,2","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -    assignments: latePassAssignments || [], classId: student?.classId, classPeriod: student?.classPeriod, nowValue: nowMs, studentId: stude"},
+ {"key":"fa626bec0cd4507b","at":"+183,2","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  const loadLatePassPolicyRef = useRef(latePass?.loadPolicy);"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/rewards/StudentRewardsPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/rewards/StudentRewardsPanel.jsx.json
+index f9aa9a99..f0d465bc 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/rewards/StudentRewardsPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/rewards/StudentRewardsPanel.jsx.json
+@@ -1,5 +1,5 @@
+ [
+-{"key":"75634f07a5425265","at":"+421","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +                        {use.earlierLabel && <span className=\"rw-muted\" style={{ display: 'block' }} data-late-pass-earlier=\"\">{use.earlier"},
+ {"key":"9e1a83b9cf740893","at":"+429","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -                      {use.active && ("},
++{"key":"c29e1028dccf400a","at":"+421,2","box":"c","what":"LP1 and LP2 lines in one hunk. LP1's lines (a second Late Pass, read through latePassClassPolicies/{classId}.perAssignment, default 1, the old rule) change nothing for today's district (tests/platform/latePassSecondUse.test.mjs, the default tests); LP2's lines (finishLatePass) sit behind LATE_PASS_FINISH, false as shipped (tests/platform/latePassFinish.test.mjs, the switch tests). Together: no behaviour change for today's district. +                        {use.earlierLabel && <span className=\"rw-muted\" style={{ display: 'block' }} data-late-pass-earlier=\"\">{use.earlier"},
+ {"key":"c5bb341a957758ab","at":"+416","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -                    <li key={use.useId} className=\"rw-row\" style={{ flexWrap: 'wrap' }}>"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/rewards/latePassCandidates.js.json b/docs/plans/switch-ledger/src/platform/rewards/latePassCandidates.js.json
+index e395f211..25cf5fb8 100644
+--- a/docs/plans/switch-ledger/src/platform/rewards/latePassCandidates.js.json
++++ b/docs/plans/switch-ledger/src/platform/rewards/latePassCandidates.js.json
+@@ -3,5 +3,6 @@
+ {"key":"0c6bf28a3df5f2f8","at":"+55","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -  assignments = [], classId = null, classPeriod = null, nowValue = Date.now(), studentId = null, uses = [],"},
+ {"key":"2055c2ee9bef4b76","at":"+57","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  const perAssignment = latePassPerAssignment(policy);"},
+ {"key":"4daac673bebb2fed","at":"+36,18","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +const stands = (use) => clean(use?.status || 'redeemed') === 'redeemed';"},
+-{"key":"8f525ad6f2ef6c07","at":"+59","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -    .filter((use) => clean(use?.status || 'redeemed') === 'redeemed')"}
++{"key":"8f525ad6f2ef6c07","at":"+59","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -    .filter((use) => clean(use?.status || 'redeemed') === 'redeemed')"},
++{"key":"b5a7c7d994cced3a","at":"+85,9","box":"b","what":"LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +export const finishLatePassErrorMessage = (error) => {"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/rewards/rewardsClient.js.json b/docs/plans/switch-ledger/src/platform/rewards/rewardsClient.js.json
+new file mode 100644
+index 00000000..3527d015
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/rewards/rewardsClient.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c49d7319d9b42c39","at":"+93,3","box":"b","what":"LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +const finishLatePassCallable = call('finishLatePass');"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/rewards/teacherRewardsModel.js.json b/docs/plans/switch-ledger/src/platform/rewards/teacherRewardsModel.js.json
+index 788f3132..1666bbf6 100644
+--- a/docs/plans/switch-ledger/src/platform/rewards/teacherRewardsModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/rewards/teacherRewardsModel.js.json
+@@ -1,5 +1,5 @@
+ [
+ {"key":"21109ec4abc6684c","at":"+186","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +      canUndo: state !== 'undone' && !earlier,"},
+ {"key":"48e9479481c11bf7","at":"+169,3","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +    const earlier = use.earlier === true;"},
+-{"key":"e5f7b55a33621750","at":"+174,3","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +      rowKey: `${use.useId}:${usedMs ?? ''}`,"}
++{"key":"bb627f086954d306","at":"+174,5","box":"c","what":"LP1 and LP2 lines in one hunk. LP1's lines (a second Late Pass, read through latePassClassPolicies/{classId}.perAssignment, default 1, the old rule) change nothing for today's district (tests/platform/latePassSecondUse.test.mjs, the default tests); LP2's lines (finishLatePass) sit behind LATE_PASS_FINISH, false as shipped (tests/platform/latePassFinish.test.mjs, the switch tests). Together: no behaviour change for today's district. +      rowKey: `${use.useId}:${usedMs ?? ''}`,"}
+ ]
+diff --git a/functions/lib/latePassFinishReturn.js b/functions/lib/latePassFinishReturn.js
+new file mode 100644
+index 00000000..28d0d357
+--- /dev/null
++++ b/functions/lib/latePassFinishReturn.js
+@@ -0,0 +1,84 @@
++"use strict";
++
++/*
++ * THE GOOGLE CLASSROOM RETURN WHEN A STUDENT ENDS THEIR LATE PASS EARLY (LP2,
++ * owner 2026-12-18: "return the grade at once").
++ *
++ * When a Late Pass moved a student's own final cutoff later, the grade
++ * triggers set the class's "final-deadline" wake-up aside for that student and
++ * recorded their own time on the scheduler's state document
++ * (classroomStudentCheckpoints.js, `pendingStudentFinalAt.{studentId}`). That
++ * time is the old window's end. Ending the window early moves the cutoff to
++ * now, so:
++ *
++ *   1. one push for this student and assignment is queued with the reason the
++ *      schedulers use for a final cutoff, "final-deadline"
++ *      (classroomPushQueue.enqueueClassroomPushes); the queue is drained every
++ *      minute through the same release signals the grade triggers already
++ *      answer, so it passes every gate a Classroom push passes;
++ *   2. this student's pending entry is removed from both schedulers' state
++ *      documents (whole assignment and split sections), so the old window's
++ *      end does not return the grade a second time.
++ *
++ * Called by the callable after the finish has committed. A failure here never
++ * undoes the finish: the answer says the return was not queued, and the
++ * scheduler's pending entry, if it is still there, returns the grade at the
++ * old time, as before this feature.
++ */
++
++const { FieldPath, FieldValue } = require("firebase-admin/firestore");
++const classroomPushQueue = require("./classroomPushQueue");
++const { PENDING_FIELD } = require("./classroomStudentCheckpoints");
++
++// The schedulers' state documents, one per assignment
++// (classroomFunctions.js CLASSROOM_GRADE_CHECKPOINT_COLLECTION,
++// classroomSectionEntry.js SECTION_CHECKPOINT_COLLECTION).
++const CHECKPOINT_STATE_COLLECTIONS = Object.freeze([
++  "classroomGradeCheckpointState",
++  "classroomSectionGradeCheckpointState",
++]);
++const LATE_PASS_FINISHED_SOURCE = "latePassFinished";
++const clean = (value) => String(value ?? "").trim();
++
++async function removePendingFinal(db, { assignmentId, studentId }) {
++  let removed = 0;
++  for (const collection of CHECKPOINT_STATE_COLLECTIONS) {
++    const ref = db.collection(collection).doc(assignmentId);
++    // eslint-disable-next-line no-await-in-loop
++    const snap = await ref.get();
++    const pending = snap.exists ? snap.data()?.[PENDING_FIELD.final] : null;
++    if (!pending || typeof pending !== "object" || !(studentId in pending)) continue;
++    // eslint-disable-next-line no-await-in-loop
++    await ref.update(new FieldPath(PENDING_FIELD.final, studentId), FieldValue.delete());
++    removed += 1;
++  }
++  return removed;
++}
++
++/** Queue the student's final return now and retire the old pending one. Answers { queued, pendingRemoved }. */
++async function returnFinishedLatePass(db, { assignmentId, studentId, nowMs = Date.now(), logger = console } = {}) {
++  const assignment = clean(assignmentId);
++  const student = clean(studentId);
++  if (!assignment || !student) return { queued: false, pendingRemoved: 0 };
++  try {
++    const count = await classroomPushQueue.enqueueClassroomPushes(db, {
++      assignmentId: assignment,
++      studentIds: [student],
++      reason: "final-deadline",
++      source: LATE_PASS_FINISHED_SOURCE,
++      requestedAt: new Date(nowMs).toISOString(),
++      nowMs,
++    });
++    const pendingRemoved = await removePendingFinal(db, { assignmentId: assignment, studentId: student });
++    return { queued: Number(count) > 0, pendingRemoved };
++  } catch (error) {
++    logger?.warn?.("latePassFinishReturn: the Classroom return was not queued", { assignmentId: assignment, message: error?.message });
++    return { queued: false, pendingRemoved: 0 };
++  }
++}
++
++module.exports = {
++  CHECKPOINT_STATE_COLLECTIONS,
++  LATE_PASS_FINISHED_SOURCE,
++  returnFinishedLatePass,
++};
+diff --git a/functions/rewardsFunctions.js b/functions/rewardsFunctions.js
+index f88a7e62..50c8d1a5 100644
+--- a/functions/rewardsFunctions.js
++++ b/functions/rewardsFunctions.js
+@@ -574,6 +574,36 @@ exports.checkLatePassUse = onCall(withCallerDistrict("checkLatePassUse", (reques
+ /** A student uses a Late Pass: one transaction spends the pass and opens the 24 hours. */
+ exports.useLatePass = onCall(withCallerDistrict("useLatePass", (request) => runLatePass(request, { check: false })));
+ 
++/**
++ * A student ends their own Late Pass early (LP2, owner 2026-12-18, "Build
++ * finishLatePass"): what they finished counts, Classwork and Practice close
++ * again, the pass is not given back. Behind LATE_PASS_FINISH (latePass.mjs),
++ * off as shipped: off, it refuses before it reads anything. The student comes
++ * from the verified token, never from the request. After the commit, the
++ * student's Google Classroom grade is queued to return now
++ * (lib/latePassFinishReturn.js).
++ */
++exports.finishLatePass = onCall(withCallerDistrict("finishLatePass", async (request) => {
++  const store = await latePassStore();
++  if (store.LATE_PASS_FINISH !== true) {
++    throw new HttpsError("failed-precondition", "Ending a Late Pass early is not turned on.", { reason: "switched-off" });
++  }
++  const { studentId } = requireStudent(request);
++  const assignmentId = String(request.data?.assignmentId || "").trim().slice(0, 200);
++  if (!assignmentId) throw new HttpsError("invalid-argument", "Choose an assignment.");
++  const db = getFirestore();
++  let finished;
++  try {
++    finished = await store.finishLatePass(db, { studentId, assignmentId });
++  } catch (error) {
++    throw translateLatePassError(error);
++  }
++  if (finished.outcome !== "finished") return finished;
++  const { returnFinishedLatePass } = require("./lib/latePassFinishReturn");
++  const { queued } = await returnFinishedLatePass(db, { assignmentId, studentId });
++  return { ...finished, classroomReturnQueued: queued };
++}));
++
+ /** A teacher undoes a Late Pass use: the pass comes back; work done in the window stands. */
+ exports.undoLatePassUse = onCall(withCallerDistrict("undoLatePassUse", async (request) => {
+   const teacher = await rewardTeacher(request);
+diff --git a/functions/shared/latePass.mjs b/functions/shared/latePass.mjs
+index cf6b25e9..32793e32 100644
+--- a/functions/shared/latePass.mjs
++++ b/functions/shared/latePass.mjs
+@@ -94,6 +94,23 @@ export const LATE_PASS_DEFAULT_POLICY = Object.freeze({
+   openAtOnce: 1,
+ });
+ 
++/*
++ * "I'M DONE WITH THIS LATE PASS" (LP2, owner 2026-12-18, "Build
++ * finishLatePass"; faults page, section 2). The student ends their own window
++ * early: what they finished counts, Classwork and Practice close again, and
++ * this pass cannot be reopened. Off as shipped. Off: the callable refuses
++ * before it reads anything, My Rewards draws no button, nothing is written.
++ * Turning it on is this one line, a release, and the owner's yes.
++ */
++export const LATE_PASS_FINISH = false;
++
++/** The confirm step, in the owner's words (accepted 2026-12-18). */
++export const LATE_PASS_FINISH_CONFIRM = Object.freeze({
++  question: "End your Late Pass now? What you finished counts. Classwork and Practice close again, and you can't reopen this one.",
++  confirm: 'End my Late Pass',
++  cancel: 'Keep working',
++});
++
+ /** Uses one assignment may take when the class saved nothing: the plan's one. */
+ export const LATE_PASS_PER_ASSIGNMENT_DEFAULT = 1;
+ /** The most uses one assignment may take (the owner's "at most two"). */
+diff --git a/functions/shared/latePassStore.mjs b/functions/shared/latePassStore.mjs
+index 02230d8c..fb48924d 100644
+--- a/functions/shared/latePassStore.mjs
++++ b/functions/shared/latePassStore.mjs
+@@ -51,6 +51,7 @@ import {
+ } from './rewardGrants.mjs';
+ import {
+   LATE_PASS_FALLBACK_PERIOD_START,
++  LATE_PASS_FINISH,
+   LATE_PASS_MIN_WINDOW_MS,
+   LATE_PASS_REWARD_CODE,
+   LATE_PASS_TIME_ZONE,
+@@ -72,6 +73,7 @@ import {
+   resolveStudentOverride,
+   studentAssignmentOverrideId,
+   ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION,
++  LATE_PASS_FINISHED_CHANGE,
+   OVERRIDE_STORAGE_FLAG,
+ } from './studentAssignmentOverrides.mjs';
+ import { withStudentSupportDates } from './supportDeadline.mjs';
+@@ -93,6 +95,8 @@ import { districtStamper } from './districtTenancy.mjs';
+ import { sharedSettingsDocs } from './sharedSettingsDocs.mjs';
+ 
+ export const LATE_PASS_USES_COLLECTION = 'latePassUses';
++/** The switch for "I'm done" (latePass.mjs), restated here for the callable, which loads only this module. */
++export { LATE_PASS_FINISH };
+ export const LATE_PASS_POLICIES_COLLECTION = 'latePassClassPolicies';
+ /** grades/{sid}/reviewMyWorkOpens/{assignmentId}: the student opened the worked solutions (plan Q6). */
+ export const REVIEW_MY_WORK_OPENS_COLLECTION = 'reviewMyWorkOpens';
+@@ -627,6 +631,8 @@ const summarizeUse = (use = {}) => ({
+     creditBefore: isObject(use.creditBefore) ? use.creditBefore : {},
+     markingPeriodId: use.markingPeriodId || null,
+   } : {}),
++  // Ended early by the student (finishLatePass): kept with it, only when it was.
++  ...(use.finishedEarlyAt ? { finishedEarlyAt: use.finishedEarlyAt, originalWindowEndsAt: use.originalWindowEndsAt || null } : {}),
+ });
+ 
+ /**
+@@ -749,6 +755,125 @@ export async function undoLatePassUse(db, {
+   });
+ }
+ 
++/*
++ * THE STUDENT ENDS THEIR LATE PASS EARLY (LP2, owner 2026-12-18, "Build
++ * finishLatePass"; docs/plans/2026-12-18-five-classroom-faults.md, section 2).
++ *
++ * One transaction, the student's own use only (the student comes from the
++ * verified token; the callable never takes one from the request):
++ *   latePassUses/{lpu_…}            windowEndsAt = now; finishedEarlyAt = now;
++ *                                   originalWindowEndsAt = the old end. Still
++ *                                   redeemed: the pass was spent and the use stands.
++ *   studentAssignmentOverrides/{…}  lateDueAt = the cutoff before the pass when
++ *                                   that is later than now, else now
++ *                                   (LATE_PASS_FINISHED_CHANGE: written as given)
++ *   assignments/{id}                the shared copy, mirrored in the same commit
++ *                                   while it is mirrored, so "the later one
++ *                                   wins" has nothing later to pick
++ *   grades/{sid}/assignmentOverrideEvents/{…}   the staff history
++ *
++ * Nothing touches a grade: per-question best credit only rises, and what was
++ * done stands. Nothing is given back (plan line 336). The weekly limit counts
++ * a use by when it started, so it is unchanged; "one open at a time" reads
++ * windowEndsAt, so the next pass may start at once. A teacher may still undo
++ * the use afterwards, which gives the pass back as before.
++ *
++ * Allowed always, at 100 too. A second press is a replay: it writes nothing.
++ * The Classroom return is queued by the callable after the commit
++ * (functions/lib/latePassFinishReturn.js).
++ *
++ * THE OLD-TAB CASE, while the shared copy is mirrored: a teacher's tab from
++ * before this release that saves the assignment's per-student settings can
++ * write the old cutoff back onto the shared copy, and the merge then reopens
++ * the work. Only until `originalWindowEndsAt`: that old cutoff is the latest
++ * a stale tab can hold. A student's tab cannot write an assignment. Once
++ * `sharedRetired` is true, there is no shared copy to write back.
++ */
++export async function finishLatePass(db, {
++  studentId,
++  assignmentId,
++  nowMs = Date.now(),
++  enabled = LATE_PASS_FINISH,
++} = {}) {
++  if (enabled !== true) fail('failed-precondition', 'Ending a Late Pass early is not turned on.', { reason: 'switched-off' });
++  const student = text(studentId, 64);
++  const assignmentKey = text(assignmentId);
++  if (!student) fail('permission-denied', 'Sign in as a student to end a Late Pass.');
++  if (!assignmentKey) fail('invalid-argument', 'Choose an assignment.');
++  const gradeRef = db.collection('grades').doc(student);
++  const districtStamp = districtStamper();
++
++  return db.runTransaction(async (transaction) => {
++    const assignmentRef = db.collection('assignments').doc(assignmentKey);
++    const overrideRef = db.collection(STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION).doc(studentAssignmentOverrideId(student, assignmentKey));
++    const [gradeSnap, assignmentSnap, overrideSnap, storageSnap] = await Promise.all([
++      transaction.get(gradeRef), transaction.get(assignmentRef), transaction.get(overrideRef),
++      transaction.get(db.collection('platformFlags').doc(OVERRIDE_STORAGE_FLAG)),
++    ]);
++    if (!gradeSnap.exists) fail('not-found', 'Your student record was not found.');
++    const gradeData = gradeSnap.data() || {};
++    const classId = text(gradeData.classId, 120);
++    if (!classId) fail('failed-precondition', 'You are not in a class right now.');
++    const useId = latePassUseId({ studentId: student, classId, assignmentId: assignmentKey });
++    const useRef = db.collection(LATE_PASS_USES_COLLECTION).doc(useId);
++    const [useSnap, classSnap] = await Promise.all([transaction.get(useRef), transaction.get(db.collection('classes').doc(classId))]);
++    const use = useSnap.exists ? useSnap.data() || {} : null;
++    if (!use || text(use.studentId) !== student || text(use.classId) !== classId) {
++      fail('not-found', 'You have no Late Pass on this assignment.', { reason: 'no-use' });
++    }
++    // A second press, a second tab, a retry: the window already ended here.
++    if (use.finishedEarlyAt) return { outcome: 'alreadyFinished', replay: true, useId, finishedAt: use.finishedEarlyAt };
++    if (!latePassWindowOpen(use, nowMs)) fail('failed-precondition', 'This Late Pass has already ended.', { reason: 'not-open' });
++    if (!assignmentSnap.exists) fail('not-found', 'That assignment was not found.');
++
++    const classRecord = classSnap.exists ? { classId: classSnap.id, ...classSnap.data() } : null;
++    if (classRecord && !text(classRecord.teacherOfRecord)) {
++      fail('failed-precondition', "This class's roster is out of sync. Ask your teacher.");
++    }
++    const consistency = authorizeClassPointsActor({
++      isRootAdmin: false, teacherEmail: classRecord?.teacherOfRecord, classRecord, studentRecord: gradeData, requestedClassId: classId,
++    });
++    if (!consistency.authorized) fail(consistency.reason, consistency.message);
++
++    const assignment = { id: assignmentSnap.id, ...assignmentSnap.data() };
++    const existingPrivate = overrideSnap.exists ? overrideSnap.data() : null;
++    const at = new Date(nowMs).toISOString();
++    const before = toMs(use.cutoffBefore);
++    const lateDueAt = new Date(before !== null && before > nowMs ? before : nowMs).toISOString();
++    const overridePlan = planStudentOverrideChange({
++      assignmentId: assignmentKey,
++      assignment,
++      studentId: student,
++      existingPrivate,
++      change: { kind: LATE_PASS_FINISHED_CHANGE, lateDueAt, reason: 'late-pass-finished' },
++      authorization: overrideAuthorizationContext({ existing: existingPrivate, studentId: student, classRecord, student: gradeData }),
++      actor: { role: 'student' },
++      nowMs,
++      storageMode: resolveOverrideStorageMode(storageSnap.exists ? storageSnap.data() : null),
++    });
++    const next = {
++      ...use,
++      windowEndsAt: at,
++      finishedEarlyAt: at,
++      originalWindowEndsAt: use.windowEndsAt || null,
++      updatedAt: FieldValue.serverTimestamp(),
++    };
++    const stamp = FieldValue.serverTimestamp();
++    transaction.set(useRef, districtStamp(useRef, next, { stored: useSnap }));
++    transaction.set(overrideRef, districtStamp(overrideRef, { ...overridePlan.record, updatedAt: stamp }, { stored: overrideSnap }));
++    transaction.set(gradeRef.collection(ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION).doc(overridePlan.eventId), districtStamp(gradeRef.collection(ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION).doc(overridePlan.eventId), { ...overridePlan.event, at: stamp }));
++    applySharedWrites(transaction, assignmentRef, overridePlan.sharedWrites);
++    return {
++      outcome: 'finished',
++      replay: false,
++      useId,
++      finishedAt: at,
++      windowEndsAt: at,
++      lateDueAt,
++    };
++  });
++}
++
+ /** Is a Late Pass window open on this assignment for this student? Read by the Practice Pass (plan Q6). */
+ export const latePassWindowOpen = (use, nowMs) => isActiveLatePassUse(use) && (toMs(use.windowEndsAt) ?? 0) > Number(nowMs);
+ 
+@@ -910,6 +1035,8 @@ export const describeLatePassUseForTeacher = (use = {}, gradeData = null, nowMs
+     state,
+     reversal: use.reversal || null,
+     markingPeriodId: use.markingPeriodId || null,
++    // The student ended it early (finishLatePass): only when they did.
++    ...(use.finishedEarlyAt ? { finishedEarlyAt: use.finishedEarlyAt } : {}),
+   };
+ };
+ 
+diff --git a/functions/shared/studentAssignmentOverrides.mjs b/functions/shared/studentAssignmentOverrides.mjs
+index 43a0d7a0..ef67cd1c 100644
+--- a/functions/shared/studentAssignmentOverrides.mjs
++++ b/functions/shared/studentAssignmentOverrides.mjs
+@@ -128,6 +128,18 @@ export const OVERRIDE_CHANGE = Object.freeze({
+  */
+ export const TEACHER_EXTENSION_CHANGE = 'teacherExtension';
+ 
++/*
++ * The student ended their Late Pass early (LP2, owner 2026-12-18, "Build
++ * finishLatePass"; latePassStore.mjs finishLatePass): the final cutoff is
++ * written AS GIVEN, earlier than it was, as the attendance extension writes
++ * its cutoff. The attendance stub is left alone (the return check-in reads
++ * any stub as an absence extension), and the Late Pass marker drops, because
++ * the cutoff is no longer what the pass set. Kept out of OVERRIDE_CHANGE for
++ * the same reason as the teacher's extension: the teacher's first load
++ * carries that object.
++ */
++export const LATE_PASS_FINISHED_CHANGE = 'latePassFinished';
++
+ export const OVERRIDE_EVENT_KIND = Object.freeze({
+   ...OVERRIDE_CHANGE,
+   MIGRATED: 'migrated',
+@@ -856,6 +868,13 @@ const applyChange = ({ base, change, actorRole, nowMs }) => {
+       next.extension = extensionStub({ dateKey: change.dateKey, grantedAt: change.grantedAtMs ?? nowMs });
+       return next;
+     }
++    // Written as given, earlier or not; the stub stays as it was.
++    case LATE_PASS_FINISHED_CHANGE: {
++      const ended = deadlineValue(change.lateDueAt);
++      if (deadlineMs(ended) === null) throw new Error('Ending a Late Pass needs the moment it ends.');
++      next.lateDueAt = ended;
++      return next;
++    }
+     // A Late Pass and a teacher's extra time move the cutoff the same way.
+     case OVERRIDE_CHANGE.LATE_PASS:
+     case TEACHER_EXTENSION_CHANGE: {
+diff --git a/src/App.jsx b/src/App.jsx
+index 86d88736..d3aeef10 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -264,6 +264,7 @@ import {
+   checkLatePassUse as checkLatePassUseCallable,
+   loadMyLatePassUses,
+   loadLatePassClassPolicy,
++  finishLatePass as finishLatePassCallable,
+   spendLatePass as spendLatePassCallable,
+ } from './platform/rewards/rewardsClient.js';
+ import { buildRewardWallet } from './platform/rewards/rewardWallet.js';
+@@ -1276,6 +1277,8 @@ function App() {
+     loadUses: () => loadMyLatePassUses({ db, studentId: user?.id, classId: user?.classId }),
+     // Whether the class allows a second use on one assignment (latePass.mjs latePassPerAssignment).
+     loadPolicy: () => loadLatePassClassPolicy({ db, classId: user?.classId }),
++    // "I'm done" (LP2): asked only from the button, which is drawn only with LATE_PASS_FINISH on.
++    onFinish: ({ assignmentId }) => finishLatePassCallable({ assignmentId }),
+   };
+ 
+   // "New" lasts for one visit to My Rewards: leaving it clears the marks.
+diff --git a/src/components/student/rewards/StudentRewardsCenter.jsx b/src/components/student/rewards/StudentRewardsCenter.jsx
+index 8c35b3a1..42890218 100644
+--- a/src/components/student/rewards/StudentRewardsCenter.jsx
++++ b/src/components/student/rewards/StudentRewardsCenter.jsx
+@@ -17,7 +17,8 @@ import {
+   grantReason,
+ } from '../../../platform/rewards/rewardWallet.js';
+ import { useStudentClassRewards } from '../../../platform/rewards/useClassRewards.js';
+-import { latePassCandidates, openLatePassWindows } from '../../../platform/rewards/latePassCandidates.js';
++import { finishLatePassErrorMessage, latePassCandidates, openLatePassWindows } from '../../../platform/rewards/latePassCandidates.js';
++import { LATE_PASS_FINISH, LATE_PASS_FINISH_CONFIRM } from '../../../../functions/shared/latePass.mjs';
+ import '../../rewards/rewards.css';
+ 
+ // The Late Pass dialog is fetched only when a student opens it.
+@@ -111,7 +112,58 @@ function PracticePassCard({ wallet, newGrantIds, onOpen, unavailable, nowMs }) {
+  * nobody gave them would be a promise. The open window comes first, because
+  * that is the work to do now.
+  */
+-function LatePassCard({ wallet, windows, candidateCount, onOpen, unavailable, nowMs }) {
++/*
++ * "I'M DONE" (LP2, owner 2026-12-18): end this open Late Pass now, after a
++ * confirm step in the owner's words. Drawn only with LATE_PASS_FINISH on
++ * (latePass.mjs, off as shipped) and a way to ask the server (`onFinish`).
++ */
++function FinishLatePass({ entry, onFinish, onFinished }) {
++  const [step, setStep] = useState('idle');
++  const [error, setError] = useState(null);
++  const inFlight = useRef(false);
++  const finish = async () => {
++    if (inFlight.current) return;
++    inFlight.current = true;
++    setStep('busy');
++    setError(null);
++    try {
++      await onFinish({ assignmentId: entry.assignmentId });
++      setStep('idle');
++      if (onFinished) onFinished();
++    } catch (failure) {
++      setError(finishLatePassErrorMessage(failure));
++      setStep('confirm');
++    } finally {
++      inFlight.current = false;
++    }
++  };
++  if (step === 'idle') {
++    return (
++      <div className="rw-actions" style={{ marginTop: 6 }}>
++        <button type="button" className="rw-button rw-button--quiet rw-button--small" data-late-pass-finish={entry.assignmentId} onClick={() => setStep('confirm')}>
++          {LATE_PASS_FINISH_CONFIRM.confirm}
++        </button>
++      </div>
++    );
++  }
++  return (
++    <div role="group" aria-label={`End your Late Pass on ${entry.title}`} data-late-pass-finish-confirm={entry.assignmentId} style={{ marginTop: 6 }}>
++      <p className="rw-text" style={{ margin: 0 }}>{LATE_PASS_FINISH_CONFIRM.question}</p>
++      {error && <p className="rw-feedback rw-feedback--bad" role="alert">{error}</p>}
++      <div className="rw-actions">
++        <button type="button" className="rw-button rw-button--small" disabled={step === 'busy'} onClick={finish}>
++          {step === 'busy' ? 'Ending…' : LATE_PASS_FINISH_CONFIRM.confirm}
++        </button>
++        <button type="button" className="rw-button rw-button--quiet rw-button--small" disabled={step === 'busy'} onClick={() => { setStep('idle'); setError(null); }}>
++          {LATE_PASS_FINISH_CONFIRM.cancel}
++        </button>
++      </div>
++    </div>
++  );
++}
++
++function LatePassCard({ wallet, windows, candidateCount, onOpen, unavailable, nowMs, onFinish = null, onFinished = null }) {
++  const canFinish = LATE_PASS_FINISH === true && typeof onFinish === 'function';
+   const passes = wallet.latePasses || { count: 0, nextExpiry: null };
+   return (
+     <section aria-labelledby="late-pass-heading" className="rw-card rw-card--pass" data-qa="late-pass-card">
+@@ -126,9 +178,12 @@ function LatePassCard({ wallet, windows, candidateCount, onOpen, unavailable, no
+         </div>
+       </div>
+       {windows.map((entry) => (
+-        <p key={entry.assignmentId} className="rw-feedback rw-feedback--info" role="status" data-qa="late-pass-open">
+-          <strong>Open: {entry.title}.</strong> {entry.hoursLeft <= 1 ? 'Less than 1 hour left.' : `${entry.hoursLeft} hours left.`} Finish by {entry.endsWords}.
+-        </p>
++        <React.Fragment key={entry.assignmentId}>
++          <p className="rw-feedback rw-feedback--info" role="status" data-qa="late-pass-open">
++            <strong>Open: {entry.title}.</strong> {entry.hoursLeft <= 1 ? 'Less than 1 hour left.' : `${entry.hoursLeft} hours left.`} Finish by {entry.endsWords}.
++          </p>
++          {canFinish && <FinishLatePass entry={entry} onFinish={onFinish} onFinished={onFinished} />}
++        </React.Fragment>
+       ))}
+       <p className="rw-text">{LATE_PASS.studentDescription}</p>
+       {passes.count > 0 && passes.nextExpiry && (
+@@ -166,7 +221,7 @@ export default function StudentRewardsCenter({
+   // for the signed-in student's class — only for a real student (role,
+   // id and class of record), never in a teacher's preview.
+   classRewards = undefined,
+-  // The Late Pass: { assignments, onCheck, onUse, loadUses, loadPolicy }. Absent: no card.
++  // The Late Pass: { assignments, onCheck, onUse, loadUses, loadPolicy, onFinish }. Absent: no card.
+   latePass = null,
+ }) {
+   const [dialogOpen, setDialogOpen] = useState(false);
+@@ -249,6 +304,8 @@ export default function StudentRewardsCenter({
+             onOpen={() => setLatePassOpen(true)}
+             unavailable={inventoryUnavailable}
+             nowMs={nowMs}
++            onFinish={latePass?.onFinish || null}
++            onFinished={refreshLatePassUses}
+           />
+         )}
+ 
+diff --git a/src/components/teacher/rewards/StudentRewardsPanel.jsx b/src/components/teacher/rewards/StudentRewardsPanel.jsx
+index a2d09383..48b517aa 100644
+--- a/src/components/teacher/rewards/StudentRewardsPanel.jsx
++++ b/src/components/teacher/rewards/StudentRewardsPanel.jsx
+@@ -419,6 +419,7 @@ export default function StudentRewardsPanel({ studentId, classId, studentName =
+                         <span className="rw-muted" style={{ display: 'block' }}>{use.windowLabel}</span>
+                         {use.gradeLabel && <span className="rw-muted" style={{ display: 'block' }}>{use.gradeLabel}</span>}
+                         {use.earlierLabel && <span className="rw-muted" style={{ display: 'block' }} data-late-pass-earlier="">{use.earlierLabel}</span>}
++                        {use.finishedEarlyLabel && <span className="rw-muted" style={{ display: 'block' }} data-late-pass-finished-early="">{use.finishedEarlyLabel}</span>}
+                         {!use.active && (
+                           <span className="rw-muted" style={{ display: 'block' }}>
+                             Undone {use.undoneLabel || ''}{use.undoneBy ? ` by ${use.undoneBy}` : ''}{use.undoReason ? ` — “${use.undoReason}”` : ''}. Pass returned to the student.
+diff --git a/src/platform/rewards/latePassCandidates.js b/src/platform/rewards/latePassCandidates.js
+index d9bc48bc..04e3e15e 100644
+--- a/src/platform/rewards/latePassCandidates.js
++++ b/src/platform/rewards/latePassCandidates.js
+@@ -82,6 +82,15 @@ export const openLatePassWindows = ({ uses = [], assignments = [], nowValue = Da
+     }));
+ };
+ 
++/** What the student reads when ending a Late Pass early fails: the window is still open. */
++export const finishLatePassErrorMessage = (error) => {
++  const code = clean(error?.code).replace(/^functions\//, '');
++  if (['unavailable', 'deadline-exceeded', 'internal', 'unknown'].includes(code)) {
++    return 'MathMaster could not be reached. Your Late Pass is still open. Try again.';
++  }
++  return clean(error?.message) || 'That did not work. Your Late Pass is still open.';
++};
++
+ /** What the student reads when the server refuses or cannot be reached. Nothing is ever spent on a failure. */
+ export const latePassErrorMessage = (error) => {
+   const code = clean(error?.code).replace(/^functions\//, '');
+diff --git a/src/platform/rewards/rewardsClient.js b/src/platform/rewards/rewardsClient.js
+index 26be0366..488a9722 100644
+--- a/src/platform/rewards/rewardsClient.js
++++ b/src/platform/rewards/rewardsClient.js
+@@ -90,6 +90,9 @@ export const checkPracticePassUse = async ({ assignmentId, payWith = 'pass' }) =
+ export const checkLatePassUse = call('checkLatePassUse');
+ const spendLatePassCallable = call('useLatePass');
+ export const spendLatePass = ({ assignmentId }) => spendLatePassCallable({ assignmentId: clean(assignmentId) });
++// "I'm done" (LP2): the student ends their own open window early. Behind LATE_PASS_FINISH (latePass.mjs).
++const finishLatePassCallable = call('finishLatePass');
++export const finishLatePass = ({ assignmentId }) => finishLatePassCallable({ assignmentId: clean(assignmentId) });
+ /** The student's own Late Pass uses in their class: one read, when My Rewards opens. */
+ export const loadMyLatePassUses = async ({ db, studentId, classId }) => {
+   if (!clean(studentId) || !clean(classId)) return [];
+diff --git a/src/platform/rewards/teacherRewardsModel.js b/src/platform/rewards/teacherRewardsModel.js
+index 73c500b5..731f4f6f 100644
+--- a/src/platform/rewards/teacherRewardsModel.js
++++ b/src/platform/rewards/teacherRewardsModel.js
+@@ -174,6 +174,8 @@ export const describeLatePassUses = (uses = [], nowMs = Date.now()) => (Array.is
+       rowKey: `${use.useId}:${usedMs ?? ''}`,
+       earlier,
+       earlierLabel: earlier ? 'An earlier Late Pass on this assignment.' : null,
++      // The student ended it early ("I'm done", LP2): their window closed then.
++      finishedEarlyLabel: toMillis(use.finishedEarlyAt) === null ? null : `The student ended it early, ${latePassTimeWords(toMillis(use.finishedEarlyAt))}.`,
+       assignmentTitle: use.assignmentTitle || 'Assignment',
+       // By the clock, not the state: an undone use's window still runs out on its own.
+       windowLabel: `Opened ${usedMs === null ? '—' : latePassTimeWords(usedMs)} · ${endsMs !== null && endsMs > nowMs ? 'closes' : 'closed'} ${endsMs === null ? '—' : latePassTimeWords(endsMs)}`,
+diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
+index 55a37bf1..1268a500 100644
+--- a/tests/integration/callableIsolation/callableIsolation.expected.json
++++ b/tests/integration/callableIsolation/callableIsolation.expected.json
+@@ -9083,6 +9083,7 @@
+   "notYetDriven": {
+     "commitFullAssignmentRepair": "Takes assignmentId. Only the platform administrator and designated repairers may call it (its own check; a platform tool, tied to no class), so no district owner can be the control; a valid request is a version-2 Full Assignment Audit packet, which this harness does not build yet. Tried: district B's teacher and student are refused (permission-denied).",
+     "createAssignmentContentVersion": "As commitFullAssignmentRepair: takes assignmentId; administrator and designated repairers only; needs a version-2 Full Assignment Audit packet. Tried: district B's teacher and student are refused (permission-denied).",
++    "finishLatePass": "Takes assignmentId (the caller's own Late Pass use; the student comes from the token). LP2, behind LATE_PASS_FINISH, off as shipped: every caller, district A's own student included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it as useLatePass, after A's student uses a pass. The store's own checks (another student's use is not found) are in tests/platform/latePassFinish.test.mjs.",
+     "gradeChallengeDryRunResponse": "Takes dryRunId (the caller's own dry run, or the platform administrator). A valid request carries a response in the format of the tool of the question the dry run drew at random, which the harness does not build yet. Tried: district B's teacher and administrator's requests reach the ownership check (teacher refused permission-denied; the administrator, and district A's own teacher, get failed-precondition malformed_response for a placeholder response), district B's student is refused permission-denied.",
+     "linkGoogleAccount": "Takes studentId and a class join code. It replaces the CALLER's own sign-in claims with a student's (role student, that studentId), so calling it as the harness's people would turn each into a student for every call after; driving it needs a fresh account per call, which the harness does not make yet.",
+     "requestMyTeamsSend": "Takes classId and an item key (the student's own class). An item a student may ask to send needs a closed published target, reviewed matches and the TEAMS copy's columns, read through a per-instance cache of the class's TEAMS copy (60 s) that would serve the previous call's world; the harness does not build that yet.",
+diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
+index 07e0f38e..4991d7d3 100644
+--- a/tests/integration/callableIsolation/callableIsolationCases.mjs
++++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
+@@ -264,6 +264,7 @@ export const CALLABLES = Object.freeze({
+     data: (A) => ({ assignmentId: A.lateAssignment }),
+     note: 'District A\'s teacher first gives A\'s student a Late Pass.',
+   }) },
++  finishLatePass: { module: 'rewardsFunctions.js', ...notYetDriven('Takes assignmentId (the caller\'s own Late Pass use; the student comes from the token). LP2, behind LATE_PASS_FINISH, off as shipped: every caller, district A\'s own student included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it as useLatePass, after A\'s student uses a pass. The store\'s own checks (another student\'s use is not found) are in tests/platform/latePassFinish.test.mjs.') },
+   syncStudentGrowthRewards: { module: 'rewardsFunctions.js', ...noRecordId('Takes nothing: the student is the caller (a different studentId is refused), and only their own records are read.') },
+   redeemClassReward: { module: 'rewardsFunctions.js', ...noRecordId('Names only an item of the caller\'s own class\'s catalog (the class comes from the caller\'s own record); takes no other record\'s id.') },
+ 
+diff --git a/tests/integration/classroomPushDrain/latePassFinishReturn.test.mjs b/tests/integration/classroomPushDrain/latePassFinishReturn.test.mjs
+new file mode 100644
+index 00000000..c0a65f5f
+--- /dev/null
++++ b/tests/integration/classroomPushDrain/latePassFinishReturn.test.mjs
+@@ -0,0 +1,130 @@
++// LP2: A STUDENT ENDS THEIR LATE PASS EARLY, AND THE GOOGLE CLASSROOM RETURN
++// GOES OUT AT ONCE, AGAINST REAL FIRESTORE.
++//
++// HOW TO RUN: npm run test:classroom-push-drain:emulator
++//
++// What this proves, with the real store, the real queue writer and the real
++// drain against the emulator:
++//   * finishLatePass ends the window in one transaction (the use, the
++//     override, the shared copy, the history line);
++//   * returnFinishedLatePass queues one "final-deadline" push for this
++//     student, and retires their pending final on both schedulers' state
++//     documents (another student's stays);
++//   * the next drain releases it: it writes the release signal the grade
++//     triggers answer, on this student's grade record, with reason
++//     "final-deadline", and deletes the queue entry.
++//
++// What it does NOT prove: the emulator runs no Cloud Functions triggers and no
++// Google Classroom. That the trigger then returns the grade is shown by its
++// own pure rules (tests/platform/latePassFinish.test.mjs: not set aside, and
++// student-visible), not by a run; the call to Google is not exercised at all.
++
++import test, { beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
++const PROJECT = process.env.GCLOUD_PROJECT || 'demo-classroom-push-drain';
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'This test runs only inside the Firestore emulator (npm run test:classroom-push-drain:emulator).');
++assert.ok(/^demo-[a-z0-9-]+$/.test(PROJECT), `"${PROJECT}" is not a demo- project.`);
++
++const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
++const { initializeApp } = functionsRequire('firebase-admin/app');
++const { getFirestore } = functionsRequire('firebase-admin/firestore');
++const queue = functionsRequire('./lib/classroomPushQueue.js');
++const finishReturn = functionsRequire('./lib/latePassFinishReturn.js');
++const store = await import(path.join(repoRoot, 'functions/shared/latePassStore.mjs'));
++const overrides = await import(path.join(repoRoot, 'functions/shared/studentAssignmentOverrides.mjs'));
++const db = getFirestore(initializeApp({ projectId: PROJECT }, 'late-pass-finish-return-test'));
++
++const HOUR = 3_600_000;
++const NOW = Date.parse('2026-12-09T16:00:00Z');
++const DONE = NOW + 2 * HOUR;
++const TEACHER = 'teacher@school.org';
++const ASSIGNMENT = 'lp2-assignment';
++const STUDENT = 'lp2-student';
++
++const assess = ({ assignment }) => ({
++  assignedToClass: (assignment.assignedClassIds || []).includes('lp2-class'),
++  isAssessment: false,
++  indicesByRole: { warmup: [0], classwork: [1], practice: [2], dol: [3] },
++  manuallyClosedRoles: [],
++});
++
++async function wipe(collection) {
++  const snapshot = await db.collection(collection).get();
++  await Promise.all(snapshot.docs.map((doc) => doc.ref.delete()));
++}
++
++beforeEach(async () => {
++  for (const collection of [queue.CLASSROOM_PUSH_QUEUE, 'classroomPushQueueState', 'latePassUses', 'rewardGrants', 'studentAssignmentOverrides', ...finishReturn.CHECKPOINT_STATE_COLLECTIONS]) {
++    // eslint-disable-next-line no-await-in-loop
++    await wipe(collection);
++  }
++  await db.doc(`grades/${STUDENT}`).set({ classId: 'lp2-class', assignedTeacherEmail: TEACHER, gradesByAssignment: { [ASSIGNMENT]: { 1: { attemptCount: 1, bestPartialCredit: 40, partialCredit: 40, status: 'partial' } } } });
++  await db.doc('classes/lp2-class').set({ teacherOfRecord: TEACHER, status: 'active' });
++  await db.doc(`assignments/${ASSIGNMENT}`).set({
++    title: 'Lesson 4.3', assignedClassIds: ['lp2-class'], dueAt: '2026-12-07T23:59:00-06:00',
++    questions: [{ activityRole: 'warmup' }, { activityRole: 'classwork' }, { activityRole: 'practice' }, { activityRole: 'dol' }],
++  });
++  await db.doc('rewardGrants/lp2-pass').set({
++    grantId: 'lp2-pass', rewardCode: 'latePass', category: 'pass', studentId: STUDENT, classId: 'lp2-class', status: 'available',
++    expiresAt: '2027-03-13T05:59:59.999Z', awardedAt: '2026-12-07T15:00:00.000Z', history: [], authorizedTeacherEmails: [TEACHER],
++  });
++});
++
++test('finish, then the return: the push is queued now, the old pending final is retired, and the drain releases it as a final', async () => {
++  const used = await store.spendLatePass(db, { studentId: STUDENT, assignmentId: ASSIGNMENT, assess, nowMs: NOW });
++  assert.equal(used.outcome, 'used');
++  const oldEnd = (await db.doc(`latePassUses/${used.useId}`).get()).data().windowEndsAt;
++  // The grade trigger set the class's final wake-up aside for this student, to the old window's end.
++  const pending = { pendingStudentFinalAt: { [STUDENT]: oldEnd, other: oldEnd } };
++  for (const collection of finishReturn.CHECKPOINT_STATE_COLLECTIONS) {
++    // eslint-disable-next-line no-await-in-loop
++    await db.doc(`${collection}/${ASSIGNMENT}`).set({ assignmentId: ASSIGNMENT, ...pending });
++  }
++
++  const finished = await store.finishLatePass(db, { studentId: STUDENT, assignmentId: ASSIGNMENT, nowMs: DONE, enabled: true });
++  assert.equal(finished.outcome, 'finished');
++  const use = (await db.doc(`latePassUses/${used.useId}`).get()).data();
++  assert.deepEqual([use.windowEndsAt, use.finishedEarlyAt, use.originalWindowEndsAt], [new Date(DONE).toISOString(), new Date(DONE).toISOString(), oldEnd]);
++  const override = (await db.doc(`studentAssignmentOverrides/${overrides.studentAssignmentOverrideId(STUDENT, ASSIGNMENT)}`).get()).data();
++  assert.equal(override.lateDueAt, new Date(DONE).toISOString());
++  assert.equal((await db.doc(`assignments/${ASSIGNMENT}`).get()).data().studentOverrides[STUDENT].lateDueAt, new Date(DONE).toISOString());
++
++  const returned = await finishReturn.returnFinishedLatePass(db, { assignmentId: ASSIGNMENT, studentId: STUDENT, nowMs: DONE });
++  assert.deepEqual(returned, { queued: true, pendingRemoved: 2 });
++  for (const collection of finishReturn.CHECKPOINT_STATE_COLLECTIONS) {
++    // eslint-disable-next-line no-await-in-loop
++    const state = (await db.doc(`${collection}/${ASSIGNMENT}`).get()).data();
++    assert.deepEqual(state.pendingStudentFinalAt, { other: oldEnd }, `${collection}: only this student's pending final is retired`);
++  }
++  const entryRef = db.collection(queue.CLASSROOM_PUSH_QUEUE).doc(queue.queueEntryId(ASSIGNMENT, STUDENT, 'final-deadline'));
++  assert.equal((await entryRef.get()).data().source, 'latePassFinished');
++
++  const drained = await queue.drainClassroomPushQueue(db, { nowMs: DONE + 60_000 });
++  assert.equal(drained.released, 1);
++  assert.equal((await entryRef.get()).exists, false, 'the entry is released and gone');
++  const signal = (await db.doc(`grades/${STUDENT}`).get()).data().classroomReleaseSignals[ASSIGNMENT];
++  assert.deepEqual([signal.reason, signal.source, signal.firstRequestedAt], ['final-deadline', 'classroom-push-queue', new Date(DONE).toISOString()]);
++  // The score is the one the student earned.
++  assert.equal((await db.doc(`grades/${STUDENT}`).get()).data().gradesByAssignment[ASSIGNMENT][1].bestPartialCredit, 40);
++});
++
++test('a second press writes nothing and queues nothing', async () => {
++  await store.spendLatePass(db, { studentId: STUDENT, assignmentId: ASSIGNMENT, assess, nowMs: NOW });
++  await store.finishLatePass(db, { studentId: STUDENT, assignmentId: ASSIGNMENT, nowMs: DONE, enabled: true });
++  const again = await store.finishLatePass(db, { studentId: STUDENT, assignmentId: ASSIGNMENT, nowMs: DONE + 1000, enabled: true });
++  assert.deepEqual([again.outcome, again.replay], ['alreadyFinished', true]);
++  assert.equal((await db.collection(queue.CLASSROOM_PUSH_QUEUE).get()).size, 0, 'the callable queues only after a real finish');
++});
++
++test('off as shipped: refused before any read, nothing written', async () => {
++  await store.spendLatePass(db, { studentId: STUDENT, assignmentId: ASSIGNMENT, assess, nowMs: NOW });
++  const before = (await db.collection('latePassUses').get()).docs.map((doc) => JSON.stringify(doc.data()));
++  await assert.rejects(store.finishLatePass(db, { studentId: STUDENT, assignmentId: ASSIGNMENT, nowMs: DONE }), (error) => error.code === 'failed-precondition' && error.detail?.reason === 'switched-off');
++  const after = (await db.collection('latePassUses').get()).docs.map((doc) => JSON.stringify(doc.data()));
++  assert.deepEqual(after, before);
++});
+diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
+index 651b5d1f..a111cf6c 100644
+--- a/tests/platform/districtRequestCoverage.test.mjs
++++ b/tests/platform/districtRequestCoverage.test.mjs
+@@ -56,8 +56,8 @@ export const WRAPPED = Object.freeze([
+   'recordDisciplineIncident', 'recordPrincipalReportSent', 'resolveDisciplineFormState', 'resolveFamilyMessage', 'saveDisciplineSettings',
+   'setDisciplineIncidentDetail', 'setFamilyMessagingMode', 'submitDisciplineFormsNow', 'voidDisciplineIncident',
+   'submitDisciplineFormsOnSchedule',
+-  // functions/rewardsFunctions.js: eighteen callables.
+-  'allowLatePassAfterSolutions', 'awardClassPoints', 'awardRewardGrant', 'checkLatePassUse', 'checkPracticePassUse', 'getLatePassClassSummary',
++  // functions/rewardsFunctions.js: nineteen callables (finishLatePass: LP2, 2026-12-18).
++  'allowLatePassAfterSolutions', 'awardClassPoints', 'awardRewardGrant', 'checkLatePassUse', 'checkPracticePassUse', 'finishLatePass', 'getLatePassClassSummary',
+   'getStudentRewards', 'redeemClassReward', 'redeemPracticePass', 'resolveClassRewardRequest', 'reverseClassPointAward', 'revokeRewardGrant',
+   'saveClassRewardCatalog', 'setLatePassClassPolicy', 'syncStudentGrowthRewards', 'undoLatePassUse', 'undoPracticePassRedemption', 'useLatePass',
+   // functions/mathPathFunctions.js: twenty-seven callables, two scheduled jobs and the evidence trigger.
+@@ -186,7 +186,7 @@ test('every deployed function, its kind, and whether it runs under the request w
+     if (wrapper) byKind[kind].wrapped += 1;
+   });
+   assert.deepEqual(byKind, {
+-    callable: { functions: 242, wrapped: 242 },
++    callable: { functions: 243, wrapped: 243 },
+     event: { functions: 9, wrapped: 8 },
+     schedule: { functions: 14, wrapped: 14 },
+     https: { functions: 3, wrapped: 1 },
+diff --git a/tests/platform/districtStampStoredUnmerged.test.mjs b/tests/platform/districtStampStoredUnmerged.test.mjs
+index 90140a69..f3c607ef 100644
+--- a/tests/platform/districtStampStoredUnmerged.test.mjs
++++ b/tests/platform/districtStampStoredUnmerged.test.mjs
+@@ -105,7 +105,8 @@ const NOT_HELD_UNMERGED = Object.freeze({
+   "functions/rewardsFunctions.js :: announcementRef": [{ count: 1, kind: 'new' }],
+   "functions/rewardsFunctions.js :: transactionRef": [{ count: 1, kind: 'new' }],
+   "functions/shared/latePassStore.mjs :: db.collection(REWARD_GRANTS_COLLECTION).doc(restoredId)": [{ count: 1, kind: 'none', who: 'named' }],
+-  "functions/shared/latePassStore.mjs :: gradeRef.collection(ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION).doc(overridePlan.eventId)": [{ count: 1, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],
++  // Two: the use (spendLatePass) and the early end (finishLatePass, LP2); each a new history line under the grade record it read.
++  "functions/shared/latePassStore.mjs :: gradeRef.collection(ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION).doc(overridePlan.eventId)": [{ count: 2, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],
+   "functions/shared/rewardActionStore.mjs :: transactionRef": [{ count: 1, kind: 'new' }],
+   "functions/shared/studentAssignmentOverrideStore.mjs :: eventRef(db, id, absorption.eventId)": [{ count: 1, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],
+   "functions/shared/studentAssignmentOverrideStore.mjs :: eventRef(db, id, plan.eventId)": [{ count: 1, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],
+diff --git a/tests/platform/latePassFinish.test.mjs b/tests/platform/latePassFinish.test.mjs
+new file mode 100644
+index 00000000..69fe3d73
+--- /dev/null
++++ b/tests/platform/latePassFinish.test.mjs
+@@ -0,0 +1,512 @@
++// LP2: "I'm done with this Late Pass" (owner, 2026-12-18, "Build finishLatePass";
++// docs/plans/2026-12-18-five-classroom-faults.md, section 2).
++//
++// finishLatePass({ assignmentId }): the signed-in student ends their own open
++// window now. One transaction: the use (windowEndsAt = now, finishedEarlyAt,
++// originalWindowEndsAt), the override (lateDueAt = now, change latePassFinished),
++// the shared copy while it is mirrored, the staff history line. After it, the
++// Google Classroom return is queued at once and the old pending final retired.
++// Behind LATE_PASS_FINISH, false as shipped: off, it refuses before any read.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import {
++  LATE_PASS_FINISH as STORE_SWITCH,
++  LATE_PASS_POLICIES_COLLECTION,
++  LATE_PASS_USES_COLLECTION,
++  describeLatePassUseForTeacher,
++  describeLatePassUsesForTeacher,
++  finishLatePass,
++  latePassUseId,
++  latePassUsesAsFacts,
++  latePassWindowOpen,
++  spendLatePass,
++  undoLatePassUse,
++} from '../../functions/shared/latePassStore.mjs';
++import { LATE_PASS_FINISH, LATE_PASS_FINISH_CONFIRM, latePassUsesThisWeek } from '../../functions/shared/latePass.mjs';
++import {
++  LATE_PASS_FINISHED_CHANGE,
++  OVERRIDE_CHANGE,
++  latePassMarkerFor,
++  planStudentAbsorption,
++  resolveStudentDeadlines,
++  resolveStudentOverride,
++  studentAssignmentOverrideId,
++} from '../../functions/shared/studentAssignmentOverrides.mjs';
++import { describeLatePassUses } from '../../src/platform/rewards/teacherRewardsModel.js';
++import { finishLatePassErrorMessage } from '../../src/platform/rewards/latePassCandidates.js';
++import { memoryDb } from './helpers/latePassMemoryDb.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++import { topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
++
++const require = createRequire(import.meta.url);
++const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++const HOUR = 3_600_000;
++const NOW = Date.parse('2026-12-09T16:00:00Z'); // Wed 10:00 am Chicago
++const DONE = NOW + 2 * HOUR; // two hours into the window
++const TEACHER = 'teacher@school.org';
++const me = { email: TEACHER };
++
++const LESSON = {
++  title: 'Lesson 4.3',
++  assignedClassIds: ['c1'],
++  dueAt: '2026-12-07T23:59:00-06:00',
++  gradingPeriod: { id: 'mp3' },
++  questions: [{ activityRole: 'warmup' }, { activityRole: 'classwork' }, { activityRole: 'practice' }, { activityRole: 'dol' }],
++};
++const assess = ({ assignment }) => ({
++  assignedToClass: (assignment.assignedClassIds || []).includes('c1'),
++  isAssessment: false,
++  indicesByRole: { warmup: [0], classwork: [1], practice: [2], dol: [3] },
++  manuallyClosedRoles: [],
++});
++const pass = (id) => ({
++  grantId: id, rewardCode: 'latePass', category: 'pass', studentId: 's1', classId: 'c1', status: 'available',
++  expiresAt: '2027-03-13T05:59:59.999Z', awardedAt: '2026-12-07T15:00:00.000Z', history: [], authorizedTeacherEmails: [TEACHER],
++});
++const GRADES = { a1: { 1: { attemptCount: 1, totalAttempts: 1, partialCredit: 40, bestPartialCredit: 40, status: 'partial' } } };
++const world = (extra = {}) => ({
++  'grades/s1': { classId: 'c1', assignedTeacherEmail: TEACHER, gradesByAssignment: structuredClone(GRADES) },
++  'grades/s2': { classId: 'c1', assignedTeacherEmail: TEACHER, gradesByAssignment: {} },
++  'classes/c1': { teacherOfRecord: TEACHER, status: 'active' },
++  'settings/gradingPeriods': { periods: [{ id: 'mp3', order: 3 }], currentPeriodId: 'mp3' },
++  'assignments/a1': LESSON,
++  'assignments/a2': { ...LESSON, title: 'Lesson 4.4' },
++  'rewardGrants/lp1': pass('lp1'),
++  'rewardGrants/lp2': pass('lp2'),
++  'rewardGrants/lp3': pass('lp3'),
++  ...extra,
++});
++const use = (db, assignmentId = 'a1', options = {}) => spendLatePass(db, { studentId: 's1', assignmentId, assess, nowMs: NOW, ...options });
++const finish = (db, options = {}) => finishLatePass(db, { studentId: 's1', assignmentId: 'a1', nowMs: DONE, enabled: true, ...options });
++const useIdOf = (assignmentId = 'a1', studentId = 's1') => latePassUseId({ studentId, classId: 'c1', assignmentId });
++const useDoc = (db, assignmentId = 'a1') => db.store.get(`${LATE_PASS_USES_COLLECTION}/${useIdOf(assignmentId)}`);
++const overrideOf = (db, assignmentId = 'a1') => db.store.get(`studentAssignmentOverrides/${studentAssignmentOverrideId('s1', assignmentId)}`) || null;
++const finalCloseOf = (db, assignmentId = 'a1', assignment = db.store.get(`assignments/${assignmentId}`)) => {
++  const override = resolveStudentOverride({ assignment, studentId: 's1', privateOverride: overrideOf(db, assignmentId) });
++  return resolveStudentDeadlines({ assignment, override }).finalCloseAtMs;
++};
++const snapshot = (db) => JSON.stringify([...db.store].sort(([a], [b]) => a.localeCompare(b)));
++const rejectsCode = (promise, code, reason = null) => assert.rejects(promise, (error) => error.code === code && (reason === null || error.detail?.reason === reason), `${code}${reason ? ` ${reason}` : ''}`);
++const events = (db) => [...db.store].filter(([path]) => path.startsWith('grades/s1/assignmentOverrideEvents/')).map(([, data]) => data);
++
++/* ---------------------------------------------------------- the switch */
++
++test('the switch is off as shipped, in the rules and in the store the callable reads', () => {
++  assert.equal(LATE_PASS_FINISH, false);
++  assert.equal(STORE_SWITCH, false);
++  assert.deepEqual(LATE_PASS_FINISH_CONFIRM, {
++    question: "End your Late Pass now? What you finished counts. Classwork and Practice close again, and you can't reopen this one.",
++    confirm: 'End my Late Pass',
++    cancel: 'Keep working',
++  });
++});
++
++test('off: the store refuses before it reads anything, and writes nothing', async () => {
++  const db = memoryDb(world());
++  await use(db);
++  const before = snapshot(db);
++  const reads = db.log.reads;
++  await rejectsCode(finishLatePass(db, { studentId: 's1', assignmentId: 'a1', nowMs: DONE }), 'failed-precondition', 'switched-off');
++  await rejectsCode(finishLatePass(db, {}), 'failed-precondition', 'switched-off');
++  assert.equal(db.log.reads, reads, 'not one read');
++  assert.equal(snapshot(db), before);
++});
++
++test('off: the callable refuses every caller before anything is read: student, teacher, administrator, nobody', async () => {
++  const functions = require('../../functions/rewardsFunctions.js');
++  const callers = [
++    { auth: { uid: 'u1', token: { role: 'student', studentId: 's1', email: 's1@school.org', email_verified: true } } },
++    { auth: { uid: 't1', token: { role: 'teacher', email: TEACHER, email_verified: true } } },
++    { auth: { uid: 'r1', token: { role: 'teacher', admin: true, email: 'root@school.org', email_verified: true } } },
++    {},
++  ];
++  for (const caller of callers) {
++    // eslint-disable-next-line no-await-in-loop
++    await assert.rejects(functions.finishLatePass.run({ ...caller, data: { assignmentId: 'a1' } }),
++      (error) => error.code === 'failed-precondition' && error.details?.reason === 'switched-off');
++  }
++});
++
++test('the callable: the switch first, then a student from the verified token, never a student the request names', () => {
++  const body = executableSource(topLevelDeclaration(read('functions/rewardsFunctions.js'), 'exports.finishLatePass'));
++  const order = ['store.LATE_PASS_FINISH !== true', 'requireStudent(request)', 'getFirestore()', 'store.finishLatePass(db, { studentId, assignmentId })', 'returnFinishedLatePass(db, { assignmentId, studentId })'];
++  const at = order.map((piece) => body.indexOf(piece));
++  assert.ok(at.every((index) => index >= 0), `every step is there: ${JSON.stringify(at)}`);
++  assert.deepEqual([...at].sort((a, b) => a - b), at, 'in this order');
++  assert.doesNotMatch(body, /request\.data\??\.studentId|data\.studentId/);
++  assert.match(body, /withCallerDistrict\("finishLatePass"/);
++  assert.match(body, /if \(finished\.outcome !== "finished"\) return finished;/);
++  assert.match(body, /return \{ \.\.\.finished, classroomReturnQueued: queued \};/);
++});
++
++test('a teacher or an administrator is refused by the student check the callable uses (requireStudent)', () => {
++  const { requireStudent } = require('../../functions/functionsCommon.js');
++  assert.throws(() => requireStudent({ auth: { uid: 't1', token: { role: 'teacher', email: TEACHER } } }), (error) => error.code === 'permission-denied');
++  assert.throws(() => requireStudent({ auth: { uid: 'r1', token: { role: 'teacher', admin: true } } }), (error) => error.code === 'permission-denied');
++  assert.throws(() => requireStudent({ auth: { uid: 'x', token: { role: 'student' } } }), (error) => error.code === 'permission-denied', 'a student claim with no student id');
++  assert.throws(() => requireStudent({}), (error) => error.code === 'unauthenticated');
++  assert.deepEqual(requireStudent({ auth: { uid: 'u1', token: { role: 'student', studentId: 's1' } } }), { uid: 'u1', studentId: 's1' });
++});
++
++/* ------------------------------------------------- one transaction, as named */
++
++test('on: the window ends now; the use, the override, the history and the shared copy, in one commit', async () => {
++  const db = memoryDb(world());
++  await use(db);
++  const used = useDoc(db);
++  const gradesBefore = JSON.stringify(db.store.get('grades/s1'));
++  const grantsBefore = JSON.stringify([...db.store].filter(([path]) => path.startsWith('rewardGrants/')));
++  assert.ok(finalCloseOf(db) > DONE, 'open before');
++
++  const answer = await finish(db);
++  const at = new Date(DONE).toISOString();
++  assert.deepEqual(answer, { outcome: 'finished', replay: false, useId: useIdOf(), finishedAt: at, windowEndsAt: at, lateDueAt: at });
++
++  const stored = useDoc(db);
++  assert.deepEqual(
++    [stored.status, stored.windowEndsAt, stored.finishedEarlyAt, stored.originalWindowEndsAt, stored.usedAt, stored.grantId],
++    ['redeemed', at, at, used.windowEndsAt, used.usedAt, used.grantId],
++  );
++  assert.equal(latePassWindowOpen(stored, DONE), false);
++
++  const override = overrideOf(db);
++  assert.equal(override.lateDueAt, at);
++  assert.equal(override.source, `change:${LATE_PASS_FINISHED_CHANGE}`);
++  assert.equal('latePass' in override, false, 'the Late Pass marker drops: the cutoff is no longer what the pass set');
++  assert.equal(override.extension ?? null, null, 'the attendance stub is not touched');
++  assert.equal(finalCloseOf(db), DONE, 'closed from now');
++
++  const history = events(db);
++  assert.deepEqual(history.map((event) => event.kind), ['latePass', LATE_PASS_FINISHED_CHANGE]);
++  assert.equal(history[1].actorRole, 'student');
++
++  // The shared copy agrees (mirrored while sharedRetired is false).
++  assert.equal(db.store.get('assignments/a1').studentOverrides.s1.lateDueAt, at);
++
++  assert.equal(JSON.stringify(db.store.get('grades/s1')), gradesBefore, 'the score is not touched');
++  assert.equal(JSON.stringify([...db.store].filter(([path]) => path.startsWith('rewardGrants/'))), grantsBefore, 'no pass comes back');
++});
++
++test('the new change kind writes the cutoff as given, earlier or not, and stays out of the teacher\'s first-load object', () => {
++  assert.equal(LATE_PASS_FINISHED_CHANGE, 'latePassFinished');
++  assert.equal(Object.values(OVERRIDE_CHANGE).includes(LATE_PASS_FINISHED_CHANGE), false);
++  assert.equal(latePassMarkerFor({ lateDueAt: '2026-12-10T16:00:00.000Z', cutoffBefore: null }, '2026-12-09T18:00:00.000Z'), null);
++});
++
++test('with the shared copy retired, the finish deletes the student\'s shared entry instead of mirroring it', async () => {
++  const db = memoryDb(world({ 'platformFlags/assignmentOverrideStorage': { sharedRetired: true } }));
++  await use(db);
++  assert.equal(db.store.get('assignments/a1').studentOverrides?.s1, undefined, 'nothing shared after the use either');
++  await finish(db);
++  assert.equal(db.store.get('assignments/a1').studentOverrides?.s1, undefined);
++  assert.equal(finalCloseOf(db), DONE);
++});
++
++test('a second press, a second tab or a retry writes nothing', async () => {
++  const db = memoryDb(world());
++  await use(db);
++  await finish(db);
++  const before = snapshot(db);
++  const again = await finish(db, { nowMs: DONE + 1000 });
++  assert.deepEqual(again, { outcome: 'alreadyFinished', replay: true, useId: useIdOf(), finishedAt: new Date(DONE).toISOString() });
++  assert.equal(snapshot(db), before);
++});
++
++test('refused, and nothing written: no use, a window that ended, an undone use, another student, no student record', async () => {
++  const none = memoryDb(world());
++  await rejectsCode(finish(none), 'not-found', 'no-use');
++
++  const ended = memoryDb(world());
++  await use(ended);
++  let before = snapshot(ended);
++  await rejectsCode(finish(ended, { nowMs: NOW + 25 * HOUR }), 'failed-precondition', 'not-open');
++  assert.equal(snapshot(ended), before);
++
++  const undone = memoryDb(world());
++  const { useId } = await use(undone);
++  await undoLatePassUse(undone, { useId, reason: 'Wrong one', teacher: me, nowMs: NOW + HOUR });
++  before = snapshot(undone);
++  await rejectsCode(finish(undone), 'failed-precondition', 'not-open');
++  assert.equal(snapshot(undone), before);
++
++  // Another student of the same class cannot end s1's window: s2 has no use of their own here.
++  const other = memoryDb(world());
++  await use(other);
++  before = snapshot(other);
++  await rejectsCode(finish(other, { studentId: 's2' }), 'not-found', 'no-use');
++  assert.equal(snapshot(other), before);
++  assert.equal(latePassWindowOpen(useDoc(other), DONE), true, 's1\'s window still open');
++
++  await rejectsCode(finish(memoryDb(world()), { studentId: 'nobody' }), 'not-found');
++  await rejectsCode(finish(memoryDb(world()), { studentId: '' }), 'permission-denied');
++  await rejectsCode(finish(memoryDb(world()), { assignmentId: '' }), 'invalid-argument');
++});
++
++test('a use stored under another student id or class is not the caller\'s to end', async () => {
++  const db = memoryDb(world());
++  await use(db);
++  const path = `${LATE_PASS_USES_COLLECTION}/${useIdOf()}`;
++  db.store.set(path, { ...db.store.get(path), studentId: 'someone-else' });
++  await rejectsCode(finish(db), 'not-found', 'no-use');
++});
++
++test('allowed always: a student at 100 may end it too', async () => {
++  const full = world();
++  full['grades/s1'].gradesByAssignment.a1 = { 1: { status: 'correct', bestPartialCredit: 100, partialCredit: 100, attemptCount: 1 } };
++  const db = memoryDb(full);
++  await use(db);
++  const gradesBefore = JSON.stringify(db.store.get('grades/s1'));
++  assert.equal((await finish(db)).outcome, 'finished');
++  assert.equal(JSON.stringify(db.store.get('grades/s1')), gradesBefore);
++});
++
++/* ---------------------------------------------- what it does to the limits */
++
++test('"one open at a time" frees at once; the weekly count is unchanged (a use counts by when it started)', async () => {
++  const db = memoryDb(world());
++  await use(db);
++  const blocked = await use(db, 'a2', { check: true, nowMs: DONE });
++  assert.deepEqual([blocked.allowed, blocked.reason], [false, 'window-open']);
++  const weekBefore = latePassUsesThisWeek(latePassUsesAsFacts([useDoc(db)]), DONE);
++  await finish(db);
++  assert.equal(latePassUsesThisWeek(latePassUsesAsFacts([useDoc(db)]), DONE + 1), weekBefore);
++  const freed = await use(db, 'a2', { check: true, nowMs: DONE + 1 });
++  assert.equal(freed.allowed, true);
++});
++
++test('with the default of one per assignment, the same work cannot take another pass after "I\'m done"', async () => {
++  const db = memoryDb(world());
++  await use(db);
++  await finish(db);
++  const again = await use(db, 'a1', { check: true, nowMs: DONE + HOUR });
++  assert.deepEqual([again.allowed, again.reason], [false, 'already-used']);
++});
++
++test('at 2 per assignment (the lead\'s ruling): a finished use stands and counts as one; the second pass may be used later; a third is refused', async () => {
++  const db = memoryDb(world({ [`${LATE_PASS_POLICIES_COLLECTION}/c1`]: { classId: 'c1', enabled: true, openAtOnce: 1, perWeek: 4, perAssignment: 2 } }));
++  await use(db);
++  await finish(db);
++  const second = await use(db, 'a1', { nowMs: DONE + HOUR });
++  assert.equal(second.outcome, 'used');
++  const stored = useDoc(db);
++  assert.equal(stored.finishedEarlyAt, undefined, 'the new use starts fresh');
++  assert.deepEqual(
++    [stored.previousUses[0].status, stored.previousUses[0].finishedEarlyAt, stored.previousUses[0].windowEndsAt],
++    ['redeemed', new Date(DONE).toISOString(), new Date(DONE).toISOString()],
++    'the finished use is kept, with when it ended',
++  );
++  const third = await use(db, 'a1', { check: true, nowMs: DONE + 26 * HOUR });
++  assert.deepEqual([third.allowed, third.reason], [false, 'already-used']);
++});
++
++test('the teacher may still undo a finished use: the pass comes back as before', async () => {
++  const db = memoryDb(world());
++  const { useId } = await use(db);
++  await finish(db);
++  const undone = await undoLatePassUse(db, { useId, reason: 'Ended by mistake', teacher: me, nowMs: DONE + HOUR });
++  assert.equal(undone.outcome, 'undone');
++  assert.equal(db.store.get(`rewardGrants/${undone.restoredGrantId}`).status, 'available');
++});
++
++/* --------------------------------------------------- the old-tab case, bounded */
++
++test('the old-tab case: a stale shared write reopens the work no later than originalWindowEndsAt, and the score is unchanged', async () => {
++  const db = memoryDb(world());
++  await use(db);
++  const originalEnd = Date.parse(useDoc(db).windowEndsAt);
++  await finish(db);
++  const gradesBefore = JSON.stringify(db.store.get('grades/s1'));
++  assert.equal(Date.parse(useDoc(db).originalWindowEndsAt), originalEnd);
++
++  // A teacher's tab from before this release saves the per-student settings it
++  // last read: the shared copy as it was during the window, the old end.
++  const assignment = structuredClone(db.store.get('assignments/a1'));
++  assignment.studentOverrides.s1.lateDueAt = new Date(originalEnd).toISOString();
++  db.store.set('assignments/a1', assignment);
++
++  // Every reader's merge, and the absorber that turns it into a private write.
++  const reopenedUntil = finalCloseOf(db, 'a1', assignment);
++  assert.ok(reopenedUntil > DONE, 'the case is real: the stale write reopens it');
++  assert.ok(reopenedUntil <= originalEnd, 'bounded: never past the old window\'s end');
++  const absorbed = planStudentAbsorption({ assignmentId: 'a1', assignment, studentId: 's1', existingPrivate: overrideOf(db), authorization: { classId: 'c1', authorizedTeacherEmails: [TEACHER] } });
++  assert.ok(Date.parse(absorbed.merged.lateDueAt) <= originalEnd);
++  assert.equal(JSON.stringify(db.store.get('grades/s1')), gradesBefore, 'the score is not touched');
++  // The use still says when the student ended it, for the teacher to see.
++  assert.equal(useDoc(db).finishedEarlyAt, new Date(DONE).toISOString());
++});
++
++test('with the shared copy mirrored, the merge after a finish has nothing later to pick', async () => {
++  const db = memoryDb(world());
++  await use(db);
++  await finish(db);
++  assert.equal(finalCloseOf(db), DONE);
++  const merged = resolveStudentOverride({ assignment: db.store.get('assignments/a1'), studentId: 's1', privateOverride: overrideOf(db) });
++  assert.equal(Date.parse(merged.lateDueAt), DONE);
++});
++
++/* ---------------------------------------------------------- the teacher's read */
++
++test('the teacher\'s read carries finishedEarlyAt only when the student ended it early, and says so', async () => {
++  const db = memoryDb(world());
++  await use(db);
++  assert.equal('finishedEarlyAt' in describeLatePassUseForTeacher(useDoc(db), null, DONE), false, 'no new field on today\'s entries');
++  await finish(db);
++  const described = describeLatePassUsesForTeacher(useDoc(db), db.store.get('grades/s1'), DONE + HOUR);
++  assert.equal(described.length, 1);
++  assert.equal(described[0].finishedEarlyAt, new Date(DONE).toISOString());
++  assert.notEqual(described[0].state, 'open');
++  const [row] = describeLatePassUses(described, DONE + HOUR);
++  assert.equal(row.finishedEarlyLabel, 'The student ended it early, Wed 12:00 pm.');
++  assert.equal(describeLatePassUses([{ ...described[0], finishedEarlyAt: undefined }], DONE + HOUR)[0].finishedEarlyLabel, null);
++});
++
++/* ---------------------------------------------------------------- the browser */
++
++test('My Rewards: the button and the confirm step in the owner\'s words, drawn only with the switch on', () => {
++  const center = executableSource(read('src/components/student/rewards/StudentRewardsCenter.jsx'));
++  assert.match(center, /import \{ LATE_PASS_FINISH, LATE_PASS_FINISH_CONFIRM \} from '\.\.\/\.\.\/\.\.\/\.\.\/functions\/shared\/latePass\.mjs';/);
++  assert.match(center, /const canFinish = LATE_PASS_FINISH === true && typeof onFinish === 'function';/);
++  assert.match(center, /\{canFinish && <FinishLatePass entry=\{entry\} onFinish=\{onFinish\} onFinished=\{onFinished\} \/>\}/);
++  assert.match(center, /<p className="rw-text" style=\{\{ margin: 0 \}\}>\{LATE_PASS_FINISH_CONFIRM\.question\}<\/p>/);
++  assert.match(center, /\{step === 'busy' \? 'Ending…' : LATE_PASS_FINISH_CONFIRM\.confirm\}/);
++  assert.match(center, /\{LATE_PASS_FINISH_CONFIRM\.cancel\}/);
++  assert.match(center, /onFinish=\{latePass\?\.onFinish \|\| null\}\s*onFinished=\{refreshLatePassUses\}/);
++  assert.match(executableSource(read('src/App.jsx')), /onFinish: \(\{ assignmentId \}\) => finishLatePassCallable\(\{ assignmentId \}\),/);
++  assert.match(executableSource(read('src/platform/rewards/rewardsClient.js')), /const finishLatePassCallable = call\('finishLatePass'\);/);
++});
++
++test('a failed finish says the window is still open', () => {
++  assert.equal(finishLatePassErrorMessage({ code: 'functions/unavailable' }), 'MathMaster could not be reached. Your Late Pass is still open. Try again.');
++  assert.equal(finishLatePassErrorMessage({ code: 'functions/failed-precondition', message: 'This Late Pass has already ended.' }), 'This Late Pass has already ended.');
++  assert.equal(finishLatePassErrorMessage({}), 'That did not work. Your Late Pass is still open.');
++});
++
++/* -------------------------------- Google Classroom: returned at once (LP2) */
++
++const runtime = require('../../functions/lib/classroomGradeRuntime.js');
++const finishReturn = require('../../functions/lib/latePassFinishReturn.js');
++const pushQueue = require('../../functions/lib/classroomPushQueue.js');
++const { studentClassroomDeadlines } = await import('../../functions/shared/classroomStudentDeadlines.mjs');
++
++test('the grade trigger\'s own rules: before the finish a final wake-up is set aside to the old end; after it, the final is returned now', async () => {
++  const db = memoryDb(world());
++  await use(db);
++  const assignment = db.store.get('assignments/a1');
++  const ownBefore = studentClassroomDeadlines({ assignment, studentId: 's1', privateOverride: overrideOf(db) });
++  const oldEnd = Date.parse(useDoc(db).windowEndsAt);
++  assert.equal(ownBefore.finalAtMs, oldEnd);
++  const setAside = runtime.deferredClassCheckpoint({ assignment, releaseSignal: { reason: 'final-deadline' }, nowValue: DONE, studentFinalCutoff: new Date(ownBefore.finalAtMs) });
++  assert.deepEqual(setAside, { kind: 'final', atMs: oldEnd }, 'today: held to the old window\'s end');
++
++  await finish(db);
++  const after = db.store.get('assignments/a1');
++  const ownAfter = studentClassroomDeadlines({ assignment: after, studentId: 's1', privateOverride: overrideOf(db) });
++  assert.equal(ownAfter.finalAtMs, DONE);
++  // The drain releases the queued push a minute later at the most.
++  const released = DONE + 60_000;
++  assert.equal(runtime.deferredClassCheckpoint({ assignment: after, releaseSignal: { reason: 'final-deadline' }, nowValue: released, studentFinalCutoff: new Date(ownAfter.finalAtMs) }), null, 'not set aside');
++  const policy = runtime.classroomGradeReleasePolicy({ stage: 'final-deadline', assignment: after, nowValue: released, studentFinalCutoff: new Date(ownAfter.finalAtMs) });
++  assert.deepEqual([policy.studentVisible, policy.shouldReturn, 'heldUntilMs' in policy], [true, true, false], 'returned to the student');
++});
++
++// A Firestore with what the queue writer and the pending removal use: doc get and update, batch set and commit.
++const fakeFirestore = (seed = {}) => {
++  const store = new Map(Object.entries(structuredClone(seed)));
++  const ref = (path) => ({
++    path,
++    id: path.split('/').pop(),
++    get: async () => ({ exists: store.has(path), data: () => structuredClone(store.get(path)) }),
++    update: async (fieldPath, value) => {
++      const current = structuredClone(store.get(path));
++      const segments = fieldPath.segments || String(fieldPath).split('.');
++      let target = current;
++      segments.slice(0, -1).forEach((segment) => { target = target[segment]; });
++      if (/Delete/.test(value?.constructor?.name || '')) delete target[segments.at(-1)];
++      else target[segments.at(-1)] = value;
++      store.set(path, current);
++    },
++  });
++  return {
++    store,
++    collection: (name) => ({ doc: (id) => ref(`${name}/${id}`) }),
++    batch: () => {
++      const pending = [];
++      return { set: (target, data) => pending.push([target.path, data]), commit: async () => pending.forEach(([path, data]) => store.set(path, data)) };
++    },
++  };
++};
++
++test('the return: one final-deadline push for this student is queued now, and the old pending final is retired from both schedulers', async () => {
++  const pending = { pendingStudentFinalAt: { s1: '2026-12-10T16:00:00.000Z', s9: '2026-12-10T18:00:00.000Z' }, pendingStudentDueAt: { s1: '2026-12-08T05:59:00.000Z' } };
++  const db = fakeFirestore({
++    'classroomGradeCheckpointState/a1': { assignmentId: 'a1', ...pending },
++    'classroomSectionGradeCheckpointState/a1': { assignmentId: 'a1', ...structuredClone(pending) },
++  });
++  const answer = await finishReturn.returnFinishedLatePass(db, { assignmentId: 'a1', studentId: 's1', nowMs: DONE });
++  assert.deepEqual(answer, { queued: true, pendingRemoved: 2 });
++  const entry = db.store.get(`${pushQueue.CLASSROOM_PUSH_QUEUE}/${pushQueue.queueEntryId('a1', 's1', 'final-deadline')}`);
++  assert.deepEqual([entry.assignmentId, entry.studentId, entry.reason, entry.source, entry.requestedAt], ['a1', 's1', 'final-deadline', 'latePassFinished', new Date(DONE).toISOString()]);
++  for (const collection of finishReturn.CHECKPOINT_STATE_COLLECTIONS) {
++    const state = db.store.get(`${collection}/a1`);
++    assert.deepEqual(state.pendingStudentFinalAt, { s9: '2026-12-10T18:00:00.000Z' }, `${collection}: only s1's final is retired`);
++    assert.deepEqual(state.pendingStudentDueAt, pending.pendingStudentDueAt, 'a pending due is left to the scheduler, which retires it with the final');
++  }
++  assert.deepEqual(finishReturn.CHECKPOINT_STATE_COLLECTIONS, ['classroomGradeCheckpointState', 'classroomSectionGradeCheckpointState']);
++  assert.match(read('functions/classroomFunctions.js'), /const CLASSROOM_GRADE_CHECKPOINT_COLLECTION = "classroomGradeCheckpointState";/);
++  assert.match(read('functions/classroomSectionEntry.js'), /const SECTION_CHECKPOINT_COLLECTION = "classroomSectionGradeCheckpointState";/);
++});
++
++test('the return: no state documents is fine; a failure never undoes the finish, and says it was not queued', async () => {
++  const quiet = fakeFirestore();
++  assert.deepEqual(await finishReturn.returnFinishedLatePass(quiet, { assignmentId: 'a1', studentId: 's1', nowMs: DONE }), { queued: true, pendingRemoved: 0 });
++  // A state document that does not name this student is left as it is.
++  const others = fakeFirestore({ 'classroomGradeCheckpointState/a1': { assignmentId: 'a1', pendingStudentFinalAt: { s9: '2026-12-10T18:00:00.000Z' } } });
++  assert.deepEqual(await finishReturn.returnFinishedLatePass(others, { assignmentId: 'a1', studentId: 's1', nowMs: DONE }), { queued: true, pendingRemoved: 0 });
++  assert.deepEqual(others.store.get('classroomGradeCheckpointState/a1').pendingStudentFinalAt, { s9: '2026-12-10T18:00:00.000Z' });
++  const broken = { ...fakeFirestore(), batch: () => ({ set: () => {}, commit: async () => { throw new Error('unavailable'); } }) };
++  const warnings = [];
++  assert.deepEqual(await finishReturn.returnFinishedLatePass(broken, { assignmentId: 'a1', studentId: 's1', nowMs: DONE, logger: { warn: (...args) => warnings.push(args) } }), { queued: false, pendingRemoved: 0 });
++  assert.equal(warnings.length, 1);
++  assert.deepEqual(await finishReturn.returnFinishedLatePass(quiet, { assignmentId: '', studentId: 's1' }), { queued: false, pendingRemoved: 0 });
++});
++
++/* ------------------------------------------- TEAMS: the withholding, traced */
++
++// The scheduled TEAMS sync (functions/lib/teamsSyncScheduledTargets.js readTeamsSyncRecords)
++// reads every studentAssignmentOverrides record of the class; the builder
++// (src/platform/gradeTransfer/teamsSync.js buildTeamsSyncTargetsFromRecords)
++// merges them into the assignment with teacherAssignmentView; the projection
++// resolves each student's own cutoff with resolveStudentFinalDeadlineFromAssignment;
++// buildTransferUnit (gradeTransferModel.js) withholds "Active individual extension"
++// while `ordinaryFinal && individualDeadline !== null && now < effectiveDeadline`.
++const { teacherAssignmentView } = await import('../../functions/shared/studentAssignmentOverrides.mjs');
++const { resolveStudentFinalDeadlineFromAssignment } = await import('../../src/platform/gradeTransfer/studentDeadlineResolver.js');
++
++test('TEAMS: the sync\'s own chain withholds the student during the window and sends them once it is ended early', async () => {
++  const db = memoryDb(world());
++  await use(db);
++  const oldEnd = Date.parse(useDoc(db).windowEndsAt);
++  const ownCutoff = () => {
++    const view = teacherAssignmentView({ id: 'a1', ...db.store.get('assignments/a1') }, { s1: overrideOf(db) });
++    return Date.parse(resolveStudentFinalDeadlineFromAssignment({ student: { id: 's1' }, assignment: view }).deadline);
++  };
++  const ordinaryDeadline = Date.parse(LESSON.dueAt);
++  const withheld = (now) => {
++    const individual = ownCutoff();
++    const effective = Math.max(ordinaryDeadline, individual);
++    return now >= ordinaryDeadline && Number.isFinite(individual) && now < effective;
++  };
++  assert.equal(ownCutoff(), oldEnd);
++  assert.equal(withheld(DONE), true, 'during the window: "Active individual extension"');
++  await finish(db);
++  assert.equal(ownCutoff(), DONE);
++  assert.equal(withheld(DONE + 30 * 60_000), false, 'the next 30-minute sync sends the grade');
++  // The same comparison, read from the model's source, so this test follows it.
++  const model = read('src/platform/gradeTransfer/gradeTransferModel.js');
++  assert.match(model, /const extensionActive = ordinaryFinal && individualDeadline !== null && effectiveDeadline !== null && now < effectiveDeadline;/);
++  assert.match(model, /reason: reopenedActive \? 'Student explicitly reopened' : 'Active individual extension',/);
++  assert.match(read('functions/lib/teamsSyncScheduledTargets.js'), /db\.collection\("studentAssignmentOverrides"\)\.where\("classId", "==", classId\)\.get\(\),/);
++  assert.match(read('src/platform/gradeTransfer/teamsSync.js'), /\.map\(\(entry\) => teacherAssignmentView\(entry, byAssignment\[entry\.id\] \|\| \{\}\)\);/);
++});
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index f1c0ac3b..182197ba 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -301,7 +301,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+     drainClassroomPushQueue ensureClassroomTopics ensureLiveChallengeFinalStandings
+     expediteCheckpointsOnSectionClose expireAskTeacherQuestions expireStaleStudentPresence
+     familyMessageOutbox familyOutreach finalizeAbandonedSecureExams finalizeSecureExam
+-    finalizeStudentResponseCheckpoints finishLiveChallenge forceRepublishAssignmentToClassrooms
++    finalizeStudentResponseCheckpoints finishLatePass finishLiveChallenge forceRepublishAssignmentToClassrooms
+     getAssignmentByLaunchId getAssignmentEvidenceSummary getClassTeamsOutlook
+     getClassroomConnectionStatus getDisciplineSettings getGoogleAuthUrl getGoogleClassroomDiagnostics
+     getGraphFeatureRushRound getLatePassClassSummary getLineGraphRound getLiveChallengeExperience
+-- 
+2.43.0
+

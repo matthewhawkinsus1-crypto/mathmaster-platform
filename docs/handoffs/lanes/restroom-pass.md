@@ -269,8 +269,27 @@ in `slice-patches/` here.
   - tools 2000/0, rules 389/0, platform 21,326/0 (3 skipped).
 - 22 mutations, 21 red. The green one changes nothing.
 
-**LP2, "I'm done" (`finishLatePass`):** built on LP1 behind
-`LATE_PASS_FINISH`, off. It is in its gate now.
+Audit two: TAKE, nothing owed (row `9821fc209`).
+
+**LP2, "I'm done" (`finishLatePass`): `slice-patches/LP2.patch`, applied
+after LP1.**
+
+- Base LP1 `d5c99c54`, commit `d9d2586c`, tree `f944aa691`, sha256
+  `2cd9712b…`. `git am` of LP1 then LP2 on `main` `33782fbd1` rebuilds that
+  tree.
+- It is behind `LATE_PASS_FINISH`, false as shipped. Off, it refuses before
+  any read, draws no button, and writes nothing.
+- The new function is `finishLatePass({ assignmentId })`, as named to the
+  lead.
+- The ledger notes, with what is and isn't proven for Classroom, are in
+  `docs/plans/switch-ledger/notes/late-pass-lp2.md`.
+- The gate on that tree:
+  - lint 0, ledger clean, build 0, first load within baseline,
+    build:firebase 0;
+  - one function added (`finishLatePass`), the rest identical;
+  - tools 2000/0, rules 389/0, platform 21,351/0 (3 skipped);
+  - classroom-push-drain emulator 6/0, callable-isolation emulator 5/0.
+- 16 mutations; the one that stayed green is closed with a new test case.
 
 ## Owed
 
