@@ -1,12 +1,14 @@
 # The first release: the plan for the agent who runs it
 
-> **Not on `main`.** This page lives on the lane branch `claude/lane-first-release-readiness`. The scripts it quotes are `main`'s, at `f27e5a596`.
+> **Not on `main`.** This page lives on the lane branch `claude/lane-first-release-readiness`. The scripts it quotes are `main`'s, at `33782fbd1`.
 
 **Date:** 2026-12-17. **For:** the agent working in the owner's own Linux terminal, in his checkout of this repository, holding his production sign-in, who has read nothing else. **By:** the first-release readiness lane.
 
+**The repository's own documents agree with this page.** Since #817, `AGENTS.md` ("Deploy", "For a normal release") and `docs/DEPLOY_FROM_CLOUD_SHELL.md` (Block 2) give the same route: the release tool, plan first, then `--execute`, and never rules alone or raw. If any other document you meet says otherwise, this page and those two win.
+
 **This page does not approve the release.** The owner approves it himself, in the terminal, just before the deploy command (section 3, step 3.4). Until he types his yes there, you run only read-only commands.
 
-**What this page rests on.** Every command and flag below was read in the scripts as they are on `main` at `f27e5a596`, with file and line. Nobody has run the release, the plan-only run, the provenance check or any other command on this page against the production project: the lane that wrote it may not reach production. The expected plan in section 2 comes from running the release tool's own planning functions offline (no network) on the same commit. Where something has not been checked, the page says so.
+**What this page rests on.** Every command and flag below was read in the scripts as they are on `main` at `33782fbd1`, with file and line (first read at `f27e5a596`; `git diff --stat f27e5a596 33782fbd1` touches no script, checked after `main` moved). Nobody has run the release, the plan-only run, the provenance check or any other command on this page against the production project: the lane that wrote it may not reach production. The expected plan in section 2 comes from running the release tool's own planning functions offline (no network) on the same commit. Where something has not been checked, the page says so.
 
 **The project.** `mathmaster-aleks`. The release tool's default (`scripts/release-firebase.mjs` line 103: `--project`, else `FIREBASE_PROJECT`, else `mathmaster-aleks`). Do not pass `--project` and do not set `FIREBASE_PROJECT`.
 
@@ -14,11 +16,11 @@
 
 ## 1. What is released
 
-**`main` at `f27e5a596b76f9d25d32e1751a20c610b0ee1a0b` exactly** (tree `a935c465425f63f396dcf88a09a9a9564a45da4e`), the owner's decision. `main` is frozen from the evening before the release: no merges.
+**`main` at `33782fbd13e634fb070afce3ce4dc6ddcfe4c880` exactly** (tree `1fbb1a5c3439684b764b1c2b2f1cdfa52fc3466b`), the owner's decision: `main` after #813, #814 and #817. `main` is frozen from the evening before the release: no merges.
 
-It carries 35 merged pull requests since what is live now, `7a5d4732a` (Release 12, #778): #779 to #814, without #811. In release terms: two new Firestore indexes, all 268 server functions (one of them new: `stampCreatedAskTeacherQuestion`), the four Path admin functions, new Firestore rules, and a new web build. Every district switch is off. What a teacher or student notices is listed in `docs/plans/2026-12-17-first-release-readiness.md` ("For the owner, in plain words").
+It carries 36 merged pull requests since what is live now, `7a5d4732a` (Release 12, #778): #779 to #814 without #811, and #817 (the release documents; it changes no script and no deployed code). In release terms: two new Firestore indexes, all 268 server functions (one of them new: `stampCreatedAskTeacherQuestion`), the four Path admin functions, new Firestore rules, and a new web build. Every district switch is off. What a teacher or student notices is listed in `docs/plans/2026-12-17-first-release-readiness.md` ("For the owner, in plain words").
 
-**Not in it** (none of these is on `main` at `f27e5a596`; each needs its own decision and its own release):
+**Not in it** (none of these is on `main` at `33782fbd1`; each needs its own decision and its own release):
 - **#811, slice R** (district administrator rules). Open pull request, not merged.
 - **ROSTERCREATE** (closing a browser's create of a roster row). Ordered by the lead; not on `main`.
 - **FAULT5** (Systems Rush "Can't Be Determined"). A patch on a lane branch; not opened.
@@ -39,10 +41,10 @@ git status --porcelain --untracked-files=no
 git cat-file -e 7a5d4732a^{commit} && echo "live commit present"
 ```
 
-Good result: both `rev-parse` lines print `f27e5a596b76f9d25d32e1751a20c610b0ee1a0b`; `git status` prints nothing; the last line prints `live commit present`.
+Good result: both `rev-parse` lines print `33782fbd13e634fb070afce3ce4dc6ddcfe4c880`; `git status` prints nothing; the last line prints `live commit present`.
 
 **STOP** and tell the owner and the lead if:
-- `origin/main` is not `f27e5a596…`. Someone merged during the freeze. Do not release a different commit without the owner's new word. (The provenance check would also refuse `f27e5a596` once `main` has moved past it: `scripts/check-deploy-provenance.mjs` lines 29 to 33 require the checkout to contain `origin/main`.)
+- `origin/main` is not `33782fbd1…`. Someone merged during the freeze. Do not release a different commit without the owner's new word. (The provenance check would also refuse `f27e5a596` once `main` has moved past it: `scripts/check-deploy-provenance.mjs` lines 29 to 33 require the checkout to contain `origin/main`.)
 - `git status` lists files. The release refuses a dirty tree (same file, line 40, and `scripts/lib/deployProvenance.mjs`).
 - The live commit is missing. The clone is shallow: run `git fetch --unshallow origin`, then check again. The release tool diffs from the live commit and stops if it is not in the checkout (`scripts/release-firebase.mjs` lines 289 to 291).
 
@@ -56,7 +58,7 @@ node scripts/check-deploy-provenance.mjs
 
 It is read-only: it fetches `origin/main`, reads `git status`, and asks GitHub's API for the CI run (`scripts/check-deploy-provenance.mjs`, the whole file, 61 lines). It exits 0 when everything passes and 5 when it refuses (line 61), and prints why. If GitHub refuses the request without a token, set `GITHUB_TOKEN` or `GH_TOKEN` in the shell (line 42 reads either); it is only read.
 
-Good result: exit 0 (`echo $?` prints `0`). On 2026-12-17 at 21:38 UTC the run for `f27e5a596` was still queued. A green tick on the commit at `github.com/matthewhawkinsus1-crypto/mathmaster-platform/commits/main` means the same.
+Good result: exit 0 (`echo $?` prints `0`). The run for the earlier candidate `f27e5a596` finished all green (read by the lead at 23:06 UTC on 2026-12-17: 89 passed, 3 skipped, none failed). The run for `33782fbd1` had not been read when this page was written: read it here. A green tick on the commit at `github.com/matthewhawkinsus1-crypto/mathmaster-platform/commits/main` means the same.
 
 **STOP** if it refuses. **Never set any `MATHMASTER_DEPLOY_ALLOW_*` variable** (`scripts/lib/deployProvenance.mjs` lines 25 to 29 name four); each one switches a check off, and none is part of this release.
 
@@ -91,11 +93,11 @@ No flags. Without `--execute` it prints the plan and exits 0 (`scripts/release-f
 
 ### 2.3 A good result
 
-The tool prints, in this shape (lines 332 to 362). The values below come from the tool's own planning functions run offline on `f27e5a596` against `7a5d4732a`:
+The tool prints, in this shape (lines 332 to 362). The values below come from the tool's own planning functions run offline on `33782fbd1` against `7a5d4732a`:
 
 - `MathMaster release plan for mathmaster-aleks`
 - `live build: 7a5d4732a…` (the full commit). **Anything else: STOP** (see 2.4).
-- `diff: 7a5d4732a…..f27e5a596b76  (684 changed files)`
+- `diff: 7a5d4732a…..33782fbd13e6  (686 changed files)`
 - One line per target, each "because" some files: `firestore:indexes`, `firestore:rules`, `functions`, `hosting`, `functions:path-admin`. **Five targets, no `database`.**
 - `NOTE: not mapped to a target (deployed by nothing): firestore.rules.district-draft, scripts/build-ccmr-fidelity-v2.mjs`. Expected.
 - `Functions: all 268. The import graph cannot be sure which functions this diff reaches:` followed by three reasons, each a predeploy script (`build-ccmr-v2-1-production-release.mjs`, `sync-functions-teams-sync.mjs`, `sync-functions-weekly-planner.mjs`). Expected: #783 added one line to each.
@@ -180,10 +182,10 @@ The last lines (lines 551 to 587):
 ```
 ============================================
 Release complete: firestore:indexes, functions, access:functions, functions:path-admin, firestore:rules, hosting.
-Functions verified: platformBuildInfo serves f27e5a596b76.
+Functions verified: platformBuildInfo serves 33782fbd13e6.
 Browser access verified: ...
 Live site started cleanly.
-Report: release-reports/release-<time>-f27e5a596b76.json
+Report: release-reports/release-<time>-33782fbd13e6.json
 ```
 
 `access:functions` in the first line is the browser-access check: the line lists every step's target except the verify step (`scripts/release-firebase.mjs` line 452; `scripts/lib/releasePlan.mjs` line 370 adds the access step to every functions release). (If Playwright is not installed, the live-site line reads `Live-site check skipped: … Check by hand: node scripts/check-live-site.mjs --project mathmaster-aleks` instead.) The exit code is 0 (`echo $?`; line 588): 0 only when every step passed and the live-site check did not fail.
@@ -229,7 +231,7 @@ node scripts/release-firebase.mjs --whats-live
 npm run verify:deployed-build
 ```
 
-`--whats-live` (lines 220 to 273) prints `Hosting  f27e5a596b76…  = local HEAD` and `Functions  f27e5a596b76  clean tree … = local HEAD`, and, with `gcloud`, a `Labels` line counting the functions by the commit each was deployed from: all should be at `f27e5a596b76`. `npm run verify:deployed-build` exits 0 when production contains `main` (`scripts/verify-deployed-build.mjs` lines 2 to 11; read-only). The exact `Labels` output after a full release has not been seen by this lane.
+`--whats-live` (lines 220 to 273) prints `Hosting  33782fbd13e6  built … = local HEAD` (the web build records the commit's first 12 characters: `scripts/build-firebase-hosting.mjs` line 11) and `Functions  33782fbd13e6  clean tree … = local HEAD`, and, with `gcloud`, a `Labels` line counting the functions by the commit each was deployed from: all should be at `33782fbd13e6`. `npm run verify:deployed-build` exits 0 when production contains `main` (`scripts/verify-deployed-build.mjs` lines 2 to 11; read-only). The exact `Labels` output after a full release has not been seen by this lane.
 
 Optional, read-only: `node scripts/verify-callable-access.mjs` (without `--fix`) checks that browsers can reach every callable (`scripts/verify-callable-access.mjs` lines 3 to 7).
 
@@ -240,7 +242,7 @@ Teachers and students with the site open from before should reload it once. The 
 ### 5.3 Report back
 
 To the owner, and to the lead (who records it), in one message:
-- the commit released: `f27e5a596b76f9d25d32e1751a20c610b0ee1a0b`;
+- the commit released: `33782fbd13e634fb070afce3ce4dc6ddcfe4c880`;
 - when it started and ended (UTC), and who gave the yes (the owner, in the terminal, at what time);
 - each step's result: indexes, functions (how many deployed, any failed or held), verify, browser access, the sweep, Path admin, rules, Hosting, the live-site check (passed / skipped / failed);
 - the final lines of the run as printed, and the exit code;
@@ -268,8 +270,8 @@ Said plainly, because a rollback is a second release.
 
 ## What was checked for this page, and what was not
 
-**Read in the code at `f27e5a596`:** every command, flag, prompt and printed line quoted above, with its file and line. `scripts/release-firebase.mjs` is 588 lines and was read whole.
+**Read in the code at `f27e5a596`, and unchanged at `33782fbd1`** (#817 touched only `AGENTS.md`, the Deploy guide and a test): every command, flag, prompt and printed line quoted above, with its file and line. `scripts/release-firebase.mjs` is 588 lines and was read whole.
 
-**Run here, offline, no network:** the release tool's planning functions on `7a5d4732a..f27e5a596` (section 2.3's plan: 684 files, five targets, 268 functions, 42 steps, 36 groups); `node scripts/functions-manifest.mjs --compare 7a5d4732a` (267 → 268, one added, no definition changed; Path admin identical).
+**Run here, offline, no network:** the release tool's planning functions on `7a5d4732a..33782fbd1` (section 2.3's plan: 686 files, five targets, 268 functions, 42 steps, 36 groups); `node scripts/functions-manifest.mjs --compare 7a5d4732a` (267 → 268, one added, no definition changed; Path admin identical).
 
 **Not run by anyone:** `node scripts/release-firebase.mjs` in any mode, `--whats-live`, `node scripts/check-deploy-provenance.mjs` against GitHub from the owner's machine, `npx firebase login:list`, `gcloud auth list`, the rules rollback through the tool, and the release itself. Not known: whether the owner's machine has `gcloud`, Playwright, and Node; how long the Hosting upload takes from it.
