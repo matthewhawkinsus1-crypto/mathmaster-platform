@@ -1,7 +1,7 @@
 From c496f72243efc02ba7c53805e18f3b7b1a30bb16 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 18 Dec 2026 19:17:19 +0000
-Subject: [PATCH 1/2] =?UTF-8?q?CF4:=20the=20grader=20can=20read=20?=
+Subject: [PATCH 1/3] =?UTF-8?q?CF4:=20the=20grader=20can=20read=20?=
  =?UTF-8?q?=F0=9D=91=A5,=20=EF=BD=98,=20=E2=84=8E,=20=C3=B7,=20=E2=80=B2?=
  =?UTF-8?q?=20and=20smart=20quotes=20as=20the=20plain=20characters,=20behi?=
  =?UTF-8?q?nd=20a=20switch,=20off?=
@@ -365,7 +365,7 @@ index 00000000..860ff229
 From 110f588333604c1a200c444d9b32545902df4a52 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 18 Dec 2026 19:17:41 +0000
-Subject: [PATCH 2/2] CF4: switch ledger, two hunks, box b, notes in
+Subject: [PATCH 2/3] CF4: switch ledger, two hunks, box b, notes in
  docs/plans/switch-ledger/notes/classroom-faults.md
 
 ---
@@ -409,6 +409,32 @@ index 00000000..753fd36b
 +`FOLD_LOOK_ALIKE_CHARACTERS` is **false as shipped**. The module is the grader for the browser's instant check, the Path Simulator and every server grader (secure tests included), so the switch reads every typed answer on the platform. It should go on in one release of hosting and functions together, or a student could be told "right" on the device and "wrong" on the server. Off, the build drops the fold (`const` false), and every grader reads exactly what it read before; the test pins today's verdicts with it off.
 +
 +Tests: `tests/platform/lookAlikeFold.test.mjs`, the plan's 21 rows and audit three's pairs, asked of the secure close, the Path grader, the assignment matcher, the device and the server, with the switch off (today) and on (a load hook in `tests/platform/helpers/lookAlikeFoldVerdicts.mjs` turns on that one line and nothing else); the fold character by character; and the sweep. The sweep reads every key field (`answer`, `answers`, `correct`, `correctAnswer`, `acceptedAnswers`, `acceptableAnswers`, `expected`, `answerKeys`, `key`) of every tracked JSON file (51,589 keys in 547 files). It grades each key the fold changes as its own answer, and each option of a choice whose key or options the fold changes against its key, off and on: 153 cases in 31 files, none changes verdict. Dropping the ℎ fold, or folding the whole string with NFKC, turns the table red.
+-- 
+2.43.0
+
+
+From 1020f0b2baf82c89182a830dde5a462286481fb2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 22:45:55 +0000
+Subject: [PATCH 3/3] CF4: FOLD_LOOK_ALIKE_CHARACTERS has its row in the switch
+ table (off)
+
+---
+ docs/plans/2026-12-11-what-changes-with-every-switch-off.md | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 50a955d7..c37e63d0 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -158,6 +158,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
++| `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
+ | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
+ | `FAMILY_MESSAGE_CREATOR_READY` | `src/platform/teacher/nextView/familiesModel.js` | off | (on `main` too, unchanged) | the same value as `main` |
+ | `MY_TEAMS_GRADES_WIRED` | `src/services/myTeamsGradesService.js` | on | (on `main` too, unchanged) | the same value as `main` |
 -- 
 2.43.0
 
