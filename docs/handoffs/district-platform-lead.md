@@ -511,6 +511,10 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Documents:** RELEASEDOCS (documents only) is being built; a pull request for it is asked by name, since it would merge before the freeze.
 - Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
 
+### State, 02:49 UTC on 2026-12-18: `main`'s own checks on `33782fbd1` are all green
+
+Read at 02:49 UTC: on `main` at `33782fbd1` (tree 1fbb1a5c3, the first release candidate) every check run has finished: 89 passed, 3 skipped, none failed. The release plan page on the spine still says these checks were not yet read; the readiness lane adds the fact and audit three confirms. Nothing has merged since #817 and nothing is to merge before the release unless the owner names it. Nothing deployed; nothing written to production.
+
 ### State, 02:46 UTC on 2026-12-18: the owner's standing yes to OPEN pull requests; #818 opened under it
 
 The owner gave a standing yes to open a pull request once the audit lane has recorded it confirmed with nothing owed and the lead has rebuilt its exact tree and passed its own checks (decisions page, 2026-12-18). It covers opening only: every merge is still asked by number, and no deploy, rules deploy or production write follows from it; each opening is recorded in the same push and the owner told. Also decided: the audit log index N1 is approved to build and the rule N2 is not built; the teacher-facing calculator line is approved in the owner's recorded words. Open pull requests, none approved to merge now: #811 (slice R), #815 (Solver Race fix; "Merge 815 after release"), #816 (messaging switches tool), #818 (DEADFN, head de5b79f5d; the lead is subscribed). `main` is `33782fbd1`, frozen for the first release. Next to open under the standing yes, when their conditions are met: the faults chain after #815 merges (FAULT2 first; the chain is stacked on FAULT1), NOCALC after its re-cut is confirmed, ROSTERCREATE and the roles chain after R is on `main`. Nothing deployed; nothing written to production.
