@@ -519,6 +519,69 @@ const passOn = (district, studentId, requestedAt, extra = {}) => ({
   status: 'back', open: false, kind: 'regular', ...extra,
 });
 
+// THE DISTRICT'S OWN SWITCH TURNED OFF WITH PASSES OPEN (the lane's turning-on page, "the way back"; the lead's ask of
+// 2026-12-18). districtFeatureGate.test.mjs holds that the closing callables get past the switch; this holds what
+// they then do, in the store, with the district's own switch off: nobody is left in line or out.
+const SWITCHED_OFF = Object.freeze({ ...PROFILES, 'district-a': { name: 'District A', shortName: 'A', state: 'TX', settings: { timeZone: CHICAGO } } });
+const requestCount = (db) => [...db.docs.keys()].filter((path) => path.startsWith('restroomPassRequests/')).length;
+
+test('with the district\'s own switch off, every closing action still works, and a student out with no card is sent Back by the teacher', async () => {
+  const db = world({ policy: { maxOutAtOnce: 3 } });
+  const waiting = await ask(db, 'S1');
+  const out = await ask(db, 'S2');
+  const claimed = await ask(db, 'S3');
+  await decide(db, 'approve', { requestId: out.requestId });
+  await decide(db, 'approve', { requestId: claimed.requestId });
+  await store.markBack(db, { studentId: 'S3', requestId: claimed.requestId, nowMs: at('09:36') });
+  standInDistrictProfilesForTest(SWITCHED_OFF);
+  try {
+    const before = requestCount(db);
+    // The screens' question answers "off": the student's card is gone at the next Home.
+    assert.deepEqual(await store.studentState(db, { auth: student('S2'), studentId: 'S2', nowMs: at('09:40') }), { on: false });
+    // Nothing starts.
+    await assert.rejects(decide(db, 'givePass', { studentId: 'S1' }, '09:40'), refusal('failed-precondition', 'restroomPassUnavailable'));
+    // The student in line leaves it.
+    await store.leaveLine(db, { studentId: 'S1', requestId: waiting.requestId, nowMs: at('09:41') });
+    assert.equal(record(db, `restroomPassRequests/${waiting.requestId}`).status, 'left');
+    assert.equal(db.docs.has(`restroomPassTickets/${waiting.requestId}`), false);
+    // Not back yet, then Back, for the student who had pressed "I'm back".
+    await decide(db, 'notBackYet', { requestId: claimed.requestId }, '09:42');
+    assert.equal(record(db, `restroomPassRequests/${claimed.requestId}`).status, 'out');
+    await store.markBack(db, { studentId: 'S3', requestId: claimed.requestId, nowMs: at('09:43') });
+    await decide(db, 'clear', { requestId: claimed.requestId }, '09:44');
+    // The student out whose card is gone: the teacher presses Back.
+    await decide(db, 'back', { requestId: out.requestId }, '09:45');
+    for (const id of [out.requestId, claimed.requestId]) {
+      assert.equal(record(db, `restroomPassRequests/${id}`).open, false, id);
+      assert.equal(db.docs.has(`restroomPassTickets/${id}`), false, id);
+    }
+    assert.equal(record(db, 'restroomPassBoards/C1').outCount, 0);
+    assert.deepEqual(record(db, 'restroomPassBoards/C1').waiting, []);
+    assert.equal(requestCount(db), before, 'no pass record was created with the switch off');
+  } finally {
+    standInDistrictProfilesForTest(PROFILES);
+  }
+});
+
+test('with the district\'s own switch off, a pass nobody closed is closed by the nightly job as not marked back', async () => {
+  const db = world();
+  const out = await ask(db, 'S1');
+  await decide(db, 'approve', { requestId: out.requestId });
+  standInDistrictProfilesForTest(SWITCHED_OFF);
+  try {
+    assert.deepEqual(await store.studentState(db, { auth: student('S1'), studentId: 'S1', nowMs: at('09:40') }), { on: false });
+    // The nightly job runs for the district with its pass off (districtFeatureGate.mjs exempts it).
+    const night = await store.tidyDistrict(db, { district: 'district-a', nowMs: at('02:41', '2027-01-12') });
+    assert.equal(night.closed, 1);
+    assert.equal(record(db, `restroomPassRequests/${out.requestId}`).status, 'notMarkedBack');
+    assert.equal(record(db, `restroomPassRequests/${out.requestId}`).open, false);
+    assert.equal(db.docs.has(`restroomPassTickets/${out.requestId}`), false);
+    assert.equal(record(db, 'restroomPassBoards/C1').outCount, 0);
+  } finally {
+    standInDistrictProfilesForTest(PROFILES);
+  }
+});
+
 test('the nightly job closes what an earlier day left open, and only its own district\'s', async () => {
   const db = world({ policy: { maxOutAtOnce: 3 } });
   const one = await ask(db, 'S1');
