@@ -198,6 +198,14 @@ test('the teacher\'s start keeps "off", the district\'s own switch-off refusal a
     const noDistrict = { ...offWith({ C1: [{ status: 'out' }] }), callerDistrict: async () => '' };
     assert.equal(await startRestroomPassForTeacher({ client: noDistrict, nowMs: NOW, classIds: ['C1'], loadStrip }), null);
     assert.deepEqual(reads, []);
+    // The server answers on, but the sign-in carries no district: no strip at all (it could read nothing), nothing kept.
+    stored.clear();
+    let loaded = 0;
+    const onNoLabel = { state: async () => ({ on: true, classes: ['C1'] }), callerDistrict: async () => '', readOpenRequests: async () => { reads.push('read'); return []; } };
+    assert.equal(await startRestroomPassForTeacher({ client: onNoLabel, nowMs: NOW, classIds: ['C1', 'C2'], loadStrip: async () => { loaded += 1; return 'Strip'; } }), null);
+    assert.equal(loaded, 0, 'the strip\'s chunk is not even fetched');
+    assert.deepEqual(reads, []);
+    assert.equal(stored.size, 0);
   } finally {
     if (hadWindow) globalThis.window = before; else delete globalThis.window;
   }
