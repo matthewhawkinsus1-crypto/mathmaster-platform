@@ -47,3 +47,16 @@ Answered by message; NOCALC is the next patch after this chain (the lead's rulin
 
 - **Emulator suites on the chain tip f8db09677cd9cba2a04a4d1ce83d31835c6688ce (pushed head a7c8d228):** live-challenge launch 10 of 10, challenge-finish 656 of 656, callable-isolation 5 of 5.
 - **NOCALC teacher line** (owner-approved wording, 2026-12-18), its own commit on e66602c579bf14b9bfa875862609895c54d80a8b: `slice-patches/NOCALC-2-teacher-line.patch`, commit `0e16155fb735ad7ba8cf635da5e7c37f3d104c84`, tree `162043e3deafd43e6f3dba344762d1c736532f6b`, sha256 `a4a6e93635e6848abbab5056b689f3c42b3a32b7eb475ffb86492a76b019eee4`. Whole suite on that tree: 21318 tests, 21315 pass, 0 fail, 3 skipped; build ok; first load unchanged by the commit (studentHome 690.5 KB, teacherHome 802.6 KB gzip, with and without it); lint warnings only, none new; ledger clean.
+
+## AFFECTED: tests affected by this change (local command)
+
+Patch `slice-patches/AFFECTED.patch`, one commit on main `33782fbd13e634fb070afce3ce4dc6ddcfe4c880`.
+
+- Commit `5ab1b3ad0d7f5b97b3c75a03a46859a1532ec341`, tree `cf0c8b9b4ea6ee9a691be1e336b490c26ebb3141`
+- sha256 `cf3d231087673a9a0fa728f1d76ebf9c8c1f68be2783d1e2359c600a5d0b01d0`
+- Scripts and one test file only. No product code, no CI change, no package.json change.
+- Use: `node scripts/tests-affected.mjs --base origin/main` (also `--files`, `--run`, `--why`, `--direct`, `--json`).
+- Wide changes (shared graders, rules, build or package files) print WHOLE SUITE REQUIRED. It never replaces the whole-suite gate.
+- Known gap, named in the test: `calculatorDriversWaitForFocus.test.mjs` reads browser drivers by behaviour, not path.
+- Gate: whole test:platform 21,307 tests / 21,304 pass / 0 fail / 3 skipped; lint (no warnings from the new files), ledger, build pass. Its first full run found one real failure (every script must import the operator load guard first); fixed by adding the import, rule untouched.
+- Not run: browser drivers (none apply), emulator suites (no product code changed).
