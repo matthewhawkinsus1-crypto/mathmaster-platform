@@ -1,7 +1,7 @@
 # Lane: first-release readiness
 
 Branch `claude/lane-first-release-readiness`, cut from the spine at `58219b98`.
-A design-and-checks lane for the first release (live `7a5d4732a` to the candidate `f27e5a596`). Nothing here is deployed, nothing was run against any Firebase project, and nothing is written to production. No pull request.
+A design-and-checks lane for the first release (live `7a5d4732a` to the candidate `33782fbd1`). Nothing here is deployed, nothing was run against any Firebase project, and nothing is written to production. No pull request.
 
 ## Where the lane stands (2026-12-17, evening UTC)
 
@@ -9,6 +9,7 @@ A design-and-checks lane for the first release (live `7a5d4732a` to the candidat
 - **The documents patch:** `slice-patches/RELEASEDOCS.patch`, one commit on `main` `f27e5a596`. Base, commit, tree and sha256 are on the readiness page, section 2. Documents and the test that pins them only: `AGENTS.md`, `docs/DEPLOY_FROM_CLOUD_SHELL.md`, `tests/platform/releaseDocsRoute.test.mjs`.
 - **The operator plan:** `docs/plans/2026-12-17-first-release-operator-plan.md`, for the agent who runs the release in the owner's terminal (the owner's decision: he does not run it himself). Every command and printed line quoted from `main` `f27e5a596` with file and line; nobody has run any of it against production.
 - **RELEASEDOCS is re-cut** as `90e01ca4` on `f27e5a596`: `1248199f` fixed the live-site line (the tool prints `Live site started cleanly.` itself); `90e01ca4` fixes the first finish line, which also names `access:functions` (audit three).
+- **2026-12-18:** RELEASEDOCS merged as #817 (`main` `33782fbd1`, tree `1fbb1a5c3`, the audited tree). The readiness page and the operator plan now name `33782fbd1`, 36 pull requests, and mark disagreements 2 and 3 closed; 1, 4 and 5 (all scripts) remain for after the release. Every script quote re-checked: `git diff --stat f27e5a596 33782fbd1` touches no script; the offline plan gives the same 42 steps.
 - **The Steps page, step 9:** now quotes the release tool's real finish line (spine document, not on `main`).
 
 ## After the release: the script changes (proposed, not built)
