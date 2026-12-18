@@ -260,9 +260,11 @@ test('the kinds follow the levels: Easy asks plainly, Standard brings shared int
   assert.deepEqual(variantIds('levelUpright', 'easy', 'xIntercept'), ['uprightSlanted', 'levelSlanted', 'uprightLevel']);
   assert.deepEqual(variantIds('levelUpright', 'standard', 'xIntercept'), ['uprightSlanted', 'levelSlanted', 'uprightLevel', 'twoLevel', 'twoUpright']);
   assert.deepEqual(variantIds('levelUpright', 'standard', 'solution'), ['uprightSlanted', 'levelSlanted', 'uprightLevel'], 'two level lines are never a solution question of this kind: No Solution belongs to parallel lines');
-  assert.deepEqual(variantIds('cannotDetermine', 'standard', 'solution'), ['between']);
-  assert.deepEqual(variantIds('cannotDetermine', 'challenge', 'solution'), ['between', 'pastEdge']);
-  assert.deepEqual(variantIds('cannotDetermine', 'challenge', 'xIntercept'), ['between'], 'past the edge is a solution question\'s');
+  // "Can't be determined" is only ever lines that meet off the graph (the owner's rule): no variant puts a crossing in view.
+  assert.deepEqual(variantIds('cannotDetermine', 'easy', 'solution'), ['pastEdge']);
+  assert.deepEqual(variantIds('cannotDetermine', 'standard', 'solution'), ['pastEdge']);
+  assert.deepEqual(variantIds('cannotDetermine', 'challenge', 'solution'), ['pastEdge']);
+  assert.deepEqual(variantIds('cannotDetermine', 'challenge', 'xIntercept'), [], 'past the edge is a solution question\'s');
   assert.deepEqual(variantIds('parallel', 'easy', 'solution'), ['slanted']);
   assert.deepEqual(variantIds('sameLine', 'standard', 'solution'), ['slanted', 'level', 'upright']);
   // The words: Easy asks where the lines intersect; Challenge, the solution of the system.
@@ -478,7 +480,7 @@ const verdictOf = (question, attempt) => grade([{ ...question, questionIndex: 0 
 const ONE = { question: 'solution', kind: 'slanted', variant: 'cross', tier: 'standard' };
 const NONE = { question: 'solution', kind: 'parallel', variant: 'slanted', tier: 'standard' };
 const SAME = { question: 'solution', kind: 'sameLine', variant: 'slanted', tier: 'standard' };
-const BETWEEN = { question: 'solution', kind: 'cannotDetermine', variant: 'between', tier: 'standard' };
+const BETWEEN = { question: 'solution', kind: 'cannotDetermine', variant: 'pastEdge', tier: 'standard' };
 const PAST = { question: 'solution', kind: 'cannotDetermine', variant: 'pastEdge', tier: 'challenge' };
 
 test('the server grades each press only where it is the answer, and a tap on the solution or each intercept', () => {
@@ -501,7 +503,7 @@ test('the server grades each press only where it is the answer, and a tap on the
   assert.equal(verdictOf(one, tap(0, one.targets[0])), 'hit');
   assert.equal(grade([{ ...one, questionIndex: 0 }], [tap(0, one.targets[0])]).verdicts[0].completesQuestion, true);
   const between = itemOf(BETWEEN);
-  assert.equal(verdictOf(between, tap(0, between.crossing)), 'miss', 'between grid lines: Can\'t Be Determined, not a tap');
+  assert.equal(verdictOf(between, tap(0, between.crossing)), 'miss', 'off the graph: Can\'t Be Determined, not a tap');
   const intercepts = itemOf({ question: 'yIntercept', kind: 'slanted', variant: 'cross', tier: 'easy' }, (item) => item.targets.length === 2);
   const both = grade([{ ...intercepts, questionIndex: 0 }], intercepts.targets.map((target) => tap(0, target)));
   assert.deepEqual(both.verdicts.map((row) => [row.verdict, row.completesQuestion]), [['hit', false], ['hit', true]], 'two y-intercepts, a point each');
@@ -623,7 +625,8 @@ test('a student is told what is there — the line a tap landed on, a question b
   const along = same.lines[0].orientation === 'vertical' ? { x: same.lines[0].x, y: 1.5 } : { x: 1.5, y: same.lines[0].orientation === 'horizontal' ? same.lines[0].y : same.lines[0].m * 1.5 + same.lines[0].b };
   assert.equal(S.systemTapNote(same, along, TOLERANCE), 'That point is on both lines — and it is not the only one.');
   const between = asItem(itemOf(BETWEEN), 0);
-  assert.equal(S.systemTapNote(between, between.crossing, TOLERANCE), 'They cross between grid lines there — can you read that point exactly?');
+  // The lines meet off the graph, so there is no point on screen to tap: the rush's own words.
+  assert.equal(S.systemTapNote(between, { x: 0.5, y: 0.5 }, TOLERANCE), null);
   assert.equal(S.systemTapNote(asItem(itemOf({ question: 'xIntercept', kind: 'slanted', variant: 'cross', tier: 'easy' }), 0), onFirst, TOLERANCE), null, 'an intercept question is told the rush\'s words');
   // A wrong press is asked about what is there; no hint ever names its game's right button.
   const labels = S.SYSTEM_ANSWER_BUTTONS.map((button) => button.label.toLowerCase());
@@ -640,7 +643,7 @@ test('a student is told what is there — the line a tap landed on, a question b
   assert.match(feedbackMessage({ kind: RUSH_FEEDBACK.COMPLETE, targetId: 'sol', questionIndex: 0 }, one), /^Correct — \(-?−?\d+, −?\d+\) is on both lines: the solution\.$/);
   assert.equal(feedbackMessage({ kind: RUSH_FEEDBACK.COMPLETE, doesNotExist: true, questionIndex: 0 }, asItem(itemOf(NONE), 0)), 'Correct — parallel lines never meet: no solution.');
   assert.equal(feedbackMessage({ kind: RUSH_FEEDBACK.COMPLETE, press: RUSH_ATTEMPT_KIND.INFINITELY_MANY, questionIndex: 0 }, same), 'Correct — the same line: every point on it is a solution.');
-  assert.equal(feedbackMessage({ kind: RUSH_FEEDBACK.COMPLETE, press: RUSH_ATTEMPT_KIND.CANNOT_DETERMINE, questionIndex: 0 }, between), `Correct — they cross at ${between.crossingText}, between grid lines.`);
+  assert.equal(feedbackMessage({ kind: RUSH_FEEDBACK.COMPLETE, press: RUSH_ATTEMPT_KIND.CANNOT_DETERMINE, questionIndex: 0 }, between), `Correct — they meet at ${between.crossingText}, past the edge of the graph.`);
   assert.match(feedbackMessage({ kind: RUSH_FEEDBACK.COMPLETE, press: RUSH_ATTEMPT_KIND.CANNOT_DETERMINE, questionIndex: 0 }, asItem(itemOf(PAST), 0)), /^Correct — they meet at \(.+\), past the edge of the graph\.$/);
   assert.equal(feedbackMessage({ kind: RUSH_FEEDBACK.MISS, questionIndex: 0 }, one), 'Not the solution — try again.');
 });

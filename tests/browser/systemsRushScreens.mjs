@@ -24,7 +24,7 @@
 //                  ends — also in a contrast theme (forced colours)
 //   answers        a tap on the solution, "No Solution" on parallel lines,
 //                  "Infinitely Many" on the same line twice, "Can't Be
-//                  Determined" on lines crossing between grid lines: each told
+//                  Determined" on lines meeting past the edge of the graph: each told
 //                  it is right, in the system's words
 //   holds still    the graph keeps its place from an intercept item to a
 //                  solution item and back
@@ -108,7 +108,7 @@ const CASES = [
   { name: 'same-line', query: 'kind=sameLine&variant=slanted&question=solution&tier=standard', buttons: ['No Solution', 'Infinitely Many', 'Can\'t Be Determined', 'Skip'], answer: 'Infinitely Many', right: /^Correct — the same line: every point on it is a solution\.$/, sameLine: true },
   { name: 'same-line-level', query: 'kind=sameLine&variant=level&question=solution&tier=standard', buttons: ['No Solution', 'Infinitely Many', 'Can\'t Be Determined', 'Skip'], answer: 'Infinitely Many', right: /^Correct — the same line/, sameLine: true },
   { name: 'same-line-upright', query: 'kind=sameLine&variant=upright&question=solution&tier=standard', buttons: ['No Solution', 'Infinitely Many', 'Can\'t Be Determined', 'Skip'], answer: 'Infinitely Many', right: /^Correct — the same line/, sameLine: true },
-  { name: 'cannot-determine', query: 'kind=cannotDetermine&variant=between&question=solution&tier=standard', buttons: ['No Solution', 'Infinitely Many', 'Can\'t Be Determined', 'Skip'], answer: 'Can\'t Be Determined', right: /^Correct — they cross at \(.+\), between grid lines\.$/ },
+  { name: 'cannot-determine', query: 'kind=cannotDetermine&variant=pastEdge&question=solution&tier=standard', buttons: ['No Solution', 'Infinitely Many', 'Can\'t Be Determined', 'Skip'], answer: 'Can\'t Be Determined', right: /^Correct — they meet at \(.+\), past the edge of the graph\.$/ },
   { name: 'past-edge', query: 'kind=cannotDetermine&variant=pastEdge&question=solution&tier=challenge', buttons: ['No Solution', 'Infinitely Many', 'Can\'t Be Determined', 'Skip'], answer: 'Can\'t Be Determined', right: /^Correct — they meet at \(.+\), past the edge of the graph\.$/ },
   { name: 'y-intercepts', query: 'kind=slanted&variant=cross&question=yIntercept&tier=easy', buttons: ['Does Not Exist', 'Skip'], answer: 'tap-all' },
   { name: 'x-intercepts-vertical', query: 'kind=levelUpright&variant=uprightSlanted&question=xIntercept&tier=standard', buttons: ['Does Not Exist', 'Skip'], answer: 'tap-all' },
