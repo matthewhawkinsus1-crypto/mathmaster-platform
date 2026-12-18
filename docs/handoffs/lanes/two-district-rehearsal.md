@@ -3,6 +3,13 @@
 **Branch:** `claude/lane-two-district-rehearsal`. **Reports to:** the district platform lead.
 **Updated:** 2026-12-16 (integration H).
 
+## Status, 2026-12-18, integration N (spine `8b6042449` and main `33782fbd1`; follows M)
+
+- **GATED HEAD: `905806460`** (tree `a7b58276b13e168ae3dc7a7c025f5cc42036c6ad`), checked as written below. The commit that records this status above it changes only this page. It is M's pushed head `c1c78ab51` with the spine `8ec48c716` (documents), `main` `33782fbd1` (#817, the release documents route) and the spine `8b6042449` (which holds M, `8d7de0c5e`, by the lead's merge `87df9bb41`, plus the record) merged, each clean: no conflict. No `slice-patches/`.
+- **What differs from the spine and from `main`:** from `8b6042449`, only #817's three files (`AGENTS.md`, `docs/DEPLOY_FROM_CLOUD_SHELL.md`, `tests/platform/releaseDocsRoute.test.mjs`) and this page; the code and tests are the spine's, which is M's.
+- **Ledger:** #817 touches nothing under `functions/` or `src/` (confirmed by `git diff --name-only f27e5a596 33782fbd1`): no records, so no `pr817.json`. `npm run ledger:switches` exits 0: 162 hunks in 56 files, nothing ON THE BASE, none gone.
+- **What was run on `905806460`, in a separate worktree:** lint 0; ledger 0; `functions-manifest --compare 33782fbd1`: 268 on `main`, 282 here, the same 14 added as M (four pilot functions, ten restroom-pass functions), none removed or changed; the 31 tests that read `AGENTS.md` or the deploy document, with `releaseDocsRoute`, `switchLedger`, `integrationSuiteCoverage`, `ciWorkflow` and `ciPlan`: 447/447. **Not run, plainly:** the builds, the whole platform suite, `test:rules`, the emulator scripts. Their code and tests are M's, which the audit read, and #817 adds three non-product files and documents.
+
 ## Status, 2026-12-17, integration M (spine `acb0744d1` and main `f27e5a596`; supersedes L)
 
 - **GATED HEAD: `8d7de0c5e`** (tree `18e0c941752e60a142fc6bc2d7f130d09d8545d9`), checked as written below; the commit above it changes only this line. M is the rebuilt L (`f2a85b3cb`, with its status commit `742a8c525`) with the spine `acb0744d1` merged (clean). `acb0744d1` is `899f852f6` (what the rebuilt L already holds) plus two documents (`docs/commercial/owner-decisions.md`, `docs/handoffs/district-platform-lead.md`), and it contains `97006550d`. `main` is `f27e5a596`, which the rebuilt L already holds: nothing more of `main` to merge. No `slice-patches/`.
