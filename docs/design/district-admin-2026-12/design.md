@@ -1,6 +1,6 @@
 # District administrators in the app: the screens (design for the owner; nothing is built yet)
 
-*2026-12-18, revised the same day with audit three's five changes (row `71dbc199f`) and the owner's word on N1 and N2. The roles lane. This page belongs to the plan in `docs/plans/2026-12-17-district-admin-a3-plan.md`. The build plan is `docs/plans/2026-12-17-district-admin-build-plan.md` ("the browser change before 5a"). The owner approves this page before any screen is built.*
+*2026-12-18. **Approved by the owner with W2** the same day. Revised before that with audit three's five changes (row `71dbc199f`) and the owner's word on N1 and N2. The roles lane. This page belongs to the plan in `docs/plans/2026-12-17-district-admin-a3-plan.md`. The build plan is `docs/plans/2026-12-17-district-admin-build-plan.md` ("the browser change before 5a"). The owner approves this page before any screen is built.*
 
 ## What this page decides
 
@@ -46,7 +46,7 @@ Each picture is a mock-up, not the real screen: the real screens keep today's lo
 
 - Lists only their district's classes.
 - The **Add a class** button shows but cannot be used, with a one-line reason.
-- **Where the list of teachers for "hand to another teacher" comes from:** the same place today's screen gets it, the teacher list in `listSignInAccess`'s answer (`ClassesAdmin.jsx` reads it at lines 56–59). Today that list is empty for anyone but today's administrator. It needs change **W2** in section 4: the list gives a district administrator their own district's teachers. Without W2 the picker is empty, and the screen says "Ask the MathMaster administrator to hand this class to another teacher."
+- **Where the list of teachers for "hand to another teacher" comes from:** the same place today's screen gets it, the teacher list in `listSignInAccess`'s answer (`ClassesAdmin.jsx` reads it at lines 56–59). Today that list is empty for anyone but today's administrator. It needs change **W2** in section 4: the list gives a district administrator their own district's teachers. When the district has no other active teacher, the picker is empty and the screen says "Ask the MathMaster administrator to hand this class to another teacher."
 - Whatever the screen offers, the server refuses a teacher of another district, and an address with no staff record (C1).
 - **Callables used, all existing:**
   - `listSignInAccess`, for the classes and the teachers. The screen does **not** use `listClasses`; see W5.
@@ -136,7 +136,7 @@ Each picture is a mock-up, not the real screen: the real screens keep today's lo
 | # | Callable | Who gains what | State |
 |---|---|---|---|
 | **W1** | `listSignInAccess` (students, classes) | **A district administrator** gains **their district's students** (by their class's district), whoever teaches them, and **their district's classes**. Today they see only their own students and classes, as any teacher does. | Built (A2b). |
-| **W2** | `listSignInAccess` (teachers) | **A district administrator** gains **their district's teachers**: address, on or off, repairer or not, signed in yet. Today the list is empty for anyone but today's administrator. This is the teacher picker's source (2.1). | **Not built: the owner's word is needed.** Without it the Classes screen cannot hand a class to another teacher, and the Accounts screen shows no teachers. |
+| **W2** | `listSignInAccess` (teachers) | **A district administrator** gains **their district's teachers**, five things each: address, on or off, repairer or not, signed in yet, and **`accessLevel`**, which says "districtAdmin" for a district administrator (so the screen can show the badge and "Changed by the MathMaster administrator", as picture d2 does). Never another district's teacher and never today's administrator's own row. Today the list is empty for anyone but today's administrator, and today's administrator's list stays exactly as it is. This is the teacher picker's source (2.1). | **Approved by the owner on 2026-12-18** ("approve design with W2"); the fifth field by the lead's ruling, the same day. Being built. |
 | **W3** | `resetStudentPasscode` | **A district administrator** gains **"reset a PIN" for any student of their district**. Today only the student's own teacher (or today's administrator) can. | Built (A2b). |
 | **W4** | `setStudentName`, `setStudentSisId` | **A district administrator** gains **changing the name and the district ID of any student of their district**. Today only the student's own teacher (or today's administrator) can. | Built (A2b). |
 | **W5** | `listClasses` | **Nobody gains anything.** The screens do not call it (they read classes from `listSignInAccess`, W1). Today it gives every teacher every district's classes while the listing switch is off. That is a known finding of the district work, closed by that switch, and a district administrator gains nothing there that every teacher does not already have. | **No change proposed.** If the owner prefers, it can be confined to the district administrator's district even while the listing switch is off, as a later named change. |
@@ -152,11 +152,10 @@ Each picture is a mock-up, not the real screen: the real screens keep today's lo
 
 **No new server function, and no new callable input.** What changes is what existing callables answer (W1–W7 above).
 
-**If the owner says no to W2:** the screens are built without the teacher list. Handing a class to another teacher and the Teachers card are left out, and each place says the MathMaster administrator does it.
 
 ## 5. What the owner is asked
 
 1. Who sees what (section 1), and the "for now" limits: no adding, and no audit lines from before labelling.
 2. The screens and their states (section 2), including the platform's own screen.
 3. The browser switch, the files it touches, and the proof (section 3).
-4. The changed answers W1–W7 (section 4). **W2 is the one still needing a yes**: the district's teachers for a district administrator.
+4. The changed answers W1–W7 (section 4). The owner approved the page with W2 on 2026-12-18.
