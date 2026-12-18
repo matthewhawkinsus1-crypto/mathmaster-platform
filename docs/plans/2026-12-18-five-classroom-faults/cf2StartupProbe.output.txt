@@ -1,8 +1,15 @@
-CF2 head 6fb76cea, vite dev server, a signed-out start, then a reload (cf2StartupProbe.cjs.txt):
 {
- "stored": "[\"2026-12-18T19:08:01 (build 6fb76cea312c) page-start 360ms, auth-answered:signed-out 404ms\"]",
- "printed": "2026-12-18T19:08:01 (build 6fb76cea312c) page-start 360ms, auth-answered:signed-out 404ms",
- "after": "2026-12-18T19:08:01 (build 6fb76cea312c) page-start 360ms, auth-answered:signed-out 404ms\n2026-12-18T19:08:06 (build 6fb76cea312c) page-start 113ms, auth-answered:signed-out 167ms",
- "requestsMentioningStartup": []
+ "first": {
+  "now": "2026-12-18T23:03:22 page 127ms auth:signed-out 162ms",
+  "before": ""
+ },
+ "second": {
+  "now": "2026-12-18T23:03:26 page 65ms auth:signed-out 92ms",
+  "before": "2026-12-18T23:03:22 page 127ms auth:signed-out 162ms"
+ },
+ "requestsCarryingStages": [],
+ "blocked": {
+  "pageErrors": [],
+  "bodyStarts": "∑ MathMaster Sign in and pick up exactly where you left off. Algebra practice, guided notes, interactive graphing and d"
+ }
 }
-"stored" is localStorage mm:startup-stages; "printed" is __MATHMASTER_STARTUP__() in the console; no request carried the stages.

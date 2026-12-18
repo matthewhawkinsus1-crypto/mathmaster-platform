@@ -1,39 +1,63 @@
-From 7bfd8c012424aa57782b034c15e6271c6d114d6a Mon Sep 17 00:00:00 2001
+From 1f85cc091ce317a30e63cfc37ff0519bb79e1032 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 18 Dec 2026 19:07:14 +0000
-Subject: [PATCH 1/6] CF2: each start writes down how far it got, on this
+Date: Fri, 18 Dec 2026 23:00:17 +0000
+Subject: [PATCH 1/2] CF2: each start writes down how far it got, on this
  device only
 
-A Chromebook powered off mid-session sometimes will not start MathMaster
-again until site data is cleared, and nothing said which wait never
-answered. Each stage of a start (page, Auth, claims, role, session,
-workspace and its reads) is now written to localStorage
-`mm:startup-stages` as it is reached: one line per start, the last 5
-starts. Nothing is sent anywhere. It is read by "Copy details for your
-teacher" (the last 2 starts), by __MATHMASTER_STARTUP__() in the
-console, and in DevTools.
+Classroom faults, fault 3 (docs/plans/2026-12-18-five-classroom-faults.md;
+the owner accepted 2026-12-18, and up to 0.1 KB on the first load). A
+Chromebook powered off mid-session sometimes will not start MathMaster again
+until Chrome's site data is cleared, and nothing records which wait never
+answered.
 
-Stage and detail words are lowercase letters, - and / only; any other
-detail is kept as "other", so no id, email or name can be stored.
+Each stage a start passes (page, auth, claims, role, session, load, record,
+assignments, classes, loaded, or a failure with its error code) is written at
+once, with the milliseconds since the page began, to this browser's
+localStorage: mm:startup-stages for this start, mm:startup-stages-before for
+the one before it, so a stuck start is still there when the next one runs.
+Nothing is sent anywhere. "Copy details for your teacher" adds both lines.
+A detail that is not a plain word is kept as "other"; every stage is a
+literal word at its call site.
 
-First load: signIn +447 bytes gzip, studentHome +580, teacherHome +580
-(against main 33782fbd).
+First load, gzip, against main 3873c6ac with #821 and #822 merged
+(tree 4807bc9d): signIn +50, studentHome +95, teacherHome +90.
 ---
- src/App.jsx                               |  11 ++
- src/auth/AuthProvider.jsx                 |   8 ++
- src/main.jsx                              |   4 +
- src/platform/runtime/clientDiagnostics.js |   5 +
- src/platform/runtime/startupStages.js     | 103 +++++++++++++++
- tests/platform/startupStages.test.mjs     | 151 ++++++++++++++++++++++
- 6 files changed, 282 insertions(+)
+ .../switch-ledger/notes/classroom-faults.md   |  12 ++
+ src/App.jsx                                   |  13 +-
+ src/auth/AuthProvider.jsx                     |   9 +
+ src/main.jsx                                  |   3 +
+ src/platform/runtime/clientDiagnostics.js     |   6 +
+ src/platform/runtime/startupStages.js         |  70 +++++++
+ tests/platform/startupStages.test.mjs         | 171 ++++++++++++++++++
+ 7 files changed, 283 insertions(+), 1 deletion(-)
  create mode 100644 src/platform/runtime/startupStages.js
  create mode 100644 tests/platform/startupStages.test.mjs
 
+diff --git a/docs/plans/switch-ledger/notes/classroom-faults.md b/docs/plans/switch-ledger/notes/classroom-faults.md
+index fb27e78a..0561a6c1 100644
+--- a/docs/plans/switch-ledger/notes/classroom-faults.md
++++ b/docs/plans/switch-ledger/notes/classroom-faults.md
+@@ -11,3 +11,15 @@ MathLive 0.110 turns `xx` into × and `+-` into ± as the second character lands
+ It acts with every switch off: it is the visible change the owner asked for, and it is browser only. A student who wants × or ± uses the keypad key. Nothing joins the first load: the helper is a few lines imported by the components that already load MathLive.
+ 
+ Tests: `tests/browser/mathEntryContract.mjs`, its "TYPING SHORTCUTS" answer cases and the two calculator typing cases (red on main: `2xx` held `2\times`, `x+-3` held `x\pm3`, a Backspace after either left `2` and `x`; green with the change; the calculator cases go red alone when its call is removed), and `tests/platform/mathInlineShortcuts.test.mjs` for the table and the wiring (each component's call removed alone turns it red).
++
++## CF2: each start writes down how far it got, on this device only
++
++Eighteen hunks, all box **a (owner-approved visible change)**, in `src/main.jsx`, `src/auth/AuthProvider.jsx`, `src/App.jsx`, `src/platform/runtime/clientDiagnostics.js` and the new `src/platform/runtime/startupStages.js`.
++
++Fault 3: a Chromebook powered off mid-session sometimes will not start MathMaster again until Chrome's site data is cleared, and nothing records which wait never answered. Each stage a start passes (the page, Firebase Auth's answer, the token's claims, a teacher's role, the session, the workspace and each of its reads, or the failure with its error code) is written at once to this browser's localStorage `mm:startup-stages`: one line for this start, and `mm:startup-stages-before` keeps the start before it, so a start that stuck is still there when the next one runs. Nothing is sent anywhere: no server function, no crash reporter (it does not go through `recordClientDiagnostic`, which counts on the server), no Firestore. The visible part is "Copy details for your teacher", whose text now ends with both starts; DevTools shows the two keys.
++
++What a line holds: the start's time to the second and each stage word with milliseconds since the page began. A detail is kept only when it is lowercase letters, - and / (a role, an error code); anything else is "other", so no id, email or name can be stored. Every write is in a try/catch: a storage that will not answer costs the start nothing.
++
++It acts with every switch off: it is the measurement the owner asked for before any start-up deadline is set. First load, gzip, against its base (main 3873c6ac with #821 and #822 merged, tree 4807bc9d): signIn +50 bytes, studentHome +95, teacherHome +90; the owner accepted up to 0.1 KB (2026-12-18). Only the recorder is on the first load, and the stage words are short; the first cut, with a last-5 list and a console reader, was about +0.5 KB.
++
++Tests: `tests/platform/startupStages.test.mjs` (order and timing, the start before kept so a stuck start is readable by the next, detail words, every stage a literal word at its call site, a line that stops growing and a throwing storage, no network, each mark after the wait it names, the copied details).
 diff --git a/src/App.jsx b/src/App.jsx
-index 781cd22c..e886d8b2 100644
+index 86d88736..679afa5e 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
-@@ -355,6 +355,7 @@ import { createStudentOutbox } from './app/student/studentOutbox.js';
+@@ -356,6 +356,7 @@ import { createStudentOutbox } from './app/student/studentOutbox.js';
  import { createAssignmentWorkspaceView } from './app/student/assignmentWorkspaceView.jsx';
  import { createStudentShellViews } from './app/student/studentShellViews.jsx';
  import { watchSharedSetting, readSharedSetting } from './platform/district/districtSettings.js';
@@ -41,58 +65,57 @@ index 781cd22c..e886d8b2 100644
  
  // What a teacher's controls are before the teacher kit has loaded, and for a
  // student always: none. Only the teacher's screen reads them, and it waits for
-@@ -2243,6 +2244,10 @@ function App() {
+@@ -2246,6 +2247,9 @@ function App() {
      const hydrateSession = async () => {
        setSessionHydrating(true);
        setSessionHydrationError(null);
 +      // Each read below has no time limit; the stages say which one a stuck
 +      // start never left (platform/runtime/startupStages.js, CF2).
-+      markStartupStage('workspace-start');
-+      let failed = false;
++      markStartupStage('load');
        try {
          // With the role-wide lists asking by district, every list this
          // session sends follows this one wait for its token to be read
-@@ -2255,11 +2260,13 @@ function App() {
+@@ -2258,11 +2262,13 @@ function App() {
          if (session.role === 'teacher') {
            holdSignInTarget((globalThis.__QUERIES_ASK_BY_DISTRICT__ ? query(collection(db, 'assignments'), ...db.callerDistrictWhere()) : collection(db, 'assignments')));
            await fetchAssignments();
-+          markStartupStage('assignments-read');
++          markStartupStage('assignments');
            if (cancelled) return;
            // Identity and classes first: the roster fetch is scoped by them, so
            // asking for students before they are known would read the school.
            viewerRef.current = { email: session.email || null, isRootAdmin: session.isRootAdmin === true };
            classesRef.current = await fetchClasses();
-+          markStartupStage('classes-read');
++          markStartupStage('classes');
            if (cancelled) return;
            await Promise.all([
              fetchTeacherRosterSummaries(),
-@@ -2291,6 +2298,7 @@ function App() {
+@@ -2294,6 +2300,7 @@ function App() {
          const studentId = session.studentId;
          holdSignInTarget(doc(db, 'grades', studentId));
          const studentSnapshot = await getDoc(doc(db, 'grades', studentId));
-+        markStartupStage('student-record-read');
++        markStartupStage('record');
          if (!studentSnapshot.exists()) throw new Error('Your student record is not available. Ask your teacher to add you to the roster.');
          // Whole records: the open question restores its parts, steps and last
          // response, stored beside the grades document (gradeEntryStorage.mjs).
-@@ -2441,6 +2449,8 @@ function App() {
-           setResumeAction(null);
+@@ -2451,11 +2458,15 @@ function App() {
+           console.error('Could not load the signed-in account:', error);
+           setSessionHydrationError(error || new Error('MathMaster could not load your account.'));
          }
-       } catch (error) {
-+        failed = true;
-+        markStartupStage('workspace-failed', error?.code || 'error');
-         if (!cancelled) {
-           setUser(null);
-           // The error itself: SessionGate turns it into words for the person
-@@ -2453,6 +2463,7 @@ function App() {
++        markStartupStage('load-failed', error?.code);
+         // No screen will open the listeners these held targets were for. This
+         // sign-in's own holds: a newer one's are not this one's to let go.
          signInHolds.splice(0).forEach((release) => release());
        } finally {
-         if (!cancelled) setSessionHydrating(false);
-+        if (!cancelled && !failed) markStartupStage('workspace-ready');
+-        if (!cancelled) setSessionHydrating(false);
++        if (!cancelled) {
++          setSessionHydrating(false);
++          markStartupStage('loaded');
++        }
        }
      };
  
 diff --git a/src/auth/AuthProvider.jsx b/src/auth/AuthProvider.jsx
-index ca2f0d45..db1aba7d 100644
+index ca2f0d45..c8a26ef4 100644
 --- a/src/auth/AuthProvider.jsx
 +++ b/src/auth/AuthProvider.jsx
 @@ -20,6 +20,7 @@ import {
@@ -109,7 +132,7 @@ index ca2f0d45..db1aba7d 100644
    const applyFirebaseUser = useCallback(async (firebaseUser) => {
 +    // Each wait below has no time limit; the stages say which one a stuck
 +    // start never left (platform/runtime/startupStages.js, CF2).
-+    markStartupStage('auth-answered', firebaseUser ? 'signed-in' : 'signed-out');
++    markStartupStage('auth', firebaseUser ? 'signed-in' : 'signed-out');
      if (!firebaseUser) {
        resolvingRef.current = null;
        sessionUidRef.current = null;
@@ -117,81 +140,83 @@ index ca2f0d45..db1aba7d 100644
  
      try {
        let { claims } = await firebaseUser.getIdTokenResult();
-+      markStartupStage('claims-read');
++      markStartupStage('claims');
  
        // Student custom tokens already carry their identity. Teachers are
        // intentionally re-resolved on session startup so an existing teacher
-@@ -120,6 +125,7 @@ export function AuthProvider({ children }) {
-       // access is never trusted merely because an older token says teacher.
+@@ -121,6 +126,7 @@ export function AuthProvider({ children }) {
        if (!claims.role || claims.role === 'teacher') {
          const resolution = await resolveSignedInRole();
-+        markStartupStage('role-resolved');
          if (resolution.needsLink) {
++          markStartupStage('role', 'needs-link');
            setState({
              status: 'linking',
-@@ -149,9 +155,11 @@ export function AuthProvider({ children }) {
+             session: null,
+@@ -128,6 +134,7 @@ export function AuthProvider({ children }) {
+           });
+           return;
+         }
++        markStartupStage('role');
+         ({ claims } = await firebaseUser.getIdTokenResult(true));
+       }
+ 
+@@ -148,10 +155,12 @@ export function AuthProvider({ children }) {
+       }
  
        writeLoginHints({ role: claims.role });
++      markStartupStage('session', claims.role);
        sessionUidRef.current = firebaseUser.uid;
-+      markStartupStage('session-ready', claims.role);
        setState({ status: 'ready', session: toSession(firebaseUser, claims), linkRequest: null });
      } catch (caught) {
        console.error('Could not establish the MathMaster session:', caught);
-+      markStartupStage('session-failed', caught?.code || 'error');
++      markStartupStage('session-failed', caught?.code);
        resolvingRef.current = null;
        setError(describeAuthError(caught));
        await signOutSession().catch(() => {});
 diff --git a/src/main.jsx b/src/main.jsx
-index 5478bde4..ec28c681 100644
+index 5478bde4..3aeb2bc4 100644
 --- a/src/main.jsx
 +++ b/src/main.jsx
 @@ -9,6 +9,7 @@ import { ToastProvider } from './ui/Toast.jsx';
  import BuildFreshnessNotice from './components/common/BuildFreshnessNotice.jsx';
  import AppErrorBoundary from './components/common/AppErrorBoundary.jsx';
  import { installClientDiagnostics } from './platform/runtime/clientDiagnostics.js';
-+import { installStartupStages, markStartupStage } from './platform/runtime/startupStages.js';
++import { markStartupStage } from './platform/runtime/startupStages.js';
  import { getMathMasterBuildInfo } from './platform/runtime/buildInfo.js';
  import { installPerformanceDiagnostics, startPerformanceSpan } from './platform/performance/performanceTelemetry.js';
  import { installMathMasterTheme } from './theme/mathMasterTheme.js';
-@@ -37,6 +38,9 @@ if (typeof window !== 'undefined') {
+@@ -37,6 +38,8 @@ if (typeof window !== 'undefined') {
    // Failures nothing else caught are kept (scrubbed, on this device only) so an
    // error panel can offer them to a teacher — clientDiagnostics.js.
    installClientDiagnostics(window);
 +  // How far each start gets, on this device only (startupStages.js, CF2).
-+  installStartupStages(window);
-+  markStartupStage('page-start');
++  markStartupStage('page');
  }
  
  const startupSpan = startPerformanceSpan('initial_app_usable_ms', { flow: 'startup' });
 diff --git a/src/platform/runtime/clientDiagnostics.js b/src/platform/runtime/clientDiagnostics.js
-index f8d76796..d9a4dc18 100644
+index f8d76796..d3f79493 100644
 --- a/src/platform/runtime/clientDiagnostics.js
 +++ b/src/platform/runtime/clientDiagnostics.js
-@@ -24,6 +24,7 @@
-  */
- 
- import { getMathMasterBuildInfo } from './buildInfo.js';
-+import { formatStartupStages } from './startupStages.js';
- 
- export const CLIENT_DIAGNOSTICS_STORAGE_KEY = 'mm:client-diagnostics';
- export const CLIENT_DIAGNOSTICS_LIMIT = 25;
-@@ -126,6 +127,10 @@ export const formatClientDiagnostics = ({ entries = readClientDiagnostics(), lim
+@@ -126,6 +126,12 @@ export const formatClientDiagnostics = ({ entries = readClientDiagnostics(), lim
    entries.slice(-limit).forEach((entry) => {
      lines.push(`- ${entry.at} ${entry.kind}${entry.source ? ` in ${entry.source}` : ''} on ${entry.screen || '/'}: ${entry.message || '(no message)'}${entry.build && entry.build !== (build?.gitSha || '').slice(0, 12) ? ` [build ${entry.build}]` : ''}${entry.online === false ? ' [offline]' : ''}`);
    });
 +  // How far the last starts got (startupStages.js, CF2): a start that stopped
 +  // part-way names the wait it never left. Stage words only.
-+  const starts = formatStartupStages(2);
-+  if (starts) lines.push('Last starts:', starts);
++  try {
++    const starts = ['-before', ''].map((end) => window.localStorage.getItem(`mm:startup-stages${end}`)).filter(Boolean);
++    if (starts.length) lines.push('Last starts:', ...starts);
++  } catch { }
    return lines.join('\n');
  };
  
 diff --git a/src/platform/runtime/startupStages.js b/src/platform/runtime/startupStages.js
 new file mode 100644
-index 00000000..0ae056da
+index 00000000..80bbbe1f
 --- /dev/null
 +++ b/src/platform/runtime/startupStages.js
-@@ -0,0 +1,103 @@
+@@ -0,0 +1,70 @@
 +/*
 + * HOW FAR THE LAST FEW STARTS GOT, ON THIS DEVICE ONLY (classroom faults, CF2;
 + * docs/plans/2026-12-18-five-classroom-faults.md, fault 3).
@@ -204,103 +229,70 @@ index 00000000..0ae056da
 + * start passes is written down with the milliseconds since the page began, so
 + * a stuck start shows the last stage it reached.
 + *
-+ * WHERE IT GOES. Only this browser's localStorage, under
-+ * `mm:startup-stages` (STARTUP_STAGES_STORAGE_KEY): the last 5 starts. Nothing
-+ * here is sent anywhere. It is read three ways, all on the device:
-+ *   - "Copy details for your teacher" on an error panel adds the last start
++ * WHERE IT GOES. Only this browser's localStorage: `mm:startup-stages`
++ * (STARTUP_STAGES_STORAGE_KEY) holds this start, `mm:startup-stages-before`
++ * the start before it, so a start that stuck is still there when the next one
++ * runs. Nothing here is sent anywhere. It is read on the device only:
++ *   - "Copy details for your teacher" on an error panel adds both starts
 + *     (clientDiagnostics.js formatClientDiagnostics), copied only when a
 + *     person presses it;
-+ *   - in the browser console, `__MATHMASTER_STARTUP__()` prints the starts;
-+ *   - DevTools > Application > Local Storage > `mm:startup-stages`.
++ *   - DevTools > Application > Local Storage, or in the console
++ *     `localStorage['mm:startup-stages-before']`.
 + * Clearing the site's data (Chrome's Reset settings) also clears it, so read
 + * it before that.
 + *
-+ * WHAT IS KEPT. One line per start: its time (to the second), the build, and
-+ * each stage with the milliseconds since the page began. A stage is one of
-+ * the words the call sites below pass, plus at most a role word ("student",
-+ * "teacher") or an error's code word ("unavailable",
-+ * "auth/network-request-failed"): lowercase letters, - and / only. A stage
-+ * that is not such a word is ignored, a detail that is not one is kept as
-+ * "other". No account id, email, name, answer or message text.
++ * WHAT IS KEPT. One line per start: its time (to the second), then each stage
++ * with the milliseconds since the page began. A stage is one of the words the
++ * call sites below pass, plus at most a role word ("student", "teacher") or
++ * an error's code word ("unavailable", "auth/network-request-failed"):
++ * lowercase letters, - and / only; a detail that is not such a word is kept
++ * as "other". No account id, email, name, answer or message text. A line
++ * stops growing at about 900 characters.
 + *
 + * THE STAGES, in the order a signed-in student's start passes them:
-+ *   page-start           main.jsx ran
-+ *   auth-answered:<signed-in|signed-out>  Firebase Auth said whether a session is saved
-+ *   claims-read          the account's token was read
-+ *   role-resolved        a teacher's role came back from the server
-+ *   session-ready:<role> the account is signed in
++ *   page                  main.jsx ran
++ *   auth:signed-in        Firebase Auth answered (or auth:signed-out)
++ *   claims                the account's token was read
++ *   role                  a teacher's role came back from the server
++ *                         (role:needs-link: the server asks to link an account)
++ *   session:<role>        the account is signed in
 + *   session-failed:<code> signing the account in failed
-+ *   workspace-start      App began loading the account's work
-+ *   student-record-read  the student's record came back from Firestore
-+ *   assignments-read     a teacher's assignments came back
-+ *   classes-read         a teacher's classes came back
-+ *   workspace-ready      the account's work is loaded
-+ *   workspace-failed:<code> loading it failed
++ *   load                  App began loading the account's work
++ *   record                the student's record came back from Firestore
++ *   assignments           a teacher's assignments came back
++ *   classes               a teacher's classes came back
++ *   load-failed:<code>    loading it failed
++ *   loaded                loading the account's work ended (after a failure too)
++ * The words are short on purpose: every one is on the first load.
 + *
-+ * It is on every first load, so it is kept small: lines of text, no table.
++ * It is on every first load, so it is only this recorder: about 50 gzip
++ * bytes on the sign-in screen, under 100 on a home screen.
 + *
 + * Every write is in a try/catch: a storage that will not answer (the very
 + * thing this is here to find) costs the start nothing.
 + */
 +
 +export const STARTUP_STAGES_STORAGE_KEY = 'mm:startup-stages';
-+export const STARTUP_STAGES_KEPT = 5;
 +
-+// A stage or a detail: lowercase letters, - and / only ("session-failed",
-+// "auth/network-request-failed"). A digit, an @ or a capital is not one.
-+const isWord = (text) => /^[a-z][a-z/-]{0,39}$/.test(text);
-+
-+const kept = () => {
-+  try {
-+    const parsed = JSON.parse(window.localStorage.getItem(STARTUP_STAGES_STORAGE_KEY));
-+    return Array.isArray(parsed) ? parsed.filter((line) => typeof line === 'string') : [];
-+  } catch {
-+    return [];
-+  }
-+};
-+
-+// This start's line, and how many stages it has (at most 24).
 +let line = '';
-+let stages = 0;
-+
-+/**
-+ * Write down that this start reached `stage`, with an optional detail word (a
-+ * role, an error code). Stored at once: a start that stops here has said so.
-+ */
 +export const markStartupStage = (stage, detail) => {
-+  if (!isWord(stage) || stages >= 24) return;
++  if (line.length > 900) return;
 +  try {
-+    // This start's earlier line is replaced (the last one equal to it: an
-+    // identical line from another start stays); another tab's is left alone.
-+    const starts = kept();
-+    const mine = line ? starts.lastIndexOf(line) : -1;
-+    if (mine >= 0) starts.splice(mine, 1);
-+    if (!line) line = `${new Date().toISOString().slice(0, 19)} (build ${String(globalThis.__MATHMASTER_BUILD__?.gitSha || 'unknown').slice(0, 12)})`;
-+    line += `${stages ? ',' : ''} ${stage}${detail ? `:${isWord(detail) ? detail : 'other'}` : ''} ${Math.round(performance.now())}ms`;
-+    stages += 1;
-+    window.localStorage.setItem(STARTUP_STAGES_STORAGE_KEY, JSON.stringify([...starts, line].slice(-STARTUP_STAGES_KEPT)));
-+  } catch {
-+    // Storage full, blocked or not answering: the start goes on without it.
-+  }
-+};
-+
-+/** The last starts kept on this device, oldest first, one line each. */
-+export const formatStartupStages = (limit = STARTUP_STAGES_KEPT) => kept().slice(-limit).join('\n');
-+
-+/** `__MATHMASTER_STARTUP__()` in the console prints the starts kept on this device. */
-+export const installStartupStages = (target) => {
-+  try {
-+    Object.defineProperty(target, '__MATHMASTER_STARTUP__', { configurable: true, value: () => formatStartupStages() });
-+  } catch {
-+    // A locked-down window: the stages are still in localStorage.
-+  }
++    const storage = window.localStorage;
++    if (!line) {
++      storage.setItem(`${STARTUP_STAGES_STORAGE_KEY}-before`, storage.getItem(STARTUP_STAGES_STORAGE_KEY) || '');
++      line = new Date().toISOString().slice(0, 19);
++    }
++    line += ` ${stage}${detail ? `:${/^[a-z][a-z/-]{0,39}$/.test(detail) ? detail : 'other'}` : ''} ${Math.round(performance.now())}ms`;
++    storage.setItem(STARTUP_STAGES_STORAGE_KEY, line);
++  } catch { }
 +};
 diff --git a/tests/platform/startupStages.test.mjs b/tests/platform/startupStages.test.mjs
 new file mode 100644
-index 00000000..8f0febd7
+index 00000000..cca6ef45
 --- /dev/null
 +++ b/tests/platform/startupStages.test.mjs
-@@ -0,0 +1,151 @@
+@@ -0,0 +1,171 @@
 +// CF2 (docs/plans/2026-12-18-five-classroom-faults.md, fault 3): each stage a
 +// start passes is written down on this device, so a start that never finishes
 +// names the wait it never left. Nothing leaves the device.
@@ -329,66 +321,81 @@ index 00000000..8f0febd7
 +  return import(`../../src/platform/runtime/startupStages.js?page=${page}`);
 +};
 +
++const KEY = 'mm:startup-stages';
++const BEFORE = `${KEY}-before`;
++const words = (line) => String(line || '').replace(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2} /, '').replace(/ \d+ms/g, '');
++
 +test('a start writes each stage it passes, in order, with the milliseconds since the page began', async () => {
 +  const storage = memoryStorage();
 +  try {
 +    const stages = await freshPage(storage);
-+    stages.markStartupStage('page-start');
-+    stages.markStartupStage('auth-answered', 'signed-in');
++    assert.equal(stages.STARTUP_STAGES_STORAGE_KEY, KEY);
++    stages.markStartupStage('page');
++    stages.markStartupStage('auth', 'signed-in');
 +    // Stored at once: a start that stops here has already said so.
-+    assert.match(storage.map.get(stages.STARTUP_STAGES_STORAGE_KEY), /auth-answered:signed-in \d+ms"\]$/);
-+    stages.markStartupStage('claims-read');
-+    assert.equal(JSON.parse(storage.map.get(stages.STARTUP_STAGES_STORAGE_KEY)).length, 1, 'one line per start');
-+    assert.match(stages.formatStartupStages(), /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2} \(build unknown\) page-start \d+ms, auth-answered:signed-in \d+ms, claims-read \d+ms$/);
++    assert.match(storage.map.get(KEY), /auth:signed-in \d+ms$/);
++    stages.markStartupStage('claims');
++    assert.match(storage.map.get(KEY), /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2} page \d+ms auth:signed-in \d+ms claims \d+ms$/);
++    assert.equal(storage.map.get(BEFORE), '', 'the first start on a device has no start before it');
 +  } finally {
 +    delete globalThis.window;
 +  }
 +});
 +
-+test('the last 5 starts are kept; a stuck one stays readable by the next', async () => {
++test('the start before this one is kept, so a stuck start is readable by the next', async () => {
 +  const storage = memoryStorage();
 +  try {
-+    for (let index = 0; index < 7; index += 1) {
-+      const stages = await freshPage(storage);
-+      stages.markStartupStage('page-start');
-+      if (index !== 5) stages.markStartupStage('workspace-ready');
-+    }
-+    const stages = await freshPage(storage);
-+    const kept = stages.formatStartupStages().split('\n').map((start) => start.replace(/^\S+ \(build unknown\) /, '').replace(/ \d+ms/g, ''));
-+    assert.equal(kept.length, stages.STARTUP_STAGES_KEPT);
-+    assert.deepEqual(kept, ['page-start, workspace-ready', 'page-start, workspace-ready', 'page-start, workspace-ready', 'page-start', 'page-start, workspace-ready']);
++    let stages = await freshPage(storage);
++    stages.markStartupStage('page');
++    stages.markStartupStage('loaded');
++    stages = await freshPage(storage);
++    stages.markStartupStage('page');
++    stages.markStartupStage('auth', 'signed-in');
++    // This start stops here; the device is powered off.
++    stages = await freshPage(storage);
++    stages.markStartupStage('page');
++    assert.equal(words(storage.map.get(BEFORE)), 'page auth:signed-in');
++    assert.equal(words(storage.map.get(KEY)), 'page');
++    stages.markStartupStage('claims');
++    assert.equal(words(storage.map.get(BEFORE)), 'page auth:signed-in', 'moved once per start, not per stage');
 +  } finally {
 +    delete globalThis.window;
 +  }
 +});
 +
-+test('only stage words, and a detail that is a role or an error code: nothing that could name a person', async () => {
++test('a detail is a role or an error code word, or "other": nothing that could name a person', async () => {
 +  const storage = memoryStorage();
 +  try {
 +    const stages = await freshPage(storage);
-+    stages.markStartupStage('Not a stage');
-+    stages.markStartupStage('jane.doe@school.org');
-+    stages.markStartupStage('session-ready', 'student');
++    stages.markStartupStage('session', 'student');
 +    stages.markStartupStage('session-failed', 'auth/network-request-failed');
-+    stages.markStartupStage('workspace-failed', 'jane.doe@school.org');
-+    stages.markStartupStage('workspace-failed', 's4417829931');
-+    stages.markStartupStage('workspace-failed', 'Jane');
-+    const names = stages.formatStartupStages().replace(/^\S+ \(build unknown\) /, '').replace(/ \d+ms/g, '');
-+    assert.equal(names, 'session-ready:student, session-failed:auth/network-request-failed, workspace-failed:other, workspace-failed:other, workspace-failed:other');
-+    assert.doesNotMatch(storage.map.get(stages.STARTUP_STAGES_STORAGE_KEY), /jane|4417829931|school/i);
++    stages.markStartupStage('load-failed', 'jane.doe@school.org');
++    stages.markStartupStage('load-failed', 's4417829931');
++    stages.markStartupStage('load-failed', 'Jane');
++    assert.equal(words(storage.map.get(KEY)), 'session:student session-failed:auth/network-request-failed load-failed:other load-failed:other load-failed:other');
++    assert.doesNotMatch(storage.map.get(KEY), /jane|4417829931|school/i);
 +  } finally {
 +    delete globalThis.window;
 +  }
 +});
 +
-+test('a storage that throws costs the start nothing', async () => {
++test('every stage a call site passes is a fixed word written in the code', () => {
++  const sites = ['src/main.jsx', 'src/auth/AuthProvider.jsx', 'src/App.jsx'].flatMap((path) => [...executableSource(read(path)).matchAll(/markStartupStage\(([^,)]*)/g)].map((match) => [path, match[1].trim()]));
++  assert.ok(sites.length >= 13, `call sites found: ${sites.length}`);
++  for (const [path, stage] of sites) assert.match(stage, /^'[a-z][a-z-]{0,39}'$/, `${path}: ${stage}`);
++});
++
++test('a line stops growing, and a storage that throws costs the start nothing', async () => {
++  const storage = memoryStorage();
 +  try {
-+    const stages = await freshPage(memoryStorage({ broken: true }));
-+    assert.doesNotThrow(() => stages.markStartupStage('page-start'));
-+    assert.equal(stages.formatStartupStages(), '');
++    let stages = await freshPage(storage);
++    for (let index = 0; index < 200; index += 1) stages.markStartupStage('auth', 'signed-in');
++    assert.ok(storage.map.get(KEY).length < 1000, `${storage.map.get(KEY).length} characters`);
++    stages = await freshPage(memoryStorage({ broken: true }));
++    assert.doesNotThrow(() => stages.markStartupStage('page'));
 +    globalThis.window = {};
 +    Object.defineProperty(globalThis.window, 'localStorage', { get() { throw new Error('SecurityError'); } });
-+    assert.doesNotThrow(() => stages.markStartupStage('auth-answered'));
++    assert.doesNotThrow(() => stages.markStartupStage('auth'));
 +  } finally {
 +    delete globalThis.window;
 +  }
@@ -401,19 +408,21 @@ index 00000000..8f0febd7
 +
 +test('every wait of a start is marked: the page, Auth, the claims, the role, the session, the workspace', () => {
 +  const main = executableSource(read('src/main.jsx'));
-+  assert.match(main, /installStartupStages\(window\);\s*markStartupStage\('page-start'\);/);
++  assert.match(main, /installClientDiagnostics\(window\);[^;]*?markStartupStage\('page'\);/);
 +
 +  const auth = executableSource(read('src/auth/AuthProvider.jsx'));
 +  const apply = region(auth, 'const applyFirebaseUser = useCallback(async (firebaseUser) => {', '}, []);', 'applyFirebaseUser');
 +  const order = [
-+    "markStartupStage('auth-answered', firebaseUser ? 'signed-in' : 'signed-out')",
++    "markStartupStage('auth', firebaseUser ? 'signed-in' : 'signed-out')",
 +    'await firebaseUser.getIdTokenResult();',
-+    "markStartupStage('claims-read')",
++    "markStartupStage('claims')",
 +    'await resolveSignedInRole();',
-+    "markStartupStage('role-resolved')",
-+    "markStartupStage('session-ready', claims.role)",
++    "markStartupStage('role', 'needs-link')",
++    "status: 'linking'",
++    "markStartupStage('role')",
++    "markStartupStage('session', claims.role)",
 +    "setState({ status: 'ready'",
-+    "markStartupStage('session-failed', caught?.code || 'error')",
++    "markStartupStage('session-failed', caught?.code)",
 +  ].map((needle) => {
 +    const at = apply.indexOf(needle);
 +    assert.notEqual(at, -1, `applyFirebaseUser: ${needle}`);
@@ -424,30 +433,33 @@ index 00000000..8f0febd7
 +  const app = executableSource(read('src/App.jsx'));
 +  const hydrate = region(app, 'const hydrateSession = async () => {', 'hydrateSession();', 'hydrateSession');
 +  for (const [wait, stage] of [
-+    ['await fetchAssignments();', "markStartupStage('assignments-read')"],
-+    ['classesRef.current = await fetchClasses();', "markStartupStage('classes-read')"],
-+    ["await getDoc(doc(db, 'grades', studentId));", "markStartupStage('student-record-read')"],
++    ['await fetchAssignments();', "markStartupStage('assignments')"],
++    ['classesRef.current = await fetchClasses();', "markStartupStage('classes')"],
++    ["await getDoc(doc(db, 'grades', studentId));", "markStartupStage('record')"],
 +  ]) {
 +    const waited = hydrate.indexOf(wait);
 +    assert.notEqual(waited, -1, wait);
 +    assert.ok(hydrate.indexOf(stage, waited) > waited && hydrate.indexOf(stage, waited) - waited < 120, `${stage} straight after ${wait}`);
 +  }
-+  assert.match(hydrate, /markStartupStage\('workspace-start'\)/);
-+  assert.match(hydrate, /catch \(error\) \{\s*failed = true;\s*markStartupStage\('workspace-failed', error\?\.code \|\| 'error'\);/);
-+  assert.match(hydrate, /finally \{[^}]*if \(!cancelled && !failed\) markStartupStage\('workspace-ready'\);/);
++  assert.match(hydrate, /markStartupStage\('load'\)/);
++  assert.match(hydrate, /catch \(error\) \{\s*if \(!cancelled\) \{[\s\S]*?setSessionHydrationError\([^\n]*\n\s*\}\s*markStartupStage\('load-failed', error\?\.code\);/);
++  assert.match(hydrate, /finally \{\s*if \(!cancelled\) \{\s*setSessionHydrating\(false\);\s*markStartupStage\('loaded'\);/);
 +});
 +
-+test('"Copy details for your teacher" carries the last starts, and only when there are any', async () => {
++test('"Copy details for your teacher" carries this start and the one before, and only when there are any', async () => {
 +  const storage = memoryStorage();
 +  try {
 +    globalThis.window = { localStorage: storage, location: { pathname: '/' } };
-+    const stages = await freshPage(storage);
-+    globalThis.window.location = { pathname: '/' };
 +    const diagnostics = await import(`../../src/platform/runtime/clientDiagnostics.js?page=${page}`);
 +    assert.doesNotMatch(diagnostics.formatClientDiagnostics({ entries: [] }), /Last starts/);
-+    stages.markStartupStage('page-start');
-+    stages.markStartupStage('auth-answered', 'signed-in');
-+    assert.match(diagnostics.formatClientDiagnostics({ entries: [] }), /Last starts:\n.*page-start \d+ms, auth-answered:signed-in \d+ms/);
++    let stages = await freshPage(storage);
++    globalThis.window.location = { pathname: '/' };
++    stages.markStartupStage('page');
++    stages.markStartupStage('auth', 'signed-in');
++    stages = await freshPage(storage);
++    globalThis.window.location = { pathname: '/' };
++    stages.markStartupStage('page');
++    assert.match(diagnostics.formatClientDiagnostics({ entries: [] }), /Last starts:\n\S+ page \d+ms auth:signed-in \d+ms\n\S+ page \d+ms$/);
 +  } finally {
 +    delete globalThis.window;
 +  }
@@ -456,725 +468,90 @@ index 00000000..8f0febd7
 2.43.0
 
 
-From 6fb76cea312c86f47a6e47989127cc38aad7e571 Mon Sep 17 00:00:00 2001
+From 12418e41394eea7acc0be915f538325373200b83 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 18 Dec 2026 19:07:36 +0000
-Subject: [PATCH 2/6] CF2: switch ledger, eighteen hunks, box a, notes in
- docs/plans/switch-ledger/notes/classroom-faults.md
+Date: Fri, 18 Dec 2026 23:00:25 +0000
+Subject: [PATCH 2/2] CF2: switch-ledger boxes
 
 ---
- .../plans/switch-ledger/notes/classroom-faults.md | 15 +++++++++++++++
- docs/plans/switch-ledger/src/App.jsx.json         |  7 +++++++
- .../switch-ledger/src/auth/AuthProvider.jsx.json  |  8 ++++++++
- docs/plans/switch-ledger/src/main.jsx.json        |  4 ++++
- .../platform/runtime/clientDiagnostics.js.json    |  4 ++++
- .../src/platform/runtime/startupStages.js.json    |  3 +++
- 6 files changed, 41 insertions(+)
- create mode 100644 docs/plans/switch-ledger/notes/classroom-faults.md
+ docs/plans/switch-ledger/src/App.jsx.json                | 7 +++++++
+ docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json  | 9 +++++++++
+ docs/plans/switch-ledger/src/main.jsx.json               | 4 ++++
+ .../src/platform/runtime/clientDiagnostics.js.json       | 3 +++
+ .../src/platform/runtime/startupStages.js.json           | 3 +++
+ 5 files changed, 26 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/main.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/runtime/clientDiagnostics.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/runtime/startupStages.js.json
 
-diff --git a/docs/plans/switch-ledger/notes/classroom-faults.md b/docs/plans/switch-ledger/notes/classroom-faults.md
-new file mode 100644
-index 00000000..01a75c1f
---- /dev/null
-+++ b/docs/plans/switch-ledger/notes/classroom-faults.md
-@@ -0,0 +1,15 @@
-+# Classroom faults (lane: classroom faults)
-+
-+Plan: `docs/plans/2026-12-18-five-classroom-faults.md`. The owner accepted the plan's suggestions on 2026-12-18.
-+
-+## CF2: each start writes down how far it got, on this device only
-+
-+Eighteen hunks, all box **a (owner-approved visible change)**, in `src/main.jsx`, `src/auth/AuthProvider.jsx`, `src/App.jsx`, `src/platform/runtime/clientDiagnostics.js` and the new `src/platform/runtime/startupStages.js`.
-+
-+Fault 3: a Chromebook powered off mid-session sometimes will not start MathMaster again until Chrome's site data is cleared, and nothing records which wait never answered. Each stage a start passes (the page, Firebase Auth's answer, the token's claims, a teacher's role, the session, the workspace and each of its reads, or the failure with its error code) is written at once to this browser's localStorage `mm:startup-stages`: one line per start, the last 5 starts. Nothing is sent anywhere: no server function, no crash reporter (it does not go through `recordClientDiagnostic`, which counts on the server), no Firestore. The visible part is "Copy details for your teacher", whose text now ends with the last 2 starts; `__MATHMASTER_STARTUP__()` in the console prints all 5.
-+
-+What a line holds: the start's time to the second, the build, and each stage word with milliseconds since the page began. A detail is kept only when it is lowercase letters, - and / (a role, an error code); anything else is "other", so no id, email or name can be stored. Every write is in a try/catch: a storage that will not answer costs the start nothing.
-+
-+It acts with every switch off: it is the measurement the owner asked for before any start-up deadline is set. First load, gzip, against main 33782fbd: signIn +447 bytes, studentHome +580, teacherHome +580.
-+
-+Tests: `tests/platform/startupStages.test.mjs` (order and timing, the last 5 kept with a stuck start readable by the next, stage and detail words, a throwing storage, no network, each mark after the wait it names, the copied details).
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 51ac2c07..2b038c48 100644
+index 5784162e..c45f143e 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -1,11 +1,18 @@
+@@ -1,12 +1,19 @@
  [
-+{"key":"006f4abf3cd62d7a","at":"+2263","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+          markStartupStage('assignments-read');`"},
  {"key":"02857a7cc5dda07d","at":"+3509,6","box":"b","what":"the end of a walkthrough waits for the token, then adds `district` from the caller's own token claim (none on the token: no field), only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build inlines it to today's write, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
-+{"key":"112f6384ab6d2a58","at":"+2247,4","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+      markStartupStage('workspace-start');`"},
++{"key":"0b7231027a06b895","at":"+2250,3","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+      markStartupStage('load');`"},
+ {"key":"1761f557c164a2eb","at":"+1277,2","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +    loadPolicy: () => loadLatePassClassPolicy({ db, classId: user?.classId }),"},
  {"key":"1baaed60821e70fa","at":"+2247,8","box":"b","what":"the sign-in path waits once for the token to be read before any list it sends, only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs A session left while it waits sends nothing (if (cancelled) return, inside the same switch: off, it folds away with the wait)."},
++{"key":"1ff50d4495a19cc9","at":"+2271","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+          markStartupStage('classes');`"},
+ {"key":"323fe4fc33dadc42","at":"+266","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  loadLatePassClassPolicy,"},
  {"key":"3594c3ab38fde126","at":"+1942","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"},
-+{"key":"3ca2085a188b3538","at":"+2466","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+        if (!cancelled && !failed) markStartupStage('workspace-ready');`"},
  {"key":"46a49b774033d6f5","at":"+2699","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
  {"key":"4a2f8bdb1b9054ce","at":"+3296","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
-+{"key":"5b509bcab1a5a2b3","at":"+358","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+import { markStartupStage } from './platform/runtime/startupStages.js';`"},
++{"key":"5b509bcab1a5a2b3","at":"+359","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+import { markStartupStage } from './platform/runtime/startupStages.js';`"},
  {"key":"5ead98e14307ed2b","at":"+1982","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"},
-+{"key":"84e9074f5fd5e752","at":"+2452,2","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+        failed = true;`"},
++{"key":"67c10eb2712e4786","at":"+2265","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+          markStartupStage('assignments');`"},
++{"key":"7d2dbf842741b492","at":"+2466,4","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `-        if (!cancelled) setSessionHydrating(false);`"},
++{"key":"851385c7437d4dbb","at":"+2303","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+        markStartupStage('record');`"},
++{"key":"9d9dea71c7c6492b","at":"+2461","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+        markStartupStage('load-failed', error?.code);`"},
  {"key":"a10df9bba29480fa","at":"+3507","box":"b","what":"the end of a walkthrough waits for the token, then adds `district` from the caller's own token claim (none on the token: no field), only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build inlines it to today's write, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
  {"key":"a43c5583967f24c6","at":"+2252","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"},
-+{"key":"a89387724e5448d5","at":"+2301","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+        markStartupStage('student-record-read');`"},
-+{"key":"bc7df2498754ab69","at":"+2269","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+          markStartupStage('classes-read');`"},
  {"key":"dc3ad168f1818446","at":"+1821,3","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"}
- ]
 diff --git a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
 new file mode 100644
-index 00000000..16135456
+index 00000000..e2226432
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
-@@ -0,0 +1,8 @@
+@@ -0,0 +1,9 @@
 +[
-+{"key":"055ed6abe1f67ca5","at":"+158","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+      markStartupStage('session-ready', claims.role);`"},
-+{"key":"62d25c5b01037818","at":"+120","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+      markStartupStage('claims-read');`"},
-+{"key":"d96852c59a45fdd9","at":"+162","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+      markStartupStage('session-failed', caught?.code || 'error');`"},
-+{"key":"de0e74acb75ff344","at":"+23","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+import { markStartupStage } from '../platform/runtime/startupStages.js';`"},
-+{"key":"e8ae8196f2064744","at":"+76,3","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+    markStartupStage('auth-answered', firebaseUser ? 'signed-in' : 'signed-out');`"},
-+{"key":"ea28befe88b09bdb","at":"+128","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+        markStartupStage('role-resolved');`"}
++{"key":"25755b50d0692b68","at":"+158","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+      markStartupStage('session', claims.role);`"},
++{"key":"6052655b0c40ef17","at":"+120","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+      markStartupStage('claims');`"},
++{"key":"9536323362b40efd","at":"+129","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+          markStartupStage('role', 'needs-link');`"},
++{"key":"ae928db612a6cd3c","at":"+163","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+      markStartupStage('session-failed', caught?.code);`"},
++{"key":"aed0c91d12dd2212","at":"+76,3","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+    markStartupStage('auth', firebaseUser ? 'signed-in' : 'signed-out');`"},
++{"key":"de0e74acb75ff344","at":"+23","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+import { markStartupStage } from '../platform/runtime/startupStages.js';`"},
++{"key":"f7d8ab9a6029e862","at":"+137","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+        markStartupStage('role');`"}
 +]
 diff --git a/docs/plans/switch-ledger/src/main.jsx.json b/docs/plans/switch-ledger/src/main.jsx.json
 new file mode 100644
-index 00000000..c8740810
+index 00000000..2c6fc1f5
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/main.jsx.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"038ad0516ce99caa","at":"+41,3","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+  installStartupStages(window);`"},
-+{"key":"29d2c342fb98a1d7","at":"+12","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+import { installStartupStages, markStartupStage } from './platform/runtime/startupStages.js';`"}
++{"key":"9c784447c6a375ba","at":"+41,2","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+  markStartupStage('page');`"},
++{"key":"dc1f20290773d785","at":"+12","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+import { markStartupStage } from './platform/runtime/startupStages.js';`"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/runtime/clientDiagnostics.js.json b/docs/plans/switch-ledger/src/platform/runtime/clientDiagnostics.js.json
 new file mode 100644
-index 00000000..35d81093
+index 00000000..adcc1838
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/runtime/clientDiagnostics.js.json
-@@ -0,0 +1,4 @@
+@@ -0,0 +1,3 @@
 +[
-+{"key":"66f298a49e9477c6","at":"+130,4","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+  const starts = formatStartupStages(2);`"},
-+{"key":"801221dae97c07b1","at":"+27","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+import { formatStartupStages } from './startupStages.js';`"}
++{"key":"49cbb5e61519eee4","at":"+129,6","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+  try {`"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/runtime/startupStages.js.json b/docs/plans/switch-ledger/src/platform/runtime/startupStages.js.json
 new file mode 100644
-index 00000000..2021d8c9
+index 00000000..31ca2f0d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/runtime/startupStages.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"ab87654307a47e74","at":"+1,103 (added)","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+export const STARTUP_STAGES_STORAGE_KEY = 'mm:startup-stages';`"}
++{"key":"9c67e39a30e89815","at":"+1,70 (added)","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+export const STARTUP_STAGES_STORAGE_KEY = 'mm:startup-stages';`"}
 +]
--- 
-2.43.0
-
-
-From 2d7231f8753278ced9a049b14d693039566f43b8 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Fri, 18 Dec 2026 21:20:02 +0000
-Subject: [PATCH 3/6] CF2: stage marks sit clear of the sign-in and
- account-load contracts
-
-The role-resolved, session-ready and workspace-failed marks moved so the
-existing source contracts (studentControlsCutoverWiring, studentHonestFailures,
-unverifiedTeacherSignInsReport) read the code they read on main; a link
-request is now marked role-resolved:needs-link.
----
- src/App.jsx                           | 4 ++--
- src/auth/AuthProvider.jsx             | 5 +++--
- tests/platform/startupStages.test.mjs | 4 +++-
- 3 files changed, 8 insertions(+), 5 deletions(-)
-
-diff --git a/src/App.jsx b/src/App.jsx
-index e886d8b2..00e85c8b 100644
---- a/src/App.jsx
-+++ b/src/App.jsx
-@@ -2449,8 +2449,6 @@ function App() {
-           setResumeAction(null);
-         }
-       } catch (error) {
--        failed = true;
--        markStartupStage('workspace-failed', error?.code || 'error');
-         if (!cancelled) {
-           setUser(null);
-           // The error itself: SessionGate turns it into words for the person
-@@ -2458,6 +2456,8 @@ function App() {
-           console.error('Could not load the signed-in account:', error);
-           setSessionHydrationError(error || new Error('MathMaster could not load your account.'));
-         }
-+        failed = true;
-+        markStartupStage('workspace-failed', error?.code || 'error');
-         // No screen will open the listeners these held targets were for. This
-         // sign-in's own holds: a newer one's are not this one's to let go.
-         signInHolds.splice(0).forEach((release) => release());
-diff --git a/src/auth/AuthProvider.jsx b/src/auth/AuthProvider.jsx
-index db1aba7d..e4c6e1d0 100644
---- a/src/auth/AuthProvider.jsx
-+++ b/src/auth/AuthProvider.jsx
-@@ -125,8 +125,8 @@ export function AuthProvider({ children }) {
-       // access is never trusted merely because an older token says teacher.
-       if (!claims.role || claims.role === 'teacher') {
-         const resolution = await resolveSignedInRole();
--        markStartupStage('role-resolved');
-         if (resolution.needsLink) {
-+          markStartupStage('role-resolved', 'needs-link');
-           setState({
-             status: 'linking',
-             session: null,
-@@ -134,6 +134,7 @@ export function AuthProvider({ children }) {
-           });
-           return;
-         }
-+        markStartupStage('role-resolved');
-         ({ claims } = await firebaseUser.getIdTokenResult(true));
-       }
- 
-@@ -154,8 +155,8 @@ export function AuthProvider({ children }) {
-       }
- 
-       writeLoginHints({ role: claims.role });
--      sessionUidRef.current = firebaseUser.uid;
-       markStartupStage('session-ready', claims.role);
-+      sessionUidRef.current = firebaseUser.uid;
-       setState({ status: 'ready', session: toSession(firebaseUser, claims), linkRequest: null });
-     } catch (caught) {
-       console.error('Could not establish the MathMaster session:', caught);
-diff --git a/tests/platform/startupStages.test.mjs b/tests/platform/startupStages.test.mjs
-index 8f0febd7..bfc6346b 100644
---- a/tests/platform/startupStages.test.mjs
-+++ b/tests/platform/startupStages.test.mjs
-@@ -107,6 +107,8 @@ test('every wait of a start is marked: the page, Auth, the claims, the role, the
-     'await firebaseUser.getIdTokenResult();',
-     "markStartupStage('claims-read')",
-     'await resolveSignedInRole();',
-+    "markStartupStage('role-resolved', 'needs-link')",
-+    "status: 'linking'",
-     "markStartupStage('role-resolved')",
-     "markStartupStage('session-ready', claims.role)",
-     "setState({ status: 'ready'",
-@@ -130,7 +132,7 @@ test('every wait of a start is marked: the page, Auth, the claims, the role, the
-     assert.ok(hydrate.indexOf(stage, waited) > waited && hydrate.indexOf(stage, waited) - waited < 120, `${stage} straight after ${wait}`);
-   }
-   assert.match(hydrate, /markStartupStage\('workspace-start'\)/);
--  assert.match(hydrate, /catch \(error\) \{\s*failed = true;\s*markStartupStage\('workspace-failed', error\?\.code \|\| 'error'\);/);
-+  assert.match(hydrate, /catch \(error\) \{\s*if \(!cancelled\) \{[\s\S]*?setSessionHydrationError\([^\n]*\n\s*\}\s*failed = true;\s*markStartupStage\('workspace-failed', error\?\.code \|\| 'error'\);/);
-   assert.match(hydrate, /finally \{[^}]*if \(!cancelled && !failed\) markStartupStage\('workspace-ready'\);/);
- });
- 
--- 
-2.43.0
-
-
-From 4a44a3de8d050107c9040f057fa59feef7ceda83 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Fri, 18 Dec 2026 21:20:11 +0000
-Subject: [PATCH 4/6] CF2: switch-ledger box for the needs-link mark
-
----
- docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json | 1 +
- 1 file changed, 1 insertion(+)
-
-diff --git a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
-index 16135456..f74c77e9 100644
---- a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
-+++ b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
-@@ -1,6 +1,7 @@
- [
- {"key":"055ed6abe1f67ca5","at":"+158","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+      markStartupStage('session-ready', claims.role);`"},
- {"key":"62d25c5b01037818","at":"+120","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+      markStartupStage('claims-read');`"},
-+{"key":"c42376681ee05232","at":"+129","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+          markStartupStage('role-resolved', 'needs-link');`"},
- {"key":"d96852c59a45fdd9","at":"+162","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+      markStartupStage('session-failed', caught?.code || 'error');`"},
- {"key":"de0e74acb75ff344","at":"+23","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+import { markStartupStage } from '../platform/runtime/startupStages.js';`"},
- {"key":"e8ae8196f2064744","at":"+76,3","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+    markStartupStage('auth-answered', firebaseUser ? 'signed-in' : 'signed-out');`"},
--- 
-2.43.0
-
-
-From 1de10219929d4f8aea1bac1539f89af7d6788ee5 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Fri, 18 Dec 2026 22:44:37 +0000
-Subject: [PATCH 5/6] CF2: only the recorder on the first load (+52 / +125 /
- +124 gzip bytes)
-
-The lead asked for the first-load part to be the recorder alone. Kept: each
-stage word and its time, written at once. This start is mm:startup-stages and
-the start before it mm:startup-stages-before, so a stuck start is still there
-for the next one. Dropped: the last-5 list, the build in each line, the
-console reader and the stage-name check (every stage is a literal at its
-call site; a test reads them). Copy details reads the two keys itself.
----
- src/App.jsx                               |  8 +--
- src/main.jsx                              |  3 +-
- src/platform/runtime/clientDiagnostics.js |  7 +-
- src/platform/runtime/startupStages.js     | 88 +++++++----------------
- tests/platform/startupStages.test.mjs     | 76 ++++++++++++--------
- 5 files changed, 83 insertions(+), 99 deletions(-)
-
-diff --git a/src/App.jsx b/src/App.jsx
-index 00e85c8b..923e9325 100644
---- a/src/App.jsx
-+++ b/src/App.jsx
-@@ -2247,7 +2247,6 @@ function App() {
-       // Each read below has no time limit; the stages say which one a stuck
-       // start never left (platform/runtime/startupStages.js, CF2).
-       markStartupStage('workspace-start');
--      let failed = false;
-       try {
-         // With the role-wide lists asking by district, every list this
-         // session sends follows this one wait for its token to be read
-@@ -2456,14 +2455,15 @@ function App() {
-           console.error('Could not load the signed-in account:', error);
-           setSessionHydrationError(error || new Error('MathMaster could not load your account.'));
-         }
--        failed = true;
-         markStartupStage('workspace-failed', error?.code || 'error');
-         // No screen will open the listeners these held targets were for. This
-         // sign-in's own holds: a newer one's are not this one's to let go.
-         signInHolds.splice(0).forEach((release) => release());
-       } finally {
--        if (!cancelled) setSessionHydrating(false);
--        if (!cancelled && !failed) markStartupStage('workspace-ready');
-+        if (!cancelled) {
-+          setSessionHydrating(false);
-+          markStartupStage('workspace-done');
-+        }
-       }
-     };
- 
-diff --git a/src/main.jsx b/src/main.jsx
-index ec28c681..5cc9a821 100644
---- a/src/main.jsx
-+++ b/src/main.jsx
-@@ -9,7 +9,7 @@ import { ToastProvider } from './ui/Toast.jsx';
- import BuildFreshnessNotice from './components/common/BuildFreshnessNotice.jsx';
- import AppErrorBoundary from './components/common/AppErrorBoundary.jsx';
- import { installClientDiagnostics } from './platform/runtime/clientDiagnostics.js';
--import { installStartupStages, markStartupStage } from './platform/runtime/startupStages.js';
-+import { markStartupStage } from './platform/runtime/startupStages.js';
- import { getMathMasterBuildInfo } from './platform/runtime/buildInfo.js';
- import { installPerformanceDiagnostics, startPerformanceSpan } from './platform/performance/performanceTelemetry.js';
- import { installMathMasterTheme } from './theme/mathMasterTheme.js';
-@@ -39,7 +39,6 @@ if (typeof window !== 'undefined') {
-   // error panel can offer them to a teacher — clientDiagnostics.js.
-   installClientDiagnostics(window);
-   // How far each start gets, on this device only (startupStages.js, CF2).
--  installStartupStages(window);
-   markStartupStage('page-start');
- }
- 
-diff --git a/src/platform/runtime/clientDiagnostics.js b/src/platform/runtime/clientDiagnostics.js
-index d9a4dc18..d3f79493 100644
---- a/src/platform/runtime/clientDiagnostics.js
-+++ b/src/platform/runtime/clientDiagnostics.js
-@@ -24,7 +24,6 @@
-  */
- 
- import { getMathMasterBuildInfo } from './buildInfo.js';
--import { formatStartupStages } from './startupStages.js';
- 
- export const CLIENT_DIAGNOSTICS_STORAGE_KEY = 'mm:client-diagnostics';
- export const CLIENT_DIAGNOSTICS_LIMIT = 25;
-@@ -129,8 +128,10 @@ export const formatClientDiagnostics = ({ entries = readClientDiagnostics(), lim
-   });
-   // How far the last starts got (startupStages.js, CF2): a start that stopped
-   // part-way names the wait it never left. Stage words only.
--  const starts = formatStartupStages(2);
--  if (starts) lines.push('Last starts:', starts);
-+  try {
-+    const starts = ['-before', ''].map((end) => window.localStorage.getItem(`mm:startup-stages${end}`)).filter(Boolean);
-+    if (starts.length) lines.push('Last starts:', ...starts);
-+  } catch { }
-   return lines.join('\n');
- };
- 
-diff --git a/src/platform/runtime/startupStages.js b/src/platform/runtime/startupStages.js
-index 0ae056da..7758669b 100644
---- a/src/platform/runtime/startupStages.js
-+++ b/src/platform/runtime/startupStages.js
-@@ -10,94 +10,60 @@
-  * start passes is written down with the milliseconds since the page began, so
-  * a stuck start shows the last stage it reached.
-  *
-- * WHERE IT GOES. Only this browser's localStorage, under
-- * `mm:startup-stages` (STARTUP_STAGES_STORAGE_KEY): the last 5 starts. Nothing
-- * here is sent anywhere. It is read three ways, all on the device:
-- *   - "Copy details for your teacher" on an error panel adds the last start
-+ * WHERE IT GOES. Only this browser's localStorage: `mm:startup-stages`
-+ * (STARTUP_STAGES_STORAGE_KEY) holds this start, `mm:startup-stages-before`
-+ * the start before it, so a start that stuck is still there when the next one
-+ * runs. Nothing here is sent anywhere. It is read on the device only:
-+ *   - "Copy details for your teacher" on an error panel adds both starts
-  *     (clientDiagnostics.js formatClientDiagnostics), copied only when a
-  *     person presses it;
-- *   - in the browser console, `__MATHMASTER_STARTUP__()` prints the starts;
-- *   - DevTools > Application > Local Storage > `mm:startup-stages`.
-+ *   - DevTools > Application > Local Storage, or in the console
-+ *     `localStorage['mm:startup-stages-before']`.
-  * Clearing the site's data (Chrome's Reset settings) also clears it, so read
-  * it before that.
-  *
-- * WHAT IS KEPT. One line per start: its time (to the second), the build, and
-- * each stage with the milliseconds since the page began. A stage is one of
-- * the words the call sites below pass, plus at most a role word ("student",
-- * "teacher") or an error's code word ("unavailable",
-- * "auth/network-request-failed"): lowercase letters, - and / only. A stage
-- * that is not such a word is ignored, a detail that is not one is kept as
-- * "other". No account id, email, name, answer or message text.
-+ * WHAT IS KEPT. One line per start: its time (to the second), then each stage
-+ * with the milliseconds since the page began. A stage is one of the words the
-+ * call sites below pass, plus at most a role word ("student", "teacher") or
-+ * an error's code word ("unavailable", "auth/network-request-failed"):
-+ * lowercase letters, - and / only; a detail that is not such a word is kept
-+ * as "other". No account id, email, name, answer or message text. A line
-+ * stops growing at about 900 characters.
-  *
-  * THE STAGES, in the order a signed-in student's start passes them:
-  *   page-start           main.jsx ran
-  *   auth-answered:<signed-in|signed-out>  Firebase Auth said whether a session is saved
-  *   claims-read          the account's token was read
-  *   role-resolved        a teacher's role came back from the server
-+ *                        (role-resolved:needs-link: it asks to link an account)
-  *   session-ready:<role> the account is signed in
-  *   session-failed:<code> signing the account in failed
-  *   workspace-start      App began loading the account's work
-  *   student-record-read  the student's record came back from Firestore
-  *   assignments-read     a teacher's assignments came back
-  *   classes-read         a teacher's classes came back
-- *   workspace-ready      the account's work is loaded
-  *   workspace-failed:<code> loading it failed
-+ *   workspace-done       loading the account's work ended (after a failure too)
-  *
-- * It is on every first load, so it is kept small: lines of text, no table.
-+ * It is on every first load, so it is only this recorder: about 50 gzip
-+ * bytes on the sign-in screen, about 125 on a home screen (CF2 re-cut).
-  *
-  * Every write is in a try/catch: a storage that will not answer (the very
-  * thing this is here to find) costs the start nothing.
-  */
- 
- export const STARTUP_STAGES_STORAGE_KEY = 'mm:startup-stages';
--export const STARTUP_STAGES_KEPT = 5;
- 
--// A stage or a detail: lowercase letters, - and / only ("session-failed",
--// "auth/network-request-failed"). A digit, an @ or a capital is not one.
--const isWord = (text) => /^[a-z][a-z/-]{0,39}$/.test(text);
--
--const kept = () => {
--  try {
--    const parsed = JSON.parse(window.localStorage.getItem(STARTUP_STAGES_STORAGE_KEY));
--    return Array.isArray(parsed) ? parsed.filter((line) => typeof line === 'string') : [];
--  } catch {
--    return [];
--  }
--};
--
--// This start's line, and how many stages it has (at most 24).
- let line = '';
--let stages = 0;
--
--/**
-- * Write down that this start reached `stage`, with an optional detail word (a
-- * role, an error code). Stored at once: a start that stops here has said so.
-- */
- export const markStartupStage = (stage, detail) => {
--  if (!isWord(stage) || stages >= 24) return;
--  try {
--    // This start's earlier line is replaced (the last one equal to it: an
--    // identical line from another start stays); another tab's is left alone.
--    const starts = kept();
--    const mine = line ? starts.lastIndexOf(line) : -1;
--    if (mine >= 0) starts.splice(mine, 1);
--    if (!line) line = `${new Date().toISOString().slice(0, 19)} (build ${String(globalThis.__MATHMASTER_BUILD__?.gitSha || 'unknown').slice(0, 12)})`;
--    line += `${stages ? ',' : ''} ${stage}${detail ? `:${isWord(detail) ? detail : 'other'}` : ''} ${Math.round(performance.now())}ms`;
--    stages += 1;
--    window.localStorage.setItem(STARTUP_STAGES_STORAGE_KEY, JSON.stringify([...starts, line].slice(-STARTUP_STAGES_KEPT)));
--  } catch {
--    // Storage full, blocked or not answering: the start goes on without it.
--  }
--};
--
--/** The last starts kept on this device, oldest first, one line each. */
--export const formatStartupStages = (limit = STARTUP_STAGES_KEPT) => kept().slice(-limit).join('\n');
--
--/** `__MATHMASTER_STARTUP__()` in the console prints the starts kept on this device. */
--export const installStartupStages = (target) => {
-+  if (line.length > 900) return;
-   try {
--    Object.defineProperty(target, '__MATHMASTER_STARTUP__', { configurable: true, value: () => formatStartupStages() });
--  } catch {
--    // A locked-down window: the stages are still in localStorage.
--  }
-+    const storage = window.localStorage;
-+    if (!line) {
-+      storage.setItem(`${STARTUP_STAGES_STORAGE_KEY}-before`, storage.getItem(STARTUP_STAGES_STORAGE_KEY) || '');
-+      line = new Date().toISOString().slice(0, 19);
-+    }
-+    line += ` ${stage}${detail ? `:${/^[a-z][a-z/-]{0,39}$/.test(detail) ? detail : 'other'}` : ''} ${Math.round(performance.now())}ms`;
-+    storage.setItem(STARTUP_STAGES_STORAGE_KEY, line);
-+  } catch { }
- };
-diff --git a/tests/platform/startupStages.test.mjs b/tests/platform/startupStages.test.mjs
-index bfc6346b..9e96a550 100644
---- a/tests/platform/startupStages.test.mjs
-+++ b/tests/platform/startupStages.test.mjs
-@@ -26,63 +26,78 @@ const freshPage = async (storage) => {
-   return import(`../../src/platform/runtime/startupStages.js?page=${page}`);
- };
- 
-+const KEY = 'mm:startup-stages';
-+const BEFORE = `${KEY}-before`;
-+const words = (line) => String(line || '').replace(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2} /, '').replace(/ \d+ms/g, '');
-+
- test('a start writes each stage it passes, in order, with the milliseconds since the page began', async () => {
-   const storage = memoryStorage();
-   try {
-     const stages = await freshPage(storage);
-+    assert.equal(stages.STARTUP_STAGES_STORAGE_KEY, KEY);
-     stages.markStartupStage('page-start');
-     stages.markStartupStage('auth-answered', 'signed-in');
-     // Stored at once: a start that stops here has already said so.
--    assert.match(storage.map.get(stages.STARTUP_STAGES_STORAGE_KEY), /auth-answered:signed-in \d+ms"\]$/);
-+    assert.match(storage.map.get(KEY), /auth-answered:signed-in \d+ms$/);
-     stages.markStartupStage('claims-read');
--    assert.equal(JSON.parse(storage.map.get(stages.STARTUP_STAGES_STORAGE_KEY)).length, 1, 'one line per start');
--    assert.match(stages.formatStartupStages(), /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2} \(build unknown\) page-start \d+ms, auth-answered:signed-in \d+ms, claims-read \d+ms$/);
-+    assert.match(storage.map.get(KEY), /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2} page-start \d+ms auth-answered:signed-in \d+ms claims-read \d+ms$/);
-+    assert.equal(storage.map.get(BEFORE), '', 'the first start on a device has no start before it');
-   } finally {
-     delete globalThis.window;
-   }
- });
- 
--test('the last 5 starts are kept; a stuck one stays readable by the next', async () => {
-+test('the start before this one is kept, so a stuck start is readable by the next', async () => {
-   const storage = memoryStorage();
-   try {
--    for (let index = 0; index < 7; index += 1) {
--      const stages = await freshPage(storage);
--      stages.markStartupStage('page-start');
--      if (index !== 5) stages.markStartupStage('workspace-ready');
--    }
--    const stages = await freshPage(storage);
--    const kept = stages.formatStartupStages().split('\n').map((start) => start.replace(/^\S+ \(build unknown\) /, '').replace(/ \d+ms/g, ''));
--    assert.equal(kept.length, stages.STARTUP_STAGES_KEPT);
--    assert.deepEqual(kept, ['page-start, workspace-ready', 'page-start, workspace-ready', 'page-start, workspace-ready', 'page-start', 'page-start, workspace-ready']);
-+    let stages = await freshPage(storage);
-+    stages.markStartupStage('page-start');
-+    stages.markStartupStage('workspace-done');
-+    stages = await freshPage(storage);
-+    stages.markStartupStage('page-start');
-+    stages.markStartupStage('auth-answered', 'signed-in');
-+    // This start stops here; the device is powered off.
-+    stages = await freshPage(storage);
-+    stages.markStartupStage('page-start');
-+    assert.equal(words(storage.map.get(BEFORE)), 'page-start auth-answered:signed-in');
-+    assert.equal(words(storage.map.get(KEY)), 'page-start');
-+    stages.markStartupStage('claims-read');
-+    assert.equal(words(storage.map.get(BEFORE)), 'page-start auth-answered:signed-in', 'moved once per start, not per stage');
-   } finally {
-     delete globalThis.window;
-   }
- });
- 
--test('only stage words, and a detail that is a role or an error code: nothing that could name a person', async () => {
-+test('a detail is a role or an error code word, or "other": nothing that could name a person', async () => {
-   const storage = memoryStorage();
-   try {
-     const stages = await freshPage(storage);
--    stages.markStartupStage('Not a stage');
--    stages.markStartupStage('jane.doe@school.org');
-     stages.markStartupStage('session-ready', 'student');
-     stages.markStartupStage('session-failed', 'auth/network-request-failed');
-     stages.markStartupStage('workspace-failed', 'jane.doe@school.org');
-     stages.markStartupStage('workspace-failed', 's4417829931');
-     stages.markStartupStage('workspace-failed', 'Jane');
--    const names = stages.formatStartupStages().replace(/^\S+ \(build unknown\) /, '').replace(/ \d+ms/g, '');
--    assert.equal(names, 'session-ready:student, session-failed:auth/network-request-failed, workspace-failed:other, workspace-failed:other, workspace-failed:other');
--    assert.doesNotMatch(storage.map.get(stages.STARTUP_STAGES_STORAGE_KEY), /jane|4417829931|school/i);
-+    assert.equal(words(storage.map.get(KEY)), 'session-ready:student session-failed:auth/network-request-failed workspace-failed:other workspace-failed:other workspace-failed:other');
-+    assert.doesNotMatch(storage.map.get(KEY), /jane|4417829931|school/i);
-   } finally {
-     delete globalThis.window;
-   }
- });
- 
--test('a storage that throws costs the start nothing', async () => {
-+test('every stage a call site passes is a fixed word written in the code', () => {
-+  const sites = ['src/main.jsx', 'src/auth/AuthProvider.jsx', 'src/App.jsx'].flatMap((path) => [...executableSource(read(path)).matchAll(/markStartupStage\(([^,)]*)/g)].map((match) => [path, match[1].trim()]));
-+  assert.ok(sites.length >= 13, `call sites found: ${sites.length}`);
-+  for (const [path, stage] of sites) assert.match(stage, /^'[a-z][a-z-]{0,39}'$/, `${path}: ${stage}`);
-+});
-+
-+test('a line stops growing, and a storage that throws costs the start nothing', async () => {
-+  const storage = memoryStorage();
-   try {
--    const stages = await freshPage(memoryStorage({ broken: true }));
-+    let stages = await freshPage(storage);
-+    for (let index = 0; index < 200; index += 1) stages.markStartupStage('auth-answered', 'signed-in');
-+    assert.ok(storage.map.get(KEY).length < 1000, `${storage.map.get(KEY).length} characters`);
-+    stages = await freshPage(memoryStorage({ broken: true }));
-     assert.doesNotThrow(() => stages.markStartupStage('page-start'));
--    assert.equal(stages.formatStartupStages(), '');
-     globalThis.window = {};
-     Object.defineProperty(globalThis.window, 'localStorage', { get() { throw new Error('SecurityError'); } });
-     assert.doesNotThrow(() => stages.markStartupStage('auth-answered'));
-@@ -98,7 +113,7 @@ test('nothing here sends anything: no network, no crash reporter, no Firestore',
- 
- test('every wait of a start is marked: the page, Auth, the claims, the role, the session, the workspace', () => {
-   const main = executableSource(read('src/main.jsx'));
--  assert.match(main, /installStartupStages\(window\);\s*markStartupStage\('page-start'\);/);
-+  assert.match(main, /installClientDiagnostics\(window\);[^;]*?markStartupStage\('page-start'\);/);
- 
-   const auth = executableSource(read('src/auth/AuthProvider.jsx'));
-   const apply = region(auth, 'const applyFirebaseUser = useCallback(async (firebaseUser) => {', '}, []);', 'applyFirebaseUser');
-@@ -132,21 +147,24 @@ test('every wait of a start is marked: the page, Auth, the claims, the role, the
-     assert.ok(hydrate.indexOf(stage, waited) > waited && hydrate.indexOf(stage, waited) - waited < 120, `${stage} straight after ${wait}`);
-   }
-   assert.match(hydrate, /markStartupStage\('workspace-start'\)/);
--  assert.match(hydrate, /catch \(error\) \{\s*if \(!cancelled\) \{[\s\S]*?setSessionHydrationError\([^\n]*\n\s*\}\s*failed = true;\s*markStartupStage\('workspace-failed', error\?\.code \|\| 'error'\);/);
--  assert.match(hydrate, /finally \{[^}]*if \(!cancelled && !failed\) markStartupStage\('workspace-ready'\);/);
-+  assert.match(hydrate, /catch \(error\) \{\s*if \(!cancelled\) \{[\s\S]*?setSessionHydrationError\([^\n]*\n\s*\}\s*markStartupStage\('workspace-failed', error\?\.code \|\| 'error'\);/);
-+  assert.match(hydrate, /finally \{\s*if \(!cancelled\) \{\s*setSessionHydrating\(false\);\s*markStartupStage\('workspace-done'\);/);
- });
- 
--test('"Copy details for your teacher" carries the last starts, and only when there are any', async () => {
-+test('"Copy details for your teacher" carries this start and the one before, and only when there are any', async () => {
-   const storage = memoryStorage();
-   try {
-     globalThis.window = { localStorage: storage, location: { pathname: '/' } };
--    const stages = await freshPage(storage);
--    globalThis.window.location = { pathname: '/' };
-     const diagnostics = await import(`../../src/platform/runtime/clientDiagnostics.js?page=${page}`);
-     assert.doesNotMatch(diagnostics.formatClientDiagnostics({ entries: [] }), /Last starts/);
-+    let stages = await freshPage(storage);
-+    globalThis.window.location = { pathname: '/' };
-     stages.markStartupStage('page-start');
-     stages.markStartupStage('auth-answered', 'signed-in');
--    assert.match(diagnostics.formatClientDiagnostics({ entries: [] }), /Last starts:\n.*page-start \d+ms, auth-answered:signed-in \d+ms/);
-+    stages = await freshPage(storage);
-+    globalThis.window.location = { pathname: '/' };
-+    stages.markStartupStage('page-start');
-+    assert.match(diagnostics.formatClientDiagnostics({ entries: [] }), /Last starts:\n\S+ page-start \d+ms auth-answered:signed-in \d+ms\n\S+ page-start \d+ms$/);
-   } finally {
-     delete globalThis.window;
-   }
--- 
-2.43.0
-
-
-From 45faa76081ccbc8523175cfc13d2eae6183da235 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Fri, 18 Dec 2026 22:44:56 +0000
-Subject: [PATCH 6/6] CF2: switch-ledger boxes and notes for the recorder-only
- re-cut
-
----
- .../switch-ledger/notes/classroom-faults.md      |  6 +++---
- docs/plans/switch-ledger/src/App.jsx.json        | 16 ++++++++--------
- .../switch-ledger/src/auth/AuthProvider.jsx.json | 14 +++++++-------
- docs/plans/switch-ledger/src/main.jsx.json       |  4 ++--
- .../platform/runtime/clientDiagnostics.js.json   |  3 +--
- .../src/platform/runtime/startupStages.js.json   |  2 +-
- 6 files changed, 22 insertions(+), 23 deletions(-)
-
-diff --git a/docs/plans/switch-ledger/notes/classroom-faults.md b/docs/plans/switch-ledger/notes/classroom-faults.md
-index 01a75c1f..11027b62 100644
---- a/docs/plans/switch-ledger/notes/classroom-faults.md
-+++ b/docs/plans/switch-ledger/notes/classroom-faults.md
-@@ -6,10 +6,10 @@ Plan: `docs/plans/2026-12-18-five-classroom-faults.md`. The owner accepted the p
- 
- Eighteen hunks, all box **a (owner-approved visible change)**, in `src/main.jsx`, `src/auth/AuthProvider.jsx`, `src/App.jsx`, `src/platform/runtime/clientDiagnostics.js` and the new `src/platform/runtime/startupStages.js`.
- 
--Fault 3: a Chromebook powered off mid-session sometimes will not start MathMaster again until Chrome's site data is cleared, and nothing records which wait never answered. Each stage a start passes (the page, Firebase Auth's answer, the token's claims, a teacher's role, the session, the workspace and each of its reads, or the failure with its error code) is written at once to this browser's localStorage `mm:startup-stages`: one line per start, the last 5 starts. Nothing is sent anywhere: no server function, no crash reporter (it does not go through `recordClientDiagnostic`, which counts on the server), no Firestore. The visible part is "Copy details for your teacher", whose text now ends with the last 2 starts; `__MATHMASTER_STARTUP__()` in the console prints all 5.
-+Fault 3: a Chromebook powered off mid-session sometimes will not start MathMaster again until Chrome's site data is cleared, and nothing records which wait never answered. Each stage a start passes (the page, Firebase Auth's answer, the token's claims, a teacher's role, the session, the workspace and each of its reads, or the failure with its error code) is written at once to this browser's localStorage `mm:startup-stages`: one line for this start, and `mm:startup-stages-before` keeps the start before it, so a start that stuck is still there when the next one runs. Nothing is sent anywhere: no server function, no crash reporter (it does not go through `recordClientDiagnostic`, which counts on the server), no Firestore. The visible part is "Copy details for your teacher", whose text now ends with both starts; DevTools shows the two keys.
- 
- What a line holds: the start's time to the second, the build, and each stage word with milliseconds since the page began. A detail is kept only when it is lowercase letters, - and / (a role, an error code); anything else is "other", so no id, email or name can be stored. Every write is in a try/catch: a storage that will not answer costs the start nothing.
- 
--It acts with every switch off: it is the measurement the owner asked for before any start-up deadline is set. First load, gzip, against main 33782fbd: signIn +447 bytes, studentHome +580, teacherHome +580.
-+It acts with every switch off: it is the measurement the owner asked for before any start-up deadline is set. First load, gzip, against main 33782fbd: signIn +52 bytes, studentHome +125, teacherHome +124 (only the recorder is on the first load; the first cut, with a last-5 list and a console reader, was +454 / +558 / +557).
- 
--Tests: `tests/platform/startupStages.test.mjs` (order and timing, the last 5 kept with a stuck start readable by the next, stage and detail words, a throwing storage, no network, each mark after the wait it names, the copied details).
-+Tests: `tests/platform/startupStages.test.mjs` (order and timing, the start before kept so a stuck start is readable by the next, detail words, every stage a literal word at its call site, a line that stops growing and a throwing storage, no network, each mark after the wait it names, the copied details).
-diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 2b038c48..760962c7 100644
---- a/docs/plans/switch-ledger/src/App.jsx.json
-+++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -1,18 +1,18 @@
- [
--{"key":"006f4abf3cd62d7a","at":"+2263","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+          markStartupStage('assignments-read');`"},
-+{"key":"006f4abf3cd62d7a","at":"+2263","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+          markStartupStage('assignments-read');`"},
- {"key":"02857a7cc5dda07d","at":"+3509,6","box":"b","what":"the end of a walkthrough waits for the token, then adds `district` from the caller's own token claim (none on the token: no field), only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build inlines it to today's write, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
--{"key":"112f6384ab6d2a58","at":"+2247,4","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+      markStartupStage('workspace-start');`"},
-+{"key":"11a641ee2b59386c","at":"+2463,4","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `-        if (!cancelled) setSessionHydrating(false);`"},
- {"key":"1baaed60821e70fa","at":"+2247,8","box":"b","what":"the sign-in path waits once for the token to be read before any list it sends, only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs A session left while it waits sends nothing (if (cancelled) return, inside the same switch: off, it folds away with the wait)."},
- {"key":"3594c3ab38fde126","at":"+1942","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"},
--{"key":"3ca2085a188b3538","at":"+2466","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+        if (!cancelled && !failed) markStartupStage('workspace-ready');`"},
- {"key":"46a49b774033d6f5","at":"+2699","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
- {"key":"4a2f8bdb1b9054ce","at":"+3296","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
--{"key":"5b509bcab1a5a2b3","at":"+358","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+import { markStartupStage } from './platform/runtime/startupStages.js';`"},
-+{"key":"5b509bcab1a5a2b3","at":"+358","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+import { markStartupStage } from './platform/runtime/startupStages.js';`"},
- {"key":"5ead98e14307ed2b","at":"+1982","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"},
--{"key":"84e9074f5fd5e752","at":"+2452,2","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+        failed = true;`"},
-+{"key":"89c141cbc230b98f","at":"+2247,3","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+      markStartupStage('workspace-start');`"},
- {"key":"a10df9bba29480fa","at":"+3507","box":"b","what":"the end of a walkthrough waits for the token, then adds `district` from the caller's own token claim (none on the token: no field), only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build inlines it to today's write, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
- {"key":"a43c5583967f24c6","at":"+2252","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"},
--{"key":"a89387724e5448d5","at":"+2301","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+        markStartupStage('student-record-read');`"},
--{"key":"bc7df2498754ab69","at":"+2269","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+          markStartupStage('classes-read');`"},
--{"key":"dc3ad168f1818446","at":"+1821,3","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"}
-+{"key":"a89387724e5448d5","at":"+2301","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+        markStartupStage('student-record-read');`"},
-+{"key":"bc7df2498754ab69","at":"+2269","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+          markStartupStage('classes-read');`"},
-+{"key":"dc3ad168f1818446","at":"+1821,3","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"},
-+{"key":"f183f11d7edbdfe4","at":"+2458","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+        markStartupStage('workspace-failed', error?.code || 'error');`"}
- ]
-diff --git a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
-index f74c77e9..4ee5e318 100644
---- a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
-+++ b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
-@@ -1,9 +1,9 @@
- [
--{"key":"055ed6abe1f67ca5","at":"+158","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+      markStartupStage('session-ready', claims.role);`"},
--{"key":"62d25c5b01037818","at":"+120","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+      markStartupStage('claims-read');`"},
--{"key":"c42376681ee05232","at":"+129","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+          markStartupStage('role-resolved', 'needs-link');`"},
--{"key":"d96852c59a45fdd9","at":"+162","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+      markStartupStage('session-failed', caught?.code || 'error');`"},
--{"key":"de0e74acb75ff344","at":"+23","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+import { markStartupStage } from '../platform/runtime/startupStages.js';`"},
--{"key":"e8ae8196f2064744","at":"+76,3","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+    markStartupStage('auth-answered', firebaseUser ? 'signed-in' : 'signed-out');`"},
--{"key":"ea28befe88b09bdb","at":"+128","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+        markStartupStage('role-resolved');`"}
-+{"key":"055ed6abe1f67ca5","at":"+158","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+      markStartupStage('session-ready', claims.role);`"},
-+{"key":"62d25c5b01037818","at":"+120","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+      markStartupStage('claims-read');`"},
-+{"key":"c42376681ee05232","at":"+129","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+          markStartupStage('role-resolved', 'needs-link');`"},
-+{"key":"d96852c59a45fdd9","at":"+162","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+      markStartupStage('session-failed', caught?.code || 'error');`"},
-+{"key":"de0e74acb75ff344","at":"+23","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+import { markStartupStage } from '../platform/runtime/startupStages.js';`"},
-+{"key":"e8ae8196f2064744","at":"+76,3","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+    markStartupStage('auth-answered', firebaseUser ? 'signed-in' : 'signed-out');`"},
-+{"key":"ea28befe88b09bdb","at":"+128","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+        markStartupStage('role-resolved');`"}
- ]
-diff --git a/docs/plans/switch-ledger/src/main.jsx.json b/docs/plans/switch-ledger/src/main.jsx.json
-index c8740810..ca05ecc2 100644
---- a/docs/plans/switch-ledger/src/main.jsx.json
-+++ b/docs/plans/switch-ledger/src/main.jsx.json
-@@ -1,4 +1,4 @@
- [
--{"key":"038ad0516ce99caa","at":"+41,3","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+  installStartupStages(window);`"},
--{"key":"29d2c342fb98a1d7","at":"+12","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+import { installStartupStages, markStartupStage } from './platform/runtime/startupStages.js';`"}
-+{"key":"125175b4e259e53e","at":"+41,2","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+  markStartupStage('page-start');`"},
-+{"key":"dc1f20290773d785","at":"+12","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+import { markStartupStage } from './platform/runtime/startupStages.js';`"}
- ]
-diff --git a/docs/plans/switch-ledger/src/platform/runtime/clientDiagnostics.js.json b/docs/plans/switch-ledger/src/platform/runtime/clientDiagnostics.js.json
-index 35d81093..0a9b1d3f 100644
---- a/docs/plans/switch-ledger/src/platform/runtime/clientDiagnostics.js.json
-+++ b/docs/plans/switch-ledger/src/platform/runtime/clientDiagnostics.js.json
-@@ -1,4 +1,3 @@
- [
--{"key":"66f298a49e9477c6","at":"+130,4","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+  const starts = formatStartupStages(2);`"},
--{"key":"801221dae97c07b1","at":"+27","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+import { formatStartupStages } from './startupStages.js';`"}
-+{"key":"49cbb5e61519eee4","at":"+129,6","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+  try {`"}
- ]
-diff --git a/docs/plans/switch-ledger/src/platform/runtime/startupStages.js.json b/docs/plans/switch-ledger/src/platform/runtime/startupStages.js.json
-index 2021d8c9..ae90c2b7 100644
---- a/docs/plans/switch-ledger/src/platform/runtime/startupStages.js.json
-+++ b/docs/plans/switch-ledger/src/platform/runtime/startupStages.js.json
-@@ -1,3 +1,3 @@
- [
--{"key":"ab87654307a47e74","at":"+1,103 (added)","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (last 5 starts, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+export const STARTUP_STAGES_STORAGE_KEY = 'mm:startup-stages';`"}
-+{"key":"b2866d12ddd49885","at":"+1,69 (added)","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere), and \"Copy details for your teacher\" adds the last 2 starts; first load +447 bytes gzip signIn, +580 studentHome/teacherHome; startupStages.test.mjs; here: `+export const STARTUP_STAGES_STORAGE_KEY = 'mm:startup-stages';`"}
- ]
 -- 
 2.43.0
 

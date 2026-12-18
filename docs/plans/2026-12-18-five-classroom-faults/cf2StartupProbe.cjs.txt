@@ -1,16 +1,22 @@
+// CF2 re-cut browser probe: a signed-out start, then a reload, then storage blocked.
 const { chromium } = require('/opt/node-tools/node_modules/playwright');
 (async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage();
-  const requests = [];
-  page.on('request', (r) => requests.push(r.url()));
-  await page.goto('http://localhost:5201/', { waitUntil: 'networkidle' });
+  const carried = [];
+  page.on('request', (r) => { const text = `${r.url()} ${r.postData() || ''}`; if (/\b(page|auth:signed-out|claims) \d+ms|mm:startup-stages/.test(text)) carried.push(r.url()); });
+  await page.goto('http://localhost:5202/', { waitUntil: 'networkidle' });
   await page.waitForTimeout(3000);
-  const stored = await page.evaluate(() => localStorage.getItem('mm:startup-stages'));
-  const printed = await page.evaluate(() => window.__MATHMASTER_STARTUP__?.());
+  const first = await page.evaluate(() => ({ now: localStorage.getItem('mm:startup-stages'), before: localStorage.getItem('mm:startup-stages-before') }));
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForTimeout(3000);
-  const after = await page.evaluate(() => window.__MATHMASTER_STARTUP__?.());
-  console.log(JSON.stringify({ stored, printed, after, requestsMentioningStartup: requests.filter((u) => /startup-stages|startupStage/i.test(u) && !/\.js(\?|$)/.test(u)) }, null, 1));
+  const second = await page.evaluate(() => ({ now: localStorage.getItem('mm:startup-stages'), before: localStorage.getItem('mm:startup-stages-before') }));
+  const blocked = await browser.newPage();
+  await blocked.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('SecurityError'); } }); });
+  const errors = []; blocked.on('pageerror', (e) => errors.push(String(e)));
+  await blocked.goto('http://localhost:5202/', { waitUntil: 'networkidle' });
+  await blocked.waitForTimeout(3000);
+  const blockedText = (await blocked.locator('body').innerText()).slice(0, 120).replace(/\s+/g, ' ');
+  console.log(JSON.stringify({ first, second, requestsCarryingStages: carried, blocked: { pageErrors: errors, bodyStarts: blockedText } }, null, 1));
   await browser.close();
 })();

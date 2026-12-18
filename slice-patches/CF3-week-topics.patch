@@ -1,9 +1,8 @@
-From 0d02422d1fa6e1a60a6bc6f2f0e8684ea6c7c9e5 Mon Sep 17 00:00:00 2001
+From 7aaac7fe4baf4fb3d0581caae3a64ed326c627b1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 18 Dec 2026 19:11:35 +0000
+Date: Fri, 18 Dec 2026 23:01:01 +0000
 Subject: [PATCH 1/2] =?UTF-8?q?CF3:=20a=20week's=20Classroom=20topic=20is?=
- =?UTF-8?q?=20"Week=20of=20Nov=2016=20=E2=80=93=2020",=20and=20the=20old?=
- =?UTF-8?q?=20name=20is=20the=20same=20week?=
+ =?UTF-8?q?=20"Week=20of=20Nov=2016=20=E2=80=93=2020"?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -23,15 +22,40 @@ week. Every other name matches exactly as before. Old "Module" topics
 and posts already in Classroom are not touched. Shared by both sides in
 functions/shared/classroomWeekTopic.mjs.
 ---
+ .../switch-ledger/notes/classroom-faults.md   | 16 ++++
  functions/lib/classroom.js                    | 14 ++-
  functions/shared/classroomWeekTopic.mjs       | 88 ++++++++++++++++++
  .../classroom/classroomTopicNaming.js         | 49 +++++-----
  tests/platform/classroomTopicNaming.test.mjs  | 72 ++++++++++-----
  tests/platform/classroomWeekTopic.test.mjs    | 89 +++++++++++++++++++
- 5 files changed, 265 insertions(+), 47 deletions(-)
+ 6 files changed, 281 insertions(+), 47 deletions(-)
  create mode 100644 functions/shared/classroomWeekTopic.mjs
  create mode 100644 tests/platform/classroomWeekTopic.test.mjs
 
+diff --git a/docs/plans/switch-ledger/notes/classroom-faults.md b/docs/plans/switch-ledger/notes/classroom-faults.md
+index 0561a6c1..435017a2 100644
+--- a/docs/plans/switch-ledger/notes/classroom-faults.md
++++ b/docs/plans/switch-ledger/notes/classroom-faults.md
+@@ -23,3 +23,19 @@ What a line holds: the start's time to the second and each stage word with milli
+ It acts with every switch off: it is the measurement the owner asked for before any start-up deadline is set. First load, gzip, against its base (main 3873c6ac with #821 and #822 merged, tree 4807bc9d): signIn +50 bytes, studentHome +95, teacherHome +90; the owner accepted up to 0.1 KB (2026-12-18). Only the recorder is on the first load, and the stage words are short; the first cut, with a last-5 list and a console reader, was about +0.5 KB.
+ 
+ Tests: `tests/platform/startupStages.test.mjs` (order and timing, the start before kept so a stuck start is readable by the next, detail words, every stage a literal word at its call site, a line that stops growing and a throwing storage, no network, each mark after the wait it names, the copied details).
++
++## CF3: a week's Classroom topic is "Week of Nov 16 – 20"
++
++Eleven hunks, all box **a (owner-approved visible change)**, in `src/platform/classroom/classroomTopicNaming.js`, `functions/lib/classroom.js` and the new `functions/shared/classroomWeekTopic.mjs`.
++
++Fault 5. Only a teacher who chose "By week" or "By week and module" in Classroom Manager (his own setting, `teacherPreferences/{uid}.classroomTopicStyle`, as before; the default stays "By module") sees a change:
++
++- The name is the school week, Monday to Friday: `Week of Nov 16 – 20`, an en dash with a space each side, no year, the month on both ends when the week crosses one (`Week of Nov 30 – Dec 4`, `Week of Dec 28 – Jan 1`). A Saturday or Sunday belongs to the week just ended, as before.
++- The week is still the one students first see the post: its release, else the publish moment. The due date never decides it.
++- The day is read in the district's time zone (`districtSetting('timeZone')`, America/Chicago from the district profile), not the device's.
++- `ensureTopic` (server) takes the topic with the exact name first, as before; only when none has it and the name is a week name does it take the same week under its other spelling (`Week of Nov 16`, with or without the same " • Module …" tail). So a course that already has last week's or this week's old-name topic gets no second topic for that week. Every other name (module topics, hand-typed names) matches exactly as before.
++- Old "Module …" topics and the posts in them, and posts already in Classroom, are not touched: nothing renames, moves or deletes a topic or a post.
++
++No switch: the owner approved the visible change, and it reaches only teachers who chose a week style. The server change only widens a match for week names; for any other name the code path gives the same topic as before (tested with a fake Classroom client).
++
++Tests: `tests/platform/classroomTopicNaming.test.mjs` (every label case, now with the end day; a device in UTC+14 still gets the district's week) and `tests/platform/classroomWeekTopic.test.mjs` (the shared name and key, exact-first matching, and `ensureTopic` creating only what is missing). Removing the old-name match from `ensureTopic`, or reading the device's zone, turns one red each.
 diff --git a/functions/lib/classroom.js b/functions/lib/classroom.js
 index 25735fb0..a1a602d1 100644
 --- a/functions/lib/classroom.js
@@ -470,21 +494,18 @@ index 00000000..f058898e
 2.43.0
 
 
-From 3dc2ed5706dd2f9ca73dd199964ae18c84593ce3 Mon Sep 17 00:00:00 2001
+From ea597480c529d600f9f9be1edb16cb73a2b2235d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 18 Dec 2026 19:12:01 +0000
-Subject: [PATCH 2/2] CF3: switch ledger, eleven hunks, box a, notes in
- docs/plans/switch-ledger/notes/classroom-faults.md
+Date: Fri, 18 Dec 2026 23:01:09 +0000
+Subject: [PATCH 2/2] CF3: switch-ledger boxes
 
 ---
- .../functions/lib/classroom.js.json           |  4 ++++
- .../shared/classroomWeekTopic.mjs.json        |  3 +++
- .../switch-ledger/notes/classroom-faults.md   | 19 +++++++++++++++++++
- .../classroom/classroomTopicNaming.js.json    | 10 ++++++++++
- 4 files changed, 36 insertions(+)
+ .../switch-ledger/functions/lib/classroom.js.json      |  4 ++++
+ .../functions/shared/classroomWeekTopic.mjs.json       |  3 +++
+ .../platform/classroom/classroomTopicNaming.js.json    | 10 ++++++++++
+ 3 files changed, 17 insertions(+)
  create mode 100644 docs/plans/switch-ledger/functions/lib/classroom.js.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/classroomWeekTopic.mjs.json
- create mode 100644 docs/plans/switch-ledger/notes/classroom-faults.md
  create mode 100644 docs/plans/switch-ledger/src/platform/classroom/classroomTopicNaming.js.json
 
 diff --git a/docs/plans/switch-ledger/functions/lib/classroom.js.json b/docs/plans/switch-ledger/functions/lib/classroom.js.json
@@ -506,41 +527,16 @@ index 00000000..511485bd
 +[
 +{"key":"d15a04619b4b4549","at":"+1,88 (added)","box":"a","what":"CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `+import { zonedParts } from './instructionalCalendar.mjs';`"}
 +]
-diff --git a/docs/plans/switch-ledger/notes/classroom-faults.md b/docs/plans/switch-ledger/notes/classroom-faults.md
-new file mode 100644
-index 00000000..f3985bda
---- /dev/null
-+++ b/docs/plans/switch-ledger/notes/classroom-faults.md
-@@ -0,0 +1,19 @@
-+# Classroom faults (lane: classroom faults)
-+
-+Plan: `docs/plans/2026-12-18-five-classroom-faults.md`. The owner accepted the plan's suggestions on 2026-12-18.
-+
-+## CF3: a week's Classroom topic is "Week of Nov 16 – 20"
-+
-+Eleven hunks, all box **a (owner-approved visible change)**, in `src/platform/classroom/classroomTopicNaming.js`, `functions/lib/classroom.js` and the new `functions/shared/classroomWeekTopic.mjs`.
-+
-+Fault 5. Only a teacher who chose "By week" or "By week and module" in Classroom Manager (his own setting, `teacherPreferences/{uid}.classroomTopicStyle`, as before; the default stays "By module") sees a change:
-+
-+- The name is the school week, Monday to Friday: `Week of Nov 16 – 20`, an en dash with a space each side, no year, the month on both ends when the week crosses one (`Week of Nov 30 – Dec 4`, `Week of Dec 28 – Jan 1`). A Saturday or Sunday belongs to the week just ended, as before.
-+- The week is still the one students first see the post: its release, else the publish moment. The due date never decides it.
-+- The day is read in the district's time zone (`districtSetting('timeZone')`, America/Chicago from the district profile), not the device's.
-+- `ensureTopic` (server) takes the topic with the exact name first, as before; only when none has it and the name is a week name does it take the same week under its other spelling (`Week of Nov 16`, with or without the same " • Module …" tail). So a course that already has last week's or this week's old-name topic gets no second topic for that week. Every other name (module topics, hand-typed names) matches exactly as before.
-+- Old "Module …" topics and the posts in them, and posts already in Classroom, are not touched: nothing renames, moves or deletes a topic or a post.
-+
-+No switch: the owner approved the visible change, and it reaches only teachers who chose a week style. The server change only widens a match for week names; for any other name the code path gives the same topic as before (tested with a fake Classroom client).
-+
-+Tests: `tests/platform/classroomTopicNaming.test.mjs` (every label case, now with the end day; a device in UTC+14 still gets the district's week) and `tests/platform/classroomWeekTopic.test.mjs` (the shared name and key, exact-first matching, and `ensureTopic` creating only what is missing). Removing the old-name match from `ensureTopic`, or reading the device's zone, turns one red each.
 diff --git a/docs/plans/switch-ledger/src/platform/classroom/classroomTopicNaming.js.json b/docs/plans/switch-ledger/src/platform/classroom/classroomTopicNaming.js.json
 new file mode 100644
-index 00000000..41872430
+index 00000000..ac1b6ba1
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/classroom/classroomTopicNaming.js.json
 @@ -0,0 +1,10 @@
 +[
 +{"key":"28483375382f57a3","at":"+55,2","box":"a","what":"CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `-  Object.freeze({ id: 'week', label: 'By week — “Week of Oct 12”' }),`"},
-+{"key":"3f584dfdb4176398","at":"+46,3","box":"a","what":"CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `+import { schoolWeekDays, schoolWeekTopicName } from '../../../functions/shared/classroomWeekTopic.mjs';`"},
-+{"key":"5d8b0527cbf0003e","at":"+58,0","box":"a","what":"CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];`"},
++{"key":"3f584dfdb4176398","at":"+46,3","box":"a","what":"CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `+import { schoolWeekDays, schoolWeekTopicName } from '../../../functions/shared/`"},
++{"key":"5d8b0527cbf0003e","at":"+58,0","box":"a","what":"CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', `"},
 +{"key":"97e0c4b424fe1108","at":"+81,4","box":"a","what":"CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `-export const weekOfTopicLabel = (date, options = {}) => {`"},
 +{"key":"b13d6d4f777e9419","at":"+75,2","box":"a","what":"CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `-export const classroomWeekStart = (date, { weekStartsOn = 1 } = {}) => {`"},
 +{"key":"e499ea185fc6cec1","at":"+11,2","box":"a","what":"CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `- *   week        Week of Oct 12`"},

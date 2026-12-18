@@ -1,10 +1,8 @@
-From c496f72243efc02ba7c53805e18f3b7b1a30bb16 Mon Sep 17 00:00:00 2001
+From 6696e122d47cf48c46cc0753b256caa873a9ff0b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 18 Dec 2026 19:17:19 +0000
-Subject: [PATCH 1/3] =?UTF-8?q?CF4:=20the=20grader=20can=20read=20?=
- =?UTF-8?q?=F0=9D=91=A5,=20=EF=BD=98,=20=E2=84=8E,=20=C3=B7,=20=E2=80=B2?=
- =?UTF-8?q?=20and=20smart=20quotes=20as=20the=20plain=20characters,=20behi?=
- =?UTF-8?q?nd=20a=20switch,=20off?=
+Date: Fri, 18 Dec 2026 23:01:20 +0000
+Subject: [PATCH 1/2] CF4: the grader can fold look-alike characters, behind a
+ switch that ships off
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -29,13 +27,50 @@ one line); the fold character by character; and a sweep of every
 tracked JSON file's keys and choices (51,589 keys in 547 files): the 153
 keys and options the fold changes, in 31 files, all grade as before.
 ---
+ ...2-11-what-changes-with-every-switch-off.md |   1 +
+ .../switch-ledger/notes/classroom-faults.md   |  15 ++
  functions/shared/answerEquivalence.mjs        |  57 ++++++-
  .../helpers/lookAlikeFoldVerdicts.mjs         |  75 ++++++++
  tests/platform/lookAlikeFold.test.mjs         | 160 ++++++++++++++++++
- 3 files changed, 291 insertions(+), 1 deletion(-)
+ 5 files changed, 307 insertions(+), 1 deletion(-)
  create mode 100644 tests/platform/helpers/lookAlikeFoldVerdicts.mjs
  create mode 100644 tests/platform/lookAlikeFold.test.mjs
 
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index bb06d934..ed09e65e 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -159,6 +159,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
++| `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
+ | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
+ | `FAMILY_MESSAGE_CREATOR_READY` | `src/platform/teacher/nextView/familiesModel.js` | off | (on `main` too, unchanged) | the same value as `main` |
+ | `MY_TEAMS_GRADES_WIRED` | `src/services/myTeamsGradesService.js` | on | (on `main` too, unchanged) | the same value as `main` |
+diff --git a/docs/plans/switch-ledger/notes/classroom-faults.md b/docs/plans/switch-ledger/notes/classroom-faults.md
+index 435017a2..c73fb1f0 100644
+--- a/docs/plans/switch-ledger/notes/classroom-faults.md
++++ b/docs/plans/switch-ledger/notes/classroom-faults.md
+@@ -39,3 +39,18 @@ Fault 5. Only a teacher who chose "By week" or "By week and module" in Classroom
+ No switch: the owner approved the visible change, and it reaches only teachers who chose a week style. The server change only widens a match for week names; for any other name the code path gives the same topic as before (tested with a fake Classroom client).
+ 
+ Tests: `tests/platform/classroomTopicNaming.test.mjs` (every label case, now with the end day; a device in UTC+14 still gets the district's week) and `tests/platform/classroomWeekTopic.test.mjs` (the shared name and key, exact-first matching, and `ensureTopic` creating only what is missing). Removing the old-name match from `ensureTopic`, or reading the device's zone, turns one red each.
++
++## CF4: the grader can read 𝑥, ｘ, ℎ, ÷, ′ and smart quotes as the plain characters
++
++Two hunks, both box **b (behind a switch that is off)**, in `functions/shared/answerEquivalence.mjs`: the fold itself with its switch, and the one call in `normalizeStructuralMathLive`, right after `asEditorSpelling`.
++
++Fault 4a, the narrow fold audit three confirmed (not a whole-string NFKC, which would read 5² as 52 and a₁ as a1):
++
++- U+1D400–1D7FF, each character on its own, to its plain letter or digit (𝑥 → x, 𝟐 → 2), and ℎ U+210E → h;
++- U+FF01–FF5E to the ASCII character 0xFEE0 below it (ｘ → x, ＋ → +, ＾ → ^, ／ → /);
++- ÷ and `\div` → `/`; ′ U+2032, ‘ ’ → `'`; “ ” → `"`; `\mathit{}`, `\mathsf{}`, `\mathcal{}` unwrapped;
++- superscripts and subscripts other than the digits `asEditorSpelling` reads, ±, and ½: left as they are.
++
++`FOLD_LOOK_ALIKE_CHARACTERS` is **false as shipped**. The module is the grader for the browser's instant check, the Path Simulator and every server grader (secure tests included), so the switch reads every typed answer on the platform. It should go on in one release of hosting and functions together, or a student could be told "right" on the device and "wrong" on the server. Off, the build drops the fold (`const` false), and every grader reads exactly what it read before; the test pins today's verdicts with it off.
++
++Tests: `tests/platform/lookAlikeFold.test.mjs`, the plan's 21 rows and audit three's pairs, asked of the secure close, the Path grader, the assignment matcher, the device and the server, with the switch off (today) and on (a load hook in `tests/platform/helpers/lookAlikeFoldVerdicts.mjs` turns on that one line and nothing else); the fold character by character; and the sweep. The sweep reads every key field (`answer`, `answers`, `correct`, `correctAnswer`, `acceptedAnswers`, `acceptableAnswers`, `expected`, `answerKeys`, `key`) of every tracked JSON file (51,589 keys in 547 files). It grades each key the fold changes as its own answer, and each option of a choice whose key or options the fold changes against its key, off and on: 153 cases in 31 files, none changes verdict. Dropping the ℎ fold, or folding the whole string with NFKC, turns the table red.
 diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
 index a6b7dd39..53957de6 100644
 --- a/functions/shared/answerEquivalence.mjs
@@ -362,18 +397,15 @@ index 00000000..860ff229
 2.43.0
 
 
-From 110f588333604c1a200c444d9b32545902df4a52 Mon Sep 17 00:00:00 2001
+From 4aec384a35cd988446cd872240fcc36bce3b3563 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 18 Dec 2026 19:17:41 +0000
-Subject: [PATCH 2/3] CF4: switch ledger, two hunks, box b, notes in
- docs/plans/switch-ledger/notes/classroom-faults.md
+Date: Fri, 18 Dec 2026 23:01:28 +0000
+Subject: [PATCH 2/2] CF4: switch-ledger boxes
 
 ---
- .../shared/answerEquivalence.mjs.json          |  4 ++++
- .../switch-ledger/notes/classroom-faults.md    | 18 ++++++++++++++++++
- 2 files changed, 22 insertions(+)
+ .../switch-ledger/functions/shared/answerEquivalence.mjs.json | 4 ++++
+ 1 file changed, 4 insertions(+)
  create mode 100644 docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
- create mode 100644 docs/plans/switch-ledger/notes/classroom-faults.md
 
 diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
 new file mode 100644
@@ -385,56 +417,6 @@ index 00000000..12fef0ac
 +{"key":"52c12bd9e65a871e","at":"+243","box":"b","what":"CF4 (classroom faults; owner 2026-12-18, accepted): the narrow look-alike fold (U+1D400-1D7FF and ℎ to plain letters and digits, U+FF01-FF5E to ASCII, ÷ and \\div to /, ′ ‘ ’ to ', “ ” to \", \\mathit/\\mathsf/\\mathcal unwrapped), only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped: the build drops it, first-load bytes unchanged, every grader reads what it read before); lookAlikeFold.test.mjs (the 21 rows and audit three's pairs in every grader, off and on; the sweep of every authored key and choice); here: `-export const normalizeStructuralMathLive = (value) => expandLatexShorthand(withoutEditorBookkeeping(asEditorSpelling(value)), { keepNegativ`"},
 +{"key":"a0cc0432b97c09e5","at":"+69,55","box":"b","what":"CF4 (classroom faults; owner 2026-12-18, accepted): the narrow look-alike fold (U+1D400-1D7FF and ℎ to plain letters and digits, U+FF01-FF5E to ASCII, ÷ and \\div to /, ′ ‘ ’ to ', “ ” to \", \\mathit/\\mathsf/\\mathcal unwrapped), only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped: the build drops it, first-load bytes unchanged, every grader reads what it read before); lookAlikeFold.test.mjs (the 21 rows and audit three's pairs in every grader, off and on; the sweep of every authored key and choice); here: `+export const FOLD_LOOK_ALIKE_CHARACTERS = false;`"}
 +]
-diff --git a/docs/plans/switch-ledger/notes/classroom-faults.md b/docs/plans/switch-ledger/notes/classroom-faults.md
-new file mode 100644
-index 00000000..753fd36b
---- /dev/null
-+++ b/docs/plans/switch-ledger/notes/classroom-faults.md
-@@ -0,0 +1,18 @@
-+# Classroom faults (lane: classroom faults)
-+
-+Plan: `docs/plans/2026-12-18-five-classroom-faults.md`. The owner accepted the plan's suggestions on 2026-12-18.
-+
-+## CF4: the grader can read 𝑥, ｘ, ℎ, ÷, ′ and smart quotes as the plain characters
-+
-+Two hunks, both box **b (behind a switch that is off)**, in `functions/shared/answerEquivalence.mjs`: the fold itself with its switch, and the one call in `normalizeStructuralMathLive`, right after `asEditorSpelling`.
-+
-+Fault 4a, the narrow fold audit three confirmed (not a whole-string NFKC, which would read 5² as 52 and a₁ as a1):
-+
-+- U+1D400–1D7FF, each character on its own, to its plain letter or digit (𝑥 → x, 𝟐 → 2), and ℎ U+210E → h;
-+- U+FF01–FF5E to the ASCII character 0xFEE0 below it (ｘ → x, ＋ → +, ＾ → ^, ／ → /);
-+- ÷ and `\div` → `/`; ′ U+2032, ‘ ’ → `'`; “ ” → `"`; `\mathit{}`, `\mathsf{}`, `\mathcal{}` unwrapped;
-+- superscripts and subscripts other than the digits `asEditorSpelling` reads, ±, and ½: left as they are.
-+
-+`FOLD_LOOK_ALIKE_CHARACTERS` is **false as shipped**. The module is the grader for the browser's instant check, the Path Simulator and every server grader (secure tests included), so the switch reads every typed answer on the platform. It should go on in one release of hosting and functions together, or a student could be told "right" on the device and "wrong" on the server. Off, the build drops the fold (`const` false), and every grader reads exactly what it read before; the test pins today's verdicts with it off.
-+
-+Tests: `tests/platform/lookAlikeFold.test.mjs`, the plan's 21 rows and audit three's pairs, asked of the secure close, the Path grader, the assignment matcher, the device and the server, with the switch off (today) and on (a load hook in `tests/platform/helpers/lookAlikeFoldVerdicts.mjs` turns on that one line and nothing else); the fold character by character; and the sweep. The sweep reads every key field (`answer`, `answers`, `correct`, `correctAnswer`, `acceptedAnswers`, `acceptableAnswers`, `expected`, `answerKeys`, `key`) of every tracked JSON file (51,589 keys in 547 files). It grades each key the fold changes as its own answer, and each option of a choice whose key or options the fold changes against its key, off and on: 153 cases in 31 files, none changes verdict. Dropping the ℎ fold, or folding the whole string with NFKC, turns the table red.
--- 
-2.43.0
-
-
-From 1020f0b2baf82c89182a830dde5a462286481fb2 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Fri, 18 Dec 2026 22:45:55 +0000
-Subject: [PATCH 3/3] CF4: FOLD_LOOK_ALIKE_CHARACTERS has its row in the switch
- table (off)
-
----
- docs/plans/2026-12-11-what-changes-with-every-switch-off.md | 1 +
- 1 file changed, 1 insertion(+)
-
-diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 50a955d7..c37e63d0 100644
---- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-+++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -158,6 +158,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
- | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
- | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
- | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
-+| `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
- | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
- | `FAMILY_MESSAGE_CREATOR_READY` | `src/platform/teacher/nextView/familiesModel.js` | off | (on `main` too, unchanged) | the same value as `main` |
- | `MY_TEAMS_GRADES_WIRED` | `src/services/myTeamsGradesService.js` | on | (on `main` too, unchanged) | the same value as `main` |
 -- 
 2.43.0
 

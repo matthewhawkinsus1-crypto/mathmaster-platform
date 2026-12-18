@@ -1,49 +1,52 @@
 # Classroom faults slices (lane `claude/lane-classroom-faults`)
 
-Each patch is `git format-patch --stdout` of its slice, cut on `main` at
-33782fbd13e634fb070afce3ce4dc6ddcfe4c880 alone, in its own worktree. Apply
-with `git am`. Plan: `docs/plans/2026-12-18-five-classroom-faults.md`.
+Plan: `docs/plans/2026-12-18-five-classroom-faults.md`. Each patch is
+`git format-patch --stdout` of its slice; apply with `git am`, in order.
 
-| Slice | Patch | Head | Tree | Commits |
-| --- | --- | --- | --- | --- |
-| CF1 | `CF1-typing-shortcuts.patch` | dc09a71eec1b1c695a82ead62cbc43406066e3ba | 91cda590399786d3d159e784ed414476c3a011cf | 2 |
-| CF2 | `CF2-startup-stages.patch` | 45faa76081ccbc8523175cfc13d2eae6183da235 | 8139efa303dfadd8f9e225afc0b9ee8d76971598 | 6 |
-| CF3 | `CF3-week-topics.patch` | 3dc2ed5706dd2f9ca73dd199964ae18c84593ce3 | 3d0a1a7f30c9a2f4939d4062f67ba8c75e660987 | 2 |
-| CF4 | `CF4-look-alike-fold.patch` | 1020f0b2baf82c89182a830dde5a462286481fb2 | 2636867521abcb42d2ac529c139d61b965116680 | 3 |
+CF1 is pull request #822 (dc09a71eec1b1c695a82ead62cbc43406066e3ba; audit two:
+TAKE, nothing owed). CF2–CF4 are re-cut, stacked, on the base the lead named:
 
-## Gates
+**Base**: main 3873c6ac0c605fdcc597789d7f782921204eba4b, then `--no-ff` merges
+of #821 (d5c99c5467406a2b8542ffde83fce8a9545bc6db) and #822 (dc09a71e), made
+here as 4baac98d482d8d8ab5a0c847c2dbc736bf92e68c, **tree
+4807bc9dca801937c2444210b62c33df4a50e2a9** (the lead's expected tree; checked).
 
-Passed on each tree: `npm run lint`, `npm run ledger:switches`, `npm run
-build`, `npm run check:first-load`, `node scripts/functions-manifest.mjs
---compare 33782fbd` (268 functions, every definition identical).
+| Slice | Patch | On | Head | Tree | Commits |
+| --- | --- | --- | --- | --- | --- |
+| CF2 | `CF2-startup-stages.patch` | base 4baac98d | 12418e41394eea7acc0be915f538325373200b83 | 6a702bffd09e3467b9b026489d184688c5079313 | 2 |
+| CF3 | `CF3-week-topics.patch` | CF2 12418e41 | ea597480c529d600f9f9be1edb16cb73a2b2235d | 1b40ea46e931e34262b324487956b96863988b69 | 2 |
+| CF4 | `CF4-look-alike-fold.patch` | CF3 ea597480 | 4aec384a35cd988446cd872240fcc36bce3b3563 | 391d6ae88af738cf19a22507a51381155311acc5 | 2 |
 
-**Not yet passed: the whole `npm run test:platform`** on each final tree. It
-is running, one tree after another; this page says when each passes. A
-slice goes to audit two only after its suite passes, one at a time, CF1
-first.
+Each slice is one code commit and one switch-ledger commit; the shared notes
+file keeps every slice's section.
 
-First whole run (stopped at its time limit): CF1 failed `switchLedger`
-(ledger lines were not compact; fixed in its second commit); CF2 failed
-three existing source contracts its stage lines sat inside (the lines moved,
-the contracts unchanged; third and fourth commits); CF3 had no failure before
-the stop; CF4 was not reached. Each tree is now run again on its own.
+## Gates on each tree
 
-Whole `npm run test:platform`, second run:
+Passed: `npm run lint`, `npm run ledger:switches`, `npm run build`, `npm run
+check:first-load`, `node scripts/functions-manifest.mjs --compare 4baac98d`
+(268 functions, every definition identical). The ledger also prints 329 "merge
+base's" entries; the base prints the same 329 on its own.
 
-- CF1 (tree 91cda590): passed, 21,306 tests, 0 failed, 3 skipped (a commit
-  missing from this clone, and two tests that need the emulator). Audit two:
-  TAKE, nothing owed (their row f3fb27043 on claude/lane-audit-two).
-- CF2 (tree 61708fcb): passed, 21,309 tests, 0 failed, the same 3 skipped, on
-  tree 61708fcb. Audit two holds it: the lead asked for a smaller first
-  load, and the re-cut above replaces it.
+First load, gzip bytes, each slice against the one below it (signIn /
+studentHome / teacherHome):
 
-First load, gzip bytes against main (signIn / studentHome / teacherHome):
-CF1 −4 / −6 / −3 (chunk names), CF2 +52 / +125 / +124 (recorder only; the first cut was +454 / +558 / +557), CF3 −7 / −11 / +176,
-CF4 −3 / +18 / +16 (chunk names; the fold is not in the build while its
-switch is off).
+- CF2 against the base: +48 / +95 / +88 (builds vary by about 2 bytes). The owner
+  accepted up to 0.1 KB. Only the recorder is on the first load; the first cut
+  was about +0.5 KB.
+- CF3 against CF2: −1 / −4 / +189.
+- CF4 against CF3: −5 / −7 / −36 (the fold is not in the build while its switch
+  is off).
 
-Evidence beside the plan: `cf1-mathEntryContract.output.txt` (the browser
-driver, 137 ok), `cf2StartupProbe.cjs.txt` and `.output.txt`.
+CF2 browser probe on the production build (`vite preview`):
+`docs/plans/2026-12-18-five-classroom-faults/cf2StartupProbe.cjs.txt` and its
+`.output.txt`. A signed-out start stored "page … auth:signed-out …"; a reload
+moved it to `mm:startup-stages-before`; no request carried a stage; with
+localStorage blocked, the sign-in page still renders.
 
-These patches are cut on 33782fbd. The lead will name a new main; CF2–CF4 are
-then re-cut on it, each stacked on the one before, and gated again.
+Whole `npm run test:platform`:
+
+- CF2: running.
+- CF3, CF4: after CF2, one at a time.
+
+On the earlier cut (main 33782fbd), CF1 and CF2 passed whole; CF3 had reached
+17,409 tests with none failed when it was stopped for the re-cut.
