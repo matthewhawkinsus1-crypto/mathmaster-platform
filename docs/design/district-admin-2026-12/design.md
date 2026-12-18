@@ -28,6 +28,13 @@ Today one person, the MathMaster administrator, sees the **Administration** work
 
 The same rule limits the audit log. A district administrator is shown only lines that carry their district, so lines written before that switch is on are never shown to them.
 
+**Which students a district administrator sees.** A student belongs to a district administrator's list **through their class**: the class must carry the district. So:
+- a student in no class is not on their list;
+- a student whose class does not carry a district yet is not on their list either;
+- moving a student "out of every class" takes the student off their list at once. Afterwards only today's administrator, and the teacher the student is assigned to, see that student.
+
+So **the classes' district labels are filled in first** (the class district backfill), before the switch goes on. Otherwise a district administrator would see too few students, never too many.
+
 ## 2. The screens, with pictures
 
 Each picture is a mock-up, not the real screen: the real screens keep today's look. Each is shown at laptop width and at phone width. The HTML mock-ups are in `mockups/` and the pictures in `pictures/`.
@@ -60,7 +67,7 @@ Each picture is a mock-up, not the real screen: the real screens keep today's lo
 
   All of this is for their own district's students only. **Add a student** cannot be used, with a reason.
 - **Teachers: their own district's teachers** (W2). They can turn access on or off. Their own row, and any other district administrator's, cannot be changed here: it says "Changed by the MathMaster administrator".
-- **Audit log:** their district's lines, newest first (W7). A note says that changes from before their district's records were labelled are not shown.
+- **Audit log:** their district's lines, newest first (W7). A note says that changes from before their district's records were labelled are not shown. Until N1 is audited, the card shows "The audit log is not available to district administrators yet." instead (the picture shows the card as it will be after N1).
 - **Callables used, all existing:**
   - `listSignInAccess`, `setStudentClass`, `setStudentAccountStatus`, `resetStudentPasscode`;
   - `combineStudentAccounts`, `permanentlyDeleteStudent`, `assignStudentToTeacher`;
@@ -75,7 +82,7 @@ Each picture is a mock-up, not the real screen: the real screens keep today's lo
 | State | What the screen shows |
 |---|---|
 | **Loading** | today's loading row, unchanged |
-| **Empty** | "Your district has no classes yet. The MathMaster administrator adds them." (and the same for students, teachers and the audit log) |
+| **Empty** | "Your district has no classes yet. The MathMaster administrator adds them." (and the same for students, teachers and the audit log). The students' list also says: "Students in no class, or in a class not yet labelled with your district, are not shown here. The MathMaster administrator can see them." |
 | **Refused** | the server's own sentence, in red, for example "A district administrator acts on the students, classes and staff of their own district only." Then: nothing was changed. |
 | **Failed** | "Loading your district failed. Try again in a moment." |
 | **Not for you** (a link to another district's class, an old bookmark) | the refused state; nothing of that record is shown |
@@ -134,13 +141,13 @@ Each picture is a mock-up, not the real screen: the real screens keep today's lo
 | **W4** | `setStudentName`, `setStudentSisId` | **A district administrator** gains **changing the name and the district ID of any student of their district**. Today only the student's own teacher (or today's administrator) can. | Built (A2b). |
 | **W5** | `listClasses` | **Nobody gains anything.** The screens do not call it (they read classes from `listSignInAccess`, W1). Today it gives every teacher every district's classes while the listing switch is off. That is a known finding of the district work, closed by that switch, and a district administrator gains nothing there that every teacher does not already have. | **No change proposed.** If the owner prefers, it can be confined to the district administrator's district even while the listing switch is off, as a later named change. |
 | **W6** | the platform's sign-in (`resolveSignedInRole`), and the platform tools | **The platform's account** gains a sign-in with no role and no district, labelled platform administrator, and gains the coverage and health tools of `PLATFORM_OPERATIONS`. It gains no district's records: it is no teacher, so every callable that asks for a teacher refuses it, and so does every district administrator's gate. | The sign-in is already on `main`, under `issueRoleClaims` (off). The tools' admitting it is built (A2a). The screen that uses it (2.4) is not built. |
-| **W7** | `listAdminAuditLog` | **Today's administrator** gains the platform's own lines, marked **Platform** (C2). **A district administrator** gains **their own district's lines**, newest first, written after their district's records were labelled (N1). | Built (C2; N1, the owner approved it on 2026-12-18). |
+| **W7** | `listAdminAuditLog` | **Today's administrator** gains the platform's own lines, marked **Platform** (C2). **A district administrator** gains **their own district's lines**, newest first, written after their district's records were labelled (N1). Today's administrator's half: built (C2). The district administrator's half: **approved by the owner on 2026-12-18 (N1), built, not yet audited.** Until the audit confirms it, the screen shows the "not yet" card in its place: "The audit log is not available to district administrators yet." |
 
 **Index and rule:**
 
 | # | Kind | What | The owner's word |
 |---|---|---|---|
-| N1 | **Index** | on the audit log, by district and time | **Approved** (2026-12-18). Built with W7. It takes effect only when deployed in a release. |
+| N1 | **Index** | on the audit log, by district and time | **Approved** (2026-12-18). Built with W7's district half, not yet audited. It takes effect only when deployed in a release. |
 | N2 | **Rule** | the browser reads the platform's log directly | **Not built** (2026-12-18). The server already shows it to today's administrator (W7). |
 
 **No new server function, and no new callable input.** What changes is what existing callables answer (W1–W7 above).
