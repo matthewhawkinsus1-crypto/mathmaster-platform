@@ -326,6 +326,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 23:44 UTC on 2026-12-18: #821 (second Late Pass) merged on the owner's "Merge all six"; `main` is de17c86d1
+
+- **#821:** head d5c99c546 unchanged, 81 checks passed, 8 skipped, none failed, state clean. Merge commit de17c86d1.
+- **`main` is now de17c86d1, tree e9ea9edb2** — exactly the tree the lead's whole-suite run passed on (21,364 tests, 0 failed). Not deployed; live stays 33782fbd1.
+- **All six of "Merge all six" are now merged.**
+- **#822** merges on the owner's "Merge 822 when green"; its checks are running. Expected tree after it: 4807bc9d, the base the lanes are cutting on.
+- **Also on this branch since the last entry:** the December-steps rehearsal, the runbook and Steps page fixes, and the merge-order page (5cdafa458), each confirmed by audit three. The merge-order page was since rebased by its lane (1e4405ca9, audit three confirmed); that newer copy is not yet here.
+- **The lead's rulings since the last entry:** the `schoolStaff` header shows the address and "School administrator", with the school's name arriving with the restroom pass's school page (no new answer field). R1 is two switch lines plus test updates, not one line; its release writes to production data and is the owner's own yes.
+
 ### State, 22:55 UTC on 2026-12-18: #811, #816, #818, #819 and #820 merged on the owner's "Merge all six"; `main` is 3873c6ac0
 
 - **The check before merging:** the lead's whole platform suite on the combined tree of all six on 059916503 (tree e9ea9edb2): 21,364 tests, 21,362 passed, 0 failed, 2 skipped. With it: lint 0, ledger 0, functions identical (268), build 0, first load within baseline.
