@@ -22,6 +22,16 @@ Taken in the Google Cloud console, or `gcloud firestore export gs://<bucket>/<fo
 
 `gcloud firestore import gs://<bucket>/<folder> --project <scratch-project-id>`. The scratch project then holds a copy of everything. Steps 3 to 5 are run there first, read-only, then (step 4) for real there, before anything touches the live project.
 
+**The check that the restore worked** (the break plan's step 6): count both projects with the same reading-only command, each into its own new file, and compare.
+
+```
+node scripts/backfill-district.mjs --count-all --project <live-project-id> --district <district> --out <new-file-live.json> > <live-counts.txt>
+node scripts/backfill-district.mjs --count-all --project <scratch-project-id> --district <district> --out <new-file-scratch.json> > <scratch-counts.txt>
+diff <(grep records <live-counts.txt>) <(grep records <scratch-counts.txt>)
+```
+
+The `diff` prints nothing when every collection matches. Both counts end `NOT COMPLETE: <n> records without a district.` and exit 1 before stamping; that is expected. What this does not count: `settings/*`, `disciplineStatus/*`, `questionBanks` and every subcollection (look at those in the console), and sign-in accounts. Google's managed export holds documents only, so the scratch copy has no sign-in accounts: readiness line 6 says `no accounts yet` there, and the purge on the scratch copy deletes no accounts (on the live project it does). Rehearsed on the emulators, 2026-12-19 (`docs/plans/2026-12-19-december-steps-rehearsal.md`).
+
 ## 3. Read-only checks on the scratch copy (the supervised live DRY RUN path)
 
 These open the scratch project through the one opener, read, and write nothing. Each refuses a project typed differently from what it prints.
@@ -40,7 +50,7 @@ Expect: the district's record NOT READY (it is not written yet), stamping NOTED 
 node scripts/write-district-record.mjs --district <district> --project <scratch-project-id>
 ```
 
-Write down the fingerprint. It is typed back in step 5a.
+Write down the fingerprint, as a record that the dry run was read. **It is not typed back in step 5a.** The fingerprint covers the project, so the scratch copy's and the live project's differ; 5a types the fingerprint of its own dry run on the live project. A fingerprint from another project is refused with `REFUSED. --plan does not match what would be written now: the district, its profile or the aliases changed since the dry run.`: there, the cause is the project. Run the dry run and its `--execute` from the same checkout: a newer tool can write a different record (the spine's adds two features), and its fingerprint differs too.
 
 **3c. The backfill, counted.** READS ONLY: how many records of each collection, how many already carry the district.
 
@@ -50,7 +60,9 @@ node scripts/backfill-district.mjs --count --project <scratch-project-id> --coll
 node scripts/backfill-district.mjs --count-all --project <scratch-project-id> --district <district> --out <new-file.json>
 ```
 
-The first prints the plan (every collection, in order, with its pacing) and opens nothing. Pick the teacher-content collections from it for step 5c.
+The first prints the plan (every collection, in order, with its pacing) and opens nothing. It does not mark which collections are teacher content. The list for step 5c is the collections that `--count-all` still shows with records after the purge (4c).
+
+**Before any purge: `outsideIds` must read `0 records` in this `--count-all`.** If it shows any, stop and report it. The deletion does not yet learn the outside-ids lookup (the break plan, step 12), so such a record survives the purge, and the check fails after the deletion has run (rehearsed: `--verify` line 3, `1 document(s) still name a planned student: outsideIds (1)`).
 
 ## 4. The purge of this semester's student records
 
@@ -74,7 +86,7 @@ node scripts/purge-students.mjs --project <scratch-project-id> --confirm-project
   --district <district> --assume-current-district --delete-kept-records --out <new-dir-scratch>
 ```
 
-`--checkout-vouched-by` is there because the scratch copy has no functions of its own: at 4b the live project's deployed functions are asked which commit they run, and this checkout must be exactly it. The plan records it (under its sha256) and prints it in capitals; the run must repeat it. It is refused for the project being purged, and for every live project by name, before anything is asked: each project `.firebaserc` names, and the list in `scripts/lib/purgeVouch.mjs`. And at 4b the scratch copy itself is asked first: unless it gives Google's own "page not found" for the build-info function, from that address itself (a redirect is not followed), the run is refused, because a project with functions answers for itself. So the flag works only for a copy with no functions, never for the live project or any other deployed one.
+`--checkout-vouched-by` is there because the scratch copy has no functions of its own: at 4b the live project's deployed functions are asked which commit they run, and this checkout must be exactly it. The plan records it (under its sha256) and prints it in capitals; the run must repeat it. It is refused for the project being purged, and for every live project by name, before anything is asked: each project `.firebaserc` names, and the list in `scripts/lib/purgeVouch.mjs`. And at 4b the scratch copy itself is asked first: unless it gives Google's own "page not found" for the build-info function, from that address itself (a redirect is not followed), the run is refused, because a project with functions answers for itself. So the flag works only for a copy with no functions, never for the live project or any other deployed one. **Against the emulators the flag is refused** (`--checkout-vouched-by means nothing against the emulators ... Leave it out.`), so it has never been rehearsed: its first run is this one, on the real scratch copy.
 
 Read the counts. Open `<new-dir-scratch>/student-purge-plan.json` and check the students are this semester's, and only those.
 
@@ -117,9 +129,9 @@ A FAIL says which line and why, in counts. It writes nothing. A FAIL on 1 or 2 a
 
 **Line 4 is an honest-operator check, not proof against someone who can write the output folder.** Its counts come from files in that folder; whoever can write them can make it pass. What it catches is an accident (a plan run out of order, a folder moved, another district's record deleted by mistake). The proof that no record names a student is line 3, which reads the database.
 
-**4c. The comparison, on the scratch copy.** Run step 3a again: the classes, assignments, answer keys, banks, settings and teacher directory as before; no roster row of this semester left; `node scripts/backfill-district.mjs --count-all --project <scratch-project-id> --district <district> --out <new-file.json>` again, and compare the teacher-content counts with step 3c's (they must not change).
+**4c. The comparison, on the scratch copy.** Run step 3a again: the classes, assignments, answer keys, banks, settings and teacher directory as before; no roster row of this semester left; `node scripts/backfill-district.mjs --count-all --project <scratch-project-id> --district <district> --out <new-file.json>` again, and compare the teacher-content counts with step 3c's (they must not change). Two counts do change, and that is right: `adminAuditLog` grows by one per student (each student's `student_permanently_deleted` entry), and `grades` keeps one record, the roster's connection probe `grades/test_connection` (a newer tool prints it apart, as "the connection check's own document"). `assignments` and `disciplineSettings` keep their count; only each student's entry is taken out. The question banks and the settings are in neither printout: look at them in the console.
 
-**4d. The plan, on the live project.** As 4a, with `--project <live-project-id> --confirm-project <live-project-id>`, WITHOUT `--checkout-vouched-by` (the live project answers for itself; the tool refuses it there), and a new `--out`. Compare its counts with 4a's.
+**4d. The plan, on the live project.** As 4a, with `--project <live-project-id> --confirm-project <live-project-id>`, WITHOUT `--checkout-vouched-by` (the live project answers for itself; the tool refuses it there), and a new `--out`. Compare its counts with 4a's: the numbers, not the text. The dry-run listing can print the same collections in another order.
 
 **4e. The owner's explicit yes,** given on 4d's counts.
 
@@ -136,7 +148,7 @@ node scripts/write-district-record.mjs --district <district> --execute --project
 
 **5b. The release: stamping on, the four creation-stamp triggers, and the server writing both copies of the shared settings** (the break plan's step 22). One code change, released the usual way: `DISTRICT_TENANCY.stampNewWrites` to true, the four creation-stamp triggers (`stampCreated*`) deployed, and `dualWriteDistrictSettings` on (KG16). The four triggers stamp nothing until one district per request is on (the break plan's step 26).
 
-**5b2. The settings copy** (the break plan's step 22a, KG9). After 5a (it refuses until the district's record is the only one and active) and after 5b (without the server writing both copies, the next change makes the copy stale). The dry run reads only and prints the plan's fingerprint:
+**5b2. The settings copy** (the break plan's step 22a, KG9). After 5a (it refuses until the district's record is the only one and active) and after 5b (without the server writing both copies, the next change makes the copy stale). **The tool does not hold the copy back until 5b**: with dual-write off it copies all the same (rehearsed), and readiness line 4 then reads NOTED. Keep the order by hand. If a teacher saves a setting after a copy made too early, the next copy refuses (`... differs from ...`) unless `--overwrite` is typed. The dry run reads only and prints the plan's fingerprint:
 
 ```
 node scripts/copy-district-settings.mjs --project <live-project-id> --district <district>
@@ -155,7 +167,7 @@ node scripts/copy-district-settings.mjs --execute --project <live-project-id> --
 node scripts/district-readiness.mjs --district <district> --project <live-project-id> --expect stampNewWrites=true --expect dualWriteDistrictSettings=true
 ```
 
-Line 4 (the settings copy) must read READY; without `--expect dualWriteDistrictSettings=true` it reads NOTED, not READY (KG16).
+Line 4 (the settings copy) must read READY; without `--expect dualWriteDistrictSettings=true` it reads NOTED, not READY (KG16). The two line-5 lines must read READY too. From a checkout without the release they read `NOT READY 5. switch stampNewWrites (this checkout): off in this checkout's code, expected on.` (the same for `dualWriteDistrictSettings`): this means the checkout is not the release's. The run exits 1 until 5c is done, because lines 3 stay NOT READY until each collection is labelled.
 
 **5c. The backfill, one teacher-content collection per run** (dry run first: `--count` as in 3c).
 
@@ -164,7 +176,11 @@ node scripts/backfill-district.mjs --execute --project <live-project-id> --confi
   --collection <name> --operator "<you>" --out <new-directory> --i-understand-this-writes
 ```
 
-Each run leaves the list of what it stamped. `scripts/undo-district-backfill.mjs` takes a run back (its own go-ahead).
+Each run leaves the list of what it stamped. `scripts/undo-district-backfill.mjs` takes a run back (its own go-ahead). **The undo refuses while stamping is on** (`Stamping of new records is on. Undoing now would be undone by the next save of each record ... Turn stamping off first.`), so after 5b taking a run back needs a release with stamping off first.
+
+**Until 5b is released, every `--execute` here refuses:** `Stamping of new records is off (DISTRICT_TENANCY.stampNewWrites). ... turn stamping on first.`
+
+**Teacher content is not all of it.** To reach `COMPLETE: no record without a district in any collection.` at the closing `--count-all`, `adminAuditLog` is labelled too (the purge's own entries are among them), and, from `main` at `33782fbd1`, `grades` for its connection probe (a newer tool counts the probe apart and never stamps it). Rehearsed on the emulators: 20 collections after the purge, each `COMPLETE`.
 
 ## What each tool still lacks to be run for real
 
