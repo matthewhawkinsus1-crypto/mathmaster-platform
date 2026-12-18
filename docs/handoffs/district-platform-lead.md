@@ -326,6 +326,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 22:16 UTC on 2026-12-18: the owner reports the first release done; #815 merged on his "Merge 815 after release"
+
+- **The release (the owner's report, from his own terminal agent; the lead did not run or see it):** `--whats-live` shows Hosting and Functions at 33782fbd13e6, 272 functions (268 default plus 4 Path admin), every line equal to local HEAD; `npm run verify:deployed-build` says production serves current main, exit 0. **Live is now 33782fbd1** (it was 7a5d4732a).
+- **Not done in the release:** the live-site look in a browser was skipped, as the plan allows. The owner was asked to open the site once in a private window. This session's network cannot reach the site.
+- **Noted, not acted on:** 37 Firebase warnings about cleaning up build images (a possible small monthly storage cost). A cleanup policy would be a production change and is the owner's to decide.
+- **#815 (Solver Race) merged at 22:15 UTC** on the owner's earlier "Merge 815 after release": head d7930709f unchanged, 51 checks passed, 12 skipped, none failed, state clean. Merge commit 059916503. **`main` is now 059916503.** It is not deployed.
+- **Next:** #811, #816, #818, #819, #820 and #821 are asked of the owner by number. The faults chain (FAULT2 to FAULT5) and the roles chain may be opened under the standing yes after the lead rebuilds each on the new `main` and its checks pass.
+
 ### State, 22:13 UTC on 2026-12-18: the school administrators' design is on this branch and goes to the owner; nothing is built
 
 - **What it is:** `docs/design/school-admin-2026-12/design.md`, copied from the roles lane at 47220df93. A design only. No code is written and none will be until the owner approves.
