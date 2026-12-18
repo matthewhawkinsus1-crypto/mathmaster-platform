@@ -13,7 +13,8 @@
 //                rail)
 //   Names off    no name anywhere on the strip or its line; the browser tab never carries a name, on or off
 //   the line     Approve, refused over the class's limit with "Approve anyway"; Not now; Clear and approve next
-//   Back, Clear, Not back yet, Give a pass (counted when chosen), the "no limits apply" mark, the class's history
+//   Back, Clear, Not back yet, Give a pass (counted when chosen), the "no limits apply" mark and its yearly "Still
+//                applies?" (T4), the class's history
 //   R-CLOSE      the district's switch off and a student still out: the strip says the pass is off and who is out,
 //                Back closes it; no Give a pass, no line, no mark, no history
 //   a journey    a student asks on their card -> the teacher's strip shows the line -> Approve -> the student's timer
@@ -233,6 +234,21 @@ for (const device of DEVICES) {
     await page.locator('[data-restroom-pass-summary]', { hasText: 'The restroom pass is off. Nobody is out.' }).waitFor();
     check(true, `${device.name} R-CLOSE: Back closes it`);
     await holds(page, device, 'r-close-nobody-out');
+    await context.close();
+  }
+
+  // T4: a mark from last school year asks "Still applies?"; "Yes, still applies" confirms it for this one.
+  {
+    const { page, context } = await open(device, 'scenario=quiet&marks=lastYear');
+    await press(page, 'more');
+    await page.locator('[data-restroom-pass-part="marks"]').click();
+    await page.locator('[data-restroom-pass-mark-row="stillApplies"]').waitFor();
+    check((await page.locator('[data-restroom-pass-mark-row="stillApplies"]').innerText()).includes('Cy Y. · no limits apply · Still applies?'), `${device.name} T4: last year's mark asks "Still applies?"`);
+    await holds(page, device, 'more-still-applies', '[data-restroom-pass-dialog]');
+    await page.locator('[data-restroom-pass-action="confirmMark"]').click();
+    await page.waitForFunction(() => window.__calls.includes('setRestroomPassStudentStatus:confirmMark'));
+    await page.locator('[data-restroom-pass-mark-row="stillApplies"]').waitFor({ state: 'detached' });
+    check(await page.locator('[data-restroom-pass-mark-row="marked"]').count() === 1, `${device.name} T4: confirmed for this year, the mark stays and the question goes`);
     await context.close();
   }
 

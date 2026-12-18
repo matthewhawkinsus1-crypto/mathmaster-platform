@@ -207,7 +207,7 @@ export default function RestroomPassStrip({ client, answer, district = '', class
       </section>
       {dialog === 'line' && <LineDialog strip={strip} busy={busy} problem={problem} act={act} onClose={() => { setDialog(null); setProblem(null); }} />}
       {dialog === 'give' && <GiveDialog classes={classes} classIds={classIds} students={students} open={open} busy={busy} problem={problem} act={act} onClose={() => { setDialog(null); setProblem(null); }} />}
-      {dialog === 'more' && <MoreDialog client={client} district={district} strip={strip} classes={classes} classIds={classIds} closingOnly={closingOnly} students={students} busy={busy} problem={problem} act={act} onClose={() => { setDialog(null); setProblem(null); }} />}
+      {dialog === 'more' && <MoreDialog client={client} district={district} schoolYear={answer?.schoolYear ?? null} strip={strip} classes={classes} classIds={classIds} closingOnly={closingOnly} students={students} busy={busy} problem={problem} act={act} onClose={() => { setDialog(null); setProblem(null); }} />}
     </>
   );
 }
@@ -291,7 +291,7 @@ function GiveDialog({ classes, classIds, students, open, busy, problem, act, onC
 }
 
 /** Everything else: who is out (Back, Clear, Not back yet), the "no limits apply" mark, and the class history. */
-function MoreDialog({ client, district, strip, classes, classIds, closingOnly = false, students, busy, problem, act, onClose }) {
+function MoreDialog({ client, district, schoolYear = null, strip, classes, classIds, closingOnly = false, students, busy, problem, act, onClose }) {
   const [part, setPart] = useState('out');
   const [classId, setClassId] = useState(classIds[0] || '');
   const nameOfClass = (id) => {
@@ -315,7 +315,7 @@ function MoreDialog({ client, district, strip, classes, classIds, closingOnly = 
       )}
       {problem && <p role="alert" style={{ margin: '0 0 10px', fontWeight: 700 }} data-restroom-pass-problem>{problem.words}</p>}
       {part === 'out' && <OutList strip={strip} busy={busy} act={act} />}
-      {part === 'marks' && <MarksList client={client} district={district} classId={classId} students={students} />}
+      {part === 'marks' && <MarksList client={client} district={district} schoolYear={schoolYear} classId={classId} students={students} />}
       {part === 'history' && <HistoryList client={client} classId={classId} />}
     </Modal>
   );
@@ -345,13 +345,19 @@ function OutList({ strip, busy, act }) {
   );
 }
 
-/** The "no limits apply" mark (design 4.2): the teacher's, per student, per class. Nothing the student sees changes. */
-function MarksList({ client, district, classId, students }) {
+/**
+ * The "no limits apply" mark (design 4.2): the teacher's, per student, per class. Nothing the student sees changes.
+ * A mark confirmed for an earlier school year than the server's (`schoolYear`, T4) asks "Still applies?": it stays in
+ * force until the teacher removes it (design 8.2, N12); "Yes, still applies" confirms it for this year.
+ */
+function MarksList({ client, district, schoolYear = null, classId, students }) {
   const [marks, setMarks] = useState(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   useEffect(() => (classId ? client.watchMarks(classId, district, setMarks, () => setProblem('The marks could not load.')) : undefined), [client, classId, district]);
   const marked = new Set((marks || []).map((mark) => mark.studentId));
+  // A mark confirmed for an earlier school year than the server's: "Still applies?" (never guessed without the year).
+  const toConfirm = new Set((marks || []).filter((mark) => schoolYear && mark.confirmedForYear !== schoolYear).map((mark) => mark.studentId));
   const roster = students.filter((student) => student.classId === classId)
     .map((student) => ({ id: studentIdOf(student), name: shortName(studentNameParts(student)) }))
     .sort((left, right) => left.name.localeCompare(right.name));
@@ -373,8 +379,11 @@ function MarksList({ client, district, classId, students }) {
       {marks === null ? <p style={{ margin: 0 }}>Loading…</p> : (
         <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 6 }}>
           {roster.map((student) => (
-            <li key={student.id} data-restroom-pass-mark-row={marked.has(student.id) ? 'marked' : 'plain'} style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', minHeight: 44 }}>
-              <span style={{ flex: '1 1 160px' }}>{student.name}{marked.has(student.id) ? ' · no limits apply' : ''}</span>
+            <li key={student.id} data-restroom-pass-mark-row={toConfirm.has(student.id) ? 'stillApplies' : marked.has(student.id) ? 'marked' : 'plain'} style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', minHeight: 44 }}>
+              <span style={{ flex: '1 1 160px' }}>{student.name}{marked.has(student.id) ? ' · no limits apply' : ''}{toConfirm.has(student.id) ? ' · Still applies?' : ''}</span>
+              {toConfirm.has(student.id) && (
+                <button type="button" style={button('primary')} disabled={busy} data-restroom-pass-action="confirmMark" onClick={() => change(student.id, 'confirmMark')}>Yes, still applies</button>
+              )}
               <button type="button" style={button(marked.has(student.id) ? 'plain' : 'primary')} disabled={busy} data-restroom-pass-action={marked.has(student.id) ? 'unmark' : 'mark'}
                 onClick={() => change(student.id, marked.has(student.id) ? 'unmark' : 'mark')}>
                 {marked.has(student.id) ? 'Remove the mark' : 'No limits apply'}

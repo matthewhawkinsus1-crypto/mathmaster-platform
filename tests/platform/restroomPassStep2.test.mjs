@@ -542,6 +542,24 @@ test('every pass record a browser may read carries its district from its first w
   }
 });
 
+// T4 (the owner's yes of 2026-12-18): the teacher's answer names the school year the marks are confirmed for, the
+// one the server writes when the teacher confirms a mark, so "Still applies?" asks exactly the server's question.
+test('T4: the teacher\'s answer names the marks\' school year, the one confirmMark writes; off and the student\'s answer unchanged', async () => {
+  for (const [label, nowMs, year] of [['January', at('09:30'), '2026-07-01'], ['the day before the summer date', zonedMoment('2027-06-30', '12:00', CHICAGO), '2026-07-01'], ['the summer date', zonedMoment('2027-07-01', '12:00', CHICAGO), '2027-07-01']]) {
+    const db = world();
+    const answer = await store.teacherState(db, { auth: teacher(), teacherEmail: TEACHER, nowMs });
+    assert.deepEqual(answer, { on: true, classes: ['C1'], schoolYear: year }, label);
+    // The same moment, the mark confirmed: the year written is the year the answer names.
+    await store.setStudentStatus(db, { auth: teacher(), teacherEmail: TEACHER, classId: 'C1', studentId: 'S1', action: 'confirmMark', nowMs });
+    assert.equal(record(db, 'restroomPassMarks/C1__S1').confirmedForYear, answer.schoolYear, label);
+  }
+  // Off: exactly today's answer, no year.
+  const off = world({ policy: { enabled: false } });
+  assert.deepEqual(await store.teacherState(off, { auth: teacher(), teacherEmail: TEACHER, nowMs: at('09:30') }), { on: false, classes: [] });
+  // The student's answer is unchanged: no year in it.
+  assert.equal('schoolYear' in await store.studentState(world(), { auth: student('S1'), studentId: 'S1', nowMs: at('09:30') }), false);
+});
+
 // THE DISTRICT'S OWN SWITCH TURNED OFF WITH PASSES OPEN (the lane's turning-on page, "the way back"; the lead's ask of
 // 2026-12-18). districtFeatureGate.test.mjs holds that the closing callables get past the switch; this holds what
 // they then do, in the store, with the district's own switch off: nobody is left in line or out.
@@ -753,7 +771,7 @@ test('a class\'s settings: its teacher only, within the district\'s bounds', asy
   assert.deepEqual(saved.policy, { enabled: true, weeklyLimit: 4, maxOutAtOnce: 2 });
   await assert.rejects(store.saveClassPolicy(db, { auth: teacher(), teacherEmail: TEACHER, classId: 'C1', policy: { enabled: true, maxOutAtOnce: 9 } }), refusal('invalid-argument'));
   await assert.rejects(store.saveClassPolicy(db, { auth: teacher(OTHER_TEACHER), teacherEmail: OTHER_TEACHER, classId: 'C1', policy: { enabled: true } }), refusal('permission-denied'));
-  assert.deepEqual(await store.teacherState(db, { auth: teacher(), teacherEmail: TEACHER }), { on: true, classes: ['C1'] });
+  assert.deepEqual(await store.teacherState(db, { auth: teacher(), teacherEmail: TEACHER, nowMs: at('09:30') }), { on: true, classes: ['C1'], schoolYear: '2026-07-01' });
   await store.saveClassPolicy(db, { auth: teacher(), teacherEmail: TEACHER, classId: 'C1', policy: { enabled: false }, nowMs: at('09:31') });
   assert.deepEqual(await store.teacherState(db, { auth: teacher(), teacherEmail: TEACHER }), { on: false, classes: [] });
   await assert.rejects(ask(db, 'S1'), refusal('failed-precondition', 'restroomPassClassOff'));

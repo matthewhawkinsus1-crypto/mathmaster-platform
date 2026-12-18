@@ -234,3 +234,11 @@ test('the teacher\'s browser journeys run in CI, in the restroom pass job of the
   assert.match(job, /tests\/browser\/artifacts\/restroomPassTeacher/);
   assert.match(read('scripts/lib/ciAreas.mjs'), /'tests\/browser\/restroomPass\*'/, 'its files are in the area');
 });
+
+test('T4: "Still applies?" is asked only of a mark confirmed for an earlier school year than the server names, never guessed', () => {
+  const strip = read('src/components/teacher/restroomPass/RestroomPassStrip.jsx');
+  assert.match(strip, /schoolYear=\{answer\?\.schoolYear \?\? null\}/, 'the year comes from the server\'s answer');
+  assert.match(strip, /\.filter\(\(mark\) => schoolYear && mark\.confirmedForYear !== schoolYear\)/, 'no year, no question');
+  assert.match(strip, /change\(student\.id, 'confirmMark'\)/, 'the confirm is the step 2 action');
+  assert.doesNotMatch(strip, /new Date\(\)\.getFullYear|getMonth\(\)/, 'the browser works out no school year of its own');
+});

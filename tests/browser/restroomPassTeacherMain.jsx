@@ -5,6 +5,7 @@
 //   ?scenario=quiet|out|line|emergency|backClaimed   what is open when the page opens
 //   &view=classic|new                                 the teacher's view (on a phone the new view has a bottom rail)
 //   &student=1                                        also draw the student S1's card beside it (one server)
+//   &marks=lastYear                                   one mark confirmed for last school year (T4: "Still applies?")
 //   &mode=closing                                     R-CLOSE: the server answers no class on (the district's switch
 //                                                     off), and the class is followed only to mark back who is out
 //
@@ -48,7 +49,9 @@ const SEEDS = {
 // The stand-in server: one class, max one out at once, numbers-only line.
 let sequence = 0;
 const requests = new Map((SEEDS[scenario] || []).map((entry) => [entry.id, { ...entry, classId: 'C1', open: true, sequence: (sequence += 1) }]));
-const marks = new Map();
+// A mark from last school year (T4): its row asks "Still applies?" until the teacher confirms it for this one.
+const SCHOOL_YEAR = '2026-07-01';
+const marks = new Map(params.get('marks') === 'lastYear' ? [['S3', { id: 'C1__S3', classId: 'C1', studentId: 'S3', confirmedForYear: '2025-07-01' }]] : []);
 const listeners = { open: new Set(), marks: new Set(), ticket: new Set(), board: new Set() };
 window.__calls = [];
 const openList = () => [...requests.values()].filter((entry) => entry.open);
@@ -94,7 +97,7 @@ const teacher = {
   setStudentStatus: async ({ studentId, action }) => {
     window.__calls.push(`setRestroomPassStudentStatus:${action}`);
     if (action === 'unmark') marks.delete(studentId);
-    else marks.set(studentId, { id: `C1__${studentId}`, classId: 'C1', studentId, confirmedForYear: '2026-07-01' });
+    else marks.set(studentId, { id: `C1__${studentId}`, classId: 'C1', studentId, confirmedForYear: SCHOOL_YEAR });
     emit();
     return { action };
   },
@@ -140,7 +143,7 @@ function Page() {
     <div style={{ fontFamily: '"Segoe UI", sans-serif', background: 'var(--mm-surface-sunken, #f8f9fa)', minHeight: '100vh', padding: 20 }}>
       {params.get('mode') === 'closing'
         ? <RestroomPassStrip client={teacher} answer={{ on: false, classes: [] }} district="district-a" closingClasses={['C1']} classes={CLASSES} students={STUDENTS} />
-        : <RestroomPassStrip client={teacher} answer={{ on: true, classes: ['C1'] }} district="district-a" classes={CLASSES} students={STUDENTS} />}
+        : <RestroomPassStrip client={teacher} answer={{ on: true, classes: ['C1'], schoolYear: SCHOOL_YEAR }} district="district-a" classes={CLASSES} students={STUDENTS} />}
       <div style={{ display: 'grid', gridTemplateColumns: withStudent ? 'repeat(auto-fit, minmax(320px, 1fr))' : '1fr', gap: 20 }}>
         <section aria-label="A teacher screen" style={{ background: 'var(--mm-surface, #fff)', borderRadius: 14, padding: 20, minHeight: 300 }}>
           <h1 style={{ marginTop: 0, fontSize: 'calc(24 * var(--mm-px))' }}>Algebra I · Period 2</h1>

@@ -643,8 +643,7 @@ async function setStudentStatus(db, { auth, teacherEmail, classId, studentId, ac
     requireOneDistrict(context, { classRecord, rosterRow });
     if (action === "mark" || action === "confirmMark") {
       const markSnap = await transaction.get(markRef);
-      const passRules = context.rules;
-      const year = new Date(passRules.retentionCutoffMs({ keepRecords: passRules.restroomPassSettings(context.settings).keepRecords, nowValue: nowMs, timeZone: context.timeZone })).toISOString().slice(0, 10);
+      const year = markSchoolYear(context, nowMs);
       transaction.set(markRef, stamp(markRef, {
         classId: cls, studentId: sid, setAt: markSnap.exists ? markSnap.data().setAt : at, setBy: markSnap.exists ? markSnap.data().setBy : teacherEmail,
         confirmedForYear: year, flaggedNotInClassAt: null,
@@ -717,8 +716,18 @@ async function classPasses(db, { auth, teacherEmail, classId, nowMs = Date.now()
   };
 }
 
-/** Which of a teacher's classes have the pass on (function 1, the teacher's answer). */
-async function teacherState(db, { auth, teacherEmail }) {
+/**
+ * The school year a "no limits apply" mark is confirmed for (design 8.2): the date the district's current year of
+ * records began, by its own retention setting and time zone. The mark's confirmMark writes it; the teacher's answer
+ * names it (T4, the owner's yes of 2026-12-18), so "Still applies?" asks the same question the server answers.
+ */
+function markSchoolYear(context, nowMs) {
+  const passRules = context.rules;
+  return new Date(passRules.retentionCutoffMs({ keepRecords: passRules.restroomPassSettings(context.settings).keepRecords, nowValue: nowMs, timeZone: context.timeZone })).toISOString().slice(0, 10);
+}
+
+/** Which of a teacher's classes have the pass on (function 1, the teacher's answer), and the marks' school year (T4). */
+async function teacherState(db, { auth, teacherEmail, nowMs = Date.now() }) {
   const context = await districtContext(auth);
   if (!context.availability.available) return { on: false, classes: [] };
   const classes = await db.collection("classes").where("teacherOfRecord", "==", teacherEmail).get();
@@ -730,7 +739,9 @@ async function teacherState(db, { auth, teacherEmail }) {
       features: context.features, tenancy: { stampNewWrites: true, claimRequired: true }, settings: context.settings, classRecord, classPolicy: stripPolicy(dataOf(policies[index])),
     });
   }).map((doc) => doc.id);
-  return { on: on.length > 0, classes: on };
+  // T4: the school year the marks are confirmed for, so the teacher's screen can ask "Still applies?" of a mark
+  // confirmed for an earlier one. Only with the pass on for one of the teacher's classes; off, today's answer.
+  return on.length ? { on: true, classes: on, schoolYear: markSchoolYear(context, nowMs) } : { on: false, classes: on };
 }
 
 /* ---------------------------------------------------------------- the nightly job */
