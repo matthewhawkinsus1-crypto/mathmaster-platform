@@ -191,6 +191,13 @@ The first three were found by step 2's own tests before its push, and fixed in t
 
 - **Turning the pass on for one district:** `docs/plans/2026-12-18-restroom-pass-turning-on-one-district.md`. Not possible before step 4 (the teacher's side). After it: stamping, the claim check, the deploys, one release with `RESTROOM_PASS_MAY_ASK` true, then the district's switch and schools, then one class. Also what is the owner's to decide, day one for a teacher and a student, and the way back.
 - **S18 and S27, "closed at the bell":** `docs/plans/2026-12-18-restroom-pass-closed-at-the-bell-proposal.md`. The smallest change touches one existing function, `restroomPassState`: it closes the caller's own waiting request when passes stop, and answers which state to show. No new function, rule or index. Not built.
+- **Audit three's read of the two pages (TAKE WITH CHANGES, row `f13d9b33a`) and the lead's rulings, applied:**
+  - The way back now says what is true today. With the district's switch off, neither the student nor the teacher has a screen (`restroomPassState` and `listClassRestroomPasses` are refused), so only the nightly job closes a pass that is out, that night.
+  - Step 4's design now carries a named requirement, R-CLOSE: a closing-only path with the switch off. Design only.
+  - For a record district with district-wide rules set, `--off` is refused today. The script change that makes off always work waits for the lead's choice: the record's own check refuses pass settings stored with the switch off (`districtProfile.mjs`). Until then the pilot is limited to tx-desoto, or to a record district with no district-wide rules.
+  - The S18 trigger is "waiting while `notInSession`". The board is read before any write. tx-desoto "would be set".
+  - Tests of today's behaviour pin what happens when passes stop with a student waiting, and what the closing actions do with the district's own switch off.
+- **Found while checking:** with the district's switch off, `restroomPassState` is refused rather than answering "off", so the starter's hour-long "off" never applies there, and every Home would ask. It is harmless as shipped (the constant is false), but must be fixed before the release. The fix is browser-only and put to the lead; not built.
 
 ## Owed
 
