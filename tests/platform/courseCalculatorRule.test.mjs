@@ -18,6 +18,7 @@ import { executableSource, region } from './helpers/sourceContract.mjs';
 import { resolveCalculatorPolicy, CALCULATOR_MODES } from '../../src/platform/policies/calculatorPolicy.js';
 import { resolveExamCalculatorPolicy, examAssessmentCalculatorContext } from '../../src/platform/policies/examPolicyResolver.js';
 import { resolveSecureExamTools } from '../../src/platform/assessment/secureExamTools.js';
+import { CALCULATOR_RULE_LINE, calculatorRuleLineFor } from '../../src/components/teacher/calculatorRuleLine.js';
 import { studentClassFields } from '../../src/platform/student/rosterMembership.js';
 import { COURSE_CALCULATOR_RULE } from '../../src/platform/policies/courseCalculatorSwitch.js';
 import {
@@ -219,7 +220,7 @@ test('the rule\'s module is its own: only the two resolvers import it, and class
     else if (/\.(jsx?|mjs)$/.test(entry.name) && /from '[^']*courseCalculatorRule\.mjs'/.test(readFileSync(path, 'utf8'))) importers.push(path.replace(/^.*\/(src|functions)\//, '$1/'));
   });
   walk(fileURLToPath(new URL('../../src', import.meta.url)));
-  assert.deepEqual(importers.sort(), ['src/app/student/studentShellViews.jsx', 'src/platform/policies/calculatorPolicy.js', 'src/platform/policies/examPolicyResolver.js']);
+  assert.deepEqual(importers.sort(), ['src/app/student/studentShellViews.jsx', 'src/components/teacher/calculatorRuleLine.js', 'src/platform/policies/calculatorPolicy.js', 'src/platform/policies/examPolicyResolver.js']);
   assert.doesNotMatch(read('../../functions/shared/classModel.mjs'), /courseCalculatorRule/, 'classModel.mjs is static from App.jsx: nothing is added to it');
   const policy = executableSource(read('../../src/platform/policies/calculatorPolicy.js'));
   assert.match(region(policy, 'if (globalThis.__COURSE_CALCULATOR_RULE__ && courseHasNoCalculator(course)) {', 'const assessment = normalizeAssessmentContext', 'the rule step'), /courseRule/);
@@ -265,4 +266,30 @@ test('which course the rule reads for a student (the owner, 2026-12-18): the cla
   // And through the resolver: a no-class grade 6 student gets none, a no-class Algebra I student is as before.
   assert.equal(withRule(true, () => resolveCalculatorPolicy({ course: courseOf({ classId: null, classPeriod: 'Period 3' }) })).available, false);
   assert.equal(withRule(true, () => resolveCalculatorPolicy({ course: courseOf({ classId: null, classPeriod: 'Period 4' }) })).available, true);
+});
+
+test('the teacher\'s line under the assignment\'s calculator setting: the owner\'s exact words, only for a grade 6 or 7 class, the control unchanged', () => {
+  assert.equal(CALCULATOR_RULE_LINE, 'Not used for this class: Grade 6 and Grade 7 classes have no calculator, except students with a calculator accommodation.');
+  const line = (classes, state = true) => withRule(state, () => calculatorRuleLineFor(classes));
+  assert.equal(line([{ course: 'grade6' }]), CALCULATOR_RULE_LINE);
+  assert.equal(line([{ course: 'grade7' }]), CALCULATOR_RULE_LINE);
+  assert.equal(line([{ course: 'algebra1' }, { course: 'grade7' }]), CALCULATOR_RULE_LINE, 'any chosen class the rule covers');
+  for (const other of ['grade8', 'algebra1', 'algebra2', undefined, null]) assert.equal(line([{ course: other }]), null, `${other}: no line`);
+  assert.equal(line([]), null);
+  assert.equal(line(undefined), null);
+  assert.equal(line([{ course: 'grade7' }], false), null, 'with the switch off the rule does not run, so nothing is said');
+  const modal = read('../../src/components/teacher/LessonPreflightModal.jsx');
+  const fieldset = region(executableSource(modal), '<fieldset style={fieldsetStyle} data-preflight-calculator>', '</fieldset>', 'the calculator fieldset');
+  assert.match(fieldset, /<select value=\{calculatorSetting\} onChange=\{\(event\) => setCalculatorSetting\(event\.target\.value\)\}/, 'the control is unchanged');
+  assert.match(fieldset, /ASSIGNMENT_CALCULATOR_SETTINGS\.map/, 'with every setting');
+  assert.match(fieldset, /calculatorRuleLineFor\(selectedClassChoices\)/, 'the line asks the chosen classes');
+  // Nowhere else: only the modal reads the helper.
+  const users = [];
+  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
+    const path = `${dir}/${entry.name}`;
+    if (entry.isDirectory()) walk(path);
+    else if (/\.(jsx?|mjs)$/.test(entry.name) && /calculatorRuleLine/.test(readFileSync(path, 'utf8'))) users.push(path.replace(/^.*\/src\//, 'src/'));
+  });
+  walk(fileURLToPath(new URL('../../src', import.meta.url)));
+  assert.deepEqual(users.sort(), ['src/components/teacher/LessonPreflightModal.jsx', 'src/components/teacher/calculatorRuleLine.js']);
 });
