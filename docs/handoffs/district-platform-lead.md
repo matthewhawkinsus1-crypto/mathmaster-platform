@@ -497,6 +497,51 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Note for integration:** the spine now holds the pass's rules and isolation tables; when slice R reaches `main` the next integration regenerates both isolation-matrix expectations and the sorted permissions page.
 - Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
 
+### State, 21:26 UTC on 2026-12-17: #813 merged; `main` is `9b9c31c97`; the readiness page is with the owner
+
+- **`main`:** 9b9c31c97, tree 4b42681cb; holds #798 to #810, #812 and #813.
+- **Open:** #811 (slice R; green; hold) and #814 (mastery fix; yes to merge when green; checks nearly done; pre-merge on `main` 9b9c31c97 first).
+- **First release readiness:** docs/plans/2026-12-17-first-release-readiness.md (audit three CONFIRMED at 0e9455f7) is on the spine and with the owner; its six questions are his. The lane is building RELEASEDOCS (documents only; script changes are proposals for the lead).
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
+### State, 21:34 UTC on 2026-12-17: the first release plan is agreed (owner: all six)
+
+- **First release:** `main` after #813 (merged) and #814 (yes to merge when green); frozen from the evening before; about Monday 21 December. **Out:** #811 (slice R), ROSTERCREATE, FAULT5, NOCALC, the address move. Nothing else merges into `main` before the release unless the owner names it.
+- **So the lead holds:** FAULT1 may still be opened as a pull request under the owner's yes, but no merge is asked for it until he says whether it rides the first release; every other patch waits for after the release.
+- **Documents:** RELEASEDOCS (documents only) is being built; a pull request for it is asked by name, since it would merge before the freeze.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
+### State, 01:44 UTC on 2026-12-18: integration M taken; the spine holds `main` `f27e5a596`
+
+The spine now contains integration M (lane head 8d7de0c5e; audit TAKE row 0625db66e; lead: lint, ledger, build, first-load 0; manifest +14 exactly; platform 21,595 with 0 failed; rules 413; two-district 28). `main` is `33782fbd1` (#817), one merge ahead of what the spine holds: integration N (prepared by the lane, clean) brings it in. The release operator plan and readiness page on the spine name `33782fbd1` (audit three CONFIRMED, row cda362740). `main`'s own checks on `33782fbd1` were still queued at 01:36 UTC and are not yet read. Next for the spine after N: restroom pass step 3 (audit TAKE at c765fe41, row a8ba1ad1e; the lane merges the spine, gates, names one head). Lead's rule from now: the whole suite once per exact tree (lane or CI), the lead and audits rebuild the tree and run what the change touches; when the lead must run the whole suite, split it across check machines. Nothing deployed; nothing written to production.
+
+### State, 01:31 UTC on 2026-12-18: #817 merged; `main` is `33782fbd1` (tree 1fbb1a5c3), the first release candidate
+
+`main` holds #798 to #810, #812 to #814 and #817. Its own checks on `33782fbd1` are not yet read. Open, none approved to merge now: #811 (slice R), #815 (Solver Race fix: the owner said "Merge 815 after release"), #816 (messaging switches tool). The plan pages on the spine still name `f27e5a596`: the readiness lane updates them to `33782fbd1` and audit three confirms. Decided by the owner on 2026-12-18: the calculator rule's three readings (see the decisions page). Still asked: the teacher-facing calculator line; the A3 audit log index (N1) and rule (N2). Integration M (8d7de0c5e) is still being taken (whole suite running, no failure so far); the next integration brings `33782fbd1` in. Restroom step 3 is audit TAKE at c765fe41 (row a8ba1ad1e) and waits for M. Nothing deployed; nothing written to production.
+
+### State, 00:59 UTC on 2026-12-18: #817 (RELEASEDOCS) opened on the owner's yes; #815 and #816 green
+
+Open pull requests, none approved to merge: #811 (slice R, out of the first release), #815 (Solver Race fix; checks all green, clean), #816 (messaging switches tool; checks all green, clean; out of the first release), #817 (release documents, head 90e01ca45, tree 1fbb1a5c3; the lead is subscribed). `main` stays frozen at `f27e5a596` unless the owner names a merge. Asked of the owner and not yet answered: whether #815 merges before or after the release; three readings of the calculator rule; the teacher-facing calculator line; the A3 audit log index (N1) and rule (N2). Integration M (8d7de0c5e, audit TAKE row 0625db66e) is NOT yet taken: the lead's merge is local only (lint, ledger, build, first-load 0; manifest +14 exactly) and its whole platform run was cut off twice (once by a container restart) and is running a third time. The container restarted at about 00:50 UTC; the scratch worktrees survived. Nothing deployed; nothing written to production.
+
+### State, 23:24 UTC on 2026-12-17: #816 (A4 script 2, district messaging switches tool) opened on the owner's yes
+
+Open pull requests: #811 (slice R), #815 (Solver Race fix) and #816 (head 26d9b9238, tree d472469f1, on `main` `f27e5a596`). All three are open only; none is approved to merge and none is in the first release; `main` stays frozen at `f27e5a596`. The lead is subscribed to #815 and #816. A4S2 is the messaging switches tool, not a people-loading tool: the lead mislabelled it once to the owner and corrected it before opening (see the decisions page). Integration L was rebuilt on spine 899f852f6 and `main` `f27e5a596` (gated head f2a85b3cb, tree 80e1de624; the lane's whole suite 21,595 with none failed) and is with the first audit; the spine has only document commits above 899f852f6. Nothing deployed; nothing written to production.
+
+### State, 23:20 UTC on 2026-12-17: #815 (the Solver Race fix) opened on the owner's yes
+
+Open pull requests: #811 (slice R, held out of the first release) and #815 (head d7930709f, tree f587f4c17, on `main` `f27e5a596`; audit two CONFIRMED, row 2f3eea5d3; lead lint 0, ledger 0, manifest identical, 185 of 185). #815 is open only: not approved to merge, and `main` stays frozen at `f27e5a596` for the first release unless the owner names a merge. The lead is subscribed to #815's checks. Also ready and waiting for the owner's word to open: A4S2 re-cut on `f27e5a596` (tree d472469f1, audit TAKE, row 6bf81a271). With audit three, sent back once for a misquoted success line (row 6dcd03802): the release operator plan, RELEASEDOCS and the readiness refresh. Nothing deployed; nothing written to production.
+
+### State, 23:06 UTC on 2026-12-17: `main`'s own checks on `f27e5a596` are all green
+
+Read at 23:06 UTC: on `main` at `f27e5a596` (tree a935c4654, the agreed first release candidate) every check run has finished: 89 passed, 3 skipped, none failed. Nothing has merged since #814 and nothing is to merge before the release unless the owner names it. The owner said at 21:55 UTC that the agent in his own Linux terminal runs the release; the readiness lane is writing the plan page for it (`docs/plans/2026-12-17-first-release-operator-plan.md`, not yet audited). The owner answered N10 (a student sees their own restroom pass history); the lane is building it on top of step 3 (b403e68bb, with audit two). Integration L (6c2172be3) was audited TAKE but not taken: integration M, on this `main`, supersedes it. FAULT1's final cut on this `main` (commit d7930709f, tree f587f4c17) is with audit two; the lead's checks on it passed (ledger 0, manifest identical, 185 of 185). Nothing deployed; nothing written to production.
+
+### State, 21:38 UTC on 2026-12-17: #814 merged; `main` is `f27e5a596`, the first release candidate
+
+- **`main`:** f27e5a596, tree a935c4654; holds #798 to #810 and #812 to #814. This is the commit the agreed first release ships unless the owner names another merge (RELEASEDOCS, documents only, would be asked by name). Its own CI run must be green before release day.
+- **Open:** #811 only (slice R; green; not in the first release).
+- **Owed:** integration L on this `main`; every lane cutting on `main` re-bases to f27e5a596.
+- Nothing deployed; nothing written to production; live is still 7a5d4732a (#778).
+
 ### Handing the lead back
 Before stopping, the lead in charge writes a dated "State" section above this line with: (1) `main`'s sha and each pull request opened or merged, with the owner's words for each; (2) this branch's head and what was merged into it, with what was run; (3) for each lane, the last sha taken and anything asked of it that is not yet answered; (4) anything started and not finished, with the worktree-independent way to redo it (a pushed branch or patch, never a local path); (5) every question put to the owner that is still open. Push it. The returning lead reads that section, the decisions page and the lanes' status files, and repeats nothing that is recorded as done.
 

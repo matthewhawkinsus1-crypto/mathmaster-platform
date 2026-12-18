@@ -206,7 +206,10 @@ test('removing a line keeps focus in the calculator, and the small boxes read nu
   // The pressed button leaves with its line; focus must not fall to the page,
   // where Escape would no longer reach the panel.
   assert.match(remove, /remaining\[Math\.min\(Math\.max\(0, index - 1\), remaining\.length - 1\)\]\.id : calculator\.nextId;/);
-  assert.match(remove, /if \(target\) target\.focus\(\);\s*else \(addButtonRef\.current \|\| panelRef\.current\)\?\.focus\(\);/);
+  // The focus is asked for through requestFocus, which carries it out once the row is drawn; when the row
+  // never comes, `orElse` sends it to the Add button or the panel, never to the page.
+  assert.match(remove, /requestFocus\(\{ id: targetId, orElse: true \}\);/);
+  assert.match(component, /if \(target\) \{\s*pendingFocusRef\.current = null;\s*target\.focus\(\);\s*\} else if \(final\) \{\s*pendingFocusRef\.current = null;\s*if \(want\.orElse\) \(addButtonRef\.current \|\| panelRef\.current\)\?\.focus\(\);/);
   // (A table's cells are read by the model's readTable, where an empty cell is no number: graphingCalculatorTables.test.mjs.)
   assert.match(component, /const read = \(key\) => readNumberEntry\(windowDraft\?\.\[key\] \?\? '', \{ angleMode \}\);/, 'a window box reads 1/2 as a number');
   assert.doesNotMatch(executableSource(component), /Number\(windowDraft|Number\(event\.target\.value\)/, 'no Number() on a typed box, which reads an empty one as 0');
