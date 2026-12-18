@@ -1,5 +1,7 @@
 # District administrators, A3: the plan (paper first)
 
+*Revised 2026-12-18 with audit three's three changes (row `ea2bae89f` on `claude/lane-audit-three`) and the first audit's change to `saveClass` (row `a14cf4126`).*
+
 **The lead's go, 2026-12-17:** a plan only. Parts that need no new server function, rule or index are built as patches on the A2b tip, `a55c6f4de`. Everything else is named below for the owner before anything is built.
 
 ## 1. What reads `platformAuditLog`
@@ -21,13 +23,13 @@ A2a's precondition test keeps the switch off until each of the eleven refuses an
 
 | Callable | The record it already reads | Refusal (switch on, a district administrator) | Needs |
 |---|---|---|---|
-| `createStudentAccount` | the class asked for | the class is not of the caller's district | nothing new |
-| `setStudentClass` | the student (grades) and the new class | either is not of the caller's district | nothing new |
+| `createStudentAccount` | the class asked for, which is optional | refused outright for a district administrator, class or no class, while new records carry no district (as for a new class and a new staff record) | nothing new |
+| `setStudentClass` | the student (grades) and the new class, which is optional | either is not of the caller's district. With no class, the request moves the student out of every class: allowed for a student of their own district, whose record keeps its district | nothing new |
 | `setStudentAccountStatus` | the student (grades) | not of the caller's district | nothing new |
 | `combineStudentAccounts` | both students (grades) | either is not of the caller's district | nothing new |
 | `permanentlyDeleteStudent` | the student (grades) | not of the caller's district | nothing new |
-| `assignStudentToTeacher` | the student (grades) and the teacher's staff record | either is not of the caller's district | nothing new |
-| `saveClass` | the class (when it exists) | an existing class not of the caller's district. A new class is refused for now, as in B7: until writes carry their district, it would carry none. | nothing new |
+| `assignStudentToTeacher` | the student (grades) and the teacher's staff record | either is not of the caller's district. The staff record itself is read, not `isAuthorizedTeacher`'s yes or no, which also passes a bootstrap address that has no record. A teacher with no staff record is refused for a district administrator | nothing new |
+| `saveClass` | the class (when it exists), and the teacher it names | an existing class not of the caller's district, or a named teacher who is not of it or has no staff record (the first audit). A new class is refused for now, as in B7: until writes carry their district, it would carry none. | nothing new |
 | `setClassStatus` | the class | not of the caller's district | nothing new |
 | `listAdminAuditLog` | the whole log, newest first | a district administrator is refused outright until N1 | N1, to read their own district's lines |
 
@@ -49,7 +51,7 @@ A2a's precondition test keeps the switch off until each of the eleven refuses an
 
 | # | Kind | What | Why |
 |---|---|---|---|
-| N1 | **Index** | `adminAuditLog`, composite (`district` ascending, `createdAt` descending) | so `listAdminAuditLog` can give a district administrator their own district's lines, newest first; until then it refuses them |
+| N1 | **Index** | `adminAuditLog`, composite (`district` ascending, `createdAt` descending) | so `listAdminAuditLog` can give a district administrator their own district's lines, newest first; until then it refuses them. A log line carries its district only once `DISTRICT_TENANCY.stampNewWrites` is on, so a district administrator would see only the lines written after stamping began |
 | N2 | **Rule** (draft only, both rules files) | `platformAuditLog`: read for `platformAdminHere()` | only if the owner prefers the browser to read the platform's log directly, rather than C2 |
 
 **No new server function is proposed.**
