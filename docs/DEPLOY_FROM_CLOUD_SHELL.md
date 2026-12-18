@@ -47,18 +47,14 @@ instead of a full deploy — it pushes Hosting plus `authorAssignmentWithAI`,
 bash scripts/deploy-assignment-v5-followup.sh
 ```
 
-For a full release, the preferred deployment is the guarded one-command helper:
-
-```
-cd ~ && { [ -d mathmaster-platform ] || git clone https://github.com/matthewhawkinsus1-crypto/mathmaster-platform.git; } && cd mathmaster-platform && git checkout main && git pull origin main && bash scripts/deploy-v5-preproduction.sh
-```
-
-The helper updates `main`, verifies `OPENAI_API_KEY`, installs exact dependencies, runs the permanent Assignment V5 gates, builds Firebase Hosting in production mode, deploys Firestore rules/Hosting, deploys Functions in quota-safe groups, and verifies the live site returns HTTP 200. If any gate fails, deployment stops.
+For a full release, use Block 2: `node scripts/release-firebase.mjs`. It is
+the only release route. `scripts/deploy-v5-preproduction.sh` is no longer a
+release route (Block 2 says why).
 
 - **Project:** `mathmaster-aleks`
 - **Repository:** `matthewhawkinsus1-crypto/mathmaster-platform`, branch `main`
 - **Everything lives in Firebase.** Hosting, Cloud Functions and Firestore
-  rules all go out in one command. There is no Vercel and no second server —
+  rules all go out through one command, the release tool in Block 2. There is no Vercel and no second server —
   older code comments that mention one are out of date.
 
 Open **https://console.cloud.google.com**, click the terminal icon (`>_`) top
@@ -86,14 +82,70 @@ tick means its CI passed). After a merge main's checks take about 45 minutes.
 If one is red, fix main before deploying; for a deliberate hotfix the refusal
 names the override, `MATHMASTER_DEPLOY_ALLOW_UNVERIFIED_CI=1`.
 
-Use the guarded helper. It pulls the exact latest `main`, verifies the required
-server secret, installs exact dependencies, runs the release gates, builds the
-Firebase production web runtime, deploys **Cloud Functions first**, then
-Firestore rules + Hosting, and finally checks the live site.
+**The release tool is the only release route.** It deploys only what changed
+since the live build, in this order: indexes, then functions (in small paced
+groups, retried, each proven), then the Path admin functions, then Firestore
+rules, then Hosting through the resilient wrapper. It stops before rules and
+Hosting if any function did not deploy, or does not prove it serves this
+commit, or browsers cannot reach every callable. It writes
+`release-reports/*.json` after every step, with the command that finishes a
+run cut off part-way and the way back for each part.
+
+Run it inside `tmux` (or `screen`): a full functions release takes over an
+hour, and a dropped Cloud Shell must not stop it part-way.
 
 ```
-cd ~ && { [ -d mathmaster-platform ] || git clone https://github.com/matthewhawkinsus1-crypto/mathmaster-platform.git; } && cd mathmaster-platform && git checkout main && git pull --ff-only origin main && bash scripts/deploy-v5-preproduction.sh
+cd ~ && { [ -d mathmaster-platform ] || git clone https://github.com/matthewhawkinsus1-crypto/mathmaster-platform.git; } && cd mathmaster-platform && git checkout main && git pull --ff-only origin main && npm ci && npm ci --prefix functions && npm ci --prefix functions-path-admin
 ```
+
+Then the plan. It deploys nothing, and prints what changed since the live
+build, the targets, every function group and an estimate of the time:
+
+```
+cd ~/mathmaster-platform && node scripts/release-firebase.mjs
+```
+
+Read it. If it is what you expect, deploy it (it asks you to type the project
+id):
+
+```
+cd ~/mathmaster-platform && node scripts/release-firebase.mjs --execute
+```
+
+If it stops, run the `Finish with:` command it prints and nothing else. If
+only the Hosting upload failed, run `npm run deploy:hosting`.
+
+**Do not use `scripts/deploy-v5-preproduction.sh` for a release.** It deploys
+every function, then Firestore rules by a raw `firebase deploy`, then
+Hosting. It deploys no indexes and no Path admin functions, and it does not
+check that the functions serve the new commit or that browsers can reach
+them. Its one extra check is that the `OPENAI_API_KEY` server secret exists. The
+release tool does not check that; to check it before a release (prints
+nothing secret):
+
+```
+firebase functions:secrets:access OPENAI_API_KEY --project mathmaster-aleks >/dev/null 2>&1 && echo "secret present"
+```
+
+**Never deploy Firestore rules alone or by a raw `firebase deploy --only
+firestore:rules`.** Rules go out inside a release, after the functions, through
+the tool.
+
+Finish line (the tool's own last lines; the commit is the first 12 characters
+of yours, and the targets are the ones this release deployed, here a release
+of all five parts; `access:functions` is the browser-access check that every
+functions release runs):
+
+```
+Release complete: firestore:indexes, functions, access:functions, functions:path-admin, firestore:rules, hosting.
+Functions verified: platformBuildInfo serves <commit>.
+Browser access verified: ...
+Live site started cleanly.
+```
+
+The tool exits 0 only when every step passed. If the live-site line reads
+`Live-site check skipped: ...` instead (Playwright is not installed in Cloud
+Shell), open the site and sign in by hand.
 
 The Functions-first order is intentional. Digital SAT / ACT / TSIA2 and ASVAB
 now use release-aware Path sessions, so the new callable/runtime protections
@@ -127,11 +179,10 @@ All MathMaster release helpers route Hosting through this same safe path, so
 Functions and Firestore rules are not repeatedly redeployed when only the
 Hosting upload transport is flaky.
 
-Finish line:
+Finish line of a Hosting-only deploy:
 
 ```
-=== MathMaster production deploy completed ===
-HTTP 200
+=== Firebase Hosting deploy completed and verified ===
 ```
 
 ---
