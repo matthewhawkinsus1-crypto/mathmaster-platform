@@ -455,7 +455,7 @@ test('no screen and nothing in a first load; in the backend, only the pass\'s ow
     .filter((file) => /import\s*\(\s*['"][^'"]*(?:restroomPass|RestroomPass)[^'"]*['"]/.test(readFileSync(file, 'utf8')))
     .map((file) => path.relative(ROOT, file)).sort();
   assert.deepEqual(passLoads, [
-    'src/app/teacher/DistrictConnectorBridges.jsx',
+    'src/app/teacher/RestroomPassTeacherStarter.jsx',
     'src/components/student/WorkAtAGlance.jsx',
     'src/components/student/restroomPass/RestroomPassCard.jsx',
     'src/platform/restroomPass/restroomPassStart.js',

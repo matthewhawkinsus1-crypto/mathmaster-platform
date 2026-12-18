@@ -5,7 +5,7 @@ import { refusalWords, shortName, teacherStrip } from '../../../platform/restroo
 
 /*
  * THE TEACHER'S "WHO IS OUT RIGHT NOW" STRIP (docs/plans/2026-12-16-restroom-pass-district-design.md, 2.1; build
- * step 4). Fetched only when the starter in src/app/teacher/DistrictConnectorBridges.jsx is told the pass is on for
+ * step 4). Fetched only when the starter in src/app/teacher/RestroomPassTeacherStarter.jsx is told the pass is on for
  * one of the teacher's classes, and never while RESTROOM_PASS_TEACHER_MAY_ASK is false (as shipped).
  *
  * One line under the top bar on every teacher screen (on a phone, just above the bottom navigation). It follows the
@@ -403,7 +403,7 @@ function HistoryList({ client, classId }) {
   if (!passes.length) return <p style={{ margin: 0 }}>No passes in this class this school year.</p>;
   const cell = { padding: '6px', borderBottom: '1px solid var(--mm-border, #dadce0)', textAlign: 'left', fontSize: 'calc(14 * var(--mm-px))' };
   return (
-    <div style={{ overflowX: 'auto' }}>
+    <div role="region" aria-label="Passes this school year, scrolls sideways" tabIndex={0} style={{ overflowX: 'auto' }}>
       <table aria-label="Passes this school year" style={{ width: '100%', borderCollapse: 'collapse' }} data-restroom-pass-history>
         <thead><tr>{['Student', 'Date', 'Period', 'Time out', 'Type'].map((label) => <th key={label} scope="col" style={{ ...cell, fontWeight: 900 }}>{label}</th>)}</tr></thead>
         <tbody>

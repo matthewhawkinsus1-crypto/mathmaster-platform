@@ -146,14 +146,14 @@ This section replaces what step 1's notes say about the browser.
 
 ## Step 4: the teacher's side (off)
 
-- **A new switch row:** `RESTROOM_PASS_TEACHER_MAY_ASK`, false, inline in `src/app/teacher/DistrictConnectorBridges.jsx`. It is held equal to the student's `RESTROOM_PASS_MAY_ASK` by `restroomPassStep4.test.mjs`, under its own name because the ledger lists each constant once.
+- **A new switch row:** `RESTROOM_PASS_TEACHER_MAY_ASK`, false, inline in `src/app/teacher/RestroomPassTeacherStarter.jsx`, a small file the connector bridges draw (the bridges keep no state of their own, `appShellSplit.test.mjs`). It is held equal to the student's `RESTROOM_PASS_MAY_ASK` by `restroomPassStep4.test.mjs`, under its own name because the ledger lists each constant once.
 - **Box b:**
-  - the starter in `DistrictConnectorBridges.jsx`, whose only `import()` is inside `if (RESTROOM_PASS_TEACHER_MAY_ASK)`;
+  - the starter, `RestroomPassTeacherStarter.jsx`, whose only `import()` is inside `if (RESTROOM_PASS_TEACHER_MAY_ASK)`;
   - the new browser files: the strip and its model;
   - the teacher's start and calls added to `restroomPassStart.js` and `restroomPassClient.js`.
   
   Nothing loads them while the constant is false. The bridges are already their own chunk (`lazyScreens.js`), so no first load changes. The build drops the branch: no chunk of the pass is emitted.
-- **Box c:** `DistrictConnectorBridges.jsx` now returns the starter, which draws nothing as shipped, where it returned null. The three bridges are unchanged.
+- **Box c:** `DistrictConnectorBridges.jsx` now imports and returns the starter, which draws nothing as shipped, where it returned null. It holds no state; the three bridges are unchanged.
 - **R-CLOSE, box b:** the teacher's start reads each of the teacher's other classes once (the rules' own list of open passes), keeping an empty result the hour, and the strip follows a class with a student still out only to mark them back. Both sit behind the same constant.
 - **Tests:** `restroomPassStep4.test.mjs`; `tests/browser/restroomPassTeacher.mjs` (328 checks); the marks query in `tests/rules/restroomPassRules.test.mjs`.
 - **The rules, tightened (the lead's ruling, build step 4):** `restroomPassRequests` read now also needs the sign-in to carry a district equal to the record's, like the ticket rule. Before, the class's teacher's address alone was enough, even signed in to another district or with no district. The teacher's two open-pass queries ask `district ==` the sign-in's own. **It takes effect only when the owner deploys the rules through the release tool**; until then production keeps the old rule, and nothing reads this collection (the pass is off everywhere). `tests/rules/restroomPassRules.test.mjs` pins the seven cases.

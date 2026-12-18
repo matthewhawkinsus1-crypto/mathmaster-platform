@@ -3,7 +3,7 @@
 // server's clock for the strip and the yearly "Still applies?" (the lane's named list, T1 to T4), and R-CLOSE.
 //
 //   1. Nothing joins a first load: no first load reaches the teacher's starter's chunk, the strip or its model.
-//   2. The starter: RESTROOM_PASS_TEACHER_MAY_ASK is false, written inline in DistrictConnectorBridges.jsx, equal to
+//   2. The starter: RESTROOM_PASS_TEACHER_MAY_ASK is false, written inline in RestroomPassTeacherStarter.jsx (drawn by DistrictConnectorBridges.jsx), equal to
 //      the student's RESTROOM_PASS_MAY_ASK, and the only way to the pass is an import() inside its branch.
 //   3. The strip's model: quiet, one out, a line (amber), an Emergency (red); Names off draws no name anywhere; the
 //      browser tab never carries a name.
@@ -23,7 +23,7 @@ const read = (file) => readFileSync(path.join(repo, file), 'utf8');
 /* ------------------------------------------------------------------ 1. nothing in a first load */
 
 test('no first load reaches the teacher\'s side: the bridges\' chunk, the strip or its model', () => {
-  const later = ['src/app/teacher/DistrictConnectorBridges.jsx', 'src/components/teacher/restroomPass/RestroomPassStrip.jsx', 'src/platform/restroomPass/teacherPassModel.js', 'src/platform/restroomPass/restroomPassStart.js'];
+  const later = ['src/app/teacher/DistrictConnectorBridges.jsx', 'src/app/teacher/RestroomPassTeacherStarter.jsx', 'src/components/teacher/restroomPass/RestroomPassStrip.jsx', 'src/platform/restroomPass/teacherPassModel.js', 'src/platform/restroomPass/restroomPassStart.js'];
   for (const [name, graph] of [['signIn', signInGraph()], ['studentHome', firstLoadGraph()], ['teacherHome', teacherFirstLoadGraph()]]) {
     const files = [...graph.keys()].map((file) => path.relative(repo, file));
     assert.ok(files.length > 20, `${name}: the walk found its modules`);
@@ -37,7 +37,12 @@ test('no first load reaches the teacher\'s side: the bridges\' chunk, the strip 
 /* ------------------------------------------------------------------ 2. the starter */
 
 test('the teacher\'s starter: RESTROOM_PASS_TEACHER_MAY_ASK false, inline, equal to the student\'s, and the pass only through an import() inside it', () => {
-  const bridges = read('src/app/teacher/DistrictConnectorBridges.jsx');
+  // The starter is its own small file, drawn by the bridges (which keep no state: appShellSplit.test.mjs).
+  const holder = read('src/app/teacher/DistrictConnectorBridges.jsx');
+  assert.match(holder, /^import RestroomPassTeacherStarter from '\.\/RestroomPassTeacherStarter\.jsx';$/m);
+  assert.match(holder, /return <RestroomPassTeacherStarter classes=\{classes\} students=\{students\} \/>;/);
+  assert.doesNotMatch(holder, /restroomPass\/|import\('/, 'the holder reaches the pass only through the starter');
+  const bridges = read('src/app/teacher/RestroomPassTeacherStarter.jsx');
   const student = read('src/components/student/WorkAtAGlance.jsx');
   const constant = (source, name) => source.match(new RegExp(`^const ${name} = (true|false);$`, 'm'))?.[1];
   assert.equal(constant(bridges, 'RESTROOM_PASS_TEACHER_MAY_ASK'), 'false', 'as shipped: no teacher\'s device asks the server');

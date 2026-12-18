@@ -208,7 +208,7 @@ The first three were found by step 2's own tests before its push, and fixed in t
   - T4: the district's school-year start, for the mark's "Still applies?".
   
   They are not built. "Shared with you" moves to step 6, where shares are first written; the design's build plan says so.
-- **Built, behind `RESTROOM_PASS_TEACHER_MAY_ASK = false`** (in `DistrictConnectorBridges.jsx`, held equal to the student's `RESTROOM_PASS_MAY_ASK`; its own name because the switch ledger lists each constant once):
+- **Built, behind `RESTROOM_PASS_TEACHER_MAY_ASK = false`** (in `RestroomPassTeacherStarter.jsx`, which `DistrictConnectorBridges.jsx` draws, held equal to the student's `RESTROOM_PASS_MAY_ASK`; its own name because the switch ledger lists each constant once):
   - the strip on every teacher screen, both views: quiet, out with the time counting up, the line in amber with who is next, an Emergency in red, "says they are back". On a laptop it sits at the top; on a phone, just above the new view's bottom rail.
   - the chime, and the Names switch: no name anywhere with it off, and never a name in the tab title.
   - the line: Approve, refused over the limit with the server's words and "Approve anyway"; Not now; Clear and approve next.
