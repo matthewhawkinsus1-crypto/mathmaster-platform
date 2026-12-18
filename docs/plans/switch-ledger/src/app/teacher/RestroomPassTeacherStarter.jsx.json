@@ -1,0 +1,3 @@
+[
+{"key":"10605aca4f14e38d","at":"+1,33 (added)","box":"b","what":"the teacher's restroom pass starter, its own small file drawn by DistrictConnectorBridges.jsx, with its only import() inside if (RESTROOM_PASS_TEACHER_MAY_ASK): behind RESTROOM_PASS_TEACHER_MAY_ASK, off as shipped: the starter makes no call and fetches nothing, and the build drops the branch, so no chunk of the pass is emitted (restroomPassStep4.test.mjs; tests/browser/restroomPassTeacher.mjs). R-CLOSE's one read per class goes through it too."}
+]
