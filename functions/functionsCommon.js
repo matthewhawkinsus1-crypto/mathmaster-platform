@@ -855,20 +855,6 @@ const LIVE_CHALLENGE_TEACHER_ACTIVE = "liveChallengeTeacherActive";
 // derived from it, so each can be re-run safely after a crash.
 const LIVE_CHALLENGE_MATCH_RESULTS = "liveChallengeMatchResults";
 
-async function requireClassTeacher(request, classId) {
-  await requireTeacher(request);
-  const db = getFirestore();
-  const snapshot = await db.collection(CLASS_COLLECTION).doc(String(classId)).get();
-  if (!snapshot.exists) throw new HttpsError("not-found", "That class no longer exists.");
-  const record = { classId: String(classId), ...(snapshot.data() || {}) };
-  const email = callerEmail(request);
-  const teacherOfRecord = String(record.teacherOfRecord || "").trim().toLowerCase();
-  if (!authLib.isRootAdminEmail(email) && (!email || teacherOfRecord !== String(email).toLowerCase())) {
-    throw new HttpsError("permission-denied", "Only the teacher of record for this class can change this.");
-  }
-  return record;
-}
-
 /*
  * A COURSE TEST'S ANSWERS AND WORKED SOLUTIONS WAIT FOR THE CLASS.
  *
