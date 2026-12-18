@@ -700,6 +700,12 @@ test('the answer says whether the student\'s own open pass is an Emergency pass,
   const marked = world({ policy: { weeklyLimit: 2 }, marks: ['S1'] });
   await ask(marked, 'S1', '09:31', { kind: 'emergency' });
   assert.equal((await store.studentState(marked, { auth: student('S1'), studentId: 'S1', nowMs: at('09:32') })).emergency, true);
+  // A pass the teacher gave ("Give a pass") is out, and is not an Emergency pass (audit two's pin).
+  const given = world({ policy: { weeklyLimit: 2 } });
+  await decide(given, 'givePass', { studentId: 'S1' }, '09:31');
+  const givenState = await store.studentState(given, { auth: student('S1'), studentId: 'S1', nowMs: at('09:32') });
+  assert.equal(givenState.ticket.status, 'out');
+  assert.equal(givenState.emergency, false);
 });
 
 test('in a class with passes, the answer says which passes the student holds and may use now', async () => {
