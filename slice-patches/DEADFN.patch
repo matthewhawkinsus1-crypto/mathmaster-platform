@@ -1,0 +1,132 @@
+From 5a6a0e8ee3d17456fba2829df0b0b22ad44c0e37 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 22:48:31 +0000
+Subject: [PATCH] functionsCommon: remove the dead first declaration of
+ requireClassTeacher
+
+The file declared it twice with different bodies. The later one wins and every
+caller is written for it (the grading callers use its { classSnapshot, email };
+the three My Path callers show its 'review its persistence records' refusal),
+so the first never ran. Only the first is removed: the manifest shows every
+function definition identical. A test runs the live function with stubs to pin
+its behaviour and wording, and fails on any top-level function declared twice
+in functions/*.js. Ledger box c is in this commit.
+---
+ .../functions/functionsCommon.js.json         |  3 +-
+ .../notes/challenge-solver-faults-deadfn.md   |  3 +
+ functions/functionsCommon.js                  | 14 -----
+ .../functionsNoRedeclaredFunctions.test.mjs   | 55 +++++++++++++++++++
+ 4 files changed, 60 insertions(+), 15 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/challenge-solver-faults-deadfn.md
+ create mode 100644 tests/platform/functionsNoRedeclaredFunctions.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/functionsCommon.js.json b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+index f193c3b0..24724a83 100644
+--- a/docs/plans/switch-ledger/functions/functionsCommon.js.json
++++ b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"95ba493a5894655d","at":"+1440","box":"c","what":"A1 (roles lane): functionsCommon exports the lazy platformRoles loader; an export only"},
+ {"key":"ba83dcd847c2ae40","at":"+607,8","box":"c","what":"A1 (roles lane): the lazy platformRoles loader (a dynamic import of a pure module, as classModel); loads, reads and writes nothing else"},
+-{"key":"d1b577d783bc1b6e","at":"+644,4","box":"b","what":"Finding 4a (the lead's item 3 of 2026-12-13): loadClasses takes a district and then reads that district's classes by a where; with none (every caller but listClasses, and listClasses with the switch off) it reads every class as before"}
++{"key":"d1b577d783bc1b6e","at":"+644,4","box":"b","what":"Finding 4a (the lead's item 3 of 2026-12-13): loadClasses takes a district and then reads that district's classes by a where; with none (every caller but listClasses, and listClasses with the switch off) it reads every class as before"},
++{"key":"edfe7d0d9544d7ad","at":"+855,0","box":"c","what":"Removes the dead first declaration of requireClassTeacher in functionsCommon.js (a second declaration at the later line wins, and every caller is written for it); reads nothing, runs nothing: the first was never the one that ran. Manifest identical (268 functions, every definition identical); tests/platform/functionsNoRedeclaredFunctions.test.mjs holds the behaviour and wording of the live one and catches any redeclared top-level function in functions/*.js"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/challenge-solver-faults-deadfn.md b/docs/plans/switch-ledger/notes/challenge-solver-faults-deadfn.md
+new file mode 100644
+index 00000000..eb0103ca
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/challenge-solver-faults-deadfn.md
+@@ -0,0 +1,3 @@
++# Lane challenge-solver-faults, DEADFN: why the box
++
++Box c (no behaviour change): `functions/functionsCommon.js` declared `requireClassTeacher` twice with different bodies (the first returned the class record and said "can change this"; the second returns `{ classSnapshot, email }` and says "can review its persistence records"). The later declaration wins and every caller is written for it (four in gradingFunctions.js use what it returns, three in mathPathFunctions.js only await it), so the first was dead code. Only the first is removed. `node scripts/functions-manifest.mjs --compare` shows every definition identical. `tests/platform/functionsNoRedeclaredFunctions.test.mjs` runs the live function with stubs (the teacher, the root administrator, a wrong teacher with the exact wording, no class) and fails on any top-level function declared twice in functions/*.js (red on main).
+diff --git a/functions/functionsCommon.js b/functions/functionsCommon.js
+index 7f3b410e..7c1f56b7 100644
+--- a/functions/functionsCommon.js
++++ b/functions/functionsCommon.js
+@@ -855,20 +855,6 @@ const LIVE_CHALLENGE_TEACHER_ACTIVE = "liveChallengeTeacherActive";
+ // derived from it, so each can be re-run safely after a crash.
+ const LIVE_CHALLENGE_MATCH_RESULTS = "liveChallengeMatchResults";
+ 
+-async function requireClassTeacher(request, classId) {
+-  await requireTeacher(request);
+-  const db = getFirestore();
+-  const snapshot = await db.collection(CLASS_COLLECTION).doc(String(classId)).get();
+-  if (!snapshot.exists) throw new HttpsError("not-found", "That class no longer exists.");
+-  const record = { classId: String(classId), ...(snapshot.data() || {}) };
+-  const email = callerEmail(request);
+-  const teacherOfRecord = String(record.teacherOfRecord || "").trim().toLowerCase();
+-  if (!authLib.isRootAdminEmail(email) && (!email || teacherOfRecord !== String(email).toLowerCase())) {
+-    throw new HttpsError("permission-denied", "Only the teacher of record for this class can change this.");
+-  }
+-  return record;
+-}
+-
+ /*
+  * A COURSE TEST'S ANSWERS AND WORKED SOLUTIONS WAIT FOR THE CLASS.
+  *
+diff --git a/tests/platform/functionsNoRedeclaredFunctions.test.mjs b/tests/platform/functionsNoRedeclaredFunctions.test.mjs
+new file mode 100644
+index 00000000..241b3a76
+--- /dev/null
++++ b/tests/platform/functionsNoRedeclaredFunctions.test.mjs
+@@ -0,0 +1,55 @@
++// A top-level function declared twice in one file is a trap: the second wins,
++// silently, and the first is dead code that reads as the live one. This held
++// for requireClassTeacher in functionsCommon.js (two different bodies; every
++// caller is written for the second). Remove the dead one, keep the behaviour
++// and the wording of the live one, and catch the next redeclaration.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readdirSync, readFileSync } from 'node:fs';
++import { functionsDeclaration } from './helpers/functionsBackendSource.mjs';
++
++const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++
++test('no backend module declares the same top-level function twice', () => {
++  const duplicates = [];
++  for (const name of readdirSync(new URL('../../functions/', import.meta.url)).filter((file) => file.endsWith('.js'))) {
++    const seen = new Map();
++    for (const match of read(`functions/${name}`).matchAll(/^(?:async\s+)?function\s+([A-Za-z0-9_$]+)\s*\(/gm)) {
++      seen.set(match[1], (seen.get(match[1]) || 0) + 1);
++    }
++    for (const [fn, count] of seen) if (count > 1) duplicates.push(`${name}: ${fn} x${count}`);
++  }
++  assert.deepEqual(duplicates, []);
++});
++
++test('requireClassTeacher is declared once, and keeps the behaviour and wording every caller was written for', async () => {
++  const source = functionsDeclaration('requireClassTeacher');
++  const run = async ({ email, teacherOfRecord, exists = true, root = 'root@school.test' }) => {
++    const HttpsError = class extends Error { constructor(code, message) { super(message); this.code = code; } };
++    const classSnapshot = { exists, data: () => ({ teacherOfRecord }) };
++    const body = new Function('requireTeacher', 'getFirestore', 'CLASS_COLLECTION', 'HttpsError', 'callerEmail', 'authLib',
++      `${source}\nreturn requireClassTeacher;`);
++    const requireClassTeacher = body(
++      async () => 'uid',
++      () => ({ collection: () => ({ doc: () => ({ get: async () => classSnapshot }) }) }),
++      'classes', HttpsError, () => email, { ROOT_ADMIN_EMAIL: root },
++    );
++    try { return { ok: await requireClassTeacher({}, 'c1'), classSnapshot }; } catch (error) { return { error }; }
++  };
++  const teacher = await run({ email: 'teacher@school.test', teacherOfRecord: 'Teacher@School.test' });
++  assert.equal(teacher.ok.classSnapshot, teacher.classSnapshot, 'returns { classSnapshot, email }: the grading callers destructure it');
++  assert.equal(teacher.ok.email, 'teacher@school.test');
++  assert.equal((await run({ email: 'root@school.test', teacherOfRecord: 'someone@else.test' })).ok.email, 'root@school.test', 'the root administrator passes');
++  const wrong = await run({ email: 'other@school.test', teacherOfRecord: 'teacher@school.test' });
++  assert.equal(wrong.error.code, 'permission-denied');
++  assert.equal(wrong.error.message, 'Only the teacher of record for this class can review its persistence records.', 'the wording the three My Path callers show today');
++  assert.equal((await run({ email: '', teacherOfRecord: 'teacher@school.test' })).error.code, 'permission-denied');
++  const gone = await run({ email: 'teacher@school.test', teacherOfRecord: 'teacher@school.test', exists: false });
++  assert.equal(gone.error.code, 'not-found');
++  assert.equal(gone.error.message, 'That class no longer exists.');
++  // The callers: the four in grading use what it returns, the three in My Path only await it.
++  const grading = read('functions/gradingFunctions.js');
++  assert.match(grading, /const \{ email \} = await requireClassTeacher\(request, classId\);/);
++  assert.equal((grading.match(/const \{ classSnapshot(?:, email)? \} = await requireClassTeacher\(request, classId\);/g) || []).length, 2);
++  assert.equal((read('functions/mathPathFunctions.js').match(/await requireClassTeacher\(request, classId\);/g) || []).length, 3);
++});
+-- 
+2.43.0
+

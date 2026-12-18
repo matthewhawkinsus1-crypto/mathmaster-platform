@@ -9,9 +9,9 @@ Branch `claude/lane-challenge-solver-faults`. Nothing here is a pull request, a 
 | 1 | A correct solve counts (FAULT1) | `CHAIN-1-FAULT1.patch` | `f27e5a596b76f9d25d32e1751a20c610b0ee1a0b` | `d7930709f23f355cb572eb68e7605fbb66aa258d` | `f587f4c17f35bb0a3c1d5b47f8fc15a9b14e9aeb` | `282421274dd33a868efed7ef26c7cfcec458aa88a4546830715fd5ce248e3817` | d |
 | 2 | Never the same equation twice in a row (FAULT2) | `CHAIN-2-FAULT2.patch` | `d7930709f23f355cb572eb68e7605fbb66aa258d` | `093ada4db5a95e9366c74b871c37b286065c9544` | `a7e87f5a518b98ea360daffcbcfe9dc6b3ab6459` | `c0abff51cf257e5e54e02b0fd87f1d2d9d32751ce1a0d358450dc6c6284aff80` | d |
 | 3 | Solved form for inequalities (INEQSOLVED) | `CHAIN-3-INEQSOLVED.patch` | `093ada4db5a95e9366c74b871c37b286065c9544` | `d585b14b40480a95c34211073b1572391b6bf233` | `e1708528eeac2650f3e8ffe73591ec4fabb2c227` | `205676bd6739fee0801681732257c4b7a5503b32c59a09498227a29542e1776f` | a |
-| 4 | Submit by itself when the variable is isolated (FAULT3) | `CHAIN-4-FAULT3.patch` | `d585b14b40480a95c34211073b1572391b6bf233` | `334a8653bf56ff51568e8f9ac71ecd24267cb7c7` | `71a084974310f35b51c22ede75641da69f145953` | `c988916058f1b7932c16794d27f987914f805cb32e484c8ce48ff8a2d8999ffa` | d |
-| 5 | A click without a drag is not a wrong answer (FAULT4) | `CHAIN-5-FAULT4.patch` | `334a8653bf56ff51568e8f9ac71ecd24267cb7c7` | `8b7ed5be08d405c24835fe27e59a8a39d16ef102` | `0bc7fc7f8f7443a7520381326f36a344c9b02c46` | `5d1d484085e05fb4be53d0bf52243dbde097d8b5658a248a8d25cff3fe41de95` | d |
-| 6 | Can't Be Determined only off the graph (FAULT5) | `CHAIN-6-FAULT5.patch` | `8b7ed5be08d405c24835fe27e59a8a39d16ef102` | `2653483b193784f182c85531ecdf4b04fc9e3a68` | `c4e9957c9b013ed2e389fd8a3441ede114fdfd70` | `bad9d667562ff09dd2aa5fae1d1c41b7bfbcd3b7818d3e0732cfd67d3340ad8d` | a |
+| 4 | Submit by itself when the variable is isolated (FAULT3) | `CHAIN-4-FAULT3.patch` | `d585b14b40480a95c34211073b1572391b6bf233` | `815957717f70a1ba9a8f6e1d5f72a597c77fb908` | `2e8ef7c2080f9e7a2ce438878e27d952639f54b2` | `97095987a7e02dab57538cb46002880e158aec969a34e411a9096821bd7474db` | d |
+| 5 | A click without a drag is not a wrong answer (FAULT4) | `CHAIN-5-FAULT4.patch` | `815957717f70a1ba9a8f6e1d5f72a597c77fb908` | `56c726e16c3d7a29a04fe075a29c036f4aa2dda9` | `45711b33b13d472109aa8d3dad803ed02c558dad` | `12cc03f80eaad81b7920d29112d5399642e18e2fb03fb2e2e586559b18fbe70f` | d |
+| 6 | Can't Be Determined only off the graph (FAULT5) | `CHAIN-6-FAULT5.patch` | `56c726e16c3d7a29a04fe075a29c036f4aa2dda9` | `31805212b3f79d846872266220a144afb2a1e3e5` | `1ffd524295c862dd11b13f6ccfecf031c03b5765` | `1686d748a8a0d93dd95c2bd4d18d6c9c8fc01ef37ac6be785a98e47ebda27584` | a |
 
 Order note: INEQSOLVED is commit 3, ahead of auto-submit, so an unisolated inequality (`2*x < 10`) is never sent for a student.
 
@@ -31,7 +31,13 @@ Order note: INEQSOLVED is commit 3, ahead of auto-submit, so an unisolated inequ
 
 ## Gates
 
-See the end of this page; filled in as each run finishes.
+**The chain's tip** (`31805212b3f79d846872266220a144afb2a1e3e5`, run in its own checkout of main plus the six commits): `npm run test:platform` **21322 tests, 21319 pass, 0 fail, 3 skipped**; `npm run build` ok; `npm run build:firebase` ok; `npm run lint` warnings only, none from the changed files; `npm run ledger:switches` clean. Every earlier commit of the chain, in its own checkout: lint warnings only and the ledger clean. The first full run of the tip found two source pins on the Submit button's old expression (`followThroughParts.test.mjs`, `typedEntryScreens.test.mjs`); they were rewritten to the behaviour they protected (the shared predicate) and commits 4 to 6 were re-cut, which is why their hashes differ from the first message.
+
+**Emulator and browser, run on the lane (this container runs the Firestore emulator and Chromium):** `npm run test:rules` 389 of 389 (earlier lane tree). `tests/integration/systemsRush.test.mjs` 13 of 13 (on the earlier FAULT5 tree; it passes with the new reading-guide wording). Browser drivers: `liveChallengeAutoSubmit.mjs` (new) clean, `stepSolverClickNotDrag.mjs` (new; red on main) clean, `systemsRushScreens.mjs` all passed, `stepAlgebraStructureTools.mjs` clean. `tests/browser/liveChallengeGame.mjs` is red on unmodified main in this container (the same 5 FAIL lines with and without the changes), so it is counted neither way.
+
+**DEADFN** (its own patch, `slice-patches/DEADFN.patch`: base `f27e5a596b76f9d25d32e1751a20c610b0ee1a0b`, commit `5a6a0e8ee3d17456fba2829df0b0b22ad44c0e37`, tree `5011ea8d73140b127d1e6b54aacc15243f2cfb8c`, sha256 `ec1bf891488e485523f5c32e6076487612e5d2e35ddf5855de59e191139fb869`, box c): manifest identical (268 functions, every definition the same); its own tests, lint and ledger pass; the whole suite is queued behind the chain's.
+
+**NOCALC** (its own patch, `slice-patches/NOCALC.patch`: base `f27e5a596b76f9d25d32e1751a20c610b0ee1a0b`, commit `1af348ae356990bd43cb1c433faedfbf21c793cb`, tree `8d48fcca12743089be7ac27310db9a8dccd19894`, sha256 `5125f029d7dc2d97020c89fe41c64dfbfc163c69ef69dbc587f15cd70aca0bd1`, box a, ships ON): its own tests 13 of 13 (the mutations red), ledger clean, first load measured (studentHome 689.9 to 690.3 KB gzip, 193 to 194 files; teacherHome 802.0 to 802.5, 233 to 234). With the switch off the build is not byte-identical (the context and the `course` argument stay); the page's note says so. The whole suite is queued behind DEADFN's.
 
 ## First task (calculator, grades 6 and 7)
 

@@ -1,4 +1,4 @@
-From 2653483b193784f182c85531ecdf4b04fc9e3a68 Mon Sep 17 00:00:00 2001
+From 31805212b3f79d846872266220a144afb2a1e3e5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 23:07:07 +0000
 Subject: [PATCH] Systems Rush: Can't Be Determined is only for lines that meet
@@ -69,7 +69,7 @@ index 00000000..234924ba
 +{"key":"fa2a796d61c7c4ab","at":"+109","box":"a","what":"Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/challenge-solver-faults.md b/docs/plans/switch-ledger/notes/challenge-solver-faults.md
-index 3d9e938d..74eb6a52 100644
+index 72630883..f78cba0d 100644
 --- a/docs/plans/switch-ledger/notes/challenge-solver-faults.md
 +++ b/docs/plans/switch-ledger/notes/challenge-solver-faults.md
 @@ -23,3 +23,9 @@ Box d. `src/QuestionEngine.jsx` (opt-in prop `autoSubmitWhenSolved`, default off

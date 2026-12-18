@@ -1,6 +1,6 @@
-From 334a8653bf56ff51568e8f9ac71ecd24267cb7c7 Mon Sep 17 00:00:00 2001
+From 815957717f70a1ba9a8f6e1d5f72a597c77fb908 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 17 Dec 2026 23:04:14 +0000
+Date: Thu, 17 Dec 2026 23:36:14 +0000
 Subject: [PATCH] Live Challenge step algebra: submit by itself when the
  variable is isolated
 
@@ -25,8 +25,10 @@ box d is in this commit.
  tests/browser/liveChallengeAutoSubmit.html    |   8 +
  tests/browser/liveChallengeAutoSubmit.mjs     | 145 ++++++++++++++++++
  tests/browser/liveChallengeAutoSubmitMain.jsx |  73 +++++++++
+ tests/platform/followThroughParts.test.mjs    |   7 +-
  .../platform/liveChallengeAutoSubmit.test.mjs | 100 ++++++++++++
- 11 files changed, 439 insertions(+), 1 deletion(-)
+ tests/platform/typedEntryScreens.test.mjs     |   5 +-
+ 13 files changed, 449 insertions(+), 3 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/QuestionEngine.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/interaction/autoSubmitWhenSolved.js.json
  create mode 100644 src/platform/interaction/autoSubmitWhenSolved.js
@@ -36,7 +38,7 @@ box d is in this commit.
  create mode 100644 tests/platform/liveChallengeAutoSubmit.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/challenge-solver-faults.md b/docs/plans/switch-ledger/notes/challenge-solver-faults.md
-index 8263ca42..7f12a856 100644
+index 8263ca42..175e0a81 100644
 --- a/docs/plans/switch-ledger/notes/challenge-solver-faults.md
 +++ b/docs/plans/switch-ledger/notes/challenge-solver-faults.md
 @@ -15,3 +15,7 @@ Box d. `functions/shared/solverRace.mjs` (`generateDistinctSolverRaceQuestion` t
@@ -46,7 +48,7 @@ index 8263ca42..7f12a856 100644
 +
 +## 4. Submit by itself when the variable is isolated (Live Challenge step algebra)
 +
-+Box d. `src/QuestionEngine.jsx` (opt-in prop `autoSubmitWhenSolved`, default off), `src/components/liveChallenge/LiveChallengeStudent.jsx` (the round turns it on), `src/platform/interaction/autoSubmitWhenSolved.js` (the rule). It sends only for the tools on an explicit list (`AUTO_SUBMIT_TOOLS`, step algebra only), only on a positive verdict from the shared check (complete AND `isCorrect === true`), once per finished piece of work, through `performSubmit`, and refuses exactly what the Submit button refuses (`submitIsBlocked`, one predicate for both, scaffold guards included). It waits `AUTO_SUBMIT_DELAY_MS` (500 ms) with a visible "Solved — sending your answer…" status, which the student's next edit cancels: long enough to see the finished answer and still Undo, short against a round of a minute or more. It lands after section 3, so an unisolated inequality (`2*x < 10`, complete under the old grader's leniency) is never sent. Off for every other screen: a test holds that exactly three files mention it. Proof: `tests/platform/liveChallengeAutoSubmit.test.mjs` (the rule, a fake tool, the guards, the wiring; each mutation red) and the browser driver `tests/browser/liveChallengeAutoSubmit.mjs` (solved → note → one submission about 500 ms later; unsolved never sent; a screen that did not ask unchanged; a failed send leaves Submit on screen and does not resend).
++Box d. `src/QuestionEngine.jsx` (opt-in prop `autoSubmitWhenSolved`, default off), `src/components/liveChallenge/LiveChallengeStudent.jsx` (the round turns it on), `src/platform/interaction/autoSubmitWhenSolved.js` (the rule). It sends only for the tools on an explicit list (`AUTO_SUBMIT_TOOLS`, step algebra only), only on a positive verdict from the shared check (complete AND `isCorrect === true`), once per finished piece of work, through `performSubmit`, and refuses exactly what the Submit button refuses (`submitIsBlocked`, one predicate for both, scaffold guards included). It waits `AUTO_SUBMIT_DELAY_MS` (500 ms) with a visible "Solved — sending your answer…" status, which the student's next edit cancels: long enough to see the finished answer and still Undo, short against a round of a minute or more. It lands after section 3, so an unisolated inequality (`2*x < 10`, complete under the old grader's leniency) is never sent. Two older source pins on the Submit button's expression (`followThroughParts.test.mjs`, `typedEntryScreens.test.mjs`) now pin the behaviour they protected (Submit is refused while the rules load and for an incomplete answer) through the shared predicate. Off for every other screen: a test holds that exactly three files mention it. Proof: `tests/platform/liveChallengeAutoSubmit.test.mjs` (the rule, a fake tool, the guards, the wiring; each mutation red) and the browser driver `tests/browser/liveChallengeAutoSubmit.mjs` (solved → note → one submission about 500 ms later; unsolved never sent; a screen that did not ask unchanged; a failed send leaves Submit on screen and does not resend).
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 new file mode 100644
 index 00000000..7cca3c06
@@ -487,6 +489,31 @@ index 00000000..23685add
 +window.__mmAuto.sendingSeenAt = () => sendingSeenAt;
 +
 +createRoot(document.getElementById('root')).render(<Harness />);
+diff --git a/tests/platform/followThroughParts.test.mjs b/tests/platform/followThroughParts.test.mjs
+index 3a568cd0..92430912 100644
+--- a/tests/platform/followThroughParts.test.mjs
++++ b/tests/platform/followThroughParts.test.mjs
+@@ -31,6 +31,7 @@ import { questionReadingParts, questionReadingText } from '../../src/platform/la
+ import { mergeQuestion, splitQuestion } from '../../functions/shared/assignmentKeySplit.mjs';
+ import { componentSource, executableSource, region } from './helpers/sourceContract.mjs';
+ import { fieldItem, inequalityQuestion, lineQuestion, mathPath } from './helpers/followThroughFixtures.mjs';
++import { submitIsBlocked } from '../../src/platform/interaction/autoSubmitWhenSolved.js';
+ 
+ const fields = inequalityQuestion.answerFields;
+ const later = fields[1];
+@@ -328,7 +329,11 @@ test('a followThrough question is never marked without the rules, and its submit
+   const engine = executableSource(componentSource('src/QuestionEngine.jsx'));
+   assert.match(engine, /const followThroughLoading = followThrough\.pending;/);
+   assert.match(region(engine, 'const performSubmit = async () => {', 'submissionInFlightRef.current = true;', 'performSubmit'), /if \(!answerState\.isComplete \|\| followThroughLoading \|\|/);
+-  assert.match(engine, /const submitDisabled = !answerState\.isComplete \|\| followThroughLoading \|\|/);
++  // The behaviour: the button is disabled by the shared predicate, which refuses an incomplete answer
++  // and one whose follow-through rules are still loading (the same predicate auto-submit uses).
++  assert.match(engine, /const submitDisabled = submitIsBlocked\(\{ isComplete: answerState\.isComplete, followThroughLoading,/);
++  assert.equal(submitIsBlocked({ isComplete: true, followThroughLoading: true }), true, 'the rules still loading blocks Submit');
++  assert.equal(submitIsBlocked({ isComplete: false }), true, 'an incomplete answer blocks Submit');
+   assert.match(engine, /submitDisabled: !answerState\.isComplete \|\| followThroughLoading \|\|/);
+   assert.match(engine, /aria-busy=\{followThroughLoading \|\| undefined\}/);
+   // A secure field item's action waits too.
 diff --git a/tests/platform/liveChallengeAutoSubmit.test.mjs b/tests/platform/liveChallengeAutoSubmit.test.mjs
 new file mode 100644
 index 00000000..00c8e2a4
@@ -593,6 +620,29 @@ index 00000000..00c8e2a4
 +  const view = executableSource(region(student, 'const engine = useMemo(() => (', '), [question,', 'the engine view'));
 +  assert.match(view, /autoSubmitWhenSolved/, 'the Live Challenge round turns it on');
 +});
+diff --git a/tests/platform/typedEntryScreens.test.mjs b/tests/platform/typedEntryScreens.test.mjs
+index 695f61d6..7b517c2f 100644
+--- a/tests/platform/typedEntryScreens.test.mjs
++++ b/tests/platform/typedEntryScreens.test.mjs
+@@ -15,6 +15,7 @@ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ 
+ import { componentSource, executableSource, region } from './helpers/sourceContract.mjs';
++import { submitIsBlocked } from '../../src/platform/interaction/autoSubmitWhenSolved.js';
+ 
+ const pathEntry = await import('../../src/platform/path/pathResponseEntry.js').catch(() => ({}));
+ const read = (file) => executableSource(componentSource(file));
+@@ -58,7 +59,9 @@ test('the assignment engine: each typed grader reports an unfinished or over-lon
+   const engine = read('src/QuestionEngine.jsx');
+   assert.match(region(engine, 'const performSubmit = async', 'serverGrading', 'performSubmit\'s guard'), /if \(!answerState\.isComplete \|\|/);
+   assert.match(region(engine, 'const handleSubmit = async () => {', 'await performSubmit()', 'handleSubmit'), /if \(!answerState\.isComplete \|\|/);
+-  assert.match(engine, /const submitDisabled = !answerState\.isComplete \|\|/);
++  // The Submit button is disabled by the shared predicate, and that refuses an incomplete answer.
++  assert.match(engine, /const submitDisabled = submitIsBlocked\(\{ isComplete: answerState\.isComplete,/);
++  assert.equal(submitIsBlocked({ isComplete: false }), true);
+ 
+   const multi = read('src/MultiAnswerGrader.jsx');
+   const entryProblems = region(multi, 'const entryProblems = useMemo(', '\n  useEffect(', 'entryProblems');
 -- 
 2.43.0
 
