@@ -43,7 +43,7 @@ import { explainStudentChallengeRewards } from './rewardDiagnostics.mjs';
 import { assignmentInCurrentMarkingPeriod, currentMarkingPeriodId } from './currentMarkingPeriod.mjs';
 import { hasConfirmedIntegrityVerdict, hasTeacherQuestionGrade, hasTeacherSetAssignmentGrade } from './integrityOverridePrivacy.mjs';
 import { practicePassLimit, practicePassTeamsEffect } from './teamsPracticePass.mjs';
-import { LATE_PASS_USES_COLLECTION, describeLatePassUseForTeacher, latePassUseId, latePassWindowOpen, loadLatePassSolutionLocks } from './latePassStore.mjs';
+import { LATE_PASS_USES_COLLECTION, describeLatePassUsesForTeacher, latePassUseId, latePassWindowOpen, loadLatePassSolutionLocks } from './latePassStore.mjs';
 import { districtStamper } from './districtTenancy.mjs';
 import { sharedSettingsDocs } from './sharedSettingsDocs.mjs';
 
@@ -841,8 +841,10 @@ export async function loadStudentRewardsForTeacher(db, {
     })),
     // Each use with its window, before and after, and whether it was finished in time,
     // worked out from the grade record this read already holds.
+    // A second use on one assignment (latePassPerAssignment 2) lists the first
+    // too, marked `earlier`; with one use per assignment, one entry each, as before.
     latePassUses: latePassSnap.docs
-      .map((entry) => describeLatePassUseForTeacher({ useId: entry.id, ...entry.data() }, gradeSnap.exists ? gradeSnap.data() : null, nowMs)),
+      .flatMap((entry) => describeLatePassUsesForTeacher({ useId: entry.id, ...entry.data() }, gradeSnap.exists ? gradeSnap.data() : null, nowMs)),
     // Where a Late Pass is refused because the student opened the solutions,
     // and where a teacher allowed it again (latePassStore.mjs). Left out,
     // never a reason for the whole read to fail.

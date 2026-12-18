@@ -244,7 +244,7 @@ async function addLatePassSteps({
   };
   const startable = m.rules.latePassUsesPossible({
     expiries: usable.map((grant) => toMs(grant.expiresAt)),
-    uses: uses.map((use) => m.store.latePassUseFacts(use)),
+    uses: m.store.latePassUsesAsFacts(uses),
     policy: classFacts.policy,
     nowMs: now,
   });

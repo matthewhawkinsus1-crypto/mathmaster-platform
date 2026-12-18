@@ -263,6 +263,7 @@ import {
   checkPracticePassUse,
   checkLatePassUse as checkLatePassUseCallable,
   loadMyLatePassUses,
+  loadLatePassClassPolicy,
   spendLatePass as spendLatePassCallable,
 } from './platform/rewards/rewardsClient.js';
 import { buildRewardWallet } from './platform/rewards/rewardWallet.js';
@@ -1273,6 +1274,8 @@ function App() {
     onCheck: ({ assignmentId }) => checkLatePassUseCallable({ assignmentId }),
     onUse: ({ assignmentId }) => spendLatePassCallable({ assignmentId }),
     loadUses: () => loadMyLatePassUses({ db, studentId: user?.id, classId: user?.classId }),
+    // Whether the class allows a second use on one assignment (latePass.mjs latePassPerAssignment).
+    loadPolicy: () => loadLatePassClassPolicy({ db, classId: user?.classId }),
   };
 
   // "New" lasts for one visit to My Rewards: leaving it clears the marks.

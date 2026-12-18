@@ -166,8 +166,14 @@ export const describeLatePassUses = (uses = [], nowMs = Date.now()) => (Array.is
     const state = LATE_PASS_STATE_WORDS[use.state] ? use.state : 'nothing';
     const open = state === 'open' && endsMs !== null;
     const hasGrade = Number.isFinite(use.beforePercent) && Number.isFinite(use.afterPercent);
+    // An earlier use on the same assignment (a second use was allowed, latePassStore
+    // describeLatePassUsesForTeacher): shown, never undone on its own.
+    const earlier = use.earlier === true;
     return {
       useId: use.useId,
+      rowKey: `${use.useId}:${usedMs ?? ''}`,
+      earlier,
+      earlierLabel: earlier ? 'An earlier Late Pass on this assignment.' : null,
       assignmentTitle: use.assignmentTitle || 'Assignment',
       // By the clock, not the state: an undone use's window still runs out on its own.
       windowLabel: `Opened ${usedMs === null ? '—' : latePassTimeWords(usedMs)} · ${endsMs !== null && endsMs > nowMs ? 'closes' : 'closed'} ${endsMs === null ? '—' : latePassTimeWords(endsMs)}`,
@@ -177,6 +183,7 @@ export const describeLatePassUses = (uses = [], nowMs = Date.now()) => (Array.is
       chip: open ? `Open · ${hoursLeft(endsMs, nowMs)} h left` : LATE_PASS_STATE_WORDS[state].chip,
       tone: LATE_PASS_STATE_WORDS[state].tone,
       active: state !== 'undone',
+      canUndo: state !== 'undone' && !earlier,
       open,
       undoneLabel: use.reversal?.at ? formatRewardDate(use.reversal.at, nowMs) : null,
       undoneBy: use.reversal?.actorEmail || null,
