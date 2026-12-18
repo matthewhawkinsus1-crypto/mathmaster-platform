@@ -11,6 +11,7 @@ A design-and-checks lane for the first release (live `7a5d4732a` to the candidat
 - **RELEASEDOCS is re-cut** as `90e01ca4` on `f27e5a596`: `1248199f` fixed the live-site line (the tool prints `Live site started cleanly.` itself); `90e01ca4` fixes the first finish line, which also names `access:functions` (audit three).
 - **2026-12-18:** RELEASEDOCS merged as #817 (`main` `33782fbd1`, tree `1fbb1a5c3`, the audited tree). The readiness page and the operator plan now name `33782fbd1`, 36 pull requests, and mark disagreements 2 and 3 closed; 1, 4 and 5 (all scripts) remain for after the release. Every script quote re-checked: `git diff --stat f27e5a596 33782fbd1` touches no script; the offline plan gives the same 42 steps.
 - **The Steps page, step 9:** now quotes the release tool's real finish line (spine document, not on `main`).
+- **2026-12-18, the lead's two items:** (1) `docs/plans/2026-12-18-done-and-left.md`, the owner's one page: each step done, waiting on his yes, or not built, and which could come earlier with a release on Sat 19 Dec (the December steps) and which cannot (the January ones: school days between switches, parts not built; the purge yes by Wed 23 Dec). (2) `docs/plans/2026-12-18-release-rehearsal.md`: the release and the rules-and-Hosting rollback rehearsed end to end against the stand-in project `demo-mm-rehearsal`. Both runs ended with exit 0, and nine wording differences were found and fixed on the operator plan.
 
 ## The owner's decisions since (relayed by the lead, 2026-12-18)
 
@@ -33,10 +34,11 @@ The owner's answer 5: documents now, scripts after the release. Each of these wa
    - `npm run deploy:question-family-recovery` (`scripts/deploy-question-family-recovery.sh`): rules raw (line 50), its functions by name, access check, Hosting.
    - `scripts/deploy-v5-preproduction.sh`: secret check, `npm ci`, V5 gates, build, every function in groups, rules raw (line 78), Hosting, HTTP 200. `tests/platform/v5PreproductionDeployHelper.test.mjs` pins its steps and changes with it.
    The other choice: keep each, with a loud warning and a typed confirmation.
-3. **`--continue-after-function-failure`.** The flag names the functions it accepts (`--continue-after-function-failure=<name,name>`); the tool refuses unless that is exactly the set that failed, refuses outright if `platformBuildInfo` did not verify or browser access failed, and records the accepted names in the report.
+3. **The provenance check's last line** (`scripts/lib/deployProvenance.mjs`, about line 145; found in the rehearsal). Under an override it still says `Provenance OK — this build contains every commit on origin/main`, and when CI could not be read (a 401) it says `this commit has not passed CI`. Each should say what actually happened.
+4. **`--continue-after-function-failure`.** The flag names the functions it accepts (`--continue-after-function-failure=<name,name>`); the tool refuses unless that is exactly the set that failed, refuses outright if `platformBuildInfo` did not verify or browser access failed, and records the accepted names in the report.
 
 ## Not done here
 
-- No deploy, no `--execute`, no `firebase` or `gcloud` command against any project.
+- No deploy, no `firebase` or `gcloud` command against any real project. The one `--execute` was against the stand-in id `demo-mm-rehearsal`, with stand-ins in place of the Firebase CLI, `gcloud` and the production reads, and every stand-in refused any other id (the rehearsal page, section 1).
 - `scripts/check-deploy-provenance.mjs` could not read GitHub's CI API through this container's proxy (HTTP 401); `main`'s CI state was read with `gh api`.
 - Nothing in production was read: the live rules (step A), the settings documents, live Live Challenge rooms, IAM bindings, Cloud Shell's tools.
