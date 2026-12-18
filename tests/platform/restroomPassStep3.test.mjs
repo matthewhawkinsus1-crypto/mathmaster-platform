@@ -241,9 +241,26 @@ test('an "off" answer is kept for an hour on the device: one call, then none unt
     const failing = { state: async () => { calls += 1; throw new Error('offline'); } };
     assert.equal(await startRestroomPass({ client: failing, nowMs: NOW }), null);
     assert.equal(stored.size, 0);
+    // The district's own switch off: the server refuses with districtFeatureOff 'restroomPass'. Kept the hour, as "off".
+    stored.clear();
+    const refusal = (feature) => Object.assign(new Error('This is not turned on for your district.'), { code: 'functions/failed-precondition', details: { districtFeatureOff: feature } });
+    const switchedOff = { state: async () => { calls += 1; throw refusal('restroomPass'); } };
+    let asked = calls;
+    assert.equal(await startRestroomPass({ client: switchedOff, nowMs: NOW }), null);
+    assert.equal(stored.get('mm.restroomPass.offUntil'), String(NOW + OFF_KEPT_MS), 'the switch-off refusal is kept the hour');
+    assert.equal(await startRestroomPass({ client: switchedOff, nowMs: NOW + OFF_KEPT_MS - 1 }), null);
+    assert.equal(calls, asked + 1, 'not asked again within the hour');
+    // Another feature's refusal, or any other failure, keeps nothing.
+    stored.clear();
+    const otherSwitch = { state: async () => { calls += 1; throw refusal('disciplineTracker'); } };
+    await startRestroomPass({ client: otherSwitch, nowMs: NOW });
+    assert.equal(stored.size, 0, 'another switch\'s refusal keeps nothing');
+    const plainFailure = { state: async () => { calls += 1; throw Object.assign(new Error('internal'), { code: 'functions/internal' }); } };
+    await startRestroomPass({ client: plainFailure, nowMs: NOW });
+    assert.equal(stored.size, 0, 'a plain failure keeps nothing');
     // Without storage, every Home asks: one more call, never a wrong answer.
     globalThis.window = { sessionStorage: { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } } };
-    const asked = calls;
+    asked = calls;
     await startRestroomPass({ client: off, nowMs: NOW });
     await startRestroomPass({ client: off, nowMs: NOW + 1 });
     assert.equal(calls, asked + 2);
