@@ -1,0 +1,21 @@
+# check after window ended: {"allowed":false,"reason":"already-used","message":"You already used a Late Pass here."}
+# use after window ended: {"outcome":"alreadyUsed","replay":true}
+# use after undo: used previousUses: 1
+# a2 at +1h: window-open
+# a2 at +12h: window-open
+# a2 at +23.9h: window-open
+# a2 at +24h: true
+# Subtest: fault 1: a second Late Pass on the same assignment, after the first window ended, is refused
+ok 1 - fault 1: a second Late Pass on the same assignment, after the first window ended, is refused
+# Subtest: fault 1, contrast: after a teacher UNDO, the same assignment may take a pass again (previousUses keeps the first)
+ok 2 - fault 1, contrast: after a teacher UNDO, the same assignment may take a pass again (previousUses keeps the first)
+# Subtest: fault 2: while a window is open there is no way to end it; another assignment waits for the full 24 hours
+ok 3 - fault 2: while a window is open there is no way to end it; another assignment waits for the full 24 hours
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 806.371774

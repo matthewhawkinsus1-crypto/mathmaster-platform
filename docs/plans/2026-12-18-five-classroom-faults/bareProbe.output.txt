@@ -1,0 +1,3 @@
+bare 2xx then Backspace: 2→  |  x→x  |  x→\times  |  Backspace→
+bare x+- then Backspace: x→  |  +→+  |  -→\pm  |  Backspace→
+bare 2xx then Control+z: 2→  |  x→x  |  x→\times  |  Control+z→xx

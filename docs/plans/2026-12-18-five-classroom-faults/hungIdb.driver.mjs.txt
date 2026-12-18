@@ -1,0 +1,32 @@
+// Scratch driver: does the start-up watchdog notice a boot that hangs on IndexedDB?
+// Every request outside localhost is aborted, so nothing reaches the production project.
+import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('playwright');
+const ORIGIN = 'http://localhost:5199';
+const browser = await chromium.launch();
+const run = async (label, hang) => {
+  const context = await browser.newContext();
+  const outside = [];
+  await context.route('**/*', (route) => {
+    const url = route.request().url();
+    if (url.startsWith(ORIGIN)) return route.continue();
+    outside.push(new URL(url).host);
+    return route.abort();
+  });
+  if (hang) {
+    // A database that never answers: open() returns a request whose success/error never fire.
+    await context.addInitScript(() => {
+      const never = () => { const request = {}; return new Proxy(request, { set(t, k, v) { t[k] = v; return true; } }); };
+      Object.defineProperty(window, 'indexedDB', { value: { open: never, deleteDatabase: never, databases: async () => [] , cmp: () => 0 }, configurable: true });
+    });
+  }
+  const page = await context.newPage();
+  await page.goto(ORIGIN, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(15000);
+  const text = (await page.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 220);
+  const watchdog = await page.locator('#mathmaster-boot-fallback').count();
+  console.log(`${label}: watchdog placeholder present=${watchdog > 0}; screen after 15 s: "${text}"; outside hosts aborted: ${[...new Set(outside)].join(', ') || 'none'}`);
+  await context.close();
+};
+await run('normal IndexedDB', false);
+await run('IndexedDB that never answers', true);
+await browser.close();

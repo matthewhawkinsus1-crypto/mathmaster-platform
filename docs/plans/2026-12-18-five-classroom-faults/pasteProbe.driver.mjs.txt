@@ -1,0 +1,20 @@
+// Scratch driver (fault 4): what the real MathInput emits when look-alike text arrives as inserted text (keyboard.insertText: how an IME, the emoji/character palette or a text paste reaches the field's textarea).
+import { createRequire } from 'node:module';
+const { chromium } = createRequire('/home/user/mathmaster-platform/package.json')('playwright');
+const browser = await chromium.launch();
+for (const sample of ['\u{1D465}+1', '\uff58+1', 'x\u00a0+\u00a01', '2x\u22123', '6\u00f72', '\u201cx\u201d']) {
+  const page = await browser.newPage();
+  await page.goto('http://localhost:5199/tests/browser/zzShortcutProbe.html', { waitUntil: 'networkidle' });
+  const field = page.locator('math-field').first();
+  await field.click();
+  await page.keyboard.insertText(sample);
+  if (false) await field.evaluate((el, text) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', text);
+    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true, composed: true }));
+  }, sample);
+  await page.waitForTimeout(500);
+  console.log(`pasted ${JSON.stringify(sample)} → field ${JSON.stringify(await field.evaluate((el) => el.value))} ; emitted ${await page.locator('#emitted').innerText()}`);
+  await page.close();
+}
+await browser.close();
