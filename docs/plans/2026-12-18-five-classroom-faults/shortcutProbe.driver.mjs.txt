@@ -1,0 +1,32 @@
+// Scratch driver (fault 4): type into the real MathInput with a physical keyboard and read the LaTeX it emits.
+import { createRequire } from 'node:module';
+const { chromium } = createRequire('/home/user/mathmaster-platform/package.json')('playwright');
+const ORIGIN = 'http://localhost:5199';
+const browser = await chromium.launch();
+const field = 'math-field';
+const scene = async (label, keys) => {
+  const page = await browser.newPage();
+  await page.goto(`${ORIGIN}/tests/browser/zzShortcutProbe.html`, { waitUntil: 'networkidle' });
+  await page.locator(field).first().click();
+  const steps = [];
+  for (const key of keys) {
+    if (key.length === 1) await page.keyboard.type(key, { delay: 80 }); else await page.keyboard.press(key);
+    await page.waitForTimeout(200);
+    steps.push(`${key}→${await page.locator(field).first().evaluate((el) => el.value)}`);
+  }
+  await page.waitForTimeout(400);
+  console.log(`${label}: ${steps.join('  |  ')}  ; emitted ${await page.locator('#emitted').innerText()}`);
+  await page.close();
+};
+await scene('2xx then Control+z', ['2', 'x', 'x', 'Control+z']);
+await scene('x+- then Control+z', ['x', '+', '-', 'Control+z']);
+await scene('2xx', ['2', 'x', 'x']);
+await scene('2xx then Backspace', ['2', 'x', 'x', 'Backspace']);
+await scene('2xx, wait, Backspace', ['2', 'x', 'x', 'WAIT', 'Backspace'].filter((k) => k !== 'WAIT'));
+await scene('x+-3', ['x', '+', '-', '3']);
+await scene('x+- then Backspace', ['x', '+', '-', 'Backspace']);
+await scene('x+-3 then Backspace x2', ['x', '+', '-', '3', 'Backspace', 'Backspace']);
+await scene('x*2', ['x', '*', '2']);
+await scene('x-+3', ['x', '-', '+', '3']);
+await scene('3x', ['3', 'x']);
+await browser.close();

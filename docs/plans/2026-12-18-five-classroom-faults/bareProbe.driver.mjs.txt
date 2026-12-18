@@ -1,0 +1,22 @@
+// Scratch driver (fault 4): the same keys in a bare MathLive <math-field> with no MathMaster code around it.
+import { createRequire } from 'node:module';
+const { chromium } = createRequire('/home/user/mathmaster-platform/package.json')('playwright');
+const browser = await chromium.launch();
+const scene = async (label, keys) => {
+  const page = await browser.newPage();
+  await page.goto('http://localhost:5199/tests/browser/zzShortcutProbe.html', { waitUntil: 'networkidle' });
+  const bare = page.locator('#bare');
+  await bare.click();
+  const steps = [];
+  for (const key of keys) {
+    if (key.length === 1) await page.keyboard.type(key, { delay: 80 }); else await page.keyboard.press(key);
+    await page.waitForTimeout(200);
+    steps.push(`${key}→${await bare.evaluate((el) => el.value)}`);
+  }
+  console.log(`bare ${label}: ${steps.join('  |  ')}`);
+  await page.close();
+};
+await scene('2xx then Backspace', ['2', 'x', 'x', 'Backspace']);
+await scene('x+- then Backspace', ['x', '+', '-', 'Backspace']);
+await scene('2xx then Control+z', ['2', 'x', 'x', 'Control+z']);
+await browser.close();

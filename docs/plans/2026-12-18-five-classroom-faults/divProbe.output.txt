@@ -1,0 +1,10 @@
+"6\\div2" vs key "3" → false
+"6\\div2" vs key "6/2" → false
+"𝑥+1" vs key "x+1" → false
+"ｘ+1" vs key "x+1" → false
+"2𝑥" vs key "2x" → false
+"x\\pm3" vs key "x-3" → false
+"x+-3" vs key "x-3" → true
+"2\\times" vs key "2x^2" → false
+"2xx" vs key "2x^2" → true
+"“x”" vs key "x" → false

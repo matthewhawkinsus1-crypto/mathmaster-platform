@@ -1,0 +1,5 @@
+const root = '/home/user/mathmaster-platform/functions/shared/';
+const { matchesFieldAnswer } = await import(root + 'answerUtils.mjs');
+for (const [s, k] of [['6\\div2', '3'], ['6\\div2', '6/2'], ['𝑥+1', 'x+1'], ['ｘ+1', 'x+1'], ['2𝑥', '2x'], ['x\\pm3', 'x-3'], ['x+-3', 'x-3'], ['2\\times', '2x^2'], ['2xx', '2x^2'], ['“x”', 'x']]) {
+  console.log(JSON.stringify(s), 'vs key', JSON.stringify(k), '→', matchesFieldAnswer(s, { answer: k, inputProfile: 'expression' }));
+}

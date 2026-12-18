@@ -1,0 +1,17 @@
+// Scratch driver (fault 4a): how typed x, inserted 𝑥 (U+1D465) and inserted ｘ (U+FF58) look in the real MathInput.
+import { createRequire } from 'node:module';
+const { chromium } = createRequire('/home/user/mathmaster-platform/package.json')('playwright');
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 420, height: 120 }, deviceScaleFactor: 2 });
+const shots = [];
+for (const [label, act] of [['typed', async () => page.keyboard.type('2x+1', { delay: 60 })], ['math-italic', async () => page.keyboard.insertText('2\u{1D465}+1')], ['full-width', async () => page.keyboard.insertText('2\uff58+1')]]) {
+  await page.goto('http://localhost:5199/tests/browser/zzShortcutProbe.html', { waitUntil: 'networkidle' });
+  await page.evaluate(() => document.getElementById('bare').remove());
+  await page.locator('math-field').first().click();
+  await act();
+  await page.waitForTimeout(400);
+  const path = `/home/user/mathmaster-platform/docs/plans/2026-12-18-five-classroom-faults/look-alike-${label}.png`;
+  await page.locator('math-field').first().screenshot({ path });
+  console.log(label, await page.locator('#emitted').innerText(), path);
+}
+await browser.close();

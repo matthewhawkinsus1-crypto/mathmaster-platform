@@ -1,0 +1,6 @@
+pasted "𝑥+1" → field "𝑥+1" ; emitted "𝑥+1"
+pasted "ｘ+1" → field "ｘ+1" ; emitted "ｘ+1"
+pasted "x + 1" → field "x+1" ; emitted "x+1"
+pasted "2x−3" → field "2x-3" ; emitted "2x-3"
+pasted "6÷2" → field "6\\div2" ; emitted "6\\div2"
+pasted "“x”" → field "“x”" ; emitted "“x”"

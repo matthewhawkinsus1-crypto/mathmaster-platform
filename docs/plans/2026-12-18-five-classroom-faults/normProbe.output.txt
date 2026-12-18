@@ -1,0 +1,29 @@
+"2x−3" vs "2x-3" | norm: "2x-3" "2x-3" true | sameValue: true | matchesFieldAnswer(expression): true
+"2x–3" vs "2x-3" | norm: "2x-3" "2x-3" true | sameValue: true | matchesFieldAnswer(expression): true
+"3×4" vs "3*4" | norm: "3*4" "3*4" true | sameValue: true | matchesFieldAnswer(expression): true
+"3\\times4" vs "3*4" | norm: "3*4" "3*4" true | sameValue: true | matchesFieldAnswer(expression): true
+"3⋅4" vs "3*4" | norm: "3*4" "3*4" true | sameValue: true | matchesFieldAnswer(expression): true
+"3·4" vs "3*4" | norm: "3*4" "3*4" true | sameValue: true | matchesFieldAnswer(expression): true
+"6÷2" vs "6/2" | norm: "6÷2" "\\frac{6}{2}" false | sameValue: false | matchesFieldAnswer(expression): false
+"𝑥+1" vs "x+1" | norm: "𝑥+1" "x+1" false | sameValue: false | matchesFieldAnswer(expression): false
+"\\mathit{x}+1" vs "x+1" | norm: "\\mathit{x}+1" "x+1" false | sameValue: false | matchesFieldAnswer(expression): false
+"\\mathrm{x}+1" vs "x+1" | norm: "x+1" "x+1" true | sameValue: true | matchesFieldAnswer(expression): true
+"\\text{x}+1" vs "x+1" | norm: "x+1" "x+1" true | sameValue: true | matchesFieldAnswer(expression): true
+"\\operatorname{x}+1" vs "x+1" | norm: "x+1" "x+1" true | sameValue: true | matchesFieldAnswer(expression): true
+"x +1" vs "x+1" | norm: "x+1" "x+1" true | sameValue: true | matchesFieldAnswer(expression): true
+"x +1" vs "x+1" | norm: "x+1" "x+1" true | sameValue: true | matchesFieldAnswer(expression): true
+"x +1" vs "x+1" | norm: "x+1" "x+1" true | sameValue: true | matchesFieldAnswer(expression): true
+"x​+1" vs "x+1" | norm: "x+1" "x+1" true | sameValue: true | matchesFieldAnswer(expression): true
+"x‌+1" vs "x+1" | norm: "x+1" "x+1" true | sameValue: true | matchesFieldAnswer(expression): true
+"x‍+1" vs "x+1" | norm: "x+1" "x+1" true | sameValue: true | matchesFieldAnswer(expression): true
+"x﻿+1" vs "x+1" | norm: "x+1" "x+1" true | sameValue: true | matchesFieldAnswer(expression): true
+"ｘ+1" vs "x+1" | norm: "ｘ+1" "x+1" false | sameValue: false | matchesFieldAnswer(expression): false
+"ｘ＋１" vs "x+1" | norm: "ｘ＋１" "x+1" false | sameValue: false | matchesFieldAnswer(expression): false
+"x^2" vs "x²" | norm: "x^2" "x^2" true | sameValue: true | matchesFieldAnswer(expression): true
+"x^{2}" vs "x^2" | norm: "x^2" "x^2" true | sameValue: true | matchesFieldAnswer(expression): true
+"x²+1" vs "x^2+1" | norm: "x^2+1" "x^2+1" true | sameValue: true | matchesFieldAnswer(expression): true
+"f′(x)" vs "f'(x)" | norm: "f′(x)" "f'(x)" false | sameValue: false | matchesFieldAnswer(expression): false
+"‘a’" vs "'a'" | norm: "‘a’" "'a'" false | sameValue: false | matchesFieldAnswer(expression): false
+"x\\pm1" vs "x+-1" | norm: "x\\pm1" "x+-1" false | sameValue: false | matchesFieldAnswer(expression): false
+"x\\times x" vs "x*x" | norm: "x*x" "x*x" true | sameValue: true | matchesFieldAnswer(expression): true
+"X+1" vs "x+1" | norm: "x+1" "x+1" true | sameValue: true | matchesFieldAnswer(expression): true
