@@ -1,14 +1,14 @@
 # Restroom pass: what turning it on for one district would take
 
-On paper only, for the owner. Nothing here is built, no switch is flipped, and nothing is deployed. It reads the design (`docs/plans/2026-12-16-restroom-pass-district-design.md`, sections 6, 9, 10, 12 and 13) against what the lane has built: steps 1 to 3, on the spine at `9d869dab1`.
+On paper only, for the owner. Nothing here is built, no switch is flipped, and nothing is deployed. It reads the design (`docs/plans/2026-12-16-restroom-pass-district-design.md`, sections 6, 9, 10, 12 and 13) against what the lane has built: steps 1 to 3, on the spine at `9d869dab1`. **Updated 2026-12-18:** step 4 with T1 to T4 is on the spine at `ae512cb4a`. What the smallest pilot still lacks after it, and what steps 5 and 6 would need, is in `docs/plans/2026-12-18-restroom-pass-steps-5-6-and-the-pilot.md`.
 
 ## In short
 
-- **Not yet possible.** The teacher's strip is built (step 4), but the class settings are not: they wait for the owner's answer on the teacher's answer fields (T1 to T4). Without them no class can be turned on. The pass must not be turned on for anyone until they are built, reviewed and on main.
+- **Not yet possible.** Steps 1 to 4, with the class settings (T1 to T4), are built and on the spine at `ae512cb4a`, but not on main. The pass must not be turned on for anyone until they are on main and released.
 - **After that, eight things happen in order** (below). Four are your yeses that touch the whole platform: stamping, the district on every sign-in, the claim check, and the one release that lets browsers ask. Then the deploys, the district's switch, its schools, and one teacher turning on one class.
 - **For tx-desoto, the district the program already knows,** the district's switch, schools, retention and district-wide limits would be set in `functions/shared/districtProfileData.mjs`. Its entry holds no restroom pass under `features` or `settings` today, which reads as off. They would change only by a reviewed release, never by the operator script, which refuses that district by design.
 - **The way back is one step at a time**, smallest first: the class, then the district, then the release. Two gaps must be closed first (section 5):
-  - With the district's switch off, neither the teacher nor the student has a screen to close a pass. Only the nightly job closes it, that night.
+  - With the district's switch off, neither the teacher nor the student had a screen to close a pass; only the nightly job closed it, that night. **Closed in step 4 (R-CLOSE):** the teacher's strip still shows who is out, and Back closes it.
   - For a district kept as a record whose district-wide rules are set, the operator script refused `--off`. It now always works, keeping the rules in its receipt for `--restore`, once audited.
 
 ## 1. What must be on main and released first
@@ -16,7 +16,7 @@ On paper only, for the owner. Nothing here is built, no switch is flipped, and n
 | What | Where it stands | Needed because |
 | --- | --- | --- |
 | Steps 1 to 3: the switch and rules, the server (functions 1 to 10 and the nightly job), the student's card | On the spine (`9d869dab1`), not yet on main | The pass itself |
-| **Step 4: the teacher's side.** The strip on every teacher screen, the line, Approve and Not now, Back, Give a pass, the chime, the class settings (on/off and limits), and the "no limits apply" mark | **Not built** | Without it a request can never be approved, and no class can be turned on (`restroomPassClassPolicies/{classId}.enabled` is set only by the teacher, through `saveRestroomPassClassPolicy`) |
+| **Step 4: the teacher's side.** The strip on every teacher screen, the line, Approve and Not now, Back, Give a pass, the chime, the class settings (on/off and limits), and the "no limits apply" mark | On the spine (`ae512cb4a`), with T1 to T4 and R-CLOSE; not yet on main | Without it a request can never be approved, and no class can be turned on (`restroomPassClassPolicies/{classId}.enabled` is set only by the teacher, through `saveRestroomPassClassPolicy`) |
 | Cloud Functions deploy of the pass's functions and its nightly job (`tidyRestroomPasses`, 2:41 in Chicago) | Code only | Every action goes through them |
 | Rules deploy (`firestore.rules`, the eight collections) and the indexes (`firestore.indexes.json`) | Files only, "live only at your deploy" | The student reads its own ticket and its class's line; the teacher reads open passes; the history queries need the indexes |
 | **One Hosting release with `RESTROOM_PASS_MAY_ASK` true** in both starters (the student's in `WorkAtAGlance.jsx`, the teacher's from step 4, held equal by a test) | `false` | Until then no device asks the server. This is N14. |

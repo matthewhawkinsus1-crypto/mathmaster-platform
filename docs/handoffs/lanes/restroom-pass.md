@@ -236,6 +236,14 @@ The first three were found by step 2's own tests before its push, and fixed in t
   - `tests/browser/restroomPassTeacher.mjs`: 460 checks at both sizes, including R-CLOSE, the class settings (turn a class on and off, a refusal in the server's words, a class that may not be turned on, Tab through the form, axe) and a journey with a student's card on one stand-in server. It runs in CI in the restroom pass job.
 - **Pictures:** `docs/plans/assets/restroom-pass/step4/` (43), with the class settings at laptop and phone widths (`class-settings-*`, `strip-settings-only-*`).
 
+### Steps 5 and 6, and the pilot (design only, the lead's order of 2026-12-18)
+
+- `docs/plans/2026-12-18-restroom-pass-steps-5-6-and-the-pilot.md`, for the owner:
+  - step 5 needs nothing new from the server;
+  - step 6 needs functions 11 to 13, with their inputs and answers named, and one teacher answer field, `sharedWithMe`; no rule and no index;
+  - the smallest pilot needs neither step, and lacks only steps outside the pass's code, with the claim check (Tue 19 Jan at the earliest) as the date that decides.
+- Nothing built. The turning-on page now records step 4 as on the spine.
+
 ## Owed
 
 - Functions 11 to 13, and anything for `schoolAdmin`, wait until the lead says the roles lane's slices are in.
