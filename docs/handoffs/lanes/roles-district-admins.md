@@ -125,3 +125,11 @@ The switch `districtAdminGates` stays off. Nine of the eleven district callables
 - **N1 is passed by the first audit** (row `f299b5282`; six mutations, all red). For the switch-on page:
   - the index ships with the next release after the merge, whatever the switch says;
   - the index must be finished building before `districtAdminGates` goes on.
+- **W2 is passed by the first audit** (row `cf189dd6e`; nothing owed). The patch is `slice-patches/A3/W2.patch`, on N1. With `districtAdminGates` on, a district administrator gets their own district's staff list, read only. Each row has exactly five fields: email, active, assignmentRepairer, accessLevel and hasSignedIn. When a teacher last signed in is left out (the first audit's row `93a2727bc`). Off, and for today's administrator, the answer is today's byte for byte.
+- **S, the screens, is passed by the first audit** (row `751f9856f`; nothing owed). The patch is `slice-patches/A3/S.patch`, on W2. It sits behind `DISTRICT_ADMIN_SCREENS`, which is off.
+  - Off, all 779 built files are today's.
+  - On, the first load stays within the baseline.
+  - With the switch on, a district administrator sees Classes and Accounts, and the platform's sign-in sees Coverage and Platform health.
+  - Left out, not on the approved page: join codes, Unlink Google and per-class rosters.
+  - Pictures: `docs/design/district-admin-2026-12/built/`.
+- **Not done:** N2 (a rule, on the owner's named list) is not built. Nothing opens before R is on main.
