@@ -96,6 +96,10 @@ export const LIST_QUERIES = Object.freeze([
   q({ row: 41, site: 'src/platform/teacher/nextView/waitingReads.js', what: 'support events waiting on the teacher', collection: 'studentSupportEvents', asker: 'teacher', asksByDistrict: false, where: (who) => [['authorizedTeacherEmails', 'array-contains', who.email], ['kind', 'in', ['integrityReview', 'signalDismissed', 'resolved', 'academicIntegrityIncident', 'parentFollowUp']]] }),
   q({ row: 42, site: 'src/platform/teacher/nextView/waitingReads.js', what: 'parent contacts with a follow-up date', collection: 'parentContactLogs', asker: 'teacher', asksByDistrict: false, where: (who) => [['authorizedTeacherEmails', 'array-contains', who.email], ['followUpDate', '>', '']] }),
   q({ row: 43, site: 'src/platform/teacher/nextView/waitingReads.js', what: 'parent follow-ups resolved', collection: 'parentContactLogs', asker: 'teacher', asksByDistrict: false, where: (who) => [['authorizedTeacherEmails', 'array-contains', who.email], ['recordType', '==', 'followUpResolution']] }),
+
+  // ---- the restroom pass's teacher (build step 4): one reference each, asking the sign-in's own district ----
+  q({ row: 44, site: 'src/platform/restroomPass/restroomPassClient.js', what: 'a class\'s open restroom passes (the teacher\'s strip, live, and R-CLOSE\'s one read)', collection: 'restroomPassRequests', asker: 'teacher', asksByDistrict: false, where: (who) => [['classId', '==', who.classId], ['open', '==', true], ['district', '==', 'district-a']] }),
+  q({ row: 45, site: 'src/platform/restroomPass/restroomPassClient.js', what: 'a class\'s "no limits apply" marks', collection: 'restroomPassMarks', asker: 'teacher', asksByDistrict: false, where: (who) => [['classId', '==', who.classId], ['district', '==', 'district-a']] }),
 ]);
 
 /**

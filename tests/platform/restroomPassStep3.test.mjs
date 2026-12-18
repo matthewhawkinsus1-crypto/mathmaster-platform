@@ -227,7 +227,7 @@ test('an "off" answer is kept for an hour on the device: one call, then none unt
   globalThis.window = { sessionStorage: storage };
   try {
     let calls = 0;
-    const off = { state: async () => { calls += 1; return { on: false }; } };
+    const off = { callerDistrict: async () => 'district-a', state: async () => { calls += 1; return { on: false }; } };
     assert.equal(OFF_KEPT_MS, 60 * 60 * 1000);
     assert.equal(await startRestroomPass({ client: off, nowMs: NOW }), null);
     assert.equal(calls, 1, 'asked once');
@@ -238,13 +238,13 @@ test('an "off" answer is kept for an hour on the device: one call, then none unt
     assert.equal(calls, 2, 'asked again once the hour is out');
     // A failed ask keeps nothing: the next Home asks again.
     stored.clear();
-    const failing = { state: async () => { calls += 1; throw new Error('offline'); } };
+    const failing = { callerDistrict: async () => 'district-a', state: async () => { calls += 1; throw new Error('offline'); } };
     assert.equal(await startRestroomPass({ client: failing, nowMs: NOW }), null);
     assert.equal(stored.size, 0);
     // The district's own switch off: the server refuses with districtFeatureOff 'restroomPass'. Kept the hour, as "off".
     stored.clear();
     const refusal = (feature) => Object.assign(new Error('This is not turned on for your district.'), { code: 'functions/failed-precondition', details: { districtFeatureOff: feature } });
-    const switchedOff = { state: async () => { calls += 1; throw refusal('restroomPass'); } };
+    const switchedOff = { callerDistrict: async () => 'district-a', state: async () => { calls += 1; throw refusal('restroomPass'); } };
     let asked = calls;
     assert.equal(await startRestroomPass({ client: switchedOff, nowMs: NOW }), null);
     assert.equal(stored.get('mm.restroomPass.offUntil'), String(NOW + OFF_KEPT_MS), 'the switch-off refusal is kept the hour');
@@ -252,12 +252,19 @@ test('an "off" answer is kept for an hour on the device: one call, then none unt
     assert.equal(calls, asked + 1, 'not asked again within the hour');
     // Another feature's refusal, or any other failure, keeps nothing.
     stored.clear();
-    const otherSwitch = { state: async () => { calls += 1; throw refusal('disciplineTracker'); } };
+    const otherSwitch = { callerDistrict: async () => 'district-a', state: async () => { calls += 1; throw refusal('disciplineTracker'); } };
     await startRestroomPass({ client: otherSwitch, nowMs: NOW });
     assert.equal(stored.size, 0, 'another switch\'s refusal keeps nothing');
-    const plainFailure = { state: async () => { calls += 1; throw Object.assign(new Error('internal'), { code: 'functions/internal' }); } };
+    const plainFailure = { callerDistrict: async () => 'district-a', state: async () => { calls += 1; throw Object.assign(new Error('internal'), { code: 'functions/internal' }); } };
     await startRestroomPass({ client: plainFailure, nowMs: NOW });
     assert.equal(stored.size, 0, 'a plain failure keeps nothing');
+    // A sign-in that carries no district: nothing is asked or read, the card stays off, and nothing is kept.
+    stored.clear();
+    let askedWithout = 0;
+    const noDistrict = { callerDistrict: async () => '', state: async () => { askedWithout += 1; return { on: true }; } };
+    assert.equal(await startRestroomPass({ client: noDistrict, nowMs: NOW }), null);
+    assert.equal(askedWithout, 0, 'no call');
+    assert.equal(stored.size, 0, 'nothing kept');
     // Without storage, every Home asks: one more call, never a wrong answer.
     globalThis.window = { sessionStorage: { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } } };
     asked = calls;

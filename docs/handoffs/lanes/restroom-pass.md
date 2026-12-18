@@ -199,6 +199,33 @@ The first three were found by step 2's own tests before its push, and fixed in t
   - Tests of today's behaviour pin what happens when passes stop with a student waiting, and what the closing actions do with the district's own switch off.
 - **Found while checking, fixed with the lead's yes:** with the district's switch off, `restroomPassState` is refused rather than answering "off". So the starter's hour-long "off" never applied there, and every Home would have asked. The starter now keeps that refusal (`districtFeatureOff: 'restroomPass'`) as "off" for the hour; any other failure keeps nothing. Browser-only, with a test.
 
+### Step 4: the teacher's side (the owner's word of 2026-12-18, "Build restroom step 4"; on spine `764c3375a`)
+
+- **The named list, before building** (sent to the lead for the owner): step 4 needs **no new function, no rule and no index**. Four parts need new answer fields on the existing `restroomPassState` (the teacher's answer only):
+  - T1: every one of the teacher's classes, with whether the pass may be turned on and why not;
+  - T2: the policy in force, and what the district allows, for the class settings form;
+  - T3: the server's time;
+  - T4: the district's school-year start, for the mark's "Still applies?".
+  
+  They are not built. "Shared with you" moves to step 6, where shares are first written; the design's build plan says so.
+- **Built, behind `RESTROOM_PASS_TEACHER_MAY_ASK = false`** (in `RestroomPassTeacherStarter.jsx`, which `DistrictConnectorBridges.jsx` draws, held equal to the student's `RESTROOM_PASS_MAY_ASK`; its own name because the switch ledger lists each constant once):
+  - the strip on every teacher screen, both views: quiet, out with the time counting up, the line in amber with who is next, an Emergency in red, "says they are back". On a laptop it sits at the top; on a phone, just above the new view's bottom rail.
+  - the chime, and the Names switch: no name anywhere with it off, and never a name in the tab title.
+  - the line: Approve, refused over the limit with the server's words and "Approve anyway"; Not now; Clear and approve next.
+  - Back, Clear, Not back yet, Give a pass (counted only when chosen), the "no limits apply" mark, and the class's history.
+  
+  Names come from the roster the teacher's screen already holds. Every change is a step 2 callable; the live reads are the two the rules allow the class's current teacher (open passes, marks; the marks query is now pinned in `tests/rules`).
+- **R-CLOSE, by direct reads** (the lead's route and conditions):
+  - With the district's switch off, or a class turned off, the teacher's start reads each of the teacher's other classes once (`readOpenRequests`, the rules' own list of open passes). The empty result is kept the hour. It is in the lazy chunk, behind the constant.
+  - A class with a student still out is followed only to mark them back; with every class closing, the strip says "The restroom pass is off. Still out: …". There is no line, no Give a pass, no mark and no history.
+- **The rules, tightened (the lead's yes):** a class's open passes are read only by its current teacher, signed in to the class's own district (the ticket rule's district check). Before, the email alone was enough, even signed in to another district or with no district. The teacher's queries ask the sign-in's own district, read from its token; with none, nothing is read. **It takes effect only when the owner deploys the rules through the release tool.** `tests/rules/restroomPassRules.test.mjs` pins seven cases: the class's teacher reads; another teacher, the same address in another district (asking this district: refused; asking its own: finds nothing), no district, a student, the administrator and nobody signed in are refused; and a query that does not ask the district is refused.
+- **The other four tightened too (the lead's ruling, its own commit):** a class's settings, its line, a student's weekly status and the mark are now read only in the sign-in's own district, by the teacher and the student paths alike. A class's settings and line may still be asked for before they exist; a sign-in with no district is refused. Every such record carries its district from its first write: the strict writer refuses a record without one, pinned through every writer in `restroomPassStep2.test.mjs`. The browser's reads match, so no query is refused: the marks list asks the district, and the student's start reads nothing at all when the sign-in has no district (the card stays off). **It takes effect only when the owner deploys the rules through the release tool.**
+- **Not built, waiting for the owner:** the class settings form (T1, T2), the server's clock for the time out (T3; until then the device's), and "Still applies?" (T4).
+- **Tests:**
+  - `restroomPassStep4.test.mjs`: no first load reaches the strip; the constant and its branch; the two constants equal; every strip state; Names off; the tab; the teacher's start; the callables unchanged; the CI wiring. Mutations turn it red.
+  - `tests/browser/restroomPassTeacher.mjs`: 328 checks at both sizes, including R-CLOSE and a journey with a student's card on one stand-in server. It runs in CI in the restroom pass job.
+- **Pictures:** `docs/plans/assets/restroom-pass/step4/` (31).
+
 ## Owed
 
 - Functions 11 to 13, and anything for `schoolAdmin`, wait until the lead says the roles lane's slices are in.

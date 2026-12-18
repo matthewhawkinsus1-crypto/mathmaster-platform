@@ -198,10 +198,11 @@ export const ISOLATION_SEEDS = Object.freeze({
   // The restroom pass (docs/plans/2026-12-16-restroom-pass-district-design.md, section 10; build step 2).
   restroomPassClassPolicies: record({ id: CLASS_A, data: () => ({ classId: CLASS_A, enabled: true }) }),
   restroomPassBoards: record({ id: CLASS_A, data: () => ({ waiting: ['token-a'], outCount: 0, maxOutAtOnce: 1 }) }),
-  // An open pass: the class's current teacher reads it, by the class and open == true.
+  // An open pass: the class's current teacher reads it, by the class, open == true and the district (the rules compare
+  // the reader's district with the record's, build step 4, so the teacher's strip asks it).
   restroomPassRequests: record({
     data: () => ({ classId: CLASS_A, studentId: S_A, teacherEmail: T_A, kind: 'regular', status: 'waiting', open: true, lineToken: 'token-a' }),
-    list: (who) => (['teacher', 'administrator'].includes(who.kind) ? [['classId', '==', CLASS_A], ['open', '==', true]] : null),
+    list: (who) => (['teacher', 'administrator'].includes(who.kind) ? [['classId', '==', CLASS_A], ['open', '==', true], ['district', '==', 'district-a']] : null),
   }),
   // The student's own ticket, asked for by their own id and their own district.
   restroomPassTickets: record({
@@ -213,12 +214,12 @@ export const ISOLATION_SEEDS = Object.freeze({
   restroomPassStudentStatus: record({
     id: `${CLASS_A}__${S_A}`,
     data: () => ({ classId: CLASS_A, studentId: S_A, weekKey: '2027-01-11', usedThisWeek: 1, thisWeek: {} }),
-    list: (who) => (['teacher', 'administrator'].includes(who.kind) ? [['classId', '==', CLASS_A]] : null),
+    list: (who) => (['teacher', 'administrator'].includes(who.kind) ? [['classId', '==', CLASS_A], ['district', '==', 'district-a']] : null),
   }),
   restroomPassMarks: record({
     id: `${CLASS_A}__${S_A}`,
     data: () => ({ classId: CLASS_A, studentId: S_A, setAt: '2027-01-11T15:00:00.000Z', setBy: T_A }),
-    list: (who) => (['teacher', 'administrator'].includes(who.kind) ? [['classId', '==', CLASS_A]] : null),
+    list: (who) => (['teacher', 'administrator'].includes(who.kind) ? [['classId', '==', CLASS_A], ['district', '==', 'district-a']] : null),
   }),
   restroomPassShares: generic(SERVER_ONLY),
   hallPassOutbox: generic(SERVER_ONLY),

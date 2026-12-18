@@ -105,10 +105,16 @@ const BROWSER_DISTRICT_KEY_CELLS = Object.freeze({
   walkthroughSessions: { create: ['teacher', 'rootAdministrator'] },
 });
 
-// And one read that checks the district before the general enforcement: the restroom pass's ticket (design section
-// 10, "even before the general district enforcement"; the lead's ruling on audit two's read of step 2). A student
-// whose typed id is the same in another district is refused district A's ticket.
+// And the reads that check the district before the general enforcement: the restroom pass's ticket (design section
+// 10, "even before the general district enforcement"; the lead's ruling on audit two's read of step 2), and, since
+// build step 4 (the lead's ruling), every other pass collection a browser reads. A sign-in whose address or typed id
+// is the same in another district is refused district A's record.
 const RULES_DISTRICT_READ_CELLS = Object.freeze({
+  restroomPassBoards: { get: ['student', 'teacher'] },
+  restroomPassClassPolicies: { get: ['student', 'teacher'] },
+  restroomPassMarks: { get: ['teacher'], list: ['teacher'] },
+  restroomPassRequests: { get: ['teacher'], list: ['teacher'] },
+  restroomPassStudentStatus: { get: ['teacher'], list: ['teacher'] },
   restroomPassTickets: { get: ['student'], list: ['student'] },
 });
 

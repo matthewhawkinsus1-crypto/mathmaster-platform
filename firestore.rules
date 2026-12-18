@@ -2771,13 +2771,20 @@ service cloud.firestore {
 
     // A class's pass settings, and its live line (random tokens and an out-count; no name, no time out): the
     // class's current teacher and the class's own students, one document at a time.
+    // Every pass collection a browser reads compares the reader's district with the record's (build step 4, the lead's
+    // ruling): the class's teacher's address, or a student's id, does not say which district the sign-in is in. A
+    // class's settings and line may be asked for before they exist (the student's card follows its line from the start).
     match /restroomPassClassPolicies/{classId} {
-      allow get: if classRewardClassTeacher(classId) || classRewardClassStudent(classId);
+      allow get: if (classRewardClassTeacher(classId) || classRewardClassStudent(classId))
+        && callerDistrict() != ''
+        && (resource == null || resource.data.district == callerDistrict());
       allow list: if false;
       allow create, update, delete: if false;
     }
     match /restroomPassBoards/{classId} {
-      allow get: if classRewardClassTeacher(classId) || classRewardClassStudent(classId);
+      allow get: if (classRewardClassTeacher(classId) || classRewardClassStudent(classId))
+        && callerDistrict() != ''
+        && (resource == null || resource.data.district == callerDistrict());
       allow list: if false;
       allow create, update, delete: if false;
     }
@@ -2785,8 +2792,12 @@ service cloud.firestore {
     // The pass record: the class's CURRENT teacher, open passes only (the live strip), whatever teacher the
     // pass was taken under, so a hand-over while a student is out leaves the new teacher able to clear them.
     // No student read: the student's device reads its ticket. History comes only through the functions.
+    // The district is checked here too (build step 4, the lead's ruling): the teacher's address alone does not say
+    // which district the sign-in is in, and the teacher's strip lists a class's open passes directly (R-CLOSE).
     match /restroomPassRequests/{requestId} {
-      allow read: if resource.data.open == true && classRewardClassTeacher(resource.data.classId);
+      allow read: if resource.data.open == true && classRewardClassTeacher(resource.data.classId)
+        && callerDistrict() != ''
+        && resource.data.district == callerDistrict();
       allow create, update, delete: if false;
     }
 
@@ -2804,11 +2815,15 @@ service cloud.firestore {
     // A student's weekly count and tiers, and the "no limits apply" mark: the class's current teacher only.
     // Never the student, never a shared teacher, never an administrator.
     match /restroomPassStudentStatus/{statusId} {
-      allow read: if classRewardClassTeacher(resource.data.classId);
+      allow read: if classRewardClassTeacher(resource.data.classId)
+        && callerDistrict() != ''
+        && resource.data.district == callerDistrict();
       allow create, update, delete: if false;
     }
     match /restroomPassMarks/{markId} {
-      allow read: if classRewardClassTeacher(resource.data.classId);
+      allow read: if classRewardClassTeacher(resource.data.classId)
+        && callerDistrict() != ''
+        && resource.data.district == callerDistrict();
       allow create, update, delete: if false;
     }
 

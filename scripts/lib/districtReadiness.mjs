@@ -57,7 +57,8 @@
  *  15. the restroom pass           (docs/plans/2026-12-16-restroom-pass-district-design.md, 4.1, 8.2 and 9): NOTED
  *                                  while the district's switch is off. On: NOT READY with what is missing while the
  *                                  pass cannot start anything (restroomPassAvailable: stamping and the claim check,
- *                                  as the CODE IN THIS CHECKOUT has them), or while classes or roster rows carry no
+ *                                  as the CODE IN THIS CHECKOUT has them), or no browser can read it (issueDistrictClaim:
+ *                                  the rules read the district on the sign-in), or while classes or roster rows carry no
  *                                  district (from line 3's count: the pass refuses those, and their students read
  *                                  "not working right now"); else READY. Either way it says how many pass records
  *                                  are past the district's retention date: what the next nightly run deletes
@@ -487,7 +488,11 @@ export const readinessLines = (facts) => {
   if (!pass.on) {
     lines.push(line(15, 'restroom pass', READINESS.NOTED, 'off for this district (features.restroomPass)', null, passInfo));
   } else {
-    const missing = restroomPassAvailable({ features: { restroomPass: true }, tenancy: facts.switches.tenancy }).missing;
+    const missing = [...restroomPassAvailable({ features: { restroomPass: true }, tenancy: facts.switches.tenancy }).missing];
+    // The rules compare a reader's district with the record's using the sign-in's own label (firestore.rules
+    // callerDistrict), which only issueDistrictClaim writes: without it every browser read of the pass is refused,
+    // the student's card and the teacher's strip alike (audit three, build step 4).
+    if (facts.switches.tenancy?.issueDistrictClaim !== true) missing.push('DISTRICT_TENANCY.issueDistrictClaim');
     const refused = ['classes', 'grades'].filter((name) => !noneIn.has(name) || noneIn.get(name) > 0)
       .map((name) => (noneIn.has(name) ? `${name}: ${plural(noneIn.get(name), 'record')} without a district` : `${name}: not counted`));
     if (missing.length || refused.length) {
@@ -496,7 +501,7 @@ export const readinessLines = (facts) => {
         ...(refused.length ? [`${refused.join('; ')}: the pass refuses a class or a student whose record carries no district, and the student reads "not working right now"`] : []),
       ].join('. '), null, passInfo));
     } else {
-      lines.push(line(15, 'restroom pass', READINESS.READY, 'on for this district, with stamping and the claim check on, and every class and roster row carrying a district', null, passInfo));
+      lines.push(line(15, 'restroom pass', READINESS.READY, 'on for this district, with stamping, the claim check and the district on every sign-in on, and every class and roster row carrying a district', null, passInfo));
     }
   }
   return lines;

@@ -4,8 +4,8 @@ On paper only, for the owner. Nothing here is built, no switch is flipped, and n
 
 ## In short
 
-- **Not yet possible.** The teacher's side (build step 4) is not built. Without it no teacher can turn a class on, see the line, approve, or press Back. The pass must not be turned on for anyone until step 4 is built, reviewed and on main.
-- **After step 4, seven things happen in order** (below). Three are your yeses that touch the whole platform: stamping, the claim check, and the one release that lets browsers ask. Then the deploys, the district's switch, its schools, and one teacher turning on one class.
+- **Not yet possible.** The teacher's strip is built (step 4), but the class settings are not: they wait for the owner's answer on the teacher's answer fields (T1 to T4). Without them no class can be turned on. The pass must not be turned on for anyone until they are built, reviewed and on main.
+- **After that, eight things happen in order** (below). Four are your yeses that touch the whole platform: stamping, the district on every sign-in, the claim check, and the one release that lets browsers ask. Then the deploys, the district's switch, its schools, and one teacher turning on one class.
 - **For tx-desoto, the district the program already knows,** the district's switch, schools, retention and district-wide limits would be set in `functions/shared/districtProfileData.mjs`. Its entry holds no restroom pass under `features` or `settings` today, which reads as off. They would change only by a reviewed release, never by the operator script, which refuses that district by design.
 - **The way back is one step at a time**, smallest first: the class, then the district, then the release. Two gaps must be closed first (section 5):
   - With the district's switch off, neither the teacher nor the student has a screen to close a pass. Only the nightly job closes it, that night.
@@ -31,25 +31,28 @@ The design meant a device to keep an "off" answer for an hour, about one small c
 
 ## 2. The switches, in order
 
-Every one of these is off today. The pass is on for a class only when all of 1 to 4 below hold (`restroomPassOnForClass`; a test tries every combination).
+Every one of these is off today. The server starts a pass for a class only when stamping, the claim check, the district's switch, its school list and the class all say on (`restroomPassOnForClass`; a test tries every combination). A browser can read the pass only once its sign-in carries the district (row 2).
 
 | # | Switch | Who decides | How it changes | Release? |
 | --- | --- | --- | --- | --- |
 | 1 | `DISTRICT_TENANCY.stampNewWrites`: every new record carries its district | You (its own conditions, tenancy design) | Code constant | Yes (functions) |
-| 2 | `DISTRICT_TENANCY.claimRequired`: no sign-in is assumed to be the current district's | You (N1) | Code constant | Yes (functions) |
-| 3 | Deploys of section 1, and the one Hosting release with `RESTROOM_PASS_MAY_ASK` true | You (N14) | Deploy and release | Yes, once |
-| 4 | The district's switch, `features.restroomPass` | You, on the district's written request | tx-desoto: it would be set in `districtProfileData.mjs` (a reviewed release). A district kept as a record: `scripts/set-district-restroom-pass.mjs` (dry run, fingerprint, `--execute`, receipt), and that also needs `knownDistrictsFromRecords` on. See section 5 on turning it off again | tx-desoto: yes. A record district: no |
-| 5 | `settings.restroomPass.schoolsOn: 'all'` | You, with the district | Same place as 4, in the same change | Same as 4 |
-| 6 | One class, `enabled`, with its limits | That class's teacher | The class settings (step 4) | No |
-| 7 | Readiness line 15 (`scripts/district-readiness.mjs`) before and after, and the switch ledger rows | Staff | Read only | No |
+| 2 | `DISTRICT_TENANCY.issueDistrictClaim`: every sign-in carries its district | You (the district claims design) | Code constant | Yes (functions) |
+| 3 | `DISTRICT_TENANCY.claimRequired`: no sign-in is assumed to be the current district's | You (N1) | Code constant | Yes (functions) |
+| 4 | Deploys of section 1, and the one Hosting release with `RESTROOM_PASS_MAY_ASK` and `RESTROOM_PASS_TEACHER_MAY_ASK` true | You (N14) | Deploy and release | Yes, once |
+| 5 | The district's switch, `features.restroomPass` | You, on the district's written request | tx-desoto: it would be set in `districtProfileData.mjs` (a reviewed release). A district kept as a record: `scripts/set-district-restroom-pass.mjs` (dry run, fingerprint, `--execute`, receipt), and that also needs `knownDistrictsFromRecords` on. See section 5 on turning it off again | tx-desoto: yes. A record district: no |
+| 6 | `settings.restroomPass.schoolsOn: 'all'` | You, with the district | Same place as 5, in the same change | Same as 5 |
+| 7 | One class, `enabled`, with its limits | That class's teacher | The class settings (step 4) | No |
+| 8 | Readiness line 15 (`scripts/district-readiness.mjs`) before and after, and the switch ledger rows. Line 15 is NOT READY until stamping, the district on every sign-in (row 2) and the claim check are all on | Staff | Read only | No |
 
-**N1's narrower choice is not built.** The design offered an alternative to step 2: sign-ins carry their district (`issueDistrictClaim`) and only the pass refuses callers without one. The build does not have it. `restroomPassAvailable` needs both stamping and `claimRequired`, and the tests hold that. Choosing it would be a small, separate change with its own review.
+**Why row 2 comes before the release (audit three):** the rules compare a reader's district with the record's using the district label on the sign-in itself (`firestore.rules`, `callerDistrict()`), and only `issueDistrictClaim` writes that label. With it off, every browser read of the pass is refused: the student's card, the teacher's strip, R-CLOSE's reads. The browser asks nothing without a label, so nothing is refused in front of anyone, but nothing works either.
+
+**N1's narrower choice is not built.** The design offered an alternative to row 3: sign-ins carry their district (`issueDistrictClaim`) and only the pass refuses callers without one. The build does not have it. `restroomPassAvailable` needs both stamping and `claimRequired`, and the tests hold that. Choosing it would be a small, separate change with its own review.
 
 **Classes do not carry a school yet (N3).** So `schoolsOn` can only usefully be `'all'` or none. One school alone is not possible until the class's `school` field exists.
 
 ## 3. What you decide for the district
 
-**Per district (switch 4 and 5's place, the district's profile or record):**
+**Per district (rows 5 and 6's place, the district's profile or record):**
 - On or off.
 - Which schools: `'all'`, or none (see N3 above).
 - How long records are kept: this school year, deleted on a summer date (default July 1, N5), or a number of days after each pass, as a contract says.
@@ -101,7 +104,7 @@ This gap also blocks the way back: see section 5, point 2.
 Smallest first. Each step leaves the earlier ones in place.
 
 1. **One class:** the teacher turns it off. No new requests in that class. A student already waiting is told the pass is off (`classPolicyInForce` answers first), and the request is closed by the nightly job that night (pinned in `restroomPassStep2.test.mjs`). Anyone out can still be marked back by the server's closing actions, but the teacher's answer keeps only classes where the pass is on, so step 4 must still show them (R-CLOSE covers a class turned off too).
-2. **The district:** switch 4 off, in the same place it was turned on. Starting anything is refused at once on the server.
+2. **The district:** row 5's switch off, in the same place it was turned on. Starting anything is refused at once on the server.
    - **The closing functions skip the district's switch:** leave the line, "I'm back", Back, Clear, Not back yet.
      - `districtFeatureGate.test.mjs` already pins that they get past the switch, and that the starting ones are refused.
      - `restroomPassStep2.test.mjs` pins what they then do in the store with the district's own switch off: leave, I'm back, Not back yet, Clear and Back all close, and nothing new is created.

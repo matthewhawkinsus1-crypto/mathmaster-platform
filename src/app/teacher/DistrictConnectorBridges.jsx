@@ -11,11 +11,16 @@
 // moment after the workspace first draws instead of with it; the extension
 // waits for a bridge to appear, as it does while the teacher signs in.
 //
-// Draws nothing.
+// Draws nothing but the restroom pass's strip, and that only once the pass may ask and is on (below).
 
+import React from 'react';
+import RestroomPassTeacherStarter from './RestroomPassTeacherStarter.jsx';
 import useTeamsAttendanceBridge from './useTeamsAttendanceBridge.js';
 import useTeamsNoticeBridge from './useTeamsNoticeBridge.js';
 import useTeamsSyncBridge from './useTeamsSyncBridge.js';
+
+// The restroom pass's starter for a teacher (build step 4) is its own small file, so this holder keeps no state of
+// its own: ./RestroomPassTeacherStarter.jsx, in this chunk, behind RESTROOM_PASS_TEACHER_MAY_ASK (off as shipped).
 
 export default function DistrictConnectorBridges({ user, classes, students, recordAttendance }) {
   // TEAMS attendance, mirrored by the MathMaster extension on any screen,
@@ -27,5 +32,5 @@ export default function DistrictConnectorBridges({ user, classes, students, reco
   // extension reports through this tab on any screen, so a send TEAMS
   // confirmed is recorded even after the teacher leaves Parent Contact.
   useTeamsNoticeBridge();
-  return null;
+  return <RestroomPassTeacherStarter classes={classes} students={students} />;
 }

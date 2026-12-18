@@ -93,6 +93,9 @@ const records = (ctx) => [
   ['parentContactLogs/resolution-a', { ...owned, recordType: 'followUpResolution', parentContactId: 'contact-a', occurredAt: ctx.at(-MINUTE) }],
   ['studentSessionSummaries/summary-a', { ...owned, minutes: 20, endedAt: ctx.at(-MINUTE) }],
   [`studentMasteryProfiles/${S_A}`, { ...owned, skills: { 'A.1': 0.8 } }],
+  // The restroom pass's teacher reads (build step 4): an open pass and a mark in district A's class.
+  ['restroomPassRequests/pass-a', { classId: CLASS_A, studentId: S_A, teacherEmail: T_A, kind: 'regular', status: 'out', open: true }],
+  [`restroomPassMarks/${CLASS_A}__${S_A}`, { classId: CLASS_A, studentId: S_A, setAt: '2027-01-11T15:00:00.000Z', setBy: T_A }],
 ];
 
 const seed = async (env, ctx, { enforced }) => env.withSecurityRulesDisabled(async (context) => {
@@ -246,8 +249,18 @@ test('a different person of district B: every query shape is refused or returns 
   assert.deepEqual([...kinds].sort(), ['administrator', 'student', 'teacher']);
 });
 
+// The restroom pass gives the root administrator no browser read at all (design 7.1, N4: pass history can reveal a
+// health need): every shape is refused, the stricter expectation.
+const NO_ROOT_ADMINISTRATOR_READ = new Set(['restroomPassRequests', 'restroomPassMarks']);
+
 test('the root administrator lists by district only: refused without it, district A\'s with district A\'s claim, nothing with district B\'s', () => {
-  for (const entry of LIST_QUERIES) {
+  for (const entry of LIST_QUERIES.filter(({ collection: name }) => NO_ROOT_ADMINISTRATOR_READ.has(name))) {
+    for (const shape of ['whole', 'wholeInDistrictA']) {
+      assert.equal(draft.get(`${entry.row}|rootAdministrator|districtA|${shape}`), OUT.REFUSED, `row ${entry.row}, ${shape}: no read for the root administrator`);
+    }
+    assert.equal(draft.get(`${entry.row}|rootAdministrator|districtB|wholeInDistrictA`), OUT.REFUSED, `row ${entry.row}`);
+  }
+  for (const entry of LIST_QUERIES.filter(({ collection: name }) => !NO_ROOT_ADMINISTRATOR_READ.has(name))) {
     assert.equal(draft.get(`${entry.row}|rootAdministrator|districtA|whole`), OUT.REFUSED, `row ${entry.row}`);
     assert.equal(draft.get(`${entry.row}|rootAdministrator|districtA|wholeInDistrictA`), OUT.WITH_A, `row ${entry.row}`);
     assert.equal(draft.get(`${entry.row}|rootAdministrator|districtB|wholeInDistrictA`), OUT.REFUSED, `row ${entry.row}`);
