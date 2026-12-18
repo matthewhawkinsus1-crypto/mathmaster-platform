@@ -1,6 +1,6 @@
-From 31805212b3f79d846872266220a144afb2a1e3e5 Mon Sep 17 00:00:00 2001
+From f8db09677cd9cba2a04a4d1ce83d31835c6688ce Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 17 Dec 2026 23:07:07 +0000
+Date: Fri, 18 Dec 2026 02:34:32 +0000
 Subject: [PATCH] Systems Rush: Can't Be Determined is only for lines that meet
  off the graph
 
@@ -16,7 +16,7 @@ Ledger box a is in this commit.
  .../shared/systemsGenerator.mjs.json          |   9 ++
  .../functions/shared/systemsReading.mjs.json  |   3 +
  .../functions/shared/systemsRush.mjs.json     |   8 ++
- .../notes/challenge-solver-faults.md          |   6 +
+ .../notes/challenge-solver-faults.md          |   8 ++
  functions/shared/systemsGenerator.mjs         |  51 +++-----
  functions/shared/systemsReading.mjs           |   4 +-
  functions/shared/systemsRush.mjs              |  28 ++++-
@@ -24,7 +24,7 @@ Ledger box a is in this commit.
  tests/integration/systemsRush.test.mjs        |   2 +-
  ...ystemsCannotDetermineOnlyOffGraph.test.mjs | 111 ++++++++++++++++++
  tests/platform/systemsRush.test.mjs           |  17 +--
- 11 files changed, 189 insertions(+), 54 deletions(-)
+ 11 files changed, 191 insertions(+), 54 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/systemsGenerator.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/systemsReading.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/systemsRush.mjs.json
@@ -69,10 +69,10 @@ index 00000000..234924ba
 +{"key":"fa2a796d61c7c4ab","at":"+109","box":"a","what":"Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/challenge-solver-faults.md b/docs/plans/switch-ledger/notes/challenge-solver-faults.md
-index 72630883..f78cba0d 100644
+index e94b71d0..04f7fa34 100644
 --- a/docs/plans/switch-ledger/notes/challenge-solver-faults.md
 +++ b/docs/plans/switch-ledger/notes/challenge-solver-faults.md
-@@ -23,3 +23,9 @@ Box d. `src/QuestionEngine.jsx` (opt-in prop `autoSubmitWhenSolved`, default off
+@@ -23,3 +23,11 @@ Box d. `src/QuestionEngine.jsx` (opt-in prop `autoSubmitWhenSolved`, default off
  ## 5. A click without a drag is not a wrong answer (step solver)
  
  Box d. `src/StepByStepAlgebraCore.jsx` (`endPointerDrag` returns when the pointer never travelled; no `triggerShake`, so no `onSlip`) and `src/platform/interaction/dragIntent.js` (a press is a drag after 6 px). That one component is the step solver everywhere it is used. A click, a touch tap's jitter and a keyboard activation all reach the Pick up button's own click, which arms the tile for tap-to-place and tells the student what to do next, keys included ("… is ready. Click or tap beneath the side where the divisor belongs, or Shift+Tab back to a side and press Enter."); a drag that travelled and was released on nothing still shakes. Proof: `tests/platform/stepSolverClickIsNotDrag.test.mjs` (red on main) and the browser driver `tests/browser/stepSolverClickNotDrag.mjs` (red on main: a click and a 3 px wobble shake; green here: neither shakes, Enter does not, a 60 px drag onto nothing still does, and the message the student ends up reading is the placement one).
@@ -82,6 +82,8 @@ index 72630883..f78cba0d 100644
 +Box a (owner-approved visible change): the owner's rule, given in the lane brief and described by him on the decisions page (17 Dec, his additions), reverses the earlier design, so what a teacher sees on the setup screen and what a student is dealt both change. `functions/shared/systemsGenerator.mjs` (the between variant removed, pastEdge from Easy up, the fallback off the graph, `SYSTEMS_GENERATOR_VERSION` 2, and the between-grid-lines helpers removed), `systemsRush.mjs` and `systemsReading.mjs` (words; and a settings check that refuses a question none of the chosen kinds can ask, in a teacher's sentence, because the kind now asks only solution questions). No switch, no new function, nothing in the first load. Proof: `tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs` (red on main), including a pin on the version number and a test that the refusal table matches the generator's catalogue; tests that pinned the old design (`systemsRush.test.mjs`, `tests/integration/systemsRush.test.mjs`, `tests/browser/systemsRushScreens.mjs`) now pin the new rule.
 +
 +Release note: `SYSTEMS_GENERATOR_VERSION` is 2. A Systems Rush room that is live at the moment of a release refuses to issue or grade (a teacher sees the room stop taking answers; a student's next graph does not load), so this release goes out outside class hours, as every release already must.
++
++**The read-only check for the release plan: is any Systems Rush room open on generator version 1?** Collection `liveChallengeRooms` (one document per room; a plain read, nothing is written): documents where `challengeMode == "systemsRush"` and `status` is `"lobby"` or `"running"` (the open statuses; `finished` and `cancelled` are closed) and `systemsRush.generatorVersion == 1` (the version is a public room field, `roomFields: { systemsRush: { config, generatorVersion } }` in `liveChallengeFunctions.js`; the room's private seed holds the same number). Zero documents: no room is affected and the release may go. Any document: its teacher's room stops issuing and grading when this ships, so wait until the room is finished or cancelled. In the Firestore console: filter on `challengeMode` and `status`, then read `systemsRush.generatorVersion` on each.
 diff --git a/functions/shared/systemsGenerator.mjs b/functions/shared/systemsGenerator.mjs
 index 955fb5b8..de748f05 100644
 --- a/functions/shared/systemsGenerator.mjs

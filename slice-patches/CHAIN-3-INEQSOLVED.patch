@@ -1,6 +1,6 @@
-From d585b14b40480a95c34211073b1572391b6bf233 Mon Sep 17 00:00:00 2001
+From b9f22eb1df6ad802ba0a64e613c367552659d285 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 17 Dec 2026 22:56:15 +0000
+Date: Fri, 18 Dec 2026 02:27:35 +0000
 Subject: [PATCH] Solver Race: an inequality answer counts only when the
  variable is isolated
 
@@ -15,11 +15,11 @@ full-credit pin are rewritten to the new rule. The workspace already calls
 only a solved relation finished, so auto-submit cannot fire on an unisolated
 one (tests hold that, an OR branch included). Ledger box a is in this commit.
 ---
- .../shared/solverRaceEquivalence.mjs.json     |  4 +-
- .../notes/challenge-solver-faults.md          |  6 ++
- functions/shared/solverRaceEquivalence.mjs    | 19 +++-
- tests/platform/solverRace.test.mjs            | 95 +++++++++++++++++--
- 4 files changed, 113 insertions(+), 11 deletions(-)
+ .../shared/solverRaceEquivalence.mjs.json     |   4 +-
+ .../notes/challenge-solver-faults.md          |   6 ++
+ functions/shared/solverRaceEquivalence.mjs    |  19 +++-
+ tests/platform/solverRace.test.mjs            | 100 ++++++++++++++++--
+ 4 files changed, 118 insertions(+), 11 deletions(-)
 
 diff --git a/docs/plans/switch-ledger/functions/shared/solverRaceEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/solverRaceEquivalence.mjs.json
 index cd9e6292..73230576 100644
@@ -91,7 +91,7 @@ index df79c48a..0f8f0a90 100644
      const oneToOne = left.every((branch) => {
        const index = remaining.findIndex((candidate) => sameInequalityBranch(branch, candidate));
 diff --git a/tests/platform/solverRace.test.mjs b/tests/platform/solverRace.test.mjs
-index 70e08d62..57b92c94 100644
+index 70e08d62..ce66877c 100644
 --- a/tests/platform/solverRace.test.mjs
 +++ b/tests/platform/solverRace.test.mjs
 @@ -10,6 +10,11 @@ import { buildRawPathResponse, hasMeaningfulRawPathResponse } from '../../src/pl
@@ -141,7 +141,7 @@ index 70e08d62..57b92c94 100644
  });
  
  test('invalid transformations and branch structures earn zero despite client claims', () => {
-@@ -489,3 +497,72 @@ test('the mixed race passes the round before to its draw, and cannot reach the l
+@@ -489,3 +497,77 @@ test('the mixed race passes the round before to its draw, and cannot reach the l
      assert.equal(new Set(keys).size, keys.length, `mixed${seed}: every equation is new`);
    }
  });
@@ -165,6 +165,8 @@ index 70e08d62..57b92c94 100644
 +  assert.equal(grade(flip, 'x >= -4').isCorrect, true);
 +  assert.equal(grade(flip, '-4 <= x').isCorrect, true);
 +  assert.equal(grade(flip, '-3*x <= 12').isCorrect, false, 'the negative is not yet divided out');
++  assert.equal(grade(twoStep, 'x < 10 - x').isCorrect, false, 'x on both sides is not solved');
++  assert.equal(grade(twoStep, 'x < 5 + 0*x').isCorrect, false, 'a letter on the other side, even one that cancels');
 +  const compound = { ...byId('linearInequality_compound'), expectedFinalRelation: '-2 < x <= 4' };
 +  assert.equal(grade(compound, '-2 < x <= 4').isCorrect, true);
 +  assert.equal(grade(compound, '-4 < 2*x <= 8').isCorrect, false, 'a compound answer needs x alone in the middle');
@@ -184,6 +186,9 @@ index 70e08d62..57b92c94 100644
 +  const and = { ...byId('absoluteValueInequality_and_closed'), expectedFinalRelation: '-2 <= x <= 6' };
 +  assert.equal(grade(and, '-2 <= x <= 6').isCorrect, true);
 +  assert.equal(grade(and, '-4 <= 2*x <= 12').isCorrect, false);
++  // The variable must stand alone: a letter on the other side is work, not an answer (audit two).
++  assert.equal(grade(or, 'x < -4 - 0*x OR x > 2').isCorrect, false, 'x on both sides of a branch');
++  assert.equal(grade(or, 'x < -4 OR x > 2 + 0*x').isCorrect, false, 'the other branch too');
 +  // The special answers are unchanged.
 +  const none = { ...byId('absoluteValueInequality_none'), expectedFinalRelation: 'no solution' };
 +  assert.equal(grade(none, 'no solution').isCorrect, true);

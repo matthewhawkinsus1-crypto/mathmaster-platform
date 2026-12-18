@@ -1,6 +1,6 @@
-From 815957717f70a1ba9a8f6e1d5f72a597c77fb908 Mon Sep 17 00:00:00 2001
+From b595eda719ccc0258ca2969eb981ff2ef7ec9f18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 17 Dec 2026 23:36:14 +0000
+Date: Fri, 18 Dec 2026 02:34:17 +0000
 Subject: [PATCH] Live Challenge step algebra: submit by itself when the
  variable is isolated
 
@@ -19,16 +19,16 @@ box d is in this commit.
  .../switch-ledger/src/QuestionEngine.jsx.json |   8 +
  .../LiveChallengeStudent.jsx.json             |   1 +
  .../interaction/autoSubmitWhenSolved.js.json  |   3 +
- src/QuestionEngine.jsx                        |  45 +++++-
+ src/QuestionEngine.jsx                        |  45 +++-
  .../liveChallenge/LiveChallengeStudent.jsx    |   2 +
- .../interaction/autoSubmitWhenSolved.js       |  51 ++++++
+ .../interaction/autoSubmitWhenSolved.js       |  51 +++++
  tests/browser/liveChallengeAutoSubmit.html    |   8 +
- tests/browser/liveChallengeAutoSubmit.mjs     | 145 ++++++++++++++++++
- tests/browser/liveChallengeAutoSubmitMain.jsx |  73 +++++++++
+ tests/browser/liveChallengeAutoSubmit.mjs     | 199 ++++++++++++++++++
+ tests/browser/liveChallengeAutoSubmitMain.jsx |  77 +++++++
  tests/platform/followThroughParts.test.mjs    |   7 +-
- .../platform/liveChallengeAutoSubmit.test.mjs | 100 ++++++++++++
+ .../platform/liveChallengeAutoSubmit.test.mjs | 100 +++++++++
  tests/platform/typedEntryScreens.test.mjs     |   5 +-
- 13 files changed, 449 insertions(+), 3 deletions(-)
+ 13 files changed, 507 insertions(+), 3 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/QuestionEngine.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/interaction/autoSubmitWhenSolved.js.json
  create mode 100644 src/platform/interaction/autoSubmitWhenSolved.js
@@ -38,7 +38,7 @@ box d is in this commit.
  create mode 100644 tests/platform/liveChallengeAutoSubmit.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/challenge-solver-faults.md b/docs/plans/switch-ledger/notes/challenge-solver-faults.md
-index 8263ca42..175e0a81 100644
+index 8263ca42..41f4ab31 100644
 --- a/docs/plans/switch-ledger/notes/challenge-solver-faults.md
 +++ b/docs/plans/switch-ledger/notes/challenge-solver-faults.md
 @@ -15,3 +15,7 @@ Box d. `functions/shared/solverRace.mjs` (`generateDistinctSolverRaceQuestion` t
@@ -48,7 +48,7 @@ index 8263ca42..175e0a81 100644
 +
 +## 4. Submit by itself when the variable is isolated (Live Challenge step algebra)
 +
-+Box d. `src/QuestionEngine.jsx` (opt-in prop `autoSubmitWhenSolved`, default off), `src/components/liveChallenge/LiveChallengeStudent.jsx` (the round turns it on), `src/platform/interaction/autoSubmitWhenSolved.js` (the rule). It sends only for the tools on an explicit list (`AUTO_SUBMIT_TOOLS`, step algebra only), only on a positive verdict from the shared check (complete AND `isCorrect === true`), once per finished piece of work, through `performSubmit`, and refuses exactly what the Submit button refuses (`submitIsBlocked`, one predicate for both, scaffold guards included). It waits `AUTO_SUBMIT_DELAY_MS` (500 ms) with a visible "Solved — sending your answer…" status, which the student's next edit cancels: long enough to see the finished answer and still Undo, short against a round of a minute or more. It lands after section 3, so an unisolated inequality (`2*x < 10`, complete under the old grader's leniency) is never sent. Two older source pins on the Submit button's expression (`followThroughParts.test.mjs`, `typedEntryScreens.test.mjs`) now pin the behaviour they protected (Submit is refused while the rules load and for an incomplete answer) through the shared predicate. Off for every other screen: a test holds that exactly three files mention it. Proof: `tests/platform/liveChallengeAutoSubmit.test.mjs` (the rule, a fake tool, the guards, the wiring; each mutation red) and the browser driver `tests/browser/liveChallengeAutoSubmit.mjs` (solved → note → one submission about 500 ms later; unsolved never sent; a screen that did not ask unchanged; a failed send leaves Submit on screen and does not resend).
++Box d. `src/QuestionEngine.jsx` (opt-in prop `autoSubmitWhenSolved`, default off), `src/components/liveChallenge/LiveChallengeStudent.jsx` (the round turns it on), `src/platform/interaction/autoSubmitWhenSolved.js` (the rule). It sends only for the tools on an explicit list (`AUTO_SUBMIT_TOOLS`, step algebra only), only on a positive verdict from the shared check (complete AND `isCorrect === true`), once per finished piece of work, through `performSubmit`, and refuses exactly what the Submit button refuses (`submitIsBlocked`, one predicate for both, scaffold guards included). It waits `AUTO_SUBMIT_DELAY_MS` (500 ms) with a visible "Solved — sending your answer…" status, which the student's next edit cancels: long enough to see the finished answer and still Undo, short against a round of a minute or more. It lands after section 3, so an unisolated inequality (`2*x < 10`, complete under the old grader's leniency) is never sent. Two older source pins on the Submit button's expression (`followThroughParts.test.mjs`, `typedEntryScreens.test.mjs`) now pin the behaviour they protected (Submit is refused while the rules load and for an incomplete answer) through the shared predicate. Off for every other screen: a test holds that exactly three files mention it. Proof: `tests/platform/liveChallengeAutoSubmit.test.mjs` (the rule, a fake tool, the guards, the wiring; each mutation red) and the browser driver `tests/browser/liveChallengeAutoSubmit.mjs`, which also drives a Solver Race catalogue inequality (`3x <= 18`: not sent at the start, nor with `(3x)/3 <= 18/3` where x is not alone, sent once x is alone) and Undo cancelling the send in the moment (screenshots: note shown, sent, cancelled by Undo) (solved → note → one submission about 500 ms later; unsolved never sent; a screen that did not ask unchanged; a failed send leaves Submit on screen and does not resend).
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 new file mode 100644
 index 00000000..7cca3c06
@@ -261,10 +261,10 @@ index 00000000..c4d14603
 +</html>
 diff --git a/tests/browser/liveChallengeAutoSubmit.mjs b/tests/browser/liveChallengeAutoSubmit.mjs
 new file mode 100644
-index 00000000..50a0040e
+index 00000000..876de982
 --- /dev/null
 +++ b/tests/browser/liveChallengeAutoSubmit.mjs
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,199 @@
 +// LIVE CHALLENGE AUTO-SUBMIT, ASKED OF A REAL BROWSER.
 +//
 +//   npx vite --host 127.0.0.1 --port 5199 --strictPort &
@@ -282,6 +282,12 @@ index 00000000..50a0040e
 +//                   and the Submit button is there
 +//   failed-send     the server refuses: Submit is still on screen and nothing
 +//                   is sent again by itself
++//   inequality      a Solver Race catalogue question (3x <= 18): not sent at the start,
++//                   nor with the division recorded but x not yet alone, sent once x is alone
++//   undo-cancels    Undo in the moment the note is shown: nothing is sent, the note goes
++//
++// Screenshots (for the owner) land in tests/browser/artifacts/liveChallengeAutoSubmit/:
++// note-shown.png, sent.png, undo-cancelled.png.
 +//
 +// Exit code 1 on any finding.
 +
@@ -358,7 +364,7 @@ index 00000000..50a0040e
 +  }
 +  await settle(page, 1500);
 +  expect(journey, (await calls(page)).length === 1, 'still one submission a second and a half later');
-+  await page.screenshot({ path: path.join(ARTIFACTS, 'sends-once.png') });
++  await page.screenshot({ path: path.join(ARTIFACTS, 'sent.png') });
 +  await page.close();
 +}
 +
@@ -398,8 +404,56 @@ index 00000000..50a0040e
 +  await page.close();
 +}
 +
++
++async function inequality(context) {
++  const journey = 'inequality';
++  const page = await open(context, '?q=inequality');
++  const host = page.locator('body');
++  await settle(page, 1500);
++  expect(journey, (await calls(page)).length === 0, '3x <= 18 is not sent');
++  await page.locator('button:has-text("Divide by")').first().click();
++  await settle(page, 300);
++  await page.locator('math-field').first().evaluate((element) => { element.setValue('3'); element.dispatchEvent(new Event('input', { bubbles: true })); });
++  await settle(page, 400);
++  const place = page.locator('button[title="Place the divisor beneath this expression"]');
++  await place.nth(0).click();
++  await settle(page, 300);
++  await place.nth((await place.count()) - 1).click();
++  await settle(page, 300);
++  await page.locator('button:has-text("Commit step")').click();
++  await settle(page, 1800);
++  expect(journey, (await calls(page)).length === 0, '(3x)/3 <= 18/3 is equivalent but x is not alone: not sent');
++  const cancel = page.locator('button[data-cancel-key]');
++  await cancel.nth(0).click();
++  await settle(page, 300);
++  await cancel.nth(2).click();
++  await page.waitForFunction(() => window.__mmAuto.calls().length >= 1, null, { timeout: 4000 }).catch(() => {});
++  const sent = await calls(page);
++  expect(journey, sent.length === 1, `x <= 18/3 (x alone, arithmetic left) is sent once (${sent.length})`);
++  await settle(page, 1500);
++  expect(journey, (await calls(page)).length === 1, 'and not again');
++  report.push({ journey, final: sent[0]?.final ?? null });
++  await page.close();
++}
++
++async function undoCancels(context) {
++  const journey = 'undo-cancels';
++  const page = await open(context);
++  const host = page.locator('body');
++  await subtractSix(page, host);
++  await cancelSix(page, host);
++  await page.waitForSelector('[data-auto-send]', { timeout: 4000 });
++  await page.screenshot({ path: path.join(ARTIFACTS, 'note-shown.png') });
++  await page.locator('.mathmaster-universal-undo:not([data-work-view-action])').first().click();
++  await settle(page, 1600);
++  expect(journey, (await calls(page)).length === 0, 'Undo in the moment cancels the send');
++  expect(journey, (await page.locator('[data-auto-send]').count()) === 0, 'and the note goes');
++  await page.screenshot({ path: path.join(ARTIFACTS, 'undo-cancelled.png') });
++  await page.close();
++}
++
 +const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
-+for (const run of [sendsOnce, unsolved, offByDefault, failedSend]) {
++for (const run of [sendsOnce, unsolved, offByDefault, failedSend, inequality, undoCancels]) {
 +  try {
 +    await run(context);
 +  } catch (error) {
@@ -412,10 +466,10 @@ index 00000000..50a0040e
 +process.exitCode = findings.length ? 1 : 0;
 diff --git a/tests/browser/liveChallengeAutoSubmitMain.jsx b/tests/browser/liveChallengeAutoSubmitMain.jsx
 new file mode 100644
-index 00000000..23685add
+index 00000000..429b4195
 --- /dev/null
 +++ b/tests/browser/liveChallengeAutoSubmitMain.jsx
-@@ -0,0 +1,73 @@
+@@ -0,0 +1,77 @@
 +/*
 + * LIVE CHALLENGE AUTO-SUBMIT, IN A REAL BROWSER.
 + *
@@ -432,13 +486,17 @@ index 00000000..23685add
 +import { createRoot } from 'react-dom/client';
 +import QuestionEngine from '../../src/QuestionEngine.jsx';
 +import { buildQuestionDraftKey } from '../../src/questionDraftStorage.js';
++import { SOLVER_RACE_CATALOG } from '../../functions/shared/solverRace.mjs';
 +import '../../src/index.css';
 +import '../../src/App.css';
 +
 +const params = new URLSearchParams(window.location.search);
 +const auto = params.get('auto') !== '0';
 +const fail = params.get('fail') === '1';
-+const QUESTION = Object.freeze({ questionId: 'lc-auto-1', type: 'stepAlgebra', pathToolId: 'stepAlgebra', prompt: 'Solve for x.', equation: 'x + 6 = 21', solveFor: 'x' });
++const PLAIN = Object.freeze({ questionId: 'lc-auto-1', type: 'stepAlgebra', pathToolId: 'stepAlgebra', prompt: 'Solve for x.', equation: 'x + 6 = 21', solveFor: 'x' });
++// ?q=inequality: a Solver Race catalogue question, as the round deals it (3x <= 18, to solve for x).
++const CATALOGUE = SOLVER_RACE_CATALOG.find((entry) => entry.id === 'solverRace_linearInequality_positive_coefficient');
++const QUESTION = params.get('q') === 'inequality' ? Object.freeze({ ...CATALOGUE, questionId: 'lc-auto-ineq', pathToolId: 'stepAlgebra', representSolution: false }) : PLAIN;
 +const calls = [];
 +const t0 = performance.now();
 +
