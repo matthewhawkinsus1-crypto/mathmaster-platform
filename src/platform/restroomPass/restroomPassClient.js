@@ -1,6 +1,6 @@
 import { httpsCallable } from 'firebase/functions';
 import { collection, doc, getDocs, onSnapshot, query, where } from 'firebase/firestore';
-import { db, functions } from '../../firebase.js';
+import { auth, db, functions } from '../../firebase.js';
 
 /*
  * THE RESTROOM PASS: THE STUDENT'S CALLABLE AND FIRESTORE SEAM (build step 3).
@@ -13,7 +13,8 @@ import { db, functions } from '../../firebase.js';
  *
  * And what they let the class's CURRENT teacher read (build step 4):
  *
- *   open     restroomPassRequests where classId == the class and open == true: who is waiting or out, by student id
+ *   open     restroomPassRequests where classId == the class, open == true and district == the sign-in's own: who is
+ *            waiting or out, by student id
  *   marks    restroomPassMarks where classId == the class: the "no limits apply" mark
  *
  * Loaded only by the pass's own later chunk (components/student/restroomPass/), never by a first load. The card
@@ -41,13 +42,30 @@ export const watchRestroomPassBoard = (classId, onValue, onError = () => {}) => 
   return onSnapshot(doc(db, 'restroomPassBoards', clean(classId)), (snapshot) => onValue(snapshot.exists() ? snapshot.data() : null), onError);
 };
 
-/** A class's open passes, live, for its current teacher (the rules' only list of requests); released by the caller. */
-export const watchRestroomPassOpenRequests = (classId, onValue, onError = () => {}) => {
-  if (!clean(classId)) {
+/**
+ * The district the caller's sign-in carries, or '' (build step 4). The rules let a class's teacher list its open
+ * passes only by the class, open, AND the sign-in's own district (a rule is not a filter, so the query asks it).
+ */
+export const restroomPassCallerDistrict = async () => {
+  try {
+    const district = (await auth.currentUser?.getIdTokenResult())?.claims?.district;
+    return typeof district === 'string' ? district : '';
+  } catch {
+    return '';
+  }
+};
+
+const openRequestsOf = (classId, district) => query(
+  collection(db, 'restroomPassRequests'), where('classId', '==', clean(classId)), where('open', '==', true), where('district', '==', clean(district)),
+);
+
+/** A class's open passes, live, for its current teacher in its own district; released by the caller. */
+export const watchRestroomPassOpenRequests = (classId, district, onValue, onError = () => {}) => {
+  if (!clean(classId) || !clean(district)) {
     onValue([]);
     return () => {};
   }
-  const open = query(collection(db, 'restroomPassRequests'), where('classId', '==', clean(classId)), where('open', '==', true));
+  const open = openRequestsOf(classId, district);
   return onSnapshot(open, (snapshot) => onValue(snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }))), onError);
 };
 
@@ -56,10 +74,9 @@ export const watchRestroomPassOpenRequests = (classId, onValue, onError = () => 
  * the server answers nothing for it, so the teacher's start asks the rules' own list once per class to find a student
  * still out. The same query as the live one; the same rule.
  */
-export const readRestroomPassOpenRequests = async (classId) => {
-  if (!clean(classId)) return [];
-  const open = query(collection(db, 'restroomPassRequests'), where('classId', '==', clean(classId)), where('open', '==', true));
-  return (await getDocs(open)).docs.map((entry) => ({ id: entry.id, ...entry.data() }));
+export const readRestroomPassOpenRequests = async (classId, district) => {
+  if (!clean(classId) || !clean(district)) return [];
+  return (await getDocs(openRequestsOf(classId, district))).docs.map((entry) => ({ id: entry.id, ...entry.data() }));
 };
 
 /** A class's "no limits apply" marks, live, for its current teacher; released by the caller. */
@@ -93,6 +110,7 @@ export const restroomPassClient = Object.freeze({
   setStudentStatus: ({ classId, studentId, action }) => call('setRestroomPassStudentStatus', { classId: clean(classId), studentId: clean(studentId), action }),
   /** One class's passes this school year, taken under this teacher (listClassRestroomPasses). */
   classHistory: (classId) => call('listClassRestroomPasses', { classId: clean(classId) }),
+  callerDistrict: restroomPassCallerDistrict,
   watchOpenRequests: watchRestroomPassOpenRequests,
   readOpenRequests: readRestroomPassOpenRequests,
   watchMarks: watchRestroomPassMarks,

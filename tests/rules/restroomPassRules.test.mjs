@@ -1,4 +1,5 @@
 import test, { after, before } from 'node:test';
+import assert from 'node:assert/strict';
 import {
   assertFails, assertSucceeds, initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
@@ -29,6 +30,9 @@ let draft;
 const admin = () => env.authenticatedContext('uid-admin', { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN, district: DISTRICT }).firestore();
 const teacherA = () => env.authenticatedContext('uid-ta', { role: 'teacher', email: TEACHER_A, district: DISTRICT }).firestore();
 const teacherB = () => env.authenticatedContext('uid-tb', { role: 'teacher', email: TEACHER_B, district: DISTRICT }).firestore();
+// The class's teacher's own address, signed in to another district or with none (build step 4, the rules tightening).
+const teacherAOtherDistrict = () => env.authenticatedContext('uid-ta-od', { role: 'teacher', email: TEACHER_A, district: 'district-b' }).firestore();
+const teacherANoDistrict = () => env.authenticatedContext('uid-ta-nd', { role: 'teacher', email: TEACHER_A }).firestore();
 const studentA = () => env.authenticatedContext('uid-sa', { role: 'student', studentId: 'RP_STUDENT_A', district: DISTRICT }).firestore();
 const studentANoDistrict = () => env.authenticatedContext('uid-sa-nd', { role: 'student', studentId: 'RP_STUDENT_A' }).firestore();
 const studentAOtherDistrict = () => env.authenticatedContext('uid-sa-od', { role: 'student', studentId: 'RP_STUDENT_A', district: 'district-b' }).firestore();
@@ -82,10 +86,30 @@ test('a class\'s pass settings and live line: its teacher and its own students, 
   await assertFails(getDocs(collection(studentA(), 'restroomPassBoards')));
 });
 
+test('the open passes of a class (the teacher\'s strip and R-CLOSE, build step 4): only its current teacher, signed in to the class\'s own district', async () => {
+  const openOf = (db, district = DISTRICT) => getDocs(query(collection(db, 'restroomPassRequests'), where('classId', '==', 'rp-class-a'), where('open', '==', true), where('district', '==', district)));
+  const found = await assertSucceeds(openOf(teacherA()));
+  assert.deepEqual(found.docs.map((entry) => entry.id).sort(), ['rpr_handed', 'rpr_open'], 'the class\'s current teacher reads its open passes');
+  await assertFails(openOf(teacherB()), '1. a teacher who is not the class\'s current teacher');
+  await assertFails(openOf(teacherAOtherDistrict()), '2. the same address signed in to another district, asking this one');
+  const ownDistrict = await assertSucceeds(openOf(teacherAOtherDistrict(), 'district-b'));
+  assert.equal(ownDistrict.size, 0, '2. ... and asking its own district, it finds nothing');
+  await assertFails(openOf(teacherANoDistrict()), '3. a sign-in that carries no district');
+  await assertFails(openOf(studentA()), '4. a student');
+  await assertFails(openOf(admin()), '5. the root administrator');
+  await assertFails(openOf(stranger()), '6. nobody signed in');
+  // 7. A query that does not ask the district is refused even for the class's teacher (a rule is not a filter).
+  await assertFails(getDocs(query(collection(teacherA(), 'restroomPassRequests'), where('classId', '==', 'rp-class-a'), where('open', '==', true))));
+  // One record, by its id: the same.
+  await assertSucceeds(getDoc(doc(teacherA(), 'restroomPassRequests/rpr_open')));
+  await assertFails(getDoc(doc(teacherAOtherDistrict(), 'restroomPassRequests/rpr_open')));
+  await assertFails(getDoc(doc(teacherANoDistrict(), 'restroomPassRequests/rpr_open')));
+});
+
 test('a pass record: the class\'s current teacher reads open ones, even one taken under another teacher; nobody reads a closed one', async () => {
   await assertSucceeds(getDoc(doc(teacherA(), 'restroomPassRequests/rpr_open')));
   await assertSucceeds(getDoc(doc(teacherA(), 'restroomPassRequests/rpr_handed')));
-  await assertSucceeds(getDocs(query(collection(teacherA(), 'restroomPassRequests'), where('classId', '==', 'rp-class-a'), where('open', '==', true))));
+  await assertSucceeds(getDocs(query(collection(teacherA(), 'restroomPassRequests'), where('classId', '==', 'rp-class-a'), where('open', '==', true), where('district', '==', DISTRICT))));
   await assertFails(getDoc(doc(teacherA(), 'restroomPassRequests/rpr_closed')));
   await assertFails(getDocs(query(collection(teacherA(), 'restroomPassRequests'), where('classId', '==', 'rp-class-a'))));
   await assertFails(getDoc(doc(teacherB(), 'restroomPassRequests/rpr_open')));

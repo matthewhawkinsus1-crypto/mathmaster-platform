@@ -45,8 +45,8 @@ function RestroomPassTeacherStarter({ classes, students }) {
     return () => { live = false; };
   }, [classIds]);
   if (!started) return null;
-  const { Strip, client, answer, closingClasses } = started;
-  return <Strip client={client} answer={answer} closingClasses={closingClasses || []} classes={classes || []} students={students || []} />;
+  const { Strip, client, answer, closingClasses, district } = started;
+  return <Strip client={client} answer={answer} district={district} closingClasses={closingClasses || []} classes={classes || []} students={students || []} />;
 }
 
 export default function DistrictConnectorBridges({ user, classes, students, recordAttendance }) {

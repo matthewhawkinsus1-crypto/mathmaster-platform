@@ -88,7 +88,7 @@ function Modal({ titleId, title, onClose, children, busy = false }) {
   );
 }
 
-export default function RestroomPassStrip({ client, answer, classes = [], students = [], closingClasses = NONE }) {
+export default function RestroomPassStrip({ client, answer, district = '', classes = [], students = [], closingClasses = NONE }) {
   // Keyed by their ids, so a new array with the same classes never restarts the live reads.
   const onKey = (Array.isArray(answer?.classes) ? answer.classes : NONE).join(',');
   const closingKey = (Array.isArray(closingClasses) ? closingClasses : NONE).join(',');
@@ -109,9 +109,9 @@ export default function RestroomPassStrip({ client, answer, classes = [], studen
 
   // The open passes of each class the server says has the pass on, live.
   useEffect(() => {
-    const stops = watched.map((classId) => client.watchOpenRequests(classId, (list) => setOpenByClass((current) => ({ ...current, [classId]: list }))));
+    const stops = watched.map((classId) => client.watchOpenRequests(classId, district, (list) => setOpenByClass((current) => ({ ...current, [classId]: list }))));
     return () => stops.forEach((stop) => stop());
-  }, [client, watched]);
+  }, [client, district, watched]);
 
   const open = useMemo(() => watched.flatMap((classId) => openByClass[classId] || []), [watched, openByClass]);
   const namesById = useMemo(() => Object.fromEntries(students.map((student) => [studentIdOf(student), studentNameParts(student)])), [students]);

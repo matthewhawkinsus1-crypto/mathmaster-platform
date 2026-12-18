@@ -83,9 +83,11 @@ export const startRestroomPassForTeacher = async ({ client: given = null, nowMs 
   // R-CLOSE: the teacher's other classes (the district's switch off, or a class turned off), each read once for a
   // student still out; nothing found is kept the hour, so this is one query per class at most.
   const others = [...new Set(classIds)].filter((classId) => classId && !onClasses.includes(classId));
+  // The rules let the teacher list open passes only in the sign-in's own district; with none, nothing is read.
+  const district = others.length || onClasses.length ? await client.callerDistrict() : '';
   let closingClasses = [];
-  if (others.length && !offStillKept(nowMs, TEACHER_CLOSING_KEY)) {
-    const found = await Promise.all(others.map((classId) => client.readOpenRequests(classId).then(
+  if (district && others.length && !offStillKept(nowMs, TEACHER_CLOSING_KEY)) {
+    const found = await Promise.all(others.map((classId) => client.readOpenRequests(classId, district).then(
       (open) => (open.some((entry) => entry.status === 'out' || entry.status === 'backClaimed') ? classId : null),
       () => null,
     )));
@@ -97,5 +99,5 @@ export const startRestroomPassForTeacher = async ({ client: given = null, nowMs 
     return null;
   }
   const Strip = await loadStrip();
-  return { Strip, client, answer: { ...answer, classes: onClasses }, closingClasses };
+  return { Strip, client, answer: { ...answer, classes: onClasses }, closingClasses, district };
 };

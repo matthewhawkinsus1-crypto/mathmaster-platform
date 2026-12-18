@@ -105,7 +105,8 @@ const teacher = {
       { studentName: 'Dee Park', date: '2027-01-08', period: 'Period 2', start: minutes(-4000), end: minutes(-3998), minutes: 2, kind: 'emergency' },
     ] };
   },
-  watchOpenRequests: (classId, send) => { listeners.open.add(send); send(openList().map((entry) => ({ ...entry }))); return () => listeners.open.delete(send); },
+  callerDistrict: async () => 'district-a',
+  watchOpenRequests: (classId, district, send) => { listeners.open.add(send); send(openList().map((entry) => ({ ...entry }))); return () => listeners.open.delete(send); },
   watchMarks: (classId, send) => { listeners.marks.add(send); send([...marks.values()]); return () => listeners.marks.delete(send); },
 };
 
@@ -138,8 +139,8 @@ function Page() {
   return (
     <div style={{ fontFamily: '"Segoe UI", sans-serif', background: 'var(--mm-surface-sunken, #f8f9fa)', minHeight: '100vh', padding: 20 }}>
       {params.get('mode') === 'closing'
-        ? <RestroomPassStrip client={teacher} answer={{ on: false, classes: [] }} closingClasses={['C1']} classes={CLASSES} students={STUDENTS} />
-        : <RestroomPassStrip client={teacher} answer={{ on: true, classes: ['C1'] }} classes={CLASSES} students={STUDENTS} />}
+        ? <RestroomPassStrip client={teacher} answer={{ on: false, classes: [] }} district="district-a" closingClasses={['C1']} classes={CLASSES} students={STUDENTS} />
+        : <RestroomPassStrip client={teacher} answer={{ on: true, classes: ['C1'] }} district="district-a" classes={CLASSES} students={STUDENTS} />}
       <div style={{ display: 'grid', gridTemplateColumns: withStudent ? 'repeat(auto-fit, minmax(320px, 1fr))' : '1fr', gap: 20 }}>
         <section aria-label="A teacher screen" style={{ background: 'var(--mm-surface, #fff)', borderRadius: 14, padding: 20, minHeight: 300 }}>
           <h1 style={{ marginTop: 0, fontSize: 'calc(24 * var(--mm-px))' }}>Algebra I · Period 2</h1>

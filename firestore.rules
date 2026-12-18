@@ -2785,8 +2785,12 @@ service cloud.firestore {
     // The pass record: the class's CURRENT teacher, open passes only (the live strip), whatever teacher the
     // pass was taken under, so a hand-over while a student is out leaves the new teacher able to clear them.
     // No student read: the student's device reads its ticket. History comes only through the functions.
+    // The district is checked here too (build step 4, the lead's ruling): the teacher's address alone does not say
+    // which district the sign-in is in, and the teacher's strip lists a class's open passes directly (R-CLOSE).
     match /restroomPassRequests/{requestId} {
-      allow read: if resource.data.open == true && classRewardClassTeacher(resource.data.classId);
+      allow read: if resource.data.open == true && classRewardClassTeacher(resource.data.classId)
+        && callerDistrict() != ''
+        && resource.data.district == callerDistrict();
       allow create, update, delete: if false;
     }
 

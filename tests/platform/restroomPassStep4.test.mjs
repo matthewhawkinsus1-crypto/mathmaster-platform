@@ -158,12 +158,13 @@ test('the teacher\'s start keeps "off", the district\'s own switch-off refusal a
     const reads = [];
     const offWith = (openByClass) => ({
       state: async () => { throw Object.assign(new Error('off'), { details: { districtFeatureOff: 'restroomPass' } }); },
-      readOpenRequests: async (classId) => { reads.push(classId); return openByClass[classId] || []; },
+      callerDistrict: async () => 'district-a',
+      readOpenRequests: async (classId, district) => { reads.push(`${classId}@${district}`); return openByClass[classId] || []; },
     });
     const loadStrip = async () => 'Strip';
     const nobody = await startRestroomPassForTeacher({ client: offWith({ C1: [{ status: 'waiting' }] }), nowMs: NOW, classIds: ['C1', 'C2', 'C1'], loadStrip });
     assert.equal(nobody, null, 'nobody out (a waiting request is not out): nothing drawn');
-    assert.deepEqual(reads, ['C1', 'C2'], 'one read per class');
+    assert.deepEqual(reads, ['C1@district-a', 'C2@district-a'], 'one read per class, in the sign-in\'s own district');
     assert.equal(stored.get('mm.restroomPass.teacherClosingCheckedUntil'), String(NOW + OFF_KEPT_MS), 'nothing found: kept the hour');
     assert.equal(stored.get('mm.restroomPass.teacherOffUntil'), String(NOW + OFF_KEPT_MS));
     reads.length = 0;
@@ -180,11 +181,18 @@ test('the teacher\'s start keeps "off", the district\'s own switch-off refusal a
     reads.length = 0;
     const mixed = {
       state: async () => ({ on: true, classes: ['C1'] }),
+      callerDistrict: async () => 'district-a',
       readOpenRequests: async (classId) => { reads.push(classId); return classId === 'C3' ? [{ status: 'backClaimed' }] : []; },
     };
     const both = await startRestroomPassForTeacher({ client: mixed, nowMs: NOW, classIds: ['C1', 'C2', 'C3'], loadStrip });
     assert.deepEqual(reads, ['C2', 'C3']);
-    assert.deepEqual([both.answer.classes, both.closingClasses], [['C1'], ['C3']]);
+    assert.deepEqual([both.answer.classes, both.closingClasses, both.district], [['C1'], ['C3'], 'district-a']);
+    // A sign-in that carries no district: nothing is read (the rules would refuse it), and nothing drawn when no class is on.
+    stored.clear();
+    reads.length = 0;
+    const noDistrict = { ...offWith({ C1: [{ status: 'out' }] }), callerDistrict: async () => '' };
+    assert.equal(await startRestroomPassForTeacher({ client: noDistrict, nowMs: NOW, classIds: ['C1'], loadStrip }), null);
+    assert.deepEqual(reads, []);
   } finally {
     if (hadWindow) globalThis.window = before; else delete globalThis.window;
   }
@@ -202,7 +210,7 @@ test('the teacher\'s calls are the step 2 callables, with no new name, input or 
     assert.match(functions, new RegExp(`\\b${field}\\b`), field);
   }
   // The live reads are the two the rules allow the class's current teacher: open requests and marks of one class.
-  assert.match(client, /collection\(db, 'restroomPassRequests'\), where\('classId', '==', clean\(classId\)\), where\('open', '==', true\)/);
+  assert.match(client, /collection\(db, 'restroomPassRequests'\), where\('classId', '==', clean\(classId\)\), where\('open', '==', true\), where\('district', '==', clean\(district\)\)/, 'the open passes, in the sign-in\'s own district (the rules ask it)');
   assert.match(client, /collection\(db, 'restroomPassMarks'\), where\('classId', '==', clean\(classId\)\)/);
 });
 
