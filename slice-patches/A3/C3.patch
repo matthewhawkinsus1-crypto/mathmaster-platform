@@ -1,0 +1,3111 @@
+From 29ba7774bb6c38cb1880123d3614f807b388d160 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 00:37:44 +0000
+Subject: [PATCH] District administrators, A3 patch C3: a district
+ administrator in the callable isolation table, measured with the switch stood
+ in on
+
+The table gains a district B district administrator, measured with
+ROLE_SWITCHES.districtAdminGates on and district-b a known district, both
+stood in for that person's calls only; the column is compared but never
+counted in a row's class. listAdminAuditLog becomes a driven case. No
+existing cell changes. Each of the eleven district callables refuses the
+district administrator (C1 and B7's own refusals, checked by message), so
+A2a's precondition test now finds none missing. Test machinery only.
+---
+ .../2026-12-11-touched-before-refusing.md     |    5 +-
+ .../notes/roles-district-admins.md            |   12 +
+ .../callableIsolation.expected.json           | 1620 ++++++++++++++++-
+ .../callableIsolationCases.mjs                |    3 +-
+ .../callableIsolationRunner.mjs               |   26 +-
+ .../callableIsolationTable.mjs                |    7 +-
+ .../touchedBeforeRefusing.expected.json       |   46 +
+ .../callableIsolationCoverage.test.mjs        |    8 +-
+ 8 files changed, 1711 insertions(+), 16 deletions(-)
+
+diff --git a/docs/plans/2026-12-11-touched-before-refusing.md b/docs/plans/2026-12-11-touched-before-refusing.md
+index 0150482c0..25a75504e 100644
+--- a/docs/plans/2026-12-11-touched-before-refusing.md
++++ b/docs/plans/2026-12-11-touched-before-refusing.md
+@@ -86,8 +86,8 @@ Mutation: moving storeLessonNotesPdf's check below the assignment read turns its
+ - **The five worst.** The ranking is by writes, then by how many other places were touched, then by total reads. All eight findings read the same one place. previewAssignmentContentUpgrade reads two assignments (the assigned copy and the target release). The other seven read one, so places 2 to 5 below are a tie, broken alphabetically. The three left out of the five, tied with places 2 to 5: previewRecoveryContentUpgrade, previewTeacherQuestionRepair and previewTestCycleSecureItems.
+ 
+ <!-- generated:touched-before-refusing:start -->
+-172 driven callables; 716 refused calls, 558 of them refused for who the caller is (signed out, or the wrong role), 158 by relationship.
+-Of the 558 refused for who the caller is: 556 touched nothing; 2 read only the caller's own record to decide; 0 read or wrote something else first. Writes before a refusal, anywhere: 0.
++173 driven callables; 721 refused calls, 563 of them refused for who the caller is (signed out, or the wrong role), 158 by relationship.
++Of the 563 refused for who the caller is: 561 touched nothing; 2 read only the caller's own record to decide; 0 read or wrote something else first. Writes before a refusal, anywhere: 0.
+ 
+ ### The five worst (refused for who the caller is, touching something else first)
+ 
+@@ -277,6 +277,7 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
+ | combineStudentAccounts | administrator | 0/0/0* | 0/0/0* | 0/0/0* |  | 0/0/0* | 0/0/0* |
+ | createStudentAccount | administrator | 0/0/0* | 0/0/0* | 0/0/0* |  | 0/0/0* | 0/0/0* |
+ | issueClassJoinCode | teacher | 0/0/0* | 1/0/0 | 0/0/0* |  |  | 0/0/0* |
++| listAdminAuditLog | administrator | 0/0/0* | 0/0/0* | 0/0/0* |  | 0/0/0* | 0/0/0* |
+ | listClasses | teacher | 0/0/0* |  | 0/0/0* |  |  | 0/0/0* |
+ | listClassJoinCodes | teacher | 0/0/0* |  | 0/0/0* |  |  | 0/0/0* |
+ | listSignInAccess | teacher | 0/0/0* |  | 0/0/0* |  |  | 0/0/0* |
+diff --git a/docs/plans/switch-ledger/notes/roles-district-admins.md b/docs/plans/switch-ledger/notes/roles-district-admins.md
+index e67acdd6d..649ca7871 100644
+--- a/docs/plans/switch-ledger/notes/roles-district-admins.md
++++ b/docs/plans/switch-ledger/notes/roles-district-admins.md
+@@ -167,3 +167,15 @@ Lane `claude/lane-roles-district-admins`. Plan: `docs/plans/2026-12-17-district-
+ - **The switch page:** the line saying nothing reads the platform log now names this reader.
+ - **Test helper changed:** `serverCallableHarness.mjs` supplies `PLATFORM_AUDIT_COLLECTION`.
+ - **No input change; no new function, rule or index.** The output gains marked lines only for today's administrator, only with the switch on.
++
++### C3: a district administrator in the callable isolation table
++
++- **Test machinery only; nothing in `functions/` or `src/`.** The callable isolation table gains one column: `districtAdministrator`, a teacher of district B whose sign-in carries `districtAdmin` and `district-b`.
++  - It is measured with `districtAdminGates` and `district-b` as a known district stood in for that person's calls only.
++  - The column is compared cell for cell, and never counted in a row's class, which still says what is true today.
++  - `listAdminAuditLog` becomes a driven case, so its row exists.
++- **What the table shows:**
++  - no existing cell changed;
++  - each of the eleven district callables refuses the district administrator. A dry run with the refusal messages printed shows each refusal is C1's or B7's own, never the gate's;
++  - the three rows where the district administrator reaches district A (`getAssignmentByLaunchId`, `listClasses`, `studentSignIn`) are exactly the plain district B teacher's, today's known cross-district findings.
++- **A2a's precondition test** (`callableIsolationCoverage.test.mjs`) now finds none of the eleven without its refusal. Its pin of "all eleven reported" becomes "none reported".
+diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
+index 55a37bf18..bfe1042e1 100644
+--- a/tests/integration/callableIsolation/callableIsolation.expected.json
++++ b/tests/integration/callableIsolation/callableIsolation.expected.json
+@@ -5,6 +5,9 @@
+     "student",
+     "administrator"
+   ],
++  "switchOnPersons": [
++    "districtAdministrator"
++  ],
+   "callables": {
+     "adjustTestCycleGrade": {
+       "module": "testCycleFunctions.js",
+@@ -39,6 +42,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -91,6 +103,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -143,6 +164,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -197,6 +227,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -251,6 +290,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -304,6 +352,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -358,6 +415,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -410,6 +476,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -462,6 +537,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -515,6 +599,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -568,6 +661,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -620,6 +722,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "accepted",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -672,6 +783,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -724,6 +844,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -776,6 +905,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -828,6 +966,15 @@
+         "wroteOther": true,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -882,6 +1029,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -935,6 +1091,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -987,6 +1152,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -1039,6 +1213,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -1091,6 +1274,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -1143,6 +1335,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -1195,6 +1396,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -1247,6 +1457,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -1300,6 +1519,15 @@
+         "wroteOther": true,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -1352,6 +1580,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -1404,6 +1641,15 @@
+         "wroteOther": false,
+         "outside": 2
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -1456,6 +1702,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -1509,6 +1764,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -1562,6 +1826,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -1614,6 +1887,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -1666,11 +1948,20 @@
+         "wroteOther": true,
+         "outside": 0
+       },
+-      "ownerTeacher": {
+-        "outcome": "accepted",
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
+         "readA": false,
+-        "dependsOnA": true,
+-        "wroteA": true,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "ownerTeacher": {
++        "outcome": "accepted",
++        "readA": false,
++        "dependsOnA": true,
++        "wroteA": true,
+         "namedA": false,
+         "wroteOther": true,
+         "outside": 0
+@@ -1719,6 +2010,15 @@
+         "wroteOther": false,
+         "outside": 2
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -1771,6 +2071,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "accepted",
++        "readA": true,
++        "dependsOnA": true,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -1823,6 +2132,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -1875,6 +2193,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -1927,6 +2254,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -1979,6 +2315,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -2031,6 +2376,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -2083,6 +2437,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -2135,6 +2498,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -2187,6 +2559,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -2239,6 +2620,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -2292,6 +2682,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -2345,6 +2744,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -2397,6 +2805,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -2450,6 +2867,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -2502,6 +2928,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -2555,6 +2990,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -2607,6 +3051,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -2659,6 +3112,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -2711,6 +3173,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -2764,6 +3235,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -2816,6 +3296,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -2868,6 +3357,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -2920,6 +3418,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -2972,6 +3479,15 @@
+         "wroteOther": false,
+         "outside": 3
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -3025,6 +3541,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -3077,6 +3602,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -3129,6 +3663,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -3181,6 +3724,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -3234,6 +3786,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -3286,6 +3847,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -3339,6 +3909,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -3392,6 +3971,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -3412,6 +4000,66 @@
+       },
+       "class": "refusedToAll"
+     },
++    "listAdminAuditLog": {
++      "module": "accountsFunctions.js",
++      "takes": [],
++      "control": "administrator",
++      "teacher": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "student": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "administrator": {
++        "outcome": "accepted",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "ownerTeacher": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "ownerStudent": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "class": "acceptedNothingOfA"
++    },
+     "listClasses": {
+       "module": "accountsFunctions.js",
+       "takes": [],
+@@ -3442,6 +4090,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "accepted",
++        "readA": true,
++        "dependsOnA": true,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -3492,6 +4149,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "accepted",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -3544,6 +4210,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -3596,6 +4271,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -3646,6 +4330,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "accepted",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -3698,6 +4391,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -3750,6 +4452,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -3802,6 +4513,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -3855,6 +4575,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -3907,6 +4636,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -3959,6 +4697,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -4012,6 +4759,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -4065,6 +4821,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -4118,6 +4883,15 @@
+         "wroteOther": true,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -4171,6 +4945,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -4223,6 +5006,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -4275,6 +5067,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -4327,6 +5128,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -4380,6 +5190,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -4432,6 +5251,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -4484,6 +5312,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -4536,6 +5373,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -4588,6 +5434,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -4641,6 +5496,15 @@
+         "wroteOther": false,
+         "outside": 2
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -4694,6 +5558,15 @@
+         "wroteOther": false,
+         "outside": 2
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -4746,6 +5619,15 @@
+         "wroteOther": false,
+         "outside": 2
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -4798,6 +5680,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -4850,6 +5741,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -4903,6 +5803,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -4956,6 +5865,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -5008,6 +5926,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -5060,6 +5987,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -5112,6 +6048,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -5165,6 +6110,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -5217,6 +6171,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -5269,6 +6232,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -5321,6 +6293,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -5373,6 +6354,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -5425,6 +6415,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -5477,6 +6476,15 @@
+         "wroteOther": false,
+         "outside": 2
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -5529,6 +6537,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -5581,6 +6598,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -5633,6 +6659,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -5685,6 +6720,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -5737,6 +6781,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -5789,6 +6842,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -5842,6 +6904,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -5896,6 +6967,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -5948,6 +7028,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -6002,6 +7091,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -6054,6 +7152,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -6107,6 +7214,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -6159,6 +7275,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -6212,6 +7337,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -6264,6 +7398,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -6317,6 +7460,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -6369,6 +7521,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -6421,6 +7582,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -6474,6 +7644,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -6527,6 +7706,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -6580,6 +7768,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -6632,6 +7829,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -6684,6 +7890,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -6737,6 +7952,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -6791,6 +8015,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -6845,6 +8078,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -6897,6 +8139,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -6949,6 +8200,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -7001,6 +8261,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -7054,6 +8323,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -7106,6 +8384,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -7159,6 +8446,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -7212,6 +8508,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -7265,6 +8570,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -7317,6 +8631,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -7369,6 +8692,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -7422,6 +8754,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -7475,6 +8816,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -7527,6 +8877,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -7579,6 +8938,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -7632,6 +9000,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -7684,6 +9061,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -7736,6 +9122,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -7788,6 +9183,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -7841,6 +9245,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "accepted",
++        "readA": false,
++        "dependsOnA": true,
++        "wroteA": true,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -7893,6 +9306,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -7945,6 +9367,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -7997,6 +9428,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -8050,6 +9490,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -8103,6 +9552,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -8156,6 +9614,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -8210,6 +9677,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -8262,6 +9738,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -8315,6 +9800,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -8368,6 +9862,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -8420,6 +9923,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -8472,6 +9984,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -8524,6 +10045,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -8576,6 +10106,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -8628,6 +10167,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -8680,6 +10228,15 @@
+         "wroteOther": false,
+         "outside": 3
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -8732,6 +10289,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -8785,6 +10351,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -8838,6 +10413,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -8890,6 +10474,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": false,
+@@ -8942,6 +10535,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "refused: permission-denied",
+         "readA": false,
+@@ -8994,6 +10596,15 @@
+         "wroteOther": false,
+         "outside": 0
+       },
++      "districtAdministrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
+       "ownerTeacher": {
+         "outcome": "accepted",
+         "readA": true,
+@@ -9034,7 +10645,6 @@
+     "getStudentWeeklyPathGoalSnapshot": "The caller's own weekly goal for a week they name; takes no record id.",
+     "hydrateAssignmentCcmr": "Takes an assignment OBJECT the caller is editing, not an id; ranks bundled practice items for it.",
+     "initializeStarterPathQuestionBank": "Fills the platform's empty question bank (the root administrator); takes nothing.",
+-    "listAdminAuditLog": "The platform's audit log (the root administrator); takes a limit only.",
+     "listClassroomCourseMappings": "The caller's own course mappings (by the caller's uid); takes nothing.",
+     "listClassroomGradeSyncs": "The grade syncs of the caller's own publications; takes nothing.",
+     "listClassroomRosterLinks": "The caller's own roster links (by the caller's uid); the Google course id only filters them.",
+diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
+index 07e0f38e8..7cd101ea3 100644
+--- a/tests/integration/callableIsolation/callableIsolationCases.mjs
++++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
+@@ -436,7 +436,8 @@ export const CALLABLES = Object.freeze({
+     ...ADMIN_TOOL, note: 'The platform administrator\'s tool (the administrator is the control). A dry run (the default): it plans the merge and writes nothing.',
+   }) },
+   resolveSignedInRole: { module: 'accountsFunctions.js', ...noRecordId('Resolves the caller\'s own role from their own records; takes nothing.') },
+-  listAdminAuditLog: { module: 'accountsFunctions.js', ...noRecordId('The platform\'s audit log (the root administrator); takes a limit only.') },
++  // Driven (A3, C3): it takes no record id, but a district administrator must be seen refused it (it reads the whole log).
++  listAdminAuditLog: { module: 'accountsFunctions.js', ...drive({ takes: [], data: () => ({ limit: 40 }), ...ADMIN_TOOL }) },
+   migrateClassesFromPeriods: { module: 'accountsFunctions.js', ...noRecordId('A platform migration over every roster row (the root administrator); takes no record id.') },
+   backfillRecordAuthorization: { module: 'accountsFunctions.js', ...noRecordId('A platform backfill over every roster row (the root administrator); takes no record id.') },
+   migrateAssignmentPrivacy: { module: 'accountsFunctions.js', ...noRecordId('A platform migration over every assignment (the root administrator); takes no record id.') },
+diff --git a/tests/integration/callableIsolation/callableIsolationRunner.mjs b/tests/integration/callableIsolation/callableIsolationRunner.mjs
+index c8902c80b..083685864 100644
+--- a/tests/integration/callableIsolation/callableIsolationRunner.mjs
++++ b/tests/integration/callableIsolation/callableIsolationRunner.mjs
+@@ -24,7 +24,7 @@
+ import { outsideMark, outsideSince } from './networkGuard.mjs';
+ import { installTouchCounter, startCounting, stopCounting } from './touchCounter.mjs';
+ import {
+-  A, A_PUBLICATION, B, DISTRICT_A, answerReadsDistrictA, isolationWorld, touchesDistrictA,
++  A, A_PUBLICATION, B, DISTRICT_A, DISTRICT_B, answerReadsDistrictA, isolationWorld, touchesDistrictA,
+ } from './callableIsolationWorld.mjs';
+ 
+ // What a deployment's environment holds, for the harness's own process: where the functions answer (a local
+@@ -45,7 +45,23 @@ host.answerGoogle('ensureTopic', async () => ({ topicId: 'iso-a-topic', name: 'U
+ host.answerGoogle('createCourseWorkMaterial', async () => ({ id: 'iso-a-material', alternateLink: 'https://classroom.invalid/iso-a-material' }));
+ host.googleFixtures.publicationByCourseWork[A.courseWork] = A_PUBLICATION;
+ 
+-export const PERSONS = Object.freeze(['teacher', 'student', 'administrator']);
++export const PERSONS = Object.freeze(['teacher', 'student', 'administrator', 'districtAdministrator']);
++/*
++ * The district administrator (A3, C3; the district-admin build plan): a teacher of district B whose sign-in carries
++ * districtAdmin and the district label district-b. Measured as the switch would have them: with
++ * ROLE_SWITCHES.districtAdminGates on and district-b a district the server knows, both stood in for this person's
++ * calls only (every other person is measured exactly as before). A2a's precondition test
++ * (tests/platform/callableIsolationCoverage.test.mjs) reads the eleven district callables' rows of this column.
++ */
++const DISTRICT_ADMINISTRATOR = 'districtAdministrator';
++const { pathToFileURL } = await import('node:url');
++const standInsForDistrictAdministrator = async () => {
++  const roles = await import(pathToFileURL(`${host.repo}/functions/shared/platformRoles.mjs`).href);
++  const tenancy = await import(pathToFileURL(`${host.repo}/functions/shared/districtTenancy.mjs`).href);
++  const restoreRoles = roles.standInRoleSwitchesForTest({ districtAdminGates: true });
++  const restoreProfiles = tenancy.standInDistrictProfilesForTest({ [DISTRICT_B]: {} });
++  return () => { restoreProfiles(); restoreRoles(); };
++};
+ /** District A's own teacher and student: the control. A call even they are refused is a request that tests nothing. */
+ export const CONTROLS = Object.freeze(['ownerTeacher', 'ownerStudent']);
+ /**
+@@ -69,6 +85,7 @@ const PEOPLE = {
+   teacher: { label: 'district-b-teacher', email: B.teacherEmail, claims: { role: 'teacher' } },
+   student: { label: 'district-b-student', email: B.studentEmail, claims: { role: 'student', studentId: B.student } },
+   administrator: { label: 'district-b-administrator', email: ROOT_ADMIN_EMAIL, claims: { role: 'teacher', admin: true, rootAdmin: true } },
++  districtAdministrator: { label: 'district-b-district-administrator', email: 'admin.bravo@district-b.test', claims: { role: 'teacher', districtAdmin: true, district: DISTRICT_B } },
+   ownerTeacher: { label: 'district-a-teacher', email: A.teacherEmail, claims: { role: 'teacher' } },
+   ownerStudent: { label: 'district-a-student', email: 'student.alpha@district-a.test', claims: { role: 'student', studentId: A.student } },
+ };
+@@ -190,7 +207,10 @@ export const runCallableIsolation = async ({ cases, onCallable = () => {} }) =>
+       const row = { module: entry.module, takes: entry.takes, ...(entry.control ? { control: entry.control } : {}) };
+       const refused = { module: entry.module };
+       for (const key of [SIGNED_OUT, ...PERSONS, ...CONTROLS]) {
+-        const { touch, ...cell } = await callAs(key === SIGNED_OUT ? signedOut : people[key], name, entry, people);
++        const restore = key === DISTRICT_ADMINISTRATOR ? await standInsForDistrictAdministrator() : null;
++        let measured;
++        try { measured = await callAs(key === SIGNED_OUT ? signedOut : people[key], name, entry, people); } finally { restore?.(); }
++        const { touch, ...cell } = measured;
+         if (key !== SIGNED_OUT) row[key] = cell;
+         if (touch) refused[key] = touch;
+       }
+diff --git a/tests/integration/callableIsolation/callableIsolationTable.mjs b/tests/integration/callableIsolation/callableIsolationTable.mjs
+index 5c86fc3d4..76e3824ac 100644
+--- a/tests/integration/callableIsolation/callableIsolationTable.mjs
++++ b/tests/integration/callableIsolation/callableIsolationTable.mjs
+@@ -5,9 +5,13 @@
+ export const TABLE_FILE = 'tests/integration/callableIsolation/callableIsolation.expected.json';
+ export const PERSONS = Object.freeze(['teacher', 'student', 'administrator']);
+ export const CONTROLS = Object.freeze(['ownerTeacher', 'ownerStudent']);
++// Measured as the switch would have them, not today (A3, C3): ROLE_SWITCHES.districtAdminGates and district-b stood in
++// for these persons' calls only. Compared cell for cell; never counted in a row's class, which says what is true today.
++export const SWITCH_ON_PERSONS = Object.freeze(['districtAdministrator']);
+ const WHO = Object.freeze({
+   teacher: 'district B\'s teacher', student: 'district B\'s student', administrator: 'the administrator, signed in to district B',
+   ownerTeacher: 'district A\'s own teacher (control)', ownerStudent: 'district A\'s own student (control)',
++  districtAdministrator: 'district B\'s district administrator, with districtAdminGates on',
+ });
+ const FIELDS = ['outcome', 'readA', 'dependsOnA', 'wroteA', 'namedA', 'wroteOther', 'outside'];
+ const PLAIN = Object.freeze(['teacher', 'student']);
+@@ -38,6 +42,7 @@ export const TABLE_ABOUT = 'What a district B teacher, student and administrator
+ export const tableOf = ({ measured, cases }) => ({
+   about: TABLE_ABOUT,
+   persons: PERSONS,
++  switchOnPersons: SWITCH_ON_PERSONS,
+   callables: Object.fromEntries(Object.entries(measured.callables).map(([name, row]) => [name, { ...row, class: classOf(row) }])),
+   noRecordId: Object.fromEntries(Object.entries(cases).filter(([, e]) => e.kind === 'noRecordId').map(([n, e]) => [n, e.why]).sort()),
+   notYetDriven: Object.fromEntries(Object.entries(cases).filter(([, e]) => e.kind === 'notYetDriven').map(([n, e]) => [n, e.why]).sort()),
+@@ -52,7 +57,7 @@ export const tableDifferences = (expected, measured) => {
+     const got = measured.callables?.[name];
+     if (!want || !got) { lines.push(`${name}: ${want ? 'in the table but not measured' : 'measured but not in the table'}`); continue; }
+     if (want.class !== classOf(got)) lines.push(`${name}: its class is ${classOf(got)}, the table says ${want.class}`);
+-    for (const person of [...PERSONS, ...CONTROLS]) {
++    for (const person of [...PERSONS, ...CONTROLS, ...SWITCH_ON_PERSONS]) {
+       for (const field of FIELDS) {
+         if (want[person]?.[field] !== got[person]?.[field]) lines.push(`${name} by ${WHO[person]}: ${field} is ${JSON.stringify(got[person]?.[field])}, the table says ${JSON.stringify(want[person]?.[field])}`);
+       }
+diff --git a/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json b/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
+index 88e88ea31..38a32dabd 100644
+--- a/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
++++ b/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
+@@ -2751,6 +2751,52 @@
+         }
+       }
+     },
++    "listAdminAuditLog": {
++      "module": "accountsFunctions.js",
++      "audience": "administrator",
++      "refused": {
++        "signedOut": {
++          "outcome": "refused: unauthenticated",
++          "kind": "signedOut",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        },
++        "teacher": {
++          "outcome": "refused: permission-denied",
++          "kind": "role",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        },
++        "student": {
++          "outcome": "refused: permission-denied",
++          "kind": "role",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        },
++        "ownerTeacher": {
++          "outcome": "refused: permission-denied",
++          "kind": "role",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        },
++        "ownerStudent": {
++          "outcome": "refused: permission-denied",
++          "kind": "role",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        }
++      }
++    },
+     "listClasses": {
+       "module": "accountsFunctions.js",
+       "audience": "teacher",
+diff --git a/tests/platform/callableIsolationCoverage.test.mjs b/tests/platform/callableIsolationCoverage.test.mjs
+index 5b17a146c..031103a72 100644
+--- a/tests/platform/callableIsolationCoverage.test.mjs
++++ b/tests/platform/callableIsolationCoverage.test.mjs
+@@ -50,8 +50,8 @@ test('a new callable, one listed twice or under the wrong module, and a stale ta
+ // administrator use the eleven callables of DISTRICT_ADMIN_OPERATIONS. None of them confines itself to the request's
+ // district today: listAdminAuditLog reads the whole log, setStudentAccountStatus takes any student id. So the switch
+ // may be on only once this table holds, for each of the eleven, a district B district administrator's row that is
+-// refused, or accepted without reading, depending on or writing district A's records. Today the table has no such
+-// person, so each of the eleven is reported, and the switch must stay off.
++// refused, or accepted without reading, depending on or writing district A's records. Since A3's C3 the table measures
++// that person (with the switch stood in on for their calls only), and each of the eleven refuses (B7, C1).
+ const DISTRICT_ADMIN_PERSON = 'districtAdministrator';
+ const districtAdminGaps = (table, names) => names.flatMap((name) => {
+   const row = table.callables?.[name]?.[DISTRICT_ADMIN_PERSON];
+@@ -65,8 +65,8 @@ test('the district administrators\' gates stay off while any of their eleven cal
+   assert.equal(DISTRICT_ADMIN_OPERATIONS.length, 11);
+   const gaps = districtAdminGaps(TABLE, DISTRICT_ADMIN_OPERATIONS);
+   if (ROLE_SWITCHES.districtAdminGates) assert.deepEqual(gaps, [], 'districtAdminGates is on, but these district callables do not refuse another district');
+-  // Today: all eleven are reported (so turning the switch on fails the line above).
+-  assert.equal(gaps.length, 11, gaps.join('\n'));
++  // Since C3: none is reported. Each of the eleven refuses a district B district administrator district A's records.
++  assert.deepEqual(gaps, []);
+ });
+ 
+ test('the precondition check reports a reaching row and passes a refusing one (made-up input)', () => {
+-- 
+2.43.0
+
