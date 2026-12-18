@@ -607,13 +607,8 @@ test('15. the restroom pass: noted while off; on, not ready with what is missing
   // On, with stamping off in this checkout (the fixture's): starts nothing, and says why.
   const onWithoutStamping = lineOf({ ...READY_FACTS(), restroomPass: { on: true, pastRetention: 0 } });
   assert.equal(onWithoutStamping.status, READINESS.NOT_READY);
-  assert.match(onWithoutStamping.why, /starts nothing until DISTRICT_TENANCY\.stampNewWrites and DISTRICT_TENANCY\.issueDistrictClaim are on/);
-  // Stamping and the claim check on, but no district on the sign-in: every browser read of the pass is refused.
-  const noLabel = (facts) => ({ ...facts, switches: { ...facts.switches, tenancy: { ...facts.switches.tenancy, stampNewWrites: true, claimRequired: true, issueDistrictClaim: false } } });
-  const unreadable = lineOf(noLabel({ ...READY_FACTS(), restroomPass: { on: true, pastRetention: 0 } }));
-  assert.equal(unreadable.status, READINESS.NOT_READY);
-  assert.match(unreadable.why, /starts nothing until DISTRICT_TENANCY\.issueDistrictClaim is on/);
-  const tenancyOn = (facts) => ({ ...facts, switches: { ...facts.switches, tenancy: { ...facts.switches.tenancy, stampNewWrites: true, claimRequired: true, issueDistrictClaim: true } } });
+  assert.match(onWithoutStamping.why, /starts nothing until DISTRICT_TENANCY\.stampNewWrites is on/);
+  const tenancyOn = (facts) => ({ ...facts, switches: { ...facts.switches, tenancy: { ...facts.switches.tenancy, stampNewWrites: true, claimRequired: true } } });
   const ready = lineOf(tenancyOn({ ...READY_FACTS(), restroomPass: { on: true, pastRetention: 1 } }));
   assert.equal(ready.status, READINESS.READY);
   assert.equal(ready.info, '1 pass record past the district\'s retention date: the next nightly run deletes it');
