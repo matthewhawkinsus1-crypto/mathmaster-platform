@@ -326,6 +326,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 22:22 UTC on 2026-12-18: the owner approved the school administrators' design with all twelve suggestions; and said "Merge all six"
+
+- **The design:** the owner's words, "Approve school administrators design with all twelve suggestions". O-S1 to O-S12 are answered as the page suggests. The named list in its section 4 is approved to build: the new function `listDistrictSchools` (S-1), the changes S-2 to S-4, the checks S-6 to S-8, the staff record fields and the four operator scripts. No rule changes. The roles lane builds it in the page's order (5.3), each patch gated and audited, every switch off as shipped.
+- **What the approval is not:** not a merge, a deploy, a switch turned on, or a script run against production. Each is asked for by name.
+- **"Merge all six"** (#811, #816, #818, #819, #820, #821): the owner's yes, given by number in answer to the lead's question. The lead trial-merged all six on `main` 059916503 (tree e9ea9edb2): no conflicts, lint 0, ledger 0, functions identical (268), build 0, first load within baseline. The whole platform suite is running on that tree. Each merge is recorded when it happens; #821 waits for its own checks.
+
 ### State, 22:16 UTC on 2026-12-18: the owner reports the first release done; #815 merged on his "Merge 815 after release"
 
 - **The release (the owner's report, from his own terminal agent; the lead did not run or see it):** `--whats-live` shows Hosting and Functions at 33782fbd13e6, 272 functions (268 default plus 4 Path admin), every line equal to local HEAD; `npm run verify:deployed-build` says production serves current main, exit 0. **Live is now 33782fbd1** (it was 7a5d4732a).
