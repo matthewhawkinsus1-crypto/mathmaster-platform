@@ -100,7 +100,7 @@ This gap also blocks the way back: see section 5, point 2.
 
 Smallest first. Each step leaves the earlier ones in place.
 
-1. **One class:** the teacher turns it off. No new requests in that class. A student already waiting is told the pass is off (`classPolicyInForce` answers first), and the request is closed by the nightly job that night (pinned in `restroomPassStep2.test.mjs`). Anyone out can still be marked back by the server's closing actions; step 4 must show them to the teacher.
+1. **One class:** the teacher turns it off. No new requests in that class. A student already waiting is told the pass is off (`classPolicyInForce` answers first), and the request is closed by the nightly job that night (pinned in `restroomPassStep2.test.mjs`). Anyone out can still be marked back by the server's closing actions, but the teacher's answer keeps only classes where the pass is on, so step 4 must still show them (R-CLOSE covers a class turned off too).
 2. **The district:** switch 4 off, in the same place it was turned on. Starting anything is refused at once on the server.
    - **The closing functions skip the district's switch:** leave the line, "I'm back", Back, Clear, Not back yet.
      - `districtFeatureGate.test.mjs` already pins that they get past the switch, and that the starting ones are refused.
