@@ -1,0 +1,8 @@
+CF2 head 6fb76cea, vite dev server, a signed-out start, then a reload (cf2StartupProbe.cjs.txt):
+{
+ "stored": "[\"2026-12-18T19:08:01 (build 6fb76cea312c) page-start 360ms, auth-answered:signed-out 404ms\"]",
+ "printed": "2026-12-18T19:08:01 (build 6fb76cea312c) page-start 360ms, auth-answered:signed-out 404ms",
+ "after": "2026-12-18T19:08:01 (build 6fb76cea312c) page-start 360ms, auth-answered:signed-out 404ms\n2026-12-18T19:08:06 (build 6fb76cea312c) page-start 113ms, auth-answered:signed-out 167ms",
+ "requestsMentioningStartup": []
+}
+"stored" is localStorage mm:startup-stages; "printed" is __MATHMASTER_STARTUP__() in the console; no request carried the stages.

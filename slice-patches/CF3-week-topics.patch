@@ -1,0 +1,552 @@
+From 0d02422d1fa6e1a60a6bc6f2f0e8684ea6c7c9e5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 19:11:35 +0000
+Subject: [PATCH 1/2] =?UTF-8?q?CF3:=20a=20week's=20Classroom=20topic=20is?=
+ =?UTF-8?q?=20"Week=20of=20Nov=2016=20=E2=80=93=2020",=20and=20the=20old?=
+ =?UTF-8?q?=20name=20is=20the=20same=20week?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+For a teacher who chose "By week" or "By week and module": the topic is
+named for the school week, Monday to Friday, with an en dash, no year,
+and the month on both ends when the week crosses one ("Week of Nov 30 –
+Dec 4"). The week is still the one students first see the post (its
+release, else the publish moment), and the day is now read in the
+district's time zone (districtSetting('timeZone'), America/Chicago),
+not the device's.
+
+The server's ensureTopic finds an existing topic by its exact name
+first, else, for a week name, the same week under its other spelling
+("Week of Nov 16"), so the switch-over makes no second topic for a
+week. Every other name matches exactly as before. Old "Module" topics
+and posts already in Classroom are not touched. Shared by both sides in
+functions/shared/classroomWeekTopic.mjs.
+---
+ functions/lib/classroom.js                    | 14 ++-
+ functions/shared/classroomWeekTopic.mjs       | 88 ++++++++++++++++++
+ .../classroom/classroomTopicNaming.js         | 49 +++++-----
+ tests/platform/classroomTopicNaming.test.mjs  | 72 ++++++++++-----
+ tests/platform/classroomWeekTopic.test.mjs    | 89 +++++++++++++++++++
+ 5 files changed, 265 insertions(+), 47 deletions(-)
+ create mode 100644 functions/shared/classroomWeekTopic.mjs
+ create mode 100644 tests/platform/classroomWeekTopic.test.mjs
+
+diff --git a/functions/lib/classroom.js b/functions/lib/classroom.js
+index 25735fb0..a1a602d1 100644
+--- a/functions/lib/classroom.js
++++ b/functions/lib/classroom.js
+@@ -650,13 +650,21 @@ async function listTopics(classroom, courseId) {
+   return topics;
+ }
+ 
++let classroomWeekTopicModule = null;
++async function classroomWeekTopic() {
++  if (!classroomWeekTopicModule) classroomWeekTopicModule = await import("../shared/classroomWeekTopic.mjs");
++  return classroomWeekTopicModule;
++}
++
++// The topic with this name (case and surrounding space ignored), else, for a
++// week name, the same week under its other spelling ("Week of Nov 16" and
++// "Week of Nov 16 – 20", classroom faults CF3), so a course never gets a
++// second topic for one week; else a new topic with this name.
+ async function ensureTopic(classroom, courseId, name) {
+   const cleanName = String(name || "").trim();
+   if (!cleanName) return null;
+   const topics = await listTopics(classroom, courseId);
+-  const existing = topics.find(
+-    (topic) => String(topic.name || "").trim().toLowerCase() === cleanName.toLowerCase()
+-  );
++  const existing = (await classroomWeekTopic()).classroomTopicMatching(topics, cleanName);
+   if (existing) return existing;
+ 
+   const response = await classroom.courses.topics.create({
+diff --git a/functions/shared/classroomWeekTopic.mjs b/functions/shared/classroomWeekTopic.mjs
+new file mode 100644
+index 00000000..74a8e40f
+--- /dev/null
++++ b/functions/shared/classroomWeekTopic.mjs
+@@ -0,0 +1,88 @@
++/*
++ * A GOOGLE CLASSROOM TOPIC NAMED FOR A SCHOOL WEEK (classroom faults, CF3;
++ * docs/plans/2026-12-18-five-classroom-faults.md, fault 5; the owner's
++ * choices of 2026-12-18).
++ *
++ * The name is the school week's Monday to Friday, with an en dash, no year,
++ * and the month on both ends only when the week crosses one:
++ *
++ *   Week of Nov 16 – 20
++ *   Week of Nov 30 – Dec 4
++ *   Week of Dec 28 – Jan 1
++ *
++ * A Saturday or a Sunday belongs to the week that has just ended (a week is
++ * Monday to Sunday; only its school days are named). The day is read in the
++ * district's time zone, never the device's: a Sunday 11 pm release is Sunday
++ * to the class.
++ *
++ * Shared by the teacher's browser (classroomTopicNaming.js, which names the
++ * topic a publish asks for) and the server (functions/lib/classroom.js
++ * ensureTopic, which finds or creates it), so the two agree on which existing
++ * topic is "this week".
++ *
++ * THE SAME WEEK UNDER ITS OLD NAME. Until now a week was named for its Monday
++ * alone ("Week of Nov 16"). A course that already has that topic must not get
++ * a second one for the same week, so classroomTopicMatching finds the
++ * existing topic under either spelling, with or without a " • Module …" tail
++ * (the "By week and module" style). The exact name always wins; the other
++ * spelling is used only when no topic has the exact name. A name that is not
++ * a week name matches exactly as before, ignoring case and surrounding space.
++ */
++
++import { zonedParts } from './instructionalCalendar.mjs';
++
++const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
++const DAY_MS = 24 * 60 * 60 * 1000;
++
++/** The Monday and Friday (UTC calendar dates) of the school week holding `value` (a Date, millis or ISO text), read in `timeZone`. */
++export const schoolWeekDays = (value, timeZone) => {
++  const parts = zonedParts(typeof value === 'string' ? new Date(value) : value, timeZone);
++  if (!parts) return null;
++  // Calendar arithmetic only, in UTC, so no zone or daylight-saving change can shift a day.
++  const day = Date.UTC(parts.year, parts.month - 1, parts.day);
++  const monday = new Date(day - ((parts.weekday + 6) % 7) * DAY_MS);
++  return { monday, friday: new Date(monday.getTime() + 4 * DAY_MS) };
++};
++
++/** "Week of Nov 16 – 20" (or "Week of Nov 30 – Dec 4") for any moment in that week, or '' for no date. */
++export const schoolWeekTopicName = (value, timeZone) => {
++  const week = schoolWeekDays(value, timeZone);
++  if (!week) return '';
++  const { monday, friday } = week;
++  const start = `${MONTHS[monday.getUTCMonth()]} ${monday.getUTCDate()}`;
++  const end = friday.getUTCMonth() === monday.getUTCMonth() ? `${friday.getUTCDate()}` : `${MONTHS[friday.getUTCMonth()]} ${friday.getUTCDate()}`;
++  return `Week of ${start} – ${end}`;
++};
++
++const clean = (name) => String(name ?? '').trim();
++
++// "Week of Nov 16", then an optional " – 20" or " – Dec 4", then the rest
++// (" • Module 2 • Topic 2", or nothing).
++const WEEK_NAME = /^week of ([a-z]{3}) (\d{1,2})(?: – (?:[a-z]{3} )?\d{1,2})?((?: • .*)?)$/;
++
++/**
++ * What a topic name is the same week as: for a week name, its Monday and the
++ * rest of the name with the end day taken out ("week of nov 16 • module 2");
++ * for any other name, the name itself. Case and surrounding space ignored.
++ */
++export const classroomTopicWeekKey = (name) => {
++  const text = clean(name).toLowerCase();
++  const week = WEEK_NAME.exec(text);
++  return week ? `week of ${week[1]} ${week[2]}${week[3]}` : text;
++};
++
++/**
++ * The existing topic a publish asking for `name` files into: the one with
++ * exactly that name (case and surrounding space ignored), else, for a week
++ * name, the same week under its other spelling; else none (null), and the
++ * caller creates it.
++ */
++export const classroomTopicMatching = (topics, name) => {
++  const wanted = clean(name).toLowerCase();
++  if (!wanted || !Array.isArray(topics)) return null;
++  const exact = topics.find((topic) => clean(topic?.name).toLowerCase() === wanted);
++  if (exact) return exact;
++  if (!WEEK_NAME.test(wanted)) return null;
++  const key = classroomTopicWeekKey(wanted);
++  return topics.find((topic) => classroomTopicWeekKey(topic?.name) === key) || null;
++};
+diff --git a/src/platform/classroom/classroomTopicNaming.js b/src/platform/classroom/classroomTopicNaming.js
+index 1b6e4dbd..53430870 100644
+--- a/src/platform/classroom/classroomTopicNaming.js
++++ b/src/platform/classroom/classroomTopicNaming.js
+@@ -8,8 +8,8 @@
+  * A teacher can now choose to name topics by week instead:
+  *
+  *   module      Module 2 • Topic 2                       (the folder; unchanged default)
+- *   week        Week of Oct 12
+- *   weekModule  Week of Oct 12 • Module 2 • Topic 2
++ *   week        Week of Nov 16 – 20
++ *   weekModule  Week of Nov 16 – 20 • Module 2 • Topic 2
+  *
+  * THE WEEK IS THE WEEK STUDENTS FIRST SEE THE POST: a scheduled release
+  * (`releaseAt`) when there is one, otherwise the moment it is published. That
+@@ -18,11 +18,21 @@
+  * post filed under the wrong week (the Classroom patch MathMaster uses cannot
+  * move a post between topics).
+  *
+- * Weeks start on Monday, as the weekly Math Path week does
+- * (functions/shared/weeklyPathGrade.mjs weekKeyFor), and are read in the
+- * teacher's own time zone — this runs in the teacher's browser, and a Sunday
+- * 11 pm release is Sunday to the class, whatever UTC says. Classroom shows the
+- * newest topic first, so the current week sits at the top of Classwork.
++ * A week is named for its school days, Monday to Friday ("Week of Nov 16 –
++ * 20", "Week of Nov 30 – Dec 4": the owner's choice, 2026-12-18, classroom
++ * faults CF3); a Saturday or Sunday belongs to the week just ended. Weeks
++ * start on Monday, as the weekly Math Path week does
++ * (functions/shared/weeklyPathGrade.mjs weekKeyFor), and the day is read in
++ * the DISTRICT's time zone (districtSetting('timeZone'), from the district
++ * profile), not the device's: a Sunday 11 pm release is Sunday to the class,
++ * whatever UTC or a travelling laptop says. The name and the matching of an
++ * existing topic are functions/shared/classroomWeekTopic.mjs, which the
++ * server's ensureTopic uses too, so a course that already has "Week of Nov
++ * 16" (the name before CF3) files into it rather than getting a second topic
++ * for the same week.
++ *
++ * Topic ORDER is Classroom's, not MathMaster's: nothing here sends a position.
++ * What decides it is not confirmed in this repo (see the plan, fault 5).
+  *
+  * The choice is the teacher's, kept in teacherPreferences/{uid} so it follows
+  * them from device to device (teacherTopicStyle.js, TT07), with this browser's
+@@ -33,17 +43,19 @@
+  * protection reads it.
+  */
+ 
++import { schoolWeekDays, schoolWeekTopicName } from '../../../functions/shared/classroomWeekTopic.mjs';
++import { districtSetting } from '../district/districtSettings.js';
++
+ export const CLASSROOM_TOPIC_STYLES = Object.freeze(['module', 'week', 'weekModule']);
+ export const DEFAULT_CLASSROOM_TOPIC_STYLE = 'module';
+ export const CLASSROOM_TOPIC_STYLE_STORAGE_KEY = 'mathmaster:classroomTopicStyle';
+ 
+ export const CLASSROOM_TOPIC_STYLE_OPTIONS = Object.freeze([
+   Object.freeze({ id: 'module', label: 'By module (from the library folder)' }),
+-  Object.freeze({ id: 'week', label: 'By week — “Week of Oct 12”' }),
+-  Object.freeze({ id: 'weekModule', label: 'By week and module — “Week of Oct 12 • Module 2 • Topic 2”' }),
++  Object.freeze({ id: 'week', label: 'By week — “Week of Nov 16 – 20”' }),
++  Object.freeze({ id: 'weekModule', label: 'By week and module — “Week of Nov 16 – 20 • Module 2 • Topic 2”' }),
+ ]);
+ 
+-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+ const clean = (value) => String(value ?? '').trim();
+ 
+ export const normalizeClassroomTopicStyle = (value) => (
+@@ -60,19 +72,16 @@ export const classroomDateValue = (value) => {
+   return Number.isFinite(date.getTime()) ? date : null;
+ };
+ 
+-/** Local midnight on the Monday (by default) that starts `date`'s week. */
+-export const classroomWeekStart = (date, { weekStartsOn = 1 } = {}) => {
++/** The Monday (a UTC calendar date) that starts `date`'s week, read in the district's time zone. */
++export const classroomWeekStart = (date, { timeZone = districtSetting('timeZone') } = {}) => {
+   const day = classroomDateValue(date);
+-  if (!day) return null;
+-  const start = new Date(day.getFullYear(), day.getMonth(), day.getDate());
+-  start.setDate(start.getDate() - ((start.getDay() - weekStartsOn + 7) % 7));
+-  return start;
++  return day ? schoolWeekDays(day, timeZone)?.monday || null : null;
+ };
+ 
+-/** "Week of Oct 12" for any moment in that week. */
+-export const weekOfTopicLabel = (date, options = {}) => {
+-  const start = classroomWeekStart(date, options);
+-  return start ? `Week of ${MONTHS[start.getMonth()]} ${start.getDate()}` : '';
++/** "Week of Nov 16 – 20" for any moment in that week, read in the district's time zone. */
++export const weekOfTopicLabel = (date, { timeZone = districtSetting('timeZone') } = {}) => {
++  const day = classroomDateValue(date);
++  return day ? schoolWeekTopicName(day, timeZone) : '';
+ };
+ 
+ /** The moment students first see the post: its scheduled release, else now. */
+diff --git a/tests/platform/classroomTopicNaming.test.mjs b/tests/platform/classroomTopicNaming.test.mjs
+index af503b2f..a6fda0c2 100644
+--- a/tests/platform/classroomTopicNaming.test.mjs
++++ b/tests/platform/classroomTopicNaming.test.mjs
+@@ -1,13 +1,14 @@
+ /*
+  * GOOGLE CLASSROOM TOPICS NAMED BY WEEK.
+  *
+- * A teacher can file Classroom posts under "Week of Oct 12" (or
+- * "Week of Oct 12 • Module 2 • Topic 2") instead of the folder's module topic,
+- * so students can find an assignment by when they got it. The week is the one
+- * students first see the post — its scheduled release, else when it is
+- * published — in the teacher's time zone, Monday-start.
++ * A teacher can file Classroom posts under "Week of Oct 12 – 16" (or
++ * "Week of Oct 12 – 16 • Module 2 • Topic 2") instead of the folder's module
++ * topic, so students can find an assignment by when they got it. The week is
++ * the one students first see the post — its scheduled release, else when it
++ * is published — Monday to Friday, read in the district's time zone (CF3).
+  */
+-// The teacher's browser is in Central time; the week must be read there.
++// The dates below are written as Central wall-clock times (new Date(y, m, d)),
++// the district's zone; a test further down runs the device in another zone.
+ process.env.TZ = 'America/Chicago';
+ 
+ import test from 'node:test';
+@@ -17,6 +18,8 @@ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { region, executableSource } from './helpers/sourceContract.mjs';
+ import { teacherControlsSeam, teacherControlsSource } from './helpers/appScreens.mjs';
++import { execFileSync } from 'node:child_process';
++import { districtSetting } from '../../src/platform/district/districtSettings.js';
+ 
+ const {
+   CLASSROOM_TOPIC_STYLE_OPTIONS,
+@@ -33,13 +36,21 @@ const {
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const read = (relative) => fs.readFileSync(path.resolve(here, '../..', relative), 'utf8');
+ 
+-test('a week is named by its Monday, whatever day inside it', () => {
+-  assert.equal(weekOfTopicLabel(new Date(2026, 9, 12, 0, 0)), 'Week of Oct 12'); // Monday
+-  assert.equal(weekOfTopicLabel(new Date(2026, 9, 15, 9, 30)), 'Week of Oct 12'); // Thursday
+-  assert.equal(weekOfTopicLabel(new Date(2026, 9, 18, 23, 59)), 'Week of Oct 12'); // Sunday night
+-  assert.equal(weekOfTopicLabel(new Date(2026, 9, 19, 0, 1)), 'Week of Oct 19'); // the next Monday
+-  assert.equal(weekOfTopicLabel(new Date(2027, 0, 1, 12)), 'Week of Dec 28', 'a week that starts in the old year');
+-  assert.equal(weekOfTopicLabel(new Date(2026, 10, 1, 12)), 'Week of Oct 26', 'a week that crosses a month');
++test('a week is named by its school days, Monday to Friday, whatever day inside it', () => {
++  assert.equal(weekOfTopicLabel(new Date(2026, 9, 12, 0, 0)), 'Week of Oct 12 – 16'); // Monday
++  assert.equal(weekOfTopicLabel(new Date(2026, 9, 15, 9, 30)), 'Week of Oct 12 – 16'); // Thursday
++  assert.equal(weekOfTopicLabel(new Date(2026, 9, 17, 10)), 'Week of Oct 12 – 16', 'a Saturday belongs to the week just ended');
++  assert.equal(weekOfTopicLabel(new Date(2026, 9, 18, 23, 59)), 'Week of Oct 12 – 16'); // Sunday night
++  assert.equal(weekOfTopicLabel(new Date(2026, 9, 19, 0, 1)), 'Week of Oct 19 – 23'); // the next Monday
++  assert.equal(weekOfTopicLabel(new Date(2026, 10, 18, 12)), 'Week of Nov 16 – 20', "the owner's own example");
++  assert.equal(weekOfTopicLabel(new Date(2027, 0, 1, 12)), 'Week of Dec 28 – Jan 1', 'a week that starts in the old year: no year, both months');
++  assert.equal(weekOfTopicLabel(new Date(2026, 10, 1, 12)), 'Week of Oct 26 – 30', 'Monday to Friday inside October, though Sunday is in November');
++  assert.equal(weekOfTopicLabel(new Date(2026, 11, 2, 12)), 'Week of Nov 30 – Dec 4', 'a week whose school days cross a month');
++  assert.equal(weekOfTopicLabel(new Date(2028, 1, 29, 12)), 'Week of Feb 28 – Mar 3', 'a leap year');
++  assert.equal(weekOfTopicLabel(new Date(2027, 2, 14, 12)), 'Week of Mar 8 – 12', 'the Sunday clocks change');
++  assert.equal(weekOfTopicLabel(new Date(2026, 9, 14, 12)), 'Week of Oct 12 – 16');
++  assert.match(weekOfTopicLabel(new Date(2026, 9, 14, 12)), /^Week of Oct 12 \u2013 16$/, 'an en dash with a space each side');
++  assert.equal(classroomWeekStart(new Date(2026, 9, 15, 9)).toISOString().slice(0, 10), '2026-10-12');
+   assert.equal(classroomWeekStart('not a date'), null);
+   assert.equal(weekOfTopicLabel(null), '');
+ });
+@@ -49,27 +60,40 @@ test('the week is read in the teacher\'s time zone, not UTC', () => {
+   // Sunday-night release belongs to the week the class is in.
+   const release = '2026-10-19T04:30:00.000Z';
+   assert.equal(new Date(release).getUTCDay(), 1, 'UTC would call it Monday');
+-  assert.equal(weekOfTopicLabel(release), 'Week of Oct 12');
++  assert.equal(weekOfTopicLabel(release), 'Week of Oct 12 – 16');
++});
++
++test("the week is read in the district's time zone, not the device's", () => {
++  // The same release, on a device whose clock is in Kiritimati (UTC+14),
++  // where it is already Monday afternoon: still the class's Sunday night.
++  const script = [
++    "const { weekOfTopicLabel } = await import(process.argv[1]);",
++    "console.log(JSON.stringify([new Date('2026-10-19T04:30:00.000Z').getDay(), weekOfTopicLabel('2026-10-19T04:30:00.000Z'), weekOfTopicLabel('2026-10-19T04:30:00.000Z', { timeZone: 'Pacific/Kiritimati' })]));",
++  ].join('\n');
++  const module = new URL('../../src/platform/classroom/classroomTopicNaming.js', import.meta.url).href;
++  const out = execFileSync(process.execPath, ['--input-type=module', '-e', script, module], { env: { ...process.env, TZ: 'Pacific/Kiritimati' }, encoding: 'utf8' });
++  assert.deepEqual(JSON.parse(out), [1, 'Week of Oct 12 – 16', 'Week of Oct 19 – 23'], 'the device calls it Monday; the district calls it Sunday');
++  assert.equal(districtSetting('timeZone'), 'America/Chicago', 'the zone is the district profile\'s');
+ });
+ 
+ test('the week students first see the post: its scheduled release, else the publish moment — never the due date', () => {
+   const now = new Date(2026, 9, 15, 10);
+-  assert.equal(weekOfTopicLabel(classroomPostWeekDate({ releaseAt: '2026-10-20T13:00:00.000Z', dueAt: '2026-10-30T13:00:00.000Z' }, now)), 'Week of Oct 19');
+-  assert.equal(weekOfTopicLabel(classroomPostWeekDate({ dueAt: '2026-10-30T13:00:00.000Z' }, now)), 'Week of Oct 12', 'a due date does not move the topic');
+-  assert.equal(weekOfTopicLabel(classroomPostWeekDate({ releaseAt: '' }, now)), 'Week of Oct 12');
++  assert.equal(weekOfTopicLabel(classroomPostWeekDate({ releaseAt: '2026-10-20T13:00:00.000Z', dueAt: '2026-10-30T13:00:00.000Z' }, now)), 'Week of Oct 19 – 23');
++  assert.equal(weekOfTopicLabel(classroomPostWeekDate({ dueAt: '2026-10-30T13:00:00.000Z' }, now)), 'Week of Oct 12 – 16', 'a due date does not move the topic');
++  assert.equal(weekOfTopicLabel(classroomPostWeekDate({ releaseAt: '' }, now)), 'Week of Oct 12 – 16');
+   // Firestore Timestamp shapes.
+   const seconds = Math.floor(new Date(2026, 9, 21, 8).getTime() / 1000);
+-  assert.equal(weekOfTopicLabel(classroomPostWeekDate({ releaseAt: { seconds } }, now)), 'Week of Oct 19');
+-  assert.equal(weekOfTopicLabel(classroomPostWeekDate({ releaseAt: { toDate: () => new Date(2026, 9, 27, 8) } }, now)), 'Week of Oct 26');
++  assert.equal(weekOfTopicLabel(classroomPostWeekDate({ releaseAt: { seconds } }, now)), 'Week of Oct 19 – 23');
++  assert.equal(weekOfTopicLabel(classroomPostWeekDate({ releaseAt: { toDate: () => new Date(2026, 9, 27, 8) } }, now)), 'Week of Oct 26 – 30');
+ });
+ 
+ test('each style names the topic, and an unknown style keeps the folder topic', () => {
+   const assignment = { releaseAt: '2026-10-13T14:00:00.000Z' };
+   const moduleTopic = 'Module 2 • Topic 2';
+   assert.equal(classroomTopicNameFor({ style: 'module', moduleTopic, assignment }), 'Module 2 • Topic 2');
+-  assert.equal(classroomTopicNameFor({ style: 'week', moduleTopic, assignment }), 'Week of Oct 12');
+-  assert.equal(classroomTopicNameFor({ style: 'weekModule', moduleTopic, assignment }), 'Week of Oct 12 • Module 2 • Topic 2');
+-  assert.equal(classroomTopicNameFor({ style: 'weekModule', moduleTopic: '  ', assignment }), 'Week of Oct 12');
++  assert.equal(classroomTopicNameFor({ style: 'week', moduleTopic, assignment }), 'Week of Oct 12 – 16');
++  assert.equal(classroomTopicNameFor({ style: 'weekModule', moduleTopic, assignment }), 'Week of Oct 12 – 16 • Module 2 • Topic 2');
++  assert.equal(classroomTopicNameFor({ style: 'weekModule', moduleTopic: '  ', assignment }), 'Week of Oct 12 – 16');
+   assert.equal(classroomTopicNameFor({ style: 'surprise', moduleTopic, assignment }), 'Module 2 • Topic 2');
+   assert.deepEqual(CLASSROOM_TOPIC_STYLE_OPTIONS.map((option) => option.id), ['module', 'week', 'weekModule']);
+ });
+@@ -79,8 +103,8 @@ test('automatic publishing: the module style is exactly the old behaviour; the w
+   const withTopic = { classroomPackage: { topic: { name: 'Module 2 • Topic 2' } } };
+   assert.equal(automaticClassroomTopicName(withTopic, { style: 'module', now }), 'Module 2 • Topic 2');
+   assert.equal(automaticClassroomTopicName({}, { style: 'module', now }), '', 'no folder topic and no week style: no topic, as before');
+-  assert.equal(automaticClassroomTopicName({}, { style: 'week', now }), 'Week of Oct 12');
+-  assert.equal(automaticClassroomTopicName(withTopic, { style: 'weekModule', now }), 'Week of Oct 12 • Module 2 • Topic 2');
++  assert.equal(automaticClassroomTopicName({}, { style: 'week', now }), 'Week of Oct 12 – 16');
++  assert.equal(automaticClassroomTopicName(withTopic, { style: 'weekModule', now }), 'Week of Oct 12 – 16 • Module 2 • Topic 2');
+ });
+ 
+ test('the choice is remembered per browser, and storage failures fall back to the module style', () => {
+diff --git a/tests/platform/classroomWeekTopic.test.mjs b/tests/platform/classroomWeekTopic.test.mjs
+new file mode 100644
+index 00000000..f058898e
+--- /dev/null
++++ b/tests/platform/classroomWeekTopic.test.mjs
+@@ -0,0 +1,89 @@
++/*
++ * CF3 (docs/plans/2026-12-18-five-classroom-faults.md, fault 5): a week's
++ * Classroom topic is "Week of Nov 16 – 20", and a course that already has the
++ * same week under its old name ("Week of Nov 16") files into that topic
++ * rather than getting a second one. The browser names the topic; the
++ * server's ensureTopic finds it or creates it; both read
++ * functions/shared/classroomWeekTopic.mjs.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { createRequire } from 'node:module';
++import { fileURLToPath } from 'node:url';
++import {
++  classroomTopicMatching,
++  classroomTopicWeekKey,
++  schoolWeekTopicName,
++} from '../../functions/shared/classroomWeekTopic.mjs';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const requireFromFunctions = createRequire(path.join(root, 'functions/index.js'));
++
++test('the name is the school week in the zone given, Monday to Friday', () => {
++  assert.equal(schoolWeekTopicName('2026-11-18T15:00:00Z', 'America/Chicago'), 'Week of Nov 16 – 20');
++  assert.equal(schoolWeekTopicName('2026-11-23T05:30:00Z', 'America/Chicago'), 'Week of Nov 16 – 20', 'Sunday 11:30 pm in Chicago');
++  assert.equal(schoolWeekTopicName('2026-11-23T05:30:00Z', 'UTC'), 'Week of Nov 23 – 27', 'Monday in UTC');
++  assert.equal(schoolWeekTopicName('2026-12-01T15:00:00Z', 'America/Chicago'), 'Week of Nov 30 – Dec 4');
++  assert.equal(schoolWeekTopicName('2026-12-30T15:00:00Z', 'America/Chicago'), 'Week of Dec 28 – Jan 1');
++  assert.equal(schoolWeekTopicName('not a date', 'America/Chicago'), '');
++});
++
++test('the same week under either name, with or without its module, is one key; other names are themselves', () => {
++  const same = ['Week of Nov 16', 'Week of Nov 16 – 20', ' week of nov 16 – 20 ', 'WEEK OF NOV 16'];
++  assert.deepEqual(new Set(same.map(classroomTopicWeekKey)), new Set(['week of nov 16']));
++  assert.equal(classroomTopicWeekKey('Week of Nov 30 – Dec 4'), 'week of nov 30');
++  assert.equal(classroomTopicWeekKey('Week of Nov 16 • Module 2 • Topic 2'), classroomTopicWeekKey('Week of Nov 16 – 20 • Module 2 • Topic 2'));
++  assert.notEqual(classroomTopicWeekKey('Week of Nov 16 • Module 2'), classroomTopicWeekKey('Week of Nov 16 • Module 3'));
++  assert.notEqual(classroomTopicWeekKey('Week of Nov 16'), classroomTopicWeekKey('Week of Nov 16 • Module 2'));
++  assert.notEqual(classroomTopicWeekKey('Week of Nov 16'), classroomTopicWeekKey('Week of Nov 23'));
++  assert.equal(classroomTopicWeekKey('Module 2 • Topic 2'), 'module 2 • topic 2');
++  assert.equal(classroomTopicWeekKey('Week of Nov 16 review'), 'week of nov 16 review', 'a hand-made name is not a week name');
++});
++
++test('the exact name wins; the old spelling is used only when no topic has the exact name; no match is null', () => {
++  const old = { topicId: 'old', name: 'Week of Nov 16' };
++  const current = { topicId: 'new', name: 'Week of Nov 16 – 20' };
++  const module = { topicId: 'module', name: 'Module 2 • Topic 2' };
++  const oldWithModule = { topicId: 'old-module', name: 'Week of Nov 16 • Module 2 • Topic 2' };
++  assert.equal(classroomTopicMatching([module, old], 'Week of Nov 16 – 20'), old, 'the old name is the same week: no second topic');
++  assert.equal(classroomTopicMatching([old, current], 'Week of Nov 16 – 20'), current, 'the exact name first');
++  assert.equal(classroomTopicMatching([current], 'Week of Nov 16'), current, 'either way round');
++  assert.equal(classroomTopicMatching([old, oldWithModule], 'Week of Nov 16 – 20 • Module 2 • Topic 2'), oldWithModule);
++  assert.equal(classroomTopicMatching([oldWithModule], 'Week of Nov 16 – 20'), null, 'a week with a module is not the week alone');
++  assert.equal(classroomTopicMatching([old], 'Week of Nov 23 – 27'), null, 'another week: a new topic');
++  assert.equal(classroomTopicMatching([module], ' module 2 • TOPIC 2 '), module, 'a module name matches as before: case and space ignored');
++  assert.equal(classroomTopicMatching([module], 'Module 2'), null);
++  assert.equal(classroomTopicMatching([old], ''), null);
++  assert.equal(classroomTopicMatching(undefined, 'Week of Nov 16 – 20'), null);
++});
++
++const fakeClassroom = (names) => {
++  const created = [];
++  const topic = names.map((name, index) => ({ topicId: `t${index}`, name }));
++  return {
++    created,
++    courses: {
++      topics: {
++        list: async () => ({ data: { topic } }),
++        create: async ({ requestBody }) => { created.push(requestBody.name); return { data: { topicId: 'created', name: requestBody.name } }; },
++      },
++    },
++  };
++};
++
++test("the server's ensureTopic files a week's post into the week's old-name topic, and creates only what is missing", async () => {
++  const { ensureTopic } = requireFromFunctions('./lib/classroom.js');
++  const withOld = fakeClassroom(['Module 2 • Topic 2', 'Week of Nov 16']);
++  assert.deepEqual(await ensureTopic(withOld, 'course', 'Week of Nov 16 – 20'), { topicId: 't1', name: 'Week of Nov 16' });
++  assert.deepEqual(withOld.created, [], 'no second topic for the same week');
++
++  const nextWeek = fakeClassroom(['Week of Nov 16']);
++  assert.equal((await ensureTopic(nextWeek, 'course', 'Week of Nov 23 – 27')).topicId, 'created');
++  assert.deepEqual(nextWeek.created, ['Week of Nov 23 – 27']);
++
++  const modules = fakeClassroom(['Module 2 • Topic 2']);
++  assert.equal((await ensureTopic(modules, 'course', 'module 2 • topic 2')).topicId, 't0', 'module topics: exactly as before');
++  assert.equal((await ensureTopic(modules, 'course', 'Module 3')).topicId, 'created');
++  assert.equal(await ensureTopic(modules, 'course', '  '), null);
++});
+-- 
+2.43.0
+
+
+From 3dc2ed5706dd2f9ca73dd199964ae18c84593ce3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 19:12:01 +0000
+Subject: [PATCH 2/2] CF3: switch ledger, eleven hunks, box a, notes in
+ docs/plans/switch-ledger/notes/classroom-faults.md
+
+---
+ .../functions/lib/classroom.js.json           |  4 ++++
+ .../shared/classroomWeekTopic.mjs.json        |  3 +++
+ .../switch-ledger/notes/classroom-faults.md   | 19 +++++++++++++++++++
+ .../classroom/classroomTopicNaming.js.json    | 10 ++++++++++
+ 4 files changed, 36 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/functions/lib/classroom.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/classroomWeekTopic.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/classroom-faults.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/classroom/classroomTopicNaming.js.json
+
+diff --git a/docs/plans/switch-ledger/functions/lib/classroom.js.json b/docs/plans/switch-ledger/functions/lib/classroom.js.json
+new file mode 100644
+index 00000000..023221ce
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/classroom.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"3503d2c8ab5f6a91","at":"+663","box":"a","what":"CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `-  const existing = topics.find(`"},
++{"key":"62d777808e020b53","at":"+649,10","box":"a","what":"CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `+let classroomWeekTopicModule = null;`"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/classroomWeekTopic.mjs.json b/docs/plans/switch-ledger/functions/shared/classroomWeekTopic.mjs.json
+new file mode 100644
+index 00000000..511485bd
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/classroomWeekTopic.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d15a04619b4b4549","at":"+1,88 (added)","box":"a","what":"CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `+import { zonedParts } from './instructionalCalendar.mjs';`"}
++]
+diff --git a/docs/plans/switch-ledger/notes/classroom-faults.md b/docs/plans/switch-ledger/notes/classroom-faults.md
+new file mode 100644
+index 00000000..f3985bda
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/classroom-faults.md
+@@ -0,0 +1,19 @@
++# Classroom faults (lane: classroom faults)
++
++Plan: `docs/plans/2026-12-18-five-classroom-faults.md`. The owner accepted the plan's suggestions on 2026-12-18.
++
++## CF3: a week's Classroom topic is "Week of Nov 16 – 20"
++
++Eleven hunks, all box **a (owner-approved visible change)**, in `src/platform/classroom/classroomTopicNaming.js`, `functions/lib/classroom.js` and the new `functions/shared/classroomWeekTopic.mjs`.
++
++Fault 5. Only a teacher who chose "By week" or "By week and module" in Classroom Manager (his own setting, `teacherPreferences/{uid}.classroomTopicStyle`, as before; the default stays "By module") sees a change:
++
++- The name is the school week, Monday to Friday: `Week of Nov 16 – 20`, an en dash with a space each side, no year, the month on both ends when the week crosses one (`Week of Nov 30 – Dec 4`, `Week of Dec 28 – Jan 1`). A Saturday or Sunday belongs to the week just ended, as before.
++- The week is still the one students first see the post: its release, else the publish moment. The due date never decides it.
++- The day is read in the district's time zone (`districtSetting('timeZone')`, America/Chicago from the district profile), not the device's.
++- `ensureTopic` (server) takes the topic with the exact name first, as before; only when none has it and the name is a week name does it take the same week under its other spelling (`Week of Nov 16`, with or without the same " • Module …" tail). So a course that already has last week's or this week's old-name topic gets no second topic for that week. Every other name (module topics, hand-typed names) matches exactly as before.
++- Old "Module …" topics and the posts in them, and posts already in Classroom, are not touched: nothing renames, moves or deletes a topic or a post.
++
++No switch: the owner approved the visible change, and it reaches only teachers who chose a week style. The server change only widens a match for week names; for any other name the code path gives the same topic as before (tested with a fake Classroom client).
++
++Tests: `tests/platform/classroomTopicNaming.test.mjs` (every label case, now with the end day; a device in UTC+14 still gets the district's week) and `tests/platform/classroomWeekTopic.test.mjs` (the shared name and key, exact-first matching, and `ensureTopic` creating only what is missing). Removing the old-name match from `ensureTopic`, or reading the device's zone, turns one red each.
+diff --git a/docs/plans/switch-ledger/src/platform/classroom/classroomTopicNaming.js.json b/docs/plans/switch-ledger/src/platform/classroom/classroomTopicNaming.js.json
+new file mode 100644
+index 00000000..41872430
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/classroom/classroomTopicNaming.js.json
+@@ -0,0 +1,10 @@
++[
++{"key":"28483375382f57a3","at":"+55,2","box":"a","what":"CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `-  Object.freeze({ id: 'week', label: 'By week — “Week of Oct 12”' }),`"},
++{"key":"3f584dfdb4176398","at":"+46,3","box":"a","what":"CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `+import { schoolWeekDays, schoolWeekTopicName } from '../../../functions/shared/classroomWeekTopic.mjs';`"},
++{"key":"5d8b0527cbf0003e","at":"+58,0","box":"a","what":"CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];`"},
++{"key":"97e0c4b424fe1108","at":"+81,4","box":"a","what":"CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `-export const weekOfTopicLabel = (date, options = {}) => {`"},
++{"key":"b13d6d4f777e9419","at":"+75,2","box":"a","what":"CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `-export const classroomWeekStart = (date, { weekStartsOn = 1 } = {}) => {`"},
++{"key":"e499ea185fc6cec1","at":"+11,2","box":"a","what":"CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `- *   week        Week of Oct 12`"},
++{"key":"eea28e00217bf3d3","at":"+21,15","box":"a","what":"CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `- * Weeks start on Monday, as the weekly Math Path week does`"},
++{"key":"fb66b373a05ffadd","at":"+78","box":"a","what":"CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `-  if (!day) return null;`"}
++]
+-- 
+2.43.0
+

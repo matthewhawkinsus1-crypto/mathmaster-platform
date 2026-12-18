@@ -1,0 +1,341 @@
+From 12e0281f0d2e0c61ea060a1c6ecb031f7a26e9f8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 19:01:22 +0000
+Subject: [PATCH] CF1: typing x twice stays xx, and + then - stays +-
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Classroom faults, fault 4b/4c (docs/plans/2026-12-18-five-classroom-faults.md;
+the owner accepted 2026-12-18). MathLive 0.110 turned a typed xx into × and
++- into ±, and one Backspace then removed the symbol and both characters.
+
+Every math field a student types in (MathInput, the calculator, the secure
+field) drops those two pairs from MathLive's own shortcut table
+(src/platform/math/mathInlineShortcuts.js). Every other default stays:
+* still shows as a dot and pi as π. <=, >= and != have never fired in
+MathInput (typing = runs a command, which drops MathLive's shortcut buffer),
+so they stay as typed, as on main.
+
+Proof: tests/browser/mathEntryContract.mjs gains typed cases (red on main,
+green here; the calculator's cases red when its call is removed alone), and
+tests/platform/mathInlineShortcuts.test.mjs holds the table and the wiring.
+Switch ledger: seven hunks, box a, notes in
+docs/plans/switch-ledger/notes/classroom-faults.md.
+---
+ .../switch-ledger/notes/classroom-faults.md   | 13 ++++
+ .../switch-ledger/src/MathInput.jsx.json      |  4 ++
+ .../src/components/CalculatorPanel.jsx.json   |  4 ++
+ .../assessment/SecureMathAnswerField.jsx.json |  4 ++
+ .../platform/math/mathInlineShortcuts.js.json |  3 +
+ src/MathInput.jsx                             |  5 ++
+ src/components/CalculatorPanel.jsx            |  3 +
+ .../assessment/SecureMathAnswerField.jsx      |  4 +-
+ src/platform/math/mathInlineShortcuts.js      | 44 +++++++++++++
+ tests/browser/mathEntryContract.mjs           | 29 ++++++++
+ tests/platform/mathInlineShortcuts.test.mjs   | 66 +++++++++++++++++++
+ 11 files changed, 178 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/classroom-faults.md
+ create mode 100644 docs/plans/switch-ledger/src/MathInput.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/assessment/SecureMathAnswerField.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/math/mathInlineShortcuts.js.json
+ create mode 100644 src/platform/math/mathInlineShortcuts.js
+ create mode 100644 tests/platform/mathInlineShortcuts.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/classroom-faults.md b/docs/plans/switch-ledger/notes/classroom-faults.md
+new file mode 100644
+index 00000000..fb27e78a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/classroom-faults.md
+@@ -0,0 +1,13 @@
++# Classroom faults (lane: classroom faults)
++
++Plan: `docs/plans/2026-12-18-five-classroom-faults.md`. The owner accepted the plan's suggestions on 2026-12-18.
++
++## CF1: typing x twice stays xx, + then - stays +-
++
++Seven hunks, all box **a (owner-approved visible change)**, in `src/MathInput.jsx`, `src/components/CalculatorPanel.jsx`, `src/components/assessment/SecureMathAnswerField.jsx` and the new `src/platform/math/mathInlineShortcuts.js`.
++
++MathLive 0.110 turns `xx` into × and `+-` into ± as the second character lands, and one Backspace then removes the symbol and both typed characters. Every math field a student types in now drops those two pairs from MathLive's own shortcut table (`dropTypingTraps`); the secure field rebuilds its table without them (`withoutTypingTraps`) before adding its "and" and "or". Every other default stays: `*` → `\cdot` and `pi` → π still turn into the symbol. `<=`, `>=` and `!=` are defaults too but have never fired in MathInput (typing `=` runs a command, and MathLive drops its shortcut buffer on any command), so they stay as typed, as on main; every grader reads them as ≤, ≥, ≠.
++
++It acts with every switch off: it is the visible change the owner asked for, and it is browser only. A student who wants × or ± uses the keypad key. Nothing joins the first load: the helper is a few lines imported by the components that already load MathLive.
++
++Tests: `tests/browser/mathEntryContract.mjs`, its "TYPING SHORTCUTS" answer cases and the two calculator typing cases (red on main: `2xx` held `2\times`, `x+-3` held `x\pm3`, a Backspace after either left `2` and `x`; green with the change; the calculator cases go red alone when its call is removed), and `tests/platform/mathInlineShortcuts.test.mjs` for the table and the wiring (each component's call removed alone turns it red).
+diff --git a/docs/plans/switch-ledger/src/MathInput.jsx.json b/docs/plans/switch-ledger/src/MathInput.jsx.json
+new file mode 100644
+index 00000000..3f2dbf91
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/MathInput.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key": "81b473358b701b71", "at": "+530,4", "box": "a", "what": "CF1 (classroom faults; owner 2026-12-18, accepted): MathLive's xx → × and +- → ± inline shortcuts are dropped in every math field a student types in, so typing x twice stays xx, + then - stays +-, and one Backspace removes one character; mathEntryContract.mjs \"TYPING SHORTCUTS\", mathInlineShortcuts.test.mjs; here: `+    dropTypingTraps(mathField);`"},
++{"key": "d3c5285690534f82", "at": "+30", "box": "a", "what": "CF1 (classroom faults; owner 2026-12-18, accepted): MathLive's xx → × and +- → ± inline shortcuts are dropped in every math field a student types in, so typing x twice stays xx, + then - stays +-, and one Backspace removes one character; mathEntryContract.mjs \"TYPING SHORTCUTS\", mathInlineShortcuts.test.mjs; here: `+import { dropTypingTraps } from './platform/math/mathInlineShortcuts.js';`"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json
+new file mode 100644
+index 00000000..d51b10f8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key": "5686110bf304615a", "at": "+125,2", "box": "a", "what": "CF1 (classroom faults; owner 2026-12-18, accepted): MathLive's xx → × and +- → ± inline shortcuts are dropped in every math field a student types in, so typing x twice stays xx, + then - stays +-, and one Backspace removes one character; mathEntryContract.mjs \"TYPING SHORTCUTS\", mathInlineShortcuts.test.mjs; here: `+    dropTypingTraps(mathField);`"},
++{"key": "67ef62a9d8227887", "at": "+4", "box": "a", "what": "CF1 (classroom faults; owner 2026-12-18, accepted): MathLive's xx → × and +- → ± inline shortcuts are dropped in every math field a student types in, so typing x twice stays xx, + then - stays +-, and one Backspace removes one character; mathEntryContract.mjs \"TYPING SHORTCUTS\", mathInlineShortcuts.test.mjs; here: `+import { dropTypingTraps } from '../platform/math/mathInlineShortcuts.js';`"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureMathAnswerField.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureMathAnswerField.jsx.json
+new file mode 100644
+index 00000000..75e8debc
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/assessment/SecureMathAnswerField.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key": "0bd6481c1dec711e", "at": "+8", "box": "a", "what": "CF1 (classroom faults; owner 2026-12-18, accepted): MathLive's xx → × and +- → ± inline shortcuts are dropped in every math field a student types in, so typing x twice stays xx, + then - stays +-, and one Backspace removes one character; mathEntryContract.mjs \"TYPING SHORTCUTS\", mathInlineShortcuts.test.mjs; here: `+import { withoutTypingTraps } from '../../platform/math/mathInlineShortcuts.js';`"},
++{"key": "81a24cc3539deda4", "at": "+90,2", "box": "a", "what": "CF1 (classroom faults; owner 2026-12-18, accepted): MathLive's xx → × and +- → ± inline shortcuts are dropped in every math field a student types in, so typing x twice stays xx, + then - stays +-, and one Backspace removes one character; mathEntryContract.mjs \"TYPING SHORTCUTS\", mathInlineShortcuts.test.mjs; here: `-      mathField.inlineShortcuts = { ...mathField.inlineShortcuts, ...SECURE_INLINE_SHORTC`"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/math/mathInlineShortcuts.js.json b/docs/plans/switch-ledger/src/platform/math/mathInlineShortcuts.js.json
+new file mode 100644
+index 00000000..cc5f07a2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/math/mathInlineShortcuts.js.json
+@@ -0,0 +1,3 @@
++[
++{"key": "084cb3b45141b404", "at": "+1,44 (added)", "box": "a", "what": "CF1 (classroom faults; owner 2026-12-18, accepted): MathLive's xx → × and +- → ± inline shortcuts are dropped in every math field a student types in, so typing x twice stays xx, + then - stays +-, and one Backspace removes one character; mathEntryContract.mjs \"TYPING SHORTCUTS\", mathInlineShortcuts.test.mjs; here: `+export const DROPPED_INLINE_SHORTCUTS = Object.freeze(['xx', '+-']);`"}
++]
+diff --git a/src/MathInput.jsx b/src/MathInput.jsx
+index b9f06767..04e3d238 100644
+--- a/src/MathInput.jsx
++++ b/src/MathInput.jsx
+@@ -27,6 +27,7 @@ import { climbToDepth, typedRootCommandStep, typedRootKeyStep } from './platform
+ import { insertIntoPower, rejoinDigitExponent, typedExponentCommandStep, typedExponentKeyStep } from './platform/math/typedExponentEntry.js';
+ import { replaceWithCommonLog, typedSubscriptCommandStep, typedSubscriptKeyStep } from './platform/math/typedSubscriptEntry.js';
+ import { mathFieldAccessibleDescription, useMathFieldDescription } from './platform/math/mathFieldDescription.js';
++import { dropTypingTraps } from './platform/math/mathInlineShortcuts.js';
+ 
+ // π, e and logₐ are `constant` keys: inside a question they show only where
+ // the item's math uses them (TL23, keypadConstants.js).
+@@ -526,6 +527,10 @@ export default function MathInput({
+     if (shouldSuppressNativeKeyboard) mathField.setAttribute('inputmode', 'none');
+     else mathField.removeAttribute('inputmode');
+     mathField.menuItems = [];
++    // Typing x twice stays xx and + then - stays +-: MathLive's xx → × and
++    // +- → ± took both characters, and one Backspace removed the symbol
++    // (platform/math/mathInlineShortcuts.js, classroom faults CF1).
++    dropTypingTraps(mathField);
+     // Interval delimiters carry endpoint inclusion semantics, and an ordered
+     // pair's parentheses carry coordinate-pair semantics. MathLive's smart
+     // fences can rewrite a physically typed delimiter differently from the
+diff --git a/src/components/CalculatorPanel.jsx b/src/components/CalculatorPanel.jsx
+index ec27e722..b1832a23 100644
+--- a/src/components/CalculatorPanel.jsx
++++ b/src/components/CalculatorPanel.jsx
+@@ -1,6 +1,7 @@
+ import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
+ import { bindMathFieldFocusHandoff } from '../platform/interaction/mathFieldFocusHandoff.js';
+ import '../platform/math/mathliveRuntime.js';
++import { dropTypingTraps } from '../platform/math/mathInlineShortcuts.js';
+ import { getCalculatorButtonsForMode, getCalculatorDrawerLabel } from '../platform/policies/calculatorPolicy';
+ import { evaluateCalculatorExpressionExact, groupBuiltFractions } from '../platform/policies/calculatorExpression';
+ import {
+@@ -121,6 +122,8 @@ export const CalculatorPanel = ({
+     mathField.onScrollIntoView = revealMathFieldHost;
+     mathField.setAttribute('inputmode', 'none');
+     mathField.menuItems = [];
++    // 5+-2 stays 5+-2 (platform/math/mathInlineShortcuts.js, CF1).
++    dropTypingTraps(mathField);
+     mathField.smartFence = true;
+     mathField.smartSuperscript = true;
+     if (mathField.value !== display) mathField.value = display;
+diff --git a/src/components/assessment/SecureMathAnswerField.jsx b/src/components/assessment/SecureMathAnswerField.jsx
+index d769643b..6a76514f 100644
+--- a/src/components/assessment/SecureMathAnswerField.jsx
++++ b/src/components/assessment/SecureMathAnswerField.jsx
+@@ -5,6 +5,7 @@ import {
+   READ_ONLY_EDITOR_ACTIONS, SECURE_ANSWER_EDITORS, SECURE_EDITOR_HELD_EVENTS, SECURE_INLINE_SHORTCUTS, readOnlyEditorAction, secureAnswerEntryFor,
+ } from '../../platform/assessment/secureAnswerEntry.js';
+ import { speechTextFor } from '../../platform/language/speechText.js';
++import { withoutTypingTraps } from '../../platform/math/mathInlineShortcuts.js';
+ 
+ /*
+  * ONE TYPED ANSWER ON A SECURE ITEM, IN THE EDITOR STUDENTS USE EVERYWHERE ELSE.
+@@ -86,7 +87,8 @@ function MathEditor({ entry, value, emit, readOnly, readOnlyRef, autoFocus, labe
+     const applyWordShortcuts = () => {
+       const mathField = wrapper.querySelector('math-field');
+       if (cancelled || !mathField || !mathField.inlineShortcuts) return;
+-      mathField.inlineShortcuts = { ...mathField.inlineShortcuts, ...SECURE_INLINE_SHORTCUTS };
++      // Without MathLive's xx and +- pairs, whichever runs first (mathInlineShortcuts.js, CF1).
++      mathField.inlineShortcuts = { ...withoutTypingTraps(mathField.inlineShortcuts), ...SECURE_INLINE_SHORTCUTS };
+     };
+     applyWordShortcuts();
+     window.customElements?.whenDefined?.('math-field').then(applyWordShortcuts);
+diff --git a/src/platform/math/mathInlineShortcuts.js b/src/platform/math/mathInlineShortcuts.js
+new file mode 100644
+index 00000000..001a4631
+--- /dev/null
++++ b/src/platform/math/mathInlineShortcuts.js
+@@ -0,0 +1,44 @@
++/*
++ * THE TYPING SHORTCUTS A MATH FIELD KEEPS (classroom faults, CF1;
++ * docs/plans/2026-12-18-five-classroom-faults.md, fault 4b/4c).
++ *
++ * MathLive 0.110 turns some typed character pairs into a symbol as the second
++ * one lands (its `inlineShortcuts`). Two of them catch ordinary typing:
++ *
++ *   xx  → \times   a student typing a variable twice ("2xx" for 2x·x) got
++ *                  "2×": the variable was gone, and the answer graded wrong
++ *   +-  → \pm      "x+-3" for x + (−3) became "x±3", which grades wrong
++ *
++ * One Backspace then deleted the whole symbol, taking both typed characters
++ * with it. A student who meant × or ± has a key for each.
++ *
++ * Every other MathLive default stays, by the owner's decision (2026-12-18):
++ * <=, >= and != (they make the symbol the student meant), sqrt, pi, and
++ * * → · (the grader reads · as ×).
++ *
++ * Applied to the field's own shortcut table rather than written over it, so
++ * a field that adds its own (the secure test field's "and" / "or",
++ * secureAnswerEntry.js) keeps them, whichever is applied first.
++ */
++export const DROPPED_INLINE_SHORTCUTS = Object.freeze(['xx', '+-']);
++
++/** The shortcut table without the dropped pairs; anything that is not a table comes back as it was. */
++export const withoutTypingTraps = (shortcuts) => {
++  if (!shortcuts || typeof shortcuts !== 'object') return shortcuts;
++  if (!DROPPED_INLINE_SHORTCUTS.some((trigger) => Object.prototype.hasOwnProperty.call(shortcuts, trigger))) return shortcuts;
++  const kept = { ...shortcuts };
++  DROPPED_INLINE_SHORTCUTS.forEach((trigger) => { delete kept[trigger]; });
++  return kept;
++};
++
++/** Takes the two pairs out of one <math-field>'s table, now or once the element has upgraded. */
++export const dropTypingTraps = (mathField) => {
++  if (!mathField) return;
++  const apply = () => {
++    const current = mathField.inlineShortcuts;
++    const next = withoutTypingTraps(current);
++    if (next !== current) mathField.inlineShortcuts = next;
++  };
++  if (mathField.inlineShortcuts) apply();
++  else globalThis.customElements?.whenDefined?.('math-field').then(apply);
++};
+diff --git a/tests/browser/mathEntryContract.mjs b/tests/browser/mathEntryContract.mjs
+index c9c3955b..e0c1cca4 100644
+--- a/tests/browser/mathEntryContract.mjs
++++ b/tests/browser/mathEntryContract.mjs
+@@ -77,6 +77,25 @@ const ANSWER_CASES = [
+   // A key the rule does not follow (Backspace) leaves the field exactly as
+   // MathLive builds it: the old behaviour, and never a stray bracket.
+   ['sqrt(x+2{Backspace}1)/2', '\\sqrt{\\frac{\\left(x+1\\right)}{2}}'],
++  // TYPING SHORTCUTS (classroom faults CF1, platform/math/mathInlineShortcuts.js):
++  // a variable typed twice stays two letters, + then - stays two signs, and
++  // one Backspace takes back one character. MathLive's xx → × and +- → ± took
++  // both characters, and one Backspace removed the symbol and both with it.
++  ['2xx', '2xx'],
++  ['x+-3', 'x+-3'],
++  ['2xx{Backspace}', '2x'],
++  ['x+-{Backspace}', 'x+'],
++  // The shortcuts the owner kept (2026-12-18). * and pi still turn into the
++  // symbol. <=, >= and != are MathLive shortcuts too, but in MathInput they
++  // have never fired: typing = leaves every group (leaveAllGroups, below),
++  // and MathLive drops its shortcut buffer on any command. So they stay as
++  // typed, as on main, and every grader reads <= as ≤ (answerEquivalence.mjs
++  // normalizeAnswer). Pinned so that a change to either is seen.
++  ['x<=3', 'x<=3'],
++  ['x>=3', 'x>=3'],
++  ['x!=3', 'x!=3'],
++  ['3*4', '3\\cdot4'],
++  ['2pi', '2\\pi'],
+   // TWO-DIGIT EXPONENTS (typedExponentEntry.js; audits of #702, #714): a run
+   // of digits after `^` is the exponent, x¹⁰ and never x¹0, and a bracket
+   // typed straight after `^` is the exponent's own: not drawn, and its `)`
+@@ -302,6 +321,16 @@ for (const [typed, expected] of CALCULATOR_CASES) {
+   console.log(`${verdict} calculator  ${typed.padEnd(14)} = ${actual}`);
+ }
+ 
++// CF1: in the calculator too, + then - is two signs, and one Backspace takes
++// back one, read from the field before Enter (MathLive made 5±2).
++for (const [typed, expected] of [['5+-2', '5+-2'], ['5+-{Backspace}', '5+']]) {
++  await typeInto('[data-entry="calculator"] math-field', typed);
++  const actual = await page.evaluate(() => document.querySelector('[data-entry="calculator"] math-field').value);
++  const verdict = actual === expected ? 'ok  ' : 'FAIL';
++  if (verdict === 'FAIL') failures.push(`calculator typing "${typed}": expected ${expected}, got ${actual}`);
++  console.log(`${verdict} calculator  ${typed.padEnd(14)} -> ${actual}`);
++}
++
+ pageErrors.forEach((message) => failures.push(`page error: ${message}`));
+ await browser.close();
+ if (failures.length) {
+diff --git a/tests/platform/mathInlineShortcuts.test.mjs b/tests/platform/mathInlineShortcuts.test.mjs
+new file mode 100644
+index 00000000..20fe52ad
+--- /dev/null
++++ b/tests/platform/mathInlineShortcuts.test.mjs
+@@ -0,0 +1,66 @@
++// CF1 (docs/plans/2026-12-18-five-classroom-faults.md, fault 4b/4c): a
++// variable typed twice stays xx and + then - stays +-, in every math field a
++// student types in. The real keyboard proof is tests/browser/mathEntryContract.mjs
++// (its "TYPING SHORTCUTS" cases); this holds the table and the wiring.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { DROPPED_INLINE_SHORTCUTS, dropTypingTraps, withoutTypingTraps } from '../../src/platform/math/mathInlineShortcuts.js';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++
++// The part of MathLive 0.110's default table this change is about, as the field reports it.
++const DEFAULTS = Object.freeze({
++  xx: '\\times', '+-': '\\pm', '*': '\\cdot', '<=': '\\le', '>=': '\\ge', '!=': '\\ne', pi: '\\pi', sqrt: '\\sqrt{#0}', oo: '\\infty',
++});
++
++test('xx and +- are taken out; every other shortcut, the owner kept, stays as it was', () => {
++  assert.deepEqual([...DROPPED_INLINE_SHORTCUTS], ['xx', '+-']);
++  const kept = withoutTypingTraps(DEFAULTS);
++  assert.equal('xx' in kept, false);
++  assert.equal('+-' in kept, false);
++  for (const trigger of ['*', '<=', '>=', '!=', 'pi', 'sqrt', 'oo']) assert.equal(kept[trigger], DEFAULTS[trigger], trigger);
++  // The table given is not changed in place: MathLive hands back its own.
++  assert.equal(DEFAULTS.xx, '\\times');
++});
++
++test('a field\'s own additions survive, in either order (the secure field\'s "and" and "or")', () => {
++  const secure = { ...withoutTypingTraps(DEFAULTS), and: '\\operatorname{and}', or: '\\operatorname{or}' };
++  assert.equal(withoutTypingTraps(secure), secure, 'a table with nothing to drop comes back as it was');
++  const other = withoutTypingTraps({ ...DEFAULTS, and: '\\operatorname{and}' });
++  assert.equal(other.and, '\\operatorname{and}');
++  assert.equal('xx' in other, false);
++  assert.equal(withoutTypingTraps(null), null);
++  assert.equal(withoutTypingTraps(undefined), undefined);
++});
++
++test('dropTypingTraps writes the field\'s table once, and only when something changes', () => {
++  let writes = 0;
++  let table = { ...DEFAULTS };
++  const field = {
++    get inlineShortcuts() { return table; },
++    set inlineShortcuts(next) { writes += 1; table = next; },
++  };
++  dropTypingTraps(field);
++  assert.equal(writes, 1);
++  assert.equal('xx' in table, false);
++  assert.equal('+-' in table, false);
++  dropTypingTraps(field);
++  assert.equal(writes, 1, 'nothing to drop: no second write');
++  dropTypingTraps(null);
++});
++
++test('every math field a student types in drops them: MathInput, the calculator, the secure field', () => {
++  const mathInput = executableSource(read('src/MathInput.jsx'));
++  const setup = region(mathInput, "mathField.mathVirtualKeyboardPolicy = 'manual';", 'const handleInput', 'MathInput field setup');
++  assert.match(setup, /dropTypingTraps\(mathField\)/, 'MathInput sets its field up without the two pairs');
++
++  const calculator = executableSource(read('src/components/CalculatorPanel.jsx'));
++  const calculatorSetup = region(calculator, "mathField.mathVirtualKeyboardPolicy = 'manual';", 'const handleInput', 'calculator field setup');
++  assert.match(calculatorSetup, /dropTypingTraps\(mathField\)/, 'the calculator sets its field up without the two pairs');
++
++  const secure = executableSource(read('src/components/assessment/SecureMathAnswerField.jsx'));
++  const words = region(secure, 'const applyWordShortcuts', 'applyWordShortcuts();', 'secure word shortcuts');
++  assert.match(words, /inlineShortcuts\s*=\s*\{\s*\.\.\.withoutTypingTraps\(mathField\.inlineShortcuts\)/, 'the secure field rebuilds its table without the two pairs');
++});
+-- 
+2.43.0
+

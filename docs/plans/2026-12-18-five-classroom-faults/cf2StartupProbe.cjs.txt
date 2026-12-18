@@ -1,0 +1,16 @@
+const { chromium } = require('/opt/node-tools/node_modules/playwright');
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  const requests = [];
+  page.on('request', (r) => requests.push(r.url()));
+  await page.goto('http://localhost:5201/', { waitUntil: 'networkidle' });
+  await page.waitForTimeout(3000);
+  const stored = await page.evaluate(() => localStorage.getItem('mm:startup-stages'));
+  const printed = await page.evaluate(() => window.__MATHMASTER_STARTUP__?.());
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForTimeout(3000);
+  const after = await page.evaluate(() => window.__MATHMASTER_STARTUP__?.());
+  console.log(JSON.stringify({ stored, printed, after, requestsMentioningStartup: requests.filter((u) => /startup-stages|startupStage/i.test(u) && !/\.js(\?|$)/.test(u)) }, null, 1));
+  await browser.close();
+})();

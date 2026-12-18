@@ -1,0 +1,414 @@
+From c496f72243efc02ba7c53805e18f3b7b1a30bb16 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 19:17:19 +0000
+Subject: [PATCH 1/2] =?UTF-8?q?CF4:=20the=20grader=20can=20read=20?=
+ =?UTF-8?q?=F0=9D=91=A5,=20=EF=BD=98,=20=E2=84=8E,=20=C3=B7,=20=E2=80=B2?=
+ =?UTF-8?q?=20and=20smart=20quotes=20as=20the=20plain=20characters,=20behi?=
+ =?UTF-8?q?nd=20a=20switch,=20off?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+In answerEquivalence.mjs, which the browser's instant check, the Path
+Simulator and every server grader share: with FOLD_LOOK_ALIKE_CHARACTERS
+on, right after asEditorSpelling, the mathematical-alphanumeric block
+(U+1D400-1D7FF, each character on its own by NFKC) and ℎ U+210E become
+plain letters and digits; the full-width block (U+FF01-FF5E) becomes
+ASCII; ÷ and \div become /; ′ and ‘ ’ become '; “ ” become "; and
+\mathit, \mathsf and \mathcal are unwrapped. Superscripts and
+subscripts other than the digits already read, ±, and ½ are left as
+they are. Never a whole-string NFKC.
+
+Off as shipped: it changes how every typed answer is read, and the
+browser's instant check and the server's grade must turn it on in the
+same release. Off, the build drops it.
+
+Tests: the plan's 21 rows and audit three's pairs in every field grader,
+with the switch off (today's verdicts) and on (a load hook turns on the
+one line); the fold character by character; and a sweep of every
+tracked JSON file's keys and choices (51,589 keys in 547 files): the 153
+keys and options the fold changes, in 31 files, all grade as before.
+---
+ functions/shared/answerEquivalence.mjs        |  57 ++++++-
+ .../helpers/lookAlikeFoldVerdicts.mjs         |  75 ++++++++
+ tests/platform/lookAlikeFold.test.mjs         | 160 ++++++++++++++++++
+ 3 files changed, 291 insertions(+), 1 deletion(-)
+ create mode 100644 tests/platform/helpers/lookAlikeFoldVerdicts.mjs
+ create mode 100644 tests/platform/lookAlikeFold.test.mjs
+
+diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
+index a6b7dd39..53957de6 100644
+--- a/functions/shared/answerEquivalence.mjs
++++ b/functions/shared/answerEquivalence.mjs
+@@ -66,6 +66,61 @@ const asEditorSpelling = (value) => String(value ?? '')
+   .replace(/[·⋅]/g, '\\cdot ')
+   .replace(/×/g, '\\times ');
+ 
++/*
++ * THE SAME CHARACTER IN ANOTHER FACE OR WIDTH (classroom faults, CF4;
++ * docs/plans/2026-12-18-five-classroom-faults.md, fault 4a, as audit three
++ * confirmed it; the owner's yes, 2026-12-18). A pasted equation, the
++ * character palette or a Japanese or Chinese input method can put 𝑥
++ * (U+1D465, mathematical italic) or ｘ (U+FF58, full width) into the field
++ * where a typed x would be. It looks right and was graded wrong. With
++ * FOLD_LOOK_ALIKE_CHARACTERS on, before anything else reads the text (and
++ * after asEditorSpelling, which keeps turning ² into ^{2}):
++ *
++ *   - U+1D400–1D7FF, the mathematical-alphanumeric block, each character on
++ *     its own to its plain letter or digit (NFKC of that one character:
++ *     𝑥 → x, 𝐱 → x, 𝟐 → 2); ℎ U+210E (the italic h the block leaves out) → h;
++ *   - U+FF01–FF5E, the full-width block, each to the ASCII character 0xFEE0
++ *     below it (ｘ → x, ＋ → +, １ → 1, ＾ → ^, ／ → /);
++ *   - ÷ and \div → /; ′ U+2032 and ‘ ’ → '; “ ” → ";
++ *   - \mathit{…}, \mathsf{…} and \mathcal{…} → their contents, as \mathrm{…}
++ *     already is (WORD_GROUP).
++ *
++ * Never a whole-string NFKC: that would read 5² as 52, 2ⁿ as 2n, eˣ as ex
++ * and a₁ as a1. Superscripts and subscripts other than the digits
++ * asEditorSpelling reads stay as they are, ± stays ± (answerUtils reads it
++ * for "±" answer lists), and ½ is not folded.
++ *
++ * The same text is folded for the key and for the student, in the browser's
++ * instant check and on the server alike (this module is both), so a key holds
++ * its meaning: tests/platform/lookAlikeFold.test.mjs sweeps every authored key
++ * and finds none the fold changes.
++ *
++ * OFF AS SHIPPED. It changes how every typed answer on the platform is read,
++ * and the browser's instant check and the server's grade must turn it on in
++ * the same release (hosting and functions together), or a student would be
++ * told "right" by one and "wrong" by the other. Off, the build drops it: the
++ * grader reads exactly what it read before.
++ */
++export const FOLD_LOOK_ALIKE_CHARACTERS = false;
++
++const FONT_GROUP = /\\(?:mathit|mathsf|mathcal)\{([^{}]*)\}/g;
++export const foldLookAlikeCharacters = (value) => {
++  let text = String(value ?? '')
++    .replace(/[\u{1D400}-\u{1D7FF}]/gu, (character) => character.normalize('NFKC'))
++    .replace(/\u210E/g, 'h')
++    .replace(/[\uFF01-\uFF5E]/g, (character) => String.fromCharCode(character.charCodeAt(0) - 0xFEE0))
++    .replace(/÷|\\div(?![A-Za-z])/g, '/')
++    .replace(/[\u2032\u2018\u2019]/g, "'")
++    .replace(/[\u201C\u201D]/g, '"');
++  for (let guard = 0; guard < 4 && FONT_GROUP.test(text); guard += 1) {
++    FONT_GROUP.lastIndex = 0;
++    text = text.replace(FONT_GROUP, '$1');
++  }
++  FONT_GROUP.lastIndex = 0;
++  return text;
++};
++const lookAlikesFolded = (value) => (FOLD_LOOK_ALIKE_CHARACTERS ? foldLookAlikeCharacters(value) : value);
++
+ /*
+  * A TYPED ², ·, × IN A TYPED FIELD (grader spellings, 2026-11). The editor
+  * writes `^{2}`, `\cdot` and `\times`; a student typing into a plain-text box
+@@ -185,7 +240,7 @@ const wholeBracketPartsUnwrapped = (value) => {
+  */
+ const LEADING_PLUS = /(^|[=<>≤≥≠]|\\(?:leq?|geq?|neq?|lt|gt)(?![A-Za-z]))\s*\+(?=\s*(?:[0-9A-Za-z.(|√π∞]|\\(?:frac|sqrt|pi|infty)(?![A-Za-z])))/g;
+ 
+-export const normalizeStructuralMathLive = (value) => expandLatexShorthand(withoutEditorBookkeeping(asEditorSpelling(value)), { keepNegativeExponentGroups: true })
++export const normalizeStructuralMathLive = (value) => expandLatexShorthand(withoutEditorBookkeeping(lookAlikesFolded(asEditorSpelling(value))), { keepNegativeExponentGroups: true })
+   .trim()
+   // Directional marks and zero-width format characters are not visible math.
+   // MathLive/IME combinations may insert them between otherwise identical
+diff --git a/tests/platform/helpers/lookAlikeFoldVerdicts.mjs b/tests/platform/helpers/lookAlikeFoldVerdicts.mjs
+new file mode 100644
+index 00000000..123e7be4
+--- /dev/null
++++ b/tests/platform/helpers/lookAlikeFoldVerdicts.mjs
+@@ -0,0 +1,75 @@
++/*
++ * Every field grader's verdict on a student's text against a key (CF4,
++ * lookAlikeFold.test.mjs): the secure close, the Path and Live Challenge
++ * grader, the assignment matcher, and an assignment question graded on the
++ * device and on the server. Run as a script with `--switch-on`, it loads the
++ * graders with FOLD_LOOK_ALIKE_CHARACTERS turned on (a load hook rewrites
++ * that one line of answerEquivalence.mjs, nothing else) and prints the
++ * verdicts of the rows given as JSON in argv: what shipping the switch on
++ * would grade. A row list too long for argv is read from stdin ("-").
++ */
++import { createRequire, register } from 'node:module';
++import { pathToFileURL } from 'node:url';
++
++export const SWITCH_LINE = 'export const FOLD_LOOK_ALIKE_CHARACTERS = false;';
++
++const HOOK = `
++export async function load(url, context, nextLoad) {
++  const result = await nextLoad(url, context);
++  if (!url.endsWith('/functions/shared/answerEquivalence.mjs')) return result;
++  const source = String(result.source);
++  if (!source.includes(${JSON.stringify(SWITCH_LINE)})) throw new Error('the switch line moved: lookAlikeFoldVerdicts.mjs cannot turn it on');
++  return { ...result, source: source.replace(${JSON.stringify(SWITCH_LINE)}, 'export const FOLD_LOOK_ALIKE_CHARACTERS = true;') };
++}`;
++
++const graders = async () => {
++  const require = createRequire(import.meta.url);
++  const { matchesFieldAnswer } = await import('../../../functions/shared/answerUtils.mjs');
++  const { gradeMultiAnswerResponse } = await import('../../../functions/shared/ordinaryResponseGrading.mjs');
++  const { gradeServerResponse } = await import('../../../functions/shared/serverGrading/serverResponseGrading.mjs');
++  const { fieldsResponse } = await import('./misconceptionFixtures.mjs');
++  const { FOLD_LOOK_ALIKE_CHARACTERS } = await import('../../../functions/shared/answerEquivalence.mjs');
++  const mathPath = require('../../../functions/lib/mathPath.js');
++  const secureItems = require('../../../functions/lib/secureItems.js');
++  return { FOLD_LOOK_ALIKE_CHARACTERS, matchesFieldAnswer, gradeMultiAnswerResponse, gradeServerResponse, fieldsResponse, mathPath, secureItems };
++};
++
++/** { switchOn, verdicts: [{ secure, path, assignment, device, server }] } for [[response, key, field?], …]. */
++export const verdictsFor = async (rows) => {
++  const g = await graders();
++  const verdicts = [];
++  for (const [response, key, field = {}] of rows) {
++    const authored = { id: 'answer', inputProfile: 'expression', expected: key, ...field };
++    const grading = g.mathPath.privateGradingDefinition({ prompt: 'Write the answer.', responseFields: [authored] });
++    const payload = { responses: { answer: response } };
++    const question = { questionId: 'look-alike-fold', type: 'multiAnswer', prompt: 'Write the answer.', answerFields: [{ id: 'answer', label: 'Answer', answer: key, inputProfile: 'expression', ...field }] };
++    verdicts.push({
++      secure: (await g.secureItems.gradeItem(grading, payload)).isCorrect === true,
++      path: (await g.mathPath.gradeResponse(grading, payload)).isCorrect === true,
++      assignment: g.matchesFieldAnswer(response, { answer: key, inputProfile: 'expression', ...field }) === true,
++      device: g.gradeMultiAnswerResponse(question, { answer: response }).parts[0].isCorrect === true,
++      server: g.gradeServerResponse({ question, response: g.fieldsResponse({ answer: response }) }).parts?.[0]?.isCorrect === true,
++    });
++  }
++  return { switchOn: g.FOLD_LOOK_ALIKE_CHARACTERS, verdicts };
++};
++
++/** The assignment matcher's verdict on each { response, field }: the grader a choice or a typed field of an assignment uses. */
++export const assignmentVerdictsFor = async (cases) => {
++  const g = await graders();
++  return { switchOn: g.FOLD_LOOK_ALIKE_CHARACTERS, verdicts: cases.map(({ response, field }) => g.matchesFieldAnswer(response, field) === true) };
++};
++
++const readStdin = async () => {
++  let text = '';
++  for await (const chunk of process.stdin) text += chunk;
++  return text;
++};
++
++if (import.meta.url === pathToFileURL(process.argv[1]).href) {
++  if (process.argv.includes('--switch-on')) register(`data:text/javascript,${encodeURIComponent(HOOK)}`);
++  const last = process.argv[process.argv.length - 1];
++  const rows = JSON.parse(last === '-' ? await readStdin() : last);
++  const run = process.argv.includes('--assignment') ? assignmentVerdictsFor : verdictsFor;
++  process.stdout.write(JSON.stringify(await run(rows)));
++}
+diff --git a/tests/platform/lookAlikeFold.test.mjs b/tests/platform/lookAlikeFold.test.mjs
+new file mode 100644
+index 00000000..860ff229
+--- /dev/null
++++ b/tests/platform/lookAlikeFold.test.mjs
+@@ -0,0 +1,160 @@
++/*
++ * CF4 (docs/plans/2026-12-18-five-classroom-faults.md, fault 4a, as audit
++ * three confirmed it): the same character in another face or width — 𝑥, ｘ,
++ * ℎ, 𝟐, ÷, ′, smart quotes, \mathit — is read as the plain one, in
++ * answerEquivalence.mjs, which the browser and the server both grade with.
++ * Behind FOLD_LOOK_ALIKE_CHARACTERS, off as shipped.
++ *
++ * Every verdict here is asked of every field grader (the secure close, the
++ * Path grader, the assignment matcher, the device and the server), with the
++ * switch as shipped (off: today's verdict) and with it on (a load hook turns
++ * on that one line, lookAlikeFoldVerdicts.mjs).
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { execFileSync } from 'node:child_process';
++import { fileURLToPath } from 'node:url';
++import path from 'node:path';
++import {
++  FOLD_LOOK_ALIKE_CHARACTERS,
++  foldLookAlikeCharacters,
++  normalizeAnswer,
++} from '../../functions/shared/answerEquivalence.mjs';
++import { SWITCH_LINE, assignmentVerdictsFor, verdictsFor } from './helpers/lookAlikeFoldVerdicts.mjs';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const helper = path.join(root, 'tests/platform/helpers/lookAlikeFoldVerdicts.mjs');
++const withSwitchOn = (rows, mode = []) => JSON.parse(execFileSync(process.execPath, [helper, '--switch-on', ...mode, '-'], {
++  input: JSON.stringify(rows), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
++}));
++
++const RIGHT = { secure: true, path: true, assignment: true, device: true, server: true };
++const WRONG = { secure: false, path: false, assignment: false, device: false, server: false };
++
++// [student, key, today, with the fold]: the plan's 21 rows, then audit
++// three's pairs (its confirmation of ec3401023 and its read before it).
++const TABLE = [
++  ['𝑥+1', 'x+1', WRONG, RIGHT],
++  ['ｘ＋１', 'x+1', WRONG, RIGHT],
++  ['2𝑥', '2x', WRONG, RIGHT],
++  ['𝟐𝑥', '2x', WRONG, RIGHT],
++  ['ℎ+1', 'h+1', WRONG, RIGHT],
++  ['𝑥²', 'x^2', WRONG, RIGHT],
++  ['6\\div2', '3', WRONG, RIGHT],
++  ['x\\div2', '\\frac{x}{2}', WRONG, RIGHT],
++  ['f′(x)', "f'(x)", WRONG, RIGHT],
++  ['‘a’', "'a'", WRONG, RIGHT],
++  ['x²', 'x^2', RIGHT, RIGHT],
++  ['5²', '25', RIGHT, RIGHT],
++  ['2x−3', '2x-3', RIGHT, RIGHT],
++  ['5²', '52', WRONG, WRONG],
++  ['2ⁿ', '2n', WRONG, WRONG],
++  ['eˣ', 'ex', WRONG, WRONG],
++  ['a₁+a₂', 'a1+a2', WRONG, WRONG],
++  ['½', '12', WRONG, WRONG],
++  ['x\\pm3', 'x-3', WRONG, WRONG],
++  ['𝑥+1', 'x+2', WRONG, WRONG],
++  ['6\\div2', '4', WRONG, WRONG],
++  // Audit three.
++  ['x^2', 'x^2', RIGHT, RIGHT],
++  ['x⁻¹', 'x^{-1}', RIGHT, RIGHT],
++  ['𝑥⁻¹', 'x-1', WRONG, WRONG],
++  ['ｘ₂', 'x2', WRONG, WRONG],
++  ['𝑥ⁿ', 'xn', WRONG, WRONG],
++  ['ｘ＾２', 'x^2', WRONG, RIGHT],
++  ['ｘ／２', 'x/2', WRONG, RIGHT],
++];
++
++test('shipped off: the switch is false, and the grader reads exactly what it read before', async () => {
++  assert.equal(FOLD_LOOK_ALIKE_CHARACTERS, false);
++  assert.ok(readFileSync(path.join(root, 'functions/shared/answerEquivalence.mjs'), 'utf8').includes(SWITCH_LINE), 'the line the switch-on run turns on');
++  assert.notEqual(normalizeAnswer('𝑥+1'), normalizeAnswer('x+1'));
++  const { switchOn, verdicts } = await verdictsFor(TABLE.map(([student, key]) => [student, key]));
++  assert.equal(switchOn, false);
++  TABLE.forEach(([student, key, today], index) => assert.deepEqual(verdicts[index], today, `today: ${student} for ${key}`));
++});
++
++test('switched on: the 21 rows and audit three\'s pairs, the same in every grader', () => {
++  const { switchOn, verdicts } = withSwitchOn(TABLE.map(([student, key]) => [student, key]));
++  assert.equal(switchOn, true, 'the hook turned the switch on');
++  TABLE.forEach(([student, key, , folded], index) => assert.deepEqual(verdicts[index], folded, `with the fold: ${student} for ${key}`));
++});
++
++test('the fold, character by character: only the two blocks and the listed singles', () => {
++  for (const [from, to] of [
++    ['𝑥𝐱𝒙𝓍𝔵𝕩𝖝𝗑𝘅𝘹𝙭𝚡', 'xxxxxxxxxxxx'],
++    ['𝟎𝟏𝟐𝟗𝟘𝟬𝟶', '0129000'],
++    ['𝛼𝜋', 'απ'],
++    ['ℎ', 'h'],
++    ['ｘ＋１＝（２）', 'x+1=(2)'],
++    ['＾／＊－', '^/*-'],
++    ['6÷2', '6/2'],
++    ['6\\div2', '6/2'],
++    ['f′(x)', "f'(x)"],
++    ['‘a’ “b”', '\'a\' "b"'],
++    ['\\mathit{x}+\\mathsf{y}+\\mathcal{A}', 'x+y+A'],
++    ['\\mathit{\\mathsf{x}}', 'x'],
++  ]) assert.equal(foldLookAlikeCharacters(from), to, from);
++  // Left as they are: superscripts and subscripts, ±, vulgar fractions, other commands.
++  for (const kept of ['2ⁿ', 'eˣ', 'a₁+a₂', 'x\\pm3', '±', '½', '\\divides', '\\mathbf{x}', 'x²', '×', '·', '　']) {
++    assert.equal(foldLookAlikeCharacters(kept), kept, kept);
++  }
++});
++
++/*
++ * THE SWEEP: every authored answer key on the platform, and every choice's
++ * options, keeps its verdict. A verdict can only change where the fold
++ * changes the text, so the sweep finds every key, option and choice whose
++ * text the fold changes (in every tracked JSON file: the teacher imports,
++ * drafts, seeds, demo bank, fixtures), and grades each one with the switch
++ * off and on: the key as its own answer, and every option against the key.
++ */
++const KEY_FIELDS = new Set(['answer', 'answers', 'correct', 'correctAnswer', 'acceptedAnswers', 'acceptableAnswers', 'expected', 'answerKeys', 'key']);
++const changes = (text) => typeof text === 'string' && foldLookAlikeCharacters(text) !== text;
++const sweepCases = () => {
++  const files = execFileSync('git', ['ls-files', '*.json'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
++  const cases = [];
++  let keys = 0;
++  const visit = (node, where) => {
++    if (Array.isArray(node)) return node.forEach((child, index) => visit(child, `${where}[${index}]`));
++    if (!node || typeof node !== 'object') return;
++    const options = Array.isArray(node.options) && node.options.every((option) => typeof option === 'string') ? node.options : null;
++    for (const name of Object.keys(node)) {
++      if (!KEY_FIELDS.has(name)) continue;
++      const values = (Array.isArray(node[name]) ? node[name] : [node[name]]).filter((value) => typeof value === 'string');
++      keys += values.length;
++      for (const key of values) {
++        if (options && (changes(key) || options.some(changes))) {
++          const field = { type: 'choice', options, answer: key };
++          options.forEach((option) => cases.push({ where: `${where}.${name} option ${JSON.stringify(option)}`, response: option, field }));
++        } else if (changes(key)) {
++          cases.push({ where: `${where}.${name}`, response: key, field: { answer: key, inputProfile: node.inputProfile || 'expression' } });
++        }
++      }
++    }
++    for (const [name, child] of Object.entries(node)) visit(child, `${where}.${name}`);
++  };
++  for (const file of files) {
++    let parsed;
++    try { parsed = JSON.parse(readFileSync(path.join(root, file), 'utf8')); } catch { continue; }
++    visit(parsed, file);
++  }
++  return { cases, keys, files: files.length };
++};
++
++test('the sweep: no authored key or choice changes verdict with the fold on', async () => {
++  const { cases, keys, files } = sweepCases();
++  assert.ok(files > 400 && keys > 40000, `the sweep reads the banks (${files} files, ${keys} keys)`);
++  assert.ok(cases.length > 0, 'there are keys and options the fold changes: each is graded');
++  const rows = cases.map(({ response, field }) => ({ response, field }));
++  const off = await assignmentVerdictsFor(rows);
++  const on = withSwitchOn(rows, ['--assignment']);
++  assert.equal(on.switchOn, true);
++  const changed = cases.filter((_, index) => off.verdicts[index] !== on.verdicts[index]).map(({ where }) => where);
++  assert.deepEqual(changed, [], 'every key and option the fold touches grades as before');
++  // A key graded as its own answer is right, both ways.
++  cases.forEach(({ where, response, field }, index) => {
++    if (field.type !== 'choice' && response === field.answer) assert.equal(on.verdicts[index], true, where);
++  });
++});
+-- 
+2.43.0
+
+
+From 110f588333604c1a200c444d9b32545902df4a52 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 19:17:41 +0000
+Subject: [PATCH 2/2] CF4: switch ledger, two hunks, box b, notes in
+ docs/plans/switch-ledger/notes/classroom-faults.md
+
+---
+ .../shared/answerEquivalence.mjs.json          |  4 ++++
+ .../switch-ledger/notes/classroom-faults.md    | 18 ++++++++++++++++++
+ 2 files changed, 22 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/classroom-faults.md
+
+diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+new file mode 100644
+index 00000000..12fef0ac
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"52c12bd9e65a871e","at":"+243","box":"b","what":"CF4 (classroom faults; owner 2026-12-18, accepted): the narrow look-alike fold (U+1D400-1D7FF and ℎ to plain letters and digits, U+FF01-FF5E to ASCII, ÷ and \\div to /, ′ ‘ ’ to ', “ ” to \", \\mathit/\\mathsf/\\mathcal unwrapped), only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped: the build drops it, first-load bytes unchanged, every grader reads what it read before); lookAlikeFold.test.mjs (the 21 rows and audit three's pairs in every grader, off and on; the sweep of every authored key and choice); here: `-export const normalizeStructuralMathLive = (value) => expandLatexShorthand(withoutEditorBookkeeping(asEditorSpelling(value)), { keepNegativ`"},
++{"key":"a0cc0432b97c09e5","at":"+69,55","box":"b","what":"CF4 (classroom faults; owner 2026-12-18, accepted): the narrow look-alike fold (U+1D400-1D7FF and ℎ to plain letters and digits, U+FF01-FF5E to ASCII, ÷ and \\div to /, ′ ‘ ’ to ', “ ” to \", \\mathit/\\mathsf/\\mathcal unwrapped), only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped: the build drops it, first-load bytes unchanged, every grader reads what it read before); lookAlikeFold.test.mjs (the 21 rows and audit three's pairs in every grader, off and on; the sweep of every authored key and choice); here: `+export const FOLD_LOOK_ALIKE_CHARACTERS = false;`"}
++]
+diff --git a/docs/plans/switch-ledger/notes/classroom-faults.md b/docs/plans/switch-ledger/notes/classroom-faults.md
+new file mode 100644
+index 00000000..753fd36b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/classroom-faults.md
+@@ -0,0 +1,18 @@
++# Classroom faults (lane: classroom faults)
++
++Plan: `docs/plans/2026-12-18-five-classroom-faults.md`. The owner accepted the plan's suggestions on 2026-12-18.
++
++## CF4: the grader can read 𝑥, ｘ, ℎ, ÷, ′ and smart quotes as the plain characters
++
++Two hunks, both box **b (behind a switch that is off)**, in `functions/shared/answerEquivalence.mjs`: the fold itself with its switch, and the one call in `normalizeStructuralMathLive`, right after `asEditorSpelling`.
++
++Fault 4a, the narrow fold audit three confirmed (not a whole-string NFKC, which would read 5² as 52 and a₁ as a1):
++
++- U+1D400–1D7FF, each character on its own, to its plain letter or digit (𝑥 → x, 𝟐 → 2), and ℎ U+210E → h;
++- U+FF01–FF5E to the ASCII character 0xFEE0 below it (ｘ → x, ＋ → +, ＾ → ^, ／ → /);
++- ÷ and `\div` → `/`; ′ U+2032, ‘ ’ → `'`; “ ” → `"`; `\mathit{}`, `\mathsf{}`, `\mathcal{}` unwrapped;
++- superscripts and subscripts other than the digits `asEditorSpelling` reads, ±, and ½: left as they are.
++
++`FOLD_LOOK_ALIKE_CHARACTERS` is **false as shipped**. The module is the grader for the browser's instant check, the Path Simulator and every server grader (secure tests included), so the switch reads every typed answer on the platform. It should go on in one release of hosting and functions together, or a student could be told "right" on the device and "wrong" on the server. Off, the build drops the fold (`const` false), and every grader reads exactly what it read before; the test pins today's verdicts with it off.
++
++Tests: `tests/platform/lookAlikeFold.test.mjs`, the plan's 21 rows and audit three's pairs, asked of the secure close, the Path grader, the assignment matcher, the device and the server, with the switch off (today) and on (a load hook in `tests/platform/helpers/lookAlikeFoldVerdicts.mjs` turns on that one line and nothing else); the fold character by character; and the sweep. The sweep reads every key field (`answer`, `answers`, `correct`, `correctAnswer`, `acceptedAnswers`, `acceptableAnswers`, `expected`, `answerKeys`, `key`) of every tracked JSON file (51,589 keys in 547 files). It grades each key the fold changes as its own answer, and each option of a choice whose key or options the fold changes against its key, off and on: 153 cases in 31 files, none changes verdict. Dropping the ℎ fold, or folding the whole string with NFKC, turns the table red.
+-- 
+2.43.0
+
