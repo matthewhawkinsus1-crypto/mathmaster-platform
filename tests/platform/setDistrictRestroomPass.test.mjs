@@ -38,13 +38,15 @@ test('the change is the four fields and nothing else, with a fingerprint of exac
   assert.notEqual(plan({ on: true, schoolsOn: 'all' }).fingerprint, plan({ on: true, schoolsOn: [] }).fingerprint, 'and the change');
 });
 
-test('refused: no change, the same state, a school list or retention while off, the district\'s own settings lost, out of bounds', () => {
+test('refused: no change, the same state, a school list or retention while off, out of bounds', () => {
   const reason = (change, at) => plan(change, at).reasons.join(' ');
   assert.match(reason({}), /Say what to change/);
   assert.match(reason({ on: false }), /already as asked/);
   assert.match(reason({ schoolsOn: 'all' }), /set only while the pass is on/, 'a school switch while the district is off');
   assert.match(reason({ on: false, keepRecords: { mode: 'days', days: 30 } }, found(ON)), /set only while the pass is on/);
-  assert.match(reason({ on: false }, found({ features: { restroomPass: true }, settings: { restroomPass: { schoolsOn: 'all', weeklyLimitDefault: 3 } } })), /weeklyLimitDefault, which this tool did not set/);
+  // REPLACED (the lead's ruling B, 2026-12-18): turning off with district-wide rules stored was refused here ("turning
+  // the pass off would lose them"), which left such a district with no way to turn the pass off. Off now always
+  // works, and the next test pins how the rules are kept.
   assert.match(reason({ on: true, keepRecords: { mode: 'days', days: 0 } }), /would not be valid/, 'bounds');
   assert.match(reason({ on: true, keepRecords: { mode: 'schoolYear', deleteOn: '02-30' } }), /would not be valid/);
   assert.match(planRestroomPassChange({ project: PROJECT, district: 'someone-else', found: found(), change: { on: true } }).reasons.join(' '), /names a different district/);
@@ -59,6 +61,77 @@ test('refused: no change, the same state, a school list or retention while off, 
   const off = plan({ on: false }, found(ON));
   assert.deepEqual(off.reasons, []);
   assert.equal(Object.hasOwn(off.next.settings.values, 'restroomPass'), false);
+});
+
+/* ------------------------------------------------------------------ off always works; restore (ruling B) */
+
+const RULES = { schoolsOn: 'all', keepRecords: { mode: 'days', days: 180 }, weeklyLimitDefault: 3, noPassStartMinutes: 10, noPassPeriods: ['Period 4'] };
+const WITH_RULES = { features: { restroomPass: true }, settings: { restroomPass: RULES } };
+
+test('turning off is never refused, whatever the district\'s pass settings hold, and the plan carries them exactly', () => {
+  for (const at of [found(ON), found(WITH_RULES)]) {
+    const stored = at.settings.values.restroomPass;
+    const off = plan({ on: false }, at);
+    assert.deepEqual(off.reasons, [], JSON.stringify(stored));
+    assert.equal(off.after.on, false);
+    assert.equal(Object.hasOwn(off.next.settings.values, 'restroomPass'), false, 'the record keeps no pass settings with the switch off (design 6.2)');
+    assert.equal(JSON.stringify(off.removed), JSON.stringify(stored), 'exactly the stored object');
+    assert.ok(off.fingerprint);
+  }
+  // The fingerprint covers what is removed.
+  const other = found({ ...WITH_RULES, settings: { restroomPass: { ...RULES, weeklyLimitDefault: 4 } } });
+  assert.notEqual(plan({ on: false }, other).fingerprint, plan({ on: false }, found(WITH_RULES)).fingerprint);
+});
+
+test('the receipt of turning off holds the stored object exactly, and --restore puts it back byte for byte', async () => {
+  const db = memoryDb(stored(found(WITH_RULES)));
+  const settingsPath = `districts/${ID}/settings/policy`;
+  const original = JSON.stringify(db.docs.get(settingsPath).values.restroomPass);
+  const off = plan({ on: false }, found(WITH_RULES));
+  const turnedOff = await applyRestroomPassChange({ db, deleteField: db.DELETE, project: PROJECT, district: ID, change: { on: false }, operator: 'Op', outDir: newDir(), fingerprint: off.fingerprint, confirmWrites: true });
+  assert.equal(turnedOff.status, 'written');
+  assert.equal(Object.hasOwn(db.docs.get(settingsPath).values, 'restroomPass'), false);
+  const receipt = JSON.parse(fs.readFileSync(turnedOff.receiptFile, 'utf8'));
+  assert.equal(JSON.stringify(receipt.removedSettings), original, 'the receipt holds the object exactly');
+  // On again from the receipt: the whole object back, exactly, and the record valid.
+  const change = { on: true, restore: receipt };
+  const now = { record: db.docs.get(`districts/${ID}`), settings: db.docs.get(settingsPath) };
+  const back = planRestroomPassChange({ project: PROJECT, district: ID, found: now, change });
+  assert.deepEqual(back.reasons, []);
+  db.updates.length = 0;
+  const restored = await applyRestroomPassChange({ db, deleteField: db.DELETE, project: PROJECT, district: ID, change, operator: 'Op', outDir: newDir(), fingerprint: back.fingerprint, confirmWrites: true });
+  assert.equal(restored.status, 'written');
+  assert.equal(JSON.stringify(db.docs.get(settingsPath).values.restroomPass), original, 'byte for byte');
+  assert.deepEqual(db.docs.get(`districts/${ID}`), found(WITH_RULES).record);
+  assert.deepEqual(db.docs.get(settingsPath), found(WITH_RULES).settings);
+  assert.deepEqual(db.updates, [[`districts/${ID}`, ['features.restroomPass']], [settingsPath, ['values.restroomPass']]]);
+  assert.equal(JSON.stringify(JSON.parse(fs.readFileSync(restored.receiptFile, 'utf8')).restoredSettings), original);
+});
+
+test('--restore is refused for another district or project, a receipt that was not written or removed nothing, with --off or other settings, and where settings are stored', () => {
+  const receipt = { kind: RESTROOM_PASS_RECEIPT_KIND, status: 'written', project: PROJECT, district: ID, removedSettings: structuredClone(RULES), fingerprint: 'abc' };
+  const offNow = found();
+  const refused = (change, at = offNow) => planRestroomPassChange({ project: PROJECT, district: ID, found: at, change }).reasons.join(' ');
+  assert.match(refused({ on: true, restore: { ...receipt, district: 'someone-else' } }), /for the district "someone-else", not "rp-unit"/);
+  assert.match(refused({ on: true, restore: { ...receipt, project: 'demo-other' } }), /for the project "demo-other"/);
+  assert.match(refused({ on: true, restore: { ...receipt, status: 'not-written' } }), /not "written"/);
+  assert.match(refused({ on: true, restore: { ...receipt, kind: 'something-else' } }), /not a restroom pass receipt/);
+  const { removedSettings, ...nothingRemoved } = receipt;
+  assert.ok(removedSettings);
+  assert.match(refused({ on: true, restore: nothingRemoved }), /holds no pass settings that were removed/);
+  assert.match(refused({ on: false, restore: receipt }), /give --on with it/);
+  assert.match(refused({ on: true, schoolsOn: 'all', restore: receipt }), /leave out --schools and --keep/);
+  assert.match(refused({ on: true, restore: receipt }, found(ON)), /stores pass settings now/);
+  assert.equal(planRestroomPassChange({ project: PROJECT, district: ID, found: offNow, change: { on: true, restore: { ...receipt, district: 'x' } } }).fingerprint, null);
+  // Allowed: the right district and project, settings removed, none stored now.
+  assert.deepEqual(refused({ on: true, restore: receipt }), '');
+});
+
+test('--restore still passes the record\'s own check: a receipt whose settings the check refuses is refused', () => {
+  const receipt = { kind: RESTROOM_PASS_RECEIPT_KIND, status: 'written', project: PROJECT, district: ID, removedSettings: { schoolsOn: 'all', noPassStartMinutes: 90 } };
+  const refused = planRestroomPassChange({ project: PROJECT, district: ID, found: found(), change: { on: true, restore: receipt } });
+  assert.match(refused.reasons.join(' '), /would not be valid/);
+  assert.equal(refused.fingerprint, null);
 });
 
 /* ------------------------------------------------------------------ the write */
@@ -169,6 +242,8 @@ test('the script reads its command line strictly and opens nothing on a mistake'
     [['--project', 'demo-x', '--district', ID, '--on', '--plan', 'abc'], /mean nothing without --execute/],
     [['--project', 'demo-x', '--district', ID, '--on', '--execute'], /--confirm-project/],
     [['--project', 'demo-x', '--district', ID, '--on', '--surprise'], /surprise/],
+    [['--project', 'demo-x', '--district', ID, '--off', '--restore', 'tests/platform/setDistrictRestroomPass.test.mjs'], /--restore needs --on/],
+    [['--project', 'demo-x', '--district', ID, '--on', '--restore', 'no-such-receipt.json'], /could not read the receipt/],
     // The current district is in the program's own list: refused before anything is opened (finding A).
     [['--project', 'demo-x', '--district', 'tx-desoto', '--on'], /program's own list/],
   ]) {

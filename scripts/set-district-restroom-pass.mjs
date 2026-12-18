@@ -17,6 +17,11 @@
  *   --schools all|none|<id,id>    settings.restroomPass.schoolsOn: which schools have it ("none": no school yet)
  *   --keep school-year[:MM-DD]    settings.restroomPass.keepRecords: the school year, deleted on MM-DD after it (07-01)
  *   --keep days:<N>               or N days after each pass, as a district's contract says
+ *   --on --restore <receipt.json> put back, exactly, the pass settings an earlier --off removed (its receipt's
+ *                                 removedSettings); only for that receipt's district and project
+ *
+ * Turning off always works: it removes the district's pass settings (a record may not keep them with the switch
+ * off), and its receipt keeps the whole object exactly, the district-wide rules included, for --restore.
  *
  * It refuses a district of the program's own list (functions/shared/districtProfileData.mjs, the current district
  * included): the server reads that district's switch, schools and retention from that file, never from its record,
@@ -31,6 +36,8 @@
  */
 import './lib/operatorLoadGuard.mjs';
 
+import fs from 'node:fs';
+
 import { restroomPassAvailable } from '../functions/shared/restroomPass.mjs';
 import { districtTenancy } from '../functions/shared/districtTenancy.mjs';
 import { firestoreValues, keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
@@ -41,7 +48,7 @@ import {
 
 const args = readArguments(process.argv.slice(2), {
   flags: ['--on', '--off', '--execute', '--i-understand-this-writes'],
-  values: ['--project', '--confirm-project', '--district', '--schools', '--keep', '--entitled', '--plan', '--operator', '--out'],
+  values: ['--project', '--confirm-project', '--district', '--schools', '--keep', '--entitled', '--restore', '--plan', '--operator', '--out'],
 });
 const execute = args.flags.has('--execute');
 const project = args.values['--project'] ?? '';
@@ -81,6 +88,15 @@ if (entitled !== undefined) {
   if (entitled === 'true' || entitled === 'false') change.entitled = entitled === 'true';
   else problems.push('--entitled is true or false.');
 }
+const restoreFrom = args.values['--restore'];
+if (restoreFrom !== undefined) {
+  if (!args.flags.has('--on')) problems.push('--restore needs --on: it puts the pass\'s settings back while turning it on.');
+  try {
+    change.restore = JSON.parse(fs.readFileSync(restoreFrom, 'utf8'));
+  } catch (error) {
+    problems.push(`--restore could not read the receipt "${restoreFrom}": ${error.message}`);
+  }
+}
 if (execute) {
   if (project && args.values['--confirm-project'] !== project) problems.push('--execute needs --confirm-project <project-id>, the same project typed a second time.');
   if (!args.values['--plan']) problems.push('--execute needs --plan <the fingerprint the dry run printed>.');
@@ -107,6 +123,8 @@ try {
     console.log(`  entitlement  ${shown(plan.before.entitled)} -> ${shown(plan.after.entitled)}`);
     console.log(`  schools      ${shown(plan.before.schoolsOn)} -> ${shown(plan.after.schoolsOn)}`);
     console.log(`  keep records ${shown(plan.before.keepRecords)} -> ${shown(plan.after.keepRecords)}`);
+    if (plan.removed !== null) console.log(`  pass settings removed, kept exactly in the receipt for --restore: ${JSON.stringify(plan.removed)}`);
+    if (plan.restored !== null) console.log(`  pass settings restored exactly from the receipt: ${JSON.stringify(plan.restored)}`);
     console.log('Nothing else on the record, its settings or any other record changes.');
     const still = restroomPassAvailable({ features: { restroomPass: plan.after.on }, tenancy: districtTenancy() }).missing.filter((name) => name !== 'features.restroomPass');
     if (plan.after.on && still.length) console.log(`The pass still starts nothing until these are on as well (each is a reviewed release): ${still.join(', ')}.`);

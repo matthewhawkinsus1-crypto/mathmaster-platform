@@ -5,8 +5,12 @@
  *
  * It asks the server once (restroomPassState) and fetches the card's chunk only when the answer is "on". An "off"
  * answer is kept for an hour on this device (design N14: about one call per person per hour), so a district with the
- * pass off costs one call an hour per student, and nothing is fetched.
+ * pass off costs one call an hour per student, and nothing is fetched. A district whose own switch is off does not
+ * answer "off": its server refuses the call with `districtFeatureOff: 'restroomPass'` (functionsCommon.js
+ * requireDistrictFeature). That refusal is kept the hour too. Any other failure keeps nothing: the next Home asks again.
  */
+import { districtFeatureOffIn } from '../../services/districtFeatureRefusal.js';
+
 // The real client (Firebase's callables and reads) is fetched here, with the start, unless one is given: the
 // browser journeys and the node pins hand a stand-in with the same shape.
 const realClient = async () => (await import('./restroomPassClient.js')).restroomPassClient;
@@ -37,7 +41,9 @@ export const startRestroomPass = async ({ client: given = null, nowMs = Date.now
   try {
     client = given || await realClient();
     answer = await client.state();
-  } catch {
+  } catch (error) {
+    // The district's own switch is off: the same as an "off" answer, kept the hour.
+    if (districtFeatureOffIn(error) === 'restroomPass') keepOff(nowMs);
     return null;
   }
   if (answer?.on !== true) {
