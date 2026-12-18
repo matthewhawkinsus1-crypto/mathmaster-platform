@@ -140,6 +140,15 @@ jobs:
         timeout-minutes: 10
         run: npm run test:district-export-purge:emulator
 
+      # A4 script 2 (scripts/set-district-messaging-switches.mjs; tests/integration/districtMessagingSwitches/, run by
+      # nothing else; it refuses without the emulator host variable) against Firestore: a second district's run writes
+      # only its own copies and one log line, each carrying it; the refusals; the way back; and the current district's
+      # run equal to the callable's library, with dualWrite off and on.
+      - name: Certify a district's two messaging switches against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:district-messaging-switches:emulator
+
       # The district backfill of ten grades and ten assignments by the real
       # script against Firestore: each gains `district` and nothing else, every
       # other document is left exactly as it was, a second run changes nothing,

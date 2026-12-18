@@ -81,11 +81,20 @@ async function readSwitch(db) {
   return snapshot.exists ? snapshot.data() || {} : {};
 }
 
-/** The root administrator turns emails through TEAMS on or off (the callable checks who). */
-async function setTeamsNoticeSwitch({ db, mode, byEmail, nowMs }) {
+/**
+ * What the switch's document holds for a mode, checked: the callable's value, before any district stamp. Pure but
+ * for loading the shared rules; scripts/set-district-messaging-switches.mjs builds its value here too (the A4
+ * script 2 design, box (c)).
+ */
+async function teamsNoticeSwitchRecord({ mode, byEmail, nowMs }) {
   const { notices } = await loadShared();
   const clean = notices.validateTeamsNoticeSwitch({ mode });
-  const record = { mode: clean.mode, updatedAtMs: nowMs, updatedByEmail: lower(byEmail) };
+  return { clean, record: { mode: clean.mode, updatedAtMs: nowMs, updatedByEmail: lower(byEmail) } };
+}
+
+/** The root administrator turns emails through TEAMS on or off (the callable checks who). */
+async function setTeamsNoticeSwitch({ db, mode, byEmail, nowMs }) {
+  const { clean, record } = await teamsNoticeSwitchRecord({ mode, byEmail, nowMs });
   const stamp = await districtStampFor();
   await setSharedSetting(db, "teamsNotices", stamp(SWITCH_PATH[0], record));
   return { mode: clean.mode, updatedAtMs: nowMs };
@@ -456,6 +465,7 @@ module.exports = {
   resolveTeamsNotice,
   saveTeamsNoticeDefault,
   setTeamsNoticeSwitch,
+  teamsNoticeSwitchRecord,
   startTeamsNotice,
   teamsGradebookCopyRef,
   teamsNoticeStatus,
