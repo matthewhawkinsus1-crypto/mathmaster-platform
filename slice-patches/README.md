@@ -469,3 +469,21 @@ Base: C2 `d339926f2`. Commit `29ba7774bb6c38cb1880123d3614f807b388d160`, tree `4
 - rules 399 of 399;
 - callable boundaries 80 of 80;
 - the two-district rehearsal 28 of 28.
+
+## A3, patch N1: a district administrator reads their own district's audit lines (the owner approved N1, 2026-12-18)
+
+Base: C3 `3c59c94ba`. Commit `0e2e25b2200bfddc3141089319ccaa07a863aae3`, tree `3156b110ad2b771ff7ddc1e4314da809e5b13526`, sha256 `862ab034999c197bb63ac39764c76c8ace9577fc52acf2f6f2e83116111ced7b`. Apply after C3 with `git am`; checked by reapplying it on C3 to the same tree.
+
+- **What it does:** with `districtAdminGates` on, `listAdminAuditLog` gives a district administrator only the `adminAuditLog` lines carrying their own district, newest first, and never `platformAuditLog`. Off, a district administrator does not pass the gate and today's administrator's query is exactly today's. C1's refusal "read the audit log" is gone.
+- **The index:** `firestore.indexes.json` gains `adminAuditLog (district ascending, createdAt descending)`. It takes effect only when deployed in a release.
+- **Tests:** `platformAuditLogReader.test.mjs` (off; on, with another district's line and a line with no district; the index declared). `districtAdminDistrictCallables.test.mjs` pins the filter in place of the refusal. With the filter removed, the "on" test fails.
+- **The callable isolation table:** the district administrator's `listAdminAuditLog` cell becomes `accepted`, reaching nothing of district A. The test world has no audit lines, so that cell proves little; the reader test is the proof.
+- **No new server function, rule or callable input.** N2 is not built. The line above ("N1 ... waits for the owner") is superseded.
+
+**The gate on N1:**
+- `test:platform` 21,338 tests, 21,336 passed, 0 failed, 2 skipped;
+- `test:callable-isolation:emulator` 5 of 5;
+- rules 399 of 399;
+- callable boundaries 80 of 80;
+- the two-district rehearsal 28 of 28;
+- lint, the switch ledger and `functions-manifest --compare` pass.
