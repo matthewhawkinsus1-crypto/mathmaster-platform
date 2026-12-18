@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Dialog from '../../../ui/Dialog.jsx';
 import { studentNameParts } from '../../../platform/studentName.js';
-import { refusalWords, shortName, teacherStrip } from '../../../platform/restroomPass/teacherPassModel.js';
+import {
+  classSettingsForm, localDateKey, policyFromForm, refusalWords, shortName, skewOf, teacherStrip, todayChoiceOf,
+} from '../../../platform/restroomPass/teacherPassModel.js';
 
 /*
  * THE TEACHER'S "WHO IS OUT RIGHT NOW" STRIP (docs/plans/2026-12-16-restroom-pass-district-design.md, 2.1; build
@@ -14,8 +16,9 @@ import { refusalWords, shortName, teacherStrip } from '../../../platform/restroo
  * decides again each time. Names off (for a projector): no name anywhere on the strip or in its line, and never a
  * name in the browser tab's title.
  *
- * Waiting for the owner (the lane's named list, T1 to T4): the class settings (which classes may be turned on, and
- * within what), the server's clock for the time out (until then the device's), and the mark's yearly "Still applies?".
+ * With the owner's yes of 2026-12-18 (T1 to T4): the class settings, in More, from the answer's `classStates` and
+ * `allowed` only; the time out on the server's clock (the answer's `at`); and the mark's yearly "Still applies?". With
+ * no class on but one that may be turned on, the strip is quiet: "Restroom pass: off for your classes" and Class settings.
  */
 const NAMES_KEY = 'mm.restroomPass.namesOn';
 const NONE = Object.freeze([]);
@@ -88,7 +91,16 @@ function Modal({ titleId, title, onClose, children, busy = false }) {
   );
 }
 
-export default function RestroomPassStrip({ client, answer, district = '', classes = [], students = [], closingClasses = NONE }) {
+export default function RestroomPassStrip({ client, answer: firstAnswer, district = '', classes = [], students = [], closingClasses = NONE }) {
+  // The teacher's answer, asked again after a class's settings are saved. T3: the server's clock, from its `at`.
+  const [answer, setAnswer] = useState(firstAnswer);
+  const [skewMs, setSkewMs] = useState(() => skewOf(firstAnswer));
+  const refresh = useCallback(async () => {
+    const next = await client.state();
+    setAnswer(next);
+    setSkewMs(skewOf(next));
+  }, [client]);
+  const classStates = Array.isArray(answer?.classStates) ? answer.classStates : NONE;
   // Keyed by their ids, so a new array with the same classes never restarts the live reads.
   const onKey = (Array.isArray(answer?.classes) ? answer.classes : NONE).join(',');
   const closingKey = (Array.isArray(closingClasses) ? closingClasses : NONE).join(',');
@@ -97,6 +109,8 @@ export default function RestroomPassStrip({ client, answer, district = '', class
   const closingIds = useMemo(() => (closingKey ? closingKey.split(',').filter((id) => !classIds.includes(id)) : NONE), [closingKey, classIds]);
   const watched = useMemo(() => [...classIds, ...closingIds], [classIds, closingIds]);
   const closingOnly = !classIds.length && closingIds.length > 0;
+  // T1: no class on and none closing, but one of the teacher's classes may be turned on: only its settings are offered.
+  const settingsOnly = !classIds.length && !closingIds.length;
   const [openByClass, setOpenByClass] = useState({});
   const [namesOn, setNamesOn] = useState(readNamesOn);
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -115,7 +129,8 @@ export default function RestroomPassStrip({ client, answer, district = '', class
 
   const open = useMemo(() => watched.flatMap((classId) => openByClass[classId] || []), [watched, openByClass]);
   const namesById = useMemo(() => Object.fromEntries(students.map((student) => [studentIdOf(student), studentNameParts(student)])), [students]);
-  const strip = teacherStrip({ open, namesById, namesOn, nowMs, closing: closingIds, closingOnly });
+  const strip = teacherStrip({ open, namesById, namesOn, nowMs: nowMs + skewMs, closing: closingIds, closingOnly });
+  const serverNow = useCallback(() => Date.now() + skewMs, [skewMs]);
 
   // The time out counts up while anyone is out.
   useEffect(() => {
@@ -194,20 +209,25 @@ export default function RestroomPassStrip({ client, answer, district = '', class
       }}>
         <p aria-live="polite" style={{ margin: 0, flex: '1 1 180px', fontWeight: 800, fontSize: 'calc(15 * var(--mm-px))' }} data-restroom-pass-summary>
           <span aria-hidden="true" style={{ marginRight: 6 }}>{strip.tone === 'emergency' ? '!' : ''}</span>
-          {strip.summary}
+          {settingsOnly ? 'Restroom pass: off for your classes' : strip.summary}
           {singleOut && <span style={{ marginLeft: 8, fontVariantNumeric: 'tabular-nums' }} data-restroom-pass-clock>{singleOut.clock}</span>}
         </p>
+        {settingsOnly && classStates.some((state) => state.mayTurnOn) && <button type="button" style={button()} data-restroom-pass-action="settings" onClick={() => setDialog('settings')}>Class settings</button>}
         {strip.waiting.length > 0 && <button type="button" style={button('primary')} data-restroom-pass-action="seeLine" onClick={() => setDialog('line')}>See the line</button>}
         {singleOut && !singleOut.backClaimed && <button type="button" style={button()} disabled={busy} data-restroom-pass-action="back" onClick={() => act({ action: 'back', classId: singleOut.classId, requestId: singleOut.id })}>Back</button>}
         {singleOut && singleOut.backClaimed && <button type="button" style={button()} disabled={busy} data-restroom-pass-action="clear" onClick={() => act({ action: 'clear', classId: singleOut.classId, requestId: singleOut.id })}>Clear</button>}
-        {!closingOnly && <button type="button" style={button()} data-restroom-pass-action="give" onClick={() => setDialog('give')}>Give a pass</button>}
-        <button type="button" style={button()} aria-pressed={namesOn} data-restroom-pass-action="names" onClick={toggleNames}>Names</button>
-        <button type="button" style={button()} data-restroom-pass-action="more" onClick={() => setDialog('more')}>More</button>
+        {!closingOnly && !settingsOnly && <button type="button" style={button()} data-restroom-pass-action="give" onClick={() => setDialog('give')}>Give a pass</button>}
+        {!settingsOnly && <button type="button" style={button()} aria-pressed={namesOn} data-restroom-pass-action="names" onClick={toggleNames}>Names</button>}
+        {!settingsOnly && <button type="button" style={button()} data-restroom-pass-action="more" onClick={() => setDialog('more')}>More</button>}
         {problem && !dialog && <p role="alert" style={{ margin: 0, flexBasis: '100%', fontWeight: 700 }} data-restroom-pass-problem>{problem.words}</p>}
       </section>
       {dialog === 'line' && <LineDialog strip={strip} busy={busy} problem={problem} act={act} onClose={() => { setDialog(null); setProblem(null); }} />}
       {dialog === 'give' && <GiveDialog classes={classes} classIds={classIds} students={students} open={open} busy={busy} problem={problem} act={act} onClose={() => { setDialog(null); setProblem(null); }} />}
-      {dialog === 'more' && <MoreDialog client={client} district={district} schoolYear={answer?.schoolYear ?? null} strip={strip} classes={classes} classIds={classIds} closingOnly={closingOnly} students={students} busy={busy} problem={problem} act={act} onClose={() => { setDialog(null); setProblem(null); }} />}
+      {(dialog === 'more' || dialog === 'settings') && (
+        <MoreDialog client={client} district={district} schoolYear={answer?.schoolYear ?? null} strip={strip} classes={classes} classIds={classIds} closingOnly={closingOnly}
+          settingsOnly={settingsOnly} startAt={dialog === 'settings' ? 'settings' : 'out'} classStates={classStates} allowed={answer?.allowed ?? null} serverNow={serverNow} refresh={refresh}
+          students={students} busy={busy} problem={problem} act={act} onClose={() => { setDialog(null); setProblem(null); }} />
+      )}
     </>
   );
 }
@@ -290,22 +310,27 @@ function GiveDialog({ classes, classIds, students, open, busy, problem, act, onC
   );
 }
 
-/** Everything else: who is out (Back, Clear, Not back yet), the "no limits apply" mark, and the class history. */
-function MoreDialog({ client, district, schoolYear = null, strip, classes, classIds, closingOnly = false, students, busy, problem, act, onClose }) {
-  const [part, setPart] = useState('out');
+/** Everything else: who is out (Back, Clear, Not back yet), the "no limits apply" mark, the class history, and the class settings. */
+function MoreDialog({
+  client, district, schoolYear = null, strip, classes, classIds, closingOnly = false, settingsOnly = false, startAt = 'out', classStates = NONE, allowed = null, serverNow, refresh,
+  students, busy, problem, act, onClose,
+}) {
+  const [part, setPart] = useState(settingsOnly ? 'settings' : startAt);
   const [classId, setClassId] = useState(classIds[0] || '');
   const nameOfClass = (id) => {
     const found = classes.find((classRecord) => classIdOf(classRecord) === id);
     return found?.name || found?.period || id;
   };
   return (
-    <Modal titleId="mm-restroom-pass-more-title" title="Restroom pass" onClose={onClose} busy={busy}>
-      <div role="group" aria-label="Show" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 12px' }}>
-        {(closingOnly ? [['out', 'Who is out']] : [['out', 'Who is out'], ['marks', 'No limits apply'], ['history', 'History']]).map(([id, label]) => (
-          <button key={id} type="button" style={button(part === id ? 'primary' : 'plain')} aria-pressed={part === id} data-restroom-pass-part={id} onClick={() => setPart(id)}>{label}</button>
-        ))}
-      </div>
-      {part !== 'out' && classIds.length > 1 && (
+    <Modal titleId="mm-restroom-pass-more-title" title={settingsOnly ? 'Class settings' : 'Restroom pass'} onClose={onClose} busy={busy}>
+      {!settingsOnly && (
+        <div role="group" aria-label="Show" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 12px' }}>
+          {[...(closingOnly ? [['out', 'Who is out']] : [['out', 'Who is out'], ['marks', 'No limits apply'], ['history', 'History']]), ...(classStates.length && allowed ? [['settings', 'Class settings']] : [])].map(([id, label]) => (
+            <button key={id} type="button" style={button(part === id ? 'primary' : 'plain')} aria-pressed={part === id} data-restroom-pass-part={id} onClick={() => setPart(id)}>{label}</button>
+          ))}
+        </div>
+      )}
+      {(part === 'marks' || part === 'history') && classIds.length > 1 && (
         <label style={{ display: 'grid', gap: 4, fontWeight: 700, margin: '0 0 12px' }}>
           Class
           <select value={classId} onChange={(event) => setClassId(event.target.value)} style={{ minHeight: 44, fontSize: 'calc(16 * var(--mm-px))' }}>
@@ -317,6 +342,7 @@ function MoreDialog({ client, district, schoolYear = null, strip, classes, class
       {part === 'out' && <OutList strip={strip} busy={busy} act={act} />}
       {part === 'marks' && <MarksList client={client} district={district} schoolYear={schoolYear} classId={classId} students={students} />}
       {part === 'history' && <HistoryList client={client} classId={classId} />}
+      {part === 'settings' && allowed && <ClassSettings client={client} classStates={classStates} allowed={allowed} classes={classes} nameOfClass={nameOfClass} serverNow={serverNow} refresh={refresh} />}
     </Modal>
   );
 }
@@ -427,6 +453,135 @@ function HistoryList({ client, classId }) {
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+const field = { display: 'grid', gap: 4, fontWeight: 700 };
+const select = { minHeight: 44, fontSize: 'calc(16 * var(--mm-px))' };
+const check = { display: 'flex', alignItems: 'center', gap: 8, minHeight: 44 };
+const box = { width: 22, height: 22, flex: '0 0 auto' };
+const minutes = (count) => `${count} minute${count === 1 ? '' : 's'}`;
+
+/**
+ * The class settings (T1 and T2): one of the teacher's own classes at a time, from the answer's `classStates` and
+ * `allowed` only. Saved through saveRestroomPassClassPolicy (step 2), which checks them again; a refusal is shown in
+ * the server's own words. Nothing is kept in the browser: after a save the teacher's answer is asked again.
+ */
+function ClassSettings({ client, classStates, allowed, classes, nameOfClass, serverNow, refresh }) {
+  const [classId, setClassId] = useState(() => (classStates.find((state) => state.mayTurnOn) || classStates[0])?.classId || '');
+  const [notice, setNotice] = useState('');
+  const state = classStates.find((entry) => entry.classId === classId) || classStates[0];
+  if (!state) return <p style={{ margin: 0 }}>None of your classes can use the restroom pass.</p>;
+  const classRecord = classes.find((entry) => classIdOf(entry) === state.classId);
+  return (
+    <div data-restroom-pass-settings>
+      {classStates.length > 1 && (
+        <label style={{ ...field, margin: '0 0 12px' }}>
+          Class
+          <select value={state.classId} onChange={(event) => { setClassId(event.target.value); setNotice(''); }} style={select} data-restroom-pass-settings-class>
+            {classStates.map((entry) => <option key={entry.classId} value={entry.classId}>{`${nameOfClass(entry.classId)}${entry.enabled ? ' (on)' : ''}`}</option>)}
+          </select>
+        </label>
+      )}
+      {notice && <p role="status" style={{ margin: '0 0 10px', fontWeight: 700 }} data-restroom-pass-settings-saved>{notice}</p>}
+      <ClassSettingsForm key={`${state.classId}:${JSON.stringify(state.policy)}`} client={client} state={state} allowed={allowed} period={classRecord?.period ?? ''}
+        serverNow={serverNow} onSaved={async (words) => { await refresh().catch(() => {}); setNotice(words); }} onChange={() => setNotice('')} />
+    </div>
+  );
+}
+
+function ClassSettingsForm({ client, state, allowed, period, serverNow, onSaved, onChange }) {
+  const form = classSettingsForm({ state, allowed, period });
+  const dateKey = localDateKey(serverNow());
+  const [draft, setDraft] = useState(() => ({ ...state.policy }));
+  const [todayChoice, setTodayChoice] = useState(() => todayChoiceOf(state.policy.today, { dateKey, period }));
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState('');
+  const set = (key, value) => { setDraft((current) => ({ ...current, [key]: value })); setProblem(''); onChange(); };
+  const rules = [
+    allowed.noPassStartMinutes ? `no passes in the first ${minutes(allowed.noPassStartMinutes)} of class` : '',
+    allowed.noPassEndMinutes ? `no passes in the last ${minutes(allowed.noPassEndMinutes)}` : '',
+    allowed.noPassPeriods.length ? `no passes in ${allowed.noPassPeriods.join(', ')}` : '',
+  ].filter(Boolean);
+  const save = async () => {
+    setBusy(true);
+    setProblem('');
+    try {
+      const policy = policyFromForm({ draft, form, stored: state.policy.today, todayChoice, dateKey, period, nowMs: serverNow() });
+      await client.saveClassPolicy(state.classId, policy);
+      await onSaved(policy.enabled ? 'Saved. The restroom pass is on for this class.' : 'Saved. The restroom pass is off for this class.');
+    } catch (error) {
+      setProblem(error?.message || 'That did not go through. Try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (!form.mayTurnOn) {
+    return (
+      <div data-restroom-pass-settings-form="closed">
+        <label style={{ ...check, opacity: 0.6 }}>
+          <input type="checkbox" checked={false} disabled aria-describedby="mm-restroom-pass-settings-why" style={box} />
+          Restroom pass on for this class
+        </label>
+        <p id="mm-restroom-pass-settings-why" style={{ margin: 0 }} data-restroom-pass-settings-why>{form.why}</p>
+      </div>
+    );
+  }
+  const numbers = (key, label, list, words = String) => (
+    <label style={field}>
+      {label}
+      <select value={String(draft[key])} disabled={busy} onChange={(event) => set(key, Number(event.target.value))} style={select} data-restroom-pass-setting={key}>
+        {list.map((value) => <option key={value} value={String(value)}>{words(value)}</option>)}
+      </select>
+    </label>
+  );
+  return (
+    <div data-restroom-pass-settings-form="open" style={{ display: 'grid', gap: 12 }}>
+      {form.why && <p style={{ margin: 0, fontWeight: 700 }} data-restroom-pass-settings-why>{form.why}</p>}
+      <label style={{ ...check, fontWeight: 800 }}>
+        <input type="checkbox" checked={draft.enabled === true} disabled={busy} onChange={(event) => set('enabled', event.target.checked)} style={box} data-restroom-pass-setting="enabled" />
+        Restroom pass on for this class
+      </label>
+      {form.tiers && (
+        <label style={check}>
+          <input type="checkbox" checked={draft.passTiers === true} disabled={busy} onChange={(event) => set('passTiers', event.target.checked)} style={box} data-restroom-pass-setting="passTiers" />
+          Use passes (tiers) instead of a weekly limit
+        </label>
+      )}
+      {form.weeklyLimits && !(form.tiers && draft.passTiers === true) && (
+        <label style={field}>
+          Weekly limit
+          <select value={draft.weeklyLimit === null ? '' : String(draft.weeklyLimit)} disabled={busy} onChange={(event) => set('weeklyLimit', event.target.value === '' ? null : Number(event.target.value))} style={select} data-restroom-pass-setting="weeklyLimit">
+            <option value="">No weekly limit</option>
+            {form.weeklyLimits.map((value) => <option key={value} value={String(value)}>{`${value} a week`}</option>)}
+          </select>
+        </label>
+      )}
+      {numbers('maxOutAtOnce', 'How many out at once', form.maxOut)}
+      {numbers('reminderMinutes', 'Remind me after', form.reminder, minutes)}
+      {numbers('longAbsenceMinutes', 'A long absence after', form.longAbsence, minutes)}
+      <label style={check}>
+        <input type="checkbox" checked={draft.nudgeWaiting === true} disabled={busy} onChange={(event) => set('nudgeWaiting', event.target.checked)} style={box} data-restroom-pass-setting="nudgeWaiting" />
+        After 3 minutes, tell the first in line I may not have seen their request
+      </label>
+      {form.today && (
+        <fieldset style={{ margin: 0, padding: '8px 12px 4px', border: '1px solid var(--mm-border, #dadce0)', borderRadius: 10 }} data-restroom-pass-setting="today">
+          <legend style={{ fontWeight: 700, padding: '0 4px' }}>{`Today, ${period}`}</legend>
+          {[['usual', 'As usual'], ['closed', 'Closed today'], ['openNow', 'Open now, for the rest of the period']].map(([value, label]) => (
+            <label key={value} style={check}>
+              <input type="radio" name={`mm-restroom-pass-today-${state.classId}`} value={value} checked={todayChoice === value} disabled={busy}
+                onChange={() => { setTodayChoice(value); setProblem(''); onChange(); }} style={box} />
+              {label}
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {rules.length > 0 && <p style={{ margin: 0, color: 'var(--mm-text-muted, #5f6368)' }} data-restroom-pass-settings-rules>{`Your district's rule: ${rules.join('; ')}.`}</p>}
+      {problem && <p role="alert" style={{ margin: 0, fontWeight: 700 }} data-restroom-pass-problem>{problem}</p>}
+      <p style={{ margin: 0 }}>
+        <button type="button" style={button('primary')} disabled={busy} data-restroom-pass-action="saveSettings" onClick={save}>Save</button>
+      </p>
     </div>
   );
 }

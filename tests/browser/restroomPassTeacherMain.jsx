@@ -8,6 +8,12 @@
 //   &marks=lastYear                                   one mark confirmed for last school year (T4: "Still applies?")
 //   &mode=closing                                     R-CLOSE: the server answers no class on (the district's switch
 //                                                     off), and the class is followed only to mark back who is out
+//   &settings=off                                     T1: no class on, but Algebra I may be turned on (the quiet strip);
+//                                                     Geometry's school does not have the pass
+//   &rules=changed                                    the district stopped allowing a weekly limit after the answer
+//                                                     was given: the server refuses one, in its own words
+//   &skew=5                                           T3: the device's clock is 5 minutes slow; the server's answer
+//                                                     says its own time (at), and the time out follows the server's
 //
 // window.__calls lists the callables made; window.__open() the open passes; window.__studentAsks(sid) asks for a
 // student as their own card would.
@@ -18,13 +24,17 @@ import '../../src/App.css';
 import '../../src/components/teacher/next/teacherNext.css';
 import RestroomPassStrip from '../../src/components/teacher/restroomPass/RestroomPassStrip.jsx';
 import RestroomPassCard from '../../src/components/student/restroomPass/RestroomPassCard.jsx';
+import { classPolicyProblems } from '../../functions/shared/restroomPass.mjs';
 
 const params = new URLSearchParams(window.location.search);
 const scenario = params.get('scenario') || 'quiet';
 if (params.get('view') === 'new') document.documentElement.dataset.teacherView = 'new';
-const minutes = (offset) => new Date(Date.now() + offset * 60_000).toISOString();
+// The server's time: the device's, unless the device's clock is set slow (&skew).
+const SKEW_MS = Number(params.get('skew') || 0) * 60_000;
+const minutes = (offset) => new Date(Date.now() + SKEW_MS + offset * 60_000).toISOString();
 
-const CLASSES = [{ id: 'C1', name: 'Algebra I', period: 'Period 2' }];
+const settingsMode = params.get('settings') === 'off';
+const CLASSES = [{ id: 'C1', name: 'Algebra I', period: 'Period 2' }, ...(settingsMode ? [{ id: 'C2', name: 'Geometry', period: 'Period 4' }] : [])];
 const STUDENTS = [
   { id: 'S1', classId: 'C1', firstName: 'Ada', lastName: 'Lovelace' },
   { id: 'S2', classId: 'C1', firstName: 'Ben', lastName: 'Okafor' },
@@ -70,8 +80,36 @@ const refuse = (message, details = {}) => { throw Object.assign(new Error(messag
 const outCount = () => openList().filter((entry) => entry.status === 'out' || entry.status === 'backClaimed').length;
 const close = (entry, status = 'back') => { entry.open = false; entry.status = status; };
 
+// The class settings as the server holds them, and its answer (T1 to T4): the district's rules and each class's state.
+const DISTRICT = { schoolsOn: ['sch-000000000001'] };
+const SERVER_DISTRICT = params.get('rules') === 'changed' ? { ...DISTRICT, weeklyLimitAllowed: false } : DISTRICT;
+const ALLOWED = {
+  weeklyLimitAllowed: true, passTiersAllowed: false,
+  bounds: { weeklyLimit: [1, 10], maxOutAtOnce: [1, 5], reminderMinutes: [3, 10], longAbsenceMinutes: [8, 20] },
+  noPassStartMinutes: 5, noPassEndMinutes: 5, noPassPeriods: ['Period 5'],
+};
+const DEFAULTS = { enabled: false, weeklyLimit: null, maxOutAtOnce: 1, reminderMinutes: 5, longAbsenceMinutes: 10, nudgeWaiting: false, passTiers: false, today: null };
+const policies = new Map([['C1', { ...DEFAULTS, enabled: !settingsMode, weeklyLimit: 2 }], ...(settingsMode ? [['C2', DEFAULTS]] : [])]);
+const answerNow = () => {
+  const classStates = [...policies.entries()].map(([classId, policy]) => {
+    const mayTurnOn = classId === 'C1';
+    return { classId, enabled: mayTurnOn && policy.enabled, mayTurnOn, why: mayTurnOn ? null : 'The restroom pass is not on for this school.', policy: { ...policy } };
+  });
+  const classes = classStates.filter((state) => state.enabled).map((state) => state.classId);
+  return { on: classes.length > 0, classes, classStates, allowed: ALLOWED, at: minutes(0), ...(classes.length ? { schoolYear: SCHOOL_YEAR } : {}) };
+};
+window.__policies = () => Object.fromEntries(policies);
+
 const teacher = {
-  state: async () => { window.__calls.push('restroomPassState:teacher'); return { on: true, classes: ['C1'] }; },
+  state: async () => { window.__calls.push('restroomPassState:teacher'); return answerNow(); },
+  saveClassPolicy: async (classId, policy) => {
+    window.__calls.push(`saveRestroomPassClassPolicy:${classId}`);
+    // The server's own check, against the district's rules as they are now.
+    const problems = classPolicyProblems(policy, SERVER_DISTRICT);
+    if (problems.length) throw Object.assign(new Error(problems.join(' ')), { code: 'functions/invalid-argument' });
+    policies.set(classId, { ...DEFAULTS, ...policy });
+    return { classId, policy };
+  },
   decide: async ({ action, requestId, studentId, approveOverMax = false, countToLimit = false }) => {
     window.__calls.push(`decideRestroomPass:${action}${approveOverMax ? ':overMax' : ''}${countToLimit ? ':counted' : ''}`);
     const entry = requests.get(requestId);
@@ -143,7 +181,7 @@ function Page() {
     <div style={{ fontFamily: '"Segoe UI", sans-serif', background: 'var(--mm-surface-sunken, #f8f9fa)', minHeight: '100vh', padding: 20 }}>
       {params.get('mode') === 'closing'
         ? <RestroomPassStrip client={teacher} answer={{ on: false, classes: [] }} district="district-a" closingClasses={['C1']} classes={CLASSES} students={STUDENTS} />
-        : <RestroomPassStrip client={teacher} answer={{ on: true, classes: ['C1'], schoolYear: SCHOOL_YEAR }} district="district-a" classes={CLASSES} students={STUDENTS} />}
+        : <RestroomPassStrip client={teacher} answer={answerNow()} district="district-a" classes={CLASSES} students={STUDENTS} />}
       <div style={{ display: 'grid', gridTemplateColumns: withStudent ? 'repeat(auto-fit, minmax(320px, 1fr))' : '1fr', gap: 20 }}>
         <section aria-label="A teacher screen" style={{ background: 'var(--mm-surface, #fff)', borderRadius: 14, padding: 20, minHeight: 300 }}>
           <h1 style={{ marginTop: 0, fontSize: 'calc(24 * var(--mm-px))' }}>Algebra I · Period 2</h1>

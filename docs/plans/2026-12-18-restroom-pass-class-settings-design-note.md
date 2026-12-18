@@ -1,8 +1,15 @@
 # Restroom pass: the class settings and T1 to T3, a design note
 
-A design note only, as the lead allowed while the owner's word on T1 to T3 is asked. Nothing here is built. T4 (the marks' school year and "Still applies?") is built, with the owner's yes of 2026-12-18.
+Written as a design note while the owner's word on T1 to T3 was asked. **Built** with the owner's word of 2026-12-18, "All four T1 to T4" (the lane's status file says what and where). T4 (the marks' school year and "Still applies?") was built first.
 
-**No new server function, no rule and no index.** Everything below is new answer fields on the existing `restroomPassState` (function 1, the teacher's answer only), and calls to `saveRestroomPassClassPolicy` (function 7, built in step 2). The student's answer does not change.
+**As built, the points this note left open:**
+
+- **Off:** the answer is exactly today's `{ on: false, classes: [] }` when the district's pass is unavailable, or when none of the teacher's classes may be turned on. Otherwise it carries `classStates`, `allowed` and `at`, even with no class on, so the teacher can reach the settings.
+- **`classStates`** names only classes in the caller's own district. A class carrying another district, or none, is left out, not listed with a `why`.
+- **The policy** in each entry is exactly the eight fields `saveRestroomPassClassPolicy` accepts, so saving it back is never refused. The district's no-pass minutes and periods are in `allowed`, not in each class's policy.
+- **"Today is different"** uses the device's date at the server's time. The district's own date would be a fifth field; it waits for the lead's word.
+
+**No new server function, no rule and no index.** (As built.) Everything below is new answer fields on the existing `restroomPassState` (function 1, the teacher's answer only), and calls to `saveRestroomPassClassPolicy` (function 7, built in step 2). The student's answer does not change.
 
 ## What the teacher's answer would gain
 

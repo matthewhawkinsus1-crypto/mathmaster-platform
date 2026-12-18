@@ -726,22 +726,74 @@ function markSchoolYear(context, nowMs) {
   return new Date(passRules.retentionCutoffMs({ keepRecords: passRules.restroomPassSettings(context.settings).keepRecords, nowValue: nowMs, timeZone: context.timeZone })).toISOString().slice(0, 10);
 }
 
-/** Which of a teacher's classes have the pass on (function 1, the teacher's answer), and the marks' school year (T4). */
+/**
+ * What a class's teacher may know of the district's pass rules (T2, the owner's yes of 2026-12-18): whether a weekly
+ * limit and passes (tiers) are allowed, the bounds of each number a class may choose, and the district's no-pass
+ * minutes and periods. The district's setting only; nothing of any student.
+ */
+function allowedFor(context) {
+  const passRules = context.rules;
+  const district = passRules.restroomPassSettings(context.settings);
+  const bound = (key) => [...passRules.RESTROOM_PASS_BOUNDS[key]];
+  return {
+    weeklyLimitAllowed: district.weeklyLimitAllowed === true,
+    passTiersAllowed: district.passTiersAllowed === true,
+    bounds: { weeklyLimit: bound("weeklyLimit"), maxOutAtOnce: bound("maxOutAtOnce"), reminderMinutes: bound("reminderMinutes"), longAbsenceMinutes: bound("longAbsenceMinutes") },
+    noPassStartMinutes: district.noPassStartMinutes,
+    noPassEndMinutes: district.noPassEndMinutes,
+    noPassPeriods: [...district.noPassPeriods],
+  };
+}
+
+const NOT_THIS_SCHOOL = "The restroom pass is not on for this school.";
+const CHOOSE_AGAIN = "The district's pass rules changed. Choose this class's settings again to turn it on.";
+
+/**
+ * One of the teacher's own classes (T1 and T2): whether the pass is on for it (`enabled`, exactly
+ * restroomPassOnForClass), whether it may be turned on (the district's school list), one plain sentence when not,
+ * and its settings in force, in exactly the fields saveRestroomPassClassPolicy accepts, so saving them back is
+ * never refused. A stored setting the district's rules no longer allow reads as the district's own values, off.
+ */
+function classStateOf(context, { classId, classRecord, policyRecord }) {
+  const passRules = context.rules;
+  const stored = stripPolicy(policyRecord);
+  const fits = passRules.classPolicyProblems(stored, context.settings).length === 0;
+  const mayTurnOn = passRules.schoolHasRestroomPass(context.settings, classRecord.school);
+  const enabled = passRules.restroomPassOnForClass({
+    features: context.features, tenancy: { stampNewWrites: true, claimRequired: true }, settings: context.settings, classRecord, classPolicy: stored,
+  });
+  const resolved = passRules.resolveRestroomPassPolicy({ settings: context.settings, classPolicy: fits ? stored : null });
+  const policy = Object.fromEntries(POLICY_FIELDS.map((field) => [field, resolved[field]]));
+  let why = null;
+  if (!mayTurnOn) why = NOT_THIS_SCHOOL;
+  else if (!fits) why = CHOOSE_AGAIN;
+  return { classId, enabled, mayTurnOn, why, policy };
+}
+
+/**
+ * The teacher's answer (function 1). Off (the district's pass unavailable, or none of the teacher's own classes may
+ * be turned on): exactly today's { on: false, classes: [] }. Otherwise, the owner's yes of 2026-12-18 (T1 to T4):
+ *   classes       the ids of the classes with the pass on, as before
+ *   classStates   T1 and T2, one per class whose teacher of record is the caller, in the caller's own district only
+ *   allowed       T2, the district's pass rules
+ *   at            T3, the server's time, so the strip's clock is the server's
+ *   schoolYear    T4, the marks' school year, only with a class on
+ * Nothing of any student, and nothing of a class in another district.
+ */
 async function teacherState(db, { auth, teacherEmail, nowMs = Date.now() }) {
   const context = await districtContext(auth);
   if (!context.availability.available) return { on: false, classes: [] };
-  const classes = await db.collection("classes").where("teacherOfRecord", "==", teacherEmail).get();
-  const policies = classes.docs.length ? await db.getAll(...classes.docs.map((doc) => db.collection(COLLECTIONS.policies).doc(doc.id))) : [];
-  const on = classes.docs.filter((doc, index) => {
-    const classRecord = doc.data() || {};
-    if (classRecord.district !== context.district) return false;
-    return context.rules.restroomPassOnForClass({
-      features: context.features, tenancy: { stampNewWrites: true, claimRequired: true }, settings: context.settings, classRecord, classPolicy: stripPolicy(dataOf(policies[index])),
-    });
-  }).map((doc) => doc.id);
-  // T4: the school year the marks are confirmed for, so the teacher's screen can ask "Still applies?" of a mark
-  // confirmed for an earlier one. Only with the pass on for one of the teacher's classes; off, today's answer.
-  return on.length ? { on: true, classes: on, schoolYear: markSchoolYear(context, nowMs) } : { on: false, classes: on };
+  const snapshot = await db.collection("classes").where("teacherOfRecord", "==", teacherEmail).get();
+  // Only the caller's own district's classes: a class carrying another district (or none) is never named.
+  const own = snapshot.docs.filter((doc) => (doc.data() || {}).district === context.district);
+  const policies = own.length ? await db.getAll(...own.map((doc) => db.collection(COLLECTIONS.policies).doc(doc.id))) : [];
+  const classStates = own.map((doc, index) => classStateOf(context, { classId: doc.id, classRecord: doc.data() || {}, policyRecord: dataOf(policies[index]) }));
+  if (!classStates.some((state) => state.mayTurnOn)) return { on: false, classes: [] };
+  const on = classStates.filter((state) => state.enabled).map((state) => state.classId);
+  const answer = { on: on.length > 0, classes: on, classStates, allowed: allowedFor(context), at: iso(nowMs) };
+  // T4: the school year the marks are confirmed for, so the strip can ask "Still applies?"; only with a class on.
+  if (on.length) answer.schoolYear = markSchoolYear(context, nowMs);
+  return answer;
 }
 
 /* ---------------------------------------------------------------- the nightly job */

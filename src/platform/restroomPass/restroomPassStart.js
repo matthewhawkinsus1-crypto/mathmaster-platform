@@ -64,8 +64,8 @@ export const startRestroomPass = async ({ client: given = null, nowMs = Date.now
 /**
  * The teacher's start (build step 4), fetched by the starter in src/app/teacher/DistrictConnectorBridges.jsx only while
  * RESTROOM_PASS_TEACHER_MAY_ASK is true. The same question, the same hour kept for "off" and for the district's own switch-off
- * refusal; the strip's chunk is fetched only when the answer names a class with the pass on, or (R-CLOSE) one of the
- * teacher's other classes still has a student out.
+ * refusal; the strip's chunk is fetched only when the answer names a class with the pass on, (R-CLOSE) one of the
+ * teacher's other classes still has a student out, or (T1) one of the teacher's classes may be turned on.
  * { Strip, client, answer } then; null otherwise (and on any failure).
  */
 const loadTeacherStrip = async () => (await import('../../components/teacher/restroomPass/RestroomPassStrip.jsx')).default;
@@ -83,13 +83,16 @@ export const startRestroomPassForTeacher = async ({ client: given = null, nowMs 
     answer = { on: false, classes: [] };
   }
   const onClasses = answer?.on === true && Array.isArray(answer.classes) ? answer.classes : [];
+  // T1 (the owner's yes of 2026-12-18): with no class on, the strip is still drawn, quietly, when one of the teacher's
+  // own classes may be turned on, so the teacher can reach its settings. Nothing else is drawn then.
+  const mayTurnOn = Array.isArray(answer?.classStates) && answer.classStates.some((state) => state?.mayTurnOn === true);
   // R-CLOSE: the teacher's other classes (the district's switch off, or a class turned off), each read once for a
   // student still out; nothing found is kept the hour, so this is one query per class at most.
   const others = [...new Set(classIds)].filter((classId) => classId && !onClasses.includes(classId));
   // The rules let the teacher read the pass only in the sign-in's own district. With none, no strip at all, as the
   // student's card: an empty strip would say "Nobody is out" while it can read nothing (the lead's ruling).
-  const district = others.length || onClasses.length ? await client.callerDistrict() : '';
-  if ((others.length || onClasses.length) && !district) return null;
+  const district = others.length || onClasses.length || mayTurnOn ? await client.callerDistrict() : '';
+  if ((others.length || onClasses.length || mayTurnOn) && !district) return null;
   let closingClasses = [];
   if (district && others.length && !offStillKept(nowMs, TEACHER_CLOSING_KEY)) {
     const found = await Promise.all(others.map((classId) => client.readOpenRequests(classId, district).then(
@@ -99,7 +102,7 @@ export const startRestroomPassForTeacher = async ({ client: given = null, nowMs 
     closingClasses = found.filter(Boolean);
     if (!closingClasses.length) keepOff(nowMs, TEACHER_CLOSING_KEY);
   }
-  if (!onClasses.length && !closingClasses.length) {
+  if (!onClasses.length && !closingClasses.length && !mayTurnOn) {
     keepOff(nowMs, TEACHER_OFF_KEY);
     return null;
   }

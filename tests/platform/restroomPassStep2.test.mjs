@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 import { standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
-import { zonedMoment } from '../../functions/shared/restroomPass.mjs';
+import { classPolicyProblems, RESTROOM_PASS_BOUNDS, zonedMoment } from '../../functions/shared/restroomPass.mjs';
 import { rosterRow } from '../integration/breakRehearsal/realShapes.mjs';
 
 const require = createRequire(import.meta.url);
@@ -116,6 +116,11 @@ const PROFILES = Object.freeze({
   'district-a': { name: 'District A', shortName: 'A', state: 'TX', settings: { timeZone: CHICAGO, restroomPass: { schoolsOn: 'all' } }, features: { restroomPass: true } },
   'district-b': { name: 'District B', shortName: 'B', state: 'TX', settings: { timeZone: HONOLULU, restroomPass: { schoolsOn: 'all' } }, features: { restroomPass: true } },
   'district-late': { name: 'District Late', shortName: 'L', state: 'TX', settings: { timeZone: CHICAGO, restroomPass: { schoolsOn: 'all', noPassStartMinutes: 20 } }, features: { restroomPass: true } },
+  // T1 and T2: one school on, no weekly limit allowed, passes (tiers) allowed, five no-pass minutes and a lunch period.
+  'district-s': {
+    name: 'District S', shortName: 'S', state: 'TX', features: { restroomPass: true },
+    settings: { timeZone: CHICAGO, restroomPass: { schoolsOn: ['sch-000000000001'], weeklyLimitAllowed: false, passTiersAllowed: true, noPassStartMinutes: 5, noPassPeriods: ['Period 5'] } },
+  },
 });
 standInDistrictProfilesForTest(PROFILES);
 
@@ -165,6 +170,16 @@ const refusal = (code, detail) => (error) => {
 };
 const record = (db, path) => db.docs.get(path);
 const passRecords = (db) => [...db.docs.keys()].filter((path) => path.startsWith('restroomPass') || path.startsWith('hallPassOutbox'));
+
+// The teacher's answer with T1 to T3 (the owner's yes of 2026-12-18): district-a's pass rules, and class C1 as world() seeds it.
+const ALLOWED_A = Object.freeze({
+  weeklyLimitAllowed: true, passTiersAllowed: false,
+  bounds: { weeklyLimit: [1, 10], maxOutAtOnce: [1, 5], reminderMinutes: [3, 10], longAbsenceMinutes: [8, 20] },
+  noPassStartMinutes: 0, noPassEndMinutes: 0, noPassPeriods: [],
+});
+const policyOf = (own = {}) => ({ enabled: true, weeklyLimit: 2, maxOutAtOnce: 1, reminderMinutes: 5, longAbsenceMinutes: 10, nudgeWaiting: false, passTiers: false, today: null, ...own });
+const c1State = (own = {}) => ({ classId: 'C1', enabled: own.enabled ?? true, mayTurnOn: true, why: null, policy: policyOf(own) });
+const iso = (ms) => new Date(ms).toISOString();
 
 /* ------------------------------------------------------------------ availability */
 
@@ -548,14 +563,16 @@ test('T4: the teacher\'s answer names the marks\' school year, the one confirmMa
   for (const [label, nowMs, year] of [['January', at('09:30'), '2026-07-01'], ['the day before the summer date', zonedMoment('2027-06-30', '12:00', CHICAGO), '2026-07-01'], ['the summer date', zonedMoment('2027-07-01', '12:00', CHICAGO), '2027-07-01']]) {
     const db = world();
     const answer = await store.teacherState(db, { auth: teacher(), teacherEmail: TEACHER, nowMs });
-    assert.deepEqual(answer, { on: true, classes: ['C1'], schoolYear: year }, label);
+    assert.deepEqual(answer, { on: true, classes: ['C1'], classStates: [c1State()], allowed: ALLOWED_A, at: iso(nowMs), schoolYear: year }, label);
     // The same moment, the mark confirmed: the year written is the year the answer names.
     await store.setStudentStatus(db, { auth: teacher(), teacherEmail: TEACHER, classId: 'C1', studentId: 'S1', action: 'confirmMark', nowMs });
     assert.equal(record(db, 'restroomPassMarks/C1__S1').confirmedForYear, answer.schoolYear, label);
   }
-  // Off: exactly today's answer, no year.
+  // The class turned off: no class on, so no year; the class may be turned on again, so T1 to T3 stay (the form).
   const off = world({ policy: { enabled: false } });
-  assert.deepEqual(await store.teacherState(off, { auth: teacher(), teacherEmail: TEACHER, nowMs: at('09:30') }), { on: false, classes: [] });
+  assert.deepEqual(await store.teacherState(off, { auth: teacher(), teacherEmail: TEACHER, nowMs: at('09:30') }), {
+    on: false, classes: [], classStates: [c1State({ enabled: false })], allowed: ALLOWED_A, at: iso(at('09:30')),
+  });
   // The student's answer is unchanged: no year in it.
   assert.equal('schoolYear' in await store.studentState(world(), { auth: student('S1'), studentId: 'S1', nowMs: at('09:30') }), false);
 });
@@ -771,11 +788,139 @@ test('a class\'s settings: its teacher only, within the district\'s bounds', asy
   assert.deepEqual(saved.policy, { enabled: true, weeklyLimit: 4, maxOutAtOnce: 2 });
   await assert.rejects(store.saveClassPolicy(db, { auth: teacher(), teacherEmail: TEACHER, classId: 'C1', policy: { enabled: true, maxOutAtOnce: 9 } }), refusal('invalid-argument'));
   await assert.rejects(store.saveClassPolicy(db, { auth: teacher(OTHER_TEACHER), teacherEmail: OTHER_TEACHER, classId: 'C1', policy: { enabled: true } }), refusal('permission-denied'));
-  assert.deepEqual(await store.teacherState(db, { auth: teacher(), teacherEmail: TEACHER, nowMs: at('09:30') }), { on: true, classes: ['C1'], schoolYear: '2026-07-01' });
+  assert.deepEqual(await store.teacherState(db, { auth: teacher(), teacherEmail: TEACHER, nowMs: at('09:30') }), {
+    on: true, classes: ['C1'], classStates: [c1State({ weeklyLimit: 4, maxOutAtOnce: 2 })], allowed: ALLOWED_A, at: iso(at('09:30')), schoolYear: '2026-07-01',
+  });
   await store.saveClassPolicy(db, { auth: teacher(), teacherEmail: TEACHER, classId: 'C1', policy: { enabled: false }, nowMs: at('09:31') });
-  assert.deepEqual(await store.teacherState(db, { auth: teacher(), teacherEmail: TEACHER }), { on: false, classes: [] });
+  // Off, and saved with only the switch: the district's own values (no weekly limit by default, one out at once).
+  assert.deepEqual(await store.teacherState(db, { auth: teacher(), teacherEmail: TEACHER, nowMs: at('09:32') }), {
+    on: false, classes: [], classStates: [c1State({ enabled: false, weeklyLimit: null })], allowed: ALLOWED_A, at: iso(at('09:32')),
+  });
   await assert.rejects(ask(db, 'S1'), refusal('failed-precondition', 'restroomPassClassOff'));
   assert.deepEqual(await store.studentState(db, { auth: student('S1'), studentId: 'S1', nowMs: at('09:30') }), { on: false });
+});
+
+/* ------------------------------------------------------------------ T1 to T3: the teacher's answer for the class settings */
+
+// The owner's yes of 2026-12-18 ("All four T1 to T4"): the teacher's restroomPassState answer only. A teacher learns
+// only about their own classes and their own district's pass rules, never a student's data; off is today's answer.
+const SCHOOL_ON = 'sch-000000000001';
+const SCHOOL_OFF = 'sch-000000000002';
+const sWorld = () => world({
+  district: 'district-s',
+  policy: { enabled: true, weeklyLimit: null },
+  marks: ['S1'],
+  extra: {
+    'classes/C2': { teacherOfRecord: TEACHER, school: SCHOOL_ON, period: 'Period 3', district: 'district-s' },
+    'restroomPassClassPolicies/C2': { classId: 'C2', enabled: true, passTiers: true, weeklyLimit: null, district: 'district-s' },
+    'classes/C3': { teacherOfRecord: TEACHER, school: SCHOOL_OFF, period: 'Period 4', district: 'district-s' },
+    'classes/C4': { teacherOfRecord: TEACHER, school: SCHOOL_ON, period: 'Period 6', district: 'district-b' },
+    'restroomPassClassPolicies/C4': { classId: 'C4', enabled: true, district: 'district-b' },
+    'classes/C5': { teacherOfRecord: OTHER_TEACHER, school: SCHOOL_ON, period: 'Period 7', district: 'district-s' },
+    'restroomPassClassPolicies/C5': { classId: 'C5', enabled: true, district: 'district-s' },
+    // Saved when the district allowed a weekly limit; it no longer does.
+    'classes/C6': { teacherOfRecord: TEACHER, school: SCHOOL_ON, period: 'Period 8', district: 'district-s' },
+    'restroomPassClassPolicies/C6': { classId: 'C6', enabled: true, weeklyLimit: 3, district: 'district-s' },
+    'classes/C7': { teacherOfRecord: TEACHER, school: SCHOOL_ON, period: 'Period 1' },
+  },
+});
+const S_DEFAULTS = { enabled: false, weeklyLimit: null, maxOutAtOnce: 1, reminderMinutes: 5, longAbsenceMinutes: 10, nudgeWaiting: false, passTiers: false, today: null };
+
+test('T1 to T3: the teacher\'s answer names each of their own classes in their district, the district\'s pass rules and the server\'s time', async () => {
+  const nowMs = at('09:30');
+  const answer = await store.teacherState(sWorld(), { auth: teacher(TEACHER, 'district-s'), teacherEmail: TEACHER, nowMs });
+  assert.deepEqual(answer, {
+    on: true,
+    classes: ['C2'],
+    classStates: [
+      { classId: 'C1', enabled: false, mayTurnOn: false, why: 'The restroom pass is not on for this school.', policy: { ...S_DEFAULTS, enabled: true } },
+      { classId: 'C2', enabled: true, mayTurnOn: true, why: null, policy: { ...S_DEFAULTS, enabled: true, passTiers: true } },
+      { classId: 'C3', enabled: false, mayTurnOn: false, why: 'The restroom pass is not on for this school.', policy: S_DEFAULTS },
+      { classId: 'C6', enabled: false, mayTurnOn: true, why: 'The district\'s pass rules changed. Choose this class\'s settings again to turn it on.', policy: S_DEFAULTS },
+    ],
+    allowed: {
+      weeklyLimitAllowed: false, passTiersAllowed: true,
+      bounds: { weeklyLimit: [1, 10], maxOutAtOnce: [1, 5], reminderMinutes: [3, 10], longAbsenceMinutes: [8, 20] },
+      noPassStartMinutes: 5, noPassEndMinutes: 0, noPassPeriods: ['Period 5'],
+    },
+    at: iso(nowMs),
+    schoolYear: '2026-07-01',
+  });
+  // Never another teacher's class (C5), another district's (C4) or a class with no district (C7).
+  const named = JSON.stringify(answer);
+  for (const classId of ['C4', 'C5', 'C7']) assert.equal(named.includes(`"${classId}"`), false, classId);
+  // Never a student's data: no student id, name or mark, though S1 is marked and all three are in C1.
+  for (const fact of ['S1', 'S2', 'S3', 'Ada', 'Lovelace', 'Okafor', 'Young', 'no limits', 'mark']) assert.equal(named.includes(fact), false, fact);
+});
+
+test('T1 to T3: the key sets of the teacher\'s answer are pinned; the student\'s answer is unchanged', async () => {
+  const answer = await store.teacherState(sWorld(), { auth: teacher(TEACHER, 'district-s'), teacherEmail: TEACHER, nowMs: at('09:30') });
+  assert.deepEqual(Object.keys(answer).sort(), ['allowed', 'at', 'classStates', 'classes', 'on', 'schoolYear']);
+  for (const state of answer.classStates) {
+    assert.deepEqual(Object.keys(state).sort(), ['classId', 'enabled', 'mayTurnOn', 'policy', 'why'], state.classId);
+    assert.deepEqual(Object.keys(state.policy).sort(), ['enabled', 'longAbsenceMinutes', 'maxOutAtOnce', 'nudgeWaiting', 'passTiers', 'reminderMinutes', 'today', 'weeklyLimit'], state.classId);
+  }
+  assert.deepEqual(Object.keys(answer.allowed).sort(), ['bounds', 'noPassEndMinutes', 'noPassPeriods', 'noPassStartMinutes', 'passTiersAllowed', 'weeklyLimitAllowed']);
+  assert.deepEqual(Object.keys(answer.allowed.bounds).sort(), ['longAbsenceMinutes', 'maxOutAtOnce', 'reminderMinutes', 'weeklyLimit']);
+  // With no class on: the same, without the school year.
+  const off = await store.teacherState(world({ policy: { enabled: false } }), { auth: teacher(), teacherEmail: TEACHER, nowMs: at('09:30') });
+  assert.deepEqual(Object.keys(off).sort(), ['allowed', 'at', 'classStates', 'classes', 'on']);
+  // The student's answer: exactly the keys it had before T1 to T4 (plain, in a class with a weekly limit).
+  const studentAnswer = await store.studentState(world(), { auth: student('S1'), studentId: 'S1', nowMs: at('09:30') });
+  assert.deepEqual(Object.keys(studentAnswer).sort(), [
+    'at', 'classId', 'closesAt', 'endsAt', 'nextWeekStarts', 'noPassEndMinutes', 'noPassStartMinutes', 'on', 'opensAt', 'passesLeftThisWeek', 'waiting', 'weeklyLimit', 'window',
+  ]);
+  for (const key of ['classStates', 'allowed', 'schoolYear']) assert.equal(key in studentAnswer, false, key);
+});
+
+test('T1 to T3: another teacher, or a teacher of another district, learns nothing of these classes; off is today\'s answer', async () => {
+  const db = sWorld();
+  // The other teacher of the district: only their own class (C5), never C1, C2, C3 or C6.
+  const other = await store.teacherState(db, { auth: teacher(OTHER_TEACHER, 'district-s'), teacherEmail: OTHER_TEACHER, nowMs: at('09:30') });
+  assert.deepEqual(other.classStates.map((state) => state.classId), ['C5']);
+  // The same teacher signed in to another district: only that district's class (C4), never a district-s class or its rules.
+  const elsewhere = await store.teacherState(db, { auth: teacher(TEACHER, 'district-b'), teacherEmail: TEACHER, nowMs: at('09:30') });
+  assert.deepEqual(elsewhere.classStates.map((state) => state.classId), ['C4']);
+  assert.equal(elsewhere.allowed.noPassStartMinutes, 0);
+  // A teacher of another district with no class there: today's answer, exactly.
+  assert.deepEqual(await store.teacherState(world(), { auth: teacher(TEACHER, 'district-b'), teacherEmail: TEACHER, nowMs: at('09:30') }), { on: false, classes: [] });
+  // A teacher with no class at all: today's answer.
+  assert.deepEqual(await store.teacherState(world(), { auth: teacher(OTHER_TEACHER), teacherEmail: OTHER_TEACHER, nowMs: at('09:30') }), { on: false, classes: [] });
+  // None of the teacher's classes may be turned on (their schools are not on): today's answer.
+  const noSchool = world({ district: 'district-s' });
+  assert.deepEqual(await store.teacherState(noSchool, { auth: teacher(TEACHER, 'district-s'), teacherEmail: TEACHER, nowMs: at('09:30') }), { on: false, classes: [] });
+  // The district's pass unavailable (stamping off): today's answer.
+  tenancy({ stampNewWrites: false, claimRequired: true });
+  assert.deepEqual(await store.teacherState(db, { auth: teacher(TEACHER, 'district-s'), teacherEmail: TEACHER, nowMs: at('09:30') }), { on: false, classes: [] });
+});
+
+test('T2: the form offers only what the server accepts: each class\'s settings save back unchanged, and every number within the bounds is accepted', async () => {
+  for (const [auth, db] of [[teacher(TEACHER, 'district-s'), sWorld()], [teacher(), world({ policy: { nudgeWaiting: true, today: { dateKey: MONDAY, period: 'Period 2', mode: 'closed' } } })]]) {
+    const before = await store.teacherState(db, { auth, teacherEmail: TEACHER, nowMs: at('09:30') });
+    for (const state of before.classStates.filter((entry) => entry.mayTurnOn)) {
+      // eslint-disable-next-line no-await-in-loop
+      const saved = await store.saveClassPolicy(db, { auth, teacherEmail: TEACHER, classId: state.classId, policy: state.policy, nowMs: at('09:31') });
+      assert.deepEqual(saved.policy, state.policy, state.classId);
+    }
+    const after = await store.teacherState(db, { auth, teacherEmail: TEACHER, nowMs: at('09:30') });
+    for (const state of after.classStates.filter((entry) => entry.mayTurnOn)) {
+      const was = before.classStates.find((entry) => entry.classId === state.classId);
+      // A setting the rules no longer allowed reads as the district's own values; saved, it is simply in force.
+      assert.deepEqual(state.policy, was.policy, state.classId);
+      assert.equal(state.why, null, state.classId);
+    }
+  }
+  // The bounds in the answer are the server's own, and exactly what it accepts: each end in, one past each end out.
+  const { allowed } = await store.teacherState(world({ policy: { enabled: false } }), { auth: teacher(), teacherEmail: TEACHER, nowMs: at('09:30') });
+  const district = { schoolsOn: 'all' };
+  for (const [key, [low, high]] of Object.entries(allowed.bounds)) {
+    assert.deepEqual([low, high], [...RESTROOM_PASS_BOUNDS[key]], key);
+    for (const value of [low, high]) assert.deepEqual(classPolicyProblems({ [key]: value }, district), [], `${key} ${value}`);
+    for (const value of [low - 1, high + 1]) assert.equal(classPolicyProblems({ [key]: value }, district).length, 1, `${key} ${value}`);
+  }
+  // Passes (tiers) are offered only where allowed; where they are not, the server refuses them.
+  assert.equal(allowed.passTiersAllowed, false);
+  await assert.rejects(store.saveClassPolicy(world(), { auth: teacher(), teacherEmail: TEACHER, classId: 'C1', policy: { enabled: true, passTiers: true } }), refusal('invalid-argument'));
 });
 
 /* ------------------------------------------------------------------ the deletion seed */

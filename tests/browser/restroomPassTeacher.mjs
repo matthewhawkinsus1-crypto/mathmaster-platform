@@ -17,6 +17,12 @@
 //                applies?" (T4), the class's history
 //   R-CLOSE      the district's switch off and a student still out: the strip says the pass is off and who is out,
 //                Back closes it; no Give a pass, no line, no mark, no history
+//   T1 to T3     the class settings (the owner's yes of 2026-12-18): with no class on but one that may be turned on,
+//                the quiet strip offers only Class settings; the form offers only the answer's bounds; a class whose
+//                school does not have the pass shows why, with nothing to press; turn a class on (a weekly limit, two
+//                out at once, closed today), the strip comes on; turn it off again from More; the server refuses
+//                what the district no longer allows, in its own words; a device 5 minutes slow still shows the
+//                server's time out
 //   a journey    a student asks on their card -> the teacher's strip shows the line -> Approve -> the student's timer
 //                -> "I'm back" -> the teacher clears -> both quiet
 //
@@ -249,6 +255,100 @@ for (const device of DEVICES) {
     await page.waitForFunction(() => window.__calls.includes('setRestroomPassStudentStatus:confirmMark'));
     await page.locator('[data-restroom-pass-mark-row="stillApplies"]').waitFor({ state: 'detached' });
     check(await page.locator('[data-restroom-pass-mark-row="marked"]').count() === 1, `${device.name} T4: confirmed for this year, the mark stays and the question goes`);
+    await context.close();
+  }
+
+  // T1 and T2: no class on, Algebra I may be turned on: the quiet strip, with only Class settings.
+  {
+    const { page, context } = await open(device, 'settings=off');
+    const summary = (await page.locator('[data-restroom-pass-summary]').innerText()).trim();
+    check(summary === 'Restroom pass: off for your classes', `${device.name} T1: the quiet strip says the pass is off for the teacher's classes`, summary);
+    const actions = await page.locator('[data-restroom-pass-strip] button').evaluateAll((list) => list.map((button) => button.getAttribute('data-restroom-pass-action')));
+    check(JSON.stringify(actions) === '["settings"]', `${device.name} T1: only Class settings, nothing else`, actions.join(','));
+    await holds(page, device, 'strip-settings-only');
+    await press(page, 'settings');
+    await page.locator('[data-restroom-pass-settings-form="open"]').waitFor();
+    const options = async (key) => page.locator(`[data-restroom-pass-setting="${key}"] option`).evaluateAll((list) => list.map((option) => option.value).join(','));
+    const span = (low, high) => Array.from({ length: high - low + 1 }, (_, index) => String(low + index)).join(',');
+    check(await options('weeklyLimit') === `,${span(1, 10)}`, `${device.name} T2: a weekly limit of none, or 1 to 10, as the answer allows`, await options('weeklyLimit'));
+    check(await options('maxOutAtOnce') === span(1, 5), `${device.name} T2: 1 to 5 out at once`, await options('maxOutAtOnce'));
+    check(await options('reminderMinutes') === span(3, 10), `${device.name} T2: a reminder after 3 to 10 minutes`, await options('reminderMinutes'));
+    check(await options('longAbsenceMinutes') === span(8, 20), `${device.name} T2: a long absence after 8 to 20 minutes`, await options('longAbsenceMinutes'));
+    check(await page.locator('[data-restroom-pass-setting="passTiers"]').count() === 0, `${device.name} T2: no passes (tiers): the district does not allow them`);
+    const rules = await page.locator('[data-restroom-pass-settings-rules]').innerText();
+    check(rules.includes('first 5 minutes') && rules.includes('Period 5'), `${device.name} T2: the district's rule, in words`, rules);
+    await page.locator('[data-restroom-pass-setting="enabled"]').focus();
+    const reached = [];
+    for (let tab = 0; tab < 12; tab += 1) {
+      reached.push(await page.evaluate(() => document.activeElement?.getAttribute('data-restroom-pass-setting') || document.activeElement?.getAttribute('data-restroom-pass-action') || document.activeElement?.type));
+      await page.keyboard.press('Tab');
+    }
+    const controls = ['enabled', 'weeklyLimit', 'maxOutAtOnce', 'reminderMinutes', 'longAbsenceMinutes', 'nudgeWaiting', 'radio', 'saveSettings'];
+    check(controls.every((id) => reached.includes(id)), `${device.name} T2: every control of the form is reached by Tab`, reached.join(','));
+    await holds(page, device, 'class-settings', '[data-restroom-pass-dialog]');
+    // Geometry: its school does not have the pass, so nothing to press, and why.
+    await page.locator('[data-restroom-pass-settings-class]').selectOption('C2');
+    await page.locator('[data-restroom-pass-settings-form="closed"]').waitFor();
+    check((await page.locator('[data-restroom-pass-settings-why]').innerText()).includes('The restroom pass is not on for this school.'), `${device.name} T1: a class that may not be turned on says why`);
+    check(await page.locator('[data-restroom-pass-settings-form="closed"] input').isDisabled(), `${device.name} T1: its switch is disabled`);
+    check(await page.locator('[data-restroom-pass-action="saveSettings"]').count() === 0, `${device.name} T1: no Save that would be pointless`);
+    await holds(page, device, 'class-settings-not-this-school', '[data-restroom-pass-dialog]');
+    // Algebra I on, a weekly limit of 3, two out at once, closed today: saved, and the strip comes on.
+    await page.locator('[data-restroom-pass-settings-class]').selectOption('C1');
+    await page.locator('[data-restroom-pass-setting="enabled"]').check();
+    await page.locator('[data-restroom-pass-setting="weeklyLimit"]').selectOption('3');
+    await page.locator('[data-restroom-pass-setting="maxOutAtOnce"]').selectOption('2');
+    await page.getByLabel('Closed today').check();
+    await press(page, 'saveSettings');
+    await page.locator('[data-restroom-pass-settings-saved]', { hasText: 'on for this class' }).waitFor();
+    const saved = (await page.evaluate(() => window.__policies())).C1;
+    check(saved.enabled === true && saved.weeklyLimit === 3 && saved.maxOutAtOnce === 2 && saved.today?.mode === 'closed' && saved.today?.period === 'Period 2',
+      `${device.name} T2: saved through saveRestroomPassClassPolicy, as chosen`, JSON.stringify(saved));
+    check((await calls(page)).filter((call) => call === 'restroomPassState:teacher').length === 1, `${device.name} T1: the teacher's answer asked again after the save`);
+    check(await page.locator('[data-restroom-pass-setting="weeklyLimit"]').inputValue() === '3', `${device.name} T2: the form shows the server's new answer`);
+    await holds(page, device, 'class-settings-saved', '[data-restroom-pass-dialog]');
+    await page.locator('[data-restroom-pass-close]').click();
+    await page.locator('[data-restroom-pass-action="give"]').waitFor();
+    check((await page.locator('[data-restroom-pass-summary]').innerText()).trim() === 'Nobody is out.', `${device.name} T1: the pass on, the strip is the strip`);
+    // Off again, from More.
+    await press(page, 'more');
+    await page.locator('[data-restroom-pass-part="settings"]').click();
+    await page.locator('[data-restroom-pass-setting="enabled"]').uncheck();
+    await press(page, 'saveSettings');
+    await page.locator('[data-restroom-pass-settings-saved]', { hasText: 'off for this class' }).waitFor();
+    await page.locator('[data-restroom-pass-close]').click();
+    await page.locator('[data-restroom-pass-summary]', { hasText: 'Restroom pass: off for your classes' }).waitFor();
+    check(await page.locator('[data-restroom-pass-action="give"]').count() === 0, `${device.name} T1: turned off from More, the strip is quiet again`);
+    await context.close();
+  }
+
+  // The district stopped allowing a weekly limit after the answer was given: the server refuses it, in its own words.
+  {
+    const { page, context } = await open(device, 'settings=off&rules=changed');
+    await press(page, 'settings');
+    await page.locator('[data-restroom-pass-setting="enabled"]').check();
+    await page.locator('[data-restroom-pass-setting="weeklyLimit"]').selectOption('3');
+    await press(page, 'saveSettings');
+    await page.locator('[data-restroom-pass-settings-form] [data-restroom-pass-problem]').waitFor();
+    check((await page.locator('[data-restroom-pass-settings-form] [data-restroom-pass-problem]').innerText()).includes('The district does not allow a weekly limit.'), `${device.name} T2: the server's refusal, in its own words`);
+    check(!(await page.evaluate(() => window.__policies())).C1.enabled, `${device.name} T2: nothing saved`);
+    await holds(page, device, 'class-settings-refused', '[data-restroom-pass-dialog]');
+    await context.close();
+  }
+
+  // T3: the device's clock 5 minutes slow; the time out is the server's.
+  {
+    const { page, context } = await open(device, 'scenario=out&skew=5');
+    const clock = (await page.locator('[data-restroom-pass-clock]').innerText()).trim();
+    check(/^4:0\d$/.test(clock), `${device.name} T3: the time out on the server's clock, though the device's is slow`, clock);
+    await context.close();
+  }
+
+  // On, More also offers the class settings.
+  {
+    const { page, context } = await open(device, 'scenario=quiet');
+    await press(page, 'more');
+    check(await page.locator('[data-restroom-pass-part="settings"]').count() === 1, `${device.name} T1: More offers Class settings`);
     await context.close();
   }
 

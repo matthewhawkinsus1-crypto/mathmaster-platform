@@ -111,6 +111,11 @@ export const restroomPassClient = Object.freeze({
   }),
   /** The "no limits apply" mark: mark, confirmMark (the yearly "Still applies?"), unmark. */
   setStudentStatus: ({ classId, studentId, action }) => call('setRestroomPassStudentStatus', { classId: clean(classId), studentId: clean(studentId), action }),
+  /**
+   * One class's settings (saveRestroomPassClassPolicy, built in step 2), in the fields the teacher's answer names for
+   * it (T2). The server checks them again against the district's own bounds and answers { classId, policy }.
+   */
+  saveClassPolicy: (classId, policy) => call('saveRestroomPassClassPolicy', { classId: clean(classId), policy }),
   /** One class's passes this school year, taken under this teacher (listClassRestroomPasses). */
   classHistory: (classId) => call('listClassRestroomPasses', { classId: clean(classId) }),
   callerDistrict: restroomPassCallerDistrict,
