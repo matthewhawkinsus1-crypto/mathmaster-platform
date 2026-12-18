@@ -37,7 +37,9 @@ test('the builder writes exactly the fields the rules allow (plus the server-tim
 
 test('the collection is staff-read, created only through the validator, and never updated or deleted', () => {
   const block = region(rules, 'match /sisGradebookSnapshots/{snapshotId} {', '\n      }\n', 'snapshot match');
-  assert.match(block, /allow read: if rootAdmin\(\) \|\| teachesPresenceStudent\(studentId\) \|\| authorizedTeacher\(\);/);
+  // Slice R (the district-admin plan): wherever today's administrator was let in, a district administrator of the
+  // record's own district is let in beside it, here by adminOfParent(the roster row) (a subcollection's records carry no district); the rest of the rule is unchanged.
+  assert.match(block, /allow read: if adminOfParent\(\/databases\/\$\(database\)\/documents\/grades\/\$\(studentId\)\) \|\| teachesPresenceStudent\(studentId\) \|\| authorizedTeacher\(\);/);
   assert.doesNotMatch(block, /ownsStudent/);
   assert.match(block, /allow create: if sisGradebookSnapshotValid\(studentId\);/);
   assert.match(block, /allow update, delete: if false;/);

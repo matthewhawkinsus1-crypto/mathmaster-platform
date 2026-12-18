@@ -33,7 +33,9 @@ const ROOT = new URL('../../', import.meta.url);
 const PATH_BANK = 'pathQuestionBank';
 const EXAM_BANK = 'examQuestionBank';
 const SIGNED_IN = PERSONS.filter(({ claims }) => claims);
-const READERS_OF_THE_PATH_BANK = ['teacher', 'administrator', 'rootAdministrator'];
+// The district administrator (slice R) reads the shared bank as a teacher does, by the teacher role, and writes it as a
+// teacher does (never): the bank is the platform's, so slice R gives it platformAdminHere(), never adminHere().
+const READERS_OF_THE_PATH_BANK = ['teacher', 'administrator', 'districtAdministrator', 'rootAdministrator'];
 
 const outcomeOf = async (request) => {
   try {
@@ -109,6 +111,14 @@ after(() => {});
 
 test('today: a teacher, an administrator and the root administrator read the shared bank; nobody writes it; nobody reads or writes the exam bank', () => {
   assert.deepEqual(measured.today, intended());
+});
+
+test('the district administrator reads and writes both banks exactly as a teacher does', () => {
+  for (const run of ['today', 'draftOff', 'draftOn']) {
+    for (const name of [PATH_BANK, EXAM_BANK]) {
+      for (const op of OPERATIONS) assert.equal(measured[run][name][op].districtAdministrator, measured[run][name][op].teacher, `${run} ${name} ${op}`);
+    }
+  }
 });
 
 test('the draft decides the same, with its district switch off and on', () => {

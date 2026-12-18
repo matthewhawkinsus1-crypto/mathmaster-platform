@@ -60,7 +60,8 @@ test('the matrix is generated for every collection path, with no gap', () => {
   assert.deepEqual(matrix.problems, [], 'the generator has a gap');
   assert.ok(matrix.collections.length > 150, 'the matrix covers the inventory');
   const cases = Object.keys(expected.collections).length * OPERATIONS.length * PERSON_KINDS.length;
-  assert.equal(cases, matrix.collections.length * 25, 'the table holds every case of the matrix');
+  // Six people (slice R added the district administrator) times five operations.
+  assert.equal(cases, matrix.collections.length * 30, 'the table holds every case of the matrix');
 });
 
 test('today\'s rules decide every case exactly as the checked-in table says, in both directions', () => {
@@ -89,13 +90,14 @@ const KEY_LIST_CELLS = Object.freeze({
 // (browserDistrictKeyAllowed; the audit lane's finding, 2026-12-13;
 // browserDistrictKeyRules.test.mjs): the matrix's record carries district A's,
 // so the same sign-in carrying district B is refused its create.
+// The district administrator (slice R) creates these as the teacher it also is, exactly as the administrator does.
 const BROWSER_DISTRICT_KEY_CELLS = Object.freeze({
   assignmentAuthoringDrafts: { create: ['teacher', 'rootAdministrator'] },
   assignmentQuestionReviews: { create: ['teacher', 'rootAdministrator'] },
   assignmentReviewScreenshots: { create: ['teacher', 'rootAdministrator'] },
-  assignments: { create: ['teacher', 'administrator', 'rootAdministrator'] },
+  assignments: { create: ['teacher', 'administrator', 'districtAdministrator', 'rootAdministrator'] },
   liveSpotlightRequests: { create: ['teacher', 'rootAdministrator'] },
-  modelingLabDefinitions: { create: ['teacher', 'administrator', 'rootAdministrator'] },
+  modelingLabDefinitions: { create: ['teacher', 'administrator', 'districtAdministrator', 'rootAdministrator'] },
   pathHistory: { create: ['student', 'teacher', 'rootAdministrator'] },
   studentResponseCheckpoints: { create: ['student'] },
   studentSupportEvents: { create: ['teacher', 'rootAdministrator'] },
@@ -115,7 +117,19 @@ test('with the switch off the district on the sign-in changes nothing, except wh
   }
   const expected = [...Object.entries(KEY_LIST_CELLS), ...Object.entries(BROWSER_DISTRICT_KEY_CELLS)].flatMap(([path, ops]) => Object.entries(ops)
     .flatMap(([op, kinds]) => kinds.map((kind) => `${path} ${op} ${kind}: A allowed, B refused`))).sort();
-  assert.deepEqual(disagree.sort(), expected);
+  // The district administrator (slice R of docs/plans/2026-12-17-district-admin-build-plan.md) is let in where today's
+  // administrator is, on records of their own district only, whatever the switch says: the one person for whom the
+  // district on the sign-in decides with the switch off. Each such cell opens for A and stays shut for B; there are 96;
+  // and the root administrator is let in wherever the district administrator of A is (no power beyond today's).
+  const districtAdministrator = disagree.filter((line) => / districtAdministrator: /.test(line) && !expected.includes(line));
+  districtAdministrator.forEach((line) => assert.match(line, /: A (allowed|allowedWithoutTheRecord), B refused$/, line));
+  assert.equal(districtAdministrator.length, 96, `the district administrator's own-district cells:\n${districtAdministrator.join('\n')}`);
+  for (const [path, ops] of Object.entries(measured.collections)) {
+    for (const op of OPERATIONS) {
+      if (ops[op].districtAdministrator.districtA !== 'refused') assert.notEqual(ops[op].rootAdministrator.districtA, 'refused', `${path} ${op}: the district administrator of A, and not the root administrator`);
+    }
+  }
+  assert.deepEqual(disagree.filter((line) => !districtAdministrator.includes(line)).sort(), expected);
 });
 
 test('the summary: what a district B person could do to a district A record today', () => {
@@ -125,4 +139,29 @@ test('the summary: what a district B person could do to a district A record toda
     .flatMap((ops) => OPERATIONS.flatMap((op) => PERSON_KINDS.map((kind) => ops[op][kind].districtB)))
     .filter((outcome) => outcome !== OUTCOMES.REFUSED).length);
   assert.ok(summary.refusedForEveryone > 0 && summary.districtBAllowed > 0);
+});
+
+// SLICE R ADDS NOTHING IN DISTRICT B (the lead's gate, 2026-12-17). In both tables, every district-B cell of the
+// district administrator (the same sign-in carrying district B, and a different person of district B) equals the
+// existing administrator's cell for cell: the label adds nothing there. And none is more open than the teacher's, who
+// owns district A's records: the open ones (110 today, 70 with the switch on) are the teacher role's reach, which the
+// enforced rules and the rules lane close, not R's.
+test('slice R adds nothing in district B: the district administrator\'s district-B cells are the administrator\'s, and never beyond the teacher\'s', async () => {
+  const RANK = { refused: 0, allowedWithoutTheRecord: 1, allowed: 2 };
+  const open = {};
+  for (const file of ['districtIsolationMatrix.expected.json', 'districtIsolationMatrix.enforced.expected.json']) {
+    const table = parseTable(await readFile(new URL(`./${file}`, import.meta.url), 'utf8'));
+    open[file] = 0;
+    for (const [path, ops] of Object.entries(table.collections)) {
+      for (const op of OPERATIONS) {
+        const cells = ops[op];
+        for (const column of ['districtB', 'districtBOther']) {
+          assert.equal(cells.districtAdministrator[column], cells.administrator[column], `${file} ${path} ${op} ${column}`);
+          assert.ok(RANK[cells.districtAdministrator[column]] <= RANK[cells.teacher[column]], `${file} ${path} ${op} ${column}: beyond the teacher`);
+          if (cells.districtAdministrator[column] !== 'refused') open[file] += 1;
+        }
+      }
+    }
+  }
+  assert.deepEqual(open, { 'districtIsolationMatrix.expected.json': 110, 'districtIsolationMatrix.enforced.expected.json': 70 });
 });
