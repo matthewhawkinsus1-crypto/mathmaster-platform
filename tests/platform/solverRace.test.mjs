@@ -393,3 +393,42 @@ test('public payload omits private grading while relation-work sends raw mathema
     ] },
   }), { finalRelation: 'x = y-a', candidateVerification: '4:valid' });
 });
+
+// A correct solve counts however long the road: a student who leaves the
+// arithmetic on the answer side as written (x = (20-5)/3, or an endpoint as
+// 2-4) has isolated the variable and has the right answer. The shortest route
+// would have simplified; the grade is about the answer, never the route.
+test('an isolated answer with its arithmetic left unsimplified still counts as correct', () => {
+  const byId = (suffix) => SOLVER_RACE_CATALOG.find((entry) => entry.id.endsWith(suffix));
+  const twoStep = { ...byId('linearEquation_two_step'), expectedFinalRelation: 'x = 5' };
+  assert.equal(grade(twoStep, 'x = (20-5)/3').isCorrect, true, 'equation, arithmetic left over');
+  assert.equal(grade(twoStep, 'x = 15/3').isCorrect, true, 'equation, a fraction');
+  assert.equal(grade(twoStep, 'x = (20-5)/4').isCorrect, false, 'a wrong unsimplified value is still wrong');
+  const absolute = { ...byId('absoluteValueEquation_translated'), expectedFinalRelation: 'x = -2 OR x = 8' };
+  assert.equal(grade(absolute, 'x = 3-5 OR x = 3+5').isCorrect, true, 'absolute equation, endpoints as sums');
+  const compound = { ...byId('absoluteValueInequality_and_closed'), expectedFinalRelation: '-2 <= x <= 6' };
+  assert.equal(grade(compound, '2-4 <= x <= 2+4').isCorrect, true, 'compound inequality, endpoints as sums');
+  assert.equal(grade(compound, '2-5 <= x <= 2+4').isCorrect, false, 'a wrong endpoint is still wrong');
+  // Folding must not round: a wrong value that rounds to the right one is wrong.
+  assert.equal(grade(twoStep, 'x = 16/3').isCorrect, false, '16/3 is not 5');
+  assert.equal(grade(twoStep, 'x = (20-4.6)/3').isCorrect, false, 'about 5.13 is not 5');
+  // The fold keeps real precision: a near miss is wrong (two significant figures would call it 5).
+  assert.equal(grade(twoStep, 'x = (20-4.988)/3').isCorrect, false, '5.0040 is not 5');
+  assert.equal(grade(twoStep, 'x = (20-4.997)/3').isCorrect, false, '5.001 is not 5');
+  assert.equal(grade(twoStep, 'x = (20-5)/3.0').isCorrect, true, 'but the same value written another way is');
+  // Division by zero is not zero.
+  const zero = { ...twoStep, expectedFinalRelation: 'x = 0' };
+  assert.equal(grade(zero, 'x = 5/0').isCorrect, false, 'x = 5/0 is no answer');
+  assert.equal(grade(zero, 'x = 0/5').isCorrect, true, 'x = 0/5 is 0');
+  assert.equal(grade(zero, 'x = 0/(5/0)').isCorrect, false, 'a division by zero inside is not read as zero');
+});
+
+test('literal equations are never folded: arithmetic inside one is compared as the literal grader does', () => {
+  const literal = SOLVER_RACE_CATALOG.find((entry) => entry.id.endsWith('literalEquation_two_step'));
+  const { expectedFinalRelation } = literal;
+  assert.equal(grade(literal, expectedFinalRelation).isCorrect, true);
+  assert.equal(grade(literal, 'x = (y-2*3)/a').isCorrect, false, 'a different literal answer is wrong whatever its arithmetic');
+  // Source-level: the fold is skipped for the literal family.
+  const source = readFileSync(new URL('../../functions/shared/solverRaceEquivalence.mjs', import.meta.url), 'utf8');
+  assert.match(source, /family === 'literalEquation' \? submitted : foldNumericArithmetic\(submitted\)/);
+});

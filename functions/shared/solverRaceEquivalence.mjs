@@ -343,7 +343,28 @@ const sameInequalityBranch = (left, right) => (
   sameSimpleInequality(left, right) || sameLinearInequality(left, right)
 );
 
-export const gradeSolverRaceRelation = ({ family, expected, variable = 'x', actual }) => {
+/*
+ * A CORRECT SOLVE COUNTS HOWEVER LONG THE ROAD. The workspace calls the
+ * variable isolated while the other side still holds arithmetic the student
+ * chose not to do ("x = (20-5)/3", an endpoint "2-4"), and says further
+ * simplification is optional. The shortest route would have simplified, but
+ * the grade is about the answer: a number written as arithmetic is read as its
+ * value. Only a chunk with no letters and an operator in it is evaluated, so
+ * "x", "2*x", plain numbers and every wrong value are exactly as before.
+ */
+const foldNumericArithmetic = (relation) => String(relation ?? '').split(/(\s+(?:OR|AND)\s+|<=|>=|<|>|=)/i)
+  .map((part, index) => {
+    if (index % 2 === 1) return part;
+    const text = part.trim();
+    if (!text || /[A-Za-z]/.test(text) || !/[0-9)]\s*[-+*/]|[*/(]/.test(text)) return part;
+    const value = evaluateRational(text, {});
+    return value == null ? part : ` ${Number(value.toPrecision(12))} `;
+  })
+  .join('')
+  .replace(/\s+/g, ' ').trim();
+
+export const gradeSolverRaceRelation = ({ family, expected, variable = 'x', actual: submitted }) => {
+  const actual = family === 'literalEquation' ? submitted : foldNumericArithmetic(submitted);
   if (family === 'linearEquation') {
     return sameNumericSet(equationSolutions(actual, variable), equationSolutions(expected, variable));
   }
