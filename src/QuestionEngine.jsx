@@ -84,6 +84,7 @@ import MobileViewportContainer, { isMobileQuestionViewport } from './components/
 import { normalizeContextualQuestion } from './platform/context/wordProblemLayer';
 import { getEffectiveActivityPolicy, isActivityRole } from './platform/policies/activityPolicies';
 import { CALCULATOR_MODES, calculatorKeyPointsShown, calculatorSolutionHintsShown, resolveCalculatorPolicy } from './platform/policies/calculatorPolicy';
+import { useRuleCourse } from './platform/policies/courseRuleContext.js';
 import { getToolDefinition } from './tools/toolRegistry';
 import { buildRawPathResponse } from './platform/path/pathToolResponses';
 import { ToolRuntimeProvider } from './tools/shared/ToolRuntimeContext';
@@ -1333,6 +1334,8 @@ function QuestionEngineBody({
     return () => { if (frame !== null) window.cancelAnimationFrame(frame); };
   }, [locked, assignmentLocked, isExpired, showOutcomeFeedback, focusAuthority]);
 
+  // The no-calculator rule for grades 6 and 7 reads the course of the student's class (courseCalculatorRule.mjs).
+  const ruleCourse = useRuleCourse();
   const calculatorPolicy = useMemo(() => resolveCalculatorPolicy({
     questionSpec: processedQuestion || {},
     activityPolicy: resolvedActivityPolicy,
@@ -1340,7 +1343,8 @@ function QuestionEngineBody({
     teacherCalculatorChoice,
     assignmentCalculatorMode,
     assessmentContext,
-  }), [processedQuestion, resolvedActivityPolicy, studentProfile, teacherCalculatorChoice, assignmentCalculatorMode, assessmentContext]);
+    course: ruleCourse,
+  }), [processedQuestion, resolvedActivityPolicy, studentProfile, teacherCalculatorChoice, assignmentCalculatorMode, assessmentContext, ruleCourse]);
   // A graphing calculator is a real one (enter f(x), trace, zeros, min, max),
   // opened by the same control. Not inside an assessment context: a secure
   // test brings its own (SecureExamContainer), and must not get a second.

@@ -78,6 +78,8 @@ export const resolveSecureExamTools = ({
   studentSupportProfile = null,
   accommodationConfirmed = false,
   calculatorPolicy = null,
+  // The course of the class the test is given for (courseCalculatorRule.mjs); null: no rule.
+  course = null,
 } = {}) => {
   if (!isKnownExamType(examType)) return NO_TOOLS;
   const referenceSheetId = referenceSheetForExam(examType);
@@ -89,6 +91,7 @@ export const resolveSecureExamTools = ({
       questionSpec: { ...item, sessionCalculatorMode },
       studentSupportProfile,
       accommodationConfirmed,
+      course,
       isComputationSkill: item.assessedConstruct === 'computation',
     });
   return {

@@ -1,3 +1,5 @@
+import { courseHasNoCalculator, isComputationItem } from '../../../functions/shared/courseCalculatorRule.mjs';
+
 export const CALCULATOR_MODES = Object.freeze({
   NONE: 'none',
   BASIC: 'basic',
@@ -250,6 +252,8 @@ export const resolveCalculatorPolicy = ({
   teacherCalculatorChoice = null,
   assignmentCalculatorMode = null,
   assessmentContext = null,
+  // The course of the class the work is given for (courseCalculatorRule.mjs); null: no rule.
+  course = null,
 } = {}) => {
   const explicitQuestionMode = normalizeMode(questionSpec.calculatorPolicy) || CALCULATOR_MODES.INHERIT;
   const embeddedQuestionMode = normalizeMode(questionSpec?.rawSpec?.calculatorMode)
@@ -260,6 +264,25 @@ export const resolveCalculatorPolicy = ({
     || embeddedQuestionMode === CALCULATOR_MODES.GRAPHING;
   const solutionHintsAllowed = solutionHintsAllowedFor({ activityPolicy, assessmentContext });
   const policy = (result) => ({ ...result, keyPointsAllowed, solutionHintsAllowed });
+
+  // THE COURSE RULE comes first, before the assessment context's grant and
+  // before every setting: a grade 6 or 7 class gets no calculator, whatever the
+  // teacher, the assignment, the question or an exam preset says. Only a
+  // calculator accommodation passes (and on a computation item, only with
+  // calculator-override-computation). Off, or with no course, this is skipped.
+  if (globalThis.__COURSE_CALCULATOR_RULE__ && courseHasNoCalculator(course)) {
+    const ruleSupport = supportSettings(studentSupportProfile);
+    const computation = explicitQuestionMode === CALCULATOR_MODES.NONE
+      || embeddedQuestionMode === CALCULATOR_MODES.NONE
+      || isComputationItem(questionSpec);
+    // The rule only TAKES a calculator away, never gives one: a student the rule
+    // lets through (a calculator accommodation, with the override on a
+    // computation item) goes on to today's steps below, so an assessment
+    // context that says none, or a proctor's confirmation, still decides.
+    if (!(ruleSupport.calculator && (!computation || ruleSupport.overrideComputation))) {
+      return policy({ available: false, mode: CALCULATOR_MODES.NONE, source: 'courseRule', reason: 'No calculator is used in this course.' });
+    }
+  }
 
   const assessment = normalizeAssessmentContext(assessmentContext);
   if (assessment?.mode === CALCULATOR_MODES.NONE && !assessment.accommodationOverride) {

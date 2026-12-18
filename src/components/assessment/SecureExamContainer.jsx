@@ -12,6 +12,7 @@ import { clearSecureExamActive, setSecureExamActive } from '../../platform/asses
 import { COURSE_TEST_EXAM_TYPE, getExamPolicy } from '../../platform/policies/examPolicyResolver.js';
 import { SECURE_ITEM_DRAFT_PREFIX, secureItemDraftKey } from '../../platform/assessment/questionRuntimePolicy.js';
 import { resolveSecureExamTools } from '../../platform/assessment/secureExamTools.js';
+import { useRuleCourse } from '../../platform/policies/courseRuleContext.js';
 import { createSerialSaver, newDraftWriterId } from '../../platform/assessment/serialDraftSaves.js';
 import { useExamToolRoom, useNarrowScreen } from './examToolDrawerHooks.js';
 import { identityStackOffset } from '../../platform/layout/stickyReveal.js';
@@ -349,6 +350,8 @@ export const SecureExamContainer = ({
   const columnRef = useRef(null);
   const [referenceSheetOpen, setReferenceSheetOpen] = useState(false);
   const [graphingCalculatorOpen, setGraphingCalculatorOpen] = useState(false);
+  // The course the no-calculator rule for grades 6 and 7 reads (courseCalculatorRule.mjs).
+  const ruleCourse = useRuleCourse();
   // Questions on which the student opened the graphing calculator: their
   // drafts say a calculator was used, as the scientific one's always did.
   const calculatorUsedRef = useRef(new Set());
@@ -1124,6 +1127,7 @@ export const SecureExamContainer = ({
     question,
     studentSupportProfile: examSupportProfile,
     accommodationConfirmed: courseTest || session.accommodationsConfirmed === true,
+    course: ruleCourse,
   });
   const toolLaunchers = (tools.referenceSheet || tools.graphingCalculator) ? (
     <>

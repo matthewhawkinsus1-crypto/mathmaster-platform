@@ -81,6 +81,7 @@ import {
   describePreflightAction, stepIndex, summarizePreflightReadiness,
 } from './preflightSteps';
 import AdaptivePreview from './AdaptivePreview.jsx';
+import { calculatorRuleLineFor } from './calculatorRuleLine.js';
 import { ASSIGNMENT_CALCULATOR_SETTINGS, buildPreflightReviewedAssignmentV5, reviewedCalculatorSetting } from './preflightV5Review.js';
 import { practicePassSwitchApplies } from '../../platform/rewards/practicePassPolicy.js';
 import { LATE_PASS_CHOICE, latePassSwitchState } from '../../platform/rewards/latePassAssignmentPolicy.js';
@@ -1857,6 +1858,7 @@ export const LessonPreflightModal = ({
             {ASSIGNMENT_CALCULATOR_SETTINGS.map((setting) => <option key={setting.value} value={setting.value}>{setting.label}</option>)}
           </select>
         </label>
+        {calculatorRuleLineFor(selectedClassChoices) && <p data-calculator-rule-line style={{ margin: '8px 0 0', fontWeight: 700, color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))' }}>{calculatorRuleLineFor(selectedClassChoices)}</p>}
         <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>
           Used for questions that set no calculator of their own; a question&apos;s own setting is kept. On an exit ticket, quiz or test it can only make a question&apos;s calculator stricter, never add one, and a skill assessed without a calculator stays without one. A student&apos;s calculator accommodation still applies.
         </p>
