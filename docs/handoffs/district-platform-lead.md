@@ -326,6 +326,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 22:40 UTC on 2026-12-18: #822 (the xx and +- typing shortcuts dropped) opened under the standing yes; R1 is being cut
+
+- **#822:** branch `claude/pr-typing-shortcuts-dropped` at dc09a71ee, tree 91cda590, cut on 33782fbd1 (classroom faults CF1; patch sha256 007c9219…).
+- **Its two conditions:** audit two TAKE, nothing owed (row f3fb27043; 21,306 tests, 0 failed, 3 skipped; browser 137 of 137; 6 of 6 mutations red). The lead rebuilt the exact tree: lint 0, ledger 0, functions identical (268), 991 math-entry tests with 0 failed, build 0, first load within baseline.
+- **Not approved to merge.** The owner is asked by number.
+- **R1:** the owner said "Cut R1". The readiness lane cuts it on `main`, gated, then audit two. A yes to cut only.
+- **The six merges** (#811, #816, #818, #819, #820, #821) still wait on the lead's whole-suite run of their combined tree e9ea9edb2.
+- **The December-steps rehearsal** (readiness lane ea9de5dc3, audit three confirmed) is not yet copied to this branch.
+
 ### State, 22:22 UTC on 2026-12-18: the owner approved the school administrators' design with all twelve suggestions; and said "Merge all six"
 
 - **The design:** the owner's words, "Approve school administrators design with all twelve suggestions". O-S1 to O-S12 are answered as the page suggests. The named list in its section 4 is approved to build: the new function `listDistrictSchools` (S-1), the changes S-2 to S-4, the checks S-6 to S-8, the staff record fields and the four operator scripts. No rule changes. The roles lane builds it in the page's order (5.3), each patch gated and audited, every switch off as shipped.
