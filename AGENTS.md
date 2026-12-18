@@ -227,23 +227,26 @@ normal high upload fan-out. Always use MathMaster's resilient Hosting wrapper,
 which deliberately lowers upload concurrency and retries transient network
 failures.
 
-For a normal release:
+For a normal release, use the release tool and nothing else ("One command for
+a whole release" below):
 
 ```bash
-npm run build
-npm run build:firebase
-
-# Deploy server-side targets without Hosting.
-firebase deploy --project mathmaster-aleks --only firestore:rules[,functions:<exact-name>,...]
-
-# Hosting is ALWAYS separate and ALWAYS goes through the resilient wrapper.
-FIREBASE_HOSTING_UPLOAD_CONCURRENCY=4 npm run deploy:hosting
+node scripts/release-firebase.mjs            # the plan; deploys nothing
+node scripts/release-firebase.mjs --execute  # the release, in AGENTS order, Hosting last
 ```
+
+**Never deploy Firestore rules alone or by a raw `firebase deploy --only
+firestore:rules`.** Rules go out inside a release, after the functions, through
+the tool. These still deploy rules (and some indexes) by the raw command and are
+not release routes: `npm run deploy:path-admin`, `npm run deploy:persistence`,
+`npm run deploy:response-inspector`, `npm run deploy:question-family-recovery`
+and `scripts/deploy-v5-preproduction.sh`.
 
 Rules for every agent/operator:
 
 - **Do not** put `hosting` in the same raw Firebase CLI command as functions or rules.
-- Prefer exact function names instead of redeploying the entire function fleet.
+- Prefer exact function names instead of redeploying the entire function fleet
+  (the release tool picks them from the diff).
 - Use `npm run deploy:hosting` for every production Hosting release.
 - Default Hosting upload concurrency is intentionally low for Cloud Shell.
 - If Hosting times out, rerun only `npm run deploy:hosting`; do not rebuild or
