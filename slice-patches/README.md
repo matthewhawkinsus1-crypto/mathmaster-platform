@@ -509,3 +509,37 @@ Base: N1 `0e2e25b22`. Commit `ea036aa070e729c4d6ec49728e2dbcef6e22f906`, tree `7
 - callable boundaries 80 of 80;
 - the two-district rehearsal 28 of 28;
 - lint, the switch ledger and `functions-manifest --compare` pass.
+
+## A3, patch S: the district administrators' screens and the platform's own screen (the owner approved the screens design, 2026-12-18)
+
+Base: W2 `ea036aa07`. Commit `37057584d293530196be71eabcc5be6e4997f552`, tree `8b286e307690faddef44bb9814ddf60b213ce3a1`, sha256 `4e942066ef82d89c6569f711614c834460b7c2b49a8550cab96d1733e2470177`. Apply after W2 with `git am`; checked by reapplying it on W2 to the same tree.
+
+- **What it does:** a new browser switch, `DISTRICT_ADMIN_SCREENS` (`src/platform/roles/districtAdminScreens.js`), is off as shipped and built in as a constant. When it is on:
+  - A district administrator keeps their teacher screens. They gain Administration, with two tabs: their district's **Classes** and **Accounts**.
+  - The platform's own sign-in gets a screen of its own, with **Coverage** and **Platform health**. It sees no district's students, classes or grades.
+  - Today's administrator is unchanged and keeps the five tabs.
+- **Left out, because the approved page does not show them** (the lead confirmed): for a district administrator, class join codes and "Unlink Google", and per-class rosters in Classes.
+- **Off is today, byte for byte:** with the switch off, every built file is identical to W2's build. That is 779 files, compared by sha256.
+- **Nothing added to the first load.** `check:first-load` passes with the switch off and with it on. With the switch on, the first load grows by 0.2 KB gzip for the student and 0.2 KB for the teacher (133.6 / 690.2 / 802.3 KB against 133.6 / 690.0 / 802.1). The platform's screen is a chunk of its own (`PlatformShell`), loaded only when the platform signs in.
+- **Tests:**
+  - `districtAdminScreens.test.mjs` checks that:
+    - the switch is off;
+    - the build defines it;
+    - only the named files ask it;
+    - the platform's screen is reached only through an `import(`;
+    - the district view has no root tabs.
+  - `tests/browser/districtAdminScreens.mjs` runs the real app in the teacher harness:
+    - with the switch off and with it on;
+    - at 1366x768 and at 390x844;
+    - 54 checks, on the school clock, keeping a phone a touch phone through its pictures.
+  - The harness gains `?districtAdmin=1` and `?as=platform`.
+- **Pins that moved with the code** (each still asserts the same thing): appShellSplit, firstLoadTeacherHome, firstLoadTeacherHeadroom, firstLoadTeacherWorkspace, phase8DemoAdminPractice, teacherLargeTextAndTargets, teacherMainLandmark, districtSettings, studentAccountMergeUiWiring, teacherHomeStudentIdentity, teacherIdentityArchitecture, unverifiedTeacherSignInsReport and adminTabList. adminTabList now counts the five sections in the administrator's own list. The list is in `docs/plans/switch-ledger/notes/roles-district-admins.md`.
+- **No new server function, rule, index or callable input.** The screens call only W1 to W7.
+- **Pictures** at laptop and phone widths: `docs/design/district-admin-2026-12/built/`.
+
+**The gate on S** (on `37057584d`):
+- `test:platform` 21,346 tests, 21,344 passed, 0 failed, 2 skipped;
+- the browser scene: 54 of 54;
+- the off build is identical to W2's (779 files); `check:first-load` passes with the switch off and on;
+- lint, the switch ledger and `functions-manifest --compare` pass;
+- rules 399 of 399, callable boundaries 80 of 80, callable isolation 5 of 5, and the two-district rehearsal 28 of 28. These ran on the first cut, `589559c1e`. The re-cut changed only test and note files, none of them read by those suites.
