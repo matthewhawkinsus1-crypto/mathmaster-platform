@@ -187,6 +187,11 @@ The first three were found by step 2's own tests before its push, and fixed in t
 - **Pictures:** `docs/plans/assets/restroom-pass/step3/`, each state at laptop and phone size, the history list, an empty year, a failed load, and an Emergency pass after a reload (54).
 - **Gate (worktree, before the push), on `710c10a2`** (the lane after audit two's read, the teacher-given-pass pins, and the spine `8b6042449` merged in with no conflicts): lint, the ledger, build and build:firebase pass. The first-load check is within its baseline. The exact build matches the spine `8b6042449` for sign-in, student Home and teacher Home once hashes are blanked; across the whole build only `WorkAtAGlance` differs (2035 to 2266 bytes), and no chunk of the pass is emitted. The functions are identical to the spine's (282). No rules or index file changed. Platform: 21609 pass. Tools: 2000 pass. Browser journeys and accessibility at both sizes: 580 pass. Audit two CONFIRMED it (row `151572767`); the lead took it onto the spine at `9d869dab1`.
 
+### On paper, for the owner (the lead's ask after step 3, 2026-12-18; no code)
+
+- **Turning the pass on for one district:** `docs/plans/2026-12-18-restroom-pass-turning-on-one-district.md`. Not possible before step 4 (the teacher's side). After it: stamping, the claim check, the deploys, one release with `RESTROOM_PASS_MAY_ASK` true, then the district's switch and schools, then one class. Also what is the owner's to decide, day one for a teacher and a student, and the way back.
+- **S18 and S27, "closed at the bell":** `docs/plans/2026-12-18-restroom-pass-closed-at-the-bell-proposal.md`. The smallest change touches one existing function, `restroomPassState`: it closes the caller's own waiting request when passes stop, and answers which state to show. No new function, rule or index. Not built.
+
 ## Owed
 
 - Functions 11 to 13, and anything for `schoolAdmin`, wait until the lead says the roles lane's slices are in.
