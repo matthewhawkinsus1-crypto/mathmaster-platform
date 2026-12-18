@@ -118,6 +118,10 @@ test('weekly counts and "no limits apply" marks: the class\'s current teacher on
     await assertFails(getDoc(doc(admin(), path)));
     await assertFails(getDoc(doc(stranger(), path)));
   }
+  // The teacher's strip lists one class's marks (build step 4): the class's current teacher only.
+  const marksOf = (db) => getDocs(query(collection(db, 'restroomPassMarks'), where('classId', '==', 'rp-class-a')));
+  await assertSucceeds(marksOf(teacherA()));
+  for (const db of [teacherB(), studentA(), classmate(), admin(), stranger()]) await assertFails(marksOf(db));
 });
 
 test('shares and the hall pass outbox: no browser reads them', async () => {

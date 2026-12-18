@@ -11,11 +11,41 @@
 // moment after the workspace first draws instead of with it; the extension
 // waits for a bridge to appear, as it does while the teacher signs in.
 //
-// Draws nothing.
+// Draws nothing but the restroom pass's strip, and that only once the pass may ask and is on (below).
 
+import React, { useEffect, useState } from 'react';
 import useTeamsAttendanceBridge from './useTeamsAttendanceBridge.js';
 import useTeamsNoticeBridge from './useTeamsNoticeBridge.js';
 import useTeamsSyncBridge from './useTeamsSyncBridge.js';
+
+/*
+ * THE RESTROOM PASS'S STARTER FOR A TEACHER (docs/plans/2026-12-16-restroom-pass-district-design.md, 6.4 and 11;
+ * build step 4). This file is already its own chunk, mounted on every teacher screen in both views a moment after the
+ * workspace first draws, so the pass starts here and adds nothing to the first load. With RESTROOM_PASS_TEACHER_MAY_ASK false
+ * (as shipped) it asks nothing and fetches nothing: no call, no import(). With it true, it asks the server once
+ * (restroomPassStart.js startRestroomPassForTeacher) and draws the strip only for classes the answer names as on.
+ * The student's starter (src/components/student/WorkAtAGlance.jsx) holds RESTROOM_PASS_MAY_ASK; this is the teacher's
+ * copy, under its own name (the switch ledger lists each constant once), and restroomPassStep4.test.mjs holds the two
+ * equal: both turn true in the same release (design N14).
+ */
+const RESTROOM_PASS_TEACHER_MAY_ASK = false;
+
+function RestroomPassTeacherStarter({ classes, students }) {
+  const [started, setStarted] = useState(null);
+  useEffect(() => {
+    let live = true;
+    if (RESTROOM_PASS_TEACHER_MAY_ASK) {
+      import('../../platform/restroomPass/restroomPassStart.js')
+        .then(({ startRestroomPassForTeacher }) => startRestroomPassForTeacher())
+        .then((found) => { if (live && found) setStarted(found); })
+        .catch(() => {});
+    }
+    return () => { live = false; };
+  }, []);
+  if (!started) return null;
+  const { Strip, client, answer } = started;
+  return <Strip client={client} answer={answer} classes={classes || []} students={students || []} />;
+}
 
 export default function DistrictConnectorBridges({ user, classes, students, recordAttendance }) {
   // TEAMS attendance, mirrored by the MathMaster extension on any screen,
@@ -27,5 +57,5 @@ export default function DistrictConnectorBridges({ user, classes, students, reco
   // extension reports through this tab on any screen, so a send TEAMS
   // confirmed is recorded even after the teacher leaves Parent Contact.
   useTeamsNoticeBridge();
-  return null;
+  return <RestroomPassTeacherStarter classes={classes} students={students} />;
 }

@@ -199,6 +199,28 @@ The first three were found by step 2's own tests before its push, and fixed in t
   - Tests of today's behaviour pin what happens when passes stop with a student waiting, and what the closing actions do with the district's own switch off.
 - **Found while checking, fixed with the lead's yes:** with the district's switch off, `restroomPassState` is refused rather than answering "off". So the starter's hour-long "off" never applied there, and every Home would have asked. The starter now keeps that refusal (`districtFeatureOff: 'restroomPass'`) as "off" for the hour; any other failure keeps nothing. Browser-only, with a test.
 
+### Step 4: the teacher's side (the owner's word of 2026-12-18, "Build restroom step 4"; on spine `764c3375a`)
+
+- **The named list, before building** (sent to the lead for the owner): step 4 needs **no new function, no rule and no index**. Four parts need new answer fields on the existing `restroomPassState` (the teacher's answer only):
+  - T1: every one of the teacher's classes, with whether the pass may be turned on and why not;
+  - T2: the policy in force, and what the district allows, for the class settings form;
+  - T3: the server's time;
+  - T4: the district's school-year start, for the mark's "Still applies?".
+  
+  They are not built. R-CLOSE goes by direct reads the rules already allow, if the lead confirms. "Shared with you" moves to step 6, where shares are first written.
+- **Built, behind `RESTROOM_PASS_TEACHER_MAY_ASK = false`** (in `DistrictConnectorBridges.jsx`, held equal to the student's `RESTROOM_PASS_MAY_ASK`; its own name because the switch ledger lists each constant once):
+  - the strip on every teacher screen, both views: quiet, out with the time counting up, the line in amber with who is next, an Emergency in red, "says they are back". On a laptop it sits at the top; on a phone, just above the new view's bottom rail.
+  - the chime, and the Names switch: no name anywhere with it off, and never a name in the tab title.
+  - the line: Approve, refused over the limit with the server's words and "Approve anyway"; Not now; Clear and approve next.
+  - Back, Clear, Not back yet, Give a pass (counted only when chosen), the "no limits apply" mark, and the class's history.
+  
+  Names come from the roster the teacher's screen already holds. Every change is a step 2 callable; the live reads are the two the rules allow the class's current teacher (open passes, marks; the marks query is now pinned in `tests/rules`).
+- **Not built, waiting for the owner:** the class settings form (T1, T2), the server's clock for the time out (T3; until then the device's), "Still applies?" (T4), and R-CLOSE (the route).
+- **Tests:**
+  - `restroomPassStep4.test.mjs`: no first load reaches the strip; the constant and its branch; the two constants equal; every strip state; Names off; the tab; the teacher's start; the callables unchanged; the CI wiring. Mutations turn it red.
+  - `tests/browser/restroomPassTeacher.mjs`: 298 checks at both sizes, including a journey with a student's card on one stand-in server. It runs in CI in the restroom pass job.
+- **Pictures:** `docs/plans/assets/restroom-pass/step4/` (27).
+
 ## Owed
 
 - Functions 11 to 13, and anything for `schoolAdmin`, wait until the lead says the roles lane's slices are in.

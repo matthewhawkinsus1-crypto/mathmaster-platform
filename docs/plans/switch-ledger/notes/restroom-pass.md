@@ -143,3 +143,15 @@ This section replaces what step 1's notes say about the browser.
   - The pictures are in `docs/plans/assets/restroom-pass/step3/`.
 - **Item 4, the student's own passes this year (the owner's answer to N10, 2026-12-17), box b:** a "My passes this year" button on the card opens `RestroomPassHistory.jsx`, a sixth browser file and its own chunk, fetched only on the press. It asks `listMyRestroomPasses` (function 5, built in step 2) once. It lists date, period, time out, and pass or emergency, newest first, with no total, no count and no comparison. No new function, no rule and no index: the design's index 3 (`district` + `studentId` + `requestedAt`) was added in step 2. `restroomPassStep3.test.mjs` holds the words and that the list is asked for only on the press; the browser journeys add the list, an empty year and a failed load at both sizes (520 checks).
 - **Audit two's read of step 3 (the lead's ruling), box b:** `restroomPassState`'s student answer gains `emergency` (true or false, only with an open pass, from the record's `kind`), so a reload still shows S17. `restroomPassStart.js` fetches the real client lazily unless one is given, which lets a node test pin the hour an "off" answer is kept. The browser journeys gain Escape on the timer and the Emergency pass after a reload (544 checks), and run in CI in their own job (`restroom-pass-student`). Still off as shipped; the build emits no chunk of the pass.
+
+## Step 4: the teacher's side (off)
+
+- **A new switch row:** `RESTROOM_PASS_TEACHER_MAY_ASK`, false, inline in `src/app/teacher/DistrictConnectorBridges.jsx`. It is held equal to the student's `RESTROOM_PASS_MAY_ASK` by `restroomPassStep4.test.mjs`, under its own name because the ledger lists each constant once.
+- **Box b:**
+  - the starter in `DistrictConnectorBridges.jsx`, whose only `import()` is inside `if (RESTROOM_PASS_TEACHER_MAY_ASK)`;
+  - the new browser files: the strip and its model;
+  - the teacher's start and calls added to `restroomPassStart.js` and `restroomPassClient.js`.
+  
+  Nothing loads them while the constant is false. The bridges are already their own chunk (`lazyScreens.js`), so no first load changes. The build drops the branch: no chunk of the pass is emitted.
+- **Box c:** `DistrictConnectorBridges.jsx` now returns the starter, which draws nothing as shipped, where it returned null. The three bridges are unchanged.
+- **Tests:** `restroomPassStep4.test.mjs`; `tests/browser/restroomPassTeacher.mjs` (298 checks); the marks query in `tests/rules/restroomPassRules.test.mjs`.

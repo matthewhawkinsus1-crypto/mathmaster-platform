@@ -1,5 +1,5 @@
 import { httpsCallable } from 'firebase/functions';
-import { doc, onSnapshot } from 'firebase/firestore';
+import { collection, doc, onSnapshot, query, where } from 'firebase/firestore';
 import { db, functions } from '../../firebase.js';
 
 /*
@@ -10,6 +10,11 @@ import { db, functions } from '../../firebase.js';
  *
  *   ticket   restroomPassTickets/{requestId}: its own, in its own district
  *   board    restroomPassBoards/{classId}: its own class's line, random tokens and a count, no names
+ *
+ * And what they let the class's CURRENT teacher read (build step 4):
+ *
+ *   open     restroomPassRequests where classId == the class and open == true: who is waiting or out, by student id
+ *   marks    restroomPassMarks where classId == the class: the "no limits apply" mark
  *
  * Loaded only by the pass's own later chunk (components/student/restroomPass/), never by a first load. The card
  * takes a client as a prop, so the browser journeys hand it a stand-in with the same shape.
@@ -36,6 +41,26 @@ export const watchRestroomPassBoard = (classId, onValue, onError = () => {}) => 
   return onSnapshot(doc(db, 'restroomPassBoards', clean(classId)), (snapshot) => onValue(snapshot.exists() ? snapshot.data() : null), onError);
 };
 
+/** A class's open passes, live, for its current teacher (the rules' only list of requests); released by the caller. */
+export const watchRestroomPassOpenRequests = (classId, onValue, onError = () => {}) => {
+  if (!clean(classId)) {
+    onValue([]);
+    return () => {};
+  }
+  const open = query(collection(db, 'restroomPassRequests'), where('classId', '==', clean(classId)), where('open', '==', true));
+  return onSnapshot(open, (snapshot) => onValue(snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }))), onError);
+};
+
+/** A class's "no limits apply" marks, live, for its current teacher; released by the caller. */
+export const watchRestroomPassMarks = (classId, onValue, onError = () => {}) => {
+  if (!clean(classId)) {
+    onValue([]);
+    return () => {};
+  }
+  const marks = query(collection(db, 'restroomPassMarks'), where('classId', '==', clean(classId)));
+  return onSnapshot(marks, (snapshot) => onValue(snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }))), onError);
+};
+
 export const restroomPassClient = Object.freeze({
   /** Whether the pass is on for this student, and the state and times the card needs. */
   state: () => call('restroomPassState'),
@@ -47,4 +72,16 @@ export const restroomPassClient = Object.freeze({
   history: () => call('listMyRestroomPasses'),
   watchTicket: watchRestroomPassTicket,
   watchBoard: watchRestroomPassBoard,
+  // The teacher's (build step 4). Every change is a callable; the server decides again each time.
+  /** Approve, Not now, Clear and approve next, Give a pass (start something); Back, Clear, Not back yet (close, even with the pass off). */
+  decide: ({ action, classId, requestId = null, studentId = null, approveOverMax = false, countToLimit = false }) => call('decideRestroomPass', {
+    action, classId: clean(classId), ...(requestId ? { requestId: clean(requestId, 80) } : {}), ...(studentId ? { studentId: clean(studentId) } : {}),
+    ...(approveOverMax ? { approveOverMax: true } : {}), ...(countToLimit ? { countToLimit: true } : {}),
+  }),
+  /** The "no limits apply" mark: mark, confirmMark (the yearly "Still applies?"), unmark. */
+  setStudentStatus: ({ classId, studentId, action }) => call('setRestroomPassStudentStatus', { classId: clean(classId), studentId: clean(studentId), action }),
+  /** One class's passes this school year, taken under this teacher (listClassRestroomPasses). */
+  classHistory: (classId) => call('listClassRestroomPasses', { classId: clean(classId) }),
+  watchOpenRequests: watchRestroomPassOpenRequests,
+  watchMarks: watchRestroomPassMarks,
 });

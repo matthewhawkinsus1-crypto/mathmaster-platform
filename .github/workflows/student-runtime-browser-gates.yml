@@ -202,6 +202,10 @@ name: Student Runtime Browser Gates
 #                       closed; Emergency; leave; two passes; the student's own
 #                       passes this year), and as shipped the real starter with
 #                       RESTROOM_PASS_MAY_ASK false: no call, no file of the pass
+#   restroomPassTeacher the teacher's strip (build step 4): every state at both
+#                       sizes, Names off (no name anywhere, none in the tab),
+#                       the line, Back, Give a pass, the mark, the history, and
+#                       a journey with a student's card on one stand-in server
 #
 # ci.yml calls this when a pull request changes a file in its area
 # (scripts/lib/ciAreas.mjs), and on every push to main.
@@ -783,12 +787,20 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           AUDIT_ORIGIN: "http://127.0.0.1:5199"
         run: node tests/browser/restroomPassStudent.mjs
+      - name: The teacher's restroom pass strip, every state, the line, Names off, and a journey with a student, laptop and phone
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: "http://127.0.0.1:5199"
+        run: node tests/browser/restroomPassTeacher.mjs
       - name: Upload restroom pass artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: restroom-pass-student
-          path: tests/browser/artifacts/restroomPassStudent
+          path: |
+            tests/browser/artifacts/restroomPassStudent
+            tests/browser/artifacts/restroomPassTeacher
           if-no-files-found: ignore
 
   response-formats:

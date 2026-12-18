@@ -17,17 +17,19 @@ const realClient = async () => (await import('./restroomPassClient.js')).restroo
 
 export const OFF_KEPT_MS = 60 * 60 * 1000;
 const OFF_KEY = 'mm.restroomPass.offUntil';
+// The teacher's own (build step 4): a device shared by a teacher and a student keeps each answer apart.
+const TEACHER_OFF_KEY = 'mm.restroomPass.teacherOffUntil';
 
-const offStillKept = (nowMs) => {
+const offStillKept = (nowMs, key = OFF_KEY) => {
   try {
-    return Number(window.sessionStorage.getItem(OFF_KEY)) > nowMs;
+    return Number(window.sessionStorage.getItem(key)) > nowMs;
   } catch {
     return false;
   }
 };
-const keepOff = (nowMs) => {
+const keepOff = (nowMs, key = OFF_KEY) => {
   try {
-    window.sessionStorage.setItem(OFF_KEY, String(nowMs + OFF_KEPT_MS));
+    window.sessionStorage.setItem(key, String(nowMs + OFF_KEPT_MS));
   } catch {
     // Without storage the next Home asks again: one more call, never a wrong answer.
   }
@@ -52,4 +54,29 @@ export const startRestroomPass = async ({ client: given = null, nowMs = Date.now
   }
   const { default: Card } = await import('../../components/student/restroomPass/RestroomPassCard.jsx');
   return { Card, client, answer };
+};
+
+/**
+ * The teacher's start (build step 4), fetched by the starter in src/app/teacher/DistrictConnectorBridges.jsx only while
+ * RESTROOM_PASS_TEACHER_MAY_ASK is true. The same question, the same hour kept for "off" and for the district's own switch-off
+ * refusal; the strip's chunk is fetched only when the answer names a class with the pass on.
+ * { Strip, client, answer } then; null otherwise (and on any failure).
+ */
+export const startRestroomPassForTeacher = async ({ client: given = null, nowMs = Date.now() } = {}) => {
+  if (offStillKept(nowMs, TEACHER_OFF_KEY)) return null;
+  let client;
+  let answer;
+  try {
+    client = given || await realClient();
+    answer = await client.state();
+  } catch (error) {
+    if (districtFeatureOffIn(error) === 'restroomPass') keepOff(nowMs, TEACHER_OFF_KEY);
+    return null;
+  }
+  if (answer?.on !== true || !Array.isArray(answer.classes) || !answer.classes.length) {
+    keepOff(nowMs, TEACHER_OFF_KEY);
+    return null;
+  }
+  const { default: Strip } = await import('../../components/teacher/restroomPass/RestroomPassStrip.jsx');
+  return { Strip, client, answer };
 };

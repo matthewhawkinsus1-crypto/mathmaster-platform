@@ -449,11 +449,13 @@ test('no screen and nothing in a first load; in the backend, only the pass\'s ow
     .filter((file) => /(?:import|require)\s*\(\s*['"][^'"]*(?:restroomPass(?:Settings|Store|Functions)?|hallPassRecord)(?:\.m?js)?['"]/.test(readFileSync(file, 'utf8')))
     .map((file) => path.relative(ROOT, file)).sort();
   assert.deepEqual(loaders('src'), [], 'no browser file loads the pass\'s server modules, even later');
-  // The browser's only later loads of the student's pass: Home's starter (behind its constant), the starter's card, the card's timer.
+  // The browser's only later loads of the pass: the student's Home starter and the teacher's starter in the connector
+  // bridges (each behind its constant, held equal), the start's card or strip, the card's timer and history.
   const passLoads = walk(path.join(ROOT, 'src')).filter((file) => /\.(m?js|jsx)$/.test(file))
     .filter((file) => /import\s*\(\s*['"][^'"]*(?:restroomPass|RestroomPass)[^'"]*['"]/.test(readFileSync(file, 'utf8')))
     .map((file) => path.relative(ROOT, file)).sort();
   assert.deepEqual(passLoads, [
+    'src/app/teacher/DistrictConnectorBridges.jsx',
     'src/components/student/WorkAtAGlance.jsx',
     'src/components/student/restroomPass/RestroomPassCard.jsx',
     'src/platform/restroomPass/restroomPassStart.js',
