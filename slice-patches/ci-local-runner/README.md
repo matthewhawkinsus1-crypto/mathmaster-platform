@@ -39,8 +39,10 @@ Not changed: audit two's note that a `&` server outlives its job in a whole-plan
 - `npm run test:platform` as one process: 21,376 tests, 21,374 passed, 0 failed, 2 skipped (the same counts as the first cut).
 - Lint (`oxlint`): exit 0; the four warnings in the runner's files are the ones the first cut had.
 - Applies with `git am --3way` on `c72bdc1b0` with no conflict.
-- `scripts/check-text-pinned-tests.mjs`: **not finished here** (it was stopped at 590 s on this machine, twice; without `npm ci` it fails on the lane head too). Not verified for the second cut.
-- Not run: `--fast` on the second cut, the ledger, the emulator suites. Nothing the patch touches is read by them.
+- `scripts/check-text-pinned-tests.mjs`: **exit 0** (473 test files, 26 findings, all 26 in the baseline). A first run alongside the other gates left four files UNMEASURED from load (each passes alone); the rerun with `--jobs 3` and nothing else running measured every file.
+- `npm run ledger:switches` on the committed head: **exit 0** ("every hunk has a box, none is unexplained, none of this branch's recorded hunks is gone").
+- The runner's own `--fast --base a53a3ab0d` on the committed head: **exit 0**, "2 job run(s) passed, 0 failed" (the tools job and the switch ledger).
+- Not run: the emulator suites. Nothing the patch touches is read by them.
 
 ## What it does not do
 
