@@ -15,7 +15,8 @@ import { createHash } from 'node:crypto';
 import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 import {
   MANAGED_EXPORT_KEPT_UNTIL, MANAGED_EXPORT_NOTE, STUDENT_PURGE_DRY_RUN_FILE, STUDENT_PURGE_JOURNAL_FILE, STUDENT_PURGE_PLAN_FILE, STUDENT_PURGE_RECEIPT_FILE,
-  StudentPurgeRefused, VERIFY, assumeCurrentCheck, checkedAgainstLine, collectionsThePlanWrites, keptRecordsConfirmation, planSha256, runStudentPurge, verifyStudentPurge,
+  StudentPurgeRefused, VERIFY, assumeCurrentCheck, checkedAgainstLine, collectionsThePlanWrites, keptRecordsConfirmation, planSha256, planSignInAccountsLine, runSignInAccountsLine,
+  runStudentPurge, verifyStudentPurge, verifySignInAccountsInfo,
 } from '../../scripts/lib/studentPurge.mjs';
 
 const DISTRICT = CURRENT_DISTRICT_ID;
@@ -43,9 +44,22 @@ const world = (rows = roster(), { record = null, otherRecords = [] } = {}) => {
   const documentsOf = (name) => (name === 'grades'
     ? [...docs.keys()].map((id) => ({ id, updateTime: { toMillis: () => versions.get(`grades/${id}`) ?? 1 } }))
     : Array.from({ length: extra.get(name) ?? 0 }, (_, index) => ({ id: `${name}-${index}`, updateTime: { toMillis: () => versions.get(`${name}/${name}-${index}`) ?? 1 } })));
+  // The audit entries the stand-in rule writes, one per student finished, by target: their deletedAuthUsers, as the
+  // rule's entry records it (functions/accountsFunctions.js, "student_permanently_deleted").
+  const audits = new Map();
   const db = {
     listCollections: async () => ['grades', ...extra.keys()].map((id) => ({ id, count: () => ({ get: async () => ({ data: () => ({ count: id === 'grades' ? docs.size : extra.get(id) }) }) }) })),
     collection: (name) => ({
+      where: (field, op, target) => ({
+        where: () => ({
+          limit: () => ({
+            get: async () => {
+              if (name !== 'adminAuditLog' || field !== 'target' || !audits.has(target)) return { empty: true, docs: [] };
+              return { empty: false, docs: [{ data: () => ({ action: 'student_permanently_deleted', target, details: { deletedAuthUsers: audits.get(target) } }) }] };
+            },
+          }),
+        }),
+      }),
       select: () => ({ get: async () => { const listed = documentsOf(name); return { docs: listed, size: listed.length }; } }),
       get: async () => ({ docs: name === 'grades' ? [...docs].map(([id, data]) => ({ id, data: () => data, createTime: createTimeFor(id) })) : [] }),
       // The district records' ids, as listDocuments gives them: this district's when it has a record, and any other's.
@@ -60,6 +74,9 @@ const world = (rows = roster(), { record = null, otherRecords = [] } = {}) => {
     }),
   };
   const calls = [];
+  // Each student's sign-in accounts, as the rule counts them (deletedAuthUsers): stu-1 has a Google account linked to
+  // them beside their ID-and-PIN account. world.noAccountCounts gives answers without them (a rule that did not say).
+  const accountsOf = (studentId) => (world.noAccountCounts ? {} : { deletedAuthUsers: studentId === 'stu-1' ? 2 : 1 });
   // The stand-in rule, to the contract: dryRun gives totals; otherwise each student is deleted and reported done,
   // a student in `failing` comes back failed (the others go on), a student not on the roster comes back notFound.
   const permanentlyDeleteStudents = async ({ actor, studentIds, deleteKeptRecords, dryRun, onStudentDone, expectedScope }) => {
@@ -68,7 +85,7 @@ const world = (rows = roster(), { record = null, otherRecords = [] } = {}) => {
     // the deletion's own labels.
     if (dryRun) {
       return {
-        results: studentIds.map((studentId) => ({ studentId, status: 'planned', counts: { wouldDelete: { grades: 1 }, wouldRewrite: { assignments: 1 } }, keptRecords: { parentContactLogs: 1 } })),
+        results: studentIds.map((studentId) => ({ studentId, status: 'planned', counts: { wouldDelete: { grades: 1 }, wouldRewrite: { assignments: 1 } }, keptRecords: { parentContactLogs: 1 }, ...accountsOf(studentId) })),
         totals: { wouldDelete: { grades: studentIds.length }, wouldRewrite: { assignments: studentIds.length }, kept: { parentContactLogs: studentIds.length } },
         // The batch's own, beside totals: each document once (one shared assignment rewritten for every student).
         byCollection: { deleted: { grades: studentIds.filter((id) => docs.has(id)).length }, rewritten: { assignments: studentIds.some((id) => docs.has(id)) ? 1 : 0 } },
@@ -79,6 +96,8 @@ const world = (rows = roster(), { record = null, otherRecords = [] } = {}) => {
       if ((world.failing ?? []).includes(studentId)) { results.push({ studentId, status: 'failed', error: { code: 'unavailable', message: `could not delete ${studentId}` } }); continue; }
       if (!docs.has(studentId)) { results.push({ studentId, status: 'notFound' }); continue; }
       docs.delete(studentId);
+      // One audit entry per deletion, as the rule writes it: a second run finds it and writes none.
+      if (!audits.has(`deleted-student:receipt-${studentId}`)) audits.set(`deleted-student:receipt-${studentId}`, accountsOf(studentId).deletedAuthUsers ?? null);
       // As the rule does: an error from onStudentDone is kept on the result, and the student is done all the same.
       let onStudentDoneError = null;
       try {
@@ -87,7 +106,7 @@ const world = (rows = roster(), { record = null, otherRecords = [] } = {}) => {
       } catch (error) {
         onStudentDoneError = { message: error.message };
       }
-      results.push({ studentId, status: 'done', receipt: `receipt-${studentId}`, counts: { gradesWithSubcollections: 1, assignmentStudentEntries: 1 }, keptRecords: { parentContactLogs: 1 }, ...(onStudentDoneError ? { onStudentDoneError } : {}) });
+      results.push({ studentId, status: 'done', receipt: `receipt-${studentId}`, counts: { gradesWithSubcollections: 1, assignmentStudentEntries: 1 }, keptRecords: { parentContactLogs: 1 }, ...accountsOf(studentId), ...(onStudentDoneError ? { onStudentDoneError } : {}) });
     }
     const done = results.filter((entry) => entry.status === 'done').length;
     return {
@@ -103,7 +122,7 @@ const world = (rows = roster(), { record = null, otherRecords = [] } = {}) => {
       world.district = null;
     }
   };
-  return { db, docs, extra, versions, created, classes, calls, permanentlyDeleteStudents, runInDistrict };
+  return { db, docs, extra, versions, created, classes, calls, audits, permanentlyDeleteStudents, runInDistrict };
 };
 const newDir = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'student-purge-')), 'out');
 const base = (w, extra = {}) => ({ db: w.db, auth: {}, permanentlyDeleteStudents: w.permanentlyDeleteStudents, runInDistrict: w.runInDistrict, actor: ACTOR, project: 'demo-x', district: DISTRICT, ...extra });
@@ -129,7 +148,7 @@ test('the plan: counts only to the caller, the named list in a private new direc
   assert.deepEqual(w.calls, [{ studentIds: ['stu-1', 'stu-2', 'stu-3'], deleteKeptRecords: false, dryRun: true, district: DISTRICT, actor: ACTOR, expectedScope: scopeOf(['stu-1', 'stu-2', 'stu-3']) }], 'the dry run, in the named district');
   const dryRunFile = JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), 'utf8'));
   assert.deepEqual(dryRunFile.totals, { wouldDelete: { grades: 3 }, wouldRewrite: { assignments: 3 }, kept: { parentContactLogs: 3 } });
-  assert.deepEqual(dryRunFile.byStudent['stu-2'], { status: 'planned', wouldDelete: { grades: 1 }, wouldRewrite: { assignments: 1 }, kept: { parentContactLogs: 1 } }, 'each student\'s own dry-run counts, for the receipt (KG5)');
+  assert.deepEqual(dryRunFile.byStudent['stu-2'], { status: 'planned', wouldDelete: { grades: 1 }, wouldRewrite: { assignments: 1 }, kept: { parentContactLogs: 1 }, signInAccounts: 1 }, 'each student\'s own dry-run counts, for the receipt (KG5), and (DEACT item 3) the sign-in accounts it would delete');
   assert.equal(fs.statSync(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE)).mode & 0o777, 0o600);
   assert.equal(planned.districtRecord, 'none', 'no record yet: said, and the plan goes on');
   assert.equal(w.docs.size, 4, 'nothing deleted');
@@ -1240,4 +1259,121 @@ test('the lead\'s I2 sweep: no answer is ever read as nothing: a dry run without
   assert.match(verified.lines[1].why, /the rule's dry run gave no byCollection/);
   assert.equal(verified.lines[2].status, VERIFY.FAIL);
   assert.match(verified.lines[2].why, /the search could not be run: the search gave no counts \(byCollection\)/);
+});
+
+// ---- DEACT item 3: the sign-in accounts the purge deletes, totalled and printed. A rehearsal deleted 7 sign-in accounts
+// for 6 students and no line said so. In the stand-in, stu-1 has a Google account linked beside their ID-and-PIN
+// account (2), every other student only their own (1). ----
+const signInFields = (receipt) => [receipt.signInAccountsDeleted, receipt.signInAccountsNotCounted, receipt.signInAccountsExact, receipt.signInAccountsPlanned, receipt.signInAccountsAsPlanned];
+
+test('DEACT item 3: the plan keeps each student\'s sign-in accounts and their total; the run adds up those deleted, prints them, and the receipt keeps them beside the plan\'s', async () => {
+  const w = world();
+  const outDir = newDir();
+  // Two students, one with a linked Google account: three accounts.
+  const planned = await runStudentPurge(base(w, { outDir, studentIds: ['stu-1', 'stu-2'] }));
+  assert.equal(planned.signInAccounts, 3);
+  const dry = JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), 'utf8'));
+  assert.equal(dry.signInAccounts, 3, 'the total, beside the dry run\'s totals');
+  assert.deepEqual(Object.fromEntries(Object.entries(dry.byStudent).map(([id, entry]) => [id, entry.signInAccounts])), { 'stu-1': 2, 'stu-2': 1 }, 'each student\'s own');
+  assert.equal(planSignInAccountsLine(planned.signInAccounts), 'Sign-in accounts the purge would delete: 3 (each student\'s ID-and-PIN account and any Google account linked to them; teachers\' accounts are never deleted).');
+  assert.equal(planSignInAccountsLine(null), 'Sign-in accounts the purge would delete: not counted (the rule\'s dry run did not say for every student).');
+  const done = await runStudentPurge(base(w, executeArgs(outDir, planned.planSha256, { studentIds: ['stu-1', 'stu-2'] })));
+  assert.deepEqual(done.signInAccounts, { deleted: 3, notCounted: 0, cutOff: false, retried: 0, planned: 3, asPlanned: 3 });
+  assert.equal(runSignInAccountsLine(done.signInAccounts, { finishedAll: done.finishedAll }), 'Sign-in accounts deleted: 3; the plan\'s dry run said 3 would be.');
+  const receipt = receiptIn(outDir);
+  assert.deepEqual(signInFields(receipt), [3, 0, true, 3, 3]);
+  // --verify: one information line on line 1, the receipt's total beside the plan's; it does not change PASS or FAIL.
+  const checked = await verifyStudentPurge(verifyArgs(w, outDir, planned.planSha256, { studentIds: ['stu-1', 'stu-2'] }));
+  assert.deepEqual(checked.lines[0].info, ['sign-in accounts: the receipt says 3 deleted; the plan\'s dry run said 3 would be']);
+  assert.equal(checked.lines[0].status, VERIFY.PASS);
+  assert.equal(verifySignInAccountsInfo({}, 3), 'sign-in accounts: the receipt does not count them (written by an older tool)');
+  assert.equal(verifySignInAccountsInfo({ signInAccountsDeleted: 2, signInAccountsNotCounted: 0, signInAccountsExact: false }, null), 'sign-in accounts: the receipt says at least 2 deleted (the run\'s count may be short of what was deleted: the run\'s line says why); the plan\'s total is not known (its dry-run file was written by an older tool)');
+});
+
+test('DEACT item 3: after a stop and --resume the total covers every student finished across the runs (as KG5 adds up the plan\'s counts)', async () => {
+  const w = world();
+  const outDir = newDir();
+  const { planSha256: sha, signInAccounts } = await runStudentPurge(base(w, { outDir }));
+  assert.equal(signInAccounts, 4, 'stu-1 two, stu-2 and stu-3 one each');
+  world.failing = ['stu-2'];
+  const first = await runStudentPurge(base(w, executeArgs(outDir, sha)));
+  world.failing = undefined;
+  // Part-way: stu-1 (2) and stu-3 (1) finished; the plan said 3 for them, 4 for all.
+  assert.deepEqual(first.signInAccounts, { deleted: 3, notCounted: 0, cutOff: false, retried: 0, planned: 4, asPlanned: 3 });
+  assert.equal(runSignInAccountsLine(first.signInAccounts, { finishedAll: first.finishedAll }), 'Sign-in accounts deleted: 3; the plan\'s dry run said 3 would be for the students finished, 4 for all.');
+  assert.deepEqual(signInFields(receiptIn(outDir)), [3, 0, true, 4, 3]);
+  const resumed = await runStudentPurge(base(w, executeArgs(outDir, sha, { resume: true })));
+  assert.equal(resumed.finishedAll, true);
+  // Every run: the first run's two students and the resume's one, not only the last run's. stu-2 failed in the first
+  // run: what it deleted of theirs is counted only if it wrote their audit entry, so the total is "at least".
+  assert.deepEqual(signInFields(receiptIn(outDir)), [4, 0, false, 4, 4]);
+  assert.equal(runSignInAccountsLine(resumed.signInAccounts, { finishedAll: true }), 'Sign-in accounts deleted: at least 4; 1 student(s) failed in a run and were finished by another: accounts the failed run deleted are counted only if it wrote their audit entry; the plan\'s dry run said 4 would be.');
+});
+
+test('DEACT item 3: a student finished in a run that was cut off is counted from their audit entry; one the rule found already gone is said to be not counted', async () => {
+  const w = world();
+  const outDir = newDir();
+  const { planSha256: sha } = await runStudentPurge(base(w, { outDir }));
+  // Cut off after the rule finished stu-1 (a dropped connection): the run never answered, the journal has stu-1.
+  const rule = w.permanentlyDeleteStudents;
+  const cutOff = async (options) => {
+    if (options.dryRun) return rule(options);
+    await rule({ ...options, studentIds: options.studentIds.slice(0, 1) });
+    throw new Error('the operator\'s connection dropped');
+  };
+  await assert.rejects(runStudentPurge({ ...base(w, executeArgs(outDir, sha)), permanentlyDeleteStudents: cutOff }), /connection dropped/);
+  const resumed = await runStudentPurge(base(w, executeArgs(outDir, sha, { resume: true })));
+  assert.equal(resumed.finishedAll, true);
+  assert.deepEqual(signInFields(receiptIn(outDir)), [4, 0, false, 4, 4], 'stu-1\'s two accounts from their audit entry, the others from the rule\'s answer');
+  // The run that was cut off may have deleted accounts it never counted (the rule deletes every student's first): "at least".
+  assert.equal(runSignInAccountsLine(resumed.signInAccounts, { finishedAll: true }), 'Sign-in accounts deleted: at least 4; a run was cut off: it may have deleted accounts it never counted (the rule deletes every student\'s accounts before it finishes the first); the plan\'s dry run said 4 would be.');
+  // Already gone when sent (the stand-in's notFound): nothing of theirs is counted, and the line says so.
+  const w2 = world();
+  const other = newDir();
+  const { planSha256 } = await runStudentPurge(base(w2, { outDir: other }));
+  const original = w2.permanentlyDeleteStudents;
+  const goneFirst = async (args) => { if (!args.dryRun) w2.docs.delete('stu-3'); return original(args); };
+  const done = await runStudentPurge({ ...base(w2, executeArgs(other, planSha256)), permanentlyDeleteStudents: goneFirst });
+  assert.deepEqual(done.signInAccounts, { deleted: 3, notCounted: 1, cutOff: false, retried: 0, planned: 4, asPlanned: 3 });
+  // A student whose run failed after their accounts and audit entry (as at the identity records): --resume's answer counts
+  // 0 for them (the accounts were already gone); their audit entry, written by the run that failed, says 1.
+  const w3 = world();
+  const third = newDir();
+  const { planSha256: thirdSha } = await runStudentPurge(base(w3, { outDir: third }));
+  world.failing = ['stu-2'];
+  await runStudentPurge(base(w3, executeArgs(third, thirdSha)));
+  world.failing = undefined;
+  w3.audits.set('deleted-student:receipt-stu-2', 1);
+  const rule3 = w3.permanentlyDeleteStudents;
+  const answersZero = async (options) => {
+    const answer = await rule3(options);
+    return options.dryRun ? answer : { ...answer, results: answer.results.map((entry) => ({ ...entry, deletedAuthUsers: 0 })) };
+  };
+  await runStudentPurge({ ...base(w3, executeArgs(third, thirdSha, { resume: true })), permanentlyDeleteStudents: answersZero });
+  assert.deepEqual(signInFields(receiptIn(third)), [4, 0, false, 4, 4], 'stu-2 counted from their audit entry, not the resume\'s 0');
+  assert.equal(runSignInAccountsLine(done.signInAccounts, { finishedAll: done.finishedAll }), 'Sign-in accounts deleted: at least 3; 1 finished student(s) not counted (already gone when sent, or finished in a run that was cut off with no audit entry found for them); the plan\'s dry run said 4 would be.');
+});
+
+test('DEACT item 3: a dry-run file written by an older tool (no sign-in accounts) is still carried out; the run says the plan\'s total is not known', async () => {
+  const w = world();
+  const outDir = newDir();
+  const { planSha256: sha } = await runStudentPurge(base(w, { outDir }));
+  const dryFile = path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE);
+  const { signInAccounts: _total, ...dry } = JSON.parse(fs.readFileSync(dryFile, 'utf8')); // eslint-disable-line no-unused-vars
+  const older = { ...dry, byStudent: Object.fromEntries(Object.entries(dry.byStudent).map(([id, { signInAccounts: _n, ...entry }]) => [id, entry])) }; // eslint-disable-line no-unused-vars
+  fs.writeFileSync(dryFile, `${JSON.stringify(older, null, 2)}\n`);
+  const done = await runStudentPurge(base(w, executeArgs(outDir, sha)));
+  assert.equal(done.outcome, 'done');
+  assert.deepEqual(signInFields(receiptIn(outDir)), [4, 0, true, null, null]);
+  assert.equal(runSignInAccountsLine(done.signInAccounts, { finishedAll: true }), 'Sign-in accounts deleted: 4; the plan\'s total is not known (its dry-run file was written by an older tool, which did not count them).');
+  const checked = await verifyStudentPurge(verifyArgs(w, outDir, sha));
+  assert.deepEqual(checked.lines[0].info, ['sign-in accounts: the receipt says 4 deleted; the plan\'s total is not known (its dry-run file was written by an older tool)']);
+  // A rule that does not say: the plan keeps null, never 0.
+  world.noAccountCounts = true;
+  try {
+    const silent = await runStudentPurge(base(world(), { outDir: newDir() }));
+    assert.equal(silent.signInAccounts, null);
+  } finally {
+    world.noAccountCounts = undefined;
+  }
 });

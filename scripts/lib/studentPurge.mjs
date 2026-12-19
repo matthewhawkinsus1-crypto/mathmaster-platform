@@ -207,6 +207,61 @@ export const assumeCurrentCheck = async ({ db, district, assumeCurrent, programI
   if (reasons.length) throw new StudentPurgeRefused([...reasons, 'Nothing was planned or deleted.']);
 };
 
+/**
+ * A student's sign-in accounts, as the rule counts them (deletedAuthUsers: in a dry run the accounts it found and
+ * would delete, in a run those it deleted): a whole number, or null when the answer has none (never read as 0).
+ */
+const accountCount = (value) => (Number.isInteger(value) && value >= 0 ? value : null);
+/** The plan's line for the sign-in accounts, from the dry run's total (null: the rule did not count them). */
+export const planSignInAccountsLine = (total) => (total === null
+  ? 'Sign-in accounts the purge would delete: not counted (the rule\'s dry run did not say for every student).'
+  : `Sign-in accounts the purge would delete: ${total} (each student's ID-and-PIN account and any Google account linked to them; teachers' accounts are never deleted).`);
+/**
+ * The run's line for the sign-in accounts, from the receipt's fields: what was deleted, added up over every student
+ * finished across the runs, beside what the plan's dry run said.
+ */
+export const runSignInAccountsLine = ({ deleted, notCounted, cutOff = false, retried = 0, planned, asPlanned }, { finishedAll }) => {
+  const short = [
+    ...(notCounted ? [`${notCounted} finished student(s) not counted (already gone when sent, or finished in a run that was cut off with no audit entry found for them)`] : []),
+    ...(cutOff ? ['a run was cut off: it may have deleted accounts it never counted (the rule deletes every student\'s accounts before it finishes the first)'] : []),
+    ...(retried ? [`${retried} student(s) failed in a run and were finished by another: accounts the failed run deleted are counted only if it wrote their audit entry`] : []),
+  ];
+  let plan;
+  if (planned === null) plan = 'the plan\'s total is not known (its dry-run file was written by an older tool, which did not count them)';
+  else if (finishedAll || asPlanned === null) plan = `the plan's dry run said ${planned} would be`;
+  else plan = `the plan's dry run said ${asPlanned} would be for the students finished, ${planned} for all`;
+  return `Sign-in accounts deleted: ${short.length ? `at least ${deleted}; ${short.join('; ')}` : deleted}; ${plan}.`;
+};
+/**
+ * The sign-in accounts of every student the journal calls finished, added up over the runs (as KG5 adds up the plan's
+ * counts for them). Each student's is the larger of two counts of the rule's own: its answer for them (kept in the
+ * journal), and their audit entry "student_permanently_deleted", which records deletedAuthUsers from the run that wrote
+ * it. The audit entry covers a student finished in a run that was cut off (its answer never came), and a student whose
+ * run failed after their accounts and audit entry and was finished by --resume (that answer counts 0: the accounts were
+ * already gone). A student the rule found already gone (notFound), or with neither count, is not counted, and is said
+ * to be not.
+ */
+const signInAccountsFinished = async (db, finished) => {
+  let deleted = 0;
+  let notCounted = 0;
+  for (const entry of Object.values(finished)) {
+    let audited = null;
+    if (!entry.notFound && entry.receipt) {
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        const found = await db.collection('adminAuditLog').where('target', '==', `deleted-student:${entry.receipt}`).where('action', '==', 'student_permanently_deleted').limit(1).get();
+        audited = found.empty ? null : accountCount(found.docs[0].data()?.details?.deletedAuthUsers);
+      } catch {
+        audited = null;
+      }
+    }
+    const counts = entry.notFound ? [] : [accountCount(entry.signInAccountsDeleted), audited].filter((count) => count !== null);
+    if (counts.length) deleted += Math.max(...counts);
+    else notCounted += 1;
+  }
+  return { deleted, notCounted };
+};
+
 /** Counts only, for the screen: never a student's id or name. */
 export const planCounts = (students) => ({ students: students.length, classes: new Set(students.map((row) => row.classId)).size });
 
@@ -436,9 +491,14 @@ export const runStudentPurge = async ({
     // Each student's own dry-run counts, by collection (the dry run's names), kept beside the plan: the receipt adds them
     // up for the students finished, so a finished purge's receipt equals the plan's dry run, literally (the break
     // rehearsal's KG5).
+    // Each also keeps the sign-in accounts the rule found and would delete for them (DEACT item 3), and the total goes
+    // beside the totals: null, never 0, when the rule did not say for every student.
     const byStudent = Object.fromEntries(current.students.map((row) => answers.get(row.studentId)).map((entry) => [entry.studentId, {
       status: 'planned', wouldDelete: entry.counts?.wouldDelete ?? {}, wouldRewrite: entry.counts?.wouldRewrite ?? {}, kept: entry.keptRecords ?? {},
+      signInAccounts: accountCount(entry.deletedAuthUsers),
     }]));
+    const signInAccounts = Object.values(byStudent).some((entry) => entry.signInAccounts === null)
+      ? null : Object.values(byStudent).reduce((sum, entry) => sum + entry.signInAccounts, 0);
     // The batch's own byCollection (each document once, deleted and rewritten by collection): what --verify and the
     // receipt compare with. And every top-level collection's size now, for --verify's teachers' content line.
     const collectionsAtPlan = await topLevelCounts(db);
@@ -450,9 +510,9 @@ export const runStudentPurge = async ({
       // eslint-disable-next-line no-await-in-loop
       if (!deletedFrom.has(collection) && !rewrittenOnly.has(collection)) fingerprintsAtPlan[collection] = await collectionFingerprint(db, collection);
     }
-    writeNew(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), `${JSON.stringify({ planSha256: sha, totals, byCollection: dryRun?.byCollection ?? null, byStudent, collectionsAtPlan, fingerprintsAtPlan, plannedAt: now().toISOString() }, null, 2)}\n`);
+    writeNew(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), `${JSON.stringify({ planSha256: sha, totals, signInAccounts, byCollection: dryRun?.byCollection ?? null, byStudent, collectionsAtPlan, fingerprintsAtPlan, plannedAt: now().toISOString() }, null, 2)}\n`);
     // The dry-run file's own sha256, printed beside the plan's: an anchor outside the folder (the lead's follow-up 2).
-    return { outcome: 'planned', planSha256: sha, dryRunSha256: dryRunFileSha256(outDir), counts: planCounts(current.students), leftOut: current.leftOut, districtRecord, dryRun: totals, checkoutVouchedBy: planned.checkoutVouchedBy };
+    return { outcome: 'planned', planSha256: sha, dryRunSha256: dryRunFileSha256(outDir), counts: planCounts(current.students), leftOut: current.leftOut, districtRecord, dryRun: totals, signInAccounts, checkoutVouchedBy: planned.checkoutVouchedBy };
   }
 
   // ---- THE EXECUTION: everything checked before the first deletion. ----
@@ -613,6 +673,15 @@ export const runStudentPurge = async ({
   for (const result of results.filter((entry) => entry?.status === 'outOfScope')) journal.outOfScope[result.studentId] = String(result.reason ?? 'unknown');
   // Every run's own counts are kept, so the receipt adds up a stopped run and its --resume (KG5): the rule's labels, and
   // the batch's byCollection, what it actually deleted and rewrote, each document once in that run (KG21).
+  // Each finished student's sign-in accounts, as the rule's answer counts them, kept in the journal so a --resume adds
+  // them up over every run (DEACT item 3).
+  for (const result of results.filter((entry) => entry?.status === 'done' && journal.finished[entry.studentId])) {
+    const count = accountCount(result.deletedAuthUsers);
+    if (count !== null) journal.finished[result.studentId].signInAccountsDeleted = count;
+  }
+  // Who failed in this run, so a later run that finishes them knows their accounts may have gone uncounted (private journal).
+  journal.failedOnce = { ...(journal.failedOnce ?? {}) };
+  for (const result of results.filter((entry) => entry?.status === 'failed')) journal.failedOnce[result.studentId] = true;
   if (!nothingLeft) Object.assign(thisRun, { finishedAt: now().toISOString(), totals: answer?.totals ?? {}, byCollection: answer?.byCollection ?? null });
   replace(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
   // A student the rule refused as out of the plan's scope (its second line, P1b) is not finished: counted as failed,
@@ -649,6 +718,18 @@ export const runStudentPurge = async ({
   const reached = journal.runs;
   const interrupted = reached.some((run) => !run.finishedAt);
   const resumed = Math.max(0, reached.length - 1);
+  // The sign-in accounts: deleted, over every student finished across the runs; beside them the plan's dry run, its
+  // total and its counts for the students finished (null when its file was written by an older tool, which did not
+  // count them: the run goes on, and says the plan's total is not known).
+  const signInAccounts = {
+    ...await signInAccountsFinished(db, journal.finished),
+    // Why the count may be short of what was deleted: a run cut off, or a student finished after failing in a run.
+    cutOff: interrupted,
+    retried: finishedDeleted.filter((id) => journal.failedOnce?.[id]).length,
+    planned: accountCount(dry.signInAccounts),
+    asPlanned: finishedDeleted.some((id) => accountCount(dry.byStudent[id]?.signInAccounts) === null)
+      ? null : finishedDeleted.reduce((sum, id) => sum + dry.byStudent[id].signInAccounts, 0),
+  };
   const actual = reached.reduce((sum, run) => addCounts(sum, run.byCollection), emptyByCollection());
   // In one go, every student finished and none failed: the run's byCollection must be the plan's dry run's, collection
   // by collection (information; a "no" is a FAIL).
@@ -686,14 +767,31 @@ export const runStudentPurge = async ({
     // every student is finished. The dry run's counts, not a second count of the database.
     asPlanned,
     asPlannedNote: 'The dry run\'s own counts (student-purge-dry-run.json) for the students finished, added up: equal to its totals once every planned student is finished.',
+    // The sign-in accounts (each student's ID-and-PIN account and any Google account linked to them): deleted, added up
+    // over every student finished across the runs; not counted, the finished students with no count; exact false when
+    // the count may be short (a student not counted, a run cut off, a student finished after failing); beside them the
+    // plan's dry run, its total and its counts for the students finished (null: not known, an older tool's file).
+    signInAccountsDeleted: signInAccounts.deleted,
+    signInAccountsNotCounted: signInAccounts.notCounted,
+    signInAccountsExact: !signInAccounts.notCounted && !signInAccounts.cutOff && !signInAccounts.retried,
+    signInAccountsPlanned: signInAccounts.planned,
+    signInAccountsAsPlanned: signInAccounts.asPlanned,
   }, null, 2)}\n`);
   // Every student finished (as planned or not): nothing is left to resume, and the journal goes.
   if (finishedAll) fs.rmSync(journalFile, { force: true });
   const notFound = Object.values(journal.finished).filter((entry) => entry.notFound).length;
-  return { outcome, finishedAll, dryRunSha256: base.dryRunSha256, finishedStudents: done, planned: plannedIds.length, failedStudents: failed.length, failures, totals, asPlanned, deletedByTheRule: done - notFound, actual, interrupted, resumed, notes, actualEqualsPlanned };
+  return { outcome, finishedAll, dryRunSha256: base.dryRunSha256, finishedStudents: done, planned: plannedIds.length, failedStudents: failed.length, failures, totals, asPlanned, deletedByTheRule: done - notFound, actual, interrupted, resumed, notes, actualEqualsPlanned, signInAccounts };
 };
 
 export const VERIFY = Object.freeze({ PASS: 'PASS', FAIL: 'FAIL' });
+/** --verify's information line on the sign-in accounts: the receipt's total beside the plan's dry run's. */
+export const verifySignInAccountsInfo = (receipt, planned) => {
+  const deleted = accountCount(receipt?.signInAccountsDeleted);
+  if (deleted === null) return 'sign-in accounts: the receipt does not count them (written by an older tool)';
+  const short = receipt.signInAccountsExact === false || Boolean(accountCount(receipt.signInAccountsNotCounted));
+  const counted = short ? `at least ${deleted} deleted (the run's count may be short of what was deleted: the run's line says why)` : `${deleted} deleted`;
+  return `sign-in accounts: the receipt says ${counted}; ${planned === null ? 'the plan\'s total is not known (its dry-run file was written by an older tool)' : `the plan's dry run said ${planned} would be`}`;
+};
 /**
  * --verify's line naming the dry-run file it checked against. A missing file is said as
  * "(no dry-run file)", never "sha256 null" (the audit's nit on I4).
@@ -766,6 +864,9 @@ export const verifyStudentPurge = async ({
   say(1, 'every planned student finished', left === 0, left === 0
     ? `${plannedIds.length} of ${plannedIds.length}: each finished in the journal or with no roster record${journal ? '' : ' (no journal: the purge finished, or never ran)'}`
     : `${left} of ${plannedIds.length} planned student(s) still have a roster record and are not finished in the journal`);
+  // Information only (DEACT item 3): the sign-in accounts the receipt says were deleted, beside the plan's dry run. Not a
+  // FAIL: a student finished in a run that was cut off may not be counted, and lines 2 and 3 judge what is left.
+  if (receipt?.planSha256 === plan) lines.at(-1).info = [verifySignInAccountsInfo(receipt, accountCount(dry?.signInAccounts))];
 
   // 2. The scope now, and the rule's own dry run over the planned ids.
   const now = await studentsInScope({ db, district, assumeCurrent, classId, studentIds, listMayBeShort: true, excludeIds: new Set(reviewed.leftOutForClass ?? []) });
