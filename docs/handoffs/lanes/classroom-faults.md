@@ -84,7 +84,7 @@ wrapped, so they don't match), but no test names that limit yet.
 
 Source: docs/plans/2026-12-17-recommendations-from-student-data.md (spine), 8.1 item 7 and section 10. Cut on main 94ba51c2b, worktree /home/user/wt-ita (branch `ita`).
 
-**Status (2026-12-19): the first gate on 4ecfcb67 was red: 7 platform tests and the theme-color audit. Fixed in abc4dbe8, re-boxed in 231f9d0c (head now 231f9d0c, ledger exit 0). Second full gate running on 231f9d0c; then the patch is replaced, then audit two, then the lead.**
+**Status (2026-12-19): done; with audit two. Head 231f9d0c, tree 85ab32ce, patch sha256 5b2877bf…4c5f11. Second full gate green: platform 21,458 tests with 0 failures, all 21 CI tool commands 0, ledger exit 0 on the committed head. First load is identical to main apart from the build stamp. The first gate on 4ecfcb67 was red; the fixes are below.**
 
 First gate's failures and fixes:
 - Five tests assumed every district switch is on: districtConnectors, districtWithoutTeamsWalkthrough, gradebookContract, districtRecord (newest feature) and newTeacherViewDistrict (later-only list). They now pin `recommendations` off and keep every other switch asserted on; newTeacherViewDistrict lists it as later-only, like aiAssist.

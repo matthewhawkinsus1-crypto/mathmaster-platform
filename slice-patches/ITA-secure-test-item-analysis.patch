@@ -1,7 +1,7 @@
 From 4d243015e685e016275e2ed7f7ce724e8b20514c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 12:40:16 +0000
-Subject: [PATCH 1/3] Secure Test item analysis behind recommendations (off)
+Subject: [PATCH 1/5] Secure Test item analysis behind recommendations (off)
 
 getTestItemAnalysis: a released Test's facts by item and by TEKS for the
 teacher of record of the classes that sat it, read from examSessions of
@@ -1167,7 +1167,7 @@ index 00000000..7c6bd6d3
 From e1131ceec4455a2bb26b8187b132ba14d891e80a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 12:41:11 +0000
-Subject: [PATCH 2/3] Switch ledger: box the item analysis hunks;
+Subject: [PATCH 2/5] Switch ledger: box the item analysis hunks;
  recommendations in the switch table
 
 ---
@@ -1302,7 +1302,7 @@ index 00000000..1b672bc2
 From 4ecfcb6780750dc20d100a22b00579064ead7da3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 12:41:47 +0000
-Subject: [PATCH 3/3] Switch ledger: write the item analysis records as
+Subject: [PATCH 3/5] Switch ledger: write the item analysis records as
  --write-pending does
 
 ---
@@ -1397,6 +1397,315 @@ index 1b672bc2..9720ed4e 100644
 -{"key": "ce6365b65e082404", "at": "+42,6", "box": "b", "what": "the later screen teacher.testItemAnalysis asks recommendations, off; districtLaterScreens.test.mjs"}
 +{"key":"0f5d611c899af9a1","at":"+29,2","box":"b","what":"the browser copy of the recommendations switch, off; districtLaterScreens.test.mjs"},
 +{"key":"ce6365b65e082404","at":"+42,6","box":"b","what":"the later screen teacher.testItemAnalysis asks recommendations, off; districtLaterScreens.test.mjs"}
+ ]
+-- 
+2.43.0
+
+
+From abc4dbe87766a6c39bd26e7d50db79b7834d51b3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 13:19:35 +0000
+Subject: [PATCH 4/5] Item analysis: class names from the class record, named
+ table regions, the error token; tests that assumed every switch on now pin
+ recommendations off
+
+---
+ functions/shared/testItemAnalysis.mjs                  |  7 ++++---
+ functions/testCycleFunctions.js                        |  5 ++++-
+ src/components/teacher/TestItemAnalysis.jsx            |  8 ++++----
+ tests/platform/districtConnectors.test.mjs             |  3 ++-
+ tests/platform/districtRecord.test.mjs                 |  8 +++++---
+ .../platform/districtWithoutTeamsWalkthrough.test.mjs  |  3 ++-
+ tests/platform/gradebookContract.test.mjs              |  3 ++-
+ tests/platform/newTeacherViewDistrict.test.mjs         |  2 +-
+ tests/platform/testItemAnalysis.test.mjs               |  5 ++---
+ tests/platform/testItemAnalysisCallable.test.mjs       | 10 +++++-----
+ tests/platform/testItemAnalysisScreen.test.mjs         |  4 ++--
+ 11 files changed, 33 insertions(+), 25 deletions(-)
+
+diff --git a/functions/shared/testItemAnalysis.mjs b/functions/shared/testItemAnalysis.mjs
+index 016e3358..c40aa309 100644
+--- a/functions/shared/testItemAnalysis.mjs
++++ b/functions/shared/testItemAnalysis.mjs
+@@ -37,9 +37,10 @@ export const countedSession = (session, { assignmentId, stage, terminalStates })
+ /**
+  * sessions: examSessions of the caller's own classes (already scoped by the
+  * caller). questions: testCycleQuestionList(blueprint), for each item's number
+- * and label. terminalStates: secureExam.TERMINAL_STATES.
++ * and label. terminalStates: secureExam.TERMINAL_STATES. classNames: the
++ * caller's own classes' names by id, as their class records hold them.
+  */
+-export function analyseReleasedTest({ sessions = [], assignmentId, stage, questions = [], terminalStates }) {
++export function analyseReleasedTest({ sessions = [], assignmentId, stage, questions = [], terminalStates, classNames = {} }) {
+   if (!ANALYSIS_STAGES.includes(stage)) throw new Error(`Unknown stage "${stage}".`);
+   const ofThisStage = sessions.filter((session) => clean(session?.courseTest?.assignmentId) === clean(assignmentId)
+     && clean(session?.courseTest?.cycleStage) === stage);
+@@ -54,7 +55,7 @@ export function analyseReleasedTest({ sessions = [], assignmentId, stage, questi
+   const teksStudents = new Map();
+   counted.forEach((session) => {
+     const classId = clean(session.classId);
+-    const entry = classes.get(classId) || { classId, period: clean(session.classPeriod) || null, students: 0 };
++    const entry = classes.get(classId) || { classId, name: clean(classNames[classId]) || null, students: 0 };
+     entry.students += 1;
+     classes.set(classId, entry);
+     const teksAnswered = new Set();
+diff --git a/functions/testCycleFunctions.js b/functions/testCycleFunctions.js
+index 7d8779a0..c6cd70f4 100644
+--- a/functions/testCycleFunctions.js
++++ b/functions/testCycleFunctions.js
+@@ -5919,7 +5919,9 @@ exports.getTestItemAnalysis = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerDistric
+   if (district) classQuery = classQuery.where("district", "==", district);
+   const audience = new Set(assignmentAudience(assignment).classIds.map(String));
+   // (With the district switch on, the query itself keeps to the caller's district.)
+-  const ownClassIds = (await classQuery.get()).docs.map((snapshot) => snapshot.id).filter((classId) => audience.has(classId));
++  const ownClasses = (await classQuery.get()).docs.filter((snapshot) => audience.has(snapshot.id));
++  const ownClassIds = ownClasses.map((snapshot) => snapshot.id);
++  const classNames = Object.fromEntries(ownClasses.map((snapshot) => [snapshot.id, String(snapshot.data()?.name || "").slice(0, 120)]));
+   if (askedClassId !== null && !ownClassIds.includes(askedClassId)) {
+     throw new HttpsError("permission-denied", "Only the teacher of record for that class can see its item analysis.");
+   }
+@@ -5945,6 +5947,7 @@ exports.getTestItemAnalysis = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerDistric
+       stage,
+       questions: shared.reducedItems.testCycleQuestionList(blueprint),
+       terminalStates: secureExam.TERMINAL_STATES,
++      classNames,
+     }),
+   };
+ }));
+diff --git a/src/components/teacher/TestItemAnalysis.jsx b/src/components/teacher/TestItemAnalysis.jsx
+index 4b50b8da..6ff2c97e 100644
+--- a/src/components/teacher/TestItemAnalysis.jsx
++++ b/src/components/teacher/TestItemAnalysis.jsx
+@@ -48,11 +48,11 @@ export function ItemAnalysisResult({ result, stageLabel }) {
+         <>
+           <p style={{ margin: '8px 0' }}>
+             {result.students} released result{result.students === 1 ? '' : 's'}
+-            {result.classes?.length ? ` in ${result.classes.map((entry) => `period ${entry.period || entry.classId} (${entry.students})`).join(', ')}` : ''}
++            {result.classes?.length ? ` in ${result.classes.map((entry) => `${entry.name || entry.classId} (${entry.students})`).join(', ')}` : ''}
+             {result.notYetReleased ? `; ${result.notYetReleased} not released yet, and not counted` : ''}.
+             {' '}A share correct is shown only when at least {minimum} students answered.
+           </p>
+-          <div style={{ overflowX: 'auto' }}>
++          <div role="region" aria-label="Item analysis by question" tabIndex={0} style={{ overflowX: 'auto' }}>
+             <table data-item-analysis-items style={{ borderCollapse: 'collapse', width: '100%', fontSize: '0.9rem' }}>
+               <caption style={{ textAlign: 'left', fontWeight: 600, padding: '4px 0' }}>By question</caption>
+               <thead>
+@@ -79,7 +79,7 @@ export function ItemAnalysisResult({ result, stageLabel }) {
+               </tbody>
+             </table>
+           </div>
+-          <div style={{ overflowX: 'auto', marginTop: 12 }}>
++          <div role="region" aria-label="Item analysis by TEKS" tabIndex={0} style={{ overflowX: 'auto', marginTop: 12 }}>
+             <table data-item-analysis-teks style={{ borderCollapse: 'collapse', width: '100%', fontSize: '0.9rem' }}>
+               <caption style={{ textAlign: 'left', fontWeight: 600, padding: '4px 0' }}>By TEKS</caption>
+               <thead>
+@@ -138,7 +138,7 @@ export default function TestItemAnalysis({ assignmentId, stage, stageLabel, clas
+         <button type="button" onClick={onClose} style={{ minHeight: 44, padding: '0 12px' }}>Close</button>
+       </div>
+       {loading && <p role="status">Counting released results…</p>}
+-      {error && <p role="alert" style={{ color: 'var(--mm-danger, #b42318)' }}>{error}</p>}
++      {error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}
+       {result && <ItemAnalysisResult result={result} stageLabel={stageLabel} />}
+     </section>
+   );
+diff --git a/tests/platform/districtConnectors.test.mjs b/tests/platform/districtConnectors.test.mjs
+index ae271306..84ab8e59 100644
+--- a/tests/platform/districtConnectors.test.mjs
++++ b/tests/platform/districtConnectors.test.mjs
+@@ -163,7 +163,8 @@ test('a feature\'s screens exist only when its switch is on AND the district\'s
+   assert.match(registry.districtProblems(madeUp).join(' '), /features\.attendanceMirror is on, but the gradebook connector "made-up-sis" does not support it/);
+   for (const feature of DISTRICT_FEATURE_IDS) {
+     assert.equal(registry.featureAvailable(feature, districtWith({})), false, `${feature} is hidden for a district with nothing`);
+-    assert.equal(registry.featureAvailable(feature, teams), true, `${feature} stays for the current district`);
++    // recommendations is off for every district until the owner turns it on (districtProfile.test.mjs pins it).
++    assert.equal(registry.featureAvailable(feature, teams), feature !== 'recommendations', `${feature} stays for the current district`);
+   }
+   assert.throws(() => registry.featureAvailable('gradebookSink', teams), /Unknown feature switch/);
+ });
+diff --git a/tests/platform/districtRecord.test.mjs b/tests/platform/districtRecord.test.mjs
+index d0aab1d3..b328e368 100644
+--- a/tests/platform/districtRecord.test.mjs
++++ b/tests/platform/districtRecord.test.mjs
+@@ -149,9 +149,11 @@ test('a feature a record does not store reads as off, and the record stays valid
+     }
+     assert.ok(off.length + validWithoutOne >= 1, `${profile.id}: some feature can be left out and the record stays valid`);
+   }
+-  // The case the audit measured: a record written before the newest feature existed (here aiAssist, which is
+-  // on for today's district: left out of the record, it reads as off).
+-  assert.equal(DISTRICT_FEATURE_IDS.at(-1), 'aiAssist');
++  // The case the audit measured: a record written before the newest feature that is on existed (here aiAssist,
++  // on for today's district: left out of the record, it reads as off). The newest of all, recommendations, is
++  // off for every district, so the loop above already drops it.
++  assert.deepEqual(DISTRICT_FEATURE_IDS.slice(-2), ['aiAssist', 'recommendations']);
++  assert.equal(districtRecordFromProfile(current).record.features.recommendations, false);
+   const beforeNewest = copy(districtRecordFromProfile(current));
+   assert.equal(beforeNewest.record.features.aiAssist, true);
+   delete beforeNewest.record.features.aiAssist;
+diff --git a/tests/platform/districtWithoutTeamsWalkthrough.test.mjs b/tests/platform/districtWithoutTeamsWalkthrough.test.mjs
+index cb710b25..ebffbf42 100644
+--- a/tests/platform/districtWithoutTeamsWalkthrough.test.mjs
++++ b/tests/platform/districtWithoutTeamsWalkthrough.test.mjs
+@@ -189,5 +189,6 @@ test('the current district is not this district: it keeps every place and every
+   const current = resolveDistrictProfile();
+   assert.deepEqual(teacherPlacesFor(current.features), ALL_TEACHER_PLACES);
+   assert.equal(districtConnectorId('gradebook', current), 'frontline-teams');
+-  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(current.features[feature], true, feature);
++  // Every switch, but recommendations: off for every district until the owner turns it on (districtProfile.test.mjs).
++  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(current.features[feature], feature !== 'recommendations', feature);
+ });
+diff --git a/tests/platform/gradebookContract.test.mjs b/tests/platform/gradebookContract.test.mjs
+index 7c0f57d6..0200b1e6 100644
+--- a/tests/platform/gradebookContract.test.mjs
++++ b/tests/platform/gradebookContract.test.mjs
+@@ -153,7 +153,8 @@ test('nothing changes for the current district: its gradebook can do all it coul
+   assert.equal(teams.id, 'frontline-teams');
+   assert.deepEqual(teams.capabilities, { gradeFiles: true, gradePassback: true, gradeReadback: true, attendanceRead: true, familyEmail: true, transport: 'browser-extension' });
+   assert.deepEqual([...teams.supports].sort(), ['attendanceMirror', 'failureNotices', 'gradebookSync', 'studentGradebookView']);
+-  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(districtFeatureAvailable(feature), true, `${feature} is still there`);
++  // recommendations is new and off for every district until the owner turns it on (districtProfile.test.mjs).
++  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(districtFeatureAvailable(feature), feature !== 'recommendations', `${feature} is still there`);
+   assert.deepEqual(districtConnectors.districtProblems(resolveDistrictProfile()), []);
+   assert.equal(teams.operations.gradeFile(ROWS).text, teamsImportCsv(ROWS));
+   assert.equal(teams.operations.gradeFile(ROWS).text, '1500123,92\r\n1500456,100\r\n', 'two columns, no header row');
+diff --git a/tests/platform/newTeacherViewDistrict.test.mjs b/tests/platform/newTeacherViewDistrict.test.mjs
+index 30660e69..36551c0e 100644
+--- a/tests/platform/newTeacherViewDistrict.test.mjs
++++ b/tests/platform/newTeacherViewDistrict.test.mjs
+@@ -117,7 +117,7 @@ test('districtSwitchOn answers for the district, and a misspelt switch is a prog
+   // The new view reads the first-load copy of the switches. A switch that only
+   // a later-loaded screen asks about is not in the copy (it is read through
+   // districtLaterScreens.js), and asking for it here is refused, not answered "off".
+-  const laterOnly = ['aiAssist'];
++  const laterOnly = ['aiAssist', 'recommendations'];
+   DISTRICT_FEATURE_IDS.filter((id) => !laterOnly.includes(id)).forEach((id) => assert.equal(districtSwitchOn(id), currentDistrictFeatures()[id] === true, id));
+   laterOnly.forEach((id) => assert.throws(() => districtSwitchOn(id), /Unknown feature switch/, id));
+   assert.equal(districtSwitchOn('gradebookSync', without('gradebookSync')), false);
+diff --git a/tests/platform/testItemAnalysis.test.mjs b/tests/platform/testItemAnalysis.test.mjs
+index 0758ad63..7b36f2fa 100644
+--- a/tests/platform/testItemAnalysis.test.mjs
++++ b/tests/platform/testItemAnalysis.test.mjs
+@@ -20,7 +20,6 @@ const session = (n, answers, { classId = 'p3', stage = 'test', status = 'submitt
+   studentId: `s-${n}`,
+   studentName: `Student ${n}`,
+   classId,
+-  classPeriod: classId.replace('p', ''),
+   status,
+   feedbackReleased: released,
+   courseTest: { assignmentId, cycleStage: stage },
+@@ -34,7 +33,7 @@ const session = (n, answers, { classId = 'p3', stage = 'test', status = 'submitt
+     ...(typeof mark === 'boolean' ? { grading: { score: mark ? 1 : 0, isCorrect: mark } } : {}),
+   }])),
+ });
+-const analyse = (sessions, stage = 'test') => analyseReleasedTest({ sessions, assignmentId: ASSIGNMENT, stage, questions: QUESTIONS, terminalStates: TERMINAL });
++const analyse = (sessions, stage = 'test') => analyseReleasedTest({ sessions, assignmentId: ASSIGNMENT, stage, questions: QUESTIONS, terminalStates: TERMINAL, classNames: { p3: 'Algebra 1, period 3' } });
+ const range = (count) => Array.from({ length: count }, (_, index) => index + 1);
+ 
+ test('only a finished session whose results are released is counted; the rest are only said to be waiting', () => {
+@@ -108,7 +107,7 @@ test('items come in Test order with their number, label and TEKS; classes by id
+     { item: 'a2a#1', number: 1, label: 'Domain and range', teks: ['texas:A.2A'] },
+     { item: 'a3b#1', number: 3, label: 'Slope', teks: ['texas:A.3B'] },
+   ]);
+-  assert.deepEqual(result.classes, [{ classId: 'p3', period: '3', students: 1 }, { classId: 'p5', period: '5', students: 1 }]);
++  assert.deepEqual(result.classes, [{ classId: 'p3', name: 'Algebra 1, period 3', students: 1 }, { classId: 'p5', name: null, students: 1 }]);
+ });
+ 
+ test('the answer names no student and holds nothing a student typed', () => {
+diff --git a/tests/platform/testItemAnalysisCallable.test.mjs b/tests/platform/testItemAnalysisCallable.test.mjs
+index dd87a1f3..51637971 100644
+--- a/tests/platform/testItemAnalysisCallable.test.mjs
++++ b/tests/platform/testItemAnalysisCallable.test.mjs
+@@ -90,10 +90,10 @@ const SLOT = 'a2a#1';
+ const seed = () => {
+   store.clear();
+   store.set(`assignments/${TEST}`, { title: 'Unit 3 Test', teacherEmail: RUIZ, status: 'published', assignedClassIds: ['ruiz-p1', 'ruiz-p2', 'vo-p4'], ...structuredClone(TEST_CYCLE_CONTRACT) });
+-  store.set('classes/ruiz-p1', { teacherOfRecord: RUIZ, classPeriod: '1' });
+-  store.set('classes/ruiz-p2', { teacherOfRecord: RUIZ, classPeriod: '2' });
+-  store.set('classes/ruiz-p9', { teacherOfRecord: RUIZ, classPeriod: '9' }); // not given this Test
+-  store.set('classes/vo-p4', { teacherOfRecord: VO, classPeriod: '4' });
++  store.set('classes/ruiz-p1', { teacherOfRecord: RUIZ, name: 'Algebra 1, 1st' });
++  store.set('classes/ruiz-p2', { teacherOfRecord: RUIZ, name: 'Algebra 1, 2nd' });
++  store.set('classes/ruiz-p9', { teacherOfRecord: RUIZ, name: 'Geometry, 9th' }); // not given this Test
++  store.set('classes/vo-p4', { teacherOfRecord: VO, name: 'Algebra 1, 4th' });
+   let n = 0;
+   const sit = (classId, isCorrect, extra = {}) => {
+     n += 1;
+@@ -147,7 +147,7 @@ test('the teacher of record sees her own classes\' released results, counted; no
+   assert.equal(result.released, true);
+   assert.equal(result.students, 9, 'five in period 1 and four in period 2; not Mr Vo\'s, not period 9, not the unreleased one');
+   assert.equal(result.notYetReleased, 1);
+-  assert.deepEqual(result.classes.map(({ classId, students }) => [classId, students]), [['ruiz-p1', 5], ['ruiz-p2', 4]]);
++  assert.deepEqual(result.classes, [{ classId: 'ruiz-p1', name: 'Algebra 1, 1st', students: 5 }, { classId: 'ruiz-p2', name: 'Algebra 1, 2nd', students: 4 }]);
+   assert.deepEqual(result.items.map(({ item, number, answered, correct, percentCorrect }) => ({ item, number, answered, correct, percentCorrect })), [
+     { item: SLOT, number: 1, answered: 9, correct: 7, percentCorrect: 78 },
+   ]);
+diff --git a/tests/platform/testItemAnalysisScreen.test.mjs b/tests/platform/testItemAnalysisScreen.test.mjs
+index 7c6bd6d3..75bd6ab7 100644
+--- a/tests/platform/testItemAnalysisScreen.test.mjs
++++ b/tests/platform/testItemAnalysisScreen.test.mjs
+@@ -51,7 +51,7 @@ test('rendered: the counts by question and by TEKS, a share only at the minimum,
+     stageLabel: 'Test',
+     result: {
+       released: true, stage: 'test', students: 9, notYetReleased: 1, minimumAnswered: 8,
+-      classes: [{ classId: 'ruiz-p1', period: '1', students: 5 }, { classId: 'ruiz-p2', period: '2', students: 4 }],
++      classes: [{ classId: 'ruiz-p1', name: 'Algebra 1, 1st', students: 5 }, { classId: 'ruiz-p2', name: 'Algebra 1, 2nd', students: 4 }],
+       items: [
+         { item: 'a2a#1', number: 1, label: 'Domain and range', teks: ['texas:A.2A'], answered: 9, correct: 7, unanswered: 0, ungraded: 0, percentCorrect: 78 },
+         { item: 'a3b#1', number: 2, label: 'Slope', teks: ['texas:A.3B'], answered: 6, correct: 2, unanswered: 2, ungraded: 1, percentCorrect: null },
+@@ -62,7 +62,7 @@ test('rendered: the counts by question and by TEKS, a share only at the minimum,
+       ],
+     },
+   }));
+-  assert.match(html, /9 released results in period 1 \(5\), period 2 \(4\); 1 not released yet, and not counted\./);
++  assert.match(html, /9 released results in Algebra 1, 1st \(5\), Algebra 1, 2nd \(4\); 1 not released yet, and not counted\./);
+   assert.match(html, /<th scope="row"[^>]*>1. Domain and range<\/th>.*?>78%</);
+   assert.match(html, /2. Slope<\/th>.*?Too few to read \(fewer than 8\).*?2 left blank; 1 not yet marked/);
+   assert.match(html, /texas:A.3B<\/th>.*?>6<.*?2 of 6.*?Too few to read/);
+-- 
+2.43.0
+
+
+From 231f9d0c301164022c8a0d603ac03c107a699a01 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 13:19:44 +0000
+Subject: [PATCH 5/5] Switch ledger: re-box the three rewritten item analysis
+ hunks
+
+---
+ .../switch-ledger/functions/shared/testItemAnalysis.mjs.json    | 2 +-
+ docs/plans/switch-ledger/functions/testCycleFunctions.js.json   | 2 +-
+ .../src/components/teacher/TestItemAnalysis.jsx.json            | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/testItemAnalysis.mjs.json b/docs/plans/switch-ledger/functions/shared/testItemAnalysis.mjs.json
+index 08e52985..6f4d472c 100644
+--- a/docs/plans/switch-ledger/functions/shared/testItemAnalysis.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/testItemAnalysis.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"479292ef9bb994d4","at":"+1,130 (added)","box":"b","what":"the item analysis counts; loaded only by getTestItemAnalysis, which refuses before it with recommendations off; testItemAnalysis.test.mjs, testItemAnalysisCallable.test.mjs"}
++{"key":"24fab9e184c76963","at":"+1,131 (added)","box":"b","what":"the item analysis counts; loaded only by getTestItemAnalysis, which refuses before it with recommendations off; testItemAnalysis.test.mjs, testItemAnalysisCallable.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+index 47f95cf7..8835ab1b 100644
+--- a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+@@ -1,7 +1,7 @@
+ [
+-{"key":"7f9232958e216823","at":"+5853,69","box":"b","what":"getTestItemAnalysis, a new callable; recommendations off: refused (failed-precondition) after the sign-in check and before any read; districtFeatureGate.test.mjs, testItemAnalysisCallable.test.mjs"},
+ {"key":"8a3f9329c9bf1d31","at":"+3860,4","box":"b","what":"the listing gains itemAnalysis: true only with recommendations on; off the answer is exactly as before; testItemAnalysisCallable.test.mjs"},
+ {"key":"a6f5317a1a31247c","at":"+12,2","box":"c","what":"imports of the district read helpers, used only by getTestItemAnalysis; no behaviour change"},
++{"key":"b7cc0b05867581ff","at":"+5853,72","box":"b","what":"getTestItemAnalysis, a new callable; recommendations off: refused (failed-precondition) after the sign-in check and before any read; districtFeatureGate.test.mjs, testItemAnalysisCallable.test.mjs"},
+ {"key":"c0795de66492414a","at":"+48","box":"c","what":"import of districtFeatureEnabled, used only by itemAnalysisOffered; no behaviour change"},
+ {"key":"dec81c08ca2d8c10","at":"+53","box":"c","what":"import of requireDistrictFeature, used only by getTestItemAnalysis; no behaviour change"},
+ {"key":"fe9c7ad36f90b052","at":"+3681,11","box":"b","what":"itemAnalysisOffered: false with recommendations off, for the root administrator, and when the switch cannot be read; testItemAnalysisCallable.test.mjs"}
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json
+index 92a73b31..d675346e 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"fea59c89bb3640ac","at":"+1,145 (added)","box":"b","what":"the item analysis screen, its own chunk, loaded by nothing with recommendations off; testItemAnalysisScreen.test.mjs"}
++{"key":"14eff281cf2ab4cd","at":"+1,145 (added)","box":"b","what":"the item analysis screen, its own chunk, loaded by nothing with recommendations off; testItemAnalysisScreen.test.mjs"}
  ]
 -- 
 2.43.0

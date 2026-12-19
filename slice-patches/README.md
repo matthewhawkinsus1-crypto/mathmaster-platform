@@ -152,10 +152,19 @@ Evidence:
 
 ## ITA-secure-test-item-analysis.patch
 
-Secure Test item analysis behind `recommendations` (off). Three commits on
-main 94ba51c2b: head 4ecfcb67, tree ea75c713.
-sha256 2499bd137fd411c50b192207911e903527e8a7217a92aa60e95504b925b72817.
+Secure Test item analysis behind `recommendations` (off). Five commits on
+main 94ba51c2b: head 231f9d0c, tree 85ab32ce.
+sha256 5b2877bfec3c8d09b01fd5e9e81fd31ab2ec2655a24362b4dab9dcfacb4c5f11.
+`git am` on 94ba51c2b gives the same tree.
 
-Apply with `git am` on 94ba51c2b. Ledger exit 0 on the committed head.
-Full gate: running (test:platform and all 21 CI tool-job commands).
+Gates on 231f9d0c:
+- test:platform: 21,458 tests, 0 fail.
+- All 21 CI tool-job commands exit 0.
+- Ledger exit 0 on the committed head (13 b, 4 c, 0 e).
+- First load (plain build, gzip, hashes masked, against 94ba51c2b): identical
+  apart from the build time and commit stamp. check:first-load is within
+  baseline.
+- Mutations: 20 server, 4 screen, each red alone.
+- Callable isolation regenerated in the emulators: one new row, notYetDriven.
+
 Details are in docs/handoffs/lanes/classroom-faults.md, "## ITA".
