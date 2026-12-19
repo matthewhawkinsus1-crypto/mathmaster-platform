@@ -51,7 +51,7 @@ I loaded each switch's own file in the clean checkout of `94ba51c2b` and printed
 
 | Switch | File | Value | Moved since live? |
 |---|---|---|---|
-| `DISTRICT_TENANCY`: `stampNewWrites`, `issueDistrictClaim`, `claimRequired`, `requestDistrictFromAccount`, `knownDistrictsFromRecords`, `refuseInactiveDistrict`, `readDistrictSettings`, `dualWriteDistrictSettings`, `scopeJobWalks` | `functions/shared/districtTenancy.mjs` | **all `false`** | No: the block (lines 40 to 110) is identical to `33782fbd1`'s. |
+| `DISTRICT_TENANCY`: `stampNewWrites`, `issueDistrictClaim`, `claimRequired`, `requestDistrictFromAccount`, `knownDistrictsFromRecords`, `refuseInactiveDistrict`, `readDistrictSettings`, `dualWriteDistrictSettings`, `scopeJobWalks` | `functions/shared/districtTenancy.mjs` | **all `false`** | No: every value is the same as `33782fbd1`'s (lines 40 to 110 are identical; #833 changed a comment below them, so the file is not byte for byte the same). |
 | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` line 36 | **`false`** | No |
 | `BROWSER_CARRIES_DISTRICT`, `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` | **`false`**, **`false`** | No |
 | `FOLD_LOOK_ALIKE_CHARACTERS` (#831) | `functions/shared/answerEquivalence.mjs` | **`false`** | New, off |
