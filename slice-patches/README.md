@@ -166,4 +166,4 @@ Gates on 9c973328:
 - First load against 51c80e80 (gzip, hashes masked): identical apart from the
   build stamp.
 
-Audit two: TAKE on 231f9d0c; the delta is with them.
+Audit two: TAKE on 9c973328, nothing owed.
