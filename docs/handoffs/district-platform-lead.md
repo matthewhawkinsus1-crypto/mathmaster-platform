@@ -331,7 +331,7 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 **Documents only.** `main` is `10052c787`; #843 waits for GitHub's checks.
 
 - **`docs/reference/teks/staar-sst-grades-6-8-readiness-supporting.md`:** readiness, supporting and not-assessed standards for grades 6 to 8, from the owner. Its arithmetic and codes check against the TEKS text here (see that folder's README); its designations are not yet checked against TEA's documents. **For the builder lead:** have the grades 6 to 8 lane confirm the designations from the three TEA links in the file, then rank the gaps by readiness first. The 2025 advanced courses are in scope as a second pass (Q21 yes); the file says which test each advanced course sits (grade 6, grade 7, and the Algebra I end-of-course test).
-- **New for the owner, Q22:** one financial-literacy standard with no questions, 8.12(D), is a readiness standard; he had answered "later" for that group before the list was in.
+- **New for the owner, Q22:** one financial-literacy standard with no questions, 8.12(D), is a readiness standard; he had answered "later" for that group before the list was in. **Answered at 19:24 UTC, "Q22 yes": 8.12(D) goes into the first batch of new questions; the rest of the group stays later. For the builder lead's grades 6 to 8 plan.**
 
 ### State, 18:59 UTC on 2026-12-19: the owner sent the middle-school TEKS text; it is in `docs/reference/teks/`
 
