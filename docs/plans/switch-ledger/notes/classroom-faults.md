@@ -41,3 +41,18 @@ No switch: the owner approved the visible change, and it reaches only teachers w
 Tests: `tests/platform/classroomTopicNaming.test.mjs` (every label case, now with the end day; a device in UTC+14 still gets the district's week) and `tests/platform/classroomWeekTopic.test.mjs` (the shared name and key, exact-first matching, and `ensureTopic` creating only what is missing). Removing the old-name match from `ensureTopic`, or reading the device's zone, turns one red each.
 
 First load: an automatic post now loads the topic resolver and the teacher's saved style when it is made (`teacherKit.js` `loadClassroomTopicNaming`, the new `src/app/teacher/classroomTopicNamingKit.js`), instead of the teacher kit re-exporting them, so the week-name code is not on teacher Home's first load. Teacher Home is about 1.2 KB smaller than with CF2 alone (the topic-style chunk left it); signIn and studentHome are unchanged apart from chunk names. The two wiring contracts that read the old re-exports (`classroomTopicNaming.test.mjs` "App.jsx: automatic publishing …", `teacherTopicStyle.test.mjs` "an automatic publish names the topic …") now pin the loader, the module it loads and the call order just as exactly; the old static re-export, or the old destructure, turns two red.
+
+## CF4: the grader can read 𝑥, ｘ, ℎ, ÷, ′ and smart quotes as the plain characters
+
+Two hunks, both box **b (behind a switch that is off)**, in `functions/shared/answerEquivalence.mjs`: the fold itself with its switch, and the one call in `normalizeStructuralMathLive`, right after `asEditorSpelling`.
+
+Fault 4a, the narrow fold audit three confirmed (not a whole-string NFKC, which would read 5² as 52 and a₁ as a1):
+
+- U+1D400–1D7FF, each character on its own, to its plain letter or digit (𝑥 → x, 𝟐 → 2), and ℎ U+210E → h;
+- U+FF01–FF5E to the ASCII character 0xFEE0 below it (ｘ → x, ＋ → +, ＾ → ^, ／ → /);
+- ÷ and `\div` → `/`; ′ U+2032, ‘ ’ → `'`; “ ” → `"`; `\mathit{}`, `\mathsf{}`, `\mathcal{}` unwrapped;
+- superscripts and subscripts other than the digits `asEditorSpelling` reads, ±, and ½: left as they are.
+
+`FOLD_LOOK_ALIKE_CHARACTERS` is **false as shipped**. The module is the grader for the browser's instant check, the Path Simulator and every server grader (secure tests included), so the switch reads every typed answer on the platform. It should go on in one release of hosting and functions together, or a student could be told "right" on the device and "wrong" on the server. Off, the build drops the fold (`const` false), and every grader reads exactly what it read before; the test pins today's verdicts with it off.
+
+Tests: `tests/platform/lookAlikeFold.test.mjs`, the plan's 21 rows and audit three's pairs, asked of the secure close, the Path grader, the assignment matcher, the device and the server, with the switch off (today) and on (a load hook in `tests/platform/helpers/lookAlikeFoldVerdicts.mjs` turns on that one line and nothing else); the fold character by character; and the sweep. The sweep reads every key field (`answer`, `answers`, `correct`, `correctAnswer`, `acceptedAnswers`, `acceptableAnswers`, `expected`, `answerKeys`, `key`) of every tracked JSON file (51,589 keys in 547 files). It grades each key the fold changes as its own answer, and each option of a choice whose key or options the fold changes against its key, off and on: 153 cases in 31 files, none changes verdict. Dropping the ℎ fold, or folding the whole string with NFKC, turns the table red.
