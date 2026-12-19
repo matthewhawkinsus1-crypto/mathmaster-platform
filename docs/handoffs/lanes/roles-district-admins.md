@@ -178,3 +178,24 @@ The switch `districtAdminGates` stays off. Nine of the eleven district callables
 | 5 | S | The browser screens, behind `DISTRICT_ADMIN_SCREENS` (off). Off, the build is byte for byte today's. **No server change.** | Browser only, with its pictures. |
 
 The fewest that stay reviewable is five. Folding 1 into 2 would make four, but it would put the rules file among the address checks. Putting W2 into 5 would hide a server-answer change inside browser code. I do not recommend either.
+
+## 2026-12-19: the chain re-cut on main `0e2ed7cd5`, with the school administrators' SA1 to SA3
+
+- **What is ready:** seventeen patches, A2a to S and SA1 to SA3, in `slice-patches/main-0e2ed7cd5/`. The table of commits, trees and sha256 is in `slice-patches/README.md`, in the section for this main.
+- **What is in it:**
+  - the school administrators' design, built in the page's order: SA1 school records, SA2 the role, SA3 the screens;
+  - the header fix in S: no colour check loosened, and the pictures are unchanged;
+  - SA3's header on the theme's colours.
+  Every switch is off as shipped. With them off, the build is byte for byte main's.
+- **The gate is green:**
+  - the platform suite at S, SA1, SA2 and SA3;
+  - the emulator suites at S and SA3;
+  - CI's tools job at S and SA3;
+  - both browser scenes.
+  The one red step in theme-certification fails the same way on main.
+- **On the newer mains:** the chain also applies unchanged on `6371bbbff` and `1a5ef9f30`.
+- **Merge order:**
+  - #832 meets B6 in one ledger file. After both land, the isolation table and two count pins need redoing.
+  - #833 meets SA2 in `districtReadiness.test.mjs`.
+- **Next:** SA1 to SA3 go to the fourth audit lane.
+- **The switches to turn on later, in order:** do not name a school administrator who teaches no class before `SCHOOL_ADMIN_SCREENS` is on. With the screens off, such a sign-in is told it "does not have a MathMaster student ID".

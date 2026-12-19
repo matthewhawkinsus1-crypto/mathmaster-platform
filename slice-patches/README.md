@@ -543,3 +543,103 @@ Base: W2 `ea036aa07`. Commit `37057584d293530196be71eabcc5be6e4997f552`, tree `8
 - the off build is identical to W2's (779 files); `check:first-load` passes with the switch off and on;
 - lint, the switch ledger and `functions-manifest --compare` pass;
 - rules 399 of 399, callable boundaries 80 of 80, callable isolation 5 of 5, and the two-district rehearsal 28 of 28. These ran on the first cut, `589559c1e`. The re-cut changed only test and note files, none of them read by those suites.
+
+## The chain on main `0e2ed7cd5` (#821 to #825 merged): A2a to S re-cut, with the header fix, and the school administrators' patches SA1 to SA3
+
+**Base:** main `0e2ed7cd52d1f534ad5f91dc0218500cdf1b3b8d`, tree `5fb0fcad860fba7c855944ff844b2407f2a3b083`.
+
+**The patches** are the seventeen files in `slice-patches/main-0e2ed7cd5/`, applied in the order below with `git am`. I checked them by re-applying all seventeen on the base: every step gave the tree in the table.
+
+| Patch | Commit | Tree | sha256 |
+|---|---|---|---|
+| A2a | `f8f074158` | `4f0322eb29b27bdb952ebbe01d1f0206445373d3` | `8b890b2e4a6c708d85ce130ebea76ba008da4c368420a77fa64c5c135d8ca472` |
+| B1 | `ef8d8980f` | `1e07c1cb33b52715d6a4362a7517faa03ff486c7` | `e1825e680d6ef13e19e52f815db1c26ba8e1ef476090dc889ab1cd8bd7151df1` |
+| B2 | `5ab1e0692` | `f238a64af702ac30486b3d4ee3f0bcd5367c21e6` | `0c880a263acf3269cf573d690a27b851cdeab9e6481541e2aaed5f5bb7fbef28` |
+| B3 | `16c270c66` | `8fa504628d357b3661cbb8745dd17e2138996455` | `127d24d4db1db22c8006eb2fd3bed66fef097112baf8bcbf5e2dda5f0cbe81ca` |
+| B4 | `1e9dee468` | `990579fcfbdcb91a83aebb42f7b65379e0852265` | `5d8661d9da71f11c7344eeff3693880db788861f970a51c4103dc361b790313e` |
+| B5 | `e5acf593f` | `69e2076781c92b2d41bc003dbed4018304e87527` | `a4ca48857a64d00e904510919ec771dd3dfa015af993747a7aea6f1014f40a5b` |
+| B6 | `2fafdc2c1` | `8bf6186a4f7d95a71d357b3b9f20d2a5dc2619e1` | `47e398fff61130a672fac9cfaf60cddaa59c54a5212bac5afd773845acaa2d46` |
+| B7 | `bc23a4677` | `eca63c92805a65a7003e0265436f69f55f7f6dd0` | `9f2e44ee8c097560bfd914d45988e7dced6a73d779b99afe387066aad1473e56` |
+| C1 | `5fd39a134` | `486c6148a76d092e7dbe20e8189c066d96523522` | `8c5aa1554372641a72c9e5e3df9e090b34634036930e33b72af2fc2970b68b88` |
+| C2 | `88c2c64b5` | `14c9ddcf5eca95ffb398ffad87344639f8d85ac6` | `8aa0ddea3261775e57e4feaaf528372789591fc482611ead64fe87e3f04a72af` |
+| C3 | `94714ef81` | `d7160dcef896d005d41edd295c0db74816967929` | `be2590851e3dc0aa994de54afa2769c3a5039d2d0b912a2ff2355a782fdce017` |
+| N1 | `49c3587ba` | `b5d7c586c091998c47f83339f45a50f5fc55b13f` | `e0466ddc01b3d24644e12780086d68680aa1b0bafdb6f86d94d12d12199307a1` |
+| W2 | `d50e237a8` | `fd9d07cb5223d29c5cbc885dba84cdbdbfcacdee` | `ee31280b3ef03a85efeacb2ec2a05ef1bed8805a9676d5ee99d2548d697622ec` |
+| S | `e19ee9b68` | `60c262e9d56aeafb2ed60b364d1c035240fd50dd` | `a6d3e30ff19e3d8603b2e4622bbf0e0e94a14d258fbc14eaf156372028c98661` |
+| SA1 | `646f1eb9d` | `424748f8092635bf2b329d559b5a4fcdf4adaf43` | `4d970edf28818d5347005d59272182889457968f5081b2e409c2a19e6f7cc657` |
+| SA2 | `28b7040fe` | `899958200cb98825492899d340a7d2b45dca9401` | `0cb01647cc19d23d796ca538c54c56573f466188d7dd38a86b854ffd705c653f` |
+| SA3 | `5597d8781` | `e713ea0def6bd516d0b3b3877d19aeecff354a49` | `866e29433bd8063f7def595a36d76ccaf2bb9dfc187f4d88615a1560f1ef5998` |
+
+### What changed against the audited patches
+
+**A2a to W2:** the same as on `3a99478de` (the earlier section: the #818 count edits in B1 and W2, ledger placement in A2a and B6).
+
+**S, the merge with #823:** two ledger files conflicted, `src/App.jsx.json` and `src/auth/AuthProvider.jsx.json`. I merged them three ways: main's records plus this lane's additions. The code applied cleanly.
+
+**S, the header fix (the lead's ruling, 2026-12-19).** `audit:theme-colors` failed on S. Its new district header and the platform's screen each wrote today's administrator's dark header again (`#202124`, `#fff`). The fix leaves the check's baseline untouched:
+- **How:** the district administrator's page and the platform's page are drawn *through* today's administrator page (`renderAdministration`). Its one dark header is written once, as today. Each word, tab row and panel that differs is folded on the switch where it is drawn, so off each fold is today's code. `PlatformShell.jsx` is a seven-line wrapper that writes no colour.
+- **Why not a shared constant:** pulling today's header style into a constant changes today's built `administrationView` chunk by 28 bytes. The off build would then no longer be identical.
+- **Pictures:** all 10 pictures of the district scene are pixel-identical before and after the fix, on this base too.
+- **Off build:** identical by sha256.
+- **The two numbers:**
+  - First load with `DISTRICT_ADMIN_SCREENS` on, on the base where the fix was made (`3a99478de`): 235 bytes of code, 259 measured (gzip, teacher Home). The extra 26 bytes are the platform screen's import list now naming the `administrationView` chunk. The lead took this on 2026-12-19.
+  - On this base the same patch measures 269 bytes of code and 285 measured. App.jsx grows by the same raw bytes as before (+275 against +274), but by 144 gzip against 120: #823's start-up code sits beside it and changes how it compresses.
+  - Off, both are zero.
+- **Three pins were re-pinned, not loosened:**
+  - `districtAdminScreens.test.mjs`: the switch is read 15 times in `administrationView.jsx`, one per fold. The structure test now pins:
+    - the one header;
+    - the district's and the platform's tab rows and panels, each only with the switch on;
+    - that neither the district administrator nor the platform is offered "Open Demo Experience" (today's header has it);
+    - that `PlatformShell.jsx` writes no style.
+  - `teacherMainLandmark.test.mjs`: five main landmarks, not four. The platform's is the new one.
+- **Mutations, each red:**
+  - the district is shown the demo: 2 tests fail;
+  - the platform is shown the workspace switch: 2 fail;
+  - the platform gets the district's panel: 1 fails;
+  - the district's panel shows Platform health: 1 fails.
+  - The control, a change with no effect, fails none.
+- **Ledger:** seven re-keyed records in `administrationView.jsx.json` and `PlatformShell.jsx.json`, box (b), saying so.
+
+**SA1 and SA2** are unchanged from the cut on `3a99478de`. That cut had four pins of untouched tests caught by the full platform run; they were fixed then:
+- `districtSignInClaims`: 12 sign-in claim writers;
+- `functionsDomainModules`: `requireSchoolAdmin` is not exported until a domain module takes it;
+- `appShellSplit`: `SchoolStaffShell` is matched exactly;
+- `unverifiedTeacherSignInsReport`: the region starts at the switch-folded line.
+
+**SA3:**
+- The same ledger merge with #823 as S.
+- Its header is the theme's primary colour with the text the theme puts on it (`--mm-primary`, `--mm-on-primary`; the lead's ruling). Before, it was `var(--mm-primary-strong, #174ea6)`: that token does not exist, so the header was always the light theme's blue, even in dark mode. The light tints of its label and address, and the white Log Out, now take the same text colour.
+- New pictures at laptop and phone widths: `docs/design/school-admin-2026-12/built/`.
+- With `SCHOOL_ADMIN_SCREENS` on, the first load grows by 6 / 194 / 200 bytes gzip (sign-in / student / teacher), under 0.2 KB.
+
+### The gate on `0e2ed7cd5`
+
+- **Every commit:** lint, the switch ledger, `functions-manifest --compare`, and the test files the commit touches. All 17 commits pass.
+- **Off build:** identical by sha256, 779 files, at S against main and at SA3 against S.
+- **`check:first-load`:** passes off and on, at S and at SA3.
+- **The browser scenes:** the district scene 54 of 54, the school scene 22 of 22.
+- **`test:platform`, 0 failed and 2 skipped at each:**
+  - S: 21,425 passed;
+  - SA1: 21,439;
+  - SA2: 21,450;
+  - SA3: 21,455.
+- **The emulator suites, at S and at SA3:**
+  - rules: 399 at S, 402 at SA3, all passing;
+  - callable boundaries: 80 of 80;
+  - callable isolation: 5 of 5;
+  - the two-district rehearsal: 28 of 28.
+- **CI's "Tool tests, audits, builds and lint" job, every step, at S and at SA3:** 0 failures, `audit:theme-colors` included. The switch-ledger job passes as well.
+- **Theme-certification, once, at SA3:** every step passes but one. The forced-colours self-test misses its planted `math-fixed-colour` (light) defect. It fails the same way on main's own tree, in 2 of 2 runs (reported to the lead), so it is not from this chain.
+- **The CI browser and emulator journeys:** not run locally, by the lead's ruling. With every switch off the built files are byte-identical, and the only CI browser files the chain changes are the teacher harness's two fakes. Those changes only add new query switches; with none in the URL they behave as before.
+
+### Merge order: which open pull requests these patches meet
+
+I checked by `git am --3way` of all seventeen on main plus each pull request, and by the ledger check:
+
+| Pull request | Result |
+|---|---|
+| main `6371bbbff` (#829, #831) | All 17 apply unchanged; the ledger is clean. The one shared file, the switch-off page, merges cleanly. |
+| main `1a5ef9f30` (#827, #828) | All 17 apply unchanged; the ledger is clean. |
+| #826 | All 17 apply cleanly. |
+| #832 (finishLatePass) | **Conflicts at B6** in `docs/plans/switch-ledger/functions/rewardsFunctions.js.json`; the three-way ledger merge settles it. After both land, the callable isolation table (`callableIsolation.expected.json`, `touchedBeforeRefusing.expected.json`) and the function-count pins (`districtRequestCoverage`, `tenancyInventory`) must be regenerated or re-pinned, as each adds a callable. |
+| #833 (the job-walks guard) | **Conflicts at SA2** in `tests/platform/districtReadiness.test.mjs`. Both change the readiness facts: #833 adds the browser switch, SA2 adds line 14. It is a hand merge of the test's expected facts. |

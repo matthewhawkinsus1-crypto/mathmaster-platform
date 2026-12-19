@@ -1,0 +1,1068 @@
+From 28b7040fe0b177d060c4a4e9727911c008651757 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 23:06:46 +0000
+Subject: [PATCH 16/17] School administrators, SA2: the school administrator
+ role (S-2, S-6, S-7, S-8), behind ROLE_SWITCHES.schoolAdmins
+
+A school administrator who teaches no class (staff record teaches: false)
+signs in as schoolStaff, before the teacher check and never without the
+district label; the rules and every teacher tool grant that role nothing
+(swept over every collection of both rules files), and isAuthorizedTeacher
+says no to such a record. requireSchoolAdmin, the one door to the restroom
+pass's school views (no caller yet), passes a school administrator of an open
+school of their own district, or a district administrator of it, never today's
+administrator, and reads the staff record on every call. A readiness line holds
+the switch off until both assignment scope flags are on. set-school-admin is
+the only way one is named. Off: nothing is read; a teaches: false record signs
+in as a teacher, as today. No rule change, no index.
+---
+ ...2-11-what-changes-with-every-switch-off.md |   1 +
+ .../functions/accountsFunctions.js.json       |   4 +-
+ .../functions/functionsCommon.js.json         |   5 +-
+ .../functions/lib/schoolStore.js.json         |   2 +-
+ .../functions/shared/districtTenancy.mjs.json |   1 +
+ .../functions/shared/platformRoles.mjs.json   |   4 +-
+ .../notes/roles-district-admins.md            |  31 ++++
+ functions/accountsFunctions.js                |  41 ++++-
+ functions/functionsCommon.js                  |  39 +++++
+ functions/lib/schoolStore.js                  |   7 +-
+ functions/shared/districtTenancy.mjs          |   3 +
+ functions/shared/platformRoles.mjs            |  35 ++++-
+ scripts/lib/districtReadiness.mjs             |  20 +++
+ scripts/lib/schoolRecordsTool.mjs             |  62 +++++++-
+ scripts/set-school-admin.mjs                  |  17 +++
+ tests/platform/districtAdminOfRecord.test.mjs |  12 +-
+ tests/platform/districtReadiness.test.mjs     |  17 ++-
+ tests/platform/districtSignInClaims.test.mjs  |   4 +-
+ .../helpers/serverCallableHarness.mjs         |  15 +-
+ .../operatorToolConfirmProject.test.mjs       |   1 +
+ tests/platform/operatorToolDefaults.test.mjs  |   1 +
+ tests/platform/operatorToolPrivacy.test.mjs   |   1 +
+ tests/platform/platformRoles.test.mjs         |   4 +-
+ tests/platform/schoolAdminRole.test.mjs       | 144 ++++++++++++++++++
+ tests/platform/schoolRecordsTool.test.mjs     |  18 +++
+ tests/platform/schoolStore.test.mjs           |  10 +-
+ tests/rules/schoolStaffRules.test.mjs         |  96 ++++++++++++
+ 27 files changed, 567 insertions(+), 28 deletions(-)
+ create mode 100644 scripts/set-school-admin.mjs
+ create mode 100644 tests/platform/schoolAdminRole.test.mjs
+ create mode 100644 tests/rules/schoolStaffRules.test.mjs
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index d6b5aa79c..3ce054a1a 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -155,6 +155,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
+ | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` | off | put `platformAdmin` on a platform administrator's sign-in (an address on `PLATFORM_ADMIN_EMAILS`, empty as shipped; with no role and no district) and `districtAdmin` on a teacher whose own staff record lists it, beside the district label | `platformRoles.test.mjs` ("off as shipped", "signInClaims: off, the very object given", "resolveSignedInRole off") |
+ | `ROLE_SWITCHES.districtAdminGates` | `functions/shared/platformRoles.mjs` | off | the administrator gates accept a platform administrator on the platform's 13 callables and a district administrator (of the request's own, known district) on a district's 11; the platform's own actions are logged in `platformAuditLog` and its own records stamped with a stamp that asks for no district. **Not to be turned on yet:** none of the 11 district callables refuses another district's record today (a test holds the switch off until each does), and today's administrator sees the platform's five logged actions on the audit screen through `listAdminAuditLog`, which with the switch on also reads `platformAuditLog` (A3, C2) | `districtAdminGates.test.mjs` ("off as shipped", "off: every gate decides exactly as requireRootAdmin", "the platform's log: off, today's adminAuditLog line") |
++| `ROLE_SWITCHES.schoolAdmins` | `functions/shared/platformRoles.mjs` (design `docs/design/school-admin-2026-12/design.md`, approved by the owner with all twelve suggestions on 2026-12-18) | off | let `requireSchoolAdmin` pass a school administrator of an open school of their own district (the restroom pass's school views, not built); sign in a school administrator who teaches no class (`teaches: false`) as `schoolStaff`, which the rules and every teacher tool grant nothing, never without the district label; and make such a record no teacher (`isAuthorizedTeacher`). **Not to be turned on before** both assignment scope flags are on (`platformFlags/assignmentReadScope`: `studentGetScoped` and `studentListScoped`; readiness line 14) | `platformRoles.test.mjs` ("off as shipped"), `schoolAdminRole.test.mjs` ("off: a staff record marked teaches: false signs in as a teacher, exactly as today", "off: the gate passes nobody but a district administrator") |
+ | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index e69456381..2b2864ed2 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -2,6 +2,7 @@
+ {"key":"0069e86b4b67f561","at":"+2847,17","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+  stage(\"audit\");` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
+ {"key":"008c0b723a490ec8","at":"+1109","box":"b","what":"A3 C1 (roles lane): a district callable refuses a district administrator another district's student, class or staff record (refuseBeyondDistrictAdmin), or adding a student or class, or reading the audit log, for now (refuseForDistrictAdminYet); both ask nothing unless districtAdminOfRecordFor says the caller is a district administrator, which it never does while ROLE_SWITCHES.districtAdminGates is off (districtAdminDistrictCallables.test.mjs)"},
+ {"key":"0380dd36e7dfeb61","at":"+2072,23","box":"b","what":"A2b (roles lane), B7: setTeacherAccess and setAssignmentRepairerAccess refuse a district administrator a staff record that is not of their own district, holds districtAdmin, or does not exist yet; asked only when districtAdminOfRecordFor says the caller is a district administrator, which it never does while ROLE_SWITCHES.districtAdminGates is off (districtAdminStaffRecords.test.mjs)"},
++{"key":"065bf3ae537e0e85","at":"+82,8","box":"b","what":"SA2 S-6: isAuthorizedTeacher says no to a teaches: false staff record only with ROLE_SWITCHES.schoolAdmins on; off it decides as today"},
+ {"key":"0c20d83da10023e3","at":"+2808,0","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  const receipt = crypto.randomBytes(8).toString(\"hex\");`"},
+ {"key":"0ddff8ea0e135566","at":"+3036,4","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); and a real run counts by collection as its dry run does (byCollection, the lead's request of 2026-12-13); here: `-    deletedAuthUsers,`"},
+ {"key":"0efca42a81fb8de5","at":"+1271,3","box":"b","what":"SA1 S-3: saveClass works out the class's school only with SCHOOL_SWITCHES.records on; off it reads and writes no school"},
+@@ -72,7 +73,6 @@
+ {"key":"8a6b32627fc83e4b","at":"+2756","box":"d","what":"stage mark: sign-in accounts"},
+ {"key":"8fe58266ed964bd9","at":"+1260","box":"b","what":"A3 C1 (roles lane): a district callable refuses a district administrator another district's student, class or staff record (refuseBeyondDistrictAdmin), or adding a student or class, or reading the audit log, for now (refuseForDistrictAdminYet); both ask nothing unless districtAdminOfRecordFor says the caller is a district administrator, which it never does while ROLE_SWITCHES.districtAdminGates is off (districtAdminDistrictCallables.test.mjs)"},
+ {"key":"924a7c88c215c46f","at":"+2750","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+  stage(\"liveChallengeFootprint\");`"},
+-{"key":"982099eccfa83049","at":"+1178,62","box":"b","what":"SA1 S-1 and S-3: listDistrictSchools and the class's school; off (SCHOOL_SWITCHES.records) listDistrictSchools answers { schools: [] } having read nothing"},
+ {"key":"9af65f87f9474446","at":"+388,2","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): a Google student's sign-in is settled from the roster row its link names (requestDistrictFromAccount on; off: nothing)"},
+ {"key":"9b8b09cc0acc6239","at":"+22,4","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+const studentDeletionStages = () => require(\"./lib/studentDeletionStages\");`"},
+ {"key":"9c21274b201c1ec7","at":"+966,9","box":"c","what":"a comment: which document is the lock, and why nothing can be half-written; no code"},
+@@ -84,10 +84,12 @@
+ {"key":"a2c9cce4fe3f5bc1","at":"+2411","box":"b","what":"A3 C2 (roles lane): listAdminAuditLog also reads platformAuditLog for today's administrator, merged by time and marked, only with ROLE_SWITCHES.districtAdminGates on; off, it is not read and the answer is today's (platformAuditLogReader.test.mjs)"},
+ {"key":"a4ce931b80fde07f","at":"+832","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"a975a64052eef4a9","at":"+3310","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"acd35bf8f1659a66","at":"+1213,64","box":"b","what":"SA1 S-1 and S-3: listDistrictSchools and the class's school; off (SCHOOL_SWITCHES.records) listDistrictSchools answers { schools: [] } having read nothing. SA2: a schoolStaff sign-in may ask it only with ROLE_SWITCHES.schoolAdmins on; off it asks requireTeacher, as before"},
+ {"key":"adb92455a0a47261","at":"+2721","box":"d","what":"the receipt is written with the deletion mark"},
+ {"key":"b0cabf4e48914d4d","at":"+698","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"b1531178b607e720","at":"+755","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"bbe11ad557b4dfe9","at":"+828,3","box":"b","what":"A3 W2 (roles lane; approved by the owner 2026-12-18, with the lead's ruling on accessLevel): with ROLE_SWITCHES.districtAdminGates on, listSignInAccess gives a district administrator their own district's staff, read only (address, on or off, repairer or not, signed in yet, and accessLevel; never when they last signed in \"districtAdmin\" for a district administrator), never another district's and never today's administrator's row; off, and for today's administrator, the list is today's byte for byte (districtAdminStaffList.test.mjs)"},
++{"key":"bef3ad2075e64277","at":"+362,28","box":"b","what":"SA2 S-2: the schoolStaff sign-in, read and given only with ROLE_SWITCHES.schoolAdmins on, never without its district label; off nothing is read"},
+ {"key":"bff6d55f0cf7ea45","at":"+599,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"c3c459ffc22c0248","at":"+3305","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"c5523e7cfd856cf0","at":"+3034","box":"d","what":"a dry run answers what it would delete and rewrite, by collection, and what it would keep"},
+diff --git a/docs/plans/switch-ledger/functions/functionsCommon.js.json b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+index a26d695e3..45184de56 100644
+--- a/docs/plans/switch-ledger/functions/functionsCommon.js.json
++++ b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+@@ -1,10 +1,11 @@
+ [
+-{"key":"256ef4723e93a216","at":"+1531,6","box":"c","what":"A2a (roles lane): the export list: the three gates and writePlatformAudit in, requireRootAdmin out (no domain module awaits it any longer); functionsDomainModules.test.mjs. A2b (B2): districtAdminOfRecordFor exported, now that a domain module takes it A3 C2: PLATFORM_AUDIT_COLLECTION exported; an export only"},
+-{"key":"3f64e917519f0e04","at":"+575,55","box":"b","what":"A2a (roles lane): the three gates; off, each is requireRootAdmin exactly (districtAdminGates.test.mjs). A2b: the import of districtAdminOfRecordFor beside them; an import only"},
++{"key":"256ef4723e93a216","at":"+1556,6","box":"c","what":"A2a (roles lane): the export list: the three gates and writePlatformAudit in, requireRootAdmin out (no domain module awaits it any longer); functionsDomainModules.test.mjs. A2b (B2): districtAdminOfRecordFor exported, now that a domain module takes it A3 C2: PLATFORM_AUDIT_COLLECTION exported; an export only."},
+ {"key":"95ba493a5894655d","at":"+1440","box":"c","what":"A1 (roles lane): functionsCommon exports the lazy platformRoles loader; an export only"},
+ {"key":"ad9870cbcf12d478","at":"+1434,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"ba83dcd847c2ae40","at":"+607,8","box":"c","what":"A1 (roles lane): the lazy platformRoles loader (a dynamic import of a pure module, as classModel); loads, reads and writes nothing else"},
+ {"key":"d048be326db35157","at":"+190","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"d1b577d783bc1b6e","at":"+644,4","box":"b","what":"Finding 4a (the lead's item 3 of 2026-12-13): loadClasses takes a district and then reads that district's classes by a where; with none (every caller but listClasses, and listClasses with the switch off) it reads every class as before"},
+ {"key":"edfe7d0d9544d7ad","at":"+855,0","box":"c","what":"Removes the dead first declaration of requireClassTeacher in functionsCommon.js (a second declaration at the later line wins, and every caller is written for it); reads nothing, runs nothing: the first was never the one that ran. Manifest identical (268 functions, every definition identical); tests/platform/functionsNoRedeclaredFunctions.test.mjs holds the behaviour and wording of the live one and catches any redeclared top-level function in functions/*.js"},
++{"key":"f485a12e14644edd","at":"+575,94","box":"b","what":"A2a (roles lane): the three gates; off, each is requireRootAdmin exactly (districtAdminGates.test.mjs). A2b: the import of districtAdminOfRecordFor beside them; an import only. SA2 S-7: requireSchoolAdmin, which no callable calls yet; it refuses everything while SCHOOL_SWITCHES.records is off, and passes a school administrator only with ROLE_SWITCHES.schoolAdmins on; not exported until a domain module takes it"},
+ {"key":"f6985ceb560753a2","at":"+660,6","box":"c","what":"A2a (roles lane): the lazy loader of districtTenancy.mjs (a dynamic import of a pure module, as classModel); it loads, reads and writes nothing else"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/schoolStore.js.json b/docs/plans/switch-ledger/functions/lib/schoolStore.js.json
+index 36622ce7a..a98d94525 100644
+--- a/docs/plans/switch-ledger/functions/lib/schoolStore.js.json
++++ b/docs/plans/switch-ledger/functions/lib/schoolStore.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"8d0fc1014393a1a5","at":"+17,5","box":"c","what":"SA1: the store's header says the accounts functions now read it (comment only)"}
++{"key":"e46bcb21a58208ab","at":"+17,6","box":"c","what":"SA1 and SA2: the store's header says the accounts functions and the school administrators' gate now read it (comment only)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+index 49f46ae61..3b2810545 100644
+--- a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+@@ -6,6 +6,7 @@
+ {"key":"4aa62f845dc18f3a","at":"+142,3","box":"b","what":"the audit of 2026-12-14: jobWalksReadiness names a district of the program's own list (programDistrictIds()) without an active, valid record while knownDistrictsFromRecords is on (off as shipped); called by the readiness script only; here: `+ *   withoutActiveRecord the districts of the program's own list (programDistri`"},
+ {"key":"6d5e03c2e6907d09","at":"+318,3","box":"b","what":"A1 (roles lane): a platform administrator's claims get no district; reached only with ROLE_SWITCHES.issueRoleClaims on; platformRoles.test.mjs (\"signInClaims: off, the very object given\")"},
+ {"key":"79232309b9c6c897","at":"+152,8","box":"b","what":"the audit of 2026-12-14: jobWalksReadiness names a district of the program's own list without an active, valid record while knownDistrictsFromRecords is on; called by the readiness script only; here: `+  if ((switches.stampNewWrites === true || switches.scopeJobWalks === true) && `"},
++{"key":"ae264ebbdb34052a","at":"+488,3","box":"b","what":"SA2 S-8: a schoolStaff sign-in's record is its staff record; no sign-in carries that role while ROLE_SWITCHES.schoolAdmins is off"},
+ {"key":"b30d378de3fd99b9","at":"+147","box":"b","what":"the audit of 2026-12-14: jobWalksReadiness names a district of the program's own list without an active, valid record while knownDistrictsFromRecords is on; called by the readiness script only; here: `-export const jobWalksReadiness = ({ switches = DISTRICT_TENANCY, activeDistrict`"},
+ {"key":"baf1f5b4c321a6af","at":"+348","box":"c","what":"A2a (roles lane): platformAuditLog is a platform collection, never stamped; nothing writes it while ROLE_SWITCHES.districtAdminGates is off; tenancyInventory.test.mjs"},
+ {"key":"d34d84fea619577c","at":"+47,2","box":"b","what":"A1 (roles lane): signInClaims imports the role labels' pure module; an import, used only with ROLE_SWITCHES.issueRoleClaims on"},
+diff --git a/docs/plans/switch-ledger/functions/shared/platformRoles.mjs.json b/docs/plans/switch-ledger/functions/shared/platformRoles.mjs.json
+index 437a7362e..68f4d752b 100644
+--- a/docs/plans/switch-ledger/functions/shared/platformRoles.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/platformRoles.mjs.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"bec44f5bf787bf46","at":"+45,16","box":"b","what":"A2a (roles lane): ROLE_SWITCHES.districtAdminGates, off; held off until the eleven district callables refuse another district (callableIsolationCoverage.test.mjs) and platformAuditLog has a reader (slice A3). SA2: ROLE_SWITCHES.schoolAdmins, off; held off until both assignment scope flags are on (readiness line 14)"},
++{"key":"bf76e6f92e4828d5","at":"+28,9","box":"b","what":"SA2: STAFF_ROLES gains schoolAdmin, and SCHOOL_STAFF_ROLE; only the operator script writes the role, and it is acted on only with ROLE_SWITCHES.schoolAdmins on (and by the gate, which no callable calls yet)"},
+ {"key":"c7d1e47aec005ac5","at":"+178,62","box":"b","what":"A2a (roles lane): the three named lists, the no-district set and gateFor; read only by the gates, which decide as requireRootAdmin with the switch off; districtAdminGates.test.mjs pins each list by name"},
+-{"key":"f7b46b304e31bfae","at":"+37,9","box":"b","what":"A2a (roles lane): ROLE_SWITCHES.districtAdminGates, off; held off until the eleven district callables refuse another district (callableIsolationCoverage.test.mjs) and platformAuditLog has a reader (slice A3)"}
++{"key":"d6c603361f4f6756","at":"+158,18","box":"b","what":"SA2: schoolAdminOfRecord and isSchoolStaffRecord, pure; read only by the sign-in branch and the gate, both behind ROLE_SWITCHES.schoolAdmins"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/roles-district-admins.md b/docs/plans/switch-ledger/notes/roles-district-admins.md
+index 78ab01634..6984c3726 100644
+--- a/docs/plans/switch-ledger/notes/roles-district-admins.md
++++ b/docs/plans/switch-ledger/notes/roles-district-admins.md
+@@ -281,3 +281,34 @@ Lane `claude/lane-roles-district-admins`. Plan: `docs/plans/2026-12-17-district-
+   - the three operator-tool lists.
+ - **Tests:** `listDistrictSchools.test.mjs`, `saveClassSchool.test.mjs` and `schoolRecordsTool.test.mjs`.
+   - Mutations, each red: a two-campus teacher guessed; the district check dropped; closed schools given to a teacher; the class losing its school on save.
++
++### SA2: the school administrator role (S-2, S-6, S-7, S-8), behind `ROLE_SWITCHES.schoolAdmins` (off)
++
++- **`platformRoles.mjs`:** `STAFF_ROLES` gains `'schoolAdmin'`. Also new: `SCHOOL_STAFF_ROLE`, `schoolAdminOfRecord` (read strictly), `isSchoolStaffRecord` and the switch `schoolAdmins`, off.
++- **S-2, `resolveSignedInRole`:** a staff record holding `schoolAdmin`, with `schoolAdminOf` and `teaches: false`, signs in as `{ role: 'schoolStaff', district }`.
++  - **Before the teacher check,** which S-6 makes say no to such a record.
++  - **Never without the district label:** a record naming no district, or a district label not issued, is refused, and no labels are written.
++  - It is never today's administrator.
++  - **Off:** nothing is read, and the record signs in as a teacher, as today. Box (b).
++- **S-6, `isAuthorizedTeacher`:** with the switch on, a `teaches: false` record is no teacher: not a sign-in as one, not a class's teacher of record, and not a student's assigned teacher. **Off:** `teaches` is not acted on. Box (b).
++- **S-7, `requireSchoolAdmin(request, school)`** in `functionsCommon.js`. It has no caller yet; the restroom lane's functions 11 and 12 will call it. It passes:
++  - a district administrator of the school's district (with `districtAdminGates` on);
++  - with the switch on, a teacher or `schoolStaff` sign-in whose staff record lists the school, when the record's district and the school's both equal the sign-in's label, the record is active, and the school is open.
++  - It refuses everything while school records are off, and today's administrator always (O-S5). It reads the staff record on every call. Box (b), loaded by nothing.
++  - It is not in functionsCommon.js's exports: functionsDomainModules.test.mjs refuses an export no domain module takes, so the restroom lane's first caller adds it there. Until then the linter notes it as declared and unused (a warning, not an error).
++- **S-8, `accountRecordPathFor`:** `schoolStaff` maps to the staff record, with the verified-email check. Box (b): no sign-in carries the role while the switch is off.
++- **Readiness line 14:** both assignment scope flags must be on before `schoolAdmins`. Without them the line is NOT READY once the switch is on in the checkout, and otherwise noted.
++- **`set-school-admin`:** the fourth operator script, the only way one is named.
++  - It refuses today's administrator, another district's record, and a school that is not open.
++  - Removing the role from someone who teaches no class also turns their staff record off. Otherwise their next sign-in would be a teacher's.
++- **Rules:** none changed. `tests/rules/schoolStaffRules.test.mjs` signs `schoolStaff` in against every top-level collection of both files, the draft with the district flag absent and on.
++  - With both scope flags on, it reads only the five records a student reads and writes nothing.
++  - With the flags off, it reads assignments.
++  - No rule names the school roles.
++- **Moved pins:**
++  - `platformRoles.test.mjs`: the two staff roles, and the switch off;
++  - `schoolStore.test.mjs`: the gate also loads the store;
++  - `districtAdminOfRecord.test.mjs`: the gate's and the sign-in's address checks, kept;
++  - `districtReadiness.test.mjs`: line 14, noted.
++- **Tests:** `schoolAdminRole.test.mjs` and `schoolRecordsTool.test.mjs` (set-school-admin).
++  - Mutations, each red: `schoolStaff` without its district label; S-6 dropped; the gate not checking the sign-in's district; the gate not checking the staff record's district; S-8 dropped.
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index 28abdff09..819d39baf 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -81,7 +81,14 @@ async function isAuthorizedTeacher(db, email) {
+   if (!email) return false;
+   if (authLib.isRootAdminEmail(email)) return true;
+   const snapshot = await db.collection(authLib.TEACHER_COLLECTION).doc(email).get();
+-  if (snapshot.exists) return snapshot.data()?.active !== false;
++  if (snapshot.exists) {
++    if (snapshot.data()?.active === false) return false;
++    // S-6 (the school administrators' design): a school administrator who teaches no class is no teacher: not a
++    // sign-in as one, not a class's teacher of record, not a student's assigned teacher. Off (schoolAdmins, as
++    // shipped): `teaches` is not read, as today.
++    if (snapshot.data()?.teaches === false && (await platformRoles()).roleSwitches().schoolAdmins === true) return false;
++    return true;
++  }
+   return authLib.bootstrapTeacherEmails().includes(email);
+ }
+ 
+@@ -359,6 +366,34 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
+   // The staff record is stamped only from a district it or the sign-in already has (finding A2).
+   const stamp = await districtStampFor(request.auth, { storedDecides: true });
+ 
++  // S-2, A SCHOOL ADMINISTRATOR WHO TEACHES NO CLASS (the school administrators' design, 1.1; ROLE_SWITCHES.schoolAdmins,
++  // off as shipped: nothing is read here). Before the teacher check, which says no to such a record (S-6). The sign-in
++  // is `schoolStaff`, which the rules and every teacher tool grant nothing, and it is never issued without the district
++  // label: a staff record that names no district, or a sign-in whose district label is not issued, is refused.
++  if (roles.roleSwitches().schoolAdmins === true && email && !authLib.isRootAdminEmail(email)) {
++    const staffSnapshot = await db.collection(authLib.TEACHER_COLLECTION).doc(email).get();
++    const staffRecord = staffSnapshot.exists ? staffSnapshot.data() : null;
++    if (roles.isSchoolStaffRecord(staffRecord)) {
++      const notSetUp = new HttpsError("failed-precondition", "Your account is not set up for MathMaster yet. Ask the MathMaster administrator.");
++      if (typeof staffRecord.district !== "string" || !staffRecord.district) throw notSetUp;
++      await settleFirstSignInFromRecord(staffRecord);
++      const wantedStaff = await signInClaimsFor({ role: roles.SCHOOL_STAFF_ROLE }, staffRecord);
++      if (wantedStaff.district !== staffRecord.district) throw notSetUp;
++      if (token.district !== undefined && token.district !== null && token.district !== wantedStaff.district) {
++        throw new HttpsError("permission-denied", "That record belongs to another district.");
++      }
++      if (token.role !== roles.SCHOOL_STAFF_ROLE || token.district !== wantedStaff.district || token.admin || token.rootAdmin
++        || token.assignmentRepairer || token.districtAdmin || token.platformAdmin !== undefined) {
++        await assignClaims(uid, { role: roles.SCHOOL_STAFF_ROLE }, staffRecord);
++      }
++      await db.collection(authLib.TEACHER_COLLECTION).doc(email).set(
++        stamp(authLib.TEACHER_COLLECTION, { lastSignInAt: FieldValue.serverTimestamp(), uid }, { stored: staffSnapshot }),
++        { merge: true },
++      );
++      return { role: roles.SCHOOL_STAFF_ROLE, email };
++    }
++  }
++
+   if (await isAuthorizedTeacher(db, email)) {
+     const isRootAdmin = authLib.isRootAdminEmail(email);
+     // The root administrator's staff record is read too (the break rehearsal's KG13): it is the record that
+@@ -1198,7 +1233,9 @@ exports.listClasses = onCall(withCallerDistrict("listClasses", async (request) =
+ const schoolStore = () => require("./lib/schoolStore");
+ const districtTenancy = () => import("./shared/districtTenancy.mjs");
+ exports.listDistrictSchools = onCall(withCallerDistrict("listDistrictSchools", async (request) => {
+-  await requireTeacher(request);
++  // A teacher, or (S-2, with ROLE_SWITCHES.schoolAdmins on) a schoolStaff sign-in: the school header's name.
++  const staffRoles = await platformRoles();
++  if (!(staffRoles.roleSwitches().schoolAdmins === true && request.auth?.token?.role === staffRoles.SCHOOL_STAFF_ROLE)) await requireTeacher(request);
+   const store = schoolStore();
+   if (!store.schoolRecordsOn()) return { schools: [] };
+   let district = null;
+diff --git a/functions/functionsCommon.js b/functions/functionsCommon.js
+index 339aad206..ae018608a 100644
+--- a/functions/functionsCommon.js
++++ b/functions/functionsCommon.js
+@@ -604,6 +604,45 @@ async function requireDistrictAdmin(request) {
+   return requireRootAdmin(request);
+ }
+ 
++/**
++ * S-7, A SCHOOL'S ADMINISTRATOR (the school administrators' design, section 4; approved by the owner 2026-12-18): the
++ * only door to the restroom pass's school views (its functions 11 and 12, the restroom lane's own named list). It has
++ * no caller yet, so it is not in this module's exports: the domain module that first calls it adds it there
++ * (functionsDomainModules.test.mjs refuses an export no domain module takes). It passes, for one school:
++ *   - a district administrator of that school's district (with districtAdminGates on);
++ *   - with ROLE_SWITCHES.schoolAdmins on, a teacher or schoolStaff sign-in whose own staff record holds 'schoolAdmin'
++ *     and lists that school in `schoolAdminOf`, when the staff record's district and the school's both equal the
++ *     sign-in's district label (the build plan's D2), the record is active, and the school is open.
++ * Staff inside an entry into the district pass once districtEntry exists (not built). It reads the staff record on
++ * every call, so a role taken away is refused at once. It refuses everything while SCHOOL_SWITCHES.records is off
++ * (no school can be read). Today's MathMaster administrator does not pass (O-S5).
++ */
++const SCHOOL_ADMIN_REFUSAL = "A school administrator sees the schools they look after only.";
++const schoolStore = () => require("./lib/schoolStore");
++async function requireSchoolAdmin(request, school) {
++  if (!request.auth) throw new HttpsError("unauthenticated", "Sign in first.");
++  const store = schoolStore();
++  if (!store.schoolRecordsOn()) throw new HttpsError("permission-denied", SCHOOL_ADMIN_REFUSAL);
++  const db = getFirestore();
++  const record = await store.readSchool(db, String(school || ""));
++  if (!record || record.status !== "active") throw new HttpsError("permission-denied", SCHOOL_ADMIN_REFUSAL);
++  const roles = await platformRoles();
++  const token = request.auth.token || {};
++  if (roles.roleSwitches().districtAdminGates === true && roles.isDistrictAdmin(request.auth, record.district)) {
++    return { uid: request.auth.uid, email: callerEmail(request), school: record.id, district: record.district, as: "districtAdmin" };
++  }
++  if (roles.roleSwitches().schoolAdmins !== true) throw new HttpsError("permission-denied", SCHOOL_ADMIN_REFUSAL);
++  if (token.role !== "teacher" && token.role !== roles.SCHOOL_STAFF_ROLE) throw new HttpsError("permission-denied", SCHOOL_ADMIN_REFUSAL);
++  if (typeof token.district !== "string" || token.district !== record.district) throw new HttpsError("permission-denied", SCHOOL_ADMIN_REFUSAL);
++  const email = callerEmail(request);
++  if (!email || authLib.isRootAdminEmail(email)) throw new HttpsError("permission-denied", SCHOOL_ADMIN_REFUSAL);
++  const staff = (await db.collection(authLib.TEACHER_COLLECTION).doc(email).get()).data() || null;
++  if (!staff || staff.active === false || staff.district !== record.district || !roles.schoolAdminOfRecord(staff).includes(record.id)) {
++    throw new HttpsError("permission-denied", SCHOOL_ADMIN_REFUSAL);
++  }
++  return { uid: request.auth.uid, email, school: record.id, district: record.district, as: "schoolAdmin" };
++}
++
+ async function requireEnteredPlatformAdmin(request) {
+   return requireRootAdmin(request);
+ }
+diff --git a/functions/lib/schoolStore.js b/functions/lib/schoolStore.js
+index 3469d548c..359cda11d 100644
+--- a/functions/lib/schoolStore.js
++++ b/functions/lib/schoolStore.js
+@@ -16,9 +16,10 @@
+  *
+  * LOADED BY the outside-ids store (itself loaded by nothing), which asks
+  * only whether the switch is on, and by the accounts functions, which read
+- * schools for listDistrictSchools and saveClass (the school administrators'
+- * design, S-1 and S-3, approved 2026-12-18) and never create one. Its switch
+- * is OFF. With the switch off every
++ * schools for listDistrictSchools and saveClass, and by the school
++ * administrators' gate, requireSchoolAdmin (the school administrators'
++ * design, S-1, S-3 and S-7, approved 2026-12-18); neither creates one. Its
++ * switch is OFF. With the switch off every
+  * function refuses (create) or returns nothing (read, list) BEFORE it reads
+  * anything.
+  *
+diff --git a/functions/shared/districtTenancy.mjs b/functions/shared/districtTenancy.mjs
+index 421c47d93..850a10a16 100644
+--- a/functions/shared/districtTenancy.mjs
++++ b/functions/shared/districtTenancy.mjs
+@@ -485,6 +485,9 @@ export const accountRecordPathFor = (auth = null) => {
+   // An email the sign-in has not verified is one anyone can claim by signing up with it, so it finds no staff
+   // record (the rule of callerEmail, functions/functionsCommon.js; the audit's SI3).
+   if (token.role === 'teacher' && isText(token.email) && token.email_verified !== false) return `teacherDirectory/${token.email.trim().toLowerCase()}`;
++  // S-8 (the school administrators' design): a schoolStaff sign-in's record is its staff record, as a teacher's is. Only
++  // ROLE_SWITCHES.schoolAdmins gives that role, never without its district label (S-2).
++  if (token.role === 'schoolStaff' && isText(token.email) && token.email_verified !== false) return `teacherDirectory/${token.email.trim().toLowerCase()}`;
+   if (token.role === 'student' && isText(token.studentId) && !token.studentId.includes('/')) return `grades/${token.studentId}`;
+   return null;
+ };
+diff --git a/functions/shared/platformRoles.mjs b/functions/shared/platformRoles.mjs
+index e6811996e..42460e10d 100644
+--- a/functions/shared/platformRoles.mjs
++++ b/functions/shared/platformRoles.mjs
+@@ -25,7 +25,15 @@ export const PLATFORM_ADMIN_LABEL = 'platformAdmin';
+ export const DISTRICT_ADMIN_LABEL = 'districtAdmin';
+ 
+ /** The staff roles a staff record's `roles` list may hold. */
+-export const STAFF_ROLES = Object.freeze(['districtAdmin']);
++export const STAFF_ROLES = Object.freeze(['districtAdmin', 'schoolAdmin']);
++
++/**
++ * A SCHOOL ADMINISTRATOR WHO TEACHES NO CLASS (the school administrators' design, 1.1 and S-2; approved by the owner
++ * 2026-12-18) signs in with a role of its own, which the rules and every teacher tool grant nothing: only the school
++ * views accept it, through requireSchoolAdmin. Given only with ROLE_SWITCHES.schoolAdmins on, and never without the
++ * district label.
++ */
++export const SCHOOL_STAFF_ROLE = 'schoolStaff';
+ 
+ /**
+  * THE SWITCH. Off as shipped. On, sign-ins carry the two labels above. Turning
+@@ -43,6 +51,13 @@ export const ROLE_SWITCHES = Object.freeze({
+   // refusal in the callable isolation table; and (2) platformAuditLog has a reader (slice A3), or today's
+   // administrator stops seeing the platform's five logged actions.
+   districtAdminGates: false,
++  // The school administrators' design (S-2, S-6, S-7; approved by the owner 2026-12-18): requireSchoolAdmin may pass
++  // a school administrator; resolveSignedInRole may give a staff record marked `teaches: false` the schoolStaff
++  // sign-in; isAuthorizedTeacher says no to such a record. It may go on only with both assignment scope flags on
++  // (platformFlags/assignmentReadScope: studentGetScoped and studentListScoped), which the district readiness check
++  // says. Off: the gate passes only a district administrator (with districtAdminGates on), `teaches` is ignored, and
++  // nobody is schoolStaff.
++  schoolAdmins: false,
+ });
+ 
+ let switchesForTest = null;
+@@ -140,6 +155,24 @@ export const staffRolesOf = (record) => {
+   return Object.freeze(STAFF_ROLES.filter((role) => roles.includes(role)));
+ };
+ 
++const SCHOOL_ID = /^sch-[a-z0-9]{12}$/;
++
++/**
++ * The schools a staff record administers: its `schoolAdminOf`, read strictly, and only when its `roles` hold
++ * 'schoolAdmin'. Anything else is none.
++ */
++export const schoolAdminOfRecord = (record) => {
++  if (!staffRolesOf(record).includes('schoolAdmin')) return Object.freeze([]);
++  const listed = Array.isArray(record.schoolAdminOf) ? record.schoolAdminOf : [];
++  return Object.freeze([...new Set(listed.filter((id) => typeof id === 'string' && SCHOOL_ID.test(id)))]);
++};
++
++/** Whether a staff record is a school administrator who teaches no class: the schoolStaff sign-in's record. */
++export const isSchoolStaffRecord = (record) => isPlainObject(record)
++  && record.active !== false
++  && record.teaches === false
++  && schoolAdminOfRecord(record).length > 0;
++
+ /** The labels of a platform administrator's sign-in, and nothing else. */
+ export const platformAdminClaims = () => ({ [PLATFORM_ADMIN_LABEL]: true });
+ 
+diff --git a/scripts/lib/districtReadiness.mjs b/scripts/lib/districtReadiness.mjs
+index b34133c93..233e0cb86 100644
+--- a/scripts/lib/districtReadiness.mjs
++++ b/scripts/lib/districtReadiness.mjs
+@@ -53,6 +53,11 @@
+  *                                  its class code's class (a period-only code: by the code itself), so one with
+  *                                  no district is refused. READY at none in either; otherwise NOT READY once
+  *                                  claimRequired is to go on or is on, else NOTED
++ *  14. school administrators      platformFlags/assignmentReadScope, read (the school administrators' design, 1.1;
++ *                                  approved by the owner 2026-12-18): both studentGetScoped and studentListScoped
++ *                                  true, so a schoolStaff sign-in can read no assignment (the rules' assignments get
++ *                                  and list grant any sign-in while they are off). READY with both on; otherwise NOT
++ *                                  READY once ROLE_SWITCHES.schoolAdmins is on in this checkout, else NOTED
+  *
+  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
+  * what a switch should be at a given step is the runbook's to say, and the tool
+@@ -80,6 +85,7 @@ import { countClaims } from './districtClaimsBackfill.mjs';
+ import { COMPLETENESS_MAX_AGE_MS, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
+ import { COPY_STATUS, readSettingsCopyPlan } from './districtSettingsCopy.mjs';
+ import { countUnwalkedRecords, unwalkedSummary } from './districtUnwalkedRecords.mjs';
++import { roleSwitches } from '../../functions/shared/platformRoles.mjs';
+ 
+ const functionsRequire = createRequire(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../functions/index.js'));
+ const districtRecords = functionsRequire('./lib/districtRecords.js');
+@@ -89,6 +95,7 @@ const schoolStore = functionsRequire('./lib/schoolStore.js');
+ export const READINESS = Object.freeze({ READY: 'ready', NOT_READY: 'not ready', NOTED: 'noted' });
+ export const READINESS_REPORT_KIND = 'mathmaster-district-readiness-report';
+ export const RULES_FLAG_PATH = 'platformFlags/districtTenancy';
++export const ASSIGNMENT_SCOPE_FLAG_PATH = 'platformFlags/assignmentReadScope';
+ 
+ /** The names `--expect` takes: every switch this checkout's code has, and the rules' flag. */
+ export const EXPECTABLE_NAMES = Object.freeze([
+@@ -174,6 +181,7 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
+   const gradeClasses = await db.collection('grades').select('classId').get();
+   const gradesInNoClass = { grades: gradeClasses.size, inNoClass: gradeClasses.docs.filter((doc) => classIdsOfStudent(doc.data()).length === 0).length };
+   const flag = await db.doc(RULES_FLAG_PATH).get();
++  const scope = await db.doc(ASSIGNMENT_SCOPE_FLAG_PATH).get();
+   let known;
+   try {
+     // As the request wrapper does before each request: with knownDistrictsFromRecords on, the server knows a
+@@ -189,6 +197,8 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
+     switches: { tenancy: { ...DISTRICT_TENANCY }, outsideIds: { ...outsideIdStore.OUTSIDE_ID_SWITCHES }, schools: { ...schoolStore.SCHOOL_SWITCHES } },
+     accounts,
+     rulesFlag: flag.exists ? { exists: true, enforced: flag.data()?.enforced } : { exists: false },
++    assignmentScope: { getScoped: scope.exists && scope.data()?.studentGetScoped === true, listScoped: scope.exists && scope.data()?.studentListScoped === true },
++    schoolAdmins: roleSwitches().schoolAdmins === true,
+     known,
+     unwalked,
+     gradesInNoClass,
+@@ -402,6 +412,16 @@ export const readinessLines = (facts) => {
+     lines.push(line(13, 'first links: classes and class codes', requiring ? READINESS.NOT_READY : READINESS.NOTED,
+       `${parts.join('; ')}. Under claimRequired a student's first Google link with a class code whose class (or, for a period-only code, the code itself) carries no district is refused`));
+   }
++
++  // 14. School administrators: both assignment scope flags, before ROLE_SWITCHES.schoolAdmins.
++  const scope = facts.assignmentScope ?? { getScoped: false, listScoped: false };
++  if (scope.getScoped && scope.listScoped) {
++    lines.push(line(14, 'school administrators', READINESS.READY, `${ASSIGNMENT_SCOPE_FLAG_PATH} has studentGetScoped and studentListScoped on, so a schoolStaff sign-in reads no assignment`));
++  } else {
++    const off = [...(scope.getScoped ? [] : ['studentGetScoped']), ...(scope.listScoped ? [] : ['studentListScoped'])].join(' and ');
++    lines.push(line(14, 'school administrators', facts.schoolAdmins === true ? READINESS.NOT_READY : READINESS.NOTED,
++      `${ASSIGNMENT_SCOPE_FLAG_PATH}: ${off} not on. While either is off, any sign-in can read assignments, a schoolStaff sign-in too: ROLE_SWITCHES.schoolAdmins may not go on (${facts.schoolAdmins === true ? 'it is ON in this checkout' : 'it is off in this checkout'})`));
++  }
+   return lines;
+ };
+ 
+diff --git a/scripts/lib/schoolRecordsTool.mjs b/scripts/lib/schoolRecordsTool.mjs
+index 3263d4eb6..64864a3b8 100644
+--- a/scripts/lib/schoolRecordsTool.mjs
++++ b/scripts/lib/schoolRecordsTool.mjs
+@@ -8,6 +8,8 @@
+ //   assign-class-schools  scripts/assign-class-schools.mjs      each existing class's `school`, from a list a person
+ //                                                                confirmed (3.2); a two-campus teacher's class is
+ //                                                                listed for a person, never guessed
++//   set-school-admin      scripts/set-school-admin.mjs          name a school administrator (section 1), or take the
++//                                                                role away: the only way one is named, never the app
+ //
+ // Every tool here works the same way:
+ //   - A DRY RUN reads, prints every change and a PLAN FINGERPRINT, and writes nothing.
+@@ -30,11 +32,12 @@ import fs from 'node:fs';
+ import path from 'node:path';
+ 
+ import { SchoolError, isSchoolId, newSchoolId, newSchoolRecord } from '../../functions/shared/schools.mjs';
++import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
+ import { READ_AGAIN_NOTE } from './readAgainNote.mjs';
+ 
+ export const SCHOOL_TOOL_RECEIPT_FILE = 'school-records-receipt.json';
+ export const SCHOOL_TOOL_RECEIPT_KIND = 'mathmaster-school-records';
+-export const SCHOOL_TOOL_ACTIONS = Object.freeze(['create-schools', 'set-teacher-schools', 'assign-class-schools']);
++export const SCHOOL_TOOL_ACTIONS = Object.freeze(['create-schools', 'set-teacher-schools', 'assign-class-schools', 'set-school-admin']);
+ // One transaction: Firestore commits at most 500 writes, and the log line is one of them.
+ export const SCHOOL_TOOL_MAX_CHANGES = 400;
+ const SCHOOLS = 'schools';
+@@ -263,10 +266,63 @@ export const planClassSchools = ({ project, district, input, found }) => {
+   return finish({ action: 'assign-class-schools', project, district, reasons, changes, skipped });
+ };
+ 
++// ---- set-school-admin --------------------------------------------------------------------------------------------
++
++/**
++ * Name a school administrator: { email, schools: [ids], teaches: true | false }, or take the role away:
++ * { email, remove: true }. It writes the staff record's `roles` ('schoolAdmin' added or taken out), `schoolAdminOf`,
++ * and `teaches` (false only for someone who teaches no class; null otherwise). Taking the role from someone who
++ * teaches no class also turns their staff record off (`active: false`): otherwise their next sign-in would be a
++ * teacher's. It refuses today's MathMaster administrator, a record of another district or of none, and a school that
++ * is not an open school of the district. The sign-in's labels are not written: requireSchoolAdmin reads the staff
++ * record on every call, so a role taken away is refused at once on the server; a sign-in already issued keeps its
++ * labels for up to an hour.
++ */
++export const planSchoolAdmin = ({ project, district, input, found }) => {
++  const reasons = commonReasons({ project, district, input });
++  const changes = [];
++  const skipped = [];
++  if (!reasons.length) {
++    const seen = new Set();
++    input.forEach((entry, index) => {
++      const email = String(entry?.email || '').trim().toLowerCase();
++      const where = `Entry ${index + 1} (${email || 'no address'})`;
++      if (!EMAIL.test(email)) { reasons.push(`${where}: an address is needed.`); return; }
++      if (seen.has(email)) { reasons.push(`${where}: listed twice.`); return; }
++      seen.add(email);
++      if (email === String(ROOT_ADMIN_EMAIL).toLowerCase()) { reasons.push(`${where}: today's MathMaster administrator is never named a school administrator.`); return; }
++      const record = found.staff[email];
++      if (!record) { reasons.push(`${where}: there is no staff record for this address.`); return; }
++      if (record.district !== district) { reasons.push(`${where}: the staff record is ${record.district ? `of the district "${record.district}"` : 'of no district yet'}, not "${district}".`); return; }
++      const roles = Array.isArray(record.roles) ? record.roles.filter((role) => typeof role === 'string') : [];
++      const before = { roles: Array.isArray(record.roles) ? record.roles : null, schoolAdminOf: Array.isArray(record.schoolAdminOf) ? record.schoolAdminOf : null, teaches: record.teaches === false ? false : null };
++      if (entry.remove === true) {
++        if (!roles.includes('schoolAdmin')) { skipped.push(email); return; }
++        const after = { roles: roles.filter((role) => role !== 'schoolAdmin'), schoolAdminOf: null, teaches: before.teaches };
++        if (record.teaches === false) Object.assign(after, { active: false });
++        changes.push({ path: `${STAFF}/${email}`, kind: 'update', before: record.teaches === false ? { ...before, active: record.active === false ? false : true } : before, after });
++        return;
++      }
++      if (entry.teaches !== true && entry.teaches !== false) { reasons.push(`${where}: say whether they teach a class: "teaches": true or false.`); return; }
++      const schools = Array.isArray(entry.schools) ? entry.schools : null;
++      if (!schools || !schools.length) { reasons.push(`${where}: at least one school is needed.`); return; }
++      if (new Set(schools).size !== schools.length) { reasons.push(`${where}: a school is listed twice.`); return; }
++      for (const id of schools) {
++        const school = isSchoolId(id) ? found.schools[id] : null;
++        if (!school || school.district !== district || school.status !== 'active') { reasons.push(`${where}: ${id} is not an open school of "${district}".`); return; }
++      }
++      const after = { roles: roles.includes('schoolAdmin') ? roles : [...roles, 'schoolAdmin'], schoolAdminOf: [...schools], teaches: entry.teaches === false ? false : null };
++      if (same(before, after)) { skipped.push(email); return; }
++      changes.push({ path: `${STAFF}/${email}`, kind: 'update', before, after });
++    });
++  }
++  return finish({ action: 'set-school-admin', project, district, reasons, changes, skipped });
++};
++
+ // ---- the write ---------------------------------------------------------------------------------------------------
+ 
+-const READERS = { 'create-schools': readForCreateSchools, 'set-teacher-schools': readForTeacherSchools, 'assign-class-schools': readForClassSchools };
+-const PLANNERS = { 'create-schools': planCreateSchools, 'set-teacher-schools': planTeacherSchools, 'assign-class-schools': planClassSchools };
++const READERS = { 'create-schools': readForCreateSchools, 'set-teacher-schools': readForTeacherSchools, 'assign-class-schools': readForClassSchools, 'set-school-admin': readForTeacherSchools };
++const PLANNERS = { 'create-schools': planCreateSchools, 'set-teacher-schools': planTeacherSchools, 'assign-class-schools': planClassSchools, 'set-school-admin': planSchoolAdmin };
+ 
+ /** Reads and plans one action; inside a transaction when given one. */
+ export const readAndPlan = async ({ db, action, project, district, input, transaction = null }) => {
+diff --git a/scripts/set-school-admin.mjs b/scripts/set-school-admin.mjs
+new file mode 100644
+index 000000000..0f0149a4a
+--- /dev/null
++++ b/scripts/set-school-admin.mjs
+@@ -0,0 +1,17 @@
++#!/usr/bin/env node
++/*
++ * NAME A SCHOOL ADMINISTRATOR, OR TAKE THE ROLE AWAY (the only way one is named: never in the app).
++ * The school administrators' design (docs/design/school-admin-2026-12/design.md, section 4), approved by the owner
++ * on 2026-12-18. What it does, and every safeguard: scripts/lib/schoolRecordsTool.mjs. Its forms:
++ * scripts/lib/schoolRecordsCli.mjs. A dry run first; it writes only with --execute.
++ *
++ * Run only by the owner, or the one person the owner names, on the owner's yes.
++ */
++import './lib/operatorLoadGuard.mjs';
++
++import { keepOutputPrivate, openDatabase } from './lib/districtDataCli.mjs';
++import { runSchoolRecordsTool } from './lib/schoolRecordsCli.mjs';
++
++// Before anything is written: what it writes (a receipt naming staff and classes) is private to its owner.
++keepOutputPrivate();
++process.exit(await runSchoolRecordsTool({ action: 'set-school-admin', script: 'scripts/set-school-admin.mjs', argv: process.argv.slice(2), openDatabase }));
+diff --git a/tests/platform/districtAdminOfRecord.test.mjs b/tests/platform/districtAdminOfRecord.test.mjs
+index edc91d50c..8ef2d13a5 100644
+--- a/tests/platform/districtAdminOfRecord.test.mjs
++++ b/tests/platform/districtAdminOfRecord.test.mjs
+@@ -92,7 +92,8 @@ const KEPT = {
+ };
+ const SITES = {
+   'accountsFunctions.js': {
+-    isAuthorizedTeacher: [KEPT.identity], resolveSignedInRole: [KEPT.identity], requireStudentsTeacherForAccount: [EXTENDED],
++    // resolveSignedInRole's second (S-2, the school administrators' design): today's administrator is never schoolStaff.
++    isAuthorizedTeacher: [KEPT.identity], resolveSignedInRole: [KEPT.identity, KEPT.identity], requireStudentsTeacherForAccount: [EXTENDED],
+     issueClassJoinCode: [EXTENDED], listClassJoinCodes: [EXTENDED], listSignInAccess: [EXTENDED, KEPT.protect, KEPT.identity],
+     // S-1 (the school administrators' design): today's administrator also gets the district's closed schools, and so,
+     // beside that check, does a district administrator of the district (isDistrictAdmin).
+@@ -108,7 +109,9 @@ const SITES = {
+   'disciplineFunctions.js': {
+     disciplineClassAuthority: [EXTENDED], listDisciplineIncidents: [EXTENDED], loadStudentConductEvidence: [EXTENDED], familyMessageOutbox: [EXTENDED],
+   },
+-  'functionsCommon.js': { assertTeacherMayManageAssignment: [EXTENDED], requireClassTeacher: [EXTENDED] },
++  'functionsCommon.js': { assertTeacherMayManageAssignment: [EXTENDED], requireClassTeacher: [EXTENDED], requireSchoolAdmin: [EXTENDED] },
++  // requireSchoolAdmin (S-7): its address check refuses today's administrator (O-S5); beside it, a district administrator
++  // of the school's district passes (isDistrictAdmin).
+   'gradingFunctions.js': {
+     resolveHeldSectionRecovery: [EXTENDED, EXTENDED], inspectStudentResponse: [EXTENDED, EXTENDED], loadStudentCaseEvidence: [EXTENDED],
+     overrideStudentResponseGrade: [EXTENDED, EXTENDED], overrideStudentAssignmentGrade: [EXTENDED, EXTENDED],
+@@ -162,8 +165,9 @@ test('every address check of today\'s administrator on the server is named, exte
+   // and since W2 one more: listSignInAccess never hands today's administrator's staff row to a district administrator
+   // (KEPT.protect).
+   // #818 removed the dead first requireClassTeacher (it was KEPT.shadowed): one fewer.
+-  // And since SA1 one more: listDistrictSchools's closed schools (extended).
+-  assert.equal(found.length, 56);
++  // And since SA1 one more: listDistrictSchools's closed schools (extended); and since SA2 two more: resolveSignedInRole
++  // never makes today's administrator schoolStaff, and requireSchoolAdmin never passes them.
++  assert.equal(found.length, 58);
+ });
+ 
+ test('each function with an extended check asks the district administrator\'s question itself; each kept one names why', () => {
+diff --git a/tests/platform/districtReadiness.test.mjs b/tests/platform/districtReadiness.test.mjs
+index 2e672e3f1..77dfdd831 100644
+--- a/tests/platform/districtReadiness.test.mjs
++++ b/tests/platform/districtReadiness.test.mjs
+@@ -59,7 +59,7 @@ test('a district with everything in place: every line ready or noted, and the re
+     [1, 'record', 'ready'], [2, 'other records', 'ready'], [3, 'backfill classJoinCodes', 'ready'], [3, 'backfill classes', 'ready'], [3, 'backfill grades', 'ready'],
+     [4, 'settings copy', 'ready'], [5, 'switches (this checkout)', 'noted'], [6, 'accounts: staff', 'ready'], [6, 'accounts: students', 'ready'],
+     [7, 'rules flag', 'noted'], [8, 'known to the server', 'ready'], [9, 'scheduled jobs', 'ready'], [10, 'records no pass walks', 'noted'], [11, 'records stamped in time', 'ready'],
+-    [12, 'grades in no class', 'ready'], [13, 'first links: classes and class codes', 'ready'],
++    [12, 'grades in no class', 'ready'], [13, 'first links: classes and class codes', 'ready'], [14, 'school administrators', 'noted'],
+   ]);
+   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
+   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
+@@ -498,3 +498,18 @@ test('the machine-readable reason of line 1 and line 6 (`code`), beside the word
+   assert.deepEqual(staff(counts({ couldNotBeClaimed: 1 }), { issueDistrictClaim: true }), ['not ready', 'lack-label']);
+   for (const entry of readinessLines(READY_FACTS()).filter((line) => ![1, 6].includes(line.number))) assert.equal(entry.code, undefined, `${entry.number} ${entry.topic}`);
+ });
++
++// The school administrators' design (1.1; approved by the owner 2026-12-18): while either assignment scope flag is
++// off, the rules let any sign-in read assignments, a schoolStaff sign-in too, so ROLE_SWITCHES.schoolAdmins may not go on.
++test('14. school administrators: ready with both assignment scope flags on; not ready without them once schoolAdmins is on', () => {
++  const line = (more) => topic(readinessLines({ ...READY_FACTS(), ...more }), 'school administrators');
++  assert.equal(line({ assignmentScope: { getScoped: true, listScoped: true } }).status, 'ready');
++  assert.equal(line({ assignmentScope: { getScoped: true, listScoped: true }, schoolAdmins: true }).status, 'ready');
++  for (const assignmentScope of [{ getScoped: false, listScoped: true }, { getScoped: true, listScoped: false }, { getScoped: false, listScoped: false }]) {
++    assert.equal(line({ assignmentScope }).status, 'noted', 'off in this checkout: noted');
++    const judged = line({ assignmentScope, schoolAdmins: true });
++    assert.equal(judged.status, 'not ready');
++    assert.match(judged.why, /may not go on \(it is ON in this checkout\)/);
++  }
++  assert.equal(readinessReport({ ...READY_FACTS(), schoolAdmins: true }).ready, false, 'and the report is not ready');
++});
+diff --git a/tests/platform/districtSignInClaims.test.mjs b/tests/platform/districtSignInClaims.test.mjs
+index 09f73a13b..fe5646aac 100644
+--- a/tests/platform/districtSignInClaims.test.mjs
++++ b/tests/platform/districtSignInClaims.test.mjs
+@@ -179,7 +179,9 @@ test('every caller hands assignClaims the account\'s own record, or clears the a
+       return { file, call: code.slice(match.index, end + 1).replace(/\s+/g, ' ') };
+     });
+   });
+-  assert.equal(calls.length, 11, `the claim-writing calls of the backend:\n${calls.map((entry) => `${entry.file}: ${entry.call}`).join('\n')}`);
++  // The school administrators' sign-in (resolveSignedInRole, behind ROLE_SWITCHES.schoolAdmins) is the twelfth: it hands
++  // assignClaims the staff record it signed in from (staffRecord), so the district label is that record's.
++  assert.equal(calls.length, 12, `the claim-writing calls of the backend:\n${calls.map((entry) => `${entry.file}: ${entry.call}`).join('\n')}`);
+   const clearing = calls.filter((entry) => /^assignClaims\(uid, \{\}\)$/.test(entry.call));
+   // A platform administrator's labels (resolveSignedInRole, behind issueRoleClaims): exactly { platformAdmin: true },
+   // which signInClaims hands back with no district (platformRoles.test.mjs). Exactly one such call, in one file.
+diff --git a/tests/platform/helpers/serverCallableHarness.mjs b/tests/platform/helpers/serverCallableHarness.mjs
+index 4fa3e670f..80037dd44 100644
+--- a/tests/platform/helpers/serverCallableHarness.mjs
++++ b/tests/platform/helpers/serverCallableHarness.mjs
+@@ -386,7 +386,7 @@ const HELPERS = [
+  * (getUser / createUser / setCustomUserClaims / createCustomToken); claims it
+  * is given are recorded on `auth.claims`.
+  */
+-export const runServerCallable = async (name, { db, request, auth = fakeAdminAuth() }) => {
++export const runServerCallable = async (name, { db, request, auth = fakeAdminAuth(), helperArgs = null }) => {
+   const collaborators = {
+     onCall: (handler) => handler,
+     withCallerDistrict,
+@@ -415,6 +415,7 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
+     districtAdminOfRecordFor: require('../../../functions/lib/districtAdminOfRecord.js').districtAdminOfRecordFor,
+     CLASS_COLLECTION: constant('CLASS_COLLECTION'),
+     PLATFORM_AUDIT_COLLECTION: constant('PLATFORM_AUDIT_COLLECTION'),
++    SCHOOL_ADMIN_REFUSAL: constant('SCHOOL_ADMIN_REFUSAL'),
+     STUDENT_NOT_ON_ROSTER_MESSAGE: constant('STUDENT_NOT_ON_ROSTER_MESSAGE'),
+     serializableDate: (value) => value ?? null,
+     // A roster change invites the student to their class's Live Challenge if
+@@ -433,10 +434,12 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
+   };
+   const factory = new Function(
+     ...Object.keys(collaborators),
+-    `"use strict";\n${HELPERS.map(topLevelFunctionAsWritten).join('\n')}\nconst exports = {};\n${callableSourceAsWritten(name)}\nreturn exports.${name};`,
++    helperArgs
++      ? `"use strict";\n${[...new Set([...HELPERS, name])].map(topLevelFunctionAsWritten).join('\n')}\nreturn ${name};`
++      : `"use strict";\n${HELPERS.map(topLevelFunctionAsWritten).join('\n')}\nconst exports = {};\n${callableSourceAsWritten(name)}\nreturn exports.${name};`,
+   );
+   try {
+-    return await factory(...Object.values(collaborators))(request);
++    return await factory(...Object.values(collaborators))(...(helperArgs ?? [request]));
+   } catch (error) {
+     if (error instanceof ReferenceError) {
+       throw new Error(`${name} now depends on something this harness does not supply (${error.message}). Add it to serverCallableHarness.mjs.`);
+@@ -445,6 +448,12 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
+   }
+ };
+ 
++/**
++ * One top-level helper of the backend, run as written with the same stand-ins: the school administrators' gate
++ * (requireSchoolAdmin), which no callable calls yet (the restroom lane's functions 11 and 12 will).
++ */
++export const runServerHelper = async (name, { db, auth = fakeAdminAuth(), args = [] }) => runServerCallable(name, { db, auth, request: null, helperArgs: args });
++
+ /** A firebase-admin Auth stand-in: users, custom claims and custom tokens. */
+ export const fakeAdminAuth = () => {
+   const users = new Set();
+diff --git a/tests/platform/operatorToolConfirmProject.test.mjs b/tests/platform/operatorToolConfirmProject.test.mjs
+index 2c0a58dfa..a1f611a87 100644
+--- a/tests/platform/operatorToolConfirmProject.test.mjs
++++ b/tests/platform/operatorToolConfirmProject.test.mjs
+@@ -19,6 +19,7 @@ const WRITES = {
+   'backfill-district.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--collection', 'grades', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
+   'backfill-district-claims.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
+   'create-district-schools.mjs': ['--project', 'demo-x', '--district', 'd', '--list', 'l.json', '--execute', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
++  'set-school-admin.mjs': ['--project', 'demo-x', '--district', 'd', '--list', 'l.json', '--execute', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
+   'set-teacher-schools.mjs': ['--project', 'demo-x', '--district', 'd', '--list', 'l.json', '--execute', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
+   'assign-class-schools.mjs': ['--project', 'demo-x', '--district', 'd', '--list', 'l.json', '--execute', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
+   'mark-district-ended.mjs': ['--project', 'demo-x', '--district', 'd', '--ended-at', '2026-10-30', '--execute', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index 3c3b650c4..38299540a 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -75,6 +75,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/scrub-live-challenge-public-ranks.mjs': 'refuses',
+   'scripts/seal-teacher-tokens.mjs': 'refuses',
+   'scripts/set-district-rules-flag.mjs': 'refuses',
++  'scripts/set-school-admin.mjs': 'refuses',
+   'scripts/set-teacher-schools.mjs': 'refuses',
+   'scripts/student-identity-repair.mjs': 'refuses',
+   'scripts/undo-district-backfill.mjs': 'refuses',
+diff --git a/tests/platform/operatorToolPrivacy.test.mjs b/tests/platform/operatorToolPrivacy.test.mjs
+index 206601292..a92b60d28 100644
+--- a/tests/platform/operatorToolPrivacy.test.mjs
++++ b/tests/platform/operatorToolPrivacy.test.mjs
+@@ -34,6 +34,7 @@ const WRITERS = {
+   'purge-district-accounts.mjs': ['--district', 'd', '--export', 'e', '--execute', '--project', 'demo-x', '--bucket', 'demo-x.appspot.com', '--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--operator', 'O'],
+   'copy-district-settings.mjs': ['--execute', '--project', 'demo-x', '--confirm-project', 'demo-x', '--district', 'd', '--plan', 'p', '--operator', 'O'],
+   'create-district-schools.mjs': ['--project', 'demo-x', '--district', 'd', '--list', 'l.json', '--execute', '--confirm-project', 'demo-x', '--plan', 'p', '--operator', 'O', '--i-understand-this-writes'],
++  'set-school-admin.mjs': ['--project', 'demo-x', '--district', 'd', '--list', 'l.json', '--execute', '--confirm-project', 'demo-x', '--plan', 'p', '--operator', 'O', '--i-understand-this-writes'],
+   'set-teacher-schools.mjs': ['--project', 'demo-x', '--district', 'd', '--list', 'l.json', '--execute', '--confirm-project', 'demo-x', '--plan', 'p', '--operator', 'O', '--i-understand-this-writes'],
+   'assign-class-schools.mjs': ['--project', 'demo-x', '--district', 'd', '--list', 'l.json', '--execute', '--confirm-project', 'demo-x', '--plan', 'p', '--operator', 'O', '--i-understand-this-writes'],
+   'mark-district-ended.mjs': ['--project', 'demo-x', '--district', 'd', '--ended-at', '2026-10-30', '--execute', '--plan', 'p', '--operator', 'O', '--i-understand-this-writes'],
+diff --git a/tests/platform/platformRoles.test.mjs b/tests/platform/platformRoles.test.mjs
+index d761af634..e52570c0a 100644
+--- a/tests/platform/platformRoles.test.mjs
++++ b/tests/platform/platformRoles.test.mjs
+@@ -59,7 +59,9 @@ test('off as shipped; the platform list is empty and does not hold today\'s admi
+   assert.deepEqual([...PLATFORM_ADMIN_EMAILS], [], 'the company account is added when the owner has created it (step 4)');
+   assert.equal(platformAdminEmails(), PLATFORM_ADMIN_EMAILS);
+   assert.equal(isPlatformAdminEmail(ROOT_ADMIN_EMAIL), false, 'today\'s administrator teaches and carries a district: not a platform account');
+-  assert.deepEqual([...STAFF_ROLES], ['districtAdmin']);
++  // The school administrators' design (approved 2026-12-18) adds 'schoolAdmin', given only by its operator script.
++  assert.deepEqual([...STAFF_ROLES], ['districtAdmin', 'schoolAdmin']);
++  assert.equal(ROLE_SWITCHES.schoolAdmins, false, 'the school administrators\' switch is off as shipped');
+ });
+ 
+ test('isRootAdminEmail never reads the platform list: a platform address is not made a teacher', async () => {
+diff --git a/tests/platform/schoolAdminRole.test.mjs b/tests/platform/schoolAdminRole.test.mjs
+new file mode 100644
+index 000000000..41c31c505
+--- /dev/null
++++ b/tests/platform/schoolAdminRole.test.mjs
+@@ -0,0 +1,144 @@
++// THE SCHOOL ADMINISTRATOR ROLE ON THE SERVER (the school administrators' design, 1.1 and section 4: S-2, S-6, S-7,
++// S-8; approved by the owner 2026-12-18; audit three's changes 2 and 3). With ROLE_SWITCHES.schoolAdmins off, as
++// shipped, nothing changes: a staff record marked `teaches: false` signs in as a teacher, as today, and the gate passes
++// nobody but a district administrator.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { FakeFirestore, authLib, fakeAdminAuth, runServerCallable, runServerHelper } from './helpers/serverCallableHarness.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { DISTRICT_FIELD, accountRecordPathFor, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++import { isSchoolStaffRecord, schoolAdminOfRecord, standInRoleSwitchesForTest } from '../../functions/shared/platformRoles.mjs';
++import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
++
++const require = createRequire(import.meta.url);
++const { standInSchoolSwitchesForTest } = require('../../functions/lib/schoolStore.js');
++const HERE = resolveDistrictProfile().id;
++const PRINCIPAL = 'principal@school.example';
++const AP = 'assistant.principal@school.example';
++const NORTH = 'sch-aaaaaaaaaaa1';
++const SOUTH = 'sch-aaaaaaaaaaa2';
++const OTHER = 'sch-bbbbbbbbbbb1';
++
++const withSwitches = async ({ roles = null, tenancy = null, schools = false } = {}, run) => {
++  const restores = [
++    roles ? standInRoleSwitchesForTest(roles) : () => {},
++    tenancy ? standInDistrictTenancyForTest(tenancy) : () => {},
++    schools ? standInSchoolSwitchesForTest({ records: true }) : () => {},
++  ];
++  try { return await run(); } finally { restores.reverse().forEach((restore) => restore()); }
++};
++const ON = { roles: { schoolAdmins: true }, tenancy: { issueDistrictClaim: true }, schools: true };
++const school = (district, status = 'active') => ({ district, name: 'A School', shortName: 'A', stateCampusNumber: '', status, grades: [] });
++const world = (staff = {}) => new FakeFirestore({
++  teacherDirectory: {
++    [PRINCIPAL]: { email: PRINCIPAL, active: true, [DISTRICT_FIELD]: HERE, roles: ['schoolAdmin'], schoolAdminOf: [NORTH], teaches: false, ...staff },
++    [AP]: { email: AP, active: true, [DISTRICT_FIELD]: HERE, roles: ['schoolAdmin'], schoolAdminOf: [NORTH] },
++  },
++  schools: { [NORTH]: school(HERE), [SOUTH]: school(HERE, 'closed'), [OTHER]: school('district-b') },
++});
++const resolve = (db, auth, uid, token) => runServerCallable('resolveSignedInRole', { db, auth, request: { auth: { uid, token }, data: {} } });
++
++test('the pure checks: a school administrator\'s schools, read strictly, and who is schoolStaff', () => {
++  assert.deepEqual([...schoolAdminOfRecord({ roles: ['schoolAdmin'], schoolAdminOf: [NORTH, NORTH, 'bad', 3] })], [NORTH]);
++  assert.deepEqual([...schoolAdminOfRecord({ roles: [], schoolAdminOf: [NORTH] })], [], 'no role, no schools');
++  assert.equal(isSchoolStaffRecord({ roles: ['schoolAdmin'], schoolAdminOf: [NORTH], teaches: false }), true);
++  assert.equal(isSchoolStaffRecord({ roles: ['schoolAdmin'], schoolAdminOf: [NORTH] }), false, 'one who teaches keeps the teacher sign-in');
++  assert.equal(isSchoolStaffRecord({ roles: ['schoolAdmin'], schoolAdminOf: [NORTH], teaches: false, active: false }), false);
++  assert.equal(isSchoolStaffRecord({ roles: ['schoolAdmin'], schoolAdminOf: [], teaches: false }), false);
++});
++
++test('S-2 and S-6, off: a staff record marked teaches: false signs in as a teacher, exactly as today', async () => {
++  const auth = fakeAdminAuth();
++  const answer = await resolve(world(), auth, 'uid-p', { email: PRINCIPAL, email_verified: true });
++  assert.equal(answer.role, 'teacher');
++  assert.deepEqual(auth.claims.get('uid-p'), { role: 'teacher', assignmentRepairer: false });
++});
++
++test('S-2, on: a school administrator who teaches no class signs in as schoolStaff with the district label, and nothing else', async () => {
++  await withSwitches(ON, async () => {
++    const db = world();
++    const auth = fakeAdminAuth();
++    assert.deepEqual(await resolve(db, auth, 'uid-p', { email: PRINCIPAL, email_verified: true }), { role: 'schoolStaff', email: PRINCIPAL });
++    assert.deepEqual(auth.claims.get('uid-p'), { role: 'schoolStaff', [DISTRICT_FIELD]: HERE });
++    assert.equal(db.data(authLib.TEACHER_COLLECTION, PRINCIPAL).uid, 'uid-p', 'its sign-in is recorded, as a teacher\'s is');
++    auth.claims.delete('uid-p');
++    await resolve(db, auth, 'uid-p', { email: PRINCIPAL, email_verified: true, role: 'schoolStaff', [DISTRICT_FIELD]: HERE });
++    assert.equal(auth.claims.has('uid-p'), false, 'labels already right: not written again');
++    // One who teaches keeps the teacher sign-in.
++    assert.equal((await resolve(db, auth, 'uid-ap', { email: AP, email_verified: true })).role, 'teacher');
++  });
++});
++
++test('S-2, on: never without the district label: a staff record with no district, or the district label not issued, is refused', async () => {
++  await withSwitches(ON, async () => {
++    await assert.rejects(resolve(world({ [DISTRICT_FIELD]: undefined }), fakeAdminAuth(), 'uid-p', { email: PRINCIPAL, email_verified: true }), /not set up/);
++  });
++  await withSwitches({ ...ON, tenancy: { issueDistrictClaim: false } }, async () => {
++    const auth = fakeAdminAuth();
++    await assert.rejects(resolve(world(), auth, 'uid-p', { email: PRINCIPAL, email_verified: true }), /not set up/);
++    assert.equal(auth.claims.has('uid-p'), false, 'no labels written');
++  });
++});
++
++test('S-6, on: a teaches: false record is no teacher: not a class\'s teacher of record', async () => {
++  await withSwitches(ON, async () => {
++    const root = { uid: 'u-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true, [DISTRICT_FIELD]: HERE } };
++    await assert.rejects(runServerCallable('saveClass', { db: world(), auth: fakeAdminAuth(), request: { auth: root, data: { name: 'Algebra I', period: 'Period 1', teacherOfRecord: PRINCIPAL } } }), /not an active MathMaster teacher/);
++    await runServerCallable('saveClass', { db: world(), auth: fakeAdminAuth(), request: { auth: root, data: { name: 'Algebra I', period: 'Period 1', teacherOfRecord: AP } } });
++  });
++});
++
++test('S-8: a schoolStaff sign-in\'s own record is its staff record', () => {
++  assert.equal(accountRecordPathFor({ uid: 'u', token: { role: 'schoolStaff', email: 'Principal@School.example' } }), 'teacherDirectory/principal@school.example');
++  assert.equal(accountRecordPathFor({ uid: 'u', token: { role: 'schoolStaff', email: PRINCIPAL, email_verified: false } }), null, 'an unverified address finds none');
++});
++
++// S-7: the gate, driven as the restroom lane's functions 11 and 12 will call it.
++const gate = (db, token, schoolId) => runServerHelper('requireSchoolAdmin', { db, args: [{ auth: { uid: 'u-x', token } }, schoolId] });
++const asPrincipal = { role: 'schoolStaff', email: PRINCIPAL, email_verified: true, [DISTRICT_FIELD]: HERE };
++
++test('S-7, off: the gate passes nobody but a district administrator, and nobody at all with school records off', async () => {
++  await assert.rejects(gate(world(), asPrincipal, NORTH), /schools they look after only/, 'school records off');
++  await withSwitches({ schools: true }, async () => {
++    await assert.rejects(gate(world(), asPrincipal, NORTH), /schools they look after only/, 'schoolAdmins off');
++    await withSwitches({ roles: { districtAdminGates: true } }, async () => {
++      const da = { role: 'teacher', districtAdmin: true, email: 'da@school.example', email_verified: true, [DISTRICT_FIELD]: HERE };
++      assert.equal((await gate(world(), da, NORTH)).as, 'districtAdmin');
++    });
++  });
++});
++
++test('S-7, on: a school administrator of that open school, in their own district, and nobody else', async () => {
++  await withSwitches(ON, async () => {
++    assert.deepEqual(await gate(world(), asPrincipal, NORTH), { uid: 'u-x', email: PRINCIPAL, school: NORTH, district: HERE, as: 'schoolAdmin' });
++    assert.equal((await gate(world(), { ...asPrincipal, role: 'teacher', email: AP }, NORTH)).as, 'schoolAdmin', 'one who teaches, too');
++    const refusals = [
++      [world(), asPrincipal, SOUTH, 'a closed school'],
++      [world(), asPrincipal, OTHER, 'another district\'s school'],
++      [world(), { ...asPrincipal, [DISTRICT_FIELD]: 'district-b' }, NORTH, 'a sign-in labelled with another district'],
++      [world(), { ...asPrincipal, [DISTRICT_FIELD]: undefined }, NORTH, 'a sign-in with no district label'],
++      [world({ schoolAdminOf: [SOUTH] }), asPrincipal, NORTH, 'a school they do not look after'],
++      [world({ roles: [] }), asPrincipal, NORTH, 'the role taken away: refused at the next call'],
++      [world({ active: false }), asPrincipal, NORTH, 'a record turned off'],
++      [world({ [DISTRICT_FIELD]: 'district-b' }), asPrincipal, NORTH, 'a staff record of another district'],
++      [world(), { role: 'student', studentId: 's-1', [DISTRICT_FIELD]: HERE }, NORTH, 'a student'],
++      [world(), { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true, [DISTRICT_FIELD]: HERE }, NORTH, 'today\'s administrator (O-S5)'],
++      [world(), asPrincipal, 'not-a-school', 'not a school id'],
++    ];
++    for (const [db, token, schoolId, label] of refusals) {
++      await assert.rejects(gate(db, token, schoolId), /schools they look after only|school is named by its id/, label);
++    }
++  });
++});
++
++test('S-1 with S-2: a schoolStaff sign-in may list its district\'s schools only with ROLE_SWITCHES.schoolAdmins on', async () => {
++  const ask = (db) => runServerCallable('listDistrictSchools', { db, auth: fakeAdminAuth(), request: { auth: { uid: 'u-p', token: asPrincipal }, data: {} } });
++  await withSwitches({ schools: true }, async () => {
++    await assert.rejects(ask(world()), /teacher/i, 'off: refused, as any sign-in that is not a teacher');
++  });
++  await withSwitches(ON, async () => {
++    assert.deepEqual(await ask(world()), { schools: [{ id: NORTH, name: 'A School', shortName: 'A' }] }, 'the active schools of its own district, as a teacher gets');
++  });
++});
+diff --git a/tests/platform/schoolRecordsTool.test.mjs b/tests/platform/schoolRecordsTool.test.mjs
+index 32e730780..ef3e81c2a 100644
+--- a/tests/platform/schoolRecordsTool.test.mjs
++++ b/tests/platform/schoolRecordsTool.test.mjs
+@@ -121,3 +121,21 @@ test('the write refuses without every safeguard, and when the records changed si
+   assert.deepEqual(db.dump().classes.c1.school, before.classes.c1.school);
+   assert.deepEqual(logLines(db), []);
+ });
++
++test('set-school-admin: names one on a staff record of the district, or takes the role away; never today\'s administrator', async () => {
++  const { ROOT_ADMIN_EMAIL } = await import('../../functions/shared/rolePolicy.mjs');
++  const db = seed();
++  await write(db, 'set-school-admin', [{ email: 'none@s.example', schools: [N], teaches: false }, { email: 'one@s.example', schools: [N, S], teaches: true }]);
++  assert.deepEqual(db.data('teacherDirectory', 'none@s.example'), { active: true, district: D, roles: ['schoolAdmin'], schoolAdminOf: [N], teaches: false });
++  assert.deepEqual(db.data('teacherDirectory', 'one@s.example'), { active: true, district: D, schools: [N], roles: ['schoolAdmin'], schoolAdminOf: [N, S], teaches: null });
++  // Taken away: from one who teaches no class, the record is turned off too, or their next sign-in would be a teacher's.
++  await write(db, 'set-school-admin', [{ email: 'none@s.example', remove: true }, { email: 'one@s.example', remove: true }]);
++  assert.deepEqual(db.data('teacherDirectory', 'none@s.example'), { active: false, district: D, roles: [], schoolAdminOf: null, teaches: false });
++  assert.deepEqual(db.data('teacherDirectory', 'one@s.example'), { active: true, district: D, schools: [N], roles: [], schoolAdminOf: null, teaches: null });
++  const refusedFor = async (entry) => reasons(seed({ teacherDirectory: { ...seed().dump().teacherDirectory, [ROOT_ADMIN_EMAIL]: { active: true, district: D } } }), 'set-school-admin', [entry]);
++  assert.match(await refusedFor({ email: ROOT_ADMIN_EMAIL, schools: [N], teaches: true }), /never named a school administrator/);
++  assert.match(await refusedFor({ email: 'other@s.example', schools: [N], teaches: true }), /of the district "district-b"/);
++  assert.match(await refusedFor({ email: 'none@s.example', schools: [C], teaches: true }), /not an open school/);
++  assert.match(await refusedFor({ email: 'none@s.example', schools: [X], teaches: true }), /not an open school/);
++  assert.match(await refusedFor({ email: 'none@s.example', schools: [N] }), /say whether they teach/);
++});
+diff --git a/tests/platform/schoolStore.test.mjs b/tests/platform/schoolStore.test.mjs
+index 35da51e34..3487808ea 100644
+--- a/tests/platform/schoolStore.test.mjs
++++ b/tests/platform/schoolStore.test.mjs
+@@ -25,6 +25,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
+ const STORE_FILE = 'functions/lib/schoolStore.js';
+ const OUTSIDE_ID_STORE_FILE = 'functions/lib/outsideIdStore.js';
+ const ACCOUNTS_FILE = 'functions/accountsFunctions.js';
++const COMMON_FILE = 'functions/functionsCommon.js';
+ const store = require(`../../${STORE_FILE}`);
+ 
+ const ID = 'sch-aaaaaaaaaaa1';
+@@ -103,10 +104,11 @@ test('only the two stores name the collection, and nothing else loads the school
+   const naming = files.filter((file) => /["'`]schools["'`]/.test(source(file)));
+   assert.deepEqual(naming, [OUTSIDE_ID_STORE_FILE, STORE_FILE]);
+   const loading = files.filter((file) => file !== STORE_FILE && /schoolStore/.test(source(file)));
+-  // The school administrators' design (S-1, S-3; approved 2026-12-18): accountsFunctions.js reads schools for
+-  // listDistrictSchools and saveClass. It reads only: it never creates a school (that stays an operator script).
+-  assert.deepEqual(loading.sort(), [ACCOUNTS_FILE, OUTSIDE_ID_STORE_FILE].sort(), 'only the outside-ids store and the accounts functions load it');
+-  assert.doesNotMatch(source(ACCOUNTS_FILE), /\bcreateSchool\b/, 'the accounts functions create no school');
++  // The school administrators' design (S-1, S-3, S-7; approved 2026-12-18): accountsFunctions.js reads schools for
++  // listDistrictSchools and saveClass, and functionsCommon.js for requireSchoolAdmin. They read only: neither creates a
++  // school (that stays an operator script).
++  assert.deepEqual(loading.sort(), [ACCOUNTS_FILE, COMMON_FILE, OUTSIDE_ID_STORE_FILE].sort(), 'only the outside-ids store, the accounts functions and the school administrators\' gate load it');
++  for (const reader of [ACCOUNTS_FILE, COMMON_FILE]) assert.doesNotMatch(source(reader), /\bcreateSchool\b/, `${reader} creates no school`);
+   assert.match(source(OUTSIDE_ID_STORE_FILE), /const \{ schoolRecordsOn \} = require\("\.\/schoolStore"\);/, 'and it takes nothing but the switch');
+   assert.doesNotMatch(readFileSync(path.join(repoRoot, STORE_FILE), 'utf8'), /\bonCall\(|\bonRequest\(|\bonDocument\w*\(|\bonSchedule\(/, 'the store defines no function');
+ });
+diff --git a/tests/rules/schoolStaffRules.test.mjs b/tests/rules/schoolStaffRules.test.mjs
+new file mode 100644
+index 000000000..53780b4ce
+--- /dev/null
++++ b/tests/rules/schoolStaffRules.test.mjs
+@@ -0,0 +1,96 @@
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFile } from 'node:fs/promises';
++import { existsSync } from 'node:fs';
++import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
++import { collection, doc, getDoc, getDocs, query, setDoc, setLogLevel, where } from 'firebase/firestore';
++
++// A SCHOOL ADMINISTRATOR WHO TEACHES NO CLASS, IN THE RULES (the school administrators' design, 1.1 and section 4;
++// approved by the owner 2026-12-18; audit three's finding 1). Their sign-in is `schoolStaff`, which the server gives
++// only behind ROLE_SWITCHES.schoolAdmins (off as shipped), never without the district label. No rule names that
++// role, so it gets only what any sign-in gets:
++//   - the five records every signed-in student reads: settings, platformFlags, classes, pathCoverage and
++//     pathReleaseState (the owner's O-S12: read as a student does);
++//   - assignments, ONLY while platformFlags/assignmentReadScope has studentGetScoped or studentListScoped off. That is
++//     why both are a precondition of ROLE_SWITCHES.schoolAdmins (the readiness check's line 14): with both on it reads
++//     no assignment.
++// Every other top-level collection of the file is tried, read and write, and refused. In firestore.rules and the
++// district draft alike, and in the draft with the district flag absent and on.
++//
++// Synthetic identities only. Its own projectId: rules suites run in parallel against one emulator.
++
++const PROJECT = 'mathmaster-school-staff-rules';
++let envs = [];
++const allowed = (promise, label) => assertSucceeds(promise).catch((error) => { throw new Error(`${label}: expected allowed (${error.message})`); });
++const refused = (promise, label) => assertFails(promise).catch((error) => { throw new Error(`${label}: expected refused (${error.message})`); });
++
++const SCHOOL_STAFF = { role: 'schoolStaff', district: 'district-a', email: 'principal.a@example.test', email_verified: true };
++const READ_AS_A_STUDENT = ['settings', 'platformFlags', 'classes', 'pathCoverage', 'pathReleaseState'];
++const ASSIGNMENTS = 'assignments';
++
++// A list as the enforced draft wants it: asking for the caller's own district.
++const ownDistrictAssignments = (db) => query(collection(db, ASSIGNMENTS), where('district', '==', 'district-a'));
++const collectionsOf = (rules) => [...new Set([...rules.matchAll(/^ {4}match \/([A-Za-z]+)\/\{/gm)].map((match) => match[1]))];
++
++before(async () => {
++  setLogLevel('silent');
++  const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8181').split(':');
++  for (const file of ['../../firestore.rules', '../../firestore.rules.district-draft']) {
++    const url = new URL(file, import.meta.url);
++    if (!existsSync(url)) continue;
++    // eslint-disable-next-line no-await-in-loop
++    const rules = await readFile(url, 'utf8');
++    const label = file.split('/').pop();
++    const flags = rules.includes('/platformFlags/districtTenancy') ? [undefined, true] : [undefined];
++    for (const flag of flags) {
++      // eslint-disable-next-line no-await-in-loop
++      const env = await initializeTestEnvironment({
++        projectId: `${PROJECT}-${label.replace(/[^a-z]+/g, '-')}-${flag ? 'on' : 'absent'}`,
++        firestore: { rules, host, port: Number(port) },
++      });
++      envs.push({ name: `${label}, district flag ${flag ? 'on' : 'absent'}`, env, flag, collections: collectionsOf(rules) });
++    }
++  }
++  assert.ok(envs.length >= 2, 'both rules files were read');
++});
++
++after(async () => { await Promise.all(envs.map(({ env }) => env.cleanup())); envs = []; });
++
++const seed = (env, { flag, scoped, collections }) => env.withSecurityRulesDisabled(async (context) => {
++  const db = context.firestore();
++  for (const name of collections) await setDoc(doc(db, `${name}/doc-1`), { district: 'district-a', teacherEmail: 'teacher.a@example.test', status: 'active' });
++  if (flag !== undefined) await setDoc(doc(db, 'platformFlags/districtTenancy'), { enforced: flag });
++  if (scoped) await setDoc(doc(db, 'platformFlags/assignmentReadScope'), { studentGetScoped: true, studentListScoped: true });
++});
++
++test('the rules files name no schoolStaff role: it gets only what any sign-in gets', async () => {
++  for (const file of ['../../firestore.rules', '../../firestore.rules.district-draft']) {
++    const url = new URL(file, import.meta.url);
++    if (existsSync(url)) assert.doesNotMatch(await readFile(url, 'utf8'), /schoolStaff|schoolAdmin/, `${file}: no rule reads the school roles`);
++  }
++});
++
++test('with both assignment scope flags on, a schoolStaff sign-in reads only the five records a student reads, and writes nothing', async () => {
++  for (const { name, env, flag, collections } of envs) {
++    await env.clearFirestore();
++    await seed(env, { flag, scoped: true, collections });
++    const db = env.authenticatedContext('uid-principal', SCHOOL_STAFF).firestore();
++    for (const target of collections) {
++      const label = `${name}: ${target}`;
++      if (READ_AS_A_STUDENT.includes(target)) await allowed(getDoc(doc(db, `${target}/doc-1`)), `${label}, read as a student does`);
++      else await refused(getDoc(doc(db, `${target}/doc-1`)), `${label}, read`);
++      await refused(setDoc(doc(db, `${target}/doc-2`), { district: 'district-a', made: 'by schoolStaff' }), `${label}, write`);
++    }
++    await refused(getDocs(ownDistrictAssignments(db)), `${name}: assignments, list`);
++  }
++});
++
++test('with the assignment scope flags off, any sign-in reads assignments: why both are a precondition of ROLE_SWITCHES.schoolAdmins', async () => {
++  for (const { name, env, flag, collections } of envs) {
++    await env.clearFirestore();
++    await seed(env, { flag, scoped: false, collections });
++    const db = env.authenticatedContext('uid-principal', SCHOOL_STAFF).firestore();
++    await allowed(getDoc(doc(db, `${ASSIGNMENTS}/doc-1`)), `${name}: assignments, get, flags off`);
++    await allowed(getDocs(ownDistrictAssignments(db)), `${name}: assignments, list, flags off`);
++  }
++});
+-- 
+2.43.0
+

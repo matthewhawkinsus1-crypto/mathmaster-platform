@@ -1,0 +1,1463 @@
+From 646f1eb9d4d79ae29da0d20409359cba05c0e642 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 23:06:46 +0000
+Subject: [PATCH 15/17] School administrators, SA1: school records in use (S-1,
+ S-3, S-4, three operator scripts), behind SCHOOL_SWITCHES.records
+
+The owner approved the school administrators' design with all twelve
+suggestions (docs/design/school-admin-2026-12/design.md). With school records
+on: listDistrictSchools, the one new function, gives a teacher their own
+district's open schools (and the two administrators the closed ones too);
+saveClass takes a class's school (an open school of the class's district), keeps
+it when the class is handed on, and gives a new class its teacher's one school,
+never a guess among several. Per the lead's ruling (a), the school id travels
+with the class record like the district. Three operator scripts write the
+district's schools, the teachers' schools and, from a list a person confirms,
+the existing classes' schools; each with a fingerprinted dry run, a receipt and
+one line in the district's log. Off: listDistrictSchools answers no schools
+having read nothing, and saveClass is today's. No rule, no index.
+---
+ .../2026-12-11-touched-before-refusing.md     |   5 +-
+ .../functions/accountsFunctions.js.json       |   4 +
+ .../functions/lib/schoolStore.js.json         |   3 +
+ .../notes/roles-district-admins.md            |  28 ++
+ functions/accountsFunctions.js                |  68 +++-
+ functions/lib/schoolStore.js                  |   8 +-
+ scripts/assign-class-schools.mjs              |  17 +
+ scripts/create-district-schools.mjs           |  17 +
+ scripts/lib/schoolRecordsCli.mjs              | 107 +++++
+ scripts/lib/schoolRecordsTool.mjs             | 367 ++++++++++++++++++
+ scripts/set-teacher-schools.mjs               |  17 +
+ .../callableIsolation.expected.json           |  59 +++
+ .../callableIsolationCases.mjs                |   1 +
+ .../touchedBeforeRefusing.expected.json       |  30 ++
+ tests/platform/districtAdminOfRecord.test.mjs |   7 +-
+ .../platform/districtRequestCoverage.test.mjs |   6 +-
+ .../helpers/serverCallableHarness.mjs         |  13 +-
+ tests/platform/listDistrictSchools.test.mjs   |  75 ++++
+ .../operatorToolConfirmProject.test.mjs       |   3 +
+ tests/platform/operatorToolDefaults.test.mjs  |   3 +
+ tests/platform/operatorToolPrivacy.test.mjs   |   3 +
+ tests/platform/saveClassSchool.test.mjs       | 103 +++++
+ tests/platform/schoolRecordsTool.test.mjs     | 123 ++++++
+ tests/platform/schoolStore.test.mjs           |   6 +-
+ tests/platform/tenancy/tenancyInventory.mjs   |   1 +
+ 25 files changed, 1062 insertions(+), 12 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/lib/schoolStore.js.json
+ create mode 100644 scripts/assign-class-schools.mjs
+ create mode 100644 scripts/create-district-schools.mjs
+ create mode 100644 scripts/lib/schoolRecordsCli.mjs
+ create mode 100644 scripts/lib/schoolRecordsTool.mjs
+ create mode 100644 scripts/set-teacher-schools.mjs
+ create mode 100644 tests/platform/listDistrictSchools.test.mjs
+ create mode 100644 tests/platform/saveClassSchool.test.mjs
+ create mode 100644 tests/platform/schoolRecordsTool.test.mjs
+
+diff --git a/docs/plans/2026-12-11-touched-before-refusing.md b/docs/plans/2026-12-11-touched-before-refusing.md
+index 25a75504e..3e05a0bf9 100644
+--- a/docs/plans/2026-12-11-touched-before-refusing.md
++++ b/docs/plans/2026-12-11-touched-before-refusing.md
+@@ -86,8 +86,8 @@ Mutation: moving storeLessonNotesPdf's check below the assignment read turns its
+ - **The five worst.** The ranking is by writes, then by how many other places were touched, then by total reads. All eight findings read the same one place. previewAssignmentContentUpgrade reads two assignments (the assigned copy and the target release). The other seven read one, so places 2 to 5 below are a tie, broken alphabetically. The three left out of the five, tied with places 2 to 5: previewRecoveryContentUpgrade, previewTeacherQuestionRepair and previewTestCycleSecureItems.
+ 
+ <!-- generated:touched-before-refusing:start -->
+-173 driven callables; 721 refused calls, 563 of them refused for who the caller is (signed out, or the wrong role), 158 by relationship.
+-Of the 563 refused for who the caller is: 561 touched nothing; 2 read only the caller's own record to decide; 0 read or wrote something else first. Writes before a refusal, anywhere: 0.
++174 driven callables; 724 refused calls, 566 of them refused for who the caller is (signed out, or the wrong role), 158 by relationship.
++Of the 566 refused for who the caller is: 564 touched nothing; 2 read only the caller's own record to decide; 0 read or wrote something else first. Writes before a refusal, anywhere: 0.
+ 
+ ### The five worst (refused for who the caller is, touching something else first)
+ 
+@@ -280,6 +280,7 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
+ | listAdminAuditLog | administrator | 0/0/0* | 0/0/0* | 0/0/0* |  | 0/0/0* | 0/0/0* |
+ | listClasses | teacher | 0/0/0* |  | 0/0/0* |  |  | 0/0/0* |
+ | listClassJoinCodes | teacher | 0/0/0* |  | 0/0/0* |  |  | 0/0/0* |
++| listDistrictSchools | teacher | 0/0/0* |  | 0/0/0* |  |  | 0/0/0* |
+ | listSignInAccess | teacher | 0/0/0* |  | 0/0/0* |  |  | 0/0/0* |
+ | permanentlyDeleteStudent | administrator | 0/0/0* | 0/0/0* | 0/0/0* |  | 0/0/0* | 0/0/0* |
+ | resetStudentPasscode | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index c5d0576c2..e69456381 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -4,6 +4,7 @@
+ {"key":"0380dd36e7dfeb61","at":"+2072,23","box":"b","what":"A2b (roles lane), B7: setTeacherAccess and setAssignmentRepairerAccess refuse a district administrator a staff record that is not of their own district, holds districtAdmin, or does not exist yet; asked only when districtAdminOfRecordFor says the caller is a district administrator, which it never does while ROLE_SWITCHES.districtAdminGates is off (districtAdminStaffRecords.test.mjs)"},
+ {"key":"0c20d83da10023e3","at":"+2808,0","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  const receipt = crypto.randomBytes(8).toString(\"hex\");`"},
+ {"key":"0ddff8ea0e135566","at":"+3036,4","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); and a real run counts by collection as its dry run does (byCollection, the lead's request of 2026-12-13); here: `-    deletedAuthUsers,`"},
++{"key":"0efca42a81fb8de5","at":"+1271,3","box":"b","what":"SA1 S-3: saveClass works out the class's school only with SCHOOL_SWITCHES.records on; off it reads and writes no school"},
+ {"key":"1481bec705d3c94f","at":"+2385,8","box":"b","what":"A3 N1 (roles lane; approved by the owner 2026-12-18): with ROLE_SWITCHES.districtAdminGates on, listAdminAuditLog gives a district administrator only the lines stamped with their own district, newest first (the index adminAuditLog (district, createdAt desc)), and never platformAuditLog; off, and for today's administrator, the query is today's (platformAuditLogReader.test.mjs)"},
+ {"key":"1bf36f6a196d8cf3","at":"+1023,5","box":"d","what":"the losing commit's ALREADY_EXISTS (gRPC 6) is answered with the checks' own HttpsError already-exists and the same words, not internal; reached only in the race; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator)"},
+ {"key":"21e2e9c2bff881f6","at":"+589","box":"c","what":"A2b (roles lane): the grades read also asks for the record's own district field, which nothing reads while ROLE_SWITCHES.districtAdminGates is off"},
+@@ -18,6 +19,7 @@
+ {"key":"2270e4b99da7d9c1#9","at":"+3012","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
+ {"key":"279bba01009aaabf","at":"+341,11","box":"b","what":"A1 (roles lane): resolveSignedInRole's platform-administrator branch, before the teacher check; taken only with ROLE_SWITCHES.issueRoleClaims on and an address on PLATFORM_ADMIN_EMAILS (empty as shipped); off it reads and writes nothing; platformRoles.test.mjs (\"resolveSignedInRole off\")"},
+ {"key":"2849a0bb0841f51b","at":"+347,4","box":"b","what":"KG13: the staff record is always a snapshot now, so its data is read without the null guard; KG14: a first sign-in is settled from it (requestDistrictFromAccount on; off: nothing)"},
++{"key":"29541ed69c455b99","at":"+1276","box":"b","what":"SA1 S-3: the class is saved with its school only with school records on; off schoolField is null and the record is today's"},
+ {"key":"2c57e6e0db54c7ec","at":"+2911,3","box":"d","what":"each student found before anything is written"},
+ {"key":"2d1dfb682e54fd43","at":"+1078,3","box":"b","what":"Finding 4a (the lead's item 3 of 2026-12-13): listClasses lists only the request's district's classes with requestDistrictFromAccount on; off, every class as before"},
+ {"key":"2e99764802e9c6cd","at":"+844,6","box":"b","what":"A3 W2 (roles lane; approved by the owner 2026-12-18, with the lead's ruling on accessLevel): with ROLE_SWITCHES.districtAdminGates on, listSignInAccess gives a district administrator their own district's staff, read only (address, on or off, repairer or not, signed in yet, and accessLevel; never when they last signed in \"districtAdmin\" for a district administrator), never another district's and never today's administrator's row; off, and for today's administrator, the list is today's byte for byte (districtAdminStaffList.test.mjs)"},
+@@ -70,6 +72,7 @@
+ {"key":"8a6b32627fc83e4b","at":"+2756","box":"d","what":"stage mark: sign-in accounts"},
+ {"key":"8fe58266ed964bd9","at":"+1260","box":"b","what":"A3 C1 (roles lane): a district callable refuses a district administrator another district's student, class or staff record (refuseBeyondDistrictAdmin), or adding a student or class, or reading the audit log, for now (refuseForDistrictAdminYet); both ask nothing unless districtAdminOfRecordFor says the caller is a district administrator, which it never does while ROLE_SWITCHES.districtAdminGates is off (districtAdminDistrictCallables.test.mjs)"},
+ {"key":"924a7c88c215c46f","at":"+2750","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+  stage(\"liveChallengeFootprint\");`"},
++{"key":"982099eccfa83049","at":"+1178,62","box":"b","what":"SA1 S-1 and S-3: listDistrictSchools and the class's school; off (SCHOOL_SWITCHES.records) listDistrictSchools answers { schools: [] } having read nothing"},
+ {"key":"9af65f87f9474446","at":"+388,2","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): a Google student's sign-in is settled from the roster row its link names (requestDistrictFromAccount on; off: nothing)"},
+ {"key":"9b8b09cc0acc6239","at":"+22,4","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+const studentDeletionStages = () => require(\"./lib/studentDeletionStages\");`"},
+ {"key":"9c21274b201c1ec7","at":"+966,9","box":"c","what":"a comment: which document is the lock, and why nothing can be half-written; no code"},
+@@ -77,6 +80,7 @@
+ {"key":"9d8de0469a6886a8","at":"+2868,0","box":"d","what":"the old order's blank line"},
+ {"key":"9fedacb88e3c20d9","at":"+2816,0","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  await studentOwnWorkErasure().eraseStudentOwnWork({`"},
+ {"key":"a0698bb2fb3eee79","at":"+796","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"a25ed7a821800934","at":"+1318","box":"c","what":"SA1 S-3: the class's audit line names its school when one is saved; off schoolField is null and the line is today's"},
+ {"key":"a2c9cce4fe3f5bc1","at":"+2411","box":"b","what":"A3 C2 (roles lane): listAdminAuditLog also reads platformAuditLog for today's administrator, merged by time and marked, only with ROLE_SWITCHES.districtAdminGates on; off, it is not read and the answer is today's (platformAuditLogReader.test.mjs)"},
+ {"key":"a4ce931b80fde07f","at":"+832","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"a975a64052eef4a9","at":"+3310","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+diff --git a/docs/plans/switch-ledger/functions/lib/schoolStore.js.json b/docs/plans/switch-ledger/functions/lib/schoolStore.js.json
+new file mode 100644
+index 000000000..36622ce7a
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/schoolStore.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8d0fc1014393a1a5","at":"+17,5","box":"c","what":"SA1: the store's header says the accounts functions now read it (comment only)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/roles-district-admins.md b/docs/plans/switch-ledger/notes/roles-district-admins.md
+index 02cffd04c..78ab01634 100644
+--- a/docs/plans/switch-ledger/notes/roles-district-admins.md
++++ b/docs/plans/switch-ledger/notes/roles-district-admins.md
+@@ -253,3 +253,31 @@ Lane `claude/lane-roles-district-admins`. Plan: `docs/plans/2026-12-17-district-
+   - `switchLedger` (the switch's row in the switch page).
+   - `adminTabList` (the administrator's five sections, counted in the administrator's own list `ADMIN_SECTIONS`: the district administrator's Classes and Accounts are a separate list).
+ - **No new server function, rule, index or callable input.** The screens call only callables of W1 to W7.
++
++## School administrators (`docs/design/school-admin-2026-12/design.md`, approved by the owner with all twelve suggestions, 2026-12-18)
++
++### SA1: school records in use (S-1, S-3, S-4, and three operator scripts), behind `SCHOOL_SWITCHES.records` (off)
++
++- **S-1, `listDistrictSchools`** (the one new function, F8). It is for a teacher of the sign-in's own district, and for today's administrator and a district administrator of that district.
++  - **Answer:** `{ schools: [{ id, name, shortName }] }`, the district's active schools. The two administrators also get closed ones, with `status`.
++  - The district is always the request's own, never an input. No people are in the answer.
++  - **Off:** `{ schools: [] }`, having read nothing. Box (b).
++- **S-3, `saveClass`'s `school`** (3.1). This is a new optional input and a new stored field.
++  - A school named by the person saving must be an open school of the class's district.
++  - With none named, a class keeps the school it has, also when it is handed to another teacher.
++  - With none named and none held, it takes the teacher of record's one school. Several schools, or none, give no school: never a guess.
++  - The class's log line names the school.
++  - **Off:** nothing is read or written, and a school in the input is ignored. Box (b); the log line, (c).
++- **S-4** (the lead's ruling (a)). No code: `school` travels with the class record wherever the record already goes, like `district`, a teacher's own rows included. It is the id, never a name. Pinned by a test.
++- **Operator scripts, not server functions:** `create-district-schools`, `set-teacher-schools` and `assign-class-schools`, in `scripts/lib/schoolRecordsTool.mjs` and `schoolRecordsCli.mjs`.
++  - Each run is a fingerprinted dry run, then `--execute` with the project typed twice, the operator's name, a receipt written before the write, one transaction, and one line in the district's log.
++  - `assign-class-schools --propose` lists every class for a person to confirm. A two-campus teacher's class is marked FOR A PERSON TO DECIDE.
++  - The write refuses before the district backfill of classes, and stops on a class that already has another school.
++- **Moved pins** (each still asserts the same thing):
++  - `schoolStore.test.mjs`: the store is loaded by the outside-ids store and the accounts functions, and the accounts functions create no school;
++  - `districtRequestCoverage.test.mjs`: 243 functions, every one wrapped;
++  - `tenancyInventory.mjs` and `callableIsolationCases.mjs`: `listDistrictSchools`, driven;
++  - `districtAdminOfRecord.test.mjs`: `listDistrictSchools`'s one address check, kept (identity);
++  - the three operator-tool lists.
++- **Tests:** `listDistrictSchools.test.mjs`, `saveClassSchool.test.mjs` and `schoolRecordsTool.test.mjs`.
++  - Mutations, each red: a two-campus teacher guessed; the district check dropped; closed schools given to a teacher; the class losing its school on save.
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index 3d02efc50..28abdff09 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -1188,6 +1188,68 @@ exports.listClasses = onCall(withCallerDistrict("listClasses", async (request) =
+   };
+ }));
+ 
++/**
++ * S-1 (F8), THE DISTRICT'S SCHOOLS (docs/design/school-admin-2026-12/design.md, approved by the owner 2026-12-18):
++ * the active schools of the sign-in's own district, each with its id, name and short name, for the class form and a
++ * school's header. Today's administrator and a district administrator of that district also get the closed ones,
++ * with their status (the build plan's D3). Never another district's: the district is the request's own, never an
++ * input. No people. Off (SCHOOL_SWITCHES.records, as shipped): `{ schools: [] }`, having read nothing.
++ */
++const schoolStore = () => require("./lib/schoolStore");
++const districtTenancy = () => import("./shared/districtTenancy.mjs");
++exports.listDistrictSchools = onCall(withCallerDistrict("listDistrictSchools", async (request) => {
++  await requireTeacher(request);
++  const store = schoolStore();
++  if (!store.schoolRecordsOn()) return { schools: [] };
++  let district = null;
++  try { district = (await districtTenancy()).requestDistrict(request.auth); } catch { district = null; }
++  if (!district) throw new HttpsError("failed-precondition", "Your sign-in does not say your district yet. Sign out and in again.");
++  const roles = await platformRoles();
++  const isAdministrator = (request.auth.token?.rootAdmin === true && authLib.isRootAdminEmail(callerEmail(request)))
++    || (roles.roleSwitches().districtAdminGates === true && roles.isDistrictAdmin(request.auth, district));
++  const schools = await store.listSchools(getFirestore(), { district, status: isAdministrator ? null : "active" });
++  return {
++    schools: schools.map((school) => ({
++      id: school.id,
++      name: String(school.name || ""),
++      shortName: String(school.shortName || ""),
++      ...(isAdministrator ? { status: school.status } : null),
++    })),
++  };
++}));
++
++/**
++ * S-3: the school a class is saved with, as `{ school }`, or null to leave the field as it is. Asked only with school
++ * records on. saveClass is today's administrator's and a district administrator's, so the person saving may choose
++ * any active school of the class's own district (O-S6):
++ *   - a school named in the input: refused unless it is a school id, the school exists, is active, and is of the
++ *     class's district (the class's own stored district, or the request's for a new class);
++ *   - none named, and the class already has one: kept, also when the class is handed to another teacher;
++ *   - none named and none held: the teacher of record's school, when their staff record lists exactly one active
++ *     school of that district; otherwise none ("not yet known", never guessed).
++ */
++async function classSchoolFor(request, db, { input, existing, record }) {
++  const store = schoolStore();
++  const named = typeof input === "string" ? input.trim() : "";
++  let district = typeof existing?.district === "string" && existing.district ? existing.district : null;
++  if (!district) {
++    try { district = (await districtTenancy()).requestDistrict(request.auth); } catch { district = null; }
++  }
++  const usable = (school) => Boolean(school) && school.status === "active" && Boolean(district) && school.district === district;
++  if (named) {
++    const school = await store.readSchool(db, named);
++    if (!usable(school)) throw new HttpsError("failed-precondition", "That school is not an open school of this class's district. Nothing was changed.");
++    return { school: school.id };
++  }
++  if (typeof existing?.school === "string" && existing.school) return null;
++  if (!record.teacherOfRecord) return null;
++  const staff = (await db.collection(authLib.TEACHER_COLLECTION).doc(record.teacherOfRecord).get()).data() || {};
++  const listed = Array.isArray(staff.schools) ? [...new Set(staff.schools.filter((id) => typeof id === "string" && id))] : [];
++  if (listed.length !== 1) return null;
++  const school = await store.readSchool(db, listed[0]).catch(() => null);
++  return usable(school) ? { school: school.id } : null;
++}
++
+ /** Root-admin action: create a class, or edit one. */
+ exports.saveClass = onCall(withCallerDistrict("saveClass", async (request) => {
+   const actor = await requireDistrictAdmin(request);
+@@ -1219,10 +1281,14 @@ exports.saveClass = onCall(withCallerDistrict("saveClass", async (request) => {
+   }
+ 
+   const isNew = !existingSnapshot?.exists;
++  // S-3, THE CLASS'S SCHOOL (the school administrators' design, 3.1; approved 2026-12-18). Off (SCHOOL_SWITCHES.records,
++  // as shipped): nothing is read or written, and the save is today's exactly.
++  const schoolField = schoolStore().schoolRecordsOn() ? await classSchoolFor(request, db, { input: request.data?.school, existing, record }) : null;
+   // Asked for BEFORE its first use: the class record's own save, just below.
+   const stamp = await districtStampFor(request.auth);
+   await ref.set(stamp(ref, {
+     ...record,
++    ...schoolField,
+     ...(isNew ? { createdAt: FieldValue.serverTimestamp(), createdBy: actor.uid } : {}),
+     updatedAt: FieldValue.serverTimestamp(),
+     updatedBy: actor.uid,
+@@ -1264,7 +1330,7 @@ exports.saveClass = onCall(withCallerDistrict("saveClass", async (request) => {
+     }
+   }
+ 
+-  await writeAdminAudit(db, actor, isNew ? "class_created" : "class_updated", ref.id, { ...record, rostersUpdated });
++  await writeAdminAudit(db, actor, isNew ? "class_created" : "class_updated", ref.id, { ...record, ...schoolField, rostersUpdated });
+   // The roster change is whole, and audited, before any game is asked; a game
+   // that cannot be reached never fails it.
+   await inviteStudentsToClassLiveChallengeSafely(db, (bulk) => bulk.movedByClassRestamp({ members: storedTeachers, teacherEmail: record.teacherOfRecord }));
+diff --git a/functions/lib/schoolStore.js b/functions/lib/schoolStore.js
+index f3e1e9331..3469d548c 100644
+--- a/functions/lib/schoolStore.js
++++ b/functions/lib/schoolStore.js
+@@ -14,9 +14,11 @@
+  * (S2); the state's campus number is a field, compared as text and never
+  * interpreted (S3).
+  *
+- * LOADED BY NOTHING but the outside-ids store (itself loaded by nothing),
+- * which asks only whether the switch is on. No function, trigger or job
+- * requires this file, and its switch is OFF. With the switch off every
++ * LOADED BY the outside-ids store (itself loaded by nothing), which asks
++ * only whether the switch is on, and by the accounts functions, which read
++ * schools for listDistrictSchools and saveClass (the school administrators'
++ * design, S-1 and S-3, approved 2026-12-18) and never create one. Its switch
++ * is OFF. With the switch off every
+  * function refuses (create) or returns nothing (read, list) BEFORE it reads
+  * anything.
+  *
+diff --git a/scripts/assign-class-schools.mjs b/scripts/assign-class-schools.mjs
+new file mode 100644
+index 000000000..1876dceb9
+--- /dev/null
++++ b/scripts/assign-class-schools.mjs
+@@ -0,0 +1,17 @@
++#!/usr/bin/env node
++/*
++ * GIVE EACH EXISTING CLASS ITS SCHOOL, from a list a person confirmed (the design's 3.2).
++ * The school administrators' design (docs/design/school-admin-2026-12/design.md, section 4), approved by the owner
++ * on 2026-12-18. What it does, and every safeguard: scripts/lib/schoolRecordsTool.mjs. Its forms:
++ * scripts/lib/schoolRecordsCli.mjs. A dry run first; it writes only with --execute.
++ *
++ * Run only by the owner, or the one person the owner names, on the owner's yes.
++ */
++import './lib/operatorLoadGuard.mjs';
++
++import { keepOutputPrivate, openDatabase } from './lib/districtDataCli.mjs';
++import { runSchoolRecordsTool } from './lib/schoolRecordsCli.mjs';
++
++// Before anything is written: what it writes (a receipt naming staff and classes) is private to its owner.
++keepOutputPrivate();
++process.exit(await runSchoolRecordsTool({ action: 'assign-class-schools', script: 'scripts/assign-class-schools.mjs', argv: process.argv.slice(2), openDatabase }));
+diff --git a/scripts/create-district-schools.mjs b/scripts/create-district-schools.mjs
+new file mode 100644
+index 000000000..666f35e9c
+--- /dev/null
++++ b/scripts/create-district-schools.mjs
+@@ -0,0 +1,17 @@
++#!/usr/bin/env node
++/*
++ * WRITE A DISTRICT'S SCHOOL RECORDS, one per campus in the owner's list (schools design S5).
++ * The school administrators' design (docs/design/school-admin-2026-12/design.md, section 4), approved by the owner
++ * on 2026-12-18. What it does, and every safeguard: scripts/lib/schoolRecordsTool.mjs. Its forms:
++ * scripts/lib/schoolRecordsCli.mjs. A dry run first; it writes only with --execute.
++ *
++ * Run only by the owner, or the one person the owner names, on the owner's yes.
++ */
++import './lib/operatorLoadGuard.mjs';
++
++import { keepOutputPrivate, openDatabase } from './lib/districtDataCli.mjs';
++import { runSchoolRecordsTool } from './lib/schoolRecordsCli.mjs';
++
++// Before anything is written: what it writes (a receipt naming staff and classes) is private to its owner.
++keepOutputPrivate();
++process.exit(await runSchoolRecordsTool({ action: 'create-schools', script: 'scripts/create-district-schools.mjs', argv: process.argv.slice(2), openDatabase }));
+diff --git a/scripts/lib/schoolRecordsCli.mjs b/scripts/lib/schoolRecordsCli.mjs
+new file mode 100644
+index 000000000..a05087528
+--- /dev/null
++++ b/scripts/lib/schoolRecordsCli.mjs
+@@ -0,0 +1,107 @@
++// The command line of the three school-records tools (scripts/lib/schoolRecordsTool.mjs says what each does):
++//
++//   node scripts/<tool>.mjs --project <project-id> --district <id> --list <list.json>
++//       # DRY RUN: reads, prints every change and the PLAN FINGERPRINT. Writes nothing.
++//   ... the same with --execute --confirm-project <project-id> --plan <fingerprint> \
++//        --operator "<your full name>" --out <new-directory> --i-understand-this-writes [--reason "<why>"]
++//       # WRITES exactly the plan, in one transaction, with one line in the district's log, and leaves a receipt.
++//
++//   node scripts/assign-class-schools.mjs --project <project-id> --district <id> --propose
++//       # The proposal to confirm (3.2), as JSON on the standard output: every class of the district with its
++//       # teacher's one school, and, FOR A PERSON TO DECIDE, every class whose teacher teaches at several. Writes
++//       # nothing. A person edits it, and gives it back as --list.
++//
++// Run only by the owner, or the one person the owner names, on the owner's yes.
++
++import fs from 'node:fs';
++
++import { keepOutputPrivate, machineUser, outputPlaceProblem, readArguments, toolVersion } from './districtDataCli.mjs';
++import {
++  OutcomeUnknown, SchoolToolRefused, WrittenButReceiptFailed, WrittenDespiteAnError, applySchoolPlan, describeChange,
++  proposeClassSchools, readAndPlan, readForClassSchools,
++} from './schoolRecordsTool.mjs';
++
++/**
++ * Runs one tool from its command line; returns the process exit code. The script hands in districtDataCli's
++ * openDatabase itself, so each script is one the operator-tool tests find and run (operatorToolDefaults).
++ */
++export const runSchoolRecordsTool = async ({ action, script, argv, openDatabase, out = console.log, err = console.error }) => {
++  const proposing = action === 'assign-class-schools';
++  const args = readArguments(argv, {
++    flags: ['--execute', '--i-understand-this-writes', ...(proposing ? ['--propose'] : [])],
++    values: ['--project', '--confirm-project', '--district', '--list', '--plan', '--operator', '--out', '--reason'],
++  });
++  const execute = args.flags.has('--execute');
++  const propose = args.flags.has('--propose');
++  const project = args.values['--project'] ?? '';
++  const district = args.values['--district'] ?? '';
++  const problems = [...args.problems];
++  keepOutputPrivate();
++  if (!project) problems.push('--project <project-id> is needed, typed out.');
++  if (!district) problems.push('--district <id> is needed, typed out.');
++  if (propose) {
++    if (execute || args.values['--list']) problems.push('--propose writes nothing and takes no --list or --execute.');
++  } else if (!args.values['--list']) {
++    problems.push(`--list <list.json> is needed${proposing ? ' (or --propose, for the list to confirm)' : ''}.`);
++  }
++  if (execute) {
++    if (outputPlaceProblem(args.values['--out'])) problems.push(outputPlaceProblem(args.values['--out']));
++    if (project && args.values['--confirm-project'] !== project) problems.push('--execute needs --confirm-project <project-id>, the same project typed a second time.');
++    if (!args.values['--plan']) problems.push('--execute needs --plan <the fingerprint the dry run printed>.');
++    if (!args.values['--operator']) problems.push('--execute needs --operator "<your full name>".');
++    if (!args.values['--out']) problems.push('--execute needs --out <new-directory> for the receipt.');
++    if (!args.flags.has('--i-understand-this-writes')) problems.push('--execute needs --i-understand-this-writes, typed out.');
++  } else if (['--confirm-project', '--plan', '--operator', '--out', '--reason'].some((name) => Object.hasOwn(args.values, name)) || args.flags.has('--i-understand-this-writes')) {
++    problems.push('--confirm-project, --plan, --operator, --out, --reason and --i-understand-this-writes mean nothing without --execute.');
++  }
++  let input = null;
++  if (!problems.length && args.values['--list']) {
++    try {
++      input = JSON.parse(fs.readFileSync(args.values['--list'], 'utf8'));
++    } catch (error) {
++      problems.push(`--list ${args.values['--list']} could not be read as JSON: ${error.message}`);
++    }
++  }
++  if (problems.length) {
++    problems.forEach((problem) => err(problem));
++    err(`\nNothing was read or written. See the top of ${script} for the forms of this command.`);
++    return 2;
++  }
++  try {
++    const { db } = openDatabase(project);
++    if (propose) {
++      const proposal = proposeClassSchools({ district, found: await readForClassSchools(db, { district }) });
++      out(JSON.stringify(proposal, null, 2));
++      if (proposal.unstampedClasses) err(`NOTE: ${proposal.unstampedClasses} class(es) carry no district yet; the write refuses until the district backfill of classes is done.`);
++      return 0;
++    }
++    if (!execute) {
++      const plan = await readAndPlan({ db, action, project, district, input });
++      out(`DRY RUN. Nothing was written. ${action}, district "${district}", project "${project}":`);
++      if (plan.reasons.length) throw new SchoolToolRefused(plan.reasons);
++      plan.changes.forEach((change) => out(describeChange(change)));
++      if (plan.skipped.length) out(`  unchanged: ${plan.skipped.join(', ')}`);
++      out(`One line is added to the district's log. No other record changes.`);
++      out(`PLAN FINGERPRINT: ${plan.fingerprint}`);
++      out(`To write it, run the same command with --execute --confirm-project ${project} --plan ${plan.fingerprint} --operator "<your full name>" --out <new-directory> --i-understand-this-writes.`);
++      return 0;
++    }
++    const written = await applySchoolPlan({
++      db, action, project, district, input, operator: `${args.values['--operator']} (${machineUser() || 'unknown machine user'})`,
++      outDir: args.values['--out'], confirmWrites: args.flags.has('--i-understand-this-writes'), fingerprint: args.values['--plan'],
++      reason: args.values['--reason'] ?? '', tool: toolVersion(script),
++    });
++    out(`WRITTEN: ${written.changes.length} change(s), and one line in the district's log. Receipt: ${args.values['--out']}`);
++    return 0;
++  } catch (error) {
++    if (error instanceof SchoolToolRefused) {
++      err('REFUSED. Nothing was written.');
++      error.reasons.forEach((reason) => err(`  - ${reason}`));
++      return 1;
++    }
++    if (error instanceof OutcomeUnknown) { err(`OUTCOME UNKNOWN. ${error.message}`); return 1; }
++    if (error instanceof WrittenButReceiptFailed || error instanceof WrittenDespiteAnError) { err(`WRITTEN. ${error.message}`); return 1; }
++    err(`Stopped: ${error.message}`);
++    return 1;
++  }
++};
+diff --git a/scripts/lib/schoolRecordsTool.mjs b/scripts/lib/schoolRecordsTool.mjs
+new file mode 100644
+index 000000000..3263d4eb6
+--- /dev/null
++++ b/scripts/lib/schoolRecordsTool.mjs
+@@ -0,0 +1,367 @@
++// A DISTRICT'S SCHOOLS, ITS TEACHERS' SCHOOLS, AND ITS CLASSES' SCHOOLS: the three operator scripts of the school
++// administrators' design (docs/design/school-admin-2026-12/design.md, sections 3 and 4; approved by the owner
++// 2026-12-18). Each is a script a person runs from the company's machine, on the owner's go-ahead; none is a server
++// function, and nothing in the app calls them.
++//
++//   create-schools        scripts/create-district-schools.mjs   one school record per campus in the owner's list (S5)
++//   set-teacher-schools   scripts/set-teacher-schools.mjs       a teacher's `schools`, the campuses where they teach
++//   assign-class-schools  scripts/assign-class-schools.mjs      each existing class's `school`, from a list a person
++//                                                                confirmed (3.2); a two-campus teacher's class is
++//                                                                listed for a person, never guessed
++//
++// Every tool here works the same way:
++//   - A DRY RUN reads, prints every change and a PLAN FINGERPRINT, and writes nothing.
++//   - --execute needs the project typed twice, the fingerprint typed back, the operator's name, a new directory for
++//     the receipt and "I understand this writes". The plan is worked out again inside the one transaction that
++//     writes; if anything it read has changed, the fingerprints differ and nothing is written.
++//   - Each write leaves a receipt (0600, in a new directory), written as "pending" BEFORE the transaction, so a run cut
++//     off after its commit still says what every record was before.
++//   - Each write adds one line to the district's own log (`adminAuditLog`, carrying the district), in the same
++//     transaction: the tool, the operator, the fingerprint and the ids it changed.
++//   - An error from the commit is settled by reading every record again: all as planned, "written"; all as before,
++//     "not-written"; anything else, "unknown". Never "not-written" without reading.
++//   - It writes only what the plan names: a school record (create), a staff record's `schools`, a class's `school`.
++//     It never deletes, and it never changes a record of another district.
++//
++// No undo: each receipt holds every field as it was before. A school is closed, never deleted (schools design S3).
++
++import crypto from 'node:crypto';
++import fs from 'node:fs';
++import path from 'node:path';
++
++import { SchoolError, isSchoolId, newSchoolId, newSchoolRecord } from '../../functions/shared/schools.mjs';
++import { READ_AGAIN_NOTE } from './readAgainNote.mjs';
++
++export const SCHOOL_TOOL_RECEIPT_FILE = 'school-records-receipt.json';
++export const SCHOOL_TOOL_RECEIPT_KIND = 'mathmaster-school-records';
++export const SCHOOL_TOOL_ACTIONS = Object.freeze(['create-schools', 'set-teacher-schools', 'assign-class-schools']);
++// One transaction: Firestore commits at most 500 writes, and the log line is one of them.
++export const SCHOOL_TOOL_MAX_CHANGES = 400;
++const SCHOOLS = 'schools';
++const STAFF = 'teacherDirectory';
++const CLASSES = 'classes';
++const DISTRICTS = 'districts';
++const LOG = 'adminAuditLog';
++const EMAIL = /^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/;
++
++/** A run refused before anything was written. `reasons` is every reason found. */
++export class SchoolToolRefused extends Error {
++  constructor(reasons) {
++    super(`Refused:\n${reasons.map((reason) => `  - ${reason}`).join('\n')}`);
++    this.name = 'SchoolToolRefused';
++    this.reasons = reasons;
++  }
++}
++export class WrittenDespiteAnError extends Error {
++  constructor(message) { super(message); this.name = 'WrittenDespiteAnError'; }
++}
++export class OutcomeUnknown extends Error {
++  constructor(message) { super(message); this.name = 'OutcomeUnknown'; }
++}
++export class WrittenButReceiptFailed extends Error {
++  constructor(message) { super(message); this.name = 'WrittenButReceiptFailed'; }
++}
++
++const isText = (value) => typeof value === 'string' && value.trim() !== '';
++const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
++const uniqueIds = (list) => [...new Set(list)];
++
++/** The fingerprint of a plan: what --execute must be given back. */
++export const planFingerprint = ({ action, project, district, changes }) => crypto.createHash('sha256')
++  .update(JSON.stringify({ kind: SCHOOL_TOOL_RECEIPT_KIND, action, project, district, changes }))
++  .digest('hex').slice(0, 16);
++
++const commonReasons = ({ project, district, input }) => {
++  const reasons = [];
++  if (!isText(project)) reasons.push('The project id is needed, typed out (--project).');
++  if (!isText(district) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(district)) reasons.push('The district is needed, typed out, as its id (--district).');
++  if (!Array.isArray(input) || !input.length) reasons.push('The list is needed: a JSON array, one entry per line of the change (--list).');
++  else if (input.length > SCHOOL_TOOL_MAX_CHANGES) reasons.push(`The list has ${input.length} entries; one run writes at most ${SCHOOL_TOOL_MAX_CHANGES}. Split it.`);
++  return reasons;
++};
++const districtReasons = (district, found) => {
++  if (!found.districtRecord) return [`There is no record for the district "${district}" (${DISTRICTS}/${district}).`];
++  if (found.districtRecord.status !== 'active') return [`The district "${district}" is not active (it is "${found.districtRecord.status}").`];
++  return [];
++};
++const finish = ({ action, project, district, reasons, changes, skipped = [] }) => {
++  if (!reasons.length && !changes.length) reasons.push('Nothing to change: every entry is already as the list says.');
++  if (reasons.length) return { action, project, district, reasons, changes: [], skipped, fingerprint: null };
++  return { action, project, district, reasons: [], changes, skipped, fingerprint: planFingerprint({ action, project, district, changes }) };
++};
++
++// ---- create-schools ----------------------------------------------------------------------------------------------
++
++/** What it reads: the district's record, every school of the district, and each listed id wherever it is. */
++export const readForCreateSchools = async (db, { district, input }, transaction = null) => {
++  const get = (query) => (transaction ? transaction.get(query) : query.get());
++  const ids = uniqueIds((Array.isArray(input) ? input : []).map((entry) => entry?.id).filter(isSchoolId));
++  const [record, ofDistrict, ...listed] = await Promise.all([
++    get(db.collection(DISTRICTS).doc(district)),
++    get(db.collection(SCHOOLS).where('district', '==', district)),
++    ...ids.map((id) => get(db.collection(SCHOOLS).doc(id))),
++  ]);
++  return {
++    districtRecord: record.exists ? record.data() : null,
++    schoolsOfDistrict: ofDistrict.docs.map((school) => ({ id: school.id, ...school.data() })),
++    heldIds: ids.filter((id, index) => listed[index].exists),
++  };
++};
++
++/**
++ * One school record per entry: { id, name, shortName, stateCampusNumber, grades }. The id comes in the list, made
++ * beforehand, so the dry run shows the id the write uses; an entry with none is refused with a fresh one to copy in.
++ */
++export const planCreateSchools = ({ project, district, input, found, suggestId = newSchoolId }) => {
++  const reasons = commonReasons({ project, district, input });
++  const changes = [];
++  if (!reasons.length) reasons.push(...districtReasons(district, found));
++  if (!reasons.length) {
++    const seenIds = new Set();
++    const numbers = new Map(found.schoolsOfDistrict.filter((school) => isText(school.stateCampusNumber)).map((school) => [school.stateCampusNumber, school.id]));
++    input.forEach((entry, index) => {
++      const where = `Entry ${index + 1}`;
++      if (!entry || typeof entry !== 'object') { reasons.push(`${where} is not an object.`); return; }
++      if (!isSchoolId(entry.id)) { reasons.push(`${where} needs its id, made beforehand: for example "${suggestId()}" (sch- and 12 lowercase letters and digits).`); return; }
++      if (seenIds.has(entry.id)) { reasons.push(`${where}: the id ${entry.id} is listed twice.`); return; }
++      seenIds.add(entry.id);
++      if (found.heldIds.includes(entry.id)) { reasons.push(`${where}: the id ${entry.id} is already held by a school. Nothing is created over it.`); return; }
++      let record;
++      try {
++        record = newSchoolRecord({
++          district, name: entry.name, shortName: entry.shortName ?? '', stateCampusNumber: entry.stateCampusNumber ?? '', grades: entry.grades ?? [],
++          createdAt: '1970-01-01T00:00:00.000Z', createdBy: 'the operator',
++        });
++      } catch (error) {
++        if (error instanceof SchoolError) { reasons.push(`${where} (${entry.id}): ${error.message}`); return; }
++        throw error;
++      }
++      if (record.stateCampusNumber) {
++        const holder = numbers.get(record.stateCampusNumber);
++        if (holder) { reasons.push(`${where} (${entry.id}): school ${holder} of this district already has the state campus number ${record.stateCampusNumber}.`); return; }
++        numbers.set(record.stateCampusNumber, entry.id);
++      }
++      const { createdAt: _at, createdBy: _by, ...fields } = record;
++      changes.push({ path: `${SCHOOLS}/${entry.id}`, kind: 'create', before: null, after: fields });
++    });
++  }
++  return finish({ action: 'create-schools', project, district, reasons, changes });
++};
++
++// ---- set-teacher-schools -----------------------------------------------------------------------------------------
++
++export const readForTeacherSchools = async (db, { input }, transaction = null) => {
++  const get = (ref) => (transaction ? transaction.get(ref) : ref.get());
++  const list = Array.isArray(input) ? input : [];
++  const emails = uniqueIds(list.map((entry) => String(entry?.email || '').trim().toLowerCase()).filter((email) => EMAIL.test(email)));
++  const ids = uniqueIds(list.flatMap((entry) => (Array.isArray(entry?.schools) ? entry.schools : [])).filter(isSchoolId));
++  const [staff, schools] = await Promise.all([
++    Promise.all(emails.map((email) => get(db.collection(STAFF).doc(email)))),
++    Promise.all(ids.map((id) => get(db.collection(SCHOOLS).doc(id)))),
++  ]);
++  return {
++    staff: Object.fromEntries(emails.map((email, index) => [email, staff[index].exists ? staff[index].data() : null])),
++    schools: Object.fromEntries(ids.map((id, index) => [id, schools[index].exists ? schools[index].data() : null])),
++  };
++};
++
++/** A teacher's campuses: { email, schools: [ids] }, each an active school of the district. */
++export const planTeacherSchools = ({ project, district, input, found }) => {
++  const reasons = commonReasons({ project, district, input });
++  const changes = [];
++  const skipped = [];
++  if (!reasons.length) {
++    const seen = new Set();
++    input.forEach((entry, index) => {
++      const email = String(entry?.email || '').trim().toLowerCase();
++      const where = `Entry ${index + 1} (${email || 'no address'})`;
++      if (!EMAIL.test(email)) { reasons.push(`${where}: an address is needed.`); return; }
++      if (seen.has(email)) { reasons.push(`${where}: listed twice.`); return; }
++      seen.add(email);
++      const record = found.staff[email];
++      if (!record) { reasons.push(`${where}: there is no staff record for this address.`); return; }
++      if (record.district !== district) { reasons.push(`${where}: the staff record is ${record.district ? `of the district "${record.district}"` : 'of no district yet'}, not "${district}".`); return; }
++      const schools = Array.isArray(entry.schools) ? entry.schools : null;
++      if (!schools || !schools.length) { reasons.push(`${where}: at least one school is needed.`); return; }
++      if (new Set(schools).size !== schools.length) { reasons.push(`${where}: a school is listed twice.`); return; }
++      for (const id of schools) {
++        const school = isSchoolId(id) ? found.schools[id] : null;
++        if (!school || school.district !== district || school.status !== 'active') { reasons.push(`${where}: ${id} is not an open school of "${district}".`); return; }
++      }
++      const before = Array.isArray(record.schools) ? record.schools : null;
++      if (same(before, schools)) { skipped.push(email); return; }
++      changes.push({ path: `${STAFF}/${email}`, kind: 'update', before: { schools: before }, after: { schools: [...schools] } });
++    });
++  }
++  return finish({ action: 'set-teacher-schools', project, district, reasons, changes, skipped });
++};
++
++// ---- assign-class-schools ----------------------------------------------------------------------------------------
++
++/** Every class, every school of the district, and the staff records of the district's classes' teachers. */
++export const readForClassSchools = async (db, { district }, transaction = null) => {
++  const get = (query) => (transaction ? transaction.get(query) : query.get());
++  const [classes, schools] = await Promise.all([get(db.collection(CLASSES)), get(db.collection(SCHOOLS).where('district', '==', district))]);
++  const all = classes.docs.map((entry) => ({ classId: entry.id, ...entry.data() }));
++  const teachers = uniqueIds(all.filter((entry) => entry.district === district).map((entry) => String(entry.teacherOfRecord || '').trim().toLowerCase()).filter((email) => EMAIL.test(email)));
++  const staff = await Promise.all(teachers.map((email) => get(db.collection(STAFF).doc(email))));
++  return {
++    classes: all,
++    schools: Object.fromEntries(schools.docs.map((school) => [school.id, school.data()])),
++    staff: Object.fromEntries(teachers.map((email, index) => [email, staff[index].exists ? staff[index].data() : null])),
++  };
++};
++
++const unstampedClasses = (found) => found.classes.filter((entry) => !isText(entry.district)).length;
++
++/**
++ * The proposal a person confirms (3.2): every class of the district with the school its teacher's one school gives
++ * it, and, for a person to decide, every class whose teacher teaches at several schools, or at none. Writes nothing.
++ */
++export const proposeClassSchools = ({ district, found }) => {
++  const open = (id) => found.schools[id]?.status === 'active';
++  const rows = found.classes.filter((entry) => entry.district === district).sort((a, b) => a.classId.localeCompare(b.classId)).map((entry) => {
++    const teacher = String(entry.teacherOfRecord || '').trim().toLowerCase();
++    const listed = (Array.isArray(found.staff[teacher]?.schools) ? found.staff[teacher].schools : []).filter(open);
++    const row = { classId: entry.classId, name: entry.name ?? '', period: entry.period ?? '', teacherOfRecord: teacher || null };
++    if (isText(entry.school)) return { ...row, school: entry.school, why: 'already has a school: left as it is' };
++    if (listed.length === 1) return { ...row, school: listed[0], why: 'the teacher teaches at one school' };
++    if (listed.length > 1) return { ...row, school: null, why: `FOR A PERSON TO DECIDE: the teacher teaches at ${listed.length} schools (${listed.join(', ')})` };
++    return { ...row, school: null, why: 'left without a school: the teacher has no school on record' };
++  });
++  return { district, unstampedClasses: unstampedClasses(found), classes: rows };
++};
++
++/** The confirmed list: [{ classId, school }]. An entry whose school is null is left as it is. */
++export const planClassSchools = ({ project, district, input, found }) => {
++  const reasons = commonReasons({ project, district, input });
++  const changes = [];
++  const skipped = [];
++  if (!reasons.length && unstampedClasses(found)) {
++    reasons.push(`${unstampedClasses(found)} class(es) carry no district yet. This runs after the district backfill of classes, never before it.`);
++  }
++  if (!reasons.length) {
++    const byId = new Map(found.classes.map((entry) => [entry.classId, entry]));
++    const seen = new Set();
++    input.forEach((entry, index) => {
++      const classId = String(entry?.classId || '');
++      const where = `Entry ${index + 1} (${classId || 'no class'})`;
++      if (!classId) { reasons.push(`${where}: a class id is needed.`); return; }
++      if (seen.has(classId)) { reasons.push(`${where}: listed twice.`); return; }
++      seen.add(classId);
++      const record = byId.get(classId);
++      if (!record) { reasons.push(`${where}: there is no such class.`); return; }
++      if (record.district !== district) { reasons.push(`${where}: the class is of the district "${record.district}", not "${district}".`); return; }
++      if (entry.school === null || entry.school === undefined) { skipped.push(classId); return; }
++      const school = isSchoolId(entry.school) ? found.schools[entry.school] : null;
++      if (!school || school.status !== 'active') { reasons.push(`${where}: ${entry.school} is not an open school of "${district}".`); return; }
++      if (isText(record.school) && record.school === entry.school) { skipped.push(classId); return; }
++      if (isText(record.school)) { reasons.push(`${where}: the class already has another school (${record.school}). A class that has a different school stops the run.`); return; }
++      changes.push({ path: `${CLASSES}/${classId}`, kind: 'update', before: { school: null }, after: { school: entry.school } });
++    });
++  }
++  return finish({ action: 'assign-class-schools', project, district, reasons, changes, skipped });
++};
++
++// ---- the write ---------------------------------------------------------------------------------------------------
++
++const READERS = { 'create-schools': readForCreateSchools, 'set-teacher-schools': readForTeacherSchools, 'assign-class-schools': readForClassSchools };
++const PLANNERS = { 'create-schools': planCreateSchools, 'set-teacher-schools': planTeacherSchools, 'assign-class-schools': planClassSchools };
++
++/** Reads and plans one action; inside a transaction when given one. */
++export const readAndPlan = async ({ db, action, project, district, input, transaction = null }) => {
++  const found = await READERS[action](db, { district, input }, transaction);
++  return PLANNERS[action]({ project, district, input, found });
++};
++
++const fieldsNow = (data, change) => (change.kind === 'create'
++  ? (data ? Object.fromEntries(Object.keys(change.after).map((key) => [key, data[key] ?? null])) : null)
++  : (data ? Object.fromEntries(Object.keys(change.after).map((key) => [key, data[key] ?? null])) : undefined));
++/** Each change as stored now: 'after', 'before', or 'other'. */
++const stateOf = async (db, changes) => Promise.all(changes.map(async (change) => {
++  const snapshot = await db.doc(change.path).get();
++  const now = fieldsNow(snapshot.exists ? snapshot.data() : null, change);
++  if (same(now, change.after)) return 'after';
++  if (change.kind === 'create' ? !snapshot.exists : same(now, change.before)) return 'before';
++  return 'other';
++}));
++
++const directoryEntries = (directory) => (fs.existsSync(directory) ? fs.readdirSync(directory) : []);
++
++/**
++ * Write a plan. Every condition is checked again inside the transaction that writes, and the fingerprint must be the
++ * one the dry run printed.
++ */
++export const applySchoolPlan = async ({
++  db = null, action, project = '', district = '', input = null, operator = '', outDir = '', confirmWrites = false,
++  fingerprint = '', reason = '', now = () => new Date(), tool = {},
++} = {}) => {
++  const reasons = [];
++  if (!SCHOOL_TOOL_ACTIONS.includes(action)) reasons.push(`The action is one of: ${SCHOOL_TOOL_ACTIONS.join(', ')}.`);
++  if (!confirmWrites) reasons.push('This writes to a district\'s records. It runs only with --i-understand-this-writes typed out.');
++  if (!isText(operator)) reasons.push('The name of the person running it is needed (--operator): the receipt and the log line say by whom.');
++  if (!isText(fingerprint)) reasons.push('The plan fingerprint the dry run printed is needed (--plan).');
++  if (!isText(outDir)) reasons.push('A new directory for the receipt is needed (--out).');
++  else if (directoryEntries(outDir).length) reasons.push(`"${outDir}" is not empty. The receipt is written to a new directory.`);
++  if (!db) reasons.push('There is no database.');
++  if (reasons.length) throw new SchoolToolRefused(reasons);
++
++  const read = await readAndPlan({ db, action, project, district, input });
++  if (read.reasons.length) throw new SchoolToolRefused(read.reasons);
++  const stale = (worked) => new SchoolToolRefused([`The plan fingerprint is ${worked.fingerprint}, not ${fingerprint}: the records are not what the dry run read, or the dry run was for something else. Run the dry run again and read it.`]);
++  if (read.fingerprint !== fingerprint) throw stale(read);
++
++  const at = now().toISOString();
++  const receiptFile = path.join(outDir, SCHOOL_TOOL_RECEIPT_FILE);
++  const receiptOf = (status, extra = {}) => ({
++    kind: SCHOOL_TOOL_RECEIPT_KIND, schemaVersion: 1, status, action, project, district, operator, tool, at,
++    fingerprint: read.fingerprint, changes: read.changes, ...extra,
++  });
++  fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
++  fs.writeFileSync(receiptFile, `${JSON.stringify(receiptOf('pending'), null, 2)}\n`, { flag: 'wx', mode: 0o600 });
++  try {
++    await db.runTransaction(async (transaction) => {
++      const worked = await readAndPlan({ db, action, project, district, input, transaction });
++      if (worked.reasons.length) throw new SchoolToolRefused(worked.reasons);
++      if (worked.fingerprint !== fingerprint) throw stale(worked);
++      for (const change of worked.changes) {
++        const ref = db.doc(change.path);
++        if (change.kind === 'create') transaction.create(ref, { ...change.after, createdAt: at, createdBy: operator });
++        else transaction.update(ref, change.after);
++      }
++      transaction.create(db.collection(LOG).doc(), {
++        action: `schoolRecords:${action}`, district, by: operator, at, reason: String(reason || ''), fingerprint,
++        changed: worked.changes.map((change) => change.path), createdAt: at,
++      });
++    });
++  } catch (error) {
++    let status = 'not-written';
++    let unreadable = false;
++    if (!(error instanceof SchoolToolRefused)) {
++      try {
++        const states = await stateOf(db, read.changes);
++        status = states.every((state) => state === 'after') ? 'written' : states.every((state) => state === 'before') ? 'not-written' : 'unknown';
++      } catch {
++        status = 'unknown';
++        unreadable = true;
++      }
++    }
++    const readAgain = !(error instanceof SchoolToolRefused) ? { decidedBy: READ_AGAIN_NOTE } : {};
++    fs.writeFileSync(receiptFile, `${JSON.stringify(receiptOf(status, { failure: error.message, ...readAgain }), null, 2)}\n`, { mode: 0o600 });
++    if (status === 'written') throw new WrittenDespiteAnError(`The records WERE written: the commit answered "${error.message}", and reading them again shows every change. The receipt says "written".`);
++    if (status === 'unknown') throw new OutcomeUnknown(`It is not known whether the records were written: the commit answered "${error.message}", and ${unreadable ? 'they could not be read again' : 'reading them again finds them neither all as they were nor all as planned'}. The receipt says "unknown". Read them (the dry run does) before doing anything else.`);
++    throw error;
++  }
++  const written = receiptOf('written');
++  try {
++    fs.writeFileSync(receiptFile, `${JSON.stringify(written, null, 2)}\n`, { mode: 0o600 });
++  } catch (error) {
++    throw new WrittenButReceiptFailed(`The records WERE written (${read.changes.length} change(s)), but the receipt could not be completed: ${error.message}. The receipt in ${outDir} still says "pending" and holds every record as it was before.`);
++  }
++  return written;
++};
++
++/** One line per change, for the dry run. */
++export const describeChange = (change) => (change.kind === 'create'
++  ? `  create ${change.path}: ${change.after.name}${change.after.stateCampusNumber ? ` (state campus number ${change.after.stateCampusNumber})` : ''}`
++  : `  update ${change.path}: ${Object.keys(change.after).map((key) => `${key} ${JSON.stringify(change.before[key])} -> ${JSON.stringify(change.after[key])}`).join(', ')}`);
+diff --git a/scripts/set-teacher-schools.mjs b/scripts/set-teacher-schools.mjs
+new file mode 100644
+index 000000000..b0c54829f
+--- /dev/null
++++ b/scripts/set-teacher-schools.mjs
+@@ -0,0 +1,17 @@
++#!/usr/bin/env node
++/*
++ * SET THE CAMPUSES WHERE EACH LISTED TEACHER TEACHES (a staff record's `schools`).
++ * The school administrators' design (docs/design/school-admin-2026-12/design.md, section 4), approved by the owner
++ * on 2026-12-18. What it does, and every safeguard: scripts/lib/schoolRecordsTool.mjs. Its forms:
++ * scripts/lib/schoolRecordsCli.mjs. A dry run first; it writes only with --execute.
++ *
++ * Run only by the owner, or the one person the owner names, on the owner's yes.
++ */
++import './lib/operatorLoadGuard.mjs';
++
++import { keepOutputPrivate, openDatabase } from './lib/districtDataCli.mjs';
++import { runSchoolRecordsTool } from './lib/schoolRecordsCli.mjs';
++
++// Before anything is written: what it writes (a receipt naming staff and classes) is private to its owner.
++keepOutputPrivate();
++process.exit(await runSchoolRecordsTool({ action: 'set-teacher-schools', script: 'scripts/set-teacher-schools.mjs', argv: process.argv.slice(2), openDatabase }));
+diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
+index 0357fe7ca..7c2206dfc 100644
+--- a/tests/integration/callableIsolation/callableIsolation.expected.json
++++ b/tests/integration/callableIsolation/callableIsolation.expected.json
+@@ -4239,6 +4239,65 @@
+       },
+       "class": "onlyAdministrator"
+     },
++    "listDistrictSchools": {
++      "module": "accountsFunctions.js",
++      "takes": [],
++      "teacher": {
++        "outcome": "accepted",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "student": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "administrator": {
++        "outcome": "accepted",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "districtAdministrator": {
++        "outcome": "accepted",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "ownerTeacher": {
++        "outcome": "accepted",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "ownerStudent": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "class": "acceptedNothingOfA"
++    },
+     "listGradeTransferState": {
+       "module": "gradingFunctions.js",
+       "takes": [
+diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
+index 7cd101ea3..3f82d3dd1 100644
+--- a/tests/integration/callableIsolation/callableIsolationCases.mjs
++++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
+@@ -404,6 +404,7 @@ export const CALLABLES = Object.freeze({
+   // The destructive calls aim only at district A records made for them (a student to delete, a second teacher who
+   // never signed in): none reaches the harness's own sign-in accounts.
+   listClasses: { module: 'accountsFunctions.js', ...drive({ takes: [], data: () => ({}), note: 'Takes nothing and lists classes: driven because a listing can hand back another district\'s records.' }) },
++  listDistrictSchools: { module: 'accountsFunctions.js', ...drive({ takes: [], data: () => ({}), note: 'Takes nothing and lists the caller\'s own district\'s schools (S-1): driven because a listing can hand back another district\'s records.' }) },
+   listClassJoinCodes: { module: 'accountsFunctions.js', ...drive({ takes: [], data: () => ({}), note: 'Takes nothing and lists join codes: driven because a listing can hand back another district\'s records.' }) },
+   listSignInAccess: { module: 'accountsFunctions.js', ...drive({ takes: [], data: () => ({}), note: 'Takes nothing and lists students\' and classes\' sign-in access: driven because a listing can hand back another district\'s records.' }) },
+   resetStudentPasscode: { module: 'accountsFunctions.js', ...drive({ takes: ['studentId'], data: (A) => ({ studentId: A.student }) }) },
+diff --git a/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json b/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
+index 38a32dabd..94aa39dbb 100644
+--- a/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
++++ b/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
+@@ -2897,6 +2897,36 @@
+         }
+       }
+     },
++    "listDistrictSchools": {
++      "module": "accountsFunctions.js",
++      "audience": "teacher",
++      "refused": {
++        "signedOut": {
++          "outcome": "refused: unauthenticated",
++          "kind": "signedOut",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        },
++        "student": {
++          "outcome": "refused: permission-denied",
++          "kind": "role",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        },
++        "ownerStudent": {
++          "outcome": "refused: permission-denied",
++          "kind": "role",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        }
++      }
++    },
+     "listGradeTransferState": {
+       "module": "gradingFunctions.js",
+       "audience": "teacher",
+diff --git a/tests/platform/districtAdminOfRecord.test.mjs b/tests/platform/districtAdminOfRecord.test.mjs
+index 27f95fa2b..edc91d50c 100644
+--- a/tests/platform/districtAdminOfRecord.test.mjs
++++ b/tests/platform/districtAdminOfRecord.test.mjs
+@@ -94,6 +94,9 @@ const SITES = {
+   'accountsFunctions.js': {
+     isAuthorizedTeacher: [KEPT.identity], resolveSignedInRole: [KEPT.identity], requireStudentsTeacherForAccount: [EXTENDED],
+     issueClassJoinCode: [EXTENDED], listClassJoinCodes: [EXTENDED], listSignInAccess: [EXTENDED, KEPT.protect, KEPT.identity],
++    // S-1 (the school administrators' design): today's administrator also gets the district's closed schools, and so,
++    // beside that check, does a district administrator of the district (isDistrictAdmin).
++    listDistrictSchools: [EXTENDED],
+     setStudentAssignmentControls: [EXTENDED], setTeacherAccess: [KEPT.protect], setAssignmentRepairerAccess: [KEPT.protect],
+     preproductionStudentAuthUsers: [KEPT.protect], beginPermanentDeletion: [KEPT.protect], setStudentSisId: [EXTENDED], setStudentName: [EXTENDED],
+   },
+@@ -159,7 +162,8 @@ test('every address check of today\'s administrator on the server is named, exte
+   // and since W2 one more: listSignInAccess never hands today's administrator's staff row to a district administrator
+   // (KEPT.protect).
+   // #818 removed the dead first requireClassTeacher (it was KEPT.shadowed): one fewer.
+-  assert.equal(found.length, 55);
++  // And since SA1 one more: listDistrictSchools's closed schools (extended).
++  assert.equal(found.length, 56);
+ });
+ 
+ test('each function with an extended check asks the district administrator\'s question itself; each kept one names why', () => {
+@@ -198,6 +202,7 @@ const ACCOUNT_SITES = {
+   issueClassJoinCode: 'a class and its join code', listClassJoinCodes: 'classes and their join codes',
+   listSignInAccess: 'students and classes, read only; since W2 (the owner, 2026-12-18) also their own district\'s staff, read only',
+   setStudentAssignmentControls: 'a class\'s students\' assignment controls', setStudentSisId: 'a student\'s district id', setStudentName: 'a student\'s name',
++  listDistrictSchools: 'the district\'s schools, read only (S-1): closed ones too',
+ };
+ test('condition 2: every extended accounts site acts on a student, a class or a join code, never a staff account', () => {
+   const extended = Object.entries(SITES['accountsFunctions.js']).filter(([, kinds]) => kinds.includes(EXTENDED)).map(([fn]) => fn).sort();
+diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
+index 651b5d1ff..e41ff4e30 100644
+--- a/tests/platform/districtRequestCoverage.test.mjs
++++ b/tests/platform/districtRequestCoverage.test.mjs
+@@ -67,9 +67,9 @@ export const WRAPPED = Object.freeze([
+   'rebuildPathCoverage', 'refreshBuiltInCoursePathBank', 'refreshReleasedAsvabPathBank', 'refreshReleasedCcmrPathBanks', 'resolveWeeklyPathGoalSnapshot',
+   'runWeeklyPathClassroomSyncNow', 'seedPathQuestionBank', 'setMyCcmrPlan', 'setStudentPathIntervention', 'setWeeklyPathClassroomSync',
+   'startMyMathPathSession', 'submitModelingLab', 'submitPathResponse', 'updateMyMathPathMasteryFromEvidence', 'withdrawQuestionFromPathBank',
+-  // functions/accountsFunctions.js: thirty callables and the shared-controls trigger.
++  // functions/accountsFunctions.js: thirty-one callables and the shared-controls trigger.
+   'absorbSharedStudentControls', 'assignStudentToTeacher', 'backfillRecordAuthorization', 'combineStudentAccounts', 'createStudentAccount',
+-  'issueClassJoinCode', 'listAdminAuditLog', 'listClassJoinCodes', 'listClasses', 'listSignInAccess',
++  'issueClassJoinCode', 'listAdminAuditLog', 'listClassJoinCodes', 'listClasses', 'listDistrictSchools', 'listSignInAccess',
+   'lockPreproductionResetForProduction', 'migrateAssignmentPrivacy', 'migrateClassesFromPeriods', 'migrateStudentAssignmentOverrides', 'permanentlyDeleteStudent',
+   'resetPreproductionTestData', 'resetStudentPasscode', 'resolveSignedInRole', 'saveClass', 'setAssignmentOverrideStorage',
+   'setAssignmentReadScope', 'setAssignmentRepairerAccess', 'setClassStatus', 'setStudentAccountStatus', 'setStudentAssignmentControls',
+@@ -186,7 +186,7 @@ test('every deployed function, its kind, and whether it runs under the request w
+     if (wrapper) byKind[kind].wrapped += 1;
+   });
+   assert.deepEqual(byKind, {
+-    callable: { functions: 242, wrapped: 242 },
++    callable: { functions: 243, wrapped: 243 },
+     event: { functions: 9, wrapped: 8 },
+     schedule: { functions: 14, wrapped: 14 },
+     https: { functions: 3, wrapped: 1 },
+diff --git a/tests/platform/helpers/serverCallableHarness.mjs b/tests/platform/helpers/serverCallableHarness.mjs
+index 462784fe3..4fa3e670f 100644
+--- a/tests/platform/helpers/serverCallableHarness.mjs
++++ b/tests/platform/helpers/serverCallableHarness.mjs
+@@ -283,8 +283,16 @@ export class FakeFirestore {
+         pending.push({ op: 'delete', ref, payload: {} });
+         return transaction;
+       },
++      // As in a batch: a create() of a document that exists fails the whole commit, and nothing of it lands.
++      create(ref, payload) {
++        wrote = true;
++        pending.push({ op: 'create', ref, payload });
++        return transaction;
++      },
+     };
+     const result = await callback(transaction);
++    const taken = pending.find((write) => write.op === 'create' && this.docsOf(write.ref.collectionPath).has(write.ref.id));
++    if (taken) throw Object.assign(new Error(`6 ALREADY_EXISTS: Document already exists: ${taken.ref.collectionPath}/${taken.ref.id}`), { code: 6 });
+     const group = `transaction-${this.commitGroups += 1}`;
+     pending.forEach((write) => this.commit({ ...write, group }));
+     return result;
+@@ -368,7 +376,7 @@ export const callableSource = (name) => withoutDistrictWiring(callableSourceAsWr
+ 
+ const HELPERS = [
+   'callerEmail', 'requireTeacher', 'requireRootAdmin', 'requirePlatformAdmin', 'requireDistrictAdmin', 'requireEnteredPlatformAdmin', 'translateAuthError', 'loadClasses',
+-  'isAuthorizedTeacher', 'assignClaims', 'mintSignInToken', 'readStudentRosterPresence', 'readCanonicalStudentId', 'resolveCanonicalStudentId',
++  'isAuthorizedTeacher', 'classSchoolFor', 'assignClaims', 'mintSignInToken', 'readStudentRosterPresence', 'readCanonicalStudentId', 'resolveCanonicalStudentId',
+   'lookupJoinCode', 'resolveJoinCodeMembership', 'joinCodeMatchesRoster', 'writeAdminAudit', 'refuseStaffRecordBeyondDistrictAdmin',
+   'refuseBeyondDistrictAdmin', 'refuseForDistrictAdminYet',
+ ];
+@@ -401,6 +409,9 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
+     rolePolicy: async () => import('../../../functions/shared/rolePolicy.mjs'),
+     platformRoles: async () => import('../../../functions/shared/platformRoles.mjs'),
+     districtTenancyModule: async () => import('../../../functions/shared/districtTenancy.mjs'),
++    // The school administrators' design (S-1, S-3): the accounts functions read schools through the store.
++    schoolStore: () => require('../../../functions/lib/schoolStore.js'),
++    districtTenancy: async () => import('../../../functions/shared/districtTenancy.mjs'),
+     districtAdminOfRecordFor: require('../../../functions/lib/districtAdminOfRecord.js').districtAdminOfRecordFor,
+     CLASS_COLLECTION: constant('CLASS_COLLECTION'),
+     PLATFORM_AUDIT_COLLECTION: constant('PLATFORM_AUDIT_COLLECTION'),
+diff --git a/tests/platform/listDistrictSchools.test.mjs b/tests/platform/listDistrictSchools.test.mjs
+new file mode 100644
+index 000000000..be6785dbf
+--- /dev/null
++++ b/tests/platform/listDistrictSchools.test.mjs
+@@ -0,0 +1,75 @@
++// S-1 (F8), listDistrictSchools (the school administrators' design, docs/design/school-admin-2026-12/design.md,
++// approved by the owner 2026-12-18): the active schools of the sign-in's own district, each with its id, name and
++// short name. Today's administrator and a district administrator of that district also get the closed ones, with
++// their status. Never another district's, and the district is never an input. No people. With
++// SCHOOL_SWITCHES.records off, as shipped, the answer is `{ schools: [] }` and nothing is read.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { FakeFirestore, fakeAdminAuth, runServerCallable } from './helpers/serverCallableHarness.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { standInRoleSwitchesForTest } from '../../functions/shared/platformRoles.mjs';
++
++const require = createRequire(import.meta.url);
++const { ROOT_ADMIN_EMAIL } = require('../../functions/lib/auth.js');
++const { standInSchoolSwitchesForTest } = require('../../functions/lib/schoolStore.js');
++
++const HERE = resolveDistrictProfile().id;
++const callers = {
++  root: { uid: 'u-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true, district: HERE } },
++  districtAdmin: { uid: 'u-da', token: { role: 'teacher', districtAdmin: true, district: HERE, email: 'admin@school.example', email_verified: true } },
++  teacher: { uid: 'u-t', token: { role: 'teacher', email: 'teacher@school.example', email_verified: true, district: HERE } },
++  student: { uid: 'u-s', token: { role: 'student', studentId: 'stu-1', district: HERE } },
++};
++const SCHOOLS = {
++  'sch-aaaaaaaaaaa1': { district: HERE, name: 'North High School', shortName: 'North', stateCampusNumber: '1', status: 'active', grades: ['09'] },
++  'sch-aaaaaaaaaaa2': { district: HERE, name: 'Old Middle School', shortName: 'Old', stateCampusNumber: '2', status: 'closed', grades: ['06'] },
++  'sch-bbbbbbbbbbb1': { district: 'district-b', name: 'Elsewhere High', shortName: 'Else', stateCampusNumber: '1', status: 'active', grades: ['09'] },
++};
++const seed = () => new FakeFirestore({ schools: structuredClone(SCHOOLS) });
++const ask = async (auth, data = {}, db = seed()) => runServerCallable('listDistrictSchools', { db, auth: fakeAdminAuth(), request: { auth, data } });
++const on = async (switches, run) => {
++  const restoreSchools = standInSchoolSwitchesForTest({ records: true });
++  const restoreRoles = switches ? standInRoleSwitchesForTest(switches) : () => {};
++  try { return await run(); } finally { restoreRoles(); restoreSchools(); }
++};
++const NORTH = { id: 'sch-aaaaaaaaaaa1', name: 'North High School', shortName: 'North' };
++
++test('S-1, off: every caller gets no schools, and nothing is read', async () => {
++  for (const caller of [callers.root, callers.districtAdmin, callers.teacher]) {
++    const db = seed();
++    const reads = [];
++    const collection = db.collection.bind(db);
++    db.collection = (name) => { reads.push(name); return collection(name); };
++    assert.deepEqual(await ask(caller, {}, db), { schools: [] });
++    assert.deepEqual(reads, [], 'nothing read');
++  }
++});
++
++test('S-1, on: a teacher gets their own district\'s active schools, three fields each, and never another district\'s', async () => {
++  await on(null, async () => {
++    const answer = await ask(callers.teacher);
++    assert.deepEqual(answer, { schools: [NORTH] });
++    assert.deepEqual(Object.keys(answer.schools[0]), ['id', 'name', 'shortName'], 'exactly three fields: no people, no number, no status');
++    assert.deepEqual(await ask(callers.teacher, { district: 'district-b' }), { schools: [NORTH] }, 'a district asked for is ignored: always the caller\'s own');
++  });
++});
++
++test('S-1, on: today\'s administrator gets the closed ones too, with their status; a district administrator only with the gates on', async () => {
++  await on(null, async () => {
++    const withClosed = { schools: [{ ...NORTH, status: 'active' }, { id: 'sch-aaaaaaaaaaa2', name: 'Old Middle School', shortName: 'Old', status: 'closed' }] };
++    assert.deepEqual(await ask(callers.root), withClosed);
++    assert.deepEqual(await ask(callers.districtAdmin), { schools: [NORTH] }, 'districtAdminGates off: a district administrator is a teacher here');
++    await on({ districtAdminGates: true }, async () => {
++      assert.deepEqual(await ask(callers.districtAdmin), withClosed);
++    });
++  });
++});
++
++test('S-1: a student and a sign-in with no role are refused', async () => {
++  await on(null, async () => {
++    await assert.rejects(ask(callers.student), /teacher/i);
++    await assert.rejects(ask({ uid: 'u-x', token: { email: 'x@school.example', email_verified: true } }), /teacher/i);
++  });
++});
+diff --git a/tests/platform/operatorToolConfirmProject.test.mjs b/tests/platform/operatorToolConfirmProject.test.mjs
+index d470ba1be..2c0a58dfa 100644
+--- a/tests/platform/operatorToolConfirmProject.test.mjs
++++ b/tests/platform/operatorToolConfirmProject.test.mjs
+@@ -18,6 +18,9 @@ const out = path.join(os.tmpdir(), 'confirm-project-never-written');
+ const WRITES = {
+   'backfill-district.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--collection', 'grades', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
+   'backfill-district-claims.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
++  'create-district-schools.mjs': ['--project', 'demo-x', '--district', 'd', '--list', 'l.json', '--execute', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
++  'set-teacher-schools.mjs': ['--project', 'demo-x', '--district', 'd', '--list', 'l.json', '--execute', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
++  'assign-class-schools.mjs': ['--project', 'demo-x', '--district', 'd', '--list', 'l.json', '--execute', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
+   'mark-district-ended.mjs': ['--project', 'demo-x', '--district', 'd', '--ended-at', '2026-10-30', '--execute', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
+   'copy-district-settings.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--plan', 'p', '--operator', 'O', '--out', out],
+   'write-district-record.mjs': ['--execute', '--project', 'demo-x', '--plan', 'p'],
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index ebef0fcbe..3c3b650c4 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -34,12 +34,14 @@ const GUARD = path.resolve('tests/platform/helpers/operatorToolGuard.mjs');
+ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/apply-upward-regrade.mjs': 'refuses',
+   'scripts/audit-systems-shapes.mjs': 'offline',
++  'scripts/assign-class-schools.mjs': 'refuses',
+   'scripts/backfill-classroom-link-teachers.mjs': 'refuses',
+   'scripts/backfill-district-claims.mjs': 'refuses',
+   'scripts/backfill-district.mjs': 'plan',
+   'scripts/backfill-mastery-scoring.mjs': 'refuses',
+   'scripts/backfill-test-cycle-evidence.mjs': 'refuses',
+   'scripts/copy-district-settings.mjs': 'plan',
++  'scripts/create-district-schools.mjs': 'refuses',
+   'scripts/district-readiness.mjs': 'refuses',
+   'scripts/export-district-data.mjs': 'refuses',
+   'scripts/grant-late-passes.mjs': 'refuses',
+@@ -73,6 +75,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/scrub-live-challenge-public-ranks.mjs': 'refuses',
+   'scripts/seal-teacher-tokens.mjs': 'refuses',
+   'scripts/set-district-rules-flag.mjs': 'refuses',
++  'scripts/set-teacher-schools.mjs': 'refuses',
+   'scripts/student-identity-repair.mjs': 'refuses',
+   'scripts/undo-district-backfill.mjs': 'refuses',
+   'scripts/write-district-record.mjs': 'plan',
+diff --git a/tests/platform/operatorToolPrivacy.test.mjs b/tests/platform/operatorToolPrivacy.test.mjs
+index 42f3535f0..206601292 100644
+--- a/tests/platform/operatorToolPrivacy.test.mjs
++++ b/tests/platform/operatorToolPrivacy.test.mjs
+@@ -33,6 +33,9 @@ const WRITERS = {
+   'purge-district-data.mjs': ['--district', 'd', '--export', 'e', '--execute', '--project', 'demo-x', '--i-understand-this-deletes', '--operator', 'O'],
+   'purge-district-accounts.mjs': ['--district', 'd', '--export', 'e', '--execute', '--project', 'demo-x', '--bucket', 'demo-x.appspot.com', '--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--operator', 'O'],
+   'copy-district-settings.mjs': ['--execute', '--project', 'demo-x', '--confirm-project', 'demo-x', '--district', 'd', '--plan', 'p', '--operator', 'O'],
++  'create-district-schools.mjs': ['--project', 'demo-x', '--district', 'd', '--list', 'l.json', '--execute', '--confirm-project', 'demo-x', '--plan', 'p', '--operator', 'O', '--i-understand-this-writes'],
++  'set-teacher-schools.mjs': ['--project', 'demo-x', '--district', 'd', '--list', 'l.json', '--execute', '--confirm-project', 'demo-x', '--plan', 'p', '--operator', 'O', '--i-understand-this-writes'],
++  'assign-class-schools.mjs': ['--project', 'demo-x', '--district', 'd', '--list', 'l.json', '--execute', '--confirm-project', 'demo-x', '--plan', 'p', '--operator', 'O', '--i-understand-this-writes'],
+   'mark-district-ended.mjs': ['--project', 'demo-x', '--district', 'd', '--ended-at', '2026-10-30', '--execute', '--plan', 'p', '--operator', 'O', '--i-understand-this-writes'],
+   'seal-teacher-tokens.mjs': ['--project', 'demo-x', '--confirm-project', 'demo-x', '--key-id', 'k', '--operator', 'O', '--execute', '--i-understand-this-rewrites-tokens'],
+   'report-roster-file.mjs': ['--folder', 'no-such-folder'],
+diff --git a/tests/platform/saveClassSchool.test.mjs b/tests/platform/saveClassSchool.test.mjs
+new file mode 100644
+index 000000000..864244def
+--- /dev/null
++++ b/tests/platform/saveClassSchool.test.mjs
+@@ -0,0 +1,103 @@
++// S-3, the class's school (the school administrators' design, 3.1; approved by the owner 2026-12-18). saveClass sets
++// `classes/{id}.school` with SCHOOL_SWITCHES.records on:
++//   - a school named in the input must be an active school of the class's own district, or nothing is saved;
++//   - with none named, a class keeps the school it has, also when it is handed to another teacher;
++//   - with none named and none held, it takes the teacher of record's one school, never a guess among several.
++// Off, as shipped, saveClass reads no school, writes none, and ignores a school in the input.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { FakeFirestore, fakeAdminAuth, runServerCallable } from './helpers/serverCallableHarness.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++
++const require = createRequire(import.meta.url);
++const { ROOT_ADMIN_EMAIL } = require('../../functions/lib/auth.js');
++const { standInSchoolSwitchesForTest } = require('../../functions/lib/schoolStore.js');
++
++const HERE = resolveDistrictProfile().id;
++const ROOT = { uid: 'u-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true, district: HERE } };
++const NORTH = 'sch-aaaaaaaaaaa1';
++const SOUTH = 'sch-aaaaaaaaaaa2';
++const CLOSED = 'sch-aaaaaaaaaaa3';
++const ELSEWHERE = 'sch-bbbbbbbbbbb1';
++const school = (district, status = 'active') => ({ district, name: 'A School', shortName: 'S', stateCampusNumber: '', status, grades: [] });
++const seed = () => new FakeFirestore({
++  schools: { [NORTH]: school(HERE), [SOUTH]: school(HERE), [CLOSED]: school(HERE, 'closed'), [ELSEWHERE]: school('district-b') },
++  teacherDirectory: {
++    'one@school.example': { active: true, district: HERE, schools: [NORTH] },
++    'two@school.example': { active: true, district: HERE, schools: [NORTH, SOUTH] },
++    'none@school.example': { active: true, district: HERE },
++    'closed@school.example': { active: true, district: HERE, schools: [CLOSED] },
++  },
++  classes: { 'class-1': { name: 'Algebra I', period: 'Period 1', teacherOfRecord: 'one@school.example', status: 'active', district: HERE, school: SOUTH } },
++});
++const save = (db, data) => runServerCallable('saveClass', { db, auth: fakeAdminAuth(), request: { auth: ROOT, data } });
++const created = (db, answer) => db.data('classes', answer?.classId ?? answer?.id ?? answer?.class?.id);
++const on = async (run) => {
++  const restore = standInSchoolSwitchesForTest({ records: true });
++  try { return await run(); } finally { restore(); }
++};
++
++test('S-3, off: no school is read or written, and a school in the input is ignored', async () => {
++  const db = seed();
++  const reads = [];
++  const collection = db.collection.bind(db);
++  db.collection = (name) => { reads.push(name); return collection(name); };
++  const answer = await save(db, { name: 'Geometry', period: 'Period 4', teacherOfRecord: 'one@school.example', school: NORTH });
++  assert.equal('school' in created(db, answer), false);
++  assert.equal(reads.includes('schools'), false, 'no school read');
++});
++
++test('S-3, on: a new class takes its teacher\'s one school, and none when they have several, none, or only a closed one', async () => {
++  await on(async () => {
++    const db = seed();
++    assert.equal(created(db, await save(db, { name: 'A', period: 'Period 2', teacherOfRecord: 'one@school.example' })).school, NORTH);
++    for (const teacher of ['two@school.example', 'none@school.example', 'closed@school.example']) {
++      assert.equal('school' in created(db, await save(db, { name: 'B', period: 'Period 3', teacherOfRecord: teacher })), false, teacher);
++    }
++  });
++});
++
++test('S-3, on: a school named by the person saving is kept when it is an open school of the class\'s district, and refused otherwise', async () => {
++  await on(async () => {
++    const db = seed();
++    assert.equal(created(db, await save(db, { name: 'C', period: 'Period 5', teacherOfRecord: 'two@school.example', school: SOUTH })).school, SOUTH);
++    for (const refused of [CLOSED, ELSEWHERE, 'sch-cccccccccccc', 'not-a-school']) {
++      const before = JSON.stringify(db.data('classes', 'class-1'));
++      await assert.rejects(save(db, { classId: 'class-1', name: 'Algebra I', school: refused }), (error) => /school/i.test(error.message), refused);
++      assert.equal(JSON.stringify(db.data('classes', 'class-1')), before, `${refused}: nothing was changed`);
++    }
++  });
++});
++
++test('S-3, on: an existing class keeps its school, also when it is handed to another teacher', async () => {
++  await on(async () => {
++    const db = seed();
++    await save(db, { classId: 'class-1', name: 'Algebra I' });
++    assert.equal(db.data('classes', 'class-1').school, SOUTH, 'saved again: its teacher teaches at North only, and it stays at South');
++    await save(db, { classId: 'class-1', name: 'Algebra I', teacherOfRecord: 'none@school.example' });
++    assert.equal(db.data('classes', 'class-1').school, SOUTH, 'handed to another teacher');
++    await save(db, { classId: 'class-1', name: 'Algebra I', school: NORTH });
++    assert.equal(db.data('classes', 'class-1').school, NORTH, 'and changes it when told');
++  });
++});
++
++// S-4, the lead's ruling (a) of 2026-12-18: `school` travels with the class record wherever the record already goes,
++// like `district`. A teacher's own class rows carry the opaque school id once the class has one, never a name; today's
++// administrator's rows carry it too. With the switch off no class has one, so every answer is today's.
++test('S-4: a class saved with a school carries its id, never a name, in listSignInAccess and listClasses, for its teacher too', async () => {
++  await on(async () => {
++    const db = seed();
++    await save(db, { classId: 'class-1', name: 'Algebra I', school: NORTH });
++  });
++  const db = seed();
++  db.docsOf('classes').get('class-1').school = NORTH;
++  const teacher = { uid: 'u-one', token: { role: 'teacher', email: 'one@school.example', email_verified: true, district: HERE } };
++  for (const [name, auth] of [['listSignInAccess', teacher], ['listSignInAccess', ROOT], ['listClasses', teacher]]) {
++    const answer = await runServerCallable(name, { db, auth: fakeAdminAuth(), request: { auth, data: {} } });
++    const row = answer.classes.find((entry) => entry.classId === 'class-1');
++    assert.equal(row.school, NORTH, `${name}: the id`);
++    assert.equal(JSON.stringify(answer).includes('A School'), false, `${name}: never the school's name`);
++  }
++});
+diff --git a/tests/platform/schoolRecordsTool.test.mjs b/tests/platform/schoolRecordsTool.test.mjs
+new file mode 100644
+index 000000000..32e730780
+--- /dev/null
++++ b/tests/platform/schoolRecordsTool.test.mjs
+@@ -0,0 +1,123 @@
++// THE THREE SCHOOL-RECORDS TOOLS (scripts/lib/schoolRecordsTool.mjs; the school administrators' design, 3.2, 3.3 and
++// section 4, approved by the owner 2026-12-18): each decision, over a stand-in database. Each writes only with the
++// fingerprint of its own dry run, in one transaction with one line in the district's log, and leaves a receipt.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++
++import { FakeFirestore } from './helpers/serverCallableHarness.mjs';
++import {
++  SCHOOL_TOOL_RECEIPT_FILE, SchoolToolRefused, applySchoolPlan, proposeClassSchools, readAndPlan, readForClassSchools,
++} from '../../scripts/lib/schoolRecordsTool.mjs';
++
++const D = 'unit-district';
++const N = 'sch-aaaaaaaaaaa1';
++const S = 'sch-aaaaaaaaaaa2';
++const C = 'sch-aaaaaaaaaaa3';
++const X = 'sch-bbbbbbbbbbb1';
++const school = (district, status = 'active', number = '') => ({ district, name: 'A School', shortName: 'A', stateCampusNumber: number, status, grades: [], createdAt: 't', createdBy: 'p' });
++const seed = (more = {}) => new FakeFirestore({
++  districts: { [D]: { id: D, status: 'active' }, 'district-b': { id: 'district-b', status: 'active' } },
++  schools: { [N]: school(D, 'active', '101'), [S]: school(D), [C]: school(D, 'closed'), [X]: school('district-b') },
++  teacherDirectory: {
++    'one@s.example': { active: true, district: D, schools: [N] },
++    'two@s.example': { active: true, district: D, schools: [N, S] },
++    'none@s.example': { active: true, district: D },
++    'other@s.example': { active: true, district: 'district-b' },
++  },
++  classes: {
++    c1: { name: 'A', period: 'Period 1', teacherOfRecord: 'one@s.example', district: D },
++    c2: { name: 'B', period: 'Period 2', teacherOfRecord: 'two@s.example', district: D },
++    c3: { name: 'C', period: 'Period 3', teacherOfRecord: 'none@s.example', district: D },
++    c4: { name: 'D', period: 'Period 4', teacherOfRecord: 'one@s.example', district: D, school: S },
++    cb: { name: 'E', period: 'Period 1', teacherOfRecord: 'other@s.example', district: 'district-b' },
++  },
++  ...more,
++});
++const plan = (db, action, input, district = D) => readAndPlan({ db, action, project: 'demo-unit', district, input });
++const reasons = async (...args) => (await plan(...args)).reasons.join(' ');
++const scratch = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'school-tool-')), 'run');
++const write = async (db, action, input, extra = {}) => {
++  const dry = await plan(db, action, input);
++  assert.deepEqual(dry.reasons, []);
++  const outDir = scratch();
++  const written = await applySchoolPlan({ db, action, project: 'demo-unit', district: D, input, operator: 'Unit Operator', outDir, confirmWrites: true, fingerprint: dry.fingerprint, ...extra });
++  return { dry, written, outDir };
++};
++const logLines = (db) => Object.values(db.dump().adminAuditLog ?? {});
++
++test('create-schools: one record per entry, the id from the list, refused for a held id, a repeated state number, or another district', async () => {
++  const db = seed();
++  const entry = { id: 'sch-cccccccccccc', name: 'South High School', shortName: 'South', stateCampusNumber: '102', grades: ['09', '10'] };
++  const { written, outDir } = await write(db, 'create-schools', [entry]);
++  assert.equal(db.data('schools', entry.id).name, 'South High School');
++  assert.equal(db.data('schools', entry.id).district, D);
++  assert.equal(db.data('schools', entry.id).status, 'active');
++  assert.equal(db.data('schools', entry.id).createdBy, 'Unit Operator');
++  assert.equal(written.status, 'written');
++  assert.equal(JSON.parse(fs.readFileSync(path.join(outDir, SCHOOL_TOOL_RECEIPT_FILE), 'utf8')).status, 'written');
++  assert.deepEqual(logLines(db).map(({ action, district, changed }) => ({ action, district, changed })), [{ action: 'schoolRecords:create-schools', district: D, changed: [`schools/${entry.id}`] }]);
++  assert.match(await reasons(seed(), 'create-schools', [{ ...entry, id: N }]), /already held/);
++  assert.match(await reasons(seed(), 'create-schools', [{ ...entry, stateCampusNumber: '101' }]), /already has the state campus number 101/);
++  assert.match(await reasons(seed(), 'create-schools', [{ ...entry, id: undefined }]), /needs its id, made beforehand: for example "sch-[a-z0-9]{12}"/);
++  assert.match(await reasons(seed(), 'create-schools', [entry, entry]), /listed twice/);
++  assert.match(await reasons(seed(), 'create-schools', [entry], 'no-such-district'), /no record for the district/);
++});
++
++test('set-teacher-schools: open schools of the district only, on a staff record of the district, and an unchanged one is skipped', async () => {
++  const db = seed();
++  const { dry } = await write(db, 'set-teacher-schools', [{ email: 'none@s.example', schools: [S] }, { email: 'one@s.example', schools: [N] }]);
++  assert.deepEqual(dry.skipped, ['one@s.example']);
++  assert.deepEqual(db.data('teacherDirectory', 'none@s.example').schools, [S]);
++  assert.match(await reasons(seed(), 'set-teacher-schools', [{ email: 'none@s.example', schools: [C] }]), /not an open school/);
++  assert.match(await reasons(seed(), 'set-teacher-schools', [{ email: 'none@s.example', schools: [X] }]), /not an open school/);
++  assert.match(await reasons(seed(), 'set-teacher-schools', [{ email: 'other@s.example', schools: [N] }]), /of the district "district-b"/);
++  assert.match(await reasons(seed(), 'set-teacher-schools', [{ email: 'nobody@s.example', schools: [N] }]), /no staff record/);
++});
++
++test('assign-class-schools: the proposal never guesses a two-campus teacher, and the write takes only the confirmed list', async () => {
++  const db = seed();
++  const proposal = proposeClassSchools({ district: D, found: await readForClassSchools(db, { district: D }) });
++  const byId = Object.fromEntries(proposal.classes.map((row) => [row.classId, row]));
++  assert.deepEqual(Object.keys(byId), ['c1', 'c2', 'c3', 'c4'], 'only the district\'s classes');
++  assert.equal(byId.c1.school, N);
++  assert.equal(byId.c2.school, null);
++  assert.match(byId.c2.why, /FOR A PERSON TO DECIDE/);
++  assert.equal(byId.c3.school, null);
++  assert.equal(byId.c4.school, S, 'a class that has one keeps it');
++  const before = db.dump();
++  const { dry } = await write(db, 'assign-class-schools', [{ classId: 'c1', school: N }, { classId: 'c2', school: S }, { classId: 'c3', school: null }, { classId: 'c4', school: S }]);
++  assert.deepEqual(dry.skipped, ['c3', 'c4']);
++  assert.equal(db.data('classes', 'c1').school, N);
++  assert.equal(db.data('classes', 'c2').school, S);
++  assert.equal('school' in db.data('classes', 'c3'), false);
++  assert.deepEqual(db.data('classes', 'cb'), before.classes.cb, 'another district\'s class is untouched');
++});
++
++test('assign-class-schools refuses: before the district backfill of classes, a class with another school, another district\'s class', async () => {
++  const unstamped = seed();
++  unstamped.docsOf('classes').set('old', { name: 'Old', teacherOfRecord: 'one@s.example' });
++  assert.match(await reasons(unstamped, 'assign-class-schools', [{ classId: 'c1', school: N }]), /carry no district yet/);
++  assert.match(await reasons(seed(), 'assign-class-schools', [{ classId: 'c4', school: N }]), /already has another school/);
++  assert.match(await reasons(seed(), 'assign-class-schools', [{ classId: 'cb', school: N }]), /of the district "district-b"/);
++  assert.match(await reasons(seed(), 'assign-class-schools', [{ classId: 'c1', school: C }]), /not an open school/);
++});
++
++test('the write refuses without every safeguard, and when the records changed since the dry run; nothing is written', async () => {
++  const db = seed();
++  const input = [{ classId: 'c1', school: N }];
++  const dry = await plan(db, 'assign-class-schools', input);
++  const base = { db, action: 'assign-class-schools', project: 'demo-unit', district: D, input, operator: 'O', confirmWrites: true, fingerprint: dry.fingerprint };
++  const before = db.dump();
++  for (const missing of [{ confirmWrites: false }, { operator: '' }, { fingerprint: '' }, { outDir: '' }]) {
++    await assert.rejects(applySchoolPlan({ ...base, outDir: scratch(), ...missing }), SchoolToolRefused);
++  }
++  await assert.rejects(applySchoolPlan({ ...base, outDir: scratch(), fingerprint: 'not-the-plan' }), /not not-the-plan/);
++  db.docsOf('classes').get('c1').name = 'Renamed';
++  db.docsOf('schools').get(N).status = 'closed';
++  await assert.rejects(applySchoolPlan({ ...base, outDir: scratch() }), SchoolToolRefused);
++  assert.deepEqual(db.dump().classes.c1.school, before.classes.c1.school);
++  assert.deepEqual(logLines(db), []);
++});
+diff --git a/tests/platform/schoolStore.test.mjs b/tests/platform/schoolStore.test.mjs
+index 34025635c..35da51e34 100644
+--- a/tests/platform/schoolStore.test.mjs
++++ b/tests/platform/schoolStore.test.mjs
+@@ -24,6 +24,7 @@ const require = createRequire(import.meta.url);
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const STORE_FILE = 'functions/lib/schoolStore.js';
+ const OUTSIDE_ID_STORE_FILE = 'functions/lib/outsideIdStore.js';
++const ACCOUNTS_FILE = 'functions/accountsFunctions.js';
+ const store = require(`../../${STORE_FILE}`);
+ 
+ const ID = 'sch-aaaaaaaaaaa1';
+@@ -102,7 +103,10 @@ test('only the two stores name the collection, and nothing else loads the school
+   const naming = files.filter((file) => /["'`]schools["'`]/.test(source(file)));
+   assert.deepEqual(naming, [OUTSIDE_ID_STORE_FILE, STORE_FILE]);
+   const loading = files.filter((file) => file !== STORE_FILE && /schoolStore/.test(source(file)));
+-  assert.deepEqual(loading, [OUTSIDE_ID_STORE_FILE], 'only the outside-ids store loads it, to ask whether school records are on');
++  // The school administrators' design (S-1, S-3; approved 2026-12-18): accountsFunctions.js reads schools for
++  // listDistrictSchools and saveClass. It reads only: it never creates a school (that stays an operator script).
++  assert.deepEqual(loading.sort(), [ACCOUNTS_FILE, OUTSIDE_ID_STORE_FILE].sort(), 'only the outside-ids store and the accounts functions load it');
++  assert.doesNotMatch(source(ACCOUNTS_FILE), /\bcreateSchool\b/, 'the accounts functions create no school');
+   assert.match(source(OUTSIDE_ID_STORE_FILE), /const \{ schoolRecordsOn \} = require\("\.\/schoolStore"\);/, 'and it takes nothing but the switch');
+   assert.doesNotMatch(readFileSync(path.join(repoRoot, STORE_FILE), 'utf8'), /\bonCall\(|\bonRequest\(|\bonDocument\w*\(|\bonSchedule\(/, 'the store defines no function');
+ });
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index e7c7b40f5..ff670a8c8 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -317,6 +317,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+     issueClassJoinCode issueNextQuestion issueSecureExamQuestion issueTestCycleCorrectionQuestion
+     joinLiveChallenge linkClassroomRosterBatch linkGoogleAccount linkStudentToClassroom
+     listAdminAuditLog listClassJoinCodes listClasses listClassroomCourseMappings listClassroomGradeSyncs
++    listDistrictSchools
+     listClassroomRosterLinks listClassroomStudents listDisciplineIncidents listGoogleCourses
+     listGradeTransferState listProctorExamSessions listPublishedAssignments listSignInAccess
+     listStudentSecureExamSessions listTeacherTestCycleRecords listTeamsNotices loadMyExtensionReasons
+-- 
+2.43.0
+

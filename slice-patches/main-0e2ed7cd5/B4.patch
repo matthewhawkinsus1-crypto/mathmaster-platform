@@ -1,0 +1,374 @@
+From 1e9dee4684dc12229febfbb1ceb8b12d8bc319fb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 19:14:36 +0000
+Subject: [PATCH 05/17] District administrators, step 2 part B, patch B4:
+ authoringFunctions.js's five address checks and repairAuthority also take a
+ district administrator of the assignment's district, behind
+ ROLE_SWITCHES.districtAdminGates (off)
+
+The content-upgrade and question-repair authorities, and the ownership
+re-checks inside the three commits, ask districtAdminOfRecordFor of the
+assignment (as read in the transaction). repairAuthority answers
+"districtAdministrator" only with the request's answer, a designated
+repairer staying one, and the two Full Assignment Audit callables hold
+that answer to the assignment's own district. Off, each is its old
+expression exactly (the table test, repairAuthority's old and new answers
+included). No signature change, no new server function, no change to any
+callable's input.
+---
+ .../functions/authoringFunctions.js.json      | 19 ++++++-
+ .../lib/fullAssignmentRepair.js.json          |  5 ++
+ .../notes/roles-district-admins.md            | 11 ++++
+ functions/authoringFunctions.js               | 39 ++++++++++++---
+ functions/lib/fullAssignmentRepair.js         | 10 ++--
+ .../districtAdminAddressChecks.test.mjs       | 50 +++++++++++++++++++
+ tests/platform/districtAdminOfRecord.test.mjs |  6 +--
+ .../teacherQuestionRepairServer.test.mjs      |  2 +-
+ 8 files changed, 126 insertions(+), 16 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/lib/fullAssignmentRepair.js.json
+
+diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+index cd277f0be..fb99457b6 100644
+--- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+@@ -1,4 +1,21 @@
+ [
++{"key":"006ec4553572010b","at":"+351,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"04b38700dd1e7c53","at":"+1566","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"15f3109c12533009","at":"+774,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"3f38a3acddc46e31","at":"+367,3","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"3f38a3acddc46e31#2","at":"+1590,3","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"6182c6cb9f9d7712","at":"+1213,4","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"66979afeb18d6e56","at":"+1145","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"6cffe0ee96f35697","at":"+1509","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"71332f3824a3231f","at":"+478,4","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"722e74cee59180ea","at":"+1364,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"73c15a2a0f07f187","at":"+704","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"73c15a2a0f07f187#2","at":"+1088","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"73c15a2a0f07f187#3","at":"+1341","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"73c15a2a0f07f187#4","at":"+1564","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"79fb8c4bd6703a45","at":"+75","box":"c","what":"A2b (roles lane): the module's import of districtAdminOfRecordFor; an import only"},
+ {"key":"835cc4bb2bf35b1a","at":"+1750","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
+-{"key":"936683527da3084b","at":"+72","box":"c","what":"A2a (roles lane): the module's import list from functionsCommon: the gate(s) it now awaits in place of requireRootAdmin; an import only"}
++{"key":"936683527da3084b","at":"+72","box":"c","what":"A2a (roles lane): the module's import list from functionsCommon: the gate(s) it now awaits in place of requireRootAdmin; an import only"},
++{"key":"ac631dc74323afff","at":"+1100,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"c4ccd00a87e0fe4b","at":"+919","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/fullAssignmentRepair.js.json b/docs/plans/switch-ledger/functions/lib/fullAssignmentRepair.js.json
+new file mode 100644
+index 000000000..c434af5d7
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/fullAssignmentRepair.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"13f3d50515b86ddb","at":"+36,2","box":"b","what":"A2b (roles lane): repairAuthority's districtAdministrator answer, given only when its caller passes districtAdmin true, which districtAdminOfRecordFor gives only with ROLE_SWITCHES.districtAdminGates on; a designated repairer stays one (districtAdminAddressChecks.test.mjs, old and new)"},
++{"key":"28c9a09920af42a2","at":"+25,4","box":"b","what":"A2b (roles lane): repairAuthority's districtAdministrator answer, given only when its caller passes districtAdmin true, which districtAdminOfRecordFor gives only with ROLE_SWITCHES.districtAdminGates on; a designated repairer stays one (districtAdminAddressChecks.test.mjs, old and new)"},
++{"key":"4ee1ab61fb371cad","at":"+32","box":"b","what":"A2b (roles lane): repairAuthority's districtAdministrator answer, given only when its caller passes districtAdmin true, which districtAdminOfRecordFor gives only with ROLE_SWITCHES.districtAdminGates on; a designated repairer stays one (districtAdminAddressChecks.test.mjs, old and new)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/roles-district-admins.md b/docs/plans/switch-ledger/notes/roles-district-admins.md
+index b1bcd7203..92c8db9d9 100644
+--- a/docs/plans/switch-ledger/notes/roles-district-admins.md
++++ b/docs/plans/switch-ledger/notes/roles-district-admins.md
+@@ -90,3 +90,14 @@ Lane `claude/lane-roles-district-admins`. Plan: `docs/plans/2026-12-17-district-
+   - `requireStudentsTeacherForAccount`'s two grades reads also ask for the record's own `district` field, which nothing reads while the switch is off.
+ - **Not in B3:** `setTeacherAccess` taking `roles`. It changes a callable's accepted input, so it waits for the owner. The lead's condition 1 keeps appointment with A4 script 1.
+ - **Test lines changed:** `studentIdentityContract.test.mjs`'s own harness supplies `districtAdminOfRecordFor`. `listSignInAccess` keeps its exact roster select, which three tests pin for memory.
++
++### B4: `authoringFunctions.js` (5 address checks) and `repairAuthority`
++
++- **(b):**
++  - `requireContentUpgradeOwner` and `requireTeacherQuestionRepairAuthority`: the assignment.
++  - The ownership re-checks inside `commitAssignmentContentUpgrade`, `commitRecoveryContentUpgrade` and `commitTeacherQuestionRepair`: the assignment as read in the transaction. A district administrator's commit is recorded as "districtAdministrator" (off, never).
++  - `repairAuthority` (`lib/fullAssignmentRepair.js:27`) answers "districtAdministrator" only when its caller passes the request's answer. A designated repairer stays one. `commitFullAssignmentRepair` and `createAssignmentContentVersion` then refuse a district administrator once the assignment they read is not of the request's district.
++
++  All are in `districtAdminAddressChecks.test.mjs`, old and new.
++- **(c):** the import.
++- **Test lines changed:** `teacherQuestionRepairServer.test.mjs`. The text that finds the ownership re-check block names the new line; the assertions on the block are unchanged.
+diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
+index c59103f50..1c0de9ae1 100644
+--- a/functions/authoringFunctions.js
++++ b/functions/authoringFunctions.js
+@@ -74,6 +74,7 @@ const {
+   requireEnteredPlatformAdmin,
+   requireTeacher,
+   toDate,
++  districtAdminOfRecordFor,
+ } = require("./functionsCommon");
+ 
+ /*
+@@ -353,7 +354,8 @@ exports.repairAssignmentQuestionWithAI = onCall({
+  */
+ exports.commitFullAssignmentRepair = onCall(withCallerDistrict("commitFullAssignmentRepair", async (request) => {
+   let authorizationType;
+-  try { authorizationType = fullAssignmentRepair.requireRepairAuthority(request.auth); } catch (error) {
++  const districtAdminOf = await districtAdminOfRecordFor(request);
++  try { authorizationType = fullAssignmentRepair.requireRepairAuthority(request.auth, { districtAdmin: districtAdminOf.isDistrictAdmin }); } catch (error) {
+     throw new HttpsError(error.code || "permission-denied", error.message);
+   }
+   const db = getFirestore();
+@@ -369,6 +371,9 @@ exports.commitFullAssignmentRepair = onCall(withCallerDistrict("commitFullAssign
+       const snapshot = await transaction.get(assignmentRef);
+       if (!snapshot.exists) throw new HttpsError("not-found", "That Library assignment no longer exists.");
+       const stored = { id: snapshot.id, ...snapshot.data() };
++      if (authorizationType === "districtAdministrator" && !districtAdminOf(stored)) {
++        throw new HttpsError("permission-denied", "Full Assignment Audit requires administrator or designated repairer access.");
++      }
+       const prepared = fullAssignmentRepair.prepareCommit({ assignment: stored, request: request.data });
+       // Only authored question containers and the revision are written. This
+       // allow-list excludes publication, grades, submissions and historical data.
+@@ -477,6 +482,10 @@ async function requireContentUpgradeOwner(db, request, assignment) {
+   if (authLib.isRootAdminEmail(email)) {
+     return { uid: request.auth.uid, email, authorizationType: "administrator" };
+   }
++  // A district administrator of the assignment's own district (lib/districtAdminOfRecord.js; off: never).
++  if ((await districtAdminOfRecordFor(request))(assignment)) {
++    return { uid: request.auth.uid, email, authorizationType: "districtAdministrator" };
++  }
+ 
+   if (classIds.length) {
+     const classSnapshots = await Promise.all(
+@@ -699,6 +708,7 @@ exports.commitAssignmentContentUpgrade = onCall(withCallerDistrict("commitAssign
+ 
+   const actorEmail = callerEmail(request);
+   const isRoot = Boolean(authLib.isRootAdminEmail(actorEmail));
++  const districtAdminOf = await districtAdminOfRecordFor(request);
+   const eventRef = db.collection("assignmentVersionEvents").doc();
+   const districtStamp = await districtStampFor(request.auth);
+ 
+@@ -769,7 +779,8 @@ exports.commitAssignmentContentUpgrade = onCall(withCallerDistrict("commitAssign
+       if (!classIds.length && !periods.length) {
+         throw new HttpsError("failed-precondition", "This assignment is no longer assigned to a class.");
+       }
+-      if (!isRoot) {
++      const asDistrictAdmin = !isRoot && districtAdminOf(liveAssignment);
++      if (!isRoot && !asDistrictAdmin) {
+         if (classIds.length) {
+           const classSnapshots = [];
+           for (const classId of classIds) {
+@@ -913,7 +924,7 @@ exports.commitAssignmentContentUpgrade = onCall(withCallerDistrict("commitAssign
+         targetContentVersion: plan.toVersion,
+         actorUid: request.auth.uid,
+         actorEmail: actorEmail || null,
+-        actorAuthorizationType: isRoot ? "administrator" : "teacherOwner",
++        actorAuthorizationType: isRoot ? "administrator" : (asDistrictAdmin ? "districtAdministrator" : "teacherOwner"),
+         fromAssignmentRevision: plan.liveAssignmentRevision,
+         toAssignmentRevision: upgraded.assignment.assignmentRevision,
+         changeCounts: plan.counts,
+@@ -1082,6 +1093,7 @@ exports.commitRecoveryContentUpgrade = onCall(withCallerDistrict("commitRecovery
+   const authority = await requireRecoveryUpgradeAuthority(db, request, initial);
+   const actorEmail = callerEmail(request);
+   const isRoot = Boolean(authLib.isRootAdminEmail(actorEmail));
++  const districtAdminOf = await districtAdminOfRecordFor(request);
+   const library = await recoveryUpgradeLibrary();
+   // Counted outside the transaction: the report's numbers, never an input to
+   // the plan, and no student document is written.
+@@ -1094,7 +1106,8 @@ exports.commitRecoveryContentUpgrade = onCall(withCallerDistrict("commitRecovery
+       const ref = db.collection("assignments").doc(assignmentId);
+       const assignment = requireRecoveryUpgradeAssignment(await transaction.get(ref));
+       const { classIds } = contentUpgradeAudience(assignment);
+-      if (!isRoot && classIds.length) {
++      const asDistrictAdmin = !isRoot && districtAdminOf(assignment);
++      if (!isRoot && !asDistrictAdmin && classIds.length) {
+         const classSnapshots = [];
+         for (const classId of classIds) {
+           // All reads occur before any transaction write.
+@@ -1138,7 +1151,7 @@ exports.commitRecoveryContentUpgrade = onCall(withCallerDistrict("commitRecovery
+         at,
+         actorUid: request.auth.uid,
+         actorEmail,
+-        authorizationType: isRoot ? "administrator" : authority.authorizationType,
++        authorizationType: isRoot ? "administrator" : (asDistrictAdmin ? "districtAdministrator" : authority.authorizationType),
+         approvedBy: actorEmail,
+         affectedStudentCount: trackers.length,
+       });
+@@ -1206,6 +1219,10 @@ async function requireTeacherQuestionRepairAuthority(db, request, assignment) {
+   if (authLib.isRootAdminEmail(email)) {
+     return { uid, email, authorizationType: "administrator" };
+   }
++  // A district administrator of the assignment's own district (lib/districtAdminOfRecord.js; off: never).
++  if ((await districtAdminOfRecordFor(request))(assignment)) {
++    return { uid, email, authorizationType: "districtAdministrator" };
++  }
+   if (fullAssignmentRepair.repairAuthority(request.auth) === "designatedRepairer") {
+     return { uid, email, authorizationType: "designatedRepairer" };
+   }
+@@ -1330,6 +1347,7 @@ exports.commitTeacherQuestionRepair = onCall(withCallerDistrict("commitTeacherQu
+ 
+   const actorEmail = callerEmail(request);
+   const isRoot = Boolean(authLib.isRootAdminEmail(actorEmail));
++  const districtAdminOf = await districtAdminOfRecordFor(request);
+   const isElevatedRepairer = fullAssignmentRepair.repairAuthority(request.auth) === "designatedRepairer";
+   const eventRef = db.collection("assignmentVersionEvents").doc();
+   const districtStamp = await districtStampFor(request.auth);
+@@ -1353,7 +1371,8 @@ exports.commitTeacherQuestionRepair = onCall(withCallerDistrict("commitTeacherQu
+       // Re-check authorization against the CURRENT assignment/classes inside
+       // the same transaction the write happens in, exactly like the Content
+       // V2 live upgrade commit above.
+-      if (!isRoot && !isElevatedRepairer) {
++      const asDistrictAdmin = !isRoot && districtAdminOf(liveAssignment);
++      if (!isRoot && !asDistrictAdmin && !isElevatedRepairer) {
+         const { classIds, periods } = contentUpgradeAudience(liveAssignment);
+         if (classIds.length) {
+           const classSnapshots = [];
+@@ -1497,7 +1516,7 @@ exports.commitTeacherQuestionRepair = onCall(withCallerDistrict("commitTeacherQu
+         assignmentId,
+         actorUid: request.auth.uid,
+         actorEmail: actorEmail || null,
+-        actorAuthorizationType: isRoot ? "administrator" : (isElevatedRepairer ? "designatedRepairer" : initialAuthorization.authorizationType),
++        actorAuthorizationType: isRoot ? "administrator" : asDistrictAdmin ? "districtAdministrator" : (isElevatedRepairer ? "designatedRepairer" : initialAuthorization.authorizationType),
+         fromAssignmentRevision: baseRevision,
+         toAssignmentRevision: built.assignment.assignmentRevision,
+         hasStudentHistory,
+@@ -1552,8 +1571,9 @@ exports.commitTeacherQuestionRepair = onCall(withCallerDistrict("commitTeacherQu
+  */
+ exports.createAssignmentContentVersion = onCall(withCallerDistrict("createAssignmentContentVersion", async (request) => {
+   let authorizationType;
++  const districtAdminOf = await districtAdminOfRecordFor(request);
+   try {
+-    authorizationType = fullAssignmentRepair.requireRepairAuthority(request.auth);
++    authorizationType = fullAssignmentRepair.requireRepairAuthority(request.auth, { districtAdmin: districtAdminOf.isDistrictAdmin });
+   } catch (error) {
+     throw new HttpsError(error.code || "permission-denied", error.message);
+   }
+@@ -1578,6 +1598,9 @@ exports.createAssignmentContentVersion = onCall(withCallerDistrict("createAssign
+       }
+ 
+       const stored = { id: sourceSnapshot.id, ...sourceSnapshot.data() };
++      if (authorizationType === "districtAdministrator" && !districtAdminOf(stored)) {
++        throw new HttpsError("permission-denied", "Full Assignment Audit requires administrator or designated repairer access.");
++      }
+       const reviewed = fullAssignmentRepair.prepareCommit({
+         assignment: stored,
+         request: request.data,
+diff --git a/functions/lib/fullAssignmentRepair.js b/functions/lib/fullAssignmentRepair.js
+index 1376d6404..a7a785a1f 100644
+--- a/functions/lib/fullAssignmentRepair.js
++++ b/functions/lib/fullAssignmentRepair.js
+@@ -22,15 +22,19 @@ function carryQuestionValue(original, replacement) {
+   return next;
+ }
+ 
+-function repairAuthority(auth = {}) {
++// districtAdmin (the caller is a district administrator of the request's own district: lib/districtAdminOfRecord.js
++// isDistrictAdmin, false while ROLE_SWITCHES.districtAdminGates is off): "districtAdministrator", which the caller then
++// holds to the assignment's own district once it has read it. A designated repairer stays one.
++function repairAuthority(auth = {}, { districtAdmin = false } = {}) {
+   const token = auth.token || {};
+   if (token.rootAdmin === true && token.admin === true) return "administrator";
+   if (token.role === "teacher" && token.assignmentRepairer === true) return "designatedRepairer";
++  if (districtAdmin === true && token.role === "teacher") return "districtAdministrator";
+   return null;
+ }
+ 
+-function requireRepairAuthority(auth) {
+-  const authority = repairAuthority(auth);
++function requireRepairAuthority(auth, options = {}) {
++  const authority = repairAuthority(auth, options);
+   if (!auth?.uid) throw Object.assign(new Error("Sign in before running Full Assignment Audit."), { code: "unauthenticated" });
+   if (!authority) throw Object.assign(new Error("Full Assignment Audit requires administrator or designated repairer access."), { code: "permission-denied" });
+   return authority;
+diff --git a/tests/platform/districtAdminAddressChecks.test.mjs b/tests/platform/districtAdminAddressChecks.test.mjs
+index 8033cf431..afd8d4347 100644
+--- a/tests/platform/districtAdminAddressChecks.test.mjs
++++ b/tests/platform/districtAdminAddressChecks.test.mjs
+@@ -178,6 +178,28 @@ const SITES = [
+     nowWhole: 'classSnapshot.exists && (districtAdminOf(classSnapshot.data()) || ownsIt)',
+     scope: ({ request, record, owns }) => ({ request, classSnapshot: { exists: true, data: () => record }, ownsIt: owns }),
+   },
++  // B4: authoringFunctions.js. The record is the assignment (the live copy re-read inside each commit).
++  ...[['requireContentUpgradeOwner', 'uid: request.auth.uid'], ['requireTeacherQuestionRepairAuthority', 'uid']].map(([fn, uid]) => ({
++    patch: 'B4', file: 'authoringFunctions.js', fn, polarity: 'allow',
++    old: 'authLib.isRootAdminEmail(email)',
++    now: `if ((await districtAdminOfRecordFor(request))(assignment)) { return { ${uid}, email, authorizationType: "districtAdministrator" }; }`,
++    nowWhole: 'authLib.isRootAdminEmail(email) || (await districtAdminOfRecordFor(request))(assignment)',
++    scope: ({ email, request, record }) => ({ email, request, assignment: record }),
++  })),
++  ...[
++    ['commitAssignmentContentUpgrade', 'liveAssignment', '', '!isRoot'],
++    ['commitRecoveryContentUpgrade', 'assignment', ' && classIds.length', '!isRoot && classIds.length'],
++    ['commitTeacherQuestionRepair', 'liveAssignment', ' && !isElevatedRepairer', '!isRoot && !isElevatedRepairer'],
++  ].map(([fn, record, rest, old]) => ({
++    patch: 'B4', file: 'authoringFunctions.js', fn: `${fn} (the ownership re-check)`, polarity: 'refuse',
++    setup: 'const districtAdminOf = await districtAdminOfRecordFor(request);',
++    old,
++    now: `const asDistrictAdmin = !isRoot && districtAdminOf(${record}); if (!isRoot && !asDistrictAdmin${rest}) {`,
++    nowWhole: `!isRoot && !(!isRoot && districtAdminOf(${record}))${rest}`,
++    scope: ({ email, request, record: stored, owns }) => ({
++      isRoot: Boolean(authLib.isRootAdminEmail(email)), request, [record]: stored, classIds: ['class-1'], isElevatedRepairer: owns,
++    }),
++  })),
+ ];
+ 
+ const collapse = (text) => text.replace(/\s+/g, ' ');
+@@ -246,3 +268,31 @@ test('switch on: a site only lets in more, and only a district administrator on
+     restore();
+   }
+ });
++
++// repairAuthority (lib/fullAssignmentRepair.js), old (today's: the labels alone) and new (with the request's answer),
++// for every caller and a designated repairer: off, the same answer; on, never less, and a designated repairer stays one.
++test('repairAuthority: its old answer and its new one, off and on', async () => {
++  const { repairAuthority } = require('../../functions/lib/fullAssignmentRepair.js');
++  const callers = { ...CALLERS, repairer: { uid: 'u-r', token: { role: 'teacher', assignmentRepairer: true, email: 'r@school.example', email_verified: true, district: HERE } },
++    repairerAdmin: { uid: 'u-ra', token: { role: 'teacher', assignmentRepairer: true, districtAdmin: true, district: HERE, email: 'ra@school.example', email_verified: true } } };
++  const oldAnswer = (auth) => {
++    const token = auth.token || {};
++    if (token.rootAdmin === true && token.admin === true) return 'administrator';
++    if (token.role === 'teacher' && token.assignmentRepairer === true) return 'designatedRepairer';
++    return null;
++  };
++  const answers = async () => Promise.all(Object.entries(callers).map(async ([who, auth]) => [who, oldAnswer(auth),
++    repairAuthority(auth, { districtAdmin: (await districtAdminOfRecordFor({ auth })).isDistrictAdmin })]));
++  for (const [who, before, after] of await answers()) assert.equal(after, before, `off: ${who}`);
++  const restore = standInRoleSwitchesForTest({ districtAdminGates: true });
++  try {
++    for (const [who, before, after] of await answers()) {
++      if (before) assert.equal(after, before, `on: ${who} keeps what it had`);
++      else assert.equal(after, who === 'districtAdmin' ? 'districtAdministrator' : null, `on: ${who}`);
++    }
++  } finally { restore(); }
++  // The two callables that ask it hold a district administrator to the assignment's own district once it is read.
++  const authoring = sourceOf('authoringFunctions.js');
++  assert.equal(authoring.split(collapse('requireRepairAuthority(request.auth, { districtAdmin: districtAdminOf.isDistrictAdmin })')).length - 1, 2);
++  assert.equal(authoring.split(collapse('if (authorizationType === "districtAdministrator" && !districtAdminOf(stored)) {')).length - 1, 2);
++});
+diff --git a/tests/platform/districtAdminOfRecord.test.mjs b/tests/platform/districtAdminOfRecord.test.mjs
+index 9f270868e..bfec2aee7 100644
+--- a/tests/platform/districtAdminOfRecord.test.mjs
++++ b/tests/platform/districtAdminOfRecord.test.mjs
+@@ -98,8 +98,8 @@ const SITES = {
+     preproductionStudentAuthUsers: [KEPT.protect], beginPermanentDeletion: [KEPT.protect], setStudentSisId: [EXTENDED], setStudentName: [EXTENDED],
+   },
+   'authoringFunctions.js': {
+-    requireContentUpgradeOwner: [LATER('B4')], commitAssignmentContentUpgrade: [LATER('B4')], commitRecoveryContentUpgrade: [LATER('B4')],
+-    requireTeacherQuestionRepairAuthority: [LATER('B4')], commitTeacherQuestionRepair: [LATER('B4')],
++    requireContentUpgradeOwner: [EXTENDED], commitAssignmentContentUpgrade: [EXTENDED], commitRecoveryContentUpgrade: [EXTENDED],
++    requireTeacherQuestionRepairAuthority: [EXTENDED], commitTeacherQuestionRepair: [EXTENDED],
+   },
+   'classroomFunctions.js': { saveClassroomCourseMapping: [KEPT.classroom] },
+   'disciplineFunctions.js': {
+@@ -172,7 +172,7 @@ test('each function with an extended check asks the district administrator\'s qu
+       const extended = kinds.filter((kind) => kind === EXTENDED).length;
+       if (!extended) assert.equal(asks, 0, `${file} ${fn} is kept or later, yet asks the district administrator's question`);
+       else assert.ok(asks >= extended, `${file} ${fn}: ${extended} extended check(s), but the answer is used ${asks} time(s)`);
+-      kinds.filter((kind) => kind !== EXTENDED).forEach((kind) => assert.match(kind, /^(?:kept: |later: B[4-6]$)/));
++      kinds.filter((kind) => kind !== EXTENDED).forEach((kind) => assert.match(kind, /^(?:kept: |later: B[5-6]$)/));
+     }
+   }
+ });
+diff --git a/tests/platform/teacherQuestionRepairServer.test.mjs b/tests/platform/teacherQuestionRepairServer.test.mjs
+index 56d69df36..fa7ce5b07 100644
+--- a/tests/platform/teacherQuestionRepairServer.test.mjs
++++ b/tests/platform/teacherQuestionRepairServer.test.mjs
+@@ -64,7 +64,7 @@ test('an ordinary unassigned assignment is repairable by any signed-in teacher,
+   // The `else` arm after the class/legacy-period branches must not deny an
+   // unassigned assignment -- there is no permission-denied thrown for the
+   // "neither classIds nor periods" case inside the ownership re-check.
+-  const ownershipRecheck = region(commitFn, 'if (!isRoot && !isElevatedRepairer) {', 'const trackerDocs = await loadSavedAssignmentTrackersInTransaction', 'ownership re-check block');
++  const ownershipRecheck = region(commitFn, 'if (!isRoot && !asDistrictAdmin && !isElevatedRepairer) {', 'const trackerDocs = await loadSavedAssignmentTrackersInTransaction', 'ownership re-check block');
+   assert.doesNotMatch(executableSource(ownershipRecheck), /not assigned to a class/);
+ });
+ 
+-- 
+2.43.0
+
