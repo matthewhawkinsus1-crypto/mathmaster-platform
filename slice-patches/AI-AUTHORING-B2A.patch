@@ -1,4 +1,4 @@
-From 73115edf2d404ac5bb455e029928f0721d23b09c Mon Sep 17 00:00:00 2001
+From 162dcb5fc632eb06b6572754e993e1c7bffda8b9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 17:28:27 +0000
 Subject: [PATCH] AI authoring, B2a: the district budget meters the existing AI
@@ -14,17 +14,17 @@ email. Their requests, answers and daily counters are unchanged. The owner's yes
  .../functions/authoringFunctions.js.json      |  10 +-
  .../switch-ledger/functions/entry.js.json     |   6 +
  .../functions/lib/aiSpend.js.json             |   2 +-
- functions/authoringFunctions.js               |  49 ++++++++-
+ functions/authoringFunctions.js               |  60 +++++++-
  functions/entry.js                            |   6 +-
- functions/lib/aiSpend.js                      |  27 +++--
- tests/platform/assignmentAiMetering.test.mjs  | 104 ++++++++++++++++++
- tests/platform/districtWrappedEntry.test.mjs  |  14 ++-
- 8 files changed, 195 insertions(+), 23 deletions(-)
+ functions/lib/aiSpend.js                      |  27 +++-
+ tests/platform/assignmentAiMetering.test.mjs  | 143 ++++++++++++++++++
+ tests/platform/districtWrappedEntry.test.mjs  |  14 +-
+ 8 files changed, 245 insertions(+), 23 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/entry.js.json
  create mode 100644 tests/platform/assignmentAiMetering.test.mjs
 
 diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
-index bddf769a..b6e848c9 100644
+index bddf769a..b86c0d2d 100644
 --- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
 @@ -1,4 +1,12 @@
@@ -32,14 +32,14 @@ index bddf769a..b6e848c9 100644
  {"key":"238a7d5fbff2f6e4","at":"+1965,2","box":"b","what":"the three callables that write before their district stamp refuse a sign-in naming a never-issued district first (manageAssignmentLifecycle, managePlatformHealthReporting, migrateStudentAssignmentOverrides); decided only with requestDistrictFromAccount on, and off (as shipped) refuseUnissuedDistrict returns at once, reading and writing nothing; unissuedDistrictRefusedFirst.test.mjs (\"with request districts off\")"},
 -{"key":"3170172f6202fd49","at":"+9","box":"c","what":"the import of refuseUnissuedDistrict from districtStamp (it replaces the district stamp import in a file whose callable refuses an unissued district first); the name only"}
 +{"key":"27fe16c3236cda44","at":"+346,0","box":"a","what":"the audit record (assignmentAiAudit) no longer carries the teacher's email, only the account id; the owner's yes of 2026-12-19 (the proposal's 0.1 finding 2); nothing reads the field; assignmentAiMetering.test.mjs, districtWrappedEntry.test.mjs"},
-+{"key":"2a0fd915eb69fcd0","at":"+332,2","box":"a","what":"Metering of the existing AI callables against the district's budget (lib/aiSpend.js): the platform kill switch is read first (absent: allowed), the most a request can cost is reserved and settled to the provider's usage with one ledger line; a district with no budget document is metered and never refused, so today's district sees no change; a budget the owner sets is kept; the owner's yes of 2026-12-19; assignmentAiMetering.test.mjs"},
 +{"key":"3170172f6202fd49","at":"+9","box":"c","what":"the import of refuseUnissuedDistrict from districtStamp (it replaces the district stamp import in a file whose callable refuses an unissued district first); the name only"},
 +{"key":"730e77468265ec01","at":"+294,2","box":"a","what":"Metering of the existing AI callables against the district's budget (lib/aiSpend.js): the platform kill switch is read first (absent: allowed), the most a request can cost is reserved and settled to the provider's usage with one ledger line; a district with no budget document is metered and never refused, so today's district sees no change; a budget the owner sets is kept; the owner's yes of 2026-12-19; assignmentAiMetering.test.mjs"},
 +{"key":"8ce859cd8c857bf2","at":"+10","box":"c","what":"an import line: the spend helper for the metering, or one name fewer (callerEmail is no longer used here); the names only"},
 +{"key":"93bdde64f7d6a6f9","at":"+336,4","box":"a","what":"Metering of the existing AI callables against the district's budget (lib/aiSpend.js): the platform kill switch is read first (absent: allowed), the most a request can cost is reserved and settled to the provider's usage with one ledger line; a district with no budget document is metered and never refused, so today's district sees no change; a budget the owner sets is kept; the owner's yes of 2026-12-19; assignmentAiMetering.test.mjs"},
 +{"key":"9671af0e114b657a","at":"+318,0","box":"a","what":"the audit record (assignmentAiAudit) no longer carries the teacher's email, only the account id; the owner's yes of 2026-12-19 (the proposal's 0.1 finding 2); nothing reads the field; assignmentAiMetering.test.mjs, districtWrappedEntry.test.mjs"},
 +{"key":"c89bfc24129f6690","at":"+297,9","box":"a","what":"Metering of the existing AI callables against the district's budget (lib/aiSpend.js): the platform kill switch is read first (absent: allowed), the most a request can cost is reserved and settled to the provider's usage with one ledger line; a district with no budget document is metered and never refused, so today's district sees no change; a budget the owner sets is kept; the owner's yes of 2026-12-19; assignmentAiMetering.test.mjs"},
-+{"key":"e3a91817fdbe51e5","at":"+242,28","box":"a","what":"Metering of the existing AI callables against the district's budget (lib/aiSpend.js): the platform kill switch is read first (absent: allowed), the most a request can cost is reserved and settled to the provider's usage with one ledger line; a district with no budget document is metered and never refused, so today's district sees no change; a budget the owner sets is kept; the owner's yes of 2026-12-19; assignmentAiMetering.test.mjs"}
++{"key":"ce135e4eee3e10b0","at":"+325,5","box":"a","what":"Metering of the existing AI callables against the district's budget (lib/aiSpend.js): the platform kill switch is read first (absent: allowed), the most a request can cost is reserved and settled to the provider's usage the moment it answers (tried twice) with one ledger line; a district with no budget document is metered and never refused, so today's district sees no change; a budget the owner sets is kept; the owner's yes of 2026-12-19; assignmentAiMetering.test.mjs"},
++{"key":"ea3174a980e05e00","at":"+242,36","box":"a","what":"Metering of the existing AI callables against the district's budget (lib/aiSpend.js): the platform kill switch is read first (absent: allowed), the most a request can cost is reserved and settled to the provider's usage the moment it answers (tried twice) with one ledger line; a district with no budget document is metered and never refused, so today's district sees no change; a budget the owner sets is kept; the owner's yes of 2026-12-19; assignmentAiMetering.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/entry.js.json b/docs/plans/switch-ledger/functions/entry.js.json
 new file mode 100644
@@ -63,7 +63,7 @@ index caf55efd..ee86a4e5 100644
 +{"key":"b852cff2633b6d56","at":"+1,153 (added)","box":"c","what":"the district's budget may be metered without being enforced (enforce whenSet), for the existing AI callables; Create from my lesson still enforces the default; the kill switch, the budget reads and reserve-then-settle as before; assignmentAiMetering.test.mjs, lessonImportFunctions.test.mjs"}
  ]
 diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
-index 45d11904..3482e96a 100644
+index 45d11904..165a8b31 100644
 --- a/functions/authoringFunctions.js
 +++ b/functions/authoringFunctions.js
 @@ -7,6 +7,7 @@
@@ -74,7 +74,7 @@ index 45d11904..3482e96a 100644
  const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
  const { onCall, HttpsError } = require("firebase-functions/v2/https");
  const logger = require("firebase-functions/logger");
-@@ -242,6 +243,34 @@ function assignmentAiReasoningEffort(fallback) {
+@@ -242,6 +243,42 @@ function assignmentAiReasoningEffort(fallback) {
    return ["low", "medium", "high"].includes(configured) ? configured : fallback;
  }
  
@@ -96,20 +96,28 @@ index 45d11904..3482e96a 100644
 +}
 +/** Settles a reservation to what the provider says it used (nothing when there is no usage). A settle that fails never replaces the answer or the real error. */
 +async function settleAssignmentAiSpend({ db, stamp, spend, usage, model, outcome }) {
-+  try {
-+    const { costMicrosOf } = await aiPolicy();
-+    const tokensIn = Number(usage?.inputTokens) || 0;
-+    const tokensOut = Number(usage?.outputTokens) || 0;
-+    await settleAiSpend({ db, stamp, reservation: spend, actualMicros: costMicrosOf({ tokensIn, tokensOut }), outcome, tier: "large", tokensIn, tokensOut });
-+  } catch (error) {
-+    logger.warn("An assignment AI spend could not be settled", { message: String(error?.message ?? error).slice(0, 200) });
++  const { costMicrosOf } = await aiPolicy();
++  const tokensIn = Number(usage?.inputTokens) || 0;
++  const tokensOut = Number(usage?.outputTokens) || 0;
++  // Tried twice. If both fail the reservation stays held against the month (its amount is in the month's reservedMicros; the ledger line is
++  // missing, so the district's spend page would show it as held, not spent): the log names it so an operator can clear it. The request's own
++  // answer or error is never replaced by this.
++  for (let attempt = 1; attempt <= 2; attempt += 1) {
++    try {
++      // eslint-disable-next-line no-await-in-loop
++      await settleAiSpend({ db, stamp, reservation: spend, actualMicros: costMicrosOf({ tokensIn, tokensOut }), outcome, tier: "large", tokensIn, tokensOut });
++      return;
++    } catch (error) {
++      if (error?.name === "AiSpendError" && error.code === "failed-precondition") return; // already settled: nothing is held
++      if (attempt === 2) logger.error("An assignment AI spend could not be settled; its reservation stays held", { ledgerId: spend?.ledgerId, monthId: spend?.monthId, maxMicros: spend?.maxMicros, message: String(error?.message ?? error).slice(0, 200) });
++    }
 +  }
 +}
 +
  // Shared body for every integrated AI call. One reservation, one provider round
  // trip, one audit record whichever way it goes, and a refunded reservation when
  // the failure was infrastructure rather than the teacher's request.
-@@ -266,8 +295,19 @@ async function runAssignmentAiRequest(request, {
+@@ -266,8 +303,19 @@ async function runAssignmentAiRequest(request, {
    };
  
    let reservation = null;
@@ -129,20 +137,23 @@ index 45d11904..3482e96a 100644
      reservation = await reserveAssignmentAiUsage(db, teacherUid);
      const result = await assignmentAi.callOpenAiAssignmentAuthor({
        apiKey: readOpenAiApiKey(),
-@@ -281,7 +321,6 @@ async function runAssignmentAiRequest(request, {
+@@ -279,9 +327,13 @@ async function runAssignmentAiRequest(request, {
+       ccmrEnrichment,
+     });
  
++    // Settled to what the provider says it used the moment it has answered, before anything else can fail: an audit write that
++    // then fails must not turn a real spend into nothing.
++    await settleAssignmentAiSpend({ db, stamp: meterStamp, spend, usage: result.usage, model: result.model, outcome: "ok" });
++    spend = null;
++
      await db.collection("assignmentAiAudit").add(districtStamp("assignmentAiAudit", {
        teacherUid,
 -      teacherEmail: callerEmail(request),
        provider: "openai",
        outcome: "success",
        surface,
-@@ -295,9 +334,14 @@ async function runAssignmentAiRequest(request, {
-       createdAt: FieldValue.serverTimestamp(),
-     }));
+@@ -297,7 +349,10 @@ async function runAssignmentAiRequest(request, {
  
-+    await settleAssignmentAiSpend({ db, stamp: meterStamp, spend, usage: result.usage, model: result.model, outcome: "ok" });
-+    spend = null;
      return result;
    } catch (error) {
 -    const translated = translateAssignmentAiError(error, context);
@@ -153,7 +164,7 @@ index 45d11904..3482e96a 100644
      const code = String(translated?.code || "").replace(/^functions\//, "");
      if (reservation && ASSIGNMENT_AI_REFUNDABLE_CODES.has(code)) {
        await refundAssignmentAiUsage(db, teacherUid, reservation.dayKey);
-@@ -305,7 +349,6 @@ async function runAssignmentAiRequest(request, {
+@@ -305,7 +360,6 @@ async function runAssignmentAiRequest(request, {
      if (reservation) {
        await recordAssignmentAiFailure(db, {
          teacherUid,
@@ -262,10 +273,10 @@ index d1076e0e..d1bb67a7 100644
      transaction.set(monthRef, stamp(monthRef, { district, reservedMicros: reserved + maxMicros, settledMicros: settled }, { stored: snapshot }), { merge: true });
 diff --git a/tests/platform/assignmentAiMetering.test.mjs b/tests/platform/assignmentAiMetering.test.mjs
 new file mode 100644
-index 00000000..3e61836e
+index 00000000..fcf6fc4d
 --- /dev/null
 +++ b/tests/platform/assignmentAiMetering.test.mjs
-@@ -0,0 +1,104 @@
+@@ -0,0 +1,143 @@
 +// THE EXISTING AI AUTHORING CALLABLES, METERED AGAINST THE DISTRICT'S BUDGET, WITH NO TEACHER EMAIL IN THEIR AUDIT
 +// (docs/plans/2026-12-17-platform-ai-proposal.md, 0.1 finding 2, E2, F2 items 20 and 21; the owner's yes of 2026-12-19).
 +//
@@ -300,9 +311,9 @@ index 00000000..3e61836e
 +  } },
 +};
 +const MONTH = `aiUsageMonths/${monthDocId(CURRENT, NOW)}`;
-+const call = async (name, { seed = {}, data = { prompt: '# request\nBuild a lesson on lines.' }, auth = CALLERS.teacher } = {}) => {
++const call = async (name, { seed = {}, data = { prompt: '# request\nBuild a lesson on lines.' }, auth = CALLERS.teacher, wrapDb = (db) => db } = {}) => {
 +  providerCalls.length = 0;
-+  const result = await runOnce(modulesOf(AUTHORING).wrapped, name, { data, auth }, { makeDb: () => documentDb(seed), dump: dumpStore, nowMs: NOW });
++  const result = await runOnce(modulesOf(AUTHORING).wrapped, name, { data, auth }, { makeDb: () => wrapDb(documentDb(seed)), dump: dumpStore, nowMs: NOW });
 +  const after = Object.fromEntries(result.after);
 +  return { result, after, failed: result.outcome.failed, answered: result.outcome.answered, lines: Object.entries(after).filter(([docPath]) => docPath.startsWith('aiUsageLedger/')).map(([, line]) => line) };
 +};
@@ -363,6 +374,45 @@ index 00000000..3e61836e
 +    } finally { providerAnswer = { usage: { inputTokens: 5000, outputTokens: 800, totalTokens: 5800 } }; }
 +  });
 +}
++
++
++/** The database with a fault: the audit write fails, and/or the Nth settle transaction (counted from the first that touches the ledger) fails. */
++const faulty = ({ failAudit = false, failSettles = 0 } = {}) => (db) => {
++  let failed = 0;
++  const realCollection = db.collection;
++  db.collection = (name) => {
++    const collection = realCollection(name);
++    return name === 'assignmentAiAudit' && failAudit ? { ...collection, add: async () => { throw new Error('the audit write failed'); } } : collection;
++  };
++  const realTransaction = db.runTransaction;
++  db.runTransaction = async (run) => realTransaction(async (transaction) => {
++    const wrapped = { ...transaction, create: (ref, data) => { if (ref.path?.startsWith('aiUsageLedger/') && failed < failSettles) { failed += 1; throw new Error('the settle failed'); } return transaction.create(ref, data); } };
++    return run(wrapped);
++  });
++  return db;
++};
++
++test('an audit write that fails after the provider has answered does not turn the spend into nothing: it is settled to the provider\'s usage first', async () => {
++  const run = await call('authorAssignmentWithAI', { wrapDb: faulty({ failAudit: true }) });
++  assert.ok(run.failed, 'the request fails, as it did before, because its audit could not be written');
++  assert.deepEqual({ reserved: run.after[MONTH].reservedMicros, settled: run.after[MONTH].settledMicros }, { reserved: 0, settled: costMicrosOf({ tokensIn: 5000, tokensOut: 800 }) });
++  assert.equal(run.lines.length, 1);
++  assert.equal(run.lines[0].outcome, 'ok');
++  assert.equal(run.lines[0].tokensIn, 5000);
++});
++
++test('a settle that throws is tried once more; if both fail the reservation stays held, the log names it, and the teacher still gets the answer', async () => {
++  const once = await call('authorAssignmentWithAI', { wrapDb: faulty({ failSettles: 1 }) });
++  assert.equal(once.failed, undefined, 'the answer is the answer');
++  assert.deepEqual({ reserved: once.after[MONTH].reservedMicros, settled: once.after[MONTH].settledMicros }, { reserved: 0, settled: costMicrosOf({ tokensIn: 5000, tokensOut: 800 }) }, 'the second try settled it');
++  const twice = await call('authorAssignmentWithAI', { wrapDb: faulty({ failSettles: 2 }) });
++  assert.equal(twice.failed, undefined, 'the answer is still the answer');
++  assert.ok(twice.after[MONTH].reservedMicros > 0, 'the reservation stays held, and the month shows it');
++  assert.equal(twice.lines.length, 0);
++  const logged = JSON.stringify(twice.result.logged);
++  assert.match(logged, /could not be settled; its reservation stays held/);
++  assert.match(logged, /ledgerId/);
++});
 +
 +test('who may call, and the district switch, are as before: a student, no sign-in, and a district with AI off are refused before the kill switch or the budget is read', async () => {
 +  assert.equal((await call('authorAssignmentWithAI', { auth: null })).failed.code, 'unauthenticated');

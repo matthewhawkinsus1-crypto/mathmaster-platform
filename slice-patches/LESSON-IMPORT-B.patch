@@ -1,4 +1,4 @@
-From 5e0fb950691559e95d813e0024ecde27ee0e6392 Mon Sep 17 00:00:00 2001
+From faa9ee5abf0eeb50c90fdd8a0d38c47b7ff29805 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 15:26:51 +0000
 Subject: [PATCH] Create from my lesson, patch B: draftAssignmentFromLesson
@@ -31,7 +31,7 @@ cost first and settles the real one. Behind aiLessonImport, off for every distri
  functions/lib/lessonDraftRun.js               | 166 +++++++++
  functions/lib/lessonImportFiles.js            |  18 +-
  functions/lib/lessonModelClient.js            |  59 +++
- functions/lib/lessonPdfText.js                | 173 +++++++++
+ functions/lib/lessonPdfText.js                | 178 +++++++++
  functions/package-lock.json                   | 265 +++++++++++++-
  functions/package.json                        |   3 +-
  functions/shared/aiLessonImportPolicy.mjs     |  33 ++
@@ -48,9 +48,9 @@ cost first and settles the real one. Behind aiLessonImport, off for every distri
  tests/platform/helpers/makePdf.mjs            |  29 ++
  tests/platform/lessonDraftFunction.test.mjs   | 337 ++++++++++++++++++
  tests/platform/lessonKeyChecks.test.mjs       |  72 ++++
- tests/platform/lessonPdfText.test.mjs         | 147 ++++++++
+ tests/platform/lessonPdfText.test.mjs         | 183 ++++++++++
  tests/platform/tenancy/tenancyInventory.mjs   |   2 +-
- 39 files changed, 1837 insertions(+), 17 deletions(-)
+ 39 files changed, 1878 insertions(+), 17 deletions(-)
  create mode 100644 docs/plans/2026-12-19-lesson-import-first-slice.md
  create mode 100644 docs/plans/switch-ledger/functions/lib/assignmentAi.js.json
  create mode 100644 docs/plans/switch-ledger/functions/lib/lessonDraftRun.js.json
@@ -165,12 +165,12 @@ index 00000000..1ddd3279
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/lessonPdfText.js.json b/docs/plans/switch-ledger/functions/lib/lessonPdfText.js.json
 new file mode 100644
-index 00000000..cf6ef9ee
+index 00000000..2134bfc7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/lessonPdfText.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"856bd9d1c8230497","at":"+1,173 (added)","box":"b","what":"reads a teacher's PDF on the server with pdfjs-dist, loaded only here and only when a draft is made; every stream is checked before the library is loaded (a single FlateDecode inflated under a limit, a chain of filters or any other expanding filter refused); reached only by draftAssignmentFromLesson, behind aiLessonImport (off for every district); nothing calls it as shipped; tests/platform/lessonPdfText.test.mjs"}
++{"key":"4b6e4398d90cbc5b","at":"+1,178 (added)","box":"b","what":"reads a teacher's PDF on the server with pdfjs-dist, loaded only here and only when a draft is made; every stream is decided before the library is loaded, read the way the library reads it (escaped names, comments, no trust in where an object ends): a single FlateDecode inflated under a limit to the end of its own data, a chain of filters or any other expanding filter refused; reached only by draftAssignmentFromLesson, behind aiLessonImport (off for every district); tests/platform/lessonPdfText.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/package-lock.json.json b/docs/plans/switch-ledger/functions/package-lock.json.json
 new file mode 100644
@@ -604,10 +604,10 @@ index 00000000..3d1ef282
 +module.exports = { generate, standInGeneratorForTest };
 diff --git a/functions/lib/lessonPdfText.js b/functions/lib/lessonPdfText.js
 new file mode 100644
-index 00000000..d13c064c
+index 00000000..c554bf2b
 --- /dev/null
 +++ b/functions/lib/lessonPdfText.js
-@@ -0,0 +1,173 @@
+@@ -0,0 +1,178 @@
 +"use strict";
 +
 +/**
@@ -651,24 +651,26 @@ index 00000000..d13c064c
 +});
 +
 +const IMAGE_FILTERS = new Set(["DCTDecode", "JPXDecode", "CCITTFaxDecode", "JBIG2Decode"]);
++const NAME = "[^\\s\\0\\/\\[\\]<>()%]+";
++const FILTER_ENTRY = new RegExp(`\\/Filter[\\s\\0]*(\\[[^\\]]*\\]|\\/${NAME}|\\d+[\\s\\0]+\\d+[\\s\\0]+R)`, "g");
 +
 +/**
-+ * The filters a stream says it uses, from its dictionary (the text between the object's start and the word "stream"):
-+ * a list of names, or null when they cannot be read (an indirect reference, or none to read). No filter is [].
++ * The text of the objects since the last stream, read the way the library would: comments dropped, and a name's #xx
++ * escapes decoded (so /F#69lter is /Filter). Nothing here trusts where an object starts or ends, because a hostile file
++ * chooses that; every /Filter entry in the stretch counts, not only the one nearest.
 + */
-+function filtersOf(dictionary) {
-+  const match = /\/Filter\s*(\[[^\]]*\]|\/[A-Za-z0-9]+|\d+\s+\d+\s+R)/.exec(dictionary);
-+  if (!match) return [];
-+  if (/^\d/.test(match[1])) return null;
-+  return [...match[1].matchAll(/\/([A-Za-z0-9]+)/g)].map(([, name]) => name);
-+}
++const readableRegion = (buffer, from, to) => buffer.toString("latin1", from, to)
++  .replace(/%[^\r\n]*/g, "")
++  .replace(/#([0-9A-Fa-f]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
 +
 +/**
-+ * Before the library sees the file: every stream is one of three things, or the file is refused. No filter. Exactly one
-+ * FlateDecode, inflated here up to the limits (a stream that expands past them is a bomb). Exactly one image filter,
-+ * which text extraction never decodes. Anything else (a chain of filters such as two FlateDecodes, which the library
-+ * would decode in full; LZW, RunLength, ASCII85, ASCIIHex, Crypt, or a filter this cannot read) is refused, because
-+ * only a single FlateDecode can be measured here. A file that holds gigabytes in a small space is refused, and the library is never loaded.
++ * Before the library sees the file, every stream is one of three things, or the file is refused. No filter. Exactly one
++ * FlateDecode, which is inflated here up to the limits (a stream that expands past them is a bomb). Exactly one image
++ * filter, which text extraction never decodes. Anything else (a chain of filters such as two FlateDecodes, which the
++ * library would decode in full; LZW, RunLength, ASCII85, ASCIIHex, Crypt; a filter named by reference) is refused, because
++ * only a single FlateDecode can be measured here. The inflating starts at the stream's data and runs to the end of its own
++ * compressed data, wherever the file says it ends (so a false "endstream" or a wrong /Length does not shorten it).
++ * A file that holds gigabytes in a small space is refused and the library is never loaded.
 + */
 +function assertNoExpansionBomb(bytes, limits) {
 +  const buffer = Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes);
@@ -680,26 +682,29 @@ index 00000000..d13c064c
 +    if (open === -1) break;
 +    // A stream's data starts after "stream" and one line break; the word "endstream" also contains "stream".
 +    if (buffer.toString("latin1", Math.max(0, open - 3), open) === "end") { at = open + 6; continue; }
-+    const objectStart = buffer.lastIndexOf("obj", open, "latin1");
-+    const dictionary = buffer.toString("latin1", objectStart === -1 ? Math.max(0, open - 4096) : objectStart, open);
-+    const filters = filtersOf(dictionary);
++    const region = readableRegion(buffer, Math.max(at, open - 65536), open);
++    let flate = false;
++    for (const [, entry] of region.matchAll(FILTER_ENTRY)) {
++      if (/^\d/.test(entry)) refuseFile();
++      const names = [...entry.matchAll(new RegExp(`\\/(${NAME})`, "g"))].map(([, name]) => name);
++      if (names.length !== 1) refuseFile();
++      if (names[0] === "FlateDecode") flate = true;
++      else if (!IMAGE_FILTERS.has(names[0])) refuseFile();
++    }
 +    let start = open + 6;
 +    if (buffer[start] === 0x0d) start += 1;
 +    if (buffer[start] === 0x0a) start += 1;
 +    const end = buffer.indexOf("endstream", start, "latin1");
-+    if (end === -1) break;
-+    at = end + 9;
-+    if (filters === null || filters.length > 1) refuseFile();
-+    if (filters.length === 0) continue;
-+    if (IMAGE_FILTERS.has(filters[0])) continue;
-+    if (filters[0] !== "FlateDecode") refuseFile();
++    at = end === -1 ? start : end + 9;
++    if (!flate) continue;
 +    try {
-+      total += zlib.inflateSync(buffer.subarray(start, end), { maxOutputLength: limits.maxStreamExpandedBytes }).length;
++      total += zlib.inflateSync(buffer.subarray(start), { maxOutputLength: limits.maxStreamExpandedBytes, finishFlush: zlib.constants.Z_SYNC_FLUSH }).length;
 +    } catch (error) {
 +      if (error?.code === "ERR_BUFFER_TOO_LARGE") refuseFile();
-+      // A damaged stream: the library decides what to do with it.
++      // Not a deflate stream after all, or damaged: the library decides what to do with it.
 +    }
 +    if (total > limits.maxTotalExpandedBytes) refuseFile();
++    if (end === -1) break;
 +  }
 +}
 +
@@ -2127,10 +2132,10 @@ index 00000000..38933732
 +});
 diff --git a/tests/platform/lessonPdfText.test.mjs b/tests/platform/lessonPdfText.test.mjs
 new file mode 100644
-index 00000000..bf34b54f
+index 00000000..abe44475
 --- /dev/null
 +++ b/tests/platform/lessonPdfText.test.mjs
-@@ -0,0 +1,147 @@
+@@ -0,0 +1,183 @@
 +// A TEACHER'S PDF IS UNTRUSTED INPUT (functions/lib/lessonPdfText.js, pdfjs-dist 4.10.38): the limits are enforced
 +// BEFORE the library parses anything, and a hostile file is refused, not read. The library is the real one here.
 +import test from 'node:test';
@@ -2251,6 +2256,42 @@ index 00000000..bf34b54f
 +  const single = await refusal(withContent('/Filter /FlateDecode', zlib.deflateSync(Buffer.alloc(40 * 1024 * 1024))));
 +  assert.equal(single.error.code, 'unreadable', 'a single FlateDecode that expands past the limit is still a bomb');
 +  assert.equal(single.seen.loaded, false);
++});
++
++test('the guard reads a file the way the library does, not the way a hostile file would like: escaped names, comments, a false object marker, a false "endstream", a wrong /Length', async () => {
++  const inner = zlib.deflateSync(Buffer.alloc(40 * 1024 * 1024));
++  const outer = zlib.deflateSync(inner);
++  // The dictionary is written as given, so the file chooses where "obj" appears and how a name is spelled.
++  const raw = (dictionary, data) => Buffer.concat([
++    Buffer.from(`%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R >>\nendobj\n4 0 obj\n${dictionary}\nstream\n`, 'latin1'),
++    data,
++    Buffer.from('\nendstream\nendobj\ntrailer\n<< /Root 1 0 R /Size 5 >>\n%%EOF\n', 'latin1'),
++  ]);
++  const hostile = [
++    ['a name written with a hex escape', `<< /Length ${outer.length} /F#69lter [/Fl#61teDecode /FlateDecode] >>`, outer],
++    ['a comment between the key and its value', `<< /Length ${outer.length} /Filter %nothing to see\n [/FlateDecode /FlateDecode] >>`, outer],
++    ['a false "1 0 obj" inside the dictionary after the filter', `<< /Length ${outer.length} /Filter [/FlateDecode /FlateDecode] /Note (9 0 obj) >>`, outer],
++    ['the word obj after the filter', `<< /Filter [/FlateDecode /FlateDecode] /Note (obj) /Length ${outer.length} >>`, outer],
++    ['a wrong /Length', '<< /Length 3 /Filter /FlateDecode >>', zlib.deflateSync(Buffer.alloc(40 * 1024 * 1024))],
++    ['a false endstream inside the compressed data', `<< /Length 9999 /Filter /FlateDecode >>`, Buffer.concat([
++      Buffer.from([0x78, 0x01, 0x00, 0x09, 0x00, 0xf6, 0xff]), Buffer.from('endstream', 'latin1'), zlib.deflateRawSync(Buffer.alloc(40 * 1024 * 1024)),
++    ])],
++  ];
++  for (const [label, dictionary, data] of hostile) {
++    // eslint-disable-next-line no-await-in-loop
++    const result = await refusal(raw(dictionary, data));
++    assert.equal(result.error?.code, 'unreadable', label);
++    assert.equal(result.seen.loaded, false, `${label}: the library was never loaded`);
++  }
++});
++
++test('the library is told not to evaluate anything, load fonts, use a worker, fetch ranges or stream, and to say nothing', async () => {
++  let given = null;
++  const spy = async () => ({ getDocument: (options) => { given = options; return { promise: Promise.resolve({ numPages: 1, getPage: async () => ({ getTextContent: async () => ({ items: [{ str: 'Solve 2x + 3 = 11 and find x.', hasEOL: false }] }) }) }), destroy: async () => {} }; } });
++  await readLessonPdfText(makePdf([LINES]), { load: spy });
++  assert.equal(given.isEvalSupported, false, 'no code from the file is evaluated');
++  assert.deepEqual({ disableFontFace: given.disableFontFace, useSystemFonts: given.useSystemFonts, useWorkerFetch: given.useWorkerFetch, disableRange: given.disableRange, disableStream: given.disableStream, disableAutoFetch: given.disableAutoFetch, verbosity: given.verbosity }, { disableFontFace: true, useSystemFonts: false, useWorkerFetch: false, disableRange: true, disableStream: true, disableAutoFetch: true, verbosity: 0 });
++  assert.ok(given.data instanceof Uint8Array && !('url' in given), 'the file is handed over as bytes, never a address to fetch');
 +});
 +
 +test('a file with no text layer, a damaged file and a file with too much text are refused in plain words', async () => {
