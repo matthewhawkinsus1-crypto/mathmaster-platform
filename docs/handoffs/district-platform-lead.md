@@ -326,6 +326,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 14:38 UTC on 2026-12-19: the two release pages are refreshed for `main` `51c80e807`
+
+**Nothing was deployed and nothing was written to production.** Live is `33782fbd1`; `main` is `51c80e807`.
+
+- `docs/plans/2026-12-19-what-the-next-release-carries.md` and `docs/plans/2026-12-19-second-release-operator-plan.md` taken from the integration lane's `2942d3771`; the third audit lane reproduced them on `51c80e807` and recorded CONFIRMED. Same shape: 267 of 269 functions, 36 groups, 41 steps, about 81 minutes; no rules change since `94ba51c2b`; the only switch on is `COURSE_CALCULATOR_RULE`; #835 (deactivation) is the one visible, unswitched change in the batch.
+- **Not releasable yet:** CI on `51c80e807` was still pending at 14:35. A release is the owner's yes and has not been asked for by number.
+
 ### State, 14:32 UTC on 2026-12-19: #836 merged on the owner's yes; every approved merge is done; `main` is `51c80e807`
 
 **Nothing was deployed and nothing was written to production.** Live is `33782fbd1`. For the returning lead: this line gives `main`.
