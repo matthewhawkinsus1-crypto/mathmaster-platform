@@ -236,6 +236,21 @@ minutes. The point is the queue: these jobs waited 2 to 35 minutes for a runner 
 long job forward. Each merge would carry a pinning test like ciLongJobSplits (every old step once, by name and
 command), and the same proofs as the splits.
 
+## CI-SPLIT-B: 2b and 3 as one series on main after #845 (2026-12-19, 21:50 UTC)
+
+#845 (CI-SPLIT + CI-SPLIT-2) merged at 21:47 UTC: main fb879ab893bfe871c5006405d9b5b05aeb579481, tree 5bd4f8fec,
+the same tree as CI-SPLIT-2's head. The four audited commits (2b's two, then 3's two) cherry-picked onto it without
+a change, and the result has the audited tree.
+
+| Patch | Base (main) | Commit | Tree | sha256 of the file | What ran |
+| --- | --- | --- | --- | --- | --- |
+| `slice-patches/CI-SPLIT-B.patch` (4 commits: 2b, 2b's audit fix, 3, 3's audit fix) | fb879ab893bfe871c5006405d9b5b05aeb579481 (#845) | 6d1f8567ec759cc65f9fcf3a66b3350b81ae4188 | de072a115c9ef907100ec5c74229a376a7d91819 (the same as the audited 2b + 3) | 345b16b0c3920b2a84f018766040e264eebec5998ab9139b86a83ddb6ed4c2ac | lint 0 errors; 931 platform tests that read workflows, these docs or the runner, and integrationSuiteCoverage; tool tests 2028 pass (1 skipped); `ci-changed-areas --base fb879ab`; `run-ci-plan-locally --list` (97 jobs); `git am` onto fb879ab gives the tree |
+
+13 files, +462 −30. It supersedes CI-SPLIT-2b.patch and CI-SPLIT-3.patch, which stay on the branch as the audited
+record. No model name in it; each commit ends with its Claude-Session line.
+
+The integrator's rulings: the merges A to C and the three setup cuts are not to be built.
+
 ## State (2026-12-19, 20:26 UTC)
 
 - **Plan accepted** by the integrator (19:34). Base moved to main **7001f5fb6** (#843) on its word; the suite's
@@ -250,10 +265,10 @@ command), and the same proofs as the splits.
   a `!cancelled()` dropped, a job that ignores `only`, a whole job dropped, a walk losing a viewport, the walk
   ignoring `VIEWPORT` (in the workflow and in the code), a walk job losing its self-test,
   `theme-certification` or `full-platform-suite` dropped from the gate's needs.
-- **In flight**: nothing. CI-SPLIT (TAKE), CI-SPLIT-2 (re-issued), 2b and 3 issued.
+- **In flight**: nothing. CI-SPLIT and CI-SPLIT-2 merged in #845 (main fb879ab); CI-SPLIT-B issued for the next pull request. Idle.
 - **Not gated**: nothing of this lane has run in GitHub's CI. The browser walks were not run here (25 minutes of
   Chromium); `VIEWPORT` was exercised by unit (viewportsToWalk) and by the plan listing only.
-- **Last gated head**: none (no GitHub run).
+- **Last gated head**: fb879ab (#845, merged 21:47 UTC on the owner's yes: its run 94 jobs green). CI-SPLIT-B not yet run on GitHub.
 - **Owed**: GitHub's run of the patch once the integrator opens it; the report is `ci-speed-report.md` beside this file. The VPAT
   (`docs/accessibility/VPAT_2.5_WCAG_MathMaster.md`) still says the walk runs in "job `browser-readability` (the Lab
   in a step of its own)": now jobs `forced-colours` and `forced-colours-lab`. Left for the accessibility lane.
