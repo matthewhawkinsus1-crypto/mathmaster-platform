@@ -326,6 +326,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 12:45 UTC on 2026-12-19: the owner accepted the lead's recommendations; #840 (rules promotion) opened as a draft on hold
+
+**Nothing was merged, deployed or written to production by this.** `main` is `94ba51c2b`; live is `33782fbd1`. This answers questions 2, 3, 4 and 5 of the 12:25 "ready to hand the lead back" list.
+
+- **The owner: "I accept your recommendations".** The lead's reading, recorded on the decisions page: yes to open the rules promotion as a draft on hold; yes to have the roster-district rules change built for his review; about 0.29 KB with `DISTRICT_ADMIN_SCREENS` on accepted; R3's +0.6 KB accepted; the student "could not load" wording accepted as the lead proposed it. It contains no merge, release, deploy, rules deploy, switch or production write, and the lead takes none from it. The recommendations on G4, the switches, the purge and the release were "wait" or "yours alone"; they stay open.
+- **#840, a draft, ON HOLD:** branch `claude/pr-rules-promotion`, head `a47a29ba6`, tree `bdebf1111` on `main` `94ba51c2b`. Lint 0, switch ledger 0, functions identical, 14 pinned platform tests with 0 failed, `npm run test:rules` 404 with 0 failed. Its "CI gate" is red by design. Merge, release and the flag are each the owner's separate yes.
+- **Roster-district rules change:** ordered from the rules promotion lane (`claude/lane-rules-promotion`), cut on `94ba51c2b` changing both rules files, with the one-file form for after #840; audit: the second lane. It comes to the owner before it is opened.
+- The second-release operator plan on this branch carries the audited corrections for `94ba51c2b` (from `90195af12`); it and the next-release page need one refresh after #834 to #839 merge.
+
 ### State, 12:34 UTC on 2026-12-19: the owner's yes to merge #835 to #839; #834 has its audited fix as a new commit
 
 **Nothing was merged, deployed or written to production by this.** `main` is `94ba51c2b`; live is `33782fbd1`. This changes two lines of the 12:25 "ready to hand the lead back" section: items (1) and (5).
