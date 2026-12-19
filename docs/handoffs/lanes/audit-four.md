@@ -1,3 +1,14 @@
+STATE: half done (2026-12-19, 23:45). Every head sent to me has a verdict. The ones below are still open.
+
+Open verdicts (patch, the head I read, what is owed, by which lane):
+- LESSON-IMPORT-B, third cut, tree `9b76719ce` (faults lane): TAKE WITH CHANGES. The decompression guard is still bypassed by a `/Filter` more than 64 KB before `stream`, and by the short `/F` key; an encrypted file very likely bypasses it too. Owed: contain the read (pdfjs in a child process killed above a memory ceiling), with my six files as tests. Then from me: mutations, the emulator suites and one whole `test:platform` on the final A+A2+B+B2a chain. `aiLessonImport` stays off until then.
+- AI-AUTHORING-B2A, third cut, tree `5b305596d` (faults lane): TAKE on its code. The full runs wait for B's final cut.
+- LESSON-IMPORT-C, tree `9775fb8ca` (faults lane): TAKE. Owed by the owner, not a lane: deploy it before `aiLessonImport` goes on, after confirming nothing outside the repo needs browser access to the bucket.
+- R2 re-cut, tree `befd7186d` (readiness lane): TAKE WITH CHANGES. Owed: a teacher can create a grades row naming another district's class. The fix (rules, a server check, or an end-to-end proof) waits on the lead's choice.
+- R3/R4 restacked, R4 tree `a99a9f1b6` (readiness lane): TAKE. Release conditions: readiness line 3 READY, and the row 7 and 8 indexes built.
+- DISTRICT-SWITCHES-ON re-cut, tree `67634e5f9` (restroom lane): TAKE. Nothing owed.
+- Not yet sent to me: calculator-techniques.
+
 # Lane: audit four (independent verification, one named head at a time)
 
 **Branch:** `claude/lane-audit-four`, from the spine `claude/district-platform-phase2` at `01dadcc48`.
