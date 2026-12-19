@@ -176,7 +176,7 @@ The lead's item of 2026-12-19: write down creating the scratch project, and the 
 - **The purge (4d, 4f, verify), from the released commit.**
   - `DONE: 6 of 6 student(s) finished; 0 failed.`, then `PASS: the plan's purge is complete.`
   - Afterwards 2 accounts were left: the teacher and the administrator. 7 were deleted: the six `student:<ID>` accounts and the student's Google account.
-  - **None of the plan, the run or the receipt says how many accounts it deletes.** Runbook 1b's filter prints that number before the purge.
+  - **The purge does not total the accounts it deletes.** Each student's result and audit line carries its own `deletedAuthUsers` (`functions/lib/studentDeletionBatch.js`, `functions/accountsFunctions.js`), but no line prints the sum. Runbook 1b's filter prints the number before the purge.
 - **The way back, database only** (the stand-in import):
   - **The ID-and-PIN student** signed in with their PIN. The account `student:ZZ-SECOND-5502` was made again, with the same id and role. The roster row was back unchanged.
   - **The Google-linked student** signed in to a new account (a new id). They were still resolved as the same student, through the directory's address. But `studentDirectory/<email>` still named the deleted id.
@@ -202,5 +202,5 @@ The lead's item of 2026-12-19: write down creating the scratch project, and the 
 
 - **Deactivation reports what it did not do.** `setStudentAccountStatus` counts a refresh-token revoke that failed (`sessionsRevoked: 1` for an account that does not exist). It swallows the error from disabling an account that does not exist.
 - **The Google sign-in does not check the roster row's status.** A deactivated student whose Google account was not disabled still signs in. Today that happens only when the directory names a deleted account: after a purge undone without the accounts file.
-- **The purge's receipt has no count of the sign-in accounts it deleted.**
+- **The purge does not total the sign-in accounts it deleted.** Each student's result carries `deletedAuthUsers`, but the run and the receipt print no sum (audit three's qualifier, 2026-12-19).
 

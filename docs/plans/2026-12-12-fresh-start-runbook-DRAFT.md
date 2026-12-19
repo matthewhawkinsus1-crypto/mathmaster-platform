@@ -20,7 +20,7 @@ Taken in the Google Cloud console, or `gcloud firestore export gs://<bucket>/<fo
 
 ### 1b. The sign-in accounts (the export above holds none)
 
-**Why.** The purge deletes every student's sign-in account: each `student:<ID>` account, and each Google account linked to a student. It never deletes a teacher's. On the emulators it deleted 7 of 9 accounts (six students, and one student's Google account), and left the teacher and the administrator. It does not count them anywhere: the plan, the run and the receipt name no number of accounts. Google's managed export holds documents only (December-steps rehearsal, sections 2.1 and 6.2).
+**Why.** The purge deletes every student's sign-in account: each `student:<ID>` account, and each Google account linked to a student. It never deletes a teacher's. On the emulators it deleted 7 of 9 accounts (six students, and one student's Google account), and left the teacher and the administrator. It does not total them: each student's result and audit line carries its own `deletedAuthUsers`, but no line prints the sum. Google's managed export holds documents only (December-steps rehearsal, sections 2.1 and 6.2).
 
 **What restoring the database alone gives back** (rehearsed):
 - A student who signs in with an ID and PIN gets the same account back at their next sign-in. The server creates `student:<ID>` again, with the same role. Their records and PIN come back with the database.
