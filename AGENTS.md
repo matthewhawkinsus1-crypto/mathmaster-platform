@@ -70,6 +70,10 @@ npm run build
 npm run build:firebase
 ```
 
+`node scripts/run-ci-plan-locally.mjs --base origin/main --list` shows every job CI would run for your
+diff, and without `--list` runs their steps here (docs/ci.md, "Run the plan on your machine"): run it
+before you push, so no job is found red only in CI.
+
 CI globs `tests/platform/*.test.mjs` and `tests/tools/*.test.mjs` only. A test
 written anywhere else never runs — check your new file is inside one of them.
 (`npm run test:authoring-v5` is a hand-picked subset of `test:platform`.)
