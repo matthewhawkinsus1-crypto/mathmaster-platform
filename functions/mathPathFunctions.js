@@ -3003,7 +3003,11 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
   // Active time (F7): off as shipped (lib/pathActiveTime.js), when nothing new is written.
   const recordActiveTime = require("./lib/pathActiveTime").recordingPathActiveTime();
   const activeTime = recordActiveTime ? await import("./shared/pathActiveTime.mjs") : null;
+  // Every attempt's answer (capture C2): noted inside the transaction, written
+  // only after it commits, best effort (lib/studentAnswerHistoryStore.js).
+  let answerHistoryInput = null;
   const transactionResult = await db.runTransaction(async (transaction) => {
+    answerHistoryInput = null;
     const [sessionSnapshot, submissionSnapshot] = await Promise.all([
       transaction.get(sessionRef),
       transaction.get(submissionRef),
@@ -3350,9 +3354,24 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
       onError: (error) => logger.warn("Path recap entry was not recorded", { sessionId, questionInstanceId, message: error?.message || String(error) }),
     });
     transaction.set(submissionRef, stamp(submissionRef, { studentId, sessionId, submissionId, createdAt: now, result, ...(recapJson ? { recapJson } : {}) }, { stored: submissionSnapshot }));
+    answerHistoryInput = {
+      studentId,
+      sessionId,
+      questionInstanceId,
+      submissionId,
+      questionId: currentQuestion.bankQuestionId || null,
+      skillCode: activeSkillCode || null,
+      grading: result.grading,
+      response: request.data?.responsePayload || {},
+      hintUsed: supportUsage.hintUsed === true,
+      at: now,
+    };
     return { duplicate: false, result };
   });
 
+  if (answerHistoryInput && transactionResult.duplicate === false) {
+    await require("./lib/studentAnswerHistoryStore").recordPathAttempt(db, answerHistoryInput);
+  }
   return transactionResult.result;
 })));
 
