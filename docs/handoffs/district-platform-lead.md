@@ -326,6 +326,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 04:40 UTC on 2026-12-19: the critical-path page corrected in five places (audit three confirmed); no date moves
+
+**Documents only. Nothing merged, deployed or written to production.**
+
+- `docs/plans/2026-12-19-critical-path-to-the-demo-district.md` is now the integration lane's `de9b50fa9`, byte for byte. The readiness lane read rows R2 to R7 against the January switch-order page and found five disagreements; the integration lane checked each against the code, and the third audit lane confirmed the result.
+- What changed: stamping is R1 and the sign-in label is R2, so re-rostering comes after R2 and earlier rows are covered by the backfill (a loop in the order is gone); `scopeJobWalks` (R6) does not need R5; R2 also waits on K2 being in the release, readiness line 14 covering staff records, and no second-district record being written before the rules flag; R4 also waits on readiness line 3 for four collections and on the owner's wording for a student's "could not load" screen; the company master account is needed only for a real second district.
+- Neither date moves: training about 28 December, the isolated demo district about 25 January. The readiness-line numbers come from the January page and were not re-derived from code.
+- Also with the second audit lane: the local CI runner (one patch on `main`, tree `292d07130`), CF5 (tree `727dada2`), and a test-only fix to the "every formula is typeset" check (tree `59f416c8`). That check's one red run on `main` at `3a99478de` was found to be the runner drawing too few frames: 0 failures in 50 local runs on each of two commits, one failure in about 400 CI runs.
+
 ### State, 04:30 UTC on 2026-12-19: #824 merged on the owner's yes; `main` is `c72bdc1b0`
 
 **Nothing was deployed and nothing was written to production.** What is live is still `33782fbd1`.
