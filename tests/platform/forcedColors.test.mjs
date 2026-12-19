@@ -375,12 +375,13 @@ test('the walk reads every other kind of drawing on the drawings\' page, beside 
 });
 
 // ------------------------------------------------------------------ CI
-test('the theme readability job runs the forced-colours walk on the stubbed server and the app, after its self-test', () => {
+test('the theme workflow runs the forced-colours walk on the stubbed server and the app, after its self-test', () => {
   const workflow = 'theme-certification.yml';
   const text = readWorkflow(workflow);
   assert.match(text, /^permissions:\n {2}contents: read$/m);
-  const job = jobsOf(text)['browser-readability'];
-  assert.ok(job, 'the theme readability job');
+  // Its own job since 2026-12-19 (it was a step of browser-readability), once per viewport: the test below.
+  const job = jobsOf(text)['forced-colours'];
+  assert.ok(job, 'the forced-colours job');
   const steps = stepsOf(job);
   const at = (pattern) => steps.findIndex((step) => pattern.test(step));
   const server = at(/npx vite --config tests\/browser\/forcedColors\.vite\.config\.mjs --host 127\.0\.0\.1 --port (\d+) --strictPort/);
@@ -410,7 +411,7 @@ test('the theme job walks the Math Tools Lab\'s tools and their Work Views too, 
   // NEW_TEACHER_VIEW_SCREENS: its own certification job, and walked here once its rail's "More" had an edge).
   const { NEW_TEACHER_VIEW_SCREENS } = await import('../browser/accessibilityTeacherScreens.mjs');
   assert.deepEqual(ownJob, ['teacher-math-tools-lab', 'teacher-math-tools-lab-work-view', ...NEW_TEACHER_VIEW_SCREENS.map((screen) => screen.id)].sort());
-  const steps = stepsOf(jobsOf(readWorkflow('theme-certification.yml'))['browser-readability']);
+  const steps = stepsOf(jobsOf(readWorkflow('theme-certification.yml'))['forced-colours-lab']);
   const at = (pattern) => steps.findIndex((step) => pattern.test(step));
   const app = at(/npx vite --config tests\/browser\/teacherWorkflow\/vite\.config\.mjs/);
   const lab = steps.findIndex((step) => /run: node tests\/browser\/forcedColorsCertification\.mjs\s*$/m.test(step) && /^\s*ONLY: /m.test(step));
@@ -419,9 +420,44 @@ test('the theme job walks the Math Tools Lab\'s tools and their Work Views too, 
   assert.match(steps[lab], /TEACHER_HARNESS_ORIGIN: "http:\/\/127\.0\.0\.1:5188"/);
   assert.match(steps[lab], /if: \$\{\{ !cancelled\(\) \}\}/, 'whatever the steps before it did');
   // Its report beside the certified scenes' (FORCED_COLORS_ARTIFACTS), not over it, inside the folder that is kept.
-  const folder = steps[lab].match(/FORCED_COLORS_ARTIFACTS: (\S+)$/m)?.[1];
+  const folder = steps[lab].match(/FORCED_COLORS_ARTIFACTS: (.+?)\s*$/m)?.[1];
   assert.ok(folder && folder.startsWith('tests/browser/artifacts/forcedColors/'), `its own folder under the kept one (${folder})`);
   assert.ok(steps.slice(lab).some((step) => /path: tests\/browser\/artifacts\/forcedColors\s*$/m.test(step) && /if: always\(\)/.test(step)), 'and it is kept');
+});
+
+test('each walk runs once per viewport, every viewport, each after its self-test, each keeping its report apart', async () => {
+  // browser-readability ran both walks at both viewports in a row (31.6 minutes on 2026-12-19). Each walk is a job now,
+  // a matrix over the viewports; the walk opens every screen afresh per viewport, so a run of one viewport reads that
+  // viewport's half of a run of both, and the two together read all of it.
+  const { VIEWPORTS } = await import('../browser/accessibilityCertification.mjs');
+  const { viewportsToWalk } = await import('../browser/forcedColorsCertification.mjs');
+  const ids = VIEWPORTS.map((viewport) => viewport.id);
+  assert.deepEqual(viewportsToWalk(new Set()).map((viewport) => viewport.id), ids, 'naming none reads every viewport');
+  for (const id of ids) assert.deepEqual(viewportsToWalk(new Set([id])).map((viewport) => viewport.id), [id]);
+  assert.throws(() => viewportsToWalk(new Set(['tablet'])), /unknown viewport/, 'a misspelt viewport is not an empty run');
+  assert.match(region(read('tests/browser/forcedColorsCertification.mjs'), 'const main = async () => {', 'await browser.close();', 'the run'),
+    /const viewports = viewportsToWalk\(listOf\(process\.env\.VIEWPORT\)\);[\s\S]*for \(const viewport of viewports\) \{/);
+  const jobs = jobsOf(readWorkflow('theme-certification.yml'));
+  const walks = Object.entries(jobs).flatMap(([job, text]) => stepsOf(text)
+    .filter((step) => /run: node tests\/browser\/forcedColorsCertification\.mjs\s*$/m.test(step))
+    .map((step) => ({ job, text, step })));
+  assert.deepEqual(walks.map(({ job }) => job).sort(), ['forced-colours', 'forced-colours-lab'], 'two walks, a job each');
+  const folders = new Set();
+  for (const { job, text, step } of walks) {
+    const matrix = text.match(/^ {4}strategy:\n {6}fail-fast: false\n {6}matrix:\n {8}viewport: \[([\w, ]+)\]$/m);
+    assert.ok(matrix, `${job}: a matrix over the viewports, and one viewport failing does not cancel the other`);
+    assert.deepEqual(matrix[1].split(',').map((id) => id.trim()).sort(), [...ids].sort(), `${job}: every viewport, once`);
+    assert.match(step, /^ {10}VIEWPORT: \$\{\{ matrix\.viewport \}\}$/m, `${job}: the walk reads the job's viewport`);
+    const steps = stepsOf(text);
+    const selfTest = steps.findIndex((each) => /run: node tests\/browser\/forcedColorsSelfTest\.mjs\s*$/m.test(each));
+    assert.ok(selfTest >= 0 && selfTest < steps.indexOf(step), `${job}: the self-test runs before the walk`);
+    const folder = step.match(/^ {10}FORCED_COLORS_ARTIFACTS: (.+?)\s*$/m)?.[1];
+    assert.ok(folder && folder.includes('${{ matrix.viewport }}') && !folders.has(folder), `${job}: a report folder of its own (${folder})`);
+    folders.add(folder);
+    const upload = steps.find((each) => /uses: actions\/upload-artifact@/.test(each) && /path: tests\/browser\/artifacts\/forcedColors\s*$/m.test(each));
+    assert.ok(upload && /if: always\(\)/.test(upload), `${job}: its report is kept`);
+    assert.match(upload, /name: \S*\$\{\{ github\.job \}\}\S*\$\{\{ matrix\.viewport \}\}/, `${job}: under a name no other job uploads`);
+  }
 });
 
 test('the walk reads the rounds\' own screens, the student\'s arena, beside the certified scenes', async () => {

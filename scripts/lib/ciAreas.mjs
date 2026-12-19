@@ -739,7 +739,7 @@ export const AREA_PARTS = {
  */
 export const LIGHT_CHANGE = ['docs/**', 'teacher-import-jsons/**', '*.md'];
 
-/** What full-platform-suite.yml runs for a LIGHT_CHANGE. Left out: live-challenge-launch, firestore-certifications. */
+/** What full-platform-suite.yml runs for a LIGHT_CHANGE. Left out: live-challenge-launch and the four firestore-certifications-* jobs. */
 export const SUITE_LIGHT_JOBS = ['platform-tests', 'live-challenge-finish', 'audits-and-builds', 'switch-ledger'];
 
 /** Workflows that can be called in part, and so declare the `only` input. */

@@ -91,7 +91,7 @@ written anywhere else never runs — check your new file is inside one of them.
   what a branch would run: `node scripts/ci-changed-areas.mjs --base origin/main`
   (add `--draft` for a draft).
 - **Open a pull request as a draft, and mark it ready when it is finished.** A
-  draft runs the fast tier (10 jobs, no browser workflow) and its CI gate is
+  draft runs the fast tier (13 jobs, no browser workflow) and its CI gate is
   always red ("Draft: checks run when this is marked Ready for review"; the
   fast tier's results are listed below that); "Ready for review" runs the
   browser workflows of the areas it changed; the label `full-ci` runs
@@ -103,6 +103,13 @@ written anywhere else never runs — check your new file is inside one of them.
   the gate's `needs` (`tests/platform/ciWorkflow.test.mjs` and
   `ciPlan.test.mjs` fail until all are true). A driver that loads a lesson by
   name adds it to `DRIVER_LESSONS`.
+- **A long job is split, never trimmed.** A job past about ten minutes holds
+  every run up: split it into jobs side by side that run each step exactly as
+  before (the Firestore certifications are four jobs, each forced-colours walk
+  one job per viewport; `docs/ci.md`, "The longest jobs are split"). Inside a
+  called workflow a new job needs its `only` condition and, in the suite, a
+  place in `SUITE_LIGHT_JOBS` or the left-out list in `ciPlan.test.mjs`; a
+  suite moved between jobs stays in `ciFirestoreSplit.test.mjs`'s list.
 - **Setup is shared.** Every job uses `.github/actions/setup` (Node, `npm ci`
   and, with `browser: "true"`, Playwright from a cache). Never call
   `actions/setup-node` or `playwright install --with-deps` in a workflow.

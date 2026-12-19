@@ -8,7 +8,9 @@
  *   AUDIT_ORIGIN (default http://127.0.0.1:5198: the stubbed harness server, as
  *   the accessibility certification needs it, under a cache of its own:
  *   forcedColors.vite.config.mjs), TEACHER_HARNESS_ORIGIN (default
- *   http://127.0.0.1:5188), ONLY=<screen id>[,...], PLAYWRIGHT_MODULE /
+ *   http://127.0.0.1:5188), ONLY=<screen id>[,...], VIEWPORT=<viewport id>[,...]
+ *   (desktop, phone; empty is both: CI walks each in a job of its own),
+ *   PLAYWRIGHT_MODULE /
  *   CHROMIUM_PATH, FORCED_COLORS_ARTIFACTS for report.json (default
  *   tests/browser/artifacts/forcedColors, git-ignored).
  *
@@ -241,9 +243,24 @@ export const useContrastTheme = async (page, screen, scheme) => {
   await page.evaluate(DRAWN);
 };
 
+/**
+ * The viewports a run reads: those VIEWPORT names (`desktop`, `phone`), or every one. Each screen is opened afresh at
+ * each viewport, so a run of one viewport reads exactly that viewport's half of a run of both: the theme workflow
+ * walks each in a job of its own, side by side (tests/platform/forcedColors.test.mjs holds that together they read
+ * every viewport).
+ */
+export const viewportsToWalk = (names) => {
+  const unknown = [...names].filter((id) => !VIEWPORTS.some((viewport) => viewport.id === id));
+  if (unknown.length) throw new Error(`VIEWPORT names unknown viewport(s): ${unknown.join(', ')}`);
+  return names.size ? VIEWPORTS.filter((viewport) => names.has(viewport.id)) : [...VIEWPORTS];
+};
+
+const listOf = (value) => new Set(String(value || '').split(',').map((entry) => entry.trim()).filter(Boolean));
+
 const main = async () => {
-  const ONLY = new Set(String(process.env.ONLY || '').split(',').map((entry) => entry.trim()).filter(Boolean));
+  const ONLY = listOf(process.env.ONLY);
   const screens = screensToWalk(ONLY);
+  const viewports = viewportsToWalk(listOf(process.env.VIEWPORT));
   const origins = {
     app: process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188',
     audit: process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198',
@@ -268,7 +285,7 @@ const main = async () => {
   const results = [];
   const unreachable = [];
   const started = Date.now();
-  for (const viewport of VIEWPORTS) {
+  for (const viewport of viewports) {
     for (const screen of screens) {
       const [first] = CONTRAST_THEMES;
       const context = await newScreenContext(browser, screen, {
@@ -342,7 +359,7 @@ const main = async () => {
   const report = {
     generatedBy: 'tests/browser/forcedColorsCertification.mjs',
     rules: FORCED_COLORS_RULE_IDS,
-    viewports: VIEWPORTS,
+    viewports,
     contrastThemes: CONTRAST_THEMES,
     screens: screens.map((screen) => ({ id: screen.id, scenes: screen.scenes.map((scene) => sceneLabel(screen, scene)) })),
     unreachable,
@@ -351,7 +368,7 @@ const main = async () => {
   };
   writeFileSync(path.join(artifacts, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
   const readings = results.length;
-  console.log(`\n${readings} reading(s) of ${screens.reduce((sum, screen) => sum + screen.scenes.length, 0)} scene(s) at ${VIEWPORTS.length} viewport(s) in ${CONTRAST_THEMES.length} contrast themes, ${report.seconds}s.`);
+  console.log(`\n${readings} reading(s) of ${screens.reduce((sum, screen) => sum + screen.scenes.length, 0)} scene(s) at ${viewports.length} viewport(s) in ${CONTRAST_THEMES.length} contrast themes, ${report.seconds}s.`);
   if (failures.length) {
     console.error(`\n${failures.length} reading(s) under forced colours with findings (src/theme/forcedColors.css is where the platform gives back what forced colours take):`);
     for (const failure of failures) {
