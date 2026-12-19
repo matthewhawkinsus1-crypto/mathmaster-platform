@@ -489,6 +489,7 @@ export const CALLABLES = Object.freeze({
   runTestCycleBulkAction: { module: 'testCycleFunctions.js', ...drive({
     takes: ['assignmentId', 'classId'], data: (A) => ({ assignmentId: A.testCycle, action: 'waiveReview', operationId: 'iso-a-op-0001', scope: { kind: 'class', classId: A.class } }),
   }) },
+  getTestItemAnalysis: { module: 'testCycleFunctions.js', ...notYetDriven('Takes assignmentId (and a classId of the caller\'s own). Behind recommendations, off for every district: every caller, district A\'s own teacher included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it as listTeacherTestCycleRecords, after A\'s course test is released. Its own scoping (own classes, own district, released only) is in tests/platform/testItemAnalysisCallable.test.mjs.') },
   getTestCycleOperation: { module: 'testCycleFunctions.js', ...drive({
     takes: ['assignmentId', 'operationId'],
     prepare: ({ call, A }) => call('runTestCycleBulkAction', { assignmentId: A.testCycle, action: 'waiveReview', operationId: 'iso-a-op-0002', scope: { kind: 'class', classId: A.class } }),

@@ -101,6 +101,14 @@ const withSwitches = async (features, run) => {
   }
 };
 const allOnExcept = (feature) => ({ ...Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, true])), [feature]: false });
+// A switch the district's own profile leaves off (recommendations, until the
+// owner turns it on): with the district's own switches its callables are
+// refused before the database; the checks that a callable gets past its switch
+// run with the district's own switches and that one turned on.
+const ownSwitchOn = (name) => currentDistrictFeatures()[featureOfFunction(name)] === true;
+const withOwnSwitchesAndItsOwnOn = (name, run) => (ownSwitchOn(name)
+  ? run()
+  : withSwitches({ ...currentDistrictFeatures(), [featureOfFunction(name)]: true }, run));
 
 test('the switch: on passes, off refuses with failed-precondition, and an unknown switch is a programming error', async () => {
   DISTRICT_FEATURE_IDS.forEach((feature) => {
@@ -165,7 +173,12 @@ test('a deployed function that reads like a district feature is behind a switch,
 
 test('with the district\'s own switches, every callable behind one gets past it and reaches the database', async () => {
   for (const { name } of callables) {
-    const result = await outcome(() => backend[name].run({ auth: authFor(name), data: DATA }));
+    if (!ownSwitchOn(name)) {
+      const off = await outcome(() => backend[name].run({ auth: authFor(name), data: DATA }));
+      assert.equal(off.error?.message, DISTRICT_FEATURE_OFF_MESSAGE, `${name} is refused while the district leaves its switch off`);
+      assert.equal(off.touches, 0, `${name} read or wrote with its switch off`);
+    }
+    const result = await withOwnSwitchesAndItsOwnOn(name, () => outcome(() => backend[name].run({ auth: authFor(name), data: DATA })));
     // (One reports what it finds instead of failing: the connection check lists a refusing database among its problems.)
     if (REPORTS_INSTEAD_OF_FAILING.has(name)) {
       assert.equal(result.error, null, name);
@@ -267,7 +280,7 @@ test('every callable behind a switch asks for its caller\'s district: a stranger
     // The same with the switch off: who you are comes before what your district has.
     const strangerOff = await withSwitches(allOnExcept(featureOfFunction(name)), () => outcome(() => backend[name].run({ auth: withClaim(authFor(name), 'tx-nowhere'), data: DATA })));
     assert.equal(strangerOff.error?.message, NOT_ASSIGNED, name);
-    const claimed = await outcome(() => backend[name].run({ auth: withClaim(authFor(name), CURRENT), data: DATA }));
+    const claimed = await withOwnSwitchesAndItsOwnOn(name, () => outcome(() => backend[name].run({ auth: withClaim(authFor(name), CURRENT), data: DATA })));
     assert.notEqual(claimed.error?.message, NOT_ASSIGNED, name);
     assert.notEqual(claimed.error?.message, DISTRICT_FEATURE_OFF_MESSAGE, name);
     assert.ok(claimed.touches > 0 || ['invalid-argument', 'permission-denied'].includes(claimed.error?.code), `${name} went on to its own work (${claimed.error?.message})`);

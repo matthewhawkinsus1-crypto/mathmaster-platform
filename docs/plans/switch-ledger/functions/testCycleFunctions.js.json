@@ -1,0 +1,8 @@
+[
+{"key":"8a3f9329c9bf1d31","at":"+3860,4","box":"b","what":"the listing gains itemAnalysis: true only with recommendations on; off the answer is exactly as before; testItemAnalysisCallable.test.mjs"},
+{"key":"a6f5317a1a31247c","at":"+12,2","box":"c","what":"imports of the district read helpers, used only by getTestItemAnalysis; no behaviour change"},
+{"key":"c0795de66492414a","at":"+48","box":"c","what":"import of districtFeatureEnabled, used only by itemAnalysisOffered; no behaviour change"},
+{"key":"dec81c08ca2d8c10","at":"+53","box":"c","what":"import of requireDistrictFeature, used only by getTestItemAnalysis; no behaviour change"},
+{"key":"edd1beedb14c6247","at":"+5853,84","box":"b","what":"getTestItemAnalysis, a new callable; recommendations off: refused (failed-precondition) after the sign-in check and before any read; sessions read a class at a time in pages, a class past the bound named too many to count; districtFeatureGate.test.mjs, testItemAnalysisCallable.test.mjs"},
+{"key":"fe9c7ad36f90b052","at":"+3681,11","box":"b","what":"itemAnalysisOffered: false with recommendations off, for the root administrator, and when the switch cannot be read; testItemAnalysisCallable.test.mjs"}
+]

@@ -28,12 +28,17 @@ test('a later-loaded screen follows its switch, for the current district it is t
   assert.ok(Object.keys(LATER_DISTRICT_SCREENS).length >= 2);
   for (const [screen, feature] of Object.entries(LATER_DISTRICT_SCREENS)) {
     assert.ok(DISTRICT_FEATURES[feature], `${screen} names a real switch`);
-    assert.equal(laterScreenOn(screen), true, `${screen} exists for the current district: nothing it sees changes`);
-    assert.equal(laterScreenOn(screen, current), true);
+    // Every screen the current district has today stays; a switch still off
+    // for it (recommendations, until the owner turns it on) keeps its screen away.
+    const today = current.features[feature] === true;
+    assert.equal(laterScreenOn(screen), today, today ? `${screen} exists for the current district: nothing it sees changes` : `${screen} is not offered while ${feature} is off`);
+    assert.equal(laterScreenOn(screen, current), today);
     assert.equal(laterScreenOn(screen, plain), false, `${screen} is not offered to a district without ${feature}`);
     const only = buildDistrictProfile('one-switch', { features: { [feature]: true } });
     assert.equal(laterScreenOn(screen, only), true, `${screen} needs ${feature} and nothing else`);
   }
+  assert.equal(laterScreenOn('teacher.authoring.aiBuild'), true, 'the AI screens the current district has stay');
+  assert.equal(laterScreenOn('teacher.testItemAnalysis'), false, 'the item analysis is off for the current district too');
   assert.throws(() => laterScreenOn('teacher.authoring.aiBiuld'), /Unknown district screen/);
   assert.throws(() => laterScreenOn('teacher.discipline'), /Unknown district screen/, 'a first-load screen is not asked here');
 });

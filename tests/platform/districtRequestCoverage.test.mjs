@@ -98,9 +98,9 @@ export const WRAPPED = Object.freeze([
   'resolveStudentPersistenceHold', 'reviewRetroactiveAccommodation', 'setTeamsLongGameNotices', 'setTeamsSyncCategory', 'setTeamsSyncMakeup',
   'setTeamsSyncMakeupRule', 'setTeamsSyncMatches', 'setTeamsSyncPracticePass', 'setTeamsSyncRemoval', 'setTeamsSyncRoute',
   'setTeamsSyncSections', 'setTeamsSyncSelection', 'sweepStudentResponseCheckpoints', 'teamsSyncStep',
-  // functions/testCycleFunctions.js: thirty-two callables and the abandoned-exam job.
+  // functions/testCycleFunctions.js: thirty-three callables and the abandoned-exam job.
   'adjustTestCycleGrade', 'assignTestCycleSessions', 'attachTestCycleContract', 'createSecureExamSession', 'finalizeAbandonedSecureExams',
-  'finalizeSecureExam', 'getStudentSecureExamReview', 'getStudentTestCycle', 'getTeacherTestCyclePlans', 'getTestCycleOperation',
+  'finalizeSecureExam', 'getStudentSecureExamReview', 'getStudentTestCycle', 'getTeacherTestCyclePlans', 'getTestCycleOperation', 'getTestItemAnalysis',
   'gradeTestCyclePreviewItem', 'issueSecureExamQuestion', 'issueTestCycleCorrectionQuestion', 'listProctorExamSessions', 'listStudentSecureExamSessions',
   'listTeacherTestCycleRecords', 'preflightTestCycleAssignment', 'preflightTestCycleCandidate', 'previewTestCycleSecureItems', 'proctorExamAction',
   'recordSecureExamIntegrityEvent', 'releaseTestCycleAnswers', 'releaseTestCycleResults', 'runTestCycleBulkAction', 'saveSecureExamDraft',
