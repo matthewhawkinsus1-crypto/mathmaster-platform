@@ -363,3 +363,9 @@ One small contradiction left in the Grade 7 Advanced row (not blocking): it says
 # Re-audit of `5d779dea` (seventh pass, delta since `6e36917c`)
 
 **Verdict: TAKE.** M1 is closed. The batch total now says only 3 of 29 can start (the new 8.12D questions, typed numbers) and 26 wait: 4 held for the owner (7.4A, 7.7), 9 plotted-answer (6.11 four, 8.4B three, 6.6C two) for the contract check, 13 for the answer-box check (the 11 rewrites plus the 2 new 6.7A questions). 3 + 4 + 9 + 13 = 29, and the groups do not overlap. Still open, not blocking: the Grade 7 Advanced row's "questions exist for all 29" against "no question at 8.12F" (should be 28).
+
+---
+
+# Re-audit of `3d2f3992` (eighth pass, one line)
+
+**Verdict: TAKE, nothing owed.** The Grade 7 Advanced row's 28-of-29 correction is the only change (one line in the page); the audit's last open item is closed.
