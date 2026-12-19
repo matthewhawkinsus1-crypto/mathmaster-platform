@@ -1,0 +1,7 @@
+# The scheduled jobs' scoped walks need the browser to carry its district (R6's guard)
+
+Cut on `main` from the report lane's package on the spine (`5d8273552`). No switch changes value: `scopeJobWalks` stays `false`.
+
+- **b:** `functions/shared/districtTenancy.mjs` `jobWalksReadiness`. With `scopeJobWalks` on, it is not ready while `BROWSER_CARRIES_DISTRICT` or `issueDistrictClaim` is off, each named. Why: presence, studentResponseCheckpoints and liveSpotlightFrames are saved whole by the browser, so only a browser that carries its district (from a token that carries one) keeps them stamped; with scoped walks on and the browser's switch off, the finalizer never sees a re-saved draft. It is called by the readiness script only, which now hands in the browser's switch (`scripts/lib/districtReadiness.mjs`, outside the ledger's scope). `scopeJobWalks` is off, so the new conditions are never reached as shipped.
+- **c:** two comments. The switch's own comment now says what is true: one creation stamp, for ask-teacher questions; the three whole-saved collections keep their district only from the browser. The rule's parameter list names the browser's switch.
+- Tests: `districtJobWalksSwitch.test.mjs` (each one off is named, both off names both, a value that is not `true` is off, all on is ready, as shipped unchanged) and `districtReadiness.test.mjs` (line 9 names the browser's switch while it is off or absent, not once on, and not while the walks are unscoped).
