@@ -255,11 +255,13 @@ test('SWITCHES OFF: every server reference makes exactly today\'s calls and gets
   await wrapper.sharedSettingsBound();
   assert.notEqual(districtTenancy().readDistrictSettings, true, 'shipped off');
   assert.equal(districtTenancy().dualWriteDistrictSettings, true, 'shipped on (release R1)');
+  // R2's two switches (on as shipped since release R2) named off as well: every switch off, as the title says.
+  const BEFORE_R2 = { issueDistrictClaim: false, requestDistrictFromAccount: false };
   const conditions = [
-    ['the dual write set false, in a district\'s request', (run) => withSwitches({ dualWriteDistrictSettings: false }, () => inDistrict('district-a', run))],
-    ['the dual write set false, outside any request', (run) => withSwitches({ dualWriteDistrictSettings: false }, run)],
-    ['set false, in a district\'s request', (run) => withSwitches({ readDistrictSettings: false, dualWriteDistrictSettings: false }, () => inDistrict('district-a', run))],
-    ['set false, a signed-in caller', (run) => withSwitches({ readDistrictSettings: false, dualWriteDistrictSettings: false }, () => signedInTo('district-a', run))],
+    ['the dual write set false, in a district\'s request', (run) => withSwitches({ ...BEFORE_R2, dualWriteDistrictSettings: false }, () => inDistrict('district-a', run))],
+    ['the dual write set false, outside any request', (run) => withSwitches({ ...BEFORE_R2, dualWriteDistrictSettings: false }, run)],
+    ['set false, in a district\'s request', (run) => withSwitches({ ...BEFORE_R2, readDistrictSettings: false, dualWriteDistrictSettings: false }, () => inDistrict('district-a', run))],
+    ['set false, a signed-in caller', (run) => withSwitches({ ...BEFORE_R2, readDistrictSettings: false, dualWriteDistrictSettings: false }, () => signedInTo('district-a', run))],
   ];
   for (const reference of serverReferences()) {
     for (const [condition, around] of conditions) {

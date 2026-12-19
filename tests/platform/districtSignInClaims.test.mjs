@@ -37,7 +37,8 @@ import {
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const HERE = resolveDistrictProfile().id;
-const ISSUING = { issueDistrictClaim: true };
+// requestDistrictFromAccount is named off: R2 ships it on, and these cases are the claim without it.
+const ISSUING = { issueDistrictClaim: true, requestDistrictFromAccount: false };
 /** The two switches release R2 turned on, stood in as off: as shipped before R2. */
 const BEFORE_R2 = { issueDistrictClaim: false, requestDistrictFromAccount: false };
 

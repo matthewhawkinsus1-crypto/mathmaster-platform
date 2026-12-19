@@ -219,7 +219,8 @@ const withSwitches = async (switches, run) => {
 
 test('ON: a student whose roster record names a district the platform does not know is refused before the sign-in writes anything', async () => {
   const all = await casesIn(UNKNOWN);
-  await withSwitches({ requestDistrictFromAccount: true, stampNewWrites: true }, async () => {
+  // issueDistrictClaim is named off: R2 ships it on, and this case is the request's district without it.
+  await withSwitches({ requestDistrictFromAccount: true, stampNewWrites: true, issueDistrictClaim: false }, async () => {
     for (const label of ['first time, with the class code', 'again, with the PIN', 'again, a wrong PIN']) {
       const [data, seed] = all[label];
       // eslint-disable-next-line no-await-in-loop
@@ -264,7 +265,8 @@ test('ON, two districts through the test hook: a district B student\'s PIN sign-
   const restore = standInDistrictProfilesForTest({ [B]: { name: 'District B', shortName: 'B', state: 'TX' } });
   try {
     const all = await casesIn(B);
-    await withSwitches({ requestDistrictFromAccount: true, stampNewWrites: true }, async () => {
+    // issueDistrictClaim is named off: R2 ships it on, and this case is the request's district without it.
+    await withSwitches({ requestDistrictFromAccount: true, stampNewWrites: true, issueDistrictClaim: false }, async () => {
       const first = await signIn(...all['first time, with the class code']);
       assert.deepEqual(first.answer.refused, undefined, JSON.stringify(first.answer));
       assert.equal(first.after[`studentCredentials/${STUDENT_ID}`][DISTRICT_FIELD], B, 'the PIN it set');

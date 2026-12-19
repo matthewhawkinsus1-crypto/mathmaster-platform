@@ -596,7 +596,8 @@ test('SI4: a link refused for its class code or its Google account settles nothi
 
 test('K13b: with the claim issued but requestDistrictFromAccount off, resolveSignedInRole itself refuses a staff record of another district', async () => {
   const db = january({ teacherDistrict: OTHER });
-  await withSwitches({ issueDistrictClaim: true }, () => db, async () => {
+  // requestDistrictFromAccount is named off: R2 ships it on, and this case is the claim without it.
+  await withSwitches({ issueDistrictClaim: true, requestDistrictFromAccount: false }, () => db, async () => {
     const auth = fakeAdminAuth();
     // The wrapper decides by the claim alone here: the handler's own refusal is the only guard.
     assert.equal(await refusal(resolve(db, auth, 'uid-new-teacher', { ...firstTeacherToken, role: 'teacher', [DISTRICT_FIELD]: HERE })), ANOTHER);

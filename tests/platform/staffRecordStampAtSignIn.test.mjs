@@ -31,6 +31,8 @@ const { districtStampFor } = require('../../functions/lib/districtStamp.js');
 const HERE = CURRENT_DISTRICT_ID;
 const TEACHER = 'later.teacher@school.example';
 
+/** R2's two switches (on as shipped since release R2), named off: every case here is as before R2. */
+const BEFORE_R2 = { issueDistrictClaim: false, requestDistrictFromAccount: false };
 const withSwitches = async (switches, run) => {
   const restore = standInDistrictTenancyForTest(switches);
   try { return await run(); } finally { restore(); }
@@ -43,7 +45,7 @@ const withSwitches = async (switches, run) => {
  */
 const schoolWithAddedTeacher = async () => {
   const db = new FakeFirestore({ teacherDirectory: {} });
-  await withSwitches({ stampNewWrites: false }, () => runServerCallable('setTeacherAccess', { db, auth: fakeAdminAuth(), request: teacherRequest(ROOT_ADMIN_EMAIL, { email: TEACHER, active: true }, { rootAdmin: true }) }));
+  await withSwitches({ ...BEFORE_R2, stampNewWrites: false }, () => runServerCallable('setTeacherAccess', { db, auth: fakeAdminAuth(), request: teacherRequest(ROOT_ADMIN_EMAIL, { email: TEACHER, active: true }, { rootAdmin: true }) }));
   const added = db.docsOf('teacherDirectory').get(TEACHER);
   assert.deepEqual(Object.keys(added).sort(), ['accessLevel', 'active', 'email', 'updatedAt', 'updatedBy'], 'the real writer\'s shape');
   assert.equal(Object.hasOwn(added, DISTRICT_FIELD), false);
@@ -55,7 +57,7 @@ const withoutTimes = (record) => Object.fromEntries(Object.entries(record).filte
 
 test('with stamping off, one district: the sign-in writes the staff record as it always did, with no district', async () => {
   const db = await schoolWithAddedTeacher();
-  await withSwitches({ stampNewWrites: false }, async () => {
+  await withSwitches({ ...BEFORE_R2, stampNewWrites: false }, async () => {
     const answer = await signIn(db);
     assert.deepEqual(answer, { role: 'teacher', email: TEACHER, accessLevel: 'teacher', rootAdmin: false, assignmentRepairer: false });
     assert.deepEqual(withoutTimes(staffRecord(db)), { email: TEACHER, active: true, accessLevel: 'teacher', updatedBy: `uid-${ROOT_ADMIN_EMAIL}`, uid: 'uid-later' });
@@ -64,7 +66,7 @@ test('with stamping off, one district: the sign-in writes the staff record as it
 
 test('stampNewWrites on (as shipped), claimRequired off: a staff record naming no district is not stamped the current district\'s at sign-in', async () => {
   const db = await schoolWithAddedTeacher();
-  await withSwitches({ stampNewWrites: true }, async () => {
+  await withSwitches({ ...BEFORE_R2, stampNewWrites: true }, async () => {
     await signIn(db);
     assert.equal(Object.hasOwn(staffRecord(db), DISTRICT_FIELD), false, 'its district is not decided by its absence');
     // A second sign-in still decides nothing.
@@ -76,7 +78,7 @@ test('stampNewWrites on (as shipped), claimRequired off: a staff record naming n
 test('stampNewWrites on: a staff record that names its district keeps it, stamped as before', async () => {
   const db = await schoolWithAddedTeacher();
   db.docsOf('teacherDirectory').set(TEACHER, { ...staffRecord(db), [DISTRICT_FIELD]: HERE });
-  await withSwitches({ stampNewWrites: true }, async () => {
+  await withSwitches({ ...BEFORE_R2, stampNewWrites: true }, async () => {
     await signIn(db);
     assert.equal(staffRecord(db)[DISTRICT_FIELD], HERE);
   });
