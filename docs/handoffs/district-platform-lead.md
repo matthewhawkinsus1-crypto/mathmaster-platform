@@ -326,6 +326,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 05:36 UTC on 2026-12-19: #833 (the `scopeJobWalks` guard) opened under the standing yes; not merged
+
+**Nothing was merged, deployed or written to production.** `main` is `c72bdc1b0`.
+
+- **#833 opened at 05:34 UTC**, branch `claude/pr-job-walks-guard`, head `0e9c946f5`, tree `99a6d0f9f`. It brings to `main` the guard that refuses `scopeJobWalks` until what it depends on is on. No switch changes value; no function is added or changed in its definition.
+- **Second audit lane:** TAKE, nothing owed, on tree `8fe11df0d` (row `985176ea`). One mutation stays green but fails safe; it is recorded as a note.
+- **The lead's own checks:** the patch (sha256 `4a00cb06…`) gives head `ed70daa36`, tree `8fe11df0d` on `a53a3ab0d` as audited and tree `99a6d0f9f` on `c72bdc1b0`. On that head: lint 0, switch ledger 0, every function's definition identical to `main`, 99 related tests with 0 failed, build 0, first load within its baseline.
+- **Order:** the people writer is stacked on this guard and is opened only after its own audit verdict; audit two is proving one weakness first (the way-back rehearsal compares only address, claims and disabled for the first district's accounts, so a revoked session would pass).
+
 ### State, 05:28 UTC on 2026-12-19: #832 (`finishLatePass`, switch off) opened under the standing yes; not merged
 
 **Nothing was merged, deployed or written to production.** `main` is `c72bdc1b0`.
