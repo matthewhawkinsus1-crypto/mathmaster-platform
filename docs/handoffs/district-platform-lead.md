@@ -326,6 +326,21 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 03:35 UTC on 2026-12-19: the critical-path page is here; four more pieces of work opened; nothing merged since #823
+
+**Nothing was deployed, nothing was written to production, and no merge happened in this step.** `main` is still `a53a3ab0d`; what is live is still `33782fbd1`.
+
+- **The owner's three answers** (decisions page, same day): merge #829 then #831 each when green; the student-accounts file is kept beside the database export until 30 June 2027; the scratch project is deleted once the purge is verified. #824, #825, #829 and #831 are waiting on their checks; #826 to #828 stay held on two real faults the faults lane is fixing as new commits; #830 (R1) stays a draft on hold until the purge is done and the district record is written.
+- **The critical-path page is on this branch:** `docs/plans/2026-12-19-critical-path-to-the-demo-district.md`, copied byte for byte from the integration lane's `038bb6bbe` (blob `a8bc65c9c`), which the third audit lane confirmed. In short: training in a demo district can start about 28 December; a demo district that is fully isolated is about 25 January; R2 to R7 and the rules promotion were not cut anywhere; the people writer and the `scopeJobWalks` guard are on this branch only.
+- **Opened on that page's findings, under the owner's standing grant to open lanes:**
+  - Rules promotion lane, session `session_01CM3eFjipng9uiQEGHGBu6R`, branch `claude/lane-rules-promotion`: one patch on `main` that makes `firestore.rules` equal the two-district draft, proved cell by cell to change no decision with the flag off. It will be a draft on hold. No rules deploy is part of it.
+  - People writer lane, session `session_01CM3eFkDxzYfj8BHkib6dZk`, branch `claude/lane-people-writer`: the people writer cut onto `main` with its way back written and rehearsed on emulators first, and the `scopeJobWalks` guard as its own small patch.
+  - Second-release plan lane, session `session_01CM3eFniV3gxWLKUUgkvfvF`, branch `claude/lane-second-release-plan`: the operator plan for the next release, including a check that refuses to release while R1's two switches are on, and the build-image cleanup question for the owner.
+  - Integration lane, task 2: a script that runs CI's own command list locally, so a lane's gate cannot miss an audit that CI runs (the lesson of #826 to #828).
+  - Readiness lane: after deactivation, R2, R3 and R4 as stacked draft patches on R1. Classroom-faults lane: CF5.
+- **Ruling for the roles lane:** the district and platform pages are drawn through today's administrator page; off build identical, no baseline touched, pictures identical. With `DISTRICT_ADMIN_SCREENS` on the first-load cost is about 0.25 KB (235 bytes of code, 259 measured) instead of 0.2 KB; zero off. That number is the owner's to accept before the switch is turned on.
+- **Next for the lead:** merge #824, #825, #829, #831 as each goes green under the recorded yeses; tell every lane the new `main`; take the roles re-cut after #825.
+
 ### State, 03:12 UTC on 2026-12-19: #831 (look-alike characters, switch off) opened under the standing yes, stacked on #829
 
 - **#831:** branch `claude/pr-look-alike-characters` at ecd1c1517, tree a4c6d0176, on #829's head 608d2fb74 (classroom faults CF4 re-cut; patch sha256 4292e488…).
