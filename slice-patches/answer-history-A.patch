@@ -1,0 +1,1954 @@
+diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
+index aa51a8a32..0c1671a3d 100644
+--- a/docs/commercial/data-map.md
++++ b/docs/commercial/data-map.md
+@@ -6,8 +6,8 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ 
+ ## Summary
+ 
+-- **162 collections** in all: **148 belong to a district** and **14 belong to the platform**.
+-- **105 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 102; student work or activity in 31; grades, scores or points in 51; messages or free-text notes in 17.
++- **163 collections** in all: **149 belong to a district** and **14 belong to the platform**.
++- **106 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 103; student work or activity in 32; grades, scores or points in 52; messages or free-text notes in 17.
+ - **No platform collection holds a student's personal data.** A test fails if that stops being true.
+ - A district's collections are what a district export contains and what a district deletion removes. The platform's are in neither. See [data-export-and-deletion.md](data-export-and-deletion.md).
+ 
+@@ -18,7 +18,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ - **(to confirm)** after a name means the description was read from the security rules or a code comment, not from the code that writes the record. It errs on the side of saying data is present.
+ - **Kept how long** says what the software does today. It is not a promise to a district; the agreement with the district is.
+ 
+-## A district's collections (148)
++## A district's collections (149)
+ 
+ | Collection | What one record is | Student data | Other personal or sensitive data | Kept how long |
+ | --- | --- | --- | --- | --- |
+@@ -133,6 +133,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ | `studentAccountMerges` | What was overwritten or copied when a student's two accounts were combined, kept so the merge can be undone by hand. Record id: random id. | name, ID, work, grades | admin email and uid of who combined the accounts; the district student numbers of both accounts | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentAccountMerges/parts` | A continuation part of one account-merge record: a piece of the full copy of what the merge overwrote on the kept account (grades, response details, evidence, grade overrides and their audits, activity), so the merge can be undone. Record id: part id (under the merge). | name, ID, work, grades, messages | the kept account’s previous name fields when a name was carried over (these can be an email or a name label); teacher emails inside the copied records | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentAliases` | A sign-in alias: maps the ID a student types to their MathMaster account id. Record id: typed student id (uppercased). | ID | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `studentAnswerHistory` | Every attempt's answer to one question (assignments, Recovery and My Math Path): the first attempt always, then the latest nine, each with its score, what the student typed or chose (at most 2 KB) and whether a hint was used; a teacher's grade decisions beside them. Written only by the server, only while district stamping and its capture switch are both on (both off as shipped). Kept the school year, then cut to the first attempt; deleted with the student or the district. Record id: derived from student id + assignment and question (or Path session and question). | ID, work, grades | teacher uid on a grade decision | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentAssignmentOverrides` | One student's private controls on one assignment: extensions, reopenings, exemptions and similar settings. Record id: length:studentId:assignmentId. | ID | authorised teacher emails; controls can reflect accommodations or absences | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentCcmrPlans` | One student's college and career readiness plan: the tests they are preparing for and an optional test date. Record id: student id. | ID | authorised teacher emails | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentCredentials` | One student's sign-in secret: the PIN hash and salt and whether a reset is required. Record id: student id (uppercased). | ID | PIN hash and salt | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+diff --git a/docs/plans/2026-12-10-rules-permissions-sorted.md b/docs/plans/2026-12-10-rules-permissions-sorted.md
+index 8f33eccf1..6d0a4a7cc 100644
+--- a/docs/plans/2026-12-10-rules-permissions-sorted.md
++++ b/docs/plans/2026-12-10-rules-permissions-sorted.md
+@@ -48,34 +48,34 @@ The script expands every helper function a condition calls, with its arguments,
+ ## The generated tables
+ 
+ <!-- generated:rules-permissions:start -->
+-Generated by `node scripts/list-rules-permissions.mjs` at commit `059ec8d54`. Do not edit by hand: run the script again.
++Generated by `node scripts/list-rules-permissions.mjs` at commit `0e2ed7cd5`. Do not edit by hand: run the script again.
+ 
+ ### Totals
+ 
+ | Kind | Permissions (`allow` statements) |
+ | --- | ---: |
+-| NOBODY | 128 |
++| NOBODY | 129 |
+ | OWNER-TIED | 24 |
+ | ROLE-WIDE | 20 |
+ | MIXED | 84 |
+-| **All** | **256** |
++| **All** | **257** |
+ 
+-Granting permissions (not `if false`): 128. Role-wide reads or lists (a whole role, not the administrator alone, may read): 10, of which 6 are on a district's records. Browser query sites naming those collections: 6 in all, 5 on a district's records.
++Granting permissions (not `if false`): 128. Role-wide reads or lists (a whole role, not the administrator alone, may read): 10, of which 6 are on a district's records. Browser query sites naming those collections: 7 in all, 6 on a district's records.
+ 
+ ### The role-wide pile: reads and lists open to a whole role
+ 
+ | Line | Path | Operations | Whose | Query sites | Browser files |
+ | ---: | --- | --- | --- | ---: | --- |
+-| 2103 | `/assignments/{assignmentId}` | get | district | 4 | `src/App.jsx`<br>`src/app/shell/useAssignmentListeners.js`<br>`src/platform/assignments/studentAssignmentScope.js` |
+-| 2109 | `/assignments/{assignmentId}` | list | district | 4 | `src/App.jsx`<br>`src/app/shell/useAssignmentListeners.js`<br>`src/platform/assignments/studentAssignmentScope.js` |
++| 2103 | `/assignments/{assignmentId}` | get | district | 5 | `src/App.jsx`<br>`src/app/shell/useAssignmentListeners.js`<br>`src/platform/assignments/studentAssignmentScope.js` |
++| 2109 | `/assignments/{assignmentId}` | list | district | 5 | `src/App.jsx`<br>`src/app/shell/useAssignmentListeners.js`<br>`src/platform/assignments/studentAssignmentScope.js` |
+ | 2178 | `/assignmentKeys/{assignmentId}` | get, list | district | 0 | none found |
+-| 2463 | `/settings/{docId}` | get, list | districtSettings | 0 | none found |
+-| 2491 | `/platformFlags/{flagId}` | get, list | platform | 0 | none found |
+-| 2520 | `/classes/{classId}` | get, list | district | 1 | `src/App.jsx` |
+-| 2550 | `/pathQuestionBank/{questionId}` | get, list | platform | 1 | `src/platform/path/pathBankSimulationService.js` |
+-| 2560 | `/pathCoverage/{courseId}` | get, list | platform | 0 | none found |
+-| 2573 | `/pathReleaseState/{releaseDocId}` | get, list | platform | 0 | none found |
+-| 2601 | `/modelingLabDefinitions/{labId}` | get, list, create, update, delete | district | 0 | none found |
++| 2475 | `/settings/{docId}` | get, list | districtSettings | 0 | none found |
++| 2503 | `/platformFlags/{flagId}` | get, list | platform | 0 | none found |
++| 2532 | `/classes/{classId}` | get, list | district | 1 | `src/App.jsx` |
++| 2562 | `/pathQuestionBank/{questionId}` | get, list | platform | 1 | `src/platform/path/pathBankSimulationService.js` |
++| 2572 | `/pathCoverage/{courseId}` | get, list | platform | 0 | none found |
++| 2585 | `/pathReleaseState/{releaseDocId}` | get, list | platform | 0 | none found |
++| 2613 | `/modelingLabDefinitions/{labId}` | get, list, create, update, delete | district | 0 | none found |
+ 
+ ### Reads and lists open to the platform administrator alone
+ 
+@@ -85,10 +85,10 @@ Granting permissions (not `if false`): 128. Role-wide reads or lists (a whole ro
+ | 1391 | `/latePassClassPolicies/{classId}` | list | district |
+ | 2150 | `/assignmentOverrideArchives/{archiveId}` | get, list | district |
+ | 2155 | `/platformMigrations/{migrationId}` | get, list | platform |
+-| 2510 | `/platformHealthDaily/{day}` | get, list | platform |
+-| 2581 | `/pathReleaseState/{releaseDocId}/documentIndex/{shardId}` | get, list | platform |
+-| 2589 | `/pathReleaseJobs/{jobId}` | get, list | platform |
+-| 2594 | `/pathReleaseJobs/{jobId}/chunks/{chunkId}` | get, list | platform |
++| 2522 | `/platformHealthDaily/{day}` | get, list | platform |
++| 2593 | `/pathReleaseState/{releaseDocId}/documentIndex/{shardId}` | get, list | platform |
++| 2601 | `/pathReleaseJobs/{jobId}` | get, list | platform |
++| 2606 | `/pathReleaseJobs/{jobId}/chunks/{chunkId}` | get, list | platform |
+ 
+ ### Every permission
+ 
+@@ -239,115 +239,116 @@ Granting permissions (not `if false`): 128. Role-wide reads or lists (a whole ro
+ | 143 | 2219 | `/studentResponseCheckpoints/{checkpointId}` | create | OWNER-TIED | owner | district |
+ | 144 | 2237 | `/studentResponseCheckpoints/{checkpointId}` | update | OWNER-TIED | owner | district |
+ | 145 | 2251 | `/studentResponseCheckpoints/{checkpointId}` | delete | NOBODY | nobody | district |
+-| 146 | 2290 | `/studentWorkspaceDrafts/{draftId}` | get, list | MIXED | admin, owner | district |
+-| 147 | 2294 | `/studentWorkspaceDrafts/{draftId}` | create | OWNER-TIED | owner | district |
+-| 148 | 2304 | `/studentWorkspaceDrafts/{draftId}` | update | OWNER-TIED | owner | district |
+-| 149 | 2313 | `/studentWorkspaceDrafts/{draftId}` | delete | NOBODY | nobody | district |
+-| 150 | 2333 | `/studentSubmissionReceipts/{receiptId}` | get, list | MIXED | admin, owner | district |
+-| 151 | 2334 | `/studentSubmissionReceipts/{receiptId}` | create, update, delete | NOBODY | nobody | district |
+-| 152 | 2351 | `/studentDevicePersistenceReports/{reportId}` | get, list | MIXED | admin, owner | district |
+-| 153 | 2352 | `/studentDevicePersistenceReports/{reportId}` | create, update, delete | NOBODY | nobody | district |
+-| 154 | 2376 | `/studentPersistenceResolutions/{resolutionId}` | get, list | MIXED | admin, owner | district |
+-| 155 | 2377 | `/studentPersistenceResolutions/{resolutionId}` | create, update, delete | NOBODY | nobody | district |
+-| 156 | 2385 | `/assignmentAuthoringDrafts/{draftId}` | create | MIXED | admin, owner | district |
+-| 157 | 2389 | `/assignmentAuthoringDrafts/{draftId}` | get, list, delete | MIXED | admin, owner | district |
+-| 158 | 2393 | `/assignmentAuthoringDrafts/{draftId}` | update | MIXED | admin, owner | district |
+-| 159 | 2406 | `/assignmentQuestionReviews/{reviewId}` | create | MIXED | admin, owner | district |
+-| 160 | 2411 | `/assignmentQuestionReviews/{reviewId}` | get, list | MIXED | admin, owner | district |
+-| 161 | 2415 | `/assignmentQuestionReviews/{reviewId}` | update | MIXED | admin, owner | district |
+-| 162 | 2421 | `/assignmentQuestionReviews/{reviewId}` | delete | MIXED | admin, owner | district |
+-| 163 | 2433 | `/assignmentReviewScreenshots/{screenshotId}` | create | MIXED | admin, owner | district |
+-| 164 | 2438 | `/assignmentReviewScreenshots/{screenshotId}` | get, list, delete | MIXED | admin, owner | district |
+-| 165 | 2442 | `/assignmentReviewScreenshots/{screenshotId}` | update | MIXED | admin, owner | district |
+-| 166 | 2463 | `/settings/{docId}` | get, list | ROLE-WIDE | role | districtSettings |
+-| 167 | 2464 | `/settings/{docId}` | create, update, delete | ROLE-WIDE | admin, role | districtSettings |
+-| 168 | 2477 | `/teacherPreferences/{teacherUid}` | get | OWNER-TIED | owner | district |
+-| 169 | 2478 | `/teacherPreferences/{teacherUid}` | list | NOBODY | nobody | district |
+-| 170 | 2479 | `/teacherPreferences/{teacherUid}` | create, update | OWNER-TIED | owner | district |
+-| 171 | 2484 | `/teacherPreferences/{teacherUid}` | delete | NOBODY | nobody | district |
+-| 172 | 2491 | `/platformFlags/{flagId}` | get, list | ROLE-WIDE | role | platform |
+-| 173 | 2492 | `/platformFlags/{flagId}` | create, update, delete | NOBODY | nobody | platform |
+-| 174 | 2510 | `/platformHealthDaily/{day}` | get, list | ROLE-WIDE | admin | platform |
+-| 175 | 2511 | `/platformHealthDaily/{day}` | create, update, delete | NOBODY | nobody | platform |
+-| 176 | 2513 | `/platformHealthReporters/{reporterId}` | get, list, create, update, delete | NOBODY | nobody | platform |
+-| 177 | 2520 | `/classes/{classId}` | get, list | ROLE-WIDE | role | district |
+-| 178 | 2521 | `/classes/{classId}` | create, update, delete | NOBODY | nobody | district |
+-| 179 | 2533 | `/classes/{classId}/classPointAnnouncements/{announcementId}` | get, list | MIXED | admin, owner | district |
+-| 180 | 2539 | `/classes/{classId}/classPointAnnouncements/{announcementId}` | create, update, delete | NOBODY | nobody | district |
+-| 181 | 2550 | `/pathQuestionBank/{questionId}` | get, list | ROLE-WIDE | role | platform |
+-| 182 | 2551 | `/pathQuestionBank/{questionId}` | create, update, delete | NOBODY | nobody | platform |
+-| 183 | 2560 | `/pathCoverage/{courseId}` | get, list | ROLE-WIDE | role | platform |
+-| 184 | 2561 | `/pathCoverage/{courseId}` | create, update, delete | NOBODY | nobody | platform |
+-| 185 | 2573 | `/pathReleaseState/{releaseDocId}` | get, list | ROLE-WIDE | role | platform |
+-| 186 | 2574 | `/pathReleaseState/{releaseDocId}` | create, update, delete | NOBODY | nobody | platform |
+-| 187 | 2581 | `/pathReleaseState/{releaseDocId}/documentIndex/{shardId}` | get, list | ROLE-WIDE | admin | platform |
+-| 188 | 2582 | `/pathReleaseState/{releaseDocId}/documentIndex/{shardId}` | create, update, delete | NOBODY | nobody | platform |
+-| 189 | 2589 | `/pathReleaseJobs/{jobId}` | get, list | ROLE-WIDE | admin | platform |
+-| 190 | 2590 | `/pathReleaseJobs/{jobId}` | create, update, delete | NOBODY | nobody | platform |
+-| 191 | 2594 | `/pathReleaseJobs/{jobId}/chunks/{chunkId}` | get, list | ROLE-WIDE | admin | platform |
+-| 192 | 2595 | `/pathReleaseJobs/{jobId}/chunks/{chunkId}` | create, update, delete | NOBODY | nobody | platform |
+-| 193 | 2601 | `/modelingLabDefinitions/{labId}` | get, list, create, update, delete | ROLE-WIDE | role | district |
+-| 194 | 2612 | `/examQuestionBank/{questionId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 195 | 2628 | `/studentMasteryProfiles/{studentId}` | get, list | MIXED | admin, owner | district |
+-| 196 | 2629 | `/studentMasteryProfiles/{studentId}` | create, update, delete | NOBODY | nobody | district |
+-| 197 | 2636 | `/studentMasteryHistory/{studentId}` | get, list | MIXED | admin, owner | district |
+-| 198 | 2637 | `/studentMasteryHistory/{studentId}` | create, update, delete | NOBODY | nobody | district |
+-| 199 | 2645 | `/studentRetentionSchedules/{studentId}` | get, list | MIXED | admin, owner | district |
+-| 200 | 2646 | `/studentRetentionSchedules/{studentId}` | create, update, delete | NOBODY | nobody | district |
+-| 201 | 2655 | `/teamsSyncClasses/{classId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 202 | 2656 | `/teamsSyncTargets/{targetId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 203 | 2657 | `/teamsSyncLedger/{entryId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 204 | 2665 | `/disciplineIncidents/{incidentId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 205 | 2666 | `/disciplineSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 206 | 2667 | `/disciplineStatus/{statusId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 207 | 2670 | `/familyMessages/{messageId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 208 | 2673 | `/familyOutreachSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 209 | 2677 | `/teamsNoticeJobs/{jobId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 210 | 2678 | `/teamsNoticeSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 211 | 2686 | `/gradeTransferSnapshots/{transferId}` | get, list | MIXED | admin, owner | district |
+-| 212 | 2689 | `/gradeTransferSnapshots/{transferId}` | create | OWNER-TIED | owner | district |
+-| 213 | 2697 | `/gradeTransferSnapshots/{transferId}` | update | OWNER-TIED | owner | district |
+-| 214 | 2708 | `/gradeTransferSnapshots/{transferId}` | delete | NOBODY | nobody | district |
+-| 215 | 2713 | `/teacherIntegrations/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 216 | 2714 | `/oauthStates/{stateId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 217 | 2715 | `/classroomLinks/{publicationId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 218 | 2716 | `/classroomRosterLinks/{rosterLinkId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 219 | 2717 | `/classroomGradeSyncs/{syncId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 220 | 2721 | `/classroomReconcileRuns/{runDocId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 221 | 2722 | `/studentCredentials/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 222 | 2723 | `/studentAliases/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 223 | 2724 | `/studentDirectory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 224 | 2725 | `/teacherDirectory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 225 | 2726 | `/adminAuditLog/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 226 | 2731 | `/studentAccountMerges/{mergeId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 227 | 2732 | `/studentAccountMerges/{mergeId}/{document=**}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 228 | 2741 | `/districts/{districtId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
+-| 229 | 2742 | `/districts/{districtId}/settings/{settingId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
+-| 230 | 2743 | `/districts/{districtId}/status/{statusId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
+-| 231 | 2753 | `/outsideIds/{key}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 232 | 2761 | `/schools/{schoolId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 233 | 2765 | `/assignmentRepairAudits/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 234 | 2766 | `/assignmentRepairHistory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 235 | 2767 | `/assignmentPlatformIssues/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 236 | 2768 | `/assignmentVersionEvents/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 237 | 2769 | `/classJoinCodes/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 238 | 2770 | `/authThrottle/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 239 | 2771 | `/activePathLocks/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 240 | 2772 | `/weeklyPathGoalSnapshots/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 241 | 2773 | `/pathSessions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 242 | 2774 | `/pathSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 243 | 2775 | `/masteryEvidenceApplications/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 244 | 2776 | `/modelingLabSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 245 | 2777 | `/examSessions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 246 | 2780 | `/examSessions/{docId}/items/{itemId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 247 | 2787 | `/testCycleRecords/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 248 | 2788 | `/testCycleCorrectionPlans/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 249 | 2793 | `/testCycleClassSittings/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 250 | 2796 | `/secureTestManifests/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 251 | 2797 | `/testCycleRetestPlans/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 252 | 2802 | `/testCycleOperations/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 253 | 2803 | `/examSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 254 | 2807 | `/assignmentDeletionLog/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 255 | 2808 | `/examIntegrityEvents/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 256 | 2811 | `/{document=**}` | get, list, create, update, delete | NOBODY | nobody | not in inventory |
++| 146 | 2294 | `/studentAnswerHistory/{recordId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 147 | 2302 | `/studentWorkspaceDrafts/{draftId}` | get, list | MIXED | admin, owner | district |
++| 148 | 2306 | `/studentWorkspaceDrafts/{draftId}` | create | OWNER-TIED | owner | district |
++| 149 | 2316 | `/studentWorkspaceDrafts/{draftId}` | update | OWNER-TIED | owner | district |
++| 150 | 2325 | `/studentWorkspaceDrafts/{draftId}` | delete | NOBODY | nobody | district |
++| 151 | 2345 | `/studentSubmissionReceipts/{receiptId}` | get, list | MIXED | admin, owner | district |
++| 152 | 2346 | `/studentSubmissionReceipts/{receiptId}` | create, update, delete | NOBODY | nobody | district |
++| 153 | 2363 | `/studentDevicePersistenceReports/{reportId}` | get, list | MIXED | admin, owner | district |
++| 154 | 2364 | `/studentDevicePersistenceReports/{reportId}` | create, update, delete | NOBODY | nobody | district |
++| 155 | 2388 | `/studentPersistenceResolutions/{resolutionId}` | get, list | MIXED | admin, owner | district |
++| 156 | 2389 | `/studentPersistenceResolutions/{resolutionId}` | create, update, delete | NOBODY | nobody | district |
++| 157 | 2397 | `/assignmentAuthoringDrafts/{draftId}` | create | MIXED | admin, owner | district |
++| 158 | 2401 | `/assignmentAuthoringDrafts/{draftId}` | get, list, delete | MIXED | admin, owner | district |
++| 159 | 2405 | `/assignmentAuthoringDrafts/{draftId}` | update | MIXED | admin, owner | district |
++| 160 | 2418 | `/assignmentQuestionReviews/{reviewId}` | create | MIXED | admin, owner | district |
++| 161 | 2423 | `/assignmentQuestionReviews/{reviewId}` | get, list | MIXED | admin, owner | district |
++| 162 | 2427 | `/assignmentQuestionReviews/{reviewId}` | update | MIXED | admin, owner | district |
++| 163 | 2433 | `/assignmentQuestionReviews/{reviewId}` | delete | MIXED | admin, owner | district |
++| 164 | 2445 | `/assignmentReviewScreenshots/{screenshotId}` | create | MIXED | admin, owner | district |
++| 165 | 2450 | `/assignmentReviewScreenshots/{screenshotId}` | get, list, delete | MIXED | admin, owner | district |
++| 166 | 2454 | `/assignmentReviewScreenshots/{screenshotId}` | update | MIXED | admin, owner | district |
++| 167 | 2475 | `/settings/{docId}` | get, list | ROLE-WIDE | role | districtSettings |
++| 168 | 2476 | `/settings/{docId}` | create, update, delete | ROLE-WIDE | admin, role | districtSettings |
++| 169 | 2489 | `/teacherPreferences/{teacherUid}` | get | OWNER-TIED | owner | district |
++| 170 | 2490 | `/teacherPreferences/{teacherUid}` | list | NOBODY | nobody | district |
++| 171 | 2491 | `/teacherPreferences/{teacherUid}` | create, update | OWNER-TIED | owner | district |
++| 172 | 2496 | `/teacherPreferences/{teacherUid}` | delete | NOBODY | nobody | district |
++| 173 | 2503 | `/platformFlags/{flagId}` | get, list | ROLE-WIDE | role | platform |
++| 174 | 2504 | `/platformFlags/{flagId}` | create, update, delete | NOBODY | nobody | platform |
++| 175 | 2522 | `/platformHealthDaily/{day}` | get, list | ROLE-WIDE | admin | platform |
++| 176 | 2523 | `/platformHealthDaily/{day}` | create, update, delete | NOBODY | nobody | platform |
++| 177 | 2525 | `/platformHealthReporters/{reporterId}` | get, list, create, update, delete | NOBODY | nobody | platform |
++| 178 | 2532 | `/classes/{classId}` | get, list | ROLE-WIDE | role | district |
++| 179 | 2533 | `/classes/{classId}` | create, update, delete | NOBODY | nobody | district |
++| 180 | 2545 | `/classes/{classId}/classPointAnnouncements/{announcementId}` | get, list | MIXED | admin, owner | district |
++| 181 | 2551 | `/classes/{classId}/classPointAnnouncements/{announcementId}` | create, update, delete | NOBODY | nobody | district |
++| 182 | 2562 | `/pathQuestionBank/{questionId}` | get, list | ROLE-WIDE | role | platform |
++| 183 | 2563 | `/pathQuestionBank/{questionId}` | create, update, delete | NOBODY | nobody | platform |
++| 184 | 2572 | `/pathCoverage/{courseId}` | get, list | ROLE-WIDE | role | platform |
++| 185 | 2573 | `/pathCoverage/{courseId}` | create, update, delete | NOBODY | nobody | platform |
++| 186 | 2585 | `/pathReleaseState/{releaseDocId}` | get, list | ROLE-WIDE | role | platform |
++| 187 | 2586 | `/pathReleaseState/{releaseDocId}` | create, update, delete | NOBODY | nobody | platform |
++| 188 | 2593 | `/pathReleaseState/{releaseDocId}/documentIndex/{shardId}` | get, list | ROLE-WIDE | admin | platform |
++| 189 | 2594 | `/pathReleaseState/{releaseDocId}/documentIndex/{shardId}` | create, update, delete | NOBODY | nobody | platform |
++| 190 | 2601 | `/pathReleaseJobs/{jobId}` | get, list | ROLE-WIDE | admin | platform |
++| 191 | 2602 | `/pathReleaseJobs/{jobId}` | create, update, delete | NOBODY | nobody | platform |
++| 192 | 2606 | `/pathReleaseJobs/{jobId}/chunks/{chunkId}` | get, list | ROLE-WIDE | admin | platform |
++| 193 | 2607 | `/pathReleaseJobs/{jobId}/chunks/{chunkId}` | create, update, delete | NOBODY | nobody | platform |
++| 194 | 2613 | `/modelingLabDefinitions/{labId}` | get, list, create, update, delete | ROLE-WIDE | role | district |
++| 195 | 2624 | `/examQuestionBank/{questionId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 196 | 2640 | `/studentMasteryProfiles/{studentId}` | get, list | MIXED | admin, owner | district |
++| 197 | 2641 | `/studentMasteryProfiles/{studentId}` | create, update, delete | NOBODY | nobody | district |
++| 198 | 2648 | `/studentMasteryHistory/{studentId}` | get, list | MIXED | admin, owner | district |
++| 199 | 2649 | `/studentMasteryHistory/{studentId}` | create, update, delete | NOBODY | nobody | district |
++| 200 | 2657 | `/studentRetentionSchedules/{studentId}` | get, list | MIXED | admin, owner | district |
++| 201 | 2658 | `/studentRetentionSchedules/{studentId}` | create, update, delete | NOBODY | nobody | district |
++| 202 | 2667 | `/teamsSyncClasses/{classId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 203 | 2668 | `/teamsSyncTargets/{targetId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 204 | 2669 | `/teamsSyncLedger/{entryId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 205 | 2677 | `/disciplineIncidents/{incidentId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 206 | 2678 | `/disciplineSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 207 | 2679 | `/disciplineStatus/{statusId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 208 | 2682 | `/familyMessages/{messageId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 209 | 2685 | `/familyOutreachSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 210 | 2689 | `/teamsNoticeJobs/{jobId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 211 | 2690 | `/teamsNoticeSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 212 | 2698 | `/gradeTransferSnapshots/{transferId}` | get, list | MIXED | admin, owner | district |
++| 213 | 2701 | `/gradeTransferSnapshots/{transferId}` | create | OWNER-TIED | owner | district |
++| 214 | 2709 | `/gradeTransferSnapshots/{transferId}` | update | OWNER-TIED | owner | district |
++| 215 | 2720 | `/gradeTransferSnapshots/{transferId}` | delete | NOBODY | nobody | district |
++| 216 | 2725 | `/teacherIntegrations/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 217 | 2726 | `/oauthStates/{stateId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 218 | 2727 | `/classroomLinks/{publicationId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 219 | 2728 | `/classroomRosterLinks/{rosterLinkId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 220 | 2729 | `/classroomGradeSyncs/{syncId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 221 | 2733 | `/classroomReconcileRuns/{runDocId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 222 | 2734 | `/studentCredentials/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 223 | 2735 | `/studentAliases/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 224 | 2736 | `/studentDirectory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 225 | 2737 | `/teacherDirectory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 226 | 2738 | `/adminAuditLog/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 227 | 2743 | `/studentAccountMerges/{mergeId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 228 | 2744 | `/studentAccountMerges/{mergeId}/{document=**}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 229 | 2753 | `/districts/{districtId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
++| 230 | 2754 | `/districts/{districtId}/settings/{settingId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
++| 231 | 2755 | `/districts/{districtId}/status/{statusId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
++| 232 | 2765 | `/outsideIds/{key}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 233 | 2773 | `/schools/{schoolId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 234 | 2777 | `/assignmentRepairAudits/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 235 | 2778 | `/assignmentRepairHistory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 236 | 2779 | `/assignmentPlatformIssues/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 237 | 2780 | `/assignmentVersionEvents/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 238 | 2781 | `/classJoinCodes/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 239 | 2782 | `/authThrottle/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 240 | 2783 | `/activePathLocks/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 241 | 2784 | `/weeklyPathGoalSnapshots/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 242 | 2785 | `/pathSessions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 243 | 2786 | `/pathSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 244 | 2787 | `/masteryEvidenceApplications/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 245 | 2788 | `/modelingLabSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 246 | 2789 | `/examSessions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 247 | 2792 | `/examSessions/{docId}/items/{itemId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 248 | 2799 | `/testCycleRecords/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 249 | 2800 | `/testCycleCorrectionPlans/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 250 | 2805 | `/testCycleClassSittings/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 251 | 2808 | `/secureTestManifests/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 252 | 2809 | `/testCycleRetestPlans/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 253 | 2814 | `/testCycleOperations/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 254 | 2815 | `/examSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 255 | 2819 | `/assignmentDeletionLog/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 256 | 2820 | `/examIntegrityEvents/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 257 | 2823 | `/{document=**}` | get, list, create, update, delete | NOBODY | nobody | not in inventory |
+ <!-- generated:rules-permissions:end -->
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index ebe9f85c1..762a3a9bf 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -2,6 +2,7 @@
+ {"key":"0069e86b4b67f561","at":"+2847,17","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+  stage(\"audit\");` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
+ {"key":"0c20d83da10023e3","at":"+2808,0","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  const receipt = crypto.randomBytes(8).toString(\"hex\");`"},
+ {"key":"0ddff8ea0e135566","at":"+3036,4","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); and a real run counts by collection as its dry run does (byCollection, the lead's request of 2026-12-13); here: `-    deletedAuthUsers,`"},
++{"key":"159ba539149f73cc","at":"+3750","box":"c","what":"answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): combining accounts passes the kept id to its after-commit steps"},
+ {"key":"1bf36f6a196d8cf3","at":"+1023,5","box":"d","what":"the losing commit's ALREADY_EXISTS (gRPC 6) is answered with the checks' own HttpsError already-exists and the same words, not internal; reached only in the race; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator)"},
+ {"key":"279bba01009aaabf","at":"+341,11","box":"b","what":"A1 (roles lane): resolveSignedInRole's platform-administrator branch, before the teacher check; taken only with ROLE_SWITCHES.issueRoleClaims on and an address on PLATFORM_ADMIN_EMAILS (empty as shipped); off it reads and writes nothing; platformRoles.test.mjs (\"resolveSignedInRole off\")"},
+ {"key":"2849a0bb0841f51b","at":"+347,4","box":"b","what":"KG13: the staff record is always a snapshot now, so its data is read without the null guard; KG14: a first sign-in is settled from it (requestDistrictFromAccount on; off: nothing)"},
+@@ -26,12 +27,14 @@
+ {"key":"6e9721448bf579b2","at":"+2781","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-      const authUser = await getAuth().getUserByEmail(email);`"},
+ {"key":"6f9da58265c65cc4","at":"+942","box":"c","what":"the check's refusal now names takenMessage: the same code and the same words; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator) (a retry after a dropped response hears exactly these words)"},
+ {"key":"707ecea399dcfd64","at":"+2744","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+  stage(\"liveChallengeTargets\");`"},
++{"key":"783b50b0444999c5","at":"+3922","box":"c","what":"answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): combining accounts passes the kept id to its after-commit steps"},
+ {"key":"7b584eaecb7c43cf","at":"+2712,7","box":"d","what":"the receipt is made once and kept on the roster row; a second run reads it back"},
+ {"key":"7c3119657bc27730","at":"+2970,2","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+  return { results, notFound, failed };` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
+ {"key":"816b6f364e7057cd","at":"+2884,26","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  for (const collectionName of adminPolicy.STUDENT_DIRECT_COLLECTIONS) {`"},
+ {"key":"893909766447d801","at":"+2692,2","box":"d","what":"findStudentForDeletion: the gate's reads, nothing written"},
+ {"key":"8a6b32627fc83e4b","at":"+2756","box":"d","what":"stage mark: sign-in accounts"},
+ {"key":"924a7c88c215c46f","at":"+2750","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+  stage(\"liveChallengeFootprint\");`"},
++{"key":"93d31bc5c8270462","at":"+3718","box":"c","what":"answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): the after-commit answer gains answerHistory only when a history record was copied: with none (every account while the captures are off) it is unchanged; studentAnswerHistory.test.mjs \"no history\", account-merge emulator suite"},
+ {"key":"9af65f87f9474446","at":"+388,2","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): a Google student's sign-in is settled from the roster row its link names (requestDistrictFromAccount on; off: nothing)"},
+ {"key":"9b8b09cc0acc6239","at":"+22,4","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+const studentDeletionStages = () => require(\"./lib/studentDeletionStages\");`"},
+ {"key":"9c21274b201c1ec7","at":"+966,9","box":"c","what":"a comment: which document is the lock, and why nothing can be half-written; no code"},
+@@ -41,11 +44,14 @@
+ {"key":"c5523e7cfd856cf0","at":"+3034","box":"d","what":"a dry run answers what it would delete and rewrite, by collection, and what it would keep"},
+ {"key":"ce0a664c93a2c5ee","at":"+2731","box":"d","what":"stage mark: class points"},
+ {"key":"cfad5c65f3a43d56","at":"+940","box":"c","what":"the already-exists words named once (takenMessage), so the check and the race answer say exactly the same; unchanged for every caller; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator), studentIdentityServerContract.test.mjs"},
++{"key":"cfd95ddaee259aba","at":"+3713","box":"c","what":"answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): the after-commit record gains answerHistory only when a history record was copied: unchanged otherwise"},
+ {"key":"da4aea41f5a06655","at":"+999","box":"d","what":"createStudentAccount: the sign-in key studentAliases/{KEY} is CREATED in the atomic batch (was set with merge), so of two calls for one ID that both passed the read-only checks, the second commit fails and none of its three documents is written; the checks already refuse an existing alias, so nothing a merge allowed is refused; with every switch off behaviour changes only in that race; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator)"},
+ {"key":"de59401fd79e7634","at":"+2700","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  if (!rosterSnapshot.exists && directorySnapshot.empty && aliasSnapshot.empty) {` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
+ {"key":"e5f415fbdaf0f02f","at":"+2821,25","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  await recursiveDeleteDocument(db, rosterRef, deleted, \"gradesWithSubcollections\");` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
++{"key":"f3f445054ba9c2b5","at":"+3660","box":"c","what":"answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): combining accounts passes the kept id to its after-commit steps"},
+ {"key":"f41e4851c7264374","at":"+338,4","box":"c","what":"KG13: the root administrator's staff record is read at sign-in like any teacher's; off, nothing it decides changes (an administrator is never given assignmentRepairer)"},
+ {"key":"f47fa0dc9287b8e6","at":"+60","box":"c","what":"A1 (roles lane): accountsFunctions imports the platformRoles loader from functionsCommon; an import only"},
++{"key":"f634df90e9c7e385","at":"+3695,14","box":"c","what":"answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): combining accounts copies the retired account's answer history to the kept one: with no records (every account while the captures are off) one empty query and nothing written; account-merge emulator suite"},
+ {"key":"ffa135910ef2a2a2","at":"+2915,54","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  for (const collectionName of adminPolicy.STUDENT_QUERY_COLLECTIONS) {` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
+ {"key":"ffe54985577c962d","at":"+3018,14","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); and a real run counts by collection as its dry run does (byCollection, the lead's request of 2026-12-13); here: `+  const run = async () => {`"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/admin.js.json b/docs/plans/switch-ledger/functions/lib/admin.js.json
+new file mode 100644
+index 000000000..6fa4964db
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/admin.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"4efddc3d976d6a4e","at":"+39,3","box":"c","what":"answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): per-student deletion also deletes studentAnswerHistory by studentId: no record exists while the captures are off (stamping off), so it is one empty query; student-deletion emulator suite"},
++{"key":"a55ada4d2c128934","at":"+122,2","box":"c","what":"answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): the pre-production reset also clears studentAnswerHistory: empty while the captures are off"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json b/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json
+new file mode 100644
+index 000000000..94dc2f78a
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9d006280145626fa","at":"+1,181 (added)","box":"b","what":"answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): the answer history writer (functions/lib/studentAnswerHistoryStore.js): nothing calls it to write in patch A; with stamping off (as shipped) it reads and writes nothing; tests/platform/studentAnswerHistory.test.mjs \"stamping off\""}
++]
+diff --git a/docs/plans/switch-ledger/functions/platformFunctions.js.json b/docs/plans/switch-ledger/functions/platformFunctions.js.json
+index 6a4fa83af..170219d7b 100644
+--- a/docs/plans/switch-ledger/functions/platformFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/platformFunctions.js.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"0291234b2a050748","at":"+99,4","box":"d","what":"the presence archive writes nothing for a roster row marked for deletion"},
++{"key":"102e525df8435a4e","at":"+1,2","box":"c","what":"answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): the module's header comment names the capture switches"},
+ {"key":"197c482846e613b2","at":"+10","box":"b","what":"the creation stamp exported for ask-teacher questions alone (stampCreatedAskTeacherQuestion; the owner's yes of 2026-12-12, cut by the lead's decision of 2026-12-16): each new question is stamped from its student's class; with requestDistrictFromAccount or stampNewWrites off (as shipped) it returns at once, reading and writing nothing; tests/integration/recordDistrict (\"off writes nothing\"), creationStamp.test.mjs"},
++{"key":"54c430278ae1fd8a","at":"+67,50","box":"b","what":"answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): setStudentDataCaptureSwitch, one of the two functions the owner approved by name: root administrator only, nothing in the app calls it, and turning a capture on is refused while stamping is off; tests/platform/studentAnswerHistory.test.mjs"},
+ {"key":"7ce147f703eb2a4c","at":"+198,22","box":"b","what":"the creation stamp exported for ask-teacher questions alone (stampCreatedAskTeacherQuestion; the owner's yes of 2026-12-12, cut by the lead's decision of 2026-12-16): each new question is stamped from its student's class; with requestDistrictFromAccount or stampNewWrites off (as shipped) it returns at once, reading and writing nothing; tests/integration/recordDistrict (\"off writes nothing\"), creationStamp.test.mjs"},
+ {"key":"a9b86fd65f87330c","at":"+8","box":"b","what":"the creation stamp exported for ask-teacher questions alone (stampCreatedAskTeacherQuestion; the owner's yes of 2026-12-12, cut by the lead's decision of 2026-12-16): each new question is stamped from its student's class; with requestDistrictFromAccount or stampNewWrites off (as shipped) it returns at once, reading and writing nothing; tests/integration/recordDistrict (\"off writes nothing\"), creationStamp.test.mjs"},
+ {"key":"c981204cd82fa2fe","at":"+20","box":"d","what":"the presence archive loads the deletion mark"}
+diff --git a/docs/plans/switch-ledger/functions/shared/rolePolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/rolePolicy.mjs.json
+new file mode 100644
+index 000000000..14e8de96f
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/rolePolicy.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"da61c8f544a0c540","at":"+125,2","box":"c","what":"answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): setStudentDataCaptureSwitch named administrative, as requireRootAdmin already makes it; rolePolicy.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json
+new file mode 100644
+index 000000000..9a2aad6fb
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"148c15db7bbe498a","at":"+187,5","box":"c","what":"answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): a comment naming where combining accounts takes the answer history"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json
+new file mode 100644
+index 000000000..fd1ccf67d
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"785cd4e26b86e2bf","at":"+1,385 (added)","box":"b","what":"answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): the answer history record, its limits and switches (functions/shared/studentAnswerHistory.mjs); loaded by nothing but the writer and the switch writer; tests/platform/studentAnswerHistory.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/notes/answer-history.md b/docs/plans/switch-ledger/notes/answer-history.md
+new file mode 100644
+index 000000000..cfc058648
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/answer-history.md
+@@ -0,0 +1,47 @@
++# Answer history (captures C1 and C2): why each hunk has its box
++
++Lane `claude/lane-answer-history`. The design is
++`docs/plans/2026-12-17-student-data-capture-inventory.md`, part 3 (approved by
++the owner with the design on 2026-12-19). Two new functions, both named to the
++owner: `setStudentDataCaptureSwitch` and `reduceStudentAnswerHistory`.
++
++## The two switches, and why "off" changes nothing
++
++Every write to `studentAnswerHistory` goes through
++`functions/lib/studentAnswerHistoryStore.js`. It checks two things, in this
++order:
++
++1. **District stamping** (`DISTRICT_TENANCY.stampNewWrites`, a code constant,
++   false as shipped). While it is false the writer returns at once. It reads
++   nothing, not even the switch document, and writes nothing.
++2. **The capture's own switch** (`platformFlags/studentDataCapture`, field
++   `assignmentAnswerHistory` or `pathAnswerHistory`, off unless exactly
++   true). It is read at most once a minute per server instance. A read that
++   fails counts as off.
++
++Tests: `tests/platform/studentAnswerHistory.test.mjs` ("stamping off (as
++shipped): the writer reads nothing and writes nothing, not even the switch";
++"stamping on, switch off: one read of the switch and no write"; "a switch that
++cannot be read is OFF").
++
++Turning a capture on is refused while stamping is off
++(`decideCaptureSwitchChange`, tested). So no record can ever be written
++without its district.
++
++## Patch A: the collection and its registrations; nothing writes it
++
++- **(b)** `functions/shared/studentAnswerHistory.mjs` and
++  `functions/lib/studentAnswerHistoryStore.js`: in patch A, nothing calls the
++  writer to record an attempt.
++- **(b)** `setStudentDataCaptureSwitch`: root administrator only, and nothing
++  in the app calls it. While stamping is off it can only write "off".
++- **(c)** Per-student deletion and the pre-production reset each name one more
++  collection. No record exists while the captures are off, so deletion costs
++  one empty query and the reset clears nothing.
++- **(c)** Combining two accounts copies the retired account's history. With
++  no records (every account while the captures are off) this is one empty
++  query, and the answer is unchanged: `answerHistory` appears only when a
++  record was copied.
++- **(c)** `rolePolicy.mjs` names the new callable as administrative, which
++  `requireRootAdmin` already makes it.
++- **(c)** Comments.
+diff --git a/firestore.rules b/firestore.rules
+index c46e70394..99ebc6141 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -2282,6 +2282,18 @@ service cloud.firestore {
+       ]);
+     }
+ 
++    /*
++     * EVERY ATTEMPT'S ANSWER (captures C1 and C2,
++     * docs/plans/2026-12-17-student-data-capture-inventory.md, part 3;
++     * functions/shared/studentAnswerHistory.mjs). Written only by the server
++     * (Admin SDK), and only while its capture switch and district stamping are
++     * both on. Nobody reads it from a browser: not the student, not a teacher,
++     * not an administrator. It is the student's own typed work.
++     */
++    match /studentAnswerHistory/{recordId} {
++      allow read, write: if false;
++    }
++
+     match /studentWorkspaceDrafts/{draftId} {
+       // The client saves inside a transaction that READS the draft first, so a
+       // student must be able to read their own draft before it exists. With no
+diff --git a/firestore.rules.district-draft b/firestore.rules.district-draft
+index 3ddb50dbb..d73c60975 100644
+--- a/firestore.rules.district-draft
++++ b/firestore.rules.district-draft
+@@ -2436,6 +2436,18 @@ service cloud.firestore {
+       ]);
+     }
+ 
++    /*
++     * EVERY ATTEMPT'S ANSWER (captures C1 and C2,
++     * docs/plans/2026-12-17-student-data-capture-inventory.md, part 3;
++     * functions/shared/studentAnswerHistory.mjs). Written only by the server
++     * (Admin SDK), and only while its capture switch and district stamping are
++     * both on. Nobody reads it from a browser: not the student, not a teacher,
++     * not an administrator. It is the student's own typed work.
++     */
++    match /studentAnswerHistory/{recordId} {
++      allow read, write: if false;
++    }
++
+     match /studentWorkspaceDrafts/{draftId} {
+       // The client saves inside a transaction that READS the draft first, so a
+       // student must be able to read their own draft before it exists. With no
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index 4e5639999..5176dafab 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -3689,7 +3689,7 @@ async function retiredAccountFacts(db, retireId) {
+  * After the commit: RETIRE stops working now, not when a token expires, and its
+  * records leave its old teacher's view. Idempotent; a re-run repeats it.
+  */
+-async function finishAccountMerge(db, { retireId, mergeRef }) {
++async function finishAccountMerge(db, { retireId, keepId = null, mergeRef }) {
+   const failures = [];
+   const directory = await db.collection(authLib.DIRECTORY_COLLECTION).where("studentId", "==", retireId).limit(5).get();
+   const googleUids = [...new Set(directory.docs.map((entry) => entry.data()?.uid).filter(Boolean))];
+@@ -3724,16 +3724,31 @@ async function finishAccountMerge(db, { retireId, mergeRef }) {
+   } catch (error) {
+     failures.push(`Teacher access to the retired account's records: ${error?.message || "failed"}`);
+   }
++  // Every attempt's answer (captures C1 and C2) is COPIED to the kept account,
++  // like the rest of the student's work: the retired account's records stay
++  // as they are and go when that account is deleted. Calling Combine again
++  // copies nothing twice. With no records (every account while the captures
++  // are off) this is one empty query, and the answer below is unchanged.
++  let answerHistory = null;
++  if (keepId) {
++    try {
++      answerHistory = await require("./lib/studentAnswerHistoryStore").copyAnswerHistoryToKeptAccount(db, { keepStudentId: keepId, retireStudentId: retireId });
++    } catch (error) {
++      failures.push(`Copying the retired account's answer history: ${error?.message || "failed"}. Run Combine again to finish.`);
++    }
++  }
++  const historyReported = Boolean(answerHistory && (answerHistory.copied || answerHistory.alreadyCopied));
+   const afterCommit = {
+     sessionsRevoked,
+     googleUsersDisabled: googleUids.length,
+     reauthorized,
++    ...(historyReported ? { answerHistory } : {}),
+     failures,
+     finishedAt: FieldValue.serverTimestamp(),
+   };
+   const stamp = await districtStampFor();
+   await mergeRef.set(stamp(mergeRef, { afterCommit }), { merge: true });
+-  return { sessionsRevoked, googleUsersDisabled: googleUids.length, reauthorized, failures };
++  return { sessionsRevoked, googleUsersDisabled: googleUids.length, reauthorized, ...(historyReported ? { answerHistory } : {}), failures };
+ }
+ 
+ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistrict("combineStudentAccounts", async (request) => {
+@@ -3765,7 +3780,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
+   if (retireNow.exists && retireMergedInto === keepId) {
+     const mergeId = String(retireNow.data()?.mergeId || "").trim() || null;
+     if (dryRun || !mergeId) return { dryRun, alreadyCombined: true, mergeId, keepStudentId: keepId, retireStudentId: retireId };
+-    const afterCommit = await finishAccountMerge(db, { retireId, mergeRef: db.collection(merge.ACCOUNT_MERGE_COLLECTION).doc(mergeId) });
++    const afterCommit = await finishAccountMerge(db, { retireId, keepId, mergeRef: db.collection(merge.ACCOUNT_MERGE_COLLECTION).doc(mergeId) });
+     return { dryRun: false, alreadyCombined: true, mergeId, keepStudentId: keepId, retireStudentId: retireId, afterCommit };
+   }
+ 
+@@ -3938,7 +3953,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
+   // and calling again finishes it.
+   let afterCommit;
+   try {
+-    afterCommit = await finishAccountMerge(db, { retireId, mergeRef });
++    afterCommit = await finishAccountMerge(db, { retireId, keepId, mergeRef });
+   } catch (error) {
+     logger.error("combineStudentAccounts after-commit steps failed", { keepId, retireId, message: error?.message || String(error) });
+     afterCommit = { failures: [`Signing out the retired account and moving its records' access: ${error?.message || "failed"}. Run Combine again to finish.`] };
+diff --git a/functions/lib/admin.js b/functions/lib/admin.js
+index 9d6db6794..84df4be07 100644
+--- a/functions/lib/admin.js
++++ b/functions/lib/admin.js
+@@ -36,6 +36,9 @@ const STUDENT_QUERY_COLLECTIONS = Object.freeze([
+   "studentSubmissionReceipts",
+   "studentDevicePersistenceReports",
+   "studentPersistenceResolutions",
++  // Every attempt's answer (captures C1 and C2, shared/studentAnswerHistory.mjs):
++  // the student's own typed work, one record per question, with `studentId`.
++  "studentAnswerHistory",
+   // The student's own work and what it produced, one record per student, each with a
+   // `studentId` (the owner's deletion rule, 2026-12-12, group 1 of
+   // docs/plans/2026-12-11-student-deletion-trace.md): their Test Cycle records,
+@@ -116,6 +119,8 @@ const PREPRODUCTION_RESET_COLLECTIONS = Object.freeze([
+   "studentMasteryHistory",
+   "studentRetentionSchedules",
+   "studentCcmrPlans",
++  // Every attempt's answer (captures C1 and C2): student work, cleared with the test data.
++  "studentAnswerHistory",
+   // Class Points runtime state. `classPointAnnouncements` is deliberately NOT
+   // here -- it is nested under the preserved `classes/{classId}` documents,
+   // so the reset clears that subcollection separately (collection-group
+diff --git a/functions/lib/studentAnswerHistoryStore.js b/functions/lib/studentAnswerHistoryStore.js
+new file mode 100644
+index 000000000..8e2ceac28
+--- /dev/null
++++ b/functions/lib/studentAnswerHistoryStore.js
+@@ -0,0 +1,185 @@
++// EVERY ATTEMPT'S ANSWER, WRITTEN (captures C1 and C2; the record and its
++// limits are functions/shared/studentAnswerHistory.mjs).
++//
++// THREE PROMISES, each held by tests/platform/studentAnswerHistoryStore.test.mjs:
++//
++//   1. OFF MEANS NOTHING. While district stamping is off (as shipped,
++//      DISTRICT_TENANCY.stampNewWrites) nothing here reads or writes anything:
++//      not even the switch. While stamping is on and a capture's switch is
++//      off, the switch is read (at most once a minute per server instance)
++//      and nothing is written.
++//   2. FAIL CLOSED. A switch that cannot be read is off for that minute. The
++//      student never sees the error.
++//   3. THE STUDENT'S ANSWER WINS. The history is written AFTER the answer has
++//      committed, in its own small transaction. Any failure (the district
++//      stamp refusing, contention, a quota) is logged as "answer history
++//      missed" and never thrown: the answer is already recorded and the
++//      student's response is the same. The cost: an instance that stops
++//      between the two writes loses that one attempt from the history.
++
++const logger = require("firebase-functions/logger");
++const { districtStampFor } = require("./districtStamp");
++
++/** How long one instance trusts the switch it read: a capture turned off stops within this time. */
++const CAPTURE_SWITCH_TTL_MS = 60 * 1000;
++
++let historyModule = null;
++let tenancyModule = null;
++const modules = async () => {
++  if (!historyModule) historyModule = await import("../shared/studentAnswerHistory.mjs");
++  if (!tenancyModule) tenancyModule = await import("../shared/districtTenancy.mjs");
++  return { history: historyModule, tenancy: tenancyModule };
++};
++
++let cachedSwitches = null; // { atMs, switches }
++
++/** Tests only: forget the switch this instance read. */
++function resetCaptureSwitchCache() {
++  cachedSwitches = null;
++}
++
++/**
++ * The capture switches, read at most once per CAPTURE_SWITCH_TTL_MS on this
++ * instance. A failed read is all off (and is trusted for the same minute, so a
++ * failing database is not asked again on every answer).
++ */
++async function captureSwitches(db, { nowMs = Date.now() } = {}) {
++  const { history } = await modules();
++  if (cachedSwitches && nowMs - cachedSwitches.atMs < CAPTURE_SWITCH_TTL_MS && nowMs >= cachedSwitches.atMs) {
++    return cachedSwitches.switches;
++  }
++  let switches = history.CAPTURES_ALL_OFF;
++  try {
++    const snapshot = await db.collection(history.CAPTURE_FLAG_COLLECTION).doc(history.CAPTURE_FLAG_DOCUMENT).get();
++    switches = history.captureSwitchesFromFlag(snapshot.exists ? snapshot.data() : null);
++  } catch (error) {
++    logger.warn("student data capture: the switch could not be read, so nothing is captured", {
++      event: "studentDataCaptureSwitchUnread", code: error?.code || null, message: error?.message || String(error),
++    });
++  }
++  cachedSwitches = { atMs: nowMs, switches };
++  return switches;
++}
++
++/** Is `capture` on? Never reads anything while district stamping is off. */
++async function captureIsOn(db, capture, { nowMs = Date.now() } = {}) {
++  const { tenancy } = await modules();
++  if (tenancy.districtTenancy().stampNewWrites !== true) return false;
++  const switches = await captureSwitches(db, { nowMs });
++  return switches[capture] === true;
++}
++
++const missed = (capture, recordId, error) => {
++  logger.warn("answer history missed", {
++    event: "studentAnswerHistoryMissed",
++    capture,
++    recordId: recordId || null,
++    code: error?.code || null,
++    message: error?.message || String(error),
++  });
++  return "missed";
++};
++
++/**
++ * Record one attempt. `base` is what newHistoryRecord needs ({ kind,
++ * studentId, assignmentId, ... }); `attempt` is buildHistoryAttempt's input.
++ * Answers "off", "recorded", "unchanged" (the same submission again) or
++ * "missed". Never throws.
++ */
++async function recordAnswerAttempt(db, { capture, recordId, base, attempt, nowMs = Date.now() } = {}) {
++  try {
++    if (!(await captureIsOn(db, capture, { nowMs }))) return "off";
++    if (!recordId) return missed(capture, recordId, new Error("The question could not be named."));
++    const { history } = await modules();
++    const built = history.buildHistoryAttempt(attempt);
++    const now = new Date(nowMs);
++    const stamp = await districtStampFor();
++    const ref = db.collection(history.STUDENT_ANSWER_HISTORY_COLLECTION).doc(recordId);
++    return await db.runTransaction(async (transaction) => {
++      const snapshot = await transaction.get(ref);
++      const current = snapshot.exists
++        ? snapshot.data()
++        : history.newHistoryRecord({ ...base, schoolYear: history.schoolYearOf(built.occurredAt ?? nowMs), now });
++      const next = history.appendHistoryAttempt(current, built, { now });
++      if (!next) return "unchanged";
++      transaction.set(ref, stamp(ref, next, { stored: snapshot }));
++      return "recorded";
++    });
++  } catch (error) {
++    return missed(capture, recordId, error);
++  }
++}
++
++/**
++ * A teacher's decision beside a question's attempts. Only on a record that
++ * already exists: an override is not an answer, so it never starts one.
++ * Answers "off", "recorded", "none" or "missed". Never throws.
++ */
++async function recordAnswerOverride(db, { capture, recordId, override, nowMs = Date.now() } = {}) {
++  try {
++    if (!(await captureIsOn(db, capture, { nowMs }))) return "off";
++    if (!recordId) return "none";
++    const { history } = await modules();
++    const stamp = await districtStampFor();
++    const ref = db.collection(history.STUDENT_ANSWER_HISTORY_COLLECTION).doc(recordId);
++    return await db.runTransaction(async (transaction) => {
++      const snapshot = await transaction.get(ref);
++      if (!snapshot.exists) return "none";
++      const next = history.appendHistoryOverride(snapshot.data(), override, { now: new Date(nowMs) });
++      if (!next) return "none";
++      transaction.set(ref, stamp(ref, next, { stored: snapshot }));
++      return "recorded";
++    });
++  } catch (error) {
++    return missed(capture, recordId, error);
++  }
++}
++
++/**
++ * COMBINING TWO ACCOUNTS: every history record of the retired account copied
++ * into the kept account (the retired records are left as they are, as for all
++ * merged work, and go when that account is deleted). Not behind the capture
++ * switches: records that exist follow the student whether or not capture is
++ * still on. With no records (every account today) it is one empty query.
++ */
++async function copyAnswerHistoryToKeptAccount(db, { keepStudentId, retireStudentId, nowMs = Date.now() } = {}) {
++  const { history } = await modules();
++  const collection = db.collection(history.STUDENT_ANSWER_HISTORY_COLLECTION);
++  const records = await collection.where("studentId", "==", retireStudentId).get();
++  if (records.empty) return { copied: 0, alreadyCopied: 0 };
++  const stamp = await districtStampFor();
++  let copied = 0;
++  let alreadyCopied = 0;
++  for (const entry of records.docs) {
++    const keepId = history.historyIdForStudent(entry.id, retireStudentId, keepStudentId);
++    if (!keepId) continue;
++    const keepRef = collection.doc(keepId);
++    // eslint-disable-next-line no-await-in-loop
++    const outcome = await db.runTransaction(async (transaction) => {
++      const keepSnap = await transaction.get(keepRef);
++      const next = history.combineHistoryRecords({
++        keepRecord: keepSnap.exists ? keepSnap.data() : null,
++        retireRecord: entry.data(),
++        keepStudentId,
++        retireStudentId,
++        now: new Date(nowMs),
++      });
++      if (!next) return "already";
++      transaction.set(keepRef, stamp(keepRef, next, { stored: keepSnap }));
++      return "copied";
++    });
++    if (outcome === "copied") copied += 1;
++    else alreadyCopied += 1;
++  }
++  return { copied, alreadyCopied };
++}
++
++module.exports = {
++  CAPTURE_SWITCH_TTL_MS,
++  captureSwitches,
++  captureIsOn,
++  recordAnswerAttempt,
++  recordAnswerOverride,
++  copyAnswerHistoryToKeptAccount,
++  resetCaptureSwitchCache,
++};
+diff --git a/functions/platformFunctions.js b/functions/platformFunctions.js
+index 580fc34ce..61a798624 100644
+--- a/functions/platformFunctions.js
++++ b/functions/platformFunctions.js
+@@ -1,4 +1,5 @@
+-// PLATFORM: which build is live, crash counts for the owner, student presence and spotlight frames.
++// PLATFORM: which build is live, crash counts for the owner, student presence and spotlight frames,
++// and the student data capture switches.
+ //
+ // One of the domain modules functions/index.js loads (see its header). The
+ // code here was moved from index.js as it stood; helpers that another domain
+@@ -65,6 +66,57 @@ exports.managePlatformHealthReporting = onCall({ maxInstances: 2 }, withCallerDi
+   });
+ }));
+ 
++// THE STUDENT DATA CAPTURE SWITCHES (captures C1 and C2,
++// functions/shared/studentAnswerHistory.mjs): root administrator only, one
++// capture, on or off, with an admin audit entry. Off as shipped. Turning one
++// ON is refused while district stamping is off, so no record is ever written
++// without its district; turning one off is never refused. The flag holds only
++// the switches (every signed-in client may read platformFlags): who changed it
++// is in the audit log. Each server instance trusts what it read for a minute
++// (functions/lib/studentAnswerHistoryStore.js), so "off" takes effect within
++// that minute everywhere.
++exports.setStudentDataCaptureSwitch = onCall({ maxInstances: 2 }, withCallerDistrict("setStudentDataCaptureSwitch", async (request) => {
++  const actor = await requireRootAdmin(request);
++  const [history, tenancy] = await Promise.all([
++    import("./shared/studentAnswerHistory.mjs"),
++    import("./shared/districtTenancy.mjs"),
++  ]);
++  const db = getFirestore();
++  const flagRef = db.collection(history.CAPTURE_FLAG_COLLECTION).doc(history.CAPTURE_FLAG_DOCUMENT);
++  const capture = typeof request.data?.capture === "string" ? request.data.capture.trim() : null;
++  const on = request.data?.on;
++  const stamp = await districtStampFor(request.auth);
++  let decision;
++  try {
++    decision = await db.runTransaction(async (transaction) => {
++      const snapshot = await transaction.get(flagRef);
++      const result = history.decideCaptureSwitchChange({
++        current: snapshot.exists ? snapshot.data() : null,
++        capture,
++        on,
++        stampNewWrites: tenancy.districtTenancy().stampNewWrites === true,
++      });
++      if (result.changed) {
++        transaction.set(flagRef, stamp(flagRef, { ...result.after, updatedAt: FieldValue.serverTimestamp() }, { stored: snapshot }));
++      }
++      return result;
++    });
++  } catch (error) {
++    if (error instanceof history.CaptureSwitchError) {
++      if (error.code === "failed-precondition") {
++        await writeAdminAudit(db, actor, "student_data_capture_switch_refused", capture, { on: on === true, reason: "stamping-off" });
++      }
++      throw new HttpsError(error.code, error.message);
++    }
++    throw error;
++  }
++  if (decision.changed) {
++    await writeAdminAudit(db, actor, "student_data_capture_switch_changed", capture, { on, before: decision.before[capture] });
++    logger.info("student data capture switch changed", { by: actor.email, capture, on });
++  }
++  return { capture, on, changed: decision.changed, switches: decision.after };
++}));
++
+ // Retention: daily counts are kept 30 days, rate-limit records 2. Its records are the platform's, no
+ // district's: it runs once, as the current district, however many districts there are (the jobs design).
+ const platformPassOnly = async () => [(await import("./shared/districtProfile.mjs")).resolveDistrictProfile().id];
+diff --git a/functions/shared/rolePolicy.mjs b/functions/shared/rolePolicy.mjs
+index d2ef4d0ba..79e1bf30a 100644
+--- a/functions/shared/rolePolicy.mjs
++++ b/functions/shared/rolePolicy.mjs
+@@ -122,6 +122,8 @@ export const ADMIN_ONLY_OPERATIONS = /* @__PURE__ */ Object.freeze([
+   'assignmentAiSelfTest',
+   // Crash reporting: the mode, and deleting what was collected (lib/platformHealth.js).
+   'managePlatformHealthReporting',
++  // The student data capture switches (captures C1 and C2; shared/studentAnswerHistory.mjs).
++  'setStudentDataCaptureSwitch',
+   // The district's family-messaging mode and the Teams notice switch: the
+   // server always refused all but the administrator (requireRootAdmin after the
+   // teacher and feature checks); they were missing from this list.
+diff --git a/functions/shared/studentAccountMerge.mjs b/functions/shared/studentAccountMerge.mjs
+index bb6b1b02d..48682aa49 100644
+--- a/functions/shared/studentAccountMerge.mjs
++++ b/functions/shared/studentAccountMerge.mjs
+@@ -184,6 +184,11 @@ export const ACCOUNT_SUBCOLLECTIONS_THAT_STAY = Object.freeze({
+ });
+ 
+ /*
++ * studentAnswerHistory (every attempt's answer, captures C1 and C2) is not
++ * here: it is COPIED to the kept account after the commit, record by record
++ * (functions/lib/studentAnswerHistoryStore.js copyAnswerHistoryToKeptAccount),
++ * and the retired account's records stay as they are, like every other copy.
++ *
+  * EVERY OTHER COLLECTION KEYED BY A STUDENT'S ACCOUNT ID, and what combining
+  * accounts does with it. Shown in the dry run under "Stays with the retired
+  * account", and listed in the PR.
+diff --git a/functions/shared/studentAnswerHistory.mjs b/functions/shared/studentAnswerHistory.mjs
+new file mode 100644
+index 000000000..faeea67bc
+--- /dev/null
++++ b/functions/shared/studentAnswerHistory.mjs
+@@ -0,0 +1,385 @@
++// EVERY ATTEMPT'S ANSWER: THE RECORD, ITS LIMITS AND ITS SWITCHES
++// (captures C1 and C2, docs/plans/2026-12-17-student-data-capture-inventory.md,
++// part 3; approved with the design on 2026-12-19).
++//
++// One top-level document per question a student answers:
++//
++//   studentAnswerHistory/{student}__{assignment}__q{index}__v{variant}    an assignment question (C1)
++//   studentAnswerHistory/{student}__{assignment}__rec-{section}__{item}   a Recovery question (C1)
++//   studentAnswerHistory/{student}__path__{session}__{questionInstance}   a My Math Path question (C2)
++//
++// It keeps the FIRST attempt always, then the latest nine: at most ten. Each
++// attempt's response is the submitted answer as stable JSON, normalised, and
++// cut at 2,048 bytes. Only the server writes it (firestore.rules: nobody reads
++// it from a browser), and only while BOTH district stamping and the capture's
++// own switch are on, so every record carries its district from its first
++// write. Nothing here sends a student's words anywhere: no outside AI provider
++// ever reads this collection.
++//
++// Pure and import-free: functions/lib/studentAnswerHistoryStore.js binds it to
++// the database.
++
++export const STUDENT_ANSWER_HISTORY_COLLECTION = 'studentAnswerHistory';
++export const ANSWER_HISTORY_SCHEMA_VERSION = 1;
++
++/** The record's limits. */
++export const MAX_ATTEMPTS_KEPT = 10;
++export const MAX_RESPONSE_BYTES = 2048;
++export const MAX_OVERRIDES_KEPT = 10;
++export const MAX_MISCONCEPTION_CODES = 8;
++const MAX_ID_PART = 200;
++const MAX_TEXT = 120;
++
++export const ANSWER_HISTORY_KIND = Object.freeze({
++  ASSIGNMENT: 'assignment',
++  RECOVERY: 'recovery',
++  PATH: 'path',
++});
++
++/*
++ * THE SWITCHES: platformFlags/studentDataCapture, one field per capture, off
++ * unless it is exactly true. Written only by setStudentDataCaptureSwitch (root
++ * administrator; who acted goes to the admin audit log, never onto the flag,
++ * which every signed-in client may read).
++ */
++export const CAPTURE_FLAG_COLLECTION = 'platformFlags';
++export const CAPTURE_FLAG_DOCUMENT = 'studentDataCapture';
++export const CAPTURES = Object.freeze({
++  /** C1: every attempt's answer on assignments (Recovery included). */
++  assignmentAnswerHistory: 'assignmentAnswerHistory',
++  /** C2: every attempt's answer on My Math Path. */
++  pathAnswerHistory: 'pathAnswerHistory',
++});
++export const CAPTURE_IDS = Object.freeze(Object.keys(CAPTURES));
++export const CAPTURES_ALL_OFF = Object.freeze(Object.fromEntries(CAPTURE_IDS.map((id) => [id, false])));
++
++/** The switches a stored flag document says: each on only when it is exactly true. A missing or broken document is all off. */
++export const captureSwitchesFromFlag = (data) => {
++  const source = data && typeof data === 'object' ? data : {};
++  return Object.freeze(Object.fromEntries(CAPTURE_IDS.map((id) => [id, source[id] === true])));
++};
++
++export class CaptureSwitchError extends Error {
++  constructor(code, message) {
++    super(message);
++    this.name = 'CaptureSwitchError';
++    this.code = code;
++  }
++}
++
++/**
++ * One change asked of setStudentDataCaptureSwitch: one capture, on or off.
++ * Turning one ON is refused while district stamping is off, because its
++ * records would be written with no district and would need the backfill the
++ * owner declined. Turning one OFF is never refused.
++ */
++export const decideCaptureSwitchChange = ({ current = null, capture, on, stampNewWrites } = {}) => {
++  if (typeof capture !== 'string' || !CAPTURE_IDS.includes(capture)) {
++    throw new CaptureSwitchError('invalid-argument', `Choose one capture: ${CAPTURE_IDS.join(' or ')}.`);
++  }
++  if (typeof on !== 'boolean') throw new CaptureSwitchError('invalid-argument', 'Say on (true) or off (false).');
++  const before = captureSwitchesFromFlag(current);
++  if (on && stampNewWrites !== true) {
++    throw new CaptureSwitchError(
++      'failed-precondition',
++      'District stamping is off, so a record written now would carry no district. Turn stamping on first. Nothing was changed.',
++    );
++  }
++  const after = { ...before, [capture]: on };
++  return { before, after, changed: before[capture] !== on };
++};
++
++/* ---------------------------------------------------------------- ids */
++
++const idPart = (value) => String(value ?? '').trim().replace(/[/\s]+/g, '-').slice(0, MAX_ID_PART);
++const nonEmpty = (value) => idPart(value) !== '';
++
++export const assignmentHistoryId = ({ studentId, assignmentId, questionIndex, variantIndex = 0 } = {}) => {
++  if (!nonEmpty(studentId) || !nonEmpty(assignmentId) || !Number.isInteger(Number(questionIndex))) return null;
++  const variant = Number.isInteger(Number(variantIndex)) ? Number(variantIndex) : 0;
++  return `${idPart(studentId)}__${idPart(assignmentId)}__q${Number(questionIndex)}__v${variant}`;
++};
++
++export const recoveryHistoryId = ({ studentId, assignmentId, section, itemId } = {}) => {
++  if (!nonEmpty(studentId) || !nonEmpty(assignmentId) || !nonEmpty(section) || !nonEmpty(itemId)) return null;
++  return `${idPart(studentId)}__${idPart(assignmentId)}__rec-${idPart(section)}__${idPart(itemId)}`;
++};
++
++export const pathHistoryId = ({ studentId, sessionId, questionInstanceId } = {}) => {
++  if (!nonEmpty(studentId) || !nonEmpty(sessionId) || !nonEmpty(questionInstanceId)) return null;
++  return `${idPart(studentId)}__path__${idPart(sessionId)}__${idPart(questionInstanceId)}`;
++};
++
++/** The same record's id for another account (combining two accounts): only the leading student id changes. */
++export const historyIdForStudent = (recordId, fromStudentId, toStudentId) => {
++  const prefix = `${idPart(fromStudentId)}__`;
++  const id = String(recordId || '');
++  if (!nonEmpty(fromStudentId) || !nonEmpty(toStudentId) || !id.startsWith(prefix)) return null;
++  return `${idPart(toStudentId)}__${id.slice(prefix.length)}`;
++};
++
++/* ------------------------------------------------------- the response */
++
++// Control characters other than tab and newline are dropped; text is NFC.
++// eslint-disable-next-line no-control-regex
++const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
++const cleanText = (text) => String(text).normalize('NFC').replace(CONTROL, '');
++
++const stable = (value, depth = 0) => {
++  if (depth > 12) return null;
++  if (value === null || value === undefined) return null;
++  if (typeof value === 'string') return cleanText(value);
++  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
++  if (typeof value === 'boolean') return value;
++  if (Array.isArray(value)) return value.map((entry) => stable(entry, depth + 1));
++  if (typeof value === 'object') {
++    if (typeof value.toMillis === 'function') return value.toMillis();
++    if (value instanceof Date) return value.getTime();
++    const out = {};
++    Object.keys(value).sort().forEach((key) => {
++      if (value[key] === undefined || typeof value[key] === 'function') return;
++      out[cleanText(key)] = stable(value[key], depth + 1);
++    });
++    return out;
++  }
++  return null;
++};
++
++const byteLength = (text) => new TextEncoder().encode(text).length;
++
++/** Cut `text` to at most `limit` UTF-8 bytes, never inside a character. */
++export const cutToBytes = (text, limit = MAX_RESPONSE_BYTES) => {
++  if (byteLength(text) <= limit) return text;
++  let out = '';
++  let used = 0;
++  for (const character of text) {
++    const size = byteLength(character);
++    if (used + size > limit) break;
++    out += character;
++    used += size;
++  }
++  return out;
++};
++
++/**
++ * A submitted response as the history keeps it: { response, responseTruncated, oversize }.
++ * `response` is stable JSON (keys sorted, text NFC, control characters dropped),
++ * at most 2,048 bytes. A response the grader already refused as oversize is kept
++ * as null with `oversize: true`.
++ */
++export const normalizeHistoryResponse = (response, { oversize = false } = {}) => {
++  if (oversize === true) return { response: null, responseTruncated: false, oversize: true };
++  if (response === undefined || response === null) return { response: null, responseTruncated: false, oversize: false };
++  const text = JSON.stringify(stable(response));
++  const cut = cutToBytes(text, MAX_RESPONSE_BYTES);
++  return { response: cut, responseTruncated: cut.length !== text.length, oversize: false };
++};
++
++/* --------------------------------------------------------- an attempt */
++
++const text = (value, limit = MAX_TEXT) => (typeof value === 'string' && value.trim() ? cleanText(value.trim()).slice(0, limit) : null);
++const intOrNull = (value) => (Number.isFinite(Number(value)) && value !== null && value !== '' ? Math.trunc(Number(value)) : null);
++const millis = (value) => {
++  if (value === null || value === undefined) return null;
++  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
++  if (typeof value.toMillis === 'function') return value.toMillis();
++  if (value instanceof Date) return value.getTime();
++  const parsed = Date.parse(String(value));
++  return Number.isFinite(parsed) ? parsed : null;
++};
++
++/** One attempt, in the record's shape. */
++export const buildHistoryAttempt = ({
++  attemptNumber = null,
++  occurredAt = null,
++  source = null,
++  submissionId = null,
++  response = null,
++  oversize = false,
++  isCorrect = false,
++  score = null,
++  misconceptionCodes = [],
++  chosenOption = null,
++  hintUsed = false,
++} = {}) => {
++  const normalised = normalizeHistoryResponse(response, { oversize });
++  const at = millis(occurredAt);
++  const scoreNumber = Number(score);
++  return {
++    attemptNumber: intOrNull(attemptNumber),
++    occurredAt: at === null ? null : new Date(at),
++    source: text(source, 40),
++    submissionId: text(submissionId, 200),
++    response: normalised.response,
++    responseTruncated: normalised.responseTruncated,
++    oversize: normalised.oversize,
++    isCorrect: isCorrect === true,
++    score: Number.isFinite(scoreNumber) ? Math.max(0, Math.min(100, Math.round(scoreNumber))) : (isCorrect === true ? 100 : 0),
++    misconceptionCodes: [...new Set((Array.isArray(misconceptionCodes) ? misconceptionCodes : [])
++      .map((code) => text(code, 80)).filter(Boolean))].slice(0, MAX_MISCONCEPTION_CODES),
++    chosenOption: chosenOption === null || chosenOption === undefined ? null : text(String(chosenOption), 200),
++    hintUsed: hintUsed === true,
++  };
++};
++
++/** The first attempt always, then the latest nine (by the order given). */
++export const keepFirstAndLatest = (attempts = [], limit = MAX_ATTEMPTS_KEPT) => (
++  attempts.length <= limit ? [...attempts] : [attempts[0], ...attempts.slice(attempts.length - (limit - 1))]
++);
++
++/* ---------------------------------------------------------- the record */
++
++const NULL_FIELDS = Object.freeze({
++  assignmentId: null,
++  questionIndex: null,
++  variantIndex: null,
++  questionId: null,
++  recoverySection: null,
++  itemId: null,
++  pathSessionId: null,
++  questionInstanceId: null,
++});
++
++/** A new, empty record for one question. `base` names the kind and what the question is. */
++export const newHistoryRecord = ({ kind, studentId, schoolYear = null, now = new Date(), ...rest } = {}) => {
++  if (!Object.values(ANSWER_HISTORY_KIND).includes(kind)) throw new Error(`Unknown answer history kind: ${kind}`);
++  const fields = { ...NULL_FIELDS };
++  Object.keys(NULL_FIELDS).forEach((key) => {
++    if (rest[key] === undefined || rest[key] === null) return;
++    fields[key] = ['questionIndex', 'variantIndex'].includes(key) ? intOrNull(rest[key]) : text(String(rest[key]), MAX_ID_PART);
++  });
++  return {
++    schemaVersion: ANSWER_HISTORY_SCHEMA_VERSION,
++    kind,
++    studentId: String(studentId),
++    ...fields,
++    schoolYear: text(schoolYear, 20),
++    attemptsSeen: 0,
++    attempts: [],
++    overrides: [],
++    combinedFrom: [],
++    reducedAt: null,
++    createdAt: now,
++    updatedAt: now,
++  };
++};
++
++/**
++ * The record with one more attempt, or null when nothing changes (the same
++ * submission delivered again is recorded once).
++ */
++export const appendHistoryAttempt = (record, attempt, { now = new Date() } = {}) => {
++  const attempts = Array.isArray(record?.attempts) ? record.attempts : [];
++  if (attempt.submissionId && attempts.some((entry) => entry?.submissionId === attempt.submissionId)) return null;
++  return {
++    ...record,
++    attemptsSeen: (Number(record?.attemptsSeen) || attempts.length) + 1,
++    attempts: keepFirstAndLatest([...attempts, attempt]),
++    updatedAt: now,
++  };
++};
++
++/** A teacher's decision beside the attempts (an override never changes an answer). Null when nothing changes. */
++export const appendHistoryOverride = (record, override = {}, { now = new Date() } = {}) => {
++  if (!record) return null;
++  const entry = {
++    at: new Date(millis(override.at) ?? millis(now) ?? Date.now()),
++    kind: text(override.kind, 60),
++    credit: Number.isFinite(Number(override.credit)) && override.credit !== null ? Number(override.credit) : null,
++    byUid: text(override.byUid, 128),
++  };
++  const overrides = Array.isArray(record.overrides) ? record.overrides : [];
++  return { ...record, overrides: [...overrides, entry].slice(-MAX_OVERRIDES_KEPT), updatedAt: now };
++};
++
++/**
++ * COMBINING TWO ACCOUNTS (combineStudentAccounts): the retired account's
++ * record copied into the kept account's, as the merge copies every other piece
++ * of work (functions/shared/studentAccountMerge.mjs: RETIRE's records are never
++ * rewritten). Attempts are put in time order, then the first and latest nine
++ * kept. Null when this retired account was already combined in.
++ */
++export const combineHistoryRecords = ({ keepRecord = null, retireRecord, keepStudentId, retireStudentId, now = new Date() } = {}) => {
++  const combinedFrom = Array.isArray(keepRecord?.combinedFrom) ? keepRecord.combinedFrom : [];
++  if (combinedFrom.includes(retireStudentId)) return null;
++  const base = keepRecord || { ...retireRecord, attemptsSeen: 0, attempts: [], overrides: [], combinedFrom: [], createdAt: now };
++  const seen = new Set();
++  const all = [...(base.attempts || []), ...(retireRecord.attempts || [])].filter((entry) => {
++    if (!entry?.submissionId) return true;
++    if (seen.has(entry.submissionId)) return false;
++    seen.add(entry.submissionId);
++    return true;
++  });
++  all.sort((left, right) => (millis(left.occurredAt) ?? 0) - (millis(right.occurredAt) ?? 0));
++  const overrides = [...(base.overrides || []), ...(retireRecord.overrides || [])]
++    .sort((left, right) => (millis(left.at) ?? 0) - (millis(right.at) ?? 0))
++    .slice(-MAX_OVERRIDES_KEPT);
++  // The district stays what the stored record says (the kept record's, or the
++  // retired record's for a new copy): the stamp refuses a copy into another
++  // district, and the merge then reports it as a failure to finish.
++  return {
++    ...base,
++    studentId: String(keepStudentId),
++    attemptsSeen: (Number(base.attemptsSeen) || 0) + (Number(retireRecord.attemptsSeen) || (retireRecord.attempts || []).length),
++    attempts: keepFirstAndLatest(all),
++    overrides,
++    combinedFrom: [...combinedFrom, String(retireStudentId)],
++    reducedAt: keepRecord?.reducedAt ?? retireRecord.reducedAt ?? null,
++    updatedAt: now,
++  };
++};
++
++/* ------------------------------------------------- the yearly reduction */
++
++/*
++ * WHEN A SCHOOL YEAR ENDS, FOR THE REDUCTION. There is no per-district
++ * year-end date in the platform today: every district reads the one shared
++ * calendar (functions/shared/schoolYearCalendar.mjs). This is the ONE place
++ * the reduction asks, so a district's own date can replace it later.
++ */
++export const SCHOOL_YEAR_ENDS = Object.freeze({
++  '2026-27': '2027-05-21',
++});
++
++/** The last day of `schoolYear` as an ISO date, or null when it is not known (an unknown year is never reduced). */
++// eslint-disable-next-line no-unused-vars
++export const schoolYearEndDate = ({ schoolYear, district = null } = {}) => (
++  Object.hasOwn(SCHOOL_YEAR_ENDS, String(schoolYear)) ? SCHOOL_YEAR_ENDS[String(schoolYear)] : null
++);
++
++/** The school year a moment belongs to: the first known year that has not ended by then, or null. */
++export const schoolYearOf = (moment = Date.now()) => {
++  const at = millis(moment);
++  if (at === null) return null;
++  const day = new Date(at).toISOString().slice(0, 10);
++  const found = Object.entries(SCHOOL_YEAR_ENDS)
++    .sort(([, left], [, right]) => left.localeCompare(right))
++    .find(([, end]) => day <= end);
++  return found ? found[0] : null;
++};
++
++/**
++ * The school years whose records may be reduced at `now`: those whose last day
++ * has passed (in UTC: the reduction starts the day after the last school day).
++ */
++export const endedSchoolYears = ({ now = Date.now(), district = null } = {}) => {
++  const today = new Date(millis(now)).toISOString().slice(0, 10);
++  return Object.keys(SCHOOL_YEAR_ENDS).filter((year) => {
++    const end = schoolYearEndDate({ schoolYear: year, district });
++    return end !== null && today > end;
++  });
++};
++
++/** A record cut to its first attempt only. Null when it is already reduced, or its year has not ended. */
++export const reduceHistoryRecord = (record, { now = Date.now(), district = null } = {}) => {
++  if (!record || record.reducedAt) return null;
++  if (!endedSchoolYears({ now, district }).includes(String(record.schoolYear))) return null;
++  const attempts = Array.isArray(record.attempts) ? record.attempts : [];
++  return {
++    ...record,
++    attempts: attempts.slice(0, 1),
++    overrides: [],
++    reducedAt: new Date(millis(now)),
++    updatedAt: new Date(millis(now)),
++  };
++};
+diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
+index 960fd090c..f364d592e 100644
+--- a/scripts/lib/districtDataMapNotes.mjs
++++ b/scripts/lib/districtDataMapNotes.mjs
+@@ -1045,6 +1045,14 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     readFrom: 'functions/accountsFunctions.js',
+     confirmed: true,
+   },
++  studentAnswerHistory: {
++    holds: 'Every attempt\'s answer to one question (assignments, Recovery and My Math Path): the first attempt always, then the latest nine, each with its score, what the student typed or chose (at most 2 KB) and whether a hint was used; a teacher\'s grade decisions beside them. Written only by the server, only while district stamping and its capture switch are both on (both off as shipped). Kept the school year, then cut to the first attempt; deleted with the student or the district.',
++    keyedBy: 'derived from student id + assignment and question (or Path session and question)',
++    studentData: ['ids', 'work', 'grades'],
++    other: 'teacher uid on a grade decision',
++    readFrom: 'no reader yet; nobody reads it from a browser (firestore.rules)',
++    confirmed: true,
++  },
+   studentAssignmentOverrides: {
+     holds: 'One student\'s private controls on one assignment: extensions, reopenings, exemptions and similar settings.',
+     keyedBy: 'length:studentId:assignmentId',
+diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
+index 55a37bf18..5d82585fa 100644
+--- a/tests/integration/callableIsolation/callableIsolation.expected.json
++++ b/tests/integration/callableIsolation/callableIsolation.expected.json
+@@ -9075,6 +9075,7 @@
+     "setAssignmentReadScope": "A platform switch for how students read assignments (the root administrator); takes no record id.",
+     "setFamilyMessagingMode": "The platform administrator's switch for the whole feature (off, test, live, with test students' district ids); takes no record's id.",
+     "setMyCcmrPlan": "The caller's own college-and-career test plan; takes no record id.",
++    "setStudentDataCaptureSwitch": "The platform's student data capture switches (one capture, on or off); root administrator only; takes no record id.",
+     "setTeamsNoticeSwitch": "The platform administrator's switch for the whole feature; takes no record id.",
+     "startMyMathPathSession": "A student's own session, for a skill they name; the student is the caller (the id comes from the sign-in).",
+     "syncStudentGrowthRewards": "Takes nothing: the student is the caller (a different studentId is refused), and only their own records are read.",
+diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
+index 07e0f38e8..8748fd4f6 100644
+--- a/tests/integration/callableIsolation/callableIsolationCases.mjs
++++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
+@@ -150,6 +150,7 @@ export const CALLABLES = Object.freeze({
+   platformBuildInfo: { module: 'platformFunctions.js', ...noRecordId('Says which build is deployed; reads and names no district record.') },
+   reportClientCrashes: { module: 'platformFunctions.js', ...noRecordId('Counts crashes into the platform\'s health counters (closed-shape buckets); takes no record id.') },
+   managePlatformHealthReporting: { module: 'platformFunctions.js', ...noRecordId('The platform\'s crash-reporting switch (status, set, purge); takes no record id.') },
++  setStudentDataCaptureSwitch: { module: 'platformFunctions.js', ...noRecordId('The platform\'s student data capture switches (one capture, on or off); root administrator only; takes no record id.') },
+ 
+   // ---- entry.js ----
+   getLiveChallengeExperience: { module: 'entry.js', ...drive({ takes: ['roomId'], data: (A) => ({ roomId: A.room }) }) },
+diff --git a/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs b/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs
+index 2b3d4e164..24d732329 100644
+--- a/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs
++++ b/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs
+@@ -472,3 +472,54 @@ test('a name the kept account has is never replaced, and no name anywhere change
+   const mergeRecord = (await db.collection('studentAccountMerges').doc(done.mergeId).get()).data();
+   assert.equal(mergeRecord.nameCarried, null);
+ });
++
++// EVERY ATTEMPT'S ANSWER (captures C1 and C2; the lead's ruling of
++// 2026-12-19): combining COPIES the retired account's answer history into the
++// kept account, with the attempts of one question put together in time order
++// (first, then the latest nine), and leaves the retired records as they are.
++// Deleting the retired account then removes its own copies only; deleting the
++// kept student removes everything that is theirs.
++test('answer history: the kept account gets the combined list; each account\'s deletion removes its own records', { skip: SKIP }, async () => {
++  await seedWorld();
++  const history = db.collection('studentAnswerHistory');
++  await db.recursiveDelete(history);
++  const attempt = (submissionId, iso, value) => ({
++    attemptNumber: null, occurredAt: Timestamp.fromMillis(Date.parse(iso)), source: 'submission', submissionId,
++    response: JSON.stringify({ value }), responseTruncated: false, oversize: false, isCorrect: false, score: 0,
++    misconceptionCodes: [], chosenOption: null, hintUsed: false,
++  });
++  const record = (studentId, extra, attempts) => ({
++    schemaVersion: 1, kind: 'assignment', studentId, assignmentId: 'lesson-shared', questionIndex: 0, variantIndex: 0,
++    questionId: 'shared-q0', recoverySection: null, itemId: null, pathSessionId: null, questionInstanceId: null,
++    schoolYear: '2026-27', attemptsSeen: attempts.length, attempts, overrides: [], combinedFrom: [], reducedAt: null,
++    createdAt: Timestamp.now(), updatedAt: Timestamp.now(), ...extra,
++  });
++  await history.doc(`${RETIRE}__lesson-shared__q0__v0`).set(record(RETIRE, {}, [attempt('r1', '2026-09-01T15:00:00Z', 'x=3'), attempt('r2', '2026-09-01T15:01:00Z', 'x=5')]));
++  await history.doc(`${KEEP}__lesson-shared__q0__v0`).set(record(KEEP, {}, [attempt('k1', '2026-10-01T15:00:00Z', 'x=4')]));
++  await history.doc(`${RETIRE}__path__ps-1__qi-1`).set(record(RETIRE, { kind: 'path', assignmentId: null, questionIndex: null, variantIndex: null, pathSessionId: 'ps-1', questionInstanceId: 'qi-1' }, [attempt('p1', '2026-09-02T15:00:00Z', '7')]));
++  // Someone else's record, which nothing here may touch.
++  await history.doc('someone.else__lesson-shared__q0__v0').set(record('someone.else', {}, [attempt('o1', '2026-09-01T15:00:00Z', 'x=1')]));
++
++  const dry = await call({});
++  const done = await call({ dryRun: false, planDigest: dry.planDigest });
++  assert.equal(done.combined, true);
++  assert.deepEqual(done.afterCommit.answerHistory, { copied: 2, alreadyCopied: 0 });
++  const kept = (await history.doc(`${KEEP}__lesson-shared__q0__v0`).get()).data();
++  assert.deepEqual(kept.attempts.map((entry) => entry.submissionId), ['r1', 'r2', 'k1'], 'the earliest attempt first');
++  assert.equal(kept.attemptsSeen, 3);
++  assert.deepEqual(kept.combinedFrom, [RETIRE]);
++  assert.equal((await history.doc(`${KEEP}__path__ps-1__qi-1`).get()).data().studentId, KEEP, 'My Math Path history is copied too');
++  assert.equal((await history.doc(`${RETIRE}__lesson-shared__q0__v0`).get()).data().attempts.length, 2, 'the retired record is left as it is');
++
++  // Running Combine again copies nothing twice.
++  const again = await call({ dryRun: false, planDigest: dry.planDigest });
++  assert.equal(again.alreadyCombined, true);
++  assert.deepEqual(again.afterCommit.answerHistory, { copied: 0, alreadyCopied: 2 });
++  assert.equal((await history.doc(`${KEEP}__lesson-shared__q0__v0`).get()).data().attempts.length, 3);
++
++  const ids = async () => (await history.get()).docs.map((entry) => entry.id).sort();
++  await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: RETIRE, confirmation: `DELETE ${RETIRE}` }));
++  assert.deepEqual(await ids(), [`${KEEP}__lesson-shared__q0__v0`, `${KEEP}__path__ps-1__qi-1`, 'someone.else__lesson-shared__q0__v0'], 'deleting the retired account removes its own copies only');
++  await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: KEEP, confirmation: `DELETE ${KEEP}` }));
++  assert.deepEqual(await ids(), ['someone.else__lesson-shared__q0__v0'], 'deleting the kept student removes everything of theirs');
++});
+diff --git a/tests/integration/studentDeletion/studentDeletionSeed.json b/tests/integration/studentDeletion/studentDeletionSeed.json
+index 19127515b..9cb5ef8f2 100644
+--- a/tests/integration/studentDeletion/studentDeletionSeed.json
++++ b/tests/integration/studentDeletion/studentDeletionSeed.json
+@@ -1609,6 +1609,59 @@
+    "studentId": "zz-probe-7731"
+   }
+  },
++ "studentAnswerHistory/zz-probe-7731__zzp-assign-1__q0__v0": {
++  "collection": "studentAnswerHistory",
++  "data": {
++   "assignmentId": "zzp-assign-1",
++   "attempts": [
++    {
++     "attemptNumber": 1,
++     "chosenOption": null,
++     "hintUsed": false,
++     "isCorrect": false,
++     "misconceptionCodes": [],
++     "occurredAt": "2026-12-01T15:00:00.000Z",
++     "oversize": false,
++     "response": "{\"value\":\"x=3\"}",
++     "responseTruncated": false,
++     "score": 0,
++     "source": "submission",
++     "submissionId": "zzp-sub-1"
++    },
++    {
++     "attemptNumber": 2,
++     "chosenOption": null,
++     "hintUsed": true,
++     "isCorrect": true,
++     "misconceptionCodes": [],
++     "occurredAt": "2026-12-01T15:02:00.000Z",
++     "oversize": false,
++     "response": "{\"value\":\"x=4\"}",
++     "responseTruncated": false,
++     "score": 100,
++     "source": "submission",
++     "submissionId": "zzp-sub-2"
++    }
++   ],
++   "attemptsSeen": 2,
++   "combinedFrom": [],
++   "createdAt": "2026-12-01T15:00:00.000Z",
++   "itemId": null,
++   "kind": "assignment",
++   "overrides": [],
++   "pathSessionId": null,
++   "questionId": "zzp-q-0",
++   "questionIndex": 0,
++   "questionInstanceId": null,
++   "recoverySection": null,
++   "reducedAt": null,
++   "schemaVersion": 1,
++   "schoolYear": "2026-27",
++   "studentId": "zz-probe-7731",
++   "updatedAt": "2026-12-01T15:02:00.000Z",
++   "variantIndex": 0
++  }
++ },
+  "studentAssignmentOverrides/10:zz-probe-7731:zzp-assign-1": {
+   "collection": "studentAssignmentOverrides",
+   "data": {
+diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
+index 651b5d1ff..e471a693b 100644
+--- a/tests/platform/districtRequestCoverage.test.mjs
++++ b/tests/platform/districtRequestCoverage.test.mjs
+@@ -33,8 +33,8 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
+ export const WRAPPED = Object.freeze([
+   // functions/parentNoticeFunctions.js: the seven TEAMS email callables.
+   'listTeamsNotices', 'prepareTeamsNotices', 'queueTeamsNotices', 'resolveTeamsNotice', 'saveTeamsNoticeDefault', 'setTeamsNoticeSwitch', 'teamsNoticeOutbox',
+-  // functions/platformFunctions.js: three callables, the presence trigger, three scheduled jobs.
+-  'managePlatformHealthReporting', 'platformBuildInfo', 'reportClientCrashes',
++  // functions/platformFunctions.js: four callables, the presence trigger, three scheduled jobs.
++  'managePlatformHealthReporting', 'platformBuildInfo', 'reportClientCrashes', 'setStudentDataCaptureSwitch',
+   'archiveStudentPresenceSession',
+   'deleteExpiredStudentSpotlightFrames', 'expireStaleStudentPresence', 'prunePlatformHealth',
+   // functions/entry.js: three callables and the answer-key shadow trigger.
+@@ -186,7 +186,7 @@ test('every deployed function, its kind, and whether it runs under the request w
+     if (wrapper) byKind[kind].wrapped += 1;
+   });
+   assert.deepEqual(byKind, {
+-    callable: { functions: 242, wrapped: 242 },
++    callable: { functions: 243, wrapped: 243 },
+     event: { functions: 9, wrapped: 8 },
+     schedule: { functions: 14, wrapped: 14 },
+     https: { functions: 3, wrapped: 1 },
+diff --git a/tests/platform/districtRulesDraft.manifest.json b/tests/platform/districtRulesDraft.manifest.json
+index 288eab494..254647f1e 100644
+--- a/tests/platform/districtRulesDraft.manifest.json
++++ b/tests/platform/districtRulesDraft.manifest.json
+@@ -201,6 +201,7 @@
+     "/studentAccountMerges/{mergeId} get,list,create,update,delete: nobody",
+     "/studentAccountMerges/{mergeId}/{document=**} get,list,create,update,delete: nobody",
+     "/studentAliases/{docId} get,list,create,update,delete: nobody",
++    "/studentAnswerHistory/{recordId} get,list,create,update,delete: nobody",
+     "/studentAssignmentOverrides/{overrideId} create,update,delete: nobody",
+     "/studentAssignmentOverrides/{overrideId} get,list: checkedListByOwner",
+     "/studentCcmrPlans/{studentId} create,update,delete: nobody",
+diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
+index 8b40019e8..f4d50234e 100644
+--- a/tests/platform/districtStamping.test.mjs
++++ b/tests/platform/districtStamping.test.mjs
+@@ -187,6 +187,7 @@ const WIRED = Object.freeze({
+   'functions/lib/familyOutreach.js': ['familyOutreachSettings', 'parentContactLogs'],
+   'functions/lib/outsideIdStore.js': ['outsideIds', 'adminAuditLog'],
+   'functions/lib/schoolStore.js': ['schools', 'adminAuditLog'],
++  'functions/lib/studentAnswerHistoryStore.js': ['studentAnswerHistory'],
+   'functions/lib/familyMessageOutbox.js': ['familyMessages', 'familyOutreachSettings', 'parentContactLogs'],
+   'functions/lib/teamsNoticeOutbox.js': ['teamsNoticeJobs', 'teamsNoticeSettings', 'parentContactLogs'],
+   'functions/accountsFunctions.js': ['grades', 'classes', 'classJoinCodes', 'studentCredentials', 'studentAliases', 'teacherDirectory', 'adminAuditLog', 'studentAccountMerges'],
+diff --git a/tests/platform/rolePolicy.test.mjs b/tests/platform/rolePolicy.test.mjs
+index 5dbcb1192..5d230ad2e 100644
+--- a/tests/platform/rolePolicy.test.mjs
++++ b/tests/platform/rolePolicy.test.mjs
+@@ -218,8 +218,8 @@ test('every root-admin callable in the server is declared administrative', async
+   // of the two codebases, so a callable that disappears from either scan, or
+   // loses its gate, fails here as surely as one added without being listed.
+   assert.deepEqual([...guarded, ...pathAdminCallables].sort(), [...ADMIN_ONLY_OPERATIONS].sort());
+-  // 32 in functions/ and 4 in functions-path-admin (2026-12-12).
+-  assert.equal(guarded.length, 32, `root-admin callables in functions/: ${guarded.join(', ')}`);
++  // 32 in functions/ and 4 in functions-path-admin (2026-12-12); 33 with setStudentDataCaptureSwitch (2026-12-19).
++  assert.equal(guarded.length, 33, `root-admin callables in functions/: ${guarded.join(', ')}`);
+   assert.equal(pathAdminCallables.length, 4, `callables in functions-path-admin: ${pathAdminCallables.join(', ')}`);
+ });
+ 
+diff --git a/tests/platform/studentAnswerHistory.test.mjs b/tests/platform/studentAnswerHistory.test.mjs
+new file mode 100644
+index 000000000..1456493e8
+--- /dev/null
++++ b/tests/platform/studentAnswerHistory.test.mjs
+@@ -0,0 +1,236 @@
++// EVERY ATTEMPT'S ANSWER (captures C1 and C2): the record's limits, its
++// switches and its writer (functions/shared/studentAnswerHistory.mjs,
++// functions/lib/studentAnswerHistoryStore.js).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import * as history from '../../functions/shared/studentAnswerHistory.mjs';
++import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++
++const require = createRequire(import.meta.url);
++const store = require('../../functions/lib/studentAnswerHistoryStore.js');
++
++/* A database that records every call made to it. */
++const fakeDb = ({ flag = undefined, failFlagRead = false, failTransaction = false } = {}) => {
++  const docs = new Map();
++  if (flag !== undefined) docs.set('platformFlags/studentDataCapture', flag);
++  const calls = [];
++  const ref = (collection, id) => ({
++    id,
++    path: `${collection}/${id}`,
++    parent: { id: collection },
++    async get() {
++      calls.push(['get', `${collection}/${id}`]);
++      if (failFlagRead && collection === 'platformFlags') throw Object.assign(new Error('unavailable'), { code: 'unavailable' });
++      const data = docs.get(`${collection}/${id}`);
++      return { id, exists: data !== undefined, data: () => (data === undefined ? undefined : structuredClone(data)) };
++    },
++  });
++  const query = (collection, filters = []) => ({
++    where: (field, op, value) => query(collection, [...filters, [field, op, value]]),
++    limit: () => query(collection, filters),
++    async get() {
++      calls.push(['query', collection, filters]);
++      const found = [...docs.entries()]
++        .filter(([path]) => path.startsWith(`${collection}/`))
++        .filter(([, data]) => filters.every(([field, , value]) => (data[field] ?? null) === value))
++        .map(([path, data]) => ({ id: path.slice(collection.length + 1), ref: ref(collection, path.slice(collection.length + 1)), data: () => structuredClone(data) }));
++      return { empty: found.length === 0, size: found.length, docs: found };
++    },
++  });
++  return {
++    docs,
++    calls,
++    collection: (collection) => ({ doc: (id) => ref(collection, id), ...query(collection) }),
++    async runTransaction(fn) {
++      calls.push(['transaction']);
++      if (failTransaction) throw Object.assign(new Error('aborted'), { code: 'aborted' });
++      const writes = [];
++      const result = await fn({
++        get: (target) => target.get(),
++        set: (target, data) => writes.push([target.path, data]),
++      });
++      writes.forEach(([path, data]) => { calls.push(['set', path]); docs.set(path, structuredClone(data)); });
++      return result;
++    },
++  };
++};
++
++const attempt = (overrides = {}) => ({
++  attemptNumber: 1, occurredAt: '2026-12-01T15:00:00Z', source: 'submission', submissionId: 's1',
++  response: { value: 'x=3' }, isCorrect: false, score: 0, ...overrides,
++});
++const base = { kind: 'assignment', studentId: 'stu-1', assignmentId: 'a1', questionIndex: 0, variantIndex: 0, questionId: 'q0' };
++
++test('the ids name the student, the question and its variant; a Recovery item and a Path question have their own', () => {
++  assert.equal(history.assignmentHistoryId({ studentId: 'stu-1', assignmentId: 'a1', questionIndex: 2, variantIndex: 1 }), 'stu-1__a1__q2__v1');
++  assert.notEqual(
++    history.assignmentHistoryId({ studentId: 'stu-1', assignmentId: 'a1', questionIndex: 2, variantIndex: 0 }),
++    history.assignmentHistoryId({ studentId: 'stu-1', assignmentId: 'a1', questionIndex: 2, variantIndex: 1 }),
++    'two variants of one question are two records',
++  );
++  assert.equal(history.recoveryHistoryId({ studentId: 'stu-1', assignmentId: 'a1', section: 'dol', itemId: 'p0' }), 'stu-1__a1__rec-dol__p0');
++  assert.equal(history.pathHistoryId({ studentId: 'stu-1', sessionId: 'ps1', questionInstanceId: 'qi1' }), 'stu-1__path__ps1__qi1');
++  assert.equal(history.assignmentHistoryId({ studentId: '', assignmentId: 'a1', questionIndex: 0 }), null);
++  assert.equal(history.historyIdForStudent('old__a1__q0__v0', 'old', 'new'), 'new__a1__q0__v0');
++  assert.equal(history.historyIdForStudent('other__a1__q0__v0', 'old', 'new'), null);
++});
++
++test('a response is stable JSON, NFC, without control characters, at most 2,048 bytes and never cut inside a character', () => {
++  const one = history.normalizeHistoryResponse({ b: 'e\u0301', a: 'x\u0007=3' });
++  const two = history.normalizeHistoryResponse({ a: 'x=3', b: '\u00e9' });
++  assert.equal(one.response, two.response, 'key order, decomposed accents and a bell character do not change it');
++  assert.equal(one.response, '{"a":"x=3","b":"\u00e9"}');
++  const long = history.normalizeHistoryResponse({ value: '\u00e9'.repeat(3000) });
++  assert.ok(new TextEncoder().encode(long.response).length <= history.MAX_RESPONSE_BYTES);
++  assert.ok(new TextEncoder().encode(long.response).length >= history.MAX_RESPONSE_BYTES - 1);
++  assert.equal(long.responseTruncated, true);
++  assert.doesNotThrow(() => decodeURIComponent(encodeURIComponent(long.response)), 'no broken character');
++  assert.deepEqual(history.normalizeHistoryResponse('x', { oversize: true }), { response: null, responseTruncated: false, oversize: true });
++});
++
++test('the first attempt is always kept, then the latest nine; the same submission is recorded once', () => {
++  let record = history.newHistoryRecord({ ...base, schoolYear: '2026-27', now: new Date(0) });
++  for (let index = 1; index <= 14; index += 1) {
++    record = history.appendHistoryAttempt(record, history.buildHistoryAttempt(attempt({ attemptNumber: index, submissionId: `s${index}` })));
++  }
++  assert.equal(record.attempts.length, 10);
++  assert.equal(record.attemptsSeen, 14);
++  assert.deepEqual(record.attempts.map((entry) => entry.attemptNumber), [1, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
++  assert.equal(history.appendHistoryAttempt(record, history.buildHistoryAttempt(attempt({ submissionId: 's14' }))), null);
++});
++
++test('an attempt carries exactly the fields of the plan, bounded', () => {
++  const built = history.buildHistoryAttempt(attempt({ misconceptionCodes: Array.from({ length: 20 }, (_, i) => `M${i}`), chosenOption: 'B', hintUsed: true, score: 140 }));
++  assert.deepEqual(Object.keys(built).sort(), ['attemptNumber', 'chosenOption', 'hintUsed', 'isCorrect', 'misconceptionCodes', 'occurredAt', 'oversize', 'response', 'responseTruncated', 'score', 'source', 'submissionId']);
++  assert.equal(built.misconceptionCodes.length, history.MAX_MISCONCEPTION_CODES);
++  assert.equal(built.score, 100);
++  assert.equal(built.chosenOption, 'B');
++});
++
++test('turning a capture ON is refused while district stamping is off; OFF is never refused', () => {
++  assert.throws(
++    () => history.decideCaptureSwitchChange({ capture: 'assignmentAnswerHistory', on: true, stampNewWrites: false }),
++    (error) => error.code === 'failed-precondition' && /stamping is off/i.test(error.message),
++  );
++  const off = history.decideCaptureSwitchChange({ current: { assignmentAnswerHistory: true }, capture: 'assignmentAnswerHistory', on: false, stampNewWrites: false });
++  assert.equal(off.changed, true);
++  assert.equal(off.after.assignmentAnswerHistory, false);
++  const on = history.decideCaptureSwitchChange({ capture: 'pathAnswerHistory', on: true, stampNewWrites: true });
++  assert.deepEqual(on.after, { assignmentAnswerHistory: false, pathAnswerHistory: true });
++  assert.throws(() => history.decideCaptureSwitchChange({ capture: 'everything', on: true, stampNewWrites: true }), (error) => error.code === 'invalid-argument');
++  assert.throws(() => history.decideCaptureSwitchChange({ capture: 'pathAnswerHistory', on: 'yes', stampNewWrites: true }), (error) => error.code === 'invalid-argument');
++});
++
++test('a switch is on only when it is exactly true', () => {
++  assert.deepEqual(history.captureSwitchesFromFlag({ assignmentAnswerHistory: 'true', pathAnswerHistory: 1 }), history.CAPTURES_ALL_OFF);
++  assert.deepEqual(history.captureSwitchesFromFlag(null), history.CAPTURES_ALL_OFF);
++});
++
++test('stamping off (as shipped): the writer reads nothing and writes nothing, not even the switch', async () => {
++  store.resetCaptureSwitchCache();
++  const db = fakeDb({ flag: { assignmentAnswerHistory: true, pathAnswerHistory: true } });
++  const outcome = await store.recordAnswerAttempt(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', base, attempt: attempt() });
++  assert.equal(outcome, 'off');
++  assert.deepEqual(db.calls, []);
++  assert.equal(await store.recordAnswerOverride(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', override: {} }), 'off');
++  assert.deepEqual(db.calls, []);
++});
++
++test('stamping on, switch off: one read of the switch and no write', async () => {
++  store.resetCaptureSwitchCache();
++  const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
++  try {
++    const db = fakeDb({ flag: { assignmentAnswerHistory: false } });
++    assert.equal(await store.recordAnswerAttempt(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', base, attempt: attempt() }), 'off');
++    assert.deepEqual(db.calls, [['get', 'platformFlags/studentDataCapture']]);
++  } finally { restore(); }
++});
++
++test('stamping and the switch on: the attempt is recorded with its district; the switch is read once a minute, and OFF takes effect within that minute', async () => {
++  store.resetCaptureSwitchCache();
++  const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
++  try {
++    const db = fakeDb({ flag: { assignmentAnswerHistory: true } });
++    const t0 = Date.parse('2026-12-01T15:00:00Z');
++    assert.equal(await store.recordAnswerAttempt(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', base, attempt: attempt(), nowMs: t0 }), 'recorded');
++    const stored = db.docs.get('studentAnswerHistory/stu-1__a1__q0__v0');
++    assert.equal(typeof stored.district, 'string', 'stamped at its first write');
++    assert.equal(stored.schoolYear, '2026-27');
++    assert.equal(stored.attempts.length, 1);
++    assert.equal(await store.recordAnswerAttempt(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', base, attempt: attempt(), nowMs: t0 + 1000 }), 'unchanged');
++    // The owner turns it off. Within the minute this instance may still record; after it, never.
++    db.docs.set('platformFlags/studentDataCapture', { assignmentAnswerHistory: false });
++    const flagReads = () => db.calls.filter(([kind, path]) => kind === 'get' && path === 'platformFlags/studentDataCapture').length;
++    assert.equal(flagReads(), 1, 'read once for both answers');
++    assert.equal(await store.recordAnswerAttempt(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q1__v0', base, attempt: attempt({ submissionId: 's9' }), nowMs: t0 + store.CAPTURE_SWITCH_TTL_MS }), 'off');
++    assert.equal(flagReads(), 2);
++    assert.equal(db.docs.has('studentAnswerHistory/stu-1__a1__q1__v0'), false);
++  } finally { restore(); store.resetCaptureSwitchCache(); }
++});
++
++test('a switch that cannot be read is OFF (fail closed), and nothing is thrown to the student', async () => {
++  store.resetCaptureSwitchCache();
++  const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
++  try {
++    const db = fakeDb({ flag: { assignmentAnswerHistory: true }, failFlagRead: true });
++    assert.equal(await store.recordAnswerAttempt(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', base, attempt: attempt() }), 'off');
++    assert.equal(db.calls.some(([kind]) => kind === 'transaction'), false);
++  } finally { restore(); store.resetCaptureSwitchCache(); }
++});
++
++test('a history write that fails is logged as missed and never thrown', async () => {
++  store.resetCaptureSwitchCache();
++  const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
++  try {
++    const db = fakeDb({ flag: { assignmentAnswerHistory: true }, failTransaction: true });
++    assert.equal(await store.recordAnswerAttempt(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', base, attempt: attempt() }), 'missed');
++  } finally { restore(); store.resetCaptureSwitchCache(); }
++});
++
++test('an override is recorded only beside an existing record; it never starts one', async () => {
++  store.resetCaptureSwitchCache();
++  const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
++  try {
++    const db = fakeDb({ flag: { assignmentAnswerHistory: true } });
++    assert.equal(await store.recordAnswerOverride(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', override: { kind: 'response-grade', credit: 1 } }), 'none');
++    assert.equal(db.docs.has('studentAnswerHistory/stu-1__a1__q0__v0'), false);
++    await store.recordAnswerAttempt(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', base, attempt: attempt() });
++    assert.equal(await store.recordAnswerOverride(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', override: { kind: 'response-grade', credit: 1, byUid: 't1' } }), 'recorded');
++    const stored = db.docs.get('studentAnswerHistory/stu-1__a1__q0__v0');
++    assert.equal(stored.overrides.length, 1);
++    assert.equal(stored.attempts[0].response, '{"value":"x=3"}', 'the answer is unchanged');
++  } finally { restore(); store.resetCaptureSwitchCache(); }
++});
++
++test('combining accounts copies the retired history into the kept account, in time order, once', async () => {
++  const db = fakeDb();
++  const retired = history.appendHistoryAttempt(
++    history.newHistoryRecord({ ...base, studentId: 'old', schoolYear: '2026-27', now: new Date(0) }),
++    history.buildHistoryAttempt(attempt({ submissionId: 'r1', occurredAt: '2026-11-01T10:00:00Z' })),
++  );
++  const kept = history.appendHistoryAttempt(
++    history.newHistoryRecord({ ...base, studentId: 'new', schoolYear: '2026-27', now: new Date(0) }),
++    history.buildHistoryAttempt(attempt({ submissionId: 'k1', occurredAt: '2026-12-01T10:00:00Z', attemptNumber: 1 })),
++  );
++  db.docs.set('studentAnswerHistory/old__a1__q0__v0', { ...retired, district: 'd1' });
++  db.docs.set('studentAnswerHistory/new__a1__q0__v0', { ...kept, district: 'd1' });
++  db.docs.set('studentAnswerHistory/old__path__ps1__qi1', { ...history.newHistoryRecord({ kind: 'path', studentId: 'old', pathSessionId: 'ps1', questionInstanceId: 'qi1' }), district: 'd1' });
++  const first = await store.copyAnswerHistoryToKeptAccount(db, { keepStudentId: 'new', retireStudentId: 'old' });
++  assert.deepEqual(first, { copied: 2, alreadyCopied: 0 });
++  const combined = db.docs.get('studentAnswerHistory/new__a1__q0__v0');
++  assert.deepEqual(combined.attempts.map((entry) => entry.submissionId), ['r1', 'k1'], 'the earliest attempt first');
++  assert.equal(combined.studentId, 'new');
++  assert.equal(combined.district, 'd1');
++  assert.ok(db.docs.has('studentAnswerHistory/new__path__ps1__qi1'), 'Path history is copied too');
++  assert.ok(db.docs.has('studentAnswerHistory/old__a1__q0__v0'), 'the retired record is left as it is');
++  assert.deepEqual(await store.copyAnswerHistoryToKeptAccount(db, { keepStudentId: 'new', retireStudentId: 'old' }), { copied: 0, alreadyCopied: 2 });
++  assert.equal(db.docs.get('studentAnswerHistory/new__a1__q0__v0').attempts.length, 2, 'nothing is copied twice');
++});
++
++test('combining accounts with no history is one empty query and no write', async () => {
++  const db = fakeDb();
++  assert.deepEqual(await store.copyAnswerHistoryToKeptAccount(db, { keepStudentId: 'new', retireStudentId: 'old' }), { copied: 0, alreadyCopied: 0 });
++  assert.deepEqual(db.calls.map(([kind]) => kind), ['query']);
++});
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index f1c0ac3b5..fa7d808b1 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -165,6 +165,8 @@ export const TENANCY_COLLECTIONS = Object.freeze({
+   studentAccountMerges: 'district',
+   'studentAccountMerges/parts': 'district',
+   studentAliases: 'district',
++  // Every attempt's answer (captures C1 and C2), server-written only: functions/shared/studentAnswerHistory.mjs.
++  studentAnswerHistory: 'district',
+   studentAssignmentOverrides: 'district',
+   studentCcmrPlans: 'district',
+   studentCredentials: 'district',
+@@ -279,6 +281,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+     refreshReleasedCcmrPathBanks: 'Refreshes the shared question bank.',
+     reportClientCrashes: 'Counts crashes into the platform health counters.',
+     seedPathQuestionBank: 'Fills the shared question bank.',
++    setStudentDataCaptureSwitch: 'The student data capture switches: a platform setting, and its admin audit entry.',
+   }),
+   beforeDistrict: Object.freeze({
+     oauthCallback: 'Google returns here; the teacher is known only from the state it carries.',
+diff --git a/tests/rules/districtIsolationMatrix.enforced.expected.json b/tests/rules/districtIsolationMatrix.enforced.expected.json
+index 2bb28a0e7..19ecc5bd7 100644
+--- a/tests/rules/districtIsolationMatrix.enforced.expected.json
++++ b/tests/rules/districtIsolationMatrix.enforced.expected.json
+@@ -5382,6 +5382,49 @@
+         "signedOut": { "districtA": "refused", "districtB": "refused" }
+       }
+     },
++    "studentAnswerHistory": {
++      "scope": "district",
++      "get": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "list": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "create": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "update": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "delete": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      }
++    },
+     "studentAssignmentOverrides": {
+       "scope": "district",
+       "get": {
+diff --git a/tests/rules/districtIsolationMatrix.expected.json b/tests/rules/districtIsolationMatrix.expected.json
+index f0d552097..8b8666b07 100644
+--- a/tests/rules/districtIsolationMatrix.expected.json
++++ b/tests/rules/districtIsolationMatrix.expected.json
+@@ -5382,6 +5382,49 @@
+         "signedOut": { "districtA": "refused", "districtB": "refused" }
+       }
+     },
++    "studentAnswerHistory": {
++      "scope": "district",
++      "get": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "list": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "create": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "update": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "delete": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      }
++    },
+     "studentAssignmentOverrides": {
+       "scope": "district",
+       "get": {
+diff --git a/tests/rules/helpers/districtIsolationSeeds.mjs b/tests/rules/helpers/districtIsolationSeeds.mjs
+index 9c25ee34d..6350c80d2 100644
+--- a/tests/rules/helpers/districtIsolationSeeds.mjs
++++ b/tests/rules/helpers/districtIsolationSeeds.mjs
+@@ -418,6 +418,7 @@ export const ISOLATION_SEEDS = Object.freeze({
+   studentAccountMerges: generic(SERVER_ONLY),
+   'studentAccountMerges/parts': generic(SERVER_ONLY),
+   studentAliases: generic(SERVER_ONLY),
++  studentAnswerHistory: generic(SERVER_ONLY),
+   studentCredentials: generic(SERVER_ONLY),
+   studentDirectory: generic(SERVER_ONLY),
+   studentPathInterventionAudit: generic(NO_MATCH),
+diff --git a/tests/rules/serverOnlyCollectionsRules.test.mjs b/tests/rules/serverOnlyCollectionsRules.test.mjs
+index e1e2fc653..f4ce21db8 100644
+--- a/tests/rules/serverOnlyCollectionsRules.test.mjs
++++ b/tests/rules/serverOnlyCollectionsRules.test.mjs
+@@ -93,6 +93,7 @@ const SERVER_ONLY = [
+   'teamsSyncTargets', // the grades Grade Transfer published for the TEAMS sync to send
+   'teamsSyncLedger', // what MathMaster wrote to each TEAMS cell
+   'studentAccountMerges', // what combining a student's two accounts overwrote, kept to undo it by hand
++  'studentAnswerHistory', // every attempt's answer (captures C1 and C2): the student's own typed work
+ ];
+ 
+ before(async () => {
+@@ -230,3 +231,35 @@ test("the console following a report before it is written is given it when it la
+   assert.equal(given.report?.roomId, 'room-written-later', 'the teacher who ran the game is given the report');
+   assert.equal(other.error, 'permission-denied', "another teacher's listener is refused the report that names the students");
+ });
++
++// Every attempt's answer (captures C1 and C2): not even the student it is about
++// reads their own record, under the deployed rules or the district draft. The
++// id names the student, which is exactly what an owner rule would key on.
++test('studentAnswerHistory: the student it is about cannot read, list or write their own record, under both rules files', async () => {
++  const own = 'S_A__a1__q0__v0';
++  for (const rulesFile of ['firestore.rules', 'firestore.rules.district-draft']) {
++    const draftEnv = await initializeTestEnvironment({
++      projectId: `${PROJECT}-history-${rulesFile.includes('draft') ? 'draft' : 'live'}`,
++      firestore: { rules: await readFile(new URL(`../../${rulesFile}`, import.meta.url), 'utf8'), host: HOST, port: Number(PORT) },
++    });
++    try {
++      await draftEnv.clearFirestore();
++      await draftEnv.withSecurityRulesDisabled(async (context) => {
++        await setDoc(doc(context.firestore(), `studentAnswerHistory/${own}`), { studentId: 'S_A', district: 'd1', attempts: [] });
++      });
++      const people = [
++        ['the student', draftEnv.authenticatedContext('uid-sa', { role: 'student', studentId: 'S_A', district: 'd1' }).firestore()],
++        ['their teacher', draftEnv.authenticatedContext('uid-ta', { role: 'teacher', email: TEACHER_A, district: 'd1' }).firestore()],
++        ['the root administrator', draftEnv.authenticatedContext('uid-root', { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN }).firestore()],
++      ];
++      for (const [who, db] of people) {
++        await refused(`${who} reading the history (${rulesFile})`, getDoc(doc(db, `studentAnswerHistory/${own}`)));
++        await refused(`${who} listing the history (${rulesFile})`, getDocs(query(collection(db, 'studentAnswerHistory'), where('studentId', '==', 'S_A'))));
++        await refused(`${who} writing the history (${rulesFile})`, setDoc(doc(db, `studentAnswerHistory/${own}`), { studentId: 'S_A', attempts: [] }));
++        await refused(`${who} deleting the history (${rulesFile})`, deleteDoc(doc(db, `studentAnswerHistory/${own}`)));
++      }
++    } finally {
++      await draftEnv.cleanup();
++    }
++  }
++});

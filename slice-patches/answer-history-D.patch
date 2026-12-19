@@ -1,0 +1,373 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json b/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json
+index 808459e21..690e0bfc8 100644
+--- a/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json
++++ b/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"7506ee6409a24d6c","at":"+1,279 (added)","box":"b","what":"answer history, patch C (capture C2; docs/plans/switch-ledger/notes/answer-history.md): the answer history writer (patches A and B, plus the C2 writer recordPathAttempt): with stamping off (as shipped) or the switch off it reads and writes nothing, and it never throws; tests/integration/myPathJourney/pathAnswerHistory.test.mjs \"as shipped\" (every document in the project and every answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C2 writer does nothing, and reads nothing, while stamping is off\""}
++{"key":"fed5933573b54d4c","at":"+1,320 (added)","box":"b","what":"answer history, patch D (the yearly reduction; docs/plans/switch-ledger/notes/answer-history.md): the answer history writer (patches A to C) and the yearly reduction (reduceEndedAnswerHistory: no read before a year has ended, every write through the district writer): with stamping off (as shipped) or the switch off the capture writers read and write nothing, and they never throw; tests/platform/studentAnswerHistory.test.mjs, tests/integration/studentAnswerHistoryCapture.test.mjs, tests/integration/myPathJourney/pathAnswerHistory.test.mjs, tests/integration/studentAnswerHistoryReduction.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/platformFunctions.js.json b/docs/plans/switch-ledger/functions/platformFunctions.js.json
+index 170219d7b..7d98b049d 100644
+--- a/docs/plans/switch-ledger/functions/platformFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/platformFunctions.js.json
+@@ -2,7 +2,7 @@
+ {"key":"0291234b2a050748","at":"+99,4","box":"d","what":"the presence archive writes nothing for a roster row marked for deletion"},
+ {"key":"102e525df8435a4e","at":"+1,2","box":"c","what":"answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): the module's header comment names the capture switches"},
+ {"key":"197c482846e613b2","at":"+10","box":"b","what":"the creation stamp exported for ask-teacher questions alone (stampCreatedAskTeacherQuestion; the owner's yes of 2026-12-12, cut by the lead's decision of 2026-12-16): each new question is stamped from its student's class; with requestDistrictFromAccount or stampNewWrites off (as shipped) it returns at once, reading and writing nothing; tests/integration/recordDistrict (\"off writes nothing\"), creationStamp.test.mjs"},
+-{"key":"54c430278ae1fd8a","at":"+67,50","box":"b","what":"answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): setStudentDataCaptureSwitch, one of the two functions the owner approved by name: root administrator only, nothing in the app calls it, and turning a capture on is refused while stamping is off; tests/platform/studentAnswerHistory.test.mjs"},
++{"key":"74567645abc3d0ab","at":"+67,71","box":"b","what":"answer history, patch D (the yearly reduction; docs/plans/switch-ledger/notes/answer-history.md): the two functions the owner approved by name: setStudentDataCaptureSwitch (patch A: root administrator only, nothing in the app calls it, turning a capture on is refused while stamping is off) and reduceStudentAnswerHistory (nightly; before the first school year has ended, 2027-05-21, it reads nothing, and with the captures off there is no record to reduce); tests/platform/studentAnswerHistory.test.mjs, tests/integration/studentAnswerHistoryReduction.test.mjs"},
+ {"key":"7ce147f703eb2a4c","at":"+198,22","box":"b","what":"the creation stamp exported for ask-teacher questions alone (stampCreatedAskTeacherQuestion; the owner's yes of 2026-12-12, cut by the lead's decision of 2026-12-16): each new question is stamped from its student's class; with requestDistrictFromAccount or stampNewWrites off (as shipped) it returns at once, reading and writing nothing; tests/integration/recordDistrict (\"off writes nothing\"), creationStamp.test.mjs"},
+ {"key":"a9b86fd65f87330c","at":"+8","box":"b","what":"the creation stamp exported for ask-teacher questions alone (stampCreatedAskTeacherQuestion; the owner's yes of 2026-12-12, cut by the lead's decision of 2026-12-16): each new question is stamped from its student's class; with requestDistrictFromAccount or stampNewWrites off (as shipped) it returns at once, reading and writing nothing; tests/integration/recordDistrict (\"off writes nothing\"), creationStamp.test.mjs"},
+ {"key":"c981204cd82fa2fe","at":"+20","box":"d","what":"the presence archive loads the deletion mark"}
+diff --git a/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json
+index 7258945bc..b9ca9b286 100644
+--- a/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"f805197b76abf48b","at":"+1,595 (added)","box":"b","what":"answer history, patch C (capture C2; docs/plans/switch-ledger/notes/answer-history.md): the answer history record, its limits and switches, and what each path records (assignmentAttemptForHistory, recoveryAttemptsForHistory, pathAttemptForHistory), each assignment attempt with the server's time on the question; pure, loaded by nothing but the writer and the switch writer; tests/platform/studentAnswerHistory.test.mjs"}
++{"key":"a8558a8e958460b8","at":"+1,597 (added)","box":"b","what":"answer history, patch D (the yearly reduction; docs/plans/switch-ledger/notes/answer-history.md): the answer history record, its limits and switches, what each path records (each assignment attempt with the server's time on the question), and the school year (schoolYearEndDate is the one place a year's end is read); pure, loaded by nothing but the writer, the switch writer and the reduction; tests/platform/studentAnswerHistory.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/answer-history.md b/docs/plans/switch-ledger/notes/answer-history.md
+index 8dfbb3660..7955ce1b4 100644
+--- a/docs/plans/switch-ledger/notes/answer-history.md
++++ b/docs/plans/switch-ledger/notes/answer-history.md
+@@ -106,3 +106,29 @@ empty project:
+ Every document in the project and every answer are identical, apart from
+ clock values and ids the server makes up. The switch is ON in the database
+ throughout that test.
++
++## Patch D: the yearly reduction (`reduceStudentAnswerHistory`)
++
++- **(b)** `functions/platformFunctions.js`: `reduceStudentAnswerHistory`,
++  the second of the two functions the owner approved by name. It runs
++  nightly, once per district (`withEachDistrict`), and its walk is scoped by
++  `jobWalkDistrict`.
++  - Before the first school year has ended (2027-05-21), it reads nothing.
++  - With the captures off, there is no record to reduce.
++- **(b)** `functions/lib/studentAnswerHistoryStore.js`
++  (`reduceEndedAnswerHistory`). Every write goes through the district writer.
++- **(b)** `functions/shared/studentAnswerHistory.mjs`. `schoolYearEndDate` is
++  the one place a year's end is read, and `schoolYearOf` now asks it too.
++
++There is no per-district year end. Every district uses the same date until
++one is added (`schoolYearEndDate` takes the district and ignores it today).
++
++A record made after 2027-05-21 has no school year, and it is kept whole until
++the next year's end date is added.
++
++Tests:
++- `tests/platform/studentAnswerHistory.test.mjs` "the reduction never
++  touches a year that has not ended" (with a clock: nothing up to and
++  including the last day);
++- `tests/integration/studentAnswerHistoryReduction.test.mjs` (the real query
++  in the emulator).
+diff --git a/functions/lib/studentAnswerHistoryStore.js b/functions/lib/studentAnswerHistoryStore.js
+index 9d8d1c29c..2eded5594 100644
+--- a/functions/lib/studentAnswerHistoryStore.js
++++ b/functions/lib/studentAnswerHistoryStore.js
+@@ -268,6 +268,47 @@ async function copyAnswerHistoryToKeptAccount(db, { keepStudentId, retireStudent
+   return { copied, alreadyCopied };
+ }
+ 
++/**
++ * THE YEARLY REDUCTION (reduceStudentAnswerHistory): the records of every
++ * school year that has ended cut to their first attempt only. Bounded per run;
++ * a backlog finishes on later nights. `walkDistrict` (jobWalkDistrict) scopes
++ * the pass to one district when job walks are scoped.
++ */
++async function reduceEndedAnswerHistory(db, { nowMs = Date.now(), walkDistrict = null, district = null, maxRounds = 10, pageSize = 300 } = {}) {
++  const { history } = await modules();
++  // Before the first known year has ended there is nothing to ask: no read.
++  const years = history.endedSchoolYears({ now: nowMs, district });
++  if (!years.length) return { reduced: 0, years };
++  const stamp = await districtStampFor();
++  let reduced = 0;
++  for (const schoolYear of years) {
++    let query = db.collection(history.STUDENT_ANSWER_HISTORY_COLLECTION)
++      .where("schoolYear", "==", schoolYear)
++      .where("reducedAt", "==", null);
++    if (walkDistrict) query = query.where("district", "==", walkDistrict);
++    for (let round = 0; round < maxRounds; round += 1) {
++      // eslint-disable-next-line no-await-in-loop
++      const page = await query.limit(pageSize).get();
++      if (page.empty) break;
++      const batch = db.batch();
++      let queued = 0;
++      page.docs.forEach((entry) => {
++        const next = history.reduceHistoryRecord(entry.data(), { now: nowMs, district });
++        if (!next) return;
++        batch.set(entry.ref, stamp(entry.ref, next, { stored: entry }));
++        queued += 1;
++      });
++      if (!queued) break;
++      // eslint-disable-next-line no-await-in-loop
++      await batch.commit();
++      reduced += queued;
++      if (page.size < pageSize) break;
++    }
++  }
++  return { reduced, years };
++}
++
++
+ module.exports = {
+   CAPTURE_SWITCH_TTL_MS,
+   captureSwitches,
+@@ -279,5 +320,6 @@ module.exports = {
+   recordAnswerOverride,
+   recordAssignmentOverride,
+   copyAnswerHistoryToKeptAccount,
++  reduceEndedAnswerHistory,
+   resetCaptureSwitchCache,
+ };
+diff --git a/functions/platformFunctions.js b/functions/platformFunctions.js
+index 61a798624..af0e75e64 100644
+--- a/functions/platformFunctions.js
++++ b/functions/platformFunctions.js
+@@ -117,6 +117,27 @@ exports.setStudentDataCaptureSwitch = onCall({ maxInstances: 2 }, withCallerDist
+   return { capture, on, changed: decision.changed, switches: decision.after };
+ }));
+ 
++// EVERY ATTEMPT'S ANSWER, THE YEARLY REDUCTION (the owner's design; captures C1
++// and C2): once a school year has ended, each of its answer history records
++// keeps its first attempt only. The year's last day comes from one function
++// (schoolYearEndDate in shared/studentAnswerHistory.mjs); there is no
++// per-district year end yet, so every district uses the same date. Before the
++// first known year has ended (2027-05-21) the job reads nothing. Bounded per
++// night; a backlog finishes on later nights.
++exports.reduceStudentAnswerHistory = onSchedule({
++  schedule: "23 4 * * *",
++  timeZone: "America/Chicago",
++  timeoutSeconds: 300,
++  invoker: "private",
++}, withEachDistrict("reduceStudentAnswerHistory", undefined, async () => {
++  const walkDistrict = await jobWalkDistrict();
++  const result = await require("./lib/studentAnswerHistoryStore").reduceEndedAnswerHistory(getFirestore(), {
++    walkDistrict,
++    district: walkDistrict,
++  });
++  if (result.reduced) logger.info("Answer history reduced for ended school years", result);
++}));
++
+ // Retention: daily counts are kept 30 days, rate-limit records 2. Its records are the platform's, no
+ // district's: it runs once, as the current district, however many districts there are (the jobs design).
+ const platformPassOnly = async () => [(await import("./shared/districtProfile.mjs")).resolveDistrictProfile().id];
+diff --git a/functions/shared/studentAnswerHistory.mjs b/functions/shared/studentAnswerHistory.mjs
+index 3de74847f..027b9901c 100644
+--- a/functions/shared/studentAnswerHistory.mjs
++++ b/functions/shared/studentAnswerHistory.mjs
+@@ -355,11 +355,13 @@ export const schoolYearEndDate = ({ schoolYear, district = null } = {}) => (
+ );
+ 
+ /** The school year a moment belongs to: the first known year that has not ended by then, or null. */
+-export const schoolYearOf = (moment = Date.now()) => {
++export const schoolYearOf = (moment = Date.now(), { district = null } = {}) => {
+   const at = millis(moment);
+   if (at === null) return null;
+   const day = new Date(at).toISOString().slice(0, 10);
+-  const found = Object.entries(SCHOOL_YEAR_ENDS)
++  const found = Object.keys(SCHOOL_YEAR_ENDS)
++    .map((year) => [year, schoolYearEndDate({ schoolYear: year, district })])
++    .filter(([, end]) => end !== null)
+     .sort(([, left], [, right]) => left.localeCompare(right))
+     .find(([, end]) => day <= end);
+   return found ? found[0] : null;
+diff --git a/tests/integration/studentAnswerHistoryReduction.test.mjs b/tests/integration/studentAnswerHistoryReduction.test.mjs
+new file mode 100644
+index 000000000..32fdbebe7
+--- /dev/null
++++ b/tests/integration/studentAnswerHistoryReduction.test.mjs
+@@ -0,0 +1,68 @@
++/*
++ * EVERY ATTEMPT'S ANSWER, THE YEARLY REDUCTION (reduceStudentAnswerHistory),
++ * against the Firestore emulator: the job's own query, with a clock.
++ *
++ * - The scheduled job, on the real clock, reduces only a year that has ended
++ *   by then (before 2027-05-22: nothing).
++ * - Up to and including the year's last day, nothing is reduced.
++ * - The day after, each of that year's records keeps its first attempt only;
++ *   a later year's record and an already-reduced one are left alone.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++
++const { db, fns, repo } = await import('./canonicalPersistenceHarness.mjs');
++const require = createRequire(import.meta.url);
++const store = require(path.join(repo, 'functions/lib/studentAnswerHistoryStore.js'));
++const history = await import('../../functions/shared/studentAnswerHistory.mjs');
++
++const HISTORY = db.collection('studentAnswerHistory');
++const IDS = ['ahreduce-ended', 'ahreduce-later', 'ahreduce-done'];
++const record = (studentId, { schoolYear, attempts, reducedAt = null }) => {
++  let next = history.newHistoryRecord({ kind: 'assignment', studentId, assignmentId: 'a1', questionIndex: 0, variantIndex: 0, schoolYear });
++  for (let n = 1; n <= attempts; n += 1) {
++    next = history.appendHistoryAttempt(next, history.buildHistoryAttempt({ attemptNumber: n, submissionId: `s${n}`, response: { value: String(n) } }));
++  }
++  return { ...next, reducedAt };
++};
++const snapshot = async () => Object.fromEntries(await Promise.all(IDS.map(async (id) => [id, (await HISTORY.doc(id).get()).data()])));
++
++before(async () => {
++  await HISTORY.doc('ahreduce-ended').set(record('ahreduce-ended', { schoolYear: '2026-27', attempts: 5 }));
++  await HISTORY.doc('ahreduce-later').set(record('ahreduce-later', { schoolYear: '2027-28', attempts: 3 }));
++  await HISTORY.doc('ahreduce-done').set(record('ahreduce-done', { schoolYear: '2026-27', attempts: 1, reducedAt: new Date('2027-05-23T00:00:00Z') }));
++});
++after(async () => {
++  await Promise.all(IDS.map((id) => HISTORY.doc(id).delete()));
++});
++
++test('the scheduled job, run on the real clock, reduces only a year that has ended by today (none before 2027-05-22)', async () => {
++  const before = await snapshot();
++  const ended = history.endedSchoolYears({ now: Date.now() }).includes('2026-27');
++  await fns.reduceStudentAnswerHistory.run({});
++  const after = await snapshot();
++  assert.deepEqual(after['ahreduce-later'], before['ahreduce-later']);
++  assert.deepEqual(after['ahreduce-done'], before['ahreduce-done']);
++  if (ended) assert.equal(after['ahreduce-ended'].attempts.length, 1);
++  else assert.deepEqual(after['ahreduce-ended'], before['ahreduce-ended'], 'the year has not ended: untouched');
++  // Put the record back for the clock test.
++  await HISTORY.doc('ahreduce-ended').set(record('ahreduce-ended', { schoolYear: '2026-27', attempts: 5 }));
++});
++
++test('with a clock: nothing before the year has ended; the day after, that year keeps its first attempt only', async () => {
++  const before = await snapshot();
++  assert.deepEqual(await store.reduceEndedAnswerHistory(db, { nowMs: Date.parse('2027-05-21T23:59:00Z') }), { reduced: 0, years: [] });
++  assert.deepEqual(await snapshot(), before);
++
++  const reduced = await store.reduceEndedAnswerHistory(db, { nowMs: Date.parse('2027-05-22T09:23:00Z') });
++  assert.equal(reduced.reduced, 1);
++  const after = await snapshot();
++  assert.deepEqual(after['ahreduce-ended'].attempts.map((entry) => entry.attemptNumber), [1]);
++  assert.equal(after['ahreduce-ended'].attemptsSeen, 5);
++  assert.ok(after['ahreduce-ended'].reducedAt);
++  assert.deepEqual(after['ahreduce-later'], before['ahreduce-later'], 'a year that has not ended');
++  assert.deepEqual(after['ahreduce-done'], before['ahreduce-done'], 'already reduced');
++  assert.equal((await store.reduceEndedAnswerHistory(db, { nowMs: Date.parse('2027-05-23T09:23:00Z') })).reduced, 0, 'a second night changes nothing');
++});
+diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
+index e471a693b..a1eaafdfc 100644
+--- a/tests/platform/districtRequestCoverage.test.mjs
++++ b/tests/platform/districtRequestCoverage.test.mjs
+@@ -33,10 +33,10 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
+ export const WRAPPED = Object.freeze([
+   // functions/parentNoticeFunctions.js: the seven TEAMS email callables.
+   'listTeamsNotices', 'prepareTeamsNotices', 'queueTeamsNotices', 'resolveTeamsNotice', 'saveTeamsNoticeDefault', 'setTeamsNoticeSwitch', 'teamsNoticeOutbox',
+-  // functions/platformFunctions.js: four callables, the presence trigger, three scheduled jobs.
++  // functions/platformFunctions.js: four callables, the presence trigger, four scheduled jobs.
+   'managePlatformHealthReporting', 'platformBuildInfo', 'reportClientCrashes', 'setStudentDataCaptureSwitch',
+   'archiveStudentPresenceSession',
+-  'deleteExpiredStudentSpotlightFrames', 'expireStaleStudentPresence', 'prunePlatformHealth',
++  'deleteExpiredStudentSpotlightFrames', 'expireStaleStudentPresence', 'prunePlatformHealth', 'reduceStudentAnswerHistory',
+   // functions/entry.js: three callables and the answer-key shadow trigger.
+   'authorHonorsAssignmentWithGemini', 'configureLiveChallengeExperience', 'getLiveChallengeExperience',
+   'shadowAssignmentKeys',
+@@ -188,7 +188,7 @@ test('every deployed function, its kind, and whether it runs under the request w
+   assert.deepEqual(byKind, {
+     callable: { functions: 243, wrapped: 243 },
+     event: { functions: 9, wrapped: 8 },
+-    schedule: { functions: 14, wrapped: 14 },
++    schedule: { functions: 15, wrapped: 15 },
+     https: { functions: 3, wrapped: 1 },
+   });
+   assert.deepEqual(report.filter(({ wrapper }) => wrapper).map(({ name }) => name).sort(), [...WRAPPED].sort(), 'which functions are wrapped moved: change WRAPPED on purpose, in the change that wraps');
+diff --git a/tests/platform/studentAnswerHistory.test.mjs b/tests/platform/studentAnswerHistory.test.mjs
+index d8607a6c1..ed3a81930 100644
+--- a/tests/platform/studentAnswerHistory.test.mjs
++++ b/tests/platform/studentAnswerHistory.test.mjs
+@@ -43,6 +43,13 @@ const fakeDb = ({ flag = undefined, failFlagRead = false, failTransaction = fals
+     docs,
+     calls,
+     collection: (collection) => ({ doc: (id) => ref(collection, id), ...query(collection) }),
++    batch() {
++      const writes = [];
++      return {
++        set: (target, data) => writes.push([target.path, data]),
++        async commit() { calls.push(['batch', writes.length]); writes.forEach(([path, data]) => docs.set(path, structuredClone(data))); },
++      };
++    },
+     async runTransaction(fn) {
+       calls.push(['transaction']);
+       if (failTransaction) throw Object.assign(new Error('aborted'), { code: 'aborted' });
+@@ -382,3 +389,65 @@ test('the C2 writer does nothing, and reads nothing, while stamping is off; with
+     store.resetCaptureSwitchCache();
+   }
+ });
++
++/* ------------------------------------------------- D: the yearly reduction */
++
++const yearRecord = (studentId, { schoolYear = '2026-27', attempts = 4, reducedAt = null } = {}) => {
++  let record = history.newHistoryRecord({ kind: 'assignment', studentId, assignmentId: 'a1', questionIndex: 0, variantIndex: 0, schoolYear });
++  for (let n = 1; n <= attempts; n += 1) {
++    record = history.appendHistoryAttempt(record, history.buildHistoryAttempt({ attemptNumber: n, submissionId: `s${n}`, response: { value: String(n) }, isCorrect: n === attempts }));
++  }
++  record = history.appendHistoryOverride(record, { kind: 'response-grade:grantFullCredit', credit: 100 }) || record;
++  return { ...record, reducedAt };
++};
++const reductionDb = () => {
++  const db = fakeDb();
++  db.docs.set('studentAnswerHistory/ended', yearRecord('ended'));
++  db.docs.set('studentAnswerHistory/later', yearRecord('later', { schoolYear: '2027-28' }));
++  db.docs.set('studentAnswerHistory/done', yearRecord('done', { attempts: 1, reducedAt: new Date('2027-05-23T00:00:00Z') }));
++  return db;
++};
++
++test('the reduction never touches a year that has not ended: up to and including its last day it reads nothing', async () => {
++  for (const now of ['2026-12-19T12:00:00Z', '2027-05-20T23:59:59Z', '2027-05-21T23:59:59Z']) {
++    const db = reductionDb();
++    const before = structuredClone([...db.docs.entries()]);
++    // eslint-disable-next-line no-await-in-loop
++    const result = await store.reduceEndedAnswerHistory(db, { nowMs: Date.parse(now) });
++    assert.deepEqual(result, { reduced: 0, years: [] }, now);
++    assert.deepEqual(db.calls, [], `${now}: no read, no write`);
++    assert.deepEqual([...db.docs.entries()], before);
++  }
++});
++
++test('the day after the year ends: each record of that year keeps its first attempt only; other years and reduced records are left; a second night changes nothing', async () => {
++  const db = reductionDb();
++  const now = Date.parse('2027-05-22T09:23:00Z');
++  const result = await store.reduceEndedAnswerHistory(db, { nowMs: now });
++  assert.deepEqual(result, { reduced: 1, years: ['2026-27'] });
++  const ended = db.docs.get('studentAnswerHistory/ended');
++  assert.deepEqual(ended.attempts.map((entry) => entry.attemptNumber), [1], 'the first attempt only');
++  assert.deepEqual(ended.overrides, []);
++  assert.equal(ended.reducedAt.toISOString(), '2027-05-22T09:23:00.000Z');
++  assert.equal(ended.attemptsSeen, 4, 'how many there were is kept');
++  assert.equal(db.docs.get('studentAnswerHistory/later').attempts.length, 4, 'a year that has not ended is untouched');
++  assert.equal(db.docs.get('studentAnswerHistory/done').reducedAt.toISOString(), '2027-05-23T00:00:00.000Z', 'already reduced: untouched');
++  const again = await store.reduceEndedAnswerHistory(db, { nowMs: now + 86_400_000 });
++  assert.equal(again.reduced, 0);
++});
++
++test('a year\'s end date is read through one function, and it is the same for every district (there is no per-district year end)', async () => {
++  const fs = await import('node:fs/promises');
++  const source = await fs.readFile(new URL('../../functions/shared/studentAnswerHistory.mjs', import.meta.url), 'utf8');
++  const reads = source.split('\n').filter((line) => /SCHOOL_YEAR_ENDS\[/.test(line));
++  assert.equal(reads.length, 1, 'one place reads a year\'s end date');
++  assert.equal(source.split('\n').filter((line) => /SCHOOL_YEAR_ENDS/.test(line) && !/^export const SCHOOL_YEAR_ENDS|Object\.hasOwn\(SCHOOL_YEAR_ENDS|Object\.keys\(SCHOOL_YEAR_ENDS\)/.test(line.trim())).length, 0, 'nothing else reads the table\'s dates');
++  assert.match(source, /export const schoolYearEndDate = [^]*?SCHOOL_YEAR_ENDS\[/);
++  assert.equal(history.schoolYearEndDate({ schoolYear: '2026-27' }), '2027-05-21');
++  assert.equal(history.schoolYearEndDate({ schoolYear: '2026-27', district: 'any-other-district' }), '2027-05-21');
++  assert.equal(history.schoolYearEndDate({ schoolYear: '2030-31' }), null, 'an unknown year is never reduced');
++  assert.deepEqual(history.endedSchoolYears({ now: Date.parse('2027-05-22T00:00:00Z'), district: 'x' }), ['2026-27']);
++  assert.equal(history.schoolYearOf(Date.parse('2027-05-21T12:00:00Z')), '2026-27');
++  // A record made after the last known year end has no school year, and is kept whole until a year is added.
++  assert.equal(history.schoolYearOf(Date.parse('2027-05-22T12:00:00Z')), null);
++});
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index fa7d808b1..cee2b5d25 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -334,7 +334,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+     queueClassroomGradeCheckpoints queueClassroomSectionGradeCheckpoints queueFamilyMessages
+     queueReleasedAssessmentGrades queueTeamsNotices reconcileAssignmentActivityProjection
+     reconcileClassroomSectionGrades recordClosedPractice recordDisciplineIncident recordPrincipalReportSent
+-    recordSecureExamIntegrityEvent redeemClassReward redeemPracticePass releaseTestCycleAnswers
++    recordSecureExamIntegrityEvent redeemClassReward redeemPracticePass reduceStudentAnswerHistory releaseTestCycleAnswers
+     releaseTestCycleResults removeAssignmentClassroomPackage repairAssignmentQuestionWithAI
+     repairClassroomAssignmentPublications reportLiveChallengeProgress reportStudentDeviceQueue
+     requestMyTeamsSend resetPreproductionTestData resetStudentPasscode resolveClassRewardRequest

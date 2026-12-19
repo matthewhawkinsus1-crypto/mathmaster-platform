@@ -1,0 +1,417 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json b/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json
+index 0ed63da46..808459e21 100644
+--- a/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json
++++ b/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"fd0d1ef3fc84ee97","at":"+1,260 (added)","box":"b","what":"answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): the answer history writer (patch A's, plus the C1 writers recordAssignmentAttempt, recordRecoveryAttempts, recordAssignmentOverride): with stamping off (as shipped) or the switch off it reads and writes nothing, and it never throws; tests/integration/studentAnswerHistoryCapture.test.mjs \"as shipped\" (every document and answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C1 writers do nothing, and read nothing, while stamping is off\""}
++{"key":"7506ee6409a24d6c","at":"+1,279 (added)","box":"b","what":"answer history, patch C (capture C2; docs/plans/switch-ledger/notes/answer-history.md): the answer history writer (patches A and B, plus the C2 writer recordPathAttempt): with stamping off (as shipped) or the switch off it reads and writes nothing, and it never throws; tests/integration/myPathJourney/pathAnswerHistory.test.mjs \"as shipped\" (every document in the project and every answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C2 writer does nothing, and reads nothing, while stamping is off\""}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+new file mode 100644
+index 000000000..30f1b2b90
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"322314c2827d9d62","at":"+3355,3","box":"b","what":"answer history, patch C (capture C2; docs/plans/switch-ledger/notes/answer-history.md): after submitPathResponse's transaction has committed (and not for a resent submission), the answer history hook: best effort, never throws, and with stampNewWrites off (as shipped) or the capture switch off it reads and writes nothing; the callable's answer is returned unchanged; tests/integration/myPathJourney/pathAnswerHistory.test.mjs \"as shipped\" (every document in the project and every answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C2 writer does nothing, and reads nothing, while stamping is off\""},
++{"key":"83ae6e9e250be68c","at":"+2993","box":"b","what":"answer history, patch C (capture C2; docs/plans/switch-ledger/notes/answer-history.md): the answer history input is noted inside the transaction (a plain value, nothing written) for the hook after it commits; tests/integration/myPathJourney/pathAnswerHistory.test.mjs \"as shipped\" (every document in the project and every answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C2 writer does nothing, and reads nothing, while stamping is off\""},
++{"key":"8d76e095fac017b3","at":"+3340,12","box":"b","what":"answer history, patch C (capture C2; docs/plans/switch-ledger/notes/answer-history.md): the answer history input is noted inside the transaction (a plain value, nothing written) for the hook after it commits; tests/integration/myPathJourney/pathAnswerHistory.test.mjs \"as shipped\" (every document in the project and every answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C2 writer does nothing, and reads nothing, while stamping is off\""},
++{"key":"c5cb3a3dbc09cd81","at":"+2989,3","box":"b","what":"answer history, patch C (capture C2; docs/plans/switch-ledger/notes/answer-history.md): the answer history input is noted inside the transaction (a plain value, nothing written) for the hook after it commits; tests/integration/myPathJourney/pathAnswerHistory.test.mjs \"as shipped\" (every document in the project and every answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C2 writer does nothing, and reads nothing, while stamping is off\""}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json
+index 9449027b5..7258945bc 100644
+--- a/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"29bee139834df65f","at":"+1,553 (added)","box":"b","what":"answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): the answer history record, its limits and switches, and what each assignment path records (assignmentAttemptForHistory, recoveryAttemptsForHistory), each attempt with the server's time on the question; pure, loaded by nothing but the writer and the switch writer; tests/platform/studentAnswerHistory.test.mjs"}
++{"key":"f805197b76abf48b","at":"+1,595 (added)","box":"b","what":"answer history, patch C (capture C2; docs/plans/switch-ledger/notes/answer-history.md): the answer history record, its limits and switches, and what each path records (assignmentAttemptForHistory, recoveryAttemptsForHistory, pathAttemptForHistory), each assignment attempt with the server's time on the question; pure, loaded by nothing but the writer and the switch writer; tests/platform/studentAnswerHistory.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/answer-history.md b/docs/plans/switch-ledger/notes/answer-history.md
+index 5725937df..8dfbb3660 100644
+--- a/docs/plans/switch-ledger/notes/answer-history.md
++++ b/docs/plans/switch-ledger/notes/answer-history.md
+@@ -84,3 +84,25 @@ decision) twice from the same start:
+ Every document of the student and every answer the callables gave are
+ identical, apart from clock values and ids Firestore makes up. The switch is
+ ON in the database throughout that test.
++
++## Patch C: every attempt's answer on My Math Path (C2)
++
++- **(b)** `functions/mathPathFunctions.js` (`submitPathResponse`). Inside the
++  transaction, a plain value is noted; nothing is written there. After the
++  transaction commits, the writer is called, except for a resent submission,
++  which is answered from what was stored and adds nothing. Its own switch is
++  `pathAnswerHistory`. The answer the student gets is returned unchanged.
++- **(b)** `functions/shared/studentAnswerHistory.mjs`
++  (`pathAttemptForHistory`) and `functions/lib/studentAnswerHistoryStore.js`
++  (`recordPathAttempt`).
++
++Proof that off is byte for byte today's:
++`tests/integration/myPathJourney/pathAnswerHistory.test.mjs` "as shipped".
++The same session (one wrong answer, then right ones) is worked twice from an
++empty project:
++- once with this code;
++- once with the writer replaced by a function that does nothing.
++
++Every document in the project and every answer are identical, apart from
++clock values and ids the server makes up. The switch is ON in the database
++throughout that test.
+diff --git a/functions/lib/studentAnswerHistoryStore.js b/functions/lib/studentAnswerHistoryStore.js
+index 2a1de5544..9d8d1c29c 100644
+--- a/functions/lib/studentAnswerHistoryStore.js
++++ b/functions/lib/studentAnswerHistoryStore.js
+@@ -150,6 +150,24 @@ async function recordRecoveryAttempts(db, input, { nowMs = Date.now() } = {}) {
+   }
+ }
+ 
++/**
++ * C2: one graded attempt on a My Math Path question, after submitPathResponse
++ * committed. Answers "off", "not-an-attempt" or recordAnswerAttempt's answer.
++ * Never throws.
++ */
++async function recordPathAttempt(db, input, { nowMs = Date.now() } = {}) {
++  const capture = "pathAnswerHistory";
++  try {
++    if (!(await captureIsOn(db, capture, { nowMs }))) return "off";
++    const { history } = await modules();
++    const entry = history.pathAttemptForHistory(input);
++    if (!entry) return "not-an-attempt";
++    return await recordAnswerAttempt(db, { ...entry, nowMs });
++  } catch (error) {
++    return missed(capture, null, error);
++  }
++}
++
+ /**
+  * A teacher's decision beside a question's attempts. Only on a record that
+  * already exists: an override is not an answer, so it never starts one.
+@@ -257,6 +275,7 @@ module.exports = {
+   recordAnswerAttempt,
+   recordAssignmentAttempt,
+   recordRecoveryAttempts,
++  recordPathAttempt,
+   recordAnswerOverride,
+   recordAssignmentOverride,
+   copyAnswerHistoryToKeptAccount,
+diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
+index 4af9cf3fb..c92e1df97 100644
+--- a/functions/mathPathFunctions.js
++++ b/functions/mathPathFunctions.js
+@@ -3003,7 +3003,11 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
+   // Active time (F7): off as shipped (lib/pathActiveTime.js), when nothing new is written.
+   const recordActiveTime = require("./lib/pathActiveTime").recordingPathActiveTime();
+   const activeTime = recordActiveTime ? await import("./shared/pathActiveTime.mjs") : null;
++  // Every attempt's answer (capture C2): noted inside the transaction, written
++  // only after it commits, best effort (lib/studentAnswerHistoryStore.js).
++  let answerHistoryInput = null;
+   const transactionResult = await db.runTransaction(async (transaction) => {
++    answerHistoryInput = null;
+     const [sessionSnapshot, submissionSnapshot] = await Promise.all([
+       transaction.get(sessionRef),
+       transaction.get(submissionRef),
+@@ -3350,9 +3354,24 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
+       onError: (error) => logger.warn("Path recap entry was not recorded", { sessionId, questionInstanceId, message: error?.message || String(error) }),
+     });
+     transaction.set(submissionRef, stamp(submissionRef, { studentId, sessionId, submissionId, createdAt: now, result, ...(recapJson ? { recapJson } : {}) }, { stored: submissionSnapshot }));
++    answerHistoryInput = {
++      studentId,
++      sessionId,
++      questionInstanceId,
++      submissionId,
++      questionId: currentQuestion.bankQuestionId || null,
++      skillCode: activeSkillCode || null,
++      grading: result.grading,
++      response: request.data?.responsePayload || {},
++      hintUsed: supportUsage.hintUsed === true,
++      at: now,
++    };
+     return { duplicate: false, result };
+   });
+ 
++  if (answerHistoryInput && transactionResult.duplicate === false) {
++    await require("./lib/studentAnswerHistoryStore").recordPathAttempt(db, answerHistoryInput);
++  }
+   return transactionResult.result;
+ })));
+ 
+diff --git a/functions/shared/studentAnswerHistory.mjs b/functions/shared/studentAnswerHistory.mjs
+index 0ee470706..3de74847f 100644
+--- a/functions/shared/studentAnswerHistory.mjs
++++ b/functions/shared/studentAnswerHistory.mjs
+@@ -551,3 +551,45 @@ export const recoveryAttemptsForHistory = ({
+   }
+   return [];
+ };
++
++/* ----------------------------------------- C2: a My Math Path attempt */
++
++/**
++ * One graded attempt on a My Math Path question, as the history records it,
++ * or null when it is not one. `grading` is what submitPathResponse returned
++ * to the student (its isCorrect, score 0–1 and attempt number), read only
++ * after its transaction committed; a resent submission (duplicate) records
++ * nothing new.
++ */
++export const pathAttemptForHistory = ({
++  studentId, sessionId, questionInstanceId, submissionId, questionId = null, skillCode = null,
++  grading = null, response = null, hintUsed = false, misconceptionCodes = [], at = null,
++} = {}) => {
++  const recordId = pathHistoryId({ studentId, sessionId, questionInstanceId });
++  if (!recordId || !grading || !nonEmpty(submissionId)) return null;
++  const score = Number(grading.score);
++  return {
++    capture: CAPTURES.pathAnswerHistory,
++    recordId,
++    base: {
++      kind: ANSWER_HISTORY_KIND.PATH,
++      studentId,
++      pathSessionId: sessionId,
++      questionInstanceId,
++      questionId: questionId || null,
++      itemId: skillCode || null,
++    },
++    attempt: {
++      attemptNumber: grading.attemptNumber ?? null,
++      occurredAt: at,
++      source: 'path',
++      submissionId,
++      response,
++      isCorrect: grading.isCorrect === true,
++      score: Number.isFinite(score) ? score * 100 : null,
++      misconceptionCodes: Array.isArray(misconceptionCodes) ? misconceptionCodes : [],
++      chosenOption: null,
++      hintUsed: hintUsed === true,
++    },
++  };
++};
+diff --git a/tests/integration/myPathJourney/pathAnswerHistory.test.mjs b/tests/integration/myPathJourney/pathAnswerHistory.test.mjs
+new file mode 100644
+index 000000000..f45b51478
+--- /dev/null
++++ b/tests/integration/myPathJourney/pathAnswerHistory.test.mjs
+@@ -0,0 +1,172 @@
++/*
++ * EVERY ATTEMPT'S ANSWER ON MY MATH PATH (capture C2), against the Firestore
++ * emulator, through the real callables (journeyHarness.mjs).
++ *
++ * 1. OFF IS BYTE FOR BYTE TODAY'S. The same session (a wrong answer, then
++ *    right ones) is worked twice from an empty project: once with this code
++ *    as shipped, and once with the answer history writer replaced by a
++ *    function that does nothing, which is exactly the code before the capture
++ *    (its only change to submitPathResponse is to call the writer after its
++ *    own transaction). Every document in the project and every answer the
++ *    callables gave must be identical, apart from clock values and the ids the
++ *    server makes up. The capture's switch is ON in the database throughout:
++ *    with district stamping off (as shipped), nothing is captured anyway.
++ * 2. Stamping on and the switch on: each attempt is kept, the first one first,
++ *    with its district; a resent submission adds nothing.
++ */
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++
++const h = await import('./journeyHarness.mjs');
++const { standInDistrictTenancyForTest } = await import('../../../functions/shared/districtTenancy.mjs');
++const require = createRequire(path.join(h.repo, 'functions/package.json'));
++const store = require('./lib/studentAnswerHistoryStore.js');
++
++const STUDENT = { id: 'ah-path-student' };
++const FLAG = 'platformFlags/studentDataCapture';
++const world = async () => {
++  await h.emptyProject();
++  h.forgetApplied();
++  await h.writeAll([...h.classWorld([STUDENT]), [FLAG, { assignmentAnswerHistory: true, pathAnswerHistory: true }]]);
++};
++const WORK = [false, true, true, true, true, true];
++
++// What differs between two runs by design: the clock, and ids the server makes up.
++const CLOCK_KEY = /(At|Ms|Time|time|timestamp|Seconds|Key)$/;
++const canonical = () => {
++  // Every made-up id reads the same: their random order would otherwise decide
++  // the numbering. The documents are then compared as sorted lists.
++  const id = () => '<id>';
++  const MADE_UP = /\b(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[a-z])[A-Za-z0-9_-]{16,}\b/g;
++  const fix = (value, key = '') => {
++    if (value === null || value === undefined) return value;
++    if (typeof value?.toMillis === 'function' || value instanceof Date) return '<time>';
++    if (typeof value === 'string') {
++      if (/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(value) || CLOCK_KEY.test(key)) return '<time>';
++      if (/^[{[]/.test(value)) {
++        // A document's stored JSON (a recap entry): its clock values too.
++        try { return JSON.stringify(fix(JSON.parse(value))); } catch { /* not JSON */ }
++      }
++      return value.replace(MADE_UP, id);
++    }
++    if (typeof value === 'number' && CLOCK_KEY.test(key)) return '<time>';
++    if (typeof value === 'number' && value > 1_600_000_000_000) return '<time>';
++    if (Array.isArray(value)) return value.map((entry) => fix(entry));
++    if (typeof value === 'object') {
++      return Object.fromEntries(Object.keys(value).sort().map((name) => [fix(name), fix(value[name], name)]));
++    }
++    return value;
++  };
++  return fix;
++};
++const everything = async () => {
++  const out = [];
++  const walk = async (collections) => {
++    for (const collection of collections.sort((a, b) => a.id.localeCompare(b.id))) {
++      // eslint-disable-next-line no-await-in-loop
++      const docs = (await collection.get()).docs;
++      for (const doc of docs) {
++        out.push([doc.ref.path, doc.data()]);
++        // eslint-disable-next-line no-await-in-loop
++        await walk(await doc.ref.listCollections());
++      }
++    }
++  };
++  await walk(await h.db.listCollections());
++  return out;
++};
++/*
++ * One session worked through the real callables: start, then for each answer
++ * (false wrong, true right) issue and submit. Not the harness's workSession,
++ * which also applies the mastery trigger: that is not submitPathResponse, and
++ * it applies the evidence in the random order of its ids, so two runs differ.
++ */
++const { readStoredItem } = require('./lib/secureItemStorage.js');
++const workSession = async (answers, prefix) => {
++  const started = await h.asStudent(STUDENT.id, 'startMyMathPathSession', { targetAlignmentKey: `texas:${h.SKILL}` });
++  const sessionId = started.sessionId || started.session?.sessionId;
++  assert.ok(sessionId, `the session started: ${JSON.stringify(started)}`);
++  const results = [];
++  let issued = null;
++  for (const [index, right] of answers.entries()) {
++    // eslint-disable-next-line no-await-in-loop
++    const session = (await h.db.collection('pathSessions').doc(sessionId).get()).data();
++    if (session.status !== 'active') break;
++    if (!session.currentQuestion) {
++      // eslint-disable-next-line no-await-in-loop
++      issued = await h.asStudent(STUDENT.id, 'issueNextQuestion', { sessionId });
++      assert.ok(!issued.refused, JSON.stringify(issued));
++    }
++    // eslint-disable-next-line no-await-in-loop
++    const stored = readStoredItem((await h.db.collection('pathSessions').doc(sessionId).get()).data().currentQuestion) || {};
++    const key = Object.fromEntries((stored.privateGrading?.fields || []).map((field) => [field.id || field.fieldId, String(field.expected ?? '')]));
++    const responses = right ? key : Object.fromEntries(Object.keys(key).map((fieldId) => [fieldId, '999']));
++    // eslint-disable-next-line no-await-in-loop
++    const submitted = await h.asStudent(STUDENT.id, 'submitPathResponse', {
++      sessionId, questionInstanceId: issued.questionInstance?.questionInstanceId, submissionId: `${prefix}-${index}`, responsePayload: { responses },
++    });
++    results.push({ right, submitted });
++  }
++  return { sessionId, results };
++};
++
++const run = async () => {
++  await world();
++  const worked = await workSession(WORK, 'ah-sub');
++  const fix = canonical();
++  const answers = fix(worked.results.map((entry) => entry.submitted));
++  const docs = (await everything()).map(([docPath, data]) => [fix(docPath), fix(data)])
++    .sort((a, b) => a[0].localeCompare(b[0]) || JSON.stringify(a[1]).localeCompare(JSON.stringify(b[1])));
++  return { answers, docs, worked };
++};
++
++const REAL = store.recordPathAttempt;
++after(() => { store.recordPathAttempt = REAL; });
++
++test('as shipped (stamping off), the switch on in the database: every document and every answer is exactly what the code before the capture gives', async () => {
++  store.resetCaptureSwitchCache();
++  const shipped = await run();
++  store.recordPathAttempt = async () => 'stubbed';
++  let before;
++  try {
++    before = await run();
++  } finally {
++    store.recordPathAttempt = REAL;
++  }
++  assert.ok(shipped.worked.results.length >= 2, 'the session was worked');
++  assert.equal(shipped.worked.results[0].submitted.grading?.isCorrect, false, 'the first answer was wrong');
++  assert.deepEqual(shipped.answers, before.answers, 'every answer the callable gave is the same');
++  assert.deepEqual(shipped.docs.map(([docPath]) => docPath), before.docs.map(([docPath]) => docPath), 'the same documents');
++  assert.deepEqual(shipped.docs, before.docs, 'every document is the same');
++  assert.equal(shipped.docs.filter(([docPath]) => docPath.startsWith('studentAnswerHistory/')).length, 0, 'no history is written');
++});
++
++test('stamping and the switch on: each attempt is kept, the wrong one first, with its district; a resent submission adds nothing', async () => {
++  const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
++  try {
++    store.resetCaptureSwitchCache();
++    await world();
++    const worked = await workSession([false, true], 'ah-on');
++    const found = await h.db.collection('studentAnswerHistory').where('studentId', '==', STUDENT.id).get();
++    assert.equal(found.size, 1, 'one question, one record');
++    const record = found.docs[0].data();
++    assert.equal(found.docs[0].id, `${STUDENT.id}__path__${worked.sessionId}__${record.questionInstanceId}`);
++    assert.equal(record.kind, 'path');
++    assert.equal(typeof record.district, 'string', 'stamped at its first write');
++    assert.equal(record.pathSessionId, worked.sessionId);
++    assert.deepEqual(record.attempts.map((entry) => [entry.attemptNumber, entry.isCorrect, entry.source]), [[1, false, 'path'], [2, true, 'path']]);
++    assert.deepEqual(JSON.parse(record.attempts[0].response), { responses: { answer: '999' } });
++    // A device retrying the last submission gets its stored answer and adds nothing.
++    const last = worked.results.at(-1).submitted;
++    const again = await h.asStudent(STUDENT.id, 'submitPathResponse', {
++      sessionId: worked.sessionId, questionInstanceId: record.questionInstanceId, submissionId: last.submissionId, responsePayload: { responses: { answer: '0' } },
++    });
++    assert.deepEqual(again.grading, last.grading);
++    assert.equal((await found.docs[0].ref.get()).data().attempts.length, 2);
++  } finally {
++    restore();
++    store.resetCaptureSwitchCache();
++  }
++});
+diff --git a/tests/platform/studentAnswerHistory.test.mjs b/tests/platform/studentAnswerHistory.test.mjs
+index 1bc3924a6..d8607a6c1 100644
+--- a/tests/platform/studentAnswerHistory.test.mjs
++++ b/tests/platform/studentAnswerHistory.test.mjs
+@@ -339,3 +339,46 @@ test('the C1 writers do nothing, and read nothing, while stamping is off', async
+   assert.equal(await store.recordAssignmentOverride(db, { studentId: 's1', assignmentId: 'a1', questionIndex: 0, override: { kind: 'x' } }), 'off');
+   assert.deepEqual(calls, []);
+ });
++
++/* ---------------------------------------------- C2: a My Math Path attempt */
++
++test('a My Math Path attempt: its id, its number, the grade and the answer, from what the student was told', () => {
++  const entry = history.pathAttemptForHistory({
++    studentId: 's1', sessionId: 'sess-1', questionInstanceId: 'qi-1', submissionId: 'sub-1',
++    questionId: 'bank-1', skillCode: 'A.5A',
++    grading: { isCorrect: false, score: 0.25, attemptNumber: 1 },
++    response: { responses: { answer: '999' } }, hintUsed: true, at: 7,
++  });
++  assert.equal(entry.capture, 'pathAnswerHistory');
++  assert.equal(entry.recordId, 's1__path__sess-1__qi-1');
++  assert.deepEqual(entry.base, { kind: 'path', studentId: 's1', pathSessionId: 'sess-1', questionInstanceId: 'qi-1', questionId: 'bank-1', itemId: 'A.5A' });
++  assert.deepEqual(
++    [entry.attempt.attemptNumber, entry.attempt.isCorrect, entry.attempt.score, entry.attempt.source, entry.attempt.submissionId, entry.attempt.hintUsed],
++    [1, false, 25, 'path', 'sub-1', true],
++  );
++  const record = history.appendHistoryAttempt(history.newHistoryRecord(entry.base), history.buildHistoryAttempt(entry.attempt));
++  assert.equal(record.attempts[0].response, '{"responses":{"answer":"999"}}');
++  assert.equal(history.pathAttemptForHistory({ ...entry.base, studentId: 's1', sessionId: 'sess-1', questionInstanceId: 'qi-1', submissionId: '', grading: {} }), null, 'no submission id');
++  assert.equal(history.pathAttemptForHistory({ studentId: 's1', sessionId: 'sess-1', questionInstanceId: 'qi-1', submissionId: 's', grading: null }), null, 'nothing graded');
++});
++
++test('the C2 writer does nothing, and reads nothing, while stamping is off; with stamping on it reads its own switch', async () => {
++  const input = { studentId: 's1', sessionId: 'sess-1', questionInstanceId: 'qi-1', submissionId: 'sub-1', grading: { isCorrect: true, score: 1, attemptNumber: 1 }, response: {} };
++  store.resetCaptureSwitchCache();
++  const db = fakeDb({ flag: { pathAnswerHistory: true } });
++  assert.equal(await store.recordPathAttempt(db, input), 'off');
++  assert.deepEqual(db.calls, []);
++  const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
++  try {
++    store.resetCaptureSwitchCache();
++    const assignmentOnly = fakeDb({ flag: { assignmentAnswerHistory: true, pathAnswerHistory: false } });
++    assert.equal(await store.recordPathAttempt(assignmentOnly, input), 'off', 'the assignment switch does not turn on the path capture');
++    store.resetCaptureSwitchCache();
++    const on = fakeDb({ flag: { pathAnswerHistory: true } });
++    assert.equal(await store.recordPathAttempt(on, input), 'recorded');
++    assert.equal(on.docs.get('studentAnswerHistory/s1__path__sess-1__qi-1').attempts.length, 1);
++  } finally {
++    restore();
++    store.resetCaptureSwitchCache();
++  }
++});
