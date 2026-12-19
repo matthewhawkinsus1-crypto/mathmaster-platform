@@ -8,6 +8,8 @@ Fourth pass, on the builder lead's second-pass brief: every TEKS code and senten
 
 **Where the owner's reference files are.** Every path under `docs/reference/teks/` on this page (the TAC text and PDF, the readiness list, the README) is held only on branch `claude/district-platform-phase2`, commit `a32f8a972`. They are not on this branch or on main. To read one: `git show a32f8a972:docs/reference/teks/<file>`.
 
+**Correction to the Grade 7 Advanced match (audit's addendum).** The audit is right: 8.12F belongs in the list of 29 grade 8 standards, not 8.5H. 7A.14C and 8.12F read word for word the same (checked against the TAC text; my script scored it 0.76 only because a trailing line of the TAC page was glued onto the end). 7A.8C differs from 8.5H by one word ("relationships" against "functions"), so it is a reworded one, and my script's 0.95 had put it with the same ones. The totals do not move: 29 grade 8 standards, 5 reworded.
+
 ## What changed since the first version
 
 | Audit finding | Answer | Where |
@@ -34,7 +36,7 @@ Fourth pass, on the builder lead's second-pass brief: every TEKS code and senten
 
 ## What I read, and how far to trust it
 
-- **TEKS text.** The grade 6, 7 and 8 TEKS are in `functions/shared/texasMiddleSchoolStandards.mjs`. I compared every code and sentence in it with the plain text of 19 TAC chapter 111, subchapter B, July 2025, which the owner placed in `docs/reference/teks/` (the README says it is made from the PDF; the PDF is the authority). All 161 match except one stray space in 8.8D (section 8). The tables quote that text, cut short. The file holds no readiness labels; those come from the owner's list.
+- **TEKS text.** The grade 6, 7 and 8 TEKS are in `functions/shared/texasMiddleSchoolStandards.mjs`. I compared every code and sentence in it with the plain text of 19 TAC chapter 111, subchapter B, July 2025, which the owner placed in `docs/reference/teks/` (the README says it is made from the PDF; the PDF is the authority). All 161 (21 process + 140 content) match except one stray space in 8.8D (section 8). The tables quote that text, cut short. The file holds no readiness labels; those come from the owner's list.
 - **Questions.** I read the course question files in `seed/pathQuestionBank/` (grade 6, 7, 8). I read the first question or two of every standard in full, and counted fields over all 676. I did not read every question. Where a verdict rests on two questions, the row says so.
 - **Tools and modes.** I read the catalog, registry, capability list, Path tool list and mode list, and the header comments of each tool. I ran one read-only script on the capability list (below). I opened no tool in a browser.
 
@@ -500,14 +502,14 @@ Today none (see the fact in 1c). The best fits among the existing modes: **Solve
 
 ## 5. The three 2025 advanced courses
 
-In scope per the builder lead. Source: `docs/reference/teks/tac-ch111b-middle-school-2025-07.txt` (§111.29 to §111.31, adopted 2025) and the owner's list. Method: I split each course into its student expectations and compared each, by text, with all 161 on-grade standards (a text-similarity script; a match of 95 percent or more I call "the same standard"). It is a guide, not a hand-checked crosswalk; TEA publishes a crosswalk (named in the owner's file; not read).
+In scope per the builder lead. Source: `docs/reference/teks/tac-ch111b-middle-school-2025-07.txt` (§111.29 to §111.31, adopted 2025) and the owner's list. Method: I split each course into its student expectations and compared each, by text, with all 161 on-grade standards (21 process + 140 content) (a text-similarity script; a match of 95 percent or more I call "the same standard"). It is a guide, not a hand-checked crosswalk; TEA publishes a crosswalk (named in the owner's file; not read).
 
 **Which test each sits** (the owner's file, citing TEA's October 2026 assessment FAQ, not checked against it): Grade 6 Advanced takes the grade 6 test; Grade 7 Advanced takes the grade 7 test; Grade 8 Advanced (with Algebra I) takes the Algebra I end-of-course test. They have no assessed curriculum of their own. The platform has no advanced course: `COURSES` in `functions/shared/classModel.mjs` is Grade 6, 7, 8, Algebra I, Algebra II, so an advanced class today would be set up as one of those, and the no-calculator rule follows that choice.
 
 | Course | Student expectations (not counting process) | Same as an on-grade standard of the same grade | Taught a grade earlier (content of the next grade) | Reworded or extended | Where a question exists |
 |---|---|---|---|---|---|
 | Grade 6 Advanced (§111.29) | 61 | 41 | 9 (grade 7 content: 7.4A, 7.4B, 7.6G, 7.11A, 7.11B, 7.11C, 7.12A, 7.13A, 7.13C) | 11 (for example 6A.2H graphing in four quadrants with coordinate geometry; 6A.3F rational operations; 6A.6C conversion within and between systems; 6A.12C prism volume) | At every matched code except 8: the financial-literacy ones (6.14A, 6.14D to 6.14H, 7.13C, 8.12E) |
-| Grade 7 Advanced (§111.30) | 60 | 26 | 29 (grade 8 content: the real numbers, 8.3B, 8.3C, 8.5F, 8.5H, 8.6A to 8.6C, 8.7A to 8.7D, 8.8A to 8.8D, 8.10A to 8.10D, 8.11B, 8.11C, 8.12A to 8.12C, 8.12G) | 5 (7A.7A and 7A.7B two-step inequalities, 7A.9 linear relationships, 7A.11D pyramid volume, 7A.14C) | Grade 8 questions exist for all 29, but sit in the grade 8 bank. No question at 7.13B, 7.13D, 8.12F |
+| Grade 7 Advanced (§111.30) | 60 | 26 | 29 (grade 8 content: the real numbers, 8.3B, 8.3C, 8.5F, 8.6A to 8.6C, 8.7A to 8.7D, 8.8A to 8.8D, 8.10A to 8.10D, 8.11B, 8.11C, 8.12A to 8.12C, 8.12F, 8.12G) | 5 (7A.7A and 7A.7B two-step inequalities, 7A.8C proportional and non-proportional "relationships" where 8.5H says "functions", 7A.9 linear relationships, 7A.11D pyramid volume) | Grade 8 questions exist for all 29, but sit in the grade 8 bank. No question at 7.13B, 7.13D, 8.12F |
 | Grade 8 Advanced with Algebra I (§111.31) | 56 (strands 2 to 12) | not compared by this method: it is the Algebra I course | n/a | The text has 56 expectations; MathMaster's Algebra I bank has 49 codes (A.2A to A.12E, written to the earlier numbering). The 7 more fall in strand 3 (11 expectations against 8 in the bank), strand 4 (6 against 3) and strand 12 (6 against 5). Which exact codes are new is for the Algebra I lane to settle | The Algebra I bank (245 questions). Algebra I's readiness list is a separate TEA document the owner's file does not cover |
 
 What it means: a Grade 6 Advanced student sits the grade 6 test but is taught 9 grade 7 expectations that the grade 6 test does not list, and 11 reworded or extended ones; a Grade 7 Advanced student sits the grade 7 test while taught 29 grade 8 expectations, which that test does not list; So for these courses the useful question bank is the one for the next grade, and the readiness marks that count are those of the grade tested. Questions to the owner on these courses are in section 7 (question 5 and 6).
