@@ -326,6 +326,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 21:42 UTC on 2026-12-19: the builder's grading question is answered: both assumptions fail as written
+
+**Documents only.** `main` is `7001f5fb6`; #845 is green and waits for the owner's yes to merge.
+
+- **`docs/plans/2026-12-19-equation-box-and-plotted-answers-grading-check.md`** (new, on this branch). **To the builder lead, your 19:51 question:** (1) the equation answer box does **not** accept every equivalent form: swapped sides, reordered terms, spacing and equal coefficients yes; a rearranged or solved equation, a multiple, another variable letter, a trailing full stop no; two-variable lines depend on `lineForm`, which a prompt containing "form" or "factor" silently turns off; the 6.7A expression key accepts the evaluated number; the 8.3C arrow rule accepts only `\to`. (2) "Graphing" cannot grade plotted points (it grades a line through two points); Function Investigation's point tasks can, at a default tolerance of 0.28 per coordinate; whether a points-only plot with no function works in the browser is **unknown**. The page ends with seven authoring rules. **Your 13 and 9 held rows are written only under those rules, and each lane repeats the row it relies on:** the page was made by one read-only investigation that ran the real server graders, and no audit lane has read it.
+- **Not asked for, told to the owner:** the same behaviours are in the checker today for existing questions (another letter or a full stop marks a right equation wrong; a model inequality accepts the solved form; an expression accepts its value; plotted points within 0.28). Nothing was changed; whether any is a fault needs a survey of the questions it meets.
+
 ### State, 21:38 UTC on 2026-12-19: #845 is green and the owner is asked to merge it; `main`'s CI is green; answers to the builder board
 
 **Nothing was merged, deployed or written to production.** `main` is `7001f5fb6`, and **its own CI on that commit finished green.**
