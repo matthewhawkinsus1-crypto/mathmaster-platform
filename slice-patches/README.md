@@ -1,6 +1,13 @@
 # Calculator technique trainings: slice 1 (design section 10, items 1 to 6)
 
-Design: `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`, approved by the owner on 2026-12-19, with the design's own recommendations on decisions D1 to D9. These are five patches on `main` at `0e2ed7cd5`, to apply in this order: **T1, T2, T4, T5, T3**. Each one is a single commit made with `git format-patch`. Apply them with `git am`. Applied in order on `0e2ed7cd5`, each gives exactly the tree listed below; this was checked by applying them in a clean worktree.
+Design: `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`, approved by the owner on 2026-12-19, with the design's own recommendations on decisions D1 to D9. These are five patches on `main` at `51c80e8074d5ad65c8b10d0bb28322efdca321f0`, to apply in this order: **T1, T2, T4, T5, T3**. Each one is a single commit made with `git format-patch`. Apply them with `git am`. Applied in order on `51c80e807`, each gives exactly the tree listed below.
+
+> **State: half done (pushed 2026-12-19 on the owner's instruction, before usage runs out).**
+> - **T1, T2 and T4:** every gate step is green on these heads.
+> - **T5 and T3:** each has one failure in `test:platform`, waiting for a ruling (below, "Open").
+> - **T3 also:** one mechanical failure (ledger key order), which is not fixed yet.
+>
+> Not audited yet.
 
 Everything sits behind one switch, `CALCULATOR_TECHNIQUES` in `functions/shared/learningDesignSwitches.mjs`, and the switch is **off as shipped**. While it is off:
 
@@ -15,17 +22,17 @@ TEKS codes in this work (A.5A for G1) are named from memory. They are **to be ch
 
 | Patch | What it does | sha256 of the patch | Commit (head) | Tree |
 | --- | --- | --- | --- | --- |
-| `T1.patch` | The switch, the technique record (the calculator's state and the named actions of section 2.1, never keystrokes), the calculator's side (the observer bus), the server's refusal while off | `af582ff875a86cea80ea890fb3afd27c7c834f81ecda3c58b342a1493153c693` | `f5c143f1a130052bf6c8d1aac8149e7627ab3cee` | `9be37438ddea0e0bdaa5225589661a31cf59f635` |
-| `T2.patch` | G1, solve by graphing each side: its stages, its server grader, the registrations, the item's screen (Learn and Show), its Pre-Flight check, pictures | `919e550c89593d2b0c9b1271895c827d03966ca0816411ef544b7d5c81e52647` | `5c7b0659a45303a4d0e55bbcb3e47a1d6eecaec7` | `f9d125a0c7c3063757fcf2997d9826459d65a999` |
-| `T4.patch` | The G1 teacher-import set (ten items) and the compiler's route for it | `42b0bef14aaa12490534a63a738338f888a6f82a35aef54203fafb92b197dd80` | `bf650c3dee3adf3d8f0aaf8430b6ae73af1ccdf4` | `9923a4c270f12678542bb88e8d9e6bad82411b30` |
-| `T5.patch` | `listClassTechniqueStages` and the teacher's class view, pictures | `30e7667106ff0dc01d370c37de9a3bf10fdfb93d71a934dfdcc4ea8aae0a8072` | `f01ac930092148029cd10400164e8033c5cd6121` | `e987882a5f662aae29381190b21a399014b8046a` |
-| `T3.patch` | G9, test the answer choices, kept as evidence only (never graded) | `8e9de8f372ef217474f627a3a8c455e30b9499fffb8c2634d2d0fed51ae9c07c` | `e3646e792f38959f2073ad2e782c4113dc82dc72` | `b28400f15d391ac46f70991b7879a5c369af7e82` |
+| `T1.patch` | The switch, the technique record (the calculator's state and the named actions of section 2.1, never keystrokes), the calculator's side (the observer bus), the server's refusal while off | `30752b20c9f8eb75bab2847d2a7459dc8f9bc81c37c2657688132403a4d6974d` | `398d0371d800330a5e2698454f765bc630227668` | `a73e90c758132f098b08afcbd9c68eed6c94b95a` |
+| `T2.patch` | G1, solve by graphing each side: its stages, its server grader, the registrations, the item's screen (Learn and Show), its Pre-Flight check, its saved-draft restore, pictures | `8d79972457d962b7738a673d9cf98a223c7e111cffa75daf355b5d049f60768e` | `8fb26cdf5e9ed8b8e0652b08bca6a4fedd032a93` | `3241696be0cb98a085e2e1375ec06ed0ee2c45b9` |
+| `T4.patch` | The G1 teacher-import set (ten items) and the compiler's route for it | `e70a2294583e98d0810bcfe4ec9a493538082130e8e52c0c2c390b203bed68d4` | `97e9372ad535849403f297c4d27761eba0c0b15e` | `974f769174586b80a8253407d969f2062a3fe5d2` |
+| `T5.patch` | `listClassTechniqueStages` and the teacher's class view, pictures | `93ad942c7ccd211d92e2f3d5692ce0e3d835e680e7fcfcf932efe97794058823` | `efe6a1412003661b076421feb99aae91cc34f872` | `9de9f2a73960682da52c9f19b9c4f407661c4669` |
+| `T3.patch` | G9, test the answer choices, kept as evidence only (never graded) | `766a3839b67033657e310e0faa6570e81c338ac33b55af94bbf04bc11bdecc7b` | `07872b2db13357a04b0820ed123e4c51a77f8f38` | `1146a08866f1bd9520711fe79a0a2b48962c3613` |
 
 Each commit names no model and carries no co-author line and no session link.
 
 The switch ledger has a record for every hunk, at `docs/plans/switch-ledger/`, with notes in `docs/plans/switch-ledger/notes/calculator-techniques.md`:
 
-- T1 has 14 hunks; with T2 the total is 38, with T4 41, with T5 47, and with T3 54.
+- T1 has 14 hunks; with T2 the total is 38, with T4 41, with T5 48, and with T3 55.
 - Every hunk is box b except one, which is box c. That hunk is in T3, in `attemptPolicy.mjs`: `return {` became `const normalized = {`. It returns the same object, and the build's bytes are unchanged.
 
 ## Proof that "off" adds nothing to the browser
@@ -36,30 +43,30 @@ Each tree was built with a fixed build identity:
 VITE_MATHMASTER_GIT_SHA=fixed VITE_MATHMASTER_BUILT_AT=2026-01-01T00:00:00.000Z npx vite build
 ```
 
-Then every file of `dist/` was hashed. That is 778 files: all of them except `.vite/manifest.json`, which records the local `node_modules` path.
+Then every file of `dist/` was hashed. That is 779 files: all of them except `.vite/manifest.json`, which records the local `node_modules` path.
 
-- **For each of the five trees, every file has the same name and the same sha256 as in `main`'s build.** The list compared against is `main-build.sha256`, in this folder (778 lines; sha256 of the list `8b70c09bd8d014859c00beae7665ac000085b6d845ad7554c29c8ef9378d9341`). The gate step `build-fixed` below runs `diff` against it.
+- **For each of the five trees, every file has the same name and the same sha256 as in `main`'s build.** The list compared against is `main-build.sha256`, in this folder: `main` `51c80e807`'s build, 779 lines, sha256 of the list `6b207d17289cca4290141f0036956dce7f584c526cf3149571f7c5b923dab53a`. The gate step `build-fixed` below runs `diff` against it.
 - That includes the graphing calculator panel's chunk. While off, the observer calls and their import are folded away.
 
 **First load.** The exact bytes, measured with `scripts/lib/firstLoadBudget.mjs`, are the same on `main` and on the final tree (T3):
 
 | Entry | Bytes, gzip | Files |
 | --- | --- | --- |
-| signIn | 136,891 | 19 |
-| studentHome | 707,089 | 193 |
-| teacherHome | 821,921 | 233 |
+| signIn | 136,887 | 19 |
+| studentHome | 707,127 | 193 |
+| teacherHome | 820,827 | 232 |
 
-`check:first-load` reports these as 133.7 KB, 690.5 KB and 802.7 KB, "within baseline".
+`check:first-load` passes on every head ("within baseline").
 
 **How the switch reaches the build.** `vite.config.js` defines `globalThis.__CALCULATOR_TECHNIQUES__` from the constant itself, and `calculatorTechniqueSwitch.test.mjs` holds the two equal. Every browser-side line asks `globalThis.__CALCULATOR_TECHNIQUES__` (the both-sides pattern, accepted in the GO), so the build folds it away. The server and node read the constant.
 
 ## The one new server function: `listClassTechniqueStages`
 
-It is the one function the owner approved for this design, and no other function was added. `node scripts/functions-manifest.mjs --compare origin/main` reports "268 at origin/main, 269 here; added listClassTechniqueStages", and nothing else differs.
+It is the one function the owner approved for this design, and no other function was added. `node scripts/functions-manifest.mjs --compare origin/main` reports "269 at origin/main, 270 in this checkout; added listClassTechniqueStages", and nothing else differs. The step exits 1 because the lists differ; that one addition is the difference.
 
 **While off** it is deployed but refuses everyone, in this order, before it reads anything:
 
-1. A signed-out caller is told to sign in.
+1. A signed-out caller is told to sign in, before even its input is read (every wrapped callable's proof asks this).
 2. Everyone else gets "Calculator technique trainings are off."
 
 The callable isolation table records it as refused to all. `touchedBeforeRefusing.expected.json` records 0 reads and 0 writes before it refuses.
@@ -67,13 +74,16 @@ The callable isolation table records it as refused to all. `touchedBeforeRefusin
 **While on**:
 
 - It checks that the caller teaches the class (`requireClassTeacher`).
+- It asks `functions/shared/rosterMembership.mjs` how to find the class's students (`studentsOfClassFilter`: `classId ==` today, `classIds array-contains` once a student's classes are a list). That is what `singleClassGuard.test.mjs` asks new code to do. **The audit should look hardest at this.**
 - It counts per stage across the class's **server-graded** attempts: how many passed and how many did not, with teacher overrides counted beside the verdicts. An attempt graded in the browser is not counted, and a forged record passes no stage.
 - It writes nothing, and returns counts only: no student's id, name or answer.
 - It runs under `withCallerDistrict` like every callable in the module, and reads at most 200 students (it says when it stops there).
 
 The function inventories were updated only because a function was added, not to loosen anything:
 
-- `districtRequestCoverage.test.mjs`: callables 242 → 243, all of them wrapped; the name was added to WRAPPED, as that test asks.
+- `districtRequestCoverage.test.mjs`: callables 243 → 244 on the new `main`, all of them wrapped; the name was added to WRAPPED, as that test asks.
+- `tenancy/tenancyInventory.mjs`: listed as a district function.
+- `districtWrappedGrading.test.mjs`: 42 callables. The new one is proved wrapped against unwrapped with its switch on, around its own calls only (`U P P A A A P A A P P`, the same as `getStudentPersistenceRecoveryReport`), and again as shipped, where it answers no caller (`U F F F F F F F F F F`).
 - The callable isolation case is driven, not "not yet driven". Its tables (`callableIsolation.expected.json`, `touchedBeforeRefusing.expected.json`, `docs/plans/2026-12-11-touched-before-refusing.md`) were regenerated on the emulators with the repository's generator.
 
 ## G9's evidence: what is stored, where, and for how long (T3)
@@ -165,11 +175,32 @@ Each final tree was checked in its own worktree, detached at that patch's commit
 - `test:rules`
 - `test:platform`
 
-GATE_RESULTS
+Results on the final heads (`main` `51c80e807`), one full gate each:
+
+| Head | Steps | test:platform |
+| --- | --- | --- |
+| T1 `398d0371d` | all green | 21,530 pass, 0 fail, 2 skipped (on `main` too: they need the emulator) |
+| T2 `8fb26cdf5` | all green | 21,572 pass, 0 fail, 2 skipped |
+| T4 `97e9372ad` | all green | 21,577 pass, 0 fail, 2 skipped |
+| T5 `efe6a1412` | all green except `test:platform` (and the manifest's expected exit 1) | 21,586 pass, **1 fail**, 2 skipped |
+| T3 `07872b2db` | all green except `test:platform` (and the manifest's expected exit 1) | 21,595 pass, **2 fail**, 2 skipped |
+
+Also on the final T3: the callable isolation suite passes (`npm run test:callable-isolation:emulator`, 5 of 5).
+
+### Open (waiting for the integrator's ruling)
+
+1. **T5 and T3, `gradesIndexExemptions.test.mjs`: two gate tests conflict.**
+   - That test wants every grades query to name its field as a literal.
+   - `singleClassGuard.test.mjs` forbids a new literal `classId` query in `gradingFunctions.js`, which is why the callable spreads `studentsOfClassFilter(classId)`.
+   - The ruling asked for:
+     - (a) Recommended: the index test resolves the shared filter's field and checks it.
+     - (b) Move the recovery report's existing literal query into one helper both callables use.
+   - No gate test was changed.
+2. **T3, `switchLedger.test.mjs`:** `docs/plans/switch-ledger/src/QuestionEngine.jsx.json` must be in key order. It merges `main`'s entries with this lane's and is unsorted. Sorting it fixes it, but it is not done yet.
 
 ### Browser journeys
 
-GATE_JOURNEYS
+Run against the stack on the earlier base (`0e2ed7cd5`), before the final cut, and not repeated since. With the switch off: `everyQuestionRenders`, `closedQuestionEnter`, `afterLastMiss`, `calculatorKeyboard`, `assignmentMobile`, `hintsThatFit`, `closedVerdictChip`, `phoneToolPanelReach`, `gradeCenterMobile`, `assignmentGraphingCalculator`, `graphingCalculatorDesmos`: all pass. With the switch on: `calculatorTechnique`, `classTechniqueStages`, `calculatorTechniqueAnswerChoices`: all pass. A switch-on build was checked too: the gradebook's chunk loads the class panel's chunk.
 
 ### Mutations: each change below turns at least one test red
 

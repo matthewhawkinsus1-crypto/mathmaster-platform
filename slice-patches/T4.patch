@@ -1,4 +1,4 @@
-From bf650c3dee3adf3d8f0aaf8430b6ae73af1ccdf4 Mon Sep 17 00:00:00 2001
+From 97e9372ad535849403f297c4d27761eba0c0b15e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 10:15:16 +0000
 Subject: [PATCH] T4 calculator techniques: the G1 teacher-import set (ten
@@ -283,11 +283,11 @@ index 000000000..9502f8a4d
 +
 +A technique item is **not recovered from a draft**: if a student leaves partway, the routine is not restored when they come back (slice 2 of the design, not built yet).
 diff --git a/docs/plans/switch-ledger/notes/calculator-techniques.md b/docs/plans/switch-ledger/notes/calculator-techniques.md
-index bcc600151..e3e9e40be 100644
+index 5121a83a0..11f9bc9c5 100644
 --- a/docs/plans/switch-ledger/notes/calculator-techniques.md
 +++ b/docs/plans/switch-ledger/notes/calculator-techniques.md
-@@ -19,3 +19,9 @@ Every hunk is box **b**. The proof that "off" changes nothing in the browser is
- - The item (`CalculatorTechnique.jsx`) reads the calculator's state at Check only once this item has heard from the calculator, so a calculator left from another question is never read as this item's.
+@@ -20,3 +20,9 @@ Every hunk is box **b**. The proof that "off" changes nothing in the browser is
+ - The item keeps its answer and its record in the question's draft (`usePersistentToolState`), as every registry tool must (`toolStatePersistence.js`), so leaving the question and coming back keeps the routine. The record restores through `restoreTechniqueRecord`: the record's own bounds (`sanitizeTechniqueRecord`), so a damaged draft opens. The draft sweep (`toolDraftRestoreSweep.test.mjs`) walks every file in `src/tools`, and its renderer opened tools only through the registry as built, so with the switch off nothing could open this one. The sweep test is unchanged. Its renderer (`tests/platform/helpers/toolDraftRender.mjs`) now opens a scene that names a build switch (`TOOL_DRAFT_SWITCHED_SCENES` in `fixtures/toolDraftScenes.mjs`) in a second server built with that switch on, so both fields are rendered and swept today, switch off in the build or not. That widens the gate, it narrows nothing. A switched scene whose tool is in no registry of its server is an error, not a skip.
  - Pre-Flight's check is pushed onto the diagnostics only with the switch on. It uses the technique's own stage rules rather than importing a grading module, so it adds nothing to any other chunk (`calculatorTechniquePreflight.test.mjs`).
  - Decision D2 needed no change to `calculatorPolicy.js` (the design's item 2a): crossings already show on practice and classwork and never under an assessment context, and the grade 6 and 7 rule already takes the calculator away. `calculatorTechniquePreflight.test.mjs` proves both, and the browser journey shows a grade 7 class gets no calculator.
 +

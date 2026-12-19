@@ -1,23 +1,27 @@
-From f01ac930092148029cd10400164e8033c5cd6121 Mon Sep 17 00:00:00 2001
+From efe6a1412003661b076421feb99aae91cc34f872 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sat, 19 Dec 2026 10:15:16 +0000
+Date: Sat, 19 Dec 2026 16:06:12 +0000
 Subject: [PATCH] T5 calculator techniques: listClassTechniqueStages and the
  teacher's class view
 
-The one new server function the owner approved for this design. While the
-switch is off it asks a signed-out caller to sign in and refuses everyone
+The one new server function the owner approved for this design. It asks a
+signed-out caller to sign in, and while the switch is off it refuses everyone
 else, before it reads anything. On, it checks that the caller teaches the
-class, counts per stage across the class's server-graded attempts, writes
-nothing, and returns counts only: no student's id, name or answer.
+class, asks rosterMembership.mjs for the class's students (the list-shaped
+way the single-class guard asks new code for), counts per stage across the
+class's server-graded attempts, writes nothing, and returns counts only: no
+student's id, name or answer.
 
-The class view sits beside the worked examples in an assignment's results.
+The class view sits under the worked examples in an assignment's results.
 It is lazy and folded out of the build while off, so every dist file is byte
 for byte main's. It says a technique question is not recovered from a saved
 draft. The callable inventories list the new function (district wrapper
-coverage 242 to 243 callables, all wrapped; callable isolation driven, its
-tables regenerated on the emulators).
+coverage 243 to 244 callables, all wrapped; callable isolation driven, its
+tables regenerated on the emulators; the tenancy inventory; the wrapped
+grading proof, 42 callables, the new one proved with its switch on and as
+shipped).
 
-Switch ledger: 47 hunks (with T1, T2 and T4), all box b.
+Switch ledger: 48 hunks (with T1, T2 and T4), all box b.
 ---
  .../class-stages-counts-laptop.png            | Bin 0 -> 270480 bytes
  .../class-stages-counts-phone.png             | Bin 0 -> 230980 bytes
@@ -26,32 +30,34 @@ Switch ledger: 47 hunks (with T1, T2 and T4), all box b.
  .../2026-12-11-touched-before-refusing.md     |   5 +-
  .../functions/gradingFunctions.js.json        |   3 +
  .../classStageCounts.mjs.json                 |   3 +
- .../notes/calculator-techniques.md            |   7 +
- .../src/app/teacher/gradebookTabView.jsx.json |   4 +
- .../src/app/teacher/teacherPanels.js.json     |   3 +
+ .../shared/rosterMembership.mjs.json          |   3 +
+ .../notes/calculator-techniques.md            |   9 +
+ .../src/app/teacher/gradebookTabView.jsx.json |   5 +
  .../teacher/ClassTechniqueStages.jsx.json     |   3 +
- functions/gradingFunctions.js                 |  66 ++++++++
- .../calculatorTechniques/classStageCounts.mjs |  93 +++++++++++
- src/app/teacher/gradebookTabView.jsx          |  13 +-
- src/app/teacher/teacherPanels.js              |   6 +
- .../teacher/ClassTechniqueStages.jsx          |  94 +++++++++++
+ functions/gradingFunctions.js                 |  68 ++++++++
+ .../calculatorTechniques/classStageCounts.mjs |  93 ++++++++++
+ functions/shared/rosterMembership.mjs         |  10 ++
+ src/app/teacher/gradebookTabView.jsx          |  15 +-
+ .../teacher/ClassTechniqueStages.jsx          |  94 ++++++++++
  tests/browser/classTechniqueStages.html       |   8 +
- tests/browser/classTechniqueStages.mjs        |  79 ++++++++++
- tests/browser/classTechniqueStagesMain.jsx    |  53 +++++++
- .../callableIsolation.expected.json           |  53 +++++++
+ tests/browser/classTechniqueStages.mjs        |  79 +++++++++
+ tests/browser/classTechniqueStagesMain.jsx    |  53 ++++++
+ .../callableIsolation.expected.json           |  53 ++++++
  .../callableIsolationCases.mjs                |   1 +
- .../touchedBeforeRefusing.expected.json       |  54 +++++++
- .../calculatorTechniqueClassStages.test.mjs   | 149 ++++++++++++++++++
+ .../touchedBeforeRefusing.expected.json       |  54 ++++++
+ .../calculatorTechniqueClassStages.test.mjs   | 160 ++++++++++++++++++
  .../platform/districtRequestCoverage.test.mjs |   6 +-
- 24 files changed, 696 insertions(+), 7 deletions(-)
+ .../platform/districtWrappedGrading.test.mjs  |  36 +++-
+ tests/platform/tenancy/tenancyInventory.mjs   |   2 +-
+ 26 files changed, 749 insertions(+), 14 deletions(-)
  create mode 100644 docs/design/calculator-techniques/class-stages-counts-laptop.png
  create mode 100644 docs/design/calculator-techniques/class-stages-counts-phone.png
  create mode 100644 docs/design/calculator-techniques/class-stages-start-laptop.png
  create mode 100644 docs/design/calculator-techniques/class-stages-start-phone.png
  create mode 100644 docs/plans/switch-ledger/functions/gradingFunctions.js.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/calculatorTechniques/classStageCounts.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/rosterMembership.mjs.json
  create mode 100644 docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/app/teacher/teacherPanels.js.json
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/ClassTechniqueStages.jsx.json
  create mode 100644 functions/shared/calculatorTechniques/classStageCounts.mjs
  create mode 100644 src/components/teacher/ClassTechniqueStages.jsx
@@ -12071,12 +12077,12 @@ index 0150482c0..a2fa47ac9 100644
  | loadStudentCaseEvidence | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
 diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 new file mode 100644
-index 000000000..2d2b343db
+index 000000000..25ee6e96c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"ba98bc580b4f8fc7","at":"+3477,66","box":"b","what":"listClassTechniqueStages, the one new server function the owner approved for this design: with the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) off it asks a signed-out caller to sign in and refuses every other caller with failed-precondition, before it reads anything (calculatorTechniqueClassStages.test.mjs; the callable isolation table, refusedToAll); on, it counts per stage for the caller's class and writes nothing"}
++{"key":"fd34caf1798b845b","at":"+3477,68","box":"b","what":"listClassTechniqueStages, the one new server function the owner approved for this design: it asks a signed-out caller to sign in, and with the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) off it refuses every other caller with failed-precondition, before it reads anything (calculatorTechniqueClassStages.test.mjs; districtWrappedGrading.test.mjs, wrapped and off; the callable isolation table, refusedToAll); on, it counts per stage for the caller's class, asking rosterMembership.mjs for the class's students, and writes nothing"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/calculatorTechniques/classStageCounts.mjs.json b/docs/plans/switch-ledger/functions/shared/calculatorTechniques/classStageCounts.mjs.json
 new file mode 100644
@@ -12087,11 +12093,20 @@ index 000000000..56b1a1c05
 +[
 +{"key":"5803f69d3fbce6c8","at":"+1,93 (added)","box":"b","what":"the counting behind listClassTechniqueStages, loaded only by that function after its CALCULATOR_TECHNIQUES check (off as shipped, so never loaded): counts per stage from server-graded records, no student id, name or answer; calculatorTechniqueClassStages.test.mjs"}
 +]
+diff --git a/docs/plans/switch-ledger/functions/shared/rosterMembership.mjs.json b/docs/plans/switch-ledger/functions/shared/rosterMembership.mjs.json
+new file mode 100644
+index 000000000..eccb1c315
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/rosterMembership.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8ff8243dc32c6b81","at":"+32,10","box":"b","what":"studentsOfClassFilter: how a query of the student records asks for a class's students (today classId ==, in shape B classIds array-contains), as singleClassGuard.test.mjs asks new code to; loaded by nothing but listClassTechniqueStages, after its switch check (CALCULATOR_TECHNIQUES, off as shipped). calculatorTechniqueClassStages.test.mjs"}
++]
 diff --git a/docs/plans/switch-ledger/notes/calculator-techniques.md b/docs/plans/switch-ledger/notes/calculator-techniques.md
-index e3e9e40be..23e5217af 100644
+index 11f9bc9c5..76867d5ba 100644
 --- a/docs/plans/switch-ledger/notes/calculator-techniques.md
 +++ b/docs/plans/switch-ledger/notes/calculator-techniques.md
-@@ -25,3 +25,10 @@ Every hunk is box **b**. The proof that "off" changes nothing in the browser is
+@@ -26,3 +26,12 @@ Every hunk is box **b**. The proof that "off" changes nothing in the browser is
  - `authoringIntentV5Core.js`, three hunks: with the switch on, the teacher-import compiler sends the action `solveByGraphingEachSide` to the `calculatorTechnique` tool and keeps the item's `calculatorTechnique` block. Off, the build folds both away, and the compiler refuses the action as it did before ("does not contain enough mathematical intent to choose a student tool"). `calculatorTechniqueImportSet.test.mjs` shows both states.
  - `calculatorTechniquePreflight.js` (new in T2, its one hunk re-recorded): reads the course where a V5 file keeps it (`assignment.courseId`). Found while importing the set; still loaded only with the switch on.
  - The set itself is under `docs/plans/calculator-techniques/teacher-import/`, outside every folder the content gates run Pre-Flight over (its README says why, and how a teacher imports it once the switch is on).
@@ -12100,26 +12115,20 @@ index e3e9e40be..23e5217af 100644
 +
 +- `gradingFunctions.js`, one hunk: `listClassTechniqueStages`, the one new server function the owner approved for this design. It is deployed as shipped. With the switch off it asks a signed-out caller to sign in and refuses everyone else (failed-precondition), before it reads anything. The callable isolation table records it as refused to all, and `touchedBeforeRefusing.expected.json` records that it touches nothing before refusing. With the switch on, it checks that the caller teaches the class (`requireClassTeacher`), counts per stage across the class's server-graded attempts, writes nothing, and returns counts only: no student's id, name or answer. It runs under `withCallerDistrict`, like every callable in the module.
 +- `calculatorTechniques/classStageCounts.mjs` (new): the counting, loaded only by that function after its switch check. `calculatorTechniqueClassStages.test.mjs`.
-+- `teacherPanels.js` and `gradebookTabView.jsx`: the class view, lazy, drawn beside the worked examples only in a build with the switch on and only for an assignment with a technique question. While off, the panel is `null`, its `import()` is dropped, and the gradebook's condition folds to the worked examples alone: every file of the build is byte for byte `main`'s. The panel says that a technique question is not recovered from a saved draft.
-+- The function inventories were updated because a function was added, not to loosen anything: `districtRequestCoverage.test.mjs` (callables 242 → 243, all wrapped; the name added to WRAPPED, as that test asks) and the callable isolation case (driven, not "not yet driven"), with its tables regenerated on the emulators.
++- `gradebookTabView.jsx`, three hunks: the class view, lazy, drawn under the worked examples only in a build with the switch on and only for an assignment with a technique question. It is drawn by the student's-view expression in the one case where that expression draws nothing (no student chosen), so the worked examples' own line is exactly `main`'s (`workedExampleTeacherView.test.mjs` pins it). The lazy panel is defined in this file, not in `teacherPanels.js`, whose every member the workspace fetches ahead (`firstLoadTeacherHome.test.mjs`); a panel that is `null` while off cannot be fetched. While off, the panel is `null`, its `import()` and the `drawnPanel` import are dropped, and the expression folds to the student's view alone: every file of the build is byte for byte `main`'s. The panel says that a technique question is not recovered from a saved draft.
++- `rosterMembership.mjs`, one hunk: `studentsOfClassFilter(classId)`, how a query of the student records asks for a class's students: `classId ==` today, `classIds array-contains` in the memberships design's shape B, without its callers changing. `singleClassGuard.test.mjs` asks new code to do exactly this instead of a `classId` query of its own; its count for `gradingFunctions.js` stays at 4. Loaded by nothing but the callable, after its switch check.
++- The callable asks for a sign-in before it reads its input, as every callable's wrapped proof requires of a signed-out caller (`wrappedFunctionsProof.mjs`).
++- The function inventories were updated because a function was added, not to loosen anything: `tenancyInventory.mjs` (a district function); `districtWrappedGrading.test.mjs` (forty-two callables; the new one proved wrapped with its switch on, around its own calls only, and again as shipped, where it answers no caller; listed with the functions that only read); `districtRequestCoverage.test.mjs` (callables 243 → 244 on `main` 51c80e807, all wrapped; the name added to WRAPPED, as that test asks) and the callable isolation case (driven, not "not yet driven"), with its tables regenerated on the emulators.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
 new file mode 100644
-index 000000000..0f971dd2d
+index 000000000..7c376c1a9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
-@@ -0,0 +1,4 @@
+@@ -0,0 +1,5 @@
 +[
-+{"key":"a3eaa2b4ac5a5eb5","at":"+230,10","box":"b","what":"the class view of calculator technique stages beside the worked examples, only when globalThis.__CALCULATOR_TECHNIQUES__ (the build's CALCULATOR_TECHNIQUES, off as shipped) is on: off, the build folds the condition to the worked examples alone and the chunk is byte for byte main's"},
-+{"key":"fbbb65c35756dc2c","at":"+27","box":"b","what":"the class view of calculator technique stages beside the worked examples, only when globalThis.__CALCULATOR_TECHNIQUES__ (the build's CALCULATOR_TECHNIQUES, off as shipped) is on: off, the build folds the condition to the worked examples alone and the chunk is byte for byte main's"}
-+]
-diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherPanels.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherPanels.js.json
-new file mode 100644
-index 000000000..107098788
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/app/teacher/teacherPanels.js.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"b5dfb73417f177ab","at":"+69,6","box":"b","what":"the lazy ClassTechniqueStagesPanel, only when globalThis.__CALCULATOR_TECHNIQUES__ (the build's CALCULATOR_TECHNIQUES, off as shipped) is on: off it is null, the import() is dropped and the panel's code is in no chunk"}
++{"key":"34e8b77bb1a73793","at":"+28","box":"b","what":"the class view of calculator technique stages under the worked examples, only when globalThis.__CALCULATOR_TECHNIQUES__ (the build's CALCULATOR_TECHNIQUES, off as shipped) is on: off, the panel is null, this import is unused and dropped, and the chunk is byte for byte main's"},
++{"key":"c022659c46886632","at":"+243,4","box":"b","what":"the class view of calculator technique stages under the worked examples, drawn where the student's view draws nothing (no student chosen), only when globalThis.__CALCULATOR_TECHNIQUES__ (the build's CALCULATOR_TECHNIQUES, off as shipped) is on: off, the build folds the condition to the student's view alone and the chunk is byte for byte main's"},
++{"key":"ca7f46fe95245da7","at":"+39,9","box":"b","what":"the class view of calculator technique stages: the lazy panel, only when globalThis.__CALCULATOR_TECHNIQUES__ (the build's CALCULATOR_TECHNIQUES, off as shipped) is on; off it is null and the panel's code is in no chunk. Here, not in teacherPanels.js, whose every member the workspace fetches ahead"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassTechniqueStages.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassTechniqueStages.jsx.json
 new file mode 100644
@@ -12131,10 +12140,10 @@ index 000000000..d92b8fa52
 +{"key":"0447b9d5087f34cf","at":"+1,94 (added)","box":"b","what":"the teacher's class view of calculator technique stages (new), imported only by the switched panel in teacherPanels.js: with CALCULATOR_TECHNIQUES off (as shipped) it is in no chunk; tests/browser/classTechniqueStages.mjs on a switch-on build"}
 +]
 diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
-index f191ab987..e6fa88012 100644
+index f191ab987..9328cc28f 100644
 --- a/functions/gradingFunctions.js
 +++ b/functions/gradingFunctions.js
-@@ -3487,6 +3487,72 @@ exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, wi
+@@ -3487,6 +3487,74 @@ exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, wi
    };
  }));
  
@@ -12155,18 +12164,20 @@ index f191ab987..e6fa88012 100644
 +const TECHNIQUE_STAGES_STUDENT_LIMIT = 200;
 +
 +exports.listClassTechniqueStages = onCall(withCallerDistrict("listClassTechniqueStages", async (request) => {
++  if (!request.auth?.uid) throw new HttpsError("unauthenticated", "Sign in to see how your class did.");
 +  const assignmentId = String(request.data?.assignmentId || "").trim();
 +  const classId = String(request.data?.classId || "").trim();
 +  if (!assignmentId || !classId) throw new HttpsError("invalid-argument", "assignmentId and classId are required.");
-+  if (!request.auth?.uid) throw new HttpsError("unauthenticated", "Sign in to see how your class did.");
 +  const { calculatorTechniquesOn } = await import("./shared/learningDesignSwitches.mjs");
 +  if (!calculatorTechniquesOn()) throw new HttpsError("failed-precondition", "Calculator technique trainings are off.");
 +  await requireClassTeacher(request, classId);
 +
++  // The class's students, asked as a list would be (shared/rosterMembership.mjs).
++  const { studentsOfClassFilter } = await import("./shared/rosterMembership.mjs");
 +  const db = getFirestore();
 +  const [assignmentSnapshot, roster] = await Promise.all([
 +    db.collection("assignments").doc(assignmentId).get(),
-+    db.collection("grades").where("classId", "==", classId).limit(TECHNIQUE_STAGES_STUDENT_LIMIT + 1).get(),
++    db.collection("grades").where(...studentsOfClassFilter(classId)).limit(TECHNIQUE_STAGES_STUDENT_LIMIT + 1).get(),
 +  ]);
 +  if (!assignmentSnapshot.exists) throw new HttpsError("not-found", "That assignment no longer exists.");
 +  const assignment = { id: assignmentSnapshot.id, ...assignmentSnapshot.data() };
@@ -12306,54 +12317,64 @@ index 000000000..87cc2f421
 +  });
 +  return { items, students: list(gradeDocs).length };
 +}
+diff --git a/functions/shared/rosterMembership.mjs b/functions/shared/rosterMembership.mjs
+index 51a754670..2b8b4ac4d 100644
+--- a/functions/shared/rosterMembership.mjs
++++ b/functions/shared/rosterMembership.mjs
+@@ -29,3 +29,13 @@ export const teachersOfClass = (classRecord) => {
+   const email = text(classRecord?.teacherOfRecord).toLowerCase();
+   return email ? [{ email, primary: true }] : [];
+ };
++
++/**
++ * How a query of the student records asks for the students of a class, as
++ * [field, operator, value] for `where(...)`. Today: the one class on the
++ * student's record. The day a student's classes are a list (the design's
++ * shape B, docs/plans/2026-12-10-memberships-as-records-design.md), this
++ * becomes ['classIds', 'array-contains', classId] and its callers do not
++ * change. Asked by listClassTechniqueStages (functions/gradingFunctions.js).
++ */
++export const studentsOfClassFilter = (classId) => ['classId', '==', text(classId)];
 diff --git a/src/app/teacher/gradebookTabView.jsx b/src/app/teacher/gradebookTabView.jsx
-index b2cbd05c2..fcd304516 100644
+index b2cbd05c2..bf0fda6a9 100644
 --- a/src/app/teacher/gradebookTabView.jsx
 +++ b/src/app/teacher/gradebookTabView.jsx
-@@ -24,7 +24,7 @@ import { normalizeQuestionWeight } from '../../platform/grading/questionWeights.
- import { splitGrade, splitGradesBySection, COMPARABILITY, describeDeliveredRigor, explainGrade } from '../../platform/teacher/gradeEvidence.js';
+@@ -25,6 +25,7 @@ import { splitGrade, splitGradesBySection, COMPARABILITY, describeDeliveredRigor
  import { assignmentGradeOverrideFor, canonicalPresentedAssignmentGrade, projectedAssignmentTrackerFor } from '../../platform/grading/canonicalGradeProjection.js';
  import { assignmentFeedbackWasReleased, assignmentUsesTeacherReleasePolicy, formatTimeStamp } from '../student/assignmentRuntimeHelpers.js';
--import { QuestionSignalNotes, WorkedExamplesBySkill } from './teacherPanels.js';
-+import { ClassTechniqueStagesPanel, QuestionSignalNotes, WorkedExamplesBySkill } from './teacherPanels.js';
+ import { QuestionSignalNotes, WorkedExamplesBySkill } from './teacherPanels.js';
++import { drawnPanel } from './onDemandCode.js';
  import { formatStudentName } from '../../platform/studentName';
  import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
  import { describeWorkloadSummary } from '../../../functions/shared/reducedWorkload.mjs';
-@@ -227,7 +227,16 @@ export function renderGradebookTab(scope) {
+@@ -35,6 +36,15 @@ import StudentPerformanceBadge from '../../components/common/StudentPerformanceB
+ import StudentExtraTimeControl from '../../components/teacher/StudentExtraTimeControl.jsx';
+ import { districtScreenOn } from '../../platform/district/districtProfile.js';
  
-               {/* Per skill: who opened a worked example, and how the next question on it was marked (WE-G). A name opens that student's results, where the worth-a-conversation notes are. */}
-               {selectedGradebookPeriod && selectedAssignment && !gradebookFilter.student && (
--                <WorkedExamplesBySkill assignment={selectedAssignment} students={gradebookVisibleStudents.map((student) => ({ id: student.id, name: formatStudentName(student), tracker: projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || {}, omitted: studentRequiredQuestions({ assignment: selectedAssignment, profile: student.profile || null, tracker: student.gradesByAssignment?.[selectedAssignment.id] || null }).omitted }))} onOpenStudent={(studentId) => { const student = gradebookVisibleStudents.find((entry) => entry.id === studentId); if (student) setGradebookFilter((current) => ({ ...current, student })); }} />
-+                // Calculator techniques, each stage for the class (ClassTechniqueStages.jsx): only in a build with the
-+                // switch on and an assignment with a technique question; while off this folds to the worked examples alone.
-+                globalThis.__CALCULATOR_TECHNIQUES__ && ClassTechniqueStagesPanel && activeClass?.classId && getStoredAssignmentQuestions(selectedAssignment).some((question) => question?.type === 'calculatorTechnique' || question?.toolId === 'calculatorTechnique' || Boolean(question?.calculatorTechnique))
-+                  ? (
-+                    <>
-+                      <WorkedExamplesBySkill assignment={selectedAssignment} students={gradebookVisibleStudents.map((student) => ({ id: student.id, name: formatStudentName(student), tracker: projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || {}, omitted: studentRequiredQuestions({ assignment: selectedAssignment, profile: student.profile || null, tracker: student.gradesByAssignment?.[selectedAssignment.id] || null }).omitted }))} onOpenStudent={(studentId) => { const student = gradebookVisibleStudents.find((entry) => entry.id === studentId); if (student) setGradebookFilter((current) => ({ ...current, student })); }} />
-+                      <ClassTechniqueStagesPanel assignment={selectedAssignment} classId={activeClass.classId} />
-+                    </>
-+                  )
-+                  : <WorkedExamplesBySkill assignment={selectedAssignment} students={gradebookVisibleStudents.map((student) => ({ id: student.id, name: formatStudentName(student), tracker: projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || {}, omitted: studentRequiredQuestions({ assignment: selectedAssignment, profile: student.profile || null, tracker: student.gradesByAssignment?.[selectedAssignment.id] || null }).omitted }))} onOpenStudent={(studentId) => { const student = gradebookVisibleStudents.find((entry) => entry.id === studentId); if (student) setGradebookFilter((current) => ({ ...current, student })); }} />
-               )}
- 
-               {gradebookFilter.student && selectedAssignment && (() => { const student = allStudents.find((entry) => entry.id === gradebookFilter.student.id) || gradebookFilter.student; const studentGrades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || {}; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const drillRequired = studentRequiredQuestions({ assignment: selectedAssignment, profile: student.profile || null, tracker: student.gradesByAssignment?.[selectedAssignment.id] || null }); const drillOmitted = new Set(drillRequired.omitted); const displayedAssignmentScore = assignmentOverride ? assignmentOverride.score : Object.keys(studentGrades).length ? calculateGrade(studentGrades, selectedAssignment, { supportProfile: student.profile || null }) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <div><div style={{ display: 'flex', justifyContent: 'space-between', gap: '15px', flexWrap: 'wrap', alignItems: 'center', padding: '16px', marginBottom: '18px', background: usage.modified ? 'var(--mm-accent-soft)' : 'var(--mm-primary-soft)', borderRadius: '10px' }}><div style={{ minWidth: 0 }}><h3 style={{ margin: 0 }}>{formatStudentName(student)} · {selectedAssignment.title}</h3><div style={{ marginTop: 6 }}><StudentPerformanceBadge profile={teacherLearningProfiles[student.id]} size="small" studentName={formatStudentName(student)} /></div><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Student ID {student.id}</div><div style={{ marginTop: '5px' }}>Score: <strong>{displayedAssignmentScore === null ? '—' : `${displayedAssignmentScore}%`}</strong> {usage.modified && <span style={{ marginLeft: '7px', padding: '3px 7px', borderRadius: '999px', background: '#6f2da8', color: '#fff', fontWeight: 900 }}>MOD</span>}</div><div style={{ marginTop: '5px', fontSize: 'calc(13 * var(--mm-px))' }}>{activity.totalTimeSeconds ? `Total engagement ${formatTime(activity.totalTimeSeconds)} · Late engagement ${formatTime(activity.lateSeconds || 0)}` : 'Engagement time not recorded (see the support evidence report for server-timed minutes)'}</div><AssignmentGradeOverrideControls student={student} assignment={selectedAssignment} onChanged={() => setGradebookFilter((current) => ({ ...current, student: null }))} /><StudentExtraTimeControl assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} studentName={formatStudentName(student)} /><SectionRecoveryAuditTrail student={student} assignment={selectedAssignment} />{selectedAssignment?.dol?.enabled && <StudentDolRecoveryRow db={db} assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} viewer={{ email: user.email, isRootAdmin: user.isRootAdmin === true }} busy={dolAttemptGrantBusyKey === `${selectedAssignment.id}:students:${student.id}`} onGrant={() => handleGrantDOLAttemptForStudents(selectedAssignment, [student])} />}{(() => { const delivered = describeDeliveredRigor(classEvidenceByStudentId[student.id] || [], selectedAssignment.id); if (!delivered) return null; return <div style={{ marginTop: 8, padding: '9px 11px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)' }}><div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mm-text-muted)' }}>What this student was given</div><div style={{ marginTop: 3, fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{delivered.summary}</div>{delivered.reasons.map((reason) => <div key={reason} style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.45 }}>{reason}</div>)}</div>; })()}</div><button onClick={() => openIEPReport(student)} style={{ padding: '10px 15px', border: '1px solid #6f2da8', borderRadius: '7px', background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Support evidence report</button></div><WorkedExamplesBySkill single assignment={selectedAssignment} students={[{ id: student.id, name: formatStudentName(student), tracker: studentGrades, omitted: drillRequired.omitted }]} /><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '14px' }}>{drillRequired.workload?.status === 'applied' && <div data-reduced-workload-summary style={{ gridColumn: '1 / -1', padding: '9px 11px', borderRadius: 8, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 700 }}>Fewer items, same rigor: {describeWorkloadSummary(drillRequired.workload)}</div>}{getStoredAssignmentQuestions(selectedAssignment).map((question, index) => { if (!questionIsIncluded(question)) return null; if (drillOmitted.has(index)) return <article key={index} data-not-required-question={index} style={{ padding: '16px', borderRadius: '9px', background: 'var(--mm-surface)', border: '1px dashed var(--mm-border)', textAlign: 'left', color: 'var(--mm-text-muted)' }}><strong>Question {index + 1} · {question.type}</strong><div style={{ margin: '8px 0', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 800 }}>Not required for this student</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Fewer items, same rigor — not counted in the score.</div></article>; const record = normalizeQuestionRecord(studentGrades[index]); const credit = Math.round(getQuestionCredit(record) * 100); return <article key={index} style={{ padding: '16px', borderRadius: '9px', background: record.status === 'correct' ? 'var(--mm-success-bg)' : record.status === 'expired' && credit < 50 ? 'var(--mm-error-bg)' : credit >= 50 ? 'var(--mm-warning-soft)' : 'var(--mm-surface-control)', border: '1px solid rgba(0,0,0,.12)', textAlign: 'left' }}><strong>Question {index + 1} · {question.type} · Grade ×{normalizeQuestionWeight(question)}</strong><div style={{ margin: '8px 0', fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>{record.teacherGradeOverrideDisplay?.active ? (credit >= 100 ? 'Teacher assigned · Correct ✓' : `Teacher assigned · ${credit}%`) : record.status === 'correct' ? 'Correct ✓' : record.status === 'expired' ? credit >= 50 ? `Almost · ${credit}%` : `Incorrect · ${credit}%` : `${credit}% credit`}</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Attempts: {record.totalAttempts} · Time: {formatTime(record.timeSpent || 0)}</div>{record.partGrades?.length > 0 && <div style={{ marginTop: '10px' }}>{record.partGrades.map((part) => <div key={part.id} style={{ fontSize: 'calc(12 * var(--mm-px))', color: part.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-error-text)' }}>{part.isCorrect ? '✓' : '●'} {part.label}</div>)}</div>}<button type="button" onClick={() => openTeacherScratchpad(student.id, selectedAssignment.id, index)} style={{ marginTop: '12px', padding: '8px 11px', border: '1px solid var(--mm-border-strong)', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>View Student Work</button>{studentGrades[index] && <button type="button" onClick={() => setResponseInspectorTarget({ studentId: student.id, assignmentId: selectedAssignment.id, questionIndex: index })} style={{ marginTop: '8px', marginLeft: '8px', padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>Inspect Response / Override Grade</button>}<QuestionSignalNotes studentId={student.id} assignmentId={selectedAssignment.id} questionIndex={index} teacherEmail={user?.role === 'teacher' ? user.email || '' : ''} /></article>; })}</div></div>; })()}
-diff --git a/src/app/teacher/teacherPanels.js b/src/app/teacher/teacherPanels.js
-index 66516075d..eb0591cfb 100644
---- a/src/app/teacher/teacherPanels.js
-+++ b/src/app/teacher/teacherPanels.js
-@@ -66,6 +66,12 @@ export const ClassPointsAwardDialog = closedPanel(() => import('../../components
- // Today's Live Attendance, drawn while the live monitor's Attendance toggle is on.
- export const LiveAttendancePanel = drawnPanel(() => import('../../components/teacher/LiveAttendancePanel.jsx'), "This device is offline. Today's attendance shows when it is back online.");
- export const ClassPointsHistoryPanel = drawnPanel(() => import('../../components/teacher/ClassPointsHistoryPanel.jsx'), "This device is offline. Class points activity shows when it is back online.");
 +// Calculator techniques, each stage for the class, in an assignment's results
-+// (./gradebookTabView.jsx). Only in a build with CALCULATOR_TECHNIQUES on:
-+// while off this is null and the panel's code is in no chunk.
-+export const ClassTechniqueStagesPanel = globalThis.__CALCULATOR_TECHNIQUES__
++// (ClassTechniqueStages.jsx). Only in a build with CALCULATOR_TECHNIQUES on
++// (functions/shared/learningDesignSwitches.mjs): while off this is null, and
++// the panel's code and this line are in no chunk. Not in teacherPanels.js,
++// whose every member the workspace fetches ahead (teacherPanelPrefetch.js).
++const ClassTechniqueStagesPanel = globalThis.__CALCULATOR_TECHNIQUES__
 +  ? drawnPanel(() => import('../../components/teacher/ClassTechniqueStages.jsx'), "This device is offline. The technique counts show when it is back online.")
 +  : null;
- // Submission recovery's panel (src/TeacherHome.jsx), mounted again for each class and assignment chosen.
- export const StudentPersistenceRecoveryPanel = drawnPanel(() => import('../../components/teacher/StudentPersistenceRecoveryPanel.jsx'), "This device is offline. Submission recovery shows when it is back online.");
- // The gradebook's JSX, under the Grades screen's heading (app/teacher/TeacherWorkspace.jsx, ./gradebookTabView.jsx).
++
+ // Whether the district has a learning management system MathMaster publishes to (its lmsSync switch).
+ const DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom');
+ 
+@@ -230,7 +240,10 @@ export function renderGradebookTab(scope) {
+                 <WorkedExamplesBySkill assignment={selectedAssignment} students={gradebookVisibleStudents.map((student) => ({ id: student.id, name: formatStudentName(student), tracker: projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || {}, omitted: studentRequiredQuestions({ assignment: selectedAssignment, profile: student.profile || null, tracker: student.gradesByAssignment?.[selectedAssignment.id] || null }).omitted }))} onOpenStudent={(studentId) => { const student = gradebookVisibleStudents.find((entry) => entry.id === studentId); if (student) setGradebookFilter((current) => ({ ...current, student })); }} />
+               )}
+ 
+-              {gradebookFilter.student && selectedAssignment && (() => { const student = allStudents.find((entry) => entry.id === gradebookFilter.student.id) || gradebookFilter.student; const studentGrades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || {}; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const drillRequired = studentRequiredQuestions({ assignment: selectedAssignment, profile: student.profile || null, tracker: student.gradesByAssignment?.[selectedAssignment.id] || null }); const drillOmitted = new Set(drillRequired.omitted); const displayedAssignmentScore = assignmentOverride ? assignmentOverride.score : Object.keys(studentGrades).length ? calculateGrade(studentGrades, selectedAssignment, { supportProfile: student.profile || null }) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <div><div style={{ display: 'flex', justifyContent: 'space-between', gap: '15px', flexWrap: 'wrap', alignItems: 'center', padding: '16px', marginBottom: '18px', background: usage.modified ? 'var(--mm-accent-soft)' : 'var(--mm-primary-soft)', borderRadius: '10px' }}><div style={{ minWidth: 0 }}><h3 style={{ margin: 0 }}>{formatStudentName(student)} · {selectedAssignment.title}</h3><div style={{ marginTop: 6 }}><StudentPerformanceBadge profile={teacherLearningProfiles[student.id]} size="small" studentName={formatStudentName(student)} /></div><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Student ID {student.id}</div><div style={{ marginTop: '5px' }}>Score: <strong>{displayedAssignmentScore === null ? '—' : `${displayedAssignmentScore}%`}</strong> {usage.modified && <span style={{ marginLeft: '7px', padding: '3px 7px', borderRadius: '999px', background: '#6f2da8', color: '#fff', fontWeight: 900 }}>MOD</span>}</div><div style={{ marginTop: '5px', fontSize: 'calc(13 * var(--mm-px))' }}>{activity.totalTimeSeconds ? `Total engagement ${formatTime(activity.totalTimeSeconds)} · Late engagement ${formatTime(activity.lateSeconds || 0)}` : 'Engagement time not recorded (see the support evidence report for server-timed minutes)'}</div><AssignmentGradeOverrideControls student={student} assignment={selectedAssignment} onChanged={() => setGradebookFilter((current) => ({ ...current, student: null }))} /><StudentExtraTimeControl assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} studentName={formatStudentName(student)} /><SectionRecoveryAuditTrail student={student} assignment={selectedAssignment} />{selectedAssignment?.dol?.enabled && <StudentDolRecoveryRow db={db} assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} viewer={{ email: user.email, isRootAdmin: user.isRootAdmin === true }} busy={dolAttemptGrantBusyKey === `${selectedAssignment.id}:students:${student.id}`} onGrant={() => handleGrantDOLAttemptForStudents(selectedAssignment, [student])} />}{(() => { const delivered = describeDeliveredRigor(classEvidenceByStudentId[student.id] || [], selectedAssignment.id); if (!delivered) return null; return <div style={{ marginTop: 8, padding: '9px 11px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)' }}><div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mm-text-muted)' }}>What this student was given</div><div style={{ marginTop: 3, fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{delivered.summary}</div>{delivered.reasons.map((reason) => <div key={reason} style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.45 }}>{reason}</div>)}</div>; })()}</div><button onClick={() => openIEPReport(student)} style={{ padding: '10px 15px', border: '1px solid #6f2da8', borderRadius: '7px', background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Support evidence report</button></div><WorkedExamplesBySkill single assignment={selectedAssignment} students={[{ id: student.id, name: formatStudentName(student), tracker: studentGrades, omitted: drillRequired.omitted }]} /><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '14px' }}>{drillRequired.workload?.status === 'applied' && <div data-reduced-workload-summary style={{ gridColumn: '1 / -1', padding: '9px 11px', borderRadius: 8, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 700 }}>Fewer items, same rigor: {describeWorkloadSummary(drillRequired.workload)}</div>}{getStoredAssignmentQuestions(selectedAssignment).map((question, index) => { if (!questionIsIncluded(question)) return null; if (drillOmitted.has(index)) return <article key={index} data-not-required-question={index} style={{ padding: '16px', borderRadius: '9px', background: 'var(--mm-surface)', border: '1px dashed var(--mm-border)', textAlign: 'left', color: 'var(--mm-text-muted)' }}><strong>Question {index + 1} · {question.type}</strong><div style={{ margin: '8px 0', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 800 }}>Not required for this student</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Fewer items, same rigor — not counted in the score.</div></article>; const record = normalizeQuestionRecord(studentGrades[index]); const credit = Math.round(getQuestionCredit(record) * 100); return <article key={index} style={{ padding: '16px', borderRadius: '9px', background: record.status === 'correct' ? 'var(--mm-success-bg)' : record.status === 'expired' && credit < 50 ? 'var(--mm-error-bg)' : credit >= 50 ? 'var(--mm-warning-soft)' : 'var(--mm-surface-control)', border: '1px solid rgba(0,0,0,.12)', textAlign: 'left' }}><strong>Question {index + 1} · {question.type} · Grade ×{normalizeQuestionWeight(question)}</strong><div style={{ margin: '8px 0', fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>{record.teacherGradeOverrideDisplay?.active ? (credit >= 100 ? 'Teacher assigned · Correct ✓' : `Teacher assigned · ${credit}%`) : record.status === 'correct' ? 'Correct ✓' : record.status === 'expired' ? credit >= 50 ? `Almost · ${credit}%` : `Incorrect · ${credit}%` : `${credit}% credit`}</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Attempts: {record.totalAttempts} · Time: {formatTime(record.timeSpent || 0)}</div>{record.partGrades?.length > 0 && <div style={{ marginTop: '10px' }}>{record.partGrades.map((part) => <div key={part.id} style={{ fontSize: 'calc(12 * var(--mm-px))', color: part.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-error-text)' }}>{part.isCorrect ? '✓' : '●'} {part.label}</div>)}</div>}<button type="button" onClick={() => openTeacherScratchpad(student.id, selectedAssignment.id, index)} style={{ marginTop: '12px', padding: '8px 11px', border: '1px solid var(--mm-border-strong)', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>View Student Work</button>{studentGrades[index] && <button type="button" onClick={() => setResponseInspectorTarget({ studentId: student.id, assignmentId: selectedAssignment.id, questionIndex: index })} style={{ marginTop: '8px', marginLeft: '8px', padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>Inspect Response / Override Grade</button>}<QuestionSignalNotes studentId={student.id} assignmentId={selectedAssignment.id} questionIndex={index} teacherEmail={user?.role === 'teacher' ? user.email || '' : ''} /></article>; })}</div></div>; })()}
++              {/* Calculator techniques, each stage for the class (ClassTechniqueStages.jsx), under the worked examples: only in a build with the switch on, for an assignment with a technique question, and only where this expression draws nothing (no student chosen). While off it folds to the student's view alone. */}
++              {globalThis.__CALCULATOR_TECHNIQUES__ && ClassTechniqueStagesPanel && selectedGradebookPeriod && selectedAssignment && !gradebookFilter.student && activeClass?.classId && getStoredAssignmentQuestions(selectedAssignment).some((question) => question?.type === 'calculatorTechnique' || question?.toolId === 'calculatorTechnique' || Boolean(question?.calculatorTechnique))
++                ? <ClassTechniqueStagesPanel assignment={selectedAssignment} classId={activeClass.classId} />
++                : gradebookFilter.student && selectedAssignment && (() => { const student = allStudents.find((entry) => entry.id === gradebookFilter.student.id) || gradebookFilter.student; const studentGrades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || {}; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const drillRequired = studentRequiredQuestions({ assignment: selectedAssignment, profile: student.profile || null, tracker: student.gradesByAssignment?.[selectedAssignment.id] || null }); const drillOmitted = new Set(drillRequired.omitted); const displayedAssignmentScore = assignmentOverride ? assignmentOverride.score : Object.keys(studentGrades).length ? calculateGrade(studentGrades, selectedAssignment, { supportProfile: student.profile || null }) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <div><div style={{ display: 'flex', justifyContent: 'space-between', gap: '15px', flexWrap: 'wrap', alignItems: 'center', padding: '16px', marginBottom: '18px', background: usage.modified ? 'var(--mm-accent-soft)' : 'var(--mm-primary-soft)', borderRadius: '10px' }}><div style={{ minWidth: 0 }}><h3 style={{ margin: 0 }}>{formatStudentName(student)} · {selectedAssignment.title}</h3><div style={{ marginTop: 6 }}><StudentPerformanceBadge profile={teacherLearningProfiles[student.id]} size="small" studentName={formatStudentName(student)} /></div><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Student ID {student.id}</div><div style={{ marginTop: '5px' }}>Score: <strong>{displayedAssignmentScore === null ? '—' : `${displayedAssignmentScore}%`}</strong> {usage.modified && <span style={{ marginLeft: '7px', padding: '3px 7px', borderRadius: '999px', background: '#6f2da8', color: '#fff', fontWeight: 900 }}>MOD</span>}</div><div style={{ marginTop: '5px', fontSize: 'calc(13 * var(--mm-px))' }}>{activity.totalTimeSeconds ? `Total engagement ${formatTime(activity.totalTimeSeconds)} · Late engagement ${formatTime(activity.lateSeconds || 0)}` : 'Engagement time not recorded (see the support evidence report for server-timed minutes)'}</div><AssignmentGradeOverrideControls student={student} assignment={selectedAssignment} onChanged={() => setGradebookFilter((current) => ({ ...current, student: null }))} /><StudentExtraTimeControl assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} studentName={formatStudentName(student)} /><SectionRecoveryAuditTrail student={student} assignment={selectedAssignment} />{selectedAssignment?.dol?.enabled && <StudentDolRecoveryRow db={db} assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} viewer={{ email: user.email, isRootAdmin: user.isRootAdmin === true }} busy={dolAttemptGrantBusyKey === `${selectedAssignment.id}:students:${student.id}`} onGrant={() => handleGrantDOLAttemptForStudents(selectedAssignment, [student])} />}{(() => { const delivered = describeDeliveredRigor(classEvidenceByStudentId[student.id] || [], selectedAssignment.id); if (!delivered) return null; return <div style={{ marginTop: 8, padding: '9px 11px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)' }}><div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mm-text-muted)' }}>What this student was given</div><div style={{ marginTop: 3, fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{delivered.summary}</div>{delivered.reasons.map((reason) => <div key={reason} style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.45 }}>{reason}</div>)}</div>; })()}</div><button onClick={() => openIEPReport(student)} style={{ padding: '10px 15px', border: '1px solid #6f2da8', borderRadius: '7px', background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Support evidence report</button></div><WorkedExamplesBySkill single assignment={selectedAssignment} students={[{ id: student.id, name: formatStudentName(student), tracker: studentGrades, omitted: drillRequired.omitted }]} /><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '14px' }}>{drillRequired.workload?.status === 'applied' && <div data-reduced-workload-summary style={{ gridColumn: '1 / -1', padding: '9px 11px', borderRadius: 8, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 700 }}>Fewer items, same rigor: {describeWorkloadSummary(drillRequired.workload)}</div>}{getStoredAssignmentQuestions(selectedAssignment).map((question, index) => { if (!questionIsIncluded(question)) return null; if (drillOmitted.has(index)) return <article key={index} data-not-required-question={index} style={{ padding: '16px', borderRadius: '9px', background: 'var(--mm-surface)', border: '1px dashed var(--mm-border)', textAlign: 'left', color: 'var(--mm-text-muted)' }}><strong>Question {index + 1} · {question.type}</strong><div style={{ margin: '8px 0', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 800 }}>Not required for this student</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Fewer items, same rigor — not counted in the score.</div></article>; const record = normalizeQuestionRecord(studentGrades[index]); const credit = Math.round(getQuestionCredit(record) * 100); return <article key={index} style={{ padding: '16px', borderRadius: '9px', background: record.status === 'correct' ? 'var(--mm-success-bg)' : record.status === 'expired' && credit < 50 ? 'var(--mm-error-bg)' : credit >= 50 ? 'var(--mm-warning-soft)' : 'var(--mm-surface-control)', border: '1px solid rgba(0,0,0,.12)', textAlign: 'left' }}><strong>Question {index + 1} · {question.type} · Grade ×{normalizeQuestionWeight(question)}</strong><div style={{ margin: '8px 0', fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>{record.teacherGradeOverrideDisplay?.active ? (credit >= 100 ? 'Teacher assigned · Correct ✓' : `Teacher assigned · ${credit}%`) : record.status === 'correct' ? 'Correct ✓' : record.status === 'expired' ? credit >= 50 ? `Almost · ${credit}%` : `Incorrect · ${credit}%` : `${credit}% credit`}</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Attempts: {record.totalAttempts} · Time: {formatTime(record.timeSpent || 0)}</div>{record.partGrades?.length > 0 && <div style={{ marginTop: '10px' }}>{record.partGrades.map((part) => <div key={part.id} style={{ fontSize: 'calc(12 * var(--mm-px))', color: part.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-error-text)' }}>{part.isCorrect ? '✓' : '●'} {part.label}</div>)}</div>}<button type="button" onClick={() => openTeacherScratchpad(student.id, selectedAssignment.id, index)} style={{ marginTop: '12px', padding: '8px 11px', border: '1px solid var(--mm-border-strong)', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>View Student Work</button>{studentGrades[index] && <button type="button" onClick={() => setResponseInspectorTarget({ studentId: student.id, assignmentId: selectedAssignment.id, questionIndex: index })} style={{ marginTop: '8px', marginLeft: '8px', padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>Inspect Response / Override Grade</button>}<QuestionSignalNotes studentId={student.id} assignmentId={selectedAssignment.id} questionIndex={index} teacherEmail={user?.role === 'teacher' ? user.email || '' : ''} /></article>; })}</div></div>; })()}
+ 
+               {/*
+                 Settings and the separate weekly Path grade stay one click
 diff --git a/src/components/teacher/ClassTechniqueStages.jsx b/src/components/teacher/ClassTechniqueStages.jsx
 new file mode 100644
 index 000000000..f8b9a2993
@@ -12613,7 +12634,7 @@ index 000000000..8897bd733
 +  </main>,
 +);
 diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
-index 55a37bf18..f0a15c58a 100644
+index 1268a5003..5c5cd56f6 100644
 --- a/tests/integration/callableIsolation/callableIsolation.expected.json
 +++ b/tests/integration/callableIsolation/callableIsolation.expected.json
 @@ -3512,6 +3512,59 @@
@@ -12677,10 +12698,10 @@ index 55a37bf18..f0a15c58a 100644
        "module": "disciplineFunctions.js",
        "takes": [
 diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
-index 07e0f38e8..586ae08ce 100644
+index 4991d7d3e..4ffc20cfd 100644
 --- a/tests/integration/callableIsolation/callableIsolationCases.mjs
 +++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
-@@ -523,6 +523,7 @@ export const CALLABLES = Object.freeze({
+@@ -524,6 +524,7 @@ export const CALLABLES = Object.freeze({
    resolveStudentPersistenceHold: { module: 'gradingFunctions.js', ...drive({ takes: ['studentId', 'assignmentId', 'classId'], data: (A) => ({ studentId: A.student, assignmentId: A.assignment, classId: A.class, reason: 'Lost device', acknowledgedWorked: 2, acknowledgedCanonicalAttempted: 0 }) }) },
    sweepStudentResponseCheckpoints: { module: 'gradingFunctions.js', ...drive({ takes: ['assignmentId', 'classId'], data: (A) => ({ assignmentId: A.assignment, classId: A.class }) }) },
    getStudentPersistenceRecoveryReport: { module: 'gradingFunctions.js', ...drive({ takes: ['assignmentId', 'classId'], data: (A) => ({ assignmentId: A.assignment, classId: A.class }) }) },
@@ -12755,10 +12776,10 @@ index 88e88ea31..f567b40c1 100644
        "audience": "teacher",
 diff --git a/tests/platform/calculatorTechniqueClassStages.test.mjs b/tests/platform/calculatorTechniqueClassStages.test.mjs
 new file mode 100644
-index 000000000..ed3cfe44f
+index 000000000..242377c6b
 --- /dev/null
 +++ b/tests/platform/calculatorTechniqueClassStages.test.mjs
-@@ -0,0 +1,149 @@
+@@ -0,0 +1,160 @@
 +/*
 + * listClassTechniqueStages: HOW A CLASS DID ON EACH STAGE (T5).
 + *
@@ -12908,8 +12929,19 @@ index 000000000..ed3cfe44f
 +  assert.doesNotMatch(body, /studentId|displayName|studentName/);
 +  assert.match(body, /items: counts\.items/);
 +});
++
++test('the class\'s students are asked as a list would be: through rosterMembership, never a classId query of its own', async () => {
++  // singleClassGuard.test.mjs: new code does not add a grades query by classId.
++  assert.match(body, /const \{ studentsOfClassFilter \} = await import\("\.\/shared\/rosterMembership\.mjs"\);/);
++  assert.match(body, /db\.collection\("grades"\)\.where\(\.\.\.studentsOfClassFilter\(classId\)\)/);
++  assert.doesNotMatch(body, /where\(\s*["'](?:classId|classPeriod|assignedTeacherEmail)["']/);
++  const { studentsOfClassFilter, classIdsOfStudent } = await import('../../functions/shared/rosterMembership.mjs');
++  // Today the one class on the student's record: the same students classIdsOfStudent places in the class.
++  assert.deepEqual(studentsOfClassFilter(' class-1 '), ['classId', '==', 'class-1']);
++  assert.deepEqual(classIdsOfStudent({ classId: 'class-1' }), ['class-1']);
++});
 diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
-index 651b5d1ff..abfe2adb6 100644
+index a111cf6ce..fc9d243d3 100644
 --- a/tests/platform/districtRequestCoverage.test.mjs
 +++ b/tests/platform/districtRequestCoverage.test.mjs
 @@ -88,11 +88,11 @@ export const WRAPPED = Object.freeze([
@@ -12930,11 +12962,108 @@ index 651b5d1ff..abfe2adb6 100644
      if (wrapper) byKind[kind].wrapped += 1;
    });
    assert.deepEqual(byKind, {
--    callable: { functions: 242, wrapped: 242 },
-+    callable: { functions: 243, wrapped: 243 },
+-    callable: { functions: 243, wrapped: 243 },
++    callable: { functions: 244, wrapped: 244 },
      event: { functions: 9, wrapped: 8 },
      schedule: { functions: 14, wrapped: 14 },
      https: { functions: 3, wrapped: 1 },
+diff --git a/tests/platform/districtWrappedGrading.test.mjs b/tests/platform/districtWrappedGrading.test.mjs
+index 1a91ea4d3..e868a2921 100644
+--- a/tests/platform/districtWrappedGrading.test.mjs
++++ b/tests/platform/districtWrappedGrading.test.mjs
+@@ -1,7 +1,7 @@
+ // functions/gradingFunctions.js UNDER THE REQUEST WRAPPER behaves exactly as
+ // before (functions/lib/districtRequest.js; the lead's standard: run wrapped
+ // and as it was, on the same inputs, for nine callers and the student of the
+-// class, tests/platform/helpers/wrappedFunctionsProof.mjs). Forty-one
++// class, tests/platform/helpers/wrappedFunctionsProof.mjs). Forty-two
+ // callables, the section-close trigger, and the two scheduled jobs
+ // (finalizeStudentResponseCheckpoints, publishTeamsSyncTargetsOnSchedule).
+ //
+@@ -114,6 +114,8 @@ const TABLES = {
+   sweepStudentResponseCheckpoints: { 'its own input': 'U P P A A A P A A P P', 'no input': 'I I I I I I I I I I I' },
+   getStudentPersistenceRecoveryReport: { 'its own input': 'U P P A A A P A A P P', 'no input': 'I I I I I I I I I I I' },
+   applyWorkspaceDraftRecovery: { 'its own input': 'U P P A A A P A A P P', 'no input': 'I I I I I I I I I I I' },
++  // With CALCULATOR_TECHNIQUES on (SWITCHED_ON below): the class's teacher and the root administrator are answered.
++  listClassTechniqueStages: { 'its own input': 'U P P A A A P A A P P', 'no input': 'U I I I I I I I I I I' },
+   listGradeTransferState: { 'its own input': 'U P P A A A P A A P P', 'no input': 'U P P A A A A A A P P' },
+   persistGradeTransferSnapshot: { 'its own input': 'U P P A P A P A P P P', 'no input': 'U P P I I I I I I P P' },
+   confirmGradeTransferUploaded: { 'its own input': 'U P P A A A P A A P P', 'no input': 'U P P I I I I I I P P' },
+@@ -144,8 +146,20 @@ const TABLES = {
+ 
+ const GRADING_CALLABLES = Object.keys(CALLABLES).filter((name) => CALLABLES[name].module === 'gradingFunctions.js');
+ 
+-test('gradingFunctions: the forty-one callables, wrapped, behave exactly as before', async () => {
+-  assert.equal(GRADING_CALLABLES.length, 41);
++// listClassTechniqueStages refuses everyone while CALCULATOR_TECHNIQUES is off,
++// as shipped (functions/shared/learningDesignSwitches.mjs). Its table is proved
++// with the switch on, around its own calls only, so the proof covers what it
++// does for each caller; the test after this one proves it as shipped.
++const SWITCHED_ON = Object.freeze({ listClassTechniqueStages: '__CALCULATOR_TECHNIQUES__' });
++const withSwitchOn = async (name, run) => {
++  const flag = SWITCHED_ON[name];
++  if (!flag) return run();
++  globalThis[flag] = true;
++  try { return await run(); } finally { delete globalThis[flag]; }
++};
++
++test('gradingFunctions: the forty-two callables, wrapped, behave exactly as before', async () => {
++  assert.equal(GRADING_CALLABLES.length, 42);
+   const tables = {};
+   for (const name of GRADING_CALLABLES) {
+     const inputs = inputsOf(name) ?? OWN_INPUTS[name];
+@@ -153,16 +167,24 @@ test('gradingFunctions: the forty-one callables, wrapped, behave exactly as befo
+     // eslint-disable-next-line no-await-in-loop
+     const seed = await prepared(name);
+     // eslint-disable-next-line no-await-in-loop
+-    tables[name] = tableOf(inputs, await proveIdentical(GRADING, name, inputs, () => documentDb(seed), { extraCallers: STUDENTS }), STUDENTS);
++    tables[name] = tableOf(inputs, await withSwitchOn(name, () => proveIdentical(GRADING, name, inputs, () => documentDb(seed), { extraCallers: STUDENTS })), STUDENTS);
+   }
+   if (process.env.PRINT_TABLES) console.log(JSON.stringify(tables));
+-  assert.equal(Object.keys(tables).length, 41);
++  assert.equal(Object.keys(tables).length, 42);
+   assert.deepEqual(tables, TABLES);
+   // Every callable but requestMyTeamsSend answered its own caller here (that one is driven below).
+   GRADING_CALLABLES.filter((name) => name !== 'requestMyTeamsSend')
+     .forEach((name) => assert.ok(Object.values(tables[name]).some((row) => row.includes('A')), `${name} answered some caller`));
+ });
+ 
++test('listClassTechniqueStages, as shipped (switch off): wrapped as before, and it answers no caller', async () => {
++  assert.notEqual(globalThis.__CALCULATOR_TECHNIQUES__, true);
++  const name = 'listClassTechniqueStages';
++  const seed = await prepared(name);
++  const table = tableOf(inputsOf(name), await proveIdentical(GRADING, name, inputsOf(name), () => documentDb(seed), { extraCallers: STUDENTS }), STUDENTS);
++  assert.deepEqual(table, { 'its own input': 'U F F F F F F F F F F', 'no input': 'U I I I I I I I I I I' });
++});
++
+ // A response checkpoint, as the student's browser stores it while she works
+ // (the server only finalizes them): her Warm-Up answer to w1, active.
+ const CHECKPOINT = `studentResponseCheckpoints/${A.student}__${A.assignment}__w1`;
+@@ -393,9 +415,9 @@ test('gradingFunctions: which functions reached a write in this proof, and why t
+   // own; the student's own extensions).
+   const READS = [
+     'getClassTeamsOutlook', 'getMyTeamsGrades', 'getStudentPersistenceRecoveryReport', 'getStudentTeamsGrades', 'getTeamsSyncMirror',
+-    'getTeamsSyncState', 'inspectStudentResponse', 'listGradeTransferState', 'loadMyExtensionReasons', 'loadStudentCaseEvidence',
++    'getTeamsSyncState', 'inspectStudentResponse', 'listClassTechniqueStages', 'listGradeTransferState', 'loadMyExtensionReasons', 'loadStudentCaseEvidence',
+   ];
+   if (process.env.PRINT_TABLES) console.log(JSON.stringify({ ran: [...RAN].sort(), wrote: [...WROTE].sort() }));
+   assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [...READS].sort());
+-  assert.equal(RAN.size, 44);
++  assert.equal(RAN.size, 45);
+ });
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index 182197ba1..523d08327 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -314,7 +314,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+     hydrateAssignmentCcmr ingestStudentSubmissions inspectClassroomPublication inspectStudentResponse
+     issueClassJoinCode issueNextQuestion issueSecureExamQuestion issueTestCycleCorrectionQuestion
+     joinLiveChallenge linkClassroomRosterBatch linkGoogleAccount linkStudentToClassroom
+-    listAdminAuditLog listClassJoinCodes listClasses listClassroomCourseMappings listClassroomGradeSyncs
++    listAdminAuditLog listClassJoinCodes listClassTechniqueStages listClasses listClassroomCourseMappings listClassroomGradeSyncs
+     listClassroomRosterLinks listClassroomStudents listDisciplineIncidents listGoogleCourses
+     listGradeTransferState listProctorExamSessions listPublishedAssignments listSignInAccess
+     listStudentSecureExamSessions listTeacherTestCycleRecords listTeamsNotices loadMyExtensionReasons
 -- 
 2.43.0
 
