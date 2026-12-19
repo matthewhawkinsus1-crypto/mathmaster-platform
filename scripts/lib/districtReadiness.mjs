@@ -77,6 +77,7 @@ import { districtRecordProblems, unstoredDistrictFeatures } from '../../function
 import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
 import { classIdsOfStudent } from '../../functions/shared/rosterMembership.mjs';
 import { countClaims } from './districtClaimsBackfill.mjs';
+import { BROWSER_CARRIES_DISTRICT } from '../../src/platform/district/browserCarriesDistrict.js';
 import { COMPLETENESS_MAX_AGE_MS, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
 import { COPY_STATUS, readSettingsCopyPlan } from './districtSettingsCopy.mjs';
 import { countUnwalkedRecords, unwalkedSummary } from './districtUnwalkedRecords.mjs';
@@ -186,7 +187,7 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   return {
     district, project, checkedAt: at.toISOString(), profileProblems, expect: { ...expect }, record, others, completeness: completenessFacts,
     settings: plan.entries.map(({ name, to, status, differingFields }) => ({ name, to, status, differingFields })),
-    switches: { tenancy: { ...DISTRICT_TENANCY }, outsideIds: { ...outsideIdStore.OUTSIDE_ID_SWITCHES }, schools: { ...schoolStore.SCHOOL_SWITCHES } },
+    switches: { tenancy: { ...DISTRICT_TENANCY }, outsideIds: { ...outsideIdStore.OUTSIDE_ID_SWITCHES }, schools: { ...schoolStore.SCHOOL_SWITCHES }, browser: { BROWSER_CARRIES_DISTRICT } },
     accounts,
     rulesFlag: flag.exists ? { exists: true, enforced: flag.data()?.enforced } : { exists: false },
     known,
@@ -338,7 +339,8 @@ export const readinessLines = (facts) => {
     const entry = recordById.get(id);
     return !(entry?.found && entry.status === 'active' && !(entry.problems ?? []).length);
   });
-  const jobs = jobWalksReadiness({ switches: facts.switches.tenancy, activeDistricts, unstamped, withoutActiveRecord });
+  // The browser's switch is judged with the tenancy's: the jobs need it once their walks are scoped.
+  const jobs = jobWalksReadiness({ switches: { ...facts.switches.tenancy, BROWSER_CARRIES_DISTRICT: facts.switches.browser?.BROWSER_CARRIES_DISTRICT === true }, activeDistricts, unstamped, withoutActiveRecord });
   lines.push(jobs.ready
     ? line(9, 'scheduled jobs', READINESS.READY, `the switches' rule for the scheduled jobs holds (${plural(activeDistricts, 'active district')})`)
     : line(9, 'scheduled jobs', READINESS.NOT_READY, jobs.problems.join(' ')));
