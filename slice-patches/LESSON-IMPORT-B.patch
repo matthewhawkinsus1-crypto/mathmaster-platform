@@ -1,4 +1,4 @@
-From e474e66fe122e9d230045d8b0e6af7c6bc324d43 Mon Sep 17 00:00:00 2001
+From 5e0fb950691559e95d813e0024ecde27ee0e6392 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 15:26:51 +0000
 Subject: [PATCH] Create from my lesson, patch B: draftAssignmentFromLesson
@@ -11,7 +11,7 @@ the import. The model's drafted questions are intent fields for the browser's ow
 and Preflight; nothing here saves, publishes or assigns an assignment. Reserves its largest
 cost first and settles the real one. Behind aiLessonImport, off for every district.
 ---
- .../2026-12-19-lesson-import-first-slice.md   |  38 +++
+ .../2026-12-19-lesson-import-first-slice.md   |  38 ++
  .../functions/lessonImportFunctions.js.json   |   2 +-
  .../functions/lib/assignmentAi.js.json        |   3 +
  .../functions/lib/lessonDraftRun.js.json      |   3 +
@@ -28,29 +28,29 @@ cost first and settles the real one. Behind aiLessonImport, off for every distri
  .../switch-ledger/notes/lesson-import.md      |   7 +
  functions/lessonImportFunctions.js            |  27 +-
  functions/lib/assignmentAi.js                 |   1 +
- functions/lib/lessonDraftRun.js               | 155 +++++++++
+ functions/lib/lessonDraftRun.js               | 166 +++++++++
  functions/lib/lessonImportFiles.js            |  18 +-
- functions/lib/lessonModelClient.js            |  58 ++++
- functions/lib/lessonPdfText.js                | 145 ++++++++
- functions/package-lock.json                   | 265 ++++++++++++++-
+ functions/lib/lessonModelClient.js            |  59 +++
+ functions/lib/lessonPdfText.js                | 173 +++++++++
+ functions/package-lock.json                   | 265 +++++++++++++-
  functions/package.json                        |   3 +-
- functions/shared/aiLessonImportPolicy.mjs     |  27 ++
+ functions/shared/aiLessonImportPolicy.mjs     |  33 ++
  functions/shared/districtFeatureGate.mjs      |   6 +-
- functions/shared/lessonDraft.mjs              | 130 ++++++++
+ functions/shared/lessonDraft.mjs              | 130 +++++++
  functions/shared/lessonKeyChecks.mjs          | 143 ++++++++
- functions/shared/lessonRedaction.mjs          |  39 +++
+ functions/shared/lessonRedaction.mjs          |  39 ++
  .../callableIsolation.expected.json           |   1 +
  .../callableIsolationCases.mjs                |   1 +
- .../lessonImport/lessonDraft.test.mjs         |  98 ++++++
- tests/platform/aiLessonImportPolicy.test.mjs  |   9 +-
+ .../lessonImport/lessonDraft.test.mjs         |  98 +++++
+ tests/platform/aiLessonImportPolicy.test.mjs  |  15 +-
  .../platform/districtRequestCoverage.test.mjs |   6 +-
  tests/platform/districtStamping.test.mjs      |   1 +
- tests/platform/helpers/makePdf.mjs            |  23 ++
- tests/platform/lessonDraftFunction.test.mjs   | 315 ++++++++++++++++++
+ tests/platform/helpers/makePdf.mjs            |  29 ++
+ tests/platform/lessonDraftFunction.test.mjs   | 337 ++++++++++++++++++
  tests/platform/lessonKeyChecks.test.mjs       |  72 ++++
- tests/platform/lessonPdfText.test.mjs         | 107 ++++++
+ tests/platform/lessonPdfText.test.mjs         | 147 ++++++++
  tests/platform/tenancy/tenancyInventory.mjs   |   2 +-
- 39 files changed, 1717 insertions(+), 17 deletions(-)
+ 39 files changed, 1837 insertions(+), 17 deletions(-)
  create mode 100644 docs/plans/2026-12-19-lesson-import-first-slice.md
  create mode 100644 docs/plans/switch-ledger/functions/lib/assignmentAi.js.json
  create mode 100644 docs/plans/switch-ledger/functions/lib/lessonDraftRun.js.json
@@ -119,13 +119,13 @@ index 00000000..89342229
 +
 +`pdfjs-dist` 4.10.38, Apache-2.0, pinned exactly in `functions/package.json`, no install scripts, optional native canvas omitted. Imported only inside `functions/lib/lessonPdfText.js`, only when a draft is made. 5.x needs a canvas or a `DOMMatrix` polyfill at import in Node; 4.10.38 loads without one (it prints three warnings about rendering, which this code never does).
 diff --git a/docs/plans/switch-ledger/functions/lessonImportFunctions.js.json b/docs/plans/switch-ledger/functions/lessonImportFunctions.js.json
-index 34402c84..8dd4ab5f 100644
+index 34402c84..6a2a7ea1 100644
 --- a/docs/plans/switch-ledger/functions/lessonImportFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/lessonImportFunctions.js.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"e5b6d7017ed7261e","at":"+1,89 (added)","box":"c","what":"Create from my lesson, patch A: startLessonImport (behind aiLessonImport, off for every district), discardLessonImport and purgeExpiredLessonImports (deliberately not behind it: a district must be able to delete what it holds); off, nothing is read or written but one empty query a day per district"}
-+{"key":"7f326b61f8338c1f","at":"+1,111 (added)","box":"c","what":"Create from my lesson, patches A and B: startLessonImport and draftAssignmentFromLesson (behind aiLessonImport, off for every district), discardLessonImport and purgeExpiredLessonImports (deliberately not behind it: a district must be able to delete what it holds); off, nothing is read or written but one empty query a day per district"}
++{"key":"fda7258ba51b7ba5","at":"+1,111 (added)","box":"c","what":"Create from my lesson, patches A and B: startLessonImport and draftAssignmentFromLesson (behind aiLessonImport, off for every district; the draft may run 540 s), discardLessonImport and purgeExpiredLessonImports (deliberately not behind it: a district must be able to delete what it holds); off, nothing is read or written but one empty query a day per district"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/lib/assignmentAi.js.json b/docs/plans/switch-ledger/functions/lib/assignmentAi.js.json
 new file mode 100644
@@ -138,12 +138,12 @@ index 00000000..a7dcef46
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/lessonDraftRun.js.json b/docs/plans/switch-ledger/functions/lib/lessonDraftRun.js.json
 new file mode 100644
-index 00000000..7ca87b82
+index 00000000..0c55297e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/lessonDraftRun.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"2073ccc99dbc19fc","at":"+1,155 (added)","box":"b","what":"the one pass that makes a draft from an uploaded lesson: reached only by draftAssignmentFromLesson, behind aiLessonImport (off for every district); nothing calls it as shipped; tests/platform/lessonDraftFunction.test.mjs, tests/integration/lessonImport"}
++{"key":"5d3b0f8ebedf0110","at":"+1,166 (added)","box":"b","what":"the one pass that makes a draft from an uploaded lesson, including taking again a claim whose process died and giving back what it held: reached only by draftAssignmentFromLesson, behind aiLessonImport (off for every district); nothing calls it as shipped; tests/platform/lessonDraftFunction.test.mjs, tests/integration/lessonImport"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/lessonImportFiles.js.json b/docs/plans/switch-ledger/functions/lib/lessonImportFiles.js.json
 index 84f14c3e..30ad1cba 100644
@@ -156,21 +156,21 @@ index 84f14c3e..30ad1cba 100644
  ]
 diff --git a/docs/plans/switch-ledger/functions/lib/lessonModelClient.js.json b/docs/plans/switch-ledger/functions/lib/lessonModelClient.js.json
 new file mode 100644
-index 00000000..17d3bfb3
+index 00000000..1ddd3279
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/lessonModelClient.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"a18f8ce1e98c58e9","at":"+1,58 (added)","box":"b","what":"the one injected function through which the model is asked (the default calls today's provider with today's key); reached only by draftAssignmentFromLesson, behind aiLessonImport (off for every district); nothing calls it as shipped; every test stands it in"}
++{"key":"c2c91ed6ff5aff07","at":"+1,59 (added)","box":"b","what":"the one injected function through which the model is asked (the default calls today's provider with today's key, each request cut off at the policy's time); reached only by draftAssignmentFromLesson, behind aiLessonImport (off for every district); nothing calls it as shipped; every test stands it in"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/lessonPdfText.js.json b/docs/plans/switch-ledger/functions/lib/lessonPdfText.js.json
 new file mode 100644
-index 00000000..476559a1
+index 00000000..cf6ef9ee
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/lessonPdfText.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"0ce7083f9f992956","at":"+1,145 (added)","box":"b","what":"reads a teacher's PDF on the server with pdfjs-dist, loaded only here and only when a draft is made; limits and a decompression guard before any parsing; reached only by draftAssignmentFromLesson, behind aiLessonImport (off for every district); nothing calls it as shipped; tests/platform/lessonPdfText.test.mjs"}
++{"key":"856bd9d1c8230497","at":"+1,173 (added)","box":"b","what":"reads a teacher's PDF on the server with pdfjs-dist, loaded only here and only when a draft is made; every stream is checked before the library is loaded (a single FlateDecode inflated under a limit, a chain of filters or any other expanding filter refused); reached only by draftAssignmentFromLesson, behind aiLessonImport (off for every district); nothing calls it as shipped; tests/platform/lessonPdfText.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/package-lock.json.json b/docs/plans/switch-ledger/functions/package-lock.json.json
 new file mode 100644
@@ -193,13 +193,13 @@ index 00000000..2cfd82ba
 +{"key":"e821871350c3e93f","at":"+20,2","box":"b","what":"the dependency pdfjs-dist, pinned to the exact version 4.10.38, used only by lib/lessonPdfText.js"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/aiLessonImportPolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/aiLessonImportPolicy.mjs.json
-index db1de795..ab6e7f40 100644
+index db1de795..529f9ad0 100644
 --- a/docs/plans/switch-ledger/functions/shared/aiLessonImportPolicy.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/aiLessonImportPolicy.mjs.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"c611e7634bced73c","at":"+1,89 (added)","box":"b","what":"the limits and checks of Create from my lesson as data; used only by the code above"}
-+{"key":"f084bda46acacafe","at":"+1,116 (added)","box":"b","what":"the limits, checks and prices of Create from my lesson as data; used only by the code behind aiLessonImport"}
++{"key":"96eadda67903e2b9","at":"+1,122 (added)","box":"b","what":"the limits, checks, prices and times of Create from my lesson as data; used only by the code behind aiLessonImport"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
 index 75295271..4bab62de 100644
@@ -254,7 +254,7 @@ index 00000000..73414a82
 +
 +Proof: `tests/platform/lessonImportFunctions.test.mjs`, `lessonDraftFunction.test.mjs`, `lessonPdfText.test.mjs`, `districtServerFeatures.test.mjs`, `tests/integration/lessonImport` (emulator).
 diff --git a/functions/lessonImportFunctions.js b/functions/lessonImportFunctions.js
-index ce32d547..c7dd48f9 100644
+index ce32d547..5835b7e2 100644
 --- a/functions/lessonImportFunctions.js
 +++ b/functions/lessonImportFunctions.js
 @@ -8,7 +8,11 @@
@@ -295,7 +295,7 @@ index ce32d547..c7dd48f9 100644
  
 +exports.draftAssignmentFromLesson = onCall({
 +  secrets: ASSIGNMENT_AI_SECRETS,
-+  timeoutSeconds: 300,
++  timeoutSeconds: 540,
 +  memory: "1GiB",
 +}, withCallerDistrict("draftAssignmentFromLesson", async (request) => {
 +  const uid = await requireTeacher(request);
@@ -324,10 +324,10 @@ index 7a64d84d..ef5b64f8 100644
  };
 diff --git a/functions/lib/lessonDraftRun.js b/functions/lib/lessonDraftRun.js
 new file mode 100644
-index 00000000..eece9759
+index 00000000..ba519b04
 --- /dev/null
 +++ b/functions/lib/lessonDraftRun.js
-@@ -0,0 +1,155 @@
+@@ -0,0 +1,166 @@
 +"use strict";
 +
 +/**
@@ -340,7 +340,7 @@ index 00000000..eece9759
 + *   4. the import is claimed (drafting) in one transaction, so two calls cannot both draft it;
 + *   5. the PDF is read on the server (page and size limits before any parsing; no text layer is refused);
 + *   6. names, emails and ID numbers are taken out of the text by code;
-+ *   7. the largest possible cost is RESERVED against the district's month (a budget that does not fit refuses; nothing is sent);
++ *   7. the largest possible cost is RESERVED (and noted on the import, so a draft whose process dies can be given it back) against the district's month (a budget that does not fit refuses; nothing is sent);
 + *   8. the model is asked through the injected client, the math engine checks the keys of the two actions it checks,
 + *      and a question whose key it found wrong goes back to the model with the exact failure, at most twice;
 + *   9. the reservation is settled to the real cost, one ledger line is written, and the draft is stored on the import.
@@ -377,9 +377,11 @@ index 00000000..eece9759
 +  const first = await ref.get();
 +  const record = first.exists ? first.data() || {} : null;
 +  if (!record || record.district !== district || record.teacherUid !== uid || record.status === "discarded") throw new LessonImportError("not-found", "That import was not found.");
-+  if (record.status === "drafting") throw new LessonImportError("failed-precondition", "That import is already being drafted.");
++  // A claim older than the function can run is a process that died (out of memory, or killed at its limit): it may be taken again.
++  const staleClaim = (data) => data?.status === "drafting" && !(Number(data.draftingAtMs) > nowMs - policy.LESSON_DRAFT_LIMITS.claimStaleMs);
++  if (record.status === "drafting" && !staleClaim(record)) throw new LessonImportError("failed-precondition", "That import is already being drafted.");
 +  if (record.status === "drafted") throw new LessonImportError("failed-precondition", "That import already has a draft. Discard it to start again.");
-+  if (!DRAFTABLE.includes(record.status)) throw new LessonImportError("failed-precondition", "That import cannot be drafted.");
++  if (!DRAFTABLE.includes(record.status) && !staleClaim(record)) throw new LessonImportError("failed-precondition", "That import cannot be drafted.");
 +
 +  const mine = await db.collection(COLLECTION).where("district", "==", district).where("teacherUid", "==", uid).limit(SCAN_LIMIT).get();
 +  const thisWeek = mine.docs.filter((doc) => Number(doc.data()?.draftedAtMs) >= nowMs - WEEK_MS).length;
@@ -396,9 +398,17 @@ index 00000000..eece9759
 +  await db.runTransaction(async (transaction) => {
 +    const fresh = await transaction.get(ref);
 +    const status = fresh.exists ? fresh.data()?.status : null;
-+    if (!DRAFTABLE.includes(status)) throw new LessonImportError("failed-precondition", status === "drafted" ? "That import already has a draft. Discard it to start again." : "That import is already being drafted.");
-+    transaction.set(ref, stamp(ref, { ...fresh.data(), status: "drafting", draftingAtMs: nowMs }, { stored: fresh }));
++    if (!DRAFTABLE.includes(status) && !staleClaim(fresh.data())) throw new LessonImportError("failed-precondition", status === "drafted" ? "That import already has a draft. Discard it to start again." : "That import is already being drafted.");
++    transaction.set(ref, stamp(ref, { ...fresh.data(), status: "drafting", draftingAtMs: nowMs, reservation: null }, { stored: fresh }));
 +  });
++  // The dead process may have held a reservation (it is recorded on the import once made): give it back, settled to nothing.
++  if (record.status === "drafting" && record.reservation?.ledgerId) {
++    try {
++      await settleAiSpend({ db, stamp, reservation: record.reservation, actualMicros: 0, outcome: "abandoned", tier: "large" });
++    } catch (error) {
++      logger?.warn?.("A dead draft's reservation could not be released.", { importId, message: String(error?.message ?? error).slice(0, 200) });
++    }
++  }
 +  const revert = (extra = {}) => ref.set(stamp(ref, { ...record, ...extra }, { stored: first }));
 +
 +  let reservation = null;
@@ -427,6 +437,7 @@ index 00000000..eece9759
 +    // document is malformed be refused as unavailable before the file is parsed twice.)
 +    await readMonthlyBudgetMicros(db, district);
 +    reservation = await reserveAiSpend({ db, stamp, district, uid, part: "import", maxMicros: reserveMicros, nowMs });
++    await ref.set(stamp(ref, { ...record, status: "drafting", draftingAtMs: nowMs, reservation }, { stored: first }));
 +
 +    let request = firstRequest;
 +    let questions = null;
@@ -528,10 +539,10 @@ index 1a1dec2f..85032f6b 100644
    const original = current;
 diff --git a/functions/lib/lessonModelClient.js b/functions/lib/lessonModelClient.js
 new file mode 100644
-index 00000000..854e2c7b
+index 00000000..3d1ef282
 --- /dev/null
 +++ b/functions/lib/lessonModelClient.js
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,59 @@
 +"use strict";
 +
 +/**
@@ -568,7 +579,8 @@ index 00000000..854e2c7b
 +    requestBody,
 +    model,
 +    mode: "lessonDraft",
-+    timeoutMs: assignmentAi.DEFAULT_PROVIDER_TIMEOUT_MS,
++    // Every request ends within this, so a first request and two repair rounds fit inside the function's own limit.
++    timeoutMs: (await import("../shared/aiLessonImportPolicy.mjs")).LESSON_DRAFT_LIMITS.providerTimeoutMs,
 +  });
 +  const usage = payload?.usage || {};
 +  return {
@@ -592,10 +604,10 @@ index 00000000..854e2c7b
 +module.exports = { generate, standInGeneratorForTest };
 diff --git a/functions/lib/lessonPdfText.js b/functions/lib/lessonPdfText.js
 new file mode 100644
-index 00000000..59d1e6e8
+index 00000000..d13c064c
 --- /dev/null
 +++ b/functions/lib/lessonPdfText.js
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,173 @@
 +"use strict";
 +
 +/**
@@ -608,8 +620,9 @@ index 00000000..59d1e6e8
 + *     pages is refused having read none);
 + *   - the library is told not to evaluate anything (no eval, no fonts loaded, no range requests, no worker, no
 + *     network), and a whole read has a time limit;
-+ *   - every compressed stream is inflated up to a limit before the library sees the file, so a small file that holds
-+ *     gigabytes is refused (the library is never loaded for it);
++ *   - every stream is checked before the library sees the file: a single FlateDecode is inflated up to a limit, a
++ *     chain of filters or any other expanding filter is refused, so a small file that holds gigabytes is refused
++ *     (the library is never loaded for it);
 + *   - each page's text and the whole text have size limits, so a hostile file cannot make a huge request;
 + *   - a file with no text layer (a scan, a picture) is refused plainly; nothing is guessed from pixels.
 + * It reads no database and calls no provider. Every refusal is a LessonPdfError with a plain sentence.
@@ -637,9 +650,29 @@ index 00000000..59d1e6e8
 +  maxTotalExpandedBytes: 96 * 1024 * 1024,
 +});
 +
-+/** Inflates each stream the file holds, up to the limits, and refuses one that expands past them. Reads nothing else. */
++const IMAGE_FILTERS = new Set(["DCTDecode", "JPXDecode", "CCITTFaxDecode", "JBIG2Decode"]);
++
++/**
++ * The filters a stream says it uses, from its dictionary (the text between the object's start and the word "stream"):
++ * a list of names, or null when they cannot be read (an indirect reference, or none to read). No filter is [].
++ */
++function filtersOf(dictionary) {
++  const match = /\/Filter\s*(\[[^\]]*\]|\/[A-Za-z0-9]+|\d+\s+\d+\s+R)/.exec(dictionary);
++  if (!match) return [];
++  if (/^\d/.test(match[1])) return null;
++  return [...match[1].matchAll(/\/([A-Za-z0-9]+)/g)].map(([, name]) => name);
++}
++
++/**
++ * Before the library sees the file: every stream is one of three things, or the file is refused. No filter. Exactly one
++ * FlateDecode, inflated here up to the limits (a stream that expands past them is a bomb). Exactly one image filter,
++ * which text extraction never decodes. Anything else (a chain of filters such as two FlateDecodes, which the library
++ * would decode in full; LZW, RunLength, ASCII85, ASCIIHex, Crypt, or a filter this cannot read) is refused, because
++ * only a single FlateDecode can be measured here. A file that holds gigabytes in a small space is refused, and the library is never loaded.
++ */
 +function assertNoExpansionBomb(bytes, limits) {
 +  const buffer = Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes);
++  const refuseFile = () => refuse("unreadable", "That PDF is not a normal lesson file and cannot be read. Save it again as a PDF from the program that made it.");
 +  let total = 0;
 +  let at = 0;
 +  for (let guard = 0; guard < 200000; guard += 1) {
@@ -647,19 +680,26 @@ index 00000000..59d1e6e8
 +    if (open === -1) break;
 +    // A stream's data starts after "stream" and one line break; the word "endstream" also contains "stream".
 +    if (buffer.toString("latin1", Math.max(0, open - 3), open) === "end") { at = open + 6; continue; }
++    const objectStart = buffer.lastIndexOf("obj", open, "latin1");
++    const dictionary = buffer.toString("latin1", objectStart === -1 ? Math.max(0, open - 4096) : objectStart, open);
++    const filters = filtersOf(dictionary);
 +    let start = open + 6;
 +    if (buffer[start] === 0x0d) start += 1;
 +    if (buffer[start] === 0x0a) start += 1;
 +    const end = buffer.indexOf("endstream", start, "latin1");
 +    if (end === -1) break;
 +    at = end + 9;
++    if (filters === null || filters.length > 1) refuseFile();
++    if (filters.length === 0) continue;
++    if (IMAGE_FILTERS.has(filters[0])) continue;
++    if (filters[0] !== "FlateDecode") refuseFile();
 +    try {
 +      total += zlib.inflateSync(buffer.subarray(start, end), { maxOutputLength: limits.maxStreamExpandedBytes }).length;
 +    } catch (error) {
-+      if (error?.code === "ERR_BUFFER_TOO_LARGE") refuse("unreadable", "That PDF is not a normal lesson file and cannot be read.");
-+      // Not a compressed stream (an image, plain text) or a damaged one: the library decides what to do with it.
++      if (error?.code === "ERR_BUFFER_TOO_LARGE") refuseFile();
++      // A damaged stream: the library decides what to do with it.
 +    }
-+    if (total > limits.maxTotalExpandedBytes) refuse("unreadable", "That PDF is not a normal lesson file and cannot be read.");
++    if (total > limits.maxTotalExpandedBytes) refuseFile();
 +  }
 +}
 +
@@ -1045,10 +1085,10 @@ index f122c951..4719d3d4 100644
    }
  }
 diff --git a/functions/shared/aiLessonImportPolicy.mjs b/functions/shared/aiLessonImportPolicy.mjs
-index 5070d9fc..0f795600 100644
+index 5070d9fc..cd5e84a3 100644
 --- a/functions/shared/aiLessonImportPolicy.mjs
 +++ b/functions/shared/aiLessonImportPolicy.mjs
-@@ -87,3 +87,30 @@ export const monthDocId = (district, nowMs) => `${district}_${monthKey(nowMs)}`;
+@@ -87,3 +87,36 @@ export const monthDocId = (district, nowMs) => `${district}_${monthKey(nowMs)}`;
  export const DEFAULT_MONTHLY_BUDGET_MICROS = 25 * 1000 * 1000;
  
  export const isWholeMicros = (value) => Number.isSafeInteger(value) && value >= 0;
@@ -1062,6 +1102,12 @@ index 5070d9fc..0f795600 100644
 +  maxDraftsPerTeacherPerWeek: 20,
 +  promptMaxChars: 2000,
 +  instructionTokens: 3000,
++  // The function runs at most `functionTimeoutSeconds`; every model request is cut off after `providerTimeoutMs`, so the first
++  // request and two repair rounds always fit inside it; a claim older than `claimStaleMs` is a process that died (out of memory,
++  // or killed at the limit), and may be taken again.
++  providerTimeoutMs: 150 * 1000,
++  functionTimeoutSeconds: 540,
++  claimStaleMs: 10 * 60 * 1000,
 +});
 +/** The large model's price in whole micro-dollars per token (the page's planning figures: $3 per million read, $15 written; cached read a tenth). */
 +export const LARGE_MODEL_MICROS = Object.freeze({ inputPerToken: 3, outputPerToken: 15, cachedInputPerToken: 0.3 });
@@ -1555,7 +1601,7 @@ index 00000000..607862b3
 +  assert.deepEqual(statuses, ['drafted', 'uploaded'], 'the refused import is as it was, ready to try again');
 +});
 diff --git a/tests/platform/aiLessonImportPolicy.test.mjs b/tests/platform/aiLessonImportPolicy.test.mjs
-index e2ad00fa..335b1982 100644
+index e2ad00fa..96644df7 100644
 --- a/tests/platform/aiLessonImportPolicy.test.mjs
 +++ b/tests/platform/aiLessonImportPolicy.test.mjs
 @@ -3,7 +3,7 @@ import test from 'node:test';
@@ -1567,7 +1613,7 @@ index e2ad00fa..335b1982 100644
  } from '../../functions/shared/aiLessonImportPolicy.mjs';
  
  const GOOD = { course: 'algebra1', kind: 'classwork', contentType: 'application/pdf', sizeBytes: 2048, fileName: 'Unit 3.pdf', note: ' keep the 3 word problems ' };
-@@ -43,6 +43,13 @@ test('the one object an import lives at is under the district and the import id,
+@@ -43,6 +43,19 @@ test('the one object an import lives at is under the district and the import id,
    assert.throws(() => importObjectPath('', id));
  });
  
@@ -1576,6 +1622,12 @@ index e2ad00fa..335b1982 100644
 +  assert.equal(LESSON_DRAFT_LIMITS.maxDraftsPerTeacherPerWeek, 20);
 +  assert.equal(LESSON_DRAFT_LIMITS.maxRepairRounds, 2);
 +  assert.equal(LESSON_IMPORT_LIMITS.maxPages, 10);
++});
++
++test('the time a draft may take fits inside the function, and a claim is stale only after the function must have ended', () => {
++  const rounds = 1 + LESSON_DRAFT_LIMITS.maxRepairRounds;
++  assert.ok(rounds * LESSON_DRAFT_LIMITS.providerTimeoutMs < LESSON_DRAFT_LIMITS.functionTimeoutSeconds * 1000, 'a first request and two repair rounds, each cut off at the provider limit, end before the function does');
++  assert.ok(LESSON_DRAFT_LIMITS.functionTimeoutSeconds * 1000 < LESSON_DRAFT_LIMITS.claimStaleMs, 'a claim is taken again only when its process cannot still be running');
 +});
 +
  test('the signed upload is one PUT, the type fixed, the size bounded by the signature, and good for ten minutes', () => {
@@ -1619,12 +1671,15 @@ index 7326968c..f952a0df 100644
    'functions/shared/sharedSettingsDocs.mjs': 'Writes only the value its caller hands it, stamped by the caller (lib/disciplineFormBatch.js, lib/familyMessageOutbox.js, lib/teamsNoticeOutbox.js, each WIRED); the module is import-free. Proven by running: tests/integration/districtSettingsRead/stampedCallers.test.mjs.',
 diff --git a/tests/platform/helpers/makePdf.mjs b/tests/platform/helpers/makePdf.mjs
 new file mode 100644
-index 00000000..2b318164
+index 00000000..94ecd6fb
 --- /dev/null
 +++ b/tests/platform/helpers/makePdf.mjs
-@@ -0,0 +1,23 @@
+@@ -0,0 +1,29 @@
 +// A tiny PDF writer for tests: pages of text lines in Helvetica, a valid cross-reference table. No library.
-+export const makePdf = (pages, { claimPages = null } = {}) => {
++// `flate`: each page's content is one FlateDecode stream, as most real files have. `extraObjects`: whole objects added as written.
++import zlib from 'node:zlib';
++
++export const makePdf = (pages, { claimPages = null, flate = false, extraObjects = [] } = {}) => {
 +  const objects = [];
 +  const add = (body) => { objects.push(body); return objects.length; };
 +  const catalog = add('<< /Type /Catalog /Pages 2 0 R >>');
@@ -1633,10 +1688,13 @@ index 00000000..2b318164
 +  const kids = [];
 +  for (const lines of pages) {
 +    const stream = `BT /F1 12 Tf 72 720 Td 14 TL ${lines.map((line) => `(${String(line).replace(/([()\\])/g, '\\$1')}) Tj T*`).join(' ')} ET`;
-+    const content = add(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
++    const content = flate
++      ? (() => { const packed = zlib.deflateSync(Buffer.from(stream, 'latin1')).toString('latin1'); return add(`<< /Length ${packed.length} /Filter /FlateDecode >>\nstream\n${packed}\nendstream`); })()
++      : add(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
 +    const page = add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents ${content} 0 R /Resources << /Font << /F1 ${font} 0 R >> >> >>`);
 +    kids.push(page);
 +  }
++  extraObjects.forEach((body) => add(body));
 +  objects[1] = `<< /Type /Pages /Kids [${kids.map((id) => `${id} 0 R`).join(' ')}] /Count ${claimPages ?? kids.length} >>`;
 +  let out = '%PDF-1.4\n';
 +  const offsets = [];
@@ -1648,10 +1706,10 @@ index 00000000..2b318164
 +};
 diff --git a/tests/platform/lessonDraftFunction.test.mjs b/tests/platform/lessonDraftFunction.test.mjs
 new file mode 100644
-index 00000000..2a549ef1
+index 00000000..4b52eeae
 --- /dev/null
 +++ b/tests/platform/lessonDraftFunction.test.mjs
-@@ -0,0 +1,315 @@
+@@ -0,0 +1,337 @@
 +// CREATE FROM MY LESSON, PATCH B: draftAssignmentFromLesson (functions/lessonImportFunctions.js, lib/lessonDraftRun.js,
 +// shared/lessonDraft.mjs). The model is a stand-in that answers from a script: nothing here calls a provider, needs a
 +// key or touches the network. The PDF reader is the real one (pdfjs-dist) on PDFs the test writes. The database is the
@@ -1903,9 +1961,27 @@ index 00000000..2a549ef1
 +  assert.equal(second.error.code, 'failed-precondition');
 +  assert.match(second.error.message, /already has a draft/);
 +  assert.equal(calls.length, 0, 'the model was not asked again');
-+  const busy = await draft(ID(1), { db: withImport({ status: 'drafting' }) });
++  const busy = await draft(ID(1), { db: withImport({ status: 'drafting', draftingAtMs: Date.now() - 60 * 1000 }) });
 +  assert.equal(busy.error.code, 'failed-precondition');
 +  assert.match(busy.error.message, /already being drafted/);
++  assert.equal(calls.length, 0);
++});
++
++
++test('a draft whose process died is not stuck: a claim older than the function can run is taken again, and the money it held is given back; a recent one is still refused', async () => {
++  const stale = LESSON_DRAFT_LIMITS.claimStaleMs + 1000;
++  const held = { monthId: monthDocId(CURRENT, NOW), ledgerId: 'deadledger0000000001', district: CURRENT, uid: 'uid-teacher', part: 'import', maxMicros: 1000, nowMs: NOW };
++  const seed = { [MONTH_DOC]: { district: CURRENT, reservedMicros: 1000, settledMicros: 0 } };
++  const revived = await draft(ID(1), { db: withImport({ status: 'drafting', draftingAtMs: Date.now() - stale, reservation: held }, seed) });
++  assert.equal(revived.error, null, revived.error?.message);
++  assert.equal(revived.answered.status, 'drafted');
++  assert.equal(stored(revived.db, MONTH_DOC).reservedMicros, 0, 'what the dead process held is back');
++  assert.deepEqual(ledger(revived.db).map((line) => line.outcome).sort(), ['abandoned', 'ok']);
++  // No reservation was recorded (it died before reserving): the same, with nothing to give back.
++  assert.equal((await draft(ID(1), { db: withImport({ status: 'drafting', draftingAtMs: Date.now() - stale }) })).error, null);
++  assert.equal((await draft(ID(1), { db: withImport({ status: 'drafting' }) })).error, null, 'a claim with no time on it is as old as any');
++  const recent = await draft(ID(1), { db: withImport({ status: 'drafting', draftingAtMs: Date.now() - 1000 }) });
++  assert.equal(recent.error.code, 'failed-precondition');
 +  assert.equal(calls.length, 0);
 +});
 +
@@ -1966,6 +2042,10 @@ index 00000000..2a549ef1
 +  assert.equal(result.error, null);
 +  assert.deepEqual([...names].sort(), ['aiLessonImports', 'aiUsageBudgets', 'aiUsageLedger', 'aiUsageMonths', 'platformSettings']);
 +  assert.doesNotMatch(JSON.stringify(calls), /Zebulon|Quillfeather|extended time|Teacherson|accommodation|u-ada|c1/);
++});
++
++test('the deployed function\'s own time limit is the one the draft\'s budget of time was worked out against', () => {
++  assert.equal(backend.draftAssignmentFromLesson.__endpoint.timeoutSeconds, LESSON_DRAFT_LIMITS.functionTimeoutSeconds);
 +});
 diff --git a/tests/platform/lessonKeyChecks.test.mjs b/tests/platform/lessonKeyChecks.test.mjs
 new file mode 100644
@@ -2047,10 +2127,10 @@ index 00000000..38933732
 +});
 diff --git a/tests/platform/lessonPdfText.test.mjs b/tests/platform/lessonPdfText.test.mjs
 new file mode 100644
-index 00000000..264648c3
+index 00000000..bf34b54f
 --- /dev/null
 +++ b/tests/platform/lessonPdfText.test.mjs
-@@ -0,0 +1,107 @@
+@@ -0,0 +1,147 @@
 +// A TEACHER'S PDF IS UNTRUSTED INPUT (functions/lib/lessonPdfText.js, pdfjs-dist 4.10.38): the limits are enforced
 +// BEFORE the library parses anything, and a hostile file is refused, not read. The library is the real one here.
 +import test from 'node:test';
@@ -2131,6 +2211,46 @@ index 00000000..264648c3
 +  const result = await refusal(pdf);
 +  assert.equal(result.error.code, 'unreadable');
 +  assert.equal(result.seen.loaded, false);
++});
++
++
++/** A one-page file whose content stream is `data` under the given filter entry (written into the stream's dictionary). */
++const withContent = (filterEntry, data) => Buffer.concat([
++  Buffer.from(`%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R >>\nendobj\n4 0 obj\n<< /Length ${data.length} ${filterEntry} >>\nstream\n`, 'latin1'),
++  data,
++  Buffer.from('\nendstream\nendobj\ntrailer\n<< /Root 1 0 R /Size 5 >>\n%%EOF\n', 'latin1'),
++]);
++
++test('a chain of filters, and every other expanding filter, is refused before the library is loaded: two FlateDecodes (a 1 KB file that decodes to hundreds of megabytes), LZW, RunLength, ASCII85, ASCIIHex, a filter named by reference', async () => {
++  const inner = zlib.deflateSync(Buffer.alloc(40 * 1024 * 1024));
++  const outer = zlib.deflateSync(inner);
++  assert.ok(inner.length < 100 * 1024, 'the first inflate is small, so a guard that inflates once passes it');
++  const hostile = [
++    ['two FlateDecodes', '/Filter [/FlateDecode /FlateDecode]', outer],
++    ['Flate then ASCII85', '/Filter [/FlateDecode /ASCII85Decode]', outer],
++    ['LZW', '/Filter /LZWDecode', Buffer.from('abc')],
++    ['RunLength', '/Filter /RunLengthDecode', Buffer.from('abc')],
++    ['ASCII85', '/Filter /ASCII85Decode', Buffer.from('87cURD]i,~>')],
++    ['ASCIIHex', '/Filter [/ASCIIHexDecode]', Buffer.from('4142>')],
++    ['Crypt', '/Filter /Crypt', Buffer.from('abc')],
++    ['a filter named by reference', '/Filter 7 0 R', Buffer.from('abc')],
++  ];
++  for (const [label, entry, data] of hostile) {
++    // eslint-disable-next-line no-await-in-loop
++    const result = await refusal(withContent(entry, data));
++    assert.equal(result.error?.code, 'unreadable', label);
++    assert.equal(result.seen.loaded, false, `${label}: the library was never loaded`);
++  }
++});
++
++test('the ordinary shapes still read: no filter, a single FlateDecode (as most files have), and a picture under one image filter that text extraction never decodes', async () => {
++  const flate = await readLessonPdfText(makePdf([LINES], { flate: true }));
++  assert.match(flate.pages[0].text, /Solve 2x \+ 3 = 11/);
++  const withPicture = await readLessonPdfText(makePdf([LINES], { extraObjects: ['<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /DCTDecode /Length 4 >>\nstream\nJPEG\nendstream'] }));
++  assert.match(withPicture.pages[0].text, /Solve 2x \+ 3 = 11/);
++  const single = await refusal(withContent('/Filter /FlateDecode', zlib.deflateSync(Buffer.alloc(40 * 1024 * 1024))));
++  assert.equal(single.error.code, 'unreadable', 'a single FlateDecode that expands past the limit is still a bomb');
++  assert.equal(single.seen.loaded, false);
 +});
 +
 +test('a file with no text layer, a damaged file and a file with too much text are refused in plain words', async () => {
