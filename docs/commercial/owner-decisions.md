@@ -468,6 +468,8 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 
 **#797 merged.** On 2026-12-16, about 16:32 UTC, the owner said, in the lead's session, "Merge 797 when green". All 87 of its checks were green on ab5a886b1, the new two-district rehearsal step among them, with no review finding; it was merged at 17:14 UTC (`main` 88f2b6c1a). Tests and CI only; nothing is deployed. GitHub's emulator job took 30.3 minutes on that run, over the old 30-minute cap the slice raised to 45. No pull request is open.
 
+**#829 and #831 merged on the owner's yes; nothing deployed.** On 2026-12-19 the lead merged #829 (Classroom week topics) at 08:33 UTC and #831 (look-alike characters, switch off) at 08:34 UTC, in that order, under the owner's "I accept all 3". Each was clean with its head unchanged (`608d2fb74`, `ecd1c1517`), 73 checks passed and none failed. Before #831 the lead merged it onto the new `main` in a scratch worktree and ran lint, the switch ledger, the answer-acceptance and theme audits and the function comparison, all passing; the real merge gave the same tree. `main` is `6371bbbff`. This is not a deploy, and `FOLD_LOOK_ALIKE_CHARACTERS` stays off until the owner says otherwise.
+
 **The four designs approved: student data capture, recommendations from student data, Platform AI, STAAR calculator technique trainings.** On 2026-12-19, at about 08:20 UTC, the lead gave a recommendation on each of the four designs and asked "Do you approve the four designs as recommended, building only each one's first slice?" The owner wrote: "I approve all four designs". How the lead reads it, and what it does not cover:
 
 - **Approved as designs, with the lead's recommendations as put to him:**

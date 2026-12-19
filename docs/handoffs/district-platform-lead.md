@@ -326,6 +326,16 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 08:36 UTC on 2026-12-19: #829 and #831 merged on the owner's yes; `main` is `6371bbbff`
+
+**Nothing was deployed and nothing was written to production.** What is live is still `33782fbd1`.
+
+- **#829 (Classroom week topics) merged at 08:33 UTC:** `clean`, head `608d2fb74` unchanged, 73 checks passed, 9 skipped, none failed. Merge commit `952f20209`.
+- **#831 (look-alike characters, switch `FOLD_LOOK_ALIKE_CHARACTERS` off) merged at 08:34 UTC:** `clean`, head `ecd1c1517` unchanged, 73 passed, 9 skipped, none failed. Its checks had run before #824, #825 and #829 reached `main`, so the lead first merged it onto `952f20209` in a scratch worktree: tree `c1b6c6a20`, lint 0, switch ledger 0, answer-acceptance audit 0, theme audit 0, functions identical. The real merge gave the same tree. `main` is now `6371bbbff6c3377e9f08d9b037db79dcbd67b15a`.
+- Both on the owner's recorded yes ("I accept all 3": merge #829 then #831 when green). Turning the fold on is a separate yes of his.
+- **Told:** the classroom-faults lane re-cuts CF5 once on `6371bbbff`; the roles lane finishes its re-cut on `0e2ed7cd5` and states whether it applies on the new `main`.
+- **Still running, each with the owner's yes when green:** #826, #827, #828, #832, #833, #834. #830 stays a draft on hold.
+
 ### State, 08:28 UTC on 2026-12-19: the owner approved the four designs and gave a yes to merge #832 to #834; two build lanes opened
 
 **Nothing was merged, deployed or written to production.** `main` is `0e2ed7cd5`.
