@@ -1,4 +1,4 @@
-From 7844a87fe6dba5afb890e7dfa437a01c3d283b9d Mon Sep 17 00:00:00 2001
+From 3d8fb686e39898999f65bfdf65c7453470e97b7c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 12:48:09 +0000
 Subject: [PATCH 1/6] DEACT-2: a student's start is checked in the background,
@@ -632,7 +632,7 @@ index 7bab10ff2..673d5e575 100644
 2.43.0
 
 
-From ad303fff77c17dc32b0ff3620095accbeac91a27 Mon Sep 17 00:00:00 2001
+From e6257c6dfd067a6b9caa900a3576d8f983d9392e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 12:51:30 +0000
 Subject: [PATCH 2/6] DEACT-2: the round trip against real Auth: an account
@@ -703,7 +703,7 @@ index 3bd77db03..bedacad90 100644
 2.43.0
 
 
-From 211560873d48c22aefadb6f7a550eb079a60d1b3 Mon Sep 17 00:00:00 2001
+From f997cb6eb0d4d59cb8ca0847ad6b49425223a6f4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 13:44:35 +0000
 Subject: [PATCH 3/6] DEACT-2: the switch ledger's boxes for the slice's hunks,
@@ -824,7 +824,7 @@ index 31ca2f0d1..4ca19f7f7 100644
 2.43.0
 
 
-From 95f0d9fa04a59c8cc67b1c9659f488d7ff21b24f Mon Sep 17 00:00:00 2001
+From 52db9dd600cbbbb2ed4804363081ed2ced461f02 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 13:45:17 +0000
 Subject: [PATCH 4/6] DEACT-2: the notes' first-load bytes, measured on main
@@ -850,7 +850,7 @@ index a15dd72b9..edc97323b 100644
 2.43.0
 
 
-From fcc451954d7a2432d2d02d66eac36228e061de13 Mon Sep 17 00:00:00 2001
+From bb952a3b1ddaee5392ecda5eedf592a81ec793da Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 14:15:36 +0000
 Subject: [PATCH 5/6] DEACT-2: the turn-off's write hands its stamp the stored
@@ -880,7 +880,7 @@ index 593ebd262..69f7252bc 100644
 2.43.0
 
 
-From 3102d0d5a55b084e91b4d6f9f9a9060ba1e18b10 Mon Sep 17 00:00:00 2001
+From 704d06cce55a140c0689772502878856bc4ae349 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 14:15:45 +0000
 Subject: [PATCH 6/6] DEACT-2: the switch ledger's box for the turn-off's

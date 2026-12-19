@@ -10,7 +10,7 @@ This folder is not for the spine or for `main`: the patch files are the delivery
 | PURGE-DRY-RUN-FOLLOW | `bdf409fe5` (PURGE-DRY-RUN's head) | `c9cd78220` | `02c79fdf2720ca9790c9ad8275c3932a5d215d1e` | `02a080e6a8c42330405840b9c71faab09097fbdf448afba3225f39a9a3fed808` | two commits: the draft go-ahead runbook's purge dry runs with `--project` (`415625350`, docs only), then the way-back rehearsal compares each sign-in account left whole (`c9cd78220`, audit two's item on PEOPLE-WRITER; test and page only) |
 | RUNBOOK-NIT | `c9cd78220` (PURGE-DRY-RUN-FOLLOW's head) | `612c66829` | `e95da198c7c30f66ab45017863f641ea2303ac44` | `e3c3d8d7987b431733fdbeb42443bcab2e287b4fba817fa83f2f443b76121eda` | one docs commit: the runbook's step 4 says a database changed since the export is caught only by `--execute` (audit three's nit) |
 | R6-GUARD-TEST | `0e9c946f5` (pull request #833's head, R6-GUARD re-cut by the lead on `main` `c72bdc1b0`) | `08ffa7765` | `a5da4a49a3a4bfa717afba81b5627137f5b49f92` | `51e0c2fec5f7dbc273c099b503f57e64006c55b31c0ec71527fc25ae8dc9373f` | one test-only commit: the readiness report hands in this checkout's browser switch (audit two's note on R6-GUARD) |
-| DEACT-2 | `4b8366a01` (`main`, with #835; first cut on #835's head `a62c761e2`) | `3102d0d5a` | `863593e319e351aa1f37e86f21a2199cd4ed3d42` | `da8e2823ba783c788345996d95f4a825e57feb3b94d7ea5e50b53fa7e929fc7f` | six commits: a student's start is checked in the background and a refused account is turned off, the round trip against real Auth, the ledger's boxes and notes, and the stamp's long form (see below) |
+| DEACT-2 | `51c80e807` (`main`, with #834, #835, #836 and #838; first cut on #835's head `a62c761e2`) | `704d06cce` | `87c4dd6eabcba0f7b12df3bfa2359e223d4f5ae5` | `bd00f447a32d26f942bb5c4740eda73a8c96809ff590c8d78c5852981b9ddfcb` | six commits: a student's start is checked in the background and a refused account is turned off, the round trip against real Auth, the ledger's boxes and notes, and the stamp's long form (see below) |
 
 ## R6-GUARD: the scheduled jobs' scoped walks need the browser to carry its district
 
@@ -119,15 +119,15 @@ One sentence in step 4 of `docs/plans/2026-12-11-district-go-ahead-runbooks-DRAF
 
 ## DEACT-2: a student's start is checked, and a refused account is turned off
 
-**Why:** the lead's follow-up to DEACT (#835). A browser that already held a token labelled student still got in with a Google account the server could not turn off, because the app asked the server only on a token with no role or a teacher's. Parts (1) and (2) of the readiness lane's proposal; part (3), the rules reading the roster row's status, is not in this slice. Cut on #835's head `a62c761e2`, then applied on `main` `4b8366a01` as it is: the two code commits are unchanged, the ledger's boxes were filled again for `main`'s keys, and the notes' first-load bytes were measured again on `main`.
+**Why:** the lead's follow-up to DEACT (#835). A browser that already held a token labelled student still got in with a Google account the server could not turn off, because the app asked the server only on a token with no role or a teacher's. Parts (1) and (2) of the readiness lane's proposal; part (3), the rules reading the roster row's status, is not in this slice. Cut on #835's head `a62c761e2`, then applied on `main` `4b8366a01` as it is (the ledger's boxes filled again for `main`'s keys, the first-load bytes measured again), then applied as it is on `main` `51c80e807` (the lead's `3b76ee2a7` plus #836), where the ledger and the bytes are unchanged.
 
 **What it is:** six commits.
-- `7844a87fe`: the app checks a student's start in the background with the existing `resolveSignedInRole`. The screen never waits on it. Only the server's two refusals (`permission-denied`, `failed-precondition`) sign the student out, with the existing deactivated message. On refusing a deactivated row, the server turns off the calling account, the one its own verified claims name, never one found by address. It records the account on the row first, with its district, then disables it and ends its sessions. The ID-and-PIN account only has its sessions ended. Reactivation turns recorded accounts back on and clears them from the record. Unit tests, the browser journeys and their CI step are included.
-- `ad303fff7`: the round trip against real Auth (`npm run test:account-merge:emulator`).
-- `211560873`: the switch ledger's boxes (eight d, one c) and the notes, `docs/plans/switch-ledger/notes/deact-2.md`.
-- `95f0d9fa0`: the notes' first-load bytes, measured on `main`.
-- `fcc451954`: the turn-off's write hands its stamp the stored record as `{ stored: snapshot }`. It already handed it in as `{ stored }`, but the text check in `tests/platform/districtStampStored.test.mjs` (which came with `main`) reads only the long form, and failed on `main`. The test was not changed.
-- `3102d0d5a`: the ledger's box for that changed hunk.
+- `3d8fb686e`: the app checks a student's start in the background with the existing `resolveSignedInRole`. The screen never waits on it. Only the server's two refusals (`permission-denied`, `failed-precondition`) sign the student out, with the existing deactivated message. On refusing a deactivated row, the server turns off the calling account, the one its own verified claims name, never one found by address. It records the account on the row first, with its district, then disables it and ends its sessions. The ID-and-PIN account only has its sessions ended. Reactivation turns recorded accounts back on and clears them from the record. Unit tests, the browser journeys and their CI step are included.
+- `e6257c6df`: the round trip against real Auth (`npm run test:account-merge:emulator`).
+- `f997cb6eb`: the switch ledger's boxes (eight d, one c) and the notes, `docs/plans/switch-ledger/notes/deact-2.md`.
+- `52db9dd60`: the notes' first-load bytes, measured on `main`.
+- `bb952a3b1`: the turn-off's write hands its stamp the stored record as `{ stored: snapshot }`. It already handed it in as `{ stored }`, but the text check in `tests/platform/districtStampStored.test.mjs` (which came with `main`) reads only the long form, and failed on `main`. The test was not changed.
+- `704d06cce`: the ledger's box for that changed hunk.
 
 No new server function (the manifest is identical); no rules change; no switch.
 
@@ -135,9 +135,11 @@ No new server function (the manifest is identical); no rules change; no switch.
 
 **Mutated red:** server 7 of 7 (see the notes); real Auth: the turn-off taken out; browser: the blocking form (K1, K2, K5), signing out on any failure (K5), no student check (K1, K2).
 
-**Gate, on the tree `863593e31`, in a separate worktree:**
-- every exit 0: `npm run lint`; `npm run ledger:switches` on the committed head (eight d, one c, 0 unexplained); the functions manifest against `origin/main` `4b8366a01` (269/269, identical); `npm run test:platform` (21,499 tests: 21,497 passed, 0 failed, 2 skipped); `npm run build`; `npm run check:first-load` (within baseline); `npm run build:firebase`;
+**Gate, on the tree `87c4dd6ea`, in a separate worktree:**
+- every exit 0: `npm run lint`; `npm run ledger:switches` on the committed head (eight d, one c, 0 unexplained); the functions manifest against `origin/main` `51c80e807` (269/269, identical); `npm run test:platform` (21,516 tests: 21,514 passed, 0 failed, 2 skipped); `npm run build`; `npm run check:first-load` (within baseline); `npm run build:firebase`;
 - every step of the CI job "Tool tests, audits, builds and lint";
 - `npm run test:rules`: 398 passed;
-- the emulator suites: account merge 7, student purge 29, district export-purge 6, callable isolation 5, callable boundaries 80, two-district rehearsal 28; each 0 failed;
-- the browser journeys, from that worktree: `studentStartCheckJourneys.mjs` (K1: Home in 2,202 ms with the check never answered against 1,922 ms answered at once at the laptop size, 1,679 ms against 1,700 ms at the phone size) and `appUrlJourneys.mjs`, all passed.
+- the emulator suites: account merge 7, student purge 29, district export-purge 6, callable isolation 5, callable boundaries 80, two-district rehearsal 28, demo people writer 18; each 0 failed;
+- the browser journeys, from that worktree: `studentStartCheckJourneys.mjs` (K1: Home in 1,766 ms with the check never answered against 2,352 ms answered at once at the laptop size, 1,897 ms against 1,735 ms at the phone size; within the 3 s margin) and `appUrlJourneys.mjs`, all passed.
+
+Audit three CONFIRMED the notes page (on tree `863593e31`; the page is the same here).
