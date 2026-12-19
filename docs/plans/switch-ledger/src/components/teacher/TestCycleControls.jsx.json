@@ -1,7 +1,7 @@
 [
-{"key": "792309c97eaf0d3e", "at": "+184", "box": "b", "what": "state for the open item analysis; set only by its button, drawn only with listing.itemAnalysis (recommendations on); testItemAnalysisScreen.test.mjs"},
-{"key": "7fe381b574dec42e", "at": "+702,12", "box": "b", "what": "the item analysis panel, drawn only with listing.itemAnalysis (recommendations on); testItemAnalysisScreen.test.mjs"},
-{"key": "8bb7cc11cd04fdae", "at": "+1", "box": "c", "what": "React import gains Suspense and lazy; no behaviour change"},
-{"key": "96c52dc2eb61ae10", "at": "+44,5", "box": "b", "what": "the screen as a lazy chunk, loaded only when the panel is drawn (recommendations on); first load unchanged; testItemAnalysisScreen.test.mjs"},
-{"key": "c37273d6089cf3ab", "at": "+683,14", "box": "b", "what": "the Item analysis buttons, drawn only with listing.itemAnalysis (recommendations on) and a released stage; testItemAnalysisScreen.test.mjs"}
+{"key":"792309c97eaf0d3e","at":"+184","box":"b","what":"state for the open item analysis; set only by its button, drawn only with listing.itemAnalysis (recommendations on); testItemAnalysisScreen.test.mjs"},
+{"key":"7fe381b574dec42e","at":"+702,12","box":"b","what":"the item analysis panel, drawn only with listing.itemAnalysis (recommendations on); testItemAnalysisScreen.test.mjs"},
+{"key":"8bb7cc11cd04fdae","at":"+1","box":"c","what":"React import gains Suspense and lazy; no behaviour change"},
+{"key":"96c52dc2eb61ae10","at":"+44,5","box":"b","what":"the screen as a lazy chunk, loaded only when the panel is drawn (recommendations on); first load unchanged; testItemAnalysisScreen.test.mjs"},
+{"key":"c37273d6089cf3ab","at":"+683,14","box":"b","what":"the Item analysis buttons, drawn only with listing.itemAnalysis (recommendations on) and a released stage; testItemAnalysisScreen.test.mjs"}
 ]
