@@ -326,6 +326,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 16:12 UTC on 2026-12-19: #842 opened (item analysis); a nightly grader finding on `main` is with a lane
+
+**Nothing was merged, deployed or written to production.** Live is `33782fbd1`; `main` is `51c80e807`.
+
+- **#842 opened at 16:08 UTC under the standing yes**: secure Test item analysis, branch `claude/pr-test-item-analysis`, head `a56db5c76`, tree `e3b0e12c3` on `51c80e807`. Behind the district switch `recommendations` (off); one new function, `getTestItemAnalysis`, one of the five the owner approved for building. The second audit lane: TAKE, nothing owed. The lead rebuilt the tree from the patch (sha256 `1c0da271…6ea4da`): lint 0, switch ledger 0, theme audit 0, manifest 269 to 270 with that function only, 122 tests in the changed test files with 0 failed, build 0, first load within baseline. **Its merge is not approved; ask by number.**
+- **Issue #841, "Nightly failed: Grader Fuzz Nightly"**, on `main` `3b76ee2a7` (run 50498415827): one new finding, `typedFields/padding/device/number`: the unfinished input `\frac72+\` is marked wrong as typed but "refused on screen" with spaces round it (key -4). No student is given credit wrongly either way. Given to the classroom-faults lane at 16:10: say whether it is old or from today's merges, fix the cause with a pinned test, no known-findings entry to silence it. **It is a red nightly on `main`; settle it before a release.**
+- Calculator techniques: six more gate failures fixed in code at T5 `ca4dfe939` and T3 `925c97a6b` (a shared `studentsOfClassFilter`, sign-in checked before input); gates running, then the fourth audit lane. Its one new function, `listClassTechniqueStages`, was named to the owner in the approved design.
+
 ### State, 15:45 UTC on 2026-12-19: the held draft #830 (R1) now carries the audited re-cut; still a draft on hold
 
 **Nothing was merged, deployed or written to production.** Live is `33782fbd1`; `main` is `51c80e807`.
