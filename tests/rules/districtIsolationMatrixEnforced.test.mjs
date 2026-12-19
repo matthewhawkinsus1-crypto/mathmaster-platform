@@ -15,8 +15,8 @@ import { ISOLATION_SEEDS, WORLD } from './helpers/districtIsolationSeeds.mjs';
 // THE RULES' DISTRICT SWITCH ON: DISTRICTS KEPT APART, through the real
 // Security Rules in the Firestore emulator (`npm run test:rules`).
 //
-// A DRAFT FOR REVIEW (docs/handoffs/lanes/rules-matrix.md): the rules it
-// tests are not to be merged or deployed until the lead has read them.
+// The rules it tests are firestore.rules, which hold the district check since
+// the draft file was promoted into them (docs/plans/2026-12-19-rules-promotion.md).
 //
 // The whole isolation matrix, with platformFlags/districtTenancy.enforced
 // true, and a list of a district's top-level records asking by district (as
@@ -58,7 +58,7 @@ let env;
 
 before(async () => {
   setLogLevel('silent');
-  rulesText = await readFile(new URL('../../firestore.rules.district-draft', import.meta.url), 'utf8');
+  rulesText = await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8');
   matrix = buildIsolationMatrix({ collections: TENANCY_COLLECTIONS, rulesText, seeds: ISOLATION_SEEDS, world: WORLD });
   today = parseTable(await readFile(new URL('./districtIsolationMatrix.expected.json', import.meta.url), 'utf8'));
   expected = parseTable(await readFile(new URL('./districtIsolationMatrix.enforced.expected.json', import.meta.url), 'utf8'));

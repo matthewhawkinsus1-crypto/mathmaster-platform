@@ -1,9 +1,9 @@
-// THE TOOL THAT WRITES THE RULES' DISTRICT FLAG, RUN AGAINST THE DRAFT RULES
+// THE TOOL THAT WRITES THE RULES' DISTRICT FLAG, RUN AGAINST THE TWO-DISTRICT RULES
 // (scripts/set-district-rules-flag.mjs; the break rehearsal's KG12 (1); the
 // January switch order, step 6).
 //
 // The real tool, as the owner would run it, against the Firestore emulator with
-// firestore.rules.district-draft. What every person may read is measured in
+// firestore.rules. What every person may read is measured in
 // three states, on every record whose `get` the two checked-in tables decide
 // differently (districtIsolationMatrix.expected.json, today's;
 // districtIsolationMatrix.enforced.expected.json, enforced):
@@ -122,7 +122,7 @@ const expectAll = async (which, why) => {
 before(async () => {
   setLogLevel('silent');
   const { host, port } = emulatorAddress();
-  const rulesText = await readFile(path.join(ROOT, 'firestore.rules.district-draft'), 'utf8');
+  const rulesText = await readFile(path.join(ROOT, 'firestore.rules'), 'utf8');
   const matrix = buildIsolationMatrix({ collections: TENANCY_COLLECTIONS, rulesText, seeds: ISOLATION_SEEDS, world: WORLD });
   const today = parseTable(await readFile(new URL('./districtIsolationMatrix.expected.json', import.meta.url), 'utf8'));
   const enforced = parseTable(await readFile(new URL('./districtIsolationMatrix.enforced.expected.json', import.meta.url), 'utf8'));

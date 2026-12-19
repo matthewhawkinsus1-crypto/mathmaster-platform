@@ -10,7 +10,7 @@
 // a write that answers an error is settled by reading again. With more than
 // one district record, a READY report for each district with a record.
 // tests/rules/districtRulesFlagTool.test.mjs runs the real tool against the
-// emulator and the draft rules.
+// emulator and the two-district rules (firestore.rules).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -113,9 +113,9 @@ test('the lines step 6 names, and the document the rules read', () => {
   assert.equal(RULES_FLAG_RECEIPT_FILE, 'rules-flag-receipt.json');
   assert.equal(RULES_FLAG_RECEIPT_TEXT_FILE, 'rules-flag-receipt.md');
   assert.equal(READINESS_FLAG_PATH, RULES_FLAG_PATH, 'the readiness report reads the same document');
-  const rules = fs.readFileSync(new URL('../../firestore.rules.district-draft', import.meta.url), 'utf8');
+  const rules = fs.readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
   assert.match(rules, /let flag = \/databases\/\$\(database\)\/documents\/platformFlags\/districtTenancy;\s*return exists\(flag\) && get\(flag\)\.data\.get\('enforced', false\) == true;/,
-    'the draft rules enforce only on `enforced` exactly true, the field this writes');
+    'the rules enforce only on `enforced` exactly true, the field this writes');
 });
 
 // ADDING A FEATURE MUST NOT INVALIDATE A STORED RECORD (AGENTS.md, "District records"): a record that does not

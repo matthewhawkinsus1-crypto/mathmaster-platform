@@ -691,7 +691,13 @@ test('6. every key the heartbeat writes is one the presence rule allows (PR #462
   assert.ok(appKeys.includes('studentId') && appKeys.includes('currentTeksCode'));
   keys.forEach((key) => assert.ok(allowed.has(key), `${key} is written by the heartbeat but not allowed by the rule`));
   Object.values(ACTIVITY_ROLES).forEach((role) => assert.match(fn, new RegExp(`'${role}'`), `the rule allows the role ${role}`));
-  assert.match(rules, /&& presenceKeysKnown\(request\.resource\.data\)\s*&& presenceHelpRequestValid\(request\.resource\.data\);/);
+  // The presence write asks both, one after the other in its conjunction. Since the rules promotion the statement's
+  // whole condition is also district-checked (`... && (recordInCallerDistrict());`), so its end is not pinned here.
+  const presenceRules = region(rules, 'match /presence/{studentId} {', 'allow delete:', 'the presence rules');
+  assert.match(presenceRules, /&& presenceKeysKnown\(request\.resource\.data\)\s*&& presenceHelpRequestValid\(request\.resource\.data\)/);
+  const presenceWrite = presenceRules.indexOf('allow create, update:');
+  assert.notEqual(presenceWrite, -1, 'the presence write is found');
+  assert.doesNotMatch(executableSource(presenceRules.slice(presenceWrite)), /\|\|/, 'no branch of the write skips them');
   assert.match(rules, /data\.helpRequestedAt > request\.time\.toMillis\(\) - 86400000\s*&& data\.helpRequestedAt < request\.time\.toMillis\(\) \+ 3600000/);
 });
 
