@@ -326,6 +326,17 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 03:50 UTC on 2026-12-19: the two real faults on #826 to #828 are fixed as new commits on each head; nothing merged
+
+**Nothing was merged, deployed or written to production in this step.** `main` is still `a53a3ab0d`.
+
+- **What was wrong:** the auto-send note in `src/QuestionEngine.jsx` carried a hard-coded colour as a fallback (the theme audit refuses that), and the Live Challenge phone journey read the "points banked" line after the answer had already sent itself on a slow runner. The second was the journey's timing, not a student losing anything.
+- **The fix, two new commits on each pull request's head, no history rewritten:** the note uses the theme token alone; the journey holds each phone's answer on its way to the server, reads the line, checks the answer is sent exactly once by itself, then lets it go. Every earlier check is kept. What a student sees does not change.
+- **Second audit lane:** CONFIRMED, nothing owed (row at `08b57611c`); turning auto-send off makes the journey red.
+- **The lead's own checks:** the three patches (sha256 `ff014b70…`, `a8f35dc8…`, `f5c20608…`) applied on `637ddecaa`, `d90783b1f`, `4f1a1b37a` give trees `604ea49df`, `c58010d1b`, `929c94a1b`, as audited. On the last: lint 0, switch ledger 0, theme audit 0, the journey's pin 6 of 6, functions identical to `main`, build 0, first load within its baseline. Ledger and theme audit 0 on the other two.
+- **Heads now:** #826 `081cf2303`, #827 `c99459b97`, #828 `025d03cf9`. The owner's yes to merge them in order when green stands, since nothing a student sees changed; each still merges only when green, clean and unchanged.
+- **Also open:** one browser check ("every formula in the worked solution is typeset", phone) failed on `main`'s own run at `3a99478de` after passing on #822's run; the classroom-faults lane is finding out whether it is real or the check's timing. It must be settled before any release. The second-release plan is audit-confirmed on its lane (`3cb22a3e7`) with one count to reconcile before it is copied here.
+
 ### State, 03:35 UTC on 2026-12-19: the critical-path page is here; four more pieces of work opened; nothing merged since #823
 
 **Nothing was deployed, nothing was written to production, and no merge happened in this step.** `main` is still `a53a3ab0d`; what is live is still `33782fbd1`.
