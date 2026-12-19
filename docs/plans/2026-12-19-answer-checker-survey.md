@@ -25,11 +25,11 @@ None of these fixes has been made. Each is a decision for you.
      - `0.04` for "as a fraction";
      - `8x - 4x + 7x` for "combine like terms";
      - the twin of the first lesson question;
-     - "Write the cubic function with zeros −2, 1, 4", which refuses the expanded cubic.
+     - "Write the cubic function with zeros −2, 1, 4", which refuses both the expanded cubic and the still-factored `(2x+4)(x-1)(x-4)`.
 
-     Fix in the content: a choice or number box, or a stated form, question by question.
+     Fix in the content, question by question: a choice or number box. A stated form alone does not change the grading: the only form rules are `factoredForm` and `simplestRadicalForm`. For the cubic, the smallest fix is `accepted[]` with the forms a teacher takes.
    - **5 questions** refuse a different letter where the prompt never names one. Fix in the content: name the letter in the prompt.
-   - **28 graph questions.** See item 3.
+   - **28 graph questions** can mark a wrong answer right. 4 accept a line that is not the asked line, and 24 accept a typed slope, axis or intercept 0.25 off. 13 also accept a plotted point one fine grid step off, which is your call. See item 3.
 3. **The graph tolerance.**
    - **4 "graph the line" questions** accept two points that are not on the line, for example (−2, −4) and (7, −5) for y = −4. Fix in the content: a tighter tolerance on those 4 questions.
    - **24 graph questions** accept a typed slope, axis or intercept 0.25 away from the right one: 4.25 for a slope of 4. This is low impact, but wrong. Fix in the checker: compare typed numbers exactly.
