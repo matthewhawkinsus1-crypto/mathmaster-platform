@@ -1,3 +1,43 @@
+STATE: half done
+
+## Status for whoever picks this up (2026-12-19, late UTC)
+
+Every patch is on this branch under `slice-patches/`. Each is a `git format-patch` series; apply it with `git am` on the base named. The stack's commits themselves were made in local worktrees, and the patches reproduce them exactly (same trees). Nothing was deployed or run against any Firebase project. No pull request was opened by this lane.
+
+| Patch | Apply on | Head commit | Tree | sha256 | Audit |
+| --- | --- | --- | --- | --- | --- |
+| `R1.patch` (re-cut, R1′) | main `0b74d2ebec` | `c1437b1127` | `ed828cb4351f37243bd4861946931f9a6466779e` | `481458552d86903c68d1ebd04277cce6acf6fd92fe8be2c0a9b98e30e2054522` | audit four: TAKE |
+| `R2.patch` | R1′ `c1437b1127` | `2a08b87a56` | `befd7186d9ed6b5bed2a43f995d340b44d678632` | `d46a379016dd868914b527058b7beb4f45b3c69681ade391cb41edbfea9d93e1` | audit four: TAKE WITH CHANGES (one item owed, below) |
+| `R3.patch` | R2 `2a08b87a56` | `673274cd4c` | `821e1513c9746a41af71ddc5fb578ffd17dd5f5a` | `a7b4291a2d83d815637fe3a74f8184c5b5ed4f637c9423d33554e669a1be2505` | audit four: TAKE |
+| `R4.patch` | R3 `673274cd4c` | `3fadde652b` | `a99a9f1b66aa6ff1f5e1a589aba7bda027533661` | `f5ebb4107b204ebee0c7e7dc45e5da53c2156e887b82b9383674546f8ddbd274` | audit four: TAKE |
+| `JANORDER.patch` | main `0b74d2ebec` | `0fb19a1d21` | (one doc row) | `db5b9fdd2648ce33ea45112eaa5bfcb61371ba471c69ca3648f5abd81e2c75e5` | audit three: CONFIRMED |
+| `LINE16.patch` | main `35c59ffca` (merges cleanly on `0b74d2ebec`) | `b5534b3715` | `6d0580d385d069c986afec4329995ffb887a1f86` | `20afe276bab30b3348eafd91ace6b8814177ac10f49b6279d7fac6966ac5be0a` | audit two: TAKE |
+
+**Gates.** R4's head, with R1′ to R3 under it: platform and tools 23,505 pass, 0 fail, 2 skipped; rules, lint, both builds, the ledger; all 31 emulator suites one at a time (389 tests, 0 fail); the 21 steps of the CI tools job. All exit 0. R2's head passed the same steps.
+
+**The ruling waited for (the lead's).** Audit four's item owed on R2: the grades create rule (`firestore.rules`, about line 1001) does not check `classId`, so a teacher in district A can create a roster row in district B's class. With R2 on, that student is in B, and `resetStudentPasscode` accepts the teacher named on the row. There are three routes:
+- (a) a rules change: a browser-created row's `classId` is absent, or a class the caller teaches in their own district. That is the rules promotion lane's work.
+- (b) a server check in R2's `studentRecordFromClass`, behind its switches: refuse a row whose named teacher does not teach that class. This lane recommends (b), with (a) added to the paper proposal for that lane, after checking how co-teachers are written.
+- (c) an emulator proof that such a row cannot be signed in to.
+Nothing is built until the lead rules.
+
+**Release conditions left (none is this lane's to do):**
+1. The owner's go-ahead G4 for R2, not given; he waits for this audit. R3 is January order step 2 and R4 is step 5.
+2. Readiness lines 3, 12, 14 and 16 READY before R2 (JANORDER). Line 3 READY for `assignments`, `classes`, `grades` and `studentAssignmentOverrides`, and R4's two composite indexes (rows 7 and 8) built in production, before R4.
+3. One run of the browser journeys with both browser switches on, for R3 and R4: the restroom lane's harness, re-cut on R4's head.
+
+**To resume, for a stranger:**
+```
+git fetch origin main claude/lane-first-release-readiness
+git worktree add --detach ../stack 0b74d2ebec && cd ../stack
+git show origin/claude/lane-first-release-readiness:slice-patches/R1.patch | git am
+git show origin/claude/lane-first-release-readiness:slice-patches/R2.patch | git am
+git show origin/claude/lane-first-release-readiness:slice-patches/R3.patch | git am
+git show origin/claude/lane-first-release-readiness:slice-patches/R4.patch | git am
+git rev-parse HEAD^{tree}   # a99a9f1b66aa6ff1f5e1a589aba7bda027533661
+```
+Then, once the lead rules, change R2 with new commits (no amend), gate it, restack R3 and R4 with `git cherry-pick`, and gate R4's head. Gating means `node --test tests/platform/*.test.mjs tests/tools/*.test.mjs`, `npm run test:rules`, `npm run lint`, `npm run build`, `npm run build:firebase`, `npm run ledger:switches`, every `test:*:emulator` script one at a time, and the CI tools job's steps. The rules: push only to this branch; nothing against a real Firebase project; no force-push, rebase or amend.
+
 # Lane: first-release readiness
 
 Branch `claude/lane-first-release-readiness`, cut from the spine at `58219b98`.
