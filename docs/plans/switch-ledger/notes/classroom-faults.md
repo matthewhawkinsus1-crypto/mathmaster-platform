@@ -65,3 +65,8 @@ Hunks in `functions/shared/answerEquivalence.mjs`, all box **b (behind an off sw
 - The order: the fold stays after `asEditorSpelling`. The two read disjoint characters and neither writes one the other reads, so the order changes no verdict; `lookAlikeFold.test.mjs` grades every row, a grid of each look-alike beside each character `asEditorSpelling` reads, and every authored key and option the fold touches with the fold first and second (the helper's `--fold-first` swaps the call in a load hook), and requires the same verdicts. A fold that also read ² turns it red.
 
 Sweep with the switch on (this tree: 590 files, 51,730 key strings, 153 cases the fold changes, 151 choice options and 2 typed keys): none changes verdict, in either order.
+
+Audit two's two tests, added in the re-cut on main 6371bbbf (after CF4 merged; the four CF5 hunks are boxed on their own, CF4's entries are as merged):
+
+- `\mathrm` and `\text` are kept as written. Only `\mathit`, `\mathsf` and `\mathcal` are another face of the same letters; an upright or text group can carry words or units. A listed group inside one is still unwrapped.
+- The 64-group limit is named and fails safe: the walk visits at most 64 groups, and a group past the 64th stays as typed. No graded answer reaches it. An answer over 240 characters (`MAX_TYPED_ANSWER_LENGTH`) is refused before it is read, and at most 26 of the shortest group, `\mathit{}`, fit in 240. The test checks this through every grader.
