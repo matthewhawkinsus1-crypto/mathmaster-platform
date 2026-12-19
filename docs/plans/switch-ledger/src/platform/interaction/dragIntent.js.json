@@ -1,0 +1,3 @@
+[
+{"key":"cd6c1df6342bb32d","at":"+1,18 (added)","box":"d","what":"Step solver (every place it is used: StepByStepAlgebraCore is the one workspace): a click that lets go without dragging is not a wrong answer: no shake, no slip, no penalty; a press is a drag once the pointer travelled 6 px; a real drop on nothing after dragging is unchanged. No switch, no function; tests/platform/stepSolverClickIsNotDrag.test.mjs fails on main"}
+]

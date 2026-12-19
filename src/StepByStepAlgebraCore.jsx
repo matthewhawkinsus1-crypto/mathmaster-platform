@@ -35,6 +35,7 @@ import {
 } from './algebraAstEngine';
 import SimplifyPanel from './platform/algebra/simplify/SimplifyPanel.jsx';
 import { highlightedTermIndices, partsForTerm } from './platform/algebra/simplify/simplifyEngine.js';
+import { pointerTravelledPastTap } from './platform/interaction/dragIntent.js';
 import { boardTerms, committedCancellationModel, equationIsSolved, simplifyPartsFor, strategicHintReadings, strategicMoveIsReadable } from './platform/algebra/committedEquationFacts.js';
 import { clientParserSteps, takeStepsWhenIdle, wholeIdlePeriod } from './platform/math/idleMathSteps.js';
 import { equationLatexOrText, expressionLatexOrText } from './platform/math/typedMathLatex.js';
@@ -2106,7 +2107,7 @@ export default function StepByStepAlgebra({
     }
     event.currentTarget.setPointerCapture?.(event.pointerId);
     const label = describeOperationToken(operation, operandLabel || operand);
-    dragRef.current = { operation, label, pointerId: event.pointerId };
+    dragRef.current = { operation, label, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, travelled: false };
     setHeldToken({ x: event.clientX, y: event.clientY, label, latex: operand });
     setMessage(null);
   };
@@ -2114,6 +2115,7 @@ export default function StepByStepAlgebra({
   const onDragPointerMove = (event) => {
     if (!dragRef.current) return;
     latestPointerRef.current = { x: event.clientX, y: event.clientY };
+    if (!dragRef.current.travelled && pointerTravelledPastTap({ ...dragRef.current, x: event.clientX, y: event.clientY })) dragRef.current.travelled = true;
     if (rafRef.current) return;
     rafRef.current = window.requestAnimationFrame(() => {
       rafRef.current = null;
@@ -2166,6 +2168,12 @@ export default function StepByStepAlgebra({
     dragOverSideRef.current = null;
     factorZoneRef.current = null;
     if (!drag || !commit) return;
+
+    // A click that let go without dragging is not a wrong answer: no shake, no
+    // slip, no penalty. The click itself arms the tile for tap-to-place
+    // (activateTapPlacement), which tells the student what to do next, keys
+    // included; nothing more is said here.
+    if (!drag.travelled) return;
 
     if (isFactorOperation(drag.operation)) {
       if (factorZone?.side) {
