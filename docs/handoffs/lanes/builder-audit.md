@@ -1,0 +1,111 @@
+# Builder audit lane: record
+
+Writer: the builder lead's audit lane (branch `claude/lane-builder-audit`). Reads other lanes' work and records a verdict. Fixes nothing.
+
+## State
+
+| What I hold | Commit | Verdict | Owed |
+|---|---|---|---|
+| `docs/plans/2026-12-19-grades-6-8-tools-and-live-challenge-review.md` on `claude/lane-grades-6-8-review` | `348bc125` | **RETURN** | The six items under "Owed" below. The headline claim is false, and three of the ten gap sizings rest on it. |
+
+Evidence is read from `origin/main` as fetched on 2026-12-19. Page line numbers are lines of the page at `348bc125`. Nothing was run except small read-only scripts on the question files.
+
+## What holds
+
+- 27 registered tools: `src/tools/toolCatalog.js` has 27 `label:` entries. Right.
+- 8 Live Challenge modes: `functions/shared/liveChallengeModes.mjs` defines Standard, Solver Race, Graph Feature Rush, Inequality Rush, Systems Rush and three Graph the Line modes. Right.
+- Question totals 237, 212 and 227 (`seed/pathQuestionBank/grade{6,7,8}_pathQuestionBank_seed.json`). Right.
+- 140 content standards (52, 43, 45): `functions/shared/texasMiddleSchoolStandards.mjs` holds 161 rows, 21 of them `process` and 140 `content`. Right.
+- All 140 page rows: code present, text matches the repository text (start of the sentence, as the page says "cut short"), question count equals the count of bank questions with `alignmentKeys` `texas:<code>`. I checked every row by script; there are no count or text differences.
+- Verdict totals 83 / 45 / 12 and the per-grade totals add up as stated (29/16/7, 29/11/3, 25/18/2). The gap lists add to 45 in-part standards (10+10+6+4+4+3+4+2+2).
+- The 12 "not covered" standards have no question in the grade files, and no question text on those subjects exists under another code (keyword search of every prompt for credit, debit, checking, budget, net worth, college and the like found only 6.14C, 8.12B, 8.12C and 8.12G).
+- "36 to 42 context questions per grade" (page line 112): 42, 38 and 36 by `representation: context`. Right.
+- Files the page names exist: `courseCalculatorRule.mjs`, `courseCalculatorSwitch.js` (`COURSE_CALCULATOR_RULE = true`, line 17), the switch-ledger note, `courseCalculatorRule.test.mjs`, `InequalityNumberLine.jsx`. The "8.2C is the owner's to add" note is at `functions/shared/courseCalculatorRule.mjs:30`.
+- The STAAR section: every policy statement about TEA is marked "to be checked" (page lines 306 to 313, 381, 413 to 414), or is the owner's words (line 285). Line 306's "calculator allowed on grade 8, reference chart on grades 6 to 8" is marked. I found no unmarked memory claim about TEA. The standard 8.12B "using an online calculator" is in the repository text (`texasMiddleSchoolStandards.mjs:168`).
+
+## Owed (findings)
+
+### 1. FALSE headline: grade 6 to 8 students do meet registered tools today (page lines 7, 24, 58, 68, 300, 324, 370)
+
+The page says no grade 6, 7 or 8 student can plot, build, or draw on a number line "because every one of the 27 registered tools is listed for Algebra I and Algebra II only", and that no tool is in the grade 6 to 8 question files (line 68).
+
+Evidence against:
+
+- The course list in the catalog is advice, not a gate. The only code that reads `.courses` is `src/platform/contract/authoringContract.js:98` (prints it into the authoring prompt) and `src/dev/MathToolsLab.jsx:137` (shows it in a dev lab). Nothing in `src/tools/toolRegistry.js`, `src/platform/question/drawnQuestionKind.js` or `algebraWorkspaceRoute.js` tests a course. The page said it did not trace this (line 24, line 418); the answer is that it does not gate.
+- The grade 6, 7 and 8 bank files hold 22 active questions whose `type` field names a registered tool (the page read `responseFields` and missed this field):
+  - grade 6: 5 `intervalNumberLine` (all 6.9B).
+  - grade 7: 4 `intervalNumberLine` (7.10B), 3 `stepAlgebra` (7.11A), 2 `functionInvestigation` (7.4A and 7.7, "graph-point").
+  - grade 8: 5 `functionInvestigation` (8.4B "plot-proportional", 8.4C "graph-slope", 8.5A "graph-model", 8.5B "graph-line", 8.5I), 1 `relationMapping` (8.5G), 1 `stepAlgebra` (8.8C), 1 `systemsWorkspace` (8.9 "Graph both lines and identify their intersection").
+  - Example prompt: `mm_gen_6_6_9B_greater-than` "Graph the solution x > a on the number line." The Path player carries the tool by `pathToolId` (`src/components/student/PathSessionPlayer.jsx:34, 380, 579`).
+- Consequence for the rest of the page: the short version, the inventory heading "Courses today", section 3's "if that tool were offered to grade 6 or 7", and the Graphing "reuse for grades 6 to 8: add the grade courses" row (line 324) are all built on a gate that does not exist.
+
+What the page must say instead: which tools already reach which grade through the bank; that the catalog list is advice only; and that opening a tool "to a grade" is a question of authoring and grading, not of a course list.
+
+### 2. Calculator consequence the page missed (page lines 295 to 303)
+
+Three of the tools now reached by grade 6 and 7 questions are not the ones the page calls safe. `functionInvestigation2` has `supportsCalculator: true` (`src/tools/toolCapabilities.js`, the `functionInvestigation2` row) and is in the grade 7 bank (7.4A, 7.7). The page's table lists it nowhere in section 3. The page should say whether the no-calculator rule reaches a calculator that lives inside a tool. I did not trace that; it is owed. `systemsWorkspace` (`supportsCalculator: true`) is in grade 8 only, where the rule does not apply.
+
+### 3. Four coverage rows are contradicted by the questions (page lines 138, 161, 216, 244, 245, 247, 248, 267, 190, 207)
+
+I read the actual questions for 18 standards (12 asked for). Rows that fail:
+
+| Page line | Standard | Page says | Questions say |
+|---|---|---|---|
+| 161 | 6.9B | "Student cannot draw a solution on a number line [C]" | 5 of 5 questions are `intervalNumberLine`: "Graph the solution x > a on the number line" |
+| 216 | 7.10B | Same | 4 of 5 are `intervalNumberLine`: "Solve ... and graph the solution on the number line" |
+| 245 | 8.4B | "cannot graph lines" | `mm_gen_8_8_4B_plot-proportional`: "Plot the origin and the point where x = ..., then give the unit rate" (`functionInvestigation`) |
+| 267 | 8.9 | "cannot graph lines or find where they cross" | `mm_gen_8_8_9_workspace-intersection`: "Graph y = ... and y = ... and identify their intersection" (`systemsWorkspace`) |
+| 247, 248 | 8.5A, 8.5B | "cannot build a table or graph from a situation [B]" | `graph-model` and `graph-line` are graph questions in `functionInvestigation`; graph construction is partly met, table construction is not. |
+| 190, 207 | 7.4A, 7.7 | Same | One `graph-point` question each, `functionInvestigation` |
+
+Consequence: gap C ("place on a number line", page line 364) is 4 standards on the page; 6.9B and 7.10B are met in part by a real tool, leaving 6.2C and 8.2B. Gap A is 10 standards but at least 8.4B and 8.9 are partly met. The ranking and "cheapest first step" (lines 328, 373) must be redone.
+
+Rows I checked that hold: 6.10A (5, typed), 6.2D (5, typed), 7.11A, 6.11 (5; "enter its ordered pair" from words, no plotting, so "cannot plot" holds for grade 6), 6.4E and 6.3C (numeric answers only, so "no model to build" holds), 7.6A (counts outcomes, does not build a tree: holds), 8.11A (reads a described scatterplot: holds), 8.10A (holds), 8.2B (numeric/choice: holds), and the four "not covered" rows 6.14A, 6.14G, 7.13C, 8.12F (zero questions: hold).
+
+### 4. How "Covered well" was decided is not a sound rule (page lines 9, 99, 103)
+
+The rule stated is "a typed or choice answer is enough to show the skill". The question counts do not decide it (every standard has 5 or 6 questions, so the count column cannot separate anything). The verdict is the author's reading of the verb, and the verb is applied unevenly:
+
+- "model and solve" is "covered well" for 6.10A (line 163), 7.11A (218), 8.8C (265), but "model" is "in part" for 6.3C, 6.8B, 7.8A and 8.6B. 6.10A's questions are "Solve x + a = b": a typed answer, no model made.
+- 8.10D "model the effect on linear and area measurements of dilated shapes" is "covered well" (line 271). Its questions: "A segment of length L is dilated by factor k. Find the image length." That is a computation, not a model.
+- 7.12A "compare two groups ... using comparative dot plots or box plots" is "covered well" (line 221). Its questions give the medians or quartiles in words ("Box plot A has median a and B has median b. Which group has the larger center?"); no plot is shown or read.
+- 8.5C "contrast bivariate sets of data", 6.4C, 6.4D "give examples" and 6.2E "extend representations": typed or choice answers recognise, they do not "give" or "contrast". Marked "covered well" with no note.
+- The page's own warning (the task statement's: "represent", "model", "construct" are not met by a typed answer) is applied in the "in part" rows and dropped in these.
+
+A teacher reading "83 of 140 covered well" would take it as a measure of coverage. It is a count of rows where the author judged a typed answer sufficient. Owed: restate it as "answer type suits the verb" and list the rows whose verb is "model", "compare using", "contrast" and "give examples" for a second look; or drop the headline figure.
+
+### 5. Inventory gaps (page lines 56 to 73, 24)
+
+- Line 24: "every tool says yes [to assessment] except Solution Review". `src/tools/toolCapabilities.js` has three tools with `supportsAssessmentMode: false`: Open Sort Board, Constraint-Based Function Builder and Solution Review. The page then recommends reusing Open Sort Board for Venn sorting (line 377) without saying it cannot be used in an assessment.
+- Possible student tools absent from the list 1b, found by file name only (not opened): `src/components/assessment/AssignmentReferenceSheet.jsx`, `src/components/assessment/SatReferenceSheet.jsx`, `src/GraphAnalysis.jsx`, `src/QuestionVisual.jsx`. The page says there is no grade 6 to 8 reference sheet (line 70, 306); `AssignmentReferenceSheet.jsx` needs reading before that is said.
+- Live Challenge (lines 8, 79): "cannot start any mode" holds for the screen only (`LiveChallengeTeacher.jsx:347` lists classes whose course is algebra1 or algebra2). The server does not refuse a grade class: `functions/liveChallengeFunctions.js:870` maps any other course to algebra1 (`challengeCourseId`, lines 150 to 154). Say "not offered", not "cannot reach".
+
+### 6. Recommendations: cost and territory (page lines 318 to 397)
+
+Every option is costed small, medium or large. None names the file it needs, and several need files the builder lead may not change without the integrator (`two-leads.md`, "Territories"):
+
+- Any new or changed tool needs a grading row and a server grader. `functions/shared/serverGrading/gradingManifest.mjs` (lines 12 to 17, 37 to 92) fails `tests/platform/serverGradingCoverageGate.test.mjs` if a catalog tool has no row. So these need the integrator's side cut and audited: a Graphing shapes mode (gap 1, line 325), a Linear Table Workbench build mode (gap 3, line 348), a Number Line point mode (gap 5, line 370), a new Models tool (gap 2, line 337), a new Data Displays tool (gap 4, line 360), a spinner and dice tool (gap 9, line 389). "Small to medium: add the grade courses" (line 324) is wrong in a second way: adding courses to the catalog changes advice text only (finding 1) and costs nothing but changes nothing.
+- Gap 8 (line 385) says it touches grading. Right, and named. A teacher-scored response also needs teacher-side screens and a record, none costed.
+- Live Challenge for grades 6 to 8 (line 397): "carry the real course to the server" is `functions/liveChallengeFunctions.js:150 to 154, 870`; the page costs it "medium". The Standard Challenge's secure grading and the rushes' answer-checking sit under the grading territory; whether the change reaches them is unchecked (the page says so at line 419). Owed: name the files.
+- Financial-literacy questions (gap 7): the bank seed files and the `functions/seeds/pathQuestionBank/` copy must stay equal; the page says the copy matches (line 17) but gives no step to keep it so.
+- Every option adds a switch; `docs/plans/switch-ledger/on-main/` is in the integrator's territory and no option names its ledger row.
+- First-load bytes: none costed (line 422), which the owner's rules require before any build.
+
+### 7. Smaller points
+
+- Line 12 and line 104: "readiness or supporting" is "to be checked" for every row, but the ranking (line 316) still orders gaps; it says so. Fine.
+- Line 306 and 11: "Grade 8 is not covered by the rule" is a code fact; fine.
+- Line 17: the page did not read the grade 6 to 8 `legacy` and `drafts` files; unchanged by this audit.
+
+## Mislead check (item 6 of the brief)
+
+A teacher reading the short version would:
+
+1. Believe grade 6 to 8 students have no tool at all, when 22 of 676 questions open one (finding 1).
+2. Read "83 covered well" as 59 percent coverage (finding 4).
+3. Be told students "cannot draw a solution on a number line" for 6.9B and 7.10B, which they do in the Number Line and Intervals tool (finding 3).
+4. Assume Live Challenge is blocked for these classes everywhere; it is blocked on one screen (finding 5).
+
+## Verdict
+
+**RETURN.** The inventory counts and the TEKS table are right and need no change. Redo: the "no tools reach grades 6 to 8" claim and everything built on it (findings 1 and 2), the rows in finding 3, the "covered well" rule (finding 4), the inventory points (finding 5), and the territory and cost naming (finding 6). Then re-audit.
