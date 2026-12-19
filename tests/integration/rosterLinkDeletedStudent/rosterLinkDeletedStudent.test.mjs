@@ -89,21 +89,29 @@ const rosterRecord = async (studentId) => {
 const linksNaming = async (studentId) => (await db.collection('classroomRosterLinks').where('studentId', '==', studentId).get()).docs.map((doc) => doc.data());
 
 /**
- * Holds the NEXT batch commit until `meanwhile` has run, then commits it.
- * Only the one commit is held: the hook takes itself off before `meanwhile`
- * runs, so the deletion's own writes are not held.
+ * Holds the NEXT commit (a batch's or a transaction's: both go through
+ * WriteBatch#_commit) while the real deletion runs, then lets it go. The
+ * deletion is given until it finishes, or `patienceMs` if it is waiting on
+ * the held commit (a transaction's read holds the row until it commits), and
+ * is awaited by the caller afterwards. Only the one commit is held: the hook
+ * takes itself off first, so the deletion's own writes are not held.
  */
-const holdNextCommit = (meanwhile) => {
+const holdNextCommit = (meanwhile, patienceMs = 3000) => {
   const { WriteBatch } = require(path.join(repo, 'functions/node_modules/@google-cloud/firestore/build/src/write-batch.js'));
-  const original = WriteBatch.prototype.commit;
-  let ran = false;
-  WriteBatch.prototype.commit = async function heldCommit(...args) {
-    WriteBatch.prototype.commit = original;
-    ran = true;
-    await meanwhile();
+  const original = WriteBatch.prototype._commit;
+  let running = null;
+  WriteBatch.prototype._commit = async function heldCommit(...args) {
+    WriteBatch.prototype._commit = original;
+    running = meanwhile();
+    running.catch(() => {});
+    await Promise.race([running, new Promise((resolve) => { setTimeout(resolve, patienceMs); })]);
     return original.apply(this, args);
   };
-  return { restore: () => { WriteBatch.prototype.commit = original; }, ran: () => ran };
+  return {
+    restore: () => { WriteBatch.prototype._commit = original; },
+    ran: () => running !== null,
+    finished: () => running,
+  };
 };
 
 test('the world is built by the real writers, and the real deletion removes the student and their stored link', async () => {
@@ -147,50 +155,110 @@ test('route 2: a stale client list or a retry sends the deleted id as a target: 
   assert.equal((await rosterRecord(OTHER))?.googleUserId, undefined, 'the refused batch wrote nothing for the classmate either');
 });
 
-// ROUTE 4. These two pin TODAY'S behaviour: the deleted student IS written back.
-// They are the finding. A fix turns each assertion of a stub into its opposite.
-test('route 4a: a correction committed while the deletion runs writes a stub roster record for the OLD student', async () => {
+// ROUTE 4: A LINK COMMITTED WHILE THE DELETION RUNS. On main (fb879ab) both
+// of these are red: the batch read the rows, the deletion finished, and the
+// batch's set-with-merge wrote a stub roster record back.
+test('route 4a: a correction committed while the deletion runs: the OLD student stays deleted', async () => {
   const classId = await buildWorld();
   await link(classId, DOOMED, GOOGLE_DOOMED, 'Quenby Marlowe');
 
-  // The teacher moves the Google student to the classmate. The batch reads the
-  // stored link (it names DOOMED), and before it commits the deletion runs to the end.
+  // The teacher moves the Google student to the classmate. The link reads the
+  // stored link (it names DOOMED); the deletion runs before the link commits.
   const hold = holdNextCommit(() => deleteStudent(DOOMED));
   let result;
   try {
     result = await link(classId, OTHER, GOOGLE_DOOMED, 'Quenby Marlowe');
   } finally { hold.restore(); }
-  assert.ok(hold.ran(), 'the link batch was held and the deletion ran in between');
-  assert.equal(result.replaced, 1, 'the batch replaced the link it had read');
+  assert.ok(hold.ran(), 'the link\'s commit was held and the deletion ran meanwhile');
+  await hold.finished();
 
-  const stub = await rosterRecord(DOOMED);
-  assert.notEqual(stub, null, 'TODAY: grades/{deleted student} exists again (the replaced-link cleanup, classroomFunctions.js ~1030)');
-  assert.deepEqual(Object.keys(stub).filter((key) => key !== 'district').sort(), ['classroomCourseIds'], `the stub: ${JSON.stringify(stub)}`);
-  assert.deepEqual(stub.classroomCourseIds, []);
+  assert.equal(result.linked, 1);
+  assert.equal((await rosterRecord(OTHER))?.googleUserId, GOOGLE_DOOMED, 'the classmate is linked');
+  assert.equal(await rosterRecord(DOOMED), null, `the deleted student stays deleted: ${JSON.stringify(await rosterRecord(DOOMED))}`);
+  assert.deepEqual(await linksNaming(DOOMED), [], 'no stored link names the deleted student');
 });
 
-test('route 4b: a link committed while the deletion runs writes a stub roster record AND a stored link, with the Google identity, for the TARGET', async () => {
+test('route 4b: a link committed while the deletion runs: the TARGET stays deleted, and no stored link names it', async () => {
   const classId = await buildWorld();
 
-  // The teacher links the student. The batch checks the record exists (it
-  // does), and before it commits the deletion runs to the end.
   const hold = holdNextCommit(() => deleteStudent(DOOMED));
+  let outcome;
   try {
-    await link(classId, DOOMED, GOOGLE_DOOMED, 'Quenby Marlowe');
+    outcome = await link(classId, DOOMED, GOOGLE_DOOMED, 'Quenby Marlowe').then((value) => ({ value }), (error) => ({ error }));
   } finally { hold.restore(); }
-  assert.ok(hold.ran(), 'the link batch was held and the deletion ran in between');
+  assert.ok(hold.ran(), 'the link\'s commit was held and the deletion ran meanwhile');
+  await hold.finished();
 
-  const stub = await rosterRecord(DOOMED);
-  assert.notEqual(stub, null, 'TODAY: grades/{deleted student} exists again (the target write, classroomFunctions.js ~1068)');
-  assert.equal(stub.googleUserId, GOOGLE_DOOMED, `the stub carries the Google id: ${JSON.stringify(stub)}`);
-  assert.equal(stub.googleName, 'Quenby Marlowe', 'and the Google name');
-  assert.equal((await linksNaming(DOOMED)).length, 1, 'TODAY: a stored link names the deleted student again');
+  // Either order is right: the link committed first and the deletion then
+  // removed it, or the link saw the deletion and was refused as not found.
+  if (outcome.error) assert.equal(outcome.error.code, 'not-found', String(outcome.error));
+  assert.equal(await rosterRecord(DOOMED), null, `the deleted student stays deleted: ${JSON.stringify(await rosterRecord(DOOMED))}`);
+  assert.deepEqual(await linksNaming(DOOMED), [], 'no stored link names the deleted student');
+});
+
+test('route 4c: a deletion stopped part-way (its row marked, its link not yet removed): a correction skips the old student, says so, and writes nothing about them', async () => {
+  const deletionStages = require(path.join(repo, 'functions/lib/studentDeletionStages.js'));
+  const classId = await buildWorld();
+  await link(classId, DOOMED, GOOGLE_DOOMED, 'Quenby Marlowe');
+  const before = await rosterRecord(DOOMED);
+
+  // The real deletion, stopped just before it removes the student's stored links.
+  const stopped = deletionStages.standInStageFailureForTest('perStudentQueries');
+  try {
+    await assert.rejects(deleteStudent(DOOMED));
+  } finally { stopped(); }
+  const marked = await rosterRecord(DOOMED);
+  assert.ok(marked?.permanentDeletionStartedAt, 'the row is marked for deletion');
+  assert.equal((await linksNaming(DOOMED)).length, 1, 'its stored link is still there');
+
+  const result = await link(classId, OTHER, GOOGLE_DOOMED, 'Quenby Marlowe');
+  assert.deepEqual(result, { linked: 1, replaced: 1, skippedStudentIds: [DOOMED] }, 'the old student is skipped and reported');
+  const after = await rosterRecord(DOOMED);
+  assert.deepEqual(after.classroomCourseIds, before.classroomCourseIds, 'nothing was written to the marked row');
+  assert.equal(after.googleUserId, before.googleUserId, 'nothing was written to the marked row');
+
+  // The deletion, run again, finishes; the student is gone.
+  await deleteStudent(DOOMED);
+  assert.equal(await rosterRecord(DOOMED), null);
+  assert.deepEqual(await linksNaming(DOOMED), []);
+});
+
+test('route 4d: a deletion stopped after removing the links (its row marked, still there): linking that student is refused, and nothing names them', async () => {
+  const deletionStages = require(path.join(repo, 'functions/lib/studentDeletionStages.js'));
+  const classId = await buildWorld();
+  await link(classId, DOOMED, GOOGLE_DOOMED, 'Quenby Marlowe');
+
+  // The real deletion, stopped after it removed the stored links, before the row.
+  const stopped = deletionStages.standInStageFailureForTest('keptRecords');
+  try {
+    await assert.rejects(deleteStudent(DOOMED));
+  } finally { stopped(); }
+  assert.ok((await rosterRecord(DOOMED))?.permanentDeletionStartedAt, 'the row is marked for deletion');
+  assert.deepEqual(await linksNaming(DOOMED), [], 'its stored links are gone');
+
+  // A screen loaded before the deletion links the student again.
+  await assert.rejects(link(classId, DOOMED, GOOGLE_DOOMED, 'Quenby Marlowe'), (error) => error.code === 'not-found');
+  assert.deepEqual(await linksNaming(DOOMED), [], 'no stored link names the student being deleted');
+});
+
+test('a correction between two living students is unchanged: replaced and reported as before, no skipped list', async () => {
+  const classId = await buildWorld();
+  await link(classId, DOOMED, GOOGLE_DOOMED, 'Quenby Marlowe');
+  const result = await link(classId, OTHER, GOOGLE_DOOMED, 'Quenby Marlowe');
+  assert.deepEqual(result, { linked: 1, replaced: 1 });
+  const old = await rosterRecord(DOOMED);
+  assert.deepEqual(old.classroomCourseIds, [], 'the course was taken off the old owner');
+  assert.equal(old.googleUserId, undefined, 'and the copied Google identity cleared');
+  assert.equal((await rosterRecord(OTHER)).googleUserId, GOOGLE_DOOMED);
 });
 
 // THE SIBLING WRITERS IN THE SAME MODULE: each checks that the roster record
 // exists with a plain read, then writes it with set-with-merge later, outside
 // any transaction. The same interleaving, placed the same way: the first write
 // of the given collection is held until the real deletion has finished.
+// THESE PIN TODAY'S FINDINGS (as studentDeletion's LEFTOVERS does): they are
+// outside this lane's fix. When a fix closes one, its test fails here and
+// names it: turn its assertions into "stays deleted", as route 4 does.
 const holdNextSet = (collection, meanwhile) => {
   const { DocumentReference } = require(path.join(repo, 'functions/node_modules/@google-cloud/firestore/build/src/reference/document-reference.js'));
   const original = DocumentReference.prototype.set;
