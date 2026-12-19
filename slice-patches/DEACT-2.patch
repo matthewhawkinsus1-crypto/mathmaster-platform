@@ -1,7 +1,7 @@
 From 3d8fb686e39898999f65bfdf65c7453470e97b7c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 12:48:09 +0000
-Subject: [PATCH 1/6] DEACT-2: a student's start is checked in the background,
+Subject: [PATCH 1/8] DEACT-2: a student's start is checked in the background,
  and a refused account is turned off
 
 Closes DEACT's stated exception: a token already labelled student, whose
@@ -635,7 +635,7 @@ index 7bab10ff2..673d5e575 100644
 From e6257c6dfd067a6b9caa900a3576d8f983d9392e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 12:51:30 +0000
-Subject: [PATCH 2/6] DEACT-2: the round trip against real Auth: an account
+Subject: [PATCH 2/8] DEACT-2: the round trip against real Auth: an account
  deactivation cannot reach is turned off at its next start, recorded, and
  turned back on by reactivation
 
@@ -706,7 +706,7 @@ index 3bd77db03..bedacad90 100644
 From f997cb6eb0d4d59cb8ca0847ad6b49425223a6f4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 13:44:35 +0000
-Subject: [PATCH 3/6] DEACT-2: the switch ledger's boxes for the slice's hunks,
+Subject: [PATCH 3/8] DEACT-2: the switch ledger's boxes for the slice's hunks,
  and its notes
 
 ---
@@ -827,7 +827,7 @@ index 31ca2f0d1..4ca19f7f7 100644
 From 52db9dd600cbbbb2ed4804363081ed2ced461f02 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 13:45:17 +0000
-Subject: [PATCH 4/6] DEACT-2: the notes' first-load bytes, measured on main
+Subject: [PATCH 4/8] DEACT-2: the notes' first-load bytes, measured on main
 
 ---
  docs/plans/switch-ledger/notes/deact-2.md | 2 +-
@@ -853,7 +853,7 @@ index a15dd72b9..edc97323b 100644
 From bb952a3b1ddaee5392ecda5eedf592a81ec793da Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 14:15:36 +0000
-Subject: [PATCH 5/6] DEACT-2: the turn-off's write hands its stamp the stored
+Subject: [PATCH 5/8] DEACT-2: the turn-off's write hands its stamp the stored
  record as { stored: snapshot }, the form the stamp's reader checks
 
 ---
@@ -883,7 +883,7 @@ index 593ebd262..69f7252bc 100644
 From 704d06cce55a140c0689772502878856bc4ae349 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 14:15:45 +0000
-Subject: [PATCH 6/6] DEACT-2: the switch ledger's box for the turn-off's
+Subject: [PATCH 6/8] DEACT-2: the switch ledger's box for the turn-off's
  changed hunk
 
 ---
@@ -910,6 +910,138 @@ index b78abea01..e4af9d2f5 100644
  {"key":"e5f415fbdaf0f02f","at":"+2821,25","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  await recursiveDeleteDocument(db, rosterRef, deleted, \"gradesWithSubcollections\");` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
  {"key":"f41e4851c7264374","at":"+338,4","box":"c","what":"KG13: the root administrator's staff record is read at sign-in like any teacher's; off, nothing it decides changes (an administrator is never given assignmentRepairer)"},
  {"key":"f47fa0dc9287b8e6","at":"+60","box":"c","what":"A1 (roles lane): accountsFunctions imports the platformRoles loader from functionsCommon; an import only"},
+-- 
+2.43.0
+
+
+From f7b38bfba4f20a62d0eb87cdc140f2650af65407 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 16:44:12 +0000
+Subject: [PATCH 7/8] DEACT-2: a late refusal of one student's check leaves the
+ next student on the same device signed in (K6, audit two's item)
+
+---
+ .../browser/teacherWorkflow/fakeFunctions.js  | 15 +++++++--
+ .../studentStartCheckJourneys.mjs             | 32 +++++++++++++++++++
+ 2 files changed, 45 insertions(+), 2 deletions(-)
+
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index 6c46cf7a3..0b38a1afe 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -426,8 +426,9 @@ const handlers = {
+   },
+   // `?roleCheck=<mode>` (studentStartCheckJourneys.mjs): what the server answers a student's background check at
+   // startup. hang: never; slow: after 20 s, as an active student; deactivated / gone: the server's two refusals, with
+-  // its own words; offline: the failed request the SDK reports. Without it, as before. Each check is counted, and
+-  // whether it is still unanswered, on window.__mmHarness.roleCheck.
++  // its own words; offline: the failed request the SDK reports; held: each check waits, in order, on
++  // window.__mmHarness.roleCheckHeld, until the journey calls its refuse() (deactivated) or allow() (active).
++  // Without it, as before. Each check is counted, and whether it is still unanswered, on window.__mmHarness.roleCheck.
+   resolveSignedInRole: async () => {
+     const mode = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('roleCheck');
+     if (!mode) return { role: 'teacher' };
+@@ -437,6 +438,16 @@ const handlers = {
+     const answered = () => { check.pending -= 1; check.answered += 1; };
+     const callableError = (code, message) => Object.assign(new Error(message), { code: `functions/${code}` });
+     if (mode === 'hang') return new Promise(() => {});
++    if (mode === 'held') {
++      const studentId = signedInStudentId();
++      return new Promise((resolve, reject) => {
++        (harness.roleCheckHeld ||= []).push({
++          studentId,
++          refuse: () => { answered(); reject(callableError('permission-denied', 'This MathMaster account is deactivated. Ask your teacher or campus administrator to reactivate it.')); },
++          allow: () => { answered(); resolve({ role: 'student', studentId, classPeriod: '3' }); },
++        });
++      });
++    }
+     if (mode === 'slow') {
+       await new Promise((resolve) => { setTimeout(resolve, 20_000); });
+       answered();
+diff --git a/tests/browser/teacherWorkflow/studentStartCheckJourneys.mjs b/tests/browser/teacherWorkflow/studentStartCheckJourneys.mjs
+index 3a27c198e..5b06186f5 100644
+--- a/tests/browser/teacherWorkflow/studentStartCheckJourneys.mjs
++++ b/tests/browser/teacherWorkflow/studentStartCheckJourneys.mjs
+@@ -22,6 +22,11 @@
+ //   K4  gone: the roster row is gone; the same, with the server's words for it.
+ //   K5  offline: the request fails as a dropped connection does. Nobody is
+ //       signed out and no message is shown: the student carries on.
++//   K6  held (the next student on a shared device): student A's check is still
++//       unanswered when student B signs in on the same page. A's check is then
++//       refused: B stays signed in, on Home, with no message. B's own refusal,
++//       after that, does sign B out, so the refusal is not lost, only kept to
++//       the session it was asked for.
+ //
+ // Exit code 1 on any finding. Screenshots in
+ // tests/browser/artifacts/studentStartCheck/ (git-ignored).
+@@ -52,6 +57,8 @@ else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw
+ const browser = await chromium.launch(launchOptions);
+ 
+ const STUDENT = '910001';
++// The next student on the same device (K6).
++const NEXT_STUDENT = '910002';
+ const DEACTIVATED = /This MathMaster account is deactivated\. Ask your teacher or campus administrator to reactivate it\./;
+ const GONE = /This MathMaster student account is no longer on a class roster\. Ask your teacher\./;
+ const HOME = /Welcome, /;
+@@ -146,6 +153,31 @@ const run = async (viewport) => {
+     expect(`K5 ${tag}`, !/Can't reach MathMaster|deactivated|no longer on a class roster/.test(text), 'a failed request showed a message');
+   }
+   await offline.context.close();
++
++  // K6: a late refusal of student A's check leaves student B, signed in since on the same page, alone.
++  const shared = await start(viewport, 'held');
++  const held = (page) => page.evaluate(() => (window.__mmHarness?.roleCheckHeld || []).map((entry) => entry.studentId));
++  try {
++    expect(`K6 ${tag}`, shared.homeMs !== null, 'with A\'s check held, A\'s Home never came');
++    await shared.page.waitForFunction((id) => (window.__mmHarness?.roleCheckHeld || []).some((entry) => entry.studentId === id), STUDENT, { timeout: 30_000 });
++    await shared.page.evaluate((id) => window.__mmHarnessAuth.signInStudent(id), NEXT_STUDENT);
++    await shared.page.waitForFunction((id) => (window.__mmHarness?.roleCheckHeld || []).some((entry) => entry.studentId === id), NEXT_STUDENT, { timeout: 30_000 });
++    await shown(shared.page, HOME).waitFor({ timeout: 30_000 });
++    expect(`K6 ${tag}`, (await signedInStudent(shared.page)) === NEXT_STUDENT, 'B is not the one signed in after B\'s sign-in');
++    await shared.page.evaluate((id) => window.__mmHarness.roleCheckHeld.find((entry) => entry.studentId === id).refuse(), STUDENT);
++    await shared.page.waitForTimeout(2000);
++    expect(`K6 ${tag}`, (await signedInStudent(shared.page)) === NEXT_STUDENT, 'A\'s late refusal signed B out');
++    expect(`K6 ${tag}`, await shown(shared.page, HOME).isVisible(), 'B\'s Home went away after A\'s late refusal');
++    expect(`K6 ${tag}`, !DEACTIVATED.test(await shared.page.locator('body').innerText()), 'A\'s late refusal showed B the deactivated message');
++    await shared.page.screenshot({ path: path.join(ARTIFACTS, `K6-${tag}.png`) });
++    await shared.page.evaluate((id) => window.__mmHarness.roleCheckHeld.find((entry) => entry.studentId === id).refuse(), NEXT_STUDENT);
++    await shown(shared.page, DEACTIVATED).waitFor({ timeout: 30_000 });
++    expect(`K6 ${tag}`, (await signedInStudent(shared.page)) === null, 'B\'s own refusal did not sign B out');
++  } catch (error) {
++    expect(`K6 ${tag}`, false, `the shared-device journey did not run through: ${error?.message || error} (held: ${JSON.stringify(await held(shared.page).catch(() => null))})`);
++  }
++  expect(`K6 ${tag}`, shared.errors.length === 0, `page errors: ${shared.errors.join(' | ')}`);
++  await shared.context.close();
+   passed.push(tag);
+ };
+ 
+-- 
+2.43.0
+
+
+From c5c60374101867426e81a62f00e72957ff63314a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 16:44:12 +0000
+Subject: [PATCH 8/8] DEACT-2: the notes name K6 and its mutation
+
+---
+ docs/plans/switch-ledger/notes/deact-2.md | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/notes/deact-2.md b/docs/plans/switch-ledger/notes/deact-2.md
+index edc97323b..30ad94ac8 100644
+--- a/docs/plans/switch-ledger/notes/deact-2.md
++++ b/docs/plans/switch-ledger/notes/deact-2.md
+@@ -10,7 +10,8 @@ The follow-up that closes DEACT's stated exception (audit two's row `8adf88a2`;
+   - K2: a check answered after 20 s. Home comes first, and stays.
+   - K3 and K4: both refusals. Signed out, with the server's words.
+   - K5: a failed request. Nobody is signed out, and no message is shown.
+-- **Mutated red:** the blocking form (K1, K2, K5); signing out on any failure (K5); no student check (K1, K2).
++  - K6: the next student on a shared device. Student A's check is still unanswered when student B signs in on the same page. A's check is then refused: B stays signed in, on Home, with no message. B's own refusal after that signs B out.
++- **Mutated red:** the blocking form (K1, K2, K5); signing out on any failure (K5); no student check (K1, K2); the same-session guard removed (K6 alone, at both sizes).
+ 
+ **`src/platform/runtime/startupStages.js`, box c.** The stage list's comment names the new stage word, `student-refused:<code>`.
+ 
 -- 
 2.43.0
 
