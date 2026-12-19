@@ -1,0 +1,4429 @@
+{
+ "runs": [
+  {
+   "phase": "A",
+   "build": "r3",
+   "who": "teacher",
+   "gradesTab": "opened Action Center",
+   "builders": [
+    {
+     "label": "row7 teacherClassControlsQuery",
+     "what": "list studentAssignmentOverrides where authorizedTeacherEmails array-contains \"teacher@example.test\" & classId == \"class-1\"",
+     "ids": [
+      "ov-stamped"
+     ]
+    },
+    {
+     "label": "row8 studentClassAssignmentsQuery",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "kind": "listen",
+     "what": "doc settings/classSchedule",
+     "at": 924,
+     "from": "at f (http://127.0.0.1:15402/assets/districtSettings-lreuVujZ.js:1:1559) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:251428 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1527,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments",
+     "at": 926,
+     "from": "at r (http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:253048) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:253425 | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:256440",
+     "snapshots": [
+      {
+       "at": 1544,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments",
+     "at": 926,
+     "from": "at Zd (http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:248012) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:253453 | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:256440",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ],
+     "doneAt": 1545,
+     "fromCache": false
+    },
+    {
+     "kind": "getDocs",
+     "what": "list classes",
+     "at": 1546,
+     "from": "at hf (http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:250757) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:253561",
+     "ids": [
+      "class-1",
+      "class-root",
+      "class-rootn"
+     ],
+     "doneAt": 1624,
+     "fromCache": false
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments",
+     "at": 1861,
+     "from": "at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:96004 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643) | at Ol (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 1895,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list askTeacherQuestions where teacherEmail == \"teacher@example.test\" & status == \"open\"",
+     "at": 2287,
+     "from": "at E (http://127.0.0.1:15402/assets/liveSpotlightQueries-CHqv85MD.js:1:577) | at http://127.0.0.1:15402/assets/TeacherHome-GCy2uuhF.js:1:90680 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 2437,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSupportEvents where authorizedTeacherEmails array-contains \"teacher@example.test\"",
+     "at": 2289,
+     "from": "at Module.k (http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:2861) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:105215 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 2716,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"teacher@example.test\" & classId == \"class-1\"",
+     "at": 2290,
+     "from": "at http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2734,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"teacher@example.test\" & classId == \"class-root\"",
+     "at": 2290,
+     "from": "at http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2742,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"teacher@example.test\" & classId == \"class-rootn\"",
+     "at": 2290,
+     "from": "at http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2838,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list grades where assignedTeacherEmail == \"teacher@example.test\"",
+     "at": 7443,
+     "from": "at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:112408 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643) | at Ol (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 7650,
+       "ids": [
+        "stu-1"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSupportEvents where authorizedTeacherEmails array-contains \"teacher@example.test\"",
+     "at": 7443,
+     "from": "at Module.k (http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:2861) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:105215 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 7558,
+       "ids": [],
+       "fromCache": true
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentAssignmentOverrides where authorizedTeacherEmails array-contains \"teacher@example.test\" & classId == \"class-1\"",
+     "at": 7472,
+     "from": "at T (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:2597) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:22992 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 7675,
+       "ids": [
+        "ov-stamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list parentContactLogs where authorizedTeacherEmails array-contains \"teacher@example.test\"",
+     "at": 7491,
+     "from": "at O (http://127.0.0.1:15402/assets/parentContactStore-c4TJEntf.js:1:2593) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:105831",
+     "snapshots": [
+      {
+       "at": 7684,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list grades/stu-1/responseDetail",
+     "at": 7650,
+     "from": "at w (http://127.0.0.1:15402/assets/responseDetailStore-BToto2oQ.js:1:531) | at http://127.0.0.1:15402/assets/responseDetailStore-BToto2oQ.js:1:635 | at Array.map (<anonymous>)",
+     "snapshots": [
+      {
+       "at": 7796,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list studentAssignmentOverrides where authorizedTeacherEmails array-contains \"teacher@example.test\" & classId == \"class-1\"",
+     "at": 12465,
+     "from": "at s (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:7086) | at Object.builders (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:7238) | at async <anonymous>:337:30",
+     "ids": [
+      "ov-stamped"
+     ],
+     "doneAt": 12465,
+     "fromCache": false
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "at": 12465,
+     "from": "at s (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:7086) | at Object.builders (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:7330) | at async <anonymous>:337:30",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ],
+     "doneAt": 12510,
+     "fromCache": false
+    }
+   ],
+   "t": {
+    "readyCalls": [
+     {
+      "start": 12464,
+      "end": 12464,
+      "where": 1,
+      "field": {
+       "district": "tx-desoto"
+      }
+     }
+    ],
+    "token": [],
+    "signInAt": 223,
+    "signedInAt": 372
+   },
+   "switches": {
+    "browser": true,
+    "queries": false
+   },
+   "text": "Skip to main content\n«\nTEACH\n🏠\nHome\n📄\nAssignments\n🗂️\nLibrary\nCLASSES\n🏫\nClasses\n👥\nStudents\n🗓️\nWeekly Path\n📐\nCurriculum Pacing\nSTUDENT SUPPORT\n✅\nAction Center\n📋\nAttendance History\n☎️\nParent Contacts\n🚩\nDiscipline Tracker\nEVIDENCE\n📊\nGrades\n📤\nGrade Export\n🎯\nTEKS & Mastery\n📈\nAnalytics\n🔒\nSecu",
+   "callables": [
+    "resolveSignedInRole",
+    "listSignInAccess",
+    "listGradeTransferState",
+    "listDisciplineIncidents",
+    "getDisciplineSettings"
+   ],
+   "errors": []
+  },
+  {
+   "phase": "A",
+   "build": "r3",
+   "who": "root",
+   "gradesTab": "opened Action Center",
+   "builders": [
+    {
+     "label": "row7 teacherClassControlsQuery",
+     "what": "list studentAssignmentOverrides where classId == \"class-root\"",
+     "ids": [
+      "ov-root-stamped"
+     ]
+    },
+    {
+     "label": "row8 studentClassAssignmentsQuery",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "kind": "listen",
+     "what": "doc settings/classSchedule",
+     "at": 823,
+     "from": "at f (http://127.0.0.1:15402/assets/districtSettings-lreuVujZ.js:1:1559) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:251428 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 956,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments",
+     "at": 825,
+     "from": "at r (http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:253048) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:253425 | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:256440",
+     "snapshots": [
+      {
+       "at": 973,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments",
+     "at": 825,
+     "from": "at Zd (http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:248012) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:253453 | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:256440",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ],
+     "doneAt": 973,
+     "fromCache": false
+    },
+    {
+     "kind": "getDocs",
+     "what": "list classes",
+     "at": 974,
+     "from": "at hf (http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:250757) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:253561",
+     "ids": [
+      "class-1",
+      "class-root",
+      "class-rootn"
+     ],
+     "doneAt": 1027,
+     "fromCache": false
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments",
+     "at": 1221,
+     "from": "at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:96004 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643) | at Ol (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 1253,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list askTeacherQuestions where teacherEmail == \"root@example.test\" & status == \"open\"",
+     "at": 1624,
+     "from": "at E (http://127.0.0.1:15402/assets/liveSpotlightQueries-CHqv85MD.js:1:577) | at http://127.0.0.1:15402/assets/TeacherHome-GCy2uuhF.js:1:90680 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 2163,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSupportEvents where authorizedTeacherEmails array-contains \"root@example.test\"",
+     "at": 1631,
+     "from": "at Module.k (http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:2861) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:105215 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 2184,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"root@example.test\" & classId == \"class-1\"",
+     "at": 1631,
+     "from": "at http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2202,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"root@example.test\" & classId == \"class-root\"",
+     "at": 1631,
+     "from": "at http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2255,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"root@example.test\" & classId == \"class-rootn\"",
+     "at": 1632,
+     "from": "at http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2262,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list grades",
+     "at": 7405,
+     "from": "at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:112408 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643) | at Ol (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 7542,
+       "ids": [
+        "stu-1"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSupportEvents where authorizedTeacherEmails array-contains \"root@example.test\"",
+     "at": 7405,
+     "from": "at Module.k (http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:2861) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:105215 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 7493,
+       "ids": [],
+       "fromCache": true
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentAssignmentOverrides where classId == \"class-root\"",
+     "at": 7412,
+     "from": "at T (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:2597) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:22992 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 7610,
+       "ids": [
+        "ov-root-stamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list parentContactLogs where authorizedTeacherEmails array-contains \"root@example.test\"",
+     "at": 7432,
+     "from": "at O (http://127.0.0.1:15402/assets/parentContactStore-c4TJEntf.js:1:2593) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:105831",
+     "snapshots": [
+      {
+       "at": 7628,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list grades/stu-1/responseDetail",
+     "at": 7542,
+     "from": "at w (http://127.0.0.1:15402/assets/responseDetailStore-BToto2oQ.js:1:531) | at http://127.0.0.1:15402/assets/responseDetailStore-BToto2oQ.js:1:635 | at Array.map (<anonymous>)",
+     "snapshots": [
+      {
+       "at": 7646,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list studentAssignmentOverrides where classId == \"class-root\"",
+     "at": 12415,
+     "from": "at s (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:7086) | at Object.builders (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:7238) | at async <anonymous>:337:30",
+     "ids": [
+      "ov-root-stamped"
+     ],
+     "doneAt": 12415,
+     "fromCache": false
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "at": 12416,
+     "from": "at s (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:7086) | at Object.builders (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:7330) | at async <anonymous>:337:30",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ],
+     "doneAt": 12474,
+     "fromCache": false
+    }
+   ],
+   "t": {
+    "readyCalls": [
+     {
+      "start": 12415,
+      "end": 12415,
+      "where": 1,
+      "field": {
+       "district": "tx-desoto"
+      }
+     }
+    ],
+    "token": [],
+    "signInAt": 220,
+    "signedInAt": 393
+   },
+   "switches": {
+    "browser": true,
+    "queries": false
+   },
+   "text": "Skip to main content\n«\nTEACH\n🏠\nHome\n📄\nAssignments\n🗂️\nLibrary\nCLASSES\n🏫\nClasses\n👥\nStudents\n🗓️\nWeekly Path\n📐\nCurriculum Pacing\nSTUDENT SUPPORT\n✅\nAction Center\n📋\nAttendance History\n☎️\nParent Contacts\n🚩\nDiscipline Tracker\nEVIDENCE\n📊\nGrades\n📤\nGrade Export\n🎯\nTEKS & Mastery\n📈\nAnalytics\n🔒\nSecu",
+   "callables": [
+    "resolveSignedInRole",
+    "listSignInAccess",
+    "listGradeTransferState",
+    "listDisciplineIncidents",
+    "getDisciplineSettings"
+   ],
+   "errors": []
+  },
+  {
+   "phase": "A",
+   "build": "r3",
+   "who": "student",
+   "gradesTab": null,
+   "builders": [
+    {
+     "label": "row8 studentClassAssignmentsQuery",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "kind": "listen",
+     "what": "doc settings/classSchedule",
+     "at": 742,
+     "from": "at f (http://127.0.0.1:15402/assets/districtSettings-lreuVujZ.js:1:1559) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:251428 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 909,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "doc grades/stu-1",
+     "at": 743,
+     "from": "at r (http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:253048) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:253950 | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:256440",
+     "snapshots": [
+      {
+       "at": 917,
+       "ids": [
+        "stu-1"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentAssignmentOverrides where studentId == \"stu-1\"",
+     "at": 755,
+     "from": "at Ec (http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:20685) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:21647 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 928,
+       "ids": [
+        "ov-root-stamped",
+        "ov-rootn-stamped",
+        "ov-stamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "at": 918,
+     "from": "at r (http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:253048) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:254191",
+     "snapshots": [
+      {
+       "at": 987,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "at": 918,
+     "from": "at U (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:4888) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:254230",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ],
+     "doneAt": 987,
+     "fromCache": false
+    },
+    {
+     "kind": "getDocs",
+     "what": "list studentWorkspaceDrafts where studentId == \"stu-1\"",
+     "at": 1189,
+     "from": "at b (http://127.0.0.1:15402/assets/workspaceDraftStore-xn-80NNn.js:1:1575) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:255682",
+     "ids": [],
+     "doneAt": 2135,
+     "fromCache": false
+    },
+    {
+     "kind": "listen",
+     "what": "doc classPointAccounts/5:stu-1:class-1",
+     "at": 1247,
+     "from": "at V (http://127.0.0.1:15402/assets/classPointsClient-BjTZSkWz.js:1:5144) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:97568 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 2163,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list classPointTransactions where studentId == \"stu-1\" & classId == \"class-1\"",
+     "at": 1247,
+     "from": "at V (http://127.0.0.1:15402/assets/classPointsClient-BjTZSkWz.js:1:5208) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:97568 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 2186,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list classes/class-1/classPointAnnouncements",
+     "at": 1253,
+     "from": "at G (http://127.0.0.1:15402/assets/classPointsClient-BjTZSkWz.js:1:5838) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:97817 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 2202,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list classPointRewardRedemptions where studentId == \"stu-1\" & classId == \"class-1\"",
+     "at": 1253,
+     "from": "at W (http://127.0.0.1:15402/assets/classPointsClient-BjTZSkWz.js:1:5535) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:97975 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 2212,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list rewardGrants where studentId == \"stu-1\" & classId == \"class-1\" & status == \"available\"",
+     "at": 1253,
+     "from": "at p (http://127.0.0.1:15402/assets/rewardsClient-zYeKWPYI.js:1:494) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:98184 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 2224,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "doc liveChallengeInvites/stu-1",
+     "at": 1260,
+     "from": "at I (http://127.0.0.1:15402/assets/liveChallengeService-D28Qv7Yk.js:2:1710) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:96909 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 2236,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "at": 1262,
+     "from": "at W (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:5131) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:95750 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 2062,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "doc studentMasteryProfiles/stu-1",
+     "at": 1263,
+     "from": "at Ff (http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:93690) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:93926 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 2252,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "doc studentPathInterventions/stu-1",
+     "at": 1263,
+     "from": "at M (http://127.0.0.1:15402/assets/pathStore-D15bFkxD.js:1:5284) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:94119 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 2291,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list liveSpotlightRequests where studentId == \"stu-1\" & status in [\"requested\",\"accepted\"] & expiresAt > \"{\\\"timestampValue\\\":\\\"2026-12-19T07:02:14.222000000Z\\\"}\"",
+     "at": 1265,
+     "from": "at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:90296 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643) | at Ol (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 2314,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "doc grades/stu-1",
+     "at": 1266,
+     "from": "at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:88113 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643) | at Ol (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 2123,
+       "ids": [
+        "stu-1"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "at": 7408,
+     "from": "at s (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:7086) | at Object.builders (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:7330) | at async <anonymous>:337:30",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ],
+     "doneAt": 7408,
+     "fromCache": false
+    }
+   ],
+   "t": {
+    "readyCalls": [
+     {
+      "start": 7408,
+      "end": 7408,
+      "where": 1,
+      "field": {
+       "district": "tx-desoto"
+      }
+     }
+    ],
+    "token": [],
+    "signInAt": 210,
+    "signedInAt": 405
+   },
+   "switches": {
+    "browser": true,
+    "queries": false
+   },
+   "text": "Skip to main content\nAna Stamped • Period 1\n 0 Class Points\nNot you? Log Out\nWelcome, Ana Stamped\n\nPeriod 1\n\nHome\nAssignments\nGrades\nMy Rewards\nMy Math Path\nTests & Exams\n\n✓ All work saved\n\nTHIS WEEK\nYour Math Path this week\n\n0 of 4 sessions done. 4 to go.\n\nOpen My Math Path\n\n2 updates →\n\n▶\nAssigned",
+   "callables": [
+    "getStudentWeeklyPathGoalSnapshot",
+    "getMyWeeklyPathCompletions",
+    "syncStudentGrowthRewards",
+    "reportStudentDeviceQueue",
+    "reportStudentDeviceQueue",
+    "getMyTeamsGrades"
+   ],
+   "errors": []
+  },
+  {
+   "phase": "A",
+   "build": "r4",
+   "who": "teacher",
+   "gradesTab": "opened Action Center",
+   "builders": [
+    {
+     "label": "row7 teacherClassControlsQuery",
+     "what": "list studentAssignmentOverrides where authorizedTeacherEmails array-contains \"teacher@example.test\" & classId == \"class-1\"",
+     "ids": [
+      "ov-stamped"
+     ]
+    },
+    {
+     "label": "row8 studentClassAssignmentsQuery",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\" & district == \"tx-desoto\"",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "kind": "listen",
+     "what": "doc settings/classSchedule",
+     "at": 850,
+     "from": "at f (http://127.0.0.1:15401/assets/districtSettings-lreuVujZ.js:1:1559) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:251548 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 979,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments where district == \"tx-desoto\"",
+     "at": 855,
+     "from": "at r (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253168) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253587",
+     "snapshots": [
+      {
+       "at": 998,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments where district == \"tx-desoto\"",
+     "at": 855,
+     "from": "at Zd (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:248042) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253645",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ],
+     "doneAt": 998,
+     "fromCache": false
+    },
+    {
+     "kind": "getDocs",
+     "what": "list classes where district == \"tx-desoto\"",
+     "at": 1000,
+     "from": "at hf (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:250847) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253753",
+     "ids": [
+      "class-1",
+      "class-root",
+      "class-rootn"
+     ],
+     "doneAt": 1063,
+     "fromCache": false
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments where district == \"tx-desoto\"",
+     "at": 1244,
+     "from": "at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:96004 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643) | at Ol (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 1269,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list askTeacherQuestions where teacherEmail == \"teacher@example.test\" & status == \"open\"",
+     "at": 1684,
+     "from": "at E (http://127.0.0.1:15401/assets/liveSpotlightQueries-CHqv85MD.js:1:577) | at http://127.0.0.1:15401/assets/TeacherHome-DaqmLgCL.js:1:90680 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 2109,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSupportEvents where authorizedTeacherEmails array-contains \"teacher@example.test\"",
+     "at": 1690,
+     "from": "at Module.k (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:2861) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:105245 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 2181,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"teacher@example.test\" & classId == \"class-1\"",
+     "at": 1691,
+     "from": "at http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2237,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"teacher@example.test\" & classId == \"class-root\"",
+     "at": 1691,
+     "from": "at http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2287,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"teacher@example.test\" & classId == \"class-rootn\"",
+     "at": 1691,
+     "from": "at http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2344,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list grades where assignedTeacherEmail == \"teacher@example.test\"",
+     "at": 7408,
+     "from": "at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:112438 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643) | at Ol (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 7525,
+       "ids": [
+        "stu-1"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSupportEvents where authorizedTeacherEmails array-contains \"teacher@example.test\"",
+     "at": 7408,
+     "from": "at Module.k (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:2861) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:105245 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 7502,
+       "ids": [],
+       "fromCache": true
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentAssignmentOverrides where authorizedTeacherEmails array-contains \"teacher@example.test\" & classId == \"class-1\"",
+     "at": 7433,
+     "from": "at T (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:2624) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:22992 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 7570,
+       "ids": [
+        "ov-stamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list parentContactLogs where authorizedTeacherEmails array-contains \"teacher@example.test\"",
+     "at": 7456,
+     "from": "at O (http://127.0.0.1:15401/assets/parentContactStore-c4TJEntf.js:1:2593) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:105861",
+     "snapshots": [
+      {
+       "at": 7585,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list grades/stu-1/responseDetail",
+     "at": 7526,
+     "from": "at w (http://127.0.0.1:15401/assets/responseDetailStore-BToto2oQ.js:1:531) | at http://127.0.0.1:15401/assets/responseDetailStore-BToto2oQ.js:1:635 | at Array.map (<anonymous>)",
+     "snapshots": [
+      {
+       "at": 7591,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list studentAssignmentOverrides where authorizedTeacherEmails array-contains \"teacher@example.test\" & classId == \"class-1\"",
+     "at": 12419,
+     "from": "at s (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7140) | at Object.builders (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7292) | at async <anonymous>:337:30",
+     "ids": [
+      "ov-stamped"
+     ],
+     "doneAt": 12419,
+     "fromCache": false
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\" & district == \"tx-desoto\"",
+     "at": 12419,
+     "from": "at s (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7140) | at Object.builders (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7384) | at async <anonymous>:337:30",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ],
+     "doneAt": 12476,
+     "fromCache": false
+    }
+   ],
+   "t": {
+    "readyCalls": [
+     {
+      "start": 852,
+      "end": 854,
+      "where": 1,
+      "field": {
+       "district": "tx-desoto"
+      }
+     },
+     {
+      "start": 12419,
+      "end": 12419,
+      "where": 1,
+      "field": {
+       "district": "tx-desoto"
+      }
+     }
+    ],
+    "token": [],
+    "signInAt": 247,
+    "signedInAt": 397
+   },
+   "switches": {
+    "browser": true,
+    "queries": true
+   },
+   "text": "Skip to main content\n«\nTEACH\n🏠\nHome\n📄\nAssignments\n🗂️\nLibrary\nCLASSES\n🏫\nClasses\n👥\nStudents\n🗓️\nWeekly Path\n📐\nCurriculum Pacing\nSTUDENT SUPPORT\n✅\nAction Center\n📋\nAttendance History\n☎️\nParent Contacts\n🚩\nDiscipline Tracker\nEVIDENCE\n📊\nGrades\n📤\nGrade Export\n🎯\nTEKS & Mastery\n📈\nAnalytics\n🔒\nSecu",
+   "callables": [
+    "resolveSignedInRole",
+    "listSignInAccess",
+    "listGradeTransferState",
+    "listDisciplineIncidents",
+    "getDisciplineSettings"
+   ],
+   "errors": []
+  },
+  {
+   "phase": "A",
+   "build": "r4",
+   "who": "root",
+   "gradesTab": "opened Action Center",
+   "builders": [
+    {
+     "label": "row7 teacherClassControlsQuery",
+     "what": "list studentAssignmentOverrides where classId == \"class-root\" & district == \"tx-desoto\"",
+     "ids": [
+      "ov-root-stamped"
+     ]
+    },
+    {
+     "label": "row8 studentClassAssignmentsQuery",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\" & district == \"tx-desoto\"",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "kind": "listen",
+     "what": "doc settings/classSchedule",
+     "at": 888,
+     "from": "at f (http://127.0.0.1:15401/assets/districtSettings-lreuVujZ.js:1:1559) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:251548 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1010,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments where district == \"tx-desoto\"",
+     "at": 894,
+     "from": "at r (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253168) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253587",
+     "snapshots": [
+      {
+       "at": 1029,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments where district == \"tx-desoto\"",
+     "at": 894,
+     "from": "at Zd (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:248042) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253645",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ],
+     "doneAt": 1029,
+     "fromCache": false
+    },
+    {
+     "kind": "getDocs",
+     "what": "list classes where district == \"tx-desoto\"",
+     "at": 1030,
+     "from": "at hf (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:250847) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253753",
+     "ids": [
+      "class-1",
+      "class-root",
+      "class-rootn"
+     ],
+     "doneAt": 1094,
+     "fromCache": false
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments where district == \"tx-desoto\"",
+     "at": 1258,
+     "from": "at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:96004 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643) | at Ol (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 1333,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list askTeacherQuestions where teacherEmail == \"root@example.test\" & status == \"open\"",
+     "at": 1655,
+     "from": "at E (http://127.0.0.1:15401/assets/liveSpotlightQueries-CHqv85MD.js:1:577) | at http://127.0.0.1:15401/assets/TeacherHome-DaqmLgCL.js:1:90680 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 2147,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSupportEvents where authorizedTeacherEmails array-contains \"root@example.test\"",
+     "at": 1661,
+     "from": "at Module.k (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:2861) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:105245 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 2166,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"root@example.test\" & classId == \"class-1\"",
+     "at": 1661,
+     "from": "at http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2184,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"root@example.test\" & classId == \"class-root\"",
+     "at": 1661,
+     "from": "at http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2245,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"root@example.test\" & classId == \"class-rootn\"",
+     "at": 1661,
+     "from": "at http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2307,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list grades where district == \"tx-desoto\"",
+     "at": 7493,
+     "from": "at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:112438 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643) | at Ol (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 7678,
+       "ids": [
+        "stu-1"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSupportEvents where authorizedTeacherEmails array-contains \"root@example.test\"",
+     "at": 7494,
+     "from": "at Module.k (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:2861) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:105245 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 7595,
+       "ids": [],
+       "fromCache": true
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentAssignmentOverrides where classId == \"class-root\" & district == \"tx-desoto\"",
+     "at": 7509,
+     "from": "at T (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:2624) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:22992 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 7717,
+       "ids": [
+        "ov-root-stamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list parentContactLogs where authorizedTeacherEmails array-contains \"root@example.test\"",
+     "at": 7531,
+     "from": "at O (http://127.0.0.1:15401/assets/parentContactStore-c4TJEntf.js:1:2593) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:105861",
+     "snapshots": [
+      {
+       "at": 7741,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list grades/stu-1/responseDetail",
+     "at": 7679,
+     "from": "at w (http://127.0.0.1:15401/assets/responseDetailStore-BToto2oQ.js:1:531) | at http://127.0.0.1:15401/assets/responseDetailStore-BToto2oQ.js:1:635 | at Array.map (<anonymous>)",
+     "snapshots": [
+      {
+       "at": 7768,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list studentAssignmentOverrides where classId == \"class-root\" & district == \"tx-desoto\"",
+     "at": 12512,
+     "from": "at s (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7140) | at Object.builders (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7292) | at async <anonymous>:337:30",
+     "ids": [
+      "ov-root-stamped"
+     ],
+     "doneAt": 12512,
+     "fromCache": false
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\" & district == \"tx-desoto\"",
+     "at": 12512,
+     "from": "at s (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7140) | at Object.builders (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7384) | at async <anonymous>:337:30",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ],
+     "doneAt": 12557,
+     "fromCache": false
+    }
+   ],
+   "t": {
+    "readyCalls": [
+     {
+      "start": 889,
+      "end": 892,
+      "where": 1,
+      "field": {
+       "district": "tx-desoto"
+      }
+     },
+     {
+      "start": 12512,
+      "end": 12512,
+      "where": 1,
+      "field": {
+       "district": "tx-desoto"
+      }
+     }
+    ],
+    "token": [],
+    "signInAt": 239,
+    "signedInAt": 480
+   },
+   "switches": {
+    "browser": true,
+    "queries": true
+   },
+   "text": "Skip to main content\n«\nTEACH\n🏠\nHome\n📄\nAssignments\n🗂️\nLibrary\nCLASSES\n🏫\nClasses\n👥\nStudents\n🗓️\nWeekly Path\n📐\nCurriculum Pacing\nSTUDENT SUPPORT\n✅\nAction Center\n📋\nAttendance History\n☎️\nParent Contacts\n🚩\nDiscipline Tracker\nEVIDENCE\n📊\nGrades\n📤\nGrade Export\n🎯\nTEKS & Mastery\n📈\nAnalytics\n🔒\nSecu",
+   "callables": [
+    "resolveSignedInRole",
+    "listSignInAccess",
+    "listGradeTransferState",
+    "listDisciplineIncidents",
+    "getDisciplineSettings"
+   ],
+   "errors": []
+  },
+  {
+   "phase": "A",
+   "build": "r4",
+   "who": "student",
+   "gradesTab": null,
+   "builders": [
+    {
+     "label": "row8 studentClassAssignmentsQuery",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\" & district == \"tx-desoto\"",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "kind": "listen",
+     "what": "doc settings/classSchedule",
+     "at": 741,
+     "from": "at f (http://127.0.0.1:15401/assets/districtSettings-lreuVujZ.js:1:1559) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:251548 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 881,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "doc grades/stu-1",
+     "at": 744,
+     "from": "at r (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253168) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:254142",
+     "snapshots": [
+      {
+       "at": 897,
+       "ids": [
+        "stu-1"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentAssignmentOverrides where studentId == \"stu-1\"",
+     "at": 747,
+     "from": "at Ec (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:20685) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:21647 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 912,
+       "ids": [
+        "ov-root-stamped",
+        "ov-rootn-stamped",
+        "ov-stamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\" & district == \"tx-desoto\"",
+     "at": 898,
+     "from": "at r (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253168) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:254383",
+     "snapshots": [
+      {
+       "at": 972,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\" & district == \"tx-desoto\"",
+     "at": 898,
+     "from": "at U (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:4942) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:254422",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ],
+     "doneAt": 972,
+     "fromCache": false
+    },
+    {
+     "kind": "getDocs",
+     "what": "list studentWorkspaceDrafts where studentId == \"stu-1\"",
+     "at": 1132,
+     "from": "at b (http://127.0.0.1:15401/assets/workspaceDraftStore-xn-80NNn.js:1:1575) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:255874",
+     "ids": [],
+     "doneAt": 1874,
+     "fromCache": false
+    },
+    {
+     "kind": "listen",
+     "what": "doc classPointAccounts/5:stu-1:class-1",
+     "at": 1186,
+     "from": "at V (http://127.0.0.1:15401/assets/classPointsClient-BjTZSkWz.js:1:5144) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:97598 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1884,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list classPointTransactions where studentId == \"stu-1\" & classId == \"class-1\"",
+     "at": 1186,
+     "from": "at V (http://127.0.0.1:15401/assets/classPointsClient-BjTZSkWz.js:1:5208) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:97598 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1900,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list classes/class-1/classPointAnnouncements",
+     "at": 1186,
+     "from": "at G (http://127.0.0.1:15401/assets/classPointsClient-BjTZSkWz.js:1:5838) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:97847 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1912,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list classPointRewardRedemptions where studentId == \"stu-1\" & classId == \"class-1\"",
+     "at": 1186,
+     "from": "at W (http://127.0.0.1:15401/assets/classPointsClient-BjTZSkWz.js:1:5535) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:98005 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1926,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list rewardGrants where studentId == \"stu-1\" & classId == \"class-1\" & status == \"available\"",
+     "at": 1186,
+     "from": "at p (http://127.0.0.1:15401/assets/rewardsClient-zYeKWPYI.js:1:494) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:98214 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1950,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "doc liveChallengeInvites/stu-1",
+     "at": 1189,
+     "from": "at I (http://127.0.0.1:15401/assets/liveChallengeService-CtbcemC5.js:2:1710) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:96939 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1960,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\" & district == \"tx-desoto\"",
+     "at": 1191,
+     "from": "at W (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:5185) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:95750 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1831,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "doc studentMasteryProfiles/stu-1",
+     "at": 1191,
+     "from": "at Ff (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:93690) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:93926 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1965,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "doc studentPathInterventions/stu-1",
+     "at": 1192,
+     "from": "at M (http://127.0.0.1:15401/assets/pathStore-D15bFkxD.js:1:5284) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:94119 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1992,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list liveSpotlightRequests where studentId == \"stu-1\" & status in [\"requested\",\"accepted\"] & expiresAt > \"{\\\"timestampValue\\\":\\\"2026-12-19T07:02:46.825000000Z\\\"}\"",
+     "at": 1193,
+     "from": "at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:90296 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643) | at Ol (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 2003,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "doc grades/stu-1",
+     "at": 1193,
+     "from": "at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:88113 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643) | at Ol (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 1868,
+       "ids": [
+        "stu-1"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\" & district == \"tx-desoto\"",
+     "at": 7361,
+     "from": "at s (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7140) | at Object.builders (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7384) | at async <anonymous>:337:30",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ],
+     "doneAt": 7361,
+     "fromCache": false
+    }
+   ],
+   "t": {
+    "readyCalls": [
+     {
+      "start": 742,
+      "end": 744,
+      "where": 1,
+      "field": {
+       "district": "tx-desoto"
+      }
+     },
+     {
+      "start": 7361,
+      "end": 7361,
+      "where": 1,
+      "field": {
+       "district": "tx-desoto"
+      }
+     }
+    ],
+    "token": [],
+    "signInAt": 257,
+    "signedInAt": 334
+   },
+   "switches": {
+    "browser": true,
+    "queries": true
+   },
+   "text": "Skip to main content\nAna Stamped • Period 1\n 0 Class Points\nNot you? Log Out\nWelcome, Ana Stamped\n\nPeriod 1\n\nHome\nAssignments\nGrades\nMy Rewards\nMy Math Path\nTests & Exams\n\n✓ All work saved\n\nTHIS WEEK\nYour Math Path this week\n\n0 of 4 sessions done. 4 to go.\n\nOpen My Math Path\n\n2 updates →\n\n▶\nAssigned",
+   "callables": [
+    "getStudentWeeklyPathGoalSnapshot",
+    "getMyWeeklyPathCompletions",
+    "syncStudentGrowthRewards",
+    "reportStudentDeviceQueue",
+    "reportStudentDeviceQueue",
+    "getMyTeamsGrades"
+   ],
+   "errors": []
+  },
+  {
+   "phase": "B",
+   "build": "r3",
+   "who": "teacher",
+   "gradesTab": "opened Action Center",
+   "builders": [
+    {
+     "label": "row7 teacherClassControlsQuery",
+     "what": "list studentAssignmentOverrides where authorizedTeacherEmails array-contains \"teacher@example.test\" & classId == \"class-1\"",
+     "ids": [
+      "ov-stamped",
+      "ov-unstamped"
+     ]
+    },
+    {
+     "label": "row8 studentClassAssignmentsQuery",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2",
+      "a-unstamped"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "kind": "listen",
+     "what": "doc settings/classSchedule",
+     "at": 869,
+     "from": "at f (http://127.0.0.1:15402/assets/districtSettings-lreuVujZ.js:1:1559) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:251428 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 993,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments",
+     "at": 872,
+     "from": "at r (http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:253048) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:253425 | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:256440",
+     "snapshots": [
+      {
+       "at": 1015,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2",
+        "a-unstamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments",
+     "at": 872,
+     "from": "at Zd (http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:248012) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:253453 | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:256440",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2",
+      "a-unstamped"
+     ],
+     "doneAt": 1015,
+     "fromCache": false
+    },
+    {
+     "kind": "getDocs",
+     "what": "list classes",
+     "at": 1017,
+     "from": "at hf (http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:250757) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:253561",
+     "ids": [
+      "class-1",
+      "class-root",
+      "class-rootn",
+      "class-unstamped"
+     ],
+     "doneAt": 1090,
+     "fromCache": false
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments",
+     "at": 1321,
+     "from": "at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:96004 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643) | at Ol (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 1392,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2",
+        "a-unstamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list askTeacherQuestions where teacherEmail == \"teacher@example.test\" & status == \"open\"",
+     "at": 1782,
+     "from": "at E (http://127.0.0.1:15402/assets/liveSpotlightQueries-CHqv85MD.js:1:577) | at http://127.0.0.1:15402/assets/TeacherHome-GCy2uuhF.js:1:90680 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 2378,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSupportEvents where authorizedTeacherEmails array-contains \"teacher@example.test\"",
+     "at": 1785,
+     "from": "at Module.k (http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:2861) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:105215 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 2392,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"teacher@example.test\" & classId == \"class-1\"",
+     "at": 1785,
+     "from": "at http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2449,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"teacher@example.test\" & classId == \"class-root\"",
+     "at": 1785,
+     "from": "at http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2465,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"teacher@example.test\" & classId == \"class-rootn\"",
+     "at": 1785,
+     "from": "at http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2481,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"teacher@example.test\" & classId == \"class-unstamped\"",
+     "at": 1786,
+     "from": "at http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2491,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list grades where assignedTeacherEmail == \"teacher@example.test\"",
+     "at": 7476,
+     "from": "at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:112408 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643) | at Ol (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 7669,
+       "ids": [
+        "stu-1",
+        "stu-unstamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSupportEvents where authorizedTeacherEmails array-contains \"teacher@example.test\"",
+     "at": 7476,
+     "from": "at Module.k (http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:2861) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:105215 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 7617,
+       "ids": [],
+       "fromCache": true
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentAssignmentOverrides where authorizedTeacherEmails array-contains \"teacher@example.test\" & classId in [\"class-1\",\"class-unstamped\"]",
+     "at": 7491,
+     "from": "at T (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:2597) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:22992 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 7762,
+       "ids": [
+        "ov-stamped",
+        "ov-unstamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list parentContactLogs where authorizedTeacherEmails array-contains \"teacher@example.test\"",
+     "at": 7522,
+     "from": "at O (http://127.0.0.1:15402/assets/parentContactStore-c4TJEntf.js:1:2593) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:105831",
+     "snapshots": [
+      {
+       "at": 7786,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list grades/stu-1/responseDetail",
+     "at": 7671,
+     "from": "at w (http://127.0.0.1:15402/assets/responseDetailStore-BToto2oQ.js:1:531) | at http://127.0.0.1:15402/assets/responseDetailStore-BToto2oQ.js:1:635 | at Array.map (<anonymous>)",
+     "snapshots": [
+      {
+       "at": 7812,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list grades/stu-unstamped/responseDetail",
+     "at": 7671,
+     "from": "at w (http://127.0.0.1:15402/assets/responseDetailStore-BToto2oQ.js:1:531) | at http://127.0.0.1:15402/assets/responseDetailStore-BToto2oQ.js:1:635 | at Array.map (<anonymous>)",
+     "snapshots": [
+      {
+       "at": 7837,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list studentAssignmentOverrides where authorizedTeacherEmails array-contains \"teacher@example.test\" & classId == \"class-1\"",
+     "at": 12489,
+     "from": "at s (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:7086) | at Object.builders (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:7238) | at async <anonymous>:337:30",
+     "ids": [
+      "ov-stamped",
+      "ov-unstamped"
+     ],
+     "doneAt": 12533,
+     "fromCache": false
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "at": 12533,
+     "from": "at s (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:7086) | at Object.builders (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:7330) | at async <anonymous>:337:30",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2",
+      "a-unstamped"
+     ],
+     "doneAt": 12587,
+     "fromCache": false
+    }
+   ],
+   "t": {
+    "readyCalls": [
+     {
+      "start": 12489,
+      "end": 12489,
+      "where": 1,
+      "field": {
+       "district": "tx-desoto"
+      }
+     }
+    ],
+    "token": [],
+    "signInAt": 261,
+    "signedInAt": 400
+   },
+   "switches": {
+    "browser": true,
+    "queries": false
+   },
+   "text": "Skip to main content\n«\nTEACH\n🏠\nHome\n📄\nAssignments\n🗂️\nLibrary\nCLASSES\n🏫\nClasses\n👥\nStudents\n🗓️\nWeekly Path\n📐\nCurriculum Pacing\nSTUDENT SUPPORT\n✅\nAction Center\n📋\nAttendance History\n☎️\nParent Contacts\n🚩\nDiscipline Tracker\nEVIDENCE\n📊\nGrades\n📤\nGrade Export\n🎯\nTEKS & Mastery\n📈\nAnalytics\n🔒\nSecu",
+   "callables": [
+    "resolveSignedInRole",
+    "listSignInAccess",
+    "listGradeTransferState",
+    "listDisciplineIncidents",
+    "getDisciplineSettings"
+   ],
+   "errors": []
+  },
+  {
+   "phase": "B",
+   "build": "r3",
+   "who": "root",
+   "gradesTab": "opened Action Center",
+   "builders": [
+    {
+     "label": "row7 teacherClassControlsQuery",
+     "what": "list studentAssignmentOverrides where classId == \"class-root\"",
+     "ids": [
+      "ov-root-stamped",
+      "ov-root-unstamped"
+     ]
+    },
+    {
+     "label": "row8 studentClassAssignmentsQuery",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2",
+      "a-unstamped"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "kind": "listen",
+     "what": "doc settings/classSchedule",
+     "at": 903,
+     "from": "at f (http://127.0.0.1:15402/assets/districtSettings-lreuVujZ.js:1:1559) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:251428 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 996,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments",
+     "at": 904,
+     "from": "at r (http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:253048) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:253425 | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:256440",
+     "snapshots": [
+      {
+       "at": 1011,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2",
+        "a-unstamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments",
+     "at": 905,
+     "from": "at Zd (http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:248012) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:253453 | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:256440",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2",
+      "a-unstamped"
+     ],
+     "doneAt": 1011,
+     "fromCache": false
+    },
+    {
+     "kind": "getDocs",
+     "what": "list classes",
+     "at": 1013,
+     "from": "at hf (http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:250757) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:253561",
+     "ids": [
+      "class-1",
+      "class-root",
+      "class-rootn",
+      "class-unstamped"
+     ],
+     "doneAt": 1061,
+     "fromCache": false
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments",
+     "at": 1264,
+     "from": "at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:96004 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643) | at Ol (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 1349,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2",
+        "a-unstamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list askTeacherQuestions where teacherEmail == \"root@example.test\" & status == \"open\"",
+     "at": 1691,
+     "from": "at E (http://127.0.0.1:15402/assets/liveSpotlightQueries-CHqv85MD.js:1:577) | at http://127.0.0.1:15402/assets/TeacherHome-GCy2uuhF.js:1:90680 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 2018,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSupportEvents where authorizedTeacherEmails array-contains \"root@example.test\"",
+     "at": 1697,
+     "from": "at Module.k (http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:2861) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:105215 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 2079,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"root@example.test\" & classId == \"class-1\"",
+     "at": 1697,
+     "from": "at http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2100,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"root@example.test\" & classId == \"class-root\"",
+     "at": 1698,
+     "from": "at http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2114,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"root@example.test\" & classId == \"class-rootn\"",
+     "at": 1698,
+     "from": "at http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2134,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"root@example.test\" & classId == \"class-unstamped\"",
+     "at": 1698,
+     "from": "at http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2154,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list grades",
+     "at": 7451,
+     "from": "at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:112408 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643) | at Ol (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 7626,
+       "ids": [
+        "stu-1",
+        "stu-unstamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSupportEvents where authorizedTeacherEmails array-contains \"root@example.test\"",
+     "at": 7452,
+     "from": "at Module.k (http://127.0.0.1:15402/assets/studentSupportStore-D1uciRPY.js:1:2861) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:105215 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 7551,
+       "ids": [],
+       "fromCache": true
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentAssignmentOverrides where classId == \"class-root\"",
+     "at": 7481,
+     "from": "at T (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:2597) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:22992 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 7647,
+       "ids": [
+        "ov-root-stamped",
+        "ov-root-unstamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list parentContactLogs where authorizedTeacherEmails array-contains \"root@example.test\"",
+     "at": 7499,
+     "from": "at O (http://127.0.0.1:15402/assets/parentContactStore-c4TJEntf.js:1:2593) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:105831",
+     "snapshots": [
+      {
+       "at": 7661,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list grades/stu-1/responseDetail",
+     "at": 7627,
+     "from": "at w (http://127.0.0.1:15402/assets/responseDetailStore-BToto2oQ.js:1:531) | at http://127.0.0.1:15402/assets/responseDetailStore-BToto2oQ.js:1:635 | at Array.map (<anonymous>)",
+     "snapshots": [
+      {
+       "at": 7710,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list grades/stu-unstamped/responseDetail",
+     "at": 7627,
+     "from": "at w (http://127.0.0.1:15402/assets/responseDetailStore-BToto2oQ.js:1:531) | at http://127.0.0.1:15402/assets/responseDetailStore-BToto2oQ.js:1:635 | at Array.map (<anonymous>)",
+     "snapshots": [
+      {
+       "at": 7731,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list studentAssignmentOverrides where classId == \"class-root\"",
+     "at": 12468,
+     "from": "at s (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:7086) | at Object.builders (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:7238) | at async <anonymous>:337:30",
+     "ids": [
+      "ov-root-stamped",
+      "ov-root-unstamped"
+     ],
+     "doneAt": 12468,
+     "fromCache": false
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "at": 12468,
+     "from": "at s (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:7086) | at Object.builders (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:7330) | at async <anonymous>:337:30",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2",
+      "a-unstamped"
+     ],
+     "doneAt": 12505,
+     "fromCache": false
+    }
+   ],
+   "t": {
+    "readyCalls": [
+     {
+      "start": 12468,
+      "end": 12468,
+      "where": 1,
+      "field": {
+       "district": "tx-desoto"
+      }
+     }
+    ],
+    "token": [],
+    "signInAt": 311,
+    "signedInAt": 385
+   },
+   "switches": {
+    "browser": true,
+    "queries": false
+   },
+   "text": "Skip to main content\n«\nTEACH\n🏠\nHome\n📄\nAssignments\n🗂️\nLibrary\nCLASSES\n🏫\nClasses\n👥\nStudents\n🗓️\nWeekly Path\n📐\nCurriculum Pacing\nSTUDENT SUPPORT\n✅\nAction Center\n📋\nAttendance History\n☎️\nParent Contacts\n🚩\nDiscipline Tracker\nEVIDENCE\n📊\nGrades\n📤\nGrade Export\n🎯\nTEKS & Mastery\n📈\nAnalytics\n🔒\nSecu",
+   "callables": [
+    "resolveSignedInRole",
+    "listSignInAccess",
+    "listGradeTransferState",
+    "listDisciplineIncidents",
+    "getDisciplineSettings"
+   ],
+   "errors": []
+  },
+  {
+   "phase": "B",
+   "build": "r3",
+   "who": "student",
+   "gradesTab": null,
+   "builders": [
+    {
+     "label": "row8 studentClassAssignmentsQuery",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2",
+      "a-unstamped"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "kind": "listen",
+     "what": "doc settings/classSchedule",
+     "at": 746,
+     "from": "at f (http://127.0.0.1:15402/assets/districtSettings-lreuVujZ.js:1:1559) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:251428 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 868,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "doc grades/stu-1",
+     "at": 747,
+     "from": "at r (http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:253048) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:253950 | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:256440",
+     "snapshots": [
+      {
+       "at": 877,
+       "ids": [
+        "stu-1"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentAssignmentOverrides where studentId == \"stu-1\"",
+     "at": 760,
+     "from": "at Ec (http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:20685) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:21647 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 886,
+       "ids": [
+        "ov-root-stamped",
+        "ov-rootn-stamped",
+        "ov-stamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "at": 877,
+     "from": "at r (http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:253048) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:254191",
+     "snapshots": [
+      {
+       "at": 938,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2",
+        "a-unstamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "at": 878,
+     "from": "at U (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:4888) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:254230",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2",
+      "a-unstamped"
+     ],
+     "doneAt": 938,
+     "fromCache": false
+    },
+    {
+     "kind": "getDocs",
+     "what": "list studentWorkspaceDrafts where studentId == \"stu-1\"",
+     "at": 1092,
+     "from": "at b (http://127.0.0.1:15402/assets/workspaceDraftStore-xn-80NNn.js:1:1575) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:255682",
+     "ids": [],
+     "doneAt": 1817,
+     "fromCache": false
+    },
+    {
+     "kind": "listen",
+     "what": "doc classPointAccounts/5:stu-1:class-1",
+     "at": 1155,
+     "from": "at V (http://127.0.0.1:15402/assets/classPointsClient-BjTZSkWz.js:1:5144) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:97568 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1835,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list classPointTransactions where studentId == \"stu-1\" & classId == \"class-1\"",
+     "at": 1155,
+     "from": "at V (http://127.0.0.1:15402/assets/classPointsClient-BjTZSkWz.js:1:5208) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:97568 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1850,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list classes/class-1/classPointAnnouncements",
+     "at": 1155,
+     "from": "at G (http://127.0.0.1:15402/assets/classPointsClient-BjTZSkWz.js:1:5838) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:97817 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1863,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list classPointRewardRedemptions where studentId == \"stu-1\" & classId == \"class-1\"",
+     "at": 1156,
+     "from": "at W (http://127.0.0.1:15402/assets/classPointsClient-BjTZSkWz.js:1:5535) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:97975 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1877,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list rewardGrants where studentId == \"stu-1\" & classId == \"class-1\" & status == \"available\"",
+     "at": 1156,
+     "from": "at p (http://127.0.0.1:15402/assets/rewardsClient-zYeKWPYI.js:1:494) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:98184 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1893,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "doc liveChallengeInvites/stu-1",
+     "at": 1166,
+     "from": "at I (http://127.0.0.1:15402/assets/liveChallengeService-D28Qv7Yk.js:2:1710) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:96909 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1908,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "at": 1168,
+     "from": "at W (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:5131) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:95750 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1568,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2",
+        "a-unstamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "doc studentMasteryProfiles/stu-1",
+     "at": 1168,
+     "from": "at Ff (http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:93690) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:93926 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1918,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "doc studentPathInterventions/stu-1",
+     "at": 1168,
+     "from": "at M (http://127.0.0.1:15402/assets/pathStore-D15bFkxD.js:1:5284) | at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:94119 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1938,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list liveSpotlightRequests where studentId == \"stu-1\" & status in [\"requested\",\"accepted\"] & expiresAt > \"{\\\"timestampValue\\\":\\\"2026-12-19T07:03:19.601000000Z\\\"}\"",
+     "at": 1169,
+     "from": "at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:90296 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643) | at Ol (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 1956,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "doc grades/stu-1",
+     "at": 1169,
+     "from": "at http://127.0.0.1:15402/assets/App-D5RojVn5.js:2:88113 | at Gc (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:91643) | at Ol (http://127.0.0.1:15402/assets/main-BtNyWajz.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 1746,
+       "ids": [
+        "stu-1"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "at": 7276,
+     "from": "at s (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:7086) | at Object.builders (http://127.0.0.1:15402/assets/index-CvWPaXKf.js:2:7330) | at async <anonymous>:337:30",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2",
+      "a-unstamped"
+     ],
+     "doneAt": 7277,
+     "fromCache": false
+    }
+   ],
+   "t": {
+    "readyCalls": [
+     {
+      "start": 7276,
+      "end": 7276,
+      "where": 1,
+      "field": {
+       "district": "tx-desoto"
+      }
+     }
+    ],
+    "token": [],
+    "signInAt": 204,
+    "signedInAt": 274
+   },
+   "switches": {
+    "browser": true,
+    "queries": false
+   },
+   "text": "Skip to main content\nAna Stamped • Period 1\n 0 Class Points\nNot you? Log Out\nWelcome, Ana Stamped\n\nPeriod 1\n\nHome\nAssignments\nGrades\nMy Rewards\nMy Math Path\nTests & Exams\n\n✓ All work saved\n\nTHIS WEEK\nYour Math Path this week\n\n0 of 4 sessions done. 4 to go.\n\nOpen My Math Path\n\n3 updates →\n\n▶\nAssigned",
+   "callables": [
+    "getStudentWeeklyPathGoalSnapshot",
+    "getMyWeeklyPathCompletions",
+    "syncStudentGrowthRewards",
+    "getMyTeamsGrades",
+    "reportStudentDeviceQueue",
+    "reportStudentDeviceQueue"
+   ],
+   "errors": []
+  },
+  {
+   "phase": "B",
+   "build": "r4",
+   "who": "teacher",
+   "gradesTab": "opened Action Center",
+   "builders": [
+    {
+     "label": "row7 teacherClassControlsQuery",
+     "what": "list studentAssignmentOverrides where authorizedTeacherEmails array-contains \"teacher@example.test\" & classId == \"class-1\"",
+     "ids": [
+      "ov-stamped",
+      "ov-unstamped"
+     ]
+    },
+    {
+     "label": "row8 studentClassAssignmentsQuery",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\" & district == \"tx-desoto\"",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "kind": "listen",
+     "what": "doc settings/classSchedule",
+     "at": 762,
+     "from": "at f (http://127.0.0.1:15401/assets/districtSettings-lreuVujZ.js:1:1559) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:251548 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 866,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments where district == \"tx-desoto\"",
+     "at": 766,
+     "from": "at r (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253168) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253587",
+     "snapshots": [
+      {
+       "at": 881,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments where district == \"tx-desoto\"",
+     "at": 766,
+     "from": "at Zd (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:248042) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253645",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ],
+     "doneAt": 881,
+     "fromCache": false
+    },
+    {
+     "kind": "getDocs",
+     "what": "list classes where district == \"tx-desoto\"",
+     "at": 882,
+     "from": "at hf (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:250847) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253753",
+     "ids": [
+      "class-1",
+      "class-root",
+      "class-rootn"
+     ],
+     "doneAt": 922,
+     "fromCache": false
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments where district == \"tx-desoto\"",
+     "at": 1081,
+     "from": "at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:96004 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643) | at Ol (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 1124,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list askTeacherQuestions where teacherEmail == \"teacher@example.test\" & status == \"open\"",
+     "at": 1475,
+     "from": "at E (http://127.0.0.1:15401/assets/liveSpotlightQueries-CHqv85MD.js:1:577) | at http://127.0.0.1:15401/assets/TeacherHome-DaqmLgCL.js:1:90680 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1969,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSupportEvents where authorizedTeacherEmails array-contains \"teacher@example.test\"",
+     "at": 1482,
+     "from": "at Module.k (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:2861) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:105245 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 2049,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"teacher@example.test\" & classId == \"class-1\"",
+     "at": 1482,
+     "from": "at http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2066,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"teacher@example.test\" & classId == \"class-root\"",
+     "at": 1482,
+     "from": "at http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2081,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"teacher@example.test\" & classId == \"class-rootn\"",
+     "at": 1483,
+     "from": "at http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2093,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list grades where assignedTeacherEmail == \"teacher@example.test\"",
+     "at": 7255,
+     "from": "at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:112438 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643) | at Ol (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 7383,
+       "ids": [
+        "stu-1",
+        "stu-unstamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSupportEvents where authorizedTeacherEmails array-contains \"teacher@example.test\"",
+     "at": 7255,
+     "from": "at Module.k (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:2861) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:105245 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 7344,
+       "ids": [],
+       "fromCache": true
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentAssignmentOverrides where authorizedTeacherEmails array-contains \"teacher@example.test\" & classId == \"class-1\"",
+     "at": 7275,
+     "from": "at T (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:2624) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:22992 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 7443,
+       "ids": [
+        "ov-stamped",
+        "ov-unstamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list parentContactLogs where authorizedTeacherEmails array-contains \"teacher@example.test\"",
+     "at": 7293,
+     "from": "at O (http://127.0.0.1:15401/assets/parentContactStore-c4TJEntf.js:1:2593) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:105861",
+     "snapshots": [
+      {
+       "at": 7459,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list grades/stu-1/responseDetail",
+     "at": 7384,
+     "from": "at w (http://127.0.0.1:15401/assets/responseDetailStore-BToto2oQ.js:1:531) | at http://127.0.0.1:15401/assets/responseDetailStore-BToto2oQ.js:1:635 | at Array.map (<anonymous>)",
+     "snapshots": [
+      {
+       "at": 7469,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list grades/stu-unstamped/responseDetail",
+     "at": 7384,
+     "from": "at w (http://127.0.0.1:15401/assets/responseDetailStore-BToto2oQ.js:1:531) | at http://127.0.0.1:15401/assets/responseDetailStore-BToto2oQ.js:1:635 | at Array.map (<anonymous>)",
+     "snapshots": [
+      {
+       "at": 7481,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list studentAssignmentOverrides where authorizedTeacherEmails array-contains \"teacher@example.test\" & classId == \"class-1\"",
+     "at": 12266,
+     "from": "at s (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7140) | at Object.builders (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7292) | at async <anonymous>:337:30",
+     "ids": [
+      "ov-stamped",
+      "ov-unstamped"
+     ],
+     "doneAt": 12266,
+     "fromCache": false
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\" & district == \"tx-desoto\"",
+     "at": 12266,
+     "from": "at s (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7140) | at Object.builders (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7384) | at async <anonymous>:337:30",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ],
+     "doneAt": 12303,
+     "fromCache": false
+    }
+   ],
+   "t": {
+    "readyCalls": [
+     {
+      "start": 763,
+      "end": 765,
+      "where": 1,
+      "field": {
+       "district": "tx-desoto"
+      }
+     },
+     {
+      "start": 12266,
+      "end": 12266,
+      "where": 1,
+      "field": {
+       "district": "tx-desoto"
+      }
+     }
+    ],
+    "token": [],
+    "signInAt": 197,
+    "signedInAt": 243
+   },
+   "switches": {
+    "browser": true,
+    "queries": true
+   },
+   "text": "Skip to main content\n«\nTEACH\n🏠\nHome\n📄\nAssignments\n🗂️\nLibrary\nCLASSES\n🏫\nClasses\n👥\nStudents\n🗓️\nWeekly Path\n📐\nCurriculum Pacing\nSTUDENT SUPPORT\n✅\nAction Center\n📋\nAttendance History\n☎️\nParent Contacts\n🚩\nDiscipline Tracker\nEVIDENCE\n📊\nGrades\n📤\nGrade Export\n🎯\nTEKS & Mastery\n📈\nAnalytics\n🔒\nSecu",
+   "callables": [
+    "resolveSignedInRole",
+    "listSignInAccess",
+    "listGradeTransferState",
+    "listDisciplineIncidents",
+    "getDisciplineSettings"
+   ],
+   "errors": []
+  },
+  {
+   "phase": "B",
+   "build": "r4",
+   "who": "root",
+   "gradesTab": "opened Action Center",
+   "builders": [
+    {
+     "label": "row7 teacherClassControlsQuery",
+     "what": "list studentAssignmentOverrides where classId == \"class-root\" & district == \"tx-desoto\"",
+     "ids": [
+      "ov-root-stamped"
+     ]
+    },
+    {
+     "label": "row8 studentClassAssignmentsQuery",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\" & district == \"tx-desoto\"",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "kind": "listen",
+     "what": "doc settings/classSchedule",
+     "at": 778,
+     "from": "at f (http://127.0.0.1:15401/assets/districtSettings-lreuVujZ.js:1:1559) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:251548 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 870,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments where district == \"tx-desoto\"",
+     "at": 782,
+     "from": "at r (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253168) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253587",
+     "snapshots": [
+      {
+       "at": 886,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments where district == \"tx-desoto\"",
+     "at": 782,
+     "from": "at Zd (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:248042) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253645",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ],
+     "doneAt": 889,
+     "fromCache": false
+    },
+    {
+     "kind": "getDocs",
+     "what": "list classes where district == \"tx-desoto\"",
+     "at": 890,
+     "from": "at hf (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:250847) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253753",
+     "ids": [
+      "class-1",
+      "class-root",
+      "class-rootn"
+     ],
+     "doneAt": 933,
+     "fromCache": false
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments where district == \"tx-desoto\"",
+     "at": 1060,
+     "from": "at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:96004 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643) | at Ol (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 1076,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list askTeacherQuestions where teacherEmail == \"root@example.test\" & status == \"open\"",
+     "at": 1456,
+     "from": "at E (http://127.0.0.1:15401/assets/liveSpotlightQueries-CHqv85MD.js:1:577) | at http://127.0.0.1:15401/assets/TeacherHome-DaqmLgCL.js:1:90680 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1847,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSupportEvents where authorizedTeacherEmails array-contains \"root@example.test\"",
+     "at": 1458,
+     "from": "at Module.k (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:2861) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:105245 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1852,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"root@example.test\" & classId == \"class-1\"",
+     "at": 1458,
+     "from": "at http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 1866,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"root@example.test\" & classId == \"class-root\"",
+     "at": 1458,
+     "from": "at http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2019,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"root@example.test\" & classId == \"class-rootn\"",
+     "at": 1458,
+     "from": "at http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2060,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list grades where district == \"tx-desoto\"",
+     "at": 7359,
+     "from": "at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:112438 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643) | at Ol (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 7503,
+       "ids": [
+        "stu-1"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSupportEvents where authorizedTeacherEmails array-contains \"root@example.test\"",
+     "at": 7360,
+     "from": "at Module.k (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:2861) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:105245 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 7470,
+       "ids": [],
+       "fromCache": true
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentAssignmentOverrides where classId == \"class-root\" & district == \"tx-desoto\"",
+     "at": 7376,
+     "from": "at T (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:2624) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:22992 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 7549,
+       "ids": [
+        "ov-root-stamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list parentContactLogs where authorizedTeacherEmails array-contains \"root@example.test\"",
+     "at": 7408,
+     "from": "at O (http://127.0.0.1:15401/assets/parentContactStore-c4TJEntf.js:1:2593) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:105861",
+     "snapshots": [
+      {
+       "at": 7561,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list grades/stu-1/responseDetail",
+     "at": 7504,
+     "from": "at w (http://127.0.0.1:15401/assets/responseDetailStore-BToto2oQ.js:1:531) | at http://127.0.0.1:15401/assets/responseDetailStore-BToto2oQ.js:1:635 | at Array.map (<anonymous>)",
+     "snapshots": [
+      {
+       "at": 7570,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list studentAssignmentOverrides where classId == \"class-root\" & district == \"tx-desoto\"",
+     "at": 12374,
+     "from": "at s (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7140) | at Object.builders (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7292) | at async <anonymous>:337:30",
+     "ids": [
+      "ov-root-stamped"
+     ],
+     "doneAt": 12375,
+     "fromCache": false
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\" & district == \"tx-desoto\"",
+     "at": 12375,
+     "from": "at s (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7140) | at Object.builders (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7384) | at async <anonymous>:337:30",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ],
+     "doneAt": 12410,
+     "fromCache": false
+    }
+   ],
+   "t": {
+    "readyCalls": [
+     {
+      "start": 779,
+      "end": 781,
+      "where": 1,
+      "field": {
+       "district": "tx-desoto"
+      }
+     },
+     {
+      "start": 12374,
+      "end": 12374,
+      "where": 1,
+      "field": {
+       "district": "tx-desoto"
+      }
+     }
+    ],
+    "token": [],
+    "signInAt": 226,
+    "signedInAt": 317
+   },
+   "switches": {
+    "browser": true,
+    "queries": true
+   },
+   "text": "Skip to main content\n«\nTEACH\n🏠\nHome\n📄\nAssignments\n🗂️\nLibrary\nCLASSES\n🏫\nClasses\n👥\nStudents\n🗓️\nWeekly Path\n📐\nCurriculum Pacing\nSTUDENT SUPPORT\n✅\nAction Center\n📋\nAttendance History\n☎️\nParent Contacts\n🚩\nDiscipline Tracker\nEVIDENCE\n📊\nGrades\n📤\nGrade Export\n🎯\nTEKS & Mastery\n📈\nAnalytics\n🔒\nSecu",
+   "callables": [
+    "resolveSignedInRole",
+    "listSignInAccess",
+    "listGradeTransferState",
+    "listDisciplineIncidents",
+    "getDisciplineSettings"
+   ],
+   "errors": []
+  },
+  {
+   "phase": "B",
+   "build": "r4",
+   "who": "student",
+   "gradesTab": null,
+   "builders": [
+    {
+     "label": "row8 studentClassAssignmentsQuery",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\" & district == \"tx-desoto\"",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "kind": "listen",
+     "what": "doc settings/classSchedule",
+     "at": 757,
+     "from": "at f (http://127.0.0.1:15401/assets/districtSettings-lreuVujZ.js:1:1559) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:251548 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 903,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "doc grades/stu-1",
+     "at": 762,
+     "from": "at r (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253168) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:254142",
+     "snapshots": [
+      {
+       "at": 918,
+       "ids": [
+        "stu-1"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentAssignmentOverrides where studentId == \"stu-1\"",
+     "at": 774,
+     "from": "at Ec (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:20685) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:21647 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 928,
+       "ids": [
+        "ov-root-stamped",
+        "ov-rootn-stamped",
+        "ov-stamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\" & district == \"tx-desoto\"",
+     "at": 918,
+     "from": "at r (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253168) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:254383",
+     "snapshots": [
+      {
+       "at": 990,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\" & district == \"tx-desoto\"",
+     "at": 918,
+     "from": "at U (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:4942) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:254422",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ],
+     "doneAt": 990,
+     "fromCache": false
+    },
+    {
+     "kind": "getDocs",
+     "what": "list studentWorkspaceDrafts where studentId == \"stu-1\"",
+     "at": 1118,
+     "from": "at b (http://127.0.0.1:15401/assets/workspaceDraftStore-xn-80NNn.js:1:1575) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:255874",
+     "ids": [],
+     "doneAt": 1927,
+     "fromCache": false
+    },
+    {
+     "kind": "listen",
+     "what": "doc classPointAccounts/5:stu-1:class-1",
+     "at": 1177,
+     "from": "at V (http://127.0.0.1:15401/assets/classPointsClient-BjTZSkWz.js:1:5144) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:97598 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1943,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list classPointTransactions where studentId == \"stu-1\" & classId == \"class-1\"",
+     "at": 1177,
+     "from": "at V (http://127.0.0.1:15401/assets/classPointsClient-BjTZSkWz.js:1:5208) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:97598 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1956,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list classes/class-1/classPointAnnouncements",
+     "at": 1177,
+     "from": "at G (http://127.0.0.1:15401/assets/classPointsClient-BjTZSkWz.js:1:5838) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:97847 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1966,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list classPointRewardRedemptions where studentId == \"stu-1\" & classId == \"class-1\"",
+     "at": 1178,
+     "from": "at W (http://127.0.0.1:15401/assets/classPointsClient-BjTZSkWz.js:1:5535) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:98005 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1977,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list rewardGrants where studentId == \"stu-1\" & classId == \"class-1\" & status == \"available\"",
+     "at": 1178,
+     "from": "at p (http://127.0.0.1:15401/assets/rewardsClient-zYeKWPYI.js:1:494) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:98214 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1984,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "doc liveChallengeInvites/stu-1",
+     "at": 1184,
+     "from": "at I (http://127.0.0.1:15401/assets/liveChallengeService-CtbcemC5.js:2:1710) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:96939 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1993,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\" & district == \"tx-desoto\"",
+     "at": 1186,
+     "from": "at W (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:5185) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:95750 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1750,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "doc studentMasteryProfiles/stu-1",
+     "at": 1190,
+     "from": "at Ff (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:93690) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:93926 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1999,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "doc studentPathInterventions/stu-1",
+     "at": 1190,
+     "from": "at M (http://127.0.0.1:15401/assets/pathStore-D15bFkxD.js:1:5284) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:94119 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 2024,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list liveSpotlightRequests where studentId == \"stu-1\" & status in [\"requested\",\"accepted\"] & expiresAt > \"{\\\"timestampValue\\\":\\\"2026-12-19T07:03:51.819000000Z\\\"}\"",
+     "at": 1191,
+     "from": "at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:90296 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643) | at Ol (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 2034,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "doc grades/stu-1",
+     "at": 1191,
+     "from": "at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:88113 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643) | at Ol (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 1921,
+       "ids": [
+        "stu-1"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\" & district == \"tx-desoto\"",
+     "at": 7386,
+     "from": "at s (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7140) | at Object.builders (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7384) | at async <anonymous>:337:30",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2"
+     ],
+     "doneAt": 7386,
+     "fromCache": false
+    }
+   ],
+   "t": {
+    "readyCalls": [
+     {
+      "start": 760,
+      "end": 762,
+      "where": 1,
+      "field": {
+       "district": "tx-desoto"
+      }
+     },
+     {
+      "start": 7385,
+      "end": 7385,
+      "where": 1,
+      "field": {
+       "district": "tx-desoto"
+      }
+     }
+    ],
+    "token": [],
+    "signInAt": 235,
+    "signedInAt": 331
+   },
+   "switches": {
+    "browser": true,
+    "queries": true
+   },
+   "text": "Skip to main content\nAna Stamped • Period 1\n 0 Class Points\nNot you? Log Out\nWelcome, Ana Stamped\n\nPeriod 1\n\nHome\nAssignments\nGrades\nMy Rewards\nMy Math Path\nTests & Exams\n\n✓ All work saved\n\nTHIS WEEK\nYour Math Path this week\n\n0 of 4 sessions done. 4 to go.\n\nOpen My Math Path\n\n2 updates →\n\n▶\nAssigned",
+   "callables": [
+    "getStudentWeeklyPathGoalSnapshot",
+    "getMyWeeklyPathCompletions",
+    "syncStudentGrowthRewards",
+    "reportStudentDeviceQueue",
+    "reportStudentDeviceQueue",
+    "getMyTeamsGrades"
+   ],
+   "errors": []
+  },
+  {
+   "phase": "B",
+   "build": "r4",
+   "who": "teacher-noclaim",
+   "gradesTab": "opened Action Center",
+   "builders": [
+    {
+     "label": "row7 teacherClassControlsQuery",
+     "what": "list studentAssignmentOverrides where authorizedTeacherEmails array-contains \"teacher-n@example.test\" & classId == \"class-1\"",
+     "ids": []
+    },
+    {
+     "label": "row8 studentClassAssignmentsQuery",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2",
+      "a-unstamped"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "kind": "listen",
+     "what": "doc settings/classSchedule",
+     "at": 784,
+     "from": "at f (http://127.0.0.1:15401/assets/districtSettings-lreuVujZ.js:1:1559) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:251548 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 890,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments",
+     "at": 788,
+     "from": "at r (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253168) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253587",
+     "snapshots": [
+      {
+       "at": 906,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2",
+        "a-unstamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments",
+     "at": 788,
+     "from": "at Zd (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:248042) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253645",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2",
+      "a-unstamped"
+     ],
+     "doneAt": 906,
+     "fromCache": false
+    },
+    {
+     "kind": "getDocs",
+     "what": "list classes",
+     "at": 907,
+     "from": "at hf (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:250847) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253753",
+     "ids": [
+      "class-1",
+      "class-root",
+      "class-rootn",
+      "class-unstamped"
+     ],
+     "doneAt": 946,
+     "fromCache": false
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments",
+     "at": 1085,
+     "from": "at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:96004 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643) | at Ol (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 1113,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2",
+        "a-unstamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list askTeacherQuestions where teacherEmail == \"teacher-n@example.test\" & status == \"open\"",
+     "at": 1482,
+     "from": "at E (http://127.0.0.1:15401/assets/liveSpotlightQueries-CHqv85MD.js:1:577) | at http://127.0.0.1:15401/assets/TeacherHome-DaqmLgCL.js:1:90680 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1860,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSupportEvents where authorizedTeacherEmails array-contains \"teacher-n@example.test\"",
+     "at": 1484,
+     "from": "at Module.k (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:2861) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:105245 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1989,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"teacher-n@example.test\" & classId == \"class-1\"",
+     "at": 1484,
+     "from": "at http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2072,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"teacher-n@example.test\" & classId == \"class-root\"",
+     "at": 1485,
+     "from": "at http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2132,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"teacher-n@example.test\" & classId == \"class-rootn\"",
+     "at": 1485,
+     "from": "at http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2143,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"teacher-n@example.test\" & classId == \"class-unstamped\"",
+     "at": 1485,
+     "from": "at http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2193,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list grades where assignedTeacherEmail == \"teacher-n@example.test\"",
+     "at": 7273,
+     "from": "at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:112438 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643) | at Ol (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 7426,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSupportEvents where authorizedTeacherEmails array-contains \"teacher-n@example.test\"",
+     "at": 7274,
+     "from": "at Module.k (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:2861) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:105245 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 7377,
+       "ids": [],
+       "fromCache": true
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list parentContactLogs where authorizedTeacherEmails array-contains \"teacher-n@example.test\"",
+     "at": 7313,
+     "from": "at O (http://127.0.0.1:15401/assets/parentContactStore-c4TJEntf.js:1:2593) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:105861",
+     "snapshots": [
+      {
+       "at": 7449,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list studentAssignmentOverrides where authorizedTeacherEmails array-contains \"teacher-n@example.test\" & classId == \"class-1\"",
+     "at": 12292,
+     "from": "at s (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7140) | at Object.builders (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7292) | at async <anonymous>:337:30",
+     "ids": [],
+     "doneAt": 12324,
+     "fromCache": false
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "at": 12324,
+     "from": "at s (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7140) | at Object.builders (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7384) | at async <anonymous>:337:30",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2",
+      "a-unstamped"
+     ],
+     "doneAt": 12369,
+     "fromCache": false
+    }
+   ],
+   "t": {
+    "readyCalls": [
+     {
+      "start": 786,
+      "end": 788,
+      "where": 0,
+      "field": null
+     },
+     {
+      "start": 12292,
+      "end": 12292,
+      "where": 0,
+      "field": null
+     }
+    ],
+    "token": [],
+    "signInAt": 200,
+    "signedInAt": 260
+   },
+   "switches": {
+    "browser": true,
+    "queries": true
+   },
+   "text": "Skip to main content\n«\nTEACH\n🏠\nHome\n📄\nAssignments\n🗂️\nLibrary\nCLASSES\n🏫\nClasses\n👥\nStudents\n🗓️\nWeekly Path\n📐\nCurriculum Pacing\nSTUDENT SUPPORT\n✅\nAction Center\n📋\nAttendance History\n☎️\nParent Contacts\n🚩\nDiscipline Tracker\nEVIDENCE\n📊\nGrades\n📤\nGrade Export\n🎯\nTEKS & Mastery\n📈\nAnalytics\n🔒\nSecu",
+   "callables": [
+    "resolveSignedInRole",
+    "listSignInAccess",
+    "listDisciplineIncidents",
+    "getDisciplineSettings"
+   ],
+   "errors": []
+  },
+  {
+   "phase": "B",
+   "build": "r4",
+   "who": "root-noclaim",
+   "gradesTab": "opened Action Center",
+   "builders": [
+    {
+     "label": "row7 teacherClassControlsQuery",
+     "what": "list studentAssignmentOverrides where classId == \"class-rootn\"",
+     "ids": [
+      "ov-rootn-stamped",
+      "ov-rootn-unstamped"
+     ]
+    },
+    {
+     "label": "row8 studentClassAssignmentsQuery",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2",
+      "a-unstamped"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "kind": "listen",
+     "what": "doc settings/classSchedule",
+     "at": 796,
+     "from": "at f (http://127.0.0.1:15401/assets/districtSettings-lreuVujZ.js:1:1559) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:251548 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 897,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments",
+     "at": 800,
+     "from": "at r (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253168) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253587",
+     "snapshots": [
+      {
+       "at": 908,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2",
+        "a-unstamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments",
+     "at": 800,
+     "from": "at Zd (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:248042) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253645",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2",
+      "a-unstamped"
+     ],
+     "doneAt": 908,
+     "fromCache": false
+    },
+    {
+     "kind": "getDocs",
+     "what": "list classes",
+     "at": 909,
+     "from": "at hf (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:250847) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253753",
+     "ids": [
+      "class-1",
+      "class-root",
+      "class-rootn",
+      "class-unstamped"
+     ],
+     "doneAt": 952,
+     "fromCache": false
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments",
+     "at": 1087,
+     "from": "at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:96004 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643) | at Ol (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 1112,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2",
+        "a-unstamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list askTeacherQuestions where teacherEmail == \"root-n@example.test\" & status == \"open\"",
+     "at": 1485,
+     "from": "at E (http://127.0.0.1:15401/assets/liveSpotlightQueries-CHqv85MD.js:1:577) | at http://127.0.0.1:15401/assets/TeacherHome-DaqmLgCL.js:1:90680 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 2055,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSupportEvents where authorizedTeacherEmails array-contains \"root-n@example.test\"",
+     "at": 1490,
+     "from": "at Module.k (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:2861) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:105245 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 2107,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"root-n@example.test\" & classId == \"class-1\"",
+     "at": 1490,
+     "from": "at http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2119,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"root-n@example.test\" & classId == \"class-root\"",
+     "at": 1490,
+     "from": "at http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2133,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"root-n@example.test\" & classId == \"class-rootn\"",
+     "at": 1490,
+     "from": "at http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2139,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSessionSummaries where authorizedTeacherEmails array-contains \"root-n@example.test\" & classId == \"class-unstamped\"",
+     "at": 1491,
+     "from": "at http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4540 | at Array.map (<anonymous>) | at Module.M (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:4414)",
+     "snapshots": [
+      {
+       "at": 2151,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list grades",
+     "at": 7352,
+     "from": "at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:112438 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643) | at Ol (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 7522,
+       "ids": [
+        "stu-1",
+        "stu-unstamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentSupportEvents where authorizedTeacherEmails array-contains \"root-n@example.test\"",
+     "at": 7352,
+     "from": "at Module.k (http://127.0.0.1:15401/assets/studentSupportStore-D1uciRPY.js:1:2861) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:105245 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 7481,
+       "ids": [],
+       "fromCache": true
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentAssignmentOverrides where classId == \"class-rootn\"",
+     "at": 7383,
+     "from": "at T (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:2624) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:22992 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 7573,
+       "ids": [
+        "ov-rootn-stamped",
+        "ov-rootn-unstamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list parentContactLogs where authorizedTeacherEmails array-contains \"root-n@example.test\"",
+     "at": 7399,
+     "from": "at O (http://127.0.0.1:15401/assets/parentContactStore-c4TJEntf.js:1:2593) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:105861",
+     "snapshots": [
+      {
+       "at": 7593,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list grades/stu-1/responseDetail",
+     "at": 7523,
+     "from": "at w (http://127.0.0.1:15401/assets/responseDetailStore-BToto2oQ.js:1:531) | at http://127.0.0.1:15401/assets/responseDetailStore-BToto2oQ.js:1:635 | at Array.map (<anonymous>)",
+     "snapshots": [
+      {
+       "at": 7606,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list grades/stu-unstamped/responseDetail",
+     "at": 7523,
+     "from": "at w (http://127.0.0.1:15401/assets/responseDetailStore-BToto2oQ.js:1:531) | at http://127.0.0.1:15401/assets/responseDetailStore-BToto2oQ.js:1:635 | at Array.map (<anonymous>)",
+     "snapshots": [
+      {
+       "at": 7614,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list studentAssignmentOverrides where classId == \"class-rootn\"",
+     "at": 12368,
+     "from": "at s (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7140) | at Object.builders (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7292) | at async <anonymous>:337:30",
+     "ids": [
+      "ov-rootn-stamped",
+      "ov-rootn-unstamped"
+     ],
+     "doneAt": 12368,
+     "fromCache": false
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "at": 12369,
+     "from": "at s (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7140) | at Object.builders (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7384) | at async <anonymous>:337:30",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2",
+      "a-unstamped"
+     ],
+     "doneAt": 12399,
+     "fromCache": false
+    }
+   ],
+   "t": {
+    "readyCalls": [
+     {
+      "start": 798,
+      "end": 800,
+      "where": 0,
+      "field": null
+     },
+     {
+      "start": 12368,
+      "end": 12368,
+      "where": 0,
+      "field": null
+     }
+    ],
+    "token": [],
+    "signInAt": 214,
+    "signedInAt": 311
+   },
+   "switches": {
+    "browser": true,
+    "queries": true
+   },
+   "text": "Skip to main content\n«\nTEACH\n🏠\nHome\n📄\nAssignments\n🗂️\nLibrary\nCLASSES\n🏫\nClasses\n👥\nStudents\n🗓️\nWeekly Path\n📐\nCurriculum Pacing\nSTUDENT SUPPORT\n✅\nAction Center\n📋\nAttendance History\n☎️\nParent Contacts\n🚩\nDiscipline Tracker\nEVIDENCE\n📊\nGrades\n📤\nGrade Export\n🎯\nTEKS & Mastery\n📈\nAnalytics\n🔒\nSecu",
+   "callables": [
+    "resolveSignedInRole",
+    "listSignInAccess",
+    "listGradeTransferState",
+    "listDisciplineIncidents",
+    "getDisciplineSettings"
+   ],
+   "errors": []
+  },
+  {
+   "phase": "B",
+   "build": "r4",
+   "who": "student-noclaim",
+   "gradesTab": null,
+   "builders": [
+    {
+     "label": "row8 studentClassAssignmentsQuery",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2",
+      "a-unstamped"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "kind": "listen",
+     "what": "doc settings/classSchedule",
+     "at": 618,
+     "from": "at f (http://127.0.0.1:15401/assets/districtSettings-lreuVujZ.js:1:1559) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:251548 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 734,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "doc grades/stu-1",
+     "at": 623,
+     "from": "at r (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253168) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:254142",
+     "snapshots": [
+      {
+       "at": 748,
+       "ids": [
+        "stu-1"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list studentAssignmentOverrides where studentId == \"stu-1\"",
+     "at": 632,
+     "from": "at Ec (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:20685) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:21647 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 760,
+       "ids": [
+        "ov-root-stamped",
+        "ov-rootn-stamped",
+        "ov-stamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "at": 749,
+     "from": "at r (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:253168) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:254383",
+     "snapshots": [
+      {
+       "at": 807,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2",
+        "a-unstamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "at": 749,
+     "from": "at U (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:4942) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:254422",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2",
+      "a-unstamped"
+     ],
+     "doneAt": 807,
+     "fromCache": false
+    },
+    {
+     "kind": "getDocs",
+     "what": "list studentWorkspaceDrafts where studentId == \"stu-1\"",
+     "at": 970,
+     "from": "at b (http://127.0.0.1:15401/assets/workspaceDraftStore-xn-80NNn.js:1:1575) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:255874",
+     "ids": [],
+     "doneAt": 1757,
+     "fromCache": false
+    },
+    {
+     "kind": "listen",
+     "what": "doc classPointAccounts/5:stu-1:class-1",
+     "at": 1021,
+     "from": "at V (http://127.0.0.1:15401/assets/classPointsClient-BjTZSkWz.js:1:5144) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:97598 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1774,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list classPointTransactions where studentId == \"stu-1\" & classId == \"class-1\"",
+     "at": 1021,
+     "from": "at V (http://127.0.0.1:15401/assets/classPointsClient-BjTZSkWz.js:1:5208) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:97598 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1798,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list classes/class-1/classPointAnnouncements",
+     "at": 1021,
+     "from": "at G (http://127.0.0.1:15401/assets/classPointsClient-BjTZSkWz.js:1:5838) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:97847 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1810,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list classPointRewardRedemptions where studentId == \"stu-1\" & classId == \"class-1\"",
+     "at": 1021,
+     "from": "at W (http://127.0.0.1:15401/assets/classPointsClient-BjTZSkWz.js:1:5535) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:98005 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1817,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list rewardGrants where studentId == \"stu-1\" & classId == \"class-1\" & status == \"available\"",
+     "at": 1021,
+     "from": "at p (http://127.0.0.1:15401/assets/rewardsClient-zYeKWPYI.js:1:494) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:98214 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1827,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "doc liveChallengeInvites/stu-1",
+     "at": 1034,
+     "from": "at I (http://127.0.0.1:15401/assets/liveChallengeService-CtbcemC5.js:2:1710) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:96939 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1843,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "at": 1036,
+     "from": "at W (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:5185) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:95750 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1605,
+       "ids": [
+        "a-stamped-1",
+        "a-stamped-2",
+        "a-unstamped"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "doc studentMasteryProfiles/stu-1",
+     "at": 1037,
+     "from": "at Ff (http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:93690) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:93926 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1854,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "doc studentPathInterventions/stu-1",
+     "at": 1037,
+     "from": "at M (http://127.0.0.1:15401/assets/pathStore-D15bFkxD.js:1:5284) | at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:94119 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643)",
+     "snapshots": [
+      {
+       "at": 1890,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "list liveSpotlightRequests where studentId == \"stu-1\" & status in [\"requested\",\"accepted\"] & expiresAt > \"{\\\"timestampValue\\\":\\\"2026-12-19T07:04:24.036000000Z\\\"}\"",
+     "at": 1040,
+     "from": "at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:90296 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643) | at Ol (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 1905,
+       "ids": [],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "listen",
+     "what": "doc grades/stu-1",
+     "at": 1040,
+     "from": "at http://127.0.0.1:15401/assets/App-Dqus0YKx.js:2:88113 | at Gc (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:91643) | at Ol (http://127.0.0.1:15401/assets/main-8ciO65HJ.js:9:106742)",
+     "snapshots": [
+      {
+       "at": 1744,
+       "ids": [
+        "stu-1"
+       ],
+       "fromCache": false
+      }
+     ]
+    },
+    {
+     "kind": "getDocs",
+     "what": "list assignments where assignedClassIds array-contains \"class-1\"",
+     "at": 7266,
+     "from": "at s (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7140) | at Object.builders (http://127.0.0.1:15401/assets/index-CTDSbLv_.js:2:7384) | at async <anonymous>:337:30",
+     "ids": [
+      "a-stamped-1",
+      "a-stamped-2",
+      "a-unstamped"
+     ],
+     "doneAt": 7267,
+     "fromCache": false
+    }
+   ],
+   "t": {
+    "readyCalls": [
+     {
+      "start": 619,
+      "end": 623,
+      "where": 0,
+      "field": null
+     },
+     {
+      "start": 7266,
+      "end": 7266,
+      "where": 0,
+      "field": null
+     }
+    ],
+    "token": [],
+    "signInAt": 206,
+    "signedInAt": 261
+   },
+   "switches": {
+    "browser": true,
+    "queries": true
+   },
+   "text": "Skip to main content\nAna Stamped • Period 1\n 0 Class Points\nNot you? Log Out\nWelcome, Ana Stamped\n\nPeriod 1\n\nHome\nAssignments\nGrades\nMy Rewards\nMy Math Path\nTests & Exams\n\n✓ All work saved\n\nTHIS WEEK\nYour Math Path this week\n\n0 of 4 sessions done. 4 to go.\n\nOpen My Math Path\n\n3 updates →\n\n▶\nAssigned",
+   "callables": [
+    "getStudentWeeklyPathGoalSnapshot",
+    "getMyWeeklyPathCompletions",
+    "syncStudentGrowthRewards",
+    "getMyTeamsGrades",
+    "reportStudentDeviceQueue",
+    "reportStudentDeviceQueue"
+   ],
+   "errors": []
+  }
+ ],
+ "offsite": []
+}

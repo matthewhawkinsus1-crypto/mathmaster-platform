@@ -1,0 +1,260 @@
+
+### phase A | R3 (queries off) | teacher
+  sign-in resolved +149ms; hydration's token wait: none (queries switch off: hydrateSession does not wait)
+  nav: opened Action Center; callables: resolveSignedInRole, listSignInAccess, listGradeTransferState, listDisciplineIncidents, getDisciplineSettings; console errors: 0
+  row2 sign-in hold (assignments)              list assignments
+                                               => [a-stamped-1, a-stamped-2]
+  row1 fetchAssignments                        list assignments
+                                               => [a-stamped-1, a-stamped-2]
+  row3 live list (useAssignmentListeners)      list assignments
+                                               => [a-stamped-1, a-stamped-2]
+  row4 fetchClasses                            list classes
+                                               => [class-1, class-root, class-rootn]
+  row5 roster (teacher: owner-tied branch)     list grades where assignedTeacherEmail == "teacher@example.test"
+                                               => [stu-1]
+  row7 controls (teacher: owner-tied branch)   list studentAssignmentOverrides where authorizedTeacherEmails array-contains "teacher@example.test" & classId == "class-1"
+                                               => [ov-stamped]
+  [builder] row7 teacherClassControlsQuery     list studentAssignmentOverrides where authorizedTeacherEmails array-contains "teacher@example.test" & classId == "class-1"
+                                               => [ov-stamped]
+  [builder] row8 studentClassAssignmentsQuery  list assignments where assignedClassIds array-contains "class-1"
+                                               => [a-stamped-1, a-stamped-2]
+
+### phase A | R3 (queries off) | root
+  sign-in resolved +173ms; hydration's token wait: none (queries switch off: hydrateSession does not wait)
+  nav: opened Action Center; callables: resolveSignedInRole, listSignInAccess, listGradeTransferState, listDisciplineIncidents, getDisciplineSettings; console errors: 0
+  row2 sign-in hold (assignments)              list assignments
+                                               => [a-stamped-1, a-stamped-2]
+  row1 fetchAssignments                        list assignments
+                                               => [a-stamped-1, a-stamped-2]
+  row3 live list (useAssignmentListeners)      list assignments
+                                               => [a-stamped-1, a-stamped-2]
+  row4 fetchClasses                            list classes
+                                               => [class-1, class-root, class-rootn]
+  row5 roster, whole (root)                    list grades
+                                               => [stu-1]
+  row7 controls (root branch)                  list studentAssignmentOverrides where classId == "class-root"
+                                               => [ov-root-stamped]
+  [builder] row7 teacherClassControlsQuery     list studentAssignmentOverrides where classId == "class-root"
+                                               => [ov-root-stamped]
+  [builder] row8 studentClassAssignmentsQuery  list assignments where assignedClassIds array-contains "class-1"
+                                               => [a-stamped-1, a-stamped-2]
+
+### phase A | R3 (queries off) | student
+  sign-in resolved +195ms; hydration's token wait: none (queries switch off: hydrateSession does not wait)
+  nav: null; callables: getStudentWeeklyPathGoalSnapshot, getMyWeeklyPathCompletions, syncStudentGrowthRewards, reportStudentDeviceQueue, getMyTeamsGrades; console errors: 0
+  row8 student class list (listen)             list assignments where assignedClassIds array-contains "class-1"
+                                               => [a-stamped-1, a-stamped-2]
+  row8 student class list (getDocs)            list assignments where assignedClassIds array-contains "class-1"
+                                               => [a-stamped-1, a-stamped-2]
+  row8 student class list (listen)             list assignments where assignedClassIds array-contains "class-1"
+                                               => [a-stamped-1, a-stamped-2]
+  [builder] row8 studentClassAssignmentsQuery  list assignments where assignedClassIds array-contains "class-1"
+                                               => [a-stamped-1, a-stamped-2]
+
+### phase A | R4 (queries ON) | teacher
+  sign-in resolved +150ms; hydration's token wait: called at +605ms after sign-in began, waited 2ms, district field {"district":"tx-desoto"}
+  nav: opened Action Center; callables: resolveSignedInRole, listSignInAccess, listGradeTransferState, listDisciplineIncidents, getDisciplineSettings; console errors: 0
+  row2 sign-in hold (assignments)              list assignments where district == "tx-desoto"
+                                               => [a-stamped-1, a-stamped-2]
+  row1 fetchAssignments                        list assignments where district == "tx-desoto"
+                                               => [a-stamped-1, a-stamped-2]
+  row3 live list (useAssignmentListeners)      list assignments where district == "tx-desoto"
+                                               => [a-stamped-1, a-stamped-2]
+  row4 fetchClasses                            list classes where district == "tx-desoto"
+                                               => [class-1, class-root, class-rootn]
+  row5 roster (teacher: owner-tied branch)     list grades where assignedTeacherEmail == "teacher@example.test"
+                                               => [stu-1]
+  row7 controls (teacher: owner-tied branch)   list studentAssignmentOverrides where authorizedTeacherEmails array-contains "teacher@example.test" & classId == "class-1"
+                                               => [ov-stamped]
+  [builder] row7 teacherClassControlsQuery     list studentAssignmentOverrides where authorizedTeacherEmails array-contains "teacher@example.test" & classId == "class-1"
+                                               => [ov-stamped]
+  [builder] row8 studentClassAssignmentsQuery  list assignments where assignedClassIds array-contains "class-1" & district == "tx-desoto"
+                                               => [a-stamped-1, a-stamped-2]
+
+### phase A | R4 (queries ON) | root
+  sign-in resolved +241ms; hydration's token wait: called at +650ms after sign-in began, waited 3ms, district field {"district":"tx-desoto"}
+  nav: opened Action Center; callables: resolveSignedInRole, listSignInAccess, listGradeTransferState, listDisciplineIncidents, getDisciplineSettings; console errors: 0
+  row2 sign-in hold (assignments)              list assignments where district == "tx-desoto"
+                                               => [a-stamped-1, a-stamped-2]
+  row1 fetchAssignments                        list assignments where district == "tx-desoto"
+                                               => [a-stamped-1, a-stamped-2]
+  row3 live list (useAssignmentListeners)      list assignments where district == "tx-desoto"
+                                               => [a-stamped-1, a-stamped-2]
+  row4 fetchClasses                            list classes where district == "tx-desoto"
+                                               => [class-1, class-root, class-rootn]
+  row5 roster, whole (root)                    list grades where district == "tx-desoto"
+                                               => [stu-1]
+  row7 controls (root branch)                  list studentAssignmentOverrides where classId == "class-root" & district == "tx-desoto"
+                                               => [ov-root-stamped]
+  [builder] row7 teacherClassControlsQuery     list studentAssignmentOverrides where classId == "class-root" & district == "tx-desoto"
+                                               => [ov-root-stamped]
+  [builder] row8 studentClassAssignmentsQuery  list assignments where assignedClassIds array-contains "class-1" & district == "tx-desoto"
+                                               => [a-stamped-1, a-stamped-2]
+
+### phase A | R4 (queries ON) | student
+  sign-in resolved +77ms; hydration's token wait: called at +485ms after sign-in began, waited 2ms, district field {"district":"tx-desoto"}
+  nav: null; callables: getStudentWeeklyPathGoalSnapshot, getMyWeeklyPathCompletions, syncStudentGrowthRewards, reportStudentDeviceQueue, getMyTeamsGrades; console errors: 0
+  row8 student class list (listen)             list assignments where assignedClassIds array-contains "class-1" & district == "tx-desoto"
+                                               => [a-stamped-1, a-stamped-2]
+  row8 student class list (getDocs)            list assignments where assignedClassIds array-contains "class-1" & district == "tx-desoto"
+                                               => [a-stamped-1, a-stamped-2]
+  row8 student class list (listen)             list assignments where assignedClassIds array-contains "class-1" & district == "tx-desoto"
+                                               => [a-stamped-1, a-stamped-2]
+  [builder] row8 studentClassAssignmentsQuery  list assignments where assignedClassIds array-contains "class-1" & district == "tx-desoto"
+                                               => [a-stamped-1, a-stamped-2]
+
+### phase B | R3 (queries off) | teacher
+  sign-in resolved +139ms; hydration's token wait: none (queries switch off: hydrateSession does not wait)
+  nav: opened Action Center; callables: resolveSignedInRole, listSignInAccess, listGradeTransferState, listDisciplineIncidents, getDisciplineSettings; console errors: 0
+  row2 sign-in hold (assignments)              list assignments
+                                               => [a-stamped-1, a-stamped-2, a-unstamped]
+  row1 fetchAssignments                        list assignments
+                                               => [a-stamped-1, a-stamped-2, a-unstamped]
+  row3 live list (useAssignmentListeners)      list assignments
+                                               => [a-stamped-1, a-stamped-2, a-unstamped]
+  row4 fetchClasses                            list classes
+                                               => [class-1, class-root, class-rootn, class-unstamped]
+  row5 roster (teacher: owner-tied branch)     list grades where assignedTeacherEmail == "teacher@example.test"
+                                               => [stu-1, stu-unstamped]
+  row7 controls (teacher: owner-tied branch)   list studentAssignmentOverrides where authorizedTeacherEmails array-contains "teacher@example.test" & classId in ["class-1","class-unstamped"]
+                                               => [ov-stamped, ov-unstamped]
+  [builder] row7 teacherClassControlsQuery     list studentAssignmentOverrides where authorizedTeacherEmails array-contains "teacher@example.test" & classId == "class-1"
+                                               => [ov-stamped, ov-unstamped]
+  [builder] row8 studentClassAssignmentsQuery  list assignments where assignedClassIds array-contains "class-1"
+                                               => [a-stamped-1, a-stamped-2, a-unstamped]
+
+### phase B | R3 (queries off) | root
+  sign-in resolved +74ms; hydration's token wait: none (queries switch off: hydrateSession does not wait)
+  nav: opened Action Center; callables: resolveSignedInRole, listSignInAccess, listGradeTransferState, listDisciplineIncidents, getDisciplineSettings; console errors: 0
+  row2 sign-in hold (assignments)              list assignments
+                                               => [a-stamped-1, a-stamped-2, a-unstamped]
+  row1 fetchAssignments                        list assignments
+                                               => [a-stamped-1, a-stamped-2, a-unstamped]
+  row3 live list (useAssignmentListeners)      list assignments
+                                               => [a-stamped-1, a-stamped-2, a-unstamped]
+  row4 fetchClasses                            list classes
+                                               => [class-1, class-root, class-rootn, class-unstamped]
+  row5 roster, whole (root)                    list grades
+                                               => [stu-1, stu-unstamped]
+  row7 controls (root branch)                  list studentAssignmentOverrides where classId == "class-root"
+                                               => [ov-root-stamped, ov-root-unstamped]
+  [builder] row7 teacherClassControlsQuery     list studentAssignmentOverrides where classId == "class-root"
+                                               => [ov-root-stamped, ov-root-unstamped]
+  [builder] row8 studentClassAssignmentsQuery  list assignments where assignedClassIds array-contains "class-1"
+                                               => [a-stamped-1, a-stamped-2, a-unstamped]
+
+### phase B | R3 (queries off) | student
+  sign-in resolved +70ms; hydration's token wait: none (queries switch off: hydrateSession does not wait)
+  nav: null; callables: getStudentWeeklyPathGoalSnapshot, getMyWeeklyPathCompletions, syncStudentGrowthRewards, getMyTeamsGrades, reportStudentDeviceQueue; console errors: 0
+  row8 student class list (listen)             list assignments where assignedClassIds array-contains "class-1"
+                                               => [a-stamped-1, a-stamped-2, a-unstamped]
+  row8 student class list (getDocs)            list assignments where assignedClassIds array-contains "class-1"
+                                               => [a-stamped-1, a-stamped-2, a-unstamped]
+  row8 student class list (listen)             list assignments where assignedClassIds array-contains "class-1"
+                                               => [a-stamped-1, a-stamped-2, a-unstamped]
+  [builder] row8 studentClassAssignmentsQuery  list assignments where assignedClassIds array-contains "class-1"
+                                               => [a-stamped-1, a-stamped-2, a-unstamped]
+
+### phase B | R4 (queries ON) | teacher
+  sign-in resolved +46ms; hydration's token wait: called at +566ms after sign-in began, waited 2ms, district field {"district":"tx-desoto"}
+  nav: opened Action Center; callables: resolveSignedInRole, listSignInAccess, listGradeTransferState, listDisciplineIncidents, getDisciplineSettings; console errors: 0
+  row2 sign-in hold (assignments)              list assignments where district == "tx-desoto"
+                                               => [a-stamped-1, a-stamped-2]
+  row1 fetchAssignments                        list assignments where district == "tx-desoto"
+                                               => [a-stamped-1, a-stamped-2]
+  row3 live list (useAssignmentListeners)      list assignments where district == "tx-desoto"
+                                               => [a-stamped-1, a-stamped-2]
+  row4 fetchClasses                            list classes where district == "tx-desoto"
+                                               => [class-1, class-root, class-rootn]
+  row5 roster (teacher: owner-tied branch)     list grades where assignedTeacherEmail == "teacher@example.test"
+                                               => [stu-1, stu-unstamped]
+  row7 controls (teacher: owner-tied branch)   list studentAssignmentOverrides where authorizedTeacherEmails array-contains "teacher@example.test" & classId == "class-1"
+                                               => [ov-stamped, ov-unstamped]
+  [builder] row7 teacherClassControlsQuery     list studentAssignmentOverrides where authorizedTeacherEmails array-contains "teacher@example.test" & classId == "class-1"
+                                               => [ov-stamped, ov-unstamped]
+  [builder] row8 studentClassAssignmentsQuery  list assignments where assignedClassIds array-contains "class-1" & district == "tx-desoto"
+                                               => [a-stamped-1, a-stamped-2]
+
+### phase B | R4 (queries ON) | root
+  sign-in resolved +91ms; hydration's token wait: called at +553ms after sign-in began, waited 2ms, district field {"district":"tx-desoto"}
+  nav: opened Action Center; callables: resolveSignedInRole, listSignInAccess, listGradeTransferState, listDisciplineIncidents, getDisciplineSettings; console errors: 0
+  row2 sign-in hold (assignments)              list assignments where district == "tx-desoto"
+                                               => [a-stamped-1, a-stamped-2]
+  row1 fetchAssignments                        list assignments where district == "tx-desoto"
+                                               => [a-stamped-1, a-stamped-2]
+  row3 live list (useAssignmentListeners)      list assignments where district == "tx-desoto"
+                                               => [a-stamped-1, a-stamped-2]
+  row4 fetchClasses                            list classes where district == "tx-desoto"
+                                               => [class-1, class-root, class-rootn]
+  row5 roster, whole (root)                    list grades where district == "tx-desoto"
+                                               => [stu-1]
+  row7 controls (root branch)                  list studentAssignmentOverrides where classId == "class-root" & district == "tx-desoto"
+                                               => [ov-root-stamped]
+  [builder] row7 teacherClassControlsQuery     list studentAssignmentOverrides where classId == "class-root" & district == "tx-desoto"
+                                               => [ov-root-stamped]
+  [builder] row8 studentClassAssignmentsQuery  list assignments where assignedClassIds array-contains "class-1" & district == "tx-desoto"
+                                               => [a-stamped-1, a-stamped-2]
+
+### phase B | R4 (queries ON) | student
+  sign-in resolved +96ms; hydration's token wait: called at +525ms after sign-in began, waited 2ms, district field {"district":"tx-desoto"}
+  nav: null; callables: getStudentWeeklyPathGoalSnapshot, getMyWeeklyPathCompletions, syncStudentGrowthRewards, reportStudentDeviceQueue, getMyTeamsGrades; console errors: 0
+  row8 student class list (listen)             list assignments where assignedClassIds array-contains "class-1" & district == "tx-desoto"
+                                               => [a-stamped-1, a-stamped-2]
+  row8 student class list (getDocs)            list assignments where assignedClassIds array-contains "class-1" & district == "tx-desoto"
+                                               => [a-stamped-1, a-stamped-2]
+  row8 student class list (listen)             list assignments where assignedClassIds array-contains "class-1" & district == "tx-desoto"
+                                               => [a-stamped-1, a-stamped-2]
+  [builder] row8 studentClassAssignmentsQuery  list assignments where assignedClassIds array-contains "class-1" & district == "tx-desoto"
+                                               => [a-stamped-1, a-stamped-2]
+
+### phase B | R4 (queries ON) | teacher-noclaim
+  sign-in resolved +60ms; hydration's token wait: called at +586ms after sign-in began, waited 2ms, district field null
+  nav: opened Action Center; callables: resolveSignedInRole, listSignInAccess, listDisciplineIncidents, getDisciplineSettings; console errors: 0
+  row2 sign-in hold (assignments)              list assignments
+                                               => [a-stamped-1, a-stamped-2, a-unstamped]
+  row1 fetchAssignments                        list assignments
+                                               => [a-stamped-1, a-stamped-2, a-unstamped]
+  row3 live list (useAssignmentListeners)      list assignments
+                                               => [a-stamped-1, a-stamped-2, a-unstamped]
+  row4 fetchClasses                            list classes
+                                               => [class-1, class-root, class-rootn, class-unstamped]
+  row5 roster (teacher: owner-tied branch)     list grades where assignedTeacherEmail == "teacher-n@example.test"
+                                               => []
+  [builder] row7 teacherClassControlsQuery     list studentAssignmentOverrides where authorizedTeacherEmails array-contains "teacher-n@example.test" & classId == "class-1"
+                                               => []
+  [builder] row8 studentClassAssignmentsQuery  list assignments where assignedClassIds array-contains "class-1"
+                                               => [a-stamped-1, a-stamped-2, a-unstamped]
+
+### phase B | R4 (queries ON) | root-noclaim
+  sign-in resolved +97ms; hydration's token wait: called at +584ms after sign-in began, waited 2ms, district field null
+  nav: opened Action Center; callables: resolveSignedInRole, listSignInAccess, listGradeTransferState, listDisciplineIncidents, getDisciplineSettings; console errors: 0
+  row2 sign-in hold (assignments)              list assignments
+                                               => [a-stamped-1, a-stamped-2, a-unstamped]
+  row1 fetchAssignments                        list assignments
+                                               => [a-stamped-1, a-stamped-2, a-unstamped]
+  row3 live list (useAssignmentListeners)      list assignments
+                                               => [a-stamped-1, a-stamped-2, a-unstamped]
+  row4 fetchClasses                            list classes
+                                               => [class-1, class-root, class-rootn, class-unstamped]
+  row5 roster, whole (root)                    list grades
+                                               => [stu-1, stu-unstamped]
+  row7 controls (root branch)                  list studentAssignmentOverrides where classId == "class-rootn"
+                                               => [ov-rootn-stamped, ov-rootn-unstamped]
+  [builder] row7 teacherClassControlsQuery     list studentAssignmentOverrides where classId == "class-rootn"
+                                               => [ov-rootn-stamped, ov-rootn-unstamped]
+  [builder] row8 studentClassAssignmentsQuery  list assignments where assignedClassIds array-contains "class-1"
+                                               => [a-stamped-1, a-stamped-2, a-unstamped]
+
+### phase B | R4 (queries ON) | student-noclaim
+  sign-in resolved +55ms; hydration's token wait: called at +413ms after sign-in began, waited 4ms, district field null
+  nav: null; callables: getStudentWeeklyPathGoalSnapshot, getMyWeeklyPathCompletions, syncStudentGrowthRewards, getMyTeamsGrades, reportStudentDeviceQueue; console errors: 0
+  row8 student class list (listen)             list assignments where assignedClassIds array-contains "class-1"
+                                               => [a-stamped-1, a-stamped-2, a-unstamped]
+  row8 student class list (getDocs)            list assignments where assignedClassIds array-contains "class-1"
+                                               => [a-stamped-1, a-stamped-2, a-unstamped]
+  row8 student class list (listen)             list assignments where assignedClassIds array-contains "class-1"
+                                               => [a-stamped-1, a-stamped-2, a-unstamped]
+  [builder] row8 studentClassAssignmentsQuery  list assignments where assignedClassIds array-contains "class-1"
+                                               => [a-stamped-1, a-stamped-2, a-unstamped]
+
+offsite requests (all blocked): []
