@@ -27,7 +27,7 @@ export const authLib = require('../../../functions/lib/auth.js');
 const { districtStampFor } = require('../../../functions/lib/districtStamp.js');
 const { signInClaimsFor } = require('../../../functions/lib/districtClaims.js');
 // The district request wrapper, as deployed: a wrapped callable runs through it here too.
-const { withCallerDistrict } = require('../../../functions/lib/districtRequest.js');
+const { currentDistrictRequest, withCallerDistrict } = require('../../../functions/lib/districtRequest.js');
 // The PIN sign-in's district decision (piece 3 of the callers' district design): the real one, which does nothing while its switch is off.
 const {
   requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict,
@@ -381,6 +381,7 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
   const collaborators = {
     onCall: (handler) => handler,
     withCallerDistrict,
+    currentDistrictRequest,
     requestDistrictFromAccountOn,
     settleRequestDistrictFromRecord,
     settleFirstSignInFromRecord,

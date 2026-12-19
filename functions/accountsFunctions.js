@@ -8,7 +8,7 @@ const crypto = require("crypto");
 const { getSharedSetting } = require("./lib/sharedSettings");
 const { getAuth } = require("firebase-admin/auth");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
-const { withCallerDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { currentDistrictRequest, withCallerDistrict, withRecordDistrict } = require("./lib/districtRequest");
 const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord } = require("./lib/districtSignIn");
 const { listingDistrictFor } = require("./lib/districtReads");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
@@ -2079,9 +2079,12 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
   // A disabled account must stop working NOW, not when its token happens to
   // expire, so the linked Firebase user is disabled and its sessions revoked.
   const directory = await db.collection(authLib.DIRECTORY_COLLECTION).where("studentId", "==", studentId).limit(5).get();
-  const uids = [
-    ...new Set(directory.docs.map((entry) => entry.data()?.uid).filter(Boolean)),
-  ];
+  // Each linked Google account once, with the address its directory row is for (the row's id).
+  const linked = [];
+  directory.docs.forEach((entry) => {
+    const uid = entry.data()?.uid;
+    if (uid && !linked.some((seen) => seen.uid === uid)) linked.push({ uid, email: String(entry.id).trim().toLowerCase() });
+  });
   // What was done, truthfully (as combineStudentAccounts reports it): sessionsRevoked counts only the revokes that
   // succeeded, and every account that could not be changed is named in accountsNotChanged, by kind and step, never by
   // id. "No such account" (notFound) is nothing to change, not a failure; anything else is a failure the screen shows.
@@ -2092,13 +2095,61 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
     const notFound = error?.code === "auth/user-not-found";
     accountsNotChanged.push({ account, step, notFound, ...(notFound ? {} : { code: String(error?.code || error?.message || "failed") }) });
   };
-  for (const uid of uids) {
+  // A directory row whose account no longer exists (a student who signed in again after a restore has a new account
+  // with the same address): the account in use is found by that address, and changed only when it is certainly this
+  // student's. Exactly one account has the address, verified; it is not staff (a teacher's directory row, the root
+  // administrator, a bootstrap teacher); its claims name no role but student and no other student; and its district
+  // (its claim; none means this request's) is the roster row's (its stamp; none means this request's). Anything else
+  // changes nothing and is named (byAddress: true): no account is notFound; any other answer has its reason as code.
+  const accountByAddress = async (email) => {
+    let users;
+    try {
+      ({ users = [] } = await getAuth().getUsers([{ email }]));
+    } catch (error) {
+      return { code: String(error?.code || error?.message || "lookup failed") };
+    }
+    if (users.length === 0) return { notFound: true };
+    if (users.length > 1) return { code: "more than one account has this address" };
+    const [user] = users;
+    if (String(user.email || "").trim().toLowerCase() !== email || user.emailVerified !== true) return { code: "the address is not verified" };
+    const accountClaims = user.customClaims || {};
+    if (accountClaims.admin || accountClaims.rootAdmin || (accountClaims.role !== undefined && accountClaims.role !== "student")) {
+      return { code: "not a student's account" };
+    }
+    if (accountClaims.role === "student" && accountClaims.studentId !== studentId) return { code: "another student's account" };
+    const staffRow = await db.collection(authLib.TEACHER_COLLECTION).doc(email).get();
+    if (staffRow.exists || authLib.isRootAdminEmail(email) || authLib.bootstrapTeacherEmails().includes(email)) return { code: "a staff address" };
+    const requestDistrict = currentDistrictRequest()?.district;
+    if (typeof requestDistrict !== "string") return { code: "this request's district is not known" };
+    const accountDistrict = accountClaims.district ?? requestDistrict;
+    const rowDistrict = studentSnapshot.data()?.district ?? requestDistrict;
+    if (accountDistrict !== rowDistrict) return { code: "an account of another district" };
+    return { uid: user.uid };
+  };
+  for (const { uid: listedUid, email } of linked) {
+    let uid = listedUid;
     try {
       // eslint-disable-next-line no-await-in-loop
       await getAuth().updateUser(uid, { disabled: !active });
     } catch (error) {
-      notChanged("google", active ? "enable" : "disable", error);
-      continue;
+      if (error?.code !== "auth/user-not-found") {
+        notChanged("google", active ? "enable" : "disable", error);
+        continue;
+      }
+      // eslint-disable-next-line no-await-in-loop
+      const found = await accountByAddress(email);
+      if (!found.uid) {
+        accountsNotChanged.push({ account: "google", step: active ? "enable" : "disable", notFound: found.notFound === true, byAddress: true, ...(found.code ? { code: found.code } : {}) });
+        continue;
+      }
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        await getAuth().updateUser(found.uid, { disabled: !active });
+        uid = found.uid;
+      } catch (again) {
+        notChanged("google", active ? "enable" : "disable", again);
+        continue;
+      }
     }
     if (!active) {
       try {
