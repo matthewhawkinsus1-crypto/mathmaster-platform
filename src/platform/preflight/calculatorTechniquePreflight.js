@@ -55,9 +55,11 @@ export const calculatorTechniqueQuestionErrors = (question = {}, { assignment = 
   const { entry, mode } = techniqueOf(question);
   const role = normalizeActivityRole(question.activityRole ?? question.role);
 
-  const course = courseToken(assignment?.courseId);
+  // A V5 assignment keeps its course under `assignment`; a stored one may carry it at the top.
+  const courseId = assignment?.assignment?.courseId ?? assignment?.courseId;
+  const course = courseToken(courseId);
   if (!entry.courseIds.includes(course)) {
-    errors.push(`${label} is a "${entry.label}" item, which is for ${entry.courses.join(', ')} only; this assignment's course is ${assignment?.courseId || '(none)'}.`);
+    errors.push(`${label} is a "${entry.label}" item, which is for ${entry.courses.join(', ')} only; this assignment's course is ${courseId || '(none)'}.`);
   }
   if (isTestCycleAssignment(assignment)) {
     errors.push(`${label} is a calculator technique item on a Test Cycle. Technique items are never on a secure test.`);
