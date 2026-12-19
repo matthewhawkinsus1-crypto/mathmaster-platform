@@ -1,0 +1,34 @@
+{
+ "about": "ON MAIN SINCE 2026-12-19. The box of every hunk pull request #837 changed (merged as 322ee727a, its head bb856c39c), against the main it was merged into (94ba51c2b): its 4 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "bb856c39c",
+ "base": "94ba51c2b",
+ "files": {
+  "functions/shared/answerEquivalence.mjs": [
+   {
+    "key": "2f0adc7c11c1ddfb",
+    "at": "+150",
+    "box": "b",
+    "what": "CF5 (classroom faults): the flat font-group loop (4 passes of a no-brace regex) is replaced by the brace-balancing walk, at most 64 groups. Only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped; the build drops it). Tests: tests/platform/lookAlikeFold.test.mjs; sweep with the switch on, 0 verdict flips in either order."
+   },
+   {
+    "key": "4ab45d6e7893f34c",
+    "at": "+112,30",
+    "box": "b",
+    "what": "CF5 (classroom faults): FONT_GROUP replaced by FONT_COMMAND and withoutFontGroups, which unwraps a \\\\mathit/\\\\mathsf/\\\\mathcal group to its own matching brace (skipping \\\\{ \\\\}), keeps an unclosed group as typed, and leaves \\\\mathrm and \\\\text alone. Only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped; the build drops it). Tests: tests/platform/lookAlikeFold.test.mjs; sweep with the switch on, 0 verdict flips in either order."
+   },
+   {
+    "key": "db7f34eaceb72d49",
+    "at": "+143",
+    "box": "b",
+    "what": "CF5 (classroom faults): foldLookAlikeCharacters now ends with withoutFontGroups(text). Only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped; the build drops it). Tests: tests/platform/lookAlikeFold.test.mjs; sweep with the switch on, 0 verdict flips in either order."
+   },
+   {
+    "key": "e2ea7dba3e43a13b",
+    "at": "+86,7",
+    "box": "b",
+    "what": "CF5 (classroom faults): the header comment says how nested and unclosed groups are read and that the fold runs after asEditorSpelling, either order grading alike. Only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped; the build drops it). Tests: tests/platform/lookAlikeFold.test.mjs; sweep with the switch on, 0 verdict flips in either order."
+   }
+  ]
+ }
+}

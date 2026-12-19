@@ -1,3 +1,0 @@
-[
-{"key":"057e3a245cc96f91","at":"+30,2","box":"a","what":"Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"}
-]

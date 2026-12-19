@@ -1,5 +1,0 @@
-[
-{"key":"32ed2562a333fa3b","at":"+64","box":"b","what":"the write waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
-{"key":"584c9f6e74d6aba6","at":"+29","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
-{"key":"c661c58d8ba31064","at":"+43","box":"b","what":"the held-draft transaction waits for the caller's token to be read only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"}
-]

@@ -1,3 +1,0 @@
-[
-{"key":"e3e339498fcf9699","at":"+1,115 (added)","box":"b","what":"the creation stamp, cut to ask-teacher questions (the owner's yes of 2026-12-12; the lead's decision of 2026-12-16: checkpoints, presence and spotlight frames are rewritten whole by the browser, so a stamp would not last), called by stampCreatedAskTeacherQuestion (functions/platformFunctions.js); a missing anchor is no longer kept a minute (the audit's J3); with requestDistrictFromAccount or stampNewWrites off (as shipped) it returns at once, reading and writing nothing; creationStamp.test.mjs, tests/integration/recordDistrict, the district-jobs suite"}
-]

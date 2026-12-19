@@ -1,0 +1,62 @@
+{
+ "about": "ON MAIN SINCE 2026-12-19. The box of every hunk pull request #826 changed (merged as 35c59ffca, its head 081cf2303), against the main it was merged into (6371bbbff): its 8 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "081cf2303",
+ "base": "6371bbbff",
+ "files": {
+  "src/QuestionEngine.jsx": [
+   {
+    "key": "0dff8430ba6fb234",
+    "at": "+95",
+    "box": "d",
+    "what": "Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"
+   },
+   {
+    "key": "442aa949f80ad389",
+    "at": "+359,4",
+    "box": "d",
+    "what": "Live Challenge step algebra: submit by itself when the variable is isolated (speed). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; goes through performSubmit with every guard the button has; once per finished work; no new function, nothing in the first load (QuestionEngine and the Live Challenge student screen already load together; the helper is 30 lines); tests/platform/liveChallengeAutoSubmit.test.mjs fails on main"
+   },
+   {
+    "key": "58583c281390021f",
+    "at": "+1667,34",
+    "box": "d",
+    "what": "Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"
+   },
+   {
+    "key": "82c79281086f52fd",
+    "at": "+4174",
+    "box": "d",
+    "what": "Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"
+   },
+   {
+    "key": "97857388d9cd4b04",
+    "at": "+2932,2",
+    "box": "d",
+    "what": "Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"
+   },
+   {
+    "key": "abbb4adc7f9910ba",
+    "at": "+4138,2",
+    "box": "d",
+    "what": "Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"
+   }
+  ],
+  "src/components/liveChallenge/LiveChallengeStudent.jsx": [
+   {
+    "key": "7ae95ad0fd92e10b",
+    "at": "+186,2",
+    "box": "d",
+    "what": "Live Challenge step algebra: submit by itself when the variable is isolated (speed). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; goes through performSubmit with every guard the button has; once per finished work; no new function, nothing in the first load (QuestionEngine and the Live Challenge student screen already load together; the helper is 30 lines); tests/platform/liveChallengeAutoSubmit.test.mjs fails on main"
+   }
+  ],
+  "src/platform/interaction/autoSubmitWhenSolved.js": [
+   {
+    "key": "4c4ee0e3df1a7e45",
+    "at": "+1,51 (added)",
+    "box": "d",
+    "what": "Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"
+   }
+  ]
+ }
+}

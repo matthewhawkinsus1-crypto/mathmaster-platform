@@ -1,0 +1,356 @@
+{
+ "about": "ON MAIN SINCE 2026-12-18. The box of every hunk pull request #821 changed (merged as de17c86d1, its head d5c99c546), against the main it was merged into (3873c6ac0): its 54 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "d5c99c546",
+ "base": "3873c6ac0",
+ "files": {
+  "functions/lib/latePassSteps.js": [
+   {
+    "key": "6c053871b178dee5",
+    "at": "+247",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -    uses: uses.map((use) => m.store.latePassUseFacts(use)),"
+   }
+  ],
+  "functions/rewardsFunctions.js": [
+   {
+    "key": "ceaaba9e5ed63a84",
+    "at": "+626,2",
+    "box": "c",
+    "what": "LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +      ...(Object.prototype.hasOwnProperty.call(data, \"perAssignment\") ? { perAssignment: data.perAssignment } : {}),"
+   }
+  ],
+  "functions/shared/latePass.mjs": [
+   {
+    "key": "05bd6908271b4918",
+    "at": "+80,9",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). + *"
+   },
+   {
+    "key": "3ed700d020c58a7e",
+    "at": "+362,10",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -  if (alreadyUsed) return fail(codes.ALREADY_USED, 'You already used a Late Pass here.');"
+   },
+   {
+    "key": "9a31a495d798c7ea",
+    "at": "+357",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  const perAssignment = latePassPerAssignment(policy);"
+   },
+   {
+    "key": "a08edf36165f427b",
+    "at": "+164,6",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +export const latePassPerAssignment = (stored = null) => {"
+   },
+   {
+    "key": "b950d4a2a2f209c3",
+    "at": "+299,5",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). + *   usedWindowOpen         that active use's window has not ended (missing: true,"
+   },
+   {
+    "key": "c781557a86e03147",
+    "at": "+335,2",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  usedWindowOpen = true,"
+   }
+  ],
+  "functions/shared/latePassStore.mjs": [
+   {
+    "key": "0fe0c364142d7dfc",
+    "at": "+843,8",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -    return { outcome: 'saved', policy: { ...normalizeLatePassPolicy(policy), revision: policy.revision } };"
+   },
+   {
+    "key": "11ded0c0e9a1dfae",
+    "at": "+764",
+    "box": "c",
+    "what": "LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +  perAssignment: Object.freeze({ min: 1, max: LATE_PASS_PER_ASSIGNMENT_MAX }),"
+   },
+   {
+    "key": "220c0f0eae9f19b0",
+    "at": "+826,4",
+    "box": "c",
+    "what": "LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +    const keptUses = Number.isInteger(previous.perAssignment) && previous.perAssignment >= LATE_PASS_POLICY_LIMITS.perAssignment.min"
+   },
+   {
+    "key": "23d46071c06511ea",
+    "at": "+805",
+    "box": "c",
+    "what": "LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +  perAssignment = undefined,"
+   },
+   {
+    "key": "308ea12d8efc6a94",
+    "at": "+913,4",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -    .filter((use) => isActiveLatePassUse(use))"
+   },
+   {
+    "key": "6d81c71972de649e",
+    "at": "+609,7",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +/*"
+   },
+   {
+    "key": "701118895f99f0da",
+    "at": "+497,6",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -    if (isActiveLatePassUse(existing) && !check) {"
+   },
+   {
+    "key": "7f4939f967c47110",
+    "at": "+138,30",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +export const standingEarlierUses = (use) => (isObject(use) && Array.isArray(use.previousUses) ? use.previousUses : [])"
+   },
+   {
+    "key": "82bdc12d955b30e5",
+    "at": "+815,2",
+    "box": "c",
+    "what": "LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +  const perAssignmentGiven = perAssignment !== undefined;"
+   },
+   {
+    "key": "85aa508f50e7b2b5",
+    "at": "+377",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -  const useFacts = (Array.isArray(uses) ? uses : []).map((entry) => latePassUseFacts(entry || {}));"
+   },
+   {
+    "key": "a3754f701673dcac",
+    "at": "+910,2",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  // Each use that stands, the earlier ones on a document included (a second"
+   },
+   {
+    "key": "d28122c61794d44f",
+    "at": "+386,2",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +    usedWindowOpen: latePassWindowOpen(existingUse, nowMs),"
+   },
+   {
+    "key": "d9491c347d53952f",
+    "at": "+629,20",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +export const describeLatePassUsesForTeacher = (use = {}, gradeData = null, nowMs = Date.now()) => ["
+   },
+   {
+    "key": "da8e3720dbaa23a2",
+    "at": "+792,7",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). + *"
+   },
+   {
+    "key": "daa9a1fa6f75b348",
+    "at": "+58",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  latePassPerAssignment,"
+   },
+   {
+    "key": "e03ba841b6196431",
+    "at": "+57",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  LATE_PASS_PER_ASSIGNMENT_MAX,"
+   },
+   {
+    "key": "f4afe0470ef590af",
+    "at": "+836",
+    "box": "c",
+    "what": "LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +      ...(perAssignmentSaved === null ? {} : { perAssignment: perAssignmentSaved }),"
+   }
+  ],
+  "functions/shared/myTeamsPassFacts.mjs": [
+   {
+    "key": "23558a99f671e98f",
+    "at": "+41",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -import { decideLatePassUse, latePassUseFacts, latePassWindowOpen } from './latePassStore.mjs';"
+   },
+   {
+    "key": "a657840b9964daff",
+    "at": "+88",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -    uses: (Array.isArray(uses) ? uses : []).map((use) => latePassUseFacts(use || {})),"
+   }
+  ],
+  "functions/shared/rewardActionStore.mjs": [
+   {
+    "key": "9f2b6bc169fe9224",
+    "at": "+842",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -      .map((entry) => describeLatePassUseForTeacher({ useId: entry.id, ...entry.data() }, gradeSnap.exists ? gradeSnap.data() : null, nowMs"
+   },
+   {
+    "key": "e63a45cd24875232",
+    "at": "+839,2",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +    // A second use on one assignment (latePassPerAssignment 2) lists the first"
+   },
+   {
+    "key": "e65b6bf96fc2aa72",
+    "at": "+46",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -import { LATE_PASS_USES_COLLECTION, describeLatePassUseForTeacher, latePassUseId, latePassWindowOpen, loadLatePassSolutionLocks } from './l"
+   }
+  ],
+  "src/App.jsx": [
+   {
+    "key": "1761f557c164a2eb",
+    "at": "+1277,2",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +    loadPolicy: () => loadLatePassClassPolicy({ db, classId: user?.classId }),"
+   },
+   {
+    "key": "323fe4fc33dadc42",
+    "at": "+266",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  loadLatePassClassPolicy,"
+   }
+  ],
+  "src/components/rewards/LatePassClassSettings.jsx": [
+   {
+    "key": "0a2b2ec8a7a24e1b",
+    "at": "+44,3",
+    "box": "c",
+    "what": "LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +  const [savedPerAssignment, setSavedPerAssignment] = useState(LATE_PASS_PER_ASSIGNMENT_DEFAULT);"
+   },
+   {
+    "key": "1186e0c5403aa3e4",
+    "at": "+17,6",
+    "box": "c",
+    "what": "LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). - * a week. Not sold for Class Points (the owner's decision, 2026-12-04)."
+   },
+   {
+    "key": "1fcdcc68ae036abc",
+    "at": "+71,2",
+    "box": "c",
+    "what": "LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). -  const changed = draft.enabled !== saved.enabled || draft.openAtOnce !== saved.openAtOnce || draft.perWeek !== saved.perWeek;"
+   },
+   {
+    "key": "6be7512361c185c0",
+    "at": "+81,4",
+    "box": "c",
+    "what": "LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). -      const result = await setLatePassClassPolicy({ classId, enabled: draft.enabled, openAtOnce: draft.openAtOnce, perWeek: draft.perWeek }"
+   },
+   {
+    "key": "72af8abf3aa2e73f",
+    "at": "+3,7",
+    "box": "c",
+    "what": "LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). -import { LATE_PASS_DEFAULT_POLICY, normalizeLatePassPolicy } from '../../../functions/shared/latePass.mjs';"
+   },
+   {
+    "key": "76fb1282d56ce112",
+    "at": "+131,7",
+    "box": "c",
+    "what": "LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +            <div className=\"rw-label\">"
+   },
+   {
+    "key": "8a996e7ce4445849",
+    "at": "+33",
+    "box": "c",
+    "what": "LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +const PER_ASSIGNMENT_CHOICES = Array.from({ length: LATE_PASS_PER_ASSIGNMENT_MAX }, (_, index) => index + 1);"
+   },
+   {
+    "key": "ab97c2272e725175",
+    "at": "+89,3",
+    "box": "c",
+    "what": "LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +      const nextPerAssignment = latePassPerAssignment(result?.policy || { perAssignment: draftPerAssignment });"
+   },
+   {
+    "key": "b48d31d2f5321a14",
+    "at": "+63,2",
+    "box": "c",
+    "what": "LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +        setSavedPerAssignment(latePassPerAssignment(stored));"
+   }
+  ],
+  "src/components/student/rewards/StudentRewardsCenter.jsx": [
+   {
+    "key": "2e9c47f8e4b7a828",
+    "at": "+175,3",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  const [latePassPolicy, setLatePassPolicy] = useState(null);"
+   },
+   {
+    "key": "7cfd04121756f44a",
+    "at": "+189,2",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +    const loadPolicy = loadLatePassPolicyRef.current;"
+   },
+   {
+    "key": "b439e94a5ab446dd",
+    "at": "+197,2",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -    assignments: latePassAssignments || [], classId: student?.classId, classPeriod: student?.classPeriod, nowValue: nowMs, studentId: stude"
+   },
+   {
+    "key": "fa626bec0cd4507b",
+    "at": "+183,2",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  const loadLatePassPolicyRef = useRef(latePass?.loadPolicy);"
+   }
+  ],
+  "src/components/teacher/rewards/StudentRewardsPanel.jsx": [
+   {
+    "key": "9e1a83b9cf740893",
+    "at": "+429",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -                      {use.active && ("
+   },
+   {
+    "key": "c5bb341a957758ab",
+    "at": "+416",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -                    <li key={use.useId} className=\"rw-row\" style={{ flexWrap: 'wrap' }}>"
+   }
+  ],
+  "src/platform/rewards/latePassCandidates.js": [
+   {
+    "key": "0184367015823821",
+    "at": "+4",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -import { latePassTimeWords } from '../../../functions/shared/latePass.mjs';"
+   },
+   {
+    "key": "0c6bf28a3df5f2f8",
+    "at": "+55",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -  assignments = [], classId = null, classPeriod = null, nowValue = Date.now(), studentId = null, uses = [],"
+   },
+   {
+    "key": "2055c2ee9bef4b76",
+    "at": "+57",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  const perAssignment = latePassPerAssignment(policy);"
+   },
+   {
+    "key": "4daac673bebb2fed",
+    "at": "+36,18",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +const stands = (use) => clean(use?.status || 'redeemed') === 'redeemed';"
+   },
+   {
+    "key": "8f525ad6f2ef6c07",
+    "at": "+59",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). -    .filter((use) => clean(use?.status || 'redeemed') === 'redeemed')"
+   }
+  ],
+  "src/platform/rewards/teacherRewardsModel.js": [
+   {
+    "key": "21109ec4abc6684c",
+    "at": "+186",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +      canUndo: state !== 'undone' && !earlier,"
+   },
+   {
+    "key": "48e9479481c11bf7",
+    "at": "+169,3",
+    "box": "c",
+    "what": "LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +    const earlier = use.earlier === true;"
+   }
+  ]
+ }
+}

@@ -1,3 +1,0 @@
-[
-{"key":"d23a25ddbb7819d9","at":"+1,8 (added)","box":"a","what":"CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `+export { automaticClassroomTopicName } from '../../platform/classroom/classroom`"}
-]

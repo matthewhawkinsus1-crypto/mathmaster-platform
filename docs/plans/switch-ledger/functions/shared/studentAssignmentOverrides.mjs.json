@@ -1,4 +1,0 @@
-[
-{"key":"041e44ef34506b50","at":"+131,12","box":"b","what":"LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +export const LATE_PASS_FINISHED_CHANGE = 'latePassFinished';"},
-{"key":"c1ccd3b6fd74f703","at":"+871,7","box":"b","what":"LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +    case LATE_PASS_FINISHED_CHANGE: {"}
-]

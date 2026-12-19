@@ -1,0 +1,42 @@
+{
+ "about": "ON MAIN SINCE 2026-12-19. The box of every hunk pull request #827 changed (merged as fe53d8aa0, its head c99459b97), against the main it was merged into (35c59ffca): its 5 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "c99459b97",
+ "base": "35c59ffca",
+ "files": {
+  "src/StepByStepAlgebraCore.jsx": [
+   {
+    "key": "83d0e671881a0b84",
+    "at": "+2110",
+    "box": "d",
+    "what": "Step solver (every place it is used: StepByStepAlgebraCore is the one workspace): a click that lets go without dragging is not a wrong answer: no shake, no slip, no penalty; a press is a drag once the pointer travelled 6 px; a real drop on nothing after dragging is unchanged. No switch, no function; tests/platform/stepSolverClickIsNotDrag.test.mjs fails on main"
+   },
+   {
+    "key": "a7e34293d8d6f850",
+    "at": "+2172,6",
+    "box": "d",
+    "what": "Step solver (every place it is used: StepByStepAlgebraCore is the one workspace): a click that lets go without dragging is not a wrong answer: no shake, no slip, no penalty; a press is a drag once the pointer travelled 6 px; the click arms tap-to-place, which says what to do next, keys included; a real drop on nothing after dragging is unchanged (section 5 of the notes). No switch, no function; tests/platform/stepSolverClickIsNotDrag.test.mjs and tests/browser/stepSolverClickNotDrag.mjs fail on main"
+   },
+   {
+    "key": "e6edc0efc910bd52",
+    "at": "+2118",
+    "box": "d",
+    "what": "Step solver (every place it is used: StepByStepAlgebraCore is the one workspace): a click that lets go without dragging is not a wrong answer: no shake, no slip, no penalty; a press is a drag once the pointer travelled 6 px; a real drop on nothing after dragging is unchanged. No switch, no function; tests/platform/stepSolverClickIsNotDrag.test.mjs fails on main"
+   },
+   {
+    "key": "f8cd4cba9cd40ae6",
+    "at": "+38",
+    "box": "d",
+    "what": "Step solver (every place it is used: StepByStepAlgebraCore is the one workspace): a click that lets go without dragging is not a wrong answer: no shake, no slip, no penalty; a press is a drag once the pointer travelled 6 px; a real drop on nothing after dragging is unchanged. No switch, no function; tests/platform/stepSolverClickIsNotDrag.test.mjs fails on main"
+   }
+  ],
+  "src/platform/interaction/dragIntent.js": [
+   {
+    "key": "cd6c1df6342bb32d",
+    "at": "+1,18 (added)",
+    "box": "d",
+    "what": "Step solver (every place it is used: StepByStepAlgebraCore is the one workspace): a click that lets go without dragging is not a wrong answer: no shake, no slip, no penalty; a press is a drag once the pointer travelled 6 px; a real drop on nothing after dragging is unchanged. No switch, no function; tests/platform/stepSolverClickIsNotDrag.test.mjs fails on main"
+   }
+  ]
+ }
+}
