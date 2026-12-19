@@ -83,6 +83,18 @@ A design-and-checks lane for the first release (live `7a5d4732a` to the candidat
     - all 31 emulator suites, one at a time: 389 tests, 0 fail;
     - the 21 steps of the CI tools job: all exit 0.
     - The emulator suites ran on `370c0b6249`; `2a08b87a56` changes platform tests only.
+- **2026-12-19: R2 re-cut: audit four TAKE WITH CHANGES.** Owed: the grades create rule does not check `classId`, so a teacher can create a roster row in another district's class. Three routes are with the lead for a ruling.
+- **2026-12-19: R3 and R4 are restacked on the re-cut R2**, with the same diffs.
+  - **R3:** `slice-patches/R3.patch`, head `673274cd4c`, tree `821e1513c9746a41af71ddc5fb578ffd17dd5f5a`, sha256 `a7b4291a2d83d815637fe3a74f8184c5b5ed4f637c9423d33554e669a1be2505`. Its patch-ids equal the old R3's.
+  - **R4:** `slice-patches/R4.patch`, head `3fadde652b`, tree `a99a9f1b66aa6ff1f5e1a589aba7bda027533661`, sha256 `f5ebb4107b204ebee0c7e7dc45e5da53c2156e887b82b9383674546f8ddbd274`. Five commits: the old three, plus `092a617b29` (row 8, the owner's wording, behind the switch) and `3fadde652b` (its ledger and notes).
+    - The switch commit's added and removed lines are the old ones; only the context shifted. The other two old commits' patch-ids are equal.
+  - **Gate on R4's head:**
+    - platform and tools: 23,507 tests, 23,505 pass, 0 fail, 2 skipped;
+    - rules, lint, both builds and the ledger pass;
+    - all 31 emulator suites, one at a time: 389 tests, 0 fail;
+    - the 21 steps of the CI tools job: all exit 0.
+  - R3's head was not gated on its own (the lead's ruling: one full gate on the final head).
+  - Still owed before release, for R3 and R4: one run of the browser journeys with both switches on (the restroom lane's harness).
 - **2026-12-19: the January order's check before R2** is `slice-patches/JANORDER.patch`, on main `0b74d2ebec`, commit `0fb19a1d21`. Patch sha256 `db5b9fdd2648ce33ea45112eaa5bfcb61371ba471c69ca3648f5abd81e2c75e5`. It goes to audit three. G 26 now names readiness lines 3, 12, 14 and 16 READY, with why each, and the "try again" answer.
 
 ## DEACT's stated exception: a student-labelled account the server could not turn off (proposal, 2026-12-19; no code)

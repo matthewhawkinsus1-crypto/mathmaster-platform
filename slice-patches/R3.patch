@@ -1,4 +1,4 @@
-From 79ef5a9f055dd352c7293e9d9d5dcdaf7daf137f Mon Sep 17 00:00:00 2001
+From ef05c0a31325d62a08142c04e1adee0c23fdb919 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 06:52:37 +0000
 Subject: [PATCH 1/2] R3: the browser carries its district
@@ -31,7 +31,7 @@ within the baseline.
  5 files changed, 12 insertions(+), 12 deletions(-)
 
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index c6a3791637..4b44cbdab7 100644
+index ee99438863..f5ac01746d 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -154,7 +154,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -120,7 +120,7 @@ index 2117bd5f7e..e6713060f1 100644
 2.43.0
 
 
-From 16939444896234725d30ffbbc0f7e81013c4df3f Mon Sep 17 00:00:00 2001
+From 673274cd4c3ac44490a465760119fde3d69dc712 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 06:52:37 +0000
 Subject: [PATCH 2/2] R3: the switch ledger's boxes and notes
