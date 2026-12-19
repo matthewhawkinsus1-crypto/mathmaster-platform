@@ -1,0 +1,361 @@
+diff --git a/firestore.rules b/firestore.rules
+index c46e70394..bb47362e0 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -983,10 +983,18 @@ service cloud.firestore {
+     // administrator must use the audited server callable that removes the
+     // student's complete cross-collection footprint.
+     match /grades/{studentId} {
++      // The roster row's district is the server's (stamps, the backfill): no browser writes it.
++      function rosterDistrictUnchanged() {
++        return request.resource.data.get('district', null) == resource.data.get('district', null);
++      }
++      function rosterDistrictAbsentOnClientCreate() {
++        return !request.resource.data.keys().hasAny(['district']);
++      }
+       allow read: if adminHere() || ownsStudent(studentId) || teachesStudent();
+       allow update: if (adminHere() || teachesStudent()
+           || (ownsStudent(studentId) && supportProfileUnchanged() && studentChangesOnlyClientOwnedFields()))
+         && rosterAuthorizationUnchanged()
++        && rosterDistrictUnchanged()
+         && sisIdentityUnchanged()
+         && studentIdentityUnchanged()
+         && testCycleGradesUnchanged()
+@@ -1001,6 +1009,7 @@ service cloud.firestore {
+       allow create: if (teacher()
+           || (ownsStudent(studentId) && supportProfileAbsentOnStudentCreate() && serverOwnedGradeStateAbsentOnStudentCreate()))
+         && sisIdentityAbsentOnClientCreate()
++        && rosterDistrictAbsentOnClientCreate()
+         && studentIdentityAbsentOnClientCreate()
+         && testCycleGradesAbsentOnCreate()
+         && teacherGradeOverridesAbsentOnCreate()
+diff --git a/firestore.rules.district-draft b/firestore.rules.district-draft
+index 3ddb50dbb..80e8055d1 100644
+--- a/firestore.rules.district-draft
++++ b/firestore.rules.district-draft
+@@ -1117,11 +1117,19 @@ service cloud.firestore {
+     // administrator must use the audited server callable that removes the
+     // student's complete cross-collection footprint.
+     match /grades/{studentId} {
++      // The roster row's district is the server's (stamps, the backfill): no browser writes it.
++      function rosterDistrictUnchanged() {
++        return request.resource.data.get('district', null) == resource.data.get('district', null);
++      }
++      function rosterDistrictAbsentOnClientCreate() {
++        return !request.resource.data.keys().hasAny(['district']);
++      }
+       allow read: if (adminHere() && recordInCallerDistrict())
+         || ((ownsStudent(studentId) || teachesStudent()) && ownerTiedInCallerDistrict());
+       allow update: if ((adminHere() || teachesStudent()
+           || (ownsStudent(studentId) && supportProfileUnchanged() && studentChangesOnlyClientOwnedFields()))
+         && rosterAuthorizationUnchanged()
++        && rosterDistrictUnchanged()
+         && sisIdentityUnchanged()
+         && studentIdentityUnchanged()
+         && testCycleGradesUnchanged()
+@@ -1136,6 +1144,7 @@ service cloud.firestore {
+       allow create: if (((teacher() && rosterCreateNamesOnlyItsCreator())
+           || (ownsStudent(studentId) && supportProfileAbsentOnStudentCreate() && serverOwnedGradeStateAbsentOnStudentCreate()))
+         && sisIdentityAbsentOnClientCreate()
++        && rosterDistrictAbsentOnClientCreate()
+         && studentIdentityAbsentOnClientCreate()
+         && testCycleGradesAbsentOnCreate()
+         && teacherGradeOverridesAbsentOnCreate()
+diff --git a/tests/rules/districtIsolationMatrix.enforced.expected.json b/tests/rules/districtIsolationMatrix.enforced.expected.json
+index 2bb28a0e7..39dc3a247 100644
+--- a/tests/rules/districtIsolationMatrix.enforced.expected.json
++++ b/tests/rules/districtIsolationMatrix.enforced.expected.json
+@@ -2263,10 +2263,10 @@
+       },
+       "create": {
+         "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+-        "teacher": { "districtA": "allowed", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+         "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+         "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+-        "rootAdministrator": { "districtA": "allowed", "districtB": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+         "signedOut": { "districtA": "refused", "districtB": "refused" }
+       },
+       "update": {
+diff --git a/tests/rules/districtIsolationMatrix.expected.json b/tests/rules/districtIsolationMatrix.expected.json
+index f0d552097..721b338e0 100644
+--- a/tests/rules/districtIsolationMatrix.expected.json
++++ b/tests/rules/districtIsolationMatrix.expected.json
+@@ -5,7 +5,7 @@
+   "districts": {"districtA":"district-a","districtB":"district-b"},
+   "columns": {"districtA":"district A","districtB":"district B, the same sign-in","districtBOther":"district B, a different person"},
+   "notYetSeeded": {},
+-  "refusedOnlyForTheStamp": {},
++  "refusedOnlyForTheStamp": {"grades":{"create":["teacher","administrator","districtAdministrator","rootAdministrator"]}},
+   "collections": {
+     "activePathLocks": {
+       "scope": "district",
+@@ -2263,10 +2263,10 @@
+       },
+       "create": {
+         "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+-        "teacher": { "districtA": "allowed", "districtB": "allowed", "districtBOther": "allowed" },
+-        "administrator": { "districtA": "allowed", "districtB": "allowed", "districtBOther": "allowed" },
+-        "districtAdministrator": { "districtA": "allowed", "districtB": "allowed", "districtBOther": "allowed" },
+-        "rootAdministrator": { "districtA": "allowed", "districtB": "allowed" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+         "signedOut": { "districtA": "refused", "districtB": "refused" }
+       },
+       "update": {
+diff --git a/tests/rules/districtStampRules.test.mjs b/tests/rules/districtStampRules.test.mjs
+index 9ac9cb378..e78f2d279 100644
+--- a/tests/rules/districtStampRules.test.mjs
++++ b/tests/rules/districtStampRules.test.mjs
+@@ -26,10 +26,11 @@ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+ //     leave the district where it is;
+ //   - through those four lists no browser can write a district of its own.
+ //
+-// And, recorded so it cannot be forgotten: on records whose rules do NOT list
+-// their keys, a browser can still write the field today. Nothing reads it
+-// yet. Closing that is the rules-enforcement step (priorities item 12), and
+-// the last test here fails the day it is closed, to be turned round.
++// And the known gap, closed: a roster row's rules do not list its keys, and a
++// teacher's browser could write the field there. The rules now keep a roster
++// row's district as the server wrote it (rosterDistrictUnchanged,
++// docs/plans/2026-12-19-roster-district-rules-proposal.md), and the last test
++// here, which recorded the gap, is turned round.
+ //
+ // Synthetic identities only. Own projectId: node --test runs rules suites in
+ // parallel against the same emulator.
+@@ -113,10 +114,9 @@ test('ordinary saves that change part of a stamped student record still pass, an
+   await assertSucceeds(getDoc(doc(studentA(), 'grades/STUDENT_A')));
+ });
+ 
+-test('KNOWN GAP, to be closed by rules enforcement (priorities item 12): a teacher can still write the field on a record whose rules do not list its keys', async () => {
++test('a teacher cannot write the field on a roster row, whose rules do not list its keys: the known gap, closed (rosterDistrictUnchanged)', async () => {
+   await seed('grades/STUDENT_GAP', { ...membership, firstName: 'Gap', lastName: 'Testerling', gradesByAssignment: {}, [DISTRICT_FIELD]: HERE });
+-  // Nothing reads the field yet, so this harms nothing today. It must be refused before anything trusts it.
+-  // WHEN THIS FAILS: enforcement has landed. Change it to assertFails and delete "KNOWN GAP" from the name.
+-  await assertSucceeds(setDoc(doc(teacherA(), 'grades/STUDENT_GAP'), { [DISTRICT_FIELD]: ELSEWHERE }, { merge: true }));
+-  assert.equal((await stored('grades/STUDENT_GAP'))[DISTRICT_FIELD], ELSEWHERE);
++  await assertFails(setDoc(doc(teacherA(), 'grades/STUDENT_GAP'), { [DISTRICT_FIELD]: ELSEWHERE }, { merge: true }));
++  assert.equal((await stored('grades/STUDENT_GAP'))[DISTRICT_FIELD], HERE);
++  // Every other way a browser could change it: tests/rules/rosterDistrictServerOnly.test.mjs.
+ });
+diff --git a/tests/rules/districtStampRulesDraft.test.mjs b/tests/rules/districtStampRulesDraft.test.mjs
+index c89696939..9a9b47348 100644
+--- a/tests/rules/districtStampRulesDraft.test.mjs
++++ b/tests/rules/districtStampRulesDraft.test.mjs
+@@ -10,11 +10,11 @@ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+ 
+ // THE KNOWN GAP OF districtStampRules.test.mjs, TURNED ROUND, ON THE RULES DRAFT.
+ //
+-// Today a teacher's save can change a record's `district` where the rules do
+-// not list the record's keys; districtStampRules.test.mjs records that gap on
+-// the real firestore.rules. The rules-enforcement draft closes it: with its
++// A teacher's save could change a record's `district` where the rules do not
++// list the record's keys. The rules-enforcement draft closes it: with its
+ // switch on (platformFlags/districtTenancy.enforced), an update may not change
+-// a record's district. The draft is its own file, which nothing deploys
++// a record's district. For a roster row it is closed whatever the switch says
++// (rosterDistrictUnchanged, in firestore.rules too). The draft is its own file, which nothing deploys
+ // (firestore.rules.district-draft; firebase.json names
+ // firestore.rules only). A DRAFT FOR REVIEW (docs/plans/2026-12-10-rules-enforcement-draft.md).
+ //
+@@ -47,11 +47,11 @@ before(async () => {
+ 
+ after(async () => { await env?.cleanup(); });
+ 
+-test('with the draft\'s district switch off, the gap stays as districtStampRules.test.mjs records it', async () => {
++test('with the draft\'s district switch off, the roster row keeps its district too (rosterDistrictUnchanged)', async () => {
+   await seed('grades/STUDENT_GAP_OFF', { ...membership, firstName: 'Gap', lastName: 'Testerling', gradesByAssignment: {}, [DISTRICT_FIELD]: HERE });
+   const teacherA = env.authenticatedContext('uid-ta', { role: 'teacher', email: TEACHER_A }).firestore();
+-  await assertSucceeds(setDoc(doc(teacherA, 'grades/STUDENT_GAP_OFF'), { [DISTRICT_FIELD]: ELSEWHERE }, { merge: true }));
+-  assert.equal((await stored('grades/STUDENT_GAP_OFF'))[DISTRICT_FIELD], ELSEWHERE);
++  await assertFails(setDoc(doc(teacherA, 'grades/STUDENT_GAP_OFF'), { [DISTRICT_FIELD]: ELSEWHERE }, { merge: true }));
++  assert.equal((await stored('grades/STUDENT_GAP_OFF'))[DISTRICT_FIELD], HERE);
+ });
+ 
+ test('the same write with the draft\'s district switch on: refused, the field keeps its district', async () => {
+diff --git a/tests/rules/rosterDistrictServerOnly.test.mjs b/tests/rules/rosterDistrictServerOnly.test.mjs
+new file mode 100644
+index 000000000..7a951e295
+--- /dev/null
++++ b/tests/rules/rosterDistrictServerOnly.test.mjs
+@@ -0,0 +1,177 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFile } from 'node:fs/promises';
++import {
++  assertFails, assertSucceeds, initializeTestEnvironment,
++} from '@firebase/rules-unit-testing';
++import {
++  FieldPath, deleteField, doc, getDoc, runTransaction, setDoc, updateDoc, writeBatch,
++} from 'firebase/firestore';
++
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { writeTrackerSplit, writeTrackerWhole } from '../../src/platform/grades/responseDetailStore.js';
++import { saveSupportProfileRevision } from '../../src/platform/supportEvidence/supportEvidenceStore.js';
++
++// A ROSTER ROW'S `district` IS THE SERVER'S
++// (docs/plans/2026-12-19-roster-district-rules-proposal.md).
++//
++// The server writes a student's roster row's district (grades/{studentId}:
++// the creation stamps and the backfill). In the grades block of firestore.rules
++// and of firestore.rules.district-draft, rosterDistrictUnchanged() keeps it on
++// every browser update and rosterDistrictAbsentOnClientCreate() keeps it off
++// every browser create. Proven here, by the database, under today's rules and
++// the draft with its switch absent, off and on:
++//
++//   - no browser changes or removes it: the teacher, the student, a district
++//     administrator, the root administrator;
++//   - no browser create carries it;
++//   - the app's six writes to a roster row (audit three's list: the browser's
++//     writes to the row itself, every one a partial update) still pass on a
++//     stamped row, and leave its district where it was.
++//
++// With the draft's switch ON, a browser create must also name the caller's
++// district (recordInCallerDistrict), so no browser create of a roster row
++// passes at all. The app makes none (audit three); the last test pins it.
++//
++// Synthetic identities only. Each case has its own projectId: node --test runs
++// rules suites in parallel against the same emulator.
++
++const TEACHER_A = 'teacher.a@example.test';
++const ROOT = 'root.admin@example.test';
++const HERE = 'district-here';
++const ELSEWHERE = 'district-elsewhere';
++
++const CASES = [
++  { name: 'today\'s rules', file: 'firestore.rules', flag: undefined },
++  { name: 'the draft, switch absent', file: 'firestore.rules.district-draft', flag: undefined },
++  { name: 'the draft, switch off', file: 'firestore.rules.district-draft', flag: false },
++  { name: 'the draft, switch on', file: 'firestore.rules.district-draft', flag: true },
++];
++
++const membership = { classId: 'class-a', classPeriod: 'Period 1', assignedTeacherEmail: TEACHER_A, status: 'active' };
++// One question record stored whole (no detailRef): what the browser writes back.
++const record = { status: 'attempted', attemptCount: 1, totalAttempts: 1, partialCredit: 50, bestPartialCredit: 50, variantIndex: 0 };
++const stampedRow = () => ({
++  ...membership, firstName: 'Ada', lastName: 'Testerling',
++  gradesByAssignment: { a1: { 0: { ...record } } }, [DISTRICT_FIELD]: HERE,
++});
++
++// A roster row as a browser could create one: the isolation matrix's (tests/rules/helpers/districtIsolationSeeds.mjs).
++const rosterCreate = () => ({
++  status: 'active', classId: 'class-a', classPeriod: '1', assignedTeacherEmail: TEACHER_A,
++  profile: { accommodations: [], modifications: [] }, gradesByAssignment: {}, assignmentActivity: {},
++});
++
++let projectCount = 0;
++const withRules = async (rulesCase, run) => {
++  projectCount += 1;
++  const env = await initializeTestEnvironment({
++    projectId: `mathmaster-roster-district-${projectCount}`,
++    firestore: { rules: await readFile(new URL(`../../${rulesCase.file}`, import.meta.url), 'utf8'), host: '127.0.0.1', port: 8181 },
++  });
++  try {
++    await env.clearFirestore();
++    const seed = (path, data) => env.withSecurityRulesDisabled((context) => setDoc(doc(context.firestore(), path), data));
++    const stored = async (path) => {
++      let data;
++      await env.withSecurityRulesDisabled(async (context) => { data = (await getDoc(doc(context.firestore(), path))).data(); });
++      return data;
++    };
++    if (rulesCase.flag !== undefined) await seed('platformFlags/districtTenancy', { enforced: rulesCase.flag });
++    await seed('classes/class-a', { name: 'Algebra 1', teacherOfRecord: TEACHER_A, status: 'active', [DISTRICT_FIELD]: HERE });
++    await seed('grades/STUDENT_A', stampedRow());
++    // With the switch on, a sign-in reaches its district by its claim; today none carries one.
++    const claim = rulesCase.flag === true ? { [DISTRICT_FIELD]: HERE } : {};
++    const as = {
++      teacher: () => env.authenticatedContext('uid-ta', { role: 'teacher', email: TEACHER_A, ...claim }).firestore(),
++      student: () => env.authenticatedContext('uid-sa', { role: 'student', studentId: 'STUDENT_A', ...claim }).firestore(),
++      districtAdministrator: () => env.authenticatedContext('uid-da', { districtAdmin: true, email: 'district.admin@example.test', [DISTRICT_FIELD]: HERE }).firestore(),
++      rootAdministrator: () => env.authenticatedContext('uid-root', { role: 'teacher', admin: true, rootAdmin: true, email: ROOT, ...claim }).firestore(),
++    };
++    await run({ as, seed, stored });
++  } finally {
++    await env.cleanup();
++  }
++};
++
++for (const rulesCase of CASES) {
++  test(`${rulesCase.name}: no browser changes or removes a roster row's district, and the row keeps it`, async () => {
++    await withRules(rulesCase, async ({ as, stored }) => {
++      for (const [who, db] of Object.entries(as)) {
++        for (const [how, write] of [
++          ['merges another district', (ref) => setDoc(ref, { [DISTRICT_FIELD]: ELSEWHERE }, { merge: true })],
++          ['updates it', (ref) => updateDoc(ref, { [DISTRICT_FIELD]: ELSEWHERE })],
++          ['deletes it', (ref) => updateDoc(ref, { [DISTRICT_FIELD]: deleteField() })],
++          ['sets it to null', (ref) => updateDoc(ref, { [DISTRICT_FIELD]: null })],
++          ['rewrites the row without it', (ref) => { const { [DISTRICT_FIELD]: _dropped, ...rest } = stampedRow(); return setDoc(ref, rest); }],
++        ]) {
++          // eslint-disable-next-line no-await-in-loop
++          await assertFails(write(doc(db(), 'grades/STUDENT_A')), `${who} ${how}`);
++        }
++      }
++      assert.equal((await stored('grades/STUDENT_A'))[DISTRICT_FIELD], HERE);
++    });
++  });
++
++  test(`${rulesCase.name}: no browser create of a roster row carries a district`, async () => {
++    await withRules(rulesCase, async ({ as, stored }) => {
++      for (const who of ['teacher', 'rootAdministrator', 'student']) {
++        for (const district of [HERE, ELSEWHERE]) {
++          const path = who === 'student' ? 'grades/STUDENT_NEW' : `grades/NEW_BY_${who}`;
++          // eslint-disable-next-line no-await-in-loop
++          await assertFails(setDoc(doc(as[who](), path), { ...rosterCreate(), [DISTRICT_FIELD]: district }), `${who} creates with ${district}`);
++          // eslint-disable-next-line no-await-in-loop
++          assert.equal(await stored(path), undefined);
++        }
++      }
++    });
++  });
++
++  test(`${rulesCase.name}: the app's six writes to a roster row still pass on a stamped row, and leave its district`, async () => {
++    await withRules(rulesCase, async ({ as, stored }) => {
++      const tracker = { 0: { ...record, attemptCount: 2 } };
++      // workspaceAssignmentActions.js (a live correction): the tracker whole, then the release signal, in one transaction.
++      const teacherDb = as.teacher();
++      await assertSucceeds(runTransaction(teacherDb, async (transaction) => {
++        const studentRef = doc(teacherDb, 'grades/STUDENT_A');
++        await transaction.get(studentRef);
++        writeTrackerWhole({ db: teacherDb, writer: transaction, studentId: 'STUDENT_A', assignmentId: 'a1', tracker });
++        transaction.update(studentRef, { classroomReleaseSignals: { a1: { reason: 'manual-retry', requestedAt: new Date().toISOString(), source: 'question-weight-change' } } });
++      }));
++      // workspaceAssignmentActions.js (a library content repair): one question reset, the derived summary removed.
++      const repair = writeBatch(teacherDb);
++      repair.update(doc(teacherDb, 'grades/STUDENT_A'), { 'gradesByAssignment.a1.0': { status: 'not_started', attemptCount: 0 }, 'classworkGradesByAssignment.a1': deleteField() });
++      await assertSucceeds(repair.commit());
++      // supportEvidenceStore.js: a support profile revision and its projection, in one batch.
++      await assertSucceeds(saveSupportProfileRevision({
++        db: teacherDb, student: { id: 'STUDENT_A', classId: 'class-a' }, teacherEmail: TEACHER_A, existingRevisions: [],
++        input: { effectiveStart: '2026-12-01', sourceLabel: 'IEP — annual review' },
++      }));
++      // responseDetailStore.js writeTrackerSplit (App.jsx, a current-grader repair), on a batch.
++      const split = writeBatch(teacherDb);
++      writeTrackerSplit({ db: teacherDb, writer: split, studentId: 'STUDENT_A', assignmentId: 'a1', tracker, splitAll: false });
++      await assertSucceeds(split.commit());
++      // responseDetailStore.js writeTrackerWhole, on a batch.
++      const whole = writeBatch(teacherDb);
++      writeTrackerWhole({ db: teacherDb, writer: whole, studentId: 'STUDENT_A', assignmentId: 'a1', tracker });
++      await assertSucceeds(whole.commit());
++      // assignmentActivity.js: the student's engagement time.
++      await assertSucceeds(updateDoc(doc(as.student(), 'grades/STUDENT_A'), new FieldPath('assignmentActivity', 'a1'), { totalTimeSeconds: 45 }));
++
++      const row = await stored('grades/STUDENT_A');
++      assert.equal(row[DISTRICT_FIELD], HERE);
++      assert.equal(row.assignmentActivity.a1.totalTimeSeconds, 45);
++      assert.equal(row.gradesByAssignment.a1[0].attemptCount, 2);
++    });
++  });
++
++  test(`${rulesCase.name}: the same creates without a district ${rulesCase.flag === true ? 'are refused too (a create must also name the caller\'s district)' : 'pass as before'}`, async () => {
++    await withRules(rulesCase, async ({ as }) => {
++      const expect = rulesCase.flag === true ? assertFails : assertSucceeds;
++      await expect(setDoc(doc(as.teacher(), 'grades/NEW_BY_teacher'), rosterCreate()));
++      await expect(setDoc(doc(as.rootAdministrator(), 'grades/NEW_BY_rootAdministrator'), rosterCreate()));
++      // A student's own browser creates no roster row under any of these rules.
++      await assertFails(setDoc(doc(as.student(), 'grades/STUDENT_NEW'), rosterCreate()));
++    });
++  });
++}
