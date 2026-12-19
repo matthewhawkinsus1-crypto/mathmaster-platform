@@ -94,6 +94,15 @@ jobs:
         timeout-minutes: 10
         run: npm run test:demo-people-writer:emulator
 
+      # A student permanently deleted stays deleted when a teacher links the Classroom roster
+      # (tests/integration/rosterLinkDeletedStudent/, run by nothing else): every route by which a
+      # deleted student's id could reach linkClassroomRosterBatch, built by the real writers and the
+      # real deletion, including a link committed while the deletion runs. About 15 seconds.
+      - name: Certify that a Classroom roster link never writes back a deleted student
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:roster-link-deleted-student:emulator
+
   # The rest of the emulator certifications, each in its own emulator run as
   # before, in four jobs side by side. One job ran all 32 in a row: 30.1
   # minutes on main's run of 2026-12-19 (e27bcdda3), 32 on pull request #842,
