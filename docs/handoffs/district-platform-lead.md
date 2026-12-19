@@ -326,6 +326,16 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 05:28 UTC on 2026-12-19: #832 (`finishLatePass`, switch off) opened under the standing yes; not merged
+
+**Nothing was merged, deployed or written to production.** `main` is `c72bdc1b0`.
+
+- **#832 opened at 05:26 UTC**, branch `claude/pr-finish-late-pass`, head `3e832944c`, tree `811325123`. It adds the one server function the owner approved building by name (`finishLatePass`), behind `LATE_PASS_FINISH`, which is off. The standing yes covers the opening only; the merge is asked of the owner by number, and turning the switch on is a separate yes.
+- **Second audit lane:** TAKE, nothing owed, on tree `46fd6019b` (row `bbfc6878`).
+- **The lead's own checks:** the patch (sha256 `ff062acb…`) gives `46fd6019b` on `a53a3ab0d` as audited and `811325123` on `c72bdc1b0`. On that head: lint 0, switch ledger 0, theme audit 0, 493 related tests with 0 failed, build 0, first load within its baseline; functions 268 on `main` and 269 here, the only difference `finishLatePass` added.
+- **Not proved:** the Google Classroom call and its trigger, which run only in production.
+- **Also since the last entry:** the rules-promotion patch is cut (tree `c8dd0dc23` on `a53a3ab0d`; page confirmed by audit three, patch with audit two). It measured about one extra billed read on most requests once those rules are deployed, even with the flag off; that cost goes to the owner before any merge is asked. CF5 has audit two's TAKE and waits for #831 to merge before its one re-cut. Deactivation has one stated exception (an account the server could not turn off still gets in by Google); a small follow-up slice is ordered, and a rules-side fix will be a separate proposal.
+
 ### State, 04:40 UTC on 2026-12-19: the critical-path page corrected in five places (audit three confirmed); no date moves
 
 **Documents only. Nothing merged, deployed or written to production.**
