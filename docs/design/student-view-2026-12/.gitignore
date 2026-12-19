@@ -1,0 +1,6 @@
+# Renders that the mock-ups regenerate on demand (see README.md). Only the compare pictures are kept.
+pictures/*.png
+!pictures/*-today-vs-proposal.png
+phone/*.png
+!phone/*-compare.png
+teacher-preview.png

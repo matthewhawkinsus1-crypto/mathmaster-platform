@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student view preview</title>
+<!-- A one-page handout for two or three teachers (owner answer 8, decision 75). Self-contained: no outside hosts;
+     the pictures are the local files beside this page. Every student, title and number in them is invented. -->
+<style>
+:root{--text:#1b1f24;--muted:#50575f;--border:#d5dae1;--primary:#14509f;--bg:#ffffff;--soft:#f3f5f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.page{max-width:1000px;margin:0 auto;padding:28px 28px 36px}
+h1{font-size:26px;margin:0 0 4px} h2{font-size:18px;margin:26px 0 10px;padding-top:14px;border-top:2px solid var(--border)}
+.lead{color:var(--muted);margin:0 0 4px}
+.note{background:var(--soft);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:14px 0 0;font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+figure{margin:0}
+figure img{width:100%;display:block;border:1px solid var(--border);border-radius:8px}
+figcaption{font-size:14px;margin-top:6px}
+figcaption b{color:var(--primary)}
+ol.q{margin:6px 0 0;padding-left:22px} ol.q li{margin:0 0 10px;font-size:16px}
+.lines{display:block;border-bottom:1px solid var(--border);height:26px}
+@media (max-width:700px){.grid2,.grid4{grid-template-columns:1fr}}
+@media print{h2{break-before:auto}.newpage{break-before:page}figure{break-inside:avoid}}
+</style></head>
+<body><main class="page">
+<h1>A new look for the student side of MathMaster</h1>
+<p class="lead">A preview for teachers. These are <b>design pictures</b>: nothing has changed for students yet, and nothing will without a yes. The students and numbers are made up.</p>
+<p class="lead">What it is for, in short: less scrolling, every grade (and each part of an assignment) in one place, and one "back" button that is always in the same spot.</p>
+
+<h2>On a laptop or Chromebook</h2>
+<div class="grid2">
+  <figure><img src="teacher-preview/01-home-1366.jpg" alt="Home on a laptop"><figcaption><b>Home.</b> What is open now, this week's work, the grade, and ways to raise it, on one screen.</figcaption></figure>
+  <figure><img src="teacher-preview/02-assignments-1366.jpg" alt="Assignments on a laptop"><figcaption><b>Assignments.</b> Short rows: eleven fit on a screen, each with its status and one button.</figcaption></figure>
+  <figure><img src="teacher-preview/06-grades-1366.jpg" alt="Grades on a laptop"><figcaption><b>Grades.</b> Every assignment with its Warm-Up, Classwork, Practice and exit ticket scores; the TEAMS grade and the projected grade, labelled.</figcaption></figure>
+  <figure><img src="teacher-preview/07-grade-detail-1366.jpg" alt="One assignment's grade"><figcaption><b>One grade.</b> Click a row: its sections, how much each counts, and its Recovery, if one is open.</figcaption></figure>
+  <figure><img src="teacher-preview/04-work-1366.jpg" alt="Working a question"><figcaption><b>Working a question.</b> Task, work and tools side by side, using the whole screen. "Back" is top-left, always.</figcaption></figure>
+  <figure><img src="teacher-preview/05-work-fullscreen-1366.jpg" alt="Full screen"><figcaption><b>Full screen.</b> One button hides everything but the question; Esc comes back.</figcaption></figure>
+</div>
+
+<h2>On a phone (its own design)</h2>
+<div class="grid4">
+  <figure><img src="teacher-preview/p01-home-360.jpg" alt="Phone home"><figcaption><b>Home.</b> The grade and what is due next; a live Warm-Up sits under the thumb.</figcaption></figure>
+  <figure><img src="teacher-preview/p07-grade-detail-360.jpg" alt="Phone grade detail"><figcaption><b>Grades.</b> Tap a grade to see each section's score in place.</figcaption></figure>
+  <figure><img src="teacher-preview/p04b-work-tools-360.jpg" alt="Phone tools"><figcaption><b>A question.</b> Tools open from the bottom; Submit is always in reach.</figcaption></figure>
+  <figure><img src="teacher-preview/p09-late-pass-360.jpg" alt="Phone late pass"><figcaption><b>Late Pass.</b> The same words as today, with the buttons at the bottom.</figcaption></figure>
+</div>
+
+<h2 class="newpage">Today, and the proposal</h2>
+<figure><img src="pictures/06-grades-today-vs-proposal.png" alt="Grades today beside the proposal"><figcaption><b>Grades, today (left) and proposed (right),</b> on the same laptop screen.</figcaption></figure>
+
+<h2>Three questions for you</h2>
+<ol class="q">
+  <li>Helping a student at their desk, could you find their grade on one assignment, part by part, within a few seconds on the Grades page? <span class="lines"></span></li>
+  <li>What would your students misread or miss here: "Projected", "Late Pass", "Recovery", "Raise my grade"? <span class="lines"></span></li>
+  <li>Is there anything your students check today that you do not see in these pictures? <span class="lines"></span></li>
+</ol>
+<p class="note">Thank you. Your answers go to the people building this before any of it is built.</p>
+</main></body></html>
