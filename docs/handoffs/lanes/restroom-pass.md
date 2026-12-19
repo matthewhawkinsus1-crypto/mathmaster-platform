@@ -273,11 +273,14 @@ Audit two: TAKE, nothing owed (row `9821fc209`).
 
 **LP2, "I'm done" (`finishLatePass`): `slice-patches/LP2.patch`, on `main`.**
 
-- Re-cut on the lead's base on 2026-12-19: `main` `3a99478de` (tree
-  `4807bc9d`, with LP1 #821 and #822 merged).
-- `git am` on `main` gives tree `4f2eca261`; this lane's commit is
-  `c74dd08e`. sha256 `98be5995…`.
-- The first cut (on LP1 `d5c99c54`, tree `f944aa691`) is replaced.
+- Re-cut on 2026-12-19 on `main` `a53a3ab0` (#821 LP1, #822 and #823
+  merged), after audit two's TAKE WITH CHANGES (row `bf5ff48e1`).
+- All three changes are made: the ledger is re-recorded on `main`; a test
+  that the student comes only from the verified token; a test that a later
+  pre-pass cutoff is kept.
+- `git am` on `main` gives tree `46fd6019b`; this lane's commit is
+  `225f10f6`. sha256 `ff062acb…`.
+- The earlier cuts (`f944aa691` on LP1, `4f2eca261` on `3a99478de`) are replaced.
 - It is behind `LATE_PASS_FINISH`, false as shipped. Off, it refuses before
   any read, draws no button, and writes nothing.
 - The new function is `finishLatePass({ assignmentId })`, as named to the
@@ -287,9 +290,10 @@ Audit two: TAKE, nothing owed (row `9821fc209`).
 - The gate on that tree:
   - lint 0, ledger clean, build 0, first load within baseline,
     build:firebase 0;
-  - against `main` `3a99478de`: 268 functions there, 269 here, one added
-    (`finishLatePass`);
-  - tools 2000/0, rules 398/0, platform 21,390/0 (3 skipped);
+  - against `main` `a53a3ab0`: one function added (`finishLatePass`);
+  - tools 2000/0, rules 398/0, platform 21,403/0 (3 skipped);
+  - every check in CI's "Tool tests, audits, builds and lint" job that a lane
+    gate did not run (17, `audit:theme-colors` among them): all 0;
   - classroom-push-drain emulator 6/0, callable-isolation emulator 5/0.
 - 16 mutations; the one that stayed green is closed with a new test case.
 
