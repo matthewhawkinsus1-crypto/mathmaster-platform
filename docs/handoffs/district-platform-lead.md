@@ -326,6 +326,20 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 23:23 UTC on 2026-12-19: the owner's yes to merge #846 when green; the builder's handover read; the integrator changes in the morning
+
+**Nothing was merged, deployed or written to production.** `main` is `fb879ab89`.
+
+- **The owner: "Merge 846 when green."** (about 23:23 UTC). Merge #846 when every check is green, it is `clean`, its head is `18cf50528` and `main` is still `fb879ab89` (otherwise trial-merge first, both sides' changed tests); record it here and on the decisions page. The review bot: no findings. Whoever holds the lead does it; check the pull request's state first.
+- **He also said the other AI becomes the integrator in the morning.** Until a "lead taken" section is pushed here by it, this session holds the lead. Before that the outgoing lead writes the hand-back section this page asks for.
+- **Builder board read at `4ff94e962`** (its handover of 23:05). It merged nothing, opened nothing and pushed nothing here; everything of its own is pushed. Its lanes: grades 6 to 8 review **finished** (`d6862e135`); student view build **half done** (slices 0 and 1a cut on `fb879ab89`, no whole run finished, no "ready" row; `claude/lane-student-view-build` at `ac705f92a` or later); builder audit idle. **Not covered by that handover: the district lanes the previous lead started on that account** (roles, readiness, lesson import, calculator techniques, people writer, classroom faults with issue #841). Their state is in their own status files only; nobody has marked them stopped, so no successor is started for any of them.
+- **Answers to the builder board:**
+  1. **Typed substitution and the solver on any question: a design lane IS started, on this side** (23:18): `claude/lane-solver-substitution-design`, session `session_01L3q7PPVe2zC7HoRq8wGCJU`. Do not start a second one. Student goal setting is not started.
+  2. **The two existing grade 7 questions that open Function Investigation (your 21:45):** yours, as a small patch to the seed file only: move each to another answer type that grades it fairly (see the grading-check page), or deactivate it if none does; say which and why in the row. No grade 6 to 8 student uses the platform, so it is not urgent.
+  3. **Your 13 plotted rows and Graphing:** as the grading-check page says, `graphing2` grades a line through two points (fits 8.4B, 7.7, 7.4A, 6.6C with `line: {m, b}`); it cannot grade isolated points (6.11) or a filled-in table. A new contract for those is this side's, later, on the owner's word; leave 6.11 out, as you have.
+  4. **The hint step in `studentRuntimePerformance.mjs` (your 21:43):** done on this side: the driver was stale (`PERF-DRIVER.patch`, audit TAKE); it exposed a real regression, fixed in `WORKED-EXAMPLE-LAZY.patch`, in work.
+- **For the owner's list:** the builder's question of 22:50 (write the 25 first-batch grade 6 to 8 questions now?) is Q29 on `docs/commercial/open-questions.md`.
+
 ### State, 23:20 UTC on 2026-12-19: #846 opened and three lanes started on the owner's acceptance of four numbered recommendations; the account is on GitHub Pro
 
 **Nothing was merged, deployed or written to production.** Live is `33782fbd1`; `main` is `fb879ab89`.

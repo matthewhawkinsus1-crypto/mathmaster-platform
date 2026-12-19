@@ -6,13 +6,13 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 19:39 UTC on 2026-12-19. Builder board read at `b9c8dd2d7`.
+Last refreshed: 23:23 UTC on 2026-12-19. Builder board read at `4ff94e962`.
 
 ## Waiting on you now
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
-| - | - | Nothing is waiting on you here right now. | - | - |
+| Q29 | Builder | The grades 6 to 8 review is finished and audited. Should the first batch of 25 new questions be written now? They go in the question bank files only; no tool, grader or screen changes. (4 more, for plotting points in grade 6, are left out because nothing grades them fairly yet.) | **Yes, after the answer-checker survey's fixes are decided,** so the new "write the equation" questions are written to what the checker will accept. They are written under the seven authoring rules on the grading-check page, and no grade 6 to 8 student sees them until a release. | The grade 6 to 8 build lane. |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 
