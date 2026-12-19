@@ -1,0 +1,44 @@
+# The student view build: why each hunk has its box
+
+Lane `claude/lane-student-view-build`. The design check is
+`docs/plans/2026-12-19-student-view-build-design-check.md` (sections 2 and 8);
+the integrator's BUILD for slices 0 to 1c is in
+`docs/handoffs/district-platform-lead.md` on `claude/district-platform-phase2`
+("State, 19:35 UTC on 2026-12-19"). No server function is new or changed, and
+no Firestore record is written.
+
+## The switch
+
+`NEW_STUDENT_VIEW` (`src/platform/student/newStudentViewSwitch.js`), **false**
+in every patch. `vite.config.js` defines `globalThis.__NEW_STUDENT_VIEW__` from
+it; in node nothing defines it, so it reads undefined, which is off as well.
+Turning it on is the owner's decision, asked by the integrator.
+
+**What proves off changes nothing:** the whole build. Two exact builds
+(`VITE_MATHMASTER_GIT_SHA=000000000000`,
+`VITE_MATHMASTER_BUILT_AT=2026-01-01T00:00:00.000Z`, the stamp
+`npm run budget:exact` uses), `main` and the slice, made from two worktrees set
+up alike, then `diff -r`: no difference in any file, the manifest included.
+That holds only for the fold's one shape, which
+`tests/platform/newStudentViewFold.test.mjs` holds.
+
+## Slice 1a: every hunk is (b)
+
+- **`src/app/student/studentShellViews.jsx`** (3 hunks): the import of
+  `studentFrameSlot.js`; `return (` becoming `const today = (`; the folded
+  return. Off, the expression folds to `today` and the import is dropped.
+- **`src/app/student/next/studentFrameSlot.js`**,
+  **`src/platform/student/nextView/studentViewPreference.js`**: new files,
+  reached only from the folded return. Off, nothing calls them and the build
+  leaves them out.
+- **`src/app/student/next/StudentFrameChrome.js`**: a later file, fetched only
+  by the slot's folded `lazy()`. Off, it is not emitted.
+- **`src/platform/student/newStudentViewSwitch.js`**: the switch, false.
+
+Three things made the off build differ from `main`'s while slice 1a was
+written, and each is now held by the fold test: an unfolded `lazy()` (the
+chrome's file emitted and named in App's preload list); a static import of a
+module with side effects of its own (`clientDiagnostics.js`: App gained an
+`import "./clientDiagnostics-…js"`); and an unfolded `import()` of it (the
+JavaScript was identical, but the manifest listed it among App's dynamic
+imports).
