@@ -326,6 +326,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 13:35 UTC on 2026-12-19: #839 merged on the owner's yes; `main` is `0b74d2ebe`
+
+**Nothing was deployed and nothing was written to production.** Live is `33782fbd1`. For the returning lead: this line gives `main`.
+
+- **#839 (an account with no district is refused first in three functions; effect only with `requestDistrictFromAccount` on, which is off) merged at 13:33 UTC** on the owner's "Yes merge 835-839". `clean`, head `cd9a6d206` unchanged, 18 checks passed, 12 skipped, none failed (the path filter ran the server-side set). Trial merge on `322ee727a` first: tree `4a1be64da`, lint 0, switch ledger 0, functions identical, 1,082 tests through the changed helpers with 0 failed, build 0, first load within its baseline. The real merge gave the same tree. `main` is `0b74d2ebecd721b5189790045754e946ab376ed6`.
+- **Still to merge on his words, each when green:** #834 (`f0113d308`), #835 (`a62c761e2`), #836 (`e7a10bca1`), #838 (`13d7d590f`). #836's 24 "Student and Teacher Journeys" checks have been pending since 09:01 UTC behind the other pull requests' runs of the same workflow; not failed.
+- **Roster-district rules change:** the lead withdrew its "let the create cells flip" ruling when the rules lane showed it contradicts four pinned expectations and the tables' contract. Ruling now: the update half only, in both rules files; the create half is an open design question for the owner, not built.
+- DISTRICT-SWITCHES-ON: the fourth audit lane recorded TAKE WITH CHANGES (row `ada5544c7`): drive one administrator; folded into the lane's re-cut.
+
 ### State, 12:54 UTC on 2026-12-19: #837 merged on the owner's yes; `main` is `322ee727a`
 
 **Nothing was deployed and nothing was written to production.** Live is `33782fbd1`. For the returning lead: `main` in the 12:25 section is superseded by this line.
