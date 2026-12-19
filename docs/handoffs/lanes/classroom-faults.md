@@ -1,3 +1,31 @@
+STATE: finished
+
+# Handoff (2026-12-19, late): classroom faults lane
+
+Branch `claude/lane-classroom-faults`. Everything is pushed there; no other branch was written. Nothing of the lane is left only in a local worktree.
+
+## #841: grader fuzz nightly, padding finding (blocks a release)
+
+- Patch file: `slice-patches/FZ841-trailing-backslash.patch`, cut on base main 51c80e80, commit (head) 06b08b6a, tree e4b44ca9, sha256 a4e3cd39944547cc42233b4cf359282c76deff660f8521870198b5abe3ecf4c8.
+- Audit verdict: audit two TAKE, nothing owed, recorded in their row ab67bc41 and in this file below.
+- What ran on 06b08b6a:
+  - The pinned test `typedEntryGuard.test.mjs` "#841" is red without the fix and green with it.
+  - The fuzz replay of the issue's repro gives 0 findings.
+  - Fuzz on seed 2026-12-19 at 30,000 cases per target gives 1 finding on unfixed 51c80e80 and 0 with the fix; the 53 reported differences are identical.
+  - 235 targeted grader tests pass, `audit:answer-acceptance` passes, and the ledger exits 0 (1 hunk, box d).
+  - The full `test:platform` run: 21,510 tests, 0 fail.
+- Does it apply on main fb879ab89? The code commit does; the ledger commit did not, because `docs/plans/switch-ledger/notes/classroom-faults.md` had grown since (both sides append at the end). Re-cut done: `slice-patches/FZ841-trailing-backslash-on-fb879ab8.patch`, base fb879ab89, head ae1cea46, tree ca8526bd, sha256 0345ccc82b7c3b63d588309c120894bb631e7e0b5809d8c86cd31b04996cc46e. The only change from the audited patch is that notes conflict, resolved by keeping both sections; the code and the test are byte for byte the audited ones. On that tree: ledger exit 0, typedEntryGuard + switchLedger tests 28/28, fuzz replay 0 findings. The full suite and audit two were NOT rerun on the re-cut.
+- Left before a pull request: rerun the full suite on the fb879ab89 re-cut (or apply the audited patch and resolve the notes file the same way), audit two's look at the re-cut delta (the notes file only), then the integrator opens it on the owner's yes.
+
+## Every other item: finished, on main
+
+- CF1 (typing shortcuts): #822. CF2 (start-up stages): on main (88bb7b54, efb155e2). CF3 (week topics): #829. CF4 (look-alike fold, off): #831. CF5 (fold limits): #837.
+- check-typeset-frames and check-typeset-inview: #834, including f0113d30.
+- ITA, the secure Test item analysis behind `recommendations` (off): #842, merged (e27bcdda), audited TAKE twice.
+- Nothing is open apart from #841. The leftover worktrees wt-a53a3ab0, wt-blank, wt-de17c86d and wt-cf3b hold only old probes and a superseded CF3 cut, so nothing in them is needed.
+
+---
+
 # Lane: five classroom faults
 
 Branch `claude/lane-classroom-faults`, from `main` at 33782fbd. The lead is

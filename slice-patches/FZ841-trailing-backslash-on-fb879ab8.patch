@@ -1,0 +1,104 @@
+From e93b877da09aead4ebaca67225c888e4e260e649 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 16:30:32 +0000
+Subject: [PATCH 1/2] Typed entry guard: a backslash left at the end is nothing
+ there (#841)
+
+The nightly grader fuzz found \frac72+\ finished on the device and
+unfinished with spaces round it: \ followed by a space is editor
+bookkeeping and was dropped, but a backslash at the very end was read as
+something after the +. A backslash with nothing after it is now dropped
+the same way, so padding changes no verdict and the unfinished entry is
+refused either way. One shared guard: the device box and every grader's
+refusal (refusesTypedEntry) read it.
+---
+ functions/shared/typedEntryGuard.mjs    |  5 ++++-
+ tests/platform/typedEntryGuard.test.mjs | 16 ++++++++++++++++
+ 2 files changed, 20 insertions(+), 1 deletion(-)
+
+diff --git a/functions/shared/typedEntryGuard.mjs b/functions/shared/typedEntryGuard.mjs
+index 0384b71b..23454a0e 100644
+--- a/functions/shared/typedEntryGuard.mjs
++++ b/functions/shared/typedEntryGuard.mjs
+@@ -67,7 +67,10 @@ export const TYPED_ANSWER_WIRE_LENGTH = MAX_TYPED_ANSWER_LENGTH + 1;
+ export const isOverLongAnswer = (value) => (typeof value === 'string' || typeof value === 'number')
+   && String(value).length > MAX_TYPED_ANSWER_LENGTH;
+ 
+-const EDITOR_BOOKKEEPING = /\\(?:left|right|displaystyle|dfrac(?=\{)|tfrac(?=\{))(?![A-Za-z])|\\placeholder(?:\[[^\]]*\])?\{[^{}]*\}|\\[,;:! ]|\\(?:quad|qquad)(?![A-Za-z])/g;
++// A backslash with nothing after it (`12+\\` at the end of the box) is a command
++// never finished: nothing is there, as for `\\ ` (#841: spaces round an entry
++// must not change whether its sign is left dangling).
++const EDITOR_BOOKKEEPING = /\\(?:left|right|displaystyle|dfrac(?=\{)|tfrac(?=\{))(?![A-Za-z])|\\placeholder(?:\[[^\]]*\])?\{[^{}]*\}|\\[,;:! ]|\\(?=\s*$)|\\(?:quad|qquad)(?![A-Za-z])/g;
+ const PRODUCT_SIGNS = /\\(?:cdot|times)(?![A-Za-z])|[×·⋅∙]/g;
+ const MINUS_SIGNS = /[−–—]/g;
+ // `!=` is a relation; a `!` alone is a factorial, part of its operand (`3!*2`).
+diff --git a/tests/platform/typedEntryGuard.test.mjs b/tests/platform/typedEntryGuard.test.mjs
+index 30de4af2..e9a9a36e 100644
+--- a/tests/platform/typedEntryGuard.test.mjs
++++ b/tests/platform/typedEntryGuard.test.mjs
+@@ -142,6 +142,22 @@ test('what counts as unfinished: a sign with nothing after it, a product sign wi
+   for (const value of [null, undefined, 5, -5, {}, [], ['12+']]) assert.equal(hasDanglingOperator(value), false);
+ });
+ 
++test('#841: spaces round an entry change nothing, and a backslash left at the end is nothing there', () => {
++  const { hasDanglingOperator, typedEntryNotice } = guard;
++  // The nightly's case: "\\frac72+\\" was finished bare and unfinished padded ("\\ " is a space).
++  for (const typed of ['\\frac72+\\', '12+\\', '\\frac{7}{2}+\\', 'x=5-\\', '4\\cdot\\']) {
++    assert.equal(hasDanglingOperator(typed), true, typed);
++    assert.ok(typedEntryNotice(typed, { keys: [-4] }), typed);
++  }
++  for (const typed of ['3\\', '\\frac72\\', 'x\\']) assert.equal(hasDanglingOperator(typed), false, typed);
++  const pads = [(s) => ` ${s} `, (s) => `${s} `, (s) => ` ${s}`, (s) => `\t${s}\t`];
++  const every = [...UNFINISHED.flat(), '\\frac72+\\', '12+\\', '3\\', '\\frac72\\', '12+\\,', '12+\\ ', '\\cdot\\'];
++  for (const typed of every) for (const pad of pads) {
++    assert.equal(hasDanglingOperator(pad(typed)), hasDanglingOperator(typed), JSON.stringify(pad(typed)));
++    assert.equal(Boolean(typedEntryNotice(pad(typed), { keys: [-4] })), Boolean(typedEntryNotice(typed, { keys: [-4] })), JSON.stringify(pad(typed)));
++  }
++});
++
+ test('a key that is itself written with a dangling sign is the author\'s: the comparison decides', () => {
+   const { refusesTypedEntry } = guard;
+   assert.equal(refusesTypedEntry('2^+ +', '4'), true);
+-- 
+2.43.0
+
+
+From ae1cea469294234b23ef867faf1e24bb77f7583f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 16:30:45 +0000
+Subject: [PATCH 2/2] Switch ledger: box the #841 guard fix (d)
+
+---
+ .../functions/shared/typedEntryGuard.mjs.json             | 3 +++
+ docs/plans/switch-ledger/notes/classroom-faults.md        | 8 ++++++++
+ 2 files changed, 11 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json
+
+diff --git a/docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json b/docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json
+new file mode 100644
+index 00000000..0c1e35d4
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"fbdede6fca3b0aaa","at":"+70,4","box":"d","what":"#841: a backslash with nothing after it is dropped like a backslash-space, so spaces round an entry change no verdict; typedEntryGuard.test.mjs (#841), grader fuzz replay and seed 2026-12-19"}
++]
+diff --git a/docs/plans/switch-ledger/notes/classroom-faults.md b/docs/plans/switch-ledger/notes/classroom-faults.md
+index c11e46f6..fc59711e 100644
+--- a/docs/plans/switch-ledger/notes/classroom-faults.md
++++ b/docs/plans/switch-ledger/notes/classroom-faults.md
+@@ -88,3 +88,11 @@ ITA follow-up (lead's rulings on audit two's notes, 2026-12-19):
+ 
+ - The minimum of 8 means "too few to read", not privacy: the teacher already sees each of their own students' results, so under it the counts stay and only the share is withheld.
+ - No count is cut short. Sessions are read a class at a time in pages of 500, and the bound is 2,000 sessions of this Test per class. A class past it is named "too many to count" and none of its sessions is counted. The read stops one page past the bound. Before, a 1,000 cap per query of 30 classes could cut counts short without a word. `testItemAnalysisCallable.test.mjs` ("sessions are read a class at a time, in pages …") goes red if a class is read one page only, ignores the cursor, reads past the bound, or is counted past it.
++
++## #841: grader fuzz, padding changed whether "\frac72+\" was finished
++
++One hunk, box **d (a fix)**, in `functions/shared/typedEntryGuard.mjs`.
++
++The nightly (run 50498415827, seed 2026-12-19) found that the device box called `\frac72+\` finished, then wrong against -4, but refused it as unfinished with spaces round it. The finding is old: it reproduces on live 33782fbd. The cause was in the guard's marks. `\ ` (a backslash and a space) is editor bookkeeping and was dropped, so a padded entry ended at the `+`. A backslash at the very end was read as "something there". A backslash with nothing after it, at the end or before trailing space, is now dropped the same way. The entry is unfinished either way and refused either way, and no grader marks it right. Every grader's refusal (`refusesTypedEntry`) and the device box read this one guard.
++
++Tests: `tests/platform/typedEntryGuard.test.mjs` "#841". It covers the case and its siblings, and checks every unfinished entry with four paddings for the same answer. It is red without the fix. The fuzz replay now finds nothing. Seed 2026-12-19 with 30,000 cases per target, against 51c80e80: 1 finding before, 0 after, and the 53 reported differences are identical. `audit:answer-acceptance` passes.
+-- 
+2.43.0
+

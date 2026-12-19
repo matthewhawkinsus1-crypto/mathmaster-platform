@@ -183,3 +183,11 @@ Gates:
 - 235 targeted grader tests pass; answer-acceptance audit passes.
 - Ledger exit 0 (1 hunk, box d).
 - Full test:platform: 21,510 tests, 0 fail.
+
+## FZ841-trailing-backslash-on-fb879ab8.patch
+
+The #841 fix re-cut on main fb879ab89. The audited patch's ledger-notes commit
+conflicted there; both sections were kept. Head ae1cea46, tree ca8526bd.
+sha256 0345ccc82b7c3b63d588309c120894bb631e7e0b5809d8c86cd31b04996cc46e.
+Checks run: ledger exit 0, typedEntryGuard + switchLedger tests 28/28, fuzz
+replay 0 findings. The full suite and the audit were not rerun on this re-cut.
