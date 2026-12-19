@@ -44,7 +44,7 @@ firebase auth:export <operator-dir>/accounts-<date>.json --format=json --project
   ```
   gcloud storage cp <operator-dir>/student-accounts-<date>.json gs://<bucket>/<folder>-accounts/
   ```
-  Where to keep it, and for how long, is the owner's decision. The recommendation: beside the export, until the export's date (30 June 2027).
+  **Decided by the owner** (the decisions page, "I accept all 3"): the student-accounts file is kept beside the export, in `gs://<bucket>/<folder>-accounts/`, **until 30 June 2027**, the export's own date. Only the student accounts are kept: the full `accounts-<date>.json` is deleted as soon as the filter has written the student file, and never uploaded.
 
 **The way back with it** (only on the owner's explicit yes to undo the purge; both commands write to production):
 
@@ -92,7 +92,7 @@ Nothing here changes the live project. It is read three times: its database's lo
    gcloud storage cp -r gs://<bucket>/<folder> gs://<scratch-bucket>/
    ```
    Why a copy: importing straight from the live bucket would need the scratch project to be given read access to it, which is a change to the live project. The copy needs only the operator's own access. It holds every student's records, so it is deleted with the scratch project (6).
-6. **Afterwards.** When to delete the scratch project is the owner's decision. The recommendation: after step 13's `--verify` passes. Until then its bucket keeps a full copy of the export, even after the purge on the copy. To delete it: `gcloud projects delete <scratch-project-id>`. `gcloud projects undelete <scratch-project-id>` brings it back for a time Google sets.
+6. **Afterwards: delete the scratch project right after the purge is verified** (decided by the owner, the decisions page, "I accept all 3"): as soon as the live purge's `--verify` passes (the Steps page, step 13), not later. Until then its bucket keeps a full copy of the export, even after the purge on the copy; deleting the project deletes that copy with it. To delete it: `gcloud projects delete <scratch-project-id>`. `gcloud projects undelete <scratch-project-id>` brings it back for a time Google sets.
 
 **Checks before 4b** (read only; they say whether 4b will accept the copy):
 - `curl -s -X POST -H "Content-Type: application/json" -d '{"data":{}}' https://us-central1-<scratch-project-id>.cloudfunctions.net/platformBuildInfo` prints a page whose title is `404 Page not found`. That is the address 4b asks, and the answer it needs. Anything else: stop. 4b would refuse, and nothing is deleted.
