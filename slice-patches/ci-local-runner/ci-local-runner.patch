@@ -1,0 +1,1325 @@
+From 5553069ed0a4023426cfcd61db5219a326cba9d6 Mon Sep 17 00:00:00 2001
+From: lane <noreply@example.test>
+Date: Sat, 19 Dec 2026 04:33:10 +0000
+Subject: [PATCH] A local runner for CI's plan: scripts/run-ci-plan-locally.mjs
+ (what CI would run for this diff, run here, step by step), with its YAML
+ reader, its plan and its tests
+
+---
+ AGENTS.md                             |   4 +
+ docs/ci.md                            |  21 ++
+ package.json                          |   1 +
+ scripts/lib/ciLocalPlan.mjs           | 332 ++++++++++++++++++++++
+ scripts/lib/ciLocalRun.mjs            |  64 +++++
+ scripts/lib/ciLocalYaml.mjs           | 259 +++++++++++++++++
+ scripts/run-ci-plan-locally.mjs       | 163 +++++++++++
+ tests/tools/runCiPlanLocally.test.mjs | 392 ++++++++++++++++++++++++++
+ 8 files changed, 1236 insertions(+)
+ create mode 100644 scripts/lib/ciLocalPlan.mjs
+ create mode 100644 scripts/lib/ciLocalRun.mjs
+ create mode 100644 scripts/lib/ciLocalYaml.mjs
+ create mode 100644 scripts/run-ci-plan-locally.mjs
+ create mode 100644 tests/tools/runCiPlanLocally.test.mjs
+
+diff --git a/AGENTS.md b/AGENTS.md
+index 2fbcaab1b..f9871fcfc 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -70,6 +70,10 @@ npm run build
+ npm run build:firebase
+ ```
+ 
++`node scripts/run-ci-plan-locally.mjs --base origin/main --list` shows every job CI would run for your
++diff, and without `--list` runs their steps here (docs/ci.md, "Run the plan on your machine"): run it
++before you push, so no job is found red only in CI.
++
+ CI globs `tests/platform/*.test.mjs` and `tests/tools/*.test.mjs` only. A test
+ written anywhere else never runs — check your new file is inside one of them.
+ (`npm run test:authoring-v5` is a hand-picked subset of `test:platform`.)
+diff --git a/docs/ci.md b/docs/ci.md
+index a69ba44e9..6da29f5c6 100644
+--- a/docs/ci.md
++++ b/docs/ci.md
+@@ -86,6 +86,27 @@ Any of these:
+    workflow on the branch's last commit.
+ 3. Merge it. Main always runs everything, and a deploy waits for that run.
+ 
++## Run the plan on your machine before you push
++
++```
++node scripts/run-ci-plan-locally.mjs --base origin/main --list    # what CI would run for this change, step by step
++node scripts/run-ci-plan-locally.mjs --base origin/main           # run those steps here, one at a time
++node scripts/run-ci-plan-locally.mjs --only audits-and-builds     # one job
++node scripts/run-ci-plan-locally.mjs --fast                       # the tools job and the switch ledger only
++```
++
++It asks the same plan the **Changed areas** job asks (`scripts/lib/ciAreas.mjs`),
++reads each planned workflow's jobs from `.github/workflows/*.yml`, expands the
++matrix, and runs the `run:` steps with `CI=true`. A job's later steps run only
++while the earlier ones passed, except steps whose `if:` says otherwise
++(`!cancelled()`); a failed job does not stop the next. It does not run the setup
++action: have `npm ci` (and Playwright's Chromium, for a browser job) done first.
++A step that needs a secret or the run's token, deploys, or needs an expression
++only CI can fill in is listed as **CI only** and never run, as is a step in an
++action other than checkout and the setup action. A step CI itself skips on a pull
++request (a nightly-only step) is skipped. The change it reads is the committed
++one: run it from a worktree of the commit, as the gate rules in AGENTS.md ask.
++
+ ## Why your run says "waiting" or "pending"
+ 
+ Pull requests take turns, so that a burst of them leaves runners for main:
+diff --git a/package.json b/package.json
+index 0ef73694e..f978c8bff 100644
+--- a/package.json
++++ b/package.json
+@@ -35,6 +35,7 @@
+     "test:live-challenge-launch:emulator": "firebase emulators:exec --only firestore --project mathmaster-launch-cert --config tests/browser/emulator/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test tests/integration/liveChallengeLaunch/*.test.mjs\"",
+     "test:line-graph-launch:emulator": "firebase emulators:exec --only firestore --project mathmaster-line-launch --config tests/browser/emulator/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test tests/integration/lineGraphLaunch/*.test.mjs\"",
+     "profile:live-challenge-standings": "firebase emulators:exec --only firestore --project mathmaster-standings-profile --config tests/browser/emulator/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs scripts/profile-live-challenge-standings.mjs\"",
++    "ci:local": "node scripts/run-ci-plan-locally.mjs",
+     "test:platform": "node scripts/explain-test-failures.mjs \"tests/platform/*.test.mjs\"",
+     "certify:capabilities": "node scripts/certify-interactive-capabilities.mjs",
+     "certify:performance": "node scripts/certify-performance.mjs",
+diff --git a/scripts/lib/ciLocalPlan.mjs b/scripts/lib/ciLocalPlan.mjs
+new file mode 100644
+index 000000000..0b83ac375
+--- /dev/null
++++ b/scripts/lib/ciLocalPlan.mjs
+@@ -0,0 +1,332 @@
++// What CI would run for a change, read off the workflow files: which jobs, each
++// job's matrix expanded, each step's `if:` decided, and each step sorted into one
++// of four kinds (scripts/run-ci-plan-locally.mjs prints and runs them).
++//
++//   run        a `run:` step that can be run on this machine, with its text and
++//              its environment filled in;
++//   setup      checkout and the setup action: this checkout is the checkout, and
++//              `npm ci` (and Playwright, for a browser job) is the person's;
++//   skip       a step that CI itself would skip on a pull request (a nightly-only
++//              step), or that only keeps evidence (an artifact upload);
++//   ci-only    a step that needs something only CI has: a secret or the run's
++//              token, a deploy, or an expression this reader cannot fill in. It
++//              is listed and never run: a gap in what is known never becomes a
++//              step that quietly ran with a hole in it.
++//
++// Which workflows and which of their jobs a change reaches is not decided here:
++// that is scripts/lib/ciAreas.mjs (`ciPlan`), which ci.yml itself asks.
++
++import { parseYaml } from './ciLocalYaml.mjs';
++
++/** A workflow job or step condition this reader cannot decide from what a local run knows. */
++export class Unresolvable extends Error {}
++
++/* --- expressions: `${{ ... }}` and the bare `if:` form --------------------------------- */
++
++const TOKEN = /\s*(?:('(?:[^']|'')*')|(\d+(?:\.\d+)?)|(&&|\|\||==|!=|[()!,[\]])|([A-Za-z_][\w-]*(?:\.[A-Za-z_*][\w-]*|\[[^\]]*\])*))/y;
++
++const tokenize = (text) => {
++  const tokens = [];
++  TOKEN.lastIndex = 0;
++  let consumed = 0;
++  for (;;) {
++    if (/^\s*$/.test(text.slice(consumed))) return tokens;
++    TOKEN.lastIndex = consumed;
++    const match = TOKEN.exec(text);
++    if (!match) throw new Unresolvable(`an expression this reader does not understand: ${text.trim().slice(0, 80)}`);
++    consumed = TOKEN.lastIndex;
++    if (match[1] !== undefined) tokens.push({ kind: 'string', value: match[1].slice(1, -1).replace(/''/g, "'") });
++    else if (match[2] !== undefined) tokens.push({ kind: 'number', value: Number(match[2]) });
++    else if (match[3] !== undefined) tokens.push({ kind: 'punct', value: match[3] });
++    else tokens.push({ kind: 'name', value: match[4] });
++  }
++};
++
++/** GitHub's truthiness: false, null, 0 and the empty string are false. */
++export const truthy = (value) => !(value === false || value === null || value === undefined || value === 0 || value === '' || Number.isNaN(value));
++
++const text = (value) => (value === null || value === undefined ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value));
++
++/** The value at a dotted path of `context`, or Unresolvable when the context has no such name. */
++const lookup = (path, context) => {
++  const parts = path.replace(/\[\s*'([^']*)'\s*\]/g, '.$1').split('.');
++  if (!Object.hasOwn(context, parts[0])) throw new Unresolvable(`${parts[0]} is not known to a local run (${path})`);
++  let value = context[parts[0]];
++  for (const part of parts.slice(1)) {
++    if (value === null || typeof value !== 'object' || !Object.hasOwn(value, part)) throw new Unresolvable(`${path} is not known to a local run`);
++    value = value[part];
++  }
++  return value;
++};
++
++const FUNCTIONS = {
++  contains: ([haystack, needle]) => (Array.isArray(haystack)
++    ? haystack.some((item) => text(item).toLowerCase() === text(needle).toLowerCase())
++    : text(haystack).toLowerCase().includes(text(needle).toLowerCase())),
++  startsWith: ([value, prefix]) => text(value).toLowerCase().startsWith(text(prefix).toLowerCase()),
++  endsWith: ([value, suffix]) => text(value).toLowerCase().endsWith(text(suffix).toLowerCase()),
++  format: ([pattern, ...values]) => text(pattern).replace(/\{(\d+)\}/g, (_, index) => text(values[Number(index)])),
++  fromJSON: ([value]) => {
++    try {
++      return JSON.parse(text(value));
++    } catch {
++      throw new Unresolvable(`fromJSON of text that is not JSON: ${text(value).slice(0, 60)}`);
++    }
++  },
++  toJSON: ([value]) => JSON.stringify(value),
++};
++
++/** The value of one expression (no `${{ }}` around it) in `context`. `status` answers success(), failure(), always(), cancelled(). */
++export const evaluate = (source, context = {}, status = { failed: false }) => {
++  const tokens = tokenize(source);
++  let at = 0;
++  const peek = () => tokens[at];
++  const take = () => tokens[at++];
++  const expect = (value) => {
++    if (peek()?.value !== value || peek()?.kind !== 'punct') throw new Unresolvable(`an expression this reader does not understand: ${source.trim().slice(0, 80)}`);
++    at += 1;
++  };
++
++  const or = () => {
++    let value = and();
++    while (peek()?.kind === 'punct' && peek().value === '||') {
++      take();
++      const right = and();
++      value = truthy(value) ? value : right;
++    }
++    return value;
++  };
++  const and = () => {
++    let value = equality();
++    while (peek()?.kind === 'punct' && peek().value === '&&') {
++      take();
++      const right = equality();
++      value = truthy(value) ? right : value;
++    }
++    return value;
++  };
++  const equality = () => {
++    let value = unary();
++    while (peek()?.kind === 'punct' && (peek().value === '==' || peek().value === '!=')) {
++      const operator = take().value;
++      const right = unary();
++      const same = typeof value === 'string' || typeof right === 'string'
++        ? text(value).toLowerCase() === text(right).toLowerCase()
++        : (value ?? null) === (right ?? null);
++      value = operator === '==' ? same : !same;
++    }
++    return value;
++  };
++  const unary = () => {
++    if (peek()?.kind === 'punct' && peek().value === '!') {
++      take();
++      return !truthy(unary());
++    }
++    return primary();
++  };
++  const primary = () => {
++    const token = take();
++    if (!token) throw new Unresolvable(`an expression that ends early: ${source.trim().slice(0, 80)}`);
++    if (token.kind === 'string' || token.kind === 'number') return token.value;
++    if (token.kind === 'punct' && token.value === '(') {
++      const value = or();
++      expect(')');
++      return value;
++    }
++    if (token.kind !== 'name') throw new Unresolvable(`an expression this reader does not understand: ${source.trim().slice(0, 80)}`);
++    if (token.value === 'true') return true;
++    if (token.value === 'false') return false;
++    if (token.value === 'null') return null;
++    if (peek()?.kind === 'punct' && peek().value === '(') {
++      take();
++      const args = [];
++      while (!(peek()?.kind === 'punct' && peek().value === ')')) {
++        if (!peek()) throw new Unresolvable(`a call that does not close: ${source.trim().slice(0, 80)}`);
++        args.push(or());
++        if (peek()?.kind === 'punct' && peek().value === ',') take();
++      }
++      take();
++      if (token.value === 'success') return !status.failed;
++      if (token.value === 'failure') return status.failed;
++      if (token.value === 'always') return true;
++      if (token.value === 'cancelled') return false;
++      const fn = FUNCTIONS[token.value];
++      if (!fn) throw new Unresolvable(`a function this reader does not know: ${token.value}()`);
++      return fn(args);
++    }
++    return lookup(token.value, context);
++  };
++
++  const value = or();
++  if (at < tokens.length) throw new Unresolvable(`an expression this reader does not understand: ${source.trim().slice(0, 80)}`);
++  return value;
++};
++
++/** An `if:` value (`${{ ... }}` or a bare expression, or a boolean) decided in `context`. An absent `if:` is success(). */
++export const decide = (condition, context, status = { failed: false }) => {
++  if (condition === undefined || condition === null) return !status.failed;
++  if (typeof condition === 'boolean') return condition;
++  const source = String(condition).trim();
++  const inner = source.match(/^\$\{\{([\s\S]*)\}\}$/);
++  const value = evaluate(inner ? inner[1] : source, context, status);
++  return truthy(value);
++};
++
++/** `value` with every `${{ expression }}` filled in; Unresolvable if any cannot be. */
++export const interpolate = (value, context) => String(value).replace(/\$\{\{([\s\S]*?)\}\}/g, (_, expression) => text(evaluate(expression, context)));
++
++/* --- matrices ----------------------------------------------------------------------------- */
++
++/** The combinations of a job's `strategy.matrix`: each a map of its keys (a key's value may itself be a map). */
++export const expandMatrix = (matrix, context) => {
++  if (matrix === undefined || matrix === null) return [{}];
++  const axes = Object.entries(matrix).filter(([key]) => key !== 'include' && key !== 'exclude');
++  if (matrix.include || matrix.exclude) throw new Unresolvable('a matrix with include or exclude (this reader expands only plain axes)');
++  let combos = [{}];
++  for (const [key, raw] of axes) {
++    const values = typeof raw === 'string' && /^\$\{\{[\s\S]*\}\}$/.test(raw.trim())
++      ? evaluate(raw.trim().slice(3, -2), context)
++      : raw;
++    if (!Array.isArray(values)) throw new Unresolvable(`the matrix axis ${key} is not a list`);
++    combos = combos.flatMap((combo) => values.map((value) => ({ ...combo, [key]: value })));
++  }
++  return combos;
++};
++
++/* --- what a step is ----------------------------------------------------------------------- */
++
++const TOKEN_USE = /\b(?:secrets\.[A-Za-z_]+|github\.token|GITHUB_TOKEN|GH_TOKEN)\b/;
++const DEPLOYS = /\b(?:firebase\s+deploy|release-firebase|deploy-[\w-]+\.sh|npm\s+run\s+deploy[\w:-]*|gcloud\s|gsutil\s|gh\s+(?:api|pr|run|workflow|release)\b)/;
++
++export const classifyUses = (uses) => {
++  const name = String(uses).split('@')[0];
++  if (name === 'actions/checkout') return { kind: 'setup', reason: 'this checkout is the checkout' };
++  if (name === './.github/actions/setup') return { kind: 'setup', reason: 'Node, `npm ci` and, for a browser job, Playwright: yours to have done' };
++  if (/^actions\/(?:upload|download)-artifact$/.test(name) || /^actions\/cache/.test(name)) return { kind: 'skip', reason: `${name}: evidence and caches only` };
++  return { kind: 'ci-only', reason: `the action ${name} only runs in CI` };
++};
++
++/* --- a workflow, read ---------------------------------------------------------------------- */
++
++/** A workflow file's text as its jobs, with each step's own words. Nothing is decided yet. */
++export const readWorkflow = (source, file = '') => {
++  const doc = parseYaml(source);
++  if (!doc || typeof doc !== 'object' || typeof doc.jobs !== 'object') throw new Unresolvable(`${file || 'a file'} has no jobs`);
++  const callInputs = doc.on?.workflow_call?.inputs ?? {};
++  const inputs = Object.fromEntries(Object.entries(callInputs).map(([name, spec]) => [name, spec?.default ?? '']));
++  return {
++    file,
++    name: doc.name || file,
++    env: doc.env || {},
++    inputs,
++    jobs: Object.entries(doc.jobs).map(([id, job]) => ({
++      id,
++      name: job.name ?? id,
++      if: job.if,
++      needs: [job.needs].flat().filter(Boolean),
++      env: job.env || {},
++      timeoutMinutes: job['timeout-minutes'] ?? null,
++      workflowCall: typeof job.uses === 'string' ? job.uses : null,
++      matrix: job.strategy?.matrix,
++      steps: (job.steps || []).map((step, index) => ({
++        index: index + 1,
++        id: step.id ?? null,
++        name: step.name ?? null,
++        if: step.if,
++        uses: step.uses ?? null,
++        run: typeof step.run === 'string' ? step.run : null,
++        env: step.env || {},
++        with: step.with || {},
++        shell: step.shell ?? null,
++        workingDirectory: step['working-directory'] ?? null,
++        timeoutMinutes: step['timeout-minutes'] ?? null,
++      })),
++    })),
++  };
++};
++
++/**
++ * The jobs of a workflow as a local run would take them: those whose own `if:`
++ * is true for a pull request, with `only` (the jobs ci.yml names, '' for all),
++ * each job once per matrix combination, each step decided and sorted.
++ *
++ * `event` is the GitHub event name a local run stands for (a pull request);
++ * `inputs` overrides the workflow's input defaults (`only` is the one CI sets).
++ */
++export const planWorkflow = (workflow, { event = 'pull_request', only = '' } = {}) => {
++  const inputs = { ...workflow.inputs, only };
++  const base = { github: { event_name: event }, inputs, env: workflow.env };
++  const planned = [];
++  workflow.jobs.forEach((job) => {
++    if (job.workflowCall) return; // ci.yml's own calls: the plan (ciAreas.mjs) already decided them
++    let combos;
++    try {
++      if (!decide(job.if, { ...base }, { failed: false })) return;
++      combos = expandMatrix(job.matrix, base);
++    } catch (error) {
++      if (!(error instanceof Unresolvable)) throw error;
++      planned.push({ workflow: workflow.file, job: job.id, name: job.name, matrix: null, steps: [], ciOnly: `the job cannot be planned here: ${error.message}` });
++      return;
++    }
++    combos.forEach((combo) => {
++      const context = { ...base, matrix: combo };
++      let title = job.name;
++      try { title = interpolate(job.name, context); } catch { /* keep the name as written */ }
++      const status = { failed: false };
++      const steps = job.steps.map((step) => planStep(step, job, workflow, context, status));
++      planned.push({
++        workflow: workflow.file,
++        job: job.id,
++        name: title,
++        matrix: Object.keys(combo).length ? combo : null,
++        timeoutMinutes: job.timeoutMinutes,
++        steps,
++      });
++    });
++  });
++  return planned;
++};
++
++const planStep = (step, job, workflow, context, status) => {
++  const label = step.name || (step.uses ? `uses ${step.uses}` : step.run ? step.run.split('\n')[0].trim().slice(0, 70) : `step ${step.index}`);
++  const planned = { index: step.index, name: label, ifText: step.if === undefined ? null : String(step.if), afterFailure: false };
++  // What the step's `if:` says before any failure (success() true) and after one (failure): a step that
++  // still runs after a failure is one whose `if:` does not need success().
++  try {
++    planned.runs = decide(step.if, context, { failed: false });
++    planned.runsAfterFailure = decide(step.if, context, { failed: true });
++  } catch (error) {
++    if (!(error instanceof Unresolvable)) throw error;
++    return { ...planned, kind: 'ci-only', reason: `its condition needs CI's own context: ${error.message}` };
++  }
++  if (!planned.runs && !planned.runsAfterFailure) {
++    return { ...planned, kind: 'skip', reason: `CI skips it on a pull request (if: ${String(step.if).replace(/\s+/g, ' ').slice(0, 90)})` };
++  }
++  if (step.uses) return { ...planned, ...classifyUses(step.uses) };
++  if (step.run === null) return { ...planned, kind: 'skip', reason: 'it runs nothing' };
++
++  const wording = `${step.run}\n${JSON.stringify(step.env)}\n${JSON.stringify(workflow.env)}\n${JSON.stringify(job.env)}`;
++  if (TOKEN_USE.test(wording)) return { ...planned, kind: 'ci-only', reason: 'it uses a secret or the run\'s token' };
++  if (DEPLOYS.test(step.run)) return { ...planned, kind: 'ci-only', reason: 'it deploys or writes to a project' };
++  try {
++    const env = {};
++    Object.entries({ ...workflow.env, ...job.env, ...step.env }).forEach(([key, value]) => { env[key] = interpolate(value ?? '', context); });
++    return {
++      ...planned,
++      kind: 'run',
++      command: interpolate(step.run, context),
++      env,
++      shell: step.shell,
++      timeoutMinutes: step.timeoutMinutes ?? job.timeoutMinutes ?? null,
++    };
++  } catch (error) {
++    if (!(error instanceof Unresolvable)) throw error;
++    return { ...planned, kind: 'ci-only', reason: `it needs CI's own context: ${error.message}` };
++  }
++};
++
++/** The jobs CI runs for `fast`: the tools job (tests of the tools, audits, builds, lint) and the switch ledger. */
++export const FAST_JOBS = Object.freeze([
++  { workflow: 'full-platform-suite', job: 'audits-and-builds' },
++  { workflow: 'full-platform-suite', job: 'switch-ledger' },
++]);
+diff --git a/scripts/lib/ciLocalRun.mjs b/scripts/lib/ciLocalRun.mjs
+new file mode 100644
+index 000000000..2a55c3a32
+--- /dev/null
++++ b/scripts/lib/ciLocalRun.mjs
+@@ -0,0 +1,64 @@
++// Running a planned job list the way CI runs a job's steps (scripts/lib/ciLocalPlan.mjs
++// makes the plan; scripts/run-ci-plan-locally.mjs is the command).
++//
++// CI's rules for the steps of one job, kept here: a step runs only while every step
++// before it passed, except a step whose `if:` does not need that (`!cancelled()`,
++// `always()`, `failure()`); a failed step does not stop the other jobs, and the run
++// is red if any job is. Jobs run one after another here, where CI runs them side by
++// side; nothing else about a job changes.
++//
++// `run` is given each step and answers { code, ms }; it is the only thing that touches
++// the machine, so a test can stand in for it.
++
++/**
++ * Run `jobs` (planWorkflow's rows). `onStep(job, step, state)` is told what happens,
++ * where state is 'run', 'passed', 'failed', 'not-run' (a step before it failed) or
++ * the step's own kind ('setup', 'skip', 'ci-only').
++ */
++export const executeJobs = async (jobs, run, onStep = () => {}) => {
++  const results = [];
++  for (const job of jobs) {
++    const outcome = { job, steps: [], result: 'passed' };
++    if (job.ciOnly) {
++      outcome.result = 'ci-only';
++      results.push(outcome);
++      continue;
++    }
++    let failed = false;
++    for (const step of job.steps) {
++      if (step.kind !== 'run') {
++        outcome.steps.push({ step, state: step.kind });
++        onStep(job, step, step.kind);
++        continue;
++      }
++      if (failed ? !step.runsAfterFailure : !step.runs) {
++        outcome.steps.push({ step, state: 'not-run' });
++        onStep(job, step, 'not-run');
++        continue;
++      }
++      onStep(job, step, 'run');
++      const { code, ms } = await run(step, job);
++      const state = code === 0 ? 'passed' : 'failed';
++      outcome.steps.push({ step, state, code, ms });
++      onStep(job, step, state);
++      if (code !== 0) failed = true;
++    }
++    outcome.result = failed ? 'failed' : 'passed';
++    results.push(outcome);
++  }
++  return results;
++};
++
++/** Everything a run would not or did not do, for the summary: the steps CI runs that this machine does not. */
++export const summarize = (jobs, results) => {
++  const steps = (kind) => jobs.flatMap((job) => job.steps.filter((step) => step.kind === kind).map((step) => ({ job, step })));
++  return {
++    passed: results.filter((entry) => entry.result === 'passed').length,
++    failed: results.filter((entry) => entry.result === 'failed'),
++    ciOnly: [
++      ...steps('ci-only'),
++      ...jobs.filter((job) => job.ciOnly).map((job) => ({ job, step: { name: '(the whole job)', reason: job.ciOnly } })),
++    ],
++    skipped: steps('skip'),
++  };
++};
+diff --git a/scripts/lib/ciLocalYaml.mjs b/scripts/lib/ciLocalYaml.mjs
+new file mode 100644
+index 000000000..6e7b15ff7
+--- /dev/null
++++ b/scripts/lib/ciLocalYaml.mjs
+@@ -0,0 +1,259 @@
++// A reader for the part of YAML that this repository's workflow files use, and
++// nothing else (scripts/run-ci-plan-locally.mjs reads them with it).
++//
++// What it reads: block mappings and block sequences by indentation; `- key: value`
++// items; plain, 'single' and "double" quoted scalars; one-line flow lists and
++// maps (`[1, 2]`, `{ name: solves, only: "a,b" }`); block scalars (`|`, `>` and
++// their `-` / `+` forms); comments; a plain scalar continued on more indented
++// lines. What it does not read: anchors, tags, multiple documents, complex keys,
++// a flow list or map that spans lines. It refuses what it does not understand
++// (a YamlError naming the line) instead of guessing, because a runner that
++// silently skipped a step would be worse than none.
++//
++// `true` and `false` become booleans, whole numbers become numbers, `null`, `~`
++// and an empty value become null; everything else stays text, `${{ ... }}`
++// expressions included (they are the evaluator's business, ciLocalPlan.mjs).
++
++export class YamlError extends Error {
++  constructor(message, line) {
++    super(line ? `${message} (line ${line})` : message);
++    this.name = 'YamlError';
++  }
++}
++
++const isBlank = (line) => /^\s*(#.*)?$/.test(line);
++const indentOf = (line) => line.match(/^ */)[0].length;
++
++/** `text` without a trailing ` # comment`, leaving quoted text and a `#` inside a word alone. */
++const withoutComment = (text) => {
++  let quote = null;
++  for (let index = 0; index < text.length; index += 1) {
++    const char = text[index];
++    if (quote) {
++      if (quote === '"' && char === '\\') index += 1;
++      else if (char === quote) {
++        if (quote === "'" && text[index + 1] === "'") index += 1;
++        else quote = null;
++      }
++    } else if ((char === '"' || char === "'") && (index === 0 || /[\s[{,:(]/.test(text[index - 1]))) {
++      quote = char;
++    } else if (char === '#' && (index === 0 || /\s/.test(text[index - 1]))) {
++      return text.slice(0, index).trimEnd();
++    }
++  }
++  return text.trimEnd();
++};
++
++/** One scalar or one-line flow collection, from its text. */
++const readValue = (raw, line) => {
++  const text = raw.trim();
++  if (text === '' || text === '~' || text === 'null') return null;
++  if (text[0] === '"') {
++    try {
++      return JSON.parse(text);
++    } catch {
++      throw new YamlError(`a double-quoted value this reader cannot read: ${text.slice(0, 60)}`, line);
++    }
++  }
++  if (text[0] === "'") {
++    if (!/'$/.test(text) || text.length < 2) throw new YamlError(`a single-quoted value that does not end on its line: ${text.slice(0, 60)}`, line);
++    return text.slice(1, -1).replace(/''/g, "'");
++  }
++  if (text[0] === '[' || text[0] === '{') return readFlow(text, line);
++  if (text === 'true') return true;
++  if (text === 'false') return false;
++  if (/^-?\d+(\.\d+)?$/.test(text)) return Number(text);
++  return text;
++};
++
++/** A one-line flow list or map: `[a, b]`, `{ k: v, k2: "x" }`, nested. */
++const readFlow = (text, line) => {
++  let at = 0;
++  const skip = () => { while (at < text.length && /\s/.test(text[at])) at += 1; };
++  const item = (stops) => {
++    skip();
++    if (text[at] === '[' || text[at] === '{') return collection();
++    if (text[at] === '"' || text[at] === "'") {
++      const quote = text[at];
++      let end = at + 1;
++      while (end < text.length && text[end] !== quote) end += text[end] === '\\' && quote === '"' ? 2 : 1;
++      if (end >= text.length) throw new YamlError(`an unterminated quote in ${text.slice(0, 60)}`, line);
++      const value = readValue(text.slice(at, end + 1), line);
++      at = end + 1;
++      return value;
++    }
++    let end = at;
++    while (end < text.length && !stops.includes(text[end])) end += 1;
++    const value = readValue(text.slice(at, end), line);
++    at = end;
++    return value;
++  };
++  const collection = () => {
++    const open = text[at];
++    at += 1;
++    if (open === '[') {
++      const list = [];
++      skip();
++      while (text[at] !== ']') {
++        if (at >= text.length) throw new YamlError(`a flow list that does not close: ${text.slice(0, 60)}`, line);
++        list.push(item(',]'));
++        skip();
++        if (text[at] === ',') at += 1;
++        skip();
++      }
++      at += 1;
++      return list;
++    }
++    const map = {};
++    skip();
++    while (text[at] !== '}') {
++      if (at >= text.length) throw new YamlError(`a flow map that does not close: ${text.slice(0, 60)}`, line);
++      const key = item(':,}');
++      skip();
++      if (text[at] !== ':') throw new YamlError(`a flow map entry with no colon: ${text.slice(0, 60)}`, line);
++      at += 1;
++      map[String(key)] = item(',}');
++      skip();
++      if (text[at] === ',') at += 1;
++      skip();
++    }
++    at += 1;
++    return map;
++  };
++  const value = collection();
++  skip();
++  if (at < text.length) throw new YamlError(`text after a flow collection: ${text.slice(at, at + 40)}`, line);
++  return value;
++};
++
++/** The key and the rest of a `key: rest` line, or null if the line is not one. */
++const splitKey = (content) => {
++  const match = content.match(/^("(?:[^"\\]|\\.)*"|'(?:[^']|'')*'|[^\s:#'"[{][^:]*?)\s*:(?:\s+(.*))?$/);
++  if (!match) return null;
++  const key = match[1];
++  return { key: key[0] === '"' || key[0] === "'" ? readValue(key, 0) : key, rest: match[2] ?? '' };
++};
++
++export const parseYaml = (text) => {
++  const lines = String(text).replace(/\r\n?/g, '\n').split('\n');
++  let at = 0;
++  const skipBlank = () => { while (at < lines.length && isBlank(lines[at])) at += 1; };
++
++  /** The lines of a block scalar whose key sits at `parentIndent`, folded or kept as its header says. */
++  const blockScalar = (header, parentIndent) => {
++    const style = header[0];
++    const chomp = header.includes('-') ? 'strip' : header.includes('+') ? 'keep' : 'clip';
++    const body = [];
++    while (at < lines.length && (lines[at].trim() === '' || indentOf(lines[at]) > parentIndent)) {
++      body.push(lines[at]);
++      at += 1;
++    }
++    const first = body.find((line) => line.trim() !== '');
++    const indent = first ? indentOf(first) : 0;
++    const dedented = body.map((line) => (line.trim() === '' ? '' : line.slice(indent)));
++    let end = dedented.length;
++    while (end > 0 && dedented[end - 1] === '') end -= 1;
++    const trailing = dedented.length - end;
++    let content;
++    if (style === '>') {
++      // Lines join with a space; each blank line between two of them is one line break.
++      let breaks = 0;
++      content = '';
++      dedented.slice(0, end).forEach((line) => {
++        if (line === '') { breaks += 1; return; }
++        if (content) content += breaks > 0 ? '\n'.repeat(breaks) : ' ';
++        breaks = 0;
++        content += line;
++      });
++    } else {
++      content = dedented.slice(0, end).join('\n');
++    }
++    if (end === 0) return '';
++    if (chomp === 'strip') return content;
++    if (chomp === 'keep') return `${content}\n${'\n'.repeat(trailing)}`;
++    return `${content}\n`;
++  };
++
++  /** A value that sits after `key:` on its own line, or in the lines below it. */
++  const valueAfterKey = (rest, keyIndent, number) => {
++    const inline = withoutComment(rest);
++    if (inline !== '') {
++      if (/^[|>][-+]?\d*$/.test(inline)) return blockScalar(inline, keyIndent);
++      // A plain or quoted scalar continued on more indented lines.
++      let joined = inline;
++      let end = at;
++      while (end < lines.length && (isBlank(lines[end]) || indentOf(lines[end]) > keyIndent)) {
++        if (!isBlank(lines[end])) {
++          if (joined[0] === '[' || joined[0] === '{') throw new YamlError('a flow collection that spans lines', end + 1);
++          joined = `${joined} ${withoutComment(lines[end].trim())}`;
++        }
++        end += 1;
++      }
++      at = end;
++      return readValue(joined, number);
++    }
++    skipBlank();
++    if (at >= lines.length) return null;
++    const next = lines[at];
++    const nextIndent = indentOf(next);
++    if (nextIndent > keyIndent) return block(nextIndent);
++    if (nextIndent === keyIndent && /^-(\s|$)/.test(next.trim())) return block(nextIndent);
++    return null;
++  };
++
++  const mapping = (indent) => {
++    const map = {};
++    for (;;) {
++      skipBlank();
++      if (at >= lines.length || indentOf(lines[at]) !== indent) break;
++      const content = withoutComment(lines[at].slice(indent));
++      if (/^-(\s|$)/.test(content)) break;
++      const entry = splitKey(content);
++      if (!entry) throw new YamlError(`not a "key: value" line: ${content.slice(0, 60)}`, at + 1);
++      const number = at + 1;
++      at += 1;
++      map[entry.key] = valueAfterKey(entry.rest, indent, number);
++    }
++    return map;
++  };
++
++  const sequence = (indent) => {
++    const items = [];
++    for (;;) {
++      skipBlank();
++      if (at >= lines.length || indentOf(lines[at]) !== indent) break;
++      const content = withoutComment(lines[at].slice(indent));
++      if (!/^-(\s|$)/.test(content)) break;
++      const after = content.slice(1);
++      const rest = after.replace(/^ +/, '');
++      if (rest === '') {
++        at += 1;
++        skipBlank();
++        items.push(at < lines.length && indentOf(lines[at]) > indent ? block(indentOf(lines[at])) : null);
++        continue;
++      }
++      // `- key: value` is a mapping whose first key sits after the dash: rewrite the line as that mapping's own.
++      const offset = indent + 1 + (after.length - rest.length);
++      lines[at] = ' '.repeat(offset) + lines[at].slice(indent + 1 + (after.length - rest.length));
++      items.push(block(offset));
++    }
++    return items;
++  };
++
++  const block = (indent) => {
++    skipBlank();
++    if (at >= lines.length) return null;
++    const content = withoutComment(lines[at].slice(indentOf(lines[at])));
++    if (/^-(\s|$)/.test(content)) return sequence(indent);
++    if (splitKey(content)) return mapping(indent);
++    const number = at + 1;
++    at += 1;
++    return readValue(content, number);
++  };
++
++  skipBlank();
++  const result = at < lines.length ? block(indentOf(lines[at])) : null;
++  skipBlank();
++  if (at < lines.length) throw new YamlError(`text this reader could not place: ${lines[at].trim().slice(0, 60)}`, at + 1);
++  return result;
++};
+diff --git a/scripts/run-ci-plan-locally.mjs b/scripts/run-ci-plan-locally.mjs
+new file mode 100644
+index 000000000..f8343aa71
+--- /dev/null
++++ b/scripts/run-ci-plan-locally.mjs
+@@ -0,0 +1,163 @@
++#!/usr/bin/env node
++// Run on this machine what CI would run for this change, so no job is found red only after the push.
++//
++//   node scripts/run-ci-plan-locally.mjs --base origin/main --list     # the jobs and steps CI would run, and what each is here
++//   node scripts/run-ci-plan-locally.mjs --base origin/main            # run them, one step at a time
++//   node scripts/run-ci-plan-locally.mjs --only audits-and-builds      # one job (its id, or workflow/job)
++//   node scripts/run-ci-plan-locally.mjs --fast                        # the tools job and the switch ledger only
++//   ... --draft | --full-ci                                            # the same plan ci-changed-areas.mjs makes
++//
++// The plan is the one CI makes: the files changed since the merge base with --base
++// (default origin/main) go through scripts/lib/ciAreas.mjs (`ciPlan`), exactly as the
++// "Changed areas" job does, and each planned workflow's jobs and `run:` steps are read
++// from the files in .github/workflows. Nothing is written to those files and no job is
++// invented: a step that is not in a workflow is not run.
++//
++// What runs, per step:
++//   run      its `run:` text, with the matrix and the inputs filled in, under `bash -e`
++//            (`bash -eo pipefail` when the step says `shell: bash`), `CI=true`, from the
++//            repository root, within its `timeout-minutes`. A job's later steps run only
++//            while the earlier ones passed, except those whose `if:` does not need that
++//            (`!cancelled()`, `always()`); a failed job does not stop the next one.
++//   setup    checkout and the setup action: not run. Have `npm ci` done (and Playwright's
++//            Chromium for a browser job) before you start.
++//   skip     CI itself skips it on a pull request (a nightly-only step), or it only keeps
++//            evidence (an artifact upload).
++//   CI only  it needs a secret or the run's token, deploys or writes to a project, or has
++//            an expression only CI can fill in. Listed, never run.
++// Jobs run one after another here; CI runs them side by side. Run from a separate
++// worktree of the commit, as the lane gates are (AGENTS.md).
++//
++// The change is read from git (committed files). `--changed-files a,b` and
++// `--workflows-dir <dir>` stand in for git and for .github/workflows: they are for the
++// tests of this script.
++import './lib/operatorLoadGuard.mjs';
++import { spawn, execFileSync } from 'node:child_process';
++import { existsSync, readFileSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { CI_AREAS, FULL_CI_LABEL, ciPlan } from './lib/ciAreas.mjs';
++import { FAST_JOBS, planWorkflow, readWorkflow } from './lib/ciLocalPlan.mjs';
++import { executeJobs, summarize } from './lib/ciLocalRun.mjs';
++
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
++const args = process.argv.slice(2);
++const flag = (name) => args.includes(name);
++const option = (name) => {
++  const index = args.indexOf(name);
++  return index > -1 ? args[index + 1] : null;
++};
++const fail = (message, code = 2) => {
++  console.error(message);
++  process.exit(code);
++};
++const KNOWN = new Set(['--base', '--list', '--only', '--fast', '--draft', '--full-ci', '--changed-files', '--workflows-dir', '--help']);
++args.filter((arg) => arg.startsWith('--') && !KNOWN.has(arg)).forEach((arg) => fail(`Unknown option ${arg}. See the top of scripts/run-ci-plan-locally.mjs.`));
++if (flag('--help')) fail('Usage: node scripts/run-ci-plan-locally.mjs [--base <ref>] [--list] [--only <job[,job]>] [--fast] [--draft] [--full-ci]\nThe top of the script says what runs.', 0);
++
++const base = option('--base') || 'origin/main';
++const workflowsDir = option('--workflows-dir') ? path.resolve(option('--workflows-dir')) : path.join(repoRoot, '.github', 'workflows');
++const git = (...gitArgs) => execFileSync('git', gitArgs, { encoding: 'utf8', cwd: repoRoot }).trim();
++
++/* --- the change, and the plan CI makes for it ----------------------------------------------- */
++
++let files;
++let reason;
++if (option('--changed-files') !== null) {
++  files = option('--changed-files').split(',').filter(Boolean);
++  reason = `${files.length} file(s) given`;
++} else {
++  try {
++    files = git('diff', '--name-only', '--no-renames', git('merge-base', base, 'HEAD'), 'HEAD').split('\n').filter(Boolean);
++    reason = `${files.length} file(s) changed since ${base}`;
++  } catch (error) {
++    fail(`Could not read the change against ${base} (${String(error.message).split('\n')[0]}). Fetch it, or name another with --base.`);
++  }
++}
++
++const plan = ciPlan({ event: 'pull_request', files, draft: flag('--draft'), labels: flag('--full-ci') ? [FULL_CI_LABEL] : [], prNumber: null });
++const workflowNames = [...new Set(['full-platform-suite', ...Object.keys(CI_AREAS)])].filter((name) => plan.areas[name]);
++
++let jobs = [];
++workflowNames.forEach((name) => {
++  const file = path.join(workflowsDir, `${name}.yml`);
++  if (!existsSync(file)) fail(`The plan calls ${name}.yml and there is no such file in ${workflowsDir}.`);
++  jobs.push(...planWorkflow(readWorkflow(readFileSync(file, 'utf8'), name), { event: 'pull_request', only: plan.only[name] || '' }));
++});
++
++/* --- which of them: --only, --fast ---------------------------------------------------------- */
++
++const idOf = (job) => `${job.workflow}/${job.job}`;
++const wanted = option('--only');
++if (wanted !== null) {
++  const names = wanted.split(',').map((entry) => entry.trim()).filter(Boolean);
++  const chosen = jobs.filter((job) => names.some((entry) => entry === job.job || entry === idOf(job) || entry === job.workflow));
++  const missing = names.filter((entry) => !jobs.some((job) => entry === job.job || entry === idOf(job) || entry === job.workflow));
++  if (missing.length || !chosen.length) {
++    fail(`CI would not run ${missing.join(', ') || wanted} for this change. It would run:\n${[...new Set(jobs.map(idOf))].map((id) => `  ${id}`).join('\n')}`);
++  }
++  jobs = chosen;
++}
++if (flag('--fast')) {
++  jobs = jobs.filter((job) => FAST_JOBS.some((fast) => fast.workflow === job.workflow && fast.job === job.job));
++  if (!jobs.length) fail('--fast: the tools job and the switch ledger are not in this plan.');
++}
++
++/* --- print the plan -------------------------------------------------------------------------- */
++
++const kindWord = { run: 'run     ', setup: 'setup   ', skip: 'skip    ', 'ci-only': 'CI only ' };
++const heading = (job) => `${idOf(job)}${job.matrix ? ` [${Object.entries(job.matrix).map(([key, value]) => `${key}=${typeof value === 'object' ? JSON.stringify(value) : value}`).join(' ')}]` : ''}  "${job.name}"`;
++const firstLine = (text) => text.split('\n').map((line) => line.trim()).find((line) => line && !line.startsWith('#')) || '';
++
++console.log(`${reason}. Plan from ${base}: ${plan.tier === 'fast' ? 'draft (fast tier)' : 'ready for review'}.`);
++console.log(`Workflows: ${workflowNames.map((name) => `${name}${plan.only[name] ? ` (only ${plan.only[name]})` : ''}`).join(', ')}.`);
++console.log(`${jobs.length} job run(s)${wanted !== null || flag('--fast') ? ' selected' : ''}.\n`);
++jobs.forEach((job) => {
++  console.log(heading(job));
++  if (job.ciOnly) console.log(`  CI only  ${job.ciOnly}`);
++  job.steps.forEach((step) => {
++    const what = step.kind === 'run' ? firstLine(step.command) : (step.reason || '');
++    console.log(`  ${String(step.index).padStart(2)} ${kindWord[step.kind]}${step.name}${step.kind === 'run' ? ` :: ${what.slice(0, 90)}` : ` (${what})`}`);
++  });
++});
++
++if (flag('--list')) process.exit(0);
++if (!existsSync(path.join(repoRoot, 'node_modules')) && jobs.some((job) => job.steps.some((step) => step.kind === 'setup'))) {
++  console.log('\nnode_modules is missing: the setup action is not run here. Run `npm ci` (and `npm --prefix functions ci`) first.');
++}
++
++/* --- run them ------------------------------------------------------------------------------- */
++
++const runStep = (step, job) => new Promise((resolve) => {
++  const started = Date.now();
++  const shellArgs = step.shell === 'bash' ? ['--noprofile', '--norc', '-eo', 'pipefail', '-c', step.command] : ['-e', '-c', step.command];
++  console.log(`\n=== ${heading(job)}\n=== step ${step.index}: ${step.name}\n$ ${step.command.split('\n').map((line) => line.trimEnd()).join('\n  ').slice(0, 600)}`);
++  const child = spawn('bash', shellArgs, { cwd: repoRoot, env: { ...process.env, CI: 'true', ...step.env }, stdio: 'inherit' });
++  const limit = step.timeoutMinutes ? setTimeout(() => { console.log(`\n(stopped: over its ${step.timeoutMinutes} minute limit)`); child.kill('SIGTERM'); }, step.timeoutMinutes * 60_000) : null;
++  child.on('exit', (code, signal) => {
++    if (limit) clearTimeout(limit);
++    resolve({ code: code ?? (signal ? 124 : 1), ms: Date.now() - started });
++  });
++  child.on('error', () => {
++    if (limit) clearTimeout(limit);
++    resolve({ code: 127, ms: Date.now() - started });
++  });
++});
++
++const results = await executeJobs(jobs, runStep, (job, step, state) => {
++  if (state === 'failed') console.log(`\n--- FAILED: ${idOf(job)} step ${step.index} "${step.name}"`);
++  if (state === 'not-run') console.log(`\n--- not run (an earlier step failed): ${idOf(job)} step ${step.index} "${step.name}"`);
++});
++
++const summary = summarize(jobs, results);
++console.log('\n=== Summary');
++console.log(`${summary.passed} job run(s) passed, ${summary.failed.length} failed.`);
++summary.failed.forEach((entry) => {
++  const bad = entry.steps.find((one) => one.state === 'failed');
++  console.log(`  FAILED ${heading(entry.job)}: step ${bad.step.index} "${bad.step.name}" (exit ${bad.code}). Again: node scripts/run-ci-plan-locally.mjs --base ${base} --only ${idOf(entry.job)}`);
++});
++if (summary.ciOnly.length) {
++  console.log(`CI only, not run here (${summary.ciOnly.length}):`);
++  summary.ciOnly.forEach(({ job, step }) => console.log(`  ${idOf(job)} "${step.name}": ${step.reason}`));
++}
++process.exit(summary.failed.length ? 1 : 0);
+diff --git a/tests/tools/runCiPlanLocally.test.mjs b/tests/tools/runCiPlanLocally.test.mjs
+new file mode 100644
+index 000000000..6bd9c882f
+--- /dev/null
++++ b/tests/tools/runCiPlanLocally.test.mjs
+@@ -0,0 +1,392 @@
++// scripts/run-ci-plan-locally.mjs: the plan CI makes for a change, read from the
++// workflow files and run on this machine. What each part has to keep true:
++//   - the YAML reader reads every workflow in the repository, and finds in each
++//     the jobs and the `run:` steps that a second, plain-text count finds;
++//   - an `if:` is decided as GitHub decides it (the cases below), and one it
++//     cannot decide is never a step that runs;
++//   - a step that needs a secret, a deploy or CI's own context is listed and not run;
++//   - a job's steps run while the earlier ones passed, except the ones whose `if:`
++//     says otherwise, and a failed job does not stop the next;
++//   - the command takes its jobs from ciAreas.mjs's plan and runs only what the
++//     workflow says.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { parseYaml, YamlError } from '../../scripts/lib/ciLocalYaml.mjs';
++import { Unresolvable, decide, evaluate, expandMatrix, interpolate, planWorkflow, readWorkflow } from '../../scripts/lib/ciLocalPlan.mjs';
++import { executeJobs, summarize } from '../../scripts/lib/ciLocalRun.mjs';
++import { jobsOf } from '../platform/helpers/ciWorkflows.mjs';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const workflowsDir = path.join(root, '.github', 'workflows');
++const script = path.join(root, 'scripts', 'run-ci-plan-locally.mjs');
++const workflowFiles = readdirSync(workflowsDir).filter((name) => name.endsWith('.yml')).sort();
++
++/* --- the YAML reader ----------------------------------------------------------------------- */
++
++test('the YAML reader: mappings, sequences, `- key: value` items, scalars and flow collections', () => {
++  const doc = parseYaml([
++    'name: A # a comment',
++    'on:',
++    '  workflow_call:',
++    '    inputs:',
++    '      only:',
++    '        type: string',
++    '        default: ""',
++    'env:',
++    '  FLAG: "yes # kept"',
++    '  QUOTE: \'it\'\'s\'',
++    'jobs:',
++    '  one:',
++    '    strategy:',
++    '      matrix:',
++    '        shard: [1, 2, 3]',
++    '        kind:',
++    '          - { name: solves, only: "a,b" }',
++    '          - { name: misses, only: "c" }',
++    '    steps:',
++    '      - uses: actions/checkout@v6',
++    '      - name: Run it',
++    '        if: ${{ !cancelled() }}',
++    '        run: npm test -- --shard=${{ matrix.shard }}/3 # trailing comment',
++    '      - run: |',
++    '          echo one',
++    '          # a shell comment stays',
++    '          echo two',
++    '',
++    '      - with: { browser: "true" }',
++  ].join('\n'));
++  assert.equal(doc.name, 'A');
++  assert.equal(doc.on.workflow_call.inputs.only.default, '');
++  assert.equal(doc.env.FLAG, 'yes # kept');
++  assert.equal(doc.env.QUOTE, "it's");
++  assert.deepEqual(doc.jobs.one.strategy.matrix.shard, [1, 2, 3]);
++  assert.deepEqual(doc.jobs.one.strategy.matrix.kind, [{ name: 'solves', only: 'a,b' }, { name: 'misses', only: 'c' }]);
++  const steps = doc.jobs.one.steps;
++  assert.equal(steps.length, 4);
++  assert.equal(steps[1].if, '${{ !cancelled() }}', 'an expression stays text');
++  assert.equal(steps[1].run, 'npm test -- --shard=${{ matrix.shard }}/3', 'a trailing comment is not part of the command');
++  assert.equal(steps[2].run, 'echo one\n# a shell comment stays\necho two\n', 'a block scalar keeps its lines, comments included');
++  assert.deepEqual(steps[3].with, { browser: 'true' });
++});
++
++test('the YAML reader: block scalars chomp as their header says, and a folded one joins its lines', () => {
++  const doc = parseYaml('a: |-\n  x\n  y\nb: |\n  x\n\nc: >-\n  one\n  two\n\n  three\nd: after\n');
++  assert.equal(doc.a, 'x\ny');
++  assert.equal(doc.b, 'x\n');
++  assert.equal(doc.c, 'one two\nthree');
++  assert.equal(doc.d, 'after');
++});
++
++test('the YAML reader refuses what it does not understand, and names the line', () => {
++  assert.throws(() => parseYaml('a: [1,\n  2]\n'), YamlError);
++  assert.throws(() => parseYaml('a: b\nnot a pair\n'), (error) => error instanceof YamlError && /line 2/.test(error.message));
++  assert.throws(() => parseYaml('a: "unterminated\n'), YamlError);
++});
++
++test('every workflow and the setup action are read, with the jobs and `run:` steps a plain-text count finds', () => {
++  const files = [...workflowFiles.map((name) => path.join(workflowsDir, name)), path.join(root, '.github', 'actions', 'setup', 'action.yml')];
++  assert.ok(files.length >= 20, 'the workflows are found');
++  files.forEach((file) => {
++    const source = readFileSync(file, 'utf8');
++    const doc = parseYaml(source);
++    const expectedRuns = (source.match(/^ +(?:- )?run:/gm) || []).length;
++    if (file.endsWith('action.yml')) {
++      assert.equal(doc.runs.steps.filter((step) => typeof step.run === 'string').length, expectedRuns, `${file}: its run steps`);
++      return;
++    }
++    const jobs = Object.values(doc.jobs);
++    assert.equal(jobs.length, Object.keys(jobsOf(source)).length, `${file}: its jobs, against ciWorkflows.mjs's count`);
++    assert.equal(jobs.flatMap((job) => job.steps || []).filter((step) => typeof step.run === 'string').length, expectedRuns, `${file}: its run steps`);
++  });
++});
++
++/* --- expressions ---------------------------------------------------------------------------- */
++
++test('expressions are decided as GitHub decides them', () => {
++  const context = { github: { event_name: 'pull_request' }, inputs: { only: 'a,switch-ledger', tier: '' }, matrix: { device: 'chromebook', shard: { name: 'solves', only: 'x' } } };
++  assert.equal(evaluate("github.event_name == 'pull_request'", context), true);
++  assert.equal(evaluate("github.event_name == 'PULL_REQUEST'", context), true, 'comparison ignores case');
++  assert.equal(evaluate("github.event_name != 'push'", context), true);
++  assert.equal(evaluate("contains(format(',{0},', inputs.only), ',switch-ledger,')", context), true);
++  assert.equal(evaluate("contains(format(',{0},', inputs.only), ',ledger,')", context), false, 'a name is matched whole');
++  assert.equal(evaluate('!inputs.only || contains(inputs.only, "a")'.replace('"a"', "'a'"), context), true);
++  assert.equal(evaluate('!inputs.tier', context), true, 'the empty string is false');
++  assert.equal(evaluate("inputs.tier || 'release'", context), 'release', '|| gives the first true operand, not a boolean');
++  assert.equal(evaluate("github.event_name != 'pull_request' && 'x' || 'y'", context), 'y');
++  assert.equal(evaluate("matrix.device == 'chromebook'", context), true);
++  assert.equal(evaluate('matrix.shard.name', context), 'solves');
++  assert.deepEqual(evaluate(`fromJSON(github.event_name != 'pull_request' && '["a","b"]' || '["a"]')`, context), ['a']);
++  assert.equal(evaluate('(1 == 1) && !(2 == 3)', context), true);
++});
++
++test('an `if:` is decided for a step that has not failed and for one after a failure', () => {
++  const context = { github: { event_name: 'pull_request' } };
++  assert.equal(decide(undefined, context, { failed: false }), true, 'no `if:` is success()');
++  assert.equal(decide(undefined, context, { failed: true }), false);
++  assert.equal(decide('${{ !cancelled() }}', context, { failed: true }), true);
++  assert.equal(decide('always()', context, { failed: true }), true);
++  assert.equal(decide('${{ failure() }}', context, { failed: false }), false);
++  assert.equal(decide('${{ failure() }}', context, { failed: true }), true);
++  assert.equal(decide(false, context), false);
++  assert.equal(decide("github.event_name == 'schedule'", context), false);
++});
++
++test('what only CI knows is Unresolvable, never an empty string', () => {
++  const context = { github: { event_name: 'pull_request' }, inputs: {} };
++  ['steps.areas.outputs.areas', 'secrets.TOKEN', 'vars.SLOTS', 'needs.changes.outputs.plan', 'github.repository', 'inputs.seed'].forEach((name) => {
++    assert.throws(() => evaluate(name, context), Unresolvable, name);
++  });
++  assert.throws(() => evaluate('hashFiles("x")', context), Unresolvable);
++  assert.throws(() => interpolate('run ${{ secrets.TOKEN }}', context), Unresolvable);
++  assert.equal(interpolate('shard ${{ matrix.n }}/4', { matrix: { n: 2 } }), 'shard 2/4');
++});
++
++test('a matrix is the product of its axes; an axis may be a list, a list of maps or an expression', () => {
++  assert.deepEqual(expandMatrix({ shard: [1, 2] }, {}), [{ shard: 1 }, { shard: 2 }]);
++  assert.equal(expandMatrix({ viewport: ['a', 'b'], shard: [1, 2, 3] }, {}).length, 6);
++  assert.deepEqual(expandMatrix({ shard: [{ name: 'x', only: 'y' }] }, {}), [{ shard: { name: 'x', only: 'y' } }]);
++  assert.deepEqual(expandMatrix({ shard: "${{ fromJSON('[\"a\",\"b\"]') }}" }, {}), [{ shard: 'a' }, { shard: 'b' }]);
++  assert.deepEqual(expandMatrix(undefined, {}), [{}]);
++  assert.throws(() => expandMatrix({ include: [{ a: 1 }] }, {}), Unresolvable);
++});
++
++/* --- planning a workflow ------------------------------------------------------------------- */
++
++const SYNTHETIC = `
++name: Synthetic
++env:
++  WORKFLOW_ENV: from-workflow
++on:
++  workflow_call:
++    inputs:
++      only:
++        type: string
++        default: ""
++jobs:
++  checks:
++    if: \${{ !inputs.only || contains(format(',{0},', inputs.only), ',checks,') }}
++    name: Checks (\${{ matrix.shard }}/2)
++    timeout-minutes: 7
++    strategy:
++      matrix:
++        shard: [1, 2]
++    steps:
++      - uses: actions/checkout@v6
++      - uses: ./.github/actions/setup
++      - run: echo first-\${{ matrix.shard }}
++        env:
++          STEP_ENV: \${{ matrix.shard }}
++      - name: Only at night
++        if: \${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
++        run: echo night
++      - name: Evidence
++        if: always()
++        uses: actions/upload-artifact@v4
++      - name: With a token
++        run: echo "$T"
++        env:
++          T: \${{ secrets.TOKEN }}
++      - name: Deploys
++        run: npx firebase deploy --only hosting
++      - name: Needs the run
++        run: echo \${{ steps.areas.outputs.areas }}
++      - name: Other action
++        uses: some/other@v1
++      - name: After a failure
++        if: \${{ !cancelled() }}
++        run: echo after
++  other:
++    if: \${{ !inputs.only || contains(format(',{0},', inputs.only), ',other,') }}
++    name: Other
++    steps:
++      - run: echo other
++  at-night:
++    if: github.event_name == 'schedule'
++    steps:
++      - run: echo never
++`;
++
++test('a workflow is planned as CI plans it: jobs by their own `if:` and `only`, matrix expanded, every step sorted', () => {
++  const workflow = readWorkflow(SYNTHETIC, 'synthetic');
++  const all = planWorkflow(workflow, { event: 'pull_request', only: '' });
++  assert.deepEqual(all.map((job) => job.name), ['Checks (1/2)', 'Checks (2/2)', 'Other'], 'the schedule-only job is not planned, the matrix is two runs');
++  assert.deepEqual(planWorkflow(workflow, { only: 'other' }).map((job) => job.job), ['other'], '`only` names the jobs');
++  const steps = Object.fromEntries(all[1].steps.map((step) => [step.index, step]));
++  assert.equal(steps[1].kind, 'setup');
++  assert.equal(steps[2].kind, 'setup');
++  assert.equal(steps[3].kind, 'run');
++  assert.equal(steps[3].command, 'echo first-2', 'the matrix is filled in');
++  assert.equal(steps[3].env.STEP_ENV, '2');
++  assert.equal(steps[3].env.WORKFLOW_ENV, 'from-workflow');
++  assert.equal(steps[3].timeoutMinutes, 7);
++  assert.equal(steps[4].kind, 'skip', 'a nightly-only step is not run on a pull request');
++  assert.match(steps[4].reason, /pull request/);
++  assert.equal(steps[5].kind, 'skip', 'an artifact upload keeps evidence only');
++  assert.equal(steps[6].kind, 'ci-only', 'a secret');
++  assert.equal(steps[7].kind, 'ci-only', 'a deploy');
++  assert.equal(steps[8].kind, 'ci-only', 'the run\'s own context');
++  assert.equal(steps[9].kind, 'ci-only', 'an action only CI can run');
++  assert.equal(steps[10].kind, 'run');
++  assert.equal(steps[10].runsAfterFailure, true, '`!cancelled()` still runs after a failed step');
++  assert.equal(steps[3].runsAfterFailure, false, 'a plain step does not');
++});
++
++test('the same workflow on a nightly run would run the nightly step and the nightly job', () => {
++  const planned = planWorkflow(readWorkflow(SYNTHETIC, 'synthetic'), { event: 'schedule', only: '' });
++  assert.ok(planned.some((job) => job.job === 'at-night'));
++  assert.equal(planned[0].steps.find((step) => step.name === 'Only at night').kind, 'run');
++});
++
++/* --- running ------------------------------------------------------------------------------- */
++
++test('a job\'s steps run while the earlier ones passed, except those that say otherwise; a failed job does not stop the next', async () => {
++  const workflow = readWorkflow(SYNTHETIC, 'synthetic');
++  const jobs = planWorkflow(workflow, { only: '' });
++  const ran = [];
++  const results = await executeJobs(jobs, async (step, job) => {
++    ran.push(`${job.name}: ${step.command}`);
++    return { code: job.name === 'Checks (1/2)' && step.command === 'echo first-1' ? 3 : 0, ms: 1 };
++  });
++  assert.deepEqual(ran, ['Checks (1/2): echo first-1', 'Checks (1/2): echo after', 'Checks (2/2): echo first-2', 'Checks (2/2): echo after', 'Other: echo other'],
++    'after the failure only the `!cancelled()` step runs, and the next job still runs');
++  assert.deepEqual(results.map((entry) => entry.result), ['failed', 'passed', 'passed']);
++  const summary = summarize(jobs, results);
++  assert.equal(summary.failed.length, 1);
++  assert.ok(summary.ciOnly.length >= 2, 'the CI-only steps are reported');
++});
++
++/* --- the command --------------------------------------------------------------------------- */
++
++const withWorkflows = (files, body) => {
++  const dir = mkdtempSync(path.join(os.tmpdir(), 'run-ci-plan-'));
++  try {
++    Object.entries(files).forEach(([name, text]) => writeFileSync(path.join(dir, name), text));
++    return body(dir);
++  } finally {
++    rmSync(dir, { recursive: true, force: true });
++  }
++};
++const cli = (dir, ...args) => spawnSync(process.execPath, [script, '--workflows-dir', dir, ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: '' } });
++
++// A documents-only change reaches the suite's light jobs and nothing else, so one workflow file is all the plan calls.
++const SUITE = (extra = '') => `name: Suite
++on:
++  workflow_call:
++    inputs:
++      only: { type: string, default: "" }
++jobs:
++  platform-tests:
++    if: \${{ !inputs.only || contains(format(',{0},', inputs.only), ',platform-tests,') }}
++    steps:
++      - run: echo PLATFORM-RAN
++  live-challenge-finish:
++    if: \${{ !inputs.only || contains(format(',{0},', inputs.only), ',live-challenge-finish,') }}
++    steps:
++      - run: echo LIVE-RAN
++  audits-and-builds:
++    if: \${{ !inputs.only || contains(format(',{0},', inputs.only), ',audits-and-builds,') }}
++    steps:
++      - run: echo TOOLS-RAN
++      - name: Evidence
++        if: always()
++        uses: actions/upload-artifact@v4
++${extra}
++  switch-ledger:
++    if: \${{ (!inputs.only || contains(format(',{0},', inputs.only), ',switch-ledger,')) && (github.event_name == 'pull_request' || github.event_name == 'push') }}
++    steps:
++      - run: echo LEDGER-RAN
++`;
++
++test('--list prints the plan and runs nothing', () => withWorkflows({ 'full-platform-suite.yml': SUITE() }, (dir) => {
++  const result = cli(dir, '--changed-files', 'docs/notes.md', '--list');
++  assert.equal(result.status, 0, result.stderr);
++  assert.match(result.stdout, /1 file\(s\) given/);
++  assert.match(result.stdout, /full-platform-suite \(only platform-tests,live-challenge-finish,audits-and-builds,switch-ledger\)/, 'the plan is ciAreas.mjs\'s: a documents-only change');
++  assert.match(result.stdout, /full-platform-suite\/audits-and-builds/);
++  assert.match(result.stdout, /run +Evidence|skip +Evidence/);
++  assert.ok(!result.stdout.split('\n').includes('PLATFORM-RAN') && !result.stdout.includes('=== '), 'nothing was run');
++}));
++
++test('the command runs each planned step in order, streams its output, and exits 0 when all pass', () => withWorkflows({ 'full-platform-suite.yml': SUITE() }, (dir) => {
++  const result = cli(dir, '--changed-files', 'docs/notes.md');
++  assert.equal(result.status, 0, result.stdout + result.stderr);
++  ['PLATFORM-RAN', 'LIVE-RAN', 'TOOLS-RAN', 'LEDGER-RAN'].forEach((marker) => assert.match(result.stdout, new RegExp(`^${marker}$`, 'm')));
++  assert.match(result.stdout, /4 job run\(s\) passed, 0 failed/);
++}));
++
++test('--only runs one job; --fast runs the tools job and the switch ledger; a job CI would not run is refused', () => withWorkflows({ 'full-platform-suite.yml': SUITE() }, (dir) => {
++  const only = cli(dir, '--changed-files', 'docs/notes.md', '--only', 'audits-and-builds');
++  assert.equal(only.status, 0, only.stderr);
++  assert.match(only.stdout, /^TOOLS-RAN$/m);
++  assert.doesNotMatch(only.stdout, /^(PLATFORM|LIVE|LEDGER)-RAN$/m);
++  const fast = cli(dir, '--changed-files', 'docs/notes.md', '--fast');
++  assert.equal(fast.status, 0, fast.stderr);
++  assert.match(fast.stdout, /^TOOLS-RAN$/m);
++  assert.match(fast.stdout, /^LEDGER-RAN$/m);
++  assert.doesNotMatch(fast.stdout, /^(PLATFORM|LIVE)-RAN$/m);
++  const none = cli(dir, '--changed-files', 'docs/notes.md', '--only', 'theme-certification');
++  assert.equal(none.status, 2);
++  assert.match(none.stderr, /CI would not run theme-certification/);
++}));
++
++test('a failing step fails the run, names the job and how to run it again, and the next job still runs', () => withWorkflows({
++  'full-platform-suite.yml': SUITE().replace('echo TOOLS-RAN', 'echo TOOLS-RAN; exit 3'),
++}, (dir) => {
++  const result = cli(dir, '--changed-files', 'docs/notes.md');
++  assert.equal(result.status, 1);
++  assert.match(result.stdout, /FAILED: full-platform-suite\/audits-and-builds step 1/);
++  assert.match(result.stdout, /\(exit 3\)\. Again: node scripts\/run-ci-plan-locally\.mjs --base origin\/main --only full-platform-suite\/audits-and-builds/);
++  assert.match(result.stdout, /^LEDGER-RAN$/m, 'a later job ran');
++}));
++
++test('a secret, a deploy and a step that needs the run\'s own context are listed as CI only and never run', () => withWorkflows({
++  'full-platform-suite.yml': SUITE(`      - name: Token
++        run: echo SECRET-RAN "$T"
++        env:
++          T: \${{ secrets.TOKEN }}
++      - name: Deploy
++        run: echo DEPLOY-RAN; npx firebase deploy --only hosting
++      - name: Context
++        run: echo CONTEXT-RAN \${{ steps.areas.outputs.areas }}
++      - name: Elsewhere
++        uses: some/other-action@v1`),
++}, (dir) => {
++  const result = cli(dir, '--changed-files', 'docs/notes.md', '--only', 'audits-and-builds');
++  assert.equal(result.status, 0, result.stdout + result.stderr);
++  assert.doesNotMatch(result.stdout, /^(SECRET|DEPLOY|CONTEXT)-RAN/m);
++  assert.match(result.stdout, /CI only, not run here \(4\)/);
++  assert.match(result.stdout, /"Token": it uses a secret/);
++  assert.match(result.stdout, /"Deploy": it deploys/);
++  assert.match(result.stdout, /"Context": it needs CI's own context/);
++}));
++
++test('a workflow the plan calls that is not in the directory stops the command, naming it', () => withWorkflows({ 'full-platform-suite.yml': SUITE() }, (dir) => {
++  const result = cli(dir, '--changed-files', 'src/App.jsx', '--list');
++  assert.equal(result.status, 2);
++  assert.match(result.stderr, /The plan calls .+\.yml and there is no such file/);
++}));
++
++test('an unknown option is refused, not ignored', () => withWorkflows({ 'full-platform-suite.yml': SUITE() }, (dir) => {
++  const result = cli(dir, '--changed-files', 'docs/notes.md', '--fastt');
++  assert.equal(result.status, 2);
++  assert.match(result.stderr, /Unknown option --fastt/);
++}));
++
++test('on the repository\'s own workflows: --fast is the tools job and the ledger, and every `run:` step of the plan is one of the four kinds', () => {
++  const list = spawnSync(process.execPath, [script, '--changed-files', 'docs/notes.md', '--fast', '--list'], { cwd: root, encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: '' } });
++  assert.equal(list.status, 0, list.stderr);
++  const headings = list.stdout.split('\n').filter((line) => /^full-platform-suite\//.test(line));
++  assert.deepEqual(headings.map((line) => line.split('  ')[0]), ['full-platform-suite/audits-and-builds', 'full-platform-suite/switch-ledger']);
++  const everything = spawnSync(process.execPath, [script, '--changed-files', 'src/App.jsx', '--full-ci', '--list'], { cwd: root, encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: '' } });
++  assert.equal(everything.status, 0, everything.stderr);
++  const stepLines = everything.stdout.split('\n').filter((line) => /^ +\d+ (run|setup|skip|CI only) /.test(line));
++  assert.ok(stepLines.length > 300, `the whole plan lists its steps (${stepLines.length})`);
++  assert.doesNotMatch(everything.stdout, /undefined|\[object Object\]/, 'nothing is half-filled');
++  // The whole plan, with every workflow: none of today's workflows has a step that needs a secret or a deploy, so CI-only steps are rare and each has its reason.
++  everything.stdout.split('\n').filter((line) => /^ +\d+ CI only /.test(line)).forEach((line) => assert.match(line, /\(.+\)$/, 'a reason'));
++});
+-- 
+2.43.0
+
