@@ -24,7 +24,7 @@ export { app, auth, functions };
 // vite.config.js): the helper rides on `db`, which every one of the 22 writes
 // already holds, so no store imports anything new; and the signed-in user's
 // `district` claim is read from their own token as it changes (sign-in,
-// refresh, sign-out). Off, as shipped, the build drops all of it. The role-wide
+// refresh, sign-out). It is on as shipped since R3; off, the build drops all of it. The role-wide
 // lists ask by the same claim (QUERIES_ASK_BY_DISTRICT, the same module), so
 // either switch wires the helpers.
 if (globalThis.__BROWSER_CARRIES_DISTRICT__ || globalThis.__QUERIES_ASK_BY_DISTRICT__) carryCallerDistrict(db, auth, onIdTokenChanged, where);

@@ -40,12 +40,12 @@ export default defineConfig(() => {
   return {
     plugins: [react(), preload.plugin],
     // THE BROWSER CARRIES ITS DISTRICT: its one switch, as a constant the build
-    // folds (src/platform/district/browserCarriesDistrict.js). Off, as shipped,
-    // every one of the 22 writes builds to exactly today's code: not one
-    // first-load byte. In node, where nothing defines it, it reads undefined:
-    // off as well. The role-wide lists' switch (QUERIES_ASK_BY_DISTRICT, the
-    // same module) folds the same way: off, the seven list queries build to
-    // exactly today's.
+    // folds (src/platform/district/browserCarriesDistrict.js). On as shipped
+    // since R3; off, every one of the 22 writes builds to exactly the code
+    // before it: not one first-load byte. In node, where nothing defines it,
+    // it reads undefined: off as well. The role-wide lists' switch
+    // (QUERIES_ASK_BY_DISTRICT, the same module) folds the same way: off, the
+    // seven list queries build to exactly today's.
     define: {
       'globalThis.__BROWSER_CARRIES_DISTRICT__': JSON.stringify(BROWSER_CARRIES_DISTRICT),
       'globalThis.__QUERIES_ASK_BY_DISTRICT__': JSON.stringify(QUERIES_ASK_BY_DISTRICT),

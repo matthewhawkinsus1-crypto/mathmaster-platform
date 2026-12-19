@@ -122,8 +122,8 @@ const settle = () => new Promise((resolve) => { setImmediate(resolve); });
 const heldWrite = (db, on, record) => (on ? db.withCallerDistrict(record) : record);
 const writtenWrite = (db, on, fields) => ({ ...fields, ...(on ? db.callerDistrictField() : null) });
 
-test('the switch is off as shipped, the build defines its constant from it, and in node it reads off', () => {
-  assert.equal(BROWSER_CARRIES_DISTRICT, false);
+test('the switch is on as shipped (R3), the build defines its constant from it, and in node it reads off', () => {
+  assert.equal(BROWSER_CARRIES_DISTRICT, true, 'R3: the browser carries its district (cut on the lead\'s order, 2026-12-19)');
   assert.match(raw('vite.config.js'), /import \{ BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT \} from '\.\/src\/platform\/district\/browserCarriesDistrict\.js'/);
   assert.match(raw('vite.config.js'), /define: \{\s*'globalThis\.__BROWSER_CARRIES_DISTRICT__': JSON\.stringify\(BROWSER_CARRIES_DISTRICT\),\s*'globalThis\.__QUERIES_ASK_BY_DISTRICT__'/);
   assert.equal(globalThis.__BROWSER_CARRIES_DISTRICT__, undefined, 'nothing defines it in node: every site reads it as off');
