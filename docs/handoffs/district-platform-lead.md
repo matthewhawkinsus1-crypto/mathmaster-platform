@@ -326,6 +326,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 12:34 UTC on 2026-12-19: the owner's yes to merge #835 to #839; #834 has its audited fix as a new commit
+
+**Nothing was merged, deployed or written to production by this.** `main` is `94ba51c2b`; live is `33782fbd1`. This changes two lines of the 12:25 "ready to hand the lead back" section: items (1) and (5).
+
+- **The owner: "Yes merge 835-839".** Each is merged when its checks are green, it is `clean`, its head is unchanged (#835 `a62c761e2`, #836 `e7a10bca1`, #837 `bb856c39c`, #838 `13d7d590f`, #839 `cd9a6d206`) and a trial merge on the then-current `main` passes; each merge is recorded here and on the decisions page. At 12:24 UTC all five were still running checks. Question 1 of the 12:25 list is answered.
+- **#834 is now at `f0113d308`** (tree `65102db7a`): the lead reproduced `check-typeset-inview.patch` (sha256 `c38a6e2e…`) on `bf758ae59` to exactly the lane's head and tree, ran lint 0 and the switch ledger 0, and pushed it as a new commit. The second audit lane recorded TAKE with nothing owed (row `d5e64af7`) and reproduced the cause itself. The lead corrected its earlier comment on the pull request. It merges under the owner's "You can merge 832-834" when green and clean.
+- **Rulings:** item analysis plan accepted (root administrator refused in this slice; zero first-load bytes; the most common wrong answer only if the approved page names it). Calculator techniques: a draft-sweep gate test is red for the switched-off tool; the lane first tries to open the tool's scene with the switch turned on inside the test, and only if that is impossible narrows the sweep for that one switched-off folder, which the lead then records and tells the owner.
+
 ### State, 12:30 UTC on 2026-12-19: the next-release page is on this branch; rulings on the AI import plan
 
 **Nothing was merged, deployed or written to production by this.** The "ready to hand the lead back" section below (12:25) still holds, with these additions.
