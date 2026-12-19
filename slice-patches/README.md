@@ -45,8 +45,9 @@ localStorage blocked, the sign-in page still renders.
 
 Whole `npm run test:platform`:
 
-- CF2: running.
-- CF3, CF4: after CF2, one at a time.
+- CF2: passed, 21,376 tests, 0 failed, 3 skipped (a commit missing from this
+  clone, two emulator-only tests). Sent to audit two.
+- CF3: running. CF4 after it.
 
 On the earlier cut (main 33782fbd), CF1 and CF2 passed whole; CF3 had reached
 17,409 tests with none failed when it was stopped for the re-cut.
