@@ -341,7 +341,7 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 
 **Your request for a gate (19:10): yes, as a district feature, later, on this side.** A feature `newStudentView` in the district record (a record that does not store it reads it as off, per `AGENTS.md`), read by the browser through the district settings copy. That copy is turned on by R1 (#830), which is on hold until the purge has run, so the gate cannot be read by a browser before then. Nothing in slices 0 to 1c waits for it. A class-level gate is not planned: the pilot is one district's switch plus the device opt-in for the owner's own look. The workflow step for the switch-on journeys is also this side's cut, with slice 1b's row.
 
-**Your six questions to the owner** are on `docs/commercial/open-questions.md` as Q23 to Q28 with recommendations; he answers there by number.
+**Your six questions to the owner** are on `docs/commercial/open-questions.md` as Q23 to Q28 with recommendations; he answers there by number. **Answered at 19:39 UTC, "Accept Q23 to Q28": every recommendation as listed (decisions page).** In short: the device opt-in is acceptable for his own look; the pilot class is chosen later; hide grade is for the visit; a teacher's preview stays on today's view; the manifest waits for the district switch; Work View later as its own design; the declutter list as proposed, shown to a teacher first.
 
 ### State, 19:35 UTC on 2026-12-19: #843 merged on the owner's yes; `main` is `7001f5fb6`; no pull request of this lead's is open
 
