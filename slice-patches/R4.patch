@@ -1,0 +1,187 @@
+From 4e9444413ac850c81b51fac5c90d05c396d91161 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 06:52:53 +0000
+Subject: [PATCH 1/3] R4: the role-wide lists ask by district
+
+Release R4, as the January order (step 5) and the critical-path page
+define it: QUERIES_ASK_BY_DISTRICT in
+src/platform/district/browserCarriesDistrict.js is on. Cut on the lead's
+order "Cut R2, R3 and R4" (2026-12-19), stacked on R3. Cutting is not a yes
+to merge or release; its release is on the owner's yes.
+
+What it changes: the production build defines the constant
+globalThis.__QUERIES_ASK_BY_DISTRICT__ as true, so the seven role-wide list
+queries (docs/plans/2026-12-13-district-queries-plan.md, rows 1-5, 7 and 8)
+add where('district', '==', <the token's district>), only when the token
+carries one, and session hydration waits for the token first. A record
+without district drops out of those lists, so R4 needs readiness line 3
+READY for assignments, classes, grades and studentAssignmentOverrides, and
+rows 7 and 8 need their composite indexes (in firestore.indexes.json since
+#805) built. The undo is a release with it off.
+
+Off is still proven: in node nothing defines the constant, so every site
+reads off, and each off branch is still pinned to today's query. The first
+load (npm run budget:exact, on against R3): sign-in and student unchanged,
+teacher 803.3 -> 803.4 KB gzip, within the baseline.
+---
+ docs/plans/2026-12-11-what-changes-with-every-switch-off.md | 2 +-
+ src/platform/district/browserCarriesDistrict.js             | 4 ++--
+ tests/platform/queriesAskByDistrict.test.mjs                | 4 ++--
+ vite.config.js                                              | 5 +++--
+ 4 files changed, 8 insertions(+), 7 deletions(-)
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 4b44cbdab7..52bf44a1ef 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -155,7 +155,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
+ | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` | off | put `platformAdmin` on a platform administrator's sign-in (an address on `PLATFORM_ADMIN_EMAILS`, empty as shipped; with no role and no district) and `districtAdmin` on a teacher whose own staff record lists it, beside the district label | `platformRoles.test.mjs` ("off as shipped", "signInClaims: off, the very object given", "resolveSignedInRole off") |
+ | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | on (R3: cut on the lead's order "Cut R2, R3 and R4", 2026-12-19; cutting is not a yes to merge or release; stacked on R2) | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is on as shipped (R3)", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+-| `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
++| `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | on (R4: cut on the lead's order "Cut R2, R3 and R4", 2026-12-19; cutting is not a yes to merge or release; stacked on R3) | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is on as shipped (R4)", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+diff --git a/src/platform/district/browserCarriesDistrict.js b/src/platform/district/browserCarriesDistrict.js
+index 285ff57263..a5657586c3 100644
+--- a/src/platform/district/browserCarriesDistrict.js
++++ b/src/platform/district/browserCarriesDistrict.js
+@@ -48,7 +48,7 @@ export const BROWSER_CARRIES_DISTRICT = true;
+  * over a whole collection (the root administrator, any teacher) or by an owner
+  * field any district's browser can write (a student's class list) is accepted
+  * only when it asks `where('district', '==', <the caller's claim>)`: a rule is
+- * not a filter. QUERIES_ASK_BY_DISTRICT is that switch, OFF as shipped, built
++ * not a filter. QUERIES_ASK_BY_DISTRICT is that switch, ON as shipped since R4, built
+  * into the constant globalThis.__QUERIES_ASK_BY_DISTRICT__ (vite.config.js) as
+  * the first one is. Each of the seven sites (the plan's rows 1-5, 7 and 8)
+  * asks it in one form:
+@@ -64,7 +64,7 @@ export const BROWSER_CARRIES_DISTRICT = true;
+  * without the field), and, for rows 7 and 8, once their composite indexes are
+  * built. tests/platform/queriesAskByDistrict.test.mjs holds the sites.
+  */
+-export const QUERIES_ASK_BY_DISTRICT = false;
++export const QUERIES_ASK_BY_DISTRICT = true;
+ 
+ /** `data` with `district` added when `district` is a non-empty text; otherwise the very same object. */
+ export const withDistrict = (data, district) => (typeof district === 'string' && district !== '' ? { ...data, district } : data);
+diff --git a/tests/platform/queriesAskByDistrict.test.mjs b/tests/platform/queriesAskByDistrict.test.mjs
+index 603e5d746f..f47c3090cb 100644
+--- a/tests/platform/queriesAskByDistrict.test.mjs
++++ b/tests/platform/queriesAskByDistrict.test.mjs
+@@ -71,8 +71,8 @@ const switchedSites = (text) => {
+   return sites;
+ };
+ 
+-test('the switch is off as shipped, and the build defines it', () => {
+-  assert.equal(QUERIES_ASK_BY_DISTRICT, false);
++test('the switch is on as shipped (R4), and the build defines it', () => {
++  assert.equal(QUERIES_ASK_BY_DISTRICT, true, 'R4: the role-wide lists ask by district (cut on the lead\'s order, 2026-12-19)');
+   assert.match(read('vite.config.js'), /import \{ BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT \} from '\.\/src\/platform\/district\/browserCarriesDistrict\.js'/);
+   assert.match(read('vite.config.js'), /'globalThis\.__QUERIES_ASK_BY_DISTRICT__': JSON\.stringify\(QUERIES_ASK_BY_DISTRICT\),/);
+   assert.equal(globalThis.__QUERIES_ASK_BY_DISTRICT__, undefined, 'nothing defines it in node: every site reads it as off');
+diff --git a/vite.config.js b/vite.config.js
+index e6713060f1..eaf24a9dd2 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -43,8 +43,9 @@ export default defineConfig(() => {
+     // since R3; off, every one of the 22 writes builds to exactly the code
+     // before it: not one first-load byte. In node, where nothing defines it,
+     // it reads undefined: off as well. The role-wide lists' switch
+-    // (QUERIES_ASK_BY_DISTRICT, the same module) folds the same way: off, the
+-    // seven list queries build to exactly today's.
++    // (QUERIES_ASK_BY_DISTRICT, the same module) folds the same way. On as
++    // shipped since R4; off, the seven list queries build to exactly the
++    // queries before it.
+     define: {
+       'globalThis.__BROWSER_CARRIES_DISTRICT__': JSON.stringify(BROWSER_CARRIES_DISTRICT),
+       'globalThis.__QUERIES_ASK_BY_DISTRICT__': JSON.stringify(QUERIES_ASK_BY_DISTRICT),
+-- 
+2.43.0
+
+
+From 5c78a571ca417f40c7a3cfa3f91d11f1361f72c3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 06:53:07 +0000
+Subject: [PATCH 2/3] R4: the switch ledger's boxes and notes
+
+The switch line is box (a), the January order's step 5 on the owner's yes
+at release; the comment is box (c). Notes:
+docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md.
+---
+ .../notes/r4-lists-ask-by-district.md           | 17 +++++++++++++++++
+ .../district/browserCarriesDistrict.js.json     |  4 +++-
+ 2 files changed, 20 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md
+
+diff --git a/docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md b/docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md
+new file mode 100644
+index 0000000000..9680434112
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md
+@@ -0,0 +1,17 @@
++# R4: the role-wide lists ask by district
++
++R4 is the fourth of the seven switch-on changes (R1 to R7). It is stacked on R3. The lead ordered "Cut R2, R3 and R4" on 2026-12-19. Cutting R4 is not a yes to merge or release it.
++
++**The owner's yes.** R4 is step 5 of the January order, in the first school week, before the rules check districts. The owner says yes at its release. It has no G number, and the yes is not given yet. R4 is held until it is.
++
++**What changes.** `QUERIES_ASK_BY_DISTRICT` in `src/platform/district/browserCarriesDistrict.js` ships on. The production build (`vite.config.js`) turns it into the constant `globalThis.__QUERIES_ASK_BY_DISTRICT__`. The seven role-wide lists (`docs/plans/2026-12-13-district-queries-plan.md`, rows 1-5, 7 and 8) then ask `where('district', '==', <the token's district>)`, and only when the token carries one. Session hydration waits for the token to be read first.
++
++**Who sees it.** Nobody, if every record those lists read carries `district`. A record without it drops out of the list silently. So R4 needs readiness line 3 READY for `assignments`, `classes`, `grades` and `studentAssignmentOverrides`, read after a school day. From the day R4 goes on until the rules check districts, line 3 is read every school day. Rows 7 and 8 need their composite indexes (in `firestore.indexes.json` since #805) built first. The emulator does not check indexes. Row 8's "could not load" screens are the owner's wording and are not built.
++
++**The first load.** Measured with `npm run budget:exact`, R4 against R3: sign-in and student unchanged; the teacher's 803.3 → 803.4 KB gzip, within the baseline.
++
++**Box.**
++- The switch line is box (a): the January order's step 5, on the owner's yes at release.
++- The comment that said the switch ships off is box (c), a comment only.
++
++**The undo** is a release with it off. Off is still proven: in node nothing defines the constant, so every site reads off, and `queriesAskByDistrict.test.mjs` still pins each off branch to today's query.
+diff --git a/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json b/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
+index c91308ec0c..e0653b3448 100644
+--- a/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
++++ b/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"0ea2bf06af06f336","at":"+1,125 (added)","box":"b","what":"the role-wide lists' switch QUERIES_ASK_BY_DISTRICT (off as shipped) and its helper db.callerDistrictWhere(), wired onto db only while a district switch is on (off: nothing runs and nothing is imported; first-load bytes unchanged); queriesAskByDistrict.test.mjs"},
+ {"key":"1238c963d800aeef","at":"+43","box":"a","what":"R3: BROWSER_CARRIES_DISTRICT on, the January order step 2 (the owner steps page, step 20: the owner says yes at its release; no G number; not yet given); cut on the lead's order \"Cut R2, R3 and R4\", 2026-12-19, held until then; docs/plans/switch-ledger/notes/r3-browser-carries-district.md"},
+-{"key":"7d5ca9870b2f63b3","at":"+8","box":"c","what":"R3: a comment only, the module header says the switch is on since R3"}
++{"key":"782d3e0d68441377","at":"+51","box":"c","what":"R4: a comment only, the second header says the switch is on since R4"},
++{"key":"7d5ca9870b2f63b3","at":"+8","box":"c","what":"R3: a comment only, the module header says the switch is on since R3"},
++{"key":"d0cec430c4a192d9","at":"+67","box":"a","what":"R4: QUERIES_ASK_BY_DISTRICT on, the January order step 5 (on the owner's yes at release; no G number; not yet given); needs readiness line 3 READY for assignments, classes, grades and studentAssignmentOverrides and rows 7-8 indexes built; cut on the lead's order \"Cut R2, R3 and R4\", 2026-12-19, held; docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md"}
+ ]
+-- 
+2.43.0
+
+
+From c1a71e578cce71da18640bb7d52ecda3c9e17583 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 08:30:38 +0000
+Subject: [PATCH 3/3] R4 notes: a class without district leaves the teacher's
+ lists, its students stay (intended under decision B)
+
+---
+ .../switch-ledger/notes/r4-lists-ask-by-district.md    | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md b/docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md
+index 9680434112..02bb397514 100644
+--- a/docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md
++++ b/docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md
+@@ -15,3 +15,13 @@ R4 is the fourth of the seven switch-on changes (R1 to R7). It is stacked on R3.
+ - The comment that said the switch ships off is box (c), a comment only.
+ 
+ **The undo** is a release with it off. Off is still proven: in node nothing defines the constant, so every site reads off, and `queriesAskByDistrict.test.mjs` still pins each off branch to today's query.
++
++**A class without `district`, and its students (the restroom lane's switched-on harness; the lead's question, 2026-12-19).** Under R4 an unstamped class leaves the teacher's class list, which asks by district (row 4), and its students' controls go with it. Its students are still listed in the teacher's roster: row 6 asks `grades` by `assignedTeacherEmail`, not by district. So the teacher sees students whose class is missing.
++
++**This is intended, not a gap in R4.** Decision B (`docs/plans/2026-12-13-district-queries-plan.md`, "The decision: B") checks the district on a list only in the role-wide branches. Owner-tied lists, "the teacher's own, by `authorizedTeacherEmails`, `teacherOfRecord` or `assignedTeacherEmail`", go by the owner fields alone. The same page, "Its sites": "Row 6 is owner-tied in the draft and stays as today". `docs/plans/2026-12-13-owner-tied-lists.md`, "The roster row's create": "That freed the roster list (row 6)". The draft rules agree: `teachesStudent()` uses `ownerTiedInCallerDistrict()`, which passes any `list`.
++
++**The real gap is the unstamped class, and R4 already requires it closed:** readiness line 3 READY for `classes` (with `assignments`, `grades` and `studentAssignmentOverrides`), read after a school day. With line 3 at zero, no class leaves the list and the case cannot arise. No fix goes into R4.
++
++**Two stale sentences found while answering.** Neither is changed here, because both belong to other lanes.
++- The queries plan, condition 1, still says "Row 6 asks by district under this plan anyway". That contradicts "Its sites", and the code: row 6 has no switch.
++- The draft rules' comment above `ownerTiedInCallerDistrict()` still lists "the roster's assignedTeacherEmail" among the branches that keep the full check. That has not been true since the roster row's create was held to its creator.
+-- 
+2.43.0
+

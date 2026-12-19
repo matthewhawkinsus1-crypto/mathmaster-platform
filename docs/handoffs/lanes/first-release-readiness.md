@@ -43,6 +43,12 @@ A design-and-checks lane for the first release (live `7a5d4732a` to the candidat
   - First load (`npm run budget:exact`, on against off): sign-in unchanged; student 690.5 → 691.1 KB gzip; teacher 802.7 → 803.3 KB. Both are within the baseline.
   - The by-hand check against the emulators, with the switch built in: `slice-patches/switch-on-checks/r3`.
   - Gate on the head: platform and tools 23,411 tests (23,407 pass, 0 fail, 4 skipped), rules 398/0, lint, both builds, the ledger, all 31 emulator suites one at a time (386 tests, 0 fail), and the 21 steps of the CI tools job: all exit 0.
+- **2026-12-19: R4 is cut** as `slice-patches/R4.patch`, stacked on R3 (`16939444`; apply R1, R2, R3, then R4). Three commits: `4e944441` (the switch), `5c78a571` (the ledger), and head `c1a71e57` (notes: a class without district leaves the teacher's lists, its students stay, intended under decision B). Head tree `d940e87e5a10cf20cfb689959f79ee52e05403e3`; `git am` on `16939444` gives the same tree. Patch sha256 `516a581e6c97d052d3d919ea1f171ece043d8ee8835d1b7d867b79383c629465`. 6 files.
+  - What it changes: `QUERIES_ASK_BY_DISTRICT` on. The seven role-wide lists ask `where('district', '==', <the token's district>)`, and only when the token carries one. Session hydration waits for the token first (2 to 4 ms measured).
+  - First load: teacher 803.3 → 803.4 KB gzip; sign-in and student unchanged.
+  - The by-hand check: `slice-patches/switch-on-checks/r4`.
+  - Gate on the head: platform and tools 23,411 tests (23,409 pass, 0 fail, 2 skipped), rules, lint, both builds, the ledger, all 31 emulator suites one at a time (386 tests, 0 fail), and the 21 steps of the CI tools job: all exit 0.
+  - **R2 is being re-cut** on audit four's verdict (TAKE WITH CHANGES) and the lead's rulings. Then R3 and R4 are restacked on it by cherry-pick, with the same diffs and new hashes, and gated again.
 
 ## DEACT's stated exception: a student-labelled account the server could not turn off (proposal, 2026-12-19; no code)
 
