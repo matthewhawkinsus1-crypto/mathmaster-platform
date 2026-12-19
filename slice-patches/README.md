@@ -66,8 +66,8 @@ Whole `npm run test:platform`:
   (above) passed: 21,381 tests, 0 failed, the same 3 skipped. Audit two: TAKE,
   nothing owed (row 67e993798).
 - CF4: the first cut (4aec384a) passed, 21,385 tests; audit two holds it. The
-  re-cut (above) passed: 21,385 tests, 0 failed, the same 3 skipped. Sent to
-  audit two. Sweep: 587 files, 51,726 key strings, 153 touched by the fold,
+  re-cut (above) passed: 21,385 tests, 0 failed, the same 3 skipped. Audit two:
+  TAKE, nothing owed (row 663e4fc80). Sweep: 587 files, 51,726 key strings, 153 touched by the fold,
   0 change verdict with it on.
 
 On the earlier cut (main 33782fbd), CF1 and CF2 passed whole; CF3 had reached
