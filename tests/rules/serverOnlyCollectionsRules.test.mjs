@@ -93,6 +93,7 @@ const SERVER_ONLY = [
   'teamsSyncTargets', // the grades Grade Transfer published for the TEAMS sync to send
   'teamsSyncLedger', // what MathMaster wrote to each TEAMS cell
   'studentAccountMerges', // what combining a student's two accounts overwrote, kept to undo it by hand
+  'studentAnswerHistory', // every attempt's answer (captures C1 and C2): the student's own typed work
 ];
 
 before(async () => {
@@ -229,4 +230,36 @@ test("the console following a report before it is written is given it when it la
   theirs.stop();
   assert.equal(given.report?.roomId, 'room-written-later', 'the teacher who ran the game is given the report');
   assert.equal(other.error, 'permission-denied', "another teacher's listener is refused the report that names the students");
+});
+
+// Every attempt's answer (captures C1 and C2): not even the student it is about
+// reads their own record, under the deployed rules or the district draft. The
+// id names the student, which is exactly what an owner rule would key on.
+test('studentAnswerHistory: the student it is about cannot read, list or write their own record, under both rules files', async () => {
+  const own = 'S_A__a1__q0__v0';
+  for (const rulesFile of ['firestore.rules', 'firestore.rules.district-draft']) {
+    const draftEnv = await initializeTestEnvironment({
+      projectId: `${PROJECT}-history-${rulesFile.includes('draft') ? 'draft' : 'live'}`,
+      firestore: { rules: await readFile(new URL(`../../${rulesFile}`, import.meta.url), 'utf8'), host: HOST, port: Number(PORT) },
+    });
+    try {
+      await draftEnv.clearFirestore();
+      await draftEnv.withSecurityRulesDisabled(async (context) => {
+        await setDoc(doc(context.firestore(), `studentAnswerHistory/${own}`), { studentId: 'S_A', district: 'd1', attempts: [] });
+      });
+      const people = [
+        ['the student', draftEnv.authenticatedContext('uid-sa', { role: 'student', studentId: 'S_A', district: 'd1' }).firestore()],
+        ['their teacher', draftEnv.authenticatedContext('uid-ta', { role: 'teacher', email: TEACHER_A, district: 'd1' }).firestore()],
+        ['the root administrator', draftEnv.authenticatedContext('uid-root', { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN }).firestore()],
+      ];
+      for (const [who, db] of people) {
+        await refused(`${who} reading the history (${rulesFile})`, getDoc(doc(db, `studentAnswerHistory/${own}`)));
+        await refused(`${who} listing the history (${rulesFile})`, getDocs(query(collection(db, 'studentAnswerHistory'), where('studentId', '==', 'S_A'))));
+        await refused(`${who} writing the history (${rulesFile})`, setDoc(doc(db, `studentAnswerHistory/${own}`), { studentId: 'S_A', attempts: [] }));
+        await refused(`${who} deleting the history (${rulesFile})`, deleteDoc(doc(db, `studentAnswerHistory/${own}`)));
+      }
+    } finally {
+      await draftEnv.cleanup();
+    }
+  }
 });

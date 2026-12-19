@@ -165,6 +165,8 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   studentAccountMerges: 'district',
   'studentAccountMerges/parts': 'district',
   studentAliases: 'district',
+  // Every attempt's answer (captures C1 and C2), server-written only: functions/shared/studentAnswerHistory.mjs.
+  studentAnswerHistory: 'district',
   studentAssignmentOverrides: 'district',
   studentCcmrPlans: 'district',
   studentCredentials: 'district',
@@ -279,6 +281,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     refreshReleasedCcmrPathBanks: 'Refreshes the shared question bank.',
     reportClientCrashes: 'Counts crashes into the platform health counters.',
     seedPathQuestionBank: 'Fills the shared question bank.',
+    setStudentDataCaptureSwitch: 'The student data capture switches: a platform setting, and its admin audit entry.',
   }),
   beforeDistrict: Object.freeze({
     oauthCallback: 'Google returns here; the teacher is known only from the state it carries.',
@@ -331,7 +334,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     queueClassroomGradeCheckpoints queueClassroomSectionGradeCheckpoints queueFamilyMessages
     queueReleasedAssessmentGrades queueTeamsNotices reconcileAssignmentActivityProjection
     reconcileClassroomSectionGrades recordClosedPractice recordDisciplineIncident recordPrincipalReportSent
-    recordSecureExamIntegrityEvent redeemClassReward redeemPracticePass releaseTestCycleAnswers
+    recordSecureExamIntegrityEvent redeemClassReward redeemPracticePass reduceStudentAnswerHistory releaseTestCycleAnswers
     releaseTestCycleResults removeAssignmentClassroomPackage repairAssignmentQuestionWithAI
     repairClassroomAssignmentPublications reportLiveChallengeProgress reportStudentDeviceQueue
     requestMyTeamsSend resetPreproductionTestData resetStudentPasscode resolveClassRewardRequest

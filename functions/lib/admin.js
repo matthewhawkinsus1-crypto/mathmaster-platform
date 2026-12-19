@@ -36,6 +36,9 @@ const STUDENT_QUERY_COLLECTIONS = Object.freeze([
   "studentSubmissionReceipts",
   "studentDevicePersistenceReports",
   "studentPersistenceResolutions",
+  // Every attempt's answer (captures C1 and C2, shared/studentAnswerHistory.mjs):
+  // the student's own typed work, one record per question, with `studentId`.
+  "studentAnswerHistory",
   // The student's own work and what it produced, one record per student, each with a
   // `studentId` (the owner's deletion rule, 2026-12-12, group 1 of
   // docs/plans/2026-12-11-student-deletion-trace.md): their Test Cycle records,
@@ -116,6 +119,8 @@ const PREPRODUCTION_RESET_COLLECTIONS = Object.freeze([
   "studentMasteryHistory",
   "studentRetentionSchedules",
   "studentCcmrPlans",
+  // Every attempt's answer (captures C1 and C2): student work, cleared with the test data.
+  "studentAnswerHistory",
   // Class Points runtime state. `classPointAnnouncements` is deliberately NOT
   // here -- it is nested under the preserved `classes/{classId}` documents,
   // so the reset clears that subcollection separately (collection-group

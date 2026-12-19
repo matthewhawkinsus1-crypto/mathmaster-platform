@@ -198,7 +198,9 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
   );
   const stamp = await districtStampFor();
 
-  return db.runTransaction(async (transaction) => {
+  let answerHistoryInput = null;
+  const outcome = await db.runTransaction(async (transaction) => {
+    answerHistoryInput = null;
     const checkpointSnapshot = await transaction.get(ref);
     if (!checkpointSnapshot.exists) return "missing";
     const checkpoint = { ...checkpointSnapshot.data(), documentId: checkpointSnapshot.id };
@@ -404,8 +406,17 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
       // academic moment the attempt was recorded at.
       academicOccurredAt: new Date(finalization.academicAt),
     });
+    answerHistoryInput = {
+      studentId, assignmentId, questionIndex: Number(checkpoint.questionIndex), question: decision.gradingQuestion || question,
+      built: finalization, response: checkpoint.response ?? null, supportUsage: checkpoint.supportUsage || null,
+      source: "deadline-auto-submit",
+    };
     return "finalized";
   });
+  if (answerHistoryInput && outcome === "finalized") {
+    await answerHistory().recordAssignmentAttempt(db, answerHistoryInput);
+  }
+  return outcome;
 }
 
 exports.finalizeStudentResponseCheckpoints = onSchedule(
@@ -547,6 +558,11 @@ exports.expediteCheckpointsOnSectionClose = onDocumentWritten(
   }),
 );
 
+// Every attempt's answer (capture C1, functions/lib/studentAnswerHistoryStore.js):
+// written after the answer's own transaction commits, never inside it, and
+// nothing at all while district stamping or the capture's switch is off.
+const answerHistory = () => require("./lib/studentAnswerHistoryStore");
+
 let submissionIngestionModule = null;
 async function submissionIngestion() {
   if (!submissionIngestionModule) {
@@ -573,7 +589,7 @@ const SUBMISSION_RECEIPT_COLLECTION = "studentSubmissionReceipts";
  * together — so a teacher never sees a grade without its evidence, and a
  * deadline can never turn one response into two attempts.
  */
-async function ingestOneSubmission({ db, studentId, envelope, now, serverGradingSettings = {}, hints = null }) {
+async function ingestOneSubmission({ db, studentId, envelope, now, serverGradingSettings = {}, hints = null, historySource = "submission" }) {
   const ingestion = await submissionIngestion();
   const dispositions = await submissionDisposition();
   const { assignmentFinalCloseAt } = await import("./shared/sectionDeadline.mjs");
@@ -591,7 +607,9 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
   const overrideRef = await studentOverrideRef(db, studentId, envelope.assignmentId);
   const stamp = await districtStampFor();
 
-  return db.runTransaction(async (transaction) => {
+  let answerHistoryInput = null;
+  const receipt = await db.runTransaction(async (transaction) => {
+    answerHistoryInput = null;
     const [assignmentSnapshot, gradeSnapshot, receiptSnapshot, checkpointSnapshot, overrideSnapshot] = await Promise.all([
       transaction.get(assignmentRef),
       transaction.get(gradeRef),
@@ -977,6 +995,11 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       issuedAt: FieldValue.serverTimestamp(),
     }, { stored: receiptSnapshot }));
 
+    answerHistoryInput = {
+      studentId, assignmentId, questionIndex: envelope.questionIndex, question, built,
+      response: envelope.response ?? null, supportUsage: envelope.supportUsage || null,
+      kind: envelope.kind, source: historySource,
+    };
     return {
       actionId: envelope.actionId,
       disposition: dispositions.SUBMISSION_DISPOSITION.ACCEPTED,
@@ -988,6 +1011,10 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       ingestedAt: now,
     };
   });
+  if (answerHistoryInput && receipt?.disposition === dispositions.SUBMISSION_DISPOSITION.ACCEPTED) {
+    await answerHistory().recordAssignmentAttempt(db, answerHistoryInput);
+  }
+  return receipt;
 }
 
 /*
@@ -1266,8 +1293,12 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
     : null;
   const stamp = await districtStampFor(request.auth);
 
+  // Every attempt's answer (capture C1): what this action graded, written
+  // after its transaction commits (functions/lib/studentAnswerHistoryStore.js).
+  let answerHistoryInput = null;
   try {
-    return await db.runTransaction(async (transaction) => {
+    const answered = await db.runTransaction(async (transaction) => {
+      answerHistoryInput = null;
       const [assignmentSnapshot, gradeSnapshot, overrideSnapshot] = await Promise.all([
         transaction.get(assignmentRef),
         transaction.get(gradeRef),
@@ -1348,6 +1379,13 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
           stamp(gradeRef.collection(service.MISCONCEPTION_EVIDENCE_COLLECTION).doc(evidenceRecord.eventKey), evidenceRecord),
         ));
       }
+      if (outcome.changed && (action === service.RECOVERY_ACTION.PRACTICE || action === service.RECOVERY_ACTION.SUBMIT)) {
+        answerHistoryInput = {
+          studentId, assignmentId, section, action,
+          payload: request.data?.payload && typeof request.data.payload === "object" ? request.data.payload : {},
+          outcome, at: actedAt,
+        };
+      }
       return {
         action,
         section,
@@ -1357,6 +1395,8 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
         ...outcome.response,
       };
     });
+    if (answerHistoryInput) await answerHistory().recordRecoveryAttempts(db, answerHistoryInput);
+    return answered;
   } catch (error) {
     if (error instanceof HttpsError) throw error;
     if (error?.name === "RecoveryTransitionError") {
@@ -1423,8 +1463,10 @@ exports.resolveHeldSectionRecovery = onCall(withCallerDistrict("resolveHeldSecti
   const nowIso = new Date().toISOString();
   const stamp = await districtStampFor(request.auth);
 
+  let answerHistoryOverride = null;
   try {
-    return await db.runTransaction(async (transaction) => {
+    const resolved = await db.runTransaction(async (transaction) => {
+      answerHistoryOverride = null;
       const [gradeSnap, assignmentSnap, overrideSnapshot] = await Promise.all([
         transaction.get(gradeRef),
         transaction.get(assignmentRef),
@@ -1562,6 +1604,10 @@ exports.resolveHeldSectionRecovery = onCall(withCallerDistrict("resolveHeldSecti
         recordedScoreAfter: applied.gradeState?.recordedScore ?? null,
         replacements: (replacements || []).map((item) => ({ from: item.replaces, to: item.itemId })),
       }));
+      answerHistoryOverride = {
+        studentId, assignmentId, recoverySection: section,
+        override: { kind: `recovery-resolution:${action}`, credit: applied.gradeState?.recordedScore ?? null, byUid: teacherUid },
+      };
       return {
         status: applied.record.status,
         rawScore: applied.record.rawScore ?? null,
@@ -1569,6 +1615,9 @@ exports.resolveHeldSectionRecovery = onCall(withCallerDistrict("resolveHeldSecti
         replacements: (replacements || []).map((item) => ({ from: item.replaces, to: item.itemId })),
       };
     });
+    // Beside this Recovery's answer history (capture C1), after the commit; it never changes an answer.
+    if (answerHistoryOverride) await answerHistory().recordAssignmentOverride(db, answerHistoryOverride);
+    return resolved;
   } catch (error) {
     if (error instanceof HttpsError) throw error;
     if (error?.name === "RecoveryTransitionError") {
@@ -1894,7 +1943,9 @@ exports.overrideStudentResponseGrade = onCall(withCallerDistrict("overrideStuden
     .doc(inspector.responseInspectionEvidenceDocumentId({ assignmentId, questionIndex }));
   const stamp = await districtStampFor(request.auth);
 
+  let answerHistoryOverride = null;
   const result = await db.runTransaction(async (transaction) => {
+    answerHistoryOverride = null;
     const [gradeSnap, assignmentSnap, inspectionEvidenceSnapshot] = await Promise.all([
       transaction.get(gradeRef),
       transaction.get(assignmentRef),
@@ -2119,6 +2170,10 @@ exports.overrideStudentResponseGrade = onCall(withCallerDistrict("overrideStuden
       overrideActiveAfter: Boolean(correction.override),
     }));
 
+    answerHistoryOverride = {
+      studentId, assignmentId, questionIndex, variantIndex: Number(record.variantIndex ?? 0),
+      override: { kind: `response-grade:${action}`, credit: inspector.effectiveQuestionScore(record, correction.override), byUid: teacherUid },
+    };
     return {
       authoritativeScore: inspector.effectiveQuestionScore(record, correction.override),
       automaticScore: inspector.automaticQuestionScore(record),
@@ -2126,6 +2181,8 @@ exports.overrideStudentResponseGrade = onCall(withCallerDistrict("overrideStuden
     };
   });
 
+  // Beside the question's answer history (capture C1), after the commit; an override never changes an answer.
+  if (answerHistoryOverride) await answerHistory().recordAssignmentOverride(db, answerHistoryOverride);
   return result;
 }));
 
@@ -2179,7 +2236,9 @@ exports.overrideStudentAssignmentGrade = onCall(withCallerDistrict("overrideStud
   const integrityPrivacy = await import("./shared/integrityOverridePrivacy.mjs");
   const stamp = await districtStampFor(request.auth);
 
-  return db.runTransaction(async (transaction) => {
+  let answerHistoryOverride = null;
+  const result = await db.runTransaction(async (transaction) => {
+    answerHistoryOverride = null;
     const [gradeSnap, assignmentSnap] = await Promise.all([transaction.get(gradeRef), transaction.get(assignmentRef)]);
     if (!gradeSnap.exists || !assignmentSnap.exists) throw new HttpsError("not-found", "The student or assignment was not found.");
     const gradeData = gradeSnap.data() || {};
@@ -2258,8 +2317,15 @@ exports.overrideStudentAssignmentGrade = onCall(withCallerDistrict("overrideStud
         signalKey: `parentFollowUp:${parentFollowUpRef.id}`, summary: "Parent follow-up for confirmed academic-integrity incident", note: "",
         evidence: { incidentId: incidentRef.id, scope, sectionRole: scope === "section" ? sectionRole : null } }));
     }
+    answerHistoryOverride = {
+      studentId, assignmentId,
+      override: { kind: `assignment-grade:${action}`, credit: nextOverride && Number.isFinite(Number(nextOverride.score)) ? Number(nextOverride.score) : null, byUid: teacherUid },
+    };
     return { override: nextOverride, incidentId: action === "issueZero" ? incidentRef.id : null };
   });
+  // Beside this assignment's answer history (capture C1), after the commit; it never changes an answer.
+  if (answerHistoryOverride) await answerHistory().recordAssignmentOverride(db, answerHistoryOverride);
+  return result;
 }));
 
 /*
@@ -3664,6 +3730,7 @@ exports.applyWorkspaceDraftRecovery = onCall({ timeoutSeconds: 540 }, withCaller
         envelope: { ...proposal.envelope, studentId: proposal.studentId },
         now: Date.now(),
         serverGradingSettings,
+        historySource: "draft-recovery",
       });
       applied.push({ ...receipt, studentId: proposal.studentId, draftKey: proposal.draftKey });
     } catch (error) {

@@ -122,6 +122,8 @@ export const ADMIN_ONLY_OPERATIONS = /* @__PURE__ */ Object.freeze([
   'assignmentAiSelfTest',
   // Crash reporting: the mode, and deleting what was collected (lib/platformHealth.js).
   'managePlatformHealthReporting',
+  // The student data capture switches (captures C1 and C2; shared/studentAnswerHistory.mjs).
+  'setStudentDataCaptureSwitch',
   // The district's family-messaging mode and the Teams notice switch: the
   // server always refused all but the administrator (requireRootAdmin after the
   // teacher and feature checks); they were missing from this list.

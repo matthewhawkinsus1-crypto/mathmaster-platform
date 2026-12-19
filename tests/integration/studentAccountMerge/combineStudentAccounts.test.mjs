@@ -472,3 +472,54 @@ test('a name the kept account has is never replaced, and no name anywhere change
   const mergeRecord = (await db.collection('studentAccountMerges').doc(done.mergeId).get()).data();
   assert.equal(mergeRecord.nameCarried, null);
 });
+
+// EVERY ATTEMPT'S ANSWER (captures C1 and C2; the lead's ruling of
+// 2026-12-19): combining COPIES the retired account's answer history into the
+// kept account, with the attempts of one question put together in time order
+// (first, then the latest nine), and leaves the retired records as they are.
+// Deleting the retired account then removes its own copies only; deleting the
+// kept student removes everything that is theirs.
+test('answer history: the kept account gets the combined list; each account\'s deletion removes its own records', { skip: SKIP }, async () => {
+  await seedWorld();
+  const history = db.collection('studentAnswerHistory');
+  await db.recursiveDelete(history);
+  const attempt = (submissionId, iso, value) => ({
+    attemptNumber: null, occurredAt: Timestamp.fromMillis(Date.parse(iso)), source: 'submission', submissionId,
+    response: JSON.stringify({ value }), responseTruncated: false, oversize: false, isCorrect: false, score: 0,
+    misconceptionCodes: [], chosenOption: null, hintUsed: false,
+  });
+  const record = (studentId, extra, attempts) => ({
+    schemaVersion: 1, kind: 'assignment', studentId, assignmentId: 'lesson-shared', questionIndex: 0, variantIndex: 0,
+    questionId: 'shared-q0', recoverySection: null, itemId: null, pathSessionId: null, questionInstanceId: null,
+    schoolYear: '2026-27', attemptsSeen: attempts.length, attempts, overrides: [], combinedFrom: [], reducedAt: null,
+    createdAt: Timestamp.now(), updatedAt: Timestamp.now(), ...extra,
+  });
+  await history.doc(`${RETIRE}__lesson-shared__q0__v0`).set(record(RETIRE, {}, [attempt('r1', '2026-09-01T15:00:00Z', 'x=3'), attempt('r2', '2026-09-01T15:01:00Z', 'x=5')]));
+  await history.doc(`${KEEP}__lesson-shared__q0__v0`).set(record(KEEP, {}, [attempt('k1', '2026-10-01T15:00:00Z', 'x=4')]));
+  await history.doc(`${RETIRE}__path__ps-1__qi-1`).set(record(RETIRE, { kind: 'path', assignmentId: null, questionIndex: null, variantIndex: null, pathSessionId: 'ps-1', questionInstanceId: 'qi-1' }, [attempt('p1', '2026-09-02T15:00:00Z', '7')]));
+  // Someone else's record, which nothing here may touch.
+  await history.doc('someone.else__lesson-shared__q0__v0').set(record('someone.else', {}, [attempt('o1', '2026-09-01T15:00:00Z', 'x=1')]));
+
+  const dry = await call({});
+  const done = await call({ dryRun: false, planDigest: dry.planDigest });
+  assert.equal(done.combined, true);
+  assert.deepEqual(done.afterCommit.answerHistory, { copied: 2, alreadyCopied: 0 });
+  const kept = (await history.doc(`${KEEP}__lesson-shared__q0__v0`).get()).data();
+  assert.deepEqual(kept.attempts.map((entry) => entry.submissionId), ['r1', 'r2', 'k1'], 'the earliest attempt first');
+  assert.equal(kept.attemptsSeen, 3);
+  assert.deepEqual(kept.combinedFrom, [RETIRE]);
+  assert.equal((await history.doc(`${KEEP}__path__ps-1__qi-1`).get()).data().studentId, KEEP, 'My Math Path history is copied too');
+  assert.equal((await history.doc(`${RETIRE}__lesson-shared__q0__v0`).get()).data().attempts.length, 2, 'the retired record is left as it is');
+
+  // Running Combine again copies nothing twice.
+  const again = await call({ dryRun: false, planDigest: dry.planDigest });
+  assert.equal(again.alreadyCombined, true);
+  assert.deepEqual(again.afterCommit.answerHistory, { copied: 0, alreadyCopied: 2 });
+  assert.equal((await history.doc(`${KEEP}__lesson-shared__q0__v0`).get()).data().attempts.length, 3);
+
+  const ids = async () => (await history.get()).docs.map((entry) => entry.id).sort();
+  await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: RETIRE, confirmation: `DELETE ${RETIRE}` }));
+  assert.deepEqual(await ids(), [`${KEEP}__lesson-shared__q0__v0`, `${KEEP}__path__ps-1__qi-1`, 'someone.else__lesson-shared__q0__v0'], 'deleting the retired account removes its own copies only');
+  await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: KEEP, confirmation: `DELETE ${KEEP}` }));
+  assert.deepEqual(await ids(), ['someone.else__lesson-shared__q0__v0'], 'deleting the kept student removes everything of theirs');
+});

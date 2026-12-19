@@ -418,6 +418,7 @@ export const ISOLATION_SEEDS = Object.freeze({
   studentAccountMerges: generic(SERVER_ONLY),
   'studentAccountMerges/parts': generic(SERVER_ONLY),
   studentAliases: generic(SERVER_ONLY),
+  studentAnswerHistory: generic(SERVER_ONLY),
   studentCredentials: generic(SERVER_ONLY),
   studentDirectory: generic(SERVER_ONLY),
   studentPathInterventionAudit: generic(NO_MATCH),
