@@ -176,7 +176,7 @@ Each of these is an override the release itself forbids. That is why each one is
 
 ## 9. The prompt for the owner's terminal agent
 
-> The lead fills in `<SPINE>`: the spine commit (`claude/district-platform-phase2`) that carries this page.
+> `<SPINE>` is the spine commit (`claude/district-platform-phase2`) that the lead names on the day, in the message that hands this prompt to the owner. A commit cannot carry its own id, so this page never holds it.
 
 ```
 You are releasing MathMaster's `main` to production, the second release, in this checkout.
