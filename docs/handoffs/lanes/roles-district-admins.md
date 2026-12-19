@@ -1,4 +1,67 @@
+STATE: finished
+
 # Lane: roles and district administrators: status
+
+## For whoever picks this up (2026-12-19)
+
+**Where things stand:** the lane's work is finished and audited. Nothing is half done, and nothing is owed by this lane.
+
+**What exists:**
+- 17 patches in `slice-patches/main-94ba51c2b/` on branch `claude/lane-roles-district-admins`. Each is a `git am` patch.
+- Apply them in the order below on main `94ba51c2bb2878c8cb334caba9683cdfa6aa94b8` (tree `8e9dcd636705d80a115e21d2fc42d3bc9e57b354`). Each step reproduces the tree shown.
+- The full story is in `slice-patches/README.md`, in its last section: what changed, the gate, and the merge notes.
+- Every new behaviour sits behind a switch that is off. With the switches off, the built app is byte-for-byte main's (780 files).
+
+**Audit verdict, for all 17 patches:**
+- CONFIRMED by audit two on 2026-12-19, with nothing owed.
+- Earlier audits stand behind them:
+  - the first audit passed W2 and S;
+  - audit three confirmed the school administrators' design page;
+  - audit two had passed the previous cut "take with changes", and the two changes are in B6 and SA2.
+
+**Base for every row:** main `94ba51c2b`, the patches applied in order.
+
+| Patch | What it does | Commit | Tree | sha256 of the patch file |
+|---|---|---|---|---|
+| A2a | three gates by named list; the platform audit log | `fd7f60dab` | `a5d395c89d436f9555dd13b690a5f6679838841d` | `ef1d04f3f379535dd4ddd9c6a3c6363038cdc1eba2840c2d345898b6ae6d6891` |
+| B1 | the "district administrator of this record" question | `3b61ac060` | `2d425ae9905736cdcc17e0de2f02c6d3712a7695` | `4943b79fd532c4068fecbaef1eed05029965794c2dfef95b547b4266b4520f19` |
+| B2 | gradingFunctions address checks | `a423ee576` | `50fb42fb22f012da6e99bd54c914d1ef5f1518f6` | `471a5076c5144670e6d52772deed5f3fc5a56a5771c5ae6977d2cd1116098695` |
+| B3 | accountsFunctions address checks | `43a24cb44` | `4973d47d71a87a082d5b3d4d7ddf6fdbfd485cd4` | `811815f3d99e2c7a85eedc130c5dca90ac421a03ec0ca24aab37dd496d547b05` |
+| B4 | authoringFunctions address checks | `4180f7553` | `1810f7eddd3f441c5cb71a6719a0fd1f9501afcc` | `2d04ce24a2258d958bbbd04621fa7d38dc87c06e479e9ce357f762bd563f2709` |
+| B5 | liveChallengeFunctions address checks | `03da24616` | `7a2a448cbb32367d298d49e5c926577690a58d2e` | `7063564f05304ebda36247bc3ba1142b3cd383081f036fe379404fd62b37f639` |
+| B6 | the remaining address checks, and the messaging-settings guard | `e2ae17dc5` | `104b5216bbb32e9729022f313b1b948f66344457` | `c03c492c87f8680a2a17f9a2028f352919c09fd2de1600259428312dc49163e3` |
+| B7 | setTeacherAccess and setAssignmentRepairer limits | `9eac30504` | `8a2d6317358c1d307fff16355f3d229c0d954a94` | `834bff2afd4b704eeeff918126609ca795333fe09781896a90141e2810f8fb5e` |
+| C1 | nine district callables refuse another district | `289275eb3` | `7e0ecb04e2b9f4b12685ffed151fd93e4e356f3b` | `c91b463c34e92d878212ff9fcebc18a584784e5b2f5df781b9b44f581096b14c` |
+| C2 | listAdminAuditLog also shows the platform log | `06a75e5b2` | `493ddd77395d901f015a3949b322f32ea6ae20ac` | `e3ff9e7a21bdd0a3fcb67d1d0a92be290d6ce57099cfe9974a243e41b6dd6df3` |
+| C3 | district administrator in the callable isolation table | `66f2b6ec5` | `79200b28a9037130daf6f208511048c589151029` | `14ea549ce339c840e14de18e9478543a80f90219a33ac4b4f98041f178ff0cd8` |
+| N1 | district administrator reads own district audit lines (adds a Firestore index) | `024955e47` | `7f3a7942b872d99e30e08fe4e2b88823448ab0fb` | `9f0cd55ac086ade054c492e4c1972e08c8385e06b3cba63c4e42e3ac7df770a1` |
+| W2 | district administrator lists own district staff | `94802054d` | `cff025eaccc707a9cad127cf62e6f1b11d121598` | `bdb73492f5c434cd618430d1e9ba877bcc9b4a2d400f9c0ce7dc29a5031fedf0` |
+| S | district administrators' screens and the platform screen (browser) | `18d346a53` | `7b7c2ce15ba2b955eac92d6709699fdf26304bb4` | `aa31b8d1f3fabbefdfe2f4b3c14fd4a333ca17c2ccefadd1791842013586b777` |
+| SA1 | school records in use: listDistrictSchools, class school, three scripts | `17ebd92ca` | `f8435940c136194dcdb755dfd9e764652008b6ba` | `1fb9cd9ef27ccba21ac4a8b652b8d9afd498e5c01683380bf6a09659317b42a9` |
+| SA2 | school administrator role (schoolStaff), readiness lines 17 and 18 | `627edc6ba` | `43d8ab268c21a49173e75ae7c571c08f5a27c619` | `189ba749a1ea007a4d9edc5ff8241d5abe115eb2ed75b80c85291ebc12de5062` |
+| SA3 | school administrators' screens (browser) | `ee087db63` | `95211186407105ce92bf89d1c5d5edde28421336` | `5184b89ac4a410387f442bfb1e14a84e7745862c0b82dd57e417857565dc758b` |
+
+**What is owed next, and by whom:**
+- **The integrator (lead):** open the stacked pull requests from these patches, one commit per patch, no squash:
+  1. A2a;
+  2. B1–B7;
+  3. C1–C3;
+  4. N1 + W2;
+  5. S;
+  6. SA1–SA3.
+- **Whoever opens them:** if main moves before then, re-apply the patches with `git am --3way`. The resolutions seen so far were only:
+  - ledger files (merge them three ways: main's records plus this lane's);
+  - rows on `docs/plans/2026-12-11-what-changes-with-every-switch-off.md` (keep both);
+  - export or test lines added by both sides (keep both).
+  Then re-run the gate described in the README.
+- **The owner, before turning anything on:**
+  - **First-load cost:** `DISTRICT_ADMIN_SCREENS` on adds about 0.25 KB to the teacher's first load (254 bytes gzip on this base; the owner accepted up to 285).
+  - **Turn-on order:** do not name a school administrator who teaches no class before `SCHOOL_ADMIN_SCREENS` is on.
+  - **Index first:** N1's Firestore index must be built before `districtAdminGates` goes on.
+  - **Readiness:** readiness lines 17 (school administrators) and 18 (district administrators) must read READY first.
+- **Nobody else** is waiting on this lane.
+
+---
 
 **Branch:** `claude/lane-roles-district-admins`, from the spine `claude/district-platform-phase2` at `eec5641e7`.
 **Brief:** from the lead, 2026-12-17. Do A (measure again), B (step 0 only), C (the build plan), D (this file). Then wait. **Step 1 is not started**, and starts only on the lead's word after the owner's review.
