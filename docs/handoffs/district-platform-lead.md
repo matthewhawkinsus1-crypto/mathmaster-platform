@@ -326,6 +326,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 00:14 UTC on 2026-12-19: #822 (the xx and +- typing shortcuts dropped) merged on the owner's "Merge 822 when green"; `main` is 3a99478de
+
+- **#822:** head dc09a71ee unchanged, 72 checks passed, 10 skipped, none failed, state clean. Merge commit 3a99478de.
+- **`main` is now 3a99478de, tree 4807bc9d** — the tree every lane was told to cut on. Not deployed; live stays 33782fbd1.
+- **No pull request is open.** Merged since the release: #815, #811, #816, #818, #819, #820, #821, #822.
+- **With audit two:** CF2 (start-up logging; head 12418e413, tree 6a702bffd; +48 / +95 / +88 gzip bytes, inside the owner's 0.1 KB).
+- **In their gates on this base:** the roles chain A2a to S with SA1 to SA3 on top; the faults chain FAULT2 to FAULT5 (re-cut for the ledger box INEQSOLVED lost when #815 merged); LP2 `finishLatePass`; CF3 then CF4; R1.
+- **R1, the lead's ruling:** the emulator-only stamping variable may also say "off", refused outside the emulator and for any project that is not demo-, pinned by tests, so the backfill's undo stays testable once stamping ships on. Existing two-district baselines run with both switches explicitly off; a one-district check is added with them on.
+
 ### State, 23:44 UTC on 2026-12-18: #821 (second Late Pass) merged on the owner's "Merge all six"; `main` is de17c86d1
 
 - **#821:** head d5c99c546 unchanged, 81 checks passed, 8 skipped, none failed, state clean. Merge commit de17c86d1.
