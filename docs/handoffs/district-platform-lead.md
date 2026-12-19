@@ -326,6 +326,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 18:57 UTC on 2026-12-19: the CI speed lane is started on the owner's yes; his answers to the questions list are recorded
+
+**Nothing was merged, deployed or written to production by this.** `main` is `10052c787`; #843 (head `7758b0c67`) waits for GitHub's checks.
+
+- **New lane, the integrator's: CI speed,** `claude/lane-ci-speed`, session `session_01L3q7PQUizbx1qXa9cp48PY`, status file `docs/handoffs/lanes/ci-speed.md` on its branch. The owner: "Start the CI speed lane". Measured on #842: 73 jobs, 51 minutes, 735 runner-minutes; the median job queued 15 minutes (about 20 jobs run at once); two jobs of 30 to 32 minutes set the floor (the emulator certifications and browser-readability). The lane splits those two into parallel jobs, every suite still run exactly once and the CI gate still needing every job, and reports on the next three. Nothing is dropped or loosened. Delivery: `slice-patches/CI-SPLIT.patch`, then an audit, then the integrator rebuilds and asks the owner to open it.
+- **Told to the owner, his to decide, nothing changed:** the plan's cap on jobs at once is 20 on Free, 40 on Pro, 60 on Team (needs an organization), 500 on Enterprise (GitHub's limits page); and that the repository is public, which is why minutes cost nothing.
+- **His answers to `docs/commercial/open-questions.md`** are on the decisions page (grades 6 to 8: Q1, Q2, Q5 to Q11; "wait" on every action item, which is not a yes to any). The list now holds only what is open: Q4 (TEA's readiness list, his to send) and Q17 (the integrator owes a recommendation).
+- **For the builder lead:** the grades 6 to 8 answers are in; after the student view build's design, its next design may be the grades 6 to 8 plan from those answers. Taking Function Investigation out of the two grade 7 questions (Q2) is a content change with no student affected today; put it in that plan.
+
 ### State, 18:40 UTC on 2026-12-19: one list of questions for the owner; the builder board read
 
 **Nothing was merged, deployed or written to production by this.** `main` is `10052c787`.
