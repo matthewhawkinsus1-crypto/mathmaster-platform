@@ -11,6 +11,7 @@
 // tables of districtWrapped*.test.mjs hold every other cell). A known district is untouched.
 
 import test from 'node:test';
+import { readFileSync, readdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
@@ -93,3 +94,38 @@ for (const [name, row] of Object.entries(CALLABLES)) {
     });
   });
 }
+
+// WHERE THE HELPER IS CALLED, held to exactly the three (audit four, 2026-12-19). The refusal is a decision
+// about a request's district made before anything is written; calling it from a fourth callable would change
+// that callable's answer for an unissued district with request districts on, and nothing else would notice.
+// A new caller is a decision: add it here with its own proof beside the three above.
+const readFunction = (file) => readFileSync(new URL(`../../functions/${file}`, import.meta.url), 'utf8');
+const callersOf = (source) => {
+  const found = [];
+  const call = /^[ \t]*await refuseUnissuedDistrict\(/gm;
+  for (let match = call.exec(source); match; match = call.exec(source)) {
+    const wrapped = [...source.slice(0, match.index).matchAll(/withCallerDistrict\("([A-Za-z]+)"/g)].at(-1);
+    found.push(wrapped ? wrapped[1] : '(outside any wrapped callable)');
+  }
+  return found;
+};
+const BACKEND = readdirSync(new URL('../../functions/', import.meta.url))
+  .filter((name) => /\.js$/.test(name));
+
+test('refuseUnissuedDistrict is called from exactly manageAssignmentLifecycle, managePlatformHealthReporting and migrateStudentAssignmentOverrides, once each', () => {
+  const all = BACKEND.flatMap((file) => callersOf(readFunction(file)).map((name) => `${file}: ${name}`)).sort();
+  assert.deepEqual(all, [
+    'accountsFunctions.js: migrateStudentAssignmentOverrides',
+    'authoringFunctions.js: manageAssignmentLifecycle',
+    'platformFunctions.js: managePlatformHealthReporting',
+  ]);
+  // Nor from the shared modules or the lib folder (the helper's own file defines it, never calls it).
+  for (const folder of ['lib', 'shared']) {
+    for (const file of readdirSync(new URL(`../../functions/${folder}/`, import.meta.url)).filter((name) => /\.(c?js|mjs)$/.test(name))) {
+      assert.deepEqual(callersOf(readFunction(`${folder}/${file}`)), [], `${folder}/${file}`);
+    }
+  }
+  // The detector sees a call in a callable, and a call out of one.
+  assert.deepEqual(callersOf('exports.a = onCall({}, withCallerDistrict("a", async (r) => {\n  await refuseUnissuedDistrict(r.auth);\n}));'), ['a']);
+  assert.deepEqual(callersOf('async function f() {\n  await refuseUnissuedDistrict(x);\n}'), ['(outside any wrapped callable)']);
+});
