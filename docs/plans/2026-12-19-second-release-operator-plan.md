@@ -1,6 +1,6 @@
 # The second release: the plan for the agent who runs it
 
-> **Not on `main`.** This page lives on the lane branch `claude/lane-second-release-plan` and is copied to the spine by the lead. The scripts it quotes are `main`'s at `a53a3ab0d`. No release script has changed since the live commit `33782fbd1` (`git diff --name-only 33782fbd1 a53a3ab0d -- scripts` lists only `districtMessagingSwitches.mjs`, `rulesPermissions.mjs`, `testsAffected.mjs`, `set-district-messaging-switches.mjs` and `tests-affected.mjs`, none of them used by a release). So every line number the first plan quoted still holds.
+> **Not on `main`.** This page lives on the lane branch `claude/lane-second-release-plan` and is copied to the spine by the lead. The scripts it quotes are `main`'s at `94ba51c2b` (corrected 2026-12-19; written at `a53a3ab0d`). No release script has changed since the live commit `33782fbd1` (`git diff --name-only 33782fbd1 94ba51c2b -- scripts` lists only `districtMessagingSwitches.mjs`, `districtReadiness.mjs` (#833), `rulesPermissions.mjs`, `testsAffected.mjs`, `set-district-messaging-switches.mjs` and `tests-affected.mjs`; `scripts/release-firebase.mjs` and `scripts/lib/releasePlan.mjs` import none of them). So every line number the first plan quoted still holds.
 
 **Date:** 2026-12-19. **For:** the agent in the owner's own Linux terminal, in his checkout, holding his production sign-in, who has read nothing else. **Built on:** `docs/plans/2026-12-17-first-release-operator-plan.md` ("the first plan") and its rehearsal, `docs/plans/2026-12-18-release-rehearsal.md`. Where this page says "as in the first plan, section N", read that section. Its words already include the rehearsal's nine fixes, and they apply here unchanged.
 
@@ -10,7 +10,7 @@
 
 ## 1. What is released: `main` on the day, not a fixed commit
 
-**Live now** (the owner's report of 2026-12-18): Hosting and Functions both at `33782fbd13e6`, with 272 functions (268 default plus 4 Path admin). **This release** is `origin/main` as it stands once the owner stops merging. `main` was `a53a3ab0d` when this page was written. The commit is named on the day by:
+**Live now** (the owner's report of 2026-12-18): Hosting and Functions both at `33782fbd13e6`, with 272 functions (268 default plus 4 Path admin). **This release** is `origin/main` as it stands once the owner stops merging. `main` was `a53a3ab0d` when this page was written, and `94ba51c2b` (#832 merged) when it was corrected on 2026-12-19. The commit is named on the day by:
 
 ```
 git fetch origin && git checkout main && git pull --ff-only origin main
@@ -53,8 +53,10 @@ Good: `stampNewWrites=false dualWriteDistrictSettings=false`, `exit 0`, and then
 | #826 | Live Challenge step algebra submits by itself once the variable is isolated. | on |
 | #827 | Step solver: a click that is not a drag is no longer counted as a wrong answer. | on |
 | #828 | Systems Rush offers "Can't Be Determined" only when the lines meet off the graph. | on |
+| #832 | Late Pass: "I am done with this Late Pass" (`finishLatePass`, a new function), behind `LATE_PASS_FINISH`, which is **off**. Nothing changes. | **off** |
+| #833 | The readiness report refuses `scopeJobWalks` until what it depends on is on. No switch changes value. | report only |
 
-#815 to #823 were merged at `a53a3ab0d`. #824, #825, #829 and #831 are open, and the owner said to merge #829 and #831 when green. #826 to #828 are held, red in CI. Report to the owner exactly which rows are in the release (the `git log` list above).
+#815 to #823 were merged at `a53a3ab0d`; **#824 to #833 are all merged now** (corrected 2026-12-19: `main` is `94ba51c2b`). Report to the owner exactly which rows are in the release (the `git log` list above). The full account for `94ba51c2b` is `docs/plans/2026-12-19-what-the-next-release-carries.md`.
 
 ---
 
@@ -64,11 +66,11 @@ Good: `stampNewWrites=false dualWriteDistrictSettings=false`, `exit 0`, and then
 - `firestore.rules`: **changed**, 146 lines added and 89 removed, all from #811 (commit `9efb578e2`). The tool deploys it as `firestore:rules`, after the functions and Path admin and before Hosting. `firestore.rules.district-draft` changed too, but nothing deploys it. The plan prints it under `NOTE: not mapped`, which is expected.
 - `firestore.indexes.json`: **identical**, so there is no `firestore:indexes` step. `database.rules.json`: **identical**, so there is no `database` step. `firebase.json`: **identical**.
 - **Storage rules:** the repository has none. There is no `storage.rules`, `firebase.json` has no `storage` key, and the tool has no storage target (`RELEASE_TARGETS`, `scripts/lib/releasePlan.mjs` lines 57 to 64). Nothing is deployed for storage.
-- None of #824 to #831 touches any of these files or `scripts/`. If the day's diff (the same command with `HEAD` in place of `a53a3ab0d`) shows anything but `firestore.rules`: **STOP**.
+- None of #824 to #833 touches any of these files; #833 touches one file under `scripts/` (`scripts/lib/districtReadiness.mjs`), which no release script imports. If the day's diff (the same command with `HEAD` in place of `a53a3ab0d`; on `94ba51c2b` it prints `firestore.rules` and nothing else) shows anything but `firestore.rules`: **STOP**.
 
-**Functions.** `node scripts/functions-manifest.mjs --compare 33782fbd1` on `a53a3ab0d` printed `functions: 268 function(s) at 33782fbd1, 268 in this checkout.` and `Every function's definition is identical.` The same with `--dir functions-path-admin` printed `4 function(s) … 4 …` and `identical`. So no function is added, removed or changed in its definition (trigger, region, memory and so on). What changed is the code some functions load. Every open pull request's description says the same: no server function is added or removed. On the day, run both lines again. Anything but "identical", exit 0: **STOP**. No rollback step for an added function is needed.
+**Functions.** `node scripts/functions-manifest.mjs --compare 33782fbd1` on `94ba51c2b` prints `functions: 268 function(s) at 33782fbd1, 269 in this checkout.`, then `added    finishLatePass` and `The definitions differ.` (exit 1); on `a53a3ab0d` it had printed `268 … 268` and `Every function's definition is identical.` (corrected 2026-12-19) The same with `--dir functions-path-admin` printed `4 function(s) … 4 …` and `identical`. So, on `94ba51c2b`, **one function is added (`finishLatePass`, #832, off) and none is removed or changed in its definition** (trigger, region, memory and so on); on the day the compare must print exactly that one `added` line, and the Path admin compare must say `identical`, exit 0. Anything else: **STOP**. What else changed is the code many functions load.
 
-**Why only some functions this time.** In the first release the tool deployed all 268, because three predeploy scripts had changed and the import graph could not be sure. This time no predeploy script changed. The tool follows each function's imports and deploys only the functions that reach a changed file, plus `platformBuildInfo` (`selectFunctions`, `scripts/release-firebase.mjs` lines 129 to 142 and 312 to 314). Path admin deploys whole (4 functions), because `functions/shared/` is copied into it. Hosting deploys because `src/` and `functions/shared/` changed.
+**Why only some functions this time** (corrected 2026-12-19: on `94ba51c2b` it is 267 of 269, nearly all, because #833 changed `functions/shared/districtTenancy.mjs` and #818 changed `functions/functionsCommon.js`, which almost every function loads; the two left out are `resolveLaunchToken` and `resolveClassroomSectionLaunchToken`). In the first release the tool deployed all 268, because three predeploy scripts had changed and the import graph could not be sure. This time no predeploy script changed. The tool follows each function's imports and deploys only the functions that reach a changed file, plus `platformBuildInfo` unless it is already listed (`selectFunctions`, `scripts/release-firebase.mjs` lines 129 to 142 and 312 to 314). Path admin deploys whole (4 functions), because `functions/shared/` is copied into it. Hosting deploys because `src/` and `functions/shared/` changed.
 
 ### 2.1 What the plan-only run must print: "if X is merged, expect Y"
 
@@ -76,6 +78,8 @@ These counts are from the tool itself, run plan-only (section 6) on `a53a3ab0d` 
 
 | `main` contains, beyond #815–#823 | changed files | `Functions: N of 268` | deployed (N + `platformBuildInfo`) | groups | steps | "about … minutes" | `First, each alone:` line |
 |---|---|---|---|---|---|---|---|
+| **`94ba51c2b` (all of #824 to #833 merged; corrected 2026-12-19)** | 198 | 267 | 267 (`platformBuildInfo` is in the 267) | 36 | 41 | 81 | `calibrateLiveChallengeClock` |
+| *the rows below were computed on `a53a3ab0d` and its local merges and are stale for today's `main`; kept as the rehearsal's record* | | | | | | | |
 | nothing more (`a53a3ab0d`) | 126 | 107 | 108 | 15 | 20 | 34 | none |
 | #824 (with or without #825) | 131 | 129 | 130 | 19 | 24 | 43 | `calibrateLiveChallengeClock` |
 | #824, #825, #829 | 146 | 143 | 144 | 21 | 26 | 47 | `calibrateLiveChallengeClock` |
@@ -86,13 +90,13 @@ These counts are from the tool itself, run plan-only (section 6) on `a53a3ab0d` 
 
 **When the day's set is not a row, or a pull request was re-cut, compute it this way** (it reproduces every row above, from `buildReleasePlan`, `scripts/lib/releasePlan.mjs` lines 343 to 360, and `scripts/release-firebase.mjs` line 352):
 - changed files = `git diff --name-only 33782fbd1..HEAD | wc -l`. It must equal the plan's `(… changed files)`.
-- D = N + 1, where N is the `Functions: N of 268` line and the 1 is `platformBuildInfo`, which is not in the list.
+- D = N + 1, where N is the `Functions: N of 268` line and the 1 is `platformBuildInfo`, which is not in the list. **(Corrected 2026-12-19: when `platformBuildInfo` is in the list, as on `94ba51c2b`, D = N = 267; the groups still come to 36.)**
 - F = 1 if `calibrateLiveChallengeClock` is listed, else 0. E = 3 when `inspectStudentResponse`, `syncGradeToClassroom` and `syncSectionGradeToClassroom` are all listed (they are in every row). L = 1 if `closeOverdueLiveChallengeRounds` is listed (also in every row).
 - groups = F + 1 (the early group) + ceil((D − F − E − L) ÷ 8) + L.
 - steps = groups + 5. The 5 are: verify `platformBuildInfo`, browser access, `functions:path-admin`, `firestore:rules` and `hosting`. Add 1 more if indexes appear, but they must not.
 - minutes = groups × 135 ÷ 60, rounded.
 
-**What would be wrong (STOP):** `Functions: all 268` (the graph could not be built, or a predeploy script changed); a `firestore:indexes` or `database` line; a target missing; `Nothing to deploy.`; a file count that differs from `git diff … | wc -l`; groups or steps that differ from the formula; or a `live build:` other than `33782fbd13e6`.
+**What would be wrong (STOP):** `Functions: all 269` (was `all 268`; `267 of 269` is not that case) (the graph could not be built, or a predeploy script changed); a `firestore:indexes` or `database` line; a target missing; `Nothing to deploy.`; a file count that differs from `git diff … | wc -l`; groups or steps that differ from the formula; or a `live build:` other than `33782fbd13e6`.
 
 ---
 
@@ -101,14 +105,14 @@ These counts are from the tool itself, run plan-only (section 6) on `a53a3ab0d` 
 Run everything in `tmux`. Install as in the first plan, 2.1 (`npm ci`, then `npm ci --prefix functions`, then `npm ci --prefix functions-path-admin`). Then, in order:
 
 1. Section 1 (the commit), section 1.1 (R1) and section 2 (the diff and the two manifest compares).
-2. `node scripts/check-deploy-provenance.mjs`, then `echo $?`. Good: `0`, and the output ends `Contains main: yes`, `CI gate:      passed`, `Provenance OK — this build contains every commit on origin/main and passed CI.` **If it says `CI gate: UNKNOWN` with HTTP 401**, CI could not be *read*. Run `export GH_TOKEN="$(gh auth token)"` and try again, and ignore the override it suggests (first plan, 1.2). Any other refusal: **STOP**. Only `ci.yml`'s run for the push of this commit to `main` counts, and it takes about 45 minutes after a merge. When this page was written, `main`'s run for `3a99478de` had **failed** and the run for `a53a3ab0d` was queued.
+2. `node scripts/check-deploy-provenance.mjs`, then `echo $?`. Good: `0`, and the output ends `Contains main: yes`, `CI gate:      passed`, `Provenance OK — this build contains every commit on origin/main and passed CI.` **If it says `CI gate: UNKNOWN` with HTTP 401**, CI could not be *read*. Run `export GH_TOKEN="$(gh auth token)"` and try again, and ignore the override it suggests (first plan, 1.2). Any other refusal: **STOP**. Only `ci.yml`'s run for the push of this commit to `main` counts, and it takes about 45 minutes after a merge. When this page was written, `main`'s run for `3a99478de` had **failed** and the run for `a53a3ab0d` was queued. (Corrected 2026-12-19: `a53a3ab0d` and `c72bdc1b0` succeeded, `952f20209` failed, several were cancelled by later pushes, and `94ba51c2b`'s run was pending at 12:10 UTC; the gate refuses a commit whose own run has not passed.)
 3. `npx firebase login:list` and `gcloud auth list`. Both must show the owner's production account, as in the first plan, 3.1.
 4. `node scripts/release-firebase.mjs` (no flags; it deploys nothing, lines 364 to 367). Compare it with section 2.1. The shape is the first plan's section 2.3, with these differences:
    - `live build: 33782fbd13e6 (built <time>)`
    - `diff:       33782fbd13e6..<first 12 of HEAD>  (<files> changed files)`
    - four "because" lines
    - the `NOTE` line naming `firestore.rules.district-draft`
-   - `Functions: N of 268, each for what it loads (platformBuildInfo ships with every functions release):`, then one line per function with the import path that reaches it, then `(no function: shared/courseCalculatorRule.mjs: no function loads it)`
+   - `Functions: N of 269, each for what it loads (platformBuildInfo ships with every functions release):`, then one line per function with the import path that reaches it, then `(no function: shared/courseCalculatorRule.mjs: no function loads it)`
    - `Steps, in order:`, beginning `functions group 1/<groups>`, or, with #824, `calibrateLiveChallengeClock` alone first
    - `platformBuildInfo ships in the last group before the checks; the verify step then requires it to report <HEAD12> …`
    - the `Then, before the functions that write what they read:` line, the `After both checks, each alone, …: closeOverdueLiveChallengeRounds.` line, and `Plan only. Re-run with --execute to deploy.`
@@ -123,7 +127,7 @@ Show the owner, in the terminal: the release commit, the merged list (section 1.
 node scripts/release-firebase.mjs --execute
 ```
 
-It prints the plan again, then asks `This deploys to PRODUCTION (mathmaster-aleks). Type the project id to continue:`. Read the plan again, then type `mathmaster-aleks`. **Never pass `--yes`.** After that come the provenance gate, then the functions-load gate (`268 functions discovered …`, then D `present:` lines), the report file name, the function groups with 45-second pauses, the verify step (`serving <HEAD12>`), browser access (`242 callable(s)`: every callable is checked, whether or not this release deployed it; one it did not deploy that a browser still cannot reach prints `not in this release, still unreachable: …` and does not stop the release, `scripts/release-firebase.mjs` lines 478 to 491), `closeOverdueLiveChallengeRounds`, Path admin, rules, and Hosting through `npm run deploy:hosting`. Progress lines, holds and the success block are as in the first plan, 3.3 and 3.6, with this commit's id and the targets `functions, access:functions, functions:path-admin, firestore:rules, hosting` (no `firestore:indexes`). Exit 0. Do not touch that pane while it runs.
+It prints the plan again, then asks `This deploys to PRODUCTION (mathmaster-aleks). Type the project id to continue:`. Read the plan again, then type `mathmaster-aleks`. **Never pass `--yes`.** After that come the provenance gate, then the functions-load gate (`269 functions discovered …`, then D `present:` lines), the report file name, the function groups with 45-second pauses, the verify step (`serving <HEAD12>`), browser access (`243 callable(s)`: every callable is checked, whether or not this release deployed it; one it did not deploy that a browser still cannot reach prints `not in this release, still unreachable: …` and does not stop the release, `scripts/release-firebase.mjs` lines 478 to 491), `closeOverdueLiveChallengeRounds`, Path admin, rules, and Hosting through `npm run deploy:hosting`. Progress lines, holds and the success block are as in the first plan, 3.3 and 3.6, with this commit's id and the targets `functions, access:functions, functions:path-admin, firestore:rules, hosting` (no `firestore:indexes`). Exit 0. Do not touch that pane while it runs.
 
 **If it stops part-way:** run the printed `Finish with:` command, as printed, and nothing else. If the terminal was cut off, use the report's `resumeCommand`. If only Hosting failed, run `npm run deploy:hosting`. Everything on the first plan's "Never" list (section 4) still holds. If it fails a second time: **STOP**, and send the last 40 lines and the report file.
 
@@ -134,7 +138,7 @@ node scripts/release-firebase.mjs --whats-live
 npm run verify:deployed-build
 ```
 
-Good: `Hosting <HEAD12> … = local HEAD`; `Functions <HEAD12>  clean tree … (platformBuildInfo, us-central1)  = local HEAD`; and `verify:deployed-build` exits 0. **New this time, and correct:** `Labels` shows **two** rows, because only D functions were deployed. One is `<HEAD12>` with D + 4 functions (the default ones plus Path admin) `= local HEAD`. The other is `33782fbd13e6` with 268 − D functions `≠ local HEAD`. For `a53a3ab0d` that would be 112 and 160. Those 160 run exactly the code they ran before, because the import graph found nothing of theirs changed. Any other row, or a total other than 272: **STOP** and report.
+Good: `Hosting <HEAD12> … = local HEAD`; `Functions <HEAD12>  clean tree … (platformBuildInfo, us-central1)  = local HEAD`; and `verify:deployed-build` exits 0. **New this time, and correct:** `Labels` shows **two** rows, because only D functions were deployed. One is `<HEAD12>` with D + 4 functions (the default ones plus Path admin) `= local HEAD`. The other is `33782fbd13e6` with 268 − D functions `≠ local HEAD`. For `a53a3ab0d` that would be 112 and 160; for `94ba51c2b` (D = 267) it is 271 and 2 (`resolveLaunchToken`, `resolveClassroomSectionLaunchToken`), derived from the plan's rule and not seen. Those 160 run exactly the code they ran before, because the import graph found nothing of theirs changed. Any other row, or a total other than 273 (272 before #832's function): **STOP** and report.
 
 **The live-site check.** Last time it was skipped: the owner's machine has no Playwright, and the repository does not install it. If the end says `Live-site check skipped`, ask the owner to open `https://mathmaster-aleks.web.app` in a private window and confirm that the sign-in screen appears. Installing Playwright on his machine is his choice, so do not install it. Report the check as passed, skipped (and checked by hand) or failed.
 
@@ -143,7 +147,7 @@ Good: `Hosting <HEAD12> … = local HEAD`; `Functions <HEAD12>  clean tree … (
 ## 6. Rollback: only on the owner's new yes
 
 **Do not roll back unless the site is broken for users**, and then only on the owner's own new yes in the terminal, after telling the lead. A part-way stop is finished with `Finish with:`, not rolled back. The report's `rollback` field names the steps (`scripts/lib/releasePlan.mjs` lines 623 to 648). For this release:
-- **Functions:** `git checkout 33782fbd13e634fb070afce3ce4dc6ddcfe4c880`, then `MATHMASTER_DEPLOY_ALLOW_BEHIND_MAIN=1 node scripts/release-firebase.mjs --execute --only functions`. The report also offers `--functions <the D names> --only functions`, because this release was partial. No one-way change is crossed (the grades split, #561, is older than `33782fbd1`). No function was added.
+- **Functions:** `git checkout 33782fbd13e634fb070afce3ce4dc6ddcfe4c880`, then `MATHMASTER_DEPLOY_ALLOW_BEHIND_MAIN=1 node scripts/release-firebase.mjs --execute --only functions`. The report also offers `--functions <the D names> --only functions`, because this release was partial. No one-way change is crossed (the grades split, #561, is older than `33782fbd1`). One function was added (`finishLatePass`, off); whether this rollback removes it or leaves it deployed was not checked.
 - **Path admin:** the same checkout, then `MATHMASTER_DEPLOY_ALLOW_BEHIND_MAIN=1 node scripts/release-firebase.mjs --execute --only path-admin`.
 - **Rules and Hosting together:** from that checkout, `MATHMASTER_DEPLOY_ALLOW_BEHIND_MAIN=1 node scripts/release-firebase.mjs --execute --only rules,hosting`. It prints `OVERRIDDEN: …` and then a wrong `Provenance OK …` line; believe the `OVERRIDDEN` line (first plan, section 6). Rehearsed on 2026-12-18 from `7a5d4732a`, **not** from `33782fbd1`. Hosting alone can also be rolled back in the Firebase console (Hosting → Release history).
 - **Never** run the report's raw `rules` line (`npx firebase deploy --only firestore:rules …`).
@@ -165,6 +169,7 @@ Each of these is an override the release itself forbids. That is why each one is
 ## 8. What was rehearsed, and what was not
 
 **Rehearsed here on 2026-12-19, nothing sent to Firebase or Google Cloud:**
+- *(Corrected 2026-12-19: everything in this section was on `a53a3ab0d` and its local merges, so its numbers are not `94ba51c2b`'s. The same plan-only method on `94ba51c2b`, with the one build read answered by a stand-in that refused every other address, gave the first row of section 2.1 above.)*
 - `node scripts/release-firebase.mjs --project demo-mm-rehearsal` on a clean checkout of `a53a3ab0d`, exit 0, with a stand-in for the one network read plan mode makes (`https://demo-mm-rehearsal.web.app/mathmaster-build.json`, answering `33782fbd13e6`, and refusing any other address; the call log showed that one call only). It printed exactly the first row of section 2.1: 126 files, the four targets and the `NOTE`, `Functions: 107 of 268`, 20 steps, `15 function groups of up to 8, 45s apart — about 34 minutes if nothing is throttled.`, and `Plan only. Re-run with --execute to deploy.`
 - The same run on five local merges of the open pull requests' current heads (never pushed), which gave the other rows.
 - The R1 check, both ways (section 1.1), and both manifest compares.
