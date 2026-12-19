@@ -1,0 +1,31 @@
+# Lane: solver typed substitution and the solver on any question (DESIGN ONLY)
+
+Branch: `claude/lane-solver-substitution-design`. Lead: the builder lead (the session that started this lane).
+This lane writes a design page with pictures. It changes nothing under `src/`, `functions/`, `tests/` or `scripts/`.
+
+## Status
+
+- 2026-12-19: plan written (below). Reading the code next.
+
+## Plan (one screen)
+
+1. **Read.** AGENTS.md; the step algebra solver (`src/StepByStepAlgebraCore.jsx`, `src/AlgebraWorkSteps.jsx`,
+   `src/AlgebraTermRow.jsx`, `src/MultiRelationAlgebraCore.jsx`, `src/platform/algebra/`); every substitution step
+   (systems, function evaluation, literal equations, formulas, Live Challenge step algebra mode, the worked-example
+   replay); the graders under `functions/shared/serverGrading` and `functions/lib` (read only); the mount in
+   `QuestionEngine.jsx`; the calculator rule by course; the accommodations; the five solver fixes #824 to #828;
+   on the phase-2 branch, `docs/handoffs/two-leads.md` and the equation-box grading check.
+2. **Inventory.** A table of every place a student substitutes today: what the student does, what the tool does,
+   where it is graded, inside or outside the solver. Each row cited file:line, with the commands run.
+3. **Design.** The typed substitution step (pick the variable, type the parentheses and the value), what counts as
+   correct and what each mistake shows; one step in the solver's own engine reused by every tool; grading and
+   fairness (server decides, no answer key on the device); the click-without-drag shake (cause file:line, fix);
+   the solver on any question (what "available" means, what it never does, its switch, off by default).
+4. **Everything two-leads.md asks:** what a teacher sees, records and their district, server functions by name,
+   switch and off behaviour, first-load cost, phones/Chromebooks/accommodations, failure modes, rejected options.
+5. **Pictures.** Static mock-ups rendered with Playwright at 1366x768 and 390x844, light theme, under 2 MB in all,
+   in `docs/design/solver-substitution-2026-12/`.
+6. **Slices** in build order, each behind the switch, each with its tests; grading-side parts split to the integrator.
+7. Lint and document tests before every push; message the lead when the page is ready, with the head.
+
+Page: `docs/plans/2026-12-20-solver-typed-substitution-design.md`.
