@@ -1117,11 +1117,16 @@ service cloud.firestore {
     // administrator must use the audited server callable that removes the
     // student's complete cross-collection footprint.
     match /grades/{studentId} {
+      // The roster row's district is the server's (stamps, the backfill): no browser update changes or removes it.
+      function rosterDistrictUnchanged() {
+        return request.resource.data.get('district', null) == resource.data.get('district', null);
+      }
       allow read: if (adminHere() && recordInCallerDistrict())
         || ((ownsStudent(studentId) || teachesStudent()) && ownerTiedInCallerDistrict());
       allow update: if ((adminHere() || teachesStudent()
           || (ownsStudent(studentId) && supportProfileUnchanged() && studentChangesOnlyClientOwnedFields()))
         && rosterAuthorizationUnchanged()
+        && rosterDistrictUnchanged()
         && sisIdentityUnchanged()
         && studentIdentityUnchanged()
         && testCycleGradesUnchanged()
