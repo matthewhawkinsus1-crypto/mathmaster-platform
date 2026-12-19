@@ -326,6 +326,18 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 01:37 UTC on 2026-12-19: #824 to #828 (the five Solver fixes) opened under the standing yes, stacked
+
+- **The five, each on the one before, all against `main` 3a99478de:**
+  - #824 `claude/pr-solver-race-no-repeat` db2dba439, tree 4f7087fe (FAULT2).
+  - #825 `claude/pr-solver-race-inequality-solved-form` 89515fe0d, tree d3f231ae (INEQSOLVED).
+  - #826 `claude/pr-live-challenge-auto-submit` 637ddecaa, tree fcf81477 (FAULT3).
+  - #827 `claude/pr-step-solver-click-not-wrong` d90783b1f, tree 63bd05a7 (FAULT4).
+  - #828 `claude/pr-systems-rush-cant-be-determined` 4f1a1b37a, tree 0082e09b (FAULT5).
+- **Their two conditions:** audit two CONFIRMED, nothing owed (row e4d229dd6; 21,391 tests, 0 failed, 3 skipped; product and test diffs identical by patch-id to the chain it confirmed before). The lead rebuilt each step from its patch (sha256 9745c405…, 3cdb3e51…, dc706bfd…, 70b649f9…, 64881b17…): every tree as named, ledger 0 at every step; at the tip lint 0, functions identical (268), 2,635 related tests with 0 failed, build 0, first load within baseline.
+- **Merge in order.** None is approved to merge; the owner is asked by number.
+- **Also:** R1 is cut (readiness lane, head cf955a20d, tree 055b53a67, patch sha256 21fbd892…) and with audit two. CF3 was re-cut so teacher Home does not grow (e240b99b4), CF4 on it (c808aed9f); both go back to audit two. #823 is open with checks running.
+
 ### State, 00:34 UTC on 2026-12-19: #823 (start-up stages recorded on the device) opened under the standing yes
 
 - **#823:** branch `claude/pr-startup-stages` at efb155e26, tree 6a702bffd, cut on `main` 3a99478de (classroom faults CF2; patch sha256 a4e56384…). The lane's own head was 12418e413 on its local base; the tree is the same.
