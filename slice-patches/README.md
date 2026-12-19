@@ -167,3 +167,19 @@ Gates on 9c973328:
   build stamp.
 
 Audit two: TAKE on 9c973328, nothing owed.
+
+## FZ841-trailing-backslash.patch
+
+Issue #841, the grader fuzz padding finding. Two commits on main 51c80e80:
+head 06b08b6a, tree e4b44ca9.
+sha256 a4e3cd39944547cc42233b4cf359282c76deff660f8521870198b5abe3ecf4c8.
+
+The finding is old (it reproduces on live 33782fbd). The typed-entry guard
+now drops a backslash with nothing after it, as it already dropped `\ `.
+Gates:
+- Pinned test, red without the fix.
+- Fuzz on seed 2026-12-19, 30,000 cases per target: 1 finding before, 0
+  after, the 53 reports identical.
+- 235 targeted grader tests pass; answer-acceptance audit passes.
+- Ledger exit 0 (1 hunk, box d).
+- Full test:platform: 21,510 tests, 0 fail.

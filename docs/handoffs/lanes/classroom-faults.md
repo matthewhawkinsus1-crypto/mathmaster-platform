@@ -170,4 +170,4 @@ Cut on main 51c80e80, worktree /home/user/wt-fz (branch fuzz841). Head 06b08b6a:
 - (a) Old: it reproduces on live 33782fbd, so it does not come from today's merges.
 - (b) The cause: the typed-entry guard dropped `\ ` (backslash and space) as bookkeeping but read a bare backslash at the end as content. So `\frac72+\` was "finished" and, padded, unfinished. A backslash with nothing after it is now dropped too, and the entry is refused either way.
 - Evidence: the test is red without the fix. The fuzz replay is clean. On seed 2026-12-19, at 30,000 cases per target, unfixed main 51c80e80 gives 1 finding and the fix gives 0, with the same 53 reports. 235 targeted grader tests pass, the answer-acceptance audit passes and the ledger exits 0.
-- Status: full suite running on 06b08b6a; then audit two, then the lead.
+- Status: full suite on 06b08b6a passed (21,510 tests, 0 fail). Patch slice-patches/FZ841-trailing-backslash.patch, tree e4b44ca9, sha256 a4e3cd39…f4c8. With audit two.
