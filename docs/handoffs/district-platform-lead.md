@@ -326,6 +326,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 18:40 UTC on 2026-12-19: one list of questions for the owner; the builder board read
+
+**Nothing was merged, deployed or written to production by this.** `main` is `10052c787`.
+
+- **`docs/commercial/open-questions.md` is new and is the owner's one list:** every open question from both leads, numbered (Q1…), each with a recommendation and what waits on it. The integrator is its only writer and refreshes it at each read of the builder's board. He answers by number in the integrator's chat; an answer moves to the decisions page in the same push. Questions marked ACTION (merge, release, rules, switch, production) are never answered in bulk.
+- **Builder board read at `ba47b512e`** (18:22). Its grades 6 to 8 review is audited (TAKE, nothing owed, `9340a6938` on `claude/lane-grades-6-8-review`); its ten questions are Q1, Q2 and Q4 to Q11. It had not yet seen the 18:05 section here: **the student view build comes before its piece 2.**
+- **Two facts from that review for this side:** (1) a calculator-flagged tool, Function Investigation, opens in two grade 7 questions while the owner's rule is no calculator in grades 6 and 7 (Q2; if those classes are in use it is a fix to schedule, shown to him first). (2) Live Challenge is limited to Algebra I and II on the teacher screen only; the server accepts any class and treats it as Algebra I. Not a fault today; any build that opens it to other grades is split, the server part on this side.
+
 ### State, 18:23 UTC on 2026-12-19: #843 carries its fix (head `7758b0c67`); not merged, waiting for GitHub's checks
 
 **Nothing was merged, deployed or written to production by this.** Live is `33782fbd1`; `main` is `10052c787`.
