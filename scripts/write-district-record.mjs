@@ -98,6 +98,8 @@ if (profileFile) {
     process.exit(1);
   }
   profile = read.profile;
+  // A demo district's mark comes from the file, whose fingerprint already covers it.
+  if (read.demo) options.demo = true;
   plan = profileFilePlanFingerprint({ fileFingerprint: read.fingerprint, options, project });
 } else {
   try {

@@ -77,6 +77,7 @@ export const OPERATOR_TOOLS = Object.freeze({
   'scripts/undo-district-backfill.mjs': 'refuses',
   'scripts/write-district-record.mjs': 'plan',
   'scripts/set-district-messaging-switches.mjs': 'refuses',
+  'scripts/write-demo-people.mjs': 'refuses',
 });
 const NOT_RUN = Object.keys(OPERATOR_TOOLS).filter((file) => OPERATOR_TOOLS[file].endsWith(': not run'));
 
