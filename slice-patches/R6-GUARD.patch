@@ -1,0 +1,290 @@
+From c718f6609e87731141cfaa380e66a400a49b336f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 03:30:15 +0000
+Subject: [PATCH 1/2] Scheduled jobs: scoped walks need the browser to carry
+ its district (jobWalksReadiness)
+
+With scopeJobWalks on, jobWalksReadiness is not ready while
+BROWSER_CARRIES_DISTRICT or issueDistrictClaim is off, each with a plain
+reason. presence, studentResponseCheckpoints and liveSpotlightFrames are
+saved whole by the browser, so only a browser that carries its district
+keeps them stamped; with the walks scoped and that switch off, the
+finalizer never sees a re-saved draft. The readiness report hands the
+browser's switch in beside the tenancy switches. The switch's comment now
+says what is true: one creation stamp, for ask-teacher questions; the three
+whole-saved collections keep their district only from the browser.
+
+No switch changes value; scopeJobWalks stays false. No server function is
+added or changed in what it does. Taken from the report lane's package on
+the spine (5d8273552), cut on main.
+---
+ functions/shared/districtTenancy.mjs          | 26 ++++++++---
+ scripts/lib/districtReadiness.mjs             |  6 ++-
+ .../platform/districtJobWalksSwitch.test.mjs  | 43 +++++++++++++++----
+ tests/platform/districtReadiness.test.mjs     | 16 +++++++
+ 4 files changed, 74 insertions(+), 17 deletions(-)
+
+diff --git a/functions/shared/districtTenancy.mjs b/functions/shared/districtTenancy.mjs
+index a53f02468..146a4a804 100644
+--- a/functions/shared/districtTenancy.mjs
++++ b/functions/shared/districtTenancy.mjs
+@@ -114,11 +114,16 @@ export const DISTRICT_TENANCY = Object.freeze({
+    * IT MUST NOT GO ON YET: four walked collections are created by the browser
+    * with no district (studentResponseCheckpoints, presence,
+    * askTeacherQuestions, liveSpotlightFrames). A scoped walk never finds a
+-   * record with none, so every new one would be invisible to its job (no
+-   * finalize, archive or expiry) until the creation stamps
+-   * (functions/platformFunctions.js, stampCreated*; the owner's yes of
+-   * 2026-12-12) are deployed, with requestDistrictFromAccount and
+-   * stampNewWrites on, and readiness line 11 says no record is overdue.
++   * record with none, so such a record is invisible to its job (no finalize,
++   * archive or expiry). One creation stamp exists, for ask-teacher questions
++   * (functions/platformFunctions.js, stampCreatedAskTeacherQuestion): the
++   * app's later writes to a question are updates, which keep it. The other
++   * three are saved whole by the browser on every heartbeat, revision or
++   * frame, which takes any stamp off, so they keep their district only when
++   * the browser carries it (BROWSER_CARRIES_DISTRICT, with issueDistrictClaim
++   * giving the token its district). It needs those two on, with
++   * requestDistrictFromAccount and stampNewWrites, and readiness line 11
++   * saying no record is overdue.
+    */
+   scopeJobWalks: false,
+ });
+@@ -136,7 +141,8 @@ export const JOB_WALKED_COLLECTIONS = Object.freeze([
+ /**
+  * THE READINESS RULE FOR scopeJobWalks (the jobs design, decision 3), as a
+  * pure answer the readiness report can call: nothing is read here.
+- *   switches          the switches to judge (DISTRICT_TENANCY's names)
++ *   switches          the switches to judge (DISTRICT_TENANCY's names, and the
++ *                     browser's BROWSER_CARRIES_DISTRICT, which the caller hands in)
+  *   activeDistricts   how many districts are active
+  *   unstamped         { collection: count of records with no district } for
+  *                     JOB_WALKED_COLLECTIONS, from the backfill's count; a
+@@ -166,6 +172,14 @@ export const jobWalksReadiness = ({ switches = DISTRICT_TENANCY, activeDistricts
+     if (switches.stampNewWrites !== true) {
+       problems.push('scopeJobWalks is on, and stampNewWrites is off: new records are written with no district, and no scoped pass would find them.');
+     }
++    // presence, studentResponseCheckpoints and liveSpotlightFrames are saved whole by the browser, which keeps
++    // their district only when it carries one, from a token that carries one.
++    if (switches.BROWSER_CARRIES_DISTRICT !== true) {
++      problems.push('scopeJobWalks is on, and BROWSER_CARRIES_DISTRICT is off: the browser saves presence, studentResponseCheckpoints and liveSpotlightFrames whole with no district, so a re-saved one loses its district and no scoped pass finds it (a re-saved draft is never finalized).');
++    }
++    if (switches.issueDistrictClaim !== true) {
++      problems.push('scopeJobWalks is on, and issueDistrictClaim is off: sign-ins carry no district, so the browser has none to keep on the records it saves whole, and no scoped pass finds them.');
++    }
+     // A count is a whole number, zero or more: anything else (a negative, a fraction, text) counts nothing.
+     const counted = (name) => Number.isInteger(unstamped?.[name]) && unstamped[name] >= 0;
+     const notCounted = JOB_WALKED_COLLECTIONS.filter((name) => !counted(name));
+diff --git a/scripts/lib/districtReadiness.mjs b/scripts/lib/districtReadiness.mjs
+index b34133c93..c07e85d86 100644
+--- a/scripts/lib/districtReadiness.mjs
++++ b/scripts/lib/districtReadiness.mjs
+@@ -77,6 +77,7 @@ import { districtRecordProblems, unstoredDistrictFeatures } from '../../function
+ import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
+ import { classIdsOfStudent } from '../../functions/shared/rosterMembership.mjs';
+ import { countClaims } from './districtClaimsBackfill.mjs';
++import { BROWSER_CARRIES_DISTRICT } from '../../src/platform/district/browserCarriesDistrict.js';
+ import { COMPLETENESS_MAX_AGE_MS, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
+ import { COPY_STATUS, readSettingsCopyPlan } from './districtSettingsCopy.mjs';
+ import { countUnwalkedRecords, unwalkedSummary } from './districtUnwalkedRecords.mjs';
+@@ -186,7 +187,7 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
+   return {
+     district, project, checkedAt: at.toISOString(), profileProblems, expect: { ...expect }, record, others, completeness: completenessFacts,
+     settings: plan.entries.map(({ name, to, status, differingFields }) => ({ name, to, status, differingFields })),
+-    switches: { tenancy: { ...DISTRICT_TENANCY }, outsideIds: { ...outsideIdStore.OUTSIDE_ID_SWITCHES }, schools: { ...schoolStore.SCHOOL_SWITCHES } },
++    switches: { tenancy: { ...DISTRICT_TENANCY }, outsideIds: { ...outsideIdStore.OUTSIDE_ID_SWITCHES }, schools: { ...schoolStore.SCHOOL_SWITCHES }, browser: { BROWSER_CARRIES_DISTRICT } },
+     accounts,
+     rulesFlag: flag.exists ? { exists: true, enforced: flag.data()?.enforced } : { exists: false },
+     known,
+@@ -338,7 +339,8 @@ export const readinessLines = (facts) => {
+     const entry = recordById.get(id);
+     return !(entry?.found && entry.status === 'active' && !(entry.problems ?? []).length);
+   });
+-  const jobs = jobWalksReadiness({ switches: facts.switches.tenancy, activeDistricts, unstamped, withoutActiveRecord });
++  // The browser's switch is judged with the tenancy's: the jobs need it once their walks are scoped.
++  const jobs = jobWalksReadiness({ switches: { ...facts.switches.tenancy, BROWSER_CARRIES_DISTRICT: facts.switches.browser?.BROWSER_CARRIES_DISTRICT === true }, activeDistricts, unstamped, withoutActiveRecord });
+   lines.push(jobs.ready
+     ? line(9, 'scheduled jobs', READINESS.READY, `the switches' rule for the scheduled jobs holds (${plural(activeDistricts, 'active district')})`)
+     : line(9, 'scheduled jobs', READINESS.NOT_READY, jobs.problems.join(' ')));
+diff --git a/tests/platform/districtJobWalksSwitch.test.mjs b/tests/platform/districtJobWalksSwitch.test.mjs
+index 647acdd80..6914e9c77 100644
+--- a/tests/platform/districtJobWalksSwitch.test.mjs
++++ b/tests/platform/districtJobWalksSwitch.test.mjs
+@@ -17,6 +17,8 @@ import { DISTRICT_TENANCY, JOB_WALKED_COLLECTIONS, jobWalksReadiness } from '../
+ 
+ const ALL_ZERO = Object.fromEntries(JOB_WALKED_COLLECTIONS.map((name) => [name, 0]));
+ const on = (switches) => ({ ...DISTRICT_TENANCY, ...switches });
++// The browser carrying its district, from a token that carries one: the scoped walks need both (the saved-whole collections).
++const CARRIES = Object.freeze({ BROWSER_CARRIES_DISTRICT: true, issueDistrictClaim: true });
+ 
+ test('as shipped the switch is off, and the rule finds nothing wrong', () => {
+   assert.equal(DISTRICT_TENANCY.scopeJobWalks, false);
+@@ -45,18 +47,18 @@ test('stamping on with two or more active districts needs the walks scoped; with
+       `${activeDistricts} districts are active, and knownDistrictsFromRecords is off: every scheduled job runs for the current district only, and no other district's pass is run.`,
+     ]);
+   }
+-  assert.deepEqual(jobWalksReadiness({ switches: on({ requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true, knownDistrictsFromRecords: true }), activeDistricts: 2, unstamped: ALL_ZERO }), { ready: true, problems: [] });
++  assert.deepEqual(jobWalksReadiness({ switches: on({ requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true, ...CARRIES, knownDistrictsFromRecords: true }), activeDistricts: 2, unstamped: ALL_ZERO }), { ready: true, problems: [] });
+ });
+ 
+ test('with two or more active districts the jobs need the districts listed from their records (knownDistrictsFromRecords)', () => {
+   const LISTER = (count) => `${count} districts are active, and knownDistrictsFromRecords is off: every scheduled job runs for the current district only, and no other district's pass is run.`;
+-  const scoped = on({ requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true });
++  const scoped = on({ requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true, ...CARRIES });
+   for (const activeDistricts of [2, 3]) {
+     assert.deepEqual(jobWalksReadiness({ switches: scoped, activeDistricts, unstamped: ALL_ZERO }), { ready: false, problems: [LISTER(activeDistricts)] });
+     assert.deepEqual(jobWalksReadiness({ switches: { ...scoped, knownDistrictsFromRecords: true }, activeDistricts, unstamped: ALL_ZERO }), { ready: true, problems: [] });
+   }
+   // Scoped with stamping off (itself not ready): the lister is named too.
+-  assert.ok(jobWalksReadiness({ switches: on({ requestDistrictFromAccount: true, scopeJobWalks: true }), activeDistricts: 2, unstamped: ALL_ZERO }).problems.includes(LISTER(2)));
++  assert.ok(jobWalksReadiness({ switches: on({ requestDistrictFromAccount: true, scopeJobWalks: true, ...CARRIES }), activeDistricts: 2, unstamped: ALL_ZERO }).problems.includes(LISTER(2)));
+   // One district: the current district's pass is every pass there is.
+   assert.deepEqual(jobWalksReadiness({ switches: scoped, activeDistricts: 1, unstamped: ALL_ZERO }), { ready: true, problems: [] });
+   // Nothing stamped and nothing scoped: no pass of another district has anything of its own to do yet.
+@@ -66,7 +68,7 @@ test('with two or more active districts the jobs need the districts listed from
+ test('with knownDistrictsFromRecords on, a district of the program\'s own list without an active, valid record is named: every job\'s run fails', () => {
+   const OWN = (ids) => `knownDistrictsFromRecords is on, and ${ids}, of the program's own list, has no active, valid record: every scheduled job's run fails, and no district's pass is run.`;
+   // Whatever else is on, and with one district or two.
+-  for (const switches of [on({ knownDistrictsFromRecords: true }), on({ requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true, knownDistrictsFromRecords: true })]) {
++  for (const switches of [on({ knownDistrictsFromRecords: true }), on({ requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true, ...CARRIES, knownDistrictsFromRecords: true })]) {
+     for (const activeDistricts of [1, 2]) {
+       assert.deepEqual(jobWalksReadiness({ switches, activeDistricts, unstamped: ALL_ZERO, withoutActiveRecord: ['tx-desoto'] }), { ready: false, problems: [OWN('tx-desoto')] });
+       assert.deepEqual(jobWalksReadiness({ switches, activeDistricts, unstamped: ALL_ZERO, withoutActiveRecord: ['a-district', 'tx-desoto'] }), { ready: false, problems: [OWN('a-district, tx-desoto')] });
+@@ -79,7 +81,7 @@ test('with knownDistrictsFromRecords on, a district of the program\'s own list w
+ });
+ 
+ test('the switch on needs every walked collection counted, each at zero records without a district', () => {
+-  const scoped = on({ requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true });
++  const scoped = on({ requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true, ...CARRIES });
+   const missing = jobWalksReadiness({ switches: scoped, activeDistricts: 1, unstamped: { ...ALL_ZERO, presence: undefined } });
+   assert.deepEqual(missing, { ready: false, problems: ['scopeJobWalks is on, and these walked collections have no count of records without a district: presence.'] });
+   const left = jobWalksReadiness({ switches: scoped, activeDistricts: 1, unstamped: { ...ALL_ZERO, examSessions: 3 } });
+@@ -90,7 +92,7 @@ test('the switch on needs every walked collection counted, each at zero records
+ test('the switch on needs the request\'s district from the account: the switch it needs is named', () => {
+   const REQUEST = 'scopeJobWalks is on, and requestDistrictFromAccount is off: every pass\'s writes would be stamped as the current district\'s, so every other district\'s pass is refused.';
+   for (const activeDistricts of [1, 2]) {
+-    const answer = jobWalksReadiness({ switches: on({ stampNewWrites: true, scopeJobWalks: true, knownDistrictsFromRecords: true }), activeDistricts, unstamped: ALL_ZERO });
++    const answer = jobWalksReadiness({ switches: on({ stampNewWrites: true, scopeJobWalks: true, ...CARRIES, knownDistrictsFromRecords: true }), activeDistricts, unstamped: ALL_ZERO });
+     assert.deepEqual(answer, { ready: false, problems: [REQUEST] });
+   }
+ });
+@@ -98,10 +100,10 @@ test('the switch on needs the request\'s district from the account: the switch i
+ test('the switch on needs stamping on: a record written with no district is one no scoped pass finds', () => {
+   const STAMP = 'scopeJobWalks is on, and stampNewWrites is off: new records are written with no district, and no scoped pass would find them.';
+   for (const activeDistricts of [1, 2]) {
+-    const answer = jobWalksReadiness({ switches: on({ requestDistrictFromAccount: true, scopeJobWalks: true, knownDistrictsFromRecords: true }), activeDistricts, unstamped: ALL_ZERO });
++    const answer = jobWalksReadiness({ switches: on({ requestDistrictFromAccount: true, scopeJobWalks: true, ...CARRIES, knownDistrictsFromRecords: true }), activeDistricts, unstamped: ALL_ZERO });
+     assert.deepEqual(answer, { ready: false, problems: [STAMP] });
+   }
+-  const neither = jobWalksReadiness({ switches: on({ scopeJobWalks: true }), activeDistricts: 1, unstamped: ALL_ZERO });
++  const neither = jobWalksReadiness({ switches: on({ scopeJobWalks: true, ...CARRIES }), activeDistricts: 1, unstamped: ALL_ZERO });
+   assert.equal(neither.ready, false);
+   assert.equal(neither.problems.length, 2, 'each missing switch is named');
+   assert.ok(neither.problems.some((problem) => problem.includes('requestDistrictFromAccount is off')));
+@@ -109,9 +111,32 @@ test('the switch on needs stamping on: a record written with no district is one
+ });
+ 
+ test('a count that is not a count (negative, fractional, text) is not ready: named as not counted', () => {
+-  const scoped = on({ requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true });
++  const scoped = on({ requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true, ...CARRIES });
+   for (const bad of [-1, 0.5, '0']) {
+     const answer = jobWalksReadiness({ switches: scoped, activeDistricts: 1, unstamped: { ...ALL_ZERO, presence: bad } });
+     assert.deepEqual(answer, { ready: false, problems: ['scopeJobWalks is on, and these walked collections have no count of records without a district: presence.'] }, `presence: ${JSON.stringify(bad)}`);
+   }
+ });
++
++// presence, studentResponseCheckpoints and liveSpotlightFrames are saved whole by the browser on every heartbeat,
++// revision or frame: they keep their district only when the browser carries it (BROWSER_CARRIES_DISTRICT), from a
++// token that carries one (issueDistrictClaim). The audit: with scoped walks on and the browser's switch off, the
++// finalizer never sees a re-saved draft.
++test('the switch on needs the browser to carry its district and the sign-in to give it one: each one off is named', () => {
++  const BROWSER = 'scopeJobWalks is on, and BROWSER_CARRIES_DISTRICT is off: the browser saves presence, studentResponseCheckpoints and liveSpotlightFrames whole with no district, so a re-saved one loses its district and no scoped pass finds it (a re-saved draft is never finalized).';
++  const CLAIM = 'scopeJobWalks is on, and issueDistrictClaim is off: sign-ins carry no district, so the browser has none to keep on the records it saves whole, and no scoped pass finds them.';
++  const rest = { requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true, knownDistrictsFromRecords: true };
++  for (const activeDistricts of [1, 2]) {
++    const judge = (switches) => jobWalksReadiness({ switches: on({ ...rest, ...switches }), activeDistricts, unstamped: ALL_ZERO });
++    assert.deepEqual(judge({ BROWSER_CARRIES_DISTRICT: true, issueDistrictClaim: true }), { ready: true, problems: [] }, 'all on: ready');
++    assert.deepEqual(judge({ issueDistrictClaim: true }), { ready: false, problems: [BROWSER] });
++    assert.deepEqual(judge({ BROWSER_CARRIES_DISTRICT: true }), { ready: false, problems: [CLAIM] });
++    assert.deepEqual(judge({}), { ready: false, problems: [BROWSER, CLAIM] });
++    // Only `true` is on: a value that is not true is off.
++    assert.deepEqual(judge({ BROWSER_CARRIES_DISTRICT: 'true', issueDistrictClaim: 1 }), { ready: false, problems: [BROWSER, CLAIM] });
++  }
++  // Off (as shipped), and with scopeJobWalks off whatever else is on, neither is asked for.
++  assert.equal(DISTRICT_TENANCY.issueDistrictClaim, false);
++  assert.deepEqual(jobWalksReadiness(), { ready: true, problems: [] });
++  assert.deepEqual(jobWalksReadiness({ switches: on({ requestDistrictFromAccount: true, stampNewWrites: true }), activeDistricts: 1, unstamped: ALL_ZERO }), { ready: true, problems: [] });
++});
+diff --git a/tests/platform/districtReadiness.test.mjs b/tests/platform/districtReadiness.test.mjs
+index 2e672e3f1..3dcd4039d 100644
+--- a/tests/platform/districtReadiness.test.mjs
++++ b/tests/platform/districtReadiness.test.mjs
+@@ -498,3 +498,19 @@ test('the machine-readable reason of line 1 and line 6 (`code`), beside the word
+   assert.deepEqual(staff(counts({ couldNotBeClaimed: 1 }), { issueDistrictClaim: true }), ['not ready', 'lack-label']);
+   for (const entry of readinessLines(READY_FACTS()).filter((line) => ![1, 6].includes(line.number))) assert.equal(entry.code, undefined, `${entry.number} ${entry.topic}`);
+ });
++
++test('9. the scheduled jobs: with the walks scoped, the browser\'s own switch (BROWSER_CARRIES_DISTRICT) is judged with the tenancy\'s', () => {
++  const BROWSER = 'BROWSER_CARRIES_DISTRICT is off';
++  const facts = READY_FACTS();
++  facts.switches.tenancy = { ...facts.switches.tenancy, scopeJobWalks: true, stampNewWrites: true, requestDistrictFromAccount: true, issueDistrictClaim: true };
++  // The browser's switch as the gatherer hands it in (facts.switches.browser), absent, off and on.
++  for (const [browser, named] of [[undefined, true], [{ BROWSER_CARRIES_DISTRICT: false }, true], [{ BROWSER_CARRIES_DISTRICT: true }, false]]) {
++    facts.switches.browser = browser;
++    const line = topic(readinessLines(facts), 'scheduled jobs');
++    assert.equal(line.why.includes(BROWSER), named, JSON.stringify(browser));
++  }
++  // The walks unscoped (as shipped): the browser's switch is not asked for.
++  facts.switches.tenancy = { ...facts.switches.tenancy, scopeJobWalks: false };
++  facts.switches.browser = { BROWSER_CARRIES_DISTRICT: false };
++  assert.equal(topic(readinessLines(facts), 'scheduled jobs').why.includes(BROWSER), false);
++});
+-- 
+2.43.0
+
+
+From ed70daa362b8536f65cd26a2e2b8cde04aeae7cf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 03:30:31 +0000
+Subject: [PATCH 2/2] The switch ledger's boxes for the scheduled jobs' browser
+ condition (jobWalksReadiness)
+
+---
+ .../functions/shared/districtTenancy.mjs.json              | 3 +++
+ docs/plans/switch-ledger/notes/job-walks-guard.md          | 7 +++++++
+ 2 files changed, 10 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/job-walks-guard.md
+
+diff --git a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+index 46bea2a95..8ba3fd8ee 100644
+--- a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+@@ -1,9 +1,12 @@
+ [
+ {"key":"1213c45f5f10dcc4","at":"+473,3","box":"b","what":"SI3 (the audit's security pass): accountRecordPathFor finds no staff record by an email the sign-in has not verified (callerEmail's rule); asked only with requestDistrictFromAccount on"},
+ {"key":"15c6d0a089b03eb1","at":"+435,6","box":"b","what":"requestIsRunning(): read only by districtDisciplineForm with requestDistrictFromAccount on (off as shipped); districtJobs.test.mjs (decision 4 and item 7); and requestAwaitsDistrict(), true only for a first sign-in awaiting its district (KG14), which needs requestDistrictFromAccount on"},
++{"key":"17e2480246391205","at":"+175,8","box":"b","what":"with scopeJobWalks on (off as shipped), jobWalksReadiness refuses while BROWSER_CARRIES_DISTRICT or issueDistrictClaim is off (the saved-whole collections keep their district only from a browser that carries it); called by the readiness script only; districtJobWalksSwitch.test.mjs"},
++{"key":"1d0549f42911ec96","at":"+144,2","box":"c","what":"a comment only: jobWalksReadiness's switches include the browser's BROWSER_CARRIES_DISTRICT, which the readiness script hands in"},
+ {"key":"2ab1c1c725929016","at":"+384,2","box":"c","what":"finding A2: storedDistrictOf is exported for districtStampFor's storedDecides; the export only"},
+ {"key":"34c93ceff5d92d17","at":"+112,8","box":"c","what":"a comment only: scopeJobWalks must not go on yet, until the creation stamps (stampCreated*) are deployed with requestDistrictFromAccount and stampNewWrites on and readiness line 11 says no record is overdue; the switch stays false; districtJobWalksSwitch.test.mjs (\"as shipped the switch is off\")"},
+ {"key":"4aa62f845dc18f3a","at":"+142,3","box":"b","what":"the audit of 2026-12-14: jobWalksReadiness names a district of the program's own list (programDistrictIds()) without an active, valid record while knownDistrictsFromRecords is on (off as shipped); called by the readiness script only; here: `+ *   withoutActiveRecord the districts of the program's own list (programDistri`"},
++{"key":"4f4a54811e0e7f96","at":"+117,10","box":"c","what":"a comment only: scopeJobWalks must not go on yet; one creation stamp exists (ask-teacher questions, whose later writes are updates and keep it); presence, studentResponseCheckpoints and liveSpotlightFrames are saved whole and keep their district only when the browser carries it (BROWSER_CARRIES_DISTRICT, with issueDistrictClaim); the switch stays false; districtJobWalksSwitch.test.mjs (\"as shipped the switch is off\")"},
+ {"key":"6d5e03c2e6907d09","at":"+318,3","box":"b","what":"A1 (roles lane): a platform administrator's claims get no district; reached only with ROLE_SWITCHES.issueRoleClaims on; platformRoles.test.mjs (\"signInClaims: off, the very object given\")"},
+ {"key":"79232309b9c6c897","at":"+152,8","box":"b","what":"the audit of 2026-12-14: jobWalksReadiness names a district of the program's own list without an active, valid record while knownDistrictsFromRecords is on; called by the readiness script only; here: `+  if ((switches.stampNewWrites === true || switches.scopeJobWalks === true) && `"},
+ {"key":"b30d378de3fd99b9","at":"+147","box":"b","what":"the audit of 2026-12-14: jobWalksReadiness names a district of the program's own list without an active, valid record while knownDistrictsFromRecords is on; called by the readiness script only; here: `-export const jobWalksReadiness = ({ switches = DISTRICT_TENANCY, activeDistrict`"},
+diff --git a/docs/plans/switch-ledger/notes/job-walks-guard.md b/docs/plans/switch-ledger/notes/job-walks-guard.md
+new file mode 100644
+index 000000000..1cf9666d9
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/job-walks-guard.md
+@@ -0,0 +1,7 @@
++# The scheduled jobs' scoped walks need the browser to carry its district (R6's guard)
++
++Cut on `main` from the report lane's package on the spine (`5d8273552`). No switch changes value: `scopeJobWalks` stays `false`.
++
++- **b:** `functions/shared/districtTenancy.mjs` `jobWalksReadiness`. With `scopeJobWalks` on, it is not ready while `BROWSER_CARRIES_DISTRICT` or `issueDistrictClaim` is off, each named. Why: presence, studentResponseCheckpoints and liveSpotlightFrames are saved whole by the browser, so only a browser that carries its district (from a token that carries one) keeps them stamped; with scoped walks on and the browser's switch off, the finalizer never sees a re-saved draft. It is called by the readiness script only, which now hands in the browser's switch (`scripts/lib/districtReadiness.mjs`, outside the ledger's scope). `scopeJobWalks` is off, so the new conditions are never reached as shipped.
++- **c:** two comments. The switch's own comment now says what is true: one creation stamp, for ask-teacher questions; the three whole-saved collections keep their district only from the browser. The rule's parameter list names the browser's switch.
++- Tests: `districtJobWalksSwitch.test.mjs` (each one off is named, both off names both, a value that is not `true` is off, all on is ready, as shipped unchanged) and `districtReadiness.test.mjs` (line 9 names the browser's switch while it is off or absent, not once on, and not while the walks are unscoped).
+-- 
+2.43.0
+
