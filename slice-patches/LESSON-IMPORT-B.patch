@@ -1,4 +1,4 @@
-From ec8e0c359bbc44767e90acdb36dde201c1c6d34d Mon Sep 17 00:00:00 2001
+From e474e66fe122e9d230045d8b0e6af7c6bc324d43 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 15:26:51 +0000
 Subject: [PATCH] Create from my lesson, patch B: draftAssignmentFromLesson
@@ -41,7 +41,7 @@ cost first and settles the real one. Behind aiLessonImport, off for every distri
  functions/shared/lessonRedaction.mjs          |  39 +++
  .../callableIsolation.expected.json           |   1 +
  .../callableIsolationCases.mjs                |   1 +
- .../lessonImport/lessonDraft.test.mjs         |  96 ++++++
+ .../lessonImport/lessonDraft.test.mjs         |  98 ++++++
  tests/platform/aiLessonImportPolicy.test.mjs  |   9 +-
  .../platform/districtRequestCoverage.test.mjs |   6 +-
  tests/platform/districtStamping.test.mjs      |   1 +
@@ -50,7 +50,7 @@ cost first and settles the real one. Behind aiLessonImport, off for every distri
  tests/platform/lessonKeyChecks.test.mjs       |  72 ++++
  tests/platform/lessonPdfText.test.mjs         | 107 ++++++
  tests/platform/tenancy/tenancyInventory.mjs   |   2 +-
- 39 files changed, 1715 insertions(+), 17 deletions(-)
+ 39 files changed, 1717 insertions(+), 17 deletions(-)
  create mode 100644 docs/plans/2026-12-19-lesson-import-first-slice.md
  create mode 100644 docs/plans/switch-ledger/functions/lib/assignmentAi.js.json
  create mode 100644 docs/plans/switch-ledger/functions/lib/lessonDraftRun.js.json
@@ -1452,10 +1452,10 @@ index 6d2b8064..6fb3a649 100644
    syncStudentGrowthRewards: { module: 'rewardsFunctions.js', ...noRecordId('Takes nothing: the student is the caller (a different studentId is refused), and only their own records are read.') },
 diff --git a/tests/integration/lessonImport/lessonDraft.test.mjs b/tests/integration/lessonImport/lessonDraft.test.mjs
 new file mode 100644
-index 00000000..de9e078d
+index 00000000..607862b3
 --- /dev/null
 +++ b/tests/integration/lessonImport/lessonDraft.test.mjs
-@@ -0,0 +1,96 @@
+@@ -0,0 +1,98 @@
 +// CREATE FROM MY LESSON, PATCH B, AGAINST THE REAL DATABASE SOFTWARE (functions/lib/lessonDraftRun.js;
 +// tests/platform/lessonDraftFunction.test.mjs holds each decision on a fake database).
 +//
@@ -1504,9 +1504,11 @@ index 00000000..de9e078d
 +const files = { objectInfo: async () => ({ size: pdfBytes.length }), readObject: async () => pdfBytes };
 +const clear = async () => { for (const name of ['aiLessonImports', 'aiUsageBudgets', 'aiUsageMonths', 'aiUsageLedger']) await db.recursiveDelete(db.collection(name)); };
 +const run = (n, generate, uid = 'uid-t') => draftFromImport({ db, stamp: noStamp, files, generate, district: A, uid, importId: importId(n), nowMs: NOW });
-+const slowGenerate = (counter) => async () => {
++// `ms` is how long the model takes. The budget test needs the two calls to overlap for certain, however loaded the machine is: the
++// first must still hold its reservation when the second tries to make its own.
++const slowGenerate = (counter, ms = 150) => async () => {
 +  counter.calls += 1;
-+  await new Promise((resolve) => { setTimeout(resolve, 150); });
++  await new Promise((resolve) => { setTimeout(resolve, ms); });
 +  return { text: JSON.stringify(GOOD), tokensIn: 3000, tokensOut: 500, tokensCached: 0, model: 'test-model' };
 +};
 +
@@ -1543,7 +1545,7 @@ index 00000000..de9e078d
 +  await seed(2);
 +  await db.collection('aiUsageBudgets').doc(A).set({ monthlyBudgetMicros: 700000 });
 +  const counter = { calls: 0 };
-+  const results = await Promise.allSettled([run(1, slowGenerate(counter)), run(2, slowGenerate(counter))]);
++  const results = await Promise.allSettled([run(1, slowGenerate(counter, 4000)), run(2, slowGenerate(counter, 4000))]);
 +  assert.equal(counter.calls, 1, 'only the one that fit was sent');
 +  const refused = results.find(({ status }) => status === 'rejected');
 +  assert.equal(refused.reason.code, 'resource-exhausted');
@@ -1604,10 +1606,10 @@ index d6c48d89..c628fec6 100644
      schedule: { functions: 15, wrapped: 15 },
      https: { functions: 3, wrapped: 1 },
 diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
-index f227dcd2..eb54920e 100644
+index 7326968c..f952a0df 100644
 --- a/tests/platform/districtStamping.test.mjs
 +++ b/tests/platform/districtStamping.test.mjs
-@@ -620,6 +620,7 @@ const NOT_WIRED = Object.freeze({
+@@ -621,6 +621,7 @@ const NOT_WIRED = Object.freeze({
    'functions/lib/gradeDetailStore.js': 'Writes only grades/{id}/responseDetail: documents under a student\'s record, which are never stamped. It is on the path of every graded answer, and is left as it is.',
    'functions/lib/platformHealth.js': 'Writes only the platform\'s own health collections.',
    'functions/lib/aiSpend.js': 'Takes the stamp as an argument: every create and set is `stamp(ref, record)` with the record already naming its district, and the caller (a function behind aiLessonImport) fetches `districtStampFor(request.auth)` and hands it in. Tested with and without a stamp, against the real database (tests/integration/lessonImport).',
