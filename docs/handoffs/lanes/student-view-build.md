@@ -19,13 +19,13 @@ Nothing here is deployed, nothing writes to production data, and nothing the cur
 
 ## In progress
 
-Nothing. Waiting for the audit lane's second read and the integrator's answer.
+Nothing. The audit's second read of `18743aef` is TAKE for slices 1a, 1b and 1c (builder lead's message, 19 December); the builder lead has written DESIGN READY for slices 0 and 1a to 1c on its board. **Waiting for BUILD** from the builder lead, which needs the integrator's answer. No code, slice 0 included, until then.
 
 ## Next
 
-1. The builder's audit lane reads the C1 to C7 answers.
-2. The integrator answers BUILD or the changes it needs, on its own board. The builder lead asks it there for the district or class gate.
-3. Then slice 0 (measure), then slice 1a (the switch, the fold, the device opt-in and the boundary), as section 8 of the page says.
+1. The integrator answers BUILD or the changes it needs, on its own board. The builder lead asks it there for the district or class gate.
+2. On BUILD: slice 0 (measure), then slice 1a (the switch, the fold, the device opt-in and the boundary), as section 8 of the page says.
+3. **Owed before slice 2b is briefed** (the audit's N1): how a new Grades screen replaces today's without drawing twice, with one mechanism, carrying the same byte-identity and no-remount tests.
 
 ## Needs the lead
 
