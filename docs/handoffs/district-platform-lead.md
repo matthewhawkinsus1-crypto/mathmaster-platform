@@ -326,6 +326,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 06:59 UTC on 2026-12-19: #825 merged on the owner's yes; `main` is `0e2ed7cd5`
+
+**Nothing was deployed and nothing was written to production.** What is live is still `33782fbd1`.
+
+- **#825 (Solver Race: solved form for inequalities) merged at 06:57 UTC** on the owner's recorded yes. It was `clean`, head `89515fe0d` unchanged, 51 checks passed, 12 skipped, none failed. `main` is now `0e2ed7cd52d1f534ad5f91dc0218500cdf1b3b8d`, tree `5fb0fcad8`.
+- **The roles lane was told the new `main`** and re-cuts its chain once on it.
+- **#831 is green and clean (73 passed) but is not merged yet:** it is stacked on #829, and the owner's yes is #829 first; #829 has checks still queued. #826 to #828, #832 and #833 are still running. #832 and #833 have no merge yes.
+
 ### State, 05:36 UTC on 2026-12-19: #833 (the `scopeJobWalks` guard) opened under the standing yes; not merged
 
 **Nothing was merged, deployed or written to production.** `main` is `c72bdc1b0`.
