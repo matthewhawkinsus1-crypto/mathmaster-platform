@@ -326,6 +326,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 10:33 UTC on 2026-12-19: #834 is red on its own check and is NOT being merged; a formula can really stay blank
+
+**Nothing was merged, deployed or written to production by this.** `main` is `1a5ef9f30`; live is `33782fbd1`.
+
+- **#834 (head `bf758ae59`) failed "Student Runtime Browser Gates / pass3-student-screens-2"** (job `155704483667`): on the phone-sized matrices worked solution, the formula `\frac{65}{4}` was attached and on screen with size 0x0 after 3,000 ms and 181 drawn frames, with 0 render calls. The check now waits for frames, so the earlier finding ("check timing only") does not hold: this is a rare product fault a student could see.
+- The lead did not re-run it, commented once on the pull request, and ordered the classroom-faults lane to find the root cause and cut a product fix with a test that is red without it. The owner's yes to merge #834 is not used on this head.
+- **People-writer stack:** the second audit lane recorded PURGE-DRY-RUN and its follow-up TAKE with nothing owed (row `3cad6b0b`), PEOPLE-WRITER confirmed with them, and R6-GUARD-TEST confirmed (row `cb8fa0b8`). The lead reproduced trees `8fe11df0d`, `ba3e1ffcb`, `7e81d44c3`, `02c79fdf2`, `e95da198c` on `a53a3ab0d`, then applied the five patches on #833's head `0e9c946f5` (tree `d187bce0c`): lint 0, switch ledger 0, functions identical, 101 related tests with 0 failed, 18 emulator tests with 0 failed, build 0, first load within its baseline. It is opened as one pull request after #833 merges.
+
 ### State, 10:18 UTC on 2026-12-19: #827 and #828 merged on the owner's yes; `main` is `1a5ef9f30`
 
 **Nothing was deployed and nothing was written to production.** What is live is still `33782fbd1`.
