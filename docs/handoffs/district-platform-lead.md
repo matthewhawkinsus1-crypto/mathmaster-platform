@@ -326,6 +326,17 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 12:11 UTC on 2026-12-19: #832 merged on the owner's yes; `main` is `94ba51c2b`
+
+**Nothing was deployed and nothing was written to production.** What is live is still `33782fbd1`. The state section below headed 11:30 was written at 11:23.
+
+- **#832 (finish a Late Pass: `finishLatePass`, behind `LATE_PASS_FINISH`, off) merged at 12:10 UTC** on the owner's "You can merge 832-834". `clean`, head `3e832944c` unchanged, 81 checks passed, 8 skipped, none failed. Trial merge on `c8ea21e04` first: tree `8e9dcd636`, lint 0, switch ledger 0, theme audit 0, functions 268 to 269 (`finishLatePass` only), 578 Late Pass and coverage tests with 0 failed, build 0, first load within its baseline. The real merge gave the same tree. `main` is `94ba51c2bb2878c8cb334caba9683cdfa6aa94b8`.
+- **The new function is not live** until a release, and the switch stays off; turning `LATE_PASS_FINISH` on is its own yes.
+- **#834 stays unmerged.** The classroom-faults lane reports a proven cause for its red check: on the test page's phone layout the first formula was scrolled out of a 16px work area and so, correctly, not drawn; the real app gives the question the full screen. Its test-only fix (head `f0113d308` on `bf758ae59`, tree `65102db7`) is with the second audit lane. The lead's 10:33 statement that a student could see a blank formula is withdrawn pending that verdict.
+- **Roles lane:** rulings today: the district-administrator extension at two messaging sites is not applied unless per-district settings are on (a code guard, fail closed, plus a readiness line); its readiness lines are 17 (school administrators) and 18 (district administrators), since 14 and 15 are the spine's and 16 is the readiness lane's. It makes its one final cut on this `main`.
+- **Answer history:** patches A to D are cut and gated (`claude/lane-answer-history` at `ae61c8904`) and with the fourth audit lane. UNISSUED-DISTRICT's re-cut (head `51b8401af`, tree `472bd1c54`) and the switched-on harness (`DISTRICT-SWITCHES-ON.patch`, tree `fc93aa6bf`) are with it too.
+- **Waiting for the owner's yes by number:** #835, #836, #837, #838. **To open as a draft:** the rules promotion.
+
 ### State, 11:30 UTC on 2026-12-19: #833 merged on the owner's yes; `main` is `c8ea21e04`; #838 (people writer stack) opened under the standing yes
 
 **Nothing was deployed and nothing was written to production.** What is live is still `33782fbd1`.
