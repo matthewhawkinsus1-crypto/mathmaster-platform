@@ -1,0 +1,251 @@
+From b5534b371594ecd811c9b2e9298d5faa39d298d8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 08:35:40 +0000
+Subject: [PATCH] Readiness line 16: student records in a class without a
+ district
+
+A read-only line in the readiness report (scripts/lib/districtReadiness.mjs),
+asked for by the lead on 2026-12-19 after R4's switched-on harness. With
+QUERIES_ASK_BY_DISTRICT on, the teacher's class list asks by district,
+while the roster asks by assignedTeacherEmail (owner-tied, decision B). So a
+class without a district leaves the first list, and its students stay in
+the second, shown with no class.
+
+The line counts the student records (grades) whose classId names a class
+whose district is not a non-empty text, and how many such classes. It reads
+the classes' district field once beside line 12's read of the grades. It is
+READY at none. Above none, or when not counted, it is NOT READY, whatever
+the switches. A class id that names no class is not counted here. It is
+numbered 16 because lines 14 and 15 are taken on the district branch.
+
+Tests: the pure count and every status and wording
+(tests/platform/districtReadiness.test.mjs), and in the emulators a student
+record in the seeded class without a district: not ready before, ready once
+the class is stamped (tests/integration/districtReadiness).
+---
+ scripts/lib/districtReadiness.mjs             | 44 ++++++++++++++++
+ .../districtReadiness.test.mjs                | 11 ++--
+ tests/platform/districtReadiness.test.mjs     | 51 ++++++++++++++++++-
+ 3 files changed, 102 insertions(+), 4 deletions(-)
+
+diff --git a/scripts/lib/districtReadiness.mjs b/scripts/lib/districtReadiness.mjs
+index b34133c93e..46b2cda532 100644
+--- a/scripts/lib/districtReadiness.mjs
++++ b/scripts/lib/districtReadiness.mjs
+@@ -53,6 +53,13 @@
+  *                                  its class code's class (a period-only code: by the code itself), so one with
+  *                                  no district is refused. READY at none in either; otherwise NOT READY once
+  *                                  claimRequired is to go on or is on, else NOTED
++ *  16. roster in a class without   the student records (grades) whose class (classId) names a class (classes)
++ *      a district                  that carries no district. Once QUERIES_ASK_BY_DISTRICT is on, that class
++ *                                  leaves the teacher's class list (it asks by district), but its students stay
++ *                                  in the roster (it asks by assignedTeacherEmail: owner-tied, decision B), so
++ *                                  a teacher sees students whose class is missing. Read-only. READY at none;
++ *                                  NOT READY above none, or when not counted, whatever the switches. (Lines 14
++ *                                  and 15 are taken on the district branch.)
+  *
+  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
+  * what a switch should be at a given step is the runbook's to say, and the tool
+@@ -173,6 +180,8 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
+   const unwalked = await countUnwalkedRecords({ db, statusById, now: () => at });
+   const gradeClasses = await db.collection('grades').select('classId').get();
+   const gradesInNoClass = { grades: gradeClasses.size, inNoClass: gradeClasses.docs.filter((doc) => classIdsOfStudent(doc.data()).length === 0).length };
++  const classDistricts = await db.collection('classes').select(DISTRICT_FIELD).get();
++  const rosterInClassWithoutDistrict = rosterInClassesWithoutDistrict(gradeClasses.docs.map((doc) => doc.data()), classDistricts.docs.map((doc) => ({ id: doc.id, data: doc.data() })));
+   const flag = await db.doc(RULES_FLAG_PATH).get();
+   let known;
+   try {
+@@ -192,9 +201,32 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
+     known,
+     unwalked,
+     gradesInNoClass,
++    rosterInClassWithoutDistrict,
+   };
+ };
+ 
++/**
++ * Line 16's count, from the student records and the classes as read: the
++ * student records whose class names a class that carries no district (no
++ * non-empty text in `district`, as an R4 list's `where('district', '==', …)`
++ * leaves it out), and how many such classes they are in. A class id that names
++ * no class is not counted here.
++ */
++export const rosterInClassesWithoutDistrict = (students, classes) => {
++  const without = new Set(classes.filter(({ data }) => {
++    const value = data?.[DISTRICT_FIELD];
++    return typeof value !== 'string' || value === '';
++  }).map(({ id }) => id));
++  const reached = new Set();
++  let rows = 0;
++  for (const student of students) {
++    const named = classIdsOfStudent(student).filter((id) => without.has(id));
++    if (named.length) rows += 1;
++    named.forEach((id) => reached.add(id));
++  }
++  return { grades: students.length, rows, classes: reached.size };
++};
++
+ const line = (number, topic, status, why, code = null, info = null) => ({ number, topic, status, why, ...(code ? { code } : {}), ...(info ? { info } : {}) });
+ 
+ /**
+@@ -402,6 +434,18 @@ export const readinessLines = (facts) => {
+     lines.push(line(13, 'first links: classes and class codes', requiring ? READINESS.NOT_READY : READINESS.NOTED,
+       `${parts.join('; ')}. Under claimRequired a student's first Google link with a class code whose class (or, for a period-only code, the code itself) carries no district is refused`));
+   }
++
++  // 16. Roster in a class without a district. With QUERIES_ASK_BY_DISTRICT on, the teacher's class list asks by
++  // district and the roster by assignedTeacherEmail (owner-tied, decision B), so a class without a district leaves
++  // the first and its students stay in the second. Judged whatever the switches (the lead, 2026-12-19).
++  const roster = facts.rosterInClassWithoutDistrict;
++  if (roster?.rows === 0) {
++    lines.push(line(16, 'roster in a class without a district', READINESS.READY, 'no student record is in a class without a district, so no student is listed with a class missing from the teacher\'s class list'));
++  } else {
++    lines.push(line(16, 'roster in a class without a district', READINESS.NOT_READY, roster === undefined
++      ? 'not counted'
++      : `${plural(roster.rows, 'student record')} ${roster.rows === 1 ? 'is' : 'are'} in ${plural(roster.classes, 'class', 'classes')} without a district: once QUERIES_ASK_BY_DISTRICT is on, ${roster.classes === 1 ? 'that class leaves' : 'those classes leave'} the teacher's class list, but ${roster.rows === 1 ? 'its student stays' : 'their students stay'} in the roster, shown with no class. Backfill classes first (line 3)`));
++  }
+   return lines;
+ };
+ 
+diff --git a/tests/integration/districtReadiness/districtReadiness.test.mjs b/tests/integration/districtReadiness/districtReadiness.test.mjs
+index e7b6906fa9..8e20a22557 100644
+--- a/tests/integration/districtReadiness/districtReadiness.test.mjs
++++ b/tests/integration/districtReadiness/districtReadiness.test.mjs
+@@ -3,7 +3,7 @@
+ // The real script, as an operator types it, against the Firestore and Auth emulators through the real Admin SDK:
+ //
+ //   1. the current district before it is ready: exit 1, and each line not ready says exactly why (the record
+-//      is ready; a class without a district; ten settings documents not copied; a teacher's account without
++//      is ready; a class without a district, and a student record in it (line 16); ten settings documents not copied; a teacher's account without
+ //      the label is noted, and judged only with --expect issueDistrictClaim=true); the switches and the rules'
+ //      flag are noted, and judged against --expect;
+ //   2. the same district made ready: exit 0, every line ready or noted; an --expect met, and one not;
+@@ -89,6 +89,7 @@ test.before(async () => {
+     [`teacherDirectory/${PEOPLE.teacher.email}`]: { email: PEOPLE.teacher.email, displayName: PEOPLE.teacher.name, active: true, district: CURRENT },
+     [`grades/${PEOPLE.student.studentId}`]: { firstName: 'Studently', lastName: 'Person', district: CURRENT },
+     'grades/readiness-student-in-a-class': { classId: 'readiness-class-1', district: CURRENT },
++    'grades/readiness-student-in-the-unstamped-class': { classId: 'readiness-class-2', district: CURRENT },
+   }, { project: PROJECT });
+   await auth.createUser({ uid: PEOPLE.teacher.uid, email: PEOPLE.teacher.email, displayName: PEOPLE.teacher.name });
+   await auth.setCustomUserClaims(PEOPLE.teacher.uid, { role: 'teacher' });
+@@ -121,8 +122,11 @@ test('1. the current district before it is ready: exit 1, and each line says exa
+   // 12: of the two student records, the one in no class; noted while requestDistrictFromAccount is not to go on.
+   assert.deepEqual([lines['grades in no class'].status, lines['grades in no class'].why], ['noted', '1 student record is in no class: it will be refused by the grade triggers (syncGradeToClassroom, syncSectionGradeToClassroom) while requestDistrictFromAccount is on, since a grade\'s district is decided by its class']);
+   assert.equal(byTopic(json(['--district', CURRENT, '--project', PROJECT, '--expect', 'requestDistrictFromAccount=true']).report)['grades in no class'].status, 'not ready');
++  // 16: the student record in the class with no district; judged whatever the switches.
++  assert.deepEqual([lines['roster in a class without a district'].status, lines['roster in a class without a district'].why], ['not ready', '1 student record is in 1 class without a district: once QUERIES_ASK_BY_DISTRICT is on, that class leaves the teacher\'s class list, but its student stays in the roster, shown with no class. Backfill classes first (line 3)']);
+   assert.match(text.stdout, /^NOT READY 3\. backfill classes: 1 record without a district \(counted now\)$/m);
+-  assert.match(text.stdout, /NOT READY: 2 lines not ready\.\n$/);
++  assert.match(text.stdout, /^NOT READY 16\. roster in a class without a district: 1 student record is in 1 class without a district/m);
++  assert.match(text.stdout, /NOT READY: 3 lines not ready\.\n$/);
+   assertNoPerson(text.stdout + text.stderr);
+   assertNoPerson(JSON.stringify(report));
+ 
+@@ -131,7 +135,7 @@ test('1. the current district before it is ready: exit 1, and each line says exa
+   assert.equal(expected.status, 1);
+   const judged = byTopic(expected.report);
+   assert.deepEqual(expected.report.lines.filter((entry) => entry.status === 'not ready').map((entry) => entry.topic),
+-    ['backfill classes', 'settings copy', 'switch issueDistrictClaim (this checkout)', 'accounts: staff']);
++    ['backfill classes', 'settings copy', 'switch issueDistrictClaim (this checkout)', 'accounts: staff', 'roster in a class without a district']);
+   assert.equal(judged['switch issueDistrictClaim (this checkout)'].why, 'off in this checkout\'s code, expected on. This is the code in this checkout, NOT what is deployed.');
+   assert.match(judged['accounts: staff'].why, /^0 carry the district's label; 1 belong to it by their record and do not;/);
+   assert.equal(judged['accounts: students'].status, 'ready');
+@@ -154,6 +158,7 @@ test('2. the same district made ready: exit 0, every line ready or noted', async
+   assert.equal(report.ready, true);
+   assert.deepEqual(report.lines.filter((entry) => entry.status === 'not ready'), []);
+   assert.deepEqual(byTopic(report)['rules flag'].why, 'platformFlags/districtTenancy.enforced is false');
++  assert.equal(byTopic(report)['roster in a class without a district'].status, 'ready', 'its class now carries the district');
+   const text = run(['--district', CURRENT, '--project', PROJECT]);
+   assert.equal(text.status, 0);
+   assert.match(text.stdout, /READY: no line is not ready\.\n$/);
+diff --git a/tests/platform/districtReadiness.test.mjs b/tests/platform/districtReadiness.test.mjs
+index 2e672e3f1e..a2c13ff338 100644
+--- a/tests/platform/districtReadiness.test.mjs
++++ b/tests/platform/districtReadiness.test.mjs
+@@ -20,12 +20,15 @@
+ //      scoped walks are to go on;
+ //  10. records no pass walks: NOTED, never judged: each walked collection's records of an ended, suspended or
+ //      unknown district, or of an active one in another letter case (report only);
++//  16. roster in a class without a district: the student records whose class carries no district, READY at none,
++//      NOT READY above none or uncounted, whatever the switches (with R4 the class leaves the teacher's list and
++//      its students stay in the roster);
+ //   the report is ready only when no line is NOT READY; the text ends saying which.
+ 
+ import assert from 'node:assert/strict';
+ import test from 'node:test';
+ 
+-import { ACCOUNTS_CODES, EXPECTABLE_NAMES, READINESS, RECORD_CODES, readExpectations, readinessLines, readinessReport, readinessText } from '../../scripts/lib/districtReadiness.mjs';
++import { ACCOUNTS_CODES, EXPECTABLE_NAMES, READINESS, RECORD_CODES, readExpectations, readinessLines, readinessReport, readinessText, rosterInClassesWithoutDistrict } from '../../scripts/lib/districtReadiness.mjs';
+ import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
+ import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
+ import { COPY_STATUS } from '../../scripts/lib/districtSettingsCopy.mjs';
+@@ -46,6 +49,7 @@ const READY_FACTS = () => ({
+   known: { known: true },
+   unwalked: { collections: [{ collection: 'presence', records: 4, none: 0, unwalked: {} }], byWhy: {}, unwalked: 0 },
+   gradesInNoClass: { grades: 20, inNoClass: 0 },
++  rosterInClassWithoutDistrict: { grades: 20, rows: 0, classes: 0 },
+ });
+ const topic = (lines, name) => lines.find((entry) => entry.topic === name);
+ const notReady = (lines) => lines.filter((entry) => entry.status === READINESS.NOT_READY).map((entry) => entry.topic);
+@@ -60,6 +64,7 @@ test('a district with everything in place: every line ready or noted, and the re
+     [4, 'settings copy', 'ready'], [5, 'switches (this checkout)', 'noted'], [6, 'accounts: staff', 'ready'], [6, 'accounts: students', 'ready'],
+     [7, 'rules flag', 'noted'], [8, 'known to the server', 'ready'], [9, 'scheduled jobs', 'ready'], [10, 'records no pass walks', 'noted'], [11, 'records stamped in time', 'ready'],
+     [12, 'grades in no class', 'ready'], [13, 'first links: classes and class codes', 'ready'],
++    [16, 'roster in a class without a district', 'ready'],
+   ]);
+   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
+   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
+@@ -462,6 +467,50 @@ test('12. grades in no class: counted, and NOT READY once requestDistrictFromAcc
+   assert.equal(topic(readinessLines(uncounted), 'grades in no class').status, READINESS.NOT_READY);
+ });
+ 
++test('16. roster in a class without a district: counted from the records as read, READY at none, NOT READY above none or uncounted, whatever the switches', async (t) => {
++  await t.test('the count: student records whose class carries no district, and how many such classes', () => {
++    const classes = [
++      { id: 'stamped', data: { district: 'district-a' } }, { id: 'none', data: {} }, { id: 'null', data: { district: null } },
++      { id: 'empty', data: { district: '' } }, { id: 'number', data: { district: 7 } }, { id: 'unread', data: undefined },
++    ];
++    const students = [
++      { classId: 'stamped' }, { classId: 'none' }, { classId: 'none' }, { classId: 'null' }, { classId: 'empty' }, { classId: 'number' },
++      { classId: 'unread' }, { classId: 'no-such-class' }, {}, { classId: '  ' },
++    ];
++    assert.deepEqual(rosterInClassesWithoutDistrict(students, classes), { grades: 10, rows: 6, classes: 5 },
++      'not a non-empty text is no district (an R4 list leaves it out); a class id naming no class, or none, is not counted');
++    assert.deepEqual(rosterInClassesWithoutDistrict([], classes), { grades: 0, rows: 0, classes: 0 });
++    assert.deepEqual(rosterInClassesWithoutDistrict(students, [{ id: 'none', data: { district: 'district-a' } }]), { grades: 10, rows: 0, classes: 0 });
++  });
++  const standing = (roster, setup = () => {}) => {
++    const facts = READY_FACTS();
++    if (roster === undefined) delete facts.rosterInClassWithoutDistrict;
++    else facts.rosterInClassWithoutDistrict = roster;
++    setup(facts);
++    return { line: topic(readinessLines(facts), 'roster in a class without a district'), ready: readinessReport(facts).ready };
++  };
++  await t.test('none: READY', () => {
++    const { line, ready } = standing({ grades: 20, rows: 0, classes: 0 });
++    assert.deepEqual([line.number, line.status, line.why], [16, READINESS.READY, 'no student record is in a class without a district, so no student is listed with a class missing from the teacher\'s class list']);
++    assert.equal(ready, true);
++  });
++  await t.test('above none: NOT READY, with the count and what a teacher sees, whatever the switches', () => {
++    for (const setup of [() => {}, (facts) => { facts.switches.tenancy = { ...facts.switches.tenancy, claimRequired: false }; }, (facts) => { facts.expect = { requestDistrictFromAccount: false }; }]) {
++      const one = standing({ grades: 20, rows: 1, classes: 1 }, setup);
++      assert.equal(one.line.status, READINESS.NOT_READY);
++      assert.equal(one.ready, false);
++      assert.equal(one.line.why, '1 student record is in 1 class without a district: once QUERIES_ASK_BY_DISTRICT is on, that class leaves the teacher\'s class list, but its student stays in the roster, shown with no class. Backfill classes first (line 3)');
++    }
++    assert.equal(standing({ grades: 20, rows: 3, classes: 2 }).line.why,
++      '3 student records are in 2 classes without a district: once QUERIES_ASK_BY_DISTRICT is on, those classes leave the teacher\'s class list, but their students stay in the roster, shown with no class. Backfill classes first (line 3)');
++  });
++  await t.test('not counted (facts from an older report): NOT READY', () => {
++    const { line, ready } = standing(undefined);
++    assert.deepEqual([line.status, line.why], [READINESS.NOT_READY, 'not counted']);
++    assert.equal(ready, false);
++  });
++});
++
+ // Beside the lines, the record and line 6's counts as facts, for a tool that must not read the lines' words
+ // (scripts/lib/districtRulesFlag.mjs: another district's record valid whatever its status; line 6 NOTED only for no accounts).
+ test('the report\'s facts: the record (found, valid, status, active) and line 6\'s counts for each kind of account', () => {
+-- 
+2.43.0
+

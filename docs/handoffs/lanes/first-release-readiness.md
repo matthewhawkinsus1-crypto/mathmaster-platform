@@ -49,6 +49,11 @@ A design-and-checks lane for the first release (live `7a5d4732a` to the candidat
   - The by-hand check: `slice-patches/switch-on-checks/r4`.
   - Gate on the head: platform and tools 23,411 tests (23,409 pass, 0 fail, 2 skipped), rules, lint, both builds, the ledger, all 31 emulator suites one at a time (386 tests, 0 fail), and the 21 steps of the CI tools job: all exit 0.
   - **R2 is being re-cut** on audit four's verdict (TAKE WITH CHANGES) and the lead's rulings. Then R3 and R4 are restacked on it by cherry-pick, with the same diffs and new hashes, and gated again.
+- **2026-12-19: R3 verdict from audit four: TAKE WITH CHANGES** (rows at `c7e9c1e3e` on `claude/lane-audit-four`). Owed before release, not a change to the patch: one run of the browser journeys against a build with the switch on. CI builds only the off path today. The evidence will be the restroom lane's switched-on harness, run on the re-cut stack.
+- **2026-12-19: readiness line 16 is cut** as `slice-patches/LINE16.patch`, on main (`35c59ffca`; it merges cleanly on `1a5ef9f309`). One commit, `b5534b3715`, tree `6d0580d385d069c986afec4329995ffb887a1f86`. Patch sha256 `20afe276bab30b3348eafd91ace6b8814177ac10f49b6279d7fac6966ac5be0a`. 3 files. It goes to audit two.
+  - What it does: the readiness tool gets a new read-only line 16. It counts student records whose class names a class with no district. It shows NOT READY above zero, or when the count could not be made, whatever the switches are. It writes nothing, and nothing a teacher or student sees changes.
+  - Why: with R2 on, such a student's sign-in is refused and the class's grade triggers do not run. This line shows that before the release.
+  - Gate on the commit: platform and tools 23,405 tests (23,403 pass, 0 fail, 2 skipped), rules, lint, both builds, the ledger, all 31 emulator suites one at a time (375 tests, 0 fail), and the 21 steps of the CI tools job: all exit 0.
 
 ## DEACT's stated exception: a student-labelled account the server could not turn off (proposal, 2026-12-19; no code)
 
