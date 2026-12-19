@@ -326,6 +326,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 12:16 UTC on 2026-12-19: #839 (an account with no district is refused first in three functions) opened under the standing yes
+
+**Nothing was merged, deployed or written to production by this.** `main` is `94ba51c2b`; live is `33782fbd1`.
+
+- **#839, branch `claude/pr-unissued-district-refused-first`, head `cd9a6d206`, tree `4af596634`.** The faults lane's UNISSUED-DISTRICT and UNISSUED-DISTRICT-2 patches (sha256 `d71e4e6a…`, `44f1bd27…`). The fourth audit lane recorded TAKE WITH CHANGES and then, on the re-cut, TAKE with nothing owed (row `795a70c40`, whole suite 21,394 with 0 failed). The lead reproduced tree `472bd1c54` on `0e2ed7cd5`, applied both on `main` `94ba51c2b`, and ran lint 0, switch ledger 0, functions identical, 1,071 tests through the two changed helpers with 0 failed, build 0, first load within its baseline.
+- It has effect only with `requestDistrictFromAccount` on, which is off. **Merging #839 is asked of the owner by number.**
+- **New work started on the owner's "Anything else we can open":** the DEACT follow-up (the app asks the server on a student-labelled token, in the background) moved from the readiness lane, which had not started it, to the people-writer lane, cut on #835's head; and the integration lane writes `docs/plans/2026-12-19-what-the-next-release-carries.md`.
+- Roles lane: final cut made on `94ba51c2b` (chain head `ee087db63`, local until gated); its one full gate is running.
+
 ### State, 12:11 UTC on 2026-12-19: #832 merged on the owner's yes; `main` is `94ba51c2b`
 
 **Nothing was deployed and nothing was written to production.** What is live is still `33782fbd1`. The state section below headed 11:30 was written at 11:23.
