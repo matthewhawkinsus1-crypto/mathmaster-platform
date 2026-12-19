@@ -3,7 +3,10 @@
  *
  * Axe and the contrast review had certified only the Lab's first tool. Its other 24, each a scene of its own at
  * 1366×768 and 390×844 (tests/browser/accessibilityTeacherScreens.mjs MATH_TOOLS_LAB_SCREEN), found these, and the
- * accessibility workflow's browser-accessibility-math-tools-lab job goes red on each again with its fix taken out:
+ * accessibility workflow goes red on each again with its fix taken out: an axe finding in job
+ * browser-accessibility-math-tools-lab (the certification), a finding of the contrast review in
+ * browser-accessibility-math-tools-lab-contrast (light) or browser-accessibility-math-tools-lab-contrast-dark (dark),
+ * both where it was found in both themes (one job of three steps until 2026-12-19):
  *
  *   - the Regression Calculator's "Check my regression" and its selected row's number: white on #3f78d7 and #3d78d8,
  *     4.3:1 under the 4.5:1 their text needs (axe, both themes);
