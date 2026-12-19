@@ -10,6 +10,11 @@ import { buildRawPathResponse, hasMeaningfulRawPathResponse } from '../../src/pl
 import { questionFromToolPayload } from '../../src/platform/path/pathToolResponses.js';
 import { needsMultiRelationWorkspace } from '../../src/algebraRelationFoundation.js';
 import mathPath from '../../functions/lib/mathPath.js';
+import { relationWorkspaceWork, stepAlgebraWorkGrader } from '../../functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs';
+import { parseRelationSource } from '../../functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs';
+import { gradeToolCheck } from '../../src/tools/shared/sharedToolGrading.js';
+import { sameSimpleInequality, sameValue } from '../../functions/shared/answerEquivalence.mjs';
+import { sameLinearInequality } from '../../functions/shared/linearInequalityEquivalence.mjs';
 import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
 
 test('catalog provides at least eight explicit structural families per solver family', () => {
@@ -119,13 +124,13 @@ test('the secure grader awards unfinished credit across every Solver Race family
   for (const [suffix, unfinished] of cases) {
     const question = SOLVER_RACE_CATALOG.find((entry) => entry.id.endsWith(suffix));
     const partial = grade(question, unfinished, { score: 1, provisionalPoints: 1000 });
-    // Linear inequalities have always treated every equivalent inequality as
-    // a complete answer. Preserve that established full-answer contract; the
-    // other families remain unfinished until their required final form.
-    const establishedFullAnswer = question.challengeFamily === 'linearInequality';
-    assert.equal(partial.isCorrect, establishedFullAnswer, suffix);
-    assert.equal(partial.score, establishedFullAnswer ? 1 : 1 / question.solutionDepth,
-      `${suffix} authoritative score`);
+    // Every family, linear inequalities included, stays unfinished until the
+    // variable is isolated. (Linear inequalities used to count any equivalent
+    // inequality as a full answer, "the established full-answer contract"; the
+    // owner decided on 17 Dec 2026 to require the solved form, as the other
+    // families do, so this pin was rewritten to the new rule.)
+    assert.equal(partial.isCorrect, false, suffix);
+    assert.equal(partial.score, 1 / question.solutionDepth, `${suffix} authoritative score`);
     assert.equal(grade(question, question.equation).score, 0, `${suffix} untouched`);
     assert.equal(grade(question, question.expectedFinalRelation).score, 1, `${suffix} full answer`);
   }
@@ -139,8 +144,11 @@ test('secure absolute-value progress accepts correct splits and negative-directi
   assert.equal(grade(between, '-4 < x-3 < 4').score, 1 / 3);
 
   const outside = SOLVER_RACE_CATALOG.find((entry) => entry.id.endsWith('absoluteValueInequality_or_closed'));
-  assert.equal(grade(outside, '2*x-1 <= -5 OR 2*x-1 >= 5').score, 1,
-    'the negative branch must reverse direction');
+  // Both branches solved: full credit. Equivalent but with work still in each branch: progress only
+  // (the owner's solved-form rule, 17 Dec 2026, rewrote the old pin that gave this full credit).
+  assert.equal(grade(outside, 'x <= -2 OR x >= 3').score, 1, 'solved branches');
+  assert.equal(grade(outside, '2*x-1 <= -5 OR 2*x-1 >= 5').score, .5, 'the unsolved branches earn progress, not the full answer');
+  assert.equal(grade(outside, '2*x-1 >= -5 OR 2*x-1 >= 5').score, 0, 'the negative branch must reverse direction');
 });
 
 test('invalid transformations and branch structures earn zero despite client claims', () => {
@@ -488,4 +496,78 @@ test('the mixed race passes the round before to its draw, and cannot reach the l
     const keys = race.map(solverRaceEquationKey);
     assert.equal(new Set(keys).size, keys.length, `mixed${seed}: every equation is new`);
   }
+});
+
+// The owner's decision (17 Dec 2026): in Solver Race an inequality answer counts
+// only when the variable is isolated, as in the other families, the branches of
+// an absolute-value OR answer included. Arithmetic left on the other side still
+// counts; either side may hold the variable if the direction is right.
+test('a linear inequality counts only when the variable is isolated', () => {
+  const byId = (suffix) => SOLVER_RACE_CATALOG.find((entry) => entry.id.endsWith(suffix));
+  const twoStep = { ...byId('linearInequality_two_step'), expectedFinalRelation: 'x < 5' };
+  assert.equal(grade(twoStep, 'x < 5').isCorrect, true);
+  assert.equal(grade(twoStep, '5 > x').isCorrect, true, 'the variable on the right, the direction right');
+  assert.equal(grade(twoStep, '5 < x').isCorrect, false, 'the variable on the right, the direction wrong');
+  assert.equal(grade(twoStep, 'x < (11-1)/2').isCorrect, true, 'arithmetic left on the other side still counts');
+  assert.equal(grade(twoStep, 'x < 10/2').isCorrect, true);
+  for (const unsolved of ['2*x < 10', 'x+1 < 6', '3*x-5 < 10', '2*x+1 < 11']) {
+    assert.equal(grade(twoStep, unsolved).isCorrect, false, `${unsolved} is equivalent but not solved`);
+  }
+  const flip = { ...byId('linearInequality_negative_flip'), expectedFinalRelation: 'x >= -4' };
+  assert.equal(grade(flip, 'x >= -4').isCorrect, true);
+  assert.equal(grade(flip, '-4 <= x').isCorrect, true);
+  assert.equal(grade(flip, '-3*x <= 12').isCorrect, false, 'the negative is not yet divided out');
+  assert.equal(grade(twoStep, 'x < 10 - x').isCorrect, false, 'x on both sides is not solved');
+  assert.equal(grade(twoStep, 'x < 5 + 0*x').isCorrect, false, 'a letter on the other side, even one that cancels');
+  const compound = { ...byId('linearInequality_compound'), expectedFinalRelation: '-2 < x <= 4' };
+  assert.equal(grade(compound, '-2 < x <= 4').isCorrect, true);
+  assert.equal(grade(compound, '-4 < 2*x <= 8').isCorrect, false, 'a compound answer needs x alone in the middle');
+  assert.equal(grade(compound, '-2 < x').isCorrect, false, 'half of a compound answer is not the answer');
+});
+
+test('each branch of an absolute-value inequality answer must be solved too', () => {
+  const byId = (suffix) => SOLVER_RACE_CATALOG.find((entry) => entry.id.endsWith(suffix));
+  const or = { ...byId('absoluteValueInequality_or_open'), expectedFinalRelation: 'x < -4 OR x > 2' };
+  assert.equal(grade(or, 'x < -4 OR x > 2').isCorrect, true);
+  assert.equal(grade(or, 'x > 2 OR x < -4').isCorrect, true, 'in either order');
+  assert.equal(grade(or, '-4 > x OR x > 2').isCorrect, true, 'the variable on the right, the direction right');
+  assert.equal(grade(or, 'x < (2-6) OR x > 2').isCorrect, true, 'arithmetic left on the other side still counts');
+  for (const unsolved of ['2*x < -8 OR x > 2', 'x < -4 OR x+1 > 3', '2*x < -8 OR 2*x > 4']) {
+    assert.equal(grade(or, unsolved).isCorrect, false, `${unsolved}: a branch with work in it`);
+  }
+  const and = { ...byId('absoluteValueInequality_and_closed'), expectedFinalRelation: '-2 <= x <= 6' };
+  assert.equal(grade(and, '-2 <= x <= 6').isCorrect, true);
+  assert.equal(grade(and, '-4 <= 2*x <= 12').isCorrect, false);
+  // The variable must stand alone: a letter on the other side is work, not an answer (audit two).
+  assert.equal(grade(or, 'x < -4 - 0*x OR x > 2').isCorrect, false, 'x on both sides of a branch');
+  assert.equal(grade(or, 'x < -4 OR x > 2 + 0*x').isCorrect, false, 'the other branch too');
+  // The special answers are unchanged.
+  const none = { ...byId('absoluteValueInequality_none'), expectedFinalRelation: 'no solution' };
+  assert.equal(grade(none, 'no solution').isCorrect, true);
+});
+
+test('the other inequality graders are untouched: Inequality Rush, assignments and Path keep accepting an equivalent inequality', () => {
+  // The Solver Race rule is in gradeSolverRaceRelation only. The generic answer check (assignments,
+  // answerEquivalence.mjs sameValue) and the Path notation check (sameSimpleInequality) still say an
+  // equivalent inequality is the same answer.
+  assert.equal(sameValue('2*x < 10', 'x < 5'), true);
+  assert.equal(sameValue('x+1 < 6', 'x < 5'), true);
+  assert.equal(sameSimpleInequality('5 > x', 'x < 5'), true);
+  assert.equal(sameLinearInequality('2*x < 10', 'x < 5'), true);
+  const source = readFileSync(new URL('../../functions/shared/solverRaceEquivalence.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(source.slice(0, source.indexOf('export const gradeSolverRaceRelation')).replace(/\/\*[\s\S]*?\*\//g, ''), /export const sameSimpleInequality|export const sameLinearInequality/);
+  for (const other of ['functions/shared/inequalityRush.mjs', 'functions/shared/answerEquivalence.mjs']) {
+    assert.doesNotMatch(readFileSync(new URL(`../../${other}`, import.meta.url), 'utf8'), /inequalityIsolated|solverRaceEquivalence/, `${other} does not read the Solver Race rule`);
+  }
+});
+
+test('the workspace never calls an unisolated inequality finished, so auto-submit cannot fire on one', () => {
+  const question = { ...SOLVER_RACE_CATALOG.find((entry) => entry.id.endsWith('linearInequality_two_step')), questionId: 'ineq-solved', representSolution: false };
+  const done = (text) => gradeToolCheck(stepAlgebraWorkGrader, question, relationWorkspaceWork({ relationState: parseRelationSource(text, 'x'), representation: null }));
+  assert.equal(done('2*x > 8').isComplete, false, '2x > 8 is not finished');
+  assert.equal(done('x > 4').isComplete, true, 'x > 4 is');
+  // An absolute-value OR answer with one branch still to solve.
+  const abs = { ...SOLVER_RACE_CATALOG.find((entry) => entry.id.endsWith('absoluteValueInequality_or_closed')), questionId: 'abs-ineq-solved', representSolution: false };
+  const absDone = (text) => gradeToolCheck(stepAlgebraWorkGrader, abs, relationWorkspaceWork({ relationState: parseRelationSource(text, 'x'), representation: null }));
+  assert.equal(absDone('x <= -2 OR 2*x >= 6').isComplete, false, 'a branch with work in it is not finished');
 });
