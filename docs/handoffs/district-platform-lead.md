@@ -326,6 +326,16 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 16:55 UTC on 2026-12-19: lead taken by the second lead session at 16:55 UTC
+
+**The lead is held from this line by the second lead session** (the lead until 16 December; session `session_01L3q7PSFDwqr47go616HEWT`), on the owner's instruction of 2026-12-19. The outgoing lead stops acting on every pull request and lane now, merges nothing, opens nothing, and only relays a message to a lane when the owner passes one on.
+
+- Read before this line was written: `AGENTS.md`; this page from 17:30 UTC on 16 December to the 16:52 section below; the newest entries of the decisions page. Nothing was acted on before this push, and nothing the page records as done is repeated.
+- **Carried over, the only merge approved:** #842, when green, `clean`, head `a56db5c76` unchanged, after a trial merge on the current `main`. #843 and #844 are open and each needs the owner's yes by number. #840 and #830 are drafts on hold.
+- **Before any release:** `main`'s own checks green on the exact commit, and issue #841 settled.
+- The new lead cannot yet say which lane sessions it can message; until it can, a message for a lane goes to the owner, who passes it on.
+- Nothing was deployed and nothing was written to production by this.
+
 ### State, 16:52 UTC on 2026-12-19: HANDING THE LEAD BACK. The returning lead starts here
 
 **Nothing was deployed and nothing was written to production.** Live is `33782fbd1`. `main` is `51c80e8074d5ad65c8b10d0bb28322efdca321f0`; its CI was still finishing at 16:10 and must be green on that exact commit before any release. The spine is `claude/district-platform-phase2`.
