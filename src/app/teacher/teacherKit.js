@@ -41,8 +41,9 @@ export {
   mappedCourseIdsForAssignment,
   shouldAutoPublishClassroomPackage,
 } from '../../platform/classroom/automaticClassroomPublishing.js';
-export { automaticClassroomTopicName } from '../../platform/classroom/classroomTopicNaming.js';
-export { syncTeacherTopicStyle as teacherClassroomTopicStyle } from '../../platform/classroom/teacherTopicStyle.js';
+// Only when a post is made: the topic resolver and the teacher's saved style
+// (classroomTopicNamingKit.js, CF3), so they are not on Home's first load.
+export const loadClassroomTopicNaming = () => import('./classroomTopicNamingKit.js');
 export { listTeacherTestCycleRecords } from '../../services/testCycleService.js';
 export {
   fetchAttendanceForClassDateRange,

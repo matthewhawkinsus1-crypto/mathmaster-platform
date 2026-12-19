@@ -5,7 +5,7 @@
 // also uses are in functionsCommon.js.
 
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
-const { districtStampFor } = require("./lib/districtStamp");
+const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
 const { stampCreatedRecord } = require("./lib/creationStamp");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentCreated, onDocumentDeleted } = require("firebase-functions/v2/firestore");
@@ -58,6 +58,8 @@ exports.reportClientCrashes = onCall({ maxInstances: 5 }, withCallerDistrict("re
 // delete everything collected.
 exports.managePlatformHealthReporting = onCall({ maxInstances: 2 }, withCallerDistrict("managePlatformHealthReporting", async (request) => {
   const actor = await requireRootAdmin(request);
+  // Before the setting changes: the audit line below stamps, and a refusal there left the change made with no line.
+  await refuseUnissuedDistrict(request.auth);
   return platformHealth().manage({
     data: request.data,
     actor,

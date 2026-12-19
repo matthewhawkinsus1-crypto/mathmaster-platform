@@ -301,7 +301,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     drainClassroomPushQueue ensureClassroomTopics ensureLiveChallengeFinalStandings
     expediteCheckpointsOnSectionClose expireAskTeacherQuestions expireStaleStudentPresence
     familyMessageOutbox familyOutreach finalizeAbandonedSecureExams finalizeSecureExam
-    finalizeStudentResponseCheckpoints finishLiveChallenge forceRepublishAssignmentToClassrooms
+    finalizeStudentResponseCheckpoints finishLatePass finishLiveChallenge forceRepublishAssignmentToClassrooms
     getAssignmentByLaunchId getAssignmentEvidenceSummary getClassTeamsOutlook
     getClassroomConnectionStatus getDisciplineSettings getGoogleAuthUrl getGoogleClassroomDiagnostics
     getGraphFeatureRushRound getLatePassClassSummary getLineGraphRound getLiveChallengeExperience

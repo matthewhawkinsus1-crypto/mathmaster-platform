@@ -288,7 +288,7 @@ test('in a wired file every create and set goes through the stamp, and an update
     assert.deepEqual(writes.filter((write) => !/(?:^|[\s,(])(?:stamp|districtStamp)\(\s*\S/.test(write.data)).map((write) => write.call), [], `${file}: a create or set that does not go through stamp(place, record)`);
     assert.doesNotMatch(source, /\.update\(\s*[^,\n]+,\s*(?:stamp|districtStamp)\(|\)\.update\(\s*(?:stamp|districtStamp)\(/, `${file}: an update is not stamped (the backfill stamps what exists)`);
     // The stamp is the caller's or the current district's, asked for once, outside the transaction.
-    assert.match(source, /const \{ districtStampFor \} = require\("\.\/(?:lib\/)?districtStamp"\);|import \{ districtStamper \} from '\.\/districtTenancy\.mjs';/, file);
+    assert.match(source, /const \{ districtStampFor(?:, refuseUnissuedDistrict)? \} = require\("\.\/(?:lib\/)?districtStamp"\);|import \{ districtStamper \} from '\.\/districtTenancy\.mjs';/, file);
     assert.doesNotMatch(source, /runTransaction\(async \(transaction\) => \{[^}]*await districtStampFor/, `${file}: the stamp is not fetched inside a transaction`);
     collections.forEach((name) => assert.ok(placeIsStamped(name), `${file}: ${name}`));
   }
@@ -539,7 +539,7 @@ test('a helper that takes the stamp as a parameter is given it by every one of i
 // withoutDistrictStamp). The contracts that read the backend as text read it
 // without the stamp, so a write still reads `transaction.set(ref, record)`.
 // That is safe only if taking the stamp out leaves exactly the rest: held here.
-const { withoutDistrictRequest, withoutDistrictStamp, functionsBackendSource, functionsBackendSourceAsWritten } = await import('./helpers/functionsBackendSource.mjs');
+const { withoutDistrictRequest, withoutDistrictStamp, withoutEarlyDistrictRefusal, functionsBackendSource, functionsBackendSourceAsWritten } = await import('./helpers/functionsBackendSource.mjs');
 
 test('with the stamp taken out a wired file names no stamp, and loses nothing else', () => {
   const sample = [
@@ -608,7 +608,8 @@ test('with the stamp taken out a wired file names no stamp, and loses nothing el
     const written = readFileSync(path.join(repoRoot, file), 'utf8');
     const without = withoutDistrictStamp(written);
     assert.match(written, /districtStampFor|districtStamper/, `${file} is wired`);
-    assert.doesNotMatch(without, /districtStampFor|districtStamper|\bdistrictStamp\b/, `${file}: something of the district stamp is left`);
+    // Left: only the early refusal's own require (refuseUnissuedDistrict, behaviour the ledger boxes), never the stamp.
+    assert.doesNotMatch(without.replace(/^const \{ refuseUnissuedDistrict \} = require\("\.\/lib\/districtStamp"\);\n/gm, ''), /districtStampFor|districtStamper|\bdistrictStamp\b/, `${file}: something of the district stamp is left`);
     assert.doesNotMatch(executableSource(without), /(?:\.set|\.create|\.add)\(\s*(?:[^,\n]+,\s*)?stamp\(/, `${file}: a write still goes through stamp( in the text contracts read`);
     // Nothing was changed or added: what is left is the file with characters only REMOVED (it can be read
     // off the written file in order).
@@ -619,7 +620,7 @@ test('with the stamp taken out a wired file names no stamp, and loses nothing el
   }
   // The helper hands contracts the text without the stamp (and without the request wrapper,
   // tests/platform/districtRequestTextContracts.test.mjs), and keeps the text as written beside it.
-  assert.equal(functionsBackendSource(), withoutDistrictStamp(withoutDistrictRequest(functionsBackendSourceAsWritten())));
+  assert.equal(functionsBackendSource(), withoutEarlyDistrictRefusal(withoutDistrictStamp(withoutDistrictRequest(functionsBackendSourceAsWritten()))));
   assert.match(functionsBackendSourceAsWritten(), /districtStampFor/);
   assert.doesNotMatch(functionsBackendSource(), /districtStampFor/);
 });

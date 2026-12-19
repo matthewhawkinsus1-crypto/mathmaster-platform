@@ -90,6 +90,9 @@ export const checkPracticePassUse = async ({ assignmentId, payWith = 'pass' }) =
 export const checkLatePassUse = call('checkLatePassUse');
 const spendLatePassCallable = call('useLatePass');
 export const spendLatePass = ({ assignmentId }) => spendLatePassCallable({ assignmentId: clean(assignmentId) });
+// "I'm done" (LP2): the student ends their own open window early. Behind LATE_PASS_FINISH (latePass.mjs).
+const finishLatePassCallable = call('finishLatePass');
+export const finishLatePass = ({ assignmentId }) => finishLatePassCallable({ assignmentId: clean(assignmentId) });
 /** The student's own Late Pass uses in their class: one read, when My Rewards opens. */
 export const loadMyLatePassUses = async ({ db, studentId, classId }) => {
   if (!clean(studentId) || !clean(classId)) return [];

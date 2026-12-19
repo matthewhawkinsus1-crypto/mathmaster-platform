@@ -315,7 +315,7 @@ test('the round closes into results and publishes its guide to reading a system'
   assert.ok(lines.some((line) => /where the two lines intersect/.test(line)), lines.join('\n'));
   assert.ok(lines.some((line) => line.startsWith('No Solution: parallel lines')));
   assert.ok(lines.some((line) => line.startsWith('Infinitely Many: the same line twice')));
-  assert.ok(lines.some((line) => line.startsWith('Can\'t Be Determined: they cross between grid lines')));
+  assert.ok(lines.some((line) => line.startsWith('Can\'t Be Determined: they meet past the edge of the graph')));
 });
 
 test('the last round finishes the match; the report breaks it down by kind of system and counts each press', async () => {

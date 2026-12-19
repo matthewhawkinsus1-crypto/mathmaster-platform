@@ -19,7 +19,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
-import { functionsBackendSourceAsWritten, topLevelDeclaration, withoutDistrictStamp, withoutDistrictWiring } from './functionsBackendSource.mjs';
+import { functionsBackendSourceAsWritten, topLevelDeclaration, withoutDistrictContractWiring, withoutEarlyDistrictRefusal, withoutDistrictStamp } from './functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
 export const authLib = require('../../../functions/lib/auth.js');
@@ -363,8 +363,8 @@ const callableSourceAsWritten = (name) => {
  * reads or evaluates them itself: WITHOUT the district stamp or the request wrapper, like everything functionsBackendSource()
  * returns. (runServerCallable, below, runs them as written and supplies the real stamp.)
  */
-export const topLevelFunction = (name) => withoutDistrictStamp(topLevelFunctionAsWritten(name));
-export const callableSource = (name) => withoutDistrictWiring(callableSourceAsWritten(name));
+export const topLevelFunction = (name) => withoutEarlyDistrictRefusal(withoutDistrictStamp(topLevelFunctionAsWritten(name)));
+export const callableSource = (name) => withoutDistrictContractWiring(callableSourceAsWritten(name));
 
 const HELPERS = [
   'callerEmail', 'requireTeacher', 'requireRootAdmin', 'translateAuthError', 'loadClasses',

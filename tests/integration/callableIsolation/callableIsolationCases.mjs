@@ -264,6 +264,7 @@ export const CALLABLES = Object.freeze({
     data: (A) => ({ assignmentId: A.lateAssignment }),
     note: 'District A\'s teacher first gives A\'s student a Late Pass.',
   }) },
+  finishLatePass: { module: 'rewardsFunctions.js', ...notYetDriven('Takes assignmentId (the caller\'s own Late Pass use; the student comes from the token). LP2, behind LATE_PASS_FINISH, off as shipped: every caller, district A\'s own student included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it as useLatePass, after A\'s student uses a pass. The store\'s own checks (another student\'s use is not found) are in tests/platform/latePassFinish.test.mjs.') },
   syncStudentGrowthRewards: { module: 'rewardsFunctions.js', ...noRecordId('Takes nothing: the student is the caller (a different studentId is refused), and only their own records are read.') },
   redeemClassReward: { module: 'rewardsFunctions.js', ...noRecordId('Names only an item of the caller\'s own class\'s catalog (the class comes from the caller\'s own record); takes no other record\'s id.') },
 

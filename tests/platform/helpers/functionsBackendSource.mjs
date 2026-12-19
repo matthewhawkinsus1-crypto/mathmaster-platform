@@ -88,11 +88,15 @@ export const closingOf = (text, open) => {
  * Backend text with the district stamp taken out: `stamp(place, record)`
  * reads `record`, the line that fetches the stamp and the require of it are
  * gone, and a helper is no longer handed it. What is left is the text as it
- * was before the stamp, character for character.
+ * was before the stamp, character for character. (A require that also names
+ * refuseUnissuedDistrict keeps that name: the early refusal is behaviour, not a
+ * stamp, and the switch ledger reads it here. withoutEarlyDistrictRefusal, below,
+ * takes it out for the contracts that read the backend as text.)
  */
 export const withoutDistrictStamp = (text) => {
   let source = String(text ?? '')
     .replace(/^const \{ districtStampFor \} = require\("\.\/(?:lib\/)?districtStamp"\);\n/gm, '')
+    .replace(/^(const \{ )districtStampFor, (refuseUnissuedDistrict \} = require\("\.\/(?:lib\/)?districtStamp"\);\n)/gm, '$1$2')
     // (A shared module is not asynchronous to load: it imports the stamp and reads it directly.)
     .replace(/^import \{ districtStamper \} from '\.\/districtTenancy\.mjs';\n/gm, '')
     .replace(/^[ \t]*(?:\/\/[^\n]*\n[ \t]*)?const (?:stamp|districtStamp) = (?:await districtStampFor|districtStamper)\([^)\n]*\);\n/gm, '');
@@ -189,6 +193,19 @@ export const withoutDistrictRequest = (text) => removing(String(text ?? ''), dis
 /** Both taken out: what every contract that reads the backend as text reads. */
 export const withoutDistrictWiring = (text) => withoutDistrictStamp(withoutDistrictRequest(text));
 
+/**
+ * The early refusal of a district the platform never issued (refuseUnissuedDistrict, functions/lib/districtStamp.js)
+ * taken out: its call, the comment above it, and the require of it. It runs first in three callables and
+ * writes nothing, so a contract that reads those callables as text reads them as they were before. NOT part of
+ * withoutDistrictWiring: the switch ledger reads the code through that, and this is a behaviour line it must box.
+ */
+export const withoutEarlyDistrictRefusal = (text) => String(text ?? '')
+  .replace(/^const \{ refuseUnissuedDistrict \} = require\("\.\/(?:lib\/)?districtStamp"\);\n/gm, '')
+  .replace(/^[ \t]*(?:\/\/[^\n]*\n[ \t]*)?await refuseUnissuedDistrict\([^)\n]*\);\n/gm, '');
+
+/** Everything taken out that a contract reading the backend as text does not see: the stamp, the request wrapper and the early refusal. */
+export const withoutDistrictContractWiring = (text) => withoutEarlyDistrictRefusal(withoutDistrictWiring(text));
+
 export const FUNCTIONS_INDEX_PATH = 'functions/index.js';
 export const FUNCTIONS_COMMON_PATH = 'functions/functionsCommon.js';
 
@@ -208,14 +225,14 @@ export const functionsBackendPaths = () => [FUNCTIONS_INDEX_PATH, FUNCTIONS_COMM
 export const functionsBackendSourceAsWritten = () => functionsBackendPaths().map(read).join('\n');
 
 /** The same, with the district stamp and the request wrapper taken out (see the header). */
-export const functionsBackendSource = () => withoutDistrictWiring(functionsBackendSourceAsWritten());
+export const functionsBackendSource = () => withoutDistrictContractWiring(functionsBackendSourceAsWritten());
 
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** The one module that declares `name` at its top level. */
 export const functionsModuleDefining = (name) => {
   const declares = new RegExp(`^(?:exports\\.${escapeRegExp(name)} = |(?:async )?function ${escapeRegExp(name)}\\(|(?:const|let) ${escapeRegExp(name)} = )`, 'm');
-  const found = functionsBackendPaths().map((path) => ({ path, source: withoutDistrictWiring(read(path)) })).filter(({ source }) => declares.test(source));
+  const found = functionsBackendPaths().map((path) => ({ path, source: withoutDistrictContractWiring(read(path)) })).filter(({ source }) => declares.test(source));
   if (found.length !== 1) throw new Error(`${found.length} backend modules declare ${name} at their top level (${found.map(({ path }) => path).join(', ') || 'none'})`);
   return found[0];
 };
@@ -252,7 +269,7 @@ export const functionsDeclarationAsWritten = (name) => {
  * module exports it, otherwise the function, class, const or let of that
  * name, with the district stamp and the request wrapper taken out.
  */
-export const functionsDeclaration = (name) => withoutDistrictWiring(functionsDeclarationAsWritten(name));
+export const functionsDeclaration = (name) => withoutDistrictContractWiring(functionsDeclarationAsWritten(name));
 
 /**
  * The text of the top-level statement that declares `name`, cut out of

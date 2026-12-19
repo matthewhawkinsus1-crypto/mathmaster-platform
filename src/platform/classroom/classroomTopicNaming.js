@@ -8,8 +8,8 @@
  * A teacher can now choose to name topics by week instead:
  *
  *   module      Module 2 • Topic 2                       (the folder; unchanged default)
- *   week        Week of Oct 12
- *   weekModule  Week of Oct 12 • Module 2 • Topic 2
+ *   week        Week of Nov 16 – 20
+ *   weekModule  Week of Nov 16 – 20 • Module 2 • Topic 2
  *
  * THE WEEK IS THE WEEK STUDENTS FIRST SEE THE POST: a scheduled release
  * (`releaseAt`) when there is one, otherwise the moment it is published. That
@@ -18,11 +18,21 @@
  * post filed under the wrong week (the Classroom patch MathMaster uses cannot
  * move a post between topics).
  *
- * Weeks start on Monday, as the weekly Math Path week does
- * (functions/shared/weeklyPathGrade.mjs weekKeyFor), and are read in the
- * teacher's own time zone — this runs in the teacher's browser, and a Sunday
- * 11 pm release is Sunday to the class, whatever UTC says. Classroom shows the
- * newest topic first, so the current week sits at the top of Classwork.
+ * A week is named for its school days, Monday to Friday ("Week of Nov 16 –
+ * 20", "Week of Nov 30 – Dec 4": the owner's choice, 2026-12-18, classroom
+ * faults CF3); a Saturday or Sunday belongs to the week just ended. Weeks
+ * start on Monday, as the weekly Math Path week does
+ * (functions/shared/weeklyPathGrade.mjs weekKeyFor), and the day is read in
+ * the DISTRICT's time zone (districtSetting('timeZone'), from the district
+ * profile), not the device's: a Sunday 11 pm release is Sunday to the class,
+ * whatever UTC or a travelling laptop says. The name and the matching of an
+ * existing topic are functions/shared/classroomWeekTopic.mjs, which the
+ * server's ensureTopic uses too, so a course that already has "Week of Nov
+ * 16" (the name before CF3) files into it rather than getting a second topic
+ * for the same week.
+ *
+ * Topic ORDER is Classroom's, not MathMaster's: nothing here sends a position.
+ * What decides it is not confirmed in this repo (see the plan, fault 5).
  *
  * The choice is the teacher's, kept in teacherPreferences/{uid} so it follows
  * them from device to device (teacherTopicStyle.js, TT07), with this browser's
@@ -33,17 +43,19 @@
  * protection reads it.
  */
 
+import { schoolWeekDays, schoolWeekTopicName } from '../../../functions/shared/classroomWeekTopic.mjs';
+import { districtSetting } from '../district/districtSettings.js';
+
 export const CLASSROOM_TOPIC_STYLES = Object.freeze(['module', 'week', 'weekModule']);
 export const DEFAULT_CLASSROOM_TOPIC_STYLE = 'module';
 export const CLASSROOM_TOPIC_STYLE_STORAGE_KEY = 'mathmaster:classroomTopicStyle';
 
 export const CLASSROOM_TOPIC_STYLE_OPTIONS = Object.freeze([
   Object.freeze({ id: 'module', label: 'By module (from the library folder)' }),
-  Object.freeze({ id: 'week', label: 'By week — “Week of Oct 12”' }),
-  Object.freeze({ id: 'weekModule', label: 'By week and module — “Week of Oct 12 • Module 2 • Topic 2”' }),
+  Object.freeze({ id: 'week', label: 'By week — “Week of Nov 16 – 20”' }),
+  Object.freeze({ id: 'weekModule', label: 'By week and module — “Week of Nov 16 – 20 • Module 2 • Topic 2”' }),
 ]);
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const clean = (value) => String(value ?? '').trim();
 
 export const normalizeClassroomTopicStyle = (value) => (
@@ -60,19 +72,16 @@ export const classroomDateValue = (value) => {
   return Number.isFinite(date.getTime()) ? date : null;
 };
 
-/** Local midnight on the Monday (by default) that starts `date`'s week. */
-export const classroomWeekStart = (date, { weekStartsOn = 1 } = {}) => {
+/** The Monday (a UTC calendar date) that starts `date`'s week, read in the district's time zone. */
+export const classroomWeekStart = (date, { timeZone = districtSetting('timeZone') } = {}) => {
   const day = classroomDateValue(date);
-  if (!day) return null;
-  const start = new Date(day.getFullYear(), day.getMonth(), day.getDate());
-  start.setDate(start.getDate() - ((start.getDay() - weekStartsOn + 7) % 7));
-  return start;
+  return day ? schoolWeekDays(day, timeZone)?.monday || null : null;
 };
 
-/** "Week of Oct 12" for any moment in that week. */
-export const weekOfTopicLabel = (date, options = {}) => {
-  const start = classroomWeekStart(date, options);
-  return start ? `Week of ${MONTHS[start.getMonth()]} ${start.getDate()}` : '';
+/** "Week of Nov 16 – 20" for any moment in that week, read in the district's time zone. */
+export const weekOfTopicLabel = (date, { timeZone = districtSetting('timeZone') } = {}) => {
+  const day = classroomDateValue(date);
+  return day ? schoolWeekTopicName(day, timeZone) : '';
 };
 
 /** The moment students first see the post: its scheduled release, else now. */

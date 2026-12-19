@@ -93,6 +93,7 @@ import { createToolHintChannel } from './tools/shared/toolHintChannel.js';
 import { readableStoredResponseLatex } from './tools/graphing2/storedLineText.js';
 import { gradeRegistryToolWork, sharedVerdictWithholdsAttempt } from './platform/grading/registryToolGrading.js';
 import { attemptInputsFromGrading } from '../functions/shared/serverGrading/gradingResult.mjs';
+import { AUTO_SUBMIT_DELAY_MS, shouldAutoSubmitWhenSolved, submitIsBlocked } from './platform/interaction/autoSubmitWhenSolved.js';
 import { buildModelingLabResponse, gradeModelingLabEvaluation } from '../functions/shared/serverGrading/modelingLabGrading.mjs';
 import { ToolDraftScopeProvider, forgetToolDrafts, stampToolDraftSubmission } from './tools/shared/usePersistentToolState.js';
 import InteractiveModelingLabPlayer from './components/labs/InteractiveModelingLabPlayer.jsx';
@@ -356,6 +357,10 @@ function QuestionEngineBody({
   // minimum and maximum would answer a round faster than the mathematics.
   // A graphing item there gets the scientific keypad instead.
   graphingCalculatorAllowed = true,
+  // A speed game (Live Challenge step algebra): the work is sent the moment the
+  // shared check says it is finished (the variable is isolated), without the
+  // student also pressing Submit. Off everywhere else.
+  autoSubmitWhenSolved = false,
   assignmentId = null,
   executionScope = 'student',
   showStandardBadge = true,
@@ -1663,6 +1668,40 @@ function QuestionEngineBody({
     await performSubmit();
   };
 
+  // Submit by itself when asked (autoSubmitWhenSolved): a step algebra round only,
+  // on a positive verdict, once per finished piece of work, after a short visible
+  // "sending" moment that the student's next edit (an Undo) cancels. It goes
+  // through performSubmit and refuses what the button refuses.
+  const autoSubmittedKeyRef = useRef(null);
+  const performSubmitRef = useRef(performSubmit);
+  performSubmitRef.current = performSubmit;
+  const [autoSendPending, setAutoSendPending] = useState(false);
+  const autoSubmitWanted = shouldAutoSubmitWhenSolved({
+    enabled: autoSubmitWhenSolved && serverGraded,
+    toolId: serverGradingToolId,
+    isComplete: answerState.isComplete,
+    isCorrect: answerState.isCorrect,
+    responseKey: answerState.responseKey ?? '',
+    submittedKey: autoSubmittedKeyRef.current,
+    followThroughLoading,
+    submitting: submitting || submissionInFlightRef.current,
+    locked,
+    scaffoldRequired,
+    contextScaffoldRequired,
+    pausedByAnotherTab,
+  });
+  const autoSubmitKey = answerState.responseKey ?? '';
+  useEffect(() => {
+    if (!autoSubmitWanted) return undefined;
+    setAutoSendPending(true);
+    const timer = window.setTimeout(() => {
+      autoSubmittedKeyRef.current = autoSubmitKey;
+      setAutoSendPending(false);
+      void performSubmitRef.current();
+    }, AUTO_SUBMIT_DELAY_MS);
+    return () => { window.clearTimeout(timer); setAutoSendPending(false); };
+  }, [autoSubmitWanted, autoSubmitKey]);
+
   enterFreshRef.current = { isComplete: answerState.isComplete, submitDisabled: !answerState.isComplete || followThroughLoading || submitting || locked || scaffoldRequired || contextScaffoldRequired, handleSubmit };
 
   /*
@@ -2894,7 +2933,8 @@ function QuestionEngineBody({
     />
   ) : null;
 
-  const submitDisabled = !answerState.isComplete || followThroughLoading || submitting || locked || scaffoldRequired || contextScaffoldRequired || pausedByAnotherTab;
+  // One predicate for what the button refuses; auto-submit (autoSubmitWhenSolved) uses it too.
+  const submitDisabled = submitIsBlocked({ isComplete: answerState.isComplete, followThroughLoading, submitting, locked, scaffoldRequired, contextScaffoldRequired, pausedByAnotherTab });
   const shouldShowSubmit = !missingToolDefinition && processedQuestion?.type !== 'modelingLab' && processedQuestion?.type !== 'platformQuestionError' && (processedQuestion?.type !== 'stepAlgebra' || answerState.isComplete);
   const scratchpadQuestionDetails = answerState.questionDetails || processedQuestion?.prompt || 'Show your work for this question.';
   // "40% partial credit so far" says how much, never what for. Where outcome
@@ -4095,6 +4135,8 @@ function QuestionEngineBody({
       </WorkViewCapabilityProvider>
         )}
         actionButtons={!locked && shouldShowSubmit ? (
+        <>
+        {autoSendPending ? <span role="status" data-auto-send="" style={{ alignSelf: 'center', fontWeight: 700, color: 'var(--mm-success-text)' }}>Solved — sending your answer…</span> : null}
         <button
           ref={submitButtonRef}
           type="button"
@@ -4133,6 +4175,7 @@ function QuestionEngineBody({
             </>
           ) : submitLabel}
         </button>
+        </>
         ) : barContinueAction ? (
         // THE NEXT STEP GOES WHERE SUBMIT WAS. The large continuation card is
         // rendered after the question container, which on a phone is a fixed
