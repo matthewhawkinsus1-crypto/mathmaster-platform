@@ -163,3 +163,11 @@ Mutations: 20 server/pure + 4 screen guards, each red alone (scratchpad ita/muta
 1. Root administrator: refuse in this slice (my pick), or show with the pilot-report rule (round to 5, nothing under 10)?
 2. If the entry gate costs first-load bytes: accept it, or have the button's switch ride TestCycleControls' own data from the server (no new import)?
 3. `sharedWrong` (the most common wrong answer, ≥ 3 students): in this slice, or counts only?
+
+## #841: grader fuzz nightly, padding finding (lead 2026-12-19)
+
+Cut on main 51c80e80, worktree /home/user/wt-fz (branch fuzz841). Head 06b08b6a: 59fddec0 is the fix and its test, 06b08b6a is the ledger box (d) and notes.
+- (a) Old: it reproduces on live 33782fbd, so it does not come from today's merges.
+- (b) The cause: the typed-entry guard dropped `\ ` (backslash and space) as bookkeeping but read a bare backslash at the end as content. So `\frac72+\` was "finished" and, padded, unfinished. A backslash with nothing after it is now dropped too, and the entry is refused either way.
+- Evidence: the test is red without the fix. The fuzz replay is clean. On seed 2026-12-19, at 30,000 cases per target, unfixed main 51c80e80 gives 1 finding and the fix gives 0, with the same 53 reports. 235 targeted grader tests pass, the answer-acceptance audit passes and the ledger exits 0.
+- Status: full suite running on 06b08b6a; then audit two, then the lead.
