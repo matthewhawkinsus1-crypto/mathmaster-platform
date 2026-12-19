@@ -48,7 +48,9 @@ A builder patch that needs one of these is split: the integrator's side cuts tha
 
 ## Starting lanes: the builder lead does not ask the owner first
 
-The owner's words: build lanes "can also be started without me". So the builder lead may start a design lane or a build lane inside its territory without his yes, and lists each in the day's list to him. This lifts one thing only, the asking before a lane starts. It does not lift: his yes by number for every merge, pull request, release, rules change and switch; naming a new server function to him before it is built; nothing visible changing for the current district; nothing written to production; the first-load budget.
+The owner's words: build lanes "can also be started without me". So the builder lead may start a design lane or a build lane inside its territory without his yes, and lists each in the day's list to him. This lifts one thing only, the asking before a lane starts. It does not lift: his yes by number for every merge, pull request, release, rules change and switch; nothing visible changing for the current district; nothing written to production; the first-load budget.
+
+**New server functions (from 17:44 UTC on 2026-12-19, his words: "Lift the server function rule too for build lanes"):** a build lane, the builder lead's or the integrator's, may build a new server function without naming it to him first. What stays: the design names every function and both leads check it before the build; the function sits behind its switch; and **every new function is named to him, with what it does, when he is asked to open or merge the pull request that carries it.** A function reaches production only in a release he runs. Changing what an existing function does is not covered by this and is still asked first.
 
 **Before any build lane starts, both leads check the design.** This is the owner's condition ("double checking and logically looking at all variables before they start build"):
 
@@ -87,7 +89,7 @@ If the integrator's checks fail, it writes what failed on its board and the piec
 
 ## The rules that do not change
 
-Everything in the owner's standing rules applies to both leads and every lane: nothing visible changes for the current district; nothing is written to production data; nothing is added to the first load; no force-push, rebase, amend or empty commit; no model name in anything pushed; no test skipped or loosened; new server functions are named to the owner first; a general "I accept your recommendations" is not a yes to a merge.
+Everything in the owner's standing rules applies to both leads and every lane: nothing visible changes for the current district; nothing is written to production data; nothing is added to the first load; no force-push, rebase, amend or empty commit; no model name in anything pushed; no test skipped or loosened; new server functions are named to the owner when their pull request is put to him (see "Starting lanes"); a general "I accept your recommendations" is not a yes to a merge.
 
 Each lead puts the line about model names, and the line that every commit ends with only its session link, in the brief of every lane it starts.
 
