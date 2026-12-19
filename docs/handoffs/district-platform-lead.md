@@ -326,6 +326,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 17:12 UTC on 2026-12-19: #842 merged on the owner's yes; `main` is `e27bcdda3`
+
+**Nothing was deployed and nothing was written to production.** Live is `33782fbd1`. For whoever reads next: this line gives `main`.
+
+- **#842 (secure Test item analysis; switch `recommendations`, off; one new function, `getTestItemAnalysis`) merged at 17:10 UTC** on the owner's "I accept all of your recommendations for the four questions waiting on me and merging pr 842." `clean`, head `a56db5c76` unchanged, 73 checks passed, 9 skipped, none failed, no open review thread. Trial merge on `51c80e807` first: tree `e3b0e12c3` (the audited tree), lint 0, switch ledger 0, functions 269 to 270 with that function only, 122 tests in the changed test files with 0 failed; the build and first load were measured on this same tree by the previous lead at 16:08. The real merge gave the same tree. `main` is `e27bcdda349b4dda6b3e30fabb7c324b5f9944f0`.
+- **No merge is now waiting on a yes already given.** #843 and #844 are open (each asked by number; both change `firestore.rules`, so the second to merge is trial-merged on the new `main` first). #840 and #830 are drafts on hold.
+- **`main`'s CI on `51c80e807` finished green.** A release now needs `main`'s CI green on `e27bcdda3` and issue #841 settled (open, no comment yet), and the two release pages refreshed for #842 (one more function).
+- The lead could not subscribe to the pull requests' events (refused; another session holds them) and checks them on a timer.
+
 ### State, 16:55 UTC on 2026-12-19: lead taken by the second lead session at 16:55 UTC
 
 **The lead is held from this line by the second lead session** (the lead until 16 December; session `session_01L3q7PSFDwqr47go616HEWT`), on the owner's instruction of 2026-12-19. The outgoing lead stops acting on every pull request and lane now, merges nothing, opens nothing, and only relays a message to a lane when the owner passes one on.
