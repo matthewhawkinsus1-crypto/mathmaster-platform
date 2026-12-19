@@ -1,6 +1,6 @@
 # Two leads: how the work is led
 
-**Status: IN FORCE from 17:39 UTC on 2026-12-19,** on the owner's words: "Mark the two lead page in force. I accept all your recommendations except we will unfortunately have to take the approach of go fast and break things so the build lanes can also be started without me. Make sure the leads are double checking and logically looking at all variables before they start build and they are making the best design they can possible." Recorded on the decisions page. **The integrator is the second lead session** (`session_01L3q7PSFDwqr47go616HEWT`); **the builder lead is the other AI.** One thing is still to be confirmed by the owner: that the two are on separate usage allowances.
+**Status: IN FORCE from 17:39 UTC on 2026-12-19,** on the owner's words: "Mark the two lead page in force. I accept all your recommendations except we will unfortunately have to take the approach of go fast and break things so the build lanes can also be started without me. Make sure the leads are double checking and logically looking at all variables before they start build and they are making the best design they can possible." Recorded on the decisions page. **The integrator is the second lead session** (`session_01L3q7PSFDwqr47go616HEWT`); **the builder lead is the other AI.** The owner confirmed on 2026-12-19, about 18:15 UTC, that the two are on separate usage allowances.
 
 ## Why two leads, and why not two equal ones
 

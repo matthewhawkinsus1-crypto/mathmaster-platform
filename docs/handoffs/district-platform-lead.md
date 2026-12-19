@@ -326,6 +326,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 18:23 UTC on 2026-12-19: #843 carries its fix (head `7758b0c67`); not merged, waiting for GitHub's checks
+
+**Nothing was merged, deployed or written to production by this.** Live is `33782fbd1`; `main` is `10052c787`.
+
+- **Pushed to `claude/pr-answer-history`, three commits on top of `7fe77c39c`, no force-push:** `4277ee620` (merge of `main` `e27bcdda3`), `b507d4e80` (the pinned callable count 244 to 245, the only hand edit), `7758b0c67` (merge of `main` `10052c787`). Head tree `c8f95f4a1`; it differs from the plain merge of #843 and #844 on `main` (tree `1db2aa87c`) in that one line.
+- **The lead's checks.** On `b507d4e80` (before #844): lint 0, ledger 0, the whole platform suite in four shards 5,525 / 5,453 / 5,253 / 5,321 with 0 failed, `test:rules` 399 with 0 failed, callable-isolation 5 of 5. On `7758b0c67`: lint 0, ledger 0, functions 270 to 272 (`reduceStudentAnswerHistory`, `setStudentDataCaptureSwitch`), its changed test files and every platform test that reads the rules files 991 with 0 failed, `test:rules` 411 with 0 failed. The count test passes with 245 and fails with 246.
+- **Merge when** GitHub's checks are green on `7758b0c67`, it is `clean`, and `main` is still `10052c787` (otherwise trial-merge again, both sides' changed tests). The owner's yes: "Merge 843 and 844 when green".
+- **The owner confirmed the two AIs are on separate usage allowances** (about 18:15 UTC); `docs/handoffs/two-leads.md` says so.
+
 ### State, 18:05 UTC on 2026-12-19: #844 merged on the owner's yes; `main` is `10052c787`; the student UI build is the builder lead's first build
 
 **Nothing was deployed and nothing was written to production.** Live is `33782fbd1`. This line gives `main`. The rules in force are unchanged until the owner's release.
