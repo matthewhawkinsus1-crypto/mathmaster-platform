@@ -11,3 +11,4 @@ Branch: `claude/lane-grades-6-8-review`. Lead: the builder lead. Design only; no
 - 2026-12-19: audit read 77755461: take with changes (3 items). Fifth pass: branch and commit named for the reference files, four grade 7 Function Investigation questions marked HELD, equation-box check added to the integrator list. Pending: sending.
 - 2026-12-19: audit addendum N4, N5 answered in the same pass (8.12F, not 8.5H, is in the 29; 161 split shown).
 - 2026-12-19: owner's answer applied: Function Investigation out of grade 7 questions; four 7.4A/7.7 new questions re-proposed on Graphing; batch conditions updated (3 can start; 13 plotted-answer, 13 answer-box).
+- 2026-12-19: batch revised against the integrator's grading check (unaudited): 25 writable now, 4 (6.11) left out; prompt changes named.
