@@ -326,6 +326,19 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 15:27 UTC on 2026-12-19: lane states and the lead's rulings since 14:38; two questions are with the owner
+
+**Nothing was deployed and nothing was written to production.** Live is `33782fbd1`; `main` is `51c80e807`. No pull request was opened in this stretch.
+
+- **Roster-district rules change (update half):** the second audit lane recorded TAKE, nothing owed (two-file patch, commit `182a3b759`, tree `4c63094c8` on `94ba51c2b`). A rules change, so it is **asked of the owner before any pull request**; asked at 15:27. The create half stays an open design question for him. The lead has not yet rebuilt the tree.
+- **Item analysis:** TAKE, nothing owed at head `231f9d0c`. Lead's rulings on the audit's two notes: counts under 8 students stay as built (the minimum is "too few to read", not privacy); the silent 1,000-session cap must be fixed before opening (page through, or answer "too many to count", with a test). The lane re-cuts on `51c80e807` with that commit, delta to the second audit lane, then the lead opens it under the standing yes.
+- **Answer history:** both owed items fixed; final head `75987f79e` on `d97f8bc6c`, lane branch `4626c82c3`, full gate reported green; delta with the fourth audit lane.
+- **AI lesson import, patch A** (`f1fd95405`, tree `9c13b6344` on `94ba51c2b`; `startLessonImport`, `discardLessonImport`, `purgeExpiredLessonImports`; no model call): gated, with the fourth audit lane. Lead's rulings: discard and purge work with the switch off; the four new collections are deny-all for now; one new composite index (takes effect only on the owner's deploy, to be named to him); +253 bytes on one lazy chunk accepted, first load unchanged; 5 open imports per teacher.
+- **Patch B:** the compile stays in the browser as today (the compiler is browser code; no vendoring into `functions/`), on the condition that no server path turns a stored intent into an assignment, pinned by a test. Order: B, then C.
+- **Patch B2 is NOT to be built yet.** It changes three existing functions (`authorAssignmentWithAI`, `repairAssignmentQuestionWithAI`, `assignmentAiSelfTest`); the owner's yes named the five new ones only. Asked of him at 15:20; the lane may write the plan only.
+- **Readiness lane:** R1′ `c1437b112` (tree `ed828cb4`), R2 `370c0b624`, R3 `0ba841955`, R4 `da9c3505a` restacked locally on `0b74d2ebe`; gates running, then the fourth audit lane. JANORDER (`0fb19a1d2`): the third audit lane confirmed the four readiness-line reasons and holds the R2 sentences until the new R2 patch is pushed.
+- **Waiting at the second audit lane:** the roles final-cut delta and the DEACT follow-up, neither sent yet.
+
 ### State, 14:38 UTC on 2026-12-19: the two release pages are refreshed for `main` `51c80e807`
 
 **Nothing was deployed and nothing was written to production.** Live is `33782fbd1`; `main` is `51c80e807`.
