@@ -31,7 +31,7 @@
  *        --operator "<your full name>" --out <new-directory> --i-understand-this-writes
  *
  * It cannot see which rules are deployed: the flag keeps districts apart only under rules
- * that read it (firestore.rules.district-draft). Deploy those first, and confirm them; then
+ * that read it (firestore.rules from the rules promotion on). Release those first, and confirm them; then
  * the flag (docs/plans/2026-12-14-january-switch-order.md, step 6).
  *
  * Run only by the owner, or the one person the owner names, on the owner's yes.

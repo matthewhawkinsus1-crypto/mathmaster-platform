@@ -7,13 +7,12 @@ import { doc, setDoc, setLogLevel } from 'firebase/firestore';
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 
 // A TEACHER'S NEW ROSTER ROW NAMES ONLY THEIR OWN CLASS, IN THEIR OWN DISTRICT
-// (the lead's ruling, option (a), on audit four's finding, 2026-12-20; in
-// firestore.rules.district-draft only, as its own patch).
+// (the lead's ruling, option (a), on audit four's finding, 2026-12-20; cut in
+// the draft as its own patch, and firestore.rules since the promotion).
 //
 // The gap: the grades create rule did not look at `classId`, so a district A
 // teacher could create a roster row placing a student in district B's class,
-// whatever district the row itself said. In the draft, with the district
-// switch on, rosterCreateClassIsCallersOwn() now asks that a teacher's new row
+// whatever district the row itself said. With the district switch on, rosterCreateClassIsCallersOwn() now asks that a teacher's new row
 // carrying a `classId` name a class that exists, whose teacher of record is
 // the caller's verified address, and whose own `district` is the caller's
 // district claim. Proven here, by the database:
@@ -26,13 +25,12 @@ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 //   - a row with NO classId: decided as before. That case is not decided by
 //     this change; it needs the owner's ruling;
 //   - the student's own create is unchanged: it may never carry a classId;
-//   - with the switch absent or off, the draft decides every one of these
-//     creates exactly as today's firestore.rules does (nothing is read).
+//   - with the switch absent or off, every one of these creates is decided
+//     exactly as firestore.rules decided it before the promotion (nothing is
+//     read): all allowed, measured on the draft patch's own commit and pinned
+//     in TEACHER_CREATES as `off`.
 //
-// firestore.rules is not changed by this patch: it changes only through the
-// rules promotion.
-//
-// Synthetic identities only. Each rules file gets its own projectId: rules
+// Synthetic identities only. Each switch state gets its own projectId: rules
 // suites run in parallel against one emulator.
 
 const PROJECT = 'mathmaster-roster-create-class-district';
@@ -43,10 +41,9 @@ const T_A2 = 'teacher.a2@example.test';
 const T_B = 'teacher.b@example.test';
 
 const CASES = [
-  { name: 'today\'s rules', file: 'firestore.rules', flag: undefined },
-  { name: 'the draft, switch absent', file: 'firestore.rules.district-draft', flag: undefined },
-  { name: 'the draft, switch off', file: 'firestore.rules.district-draft', flag: false },
-  { name: 'the draft, switch on', file: 'firestore.rules.district-draft', flag: true },
+  { name: 'switch absent', file: 'firestore.rules', flag: undefined },
+  { name: 'switch off', file: 'firestore.rules', flag: false },
+  { name: 'switch on', file: 'firestore.rules', flag: true },
 ];
 
 const CLASSES = {
@@ -113,26 +110,27 @@ const outcome = async (write) => {
   }
 };
 
-const draftOn = () => envs.find(({ flag }) => flag === true);
+const switchOn = () => envs.find(({ flag }) => flag === true);
 
-// Every teacher create this file asks about, with what the draft decides with the switch on.
+// Every teacher create this file asks about, with what the rules decide with the switch on, and with it absent or
+// off (`off`: what firestore.rules decided before the promotion, every one allowed).
 const TEACHER_CREATES = [
-  { what: 'district B\'s class, the row naming no district', data: { classId: 'class-b' }, on: 'refused' },
-  { what: 'district B\'s class, the row naming district A', data: { classId: 'class-b', district: A }, on: 'refused' },
-  { what: 'district B\'s class, the row naming district B', data: { classId: 'class-b', district: B }, on: 'refused' },
-  { what: 'district B\'s class, the row naming district B\'s teacher', data: { classId: 'class-b', district: A, teacherEmail: T_B }, on: 'refused' },
-  { what: 'another district A teacher\'s class', data: { classId: 'class-a2', district: A }, on: 'refused' },
-  { what: 'another district A teacher\'s class, naming that teacher', data: { classId: 'class-a2', district: A, teacherEmail: T_A2 }, on: 'refused' },
-  { what: 'their own address\'s class in district B', data: { classId: 'class-a-teacher-in-b', district: A }, on: 'refused' },
-  { what: 'their own address\'s class with no district', data: { classId: 'class-a-unstamped', district: A }, on: 'refused' },
-  { what: 'a class that does not exist', data: { classId: 'class-missing', district: A }, on: 'refused' },
-  { what: 'an empty classId', data: { classId: '', district: A }, on: 'refused' },
-  { what: 'a classId that is not a string', data: { classId: 42, district: A }, on: 'refused' },
-  { what: 'their own class in district A', data: { classId: 'class-a', district: A }, on: 'allowed' },
+  { what: 'district B\'s class, the row naming no district', data: { classId: 'class-b' }, on: 'refused', off: 'allowed' },
+  { what: 'district B\'s class, the row naming district A', data: { classId: 'class-b', district: A }, on: 'refused', off: 'allowed' },
+  { what: 'district B\'s class, the row naming district B', data: { classId: 'class-b', district: B }, on: 'refused', off: 'allowed' },
+  { what: 'district B\'s class, the row naming district B\'s teacher', data: { classId: 'class-b', district: A, teacherEmail: T_B }, on: 'refused', off: 'allowed' },
+  { what: 'another district A teacher\'s class', data: { classId: 'class-a2', district: A }, on: 'refused', off: 'allowed' },
+  { what: 'another district A teacher\'s class, naming that teacher', data: { classId: 'class-a2', district: A, teacherEmail: T_A2 }, on: 'refused', off: 'allowed' },
+  { what: 'their own address\'s class in district B', data: { classId: 'class-a-teacher-in-b', district: A }, on: 'refused', off: 'allowed' },
+  { what: 'their own address\'s class with no district', data: { classId: 'class-a-unstamped', district: A }, on: 'refused', off: 'allowed' },
+  { what: 'a class that does not exist', data: { classId: 'class-missing', district: A }, on: 'refused', off: 'allowed' },
+  { what: 'an empty classId', data: { classId: '', district: A }, on: 'refused', off: 'allowed' },
+  { what: 'a classId that is not a string', data: { classId: 42, district: A }, on: 'refused', off: 'allowed' },
+  { what: 'their own class in district A', data: { classId: 'class-a', district: A }, on: 'allowed', off: 'allowed' },
 ];
 
-test('the draft, switch on: a district A teacher\'s new row naming district B\'s class is refused, whatever district the row names', async () => {
-  const rules = draftOn();
+test('switch on: a district A teacher\'s new row naming district B\'s class is refused, whatever district the row names', async () => {
+  const rules = switchOn();
   await reset(rules);
   for (const district of [undefined, A, B]) {
     const id = `grades/NEW_B_${district ?? 'none'}`;
@@ -141,36 +139,36 @@ test('the draft, switch on: a district A teacher\'s new row naming district B\'s
   }
 });
 
-test('the draft, switch on: a row naming another district A teacher\'s class is refused', async () => {
-  const rules = draftOn();
+test('switch on: a row naming another district A teacher\'s class is refused', async () => {
+  const rules = switchOn();
   await reset(rules);
   await assertFails(setDoc(doc(teacherA(rules.env), 'grades/NEW_A2'), row({ classId: 'class-a2', district: A })));
   await assertFails(setDoc(doc(teacherA(rules.env), 'grades/NEW_A2_NAMED'), row({ classId: 'class-a2', district: A, teacherEmail: T_A2 })));
 });
 
-test('the draft, switch on: a row naming the teacher\'s own class in district A is allowed', async () => {
-  const rules = draftOn();
+test('switch on: a row naming the teacher\'s own class in district A is allowed', async () => {
+  const rules = switchOn();
   await reset(rules);
   await assertSucceeds(setDoc(doc(teacherA(rules.env), 'grades/NEW_OWN'), row({ classId: 'class-a', district: A })));
 });
 
-test('the draft, switch on: a row naming a class that does not exist, or no usable class id, is refused', async () => {
-  const rules = draftOn();
+test('switch on: a row naming a class that does not exist, or no usable class id, is refused', async () => {
+  const rules = switchOn();
   await reset(rules);
   await assertFails(setDoc(doc(teacherA(rules.env), 'grades/NEW_MISSING'), row({ classId: 'class-missing', district: A })));
   await assertFails(setDoc(doc(teacherA(rules.env), 'grades/NEW_EMPTY'), row({ classId: '', district: A })));
   await assertFails(setDoc(doc(teacherA(rules.env), 'grades/NEW_NUMBER'), row({ classId: 42, district: A })));
 });
 
-test('the draft, switch on: the teacher\'s own address on a class in another district, or in none, is refused', async () => {
-  const rules = draftOn();
+test('switch on: the teacher\'s own address on a class in another district, or in none, is refused', async () => {
+  const rules = switchOn();
   await reset(rules);
   await assertFails(setDoc(doc(teacherA(rules.env), 'grades/NEW_OWN_IN_B'), row({ classId: 'class-a-teacher-in-b', district: A })));
   await assertFails(setDoc(doc(teacherA(rules.env), 'grades/NEW_OWN_UNSTAMPED'), row({ classId: 'class-a-unstamped', district: A })));
 });
 
 test('UNDECIDED, pending the owner\'s ruling: a teacher\'s new row with no classId is decided as before this change (allowed)', async () => {
-  // Not decided by this change (the lead, 2026-12-20). This records what the draft does today, so the day the owner
+  // Not decided by this change (the lead, 2026-12-20). This records what the rules do today, so the day the owner
   // rules, the change is seen here; it is not a ruling that such rows should be allowed.
   for (const rules of envs) {
     // eslint-disable-next-line no-await-in-loop
@@ -183,7 +181,7 @@ test('UNDECIDED, pending the owner\'s ruling: a teacher\'s new row with no class
   }
 });
 
-test('the student\'s own create is unchanged: never with a classId; without one, today\'s rules and the switch off allow it, the switch on refuses it', async () => {
+test('the student\'s own create is unchanged: never with a classId; without one, the switch absent or off allows it, the switch on refuses it', async () => {
   // studentCreateFields() lists no classId and no district, so with the switch on (which asks a create to carry the
   // caller's district) a student's own create is refused whatever it carries, as it was before this change.
   const bare = { status: 'active', profile: {}, gradesByAssignment: {}, assignmentActivity: {} };
@@ -202,7 +200,7 @@ test('the student\'s own create is unchanged: never with a classId; without one,
   }
 });
 
-test('every teacher create here: the switch on decides as listed; the switch absent or off decides exactly as today\'s rules', async () => {
+test('every teacher create here: the switch on decides as listed; the switch absent or off decides exactly as firestore.rules did before the promotion', async () => {
   const decided = {};
   for (const rules of envs) {
     // eslint-disable-next-line no-await-in-loop
@@ -213,7 +211,7 @@ test('every teacher create here: the switch on decides as listed; the switch abs
       decided[rules.name].push(`${what}: ${await outcome(setDoc(doc(teacherA(rules.env), `grades/NEW_${index}`), row(data)))}`);
     }
   }
-  assert.deepEqual(decided['the draft, switch on'], TEACHER_CREATES.map(({ what, on }) => `${what}: ${on}`));
-  assert.deepEqual(decided['the draft, switch absent'], decided['today\'s rules']);
-  assert.deepEqual(decided['the draft, switch off'], decided['today\'s rules']);
+  assert.deepEqual(decided['switch on'], TEACHER_CREATES.map(({ what, on }) => `${what}: ${on}`));
+  assert.deepEqual(decided['switch absent'], TEACHER_CREATES.map(({ what, off }) => `${what}: ${off}`));
+  assert.deepEqual(decided['switch off'], TEACHER_CREATES.map(({ what, off }) => `${what}: ${off}`));
 });
