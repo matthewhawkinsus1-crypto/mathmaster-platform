@@ -369,3 +369,13 @@ One small contradiction left in the Grade 7 Advanced row (not blocking): it says
 # Re-audit of `3d2f3992` (eighth pass, one line)
 
 **Verdict: TAKE, nothing owed.** The Grade 7 Advanced row's 28-of-29 correction is the only change (one line in the page); the audit's last open item is closed.
+
+---
+
+# Re-audit of `0cce0c9e` (ninth pass, delta since `3d2f3992`)
+
+**Verdict: TAKE.** One note (not blocking), N6.
+
+- **The owner's answer is applied consistently.** Function Investigation is out of grade 7 questions in the short version, the batch table, the checks paragraph and owner question 1. The four new 7.4A and 7.7 questions move to Graphing, which is `supportsCalculator: false` (`src/tools/toolCapabilities.js`). The page notes the two existing grade 7 questions that open Function Investigation (`mm_gen_7_7_4A_graph-point`, `mm_gen_7_7_7_graph-point`) need their own decision: right, they are active in the bank today.
+- **Counts add up:** 3 can start (8.12D); 13 plotted-answer (6.11 four, 8.4B three, 6.6C two, 7.4A two, 7.7 two); 13 answer-box (11 rewrites plus the 2 new 6.7A); 3 + 13 + 13 = 29.
+- **N6 (a fact the page should carry into the plotted-answer check):** the Graphing Path contract grades a **line built from conditions**: standard form, point-slope, two given points, or a vertical or horizontal equation, rebuilt on the server (`functions/shared/pathToolContracts.mjs`, the comment at lines 785 to 789 and the `graphing2` entry, `responseShape: 'graphingConstruction'`). That fits 8.4B (a line through two points), 7.7 (y = mx + b), 7.4A (a line through the origin and a point) and 6.6C (y = kx or y = x + b). It does not obviously fit 6.11 (plot isolated points in four quadrants) or "a table they fill in by hand" (page line 7.4A row). So the four 6.11 questions, and the table half of 7.4A, may need a contract change, which is kind (c) and the integrator's, not kind (a). The page already says the check is open; add this so the check asks the right question.
