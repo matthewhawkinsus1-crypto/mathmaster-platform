@@ -1,5 +1,6 @@
-// THE DISTRICT ON A SIGN-IN'S CLAIMS, WITH ITS SWITCH OFF (priorities item 9,
-// second half; docs/plans/2026-12-10-district-claims-design.md).
+// THE DISTRICT ON A SIGN-IN'S CLAIMS (priorities item 9, second half;
+// docs/plans/2026-12-10-district-claims-design.md). Its switch is on as
+// shipped since release R2; the cases written for it off stand it in as off.
 //
 // The server and the rules will read whose district a caller is from the
 // sign-in itself: a claim, `district`, only the server can write. Nothing
@@ -37,14 +38,23 @@ import {
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const HERE = resolveDistrictProfile().id;
 const ISSUING = { issueDistrictClaim: true };
+/** The two switches release R2 turned on, stood in as off: as shipped before R2. */
+const BEFORE_R2 = { issueDistrictClaim: false, requestDistrictFromAccount: false };
 
 const withSwitches = async (switches, run) => {
   const restore = standInDistrictTenancyForTest(switches);
   try { return await run(); } finally { restore(); }
 };
 
-test('the switch is off as shipped, and off the claims are the very ones given', () => {
-  assert.equal(DISTRICT_TENANCY.issueDistrictClaim, false, 'turning this on writes to sign-in accounts: it is the owner\'s go-ahead, in a change of its own');
+test('the switch is on as shipped (release R2), and off the claims are the very ones given', async () => {
+  // Turning it on writes to sign-in accounts: the owner's go-ahead, release R2 (a change of its own).
+  assert.equal(DISTRICT_TENANCY.issueDistrictClaim, true, 'on as shipped since release R2');
+  // As shipped: the district is added.
+  assert.deepEqual(signInClaims({ role: 'student', studentId: 'S1' }), { role: 'student', studentId: 'S1', [DISTRICT_FIELD]: HERE });
+  await withSwitches(BEFORE_R2, () => claimsAreTheOnesGiven());
+});
+
+const claimsAreTheOnesGiven = () => {
   const shapes = [
     { role: 'student', studentId: 'S1' }, { role: 'teacher', assignmentRepairer: false }, { role: 'teacher', admin: true, rootAdmin: true }, {},
     { role: 'teacher', [DISTRICT_FIELD]: 'some-other-district' },
@@ -53,7 +63,7 @@ test('the switch is off as shipped, and off the claims are the very ones given',
     assert.equal(signInClaims(claims), claims, 'the same object, untouched');
     assert.equal(signInClaims(claims, { [DISTRICT_FIELD]: 'anything-at-all' }), claims, 'whatever the record says');
   });
-});
+};
 
 test('on: the district comes from the account\'s own record, or is the current district while records carry none', async () => {
   await withSwitches(ISSUING, () => {
@@ -212,7 +222,7 @@ const pinSignIn = (db, auth) => runServerCallable('studentSignIn', { db, auth, r
 const tokenClaims = (result) => JSON.parse(result.token.slice(`custom-token:student:${STUDENT}:`.length));
 const resolve = (db, auth, uid, token) => runServerCallable('resolveSignedInRole', { db, auth, request: { auth: { uid, token }, data: {} } });
 
-test('off, as shipped: every sign-in path writes exactly the claims it wrote before', async () => {
+test('off (as shipped before release R2, stood in): every sign-in path writes exactly the claims it wrote before', () => withSwitches(BEFORE_R2, async () => {
   const db = school();
   const auth = fakeAdminAuth();
   const signedIn = await pinSignIn(db, auth);
@@ -229,6 +239,30 @@ test('off, as shipped: every sign-in path writes exactly the claims it wrote bef
   // A teacher whose claims are already right is not written again.
   auth.claims.delete('uid-teacher');
   await resolve(db, auth, 'uid-teacher', { email: TEACHER, email_verified: true, role: 'teacher', assignmentRepairer: false });
+  assert.equal(auth.claims.has('uid-teacher'), false);
+}));
+
+test('as shipped (release R2), one district whose records name none yet: every sign-in path writes the claims it wrote before, plus the current district', async () => {
+  const db = school();
+  const auth = fakeAdminAuth();
+  const signedIn = await pinSignIn(db, auth);
+  assert.deepEqual(auth.claims.get(`student:${STUDENT}`), { role: 'student', studentId: STUDENT, [DISTRICT_FIELD]: HERE });
+  assert.deepEqual(tokenClaims(signedIn), { role: 'student', studentId: STUDENT, [DISTRICT_FIELD]: HERE });
+
+  await resolve(db, auth, 'uid-teacher', { email: TEACHER, email_verified: true });
+  assert.deepEqual(auth.claims.get('uid-teacher'), { role: 'teacher', assignmentRepairer: false, [DISTRICT_FIELD]: HERE });
+  await resolve(db, auth, 'uid-root', { email: ROOT_ADMIN_EMAIL, email_verified: true });
+  assert.deepEqual(auth.claims.get('uid-root'), { role: 'teacher', admin: true, rootAdmin: true, [DISTRICT_FIELD]: HERE });
+  await resolve(db, auth, 'google-uid-ada', { email: STUDENT_EMAIL, email_verified: true });
+  assert.deepEqual(auth.claims.get('google-uid-ada'), { role: 'student', studentId: STUDENT, [DISTRICT_FIELD]: HERE });
+
+  // What R2 changes: a teacher whose claims were right before R2 (no district) is written once, with the district.
+  auth.claims.delete('uid-teacher');
+  await resolve(db, auth, 'uid-teacher', { email: TEACHER, email_verified: true, role: 'teacher', assignmentRepairer: false });
+  assert.deepEqual(auth.claims.get('uid-teacher'), { role: 'teacher', assignmentRepairer: false, [DISTRICT_FIELD]: HERE });
+  // And with the district on the token, not again.
+  auth.claims.delete('uid-teacher');
+  await resolve(db, auth, 'uid-teacher', { email: TEACHER, email_verified: true, role: 'teacher', assignmentRepairer: false, [DISTRICT_FIELD]: HERE });
   assert.equal(auth.claims.has('uid-teacher'), false);
 });
 

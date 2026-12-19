@@ -9,8 +9,10 @@
 //     database are exactly today's, call for call and argument for argument, with the same answer: with the
 //     dual write set false (the read switch as shipped, off), with both set false, inside a district's request
 //     and outside one. A release with the dual write off is the undo.
-//   - AS SHIPPED (dual write on, read off): every read is today's; every write is one batch of the current
-//     district's own copy and the shared document, with the very value and options.
+//   - AS SHIPPED (dual write on, read off): every read is today's; every write is one batch of the request's
+//     district's own copy and the shared document, with the very value and options. Since release R2 the
+//     request's district is read from the account or record (requestDistrictFromAccount on): with one district,
+//     the current district's copy, as before; in another district's request, that district's.
 //   - serverGrading, whatever the switches: today's calls. The district is asked (requestDistrict()) only when
 //     a switch is on for the call: a sign-in the platform would refuse is not refused by a switch that is off.
 //   - SWITCHES ON (through the test hook): the district requestDistrict() names reads its own copy (with
@@ -278,16 +280,22 @@ test('AS SHIPPED (dual write on, read off): every read is today\'s; every write 
   await wrapper.sharedSettingsBound();
   assert.notEqual(DISTRICT_TENANCY.readDistrictSettings, true, 'the read switch ships off');
   assert.equal(DISTRICT_TENANCY.dualWriteDistrictSettings, true, 'the dual write ships on (release R1)');
-  const district = resolveDistrictProfile().id;
-  // With requestDistrictFromAccount off (as shipped), requestDistrict() is the one current district, in a
-  // district's request or outside one.
+  const current = resolveDistrictProfile().id;
+  assert.equal(DISTRICT_TENANCY.requestDistrictFromAccount, true, 'the request\'s district from the account ships on (release R2)');
+  // [condition, around, the district whose copy is written]. With requestDistrictFromAccount off (as shipped
+  // before release R2, stood in), requestDistrict() is the one current district, in a district's request or
+  // outside one. As shipped since R2 it is the request's district: in the current district's request and outside
+  // any request, the current district, as before; in another district's request, that district's (what changes).
   const conditions = [
-    ['as shipped, in a district\'s request', (run) => inDistrict('district-a', run)],
-    ['as shipped, outside any request', (run) => run()],
+    ['before R2, in a district\'s request', (run) => withSwitches({ requestDistrictFromAccount: false }, () => inDistrict('district-a', run)), current],
+    ['before R2, outside any request', (run) => withSwitches({ requestDistrictFromAccount: false }, run), current],
+    ['as shipped, in the current district\'s request', (run) => inDistrict(current, run), current],
+    ['as shipped, outside any request', (run) => run(), current],
+    ['as shipped, in another district\'s request', (run) => inDistrict('district-a', run), 'district-a'],
   ];
   let writes = 0;
   for (const reference of serverReferences()) {
-    for (const [condition, around] of conditions) {
+    for (const [condition, around, district] of conditions) {
       const db = recordingDb();
       // eslint-disable-next-line no-await-in-loop
       const { lines, result: { answer, args } } = await logged(() => around(() => runReference(reference, db)));
@@ -312,7 +320,7 @@ test('AS SHIPPED (dual write on, read off): every read is today\'s; every write 
       assert.deepEqual([lines.info, lines.warn, lines.error], [[], [], []], 'nothing logged');
     }
   }
-  assert.equal(writes, 2 * serverReferences().filter(({ op }) => op === 'set').length);
+  assert.equal(writes, conditions.length * serverReferences().filter(({ op }) => op === 'set').length);
   assert.ok(writes > 0, 'the server\'s writes were run');
 });
 
@@ -370,7 +378,8 @@ test('READ ON: the district is requestDistrict()\'s: the current district for ev
   const own = `districts/${CURRENT}/settings/classSchedule`;
   const db = recordingDb();
   const read = () => wrapper.getSharedSetting(db, 'classSchedule');
-  await withSwitches({ readDistrictSettings: true, dualWriteDistrictSettings: true }, async () => {
+  // requestDistrictFromAccount stood in as off: it is on as shipped since release R2 (ON, below, has it on).
+  await withSwitches({ readDistrictSettings: true, dualWriteDistrictSettings: true, requestDistrictFromAccount: false }, async () => {
     await inDistrict('district-a', read);
     await signedInTo('district-b', read);
     await read();

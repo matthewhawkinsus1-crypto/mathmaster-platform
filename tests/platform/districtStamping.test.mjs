@@ -40,7 +40,7 @@ const STAMPING = { stampNewWrites: true };
 // Stamping off: the undo of release R1 (a release with the switch off), which must stay proven.
 const NOT_STAMPING = { stampNewWrites: false };
 
-test('as shipped stamping is on and the shared settings are written twice, every other switch off, and nothing in the program can change them at run time', () => {
+test('as shipped stamping is on and the shared settings are written twice (R1), sign-ins carry their district and a request\'s district is read from the account (R2), every other switch off, and nothing in the program can change them at run time', () => {
   // Turning stamping on writes a new field on live records. Before it did:
   //   1. no rule refuses the browser's next save of a stamped document (held below, and in the emulator by
   //      tests/rules/districtStampRules.test.mjs: it needed no rules change);
@@ -52,17 +52,17 @@ test('as shipped stamping is on and the shared settings are written twice, every
   // `dualWriteDistrictSettings` (the server writes a shared settings document to the district's copy and the
   // shared one; the settings move, the connectors lane's) is on too, in the same release. `readDistrictSettings`
   // is off.
-  // `issueDistrictClaim` (the district on sign-in claims) is off: it writes to sign-in
+  // `issueDistrictClaim` (the district on sign-in claims) is on since release R2: it writes to sign-in
   // accounts and has its own test, tests/platform/districtSignInClaims.test.mjs.
-  // `requestDistrictFromAccount` and `knownDistrictsFromRecords` (which district a request is in:
-  // docs/plans/2026-12-11-callers-district-design.md) are off too; their own test is
-  // tests/platform/districtRequestDistrict.test.mjs.
+  // `requestDistrictFromAccount` (which district a request is in:
+  // docs/plans/2026-12-11-callers-district-design.md) is on in the same release; `knownDistrictsFromRecords` is
+  // off. Their own test is tests/platform/districtRequestDistrict.test.mjs.
   // `refuseInactiveDistrict` (moved here from functions/lib/districtRecords.js; gap 12) is off too; its own test is
   // tests/platform/districtRecords.test.mjs.
   // `scopeJobWalks` (each scheduled job's pass walks only its own district) is off too; its own test is
   // tests/platform/districtJobWalksSwitch.test.mjs.
   const SHIPPED = {
-    stampNewWrites: true, issueDistrictClaim: false, claimRequired: false, requestDistrictFromAccount: false, knownDistrictsFromRecords: false,
+    stampNewWrites: true, issueDistrictClaim: true, claimRequired: false, requestDistrictFromAccount: true, knownDistrictsFromRecords: false,
     refuseInactiveDistrict: false, readDistrictSettings: false, dualWriteDistrictSettings: true, scopeJobWalks: false,
   };
   assert.deepEqual(DISTRICT_TENANCY, SHIPPED);
@@ -341,6 +341,13 @@ Module._load = function load(request, ...rest) {
 };
 const discipline = functionsRequire('./disciplineFunctions.js');
 Module._load = loadModule;
+// With requestDistrictFromAccount on (release R2), the request wrapper reads a caller with no label's own staff
+// record before the handler runs, through firebase-admin, which it loads only then (after the stand-in above is
+// gone). Here it reads as the recording database does: every document is missing. So a teacher with no label is
+// the current district's (claimRequired is off), as before. The read is the wrapper's, and is not a write.
+const { standInAccountRecordReaderForTest } = functionsRequire('./lib/districtRequest.js');
+const restoreAccountRecordReader = standInAccountRecordReaderForTest(async () => null);
+test.after(() => restoreAccountRecordReader());
 const outreachLib = functionsRequire('./lib/familyOutreach.js');
 
 const teacher = (claims = {}) => ({ uid: 'uid-teacher', token: { role: 'teacher', email: 'teacher@example.org', email_verified: true, ...claims } });

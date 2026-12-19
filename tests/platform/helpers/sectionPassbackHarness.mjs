@@ -116,8 +116,10 @@ export function passbackFirestore(seed = {}) {
         writes.push({ kind: 'create', path: docPath, data });
         store.set(docPath, mergeInto({}, data));
       },
-      async update(...pairs) {
+      async update(...args) {
         assert.ok(store.has(docPath), `update of a missing document ${docPath}`);
+        // update({ 'a.b': value, ... }), as Firestore takes it too: each key a field path, as a pair would give it.
+        const pairs = args.length === 1 && isPlainObject(args[0]) ? Object.entries(args[0]).flat() : args;
         let data = store.get(docPath);
         for (let index = 0; index < pairs.length; index += 2) {
           writes.push({ kind: 'update', path: docPath, field: segmentsOf(pairs[index]).join('.'), value: pairs[index + 1] });
@@ -298,11 +300,46 @@ export function writeGradeDocument({ db, studentId, change }) {
   };
 }
 
+/*
+ * THE REQUEST WRAPPER'S OWN READS (requestDistrictFromAccount, on as shipped: R2). Before a handler runs,
+ * the wrapper reads, through firebase-admin: for a grade trigger, the grade's class (classes/{classId}, the
+ * record a browser cannot write that gives the grade's district); for a callable whose caller's sign-in
+ * carries no district label, the caller's own staff record or roster row. Here both are read from this
+ * test's database, as the real wrapper reads the real one. They are the wrapper's reads, outside the
+ * handler: they are not counted in db.reads. With the switch off the wrapper reads neither, and these
+ * readers are never asked.
+ *
+ * R2 is released after the backfill (runbook A; docs/plans/2026-12-11-callers-district-design.md, "Order",
+ * step 2), which stamps every class with its district. These tests seed only what the handlers read, and
+ * no handler here reads a class: a class a test does not seed is answered as the backfill leaves it, the
+ * one district's. A class a test does seed is answered exactly as stored.
+ */
+const districtRequestLib = requireFromFunctions('./lib/districtRequest.js');
+const { resolveDistrictProfile } = await import('../../../functions/shared/districtProfile.mjs');
+const storedFor = (db, where) => {
+  const stored = db?.store?.get(String(where));
+  return stored === undefined ? null : structuredClone(stored);
+};
+async function asTheWrapperReads(db, run) {
+  const restoreAnchors = districtRequestLib.standInRecordAnchorReaderForTest(async (where) => {
+    const stored = storedFor(db, where);
+    if (stored === null && /^classes\/[^/]+$/.test(String(where))) return { district: resolveDistrictProfile().id };
+    return stored;
+  });
+  const restoreAccounts = districtRequestLib.standInAccountRecordReaderForTest(async (where) => storedFor(db, where));
+  try {
+    return await run();
+  } finally {
+    restoreAccounts();
+    restoreAnchors();
+  }
+}
+
 /** Run one Classroom trigger, 'section' or 'whole', on a delivered write. */
 export async function runTrigger(name, { db, google, event }) {
   currentDb = db;
   currentGoogle = google;
-  await TRIGGERS[name]().run(event);
+  await asTheWrapperReads(db, () => TRIGGERS[name]().run(event));
 }
 
 /**
@@ -313,7 +350,7 @@ export async function runCallable(entry, name, { db, google = null, request }) {
   currentDb = db;
   currentGoogle = google;
   const functions = entry === 'section' ? sectionEntry().cloudFunctions : wholeEntry();
-  return functions[name].run(request);
+  return asTheWrapperReads(db, () => functions[name].run(request));
 }
 
 /**

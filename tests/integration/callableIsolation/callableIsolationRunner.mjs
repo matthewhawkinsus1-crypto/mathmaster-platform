@@ -178,10 +178,13 @@ export const harness = Object.freeze({
 
 /*
  * The switches this baseline is measured with: stampNewWrites and
- * dualWriteDistrictSettings off, the rest as shipped. The table and
+ * dualWriteDistrictSettings off (R1's), issueDistrictClaim and
+ * requestDistrictFromAccount off (R2's), the rest as shipped. The table and
  * touchedBeforeRefusing.expected.json are the measurement with every
- * switch off, before R1 turned those two on, and stay so until server
- * enforcement is judged against them. Its world is two made-up districts, every
+ * switch off, before R1 and R2 turned those four on, and stay so until server
+ * enforcement is judged against them. (With R2's on, a caller with no claim
+ * is read as the district of their own record, district B, which is server
+ * enforcement's first piece: judged against this table, not measured into it.) Its world is two made-up districts, every
  * record stamped, and callers with no claim (PEOPLE). With stamping on,
  * a caller with no claim is read as the current district, and every save
  * of a district A or B record is refused as belonging to another district,
@@ -189,7 +192,7 @@ export const harness = Object.freeze({
  * asks. The functions run in this process (callableHost.mjs), so the
  * stand-in reaches them. Restored when the run ends.
  */
-export const SWITCHES_MEASURED = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false });
+export const SWITCHES_MEASURED = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false });
 
 export const runCallableIsolation = async ({ cases, onCallable = () => {} }) => {
   const restoreSwitches = standInDistrictTenancyForTest(SWITCHES_MEASURED);

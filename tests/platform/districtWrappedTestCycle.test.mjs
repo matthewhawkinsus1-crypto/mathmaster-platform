@@ -13,16 +13,23 @@
 // editor saves one. Ids are drawn from where the database stands, so no step
 // of the chain overwrites another's (wrappedFunctionsProof.mjs firstDraw).
 
-import test from 'node:test';
+import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, proveIdentical, stateAfter, studentAccount, tableOf } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
 import {
   CERT_ASSIGNMENT_ID as A, CERT_CLASS_ID as C, certAnswerFromPrompt, certAssessmentPolicy, certAssignment, certBlueprint, certFamilies,
 } from '../fixtures/testCycleCertificationFixture.mjs';
+
+// "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
+// stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
+// shipped; the last test pins what that changes (wrappedFunctionsProof.mjs AS_SHIPPED_DIFFERENCES).
+let restoreR2Switches = () => {};
+before(() => { restoreR2Switches = standInR2SwitchesOff(); });
+after(() => { restoreR2Switches(); });
 
 const NOW = Date.parse('2026-12-04T15:00:00.000Z');
 const TEST_CYCLE = { file: 'testCycleFunctions.js', nowMs: NOW, fresh: true, firstDraw: (db) => db.dump().length * 1000 };
@@ -264,4 +271,24 @@ test('testCycleFunctions: which functions reached a write in this proof, and why
   ];
   assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [...READS].sort());
   assert.equal(RAN.size, 33);
+});
+
+test('testCycleFunctions as shipped (R2 on), one district: every case above answers the same for every caller of the district', () => {
+  // Every case above was also run wrapped with R2's switches as shipped, on the same database, and compared with its
+  // wrapped run as before (wrappedFunctionsProof.mjs compareCase). For every caller of the district (signed in or
+  // not, teacher, administrator, student) nothing differs: the same answer, database, log, requests and touches. What
+  // differs is only a caller whose sign-in names a district the platform does not have: now refused with the
+  // district's refusal, writing nothing (before, these four writers answered and wrote).
+  assert.deepEqual(Object.fromEntries(AS_SHIPPED_DIFFERENCES), {
+    'assignTestCycleSessions the class, teacher, unknown district': ['answer', 'database', 'touches'],
+    'assignTestCycleSessions the class, root administrator, unknown district': ['answer', 'database', 'touches'],
+    'teacherTestCycleAction waive Ben\'s Review, teacher, unknown district': ['answer', 'database', 'touches'],
+    'teacherTestCycleAction waive Ben\'s Review, root administrator, unknown district': ['answer', 'database', 'touches'],
+    'adjustTestCycleGrade set by hand, teacher, unknown district': ['answer', 'database', 'touches'],
+    'adjustTestCycleGrade set by hand, root administrator, unknown district': ['answer', 'database', 'touches'],
+    'setTestCycleReducedItems Ben, one fewer, teacher, unknown district': ['answer', 'database', 'touches'],
+    'setTestCycleReducedItems Ben, one fewer, root administrator, unknown district': ['answer', 'database', 'touches'],
+  });
+  assert.deepEqual(unknownDistrictCasesNotRefused(), {}, `each is refused with "${NOT_IN_A_DISTRICT}" and writes nothing`);
+  assert.equal(Object.keys(unknownDistrictCasesAsShipped()).length, AS_SHIPPED_DIFFERENCES.size, 'every difference is such a caller');
 });

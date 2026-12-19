@@ -15,18 +15,25 @@
 // ingested, a TEAMS target published, a transfer saved) is made by the
 // platform's own callable, as there.
 
-import test from 'node:test';
+import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, proveIdentical, stateAfter, studentAccount, tableOf, uidOf } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
 import { buildWorkspaceDraftPatch, mergeWorkspaceDraftDocument } from '../../functions/shared/workspaceDraftSchema.mjs';
 import { buildQuestionDraftKey } from '../../src/questionDraftStorage.js';
 import { recordAssignmentActivity } from '../../src/assignmentLifecycle.js';
 import { buildStudentRecoverySummary } from '../../src/platform/recovery/studentRecoveryModel.js';
 import { A, isolationWorld } from '../integration/callableIsolation/callableIsolationWorld.mjs';
 import { CALLABLES } from '../integration/callableIsolation/callableIsolationCases.mjs';
+
+// "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
+// stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
+// shipped; the last test pins what that changes (wrappedFunctionsProof.mjs AS_SHIPPED_DIFFERENCES).
+let restoreR2Switches = () => {};
+before(() => { restoreR2Switches = standInR2SwitchesOff(); });
+after(() => { restoreR2Switches(); });
 
 const NOW = Date.parse('2026-12-04T15:00:00.000Z');
 const GRADING = { file: 'gradingFunctions.js', nowMs: NOW, fresh: true, firstDraw: (db) => db.dump().length * 1000 };
@@ -398,4 +405,38 @@ test('gradingFunctions: which functions reached a write in this proof, and why t
   if (process.env.PRINT_TABLES) console.log(JSON.stringify({ ran: [...RAN].sort(), wrote: [...WROTE].sort() }));
   assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [...READS].sort());
   assert.equal(RAN.size, 44);
+});
+
+test('gradingFunctions as shipped (R2 on), one district: every case above answers the same for every caller of the district', () => {
+  // Every case above was also run wrapped with R2's switches as shipped, on the same database, and compared with
+  // its wrapped run as before (wrappedFunctionsProof.mjs compareCase). For every caller of the district nothing
+  // differs: the same answer, database, log, requests and touches. What differs: a caller whose sign-in names a
+  // district the platform does not have is now refused with the district's refusal, writing nothing; and the
+  // section-close trigger on a record stamped with a district the platform does not have no longer runs as that
+  // district: it is refused and logged.
+  assert.deepEqual(Object.fromEntries(AS_SHIPPED_DIFFERENCES), {
+    'ingestStudentSubmissions its own input, student of the class, unknown district': ['answer', 'database', 'log', 'requests', 'touches'],
+    'recordClosedPractice its own input, student of the class, unknown district': ['answer', 'database', 'touches'],
+    'loadMyReviewWork its own input, student of the class, unknown district': ['answer', 'database', 'touches'],
+    'expediteCheckpointsOnSectionClose, the backfill stamps it (another district)': ['log', 'requests'],
+    'expediteCheckpointsOnSectionClose, the backfill stamps it (another district) (observed)': ['log', 'requests'],
+    'expediteCheckpointsOnSectionClose, stamped again, this district to another': ['log', 'requests'],
+    'expediteCheckpointsOnSectionClose, stamped again, this district to another (observed)': ['log', 'requests'],
+    'expediteCheckpointsOnSectionClose, the assignment deleted (another district)': ['log', 'requests'],
+    'expediteCheckpointsOnSectionClose, the assignment deleted (another district) (observed)': ['log', 'requests'],
+  });
+  // The student's submission is answered, not refused: its receipt says "retryable", the refusal as its reason,
+  // and nothing is written (before, it was accepted and graded).
+  assert.deepEqual(Object.keys(unknownDistrictCasesNotRefused()), ['ingestStudentSubmissions its own input, student of the class, unknown district']);
+  const ingested = asShippedSummaryOf('ingestStudentSubmissions its own input, student of the class, unknown district');
+  assert.deepEqual([ingested.answer, ingested.wrote, ingested.logged], ['answered', false, [['error', 'Could not ingest a student submission']]]);
+  const stampedElsewhere = Object.keys(Object.fromEntries(AS_SHIPPED_DIFFERENCES)).filter((where) => !isUnknownDistrictCase(where));
+  assert.equal(stampedElsewhere.length, 6);
+  stampedElsewhere.forEach((where) => assert.deepEqual(asShippedSummaryOf(where), {
+    answer: 'answered',
+    wrote: false,
+    logged: [['error', 'expediteCheckpointsOnSectionClose: the record names "north-district", which is not a known active district; the trigger did not run.']],
+    // The refusal is logged by the wrapper, outside any request: the handler never runs.
+    districts: [null],
+  }, where));
 });

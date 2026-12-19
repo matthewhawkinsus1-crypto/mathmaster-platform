@@ -294,6 +294,14 @@ Module._load = function load(request, ...rest) {
 };
 const backend = functionsRequire('./gradingFunctions.js');
 Module._load = loadModule;
+// With requestDistrictFromAccount on (R2), the request wrapper reads a caller with no district label's own
+// record (the teacher's staff record, the student's roster row) before the handler runs. Its lazy require of
+// firebase-admin comes after the stand-in above is gone, so it is handed this test's store here: the same
+// module instance gradingFunctions.js wraps its callables with. The read is the wrapper's, outside the
+// handler, and is not counted in db.counters: the counts below are the callables' own, as before.
+const { standInAccountRecordReaderForTest } = functionsRequire('./lib/districtRequest.js');
+const restoreAccountReader = standInAccountRecordReaderForTest(async (place) => (db.docs.has(place) ? structuredClone(db.docs.get(place)) : null));
+test.after(() => restoreAccountReader());
 
 const teacherAuth = (email = TEACHER) => ({ uid: `uid-${email}`, token: { role: 'teacher', email, email_verified: true } });
 const studentAuth = (studentId = 'u-ada', extra = {}) => ({ uid: `uid-${studentId}`, token: { role: 'student', studentId, ...extra } });

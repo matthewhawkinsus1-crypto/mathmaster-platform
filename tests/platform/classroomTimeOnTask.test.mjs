@@ -27,6 +27,8 @@ import assert from 'node:assert/strict';
 
 import { PERMISSION_DENIED, fakeGoogle, passbackFirestore, requireFromFunctions, writeGrades } from './helpers/sectionPassbackHarness.mjs';
 import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 
 const { gradeSyncDocumentId, rosterLinkDocumentId } = requireFromFunctions('./lib/publication.js');
 const { trackerChangedBeyondTimeOnTask } = requireFromFunctions('./lib/classroomTrackerChange.js');
@@ -50,11 +52,15 @@ const LINKS = {
   },
 };
 const answered = (status, extra = {}) => ({ status, attemptCount: 1, totalAttempts: 1, partialCredit: status === 'correct' ? 100 : 0, bestPartialCredit: status === 'correct' ? 100 : 0, variantIndex: 0, lastSubmissionId: `sub-${status}`, ...extra });
+const DISTRICT = resolveDistrictProfile().id;
+// The grade record carries its district, as the backfill (runbook A) leaves every grade before R2 turns on
+// requestDistrictFromAccount. A grade with none is stamped once by the whole-assignment trigger: see
+// "as shipped (R2)" below.
 const fixture = ({ dates = { dueAt: iso(7 * DAY) }, grades = {}, extra = {} } = {}) => passbackFirestore({
   assignments: { A1: lesson(dates) },
   classroomLinks: LINKS,
   classroomRosterLinks: { [rosterLinkDocumentId(COURSE, STUDENT)]: { googleUserId: 'g-s1' } },
-  grades: { [STUDENT]: { classId: 'c1', profile: {}, gradesByAssignment: { A1: {} }, ...grades } },
+  grades: { [STUDENT]: { classId: 'c1', profile: {}, gradesByAssignment: { A1: {} }, district: DISTRICT, ...grades } },
   ...extra,
 });
 const BOTH = ['whole', 'section'];
@@ -106,6 +112,29 @@ test('a Next, the activity flush and a completion reconcile read nothing and sen
     assert.deepEqual(db.reads, [], `${trigger}: nothing read`);
     assert.deepEqual(google.calls, [], `${trigger}: nothing sent`);
     assert.deepEqual(db.writes, [], `${trigger}: nothing written`);
+  }
+});
+
+test('as shipped (R2): a time-only write to a grade with no district stamps it once, and still sends nothing', async () => {
+  const timeOnly = (grades) => ({ ...grades, assignmentActivity: { A1: { totalTimeSeconds: 900, onTimeSeconds: 900, lastActiveAt: iso(0) } } });
+  const unstamped = { ...WORKED, district: undefined };
+  // New with requestDistrictFromAccount on: syncGradeToClassroom stamps the grade with its class's district
+  // (functions/lib/districtRequest.js, STAMPS_FROM_ANCHOR), in a transaction that reads the grade once and
+  // writes only its district. The trigger's own work is skipped as before: no assignment, no Classroom call.
+  const whole = await runOnce({ grades: unstamped, change: timeOnly, triggers: ['whole'] });
+  assert.deepEqual(whole.db.reads, [{ kind: 'doc', path: `grades/${STUDENT}` }]);
+  assert.deepEqual(whole.db.writes.map(({ kind, path, field, value }) => [kind, path, field, value]), [['update', `grades/${STUDENT}`, 'district', DISTRICT]]);
+  assert.deepEqual(whole.google.calls, []);
+  // The section trigger does not stamp: it reads nothing, as before.
+  const section = await runOnce({ grades: unstamped, change: timeOnly, triggers: ['section'] });
+  assert.deepEqual([section.db.reads, section.db.writes, section.google.calls], [[], [], []]);
+  // With both R2 switches off (the undo): nothing read, sent or written, as before R2.
+  const restore = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false });
+  try {
+    const off = await runOnce({ grades: unstamped, change: timeOnly, triggers: ['whole'] });
+    assert.deepEqual([off.db.reads, off.db.writes, off.google.calls], [[], [], []]);
+  } finally {
+    restore();
   }
 });
 

@@ -5,7 +5,7 @@
 // AI provider is stood in for, so nothing leaves the test, and what reached it
 // is compared side by side.
 
-import test from 'node:test';
+import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
@@ -13,7 +13,14 @@ import { readFileSync } from 'node:fs';
 
 import { compileTeacherImport } from '../../scripts/check-teacher-import.mjs';
 import { ALGEBRA1_TRANSFORMATIONS_RECOVERY_V2 as RECOVERY_MIGRATION } from '../../functions/shared/recoveryMigrations.mjs';
-import { CALLERS, RAN, TEACHER, WROTE, callerRequest, compareCase, proveIdentical, stateAfter, tableOf } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, CALLERS, NOT_IN_A_DISTRICT, RAN, TEACHER, WROTE, callerRequest, compareCase, proveIdentical, standInR2SwitchesOff, stateAfter, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
+
+// "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
+// stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
+// shipped; the last test pins what that changes (wrappedFunctionsProof.mjs AS_SHIPPED_DIFFERENCES).
+let restoreR2Switches = () => {};
+before(() => { restoreR2Switches = standInR2SwitchesOff(); });
+after(() => { restoreR2Switches(); });
 
 const NOW = Date.parse('2026-12-04T15:00:00.000Z');
 const providerCalls = [];
@@ -174,4 +181,22 @@ test('authoringFunctions: which functions reached a write in this proof, and why
   assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [
     'assignmentAiSelfTest', 'getAssignmentEvidenceSummary', 'previewAssignmentContentUpgrade', 'previewRecoveryContentUpgrade', 'previewTeacherQuestionRepair',
   ]);
+});
+
+test('authoringFunctions as shipped (R2 on), one district: every case above answers the same for every caller of the district', () => {
+  // Every case above was also run wrapped with R2's switches as shipped, on the same database, and compared with its
+  // wrapped run as before (wrappedFunctionsProof.mjs compareCase). For every caller of the district nothing differs:
+  // the same answer, database, log, requests and touches. What differs is only a caller whose sign-in names a
+  // district the platform does not have, archiving: refused with the district's refusal, where before it answered.
+  // The database after is the same as before (the archive is written, then the request is refused), so these two name
+  // "Wrote.".
+  assert.deepEqual(Object.fromEntries(AS_SHIPPED_DIFFERENCES), {
+    'manageAssignmentLifecycle archive, teacher, unknown district': ['answer'],
+    'manageAssignmentLifecycle archive, root administrator, unknown district': ['answer'],
+  });
+  assert.deepEqual(unknownDistrictCasesNotRefused(), {
+    'manageAssignmentLifecycle archive, teacher, unknown district': `${NOT_IN_A_DISTRICT} Wrote.`,
+    'manageAssignmentLifecycle archive, root administrator, unknown district': `${NOT_IN_A_DISTRICT} Wrote.`,
+  });
+  assert.equal(Object.keys(unknownDistrictCasesAsShipped()).length, AS_SHIPPED_DIFFERENCES.size, 'every difference is such a caller');
 });

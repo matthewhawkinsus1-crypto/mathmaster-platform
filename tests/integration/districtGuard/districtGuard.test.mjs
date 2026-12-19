@@ -42,7 +42,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { DISTRICT_FIELD, standInDistrictProfilesForTest } from '../../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, DISTRICT_TENANCY, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 
 const PROVEN_ON = Object.freeze({ 'firebase-admin': '12.7.0', '@google-cloud/firestore': '7.11.6' });
 
@@ -258,33 +258,76 @@ test('a guard that fails inside breaks nothing: every read and write still works
   }
 });
 
-test('a handler under the request wrapper is counted under its own name and district (functions/lib/districtRequest.js)', async () => {
+// R2's two switches off, as this was measured: with requestDistrictFromAccount on, a trigger runs only for a record
+// naming a district the server knows, and only when its class gives that district (the as-shipped check below).
+const R2_OFF = { issueDistrictClaim: false, requestDistrictFromAccount: false };
+const readUnderRequest = async () => {
+  await db.doc('grades/s1').get();
+  await db.collection('grades').where('classId', '==', 'c2').get();
+  return guard.currentRequestSummary();
+};
+
+test('a handler under the request wrapper is counted under its own name and district (functions/lib/districtRequest.js), R2\'s switches off', async () => {
   await seed();
   const { withCallerDistrict, withRecordDistrict, withEachDistrict } = functionsRequire('./lib/districtRequest.js');
-  const read = async () => {
-    await db.doc('grades/s1').get();
-    await db.collection('grades').where('classId', '==', 'c2').get();
-    return guard.currentRequestSummary();
-  };
-  const called = await withCallerDistrict('loadGrade', read)({ auth: { uid: 't-1', token: { [DISTRICT_FIELD]: D } }, data: {} });
-  assert.deepEqual([called.name, called.district, called.reads.byCollection], ['loadGrade', D, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }]);
-  const [after] = await db.getAll(db.doc('grades/s2'));
-  const woken = await withRecordDistrict('onGrade', read)({ data: { before: after, after }, params: { studentId: 's2' } });
-  assert.deepEqual([woken.name, woken.district, woken.reads.byCollection], ['onGrade', OTHER, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }]);
-  const nightly = [];
-  // A job's pass runs only for a district the server knows: the made-up other district is stood in.
-  const restoreProfiles = standInDistrictProfilesForTest({ [OTHER]: { name: 'North District', shortName: 'North', state: 'TX' } });
+  const read = readUnderRequest;
+  const restoreSwitches = standInDistrictTenancyForTest(R2_OFF);
   try {
-    await withEachDistrict('nightly', () => [D, OTHER], async () => { nightly.push(await read()); })({});
+    const called = await withCallerDistrict('loadGrade', read)({ auth: { uid: 't-1', token: { [DISTRICT_FIELD]: D } }, data: {} });
+    assert.deepEqual([called.name, called.district, called.reads.byCollection], ['loadGrade', D, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }]);
+    const [after] = await db.getAll(db.doc('grades/s2'));
+    const woken = await withRecordDistrict('onGrade', read)({ data: { before: after, after }, params: { studentId: 's2' } });
+    assert.deepEqual([woken.name, woken.district, woken.reads.byCollection], ['onGrade', OTHER, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }]);
+    const nightly = [];
+    // A job's pass runs only for a district the server knows: the made-up other district is stood in.
+    const restoreProfiles = standInDistrictProfilesForTest({ [OTHER]: { name: 'North District', shortName: 'North', state: 'TX' } });
+    try {
+      await withEachDistrict('nightly', () => [D, OTHER], async () => { nightly.push(await read()); })({});
+    } finally {
+      restoreProfiles();
+    }
+    assert.deepEqual(nightly.map((summary) => [summary.name, summary.district, summary.reads.byCollection]), [
+      ['nightly', D, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }],
+      ['nightly', OTHER, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }],
+    ]);
   } finally {
-    restoreProfiles();
+    restoreSwitches();
   }
-  assert.deepEqual(nightly.map((summary) => [summary.name, summary.district, summary.reads.byCollection]), [
-    ['nightly', D, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }],
-    ['nightly', OTHER, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }],
-  ]);
   assert.equal(guard.currentRequestSummary(), null);
 });
+
+test('as shipped (R2), one district: a callable and a trigger whose class gives its district are counted as before; a trigger whose class gives none does not run', async () => {
+  assert.deepEqual([DISTRICT_TENANCY.issueDistrictClaim, DISTRICT_TENANCY.requestDistrictFromAccount], [true, true], 'as shipped: R2 on');
+  await seed();
+  const { withCallerDistrict, withRecordDistrict, standInRecordAnchorReaderForTest } = functionsRequire('./lib/districtRequest.js');
+  // The wrapper reads a trigger's class through the default app, which this file does not make: it is given this
+  // file's database. The read is the wrapper's, outside the handler's request, so it is counted in no request.
+  const restoreAnchors = standInRecordAnchorReaderForTest(async (where) => {
+    const snapshot = await db.doc(where).get();
+    return snapshot.exists ? snapshot.data() : null;
+  });
+  try {
+    await asShippedOneDistrict(withCallerDistrict, withRecordDistrict);
+  } finally {
+    restoreAnchors();
+  }
+  assert.equal(guard.currentRequestSummary(), null);
+});
+const asShippedOneDistrict = async (withCallerDistrict, withRecordDistrict) => {
+  // A sign-in carrying its district label: nothing is read, the request is that district's, as before.
+  const called = await withCallerDistrict('loadGrade', readUnderRequest)({ auth: { uid: 't-1', token: { [DISTRICT_FIELD]: D } }, data: {} });
+  assert.deepEqual([called.name, called.district, called.reads.byCollection], ['loadGrade', D, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }]);
+  // grades/s1: its class c1 carries this district. The trigger runs, counted as before.
+  const [one] = await db.getAll(db.doc('grades/s1'));
+  const woken = await withRecordDistrict('onGrade', readUnderRequest)({ data: { before: one, after: one }, params: { studentId: 's1' } });
+  assert.deepEqual([woken.name, woken.district, woken.reads.byCollection], ['onGrade', D, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }]);
+  // grades/s3: no district, and its class c2 has none (a class the backfill has not stamped). The trigger does not
+  // run (a release precondition: the backfill stamps every class before R2), and nothing is counted.
+  const [three] = await db.getAll(db.doc('grades/s3'));
+  let ran = false;
+  const skipped = await withRecordDistrict('onGrade', async () => { ran = true; return readUnderRequest(); })({ data: { before: three, after: three }, params: { studentId: 's3' } });
+  assert.deepEqual([skipped, ran], [undefined, false], 'no class gives its district: the trigger did not run');
+};
 
 // A READ THAT DOES NOT SELECT THE DISTRICT FIELD (the lead's decision of 2026-12-11,
 // docs/plans/2026-12-11-jobs-walk-their-own-district.md, decision 6): its records come back without

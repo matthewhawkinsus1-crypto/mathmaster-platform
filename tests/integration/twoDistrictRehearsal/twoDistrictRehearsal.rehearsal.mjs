@@ -26,8 +26,9 @@
 // process, and the tools' emulator-only environment variables, which they
 // refuse anywhere but the emulators with a demo- project. "Today" is every
 // switch off: release R1 ships stampNewWrites and dualWriteDistrictSettings
-// on, so this process stands both in as off until a step turns one on, and
-// the backfill and its undo are told stamping is off where a step says so.
+// on, and release R2 issueDistrictClaim and requestDistrictFromAccount, so
+// this process stands all four in as off until a step turns one on, and the
+// backfill and its undo are told stamping is off where a step says so.
 //
 //   npm run test:two-district-rehearsal:emulator
 //
@@ -234,9 +235,10 @@ const browserRead = async (firestore, docPath) => {
 
 /**
  * The switches in force in this process, through the only door that exists for that: the test hook. Each set is
- * laid over today's switches, every one off (null: today's), not over the checkout's: release R1 ships two on.
+ * laid over today's switches, every one off (null: today's), not over the checkout's: releases R1 and R2 ship
+ * four on.
  */
-const TODAY_SWITCHES = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false });
+const TODAY_SWITCHES = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false });
 let restoreSwitches = () => {};
 const switches = (set) => { restoreSwitches(); restoreSwitches = standInDistrictTenancyForTest({ ...TODAY_SWITCHES, ...set }); };
 
@@ -260,8 +262,10 @@ after(async () => {
 /* ---- 1. today ----------------------------------------------------------- */
 
 test('1. today: one district, no district field anywhere; a teacher and a student sign in as they do now', async () => {
-  // Today: every switch off, whatever this checkout ships (release R1: stampNewWrites and dualWriteDistrictSettings on).
+  // Today: every switch off, whatever this checkout ships (release R1: stampNewWrites and dualWriteDistrictSettings
+  // on; release R2: issueDistrictClaim and requestDistrictFromAccount on).
   assert.deepEqual([DISTRICT_TENANCY.stampNewWrites, DISTRICT_TENANCY.dualWriteDistrictSettings], [true, true]);
+  assert.deepEqual([DISTRICT_TENANCY.issueDistrictClaim, DISTRICT_TENANCY.requestDistrictFromAccount], [true, true]);
   switches(null);
   assert.deepEqual(Object.entries(districtTenancy()).filter(([, value]) => value === true), [], 'every switch off in this process');
   assert.equal((await fetch(`http://${FIRESTORE}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' })).status, 200);
@@ -431,7 +435,10 @@ test('2c. the backfill: refused with stamping off; then each collection with the
 });
 
 test('2d. the sign-in claim: switch on; a new sign-in receives it; the claims tool gives it to an open session, which sees it at its next refresh', async () => {
-  switches({ stampNewWrites: true, issueDistrictClaim: true });
+  // Release R2: the sign-in claim and the request's district, on together, as this checkout ships them; the
+  // switches after R2 stay off.
+  switches({ stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true });
+  assert.deepEqual([districtTenancy().issueDistrictClaim, districtTenancy().requestDistrictFromAccount], [DISTRICT_TENANCY.issueDistrictClaim, DISTRICT_TENANCY.requestDistrictFromAccount], 'R2\'s two switches as shipped');
   // The student's session from step 1 stays open and does not sign in again.
   assert.equal((await tokenClaims(S.studentA.auth.currentUser))[DISTRICT_FIELD], undefined);
   // A new sign-in, through resolveSignedInRole as the app does after every sign-in.
@@ -452,6 +459,13 @@ test('2d. the sign-in claim: switch on; a new sign-in receives it; the claims to
   assert.equal((await tokenClaims(S.pinA.user))[DISTRICT_FIELD], A, 'an open PIN session carries the district after its next refresh');
   const adminClaims = (await adminAuth.getUserByEmail(ROOT_ADMIN_EMAIL)).customClaims;
   S.adminDistrict = adminClaims[DISTRICT_FIELD] ?? null;
+  // One district, R2 on: the teacher's class list is the one they get with the request's district off.
+  const listedWithR2 = visibleClasses(await S.teacherA3.call('listClasses', {}));
+  switches({ stampNewWrites: true, issueDistrictClaim: true });
+  const listedWithoutRequest = visibleClasses(await S.teacherA3.call('listClasses', {}));
+  switches({ stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true });
+  assert.ok(listedWithR2.some((entry) => (entry.id ?? entry.classId) === A_CLASS), 'the teacher\'s own class is listed');
+  assert.deepEqual(listedWithR2, listedWithoutRequest, 'the same class list as with the request\'s district off');
   saw('2d claims', { newSignIn: A, claimsToolCounters: counters, openSessionAfterRefresh: A, openPinSessionAfterRefresh: A, administratorGiven: S.adminDistrict });
 });
 
@@ -481,6 +495,10 @@ test('2e. the reader: the district\'s record read back, listed as active, and al
 /* ---- 3. a second district ----------------------------------------------- */
 
 test('3a. district B\'s record, by the real script from a profile file (gap 4, closed): refused while A is not complete (gap 8), then written', async () => {
+  // Steps 3 to 5 (a second district, and the undo) were measured with stamping and the claim on and the request's
+  // district off, which each step that needs it turns on itself (3d, 4d, piece 3): they stay that measurement. A
+  // second active district is after every release so far.
+  switches({ stampNewWrites: true, issueDistrictClaim: true });
   // The program's own list does not have B, and the built-in route still says so.
   const builtIn = tool('scripts/write-district-record.mjs', ['--district', B]);
   assert.notEqual(builtIn.status, 0);

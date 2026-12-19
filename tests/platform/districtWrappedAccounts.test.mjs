@@ -11,13 +11,20 @@
 // (tests/platform/helpers/wrappedFunctionsHarness.mjs fakeAdminAuth), and
 // every call is compared side by side in every case of this file.
 
-import test from 'node:test';
+import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
-import { CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, modulesOf, proveIdentical, stateAfter, studentAccount, tableOf, uidOf } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, REFUSED_WROTE_NOTHING, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, isUnknownDistrictCase, modulesOf, proveIdentical, runAsShipped, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
+
+// "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
+// stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
+// shipped; the last test pins what that changes (wrappedFunctionsProof.mjs AS_SHIPPED_DIFFERENCES).
+let restoreR2Switches = () => {};
+before(() => { restoreR2Switches = standInR2SwitchesOff(); });
+after(() => { restoreR2Switches(); });
 
 const require = createRequire(import.meta.url);
 const { ROOT_ADMIN_EMAIL } = require('../../functions/shared/rolePolicyIdentity.cjs');
@@ -296,4 +303,152 @@ test('accountsFunctions: which functions reached a write in this proof, and why 
   assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [
     'listAdminAuditLog', 'listClassJoinCodes', 'listClasses', 'listSignInAccess',
   ]);
+});
+
+/** Sign-in account calls with the district label added to every claims written or token minted (R2's issueDistrictClaim). */
+const withDistrictLabel = (calls) => calls.map((call) => {
+  const [method, uid, claims, ...rest] = call;
+  const labelled = ['setCustomUserClaims', 'createCustomToken'].includes(method) && claims && Object.keys(claims).length;
+  return labelled ? [method, uid, { ...claims, [DISTRICT_FIELD]: CURRENT }, ...rest] : call;
+});
+
+test('accountsFunctions as shipped (R2 on), one district: every case above answers the same for the same callers, the district label added', async () => {
+  // Every case above was also run wrapped with R2's switches as shipped, on the same database, and compared with
+  // its wrapped run as before (wrappedFunctionsProof.mjs compareCase). What differs is pinned here, each with what
+  // it does now; every other case is the same.
+  assert.deepEqual(Object.fromEntries(AS_SHIPPED_DIFFERENCES), {
+    'studentSignIn first time, with the class code, no sign-in': ['answer', 'sign-in accounts', 'touches'],
+    'studentSignIn first time, with the class code, student': ['answer', 'sign-in accounts', 'touches'],
+    'studentSignIn first time, with the class code, student, unknown district': ['touches'],
+    'studentSignIn first time, with the class code, teacher': ['answer', 'sign-in accounts', 'touches'],
+    'studentSignIn first time, with the class code, teacher, unknown district': ['touches'],
+    'studentSignIn first time, with the class code, teacher, this district': ['answer', 'sign-in accounts', 'touches'],
+    'studentSignIn first time, with the class code, another teacher': ['answer', 'sign-in accounts', 'touches'],
+    'studentSignIn first time, with the class code, root administrator': ['answer', 'sign-in accounts', 'touches'],
+    'studentSignIn first time, with the class code, root administrator, unknown district': ['touches'],
+    'studentSignIn first time, with the class code, the student, signed in': ['answer', 'sign-in accounts', 'touches'],
+    'studentSignIn first time, with the class code, the student, unknown district': ['touches'],
+    'studentSignIn first time, a wrong class code, no sign-in': ['touches'],
+    'studentSignIn first time, a wrong class code, student': ['touches'],
+    'studentSignIn first time, a wrong class code, student, unknown district': ['touches'],
+    'studentSignIn first time, a wrong class code, teacher': ['touches'],
+    'studentSignIn first time, a wrong class code, teacher, unknown district': ['touches'],
+    'studentSignIn first time, a wrong class code, teacher, this district': ['touches'],
+    'studentSignIn first time, a wrong class code, another teacher': ['touches'],
+    'studentSignIn first time, a wrong class code, root administrator': ['touches'],
+    'studentSignIn first time, a wrong class code, root administrator, unknown district': ['touches'],
+    'studentSignIn first time, a wrong class code, the student, signed in': ['touches'],
+    'studentSignIn first time, a wrong class code, the student, unknown district': ['touches'],
+    'studentSignIn again, with the PIN, no sign-in': ['answer', 'sign-in accounts', 'touches'],
+    'studentSignIn again, with the PIN, student': ['answer', 'sign-in accounts', 'touches'],
+    'studentSignIn again, with the PIN, student, unknown district': ['touches'],
+    'studentSignIn again, with the PIN, teacher': ['answer', 'sign-in accounts', 'touches'],
+    'studentSignIn again, with the PIN, teacher, unknown district': ['touches'],
+    'studentSignIn again, with the PIN, teacher, this district': ['answer', 'sign-in accounts', 'touches'],
+    'studentSignIn again, with the PIN, another teacher': ['answer', 'sign-in accounts', 'touches'],
+    'studentSignIn again, with the PIN, root administrator': ['answer', 'sign-in accounts', 'touches'],
+    'studentSignIn again, with the PIN, root administrator, unknown district': ['touches'],
+    'studentSignIn again, with the PIN, the student, signed in': ['answer', 'sign-in accounts', 'touches'],
+    'studentSignIn again, with the PIN, the student, unknown district': ['touches'],
+    'studentSignIn again, a wrong PIN, no sign-in': ['touches'],
+    'studentSignIn again, a wrong PIN, student': ['touches'],
+    'studentSignIn again, a wrong PIN, student, unknown district': ['touches'],
+    'studentSignIn again, a wrong PIN, teacher': ['touches'],
+    'studentSignIn again, a wrong PIN, teacher, unknown district': ['touches'],
+    'studentSignIn again, a wrong PIN, teacher, this district': ['touches'],
+    'studentSignIn again, a wrong PIN, another teacher': ['touches'],
+    'studentSignIn again, a wrong PIN, root administrator': ['touches'],
+    'studentSignIn again, a wrong PIN, root administrator, unknown district': ['touches'],
+    'studentSignIn again, a wrong PIN, the student, signed in': ['touches'],
+    'studentSignIn again, a wrong PIN, the student, unknown district': ['touches'],
+    'resolveSignedInRole resolve, student': ['requests'],
+    'resolveSignedInRole resolve, teacher': ['sign-in accounts', 'touches'],
+    'resolveSignedInRole resolve, root administrator': ['sign-in accounts', 'touches'],
+    'resolveSignedInRole, the teacher': ['sign-in accounts', 'requests'],
+    'listClasses all, teacher': ['answer'],
+    'listClasses all, teacher, unknown district': ['answer', 'touches'],
+    'listClasses all, teacher, this district': ['answer'],
+    'listClasses all, another teacher': ['answer'],
+    'listClasses all, root administrator': ['answer'],
+    'listClasses all, root administrator, unknown district': ['answer', 'touches'],
+    'listClasses one class, teacher': ['answer'],
+    'listClasses one class, teacher, unknown district': ['answer', 'touches'],
+    'listClasses one class, teacher, this district': ['answer'],
+    'listClasses one class, another teacher': ['answer'],
+    'listClasses one class, root administrator': ['answer'],
+    'listClasses one class, root administrator, unknown district': ['answer', 'touches'],
+    'migrateStudentAssignmentOverrides no mode, root administrator, unknown district': ['answer', 'database', 'log', 'requests', 'touches'],
+    'absorbSharedStudentControls, the backfill stamps it (another district)': ['log', 'requests'],
+    'absorbSharedStudentControls, the backfill stamps it (another district) (observed)': ['log', 'requests'],
+  });
+  const differing = [...AS_SHIPPED_DIFFERENCES.keys()];
+
+  // The student's sign-in: the same answers for every caller. A sign-in that succeeds mints its token and writes its
+  // claims as before, with the district label (the roster row's district: none, so the current district's). Each
+  // reads the student's roster record first (studentAliases, the roster, grades/<id>), to settle the request's
+  // district from it: three reads more on a first sign-in, two with the PIN, refused or not.
+  const signIns = differing.filter((where) => where.startsWith('studentSignIn '));
+  assert.equal(signIns.length, 44);
+  signIns.forEach((where) => {
+    const { before, shipped } = AS_SHIPPED_RUNS.get(where);
+    assert.deepEqual(shipped.auth.calls, withDistrictLabel(before.auth.calls), where);
+    if (before.outcome.answered) {
+      const claims = { role: 'student', studentId: STUDENT_ID, [DISTRICT_FIELD]: CURRENT };
+      assert.deepEqual(shipped.outcome.answered, { ...before.outcome.answered, token: `custom-token:student:${STUDENT_ID}:${JSON.stringify(claims)}` }, where);
+    } else {
+      assert.deepEqual(shipped.outcome, before.outcome, where);
+    }
+    assert.deepEqual(shipped.touched, { ...before.touched, reads: before.touched.reads + (where.startsWith('studentSignIn first time') ? 3 : 2) }, where);
+  });
+
+  // A teacher's (or the root administrator's) resolve: the same answer; their claims are now written, with the
+  // district label (the token they signed in with has none). A sign-in whose record cannot be found from it (a
+  // student's Google account, a teacher's first Google sign-in) awaits its district until the staff record or
+  // roster row settles it (KG14).
+  ['resolveSignedInRole resolve, teacher', 'resolveSignedInRole resolve, root administrator', 'resolveSignedInRole, the teacher'].forEach((where) => {
+    const { before, shipped } = AS_SHIPPED_RUNS.get(where);
+    assert.deepEqual(shipped.outcome, before.outcome, where);
+    const written = shipped.auth.calls.filter(([method]) => method === 'setCustomUserClaims');
+    assert.equal(written.length, 1, where);
+    assert.equal(written[0][2][DISTRICT_FIELD], CURRENT, where);
+  });
+  ['resolveSignedInRole resolve, student', 'resolveSignedInRole, the teacher'].forEach((where) => {
+    assert.deepEqual(new Set(AS_SHIPPED_RUNS.get(where).shipped.requests.map((seen) => seen?.awaitingDistrict)), new Set([true]), where);
+  });
+
+  // The class list, as shipped, is scoped to the request's district by a where on `district`
+  // (tests/platform/listClassesInCallerDistrict.test.mjs): the class here carries no district, so it is not listed.
+  // By the time R2 is on the backfill has stamped every class (readiness line 3); stamped, it is listed, as before.
+  const lists = differing.filter((where) => where.startsWith('listClasses ') && !isUnknownDistrictCase(where));
+  assert.equal(lists.length, 8);
+  lists.forEach((where) => assert.deepEqual(AS_SHIPPED_RUNS.get(where).shipped.outcome, { answered: { classes: [] } }, where));
+  const listed = async (run, seed) => (await run('listClasses', { data: {}, auth: CALLERS.teacher, rawRequest: { headers: {} } }, { makeDb: at(seed) })).outcome;
+  const stamped = { ...BASE, 'classes/c1': { ...BASE['classes/c1'], [DISTRICT_FIELD]: CURRENT } };
+  const listedBefore = await listed((name, request, options) => runOnce(modulesOf(ACCOUNTS).wrapped, name, request, { dump: (db) => db.dump(), nowMs: NOW, users: USERS, ...options }), stamped);
+  const listedNow = await listed((name, request, options) => runAsShipped(ACCOUNTS, name, request, options), stamped);
+  assert.deepEqual(listedNow, listedBefore, 'a stamped class: listed as before');
+  assert.deepEqual(listedNow.answered.classes.map(({ classId }) => classId), ['c1']);
+
+  // A caller with a district the platform does not have: the class list is now refused with the district's
+  // refusal, writing nothing (before, it listed every class). The root administrator's dry-run migration, which
+  // answered and recorded its run before, now fails with its own words for a refused save, and records nothing;
+  // the refusal is in its log line.
+  assert.deepEqual(unknownDistrictCasesNotRefused(), {
+    'migrateStudentAssignmentOverrides no mode, root administrator, unknown district': 'That change could not be saved. Nothing was changed; try again. Wrote nothing.',
+  });
+  assert.deepEqual(asShippedSummaryOf('migrateStudentAssignmentOverrides no mode, root administrator, unknown district').logged, [['error', 'Student assignment controls failed']]);
+  assert.equal(AS_SHIPPED_RUNS.get('migrateStudentAssignmentOverrides no mode, root administrator, unknown district').shipped.logged[0][2].message, NOT_IN_A_DISTRICT);
+  assert.deepEqual(Object.values(Object.fromEntries(differing.filter((where) => where.startsWith('listClasses ') && isUnknownDistrictCase(where)).map((where) => [where, unknownDistrictCasesAsShipped()[where]]))), Array(4).fill(REFUSED_WROTE_NOTHING));
+  // The shared-controls trigger on an assignment stamped with a district the platform does not have: refused, logged.
+  ['absorbSharedStudentControls, the backfill stamps it (another district)', 'absorbSharedStudentControls, the backfill stamps it (another district) (observed)'].forEach((where) => {
+    assert.deepEqual(asShippedSummaryOf(where), {
+      answer: 'answered',
+      wrote: false,
+      logged: [['error', 'absorbSharedStudentControls: the record names "north-district", which is not a known active district; the trigger did not run.']],
+      // The refusal is logged by the wrapper, outside any request: the handler never runs.
+      districts: [null],
+    }, where);
+  });
+  // Nothing else differs.
+  assert.equal(signIns.length + 4 + lists.length + 4 + 1 + 2, AS_SHIPPED_DIFFERENCES.size);
 });

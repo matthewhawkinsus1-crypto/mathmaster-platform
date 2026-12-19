@@ -32,6 +32,8 @@ import {
 } from './helpers/serverCallableHarness.mjs';
 import * as districtIds from '../../functions/shared/studentDistrictId.mjs';
 import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { normalizeTeacherRosterSummary } from '../../src/platform/teacher/teacherRosterSummary.js';
 import {
   DISTRICT_ID_COPY,
@@ -296,7 +298,19 @@ test('7. she keeps signing in to the same account — PIN and Google — and 222
   const signedIn = await runServerCallable('studentSignIn', { db, auth, request: { data: { studentId: ACCOUNT_ID, passcode: PIN } } });
   assert.equal(signedIn.studentId, ACCOUNT_ID);
   assert.equal(signedIn.firstTimeSetup, false);
-  assert.deepEqual(auth.claims.get(`student:${ACCOUNT_ID}`), { role: 'student', studentId: ACCOUNT_ID });
+  // As shipped (R2, issueDistrictClaim on): the sign-in's claims also carry her district, the current one.
+  // The account they name is the same.
+  assert.deepEqual(auth.claims.get(`student:${ACCOUNT_ID}`), { role: 'student', studentId: ACCOUNT_ID, district: resolveDistrictProfile().id });
+  // With both R2 switches off (the undo): exactly the claims of before R2.
+  const restore = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false });
+  try {
+    const offAuth = fakeAdminAuth();
+    const offSignedIn = await runServerCallable('studentSignIn', { db, auth: offAuth, request: { data: { studentId: ACCOUNT_ID, passcode: PIN } } });
+    assert.equal(offSignedIn.studentId, ACCOUNT_ID);
+    assert.deepEqual(offAuth.claims.get(`student:${ACCOUNT_ID}`), { role: 'student', studentId: ACCOUNT_ID });
+  } finally {
+    restore();
+  }
 
   // Her linked Google account resolves to the same account.
   const google = await runServerCallable('resolveSignedInRole', {

@@ -12,13 +12,20 @@
 // issued (accounts), the assignment published, Ada linked to the course, a
 // teacher-confirmed zero (grading), the grade trigger syncing it.
 
-import test from 'node:test';
+import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb, loadFunctionsModule, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
-import { CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, dumpStore, compareCase, proveIdentical, stateAfter, studentAccount, tableOf, uidOf } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, dumpStore, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
+
+// "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
+// stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
+// shipped; the last test pins what that changes (wrappedFunctionsProof.mjs AS_SHIPPED_DIFFERENCES).
+let restoreR2Switches = () => {};
+before(() => { restoreR2Switches = standInR2SwitchesOff(); });
+after(() => { restoreR2Switches(); });
 
 // The shared request context (the same copy the harness loaded).
 const functionsRequire = createRequire(new URL('../../functions/index.js', import.meta.url));
@@ -312,11 +319,16 @@ test('platformEntry: both overrides, wrapped, behave exactly as before; the nest
     tables[`${name}, ${label}`] = tableOf({ [label]: data }, outcomes, extra)[label];
     // The teacher, again, with each wrapper observed as it is entered.
     enteredAs.length = 0;
+    // Each run's wrappers entered, in the order compareCase runs them: wrapped, unwrapped (none), and wrapped with
+    // R2's switches as shipped (wrappedFunctionsProof.mjs).
+    const enteredBy = [];
     // eslint-disable-next-line no-await-in-loop
-    const ran = await compareCase(PLATFORM_OBSERVED, name, { data, auth: CALLERS.teacher, rawRequest: { headers: {} } }, from(seed), callerRequest(name, CALLERS.teacher), `${name}, ${label} (observed)`, { extra: () => [...googleCalls] });
+    const ran = await compareCase(PLATFORM_OBSERVED, name, { data, auth: CALLERS.teacher, rawRequest: { headers: {} } }, from(seed), callerRequest(name, CALLERS.teacher), `${name}, ${label} (observed)`, { extra: () => { enteredBy.push(enteredAs.splice(0)); return [...googleCalls]; } });
     assert.ok(ran.outcome.answered, `${name}, ${label}: ${JSON.stringify(ran.outcome.failed)}`);
     assert.ok(ran.requests.length > 0, `${name}, ${label}: the database was opened, as the outer request`);
-    nesting[`${name}, ${label}`] = enteredAs.map(([entered, running]) => [entered, running && `${running.name} ${running.district}`]);
+    nesting[`${name}, ${label}`] = enteredBy[0].map(([entered, running]) => [entered, running && `${running.name} ${running.district}`]);
+    assert.deepEqual(enteredBy[1], [], `${name}, ${label}: unwrapped, no wrapper entered`);
+    assert.deepEqual(enteredBy[2], enteredBy[0], `${name}, ${label}: as shipped, the same wrappers entered as the same requests`);
   }
   // The nine, then Ada and Ada unknown district (letters as in TABLES): as the inner callables' own.
   assert.deepEqual(tables, {
@@ -468,4 +480,78 @@ test('classroomFunctions: which functions reached a write in this proof, and why
   assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [...READS, ...GOOGLE_ONLY].sort());
   // All twenty-nine wrapped functions ran (and both overrides, under the same names).
   assert.equal(RAN.size, 29);
+});
+
+/** Sign-in account calls with the district label added to every claims written or token minted (R2's issueDistrictClaim). */
+const withDistrictLabel = (calls) => calls.map((call) => {
+  const [method, uid, claims, ...rest] = call;
+  const labelled = ['setCustomUserClaims', 'createCustomToken'].includes(method) && claims && Object.keys(claims).length;
+  return labelled ? [method, uid, { ...claims, [DISTRICT_FIELD]: CURRENT }, ...rest] : call;
+});
+
+test('classroomFunctions as shipped (R2 on), one district: every case above answers the same for every caller of the district', () => {
+  // Every case above was also run wrapped with R2's switches as shipped, on the same database, and compared with
+  // its wrapped run as before (wrappedFunctionsProof.mjs compareCase). Every other callable, the two overrides and
+  // the jobs: nothing differs, for any caller. What differs is the Google account link and the two grade
+  // triggers on a record stamped with a district the platform does not have.
+  assert.deepEqual(Object.fromEntries(AS_SHIPPED_DIFFERENCES), {
+    'linkGoogleAccount Ada, with the class code, student': ['sign-in accounts', 'requests', 'touches'],
+    'linkGoogleAccount Ada, with the class code, student, unknown district': ['touches'],
+    'linkGoogleAccount Ada, with the class code, teacher': ['sign-in accounts', 'touches'],
+    'linkGoogleAccount Ada, with the class code, teacher, unknown district': ['touches'],
+    'linkGoogleAccount Ada, with the class code, teacher, this district': ['sign-in accounts', 'touches'],
+    'linkGoogleAccount Ada, with the class code, another teacher': ['sign-in accounts', 'touches'],
+    'linkGoogleAccount Ada, with the class code, root administrator': ['sign-in accounts', 'touches'],
+    'linkGoogleAccount Ada, with the class code, root administrator, unknown district': ['touches'],
+    'linkGoogleAccount Ada, with the class code, student of the class': ['sign-in accounts', 'touches'],
+    'linkGoogleAccount Ada, with the class code, student of the class, unknown district': ['touches'],
+    'linkGoogleAccount Ada, with the class code, a Google account, no role yet': ['sign-in accounts', 'requests', 'touches'],
+    'linkGoogleAccount no code, student': ['requests'],
+    'linkGoogleAccount no code, a Google account, no role yet': ['requests'],
+    'syncGradeToClassroom, the backfill stamps it (another district)': ['log', 'requests'],
+    'syncGradeToClassroom, the backfill stamps it (another district) (observed)': ['log', 'requests'],
+    'syncGradeToClassroom, stamped again, this district to another': ['log', 'requests'],
+    'syncGradeToClassroom, stamped again, this district to another (observed)': ['log', 'requests'],
+    'syncGradeToClassroom, the record deleted (another district)': ['log', 'requests'],
+    'syncGradeToClassroom, the record deleted (another district) (observed)': ['log', 'requests'],
+    'queueReleasedAssessmentGrades, the backfill stamps it (another district)': ['log', 'requests'],
+    'queueReleasedAssessmentGrades, the backfill stamps it (another district) (observed)': ['log', 'requests'],
+  });
+  const linked = [...AS_SHIPPED_DIFFERENCES].filter(([where, parts]) => where.startsWith('linkGoogleAccount Ada, with the class code') && parts.includes('sign-in accounts')).map(([where]) => where);
+  assert.equal(linked.length, 7);
+  linked.forEach((where) => {
+    const { before, shipped } = AS_SHIPPED_RUNS.get(where);
+    // The same answer, and the same database.
+    assert.deepEqual(shipped.outcome, before.outcome, where);
+    // The student's claims, as before, with the district label: the class's district, from the roster row.
+    assert.deepEqual(shipped.auth.calls, withDistrictLabel(before.auth.calls), where);
+    // Two reads more, of the class (classes/c1) and the roster row (grades/u-ada) again, to settle the request's
+    // district from a record only the server writes and to refuse a row of another district.
+    assert.deepEqual(shipped.touched, { ...before.touched, reads: before.touched.reads + 2 }, where);
+  });
+  // A sign-in with no staff record or roster row to find (a student's Google account, or one with no role yet):
+  // the request awaits its district (the first sign-in's rule, KG14) until the class settles it. The database is
+  // opened once, before that, so every request seen is the awaiting one; what is written after is stamped with
+  // the class's district, the same database as before.
+  for (const where of ['linkGoogleAccount Ada, with the class code, student', 'linkGoogleAccount Ada, with the class code, a Google account, no role yet']) {
+    assert.deepEqual(new Set(AS_SHIPPED_RUNS.get(where).shipped.requests.map(JSON.stringify)), new Set([JSON.stringify({ district: null, name: 'linkGoogleAccount', unknownDistrict: false, awaitingDistrict: true })]), where);
+  }
+  for (const where of ['linkGoogleAccount no code, student', 'linkGoogleAccount no code, a Google account, no role yet']) {
+    assert.deepEqual(asShippedSummaryOf(where), { answer: 'That class code does not look right.', wrote: false, logged: [], districts: [null] }, where);
+  }
+  // A caller with an unknown district: refused as before, after reading the class and the row again.
+  assert.deepEqual(unknownDistrictCasesNotRefused(), {});
+  // A grade or a release stamped with a district the platform does not have: refused and logged.
+  const triggers = [...AS_SHIPPED_DIFFERENCES.keys()].filter((where) => !where.startsWith('linkGoogleAccount'));
+  assert.equal(triggers.length, 8);
+  triggers.forEach((where) => {
+    const trigger = where.split(',')[0];
+    assert.deepEqual(asShippedSummaryOf(where), {
+      answer: 'answered',
+      wrote: false,
+      logged: [['error', `${trigger}: the record names "north-district", which is not a known active district; the trigger did not run.`]],
+      // The refusal is logged by the wrapper, outside any request: the handler never runs.
+      districts: [null],
+    }, where);
+  });
 });

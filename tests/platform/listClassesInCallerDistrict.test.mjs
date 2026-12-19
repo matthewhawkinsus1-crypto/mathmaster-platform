@@ -7,7 +7,9 @@
 // in-memory skip, so another district's classes are not read). A class with
 // no district is not listed then: by the time the switch is on, the backfill
 // has stamped every class (readiness line 3), and saveClass stamps new ones.
-// Off, as shipped: every class, read exactly as before.
+// Off (as shipped before release R2; stood in as off here): every class, read
+// exactly as before. As shipped since R2 the switch is on: with one district,
+// a teacher is listed that district's classes, by the where.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -50,11 +52,34 @@ const as = (email, district, extra = {}) => {
 const listed = async (db, request) => (await runServerCallable('listClasses', { db, auth: fakeAdminAuth(), request })).classes.map((entry) => entry.classId);
 const classReads = (db) => db.reads.filter((entry) => entry.collection === 'classes').map(({ via, filters }) => ({ via, filters }));
 
-test('4a, off as shipped: every teacher is listed every class, read whole, exactly as before', async () => {
-  for (const request of [as(A_TEACHER), as(B_TEACHER, B), as(ROOT_ADMIN_EMAIL, undefined, { rootAdmin: true })]) {
+test('4a, off (as shipped before release R2, stood in): every teacher is listed every class, read whole, exactly as before', async () => {
+  // Only the tenancy switches are stood in (the two R2 turned on, as off), not the second district's profile: as
+  // the case was before R2.
+  const restore = standInDistrictTenancyForTest({ requestDistrictFromAccount: false, issueDistrictClaim: false });
+  try {
+    for (const request of [as(A_TEACHER), as(B_TEACHER, B), as(ROOT_ADMIN_EMAIL, undefined, { rootAdmin: true })]) {
+      const db = twoDistricts();
+      assert.deepEqual((await listed(db, request)).sort(), ['a-alg1-p2', 'a-geo-p4', 'b-alg1-p1', 'never-stamped']);
+      assert.deepEqual(classReads(db), [{ via: 'query.get', filters: [] }]);
+    }
+  } finally {
+    restore();
+  }
+});
+
+test('4a, as shipped (release R2, no stand-in), one district: a teacher is listed the district\'s classes, by a where on the district', async () => {
+  const oneDistrict = () => {
     const db = twoDistricts();
-    assert.deepEqual((await listed(db, request)).sort(), ['a-alg1-p2', 'a-geo-p4', 'b-alg1-p1', 'never-stamped']);
-    assert.deepEqual(classReads(db), [{ via: 'query.get', filters: [] }]);
+    db.docsOf('teacherDirectory').delete(B_TEACHER);
+    db.docsOf('classes').delete('b-alg1-p1');
+    return db;
+  };
+  for (const request of [as(A_TEACHER), as(A_TEACHER, A), as(ROOT_ADMIN_EMAIL, undefined, { rootAdmin: true })]) {
+    const db = oneDistrict();
+    // What R2 changes: the read is of the district's classes only, and a class with no district is not listed. By
+    // the time R2 ships the backfill has stamped every class (readiness line 3), and saveClass stamps new ones.
+    assert.deepEqual((await listed(db, request)).sort(), ['a-alg1-p2', 'a-geo-p4'], request.auth.token.email);
+    assert.deepEqual(classReads(db), [{ via: 'query.get', filters: [{ field: DISTRICT_FIELD, op: '==', value: A }] }]);
   }
 });
 

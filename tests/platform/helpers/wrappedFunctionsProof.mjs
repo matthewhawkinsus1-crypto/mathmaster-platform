@@ -18,12 +18,13 @@
 import assert from 'node:assert/strict';
 import { after } from 'node:test';
 import { createRequire } from 'node:module';
+import { isDeepStrictEqual } from 'node:util';
 
 import { appendFileSync } from 'node:fs';
 
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import { requiresRootAdmin } from '../../../functions/shared/rolePolicy.mjs';
-import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 import { documentDb, loadFunctionsModule, runOnce } from './wrappedFunctionsHarness.mjs';
 
 const require = createRequire(import.meta.url);
@@ -60,12 +61,63 @@ const load = (spec, wrapped) => {
   const loaded = loadFunctionsModule(spec.file, { wrapped, ...spec.load });
   return spec.pick ? spec.pick(loaded) : loaded;
 };
-/** The module, wrapped and as it was: loaded once, or afresh for every case. */
+/**
+ * The module, wrapped and as it was: loaded once, or afresh for every case.
+ * `shipped` is a third copy, wrapped, for the as-shipped run of each case (the
+ * R2 switches as they ship, below): its own copy, so a module that keeps state
+ * between calls sees each case once per copy, as the other two do. It is loaded
+ * before the unwrapped copy, so the last copy loaded is the unwrapped one, as it
+ * was before this copy was added.
+ */
 export const modulesOf = (spec) => {
-  if (spec.fresh) return { wrapped: load(spec, true), unwrapped: load(spec, false) };
-  spec.modules ??= { wrapped: load(spec, true), unwrapped: load(spec, false) };
+  if (spec.fresh) {
+    const wrapped = load(spec, true);
+    const shipped = load(spec, true);
+    return { wrapped, shipped, unwrapped: load(spec, false) };
+  }
+  if (!spec.modules) {
+    const wrapped = load(spec, true);
+    const shipped = load(spec, true);
+    spec.modules = { wrapped, shipped, unwrapped: load(spec, false) };
+  }
   return spec.modules;
 };
+
+/*
+ * THE R2 SWITCHES (functions/shared/districtTenancy.mjs issueDistrictClaim and
+ * requestDistrictFromAccount, on as R2 ships). "Behaves exactly as before" is
+ * proven with both stood in as off: a file of these proofs calls
+ * standInR2SwitchesOff() before its first test and the function it returns
+ * after its last. Each case is then also run once more, wrapped, with the two
+ * switches as shipped, and compared with the wrapped run as before
+ * (asShippedDifferences, below): one district, the same callers.
+ */
+export const R2_SWITCHES_OFF = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false });
+const R2_SWITCHES_AS_SHIPPED = Object.freeze({
+  issueDistrictClaim: DISTRICT_TENANCY.issueDistrictClaim,
+  requestDistrictFromAccount: DISTRICT_TENANCY.requestDistrictFromAccount,
+});
+/**
+ * Stand these switches in over the ones in force now (others stood in stay), until the returned function is
+ * called, which puts back exactly what was in force before.
+ */
+export const standInSwitches = (switches) => {
+  const previous = districtTenancy();
+  standInDistrictTenancyForTest({ ...previous, ...switches });
+  return () => { standInDistrictTenancyForTest(previous === DISTRICT_TENANCY ? null : previous); };
+};
+/** The R2 switches stood in as off, over whatever else is in force; returns the function that undoes it. */
+export const standInR2SwitchesOff = () => standInSwitches(R2_SWITCHES_OFF);
+
+/**
+ * What differs, per case, between the wrapped run as before (the R2 switches off)
+ * and the same case run wrapped with them as shipped: `${where}` -> the parts that
+ * differ, of: answer, database, log, outside calls, sign-in accounts, requests,
+ * touches. A case that is the same is not listed. A test pins the whole map.
+ */
+export const AS_SHIPPED_DIFFERENCES = new Map();
+/** Each case that differs, by `${where}`: both runs (for a test to assert the difference exactly). */
+export const AS_SHIPPED_RUNS = new Map();
 /**
  * Log lines with an error's stack name the test's own call site, which
  * differs between the two runs: those frames (the ones in tests/) are dropped.
@@ -79,6 +131,53 @@ const withoutTestFrames = (value) => {
   return value;
 };
 const outcomeOf = ({ outcome }) => (outcome.failed ? `${outcome.failed.code ?? outcome.failed.message}` : 'answered');
+
+/** What a request whose district cannot be worked out is refused with, as shipped (districtTenancy.mjs requestDistrict). */
+export const NOT_IN_A_DISTRICT = 'This account is not assigned to a district.';
+/** A caller whose sign-in names a district the platform does not have (one of CALLERS, or a module's own). */
+export const isUnknownDistrictCase = (where) => /, [^,]*unknown district( \(observed\))?$/.test(where);
+/** Each differing case of `pick(where)`, as shipped: the error it now fails with, or "answered". */
+export const answersAsShipped = (pick = () => true) => Object.fromEntries([...AS_SHIPPED_RUNS]
+  .filter(([where]) => pick(where))
+  .map(([where, { shipped }]) => [where, shipped.outcome.failed ? shipped.outcome.failed.message : 'answered']));
+/** What a caller with an unknown district is refused with as shipped, having written nothing. */
+export const REFUSED_WROTE_NOTHING = `${NOT_IN_A_DISTRICT} Wrote nothing.`;
+/**
+ * Each differing case of a caller with an unknown district, as shipped: what it answers now (REFUSED_WROTE_NOTHING
+ * for the usual refusal), so a test pins every other answer by name.
+ */
+export const unknownDistrictCasesAsShipped = () => Object.fromEntries([...AS_SHIPPED_RUNS]
+  .filter(([where]) => isUnknownDistrictCase(where))
+  .map(([where, { shipped }]) => [where, `${shipped.outcome.failed ? shipped.outcome.failed.message : 'Answered.'} ${shipped.wrote ? 'Wrote.' : 'Wrote nothing.'}`]));
+/** The cases of unknownDistrictCasesAsShipped() that are not the usual refusal. */
+export const unknownDistrictCasesNotRefused = () => Object.fromEntries(Object.entries(unknownDistrictCasesAsShipped())
+  .filter(([, now]) => now !== REFUSED_WROTE_NOTHING));
+/**
+ * A differing case as shipped, in short: what it answered (the error's message, or "answered"), whether it
+ * wrote, each line it logged as [level, message], and the districts of the requests it ran as (null for none).
+ */
+export const asShippedSummaryOf = (where) => {
+  const { shipped } = AS_SHIPPED_RUNS.get(where) ?? {};
+  assert.ok(shipped, `${where}: a case that differs as shipped`);
+  return {
+    answer: shipped.outcome.failed ? shipped.outcome.failed.message : 'answered',
+    wrote: shipped.wrote,
+    logged: shipped.logged.map(([level, message]) => [level, message]),
+    districts: [...new Set(shipped.requests.map((seen) => seen?.district ?? null))],
+  };
+};
+/**
+ * One run of `name` with the R2 switches as shipped (runOnce's options): wrapped (the shipped copy of the module),
+ * or, `unwrapped: true`, the module as it was before the wrapper, outside any request.
+ */
+export const runAsShipped = async (spec, name, request, options, { unwrapped = false } = {}) => {
+  const restore = standInSwitches(R2_SWITCHES_AS_SHIPPED);
+  try {
+    return await runOnce(modulesOf(spec)[unwrapped ? 'unwrapped' : 'shipped'], name, request, { nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z'), dump: dumpStore, fetch: spec.fetch ?? null, users: spec.users ?? {}, firstDraw: spec.firstDraw ?? 0, ...options });
+  } finally {
+    restore();
+  }
+};
 
 /**
  * One case, both sides; asserts they are identical and that the wrapped side
@@ -94,6 +193,15 @@ export const compareCase = async (spec, name, input, setup, expected, where, { d
   const wrappedExtra = extra ? extra() : null;
   const unwrapped = await runOnce(modules.unwrapped, name, input, options);
   const unwrappedExtra = extra ? extra() : null;
+  // The same case, wrapped, with the R2 switches as shipped (after the two runs, so they run exactly as before).
+  const restoreShipped = standInSwitches(R2_SWITCHES_AS_SHIPPED);
+  let shipped;
+  try {
+    shipped = await runOnce(modules.shipped, name, input, options);
+  } finally {
+    restoreShipped();
+  }
+  const shippedExtra = extra ? extra() : null;
   assert.deepEqual(wrapped.outcome, unwrapped.outcome, `${where}: the same answer or the same error`);
   if (wrapped.outcome.failed) assert.equal(wrapped.outcome.failed.class, unwrapped.outcome.failed.class, `${where}: the same kind of error`);
   assert.deepEqual(wrapped.after, unwrapped.after, `${where}: the same database after`);
@@ -106,6 +214,29 @@ export const compareCase = async (spec, name, input, setup, expected, where, { d
   unwrapped.requests.forEach((seen) => assert.equal(seen, null, `${where}: unwrapped, no request`));
   if (wrapped.wrote) WROTE.add(name);
   RAN.add(name);
+  // Not assert.deepEqual: a failing one writes out the whole difference, and a database can hold a whole question bank.
+  const same = isDeepStrictEqual;
+  const differs = [
+    ['answer', !same(shipped.outcome, wrapped.outcome) || shipped.outcome.failed?.class !== wrapped.outcome.failed?.class],
+    ['database', !same(shipped.after, wrapped.after)],
+    ['log', !same(withoutTestFrames(shipped.logged), withoutTestFrames(wrapped.logged))],
+    ['outside calls', !same(shippedExtra, wrappedExtra)],
+    ['sign-in accounts', !same(shipped.auth, wrapped.auth)],
+    ['requests', !same(shipped.requests, wrapped.requests)],
+    ['touches', !same(shipped.touched, wrapped.touched)],
+  ].filter(([, different]) => different).map(([part]) => part);
+  if (differs.length) {
+    AS_SHIPPED_DIFFERENCES.set(where, differs);
+    // Kept small (a database can hold a whole question bank): each run without its database, and only the
+    // documents that differ, as [path, before, as shipped] (null where a run has none).
+    const beforeDocs = new Map(wrapped.after);
+    const shippedDocs = new Map(shipped.after);
+    const documents = [...new Set([...beforeDocs.keys(), ...shippedDocs.keys()])].sort()
+      .filter((docPath) => !same(beforeDocs.get(docPath), shippedDocs.get(docPath)))
+      .map((docPath) => [docPath, beforeDocs.get(docPath) ?? null, shippedDocs.get(docPath) ?? null]);
+    const kept = ({ after: _after, ...run }, runExtra) => ({ ...run, extra: runExtra });
+    AS_SHIPPED_RUNS.set(where, { before: kept(wrapped, wrappedExtra), shipped: kept(shipped, shippedExtra), documents });
+  }
   return { ...wrapped, extra: wrappedExtra };
 };
 
@@ -256,3 +387,4 @@ if (process.env.MATHMASTER_WRITE_SWEEP === '1') {
     process.stdout.write(`\nWRITE-SWEEP ${JSON.stringify({ ran: [...RAN].sort(), wrote: [...WROTE].sort() })}\n`);
   });
 }
+

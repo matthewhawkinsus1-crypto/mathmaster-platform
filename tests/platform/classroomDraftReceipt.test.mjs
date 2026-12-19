@@ -21,6 +21,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { fakeGoogle, passbackFirestore, requireFromFunctions, writeGrades } from './helpers/sectionPassbackHarness.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 
 const { gradeSyncDocumentId, rosterLinkDocumentId } = requireFromFunctions('./lib/publication.js');
 const { classroomReceiptNeedsWriting } = requireFromFunctions('./lib/classroomGradeRuntime.js');
@@ -44,11 +46,15 @@ const LINKS = {
     courseId: COURSE, courseworkId: 'cw-classwork', teacherUid: 't1', maxPoints: 100, gradePassbackEnabled: false, sectionGradePassbackEnabled: true,
   },
 };
+const DISTRICT = resolveDistrictProfile().id;
+// The grade record carries its district, as the backfill (runbook A) leaves every grade before R2 turns on
+// requestDistrictFromAccount. A grade with none is stamped once by the whole-assignment trigger: the last
+// test below.
 const fixture = (grades = {}) => passbackFirestore({
   assignments: { A1: LESSON },
   classroomLinks: LINKS,
   classroomRosterLinks: { [rosterLinkDocumentId(COURSE, STUDENT)]: { googleUserId: 'g-s1' } },
-  grades: { [STUDENT]: { classId: 'c1', profile: {}, gradesByAssignment: { A1: {} }, ...grades } },
+  grades: { [STUDENT]: { classId: 'c1', profile: {}, gradesByAssignment: { A1: {} }, district: DISTRICT, ...grades } },
 });
 const answered = (...indices) => (grades) => ({
   ...grades,
@@ -136,4 +142,31 @@ test('a grade the student can see writes its receipt: the finished lesson, to bo
   const { whole, classwork } = receipts(db);
   assert.deepEqual([whole.stage, whole.isFinal, whole.studentVisible, whole.grade], ['final-complete', true, true, 100]);
   assert.deepEqual([classwork.stage, classwork.isFinal, classwork.studentVisible, classwork.grade], ['final-complete', true, true, 100]);
+});
+
+test('as shipped (R2): a grade with no district is stamped once from its class; the draft and its receipt are as before', async () => {
+  const unstamped = () => fixture({ district: undefined });
+  const db = unstamped();
+  const google = fakeGoogle();
+  await submit(db, google, answered(1));
+  assert.equal(patches(google, 'cw-whole').length, 1);
+  assert.equal(patches(google, 'cw-classwork').length, 1);
+  // New with requestDistrictFromAccount on: syncGradeToClassroom stamps the grade with its class's district
+  // (functions/lib/districtRequest.js, STAMPS_FROM_ANCHOR). It is the trigger's only write to the record.
+  assert.deepEqual(receiptWrites(db), ['district']);
+  assert.equal(db.data(`grades/${STUDENT}`).district, DISTRICT);
+  assert.deepEqual(receipts(db), { whole: undefined, classwork: undefined });
+  // With both R2 switches off (the undo): the grade is not written at all, as before R2.
+  const restore = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false });
+  try {
+    const offDb = unstamped();
+    const offGoogle = fakeGoogle();
+    await submit(offDb, offGoogle, answered(1));
+    assert.equal(patches(offGoogle, 'cw-whole').length, 1);
+    assert.equal(patches(offGoogle, 'cw-classwork').length, 1);
+    assert.deepEqual(receiptWrites(offDb), []);
+    assert.equal(offDb.data(`grades/${STUDENT}`).district, undefined);
+  } finally {
+    restore();
+  }
 });

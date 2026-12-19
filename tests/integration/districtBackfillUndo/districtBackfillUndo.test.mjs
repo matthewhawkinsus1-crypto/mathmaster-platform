@@ -16,7 +16,8 @@
 //      document is exactly what it was; run again, it removes nothing;
 //   5. every trigger that runs on a write of those collections, handed the
 //      REAL before and after snapshots of each undone record, does nothing
-//      (the answer-key shadow its one read);
+//      (the answer-key shadow its one read), with R2's two switches stood in
+//      as off: the undo follows its release's undo, and R2 comes after R1;
 //   6. refused: stamping on (as shipped, and stood in), a list edited after the
 //      run, another collection; a record the run was about to stamp, with no
 //      write recorded, is left.
@@ -39,7 +40,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { ASSIGNMENT_KEYS_COLLECTION } from '../../../functions/shared/assignmentKeySplit.mjs';
-import { DISTRICT_FIELD, DISTRICT_TENANCY } from '../../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, DISTRICT_TENANCY, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 import { encodeFirestoreValue } from '../../../scripts/lib/districtExport.mjs';
 import { BACKFILL_REPORT_FILE, BACKFILL_STAMPED_LIST_FILE, EMULATOR_STAMPING_VARIABLE } from '../../../scripts/lib/districtBackfill.mjs';
 import { UNDO_REPORT_FILE } from '../../../scripts/lib/districtBackfillUndo.mjs';
@@ -171,6 +172,10 @@ const TRIGGERS = Object.freeze({
   grades: ['syncGradeToClassroom', 'syncSectionGradeToClassroom'],
   assignments: ['absorbSharedStudentControls', 'queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'shadowAssignmentKeys'],
 });
+// R2's two switches off: an undo of the backfill comes after its release is undone, and release R2 comes after
+// R1 and the backfill. (With requestDistrictFromAccount on, a trigger runs only for a record whose class gives a
+// district the server knows; this made-up district's class is not stamped.)
+const R2_OFF = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false });
 /** Run a shipped trigger on one write, and say what it touched. */
 const wake = async (name, before, after, params) => {
   const realFetch = globalThis.fetch;
@@ -178,11 +183,13 @@ const wake = async (name, before, after, params) => {
   touches.count = 0;
   touches.log = [];
   let error = null;
+  const restoreSwitches = standInDistrictTenancyForTest(R2_OFF);
   try {
     await backend[name].run({ data: { before, after }, params, id: 'event-1', time: '2026-12-10T12:00:00.000Z' });
   } catch (thrown) {
     error = thrown;
   } finally {
+    restoreSwitches();
     globalThis.fetch = realFetch;
   }
   return { touches: touches.count, log: [...touches.log], error: error?.message ?? null };
@@ -343,8 +350,9 @@ test('refused, with nothing written: stamping on, a list edited after the run, a
   const stampingOn = undo('grades', runs.grades, { execute: true, env: { [EMULATOR_STAMPING_VARIABLE]: 'on' } });
   assert.equal(stampingOn.status, 2);
   assert.match(stampingOn.stderr, /Stamping of new records is on\. Undoing now would be undone by the next save/);
-  // As shipped (release R1: stampNewWrites on), with nothing stood in: refused the same way.
+  // As shipped (release R1: stampNewWrites on; R2's two switches on as well), with nothing stood in: refused the same way.
   assert.equal(DISTRICT_TENANCY.stampNewWrites, true);
+  assert.deepEqual([DISTRICT_TENANCY.issueDistrictClaim, DISTRICT_TENANCY.requestDistrictFromAccount], [true, true], 'as shipped: R2 on');
   const asShippedOut = newDirectory('undo-as-shipped');
   const asShipped = undo('grades', runs.grades, { execute: true, out: asShippedOut, asShipped: true });
   assert.equal(asShipped.status, 2, asShipped.stdout);
