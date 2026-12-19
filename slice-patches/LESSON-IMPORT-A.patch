@@ -1,0 +1,2363 @@
+From f1fd9540577c6a3012054b922192376433d13aae Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 12:30:00 +0000
+Subject: [PATCH] Create from my lesson, patch A: the switch, the spend ledger
+ and the three functions that call no model
+
+startLessonImport, discardLessonImport and purgeExpiredLessonImports, behind the
+server-only switch aiLessonImport (off for every district), with the platform
+kill switch and the district budget (both fail closed), reserve-then-settle and
+the usage ledger. No model is called; no screen changes; nothing is added to the
+browser's first load.
+---
+ .github/workflows/full-platform-suite.yml     |  11 +
+ docs/commercial/data-map.md                   |  10 +-
+ .../2026-12-10-rules-permissions-sorted.md    | 114 +++----
+ ...2-11-what-changes-with-every-switch-off.md |   1 +
+ .../switch-ledger/functions/index.js.json     |   3 +
+ .../functions/lessonImportFunctions.js.json   |   3 +
+ .../functions/lib/aiSpend.js.json             |   3 +
+ .../functions/lib/lessonImportFiles.js.json   |   3 +
+ .../functions/lib/lessonImportStore.js.json   |   3 +
+ .../shared/aiLessonImportPolicy.mjs.json      |   3 +
+ .../shared/districtFeatureGate.mjs.json       |   7 +
+ .../functions/shared/districtProfile.mjs.json |   6 +-
+ .../shared/districtServerFeatures.mjs.json    |   3 +
+ firestore.indexes.json                        |  14 +
+ firestore.rules                               |   7 +
+ firestore.rules.district-draft                |   5 +
+ functions/index.js                            |   1 +
+ functions/lessonImportFunctions.js            |  92 ++++++
+ functions/lib/aiSpend.js                      | 139 +++++++++
+ functions/lib/lessonImportFiles.js            |  32 ++
+ functions/lib/lessonImportStore.js            | 135 ++++++++
+ functions/shared/aiLessonImportPolicy.mjs     |  89 ++++++
+ functions/shared/districtFeatureGate.mjs      |  13 +-
+ functions/shared/districtProfile.mjs          |  11 +-
+ functions/shared/districtServerFeatures.mjs   |  20 ++
+ package.json                                  |   1 +
+ scripts/lib/districtDataMapNotes.mjs          |  32 ++
+ .../callableIsolation.expected.json           |   2 +
+ .../callableIsolationCases.mjs                |   2 +
+ tests/integration/lessonImport/firebase.json  |  11 +
+ .../lessonImport/lessonImport.test.mjs        | 129 ++++++++
+ tests/platform/aiLessonImportPolicy.test.mjs  |  60 ++++
+ .../callableIsolationCoverage.test.mjs        |   2 +-
+ tests/platform/districtFeatureGate.test.mjs   |  35 ++-
+ tests/platform/districtRequest.test.mjs       |   2 +-
+ .../platform/districtRequestCoverage.test.mjs |   6 +-
+ .../platform/districtRulesDraft.manifest.json |   4 +
+ .../platform/districtServerFeatures.test.mjs  |  39 +++
+ tests/platform/districtStamping.test.mjs      |   2 +
+ tests/platform/lessonImportFunctions.test.mjs | 290 ++++++++++++++++++
+ .../platform/studentDeletionCoverage.test.mjs |   4 +
+ tests/platform/switchLedger.test.mjs          |   4 +
+ tests/platform/tenancy/tenancyInventory.mjs   |  12 +-
+ ...rictIsolationMatrix.enforced.expected.json | 172 +++++++++++
+ .../districtIsolationMatrix.expected.json     | 172 +++++++++++
+ .../rules/helpers/districtIsolationSeeds.mjs  |   4 +
+ .../rules/serverOnlyCollectionsRules.test.mjs |   4 +
+ 47 files changed, 1643 insertions(+), 74 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/index.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lessonImportFunctions.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lib/aiSpend.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lib/lessonImportFiles.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lib/lessonImportStore.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/aiLessonImportPolicy.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/districtServerFeatures.mjs.json
+ create mode 100644 functions/lessonImportFunctions.js
+ create mode 100644 functions/lib/aiSpend.js
+ create mode 100644 functions/lib/lessonImportFiles.js
+ create mode 100644 functions/lib/lessonImportStore.js
+ create mode 100644 functions/shared/aiLessonImportPolicy.mjs
+ create mode 100644 functions/shared/districtServerFeatures.mjs
+ create mode 100644 tests/integration/lessonImport/firebase.json
+ create mode 100644 tests/integration/lessonImport/lessonImport.test.mjs
+ create mode 100644 tests/platform/aiLessonImportPolicy.test.mjs
+ create mode 100644 tests/platform/districtServerFeatures.test.mjs
+ create mode 100644 tests/platform/lessonImportFunctions.test.mjs
+
+diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
+index b08d861f..bbd3bb8b 100644
+--- a/.github/workflows/full-platform-suite.yml
++++ b/.github/workflows/full-platform-suite.yml
+@@ -314,6 +314,17 @@ jobs:
+         timeout-minutes: 10
+         run: npm run test:district-records:emulator
+ 
++      # Create from my lesson, first slice (functions/lessonImportFunctions.js,
++      # lib/lessonImportStore.js, lib/aiSpend.js) against Firestore: the AI
++      # budget under concurrency (reserve, then settle: many requests that each
++      # fit cannot together pass it), and one district never reading,
++      # discarding or purging another's import. Storage is stood in for; no
++      # model is called.
++      - name: Certify lesson imports and the AI budget against Firestore
++        if: ${{ !cancelled() }}
++        timeout-minutes: 10
++        run: npm run test:lesson-import:emulator
++
+       # The read-only pre-#456 Path multiple-choice report against Firestore,
+       # over answers the real submitPathResponse recorded. Its own emulator
+       # run: the report reads every submission in its window, so another
+diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
+index aa51a8a3..24a0b6ef 100644
+--- a/docs/commercial/data-map.md
++++ b/docs/commercial/data-map.md
+@@ -6,7 +6,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ 
+ ## Summary
+ 
+-- **162 collections** in all: **148 belong to a district** and **14 belong to the platform**.
++- **166 collections** in all: **152 belong to a district** and **14 belong to the platform**.
+ - **105 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 102; student work or activity in 31; grades, scores or points in 51; messages or free-text notes in 17.
+ - **No platform collection holds a student's personal data.** A test fails if that stops being true.
+ - A district's collections are what a district export contains and what a district deletion removes. The platform's are in neither. See [data-export-and-deletion.md](data-export-and-deletion.md).
+@@ -18,12 +18,16 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ - **(to confirm)** after a name means the description was read from the security rules or a code comment, not from the code that writes the record. It errs on the side of saying data is present.
+ - **Kept how long** says what the software does today. It is not a promise to a district; the agreement with the district is.
+ 
+-## A district's collections (148)
++## A district's collections (152)
+ 
+ | Collection | What one record is | Student data | Other personal or sensitive data | Kept how long |
+ | --- | --- | --- | --- | --- |
+ | `activePathLocks` | A lock that marks one student as having an open My Math Path practice session for one skill and one week slot or retention check, pointing at that session. Record id: hash of student id + target skill + framework + week slot. | ID | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `adminAuditLog` | One administrative action (create/rename/delete student, reset PIN, change teacher access): who did it, what it was done to, and details. Record id: random id. | name, ID | admin/teacher uid and email; target is often a student id; details may include student names | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `aiLessonImports` | One teacher's lesson import, made with Create from my lesson: the uploaded PDF's record, its status, the course and kind chosen, a short note, and where the file is kept; later the draft. Kept 30 days, then the file and the record are deleted. Record id: generated import id. | none | teacher uid; the teacher's note (up to 500 characters); the file itself is in Cloud Storage under lessonImports/{district}/{import id}/. A teacher may upload a file with student information in it; the screen says not to. | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `aiUsageBudgets` | One district's monthly AI budget, in millionths of a dollar. Written by an operator; absent means the fixed default. Record id: district id. | none | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `aiUsageLedger` | One line per AI request: the district, the part (the import), the model tier, tokens in and out, the cost, the outcome and the teacher's account id. No request text and no email. Record id: generated id (made when the spend is reserved). | none | teacher uid | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `aiUsageMonths` | What one district has reserved and spent on AI in one month, kept by the spend helper so many requests at once cannot pass the budget. Record id: district id + month. | none | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `askTeacherQuestions` | One question a student typed to their teacher about one question of an assignment, plus the teacher answer and any follow-up. Record id: derived from student id + assignment id + question index. | ID, messages | teacher email; assignment title | Old questions are deleted automatically by a scheduled job (expireAskTeacherQuestions). |
+ | `assignmentAiAudit` | A log line for one AI assignment-authoring call by a teacher: outcome, model, token usage and prompt size. Record id: random id. | none | teacher uid and email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `assignmentAiUsage` | A per-teacher counter of AI authoring calls made today, used to rate-limit the feature. Record id: teacher Firebase uid. | none | teacher uid | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+@@ -171,7 +175,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ | `weeklyPathClassroomSyncs` | The record of one week's My Math Path points published to Google Classroom for a class, per student. Record id: sync id (class + week). | ID, grades | Google coursework id | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `weeklyPathGoalSnapshots` | One student's frozen My Math Path goal for one week. Record id: studentId__weekKey. | ID | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ 
+-The `settings` collection is mostly a district's: its documents `assignmentFolders`, `classPacing`, `classSchedule`, `courseProfiles`, `gradingPeriods`, `skillOverrides`, `weeklyPathGoals` are the district's own. Its document `serverGrading` is the platform's and is in no district's export or deletion.
++The `settings` collection is mostly a district's: its documents `assignmentFolders`, `classPacing`, `classSchedule`, `courseProfiles`, `gradingPeriods`, `skillOverrides`, `weeklyPathGoals` are the district's own. Its document `aiKillSwitch`, `serverGrading` is the platform's and is in no district's export or deletion.
+ 
+ ## The platform's collections (14)
+ 
+diff --git a/docs/plans/2026-12-10-rules-permissions-sorted.md b/docs/plans/2026-12-10-rules-permissions-sorted.md
+index 8f33eccf..a8cb1c71 100644
+--- a/docs/plans/2026-12-10-rules-permissions-sorted.md
++++ b/docs/plans/2026-12-10-rules-permissions-sorted.md
+@@ -48,26 +48,26 @@ The script expands every helper function a condition calls, with its arguments,
+ ## The generated tables
+ 
+ <!-- generated:rules-permissions:start -->
+-Generated by `node scripts/list-rules-permissions.mjs` at commit `059ec8d54`. Do not edit by hand: run the script again.
++Generated by `node scripts/list-rules-permissions.mjs` at commit `666c1f51`. Do not edit by hand: run the script again.
+ 
+ ### Totals
+ 
+ | Kind | Permissions (`allow` statements) |
+ | --- | ---: |
+-| NOBODY | 128 |
++| NOBODY | 132 |
+ | OWNER-TIED | 24 |
+ | ROLE-WIDE | 20 |
+ | MIXED | 84 |
+-| **All** | **256** |
++| **All** | **260** |
+ 
+-Granting permissions (not `if false`): 128. Role-wide reads or lists (a whole role, not the administrator alone, may read): 10, of which 6 are on a district's records. Browser query sites naming those collections: 6 in all, 5 on a district's records.
++Granting permissions (not `if false`): 128. Role-wide reads or lists (a whole role, not the administrator alone, may read): 10, of which 6 are on a district's records. Browser query sites naming those collections: 7 in all, 6 on a district's records.
+ 
+ ### The role-wide pile: reads and lists open to a whole role
+ 
+ | Line | Path | Operations | Whose | Query sites | Browser files |
+ | ---: | --- | --- | --- | ---: | --- |
+-| 2103 | `/assignments/{assignmentId}` | get | district | 4 | `src/App.jsx`<br>`src/app/shell/useAssignmentListeners.js`<br>`src/platform/assignments/studentAssignmentScope.js` |
+-| 2109 | `/assignments/{assignmentId}` | list | district | 4 | `src/App.jsx`<br>`src/app/shell/useAssignmentListeners.js`<br>`src/platform/assignments/studentAssignmentScope.js` |
++| 2103 | `/assignments/{assignmentId}` | get | district | 5 | `src/App.jsx`<br>`src/app/shell/useAssignmentListeners.js`<br>`src/platform/assignments/studentAssignmentScope.js` |
++| 2109 | `/assignments/{assignmentId}` | list | district | 5 | `src/App.jsx`<br>`src/app/shell/useAssignmentListeners.js`<br>`src/platform/assignments/studentAssignmentScope.js` |
+ | 2178 | `/assignmentKeys/{assignmentId}` | get, list | district | 0 | none found |
+ | 2463 | `/settings/{docId}` | get, list | districtSettings | 0 | none found |
+ | 2491 | `/platformFlags/{flagId}` | get, list | platform | 0 | none found |
+@@ -301,53 +301,57 @@ Granting permissions (not `if false`): 128. Role-wide reads or lists (a whole ro
+ | 205 | 2666 | `/disciplineSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
+ | 206 | 2667 | `/disciplineStatus/{statusId}` | get, list, create, update, delete | NOBODY | nobody | district |
+ | 207 | 2670 | `/familyMessages/{messageId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 208 | 2673 | `/familyOutreachSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 209 | 2677 | `/teamsNoticeJobs/{jobId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 210 | 2678 | `/teamsNoticeSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 211 | 2686 | `/gradeTransferSnapshots/{transferId}` | get, list | MIXED | admin, owner | district |
+-| 212 | 2689 | `/gradeTransferSnapshots/{transferId}` | create | OWNER-TIED | owner | district |
+-| 213 | 2697 | `/gradeTransferSnapshots/{transferId}` | update | OWNER-TIED | owner | district |
+-| 214 | 2708 | `/gradeTransferSnapshots/{transferId}` | delete | NOBODY | nobody | district |
+-| 215 | 2713 | `/teacherIntegrations/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 216 | 2714 | `/oauthStates/{stateId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 217 | 2715 | `/classroomLinks/{publicationId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 218 | 2716 | `/classroomRosterLinks/{rosterLinkId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 219 | 2717 | `/classroomGradeSyncs/{syncId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 220 | 2721 | `/classroomReconcileRuns/{runDocId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 221 | 2722 | `/studentCredentials/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 222 | 2723 | `/studentAliases/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 223 | 2724 | `/studentDirectory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 224 | 2725 | `/teacherDirectory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 225 | 2726 | `/adminAuditLog/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 226 | 2731 | `/studentAccountMerges/{mergeId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 227 | 2732 | `/studentAccountMerges/{mergeId}/{document=**}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 228 | 2741 | `/districts/{districtId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
+-| 229 | 2742 | `/districts/{districtId}/settings/{settingId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
+-| 230 | 2743 | `/districts/{districtId}/status/{statusId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
+-| 231 | 2753 | `/outsideIds/{key}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 232 | 2761 | `/schools/{schoolId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 233 | 2765 | `/assignmentRepairAudits/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 234 | 2766 | `/assignmentRepairHistory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 235 | 2767 | `/assignmentPlatformIssues/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 236 | 2768 | `/assignmentVersionEvents/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 237 | 2769 | `/classJoinCodes/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 238 | 2770 | `/authThrottle/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 239 | 2771 | `/activePathLocks/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 240 | 2772 | `/weeklyPathGoalSnapshots/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 241 | 2773 | `/pathSessions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 242 | 2774 | `/pathSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 243 | 2775 | `/masteryEvidenceApplications/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 244 | 2776 | `/modelingLabSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 245 | 2777 | `/examSessions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 246 | 2780 | `/examSessions/{docId}/items/{itemId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 247 | 2787 | `/testCycleRecords/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 248 | 2788 | `/testCycleCorrectionPlans/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 249 | 2793 | `/testCycleClassSittings/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 250 | 2796 | `/secureTestManifests/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 251 | 2797 | `/testCycleRetestPlans/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 252 | 2802 | `/testCycleOperations/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 253 | 2803 | `/examSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 254 | 2807 | `/assignmentDeletionLog/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 255 | 2808 | `/examIntegrityEvents/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 256 | 2811 | `/{document=**}` | get, list, create, update, delete | NOBODY | nobody | not in inventory |
++| 208 | 2674 | `/aiLessonImports/{importId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 209 | 2675 | `/aiUsageBudgets/{districtId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 210 | 2676 | `/aiUsageMonths/{monthId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 211 | 2677 | `/aiUsageLedger/{lineId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 212 | 2680 | `/familyOutreachSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 213 | 2684 | `/teamsNoticeJobs/{jobId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 214 | 2685 | `/teamsNoticeSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 215 | 2693 | `/gradeTransferSnapshots/{transferId}` | get, list | MIXED | admin, owner | district |
++| 216 | 2696 | `/gradeTransferSnapshots/{transferId}` | create | OWNER-TIED | owner | district |
++| 217 | 2704 | `/gradeTransferSnapshots/{transferId}` | update | OWNER-TIED | owner | district |
++| 218 | 2715 | `/gradeTransferSnapshots/{transferId}` | delete | NOBODY | nobody | district |
++| 219 | 2720 | `/teacherIntegrations/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 220 | 2721 | `/oauthStates/{stateId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 221 | 2722 | `/classroomLinks/{publicationId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 222 | 2723 | `/classroomRosterLinks/{rosterLinkId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 223 | 2724 | `/classroomGradeSyncs/{syncId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 224 | 2728 | `/classroomReconcileRuns/{runDocId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 225 | 2729 | `/studentCredentials/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 226 | 2730 | `/studentAliases/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 227 | 2731 | `/studentDirectory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 228 | 2732 | `/teacherDirectory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 229 | 2733 | `/adminAuditLog/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 230 | 2738 | `/studentAccountMerges/{mergeId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 231 | 2739 | `/studentAccountMerges/{mergeId}/{document=**}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 232 | 2748 | `/districts/{districtId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
++| 233 | 2749 | `/districts/{districtId}/settings/{settingId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
++| 234 | 2750 | `/districts/{districtId}/status/{statusId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
++| 235 | 2760 | `/outsideIds/{key}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 236 | 2768 | `/schools/{schoolId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 237 | 2772 | `/assignmentRepairAudits/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 238 | 2773 | `/assignmentRepairHistory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 239 | 2774 | `/assignmentPlatformIssues/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 240 | 2775 | `/assignmentVersionEvents/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 241 | 2776 | `/classJoinCodes/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 242 | 2777 | `/authThrottle/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 243 | 2778 | `/activePathLocks/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 244 | 2779 | `/weeklyPathGoalSnapshots/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 245 | 2780 | `/pathSessions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 246 | 2781 | `/pathSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 247 | 2782 | `/masteryEvidenceApplications/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 248 | 2783 | `/modelingLabSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 249 | 2784 | `/examSessions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 250 | 2787 | `/examSessions/{docId}/items/{itemId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 251 | 2794 | `/testCycleRecords/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 252 | 2795 | `/testCycleCorrectionPlans/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 253 | 2800 | `/testCycleClassSittings/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 254 | 2803 | `/secureTestManifests/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 255 | 2804 | `/testCycleRetestPlans/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 256 | 2809 | `/testCycleOperations/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 257 | 2810 | `/examSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 258 | 2814 | `/assignmentDeletionLog/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 259 | 2815 | `/examIntegrityEvents/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 260 | 2818 | `/{document=**}` | get, list, create, update, delete | NOBODY | nobody | not in inventory |
+ <!-- generated:rules-permissions:end -->
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 6685c467..be40e534 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -172,6 +172,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `DISTRICT_FEATURES.disciplineTracker` | same | on | same | `districtFeatureGate.test.mjs`, `disciplineTracker.test.mjs` |
+ | `DISTRICT_FEATURES.lmsSync` | same | on | same | `districtLmsGate.test.mjs` |
+ | `DISTRICT_FEATURES.aiAssist` | same | on | same | `districtLaterScreens.test.mjs`, `districtFeatureGate.test.mjs` |
++| `SERVER_ONLY_FEATURES.aiLessonImport` | `functions/shared/districtServerFeatures.mjs` (a switch only the server reads: nothing in `src/` imports it, so the browser's first load is unchanged) | off for every district, today's included | on only where the owner turns it on in that district's record | Create from my lesson (patch A): off, `startLessonImport` refuses before it reads anything, `discardLessonImport` finds nothing, the daily purge reads an empty collection and writes nothing. `districtFeatureGate.test.mjs` (tx-desoto is off), `lessonImportFunctions.test.mjs` |
+ 
+ ## Outside functions/ and src/
+ 
+diff --git a/docs/plans/switch-ledger/functions/index.js.json b/docs/plans/switch-ledger/functions/index.js.json
+new file mode 100644
+index 00000000..e55d4316
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/index.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"90d42611ad83e751","at":"+82","box":"c","what":"loads the new domain module lessonImportFunctions: three functions that exist for every district; with aiLessonImport off (as shipped) startLessonImport refuses before reading, discardLessonImport finds nothing (no import can exist), the daily purge reads an empty collection and writes nothing; no other function's load changes"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lessonImportFunctions.js.json b/docs/plans/switch-ledger/functions/lessonImportFunctions.js.json
+new file mode 100644
+index 00000000..34402c84
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lessonImportFunctions.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"e5b6d7017ed7261e","at":"+1,89 (added)","box":"c","what":"Create from my lesson, patch A: startLessonImport (behind aiLessonImport, off for every district), discardLessonImport and purgeExpiredLessonImports (deliberately not behind it: a district must be able to delete what it holds); off, nothing is read or written but one empty query a day per district"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/aiSpend.js.json b/docs/plans/switch-ledger/functions/lib/aiSpend.js.json
+new file mode 100644
+index 00000000..9aebefc8
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/aiSpend.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"19ad18b9886831c8","at":"+1,139 (added)","box":"b","what":"the AI kill switch, the district budget, reserve-then-settle and the usage ledger; reached only by a request that passed the aiLessonImport switch (off for every district); nothing calls it as shipped; tests/integration/lessonImport"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/lessonImportFiles.js.json b/docs/plans/switch-ledger/functions/lib/lessonImportFiles.js.json
+new file mode 100644
+index 00000000..84f14c3e
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/lessonImportFiles.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1191dfd4f1f9151f","at":"+1,32 (added)","box":"b","what":"the two Cloud Storage operations a lesson import needs (sign one upload URL, delete one object); the storage SDK is loaded only when one runs, so no other function's load changes"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/lessonImportStore.js.json b/docs/plans/switch-ledger/functions/lib/lessonImportStore.js.json
+new file mode 100644
+index 00000000..22f869d0
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/lessonImportStore.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f5e2324047ceeba5","at":"+1,135 (added)","box":"b","what":"a lesson import's records: start (behind aiLessonImport), discard and purge (found nothing while the switch has always been off); lessonImportFunctions.test.mjs, tests/integration/lessonImport"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/aiLessonImportPolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/aiLessonImportPolicy.mjs.json
+new file mode 100644
+index 00000000..db1de795
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/aiLessonImportPolicy.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c611e7634bced73c","at":"+1,89 (added)","box":"b","what":"the limits and checks of Create from my lesson as data; used only by the code above"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
+new file mode 100644
+index 00000000..75295271
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
+@@ -0,0 +1,7 @@
++[
++{"key":"364f75c77f14d69f","at":"+154","box":"c","what":"the gate reads a server-only switch (aiLessonImport) as on only when a profile says true; every switch in the browser's table is read exactly as before (districtFeatureGate.test.mjs, tx-desoto is off for it)"},
++{"key":"6bedcbeb02a55dd2","at":"+79,3","box":"c","what":"the gate reads a server-only switch (aiLessonImport) as on only when a profile says true; every switch in the browser's table is read exactly as before (districtFeatureGate.test.mjs, tx-desoto is off for it)"},
++{"key":"9b7cb06c3484578b","at":"+32","box":"c","what":"the gate reads a server-only switch (aiLessonImport) as on only when a profile says true; every switch in the browser's table is read exactly as before (districtFeatureGate.test.mjs, tx-desoto is off for it)"},
++{"key":"ba74aa36a7fa610e","at":"+89,2","box":"c","what":"the gate reads a server-only switch (aiLessonImport) as on only when a profile says true; every switch in the browser's table is read exactly as before (districtFeatureGate.test.mjs, tx-desoto is off for it)"},
++{"key":"d1ca66e05caa0dd2","at":"+139,4","box":"c","what":"the gate reads a server-only switch (aiLessonImport) as on only when a profile says true; every switch in the browser's table is read exactly as before (districtFeatureGate.test.mjs, tx-desoto is off for it)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json b/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json
+index 25ddf99c..f11e3392 100644
+--- a/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"1b3505bf44927f61","at":"+340,7","box":"c","what":"the audit of 2026-12-14: programDistrictIds(), the program's own districts sorted; called only by currentDistrictOnly (switch off as shipped) and the readiness script; a function, so the browser's bundle leaves it out (byte for byte the spine's); here: `+export const programDistrictIds = () => Object.keys(DISTRICT_PROFILE_DATA).sort`"}
++{"key":"06cb33bff6061ace","at":"+120,2","box":"c","what":"a profile accepts and defaults off the server-only switches; a stored record that names none stays valid and reads them off (districtProfile.test.mjs); every existing switch unchanged"},
++{"key":"1b3505bf44927f61","at":"+340,7","box":"c","what":"the audit of 2026-12-14: programDistrictIds(), the program's own districts sorted; called only by currentDistrictOnly (switch off as shipped) and the readiness script; a function, so the browser's bundle leaves it out (byte for byte the spine's); here: `+export const programDistrictIds = () => Object.keys(DISTRICT_PROFILE_DATA).sort`"},
++{"key":"1c0c4ba764877ebc","at":"+365","box":"c","what":"a profile accepts and defaults off the server-only switches; a stored record that names none stays valid and reads them off (districtProfile.test.mjs); every existing switch unchanged"},
++{"key":"22cf2ab0d4c5217a","at":"+294,4","box":"c","what":"a profile accepts and defaults off the server-only switches; a stored record that names none stays valid and reads them off (districtProfile.test.mjs); every existing switch unchanged"},
++{"key":"f58f733702d03bc8","at":"+31","box":"c","what":"a profile accepts and defaults off the server-only switches; a stored record that names none stays valid and reads them off (districtProfile.test.mjs); every existing switch unchanged"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtServerFeatures.mjs.json b/docs/plans/switch-ledger/functions/shared/districtServerFeatures.mjs.json
+new file mode 100644
+index 00000000..23038e25
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/districtServerFeatures.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0a19245844748d40","at":"+1,20 (added)","box":"c","what":"declares aiLessonImport, a switch only the server reads (so nothing is added to the browser's first load), off for every district"}
++]
+diff --git a/firestore.indexes.json b/firestore.indexes.json
+index acd7fe3d..1d91fcd5 100644
+--- a/firestore.indexes.json
++++ b/firestore.indexes.json
+@@ -1,5 +1,19 @@
+ {
+   "indexes": [
++    {
++      "collectionGroup": "aiLessonImports",
++      "queryScope": "COLLECTION",
++      "fields": [
++        {
++          "fieldPath": "district",
++          "order": "ASCENDING"
++        },
++        {
++          "fieldPath": "expiresAtMs",
++          "order": "ASCENDING"
++        }
++      ]
++    },
+     {
+       "collectionGroup": "gradeTransferSnapshots",
+       "queryScope": "COLLECTION",
+diff --git a/firestore.rules b/firestore.rules
+index c46e7039..21a19a49 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -2668,6 +2668,13 @@ service cloud.firestore {
+     // Messages to families, queued for the MathMaster extension to send
+     // through the teacher's SchoolStatus (lib/familyMessageOutbox.js).
+     match /familyMessages/{messageId} { allow read, write: if false; }
++    // Create from my lesson (functions/lessonImportFunctions.js, lib/aiSpend.js): a teacher's lesson imports and
++    // what AI costs each district. Only the backend reads or writes them: a teacher's own import is read through
++    // the functions, never from the browser.
++    match /aiLessonImports/{importId} { allow read, write: if false; }
++    match /aiUsageBudgets/{districtId} { allow read, write: if false; }
++    match /aiUsageMonths/{monthId} { allow read, write: if false; }
++    match /aiUsageLedger/{lineId} { allow read, write: if false; }
+     // "Message a family": the name a teacher signs with and their tutoring
+     // times (lib/familyOutreach.js). Only the backend reads or writes them.
+     match /familyOutreachSettings/{teacherEmail} { allow read, write: if false; }
+diff --git a/firestore.rules.district-draft b/firestore.rules.district-draft
+index 3ddb50db..ce18f4ba 100644
+--- a/firestore.rules.district-draft
++++ b/firestore.rules.district-draft
+@@ -2830,6 +2830,11 @@ service cloud.firestore {
+     // Messages to families, queued for the MathMaster extension to send
+     // through the teacher's SchoolStatus (lib/familyMessageOutbox.js).
+     match /familyMessages/{messageId} { allow read, write: if false; }
++    // Create from my lesson (functions/lessonImportFunctions.js, lib/aiSpend.js): only the backend reads or writes them.
++    match /aiLessonImports/{importId} { allow read, write: if false; }
++    match /aiUsageBudgets/{districtId} { allow read, write: if false; }
++    match /aiUsageMonths/{monthId} { allow read, write: if false; }
++    match /aiUsageLedger/{lineId} { allow read, write: if false; }
+     // "Message a family": the name a teacher signs with and their tutoring
+     // times (lib/familyOutreach.js). Only the backend reads or writes them.
+     match /familyOutreachSettings/{teacherEmail} { allow read, write: if false; }
+diff --git a/functions/index.js b/functions/index.js
+index 6d91657d..4c5941fc 100644
+--- a/functions/index.js
++++ b/functions/index.js
+@@ -79,4 +79,5 @@ Object.assign(
+   require("./platformFunctions"),
+   require("./disciplineFunctions"),
+   require("./parentNoticeFunctions"),
++  require("./lessonImportFunctions"),
+ );
+diff --git a/functions/lessonImportFunctions.js b/functions/lessonImportFunctions.js
+new file mode 100644
+index 00000000..ce32d547
+--- /dev/null
++++ b/functions/lessonImportFunctions.js
+@@ -0,0 +1,92 @@
++"use strict";
++
++/**
++ * CREATE FROM MY LESSON, FIRST SLICE (docs/plans/2026-12-17-platform-ai-proposal.md, F2 items 1, 4, 5).
++ *
++ *   startLessonImport          a teacher asks to upload one lesson PDF; answers a signed upload URL (10 minutes,
++ *                              one object, the type and the size fixed by the signature) and the import's id
++ *   discardLessonImport        the teacher deletes an import's file and content now
++ *   purgeExpiredLessonImports  daily, once per district: deletes imports older than 30 days, file and record
++ *
++ * None of these calls an AI model. draftAssignmentFromLesson is the next patch.
++ *
++ * BEHIND `aiLessonImport` (functions/shared/districtServerFeatures.mjs), off for every district until the owner
++ * turns it on in that district's record. startLessonImport checks, in order: who is calling (a teacher), the
++ * district's switch (no read), the platform's kill switch (one read, fails closed). With the switch off nothing
++ * is read or written. discardLessonImport and purgeExpiredLessonImports are NOT behind the switch, on purpose: a
++ * district that turns the feature off must still be able to delete what it holds, by the teacher's hand and by the
++ * schedule, so no file waits for a switch to come back on.
++ *
++ * Server-only collection: aiLessonImports (firestore.rules). Spend and its ledger: lib/aiSpend.js.
++ */
++
++const { getFirestore } = require("firebase-admin/firestore");
++const { onCall, HttpsError } = require("firebase-functions/v2/https");
++const { onSchedule } = require("firebase-functions/v2/scheduler");
++const logger = require("firebase-functions/logger");
++const { withCallerDistrict, withEachDistrict } = require("./lib/districtRequest");
++const { districtStampFor } = require("./lib/districtStamp");
++const { requireTeacher, requireDistrictFeature } = require("./functionsCommon");
++const { AiSpendError, assertAiAllowed } = require("./lib/aiSpend");
++const importStore = require("./lib/lessonImportStore");
++const { files } = require("./lib/lessonImportFiles");
++
++let tenancyModule = null;
++async function tenancy() {
++  if (!tenancyModule) tenancyModule = await import("./shared/districtTenancy.mjs");
++  return tenancyModule;
++}
++let policyModule = null;
++async function policy() {
++  if (!policyModule) policyModule = await import("./shared/aiLessonImportPolicy.mjs");
++  return policyModule;
++}
++
++/** The store's and the spend helper's refusals become callable errors with their own code and words. */
++const asCallableError = (error) => {
++  if (error instanceof importStore.LessonImportError || error instanceof AiSpendError || error?.name === "LessonImportInputError") {
++    return new HttpsError(error.code, error.message);
++  }
++  return error;
++};
++async function translated(run) {
++  try {
++    return await run();
++  } catch (error) {
++    throw asCallableError(error);
++  }
++}
++
++exports.startLessonImport = onCall(withCallerDistrict("startLessonImport", async (request) => {
++  const uid = await requireTeacher(request);
++  await requireDistrictFeature("aiLessonImport", request.auth);
++  const db = getFirestore();
++  return translated(async () => {
++    const { normalizeStartImportInput } = await policy();
++    const input = normalizeStartImportInput(request.data);
++    await assertAiAllowed(db);
++    const district = (await tenancy()).requestDistrict(request.auth);
++    const stamp = await districtStampFor(request.auth);
++    return importStore.startImport({ db, stamp, files, district, uid, input, nowMs: Date.now() });
++  });
++}));
++
++exports.discardLessonImport = onCall(withCallerDistrict("discardLessonImport", async (request) => {
++  const uid = await requireTeacher(request);
++  const db = getFirestore();
++  return translated(async () => {
++    const district = (await tenancy()).requestDistrict(request.auth);
++    return importStore.discardImport({ db, files, district, uid, importId: request.data?.importId });
++  });
++}));
++
++exports.purgeExpiredLessonImports = onSchedule({
++  schedule: "17 3 * * *",
++  timeZone: "America/Chicago",
++  timeoutSeconds: 300,
++  invoker: "private",
++}, withEachDistrict("purgeExpiredLessonImports", undefined, async () => {
++  const district = (await tenancy()).requestDistrict();
++  const summary = await importStore.purgeExpiredImports({ db: getFirestore(), files, district, nowMs: Date.now(), logger });
++  logger.info("Lesson import retention sweep", { district, ...summary });
++}));
+diff --git a/functions/lib/aiSpend.js b/functions/lib/aiSpend.js
+new file mode 100644
+index 00000000..026e4a5a
+--- /dev/null
++++ b/functions/lib/aiSpend.js
+@@ -0,0 +1,139 @@
++"use strict";
++
++/**
++ * THE AI SPEND HELPER: THE KILL SWITCH, THE BUDGET, RESERVE-THEN-SETTLE AND THE
++ * LEDGER (docs/plans/2026-12-17-platform-ai-proposal.md, section E2).
++ *
++ * Collections (server-only: firestore.rules refuses every browser read and write):
++ *   platformSettings/aiKillSwitch   { allowed: boolean } written by an operator; absent = allowed
++ *   aiUsageBudgets/{district}       { monthlyBudgetMicros } written by an operator; absent = the fixed default
++ *   aiUsageMonths/{district_YYYY-MM} { reservedMicros, settledMicros } kept by this file
++ *   aiUsageLedger/{id}              one line per request: district, part, tier, tokens, cost, outcome, teacherUid; no text, no email
++ * No function of this slice writes the first two (the owner or an operator does).
++ *
++ * A READ THAT FAILS FAILS CLOSED. A kill switch or a budget that cannot be read
++ * (an error, or a document that is not what it must be) refuses the request
++ * with `unavailable`; only a document that is absent reads as the default.
++ *
++ * RESERVE, THEN SETTLE. A request first reserves its largest possible cost
++ * against the district's month in one transaction, and is refused if the
++ * reservation does not fit; only then is the provider called; afterwards the
++ * reservation is settled to the real cost (a failure that never reached the
++ * provider settles to zero) and one ledger line is written. Many requests that
++ * each fit cannot together pass the budget, because each reserves before the
++ * next looks.
++ *
++ * The stamp is the caller's, handed in, so every record carries its
++ * district from its first write.
++ */
++
++let policyModule = null;
++async function policy() {
++  if (!policyModule) policyModule = await import("../shared/aiLessonImportPolicy.mjs");
++  return policyModule;
++}
++
++const KILL_SWITCH = ["platformSettings", "aiKillSwitch"];
++const BUDGETS = "aiUsageBudgets";
++const MONTHS = "aiUsageMonths";
++const LEDGER = "aiUsageLedger";
++
++/** A refusal the callable turns into an HttpsError of the same code. */
++class AiSpendError extends Error {
++  constructor(code, message) {
++    super(message);
++    this.name = "AiSpendError";
++    this.code = code;
++  }
++}
++const UNAVAILABLE = "AI features are not available right now. Nothing was sent. Try again later.";
++const unavailable = () => new AiSpendError("unavailable", UNAVAILABLE);
++
++/** Passes when the platform allows AI: an absent document allows it; an unreadable or malformed one refuses (fail closed). */
++async function assertAiAllowed(db) {
++  let snapshot;
++  try {
++    snapshot = await db.collection(KILL_SWITCH[0]).doc(KILL_SWITCH[1]).get();
++  } catch {
++    throw unavailable();
++  }
++  if (!snapshot.exists) return;
++  const allowed = snapshot.data()?.allowed;
++  if (allowed === true) return;
++  if (allowed === false) throw new AiSpendError("failed-precondition", "AI features are paused for the whole platform.");
++  throw unavailable();
++}
++
++/** The district's monthly budget in micro-dollars: its document, else the fixed default; unreadable or malformed refuses. */
++async function readMonthlyBudgetMicros(db, district) {
++  const { DEFAULT_MONTHLY_BUDGET_MICROS, isWholeMicros } = await policy();
++  let snapshot;
++  try {
++    snapshot = await db.collection(BUDGETS).doc(district).get();
++  } catch {
++    throw unavailable();
++  }
++  if (!snapshot.exists) return DEFAULT_MONTHLY_BUDGET_MICROS;
++  const value = snapshot.data()?.monthlyBudgetMicros;
++  if (!isWholeMicros(value)) throw unavailable();
++  return value;
++}
++
++/**
++ * Reserves `maxMicros` against the district's month, or refuses with
++ * resource-exhausted. Returns the reservation to settle.
++ */
++async function reserveAiSpend({ db, stamp, district, uid, part, maxMicros, nowMs = Date.now() }) {
++  const { monthDocId, isWholeMicros } = await policy();
++  if (!isWholeMicros(maxMicros)) throw new Error("reserveAiSpend needs a whole number of micro-dollars.");
++  const budget = await readMonthlyBudgetMicros(db, district);
++  const monthId = monthDocId(district, nowMs);
++  const monthRef = db.collection(MONTHS).doc(monthId);
++  const ledgerRef = db.collection(LEDGER).doc();
++  await db.runTransaction(async (transaction) => {
++    const snapshot = await transaction.get(monthRef);
++    const month = snapshot.exists ? snapshot.data() || {} : {};
++    const reserved = Number(month.reservedMicros) || 0;
++    const settled = Number(month.settledMicros) || 0;
++    if (reserved + settled + maxMicros > budget) {
++      throw new AiSpendError("resource-exhausted", "This district's AI budget for the month is used up. Nothing was sent.");
++    }
++    transaction.set(monthRef, stamp(monthRef, { district, reservedMicros: reserved + maxMicros, settledMicros: settled }, { stored: snapshot }), { merge: true });
++  });
++  return { monthId, ledgerId: ledgerRef.id, district, uid: uid ?? null, part, maxMicros, nowMs };
++}
++
++/**
++ * Settles a reservation to the real cost (`actualMicros`; zero for a request
++ * that never reached the provider) and writes the ledger line. A reservation
++ * settles once: the ledger line is created, not set.
++ */
++async function settleAiSpend({ db, stamp, reservation, actualMicros, outcome, tier = null, tokensIn = 0, tokensOut = 0, tokensCached = 0 }) {
++  const { isWholeMicros } = await policy();
++  if (!isWholeMicros(actualMicros)) throw new Error("settleAiSpend needs a whole number of micro-dollars.");
++  const monthRef = db.collection(MONTHS).doc(reservation.monthId);
++  const ledgerRef = db.collection(LEDGER).doc(reservation.ledgerId);
++  await db.runTransaction(async (transaction) => {
++    const snapshot = await transaction.get(monthRef);
++    const month = snapshot.exists ? snapshot.data() || {} : {};
++    const reserved = Math.max(0, (Number(month.reservedMicros) || 0) - reservation.maxMicros);
++    const settled = (Number(month.settledMicros) || 0) + actualMicros;
++    transaction.set(monthRef, stamp(monthRef, { district: reservation.district, reservedMicros: reserved, settledMicros: settled }, { stored: snapshot }), { merge: true });
++    transaction.create(ledgerRef, stamp(ledgerRef, {
++      district: reservation.district,
++      part: reservation.part,
++      tier,
++      tokensIn: Number(tokensIn) || 0,
++      tokensOut: Number(tokensOut) || 0,
++      tokensCached: Number(tokensCached) || 0,
++      costMicros: actualMicros,
++      reservedMicros: reservation.maxMicros,
++      outcome,
++      teacherUid: reservation.uid,
++      monthId: reservation.monthId,
++      atMs: reservation.nowMs,
++    }));
++  });
++}
++
++module.exports = { AiSpendError, assertAiAllowed, readMonthlyBudgetMicros, reserveAiSpend, settleAiSpend };
+diff --git a/functions/lib/lessonImportFiles.js b/functions/lib/lessonImportFiles.js
+new file mode 100644
+index 00000000..1a1dec2f
+--- /dev/null
++++ b/functions/lib/lessonImportFiles.js
+@@ -0,0 +1,32 @@
++"use strict";
++
++/**
++ * The two file operations a lesson import needs from Cloud Storage: sign one upload URL, delete one object.
++ * Cloud Storage's SDK is loaded only when one of them runs, so no other function's load changes.
++ * `standInFilesForTest(stand)` replaces them (a test never reaches Cloud Storage or the network) until the
++ * function it returns is called.
++ */
++const realFiles = {
++  async signUpload({ path, options }) {
++    const { getStorage } = require("firebase-admin/storage");
++    const [url] = await getStorage().bucket().file(path).getSignedUrl(options);
++    return url;
++  },
++  async deleteObject(path) {
++    const { getStorage } = require("firebase-admin/storage");
++    await getStorage().bucket().file(path).delete({ ignoreNotFound: true });
++  },
++};
++
++let current = realFiles;
++const files = {
++  signUpload: (arg) => current.signUpload(arg),
++  deleteObject: (path) => current.deleteObject(path),
++};
++function standInFilesForTest(stand) {
++  const original = current;
++  current = stand || realFiles;
++  return () => { current = original; };
++}
++
++module.exports = { files, standInFilesForTest };
+diff --git a/functions/lib/lessonImportStore.js b/functions/lib/lessonImportStore.js
+new file mode 100644
+index 00000000..9100254f
+--- /dev/null
++++ b/functions/lib/lessonImportStore.js
+@@ -0,0 +1,135 @@
++"use strict";
++
++/**
++ * A LESSON IMPORT'S RECORDS AND FILE: START, DISCARD, PURGE
++ * (docs/plans/2026-12-17-platform-ai-proposal.md, F1 and F2 items 1, 4 and 5).
++ *
++ *   aiLessonImports/{importId}   server-only (firestore.rules refuses every browser read and write)
++ *     district, teacherUid (no email), status, course, kind, note, file { path, contentType, maxBytes },
++ *     createdAtMs, expiresAtMs (+30 days)
++ *   Storage: lessonImports/{district}/{importId}/lesson.pdf, written only through the signed URL
++ *   startLessonImport hands out; read only by the server.
++ *
++ * Nothing here calls an AI model; patch B's draft function reads the file and
++ * writes the draft into the same record.
++ *
++ * Every function takes the database, the stamp and the file operations it uses,
++ * so a test runs them with no network: `files.signUpload({ path, options })`
++ * returns a URL; `files.deleteObject(path)` deletes one object (an absent
++ * object is not an error).
++ */
++
++class LessonImportError extends Error {
++  constructor(code, message) {
++    super(message);
++    this.name = "LessonImportError";
++    this.code = code;
++  }
++}
++const NOT_FOUND = "That import was not found.";
++
++let policyModule = null;
++async function policy() {
++  if (!policyModule) policyModule = await import("../shared/aiLessonImportPolicy.mjs");
++  return policyModule;
++}
++
++const COLLECTION = "aiLessonImports";
++// A teacher's open imports are found by their district and uid and the status is read from the
++// records, so the query needs only equality filters (no composite index).
++const OPEN_IMPORT_SCAN_LIMIT = 50;
++
++async function openImportCount({ db, district, uid }) {
++  const { LESSON_IMPORT_OPEN_STATUSES } = await policy();
++  const snapshot = await db.collection(COLLECTION).where("district", "==", district).where("teacherUid", "==", uid).limit(OPEN_IMPORT_SCAN_LIMIT).get();
++  return snapshot.docs.filter((doc) => LESSON_IMPORT_OPEN_STATUSES.includes(doc.data()?.status)).length;
++}
++
++/**
++ * Starts an import: refuses a teacher who holds five already, signs one upload
++ * URL (signing first: it has no side effect), then creates the record. Returns
++ * what the browser needs and nothing else.
++ */
++async function startImport({ db, stamp, files, district, uid, input, nowMs }) {
++  const policyRules = await policy();
++  const { LESSON_IMPORT_LIMITS, importObjectPath, signedUploadOptions, importExpiryMs } = policyRules;
++  if (await openImportCount({ db, district, uid }) >= LESSON_IMPORT_LIMITS.maxOpenImportsPerTeacher) {
++    throw new LessonImportError("failed-precondition", "You already have five lesson imports open. Discard one first.");
++  }
++  const ref = db.collection(COLLECTION).doc();
++  const path = importObjectPath(district, ref.id);
++  const options = signedUploadOptions({ nowMs, contentType: input.contentType, maxBytes: LESSON_IMPORT_LIMITS.maxFileBytes });
++  const uploadUrl = await files.signUpload({ path, options });
++  const expiresAtMs = importExpiryMs(nowMs);
++  await ref.create(stamp(ref, {
++    district,
++    teacherUid: uid,
++    status: "created",
++    course: input.course,
++    kind: input.kind,
++    note: input.note,
++    file: { path, contentType: input.contentType, maxBytes: LESSON_IMPORT_LIMITS.maxFileBytes },
++    createdAtMs: nowMs,
++    expiresAtMs,
++  }));
++  return { importId: ref.id, uploadUrl, uploadExpiresAtMs: options.expires, expiresAtMs };
++}
++
++/**
++ * Discards an import now: the file first (a failure leaves the record, so the
++ * teacher can try again), then the record's content. Another teacher's, another
++ * district's and a missing import answer the same not-found. Discarding twice is fine.
++ */
++async function discardImport({ db, files, district, uid, importId }) {
++  const { isImportId } = await policy();
++  if (!isImportId(importId)) throw new LessonImportError("invalid-argument", "Say which import to discard.");
++  const ref = db.collection(COLLECTION).doc(importId);
++  const snapshot = await ref.get();
++  const record = snapshot.exists ? snapshot.data() || {} : null;
++  if (!record || record.district !== district || record.teacherUid !== uid) throw new LessonImportError("not-found", NOT_FOUND);
++  if (record.status === "discarded") return { discarded: true };
++  if (record.file?.path) await files.deleteObject(record.file.path);
++  // The record stays as a tombstone with none of the teacher's words in it; the purge removes it with the rest.
++  await ref.set({
++    district: record.district,
++    teacherUid: record.teacherUid,
++    status: "discarded",
++    createdAtMs: record.createdAtMs,
++    expiresAtMs: record.expiresAtMs,
++    discardedAtMs: Date.now(),
++  });
++  return { discarded: true };
++}
++
++/**
++ * Deletes one district's expired imports: the file, then the record. Only that
++ * district's records are read. One record that fails is counted and does not
++ * stop the rest. Returns the counts.
++ */
++async function purgeExpiredImports({ db, files, district, nowMs, pageSize = 200, maxPages = 25, logger = null }) {
++  const summary = { purged: 0, failed: 0 };
++  for (let page = 0; page < maxPages; page += 1) {
++    // eslint-disable-next-line no-await-in-loop
++    const snapshot = await db.collection(COLLECTION).where("district", "==", district).where("expiresAtMs", "<=", nowMs).orderBy("expiresAtMs").limit(pageSize).get();
++    if (snapshot.empty) break;
++    let removedThisPage = 0;
++    for (const doc of snapshot.docs) {
++      try {
++        const path = doc.data()?.file?.path;
++        // eslint-disable-next-line no-await-in-loop
++        if (path) await files.deleteObject(path);
++        // eslint-disable-next-line no-await-in-loop
++        await doc.ref.delete();
++        summary.purged += 1;
++        removedThisPage += 1;
++      } catch (error) {
++        summary.failed += 1;
++        logger?.warn?.("A lesson import could not be purged; it will be tried again tomorrow.", { importId: doc.id, message: String(error?.message ?? error).slice(0, 200) });
++      }
++    }
++    if (snapshot.size < pageSize || removedThisPage === 0) break;
++  }
++  return summary;
++}
++
++module.exports = { LessonImportError, startImport, discardImport, purgeExpiredImports, openImportCount };
+diff --git a/functions/shared/aiLessonImportPolicy.mjs b/functions/shared/aiLessonImportPolicy.mjs
+new file mode 100644
+index 00000000..5070d9fc
+--- /dev/null
++++ b/functions/shared/aiLessonImportPolicy.mjs
+@@ -0,0 +1,89 @@
++// CREATE FROM MY LESSON, FIRST SLICE: THE RULES THAT ARE DATA AND DECISIONS
++// (docs/plans/2026-12-17-platform-ai-proposal.md, sections A, E2, F1 to F5).
++//
++// Pure: no database, no network, no clock but the one it is handed. The
++// functions (functions/lessonImportFunctions.js) and the spend helper
++// (functions/lib/aiSpend.js) call these; tests/platform/aiLessonImportPolicy.test.mjs
++// holds each rule.
++
++export const AI_LESSON_IMPORT_FEATURE = 'aiLessonImport';
++
++export const LESSON_IMPORT_LIMITS = Object.freeze({
++  maxFileBytes: 10 * 1024 * 1024,
++  maxPages: 10,
++  noteMaxChars: 500,
++  fileNameMaxChars: 200,
++  signedUrlMs: 10 * 60 * 1000,
++  retentionMs: 30 * 24 * 60 * 60 * 1000,
++  maxOpenImportsPerTeacher: 5,
++});
++
++export const LESSON_IMPORT_CONTENT_TYPE = 'application/pdf';
++export const LESSON_IMPORT_COURSES = Object.freeze(['algebra1', 'algebra2', 'geometry', 'precalculus', 'grade6', 'grade7', 'grade8', 'other']);
++export const LESSON_IMPORT_KINDS = Object.freeze(['classwork', 'practice', 'dol', 'quiz']);
++/** Statuses a teacher still holds a file or draft for (not discarded, not expired). */
++export const LESSON_IMPORT_OPEN_STATUSES = Object.freeze(['created', 'uploaded', 'drafting', 'drafted', 'failed']);
++
++/** A refusal the callable turns into an HttpsError: `code` is a callable code. */
++export class LessonImportInputError extends Error {
++  constructor(code, message) {
++    super(message);
++    this.name = 'LessonImportInputError';
++    this.code = code;
++  }
++}
++const refuse = (message) => { throw new LessonImportInputError('invalid-argument', message); };
++
++/** What the browser may send to startLessonImport, checked and cut to size. */
++export const normalizeStartImportInput = (data) => {
++  const input = data && typeof data === 'object' ? data : {};
++  const course = String(input.course ?? '').trim();
++  if (!LESSON_IMPORT_COURSES.includes(course)) refuse('Choose the course this lesson is for.');
++  const kind = String(input.kind ?? '').trim();
++  if (!LESSON_IMPORT_KINDS.includes(kind)) refuse('Choose the kind of assignment.');
++  const contentType = String(input.contentType ?? '').trim().toLowerCase();
++  if (contentType !== LESSON_IMPORT_CONTENT_TYPE) refuse('Only a PDF can be uploaded here.');
++  const sizeBytes = Number(input.sizeBytes);
++  if (!Number.isInteger(sizeBytes) || sizeBytes <= 0) refuse('The file is empty.');
++  if (sizeBytes > LESSON_IMPORT_LIMITS.maxFileBytes) refuse(`The file is larger than ${LESSON_IMPORT_LIMITS.maxFileBytes / (1024 * 1024)} MB.`);
++  const fileName = String(input.fileName ?? '').trim();
++  if (!fileName || fileName.length > LESSON_IMPORT_LIMITS.fileNameMaxChars || !/\.pdf$/i.test(fileName)) refuse('The file must be a PDF with a name.');
++  const note = String(input.note ?? '').trim();
++  if (note.length > LESSON_IMPORT_LIMITS.noteMaxChars) refuse(`The note is longer than ${LESSON_IMPORT_LIMITS.noteMaxChars} characters.`);
++  return { course, kind, contentType, sizeBytes, fileName, note };
++};
++
++/** An import id: the browser never chooses one. */
++export const IMPORT_ID_PATTERN = /^[A-Za-z0-9]{20}$/;
++export const isImportId = (value) => typeof value === 'string' && IMPORT_ID_PATTERN.test(value);
++
++/** The one object an import's file lives at: under the district and the import id, never a name the browser chose. */
++export const importObjectPath = (district, importId) => {
++  if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(String(district))) throw new Error('A district id is needed for the path.');
++  if (!isImportId(importId)) throw new Error('An import id is needed for the path.');
++  return `lessonImports/${district}/${importId}/lesson.pdf`;
++};
++
++/** The options handed to the signer: one PUT, the type fixed, the size bounded by the signature, ten minutes. */
++export const signedUploadOptions = ({ nowMs, contentType = LESSON_IMPORT_CONTENT_TYPE, maxBytes = LESSON_IMPORT_LIMITS.maxFileBytes }) => ({
++  version: 'v4',
++  action: 'write',
++  expires: nowMs + LESSON_IMPORT_LIMITS.signedUrlMs,
++  contentType,
++  extensionHeaders: { 'x-goog-content-length-range': `0,${maxBytes}` },
++});
++
++export const importExpiryMs = (nowMs) => nowMs + LESSON_IMPORT_LIMITS.retentionMs;
++
++/** The calendar month a spend belongs to, in UTC: "2026-12". */
++export const monthKey = (nowMs) => new Date(nowMs).toISOString().slice(0, 7);
++export const monthDocId = (district, nowMs) => `${district}_${monthKey(nowMs)}`;
++
++/**
++ * The monthly budget when a district has no budget document: a fixed figure in
++ * server configuration (micro-dollars). The root administrator's document, when
++ * it exists, replaces it. No function of this slice writes either.
++ */
++export const DEFAULT_MONTHLY_BUDGET_MICROS = 25 * 1000 * 1000;
++
++export const isWholeMicros = (value) => Number.isSafeInteger(value) && value >= 0;
+diff --git a/functions/shared/districtFeatureGate.mjs b/functions/shared/districtFeatureGate.mjs
+index 7148703e..955d27ff 100644
+--- a/functions/shared/districtFeatureGate.mjs
++++ b/functions/shared/districtFeatureGate.mjs
+@@ -29,6 +29,7 @@
+ // Pure and shared, like districtFeatures.mjs.
+ 
+ import { DISTRICT_FEATURES, featureOnIn } from './districtFeatures.mjs';
++import { SERVER_ONLY_FEATURES } from './districtServerFeatures.mjs';
+ import { districtProfileOf, requestDistrict } from './districtTenancy.mjs';
+ 
+ /**
+@@ -75,6 +76,9 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
+   ]),
+   // Each sends a teacher's request to an outside AI service.
+   aiAssist: Object.freeze(['authorAssignmentWithAI', 'authorHonorsAssignmentWithGemini', 'repairAssignmentQuestionWithAI']),
++  // Create from my lesson (a switch only the server reads: districtServerFeatures.mjs). Only the function that starts an
++  // import is behind it; deleting what a district holds is not (NOT_BEHIND_A_FEATURE_SWITCH).
++  aiLessonImport: Object.freeze(['startLessonImport']),
+ });
+ 
+ /**
+@@ -82,6 +86,8 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
+  * switch, each with why.
+  */
+ export const NOT_BEHIND_A_FEATURE_SWITCH = Object.freeze({
++  discardLessonImport: 'A teacher deleting their own import. A district that turns the feature off must still be able to delete what it holds, so this never waits for a switch.',
++  purgeExpiredLessonImports: 'The daily deletion of imports past 30 days, for every district. Behind the switch it would leave a switched-off district\'s files in storage for good.',
+   linkGoogleAccount: 'Sign-in, not the LMS: it ties a Google account to a person\'s MathMaster account. Which ways a district signs in is its identity connector\'s.',
+   oauthCallback: 'Where Google sends a teacher back after they allow access. It acts only on a request that getGoogleAuthUrl started, and that callable is behind lmsSync; with no LMS there is none, and it answers that the request is not known.',
+   getAssignmentByLaunchId: 'Opens the assignment a launch link names, for the sign-in screen and a signed-in student. A district with no LMS has no launch links; the assignment it would open is core.',
+@@ -130,7 +136,10 @@ export const standInDistrictFeaturesForTest = (features) => {
+  */
+ export const districtFeatureEnabled = (feature, auth = null) => {
+   const districtId = requestDistrict(auth);
+-  return featureOnIn(feature, switchesForTest || districtProfileOf(districtId).features);
++  const features = switchesForTest || districtProfileOf(districtId).features;
++  // A switch only the server reads is not in the browser's table; it is on only when the profile says true.
++  if (SERVER_ONLY_FEATURES[feature]) return features?.[feature] === true;
++  return featureOnIn(feature, features);
+ };
+ 
+ /** Passes when the feature is on for the caller's district; throws DistrictFeatureOffError when it is off. An unknown feature throws a plain Error. */
+@@ -142,7 +151,7 @@ export const assertDistrictFeatureOn = (feature, auth = null) => {
+ export const featureOfFunction = (name) => Object.keys(DISTRICT_FEATURE_FUNCTIONS).find((feature) => DISTRICT_FEATURE_FUNCTIONS[feature].includes(name)) ?? null;
+ 
+ /** Problems with the table itself, as sentences (the test also runs it on made-up tables). */
+-export const featureFunctionTableProblems = (table = DISTRICT_FEATURE_FUNCTIONS, features = DISTRICT_FEATURES) => {
++export const featureFunctionTableProblems = (table = DISTRICT_FEATURE_FUNCTIONS, features = { ...DISTRICT_FEATURES, ...SERVER_ONLY_FEATURES }) => {
+   const problems = [];
+   const seen = new Map();
+   Object.keys(features).filter((feature) => !Array.isArray(table[feature])).forEach((feature) => problems.push(`the feature ${feature} has no list of functions (an empty list says it has none)`));
+diff --git a/functions/shared/districtProfile.mjs b/functions/shared/districtProfile.mjs
+index 87f90339..8b6e8ef7 100644
+--- a/functions/shared/districtProfile.mjs
++++ b/functions/shared/districtProfile.mjs
+@@ -28,6 +28,7 @@
+ 
+ import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from './districtProfileData.mjs';
+ import { DISTRICT_FEATURES, DISTRICT_FEATURE_IDS } from './districtFeatures.mjs';
++import { SERVER_ONLY_FEATURES, SERVER_ONLY_FEATURE_IDS } from './districtServerFeatures.mjs';
+ 
+ export const DISTRICT_PROFILE_VERSION = 1;
+ 
+@@ -116,7 +117,8 @@ export const PLATFORM_DEFAULT_PROFILE = Object.freeze({
+     // (decision log 2026-12-09, D5). Its shape: disciplineFormProblems.
+     disciplineForm: null,
+   }),
+-  features: Object.freeze(Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, false]))),
++  // Every switch off. A stored record that names none of the server-only ones reads them as off and stays valid.
++  features: Object.freeze(Object.fromEntries([...DISTRICT_FEATURE_IDS, ...SERVER_ONLY_FEATURE_IDS].map((id) => [id, false]))),
+ });
+ 
+ export class DistrictProfileError extends Error {
+@@ -289,7 +291,10 @@ export const districtProfileProblems = (profile) => {
+   disciplineFormProblems(settings.disciplineForm ?? null).forEach(say);
+   if (settings.disciplineForm === undefined) say('settings.disciplineForm must be an object, or null for a district with no form.');
+ 
+-  Object.keys(features).filter((key) => !DISTRICT_FEATURES[key]).forEach((key) => say(`Unknown feature switch "${key}". Add it to DISTRICT_FEATURES first.`));
++  Object.keys(features).filter((key) => !DISTRICT_FEATURES[key] && !SERVER_ONLY_FEATURES[key]).forEach((key) => say(`Unknown feature switch "${key}". Add it to DISTRICT_FEATURES first.`));
++  SERVER_ONLY_FEATURE_IDS.forEach((id) => {
++    if (typeof features[id] !== 'boolean') say(`features.${id} must be true or false.`);
++  });
+   DISTRICT_FEATURE_IDS.forEach((id) => {
+     if (typeof features[id] !== 'boolean') { say(`features.${id} must be true or false.`); return; }
+     const slot = DISTRICT_FEATURES[id].requires;
+@@ -357,7 +362,7 @@ export const districtConnectorId = (slot, profile = resolveDistrictProfile()) =>
+  * quietly stay.
+  */
+ export const districtFeatureOn = (feature, profile = resolveDistrictProfile()) => {
+-  if (!DISTRICT_FEATURES[feature]) throw new DistrictProfileError(`Unknown feature switch "${feature}".`);
++  if (!DISTRICT_FEATURES[feature] && !SERVER_ONLY_FEATURES[feature]) throw new DistrictProfileError(`Unknown feature switch "${feature}".`);
+   return profile.features[feature] === true;
+ };
+ 
+diff --git a/functions/shared/districtServerFeatures.mjs b/functions/shared/districtServerFeatures.mjs
+new file mode 100644
+index 00000000..de0ae01d
+--- /dev/null
++++ b/functions/shared/districtServerFeatures.mjs
+@@ -0,0 +1,20 @@
++// THE FEATURE SWITCHES THAT ONLY THE SERVER READS.
++//
++// DISTRICT_FEATURES (districtFeatures.mjs) is read by the browser's screen
++// gates on the first load, so a switch added there adds bytes to every first
++// load. A switch for a feature that has no screen yet is not needed there. It
++// lives here instead: a district's profile may set it (districtProfile.mjs
++// accepts it, reads it as off when it is left out), and the functions behind
++// it check it (districtFeatureGate.mjs). When its screen exists, it moves into
++// DISTRICT_FEATURES in the same change that adds the screen, and leaves here.
++//
++// Nothing in src/ imports this file (tests/platform/aiLessonImportFoundation.test.mjs).
++
++export const SERVER_ONLY_FEATURES = Object.freeze({
++  // A teacher uploads a lesson PDF and MathMaster drafts an assignment from it
++  // (docs/plans/2026-12-17-platform-ai-proposal.md, section A and F5). Off for
++  // every district until the owner turns it on in that district's record; it
++  // sends the text of the teacher's file to an outside AI service.
++  aiLessonImport: Object.freeze({ requires: null, label: 'Draft an assignment from an uploaded lesson (AI)' }),
++});
++export const SERVER_ONLY_FEATURE_IDS = Object.freeze(Object.keys(SERVER_ONLY_FEATURES));
+diff --git a/package.json b/package.json
+index 0ef73694..756374f2 100644
+--- a/package.json
++++ b/package.json
+@@ -58,6 +58,7 @@
+     "test:canonical-persistence": "firebase emulators:exec --only firestore --project mathmaster-persist-harness --config tests/browser/emulator/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test tests/integration/canonicalPersistenceCertification.test.mjs\"",
+     "test:warmup-reopen:emulator": "firebase emulators:exec --only firestore --project mathmaster-warmup-reopen --config tests/browser/emulator/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test tests/integration/warmupReopen/*.test.mjs\"",
+     "test:grade-authority": "firebase emulators:exec --only firestore --project mathmaster-grade-authority --config tests/browser/emulator/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test tests/integration/gradeAuthorityEndToEnd.test.mjs\"",
++    "test:lesson-import:emulator": "firebase emulators:exec --only firestore --project demo-lesson-import --config tests/integration/lessonImport/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/lessonImport/*.test.mjs\"",
+     "test:district-records:emulator": "firebase emulators:exec --only firestore --project demo-district-records --config tests/integration/districtRecords/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/districtRecords/*.test.mjs\"",
+     "test:student-deletion:emulator": "firebase emulators:exec --only firestore,auth --project demo-student-deletion --config tests/integration/studentDeletion/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/studentDeletion/*.test.mjs\"",
+     "test:student-purge:emulator": "firebase emulators:exec --only firestore,auth --project demo-student-purge --config tests/integration/studentPurge/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/studentPurge/*.test.mjs\"",
+diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
+index 960fd090..4829b5eb 100644
+--- a/scripts/lib/districtDataMapNotes.mjs
++++ b/scripts/lib/districtDataMapNotes.mjs
+@@ -429,6 +429,38 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     readFrom: 'functions/testCycleFunctions.js',
+     confirmed: true,
+   },
++  aiLessonImports: {
++    holds: 'One teacher\'s lesson import, made with Create from my lesson: the uploaded PDF\'s record, its status, the course and kind chosen, a short note, and where the file is kept; later the draft. Kept 30 days, then the file and the record are deleted.',
++    keyedBy: 'generated import id',
++    studentData: [],
++    other: 'teacher uid; the teacher\'s note (up to 500 characters); the file itself is in Cloud Storage under lessonImports/{district}/{import id}/. A teacher may upload a file with student information in it; the screen says not to.',
++    readFrom: 'functions/lessonImportFunctions.js, functions/lib/lessonImportStore.js',
++    confirmed: true,
++  },
++  aiUsageBudgets: {
++    holds: 'One district\'s monthly AI budget, in millionths of a dollar. Written by an operator; absent means the fixed default.',
++    keyedBy: 'district id',
++    studentData: [],
++    other: 'none',
++    readFrom: 'functions/lib/aiSpend.js',
++    confirmed: true,
++  },
++  aiUsageLedger: {
++    holds: 'One line per AI request: the district, the part (the import), the model tier, tokens in and out, the cost, the outcome and the teacher\'s account id. No request text and no email.',
++    keyedBy: 'generated id (made when the spend is reserved)',
++    studentData: [],
++    other: 'teacher uid',
++    readFrom: 'functions/lib/aiSpend.js',
++    confirmed: true,
++  },
++  aiUsageMonths: {
++    holds: 'What one district has reserved and spent on AI in one month, kept by the spend helper so many requests at once cannot pass the budget.',
++    keyedBy: 'district id + month',
++    studentData: [],
++    other: 'none',
++    readFrom: 'functions/lib/aiSpend.js',
++    confirmed: true,
++  },
+   familyMessages: {
+     holds: 'One message to a student\'s family queued for the browser extension to send through SchoolStatus, with its sending history.',
+     keyedBy: 'hash of message key + sequence number',
+diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
+index 1268a500..ea658647 100644
+--- a/tests/integration/callableIsolation/callableIsolation.expected.json
++++ b/tests/integration/callableIsolation/callableIsolation.expected.json
+@@ -9083,10 +9083,12 @@
+   "notYetDriven": {
+     "commitFullAssignmentRepair": "Takes assignmentId. Only the platform administrator and designated repairers may call it (its own check; a platform tool, tied to no class), so no district owner can be the control; a valid request is a version-2 Full Assignment Audit packet, which this harness does not build yet. Tried: district B's teacher and student are refused (permission-denied).",
+     "createAssignmentContentVersion": "As commitFullAssignmentRepair: takes assignmentId; administrator and designated repairers only; needs a version-2 Full Assignment Audit packet. Tried: district B's teacher and student are refused (permission-denied).",
++    "discardLessonImport": "Takes importId, which only startLessonImport (behind aiLessonImport, off as shipped) makes. Its isolation (another teacher's, another district's and a missing import all answer not-found, and nothing is deleted) is held in tests/integration/lessonImport (emulator).",
+     "finishLatePass": "Takes assignmentId (the caller's own Late Pass use; the student comes from the token). LP2, behind LATE_PASS_FINISH, off as shipped: every caller, district A's own student included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it as useLatePass, after A's student uses a pass. The store's own checks (another student's use is not found) are in tests/platform/latePassFinish.test.mjs.",
+     "gradeChallengeDryRunResponse": "Takes dryRunId (the caller's own dry run, or the platform administrator). A valid request carries a response in the format of the tool of the question the dry run drew at random, which the harness does not build yet. Tried: district B's teacher and administrator's requests reach the ownership check (teacher refused permission-denied; the administrator, and district A's own teacher, get failed-precondition malformed_response for a placeholder response), district B's student is refused permission-denied.",
+     "linkGoogleAccount": "Takes studentId and a class join code. It replaces the CALLER's own sign-in claims with a student's (role student, that studentId), so calling it as the harness's people would turn each into a student for every call after; driving it needs a fresh account per call, which the harness does not make yet.",
+     "requestMyTeamsSend": "Takes classId and an item key (the student's own class). An item a student may ask to send needs a closed published target, reviewed matches and the TEAMS copy's columns, read through a per-instance cache of the class's TEAMS copy (60 s) that would serve the previous call's world; the harness does not build that yet.",
++    "startLessonImport": "Takes course, kind, contentType, sizeBytes, fileName. Behind aiLessonImport, a switch only the server reads and off for every district as shipped: every teacher, district A's included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it as A's teacher and check district B's teacher cannot read or discard the import. Its isolation is held in tests/integration/lessonImport (emulator) and tests/platform/lessonImportFunctions.test.mjs.",
+     "storeLessonNotesPdf": "Takes assignmentId (the teacher of record of every assigned class, or the platform administrator). Its success writes the PDF to Cloud Storage (firebase-admin Storage), and the harness runs only the Firestore and Auth emulators, so district A's own teacher cannot succeed and is no control.",
+     "submitLiveChallengeResponse": "Takes roomId and the round's token (an open Solver Race round of the caller's own invitation). A valid request carries a response in the format of the tool of the question the round drew at random, which the harness does not build yet (as gradeChallengeDryRunResponse)."
+   }
+diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
+index 4991d7d3..6d2b8064 100644
+--- a/tests/integration/callableIsolation/callableIsolationCases.mjs
++++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
+@@ -264,6 +264,8 @@ export const CALLABLES = Object.freeze({
+     data: (A) => ({ assignmentId: A.lateAssignment }),
+     note: 'District A\'s teacher first gives A\'s student a Late Pass.',
+   }) },
++  startLessonImport: { module: 'lessonImportFunctions.js', ...notYetDriven('Takes course, kind, contentType, sizeBytes, fileName. Behind aiLessonImport, a switch only the server reads and off for every district as shipped: every teacher, district A\'s included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it as A\'s teacher and check district B\'s teacher cannot read or discard the import. Its isolation is held in tests/integration/lessonImport (emulator) and tests/platform/lessonImportFunctions.test.mjs.') },
++  discardLessonImport: { module: 'lessonImportFunctions.js', ...notYetDriven('Takes importId, which only startLessonImport (behind aiLessonImport, off as shipped) makes. Its isolation (another teacher\'s, another district\'s and a missing import all answer not-found, and nothing is deleted) is held in tests/integration/lessonImport (emulator).') },
+   finishLatePass: { module: 'rewardsFunctions.js', ...notYetDriven('Takes assignmentId (the caller\'s own Late Pass use; the student comes from the token). LP2, behind LATE_PASS_FINISH, off as shipped: every caller, district A\'s own student included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it as useLatePass, after A\'s student uses a pass. The store\'s own checks (another student\'s use is not found) are in tests/platform/latePassFinish.test.mjs.') },
+   syncStudentGrowthRewards: { module: 'rewardsFunctions.js', ...noRecordId('Takes nothing: the student is the caller (a different studentId is refused), and only their own records are read.') },
+   redeemClassReward: { module: 'rewardsFunctions.js', ...noRecordId('Names only an item of the caller\'s own class\'s catalog (the class comes from the caller\'s own record); takes no other record\'s id.') },
+diff --git a/tests/integration/lessonImport/firebase.json b/tests/integration/lessonImport/firebase.json
+new file mode 100644
+index 00000000..b679c913
+--- /dev/null
++++ b/tests/integration/lessonImport/firebase.json
+@@ -0,0 +1,11 @@
++{
++  "emulators": {
++    "firestore": {
++      "port": 8206
++    },
++    "ui": {
++      "enabled": false
++    },
++    "singleProjectMode": true
++  }
++}
+diff --git a/tests/integration/lessonImport/lessonImport.test.mjs b/tests/integration/lessonImport/lessonImport.test.mjs
+new file mode 100644
+index 00000000..ed868a9e
+--- /dev/null
++++ b/tests/integration/lessonImport/lessonImport.test.mjs
+@@ -0,0 +1,129 @@
++// CREATE FROM MY LESSON, FIRST SLICE, PATCH A, AGAINST THE REAL DATABASE SOFTWARE
++// (functions/lessonImportFunctions.js, lib/lessonImportStore.js, lib/aiSpend.js;
++// tests/platform/lessonImportFunctions.test.mjs holds each decision on a fake database).
++//
++// What only the real database can show:
++//   - reserve-then-settle under concurrency: many requests that each fit cannot together pass the budget;
++//   - one district never reads, discards or purges another's import (the records are real, the queries are the
++//     functions' own, and the composite index's query runs);
++//   - the kill switch and the budget read as real documents (absent allows; a malformed one refuses);
++//   - the records are stamped with their district through the real stamp.
++// Cloud Storage is stood in for: nothing here reaches the network.
++//
++//   npm run test:lesson-import:emulator
++//
++// EMULATOR ONLY: a demo- project with FIRESTORE_EMULATOR_HOST set.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
++import { monthDocId } from '../../../functions/shared/aiLessonImportPolicy.mjs';
++
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
++const PROJECT = process.env.GCLOUD_PROJECT || 'demo-lesson-import';
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'This test runs only inside the Firestore emulator (npm run test:lesson-import:emulator).');
++assert.ok(isEmulatorOnlyProject(PROJECT), `"${PROJECT}" is not a demo- project.`);
++
++const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
++const { initializeApp } = functionsRequire('firebase-admin/app');
++const { getFirestore } = functionsRequire('firebase-admin/firestore');
++const db = getFirestore(initializeApp({ projectId: PROJECT }));
++const store = functionsRequire('./lib/lessonImportStore.js');
++const spend = functionsRequire('./lib/aiSpend.js');
++const { districtStampFor } = functionsRequire('./lib/districtStamp.js');
++
++const A = 'district-a';
++const B = 'district-b';
++const NOW = Date.parse('2026-12-19T12:00:00Z');
++const START = { course: 'algebra1', kind: 'classwork', contentType: 'application/pdf', sizeBytes: 5000, fileName: 'Unit 3.pdf', note: '' };
++const noStamp = (place, record) => record;
++const deleted = [];
++const files = {
++  signUpload: async ({ path: objectPath }) => `https://storage.example/${objectPath}`,
++  deleteObject: async (objectPath) => { deleted.push(objectPath); },
++};
++const clear = async () => {
++  for (const name of ['aiLessonImports', 'aiUsageBudgets', 'aiUsageMonths', 'aiUsageLedger', 'platformSettings']) {
++    // eslint-disable-next-line no-await-in-loop
++    await db.recursiveDelete(db.collection(name));
++  }
++  deleted.length = 0;
++};
++
++test('reserve then settle: twenty requests at once against a budget that fits seven can never reserve more than seven, and what is held plus what is spent never passes the budget', async () => {
++  await clear();
++  await db.collection('aiUsageBudgets').doc(A).set({ monthlyBudgetMicros: 7000 });
++  const attempts = await Promise.allSettled(Array.from({ length: 20 }, () => spend.reserveAiSpend({ db, stamp: noStamp, district: A, uid: 'uid-t', part: 'import', maxMicros: 1000, nowMs: NOW })));
++  const granted = attempts.filter(({ status }) => status === 'fulfilled');
++  const refused = attempts.filter(({ status }) => status === 'rejected');
++  assert.equal(granted.length, 7, 'exactly the number that fit');
++  assert.ok(refused.every(({ reason }) => reason.code === 'resource-exhausted'), 'the rest are refused as the budget being used up');
++  const month = (await db.collection('aiUsageMonths').doc(monthDocId(A, NOW)).get()).data();
++  assert.deepEqual({ reserved: month.reservedMicros, settled: month.settledMicros, district: month.district }, { reserved: 7000, settled: 0, district: A });
++  // Settle them all at once, to what was really spent (less than reserved): the totals come out exactly, with a ledger line each.
++  await Promise.all(granted.map(({ value }, index) => spend.settleAiSpend({ db, stamp: noStamp, reservation: value, actualMicros: 400 + index, outcome: 'ok', tier: 'large', tokensIn: 10, tokensOut: 5 })));
++  const after = (await db.collection('aiUsageMonths').doc(monthDocId(A, NOW)).get()).data();
++  assert.deepEqual({ reserved: after.reservedMicros, settled: after.settledMicros }, { reserved: 0, settled: [0, 1, 2, 3, 4, 5, 6].reduce((sum, index) => sum + 400 + index, 0) });
++  const ledger = await db.collection('aiUsageLedger').get();
++  assert.equal(ledger.size, 7);
++  assert.ok(ledger.docs.every((doc) => doc.data().district === A && doc.data().teacherUid === 'uid-t' && !JSON.stringify(doc.data()).includes('@')));
++  // A reservation settles once: the second settle cannot write a second ledger line.
++  await assert.rejects(spend.settleAiSpend({ db, stamp: noStamp, reservation: granted[0].value, actualMicros: 1, outcome: 'ok' }));
++  assert.equal((await db.collection('aiUsageLedger').get()).size, 7);
++  // Another district's month is its own.
++  await spend.reserveAiSpend({ db, stamp: noStamp, district: B, uid: 'uid-t', part: 'import', maxMicros: 1000, nowMs: NOW });
++});
++
++test('the kill switch and the budget, as real documents: absent allows and defaults; a document that is not what it must be refuses', async () => {
++  await clear();
++  await spend.assertAiAllowed(db);
++  assert.ok(await spend.readMonthlyBudgetMicros(db, A) > 0);
++  await db.collection('platformSettings').doc('aiKillSwitch').set({ allowed: false });
++  await assert.rejects(spend.assertAiAllowed(db), (error) => error.code === 'failed-precondition');
++  await db.collection('platformSettings').doc('aiKillSwitch').set({ allowed: 'no' });
++  await assert.rejects(spend.assertAiAllowed(db), (error) => error.code === 'unavailable');
++  await db.collection('platformSettings').doc('aiKillSwitch').set({ allowed: true });
++  await spend.assertAiAllowed(db);
++  await db.collection('aiUsageBudgets').doc(A).set({ monthlyBudgetMicros: '5' });
++  await assert.rejects(spend.readMonthlyBudgetMicros(db, A), (error) => error.code === 'unavailable');
++});
++
++test('one district never reads, discards or purges another\'s import; the records carry their district; the purge runs its own district\'s query', async () => {
++  await clear();
++  const stamp = await districtStampFor({ uid: 'uid-a', token: { role: 'teacher' } });
++  const a = await store.startImport({ db, stamp, files, district: A, uid: 'uid-a', input: START, nowMs: NOW });
++  const b = await store.startImport({ db, stamp, files, district: B, uid: 'uid-b', input: START, nowMs: NOW });
++  assert.match(a.uploadUrl, new RegExp(`lessonImports/${A}/${a.importId}/lesson.pdf`));
++  assert.match(b.uploadUrl, new RegExp(`lessonImports/${B}/${b.importId}/lesson.pdf`));
++  assert.equal((await db.collection('aiLessonImports').doc(a.importId).get()).data().district, A);
++  // B's teacher (right uid, wrong district) and A's other teacher cannot discard A's import; nothing is deleted.
++  for (const who of [{ district: B, uid: 'uid-a' }, { district: A, uid: 'uid-b' }, { district: B, uid: 'uid-b' }]) {
++    // eslint-disable-next-line no-await-in-loop
++    await assert.rejects(store.discardImport({ db, files, ...who, importId: a.importId }), (error) => error.code === 'not-found');
++  }
++  assert.deepEqual(deleted, []);
++  assert.equal((await db.collection('aiLessonImports').doc(a.importId).get()).data().status, 'created');
++  // Five open at most, per teacher and district.
++  for (let n = 0; n < 4; n += 1) {
++    // eslint-disable-next-line no-await-in-loop
++    await store.startImport({ db, stamp, files, district: A, uid: 'uid-a', input: START, nowMs: NOW });
++  }
++  await assert.rejects(store.startImport({ db, stamp, files, district: A, uid: 'uid-a', input: START, nowMs: NOW }), (error) => error.code === 'failed-precondition');
++  await store.startImport({ db, stamp, files, district: A, uid: 'uid-other', input: START, nowMs: NOW });
++  // Purge for A, thirty-one days on: all of A's go (files first), none of B's.
++  const later = NOW + 31 * 24 * 60 * 60 * 1000;
++  const summary = await store.purgeExpiredImports({ db, files, district: A, nowMs: later });
++  assert.deepEqual(summary, { purged: 6, failed: 0 });
++  assert.equal(deleted.length, 6);
++  assert.ok(deleted.every((objectPath) => objectPath.startsWith(`lessonImports/${A}/`)));
++  const left = await db.collection('aiLessonImports').get();
++  assert.deepEqual(left.docs.map((doc) => doc.id), [b.importId]);
++  // Discarding twice, by the owner, is fine.
++  assert.deepEqual(await store.discardImport({ db, files, district: B, uid: 'uid-b', importId: b.importId }), { discarded: true });
++  assert.deepEqual(await store.discardImport({ db, files, district: B, uid: 'uid-b', importId: b.importId }), { discarded: true });
++  assert.equal(deleted.filter((objectPath) => objectPath.includes(b.importId)).length, 1);
++});
+diff --git a/tests/platform/aiLessonImportPolicy.test.mjs b/tests/platform/aiLessonImportPolicy.test.mjs
+new file mode 100644
+index 00000000..e2ad00fa
+--- /dev/null
++++ b/tests/platform/aiLessonImportPolicy.test.mjs
+@@ -0,0 +1,60 @@
++// CREATE FROM MY LESSON, FIRST SLICE: the rules that are data (functions/shared/aiLessonImportPolicy.mjs).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import {
++  DEFAULT_MONTHLY_BUDGET_MICROS, LESSON_IMPORT_LIMITS, LessonImportInputError, importExpiryMs, importObjectPath, isImportId, monthDocId, normalizeStartImportInput, signedUploadOptions,
++} from '../../functions/shared/aiLessonImportPolicy.mjs';
++
++const GOOD = { course: 'algebra1', kind: 'classwork', contentType: 'application/pdf', sizeBytes: 2048, fileName: 'Unit 3.pdf', note: ' keep the 3 word problems ' };
++const refusal = (data) => { try { normalizeStartImportInput(data); } catch (error) { return error; } return null; };
++
++test('a good request is accepted and cut to what the server keeps; nothing else the browser sent is kept', () => {
++  assert.deepEqual(normalizeStartImportInput({ ...GOOD, district: 'someone-else', teacherUid: 'x', path: 'elsewhere/lesson.pdf' }), {
++    course: 'algebra1', kind: 'classwork', contentType: 'application/pdf', sizeBytes: 2048, fileName: 'Unit 3.pdf', note: 'keep the 3 word problems',
++  });
++});
++
++test('every way a request can be wrong is refused as invalid-argument, in plain words', () => {
++  const bad = [
++    [{ ...GOOD, course: 'astrology' }, /course/], [{ ...GOOD, kind: undefined }, /kind/], [{ ...GOOD, contentType: 'application/zip' }, /PDF/],
++    [{ ...GOOD, contentType: 'APPLICATION/PDF ' }, null], [{ ...GOOD, sizeBytes: 0 }, /empty/], [{ ...GOOD, sizeBytes: 1.5 }, /empty/],
++    [{ ...GOOD, sizeBytes: LESSON_IMPORT_LIMITS.maxFileBytes + 1 }, /larger than 10 MB/], [{ ...GOOD, fileName: 'lesson.docx' }, /PDF with a name/],
++    [{ ...GOOD, fileName: 'x'.repeat(201) + '.pdf' }, /PDF with a name/], [{ ...GOOD, note: 'n'.repeat(501) }, /500/], [null, /course/], ['text', /course/],
++  ];
++  for (const [data, pattern] of bad) {
++    const error = refusal(data);
++    if (pattern === null) { assert.equal(error, null, 'the type is read case-insensitively'); continue; }
++    assert.ok(error instanceof LessonImportInputError, JSON.stringify(data));
++    assert.equal(error.code, 'invalid-argument');
++    assert.match(error.message, pattern);
++  }
++  assert.equal(refusal({ ...GOOD, sizeBytes: LESSON_IMPORT_LIMITS.maxFileBytes }), null, 'exactly the limit is allowed');
++  assert.equal(refusal({ ...GOOD, note: undefined }), null, 'the note is optional');
++});
++
++test('the one object an import lives at is under the district and the import id, and nothing the browser names reaches it', () => {
++  const id = 'abcdefghij0123456789';
++  assert.equal(isImportId(id), true);
++  for (const wrong of ['', 'short', `${id}x`, '../../../etc/passwd0000', 'abcdefghij012345678/', null, 12]) assert.equal(isImportId(wrong), false, String(wrong));
++  assert.equal(importObjectPath('tx-desoto', id), `lessonImports/tx-desoto/${id}/lesson.pdf`);
++  assert.throws(() => importObjectPath('../x', id));
++  assert.throws(() => importObjectPath('tx-desoto', '../../x'));
++  assert.throws(() => importObjectPath('', id));
++});
++
++test('the signed upload is one PUT, the type fixed, the size bounded by the signature, and good for ten minutes', () => {
++  const now = Date.parse('2026-12-19T12:00:00Z');
++  assert.deepEqual(signedUploadOptions({ nowMs: now }), {
++    version: 'v4', action: 'write', expires: now + 10 * 60 * 1000, contentType: 'application/pdf', extensionHeaders: { 'x-goog-content-length-range': '0,10485760' },
++  });
++  assert.equal(LESSON_IMPORT_LIMITS.signedUrlMs, 600000);
++});
++
++test('an import is kept 30 days; a month is the UTC calendar month; the default budget is a whole number of micro-dollars', () => {
++  const now = Date.parse('2026-12-31T23:59:59Z');
++  assert.equal(importExpiryMs(now) - now, 30 * 24 * 60 * 60 * 1000);
++  assert.equal(monthDocId('tx-desoto', now), 'tx-desoto_2026-12');
++  assert.equal(monthDocId('tx-desoto', now + 2000), 'tx-desoto_2027-01');
++  assert.ok(Number.isSafeInteger(DEFAULT_MONTHLY_BUDGET_MICROS) && DEFAULT_MONTHLY_BUDGET_MICROS > 0);
++});
+diff --git a/tests/platform/callableIsolationCoverage.test.mjs b/tests/platform/callableIsolationCoverage.test.mjs
+index 6b6b0f00..2a0f2836 100644
+--- a/tests/platform/callableIsolationCoverage.test.mjs
++++ b/tests/platform/callableIsolationCoverage.test.mjs
+@@ -24,7 +24,7 @@ const DEPLOYED = listDeployableFunctions().functions.filter(({ trigger }) => tri
+ // `NAME = onCall(` the section entry gathers. The first module in this order
+ // that defines it (platformEntry.js re-exports two of classroomFunctions.js).
+ const ORDER = ['accountsFunctions.js', 'authoringFunctions.js', 'classroomFunctions.js', 'disciplineFunctions.js', 'gradingFunctions.js',
+-  'liveChallengeFunctions.js', 'mathPathFunctions.js', 'parentNoticeFunctions.js', 'platformFunctions.js', 'rewardsFunctions.js',
++  'lessonImportFunctions.js', 'liveChallengeFunctions.js', 'mathPathFunctions.js', 'parentNoticeFunctions.js', 'platformFunctions.js', 'rewardsFunctions.js',
+   'testCycleFunctions.js', 'entry.js', 'classroomSectionEntry.js'];
+ const SOURCES = Object.fromEntries(readdirSync(new URL('../../functions/', import.meta.url)).filter((file) => ORDER.includes(file))
+   .map((file) => [file, readFileSync(new URL(`../../functions/${file}`, import.meta.url), 'utf8')]));
+diff --git a/tests/platform/districtFeatureGate.test.mjs b/tests/platform/districtFeatureGate.test.mjs
+index b0c877d3..b14f42c4 100644
+--- a/tests/platform/districtFeatureGate.test.mjs
++++ b/tests/platform/districtFeatureGate.test.mjs
+@@ -34,6 +34,7 @@ import {
+   standInDistrictFeaturesForTest,
+ } from '../../functions/shared/districtFeatureGate.mjs';
+ import { DISTRICT_FEATURE_IDS, currentDistrictFeatures } from '../../functions/shared/districtFeatures.mjs';
++import { SERVER_ONLY_FEATURES } from '../../functions/shared/districtServerFeatures.mjs';
+ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ import { DISTRICT_FIELD, DistrictTenancyError } from '../../functions/shared/districtTenancy.mjs';
+ import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
+@@ -80,8 +81,11 @@ const DATA = { classId: 'alg1-p3', studentId: 'u-ada', incidentId: 'alg1-p3_tap1
+ 
+ const deployed = new Map(listDeployableFunctions().functions.map((entry) => [entry.name, entry.trigger]));
+ const listed = Object.entries(DISTRICT_FEATURE_FUNCTIONS).flatMap(([feature, names]) => names.map((name) => ({ feature, name })));
+-const callables = listed.filter(({ name }) => deployed.get(name) === 'callable');
+-const scheduled = listed.filter(({ name }) => deployed.get(name) === 'schedule');
++// A switch only the server reads is off for the current district (it is the owner's to turn on per district), so
++// its callables are held by a test of their own, below; the others are on for it.
++const callables = listed.filter(({ feature, name }) => !SERVER_ONLY_FEATURES[feature] && deployed.get(name) === 'callable');
++const serverOnlyCallables = listed.filter(({ feature, name }) => SERVER_ONLY_FEATURES[feature] && deployed.get(name) === 'callable');
++const scheduled = listed.filter(({ feature, name }) => !SERVER_ONLY_FEATURES[feature] && deployed.get(name) === 'schedule');
+ 
+ const outcome = async (run) => {
+   touches.count = 0;
+@@ -257,6 +261,33 @@ test('a sign-in that names a district the platform does not have is refused, and
+   assert.throws(() => districtFeatureEnabled('gradbookSync', withClaim(teacherAuth, CURRENT)), /Unknown feature switch/);
+ });
+ 
++test('a switch only the server reads is off for the current district; its callables refuse until the district\'s profile turns it on, and ask whose district it is first', async () => {
++  assert.ok(serverOnlyCallables.length >= 1, 'startLessonImport is behind aiLessonImport');
++  assert.equal(resolveDistrictProfile().features.aiLessonImport, false, 'the current district (tx-desoto) has it off');
++  for (const { feature, name } of serverOnlyCallables) {
++    assert.equal(districtFeatureEnabled(feature), false, `${feature} is off for the current district`);
++    // Off (the district's own switches): refused with the district's words, before the database is touched.
++    const off = await outcome(() => backend[name].run({ auth: authFor(name), data: DATA }));
++    assert.equal(off.error?.code, 'failed-precondition', `${name}: ${off.error?.message}`);
++    assert.equal(off.error.message, DISTRICT_FEATURE_OFF_MESSAGE, name);
++    assert.deepEqual(off.error.details, { districtFeatureOff: feature }, name);
++    assert.equal(off.touches, 0, `${name} read or wrote before it checked its switch`);
++    // On (a profile that says true): the callable goes on to its own work, which the refusing database then stops.
++    const on = await withSwitches({ [feature]: true }, () => outcome(() => backend[name].run({ auth: authFor(name), data: { ...DATA, course: 'algebra1', kind: 'classwork', contentType: 'application/pdf', sizeBytes: 1000, fileName: 'a.pdf' } })));
++    assert.notEqual(on.error?.message, DISTRICT_FEATURE_OFF_MESSAGE, name);
++    assert.ok(on.touches > 0, `${name} went on to its own work (${on.error?.message})`);
++    // Who you are comes first: a stranger's sign-in is refused as not assigned, switch on or off.
++    for (const switches of [null, { [feature]: true }]) {
++      const stranger = await withSwitches(switches, () => outcome(() => backend[name].run({ auth: withClaim(authFor(name), 'tx-nowhere'), data: DATA })));
++      assert.equal(stranger.error?.message, NOT_ASSIGNED, name);
++      assert.equal(stranger.touches, 0, name);
++    }
++    // Not signed in is told to sign in; a student is the wrong role: both before the switch.
++    assert.equal((await outcome(() => backend[name].run({ auth: null, data: DATA }))).error?.code, 'unauthenticated', name);
++    assert.equal((await outcome(() => backend[name].run({ auth: studentAuth, data: DATA }))).error?.code, 'permission-denied', name);
++  }
++});
++
+ test('every callable behind a switch asks for its caller\'s district: a stranger\'s sign-in is refused before the database is touched, a claimed one goes on', async () => {
+   for (const { name } of callables) {
+     const stranger = await outcome(() => backend[name].run({ auth: withClaim(authFor(name), 'tx-nowhere'), data: DATA }));
+diff --git a/tests/platform/districtRequest.test.mjs b/tests/platform/districtRequest.test.mjs
+index 0146b030..7a43a397 100644
+--- a/tests/platform/districtRequest.test.mjs
++++ b/tests/platform/districtRequest.test.mjs
+@@ -375,7 +375,7 @@ test('two requests at once are kept apart; a nested call keeps the outer request
+ });
+ 
+ /** The modules whose functions run under the wrapper (tests/platform/districtRequestCoverage.test.mjs names the functions). */
+-const WRAPPING_MODULES = ['functions/accountsFunctions.js', 'functions/authoringFunctions.js', 'functions/classroomFunctions.js', 'functions/classroomSectionEntry.js', 'functions/disciplineFunctions.js', 'functions/entry.js', 'functions/gradingFunctions.js', 'functions/liveChallengeFunctions.js', 'functions/mathPathFunctions.js', 'functions/parentNoticeFunctions.js', 'functions/platformEntry.js', 'functions/platformFunctions.js', 'functions/rewardsFunctions.js', 'functions/testCycleFunctions.js',
++const WRAPPING_MODULES = ['functions/accountsFunctions.js', 'functions/authoringFunctions.js', 'functions/classroomFunctions.js', 'functions/classroomSectionEntry.js', 'functions/disciplineFunctions.js', 'functions/entry.js', 'functions/gradingFunctions.js', 'functions/lessonImportFunctions.js', 'functions/liveChallengeFunctions.js', 'functions/mathPathFunctions.js', 'functions/parentNoticeFunctions.js', 'functions/platformEntry.js', 'functions/platformFunctions.js', 'functions/rewardsFunctions.js', 'functions/testCycleFunctions.js',
+   // Wraps nothing: it hands the PIN sign-in its district decision, which the wrapper keeps
+   // (piece 3 of docs/plans/2026-12-11-callers-district-design.md).
+   'functions/lib/districtSignIn.js',
+diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
+index a111cf6c..d6c48d89 100644
+--- a/tests/platform/districtRequestCoverage.test.mjs
++++ b/tests/platform/districtRequestCoverage.test.mjs
+@@ -51,6 +51,8 @@ export const WRAPPED = Object.freeze([
+   'commitRecoveryContentUpgrade', 'commitTeacherQuestionRepair', 'createAssignmentContentVersion', 'getAssignmentEvidenceSummary',
+   'manageAssignmentLifecycle', 'previewAssignmentContentUpgrade', 'previewRecoveryContentUpgrade', 'previewTeacherQuestionRepair',
+   'repairAssignmentQuestionWithAI',
++  // functions/lessonImportFunctions.js: two callables and the daily purge (Create from my lesson, first slice).
++  'discardLessonImport', 'purgeExpiredLessonImports', 'startLessonImport',
+   // functions/disciplineFunctions.js: fourteen callables and the scheduled form submission.
+   'familyMessageOutbox', 'getDisciplineSettings', 'listDisciplineIncidents', 'loadStudentConductEvidence', 'queueFamilyMessages',
+   'recordDisciplineIncident', 'recordPrincipalReportSent', 'resolveDisciplineFormState', 'resolveFamilyMessage', 'saveDisciplineSettings',
+@@ -186,9 +188,9 @@ test('every deployed function, its kind, and whether it runs under the request w
+     if (wrapper) byKind[kind].wrapped += 1;
+   });
+   assert.deepEqual(byKind, {
+-    callable: { functions: 243, wrapped: 243 },
++    callable: { functions: 245, wrapped: 245 },
+     event: { functions: 9, wrapped: 8 },
+-    schedule: { functions: 14, wrapped: 14 },
++    schedule: { functions: 15, wrapped: 15 },
+     https: { functions: 3, wrapped: 1 },
+   });
+   assert.deepEqual(report.filter(({ wrapper }) => wrapper).map(({ name }) => name).sort(), [...WRAPPED].sort(), 'which functions are wrapped moved: change WRAPPED on purpose, in the change that wraps');
+diff --git a/tests/platform/districtRulesDraft.manifest.json b/tests/platform/districtRulesDraft.manifest.json
+index 288eab49..7d9d0cf1 100644
+--- a/tests/platform/districtRulesDraft.manifest.json
++++ b/tests/platform/districtRulesDraft.manifest.json
+@@ -3,6 +3,10 @@
+   "statements": [
+     "/activePathLocks/{docId} get,list,create,update,delete: nobody",
+     "/adminAuditLog/{docId} get,list,create,update,delete: nobody",
++    "/aiLessonImports/{importId} get,list,create,update,delete: nobody",
++    "/aiUsageBudgets/{districtId} get,list,create,update,delete: nobody",
++    "/aiUsageLedger/{lineId} get,list,create,update,delete: nobody",
++    "/aiUsageMonths/{monthId} get,list,create,update,delete: nobody",
+     "/askTeacherQuestions/{questionId} create: checked",
+     "/askTeacherQuestions/{questionId} delete: nobody",
+     "/askTeacherQuestions/{questionId} get,list: checkedListByOwner",
+diff --git a/tests/platform/districtServerFeatures.test.mjs b/tests/platform/districtServerFeatures.test.mjs
+new file mode 100644
+index 00000000..1d60a743
+--- /dev/null
++++ b/tests/platform/districtServerFeatures.test.mjs
+@@ -0,0 +1,39 @@
++// THE SWITCHES ONLY THE SERVER READS (functions/shared/districtServerFeatures.mjs): how a district's profile or record
++// turns one on, and that none of them reaches the browser's table or the browser's first load.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { DistrictProfileError, buildDistrictProfile, districtFeatureOn, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { DISTRICT_FEATURES, DISTRICT_FEATURE_IDS } from '../../functions/shared/districtFeatures.mjs';
++import { SERVER_ONLY_FEATURES, SERVER_ONLY_FEATURE_IDS } from '../../functions/shared/districtServerFeatures.mjs';
++
++const BASE = { name: 'Server Features Test', shortName: 'SFT', state: 'TX' };
++
++test('a district profile leaves a server-only switch off unless it says true, and a record that never named one stays valid', () => {
++  assert.deepEqual(SERVER_ONLY_FEATURE_IDS, ['aiLessonImport']);
++  const plain = buildDistrictProfile('sft-district', BASE);
++  assert.equal(plain.features.aiLessonImport, false);
++  assert.equal(districtFeatureOn('aiLessonImport', plain), false);
++  const on = buildDistrictProfile('sft-district', { ...BASE, features: { aiLessonImport: true } });
++  assert.equal(on.features.aiLessonImport, true);
++  assert.equal(districtFeatureOn('aiLessonImport', on), true);
++  // Turning it on touches no other switch.
++  DISTRICT_FEATURE_IDS.forEach((id) => assert.equal(on.features[id], plain.features[id], id));
++});
++
++test('the current district (tx-desoto) has it off, and only the boolean true is on', () => {
++  assert.equal(districtFeatureOn('aiLessonImport', resolveDistrictProfile()), false);
++  for (const value of ['yes', 1, 'true', null]) {
++    assert.throws(() => buildDistrictProfile('sft-district', { ...BASE, features: { aiLessonImport: value } }), (error) => error instanceof DistrictProfileError && /features\.aiLessonImport must be true or false/.test(error.problems.join('\n')), String(value));
++  }
++  assert.throws(() => buildDistrictProfile('sft-district', { ...BASE, features: { aiLessonImprt: true } }), (error) => /Unknown feature switch "aiLessonImprt"/.test(error.problems.join('\n')));
++  assert.throws(() => districtFeatureOn('aiLessonImprt', resolveDistrictProfile()), /Unknown feature switch/);
++});
++
++test('a switch only the server reads is in no table the browser reads', () => {
++  SERVER_ONLY_FEATURE_IDS.forEach((id) => {
++    assert.equal(Object.hasOwn(DISTRICT_FEATURES, id), false, `${id} is not in DISTRICT_FEATURES (the browser\'s screen gates)`);
++    assert.ok(SERVER_ONLY_FEATURES[id].label);
++  });
++});
+diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
+index 8b40019e..f227dcd2 100644
+--- a/tests/platform/districtStamping.test.mjs
++++ b/tests/platform/districtStamping.test.mjs
+@@ -619,6 +619,8 @@ test('with the stamp taken out a wired file names no stamp, and loses nothing el
+ const NOT_WIRED = Object.freeze({
+   'functions/lib/gradeDetailStore.js': 'Writes only grades/{id}/responseDetail: documents under a student\'s record, which are never stamped. It is on the path of every graded answer, and is left as it is.',
+   'functions/lib/platformHealth.js': 'Writes only the platform\'s own health collections.',
++  'functions/lib/aiSpend.js': 'Takes the stamp as an argument: every create and set is `stamp(ref, record)` with the record already naming its district, and the caller (a function behind aiLessonImport) fetches `districtStampFor(request.auth)` and hands it in. Tested with and without a stamp, against the real database (tests/integration/lessonImport).',
++  'functions/lib/lessonImportStore.js': 'Takes the stamp as an argument, as aiSpend.js does: its one create is `ref.create(stamp(ref, record))` with the record naming its district. Its discard writes a tombstone for a record that already has one, and its purge deletes.',
+   'functions/shared/pathBankRelease.mjs': 'Writes only the platform\'s shared question bank and its releases.',
+   'functions/shared/sharedSettingsDocs.mjs': 'Writes only the value its caller hands it, stamped by the caller (lib/disciplineFormBatch.js, lib/familyMessageOutbox.js, lib/teamsNoticeOutbox.js, each WIRED); the module is import-free. Proven by running: tests/integration/districtSettingsRead/stampedCallers.test.mjs.',
+ });
+diff --git a/tests/platform/lessonImportFunctions.test.mjs b/tests/platform/lessonImportFunctions.test.mjs
+new file mode 100644
+index 00000000..2f26db97
+--- /dev/null
++++ b/tests/platform/lessonImportFunctions.test.mjs
+@@ -0,0 +1,290 @@
++// CREATE FROM MY LESSON, FIRST SLICE, PATCH A: the three functions that call no model, the kill switch, the budget
++// and the spend ledger (functions/lessonImportFunctions.js, lib/lessonImportStore.js, lib/aiSpend.js). No network,
++// no key, no real Storage: Cloud Storage is stood in for, the database is the harness's in-memory one.
++// The same decisions against the real database software, and the budget under concurrency:
++// tests/integration/lessonImport (npm run test:lesson-import:emulator).
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { readFileSync, readdirSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++
++import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
++import { standInDistrictFeaturesForTest } from '../../functions/shared/districtFeatureGate.mjs';
++import { DISTRICT_FEATURE_IDS } from '../../functions/shared/districtFeatures.mjs';
++import { LESSON_IMPORT_LIMITS, monthDocId } from '../../functions/shared/aiLessonImportPolicy.mjs';
++
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const require = createRequire(import.meta.url);
++const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
++
++const live = { db: null };
++const Module = require('node:module');
++const adminFirestore = functionsRequire('firebase-admin/firestore');
++const loadModule = Module._load;
++Module._load = function load(request, ...rest) {
++  if (request === 'firebase-admin/firestore') return { ...adminFirestore, getFirestore: () => live.db };
++  return loadModule.call(this, request, ...rest);
++};
++const backend = functionsRequire('./lessonImportFunctions.js');
++const store = functionsRequire('./lib/lessonImportStore.js');
++const spend = functionsRequire('./lib/aiSpend.js');
++const { standInFilesForTest } = functionsRequire('./lib/lessonImportFiles.js');
++Module._load = loadModule;
++
++const CURRENT = 'tx-desoto';
++const NOW = Date.parse('2026-12-19T12:00:00Z');
++const teacherAuth = { uid: 'uid-teacher', token: { role: 'teacher', email: 'teacher@example.org', email_verified: true } };
++const otherTeacherAuth = { uid: 'uid-other', token: { role: 'teacher', email: 'other@example.org', email_verified: true } };
++const studentAuth = { uid: 'uid-student', token: { role: 'student', studentId: 'u-ada' } };
++const START = { course: 'algebra1', kind: 'classwork', contentType: 'application/pdf', sizeBytes: 5000, fileName: 'Unit 3.pdf', note: 'keep the word problems' };
++
++// The harness's database makes ids like auto-1 and has no `create`; the real one makes 20 letters and digits and refuses to overwrite.
++const realistic = (db) => {
++  let drawn = 0;
++  const ref = (docRef) => ({ ...docRef, create: async (data) => { if ((await docRef.get()).exists) throw new Error('ALREADY_EXISTS'); return docRef.set(data); } });
++  return {
++    ...db,
++    collection: (name) => {
++      const collection = db.collection(name);
++      return { ...collection, doc: (id) => ref(collection.doc(id === undefined ? `Id${String((drawn += 1)).padStart(18, '0')}` : id)) };
++    },
++  };
++};
++const makeDb = (seed = {}) => {
++  const base = documentDb(seed);
++  const wrapped = realistic(base);
++  wrapped.touches = base.touches;
++  wrapped.dump = base.dump;
++  return wrapped;
++};
++const stored = (db, docPath) => Object.fromEntries(db.dump())[docPath];
++const storedPaths = (db) => db.dump().map(([docPath]) => docPath);
++const record = (id, extra = {}) => ({
++  district: CURRENT, teacherUid: 'uid-teacher', status: 'created', course: 'algebra1', kind: 'classwork', note: 'n',
++  file: { path: `lessonImports/${CURRENT}/${id}/lesson.pdf`, contentType: 'application/pdf', maxBytes: 10485760 }, createdAtMs: NOW - 1000, expiresAtMs: NOW + 1000000, ...extra,
++});
++const ID = (n) => `import${String(n).padStart(14, '0')}`;
++
++const fileLog = { signed: [], deleted: [], failDeleteFor: null };
++const stand = {
++  signUpload: async ({ path: objectPath, options }) => { fileLog.signed.push({ path: objectPath, options }); return `https://storage.example/upload/${objectPath}?sig=test`; },
++  deleteObject: async (objectPath) => { if (fileLog.failDeleteFor === objectPath) throw new Error('storage is down'); fileLog.deleted.push(objectPath); },
++};
++const run = async (name, auth, data, { db = makeDb(), switchOn = true } = {}) => {
++  live.db = db;
++  fileLog.signed.length = 0; fileLog.deleted.length = 0; fileLog.failDeleteFor = null;
++  const restoreFiles = standInFilesForTest(stand);
++  const restoreSwitch = standInDistrictFeaturesForTest(switchOn ? { aiLessonImport: true } : { aiLessonImport: false });
++  const before = { ...db.touches };
++  try {
++    const answered = await backend[name].run({ auth, data });
++    return { answered, error: null, db, touched: { reads: db.touches.reads - before.reads, writes: db.touches.writes - before.writes } };
++  } catch (error) {
++    return { answered: null, error, db, touched: { reads: db.touches.reads - before.reads, writes: db.touches.writes - before.writes } };
++  } finally {
++    restoreFiles(); restoreSwitch();
++  }
++};
++
++test('startLessonImport: a teacher gets one signed URL for one object under the district and the import id, and the record is made with the district and no email', async () => {
++  const result = await run('startLessonImport', teacherAuth, START);
++  assert.equal(result.error, null, result.error?.message);
++  const { importId, uploadUrl, uploadExpiresAtMs, expiresAtMs } = result.answered;
++  assert.match(importId, /^[A-Za-z0-9]{20}$/);
++  assert.deepEqual(Object.keys(result.answered).sort(), ['expiresAtMs', 'importId', 'uploadExpiresAtMs', 'uploadUrl']);
++  assert.equal(fileLog.signed.length, 1);
++  assert.equal(fileLog.signed[0].path, `lessonImports/${CURRENT}/${importId}/lesson.pdf`);
++  assert.equal(uploadUrl.includes(fileLog.signed[0].path), true);
++  assert.equal(fileLog.signed[0].options.action, 'write');
++  assert.equal(fileLog.signed[0].options.contentType, 'application/pdf');
++  assert.equal(fileLog.signed[0].options.extensionHeaders['x-goog-content-length-range'], `0,${LESSON_IMPORT_LIMITS.maxFileBytes}`);
++  assert.equal(uploadExpiresAtMs - Date.now() <= LESSON_IMPORT_LIMITS.signedUrlMs && uploadExpiresAtMs - Date.now() > LESSON_IMPORT_LIMITS.signedUrlMs - 60000, true, 'ten minutes');
++  assert.equal(expiresAtMs - Date.now() > LESSON_IMPORT_LIMITS.retentionMs - 60000, true, 'kept thirty days');
++  const saved = stored(result.db, `aiLessonImports/${importId}`);
++  assert.equal(saved.district, CURRENT);
++  assert.equal(saved.teacherUid, 'uid-teacher');
++  assert.equal(saved.status, 'created');
++  assert.deepEqual(saved.file, { path: fileLog.signed[0].path, contentType: 'application/pdf', maxBytes: LESSON_IMPORT_LIMITS.maxFileBytes });
++  assert.doesNotMatch(JSON.stringify(saved), /@|teacher@example/, 'no email is kept');
++});
++
++test('startLessonImport: who is calling is checked first, then the district switch (with nothing read), then the kill switch', async () => {
++  assert.equal((await run('startLessonImport', null, START)).error.code, 'unauthenticated');
++  assert.equal((await run('startLessonImport', studentAuth, START)).error.code, 'permission-denied');
++  const off = await run('startLessonImport', teacherAuth, START, { switchOn: false, db: makeDb({ 'platformSettings/aiKillSwitch': { allowed: false } }) });
++  assert.equal(off.error.code, 'failed-precondition');
++  assert.equal(off.error.message, 'This is not turned on for your district.', 'the district switch answers before the platform one');
++  assert.deepEqual(off.touched, { reads: 0, writes: 0 });
++  assert.equal(fileLog.signed.length, 0);
++});
++
++test('the kill switch: absent allows; false pauses; one that cannot be read, or is not true or false, refuses as unavailable (fails closed); nothing is written or signed on a refusal', async () => {
++  const cases = [
++    ['absent', makeDb(), null],
++    ['allowed true', makeDb({ 'platformSettings/aiKillSwitch': { allowed: true } }), null],
++    ['allowed false', makeDb({ 'platformSettings/aiKillSwitch': { allowed: false } }), 'failed-precondition'],
++    ['not a boolean', makeDb({ 'platformSettings/aiKillSwitch': { allowed: 'yes' } }), 'unavailable'],
++    ['no allowed field', makeDb({ 'platformSettings/aiKillSwitch': { note: 'x' } }), 'unavailable'],
++  ];
++  const unreadable = makeDb();
++  const realCollection = unreadable.collection;
++  unreadable.collection = (name) => {
++    const collection = realCollection(name);
++    return name === 'platformSettings' ? { ...collection, doc: () => ({ get: async () => { throw new Error('the database is unavailable'); } }) } : collection;
++  };
++  cases.push(['unreadable', unreadable, 'unavailable']);
++  for (const [label, db, code] of cases) {
++    const result = await run('startLessonImport', teacherAuth, START, { db });
++    if (code === null) { assert.equal(result.error, null, `${label}: ${result.error?.message}`); continue; }
++    assert.equal(result.error?.code, code, `${label}: ${result.error?.message}`);
++    assert.equal(fileLog.signed.length, 0, label);
++    assert.equal(result.touched.writes, 0, label);
++  }
++});
++
++test('startLessonImport: a request that is not what it should be is refused before anything is read; a teacher holds at most five open imports', async () => {
++  const bad = await run('startLessonImport', teacherAuth, { ...START, contentType: 'text/html' });
++  assert.equal(bad.error.code, 'invalid-argument');
++  assert.equal(bad.touched.reads, 0);
++  const open = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`aiLessonImports/${ID(n)}`, record(ID(n))]));
++  const full = await run('startLessonImport', teacherAuth, START, { db: makeDb(open) });
++  assert.equal(full.error.code, 'failed-precondition');
++  assert.match(full.error.message, /five lesson imports/);
++  assert.equal(fileLog.signed.length, 0);
++  // Discarded ones, other teachers' and other districts' do not count.
++  const room = {
++    ...Object.fromEntries([1, 2, 3, 4].map((n) => [`aiLessonImports/${ID(n)}`, record(ID(n))])),
++    [`aiLessonImports/${ID(5)}`]: record(ID(5), { status: 'discarded' }),
++    [`aiLessonImports/${ID(6)}`]: record(ID(6), { teacherUid: 'uid-other' }),
++    [`aiLessonImports/${ID(7)}`]: record(ID(7), { district: 'another-district' }),
++  };
++  assert.equal((await run('startLessonImport', teacherAuth, START, { db: makeDb(room) })).error, null);
++});
++
++test('discardLessonImport: the owner deletes the file and the content; another teacher\'s, another district\'s and a missing import all answer the same not-found, and delete nothing', async () => {
++  const seed = {
++    [`aiLessonImports/${ID(1)}`]: record(ID(1)),
++    [`aiLessonImports/${ID(2)}`]: record(ID(2), { district: 'another-district', file: { path: `lessonImports/another-district/${ID(2)}/lesson.pdf` } }),
++  };
++  for (const [label, auth, importId] of [['another teacher', otherTeacherAuth, ID(1)], ['another district', teacherAuth, ID(2)], ['missing', teacherAuth, ID(9)]]) {
++    const result = await run('discardLessonImport', auth, { importId }, { db: makeDb(seed) });
++    assert.equal(result.error?.code, 'not-found', label);
++    assert.equal(result.error.message, 'That import was not found.', label);
++    assert.deepEqual(fileLog.deleted, [], label);
++    assert.equal(result.touched.writes, 0, label);
++  }
++  assert.equal((await run('discardLessonImport', teacherAuth, { importId: '../x' })).error.code, 'invalid-argument');
++  assert.equal((await run('discardLessonImport', null, { importId: ID(1) })).error.code, 'unauthenticated');
++  assert.equal((await run('discardLessonImport', studentAuth, { importId: ID(1) })).error.code, 'permission-denied');
++  const done = await run('discardLessonImport', teacherAuth, { importId: ID(1) }, { db: makeDb(seed) });
++  assert.deepEqual(done.answered, { discarded: true });
++  assert.deepEqual(fileLog.deleted, [`lessonImports/${CURRENT}/${ID(1)}/lesson.pdf`]);
++  const tombstone = stored(done.db, `aiLessonImports/${ID(1)}`);
++  assert.equal(tombstone.status, 'discarded');
++  assert.equal(tombstone.district, CURRENT);
++  assert.doesNotMatch(JSON.stringify(tombstone), /note|file|course|kind|algebra/, 'none of the teacher\'s words or the file is left');
++  // Twice is fine, and deletes nothing more.
++  const again = await run('discardLessonImport', teacherAuth, { importId: ID(1) }, { db: done.db });
++  assert.deepEqual(again.answered, { discarded: true });
++  assert.deepEqual(fileLog.deleted, []);
++});
++
++test('discardLessonImport: a file that cannot be deleted leaves the import as it was, so the teacher can try again; and it does not wait for the district\'s switch', async () => {
++  const db = makeDb({ [`aiLessonImports/${ID(1)}`]: record(ID(1)) });
++  live.db = db;
++  fileLog.failDeleteFor = `lessonImports/${CURRENT}/${ID(1)}/lesson.pdf`;
++  const restoreFiles = standInFilesForTest(stand);
++  const restoreSwitch = standInDistrictFeaturesForTest({ aiLessonImport: false });
++  try {
++    await assert.rejects(backend.discardLessonImport.run({ auth: teacherAuth, data: { importId: ID(1) } }), /storage is down/);
++    assert.equal(stored(db, `aiLessonImports/${ID(1)}`).status, 'created');
++    fileLog.failDeleteFor = null;
++    const retried = await backend.discardLessonImport.run({ auth: teacherAuth, data: { importId: ID(1) } });
++    assert.deepEqual(retried, { discarded: true }, 'with the switch off');
++  } finally { restoreFiles(); restoreSwitch(); }
++});
++
++test('purge: only the district\'s own expired imports go, file then record; one that fails is counted and does not stop the rest', async () => {
++  const expired = (id, extra = {}) => record(id, { expiresAtMs: NOW - 5000, ...extra });
++  const seed = {
++    [`aiLessonImports/${ID(1)}`]: expired(ID(1)),
++    [`aiLessonImports/${ID(2)}`]: expired(ID(2)),
++    [`aiLessonImports/${ID(3)}`]: record(ID(3)),
++    [`aiLessonImports/${ID(4)}`]: expired(ID(4), { district: 'another-district', file: { path: `lessonImports/another-district/${ID(4)}/lesson.pdf` } }),
++    [`aiLessonImports/${ID(5)}`]: expired(ID(5), { status: 'discarded', file: undefined }),
++  };
++  const db = makeDb(seed);
++  const deleted = [];
++  const files = { deleteObject: async (objectPath) => { if (objectPath.includes(ID(2))) throw new Error('gone wrong'); deleted.push(objectPath); } };
++  const summary = await store.purgeExpiredImports({ db, files, district: CURRENT, nowMs: NOW });
++  assert.deepEqual(summary, { purged: 2, failed: 1 });
++  assert.deepEqual(deleted, [`lessonImports/${CURRENT}/${ID(1)}/lesson.pdf`]);
++  assert.deepEqual(storedPaths(db).sort(), [`aiLessonImports/${ID(2)}`, `aiLessonImports/${ID(3)}`, `aiLessonImports/${ID(4)}`].sort());
++});
++
++test('purgeExpiredLessonImports is a scheduled job that runs whatever the district\'s switch says', async () => {
++  const db = makeDb({ [`aiLessonImports/${ID(1)}`]: record(ID(1), { expiresAtMs: 1 }) });
++  live.db = db;
++  fileLog.deleted.length = 0;
++  const restoreFiles = standInFilesForTest(stand);
++  const restoreSwitch = standInDistrictFeaturesForTest({ aiLessonImport: false });
++  try {
++    await backend.purgeExpiredLessonImports.run({});
++    assert.equal(storedPaths(db).length, 0);
++    assert.deepEqual(fileLog.deleted, [`lessonImports/${CURRENT}/${ID(1)}/lesson.pdf`]);
++  } finally { restoreFiles(); restoreSwitch(); }
++});
++
++test('the budget: absent is the fixed default; a document that cannot be read or is not a whole number refuses as unavailable (fails closed)', async () => {
++  const { DEFAULT_MONTHLY_BUDGET_MICROS } = await import('../../functions/shared/aiLessonImportPolicy.mjs');
++  assert.equal(await spend.readMonthlyBudgetMicros(makeDb(), CURRENT), DEFAULT_MONTHLY_BUDGET_MICROS);
++  assert.equal(await spend.readMonthlyBudgetMicros(makeDb({ [`aiUsageBudgets/${CURRENT}`]: { monthlyBudgetMicros: 1234 } }), CURRENT), 1234);
++  assert.equal(await spend.readMonthlyBudgetMicros(makeDb({ [`aiUsageBudgets/${CURRENT}`]: { monthlyBudgetMicros: 0 } }), CURRENT), 0);
++  for (const bad of ['10', -1, 1.5, null, undefined, Number.NaN]) {
++    await assert.rejects(spend.readMonthlyBudgetMicros(makeDb({ [`aiUsageBudgets/${CURRENT}`]: { monthlyBudgetMicros: bad } }), CURRENT), (error) => error.code === 'unavailable', String(bad));
++  }
++  const unreadable = makeDb();
++  const realCollection = unreadable.collection;
++  unreadable.collection = (name) => (name === 'aiUsageBudgets' ? { doc: () => ({ get: async () => { throw new Error('down'); } }) } : realCollection(name));
++  await assert.rejects(spend.readMonthlyBudgetMicros(unreadable, CURRENT), (error) => error.code === 'unavailable');
++});
++
++test('reserve then settle: a reservation that does not fit is refused and changes nothing; settling moves it to what was spent and writes one ledger line with the district and no email', async () => {
++  const db = makeDb({ [`aiUsageBudgets/${CURRENT}`]: { monthlyBudgetMicros: 1000 } });
++  const stamp = (place, data) => data;
++  const first = await spend.reserveAiSpend({ db, stamp, district: CURRENT, uid: 'uid-teacher', part: 'import', maxMicros: 600, nowMs: NOW });
++  const monthPath = `aiUsageMonths/${monthDocId(CURRENT, NOW)}`;
++  assert.deepEqual(stored(db, monthPath), { district: CURRENT, reservedMicros: 600, settledMicros: 0 });
++  await assert.rejects(spend.reserveAiSpend({ db, stamp, district: CURRENT, uid: 'uid-teacher', part: 'import', maxMicros: 401, nowMs: NOW }), (error) => error.code === 'resource-exhausted');
++  assert.equal(stored(db, monthPath).reservedMicros, 600, 'a refusal changes nothing');
++  await spend.reserveAiSpend({ db, stamp, district: CURRENT, uid: 'uid-teacher', part: 'import', maxMicros: 400, nowMs: NOW });
++  assert.equal(stored(db, monthPath).reservedMicros, 1000);
++  await spend.settleAiSpend({ db, stamp, reservation: first, actualMicros: 250, outcome: 'ok', tier: 'large', tokensIn: 100, tokensOut: 50 });
++  assert.deepEqual(stored(db, monthPath), { district: CURRENT, reservedMicros: 400, settledMicros: 250 });
++  const line = stored(db, `aiUsageLedger/${first.ledgerId}`);
++  assert.deepEqual(line, {
++    district: CURRENT, part: 'import', tier: 'large', tokensIn: 100, tokensOut: 50, tokensCached: 0, costMicros: 250, reservedMicros: 600, outcome: 'ok', teacherUid: 'uid-teacher', monthId: monthDocId(CURRENT, NOW), atMs: NOW,
++  });
++  assert.doesNotMatch(JSON.stringify(line), /@/);
++  // 250 spent and 400 still held leave 350 of the 1000: 351 is refused, 350 fits.
++  await assert.rejects(spend.reserveAiSpend({ db, stamp, district: CURRENT, uid: 'uid-teacher', part: 'import', maxMicros: 351, nowMs: NOW }), (error) => error.code === 'resource-exhausted');
++  const last = await spend.reserveAiSpend({ db, stamp, district: CURRENT, uid: 'uid-teacher', part: 'import', maxMicros: 350, nowMs: NOW });
++  // A failure that never reached the provider settles to nothing, and the room it held comes back.
++  await spend.settleAiSpend({ db, stamp, reservation: last, actualMicros: 0, outcome: 'failed' });
++  assert.deepEqual(stored(db, monthPath), { district: CURRENT, reservedMicros: 400, settledMicros: 250 });
++  assert.equal(stored(db, `aiUsageLedger/${last.ledgerId}`).costMicros, 0);
++});
++
++test('nothing in this slice reaches an AI provider or the network, and nothing in src/ can see the server-only switch', () => {
++  for (const file of ['functions/lessonImportFunctions.js', 'functions/lib/lessonImportStore.js', 'functions/lib/aiSpend.js', 'functions/lib/lessonImportFiles.js', 'functions/shared/aiLessonImportPolicy.mjs']) {
++    const source = readFileSync(path.join(repoRoot, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
++    assert.doesNotMatch(source, /assignmentAi|openai|gemini|\bfetch\(|require\(["']https?["']\)|api\.openai/i, file);
++  }
++  assert.ok(!DISTRICT_FEATURE_IDS.includes('aiLessonImport'), 'the browser\'s switch table does not carry it');
++  const walk = (dir) => readdirSync(path.join(repoRoot, dir), { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? walk(`${dir}/${entry.name}`) : [`${dir}/${entry.name}`]));
++  const offenders = walk('src').filter((file) => /\.(jsx?|mjs)$/.test(file) && /districtServerFeatures|aiLessonImport/.test(readFileSync(path.join(repoRoot, file), 'utf8')));
++  assert.deepEqual(offenders, []);
++});
+diff --git a/tests/platform/studentDeletionCoverage.test.mjs b/tests/platform/studentDeletionCoverage.test.mjs
+index 818f9d7f..b6b63f63 100644
+--- a/tests/platform/studentDeletionCoverage.test.mjs
++++ b/tests/platform/studentDeletionCoverage.test.mjs
+@@ -22,6 +22,10 @@ const SEED = JSON.parse(fs.readFileSync(path.join(repoRoot, 'tests/integration/s
+ /** District collections that hold nothing about one student, each with why (read from its writer). */
+ export const HOLDS_NO_ONE_STUDENT = Object.freeze({
+   "assignmentAiAudit": "teacher authoring audit; teacher ids only",
++  "aiLessonImports": "a teacher's lesson import: the teacher's account id, course, kind and note; no student record (a teacher is told not to upload a file with student information, and the file is deleted in 30 days)",
++  "aiUsageBudgets": "a district's monthly AI budget",
++  "aiUsageLedger": "one line per AI request: district, part, tokens, cost and the teacher's account id; no student and no text",
++  "aiUsageMonths": "what a district reserved and spent on AI in a month; counts only",
+   "assignmentAiUsage": "a teacher's rate-limit counters",
+   "assignmentAuthoringDrafts": "a teacher's draft assignment",
+   "assignmentCcmrHydrationAudit": "a teacher's audit; counts only",
+diff --git a/tests/platform/switchLedger.test.mjs b/tests/platform/switchLedger.test.mjs
+index bbbf98a7..ee026c3d 100644
+--- a/tests/platform/switchLedger.test.mjs
++++ b/tests/platform/switchLedger.test.mjs
+@@ -31,6 +31,8 @@ import path from 'node:path';
+ import { fileURLToPath, pathToFileURL } from 'node:url';
+ 
+ import { DISTRICT_FEATURE_IDS, currentDistrictFeatures } from '../../functions/shared/districtFeatures.mjs';
++import { SERVER_ONLY_FEATURE_IDS } from '../../functions/shared/districtServerFeatures.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ import { executableSource } from './helpers/sourceContract.mjs';
+ import { LEDGER_BOXES, classifyHunks, hunksOfDiff, recordWithPending } from '../../scripts/lib/switchLedgerHunks.mjs';
+ import {
+@@ -114,6 +116,8 @@ export const shippedSwitches = async (objects) => {
+   for (const [name, state] of declaredBooleanSwitches(texts)) shipped.set(name, state);
+   const features = currentDistrictFeatures();
+   for (const id of DISTRICT_FEATURE_IDS) shipped.set(`DISTRICT_FEATURES.${id}`, features[id] === true ? 'on' : 'off');
++  // The switches only the server reads (districtServerFeatures.mjs): the same, read from the current district's profile (off unless it says true).
++  for (const id of SERVER_ONLY_FEATURE_IDS) shipped.set(`SERVER_ONLY_FEATURES.${id}`, resolveDistrictProfile().features[id] === true ? 'on' : 'off');
+   return shipped;
+ };
+ 
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index 182197ba..75404edb 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -55,6 +55,10 @@ export const TENANCY_SCOPES = Object.freeze({
+ export const TENANCY_COLLECTIONS = Object.freeze({
+   // district (143)
+   activePathLocks: 'district',
++  aiLessonImports: 'district',
++  aiUsageBudgets: 'district',
++  aiUsageLedger: 'district',
++  aiUsageMonths: 'district',
+   adminAuditLog: 'district',
+   askTeacherQuestions: 'district',
+   assignmentAiAudit: 'district',
+@@ -254,7 +258,7 @@ export const UNDECIDED_COLLECTION_QUESTIONS = Object.freeze({
+ export const DISTRICT_SETTINGS_DOCS = Object.freeze([
+   'assignmentFolders', 'classPacing', 'classSchedule', 'courseProfiles', 'gradingPeriods', 'skillOverrides', 'weeklyPathGoals',
+ ]);
+-export const PLATFORM_SETTINGS_DOCS = Object.freeze(['serverGrading']);
++export const PLATFORM_SETTINGS_DOCS = Object.freeze(['aiKillSwitch', 'serverGrading']);
+ 
+ /**
+  * Every deployed Cloud Function of the main codebase (`functions/`), by whose
+@@ -297,7 +301,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+     commitAssignmentContentUpgrade commitFullAssignmentRepair commitRecoveryContentUpgrade
+     commitTeacherQuestionRepair configureLiveChallengeExperience confirmGradeTransferUploaded
+     createAssignmentContentVersion createChallengeDryRun createLiveChallenge createSecureExamSession
+-    createStudentAccount deleteExpiredStudentSpotlightFrames diagnosePathSkill discardChallengeDryRun
++    createStudentAccount deleteExpiredStudentSpotlightFrames diagnosePathSkill discardChallengeDryRun discardLessonImport
+     drainClassroomPushQueue ensureClassroomTopics ensureLiveChallengeFinalStandings
+     expediteCheckpointsOnSectionClose expireAskTeacherQuestions expireStaleStudentPresence
+     familyMessageOutbox familyOutreach finalizeAbandonedSecureExams finalizeSecureExam
+@@ -327,7 +331,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+     previewRecoveryContentUpgrade previewSystemsRush previewTeacherQuestionRepair
+     previewTestCycleSecureItems proctorExamAction promoteQuestionToPathBank publishAssignmentToClassroom
+     publishAssignmentToClassrooms publishClassroomMaterial publishLiveChallengeStandings
+-    publishTeamsSyncTargets publishTeamsSyncTargetsOnSchedule publishWeeklyPathGrades
++    publishTeamsSyncTargets publishTeamsSyncTargetsOnSchedule publishWeeklyPathGrades purgeExpiredLessonImports
+     queueClassroomGradeCheckpoints queueClassroomSectionGradeCheckpoints queueFamilyMessages
+     queueReleasedAssessmentGrades queueTeamsNotices reconcileAssignmentActivityProjection
+     reconcileClassroomSectionGrades recordClosedPractice recordDisciplineIncident recordPrincipalReportSent
+@@ -348,7 +352,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+     setTeamsSyncMakeup setTeamsSyncMakeupRule setTeamsSyncMatches setTeamsSyncPracticePass
+     setTeamsSyncRemoval setTeamsSyncRoute setTeamsSyncSections setTeamsSyncSelection
+     setTestCycleReducedItems setWeeklyPathClassroomSync shadowAssignmentKeys
+-    stampCreatedAskTeacherQuestion startLiveChallenge
++    stampCreatedAskTeacherQuestion startLessonImport startLiveChallenge
+     startMyMathPathSession startSecureExamSession storeLessonNotesPdf submitDisciplineFormsNow
+     submitDisciplineFormsOnSchedule submitGraphFeatureRushAttempts submitLineGraphAttempts
+     submitLiveChallengeResponse submitModelingLab submitPathResponse submitSecureExamResponse
+diff --git a/tests/rules/districtIsolationMatrix.enforced.expected.json b/tests/rules/districtIsolationMatrix.enforced.expected.json
+index 2bb28a0e..04c505d0 100644
+--- a/tests/rules/districtIsolationMatrix.enforced.expected.json
++++ b/tests/rules/districtIsolationMatrix.enforced.expected.json
+@@ -136,6 +136,178 @@
+         "signedOut": { "districtA": "refused", "districtB": "refused" }
+       }
+     },
++    "aiLessonImports": {
++      "scope": "district",
++      "get": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "list": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "create": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "update": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "delete": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      }
++    },
++    "aiUsageBudgets": {
++      "scope": "district",
++      "get": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "list": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "create": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "update": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "delete": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      }
++    },
++    "aiUsageLedger": {
++      "scope": "district",
++      "get": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "list": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "create": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "update": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "delete": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      }
++    },
++    "aiUsageMonths": {
++      "scope": "district",
++      "get": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "list": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "create": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "update": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "delete": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      }
++    },
+     "askTeacherQuestions": {
+       "scope": "district",
+       "get": {
+diff --git a/tests/rules/districtIsolationMatrix.expected.json b/tests/rules/districtIsolationMatrix.expected.json
+index f0d55209..2a5ed27b 100644
+--- a/tests/rules/districtIsolationMatrix.expected.json
++++ b/tests/rules/districtIsolationMatrix.expected.json
+@@ -136,6 +136,178 @@
+         "signedOut": { "districtA": "refused", "districtB": "refused" }
+       }
+     },
++    "aiLessonImports": {
++      "scope": "district",
++      "get": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "list": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "create": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "update": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "delete": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      }
++    },
++    "aiUsageBudgets": {
++      "scope": "district",
++      "get": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "list": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "create": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "update": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "delete": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      }
++    },
++    "aiUsageLedger": {
++      "scope": "district",
++      "get": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "list": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "create": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "update": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "delete": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      }
++    },
++    "aiUsageMonths": {
++      "scope": "district",
++      "get": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "list": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "create": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "update": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "delete": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      }
++    },
+     "askTeacherQuestions": {
+       "scope": "district",
+       "get": {
+diff --git a/tests/rules/helpers/districtIsolationSeeds.mjs b/tests/rules/helpers/districtIsolationSeeds.mjs
+index 9c25ee34..aabd5889 100644
+--- a/tests/rules/helpers/districtIsolationSeeds.mjs
++++ b/tests/rules/helpers/districtIsolationSeeds.mjs
+@@ -406,6 +406,10 @@ export const ISOLATION_SEEDS = Object.freeze({
+   examSubmissions: generic(SERVER_ONLY),
+   familyMessages: generic(SERVER_ONLY),
+   familyOutreachSettings: generic(SERVER_ONLY),
++  aiLessonImports: generic(SERVER_ONLY),
++  aiUsageBudgets: generic(SERVER_ONLY),
++  aiUsageLedger: generic(SERVER_ONLY),
++  aiUsageMonths: generic(SERVER_ONLY),
+   growthRewardState: generic(NO_MATCH),
+   masteryEvidenceApplications: generic(SERVER_ONLY),
+   modelingLabSubmissions: generic(SERVER_ONLY),
+diff --git a/tests/rules/serverOnlyCollectionsRules.test.mjs b/tests/rules/serverOnlyCollectionsRules.test.mjs
+index e1e2fc65..f14c5e6e 100644
+--- a/tests/rules/serverOnlyCollectionsRules.test.mjs
++++ b/tests/rules/serverOnlyCollectionsRules.test.mjs
+@@ -87,6 +87,10 @@ const SERVER_ONLY = [
+   'disciplineStatus', // the last check of the district's violation form, and the SchoolStatus switch
+   'familyMessages', // a family message queued for the extension to send through SchoolStatus
+   'familyOutreachSettings', // the name a teacher signs family messages with, and their tutoring times
++  'aiLessonImports', // a teacher's lesson import: the file's record, status and (later) the draft
++  'aiUsageBudgets', // a district's monthly AI budget
++  'aiUsageMonths', // what a district has reserved and spent on AI this month
++  'aiUsageLedger', // one line per AI request: district, part, tokens, cost, outcome
+   'teamsNoticeJobs', // an email to families queued for the extension to send through TEAMS
+   'teamsNoticeSettings', // a teacher's saved default text for those emails
+   'teamsSyncClasses', // which TEAMS sections a class is linked to, and the batch a sync runner holds
+-- 
+2.43.0
+
