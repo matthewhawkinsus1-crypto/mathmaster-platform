@@ -5,7 +5,13 @@ This lane writes a design page with pictures. It changes nothing under `src/`, `
 
 ## Status
 
-- 2026-12-19: plan written (below). Reading the code next.
+- 2026-12-19: **design page ready for audit**: `docs/plans/2026-12-20-solver-typed-substitution-design.md`, 24 mock-ups in `docs/design/solver-substitution-2026-12/` (12 states at 1366x768 and 390x844, 1.6 MB).
+  - Inventory: 15 places a student substitutes, none inside the solver; 5 separate substitution writers with 3 parenthesis rules.
+  - The click-without-drag shake is fixed on `main` by #827 (not live until the next release); 6 other non-mistake shakes remain, fixed by slice 1.
+  - No new server function; `ingestStudentSubmissions` changes through the step verifier (integrator's side, section 3.2), identical with the switch off.
+  - 8 questions for the owner at the end of the page, each with a recommendation.
+  - Not done: no browser run of the real solver (large text in the solver is marked unsure); the audit has not read it.
+- 2026-12-19: plan written (below).
 
 ## Plan (one screen)
 
