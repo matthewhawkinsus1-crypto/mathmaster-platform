@@ -17,8 +17,8 @@ origin/main `fb879ab`. No pull request, merge or deploy from this lane.
 | Job | State | Deliverable |
 | --- | --- | --- |
 | 1 LEDGER-HISTORY | done, patch for main | `slice-patches/LEDGER-HISTORY.patch` |
-| 2 ROSTER-CREATE-TRACE | started | — |
-| 3 PERF-DRIVER | not started | — |
+| 2 ROSTER-CREATE-TRACE | done, report only | `docs/plans/2026-12-19-roster-create-trace.md` |
+| 3 PERF-DRIVER | started | — |
 
 ## Patches
 
@@ -51,3 +51,21 @@ Owed / for the integrator:
   history paragraph per merged pull request (as `be139de` added for #784 and #785). This patch adds
   none, because the brief limits the diff to `docs/plans/switch-ledger/**`. Say if you want that
   paragraph written as a separate documents-only patch.
+
+## Job 2, ROSTER-CREATE-TRACE
+
+Conclusion **(a)**: no browser path creates `grades/{studentId}`. The six browser writers of the row
+(one by a student, five by teachers) are all `update`s, and an update fails when the row is missing.
+At sign-in, a student whose row is missing is refused, and nothing is written. The Chrome extensions
+have no Firebase SDK; they go through bridges in `src/` to callables. Only the server creates the row
+(`createStudentAccount`). So `allow create: if false` would break nothing in the app or the extensions.
+Rules tests that assert a client create succeeds would have to change; they are not checked case by case.
+
+Corrections and side findings, all in the report:
+- `rosterCreateNamesOnlyItsCreator` is only in `firestore.rules.district-draft`. Deployed rules allow
+  any `teacher()` to create a row.
+- The server's `linkClassroomRosterBatch` (`functions/classroomFunctions.js:1030`) uses `set` with merge on
+  old students and does not check they still exist. It can write a stub row for a deleted student.
+  This is a server path, outside Q17.
+
+Nothing changed in the rules or the code.
