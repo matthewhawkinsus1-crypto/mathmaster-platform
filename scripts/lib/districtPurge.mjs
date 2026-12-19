@@ -238,6 +238,7 @@ const directoryEntries = (directory) => (fs.existsSync(directory) ? fs.readdirSy
 export const purgeDistrictData = async ({
   db = null, district, project = '', exportDir = '', outDir = '', execute = false, confirmDeletes = false, operator = '',
   assumeSingleDistrict = false, resume = false, inventory = DEFAULT_INVENTORY, now = () => new Date(), currentDistrictId = null, tool = {}, timestampClass = null, backend = null,
+  readRecord = false,
 } = {}) => {
   if (!isText(district)) throw new DistrictPurgeRefused(['A district id is needed, typed out: the purge is of ONE district.']);
   if (!isText(exportDir)) throw new DistrictPurgeRefused(['A completed export of the district is needed (its directory). Nothing is deleted that was not exported first.']);
@@ -247,11 +248,20 @@ export const purgeDistrictData = async ({
   const plan = verified.ok ? purgePlan(verified.manifest, district) : null;
 
   if (!execute) {
+    // With `readRecord` (the script: --project typed on a dry run), the district's record is read, one document and
+    // nothing written, and judged exactly as the real run judges it (purgeAllowedByRecord), so a dry run never
+    // passes where the real run would refuse on the record or its retention period.
+    const recordChecked = readRecord === true && Boolean(db);
+    let fromRecord = [];
+    if (recordChecked) {
+      const [recordSnapshot] = await db.getAll(db.doc(`${DISTRICT_RECORDS_COLLECTION}/${district}`));
+      fromRecord = purgeAllowedByRecord(recordSnapshot.exists ? recordSnapshot.data() : null, district, now()).reasons;
+    }
     return {
-      executed: false, outcome: 'dry-run', plan,
-      wouldRefuse: [...fromExport, ...forbidden],
+      executed: false, outcome: 'dry-run', plan, recordChecked,
+      wouldRefuse: [...fromExport, ...forbidden, ...fromRecord],
       checkedOnlyWhenExecuting: [
-        'the district\'s record says status "ended", says when it ended, and its retention period has passed',
+        ...(recordChecked ? [] : ['the district\'s record says status "ended", says when it ended, and its retention period has passed']),
         'no other district has a record (when a single district is assumed)',
         'the database still holds exactly what the export holds',
       ],

@@ -252,10 +252,16 @@ test('2. mark the demo district ended: dry run, then --execute; its people are r
   const firstExport = newOut('export');
   const exported = tool('scripts/export-district-data.mjs', ['--district', DEMO, '--execute', '--project', PROJECT, '--out', firstExport, '--operator', 'Rehearsal Operator']);
   assert.equal(exported.status, 0, printed(exported));
-  // The dry run reads only the export, so it does not see the record's retention: it passes, and the real run refuses.
-  const tooSoonDry = tool('scripts/purge-district-data.mjs', ['--district', DEMO, '--export', firstExport]);
-  assert.equal(tooSoonDry.status, 0, printed(tooSoonDry));
+  // The dry run with --project reads the district's record and refuses as the real run does; without it, it says the
+  // record was not read.
   const beforeTooSoon = await everything();
+  const blindDry = tool('scripts/purge-district-data.mjs', ['--district', DEMO, '--export', firstExport]);
+  assert.equal(blindDry.status, 0, printed(blindDry));
+  assert.match(blindDry.stdout, /THE DISTRICT'S RECORD WAS NOT READ \(no --project\)/);
+  const tooSoonDry = tool('scripts/purge-district-data.mjs', ['--district', DEMO, '--export', firstExport, '--project', PROJECT]);
+  assert.equal(tooSoonDry.status, 1, printed(tooSoonDry));
+  assert.match(tooSoonDry.stdout, /AS THINGS STAND IT WOULD REFUSE:[\s\S]*The retention period has not passed/);
+  assert.match(tooSoonDry.stdout, /only the district's record was read from the database; nothing was written or deleted/);
   const tooSoon = tool('scripts/purge-district-data.mjs', ['--district', DEMO, '--export', firstExport, '--execute', '--project', PROJECT,
     '--i-understand-this-deletes', '--operator', 'Rehearsal Operator', '--out', newOut('certificate-too-soon')]);
   assert.equal(tooSoon.status, 1, printed(tooSoon));
@@ -269,7 +275,7 @@ test('2. mark the demo district ended: dry run, then --execute; its people are r
   S.endedAt = endedAt(31);
   const again = mark(S.endedAt);
   S.markLine = again.run.stdout.trim().split('\n')[0];
-  saw('2 end mark', { markLine: S.markLine, refusedAfterMark: refused, purgeWithTodaysEnd: 'refused (retention 30 days)', undo: 'record back to active', endedAt: S.endedAt });
+  saw('2 end mark', { markLine: S.markLine, refusedAfterMark: refused, purgeWithTodaysEnd: 'refused by the dry run with --project and by the real run (retention 30 days)', undo: 'record back to active', endedAt: S.endedAt });
 });
 
 test('3. export the demo district, then check the export', async () => {
@@ -285,8 +291,9 @@ test('3. export the demo district, then check the export', async () => {
 });
 
 test('4. purge the demo district\'s records: dry run, then --execute; then its sign-in accounts: the list, then --plan', async () => {
-  const dry = tool('scripts/purge-district-data.mjs', ['--district', DEMO, '--export', S.exportDir]);
+  const dry = tool('scripts/purge-district-data.mjs', ['--district', DEMO, '--export', S.exportDir, '--project', PROJECT]);
   assert.equal(dry.status, 0, printed(dry));
+  assert.match(dry.stdout, /The district's record was read; nothing was written/);
   const before = await everything();
   const purged = tool('scripts/purge-district-data.mjs', ['--district', DEMO, '--export', S.exportDir, '--execute', '--project', PROJECT,
     '--i-understand-this-deletes', '--operator', 'Rehearsal Operator', '--out', newOut('certificate')]);

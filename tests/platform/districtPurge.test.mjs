@@ -104,6 +104,42 @@ const refused = async (db, exportDir, options, expected) => {
   assert.deepEqual(fs.existsSync(outDir) ? fs.readdirSync(outDir).sort() : null, entriesBefore, 'no journal and no certificate were written');
 };
 
+test('a dry run told to read the record (the script\'s --project) refuses exactly where the real run refuses on the record, and reads only that one document', async () => {
+  const cases = [
+    { name: 'retention not passed', record: endedRecord(), now: () => new Date(new Date(ENDED_AT).getTime() + 5 * DAY), expected: /The retention period has not passed/ },
+    { name: 'still active', record: endedRecord({ status: 'active' }), now: AFTER_RETENTION, expected: /Its data is deleted only when its status is "ended"/ },
+    { name: 'no record', record: null, now: AFTER_RETENTION, expected: /There is no record for the district/ },
+  ];
+  for (const { name, record, now, expected } of cases) {
+    const db = endedSchool(record);
+    // eslint-disable-next-line no-await-in-loop
+    const exportDir = await exportOf(db);
+    db.calls = [];
+    const before = db.dump();
+    // eslint-disable-next-line no-await-in-loop
+    const dry = await purgeDistrictData({ db, district: CURRENT, project: PROJECT, exportDir, assumeSingleDistrict: true, currentDistrictId: CURRENT, now, readRecord: true });
+    assert.equal(dry.recordChecked, true, name);
+    assert.deepEqual(db.calls, [{ op: 'getAll', paths: [`districts/${CURRENT}`] }], `${name}: one read, of the district's record`);
+    assert.match(dry.wouldRefuse.join('\n'), expected, `${name}: the dry run refuses`);
+    assert.equal(dry.checkedOnlyWhenExecuting.some((line) => /retention/.test(line)), false, `${name}: the record is no longer "checked only when executing"`);
+    assert.deepEqual(db.dump(), before, `${name}: nothing written`);
+    assert.equal(db.writes().length, 0, name);
+    // The real run refuses for the same reason.
+    // eslint-disable-next-line no-await-in-loop
+    await refused(db, exportDir, { now }, expected);
+  }
+  // A record whose retention has passed: the dry run says nothing against it, as the real run would go on.
+  const db = endedSchool();
+  const exportDir = await exportOf(db);
+  const passed = await purgeDistrictData({ db, district: CURRENT, project: PROJECT, exportDir, assumeSingleDistrict: true, currentDistrictId: CURRENT, now: AFTER_RETENTION, readRecord: true });
+  assert.deepEqual(passed.wouldRefuse, []);
+  // Without readRecord the dry run reads nothing, as before, and still lists the record as checked only when executing.
+  db.calls = [];
+  const blind = await purgeDistrictData({ db, district: CURRENT, project: PROJECT, exportDir, assumeSingleDistrict: true, currentDistrictId: CURRENT, now: () => new Date(ENDED_AT) });
+  assert.deepEqual([blind.recordChecked, db.calls], [false, []]);
+  assert.ok(blind.checkedOnlyWhenExecuting.some((line) => /retention period has passed/.test(line)));
+});
+
 test('the record a purge reads is the district record\'s own shape, with the day its contract ended', () => {
   const record = endedRecord();
   // `endedAt` rides on the record without making it invalid.
@@ -446,6 +482,7 @@ test('the script: a dry run by default that touches no database, and nothing run
   assert.match(dry.stdout, new RegExp(`Would DELETE ${DISTRICT_PATHS.length} records in 10 collections`));
   assert.match(dry.stdout, /Would keep:[\s\S]*districts\//);
   assert.match(dry.stdout, /nothing was read from a database, written or deleted/);
+  assert.match(dry.stdout, /THE DISTRICT'S RECORD WAS NOT READ \(no --project\)/);
   // A dry run that already knows the purge would be refused says so and exits 1.
   const mismatch = script(['--district', CURRENT, '--export', exportDir]);
   assert.equal(mismatch.status, 1);
