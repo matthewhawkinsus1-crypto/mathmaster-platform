@@ -326,6 +326,17 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 15:45 UTC on 2026-12-19: the held draft #830 (R1) now carries the audited re-cut; still a draft on hold
+
+**Nothing was merged, deployed or written to production.** Live is `33782fbd1`; `main` is `51c80e807`.
+
+- **#830's head is `79278f120`** (was `d17e41243`), a merge commit added on top, with `0b74d2ebe` as its second parent, whose tree is `ed828cb43`: exactly the R1 re-cut the fourth audit lane recorded as TAKE, nothing owed, at 15:42. No force-push. The lead rebuilt that tree from the readiness lane's `slice-patches/R1.patch` (lane commit `e6671e05f`) on `0b74d2ebe` and got the same tree; on the merge commit: lint 0, switch ledger 0, functions identical to `main`, 280 tests in the changed test files with 0 failed; it merges cleanly with `51c80e807`.
+- **#830 stays a DRAFT ON HOLD** until the purge has run and the district record exists; its "CI gate" is red by design while it is a draft. R2 to R4 are cut on this base by the readiness lane.
+- Answer history: the fourth audit lane's second round is TAKE WITH CHANGES; one test owed (more than one page of unknown-year records); the lane re-cuts A2 to E as one patch on `51c80e807`.
+- Item analysis: re-cut on `51c80e807` with the paging fix, head `9c973328`, tree `e3b0e12c`; delta with the second audit lane.
+- DEACT-2 (head `3102d0d5a`, tree `863593e31` on `4b8366a01`): notes confirmed by the third audit lane; code with the second.
+- Housekeeping owed by nobody yet: about 30 "ON THE BASE" switch-ledger entries from #835 in `accountsFunctions.js.json` want moving to `docs/plans/switch-ledger/on-main/`; the ledger exits 0 with them in place.
+
 ### State, 15:27 UTC on 2026-12-19: lane states and the lead's rulings since 14:38; two questions are with the owner
 
 **Nothing was deployed and nothing was written to production.** Live is `33782fbd1`; `main` is `51c80e807`. No pull request was opened in this stretch.
