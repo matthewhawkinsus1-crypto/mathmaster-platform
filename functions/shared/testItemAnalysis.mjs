@@ -22,6 +22,12 @@
 // Pure, like the rest of functions/shared.
 
 export const MIN_ANSWERED = 8;
+// How the sessions are read (getTestItemAnalysis): a class at a time, in pages
+// of SESSION_PAGE. A class with more than MAX_SESSIONS_PER_CLASS sessions of
+// this Test is "too many to count": named, and none of its sessions counted,
+// never a number cut short.
+export const SESSION_PAGE = 500;
+export const MAX_SESSIONS_PER_CLASS = 2000;
 export const ANALYSIS_STAGES = Object.freeze(['test', 'retest']);
 
 const clean = (value) => String(value ?? '').trim();
@@ -39,14 +45,19 @@ export const countedSession = (session, { assignmentId, stage, terminalStates })
  * caller). questions: testCycleQuestionList(blueprint), for each item's number
  * and label. terminalStates: secureExam.TERMINAL_STATES. classNames: the
  * caller's own classes' names by id, as their class records hold them.
+ * tooManyToCount: the ids of classes past MAX_SESSIONS_PER_CLASS, whose
+ * sessions are not in `sessions`; the answer names them.
  */
-export function analyseReleasedTest({ sessions = [], assignmentId, stage, questions = [], terminalStates, classNames = {} }) {
+export function analyseReleasedTest({ sessions = [], assignmentId, stage, questions = [], terminalStates, classNames = {}, tooManyToCount = [] }) {
   if (!ANALYSIS_STAGES.includes(stage)) throw new Error(`Unknown stage "${stage}".`);
   const ofThisStage = sessions.filter((session) => clean(session?.courseTest?.assignmentId) === clean(assignmentId)
     && clean(session?.courseTest?.cycleStage) === stage);
   const counted = ofThisStage.filter((session) => countedSession(session, { assignmentId, stage, terminalStates }));
   const notYetReleased = ofThisStage.length - counted.length;
-  if (!counted.length) return { released: false, stage, students: 0, notYetReleased };
+  const notCounted = [...new Set(tooManyToCount.map(clean))].filter(Boolean).sort()
+    .map((classId) => ({ classId, name: clean(classNames[classId]) || null }));
+  const tooMany = notCounted.length ? { tooManyToCount: notCounted } : {};
+  if (!counted.length) return { released: false, stage, students: 0, notYetReleased, ...tooMany };
 
   const listed = new Map(questions.map((question) => [clean(question.slotId), question]));
   const items = new Map();
@@ -110,6 +121,7 @@ export function analyseReleasedTest({ sessions = [], assignmentId, stage, questi
     students: counted.length,
     notYetReleased,
     minimumAnswered: MIN_ANSWERED,
+    ...tooMany,
     classes: [...classes.values()].sort((left, right) => left.classId.localeCompare(right.classId)),
     items: [...items.values()].sort(byNumber).map((item) => ({
       item: item.item,

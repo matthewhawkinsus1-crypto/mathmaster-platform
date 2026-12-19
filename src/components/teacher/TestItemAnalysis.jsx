@@ -38,6 +38,11 @@ export function ItemAnalysisResult({ result, stageLabel }) {
   const minimum = result?.minimumAnswered ?? 8;
   return (
     <>
+      {Array.isArray(result.tooManyToCount) && result.tooManyToCount.length > 0 && (
+        <p role="status" data-item-analysis-too-many>
+          Too many to count, and not counted here: {result.tooManyToCount.map((entry) => entry.name || entry.classId).join(', ')}.
+        </p>
+      )}
       {!result.released && (
         <p role="status">
           No released {stageLabel.toLowerCase()} results in your classes yet

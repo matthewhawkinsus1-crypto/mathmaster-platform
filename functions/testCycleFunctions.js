@@ -5928,15 +5928,26 @@ exports.getTestItemAnalysis = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerDistric
   const classIds = askedClassId !== null ? [askedClassId] : ownClassIds;
   if (!classIds.length) throw new HttpsError("permission-denied", "Only the teacher of record for a class that took this Test can see its item analysis.");
 
+  // A class at a time, in pages (both filters equality: no new index). Past
+  // the bound a class is too many to count: named, not counted, never cut short.
   const sessions = [];
-  for (let index = 0; index < classIds.length; index += 30) {
-    // eslint-disable-next-line no-await-in-loop
-    const snapshot = await db.collection("examSessions")
-      .where("courseTest.assignmentId", "==", assignmentId)
-      .where("classId", "in", classIds.slice(index, index + 30))
-      .limit(1000)
-      .get();
-    snapshot.docs.forEach((docSnapshot) => { if (!inAnotherDistrict(docSnapshot)) sessions.push(docSnapshot.data()); });
+  const tooManyToCount = [];
+  for (const classId of classIds) {
+    const ofClass = [];
+    let last = null;
+    for (;;) {
+      let page = db.collection("examSessions")
+        .where("courseTest.assignmentId", "==", assignmentId)
+        .where("classId", "==", classId);
+      if (last) page = page.startAfter(last);
+      // eslint-disable-next-line no-await-in-loop
+      const snapshot = await page.limit(analysis.SESSION_PAGE).get();
+      ofClass.push(...snapshot.docs);
+      last = snapshot.docs[snapshot.docs.length - 1] || null;
+      if (snapshot.docs.length < analysis.SESSION_PAGE || ofClass.length > analysis.MAX_SESSIONS_PER_CLASS) break;
+    }
+    if (ofClass.length > analysis.MAX_SESSIONS_PER_CLASS) tooManyToCount.push(classId);
+    else ofClass.forEach((docSnapshot) => { if (!inAnotherDistrict(docSnapshot)) sessions.push(docSnapshot.data()); });
   }
   return {
     assignmentId,
@@ -5948,6 +5959,7 @@ exports.getTestItemAnalysis = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerDistric
       questions: shared.reducedItems.testCycleQuestionList(blueprint),
       terminalStates: secureExam.TERMINAL_STATES,
       classNames,
+      tooManyToCount,
     }),
   };
 }));

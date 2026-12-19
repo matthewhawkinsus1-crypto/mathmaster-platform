@@ -37,9 +37,11 @@ const snapshotOf = (collection, id) => {
   return { id, exists: data !== undefined, data: () => (data === undefined ? undefined : structuredClone(data)), ref: { id, path: `${collection}/${id}` } };
 };
 const refuseWrite = () => { log.writes += 1; throw new Error('a write was attempted'); };
-const query = (collection, filters = [], cap = Infinity) => ({
-  where: (field, op, value) => query(collection, [...filters, { field, op, value }], cap),
-  limit: (count) => query(collection, filters, count),
+// In document-id order, as Firestore answers a query with no orderBy; startAfter(snapshot) resumes after it.
+const query = (collection, filters = [], cap = Infinity, after = null) => ({
+  where: (field, op, value) => query(collection, [...filters, { field, op, value }], cap, after),
+  limit: (count) => query(collection, filters, count, after),
+  startAfter: (snapshot) => query(collection, filters, cap, snapshot.id),
   doc: (id) => ({
     id,
     get: async () => { log.reads.push(`${collection}/${id}`); return snapshotOf(collection, id); },
@@ -47,8 +49,9 @@ const query = (collection, filters = [], cap = Infinity) => ({
   }),
   add: refuseWrite,
   get: async () => {
-    log.reads.push(`${collection}?${filters.map(({ field, op, value }) => `${field} ${op} ${JSON.stringify(value)}`).join(' & ')}`);
-    const docs = [...store.keys()].filter((key) => key.startsWith(`${collection}/`)).map((key) => snapshotOf(collection, key.slice(collection.length + 1)))
+    log.reads.push(`${collection}?${filters.map(({ field, op, value }) => `${field} ${op} ${JSON.stringify(value)}`).join(' & ')}${after ? ` after ${after}` : ''}`);
+    const docs = [...store.keys()].filter((key) => key.startsWith(`${collection}/`)).map((key) => key.slice(collection.length + 1)).sort()
+      .filter((id) => after === null || id > after).map((id) => snapshotOf(collection, id))
       .filter((snapshot) => filters.every(({ field, op, value }) => {
         const found = valueAt(snapshot.data(), field);
         if (op === '==') return found === value;
@@ -153,7 +156,7 @@ test('the teacher of record sees her own classes\' released results, counted; no
   ]);
   // Sessions read only for her own classes in this Test's audience.
   const sessionReads = reads.filter((read) => read.startsWith('examSessions'));
-  assert.deepEqual(sessionReads, [`examSessions?courseTest.assignmentId == "${TEST}" & classId in ["ruiz-p1","ruiz-p2"]`]);
+  assert.deepEqual(sessionReads, ['ruiz-p1', 'ruiz-p2'].map((classId) => `examSessions?courseTest.assignmentId == "${TEST}" & classId == "${classId}"`));
   assert.doesNotMatch(JSON.stringify(result), /stu-\d|studentId|responsePayload|"x\d/);
 });
 
@@ -221,4 +224,32 @@ test('the Test\'s listing offers the analysis only with recommendations on, and 
   assert.match(offered, /isRootAdminEmail\(callerEmail\(request\)\)\) return false/);
   assert.match(offered, /districtFeatureEnabled\("recommendations", request\.auth\)\) === true/);
   assert.match(offered, /catch \{\n\s+return false;/);
+});
+
+test('sessions are read a class at a time, in pages: a class past one page is counted whole, one past the bound is named and not counted', async () => {
+  const { MAX_SESSIONS_PER_CLASS, SESSION_PAGE } = await import('../../functions/shared/testItemAnalysis.mjs');
+  assert.deepEqual([SESSION_PAGE, MAX_SESSIONS_PER_CLASS], [500, 2000]);
+  // Period 1: more than a page (every one released and right). Period 2: past the bound by more than a page.
+  const sit = (classId, n) => store.set(`examSessions/${classId}-${String(n).padStart(5, '0')}`, {
+    classId, status: 'submitted', feedbackReleased: true, courseTest: { assignmentId: TEST, cycleStage: 'test' },
+    responses: { q1: { slotId: SLOT, alignmentKeys: ['texas:A.2A'], grading: { score: 1, isCorrect: true } } },
+  });
+  [...store.keys()].filter((key) => key.startsWith('examSessions/')).forEach((key) => store.delete(key));
+  for (let n = 0; n < SESSION_PAGE + 37; n += 1) sit('ruiz-p1', n);
+  const p2Total = MAX_SESSIONS_PER_CLASS + SESSION_PAGE + 100;
+  for (let n = 0; n < p2Total; n += 1) sit('ruiz-p2', n);
+  const { result, error, reads } = await analysis(teacher(RUIZ));
+  assert.equal(error, null);
+  assert.equal(result.students, SESSION_PAGE + 37, 'the whole of period 1, past its first page');
+  assert.equal(result.items[0].answered, SESSION_PAGE + 37);
+  assert.deepEqual(result.classes.map(({ classId }) => classId), ['ruiz-p1']);
+  assert.deepEqual(result.tooManyToCount, [{ classId: 'ruiz-p2', name: 'Algebra 1, 2nd' }]);
+  // Bounded: period 2 is read only to one page past the bound, never to the end.
+  const p2Pages = reads.filter((read) => read.includes('classId == "ruiz-p2"')).length;
+  assert.equal(p2Pages, Math.floor(MAX_SESSIONS_PER_CLASS / SESSION_PAGE) + 1);
+  // Exactly at the bound, a class is counted whole.
+  for (let n = MAX_SESSIONS_PER_CLASS; n < p2Total; n += 1) store.delete(`examSessions/ruiz-p2-${String(n).padStart(5, '0')}`);
+  const atBound = await analysis(teacher(RUIZ), { classId: 'ruiz-p2' });
+  assert.equal(atBound.result.students, MAX_SESSIONS_PER_CLASS);
+  assert.equal(atBound.result.tooManyToCount, undefined);
 });
