@@ -19,7 +19,16 @@
 // (focus, four keys, Submit), Next, a Step Algebra question (Work View opened,
 // closed, opened again, closed), a hint, Read aloud, and going offline and
 // back. Chromebook 1366x768 and phone 390x844 (touch: its keys are the
-// number keypad's), each at 4x CPU.
+// number keypad's), each at 4x CPU; DEVICES=phone-360,phone-430 adds the
+// student view design's two phone sizes, 360x740 and 430x932
+// (docs/plans/2026-12-14-student-view-build-plan.md, section 2).
+//
+// GRADES (the student view build's slice 0). In a timing run, two short flows
+// per device, each a fresh page: Home, then the Grades link until its rows are
+// drawn (open-grades); and the same with the harness's TEAMS grades
+// (`&teamsGrades=1`, fakeMyTeamsGradesService.js) until the "My TEAMS grade"
+// block is drawn (open-grades-teams). Each measures; neither has a budget,
+// and neither changes a window of the student flow.
 //
 // Each interaction's target is found before its window opens and pressed by
 // raw input, and readiness is polled with querySelector, so no selector
@@ -99,6 +108,8 @@ const NEXT_BUDGET = { questionEngineRenders: 5, componentRenders: 320 };
 const DEVICE_OPTIONS = {
   chromebook: { viewport: { width: 1366, height: 768 } },
   phone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 },
+  'phone-360': { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 },
+  'phone-430': { viewport: { width: 430, height: 932 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 },
 };
 
 // ------------------------------------------------------------------ the page
@@ -271,7 +282,7 @@ const TRACE_DIR = process.env.TRACE_DIR || null;
 if (TRACE_DIR) mkdirSync(TRACE_DIR, { recursive: true });
 let traceWindows = 0;
 
-const runFlow = async (browser, device, mode) => {
+const runFlow = async (browser, device, mode, { grades = null } = {}) => {
   const context = await newSchoolContext(browser, DEVICE_OPTIONS[device]);
   await context.addInitScript(instrument, mode === 'counts');
   const page = await context.newPage();
@@ -290,7 +301,7 @@ const runFlow = async (browser, device, mode) => {
     await cdp.send('Profiler.enable');
     await cdp.send('Profiler.setSamplingInterval', { interval: 200 });
   }
-  const phone = device === 'phone';
+  const phone = DEVICE_OPTIONS[device].hasTouch === true;
 
   const now = () => page.evaluate(() => performance.now());
   // Two frames, then no long task for `quietMs` (at most `maxMs`).
@@ -454,7 +465,7 @@ const runFlow = async (browser, device, mode) => {
   };
 
   // ------------------------------------------------------------ the flow
-  await page.goto(`${ORIGIN}${PAGE}?reset=1&as=student&studentId=${STUDENT}&questions=runtime&server=1`);
+  await page.goto(`${ORIGIN}${PAGE}?reset=1&as=student&studentId=${STUDENT}&questions=runtime&server=1${grades === 'teams' ? '&teamsGrades=1' : ''}`);
   await page.waitForFunction(() => window.__studentRuntimePerf.has('button', 'Start Warm-Up'), null, { polling: 50, timeout: 120_000 });
   const homeAt = await now();
   await quiet(500, 10_000);
@@ -466,6 +477,18 @@ const runFlow = async (browser, device, mode) => {
   const button = (pattern) => page.getByRole('button', { name: pattern }).filter({ visible: true });
   const answerBox = () => page.locator('.mathmaster-question-engine math-field').filter({ visible: true }).first();
   const press = (locator) => () => pointAt(locator);
+  // Grades, from the student's navigation (a link): ready when its rows are
+  // drawn, or, with TEAMS grades, when the "My TEAMS grade" block is.
+  const gradesLink = () => page.getByRole('link', { name: 'Grades', exact: true }).filter({ visible: true }).first();
+  const openGrades = (name, ready) => measure(name, { prepare: press(gradesLink()), action: pressAt, ready: () => until(ready), quietMs: 600, maxMs: 10_000 });
+  if (grades) {
+    const name = grades === 'teams' ? 'open-grades-teams' : 'open-grades';
+    await openGrades(name, grades === 'teams' ? '[data-teams-grade]' : '[data-grade-status]');
+    await context.close();
+    if (problems.length) findings.push(`${device} ${mode} (${name}): console errors: ${[...new Set(problems)].slice(0, 3).join(' | ')}`);
+    // Only its Grades window: its Home is the student flow's, measured there.
+    return { device, mode, flow: name, interactions: interactions.filter((entry) => entry.name === name) };
+  }
   const KEY_NAMES = { '+': 'plus sign' };
   const keypadKey = (key) => page.getByRole('button', { name: `Insert ${KEY_NAMES[key] || key}`, exact: true }).filter({ visible: true }).first();
   // Each key is measured on its own: the window opens once the last key's
@@ -607,6 +630,16 @@ for (let run = 1; run <= RUNS; run += 1) {
       } catch (error) {
         findings.push(`${device} ${mode} run ${run}: the flow stopped: ${String(error.message).split('\n')[0]}`);
         results.runs.push({ run, device, mode, error: String(error.message).split('\n')[0] });
+      }
+      if (mode !== 'timing') continue;
+      for (const grades of ['list', 'teams']) {
+        const flow = grades === 'teams' ? 'open-grades-teams' : 'open-grades';
+        try {
+          results.runs.push({ run, ...(await runFlow(browser, device, mode, { grades })) });
+        } catch (error) {
+          findings.push(`${device} ${mode} run ${run} (${flow}): the flow stopped: ${String(error.message).split('\n')[0]}`);
+          results.runs.push({ run, device, mode, flow, error: String(error.message).split('\n')[0] });
+        }
       }
     }
   }
