@@ -326,6 +326,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 14:32 UTC on 2026-12-19: #836 merged on the owner's yes; every approved merge is done; `main` is `51c80e807`
+
+**Nothing was deployed and nothing was written to production.** Live is `33782fbd1`. For the returning lead: this line gives `main`.
+
+- **#836 (the local runner for the CI plan; a script, its tests and two documentation edits) merged at 14:30 UTC** on the owner's "Yes merge 835-839". `clean`, head `e7a10bca1` unchanged, 72 checks passed, 10 skipped, none failed. Trial merge on `3b76ee2a7` first: tree `e4d6ba713`, lint 0, switch ledger 0, functions identical, its 25 tests with 0 failed, build 0, first load within its baseline. The real merge gave the same tree. `main` is `51c80e8074d5ad65c8b10d0bb28322efdca321f0`.
+- **No merge is now waiting on a yes already given.** #834 to #839 are all merged. Open and held: #840 (rules promotion, draft) and #830 (R1, draft, to be brought to the readiness lane's re-cut by added commits). #755, #761, #766, #773, #775 are older, not the lead's, untouched.
+- **Before any release:** `main`'s own CI must be green on `51c80e807` exactly, and the next-release page and the second-release plan want one refresh for #834 to #839 (asked of the integration lane at 14:32). The release itself is the owner's yes.
+- **Roster-district rules change (update half only):** built by the rules lane on `94ba51c2b`, commit `182a3b759`, tree `4c63094c8`, its full gate reported green at 14:21; with the second audit lane. A rules change: it goes to the owner before any pull request, with the create half as an open design question.
+
 ### State, 14:17 UTC on 2026-12-19: #838 merged on the owner's yes; `main` is `3b76ee2a7`
 
 **Nothing was deployed and nothing was written to production.** Live is `33782fbd1`. For the returning lead: this line gives `main`.
