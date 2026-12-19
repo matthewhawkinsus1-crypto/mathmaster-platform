@@ -54,6 +54,11 @@ const weekAt = (index) => GROWTH_REWARDS_START_MS + DAY + index * 7 * DAY;
 class Ref {
   constructor(db, collection, id) { Object.assign(this, { db, collection, id }); }
 
+  // As a real DocumentReference: 'collection/id', which the district stamp reads.
+  get path() { return `${this.collection}/${this.id}`; }
+
+  get parent() { return this.db.collection(this.collection); }
+
   async get() { return this.db.read(this.collection, this.id); }
 }
 
@@ -61,6 +66,11 @@ class Query {
   constructor(db, collection, { filters = [], limitCount = null, after = null } = {}) {
     Object.assign(this, { db, collection, filters, limitCount, after });
   }
+
+  // As a real CollectionReference: its name is its path.
+  get id() { return this.collection; }
+
+  get path() { return this.collection; }
 
   with(changes) { return new Query(this.db, this.collection, { ...this, ...changes }); }
 

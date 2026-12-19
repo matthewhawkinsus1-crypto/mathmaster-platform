@@ -51,7 +51,9 @@ let made = 0;
 const newOut = () => path.join(workDirectory, `run-${made += 1}`);
 const EAST = 'east-test';
 const WEST = 'west-test';
-const environment = (stamping) => ({ ...process.env, FIRESTORE_EMULATOR_HOST: HOST, FIREBASE_AUTH_EMULATOR_HOST: AUTH_HOST, ...(stamping ? { [EMULATOR_STAMPING_VARIABLE]: 'on' } : {}) });
+// Stamping stands in as on for the backfill and as off for the undo (the checkout ships it on, release R1, and the
+// undo refuses while it is on: tests/integration/districtBackfillUndo holds that refusal).
+const environment = (stamping) => ({ ...process.env, FIRESTORE_EMULATOR_HOST: HOST, FIREBASE_AUTH_EMULATOR_HOST: AUTH_HOST, [EMULATOR_STAMPING_VARIABLE]: stamping ? 'on' : 'off' });
 const script = (name, args, { stamping = true } = {}) => spawnSync(process.execPath, [name, ...args], { cwd: repoRoot, encoding: 'utf8', env: environment(stamping) });
 const dryRun = (collection, extra = []) => {
   const out = newOut();

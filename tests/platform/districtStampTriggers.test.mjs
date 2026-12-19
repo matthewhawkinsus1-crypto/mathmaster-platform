@@ -38,7 +38,7 @@ import { fileURLToPath } from 'node:url';
 import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
 import { repairKnownFirestoreNestedArrays } from '../../src/platform/persistence/firestoreAssignmentSafety.js';
 import { ASSIGNMENT_KEYS_COLLECTION } from '../../functions/shared/assignmentKeySplit.mjs';
-import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
 
@@ -217,7 +217,11 @@ const memoryDb = (initial = {}) => {
 };
 const onWrite = (memory, after) => shadowLib.shadowAssignmentKeysOnWrite({ db: memory, assignmentId: 'a1', after: snapshot(after), serverTimestamp: () => 'server-time' });
 
-test('the answer-key shadow copy: a stamp costs one read of its copy and writes nothing', async () => {
+// With stamping off (the undo of R1), and as shipped (on): the copy is a district's record (assignmentKeys), so
+// as shipped its own write stamps it, once, when it is made. Either way a stamp of the assignment changes nothing in it.
+const shadowStampCases = [['stamping off', { stampNewWrites: false }], ['as shipped', null]];
+
+async function shadowCopyOnAStamp(mode) {
   const assignment = lesson();
   const memory = memoryDb({ 'assignments/a1': assignment });
   // The copy is made by the assignment's first write.
@@ -236,7 +240,9 @@ test('the answer-key shadow copy: a stamp costs one read of its copy and writes 
   assert.deepEqual([memory.log.writes, memory.log.transactions], [[], 0], 'no write and no transaction');
   assert.deepEqual(memory.documents.get(KEYS_PATH), copy, 'the copy is untouched');
   // The copy never holds the district of the assignment it was split from: it is keyed by the assignment.
-  assert.equal(DISTRICT_FIELD in copy, false);
+  // With stamping off it holds none; as shipped, only the stamp of its own first write.
+  if (mode === 'stamping off') assert.equal(DISTRICT_FIELD in copy, false);
+  else assert.equal(copy[DISTRICT_FIELD], DISTRICT);
 
   // Control: an edit to the content is stored again.
   const edited = clone(stamped(assignment));
@@ -250,4 +256,15 @@ test('the answer-key shadow copy: a stamp costs one read of its copy and writes 
   const stampOnly = await wake('shadowAssignmentKeys', assignment, stamped(assignment), { assignmentId: 'a1' });
   assert.deepEqual(stampOnly.log, ['collection(assignmentKeys)'], 'its first and only reach is for its own copy');
   assert.equal(stampOnly.error, null, 'a failure of the shadow copy never fails the write that woke it');
-});
+}
+
+for (const [mode, switches] of shadowStampCases) {
+  test(`the answer-key shadow copy, ${mode}: a stamp costs one read of its copy and writes nothing`, async () => {
+    const restore = standInDistrictTenancyForTest(switches);
+    try {
+      await shadowCopyOnAStamp(mode);
+    } finally {
+      restore();
+    }
+  });
+}
