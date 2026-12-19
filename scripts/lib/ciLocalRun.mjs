@@ -13,7 +13,7 @@
 /**
  * Run `jobs` (planWorkflow's rows). `onStep(job, step, state)` is told what happens,
  * where state is 'run', 'passed', 'failed', 'not-run' (a step before it failed) or
- * the step's own kind ('setup', 'skip', 'ci-only').
+ * the step's own kind ('setup', 'skip', 'ci-only', 'not-here': the guard would refuse it here, ciGuardedSteps.mjs).
  */
 export const executeJobs = async (jobs, run, onStep = () => {}) => {
   const results = [];
@@ -52,8 +52,13 @@ export const executeJobs = async (jobs, run, onStep = () => {}) => {
 /** Everything a run would not or did not do, for the summary: the steps CI runs that this machine does not. */
 export const summarize = (jobs, results) => {
   const steps = (kind) => jobs.flatMap((job) => job.steps.filter((step) => step.kind === kind).map((step) => ({ job, step })));
+  const notRunHere = steps('not-here');
+  const incomplete = (entry) => entry.steps.some((one) => one.state === 'not-here');
   return {
-    passed: results.filter((entry) => entry.result === 'passed').length,
+    // A job with a step not run here did not pass here, whatever its other steps did.
+    passed: results.filter((entry) => entry.result === 'passed' && !incomplete(entry)).length,
+    incomplete: results.filter((entry) => entry.result === 'passed' && incomplete(entry)).length,
+    notRunHere,
     failed: results.filter((entry) => entry.result === 'failed'),
     ciOnly: [
       ...steps('ci-only'),

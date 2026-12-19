@@ -472,3 +472,55 @@ test('working-directory on a step and `defaults:` on a workflow or a job are ref
   const [plain] = planOf(WORKFLOW_OF('', '      - run: echo D'));
   assert.equal(plain.steps[0].kind, 'run');
 });
+
+// THE STEPS THE GUARD WOULD REFUSE HERE (2026-12-19). This script installs the operator load guard, which follows it
+// into every step it starts; GitHub's runner has none. A step that loads Google's client SDK from a file the guard
+// judges in full (here, a test file run plainly) was refused here and passed in CI: `npm run test:rules`, the
+// two-district rehearsal. Such a step is not started: NOT RUN HERE, with what to run instead, counted as not run,
+// and the exit is 1 unless --allow-not-run. The guard is unchanged (tests/platform/operatorLoadGuard.test.mjs).
+test('a step the guard would refuse here is not started: NOT RUN HERE, and exit 1 unless --allow-not-run', () => {
+  const probe = path.join(root, 'tests', `runCiPlanProbe-${process.pid}.mjs`);
+  writeFileSync(probe, "import 'firebase/app';\nconsole.log('PROBE LOADED');\n");
+  try {
+    const steps = `\n      - name: Load the client SDK from a test file run plainly\n        if: \${{ !cancelled() }}\n        run: node ${path.relative(root, probe)}\n      - run: echo AFTER-RAN`;
+    withWorkflows({ 'full-platform-suite.yml': SUITE().replace('      - run: echo TOOLS-RAN', `      - run: echo TOOLS-RAN${steps}`) }, (dir) => {
+      const line = `NOT RUN HERE (the operator load guard follows this runner into its children): run \`node ${path.relative(root, probe)}\` directly.`;
+      const listed = cli(dir, '--changed-files', 'docs/notes.md', '--only', 'audits-and-builds', '--list');
+      assert.equal(listed.status, 0, listed.stderr);
+      assert.ok(listed.stdout.includes(line), `--list says so: ${listed.stdout}`);
+      for (const [args, status] of [[[], 1], [['--allow-not-run'], 0]]) {
+        const result = cli(dir, '--changed-files', 'docs/notes.md', '--only', 'audits-and-builds', ...args);
+        const out = result.stdout + result.stderr;
+        assert.equal(result.status, status, `${args.join(' ') || 'no flag'}: exit ${status}\n${out}`);
+        assert.ok(result.stdout.includes(line), `${args.join(' ') || 'no flag'}: the line\n${out}`);
+        assert.doesNotMatch(out, /PROBE LOADED|REFUSED/, 'the step was not started');
+        assert.match(result.stdout, /^TOOLS-RAN$/m);
+        assert.match(result.stdout, /^AFTER-RAN$/m, 'the steps after it run');
+        assert.match(result.stdout, /0 job run\(s\) passed, 0 failed, 1 with steps not run here/, 'never counted as passed');
+        assert.match(result.stdout, /NOT RUN HERE \(1\), counted as not run, never as passed/);
+      }
+    });
+  } finally {
+    rmSync(probe, { force: true });
+  }
+});
+
+test('which steps the guard would refuse here: the real npm scripts, read through npm run and emulators:exec', async () => {
+  const { guardRefusalOf, nodeProcessesOf, shellCommands, notRunHereLine } = await import('../../scripts/lib/ciGuardedSteps.mjs');
+  const { scripts } = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const refused = (command) => guardRefusalOf(command, { scripts, repoRoot: root })?.file ?? null;
+  // The two that were refused through this script and pass in CI.
+  assert.equal(refused('npm run test:rules'), 'tests/firestore-rules.test.mjs');
+  assert.equal(refused('npm run test:two-district-rehearsal:emulator'), 'tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs');
+  // Suites node --test runs as *.test.mjs (the guard's test mode), browser drivers, scripts that guard themselves.
+  for (const command of ['npm run test:callable-isolation:emulator', 'npm run test:district-jobs:emulator', 'npm run test:challenge-finish',
+    'node tests/browser/plotInteraction.mjs', 'npm run test:platform -- --test-shard=1/4', 'npm run lint', 'npm run ledger:switches', 'echo hi']) {
+    assert.equal(refused(command), null, command);
+  }
+  // The reading: quotes, the command inside emulators:exec, a program's own arguments, node -e.
+  assert.deepEqual(shellCommands(`a "b c" 'd' && e; f | g\nh # i`), [['a', 'b c', 'd'], ['e'], ['f'], ['g'], ['h']]);
+  assert.deepEqual(nodeProcessesOf('firebase emulators:exec --only firestore --project p --config x.json "node --import ./s.mjs --test a.test.mjs && node b.mjs c.mjs"'),
+    [{ files: ['a.test.mjs'], test: true, emulator: true }, { files: ['b.mjs'], test: false, emulator: true }]);
+  assert.deepEqual(nodeProcessesOf('node -e "require(1)"'), []);
+  assert.match(notRunHereLine('npm run test:rules'), /run `npm run test:rules` directly\.$/);
+});

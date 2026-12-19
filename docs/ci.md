@@ -105,7 +105,25 @@ while the earlier ones passed, except steps whose `if:` says otherwise
 action: have `npm ci` (and Playwright's Chromium, for a browser job) done first.
 A step that needs a secret or the run's token, deploys, or needs an expression
 only CI can fill in is listed as **CI only** and never run, as is a step in an
-action other than checkout and the setup action. A step CI itself skips on a pull
+action other than checkout and the setup action.
+
+**NOT RUN HERE.** The runner is a script under `scripts/`, so it installs the
+operator load guard (`scripts/lib/operatorLoadGuard.mjs`), and the guard follows
+it into every step it starts. GitHub's runner has no guard. A step whose process
+the guard would refuse here, though CI runs it (today `npm run test:rules` and
+the two-district rehearsal: test files that load Google's SDK outside
+`node --test`'s `*.test.mjs`), is not started. The runner asks the guard first
+(`scripts/lib/ciGuardedSteps.mjs`) and prints, for each such step:
+
+```
+NOT RUN HERE (the operator load guard follows this runner into its children): run `npm run test:rules` directly.
+```
+
+Run that command yourself, as CI does. The summary counts those steps as not
+run, never as passed, and the runner exits 1 while any is left, so it never
+shows a green that GitHub would not. `--allow-not-run` exits 0 all the same,
+still printing each line. The guard is unchanged. A step whose refusal its
+static imports do not show is started, and its refusal is a failure (red). A step CI itself skips on a pull
 request (a nightly-only step) is skipped. The change it reads is the committed
 one: run it from a worktree of the commit, as the gate rules in AGENTS.md ask.
 
