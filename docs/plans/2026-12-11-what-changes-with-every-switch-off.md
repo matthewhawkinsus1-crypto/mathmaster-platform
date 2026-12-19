@@ -172,6 +172,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
 | `DISTRICT_FEATURES.disciplineTracker` | same | on | same | `districtFeatureGate.test.mjs`, `disciplineTracker.test.mjs` |
 | `DISTRICT_FEATURES.lmsSync` | same | on | same | `districtLmsGate.test.mjs` |
 | `DISTRICT_FEATURES.aiAssist` | same | on | same | `districtLaterScreens.test.mjs`, `districtFeatureGate.test.mjs` |
+| `DISTRICT_FEATURES.recommendations` | same (no district profile sets it) | off | the secure Test item analysis (recommendations from student data, the first slice: `docs/plans/2026-12-17-recommendations-from-student-data.md` 8.1 item 7 and section 10): the callable `getTestItemAnalysis` answers a released Test's counts by item and by TEKS to the teacher of record of the classes that sat it, and the Test's controls draw an "item analysis" button for each released stage; no write, no AI, no new capture | `testItemAnalysisCallable.test.mjs` ("as shipped (recommendations off), every caller is refused before the database is read"), `districtFeatureGate.test.mjs`, `districtProfile.test.mjs` (pinned off); off, the Test listing answers exactly as before and no button is drawn (`testItemAnalysisScreen.test.mjs`) |
 
 ## Outside functions/ and src/
 
