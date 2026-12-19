@@ -17,6 +17,10 @@ A design-and-checks lane for the first release (live `7a5d4732a` to the candidat
   - What it changes: `stampNewWrites` and `dualWriteDistrictSettings` on, the other seven switches off. The operator tools' emulator-only stamping variable may also say "off", still refused outside the emulator and for any project that is not demo- (the lead's ruling (a)). Tests that measured every switch off now stand both in as off, with their tables unchanged; new checks cover R1 as shipped.
   - The R6 rule, in the notes (`docs/plans/switch-ledger/notes/r1-stamping.md`): no second district's record may become active while stamping is on and `scopeJobWalks` is off. Two-district rehearsal step 3b2 now shows line 9 not ready for that reason.
   - Gate on the head's code: platform and tools 23,373 tests (23,369 pass, 0 fail, 4 skipped as before), rules, lint, both builds, the switch ledger, and all 31 emulator suites, one at a time: all exit 0.
+- **2026-12-19, the lead's item after R1: the two gaps the purge's yes depends on.** Both are now written as operator steps, rehearsed where the emulators allow (December-steps rehearsal, section 6).
+  - **(a) Creating the scratch project** (fresh-start runbook 2a and 2b; Steps page, step 11). The export is copied into a bucket of the scratch project, so the live bucket's permissions never change. Sign-in must be turned on, because the purge's plan asks it about every student. There are two read-only checks before 4b. The vouch's nine decisions were rehearsed with a stand-in network.
+  - **(b) The sign-in accounts** (runbook 1b; Steps page, steps 10 and 13). Restoring the database alone brings back ID-and-PIN students. Google-linked students come back on new accounts that deactivation cannot reach (rehearsed). The student-accounts file restores their old ids (rehearsed with the Admin SDK in the CLI's place).
+  - Three code findings for the lead are in the rehearsal record, 6.3. Google's documentation could not be read from this container.
 
 ## The owner's decisions since (relayed by the lead, 2026-12-18)
 

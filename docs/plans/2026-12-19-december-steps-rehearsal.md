@@ -119,8 +119,8 @@ On the Steps page:
    - The scratch project must have no functions, so that it gives Google's "page not found" for the build-info function.
    - The live project's deployed functions must answer with exactly the checkout's commit.
    - If either is not so, 4b refuses. That is safe, but it stops the rehearsal until it is fixed.
-   - Creating the scratch project is still "not written down yet" (Steps page, step 11).
-4. **The sign-in accounts export.** It is still not written down (Steps page, step 10). The managed export does not hold accounts. If a way back after the purge needs the student accounts, only that missing export can give them.
+   - Creating the scratch project is now written: fresh-start runbook 2a, with two read-only checks before 4b. The vouch's decisions on a new scratch id are rehearsed with a stand-in network (section 6.1).
+4. **The sign-in accounts export.** Now written: fresh-start runbook 1b. Without it, the way back is incomplete for every Google-linked student (section 6.2).
 5. **The wrong fingerprint.** If the scratch fingerprint is typed at 5a (as the runbook used to say), the refusal blames "the district, its profile or the aliases". An agent reading that literally could go looking for a changed profile. The runbook now says what it means.
 6. **The checkout.**
    - Steps 10 to 13 run from `33782fbd1`, the released commit.
@@ -137,3 +137,70 @@ On the Steps page:
 - What the real data holds that the seed does not. The seed covers every collection the deletion knows, with one or a few records each, not every shape the real records have.
 - The R1 release itself, and the creation-stamp triggers stamping new records after it.
 - Readiness line 6 on real accounts, and the sign-in of real teachers and students after the purge.
+
+## 6. Added on 2026-12-19: the two gaps the purge's yes depends on
+
+The lead's item of 2026-12-19: write down creating the scratch project, and the sign-in accounts export with how it would be used to go back. Rehearsed where the emulators allow, from a clean checkout of the released commit `33782fbd1`. Google's and Firebase's documentation pages could not be read from this container, because their hosts are not allowed. Where a step depends on a Google rule that was not read, the runbook says what to do if Google refuses, and does not state the rule.
+
+### 6.1 The scratch project (runbook 2a)
+
+- **What was run.** The purge's vouch decisions (`vouchPlan` and `liveRunVouch` in `scripts/lib/purgeVouch.mjs`), called directly with the made-up scratch id `mm-scratch-rehearsal`, the checkout's own `.firebaserc`, and a stand-in network that answered as each case needed. Nothing was fetched.
+- **Matched.** These are the nine cases, with the text the owner's agent would see:
+  1. On a new scratch id, vouched by the live project: accepted. The live project is asked, and the scratch project must have no functions.
+  2. With the scratch id added to `.firebaserc` (what `firebase use --add` does): refused, as a live project ("it answers for itself").
+  3. With `--checkout-vouched-by` typed as the scratch id itself: refused.
+  4. The scratch project gives Google's "page not found", and the live functions are the checkout's commit: vouched.
+  5. The scratch project answers 200: refused.
+  6. It answers 404 with another page: refused.
+  7. It cannot be reached: refused.
+  8. The live functions are another commit: refused.
+  9. The checkout has an uncommitted change: refused before anything is asked.
+- **Found, and now written down.**
+  - **The scratch project needs sign-in turned on, though the copy has no accounts.** The purge's plan asks the sign-in service about every student and accepts only "no such account" (`functions/accountsFunctions.js`, the dry run's `auth.getUser`). Readiness lists the accounts with no fallback, so 3a stops with Google's error if sign-in is not ready. That makes 3a the check.
+  - **The export is copied into a bucket of the scratch project** rather than imported straight from the live bucket. The direct way would need the scratch project to be given read access to the live bucket, which is a change to production.
+- **Not shown.** Project creation, billing, the copy and the import on Google. Also what a real, empty project answers at the build-info address: Google's page was measured on 2026-12-13 only for a project that does not exist. That is why the runbook puts a `curl` check before 4b.
+
+### 6.2 The sign-in accounts (runbook 1b)
+
+- **How it was run.**
+  - Firestore and Auth emulators, project `demo-live`, the section 1 seed.
+  - Two kinds of student account were made through the real callables, hosted in-process with real emulator tokens (`tests/integration/callableBoundaries/callableHost.mjs`):
+    - an ID-and-PIN student, by a first sign-in;
+    - a Google-linked student: a Google sign-in, then `linkGoogleAccount`.
+  - Deactivation was called as the root administrator, whose role it needs.
+  - The accounts export was a stand-in: the Admin SDK's `listUsers`, written in the shape of `firebase auth:export --format=json`. The real CLI checks permissions with Google before it starts, so it cannot run here.
+  - Two runs, each from fresh emulators.
+- **Before the purge.**
+  - There were 9 accounts.
+  - Deactivating the Google-linked student disabled their account. Reactivating enabled it.
+- **The purge (4d, 4f, verify), from the released commit.**
+  - `DONE: 6 of 6 student(s) finished; 0 failed.`, then `PASS: the plan's purge is complete.`
+  - Afterwards 2 accounts were left: the teacher and the administrator. 7 were deleted: the six `student:<ID>` accounts and the student's Google account.
+  - **None of the plan, the run or the receipt says how many accounts it deletes.** Runbook 1b's filter prints that number before the purge.
+- **The way back, database only** (the stand-in import):
+  - **The ID-and-PIN student** signed in with their PIN. The account `student:ZZ-SECOND-5502` was made again, with the same id and role. The roster row was back unchanged.
+  - **The Google-linked student** signed in to a new account (a new id). They were still resolved as the same student, through the directory's address. But `studentDirectory/<email>` still named the deleted id.
+  - **Deactivating that student** replied `{"status":"disabled","sessionsRevoked":1}`, but:
+    - the deleted id gave `auth/user-not-found`, and the error is swallowed;
+    - the account in use stayed `disabled=false`;
+    - the student's Google sign-in afterwards SUCCEEDED and resolved as the student.
+    - The roster row did say `status: disabled`. The ID-and-PIN sign-in checks that, and the Google sign-in's role check does not.
+- **The way back with the accounts** (the stand-in import, then the Admin SDK's `importUsers` of the saved accounts):
+  - `successCount 7, failureCount 2`. The two were the teacher and the administrator, which were never deleted: `localId belongs to an existing account - can not overwrite.`
+  - The Google student signed in to the **same id as before the purge**.
+  - Deactivation set that account `disabled=true`, and the Google sign-in afterwards was REFUSED (`auth/user-disabled`).
+  - The ID-and-PIN account came back with its first creation time.
+- **The filter of runbook 1b.**
+  - Run on the run's saved export, it printed `9 accounts; 7 student accounts written; 0 with a password`: exactly the 7 the purge deleted.
+  - A second run onto the same file was refused, so it never overwrites.
+- **Not shown.**
+  - The real CLI's export and import.
+  - What Google does for an imported id that already exists. The emulator refuses each one and goes on.
+  - Anything else keyed by a Google student's old id, beyond the directory.
+
+### 6.3 For the lead (not changed here; each is a code change)
+
+- **Deactivation reports what it did not do.** `setStudentAccountStatus` counts a refresh-token revoke that failed (`sessionsRevoked: 1` for an account that does not exist). It swallows the error from disabling an account that does not exist.
+- **The Google sign-in does not check the roster row's status.** A deactivated student whose Google account was not disabled still signs in. Today that happens only when the directory names a deleted account: after a purge undone without the accounts file.
+- **The purge's receipt has no count of the sign-in accounts it deleted.**
+

@@ -198,14 +198,16 @@ Everything after these waits on the first release (step 9) or on the owner's yes
 
 - **Changes production?** No. The export reads.
 - **Built?** The console and `gcloud`.
-- **What he does.** [Break plan, steps 1 to 3]: export the fall's usage numbers you want (counts only; **the command is not written down yet**); a full managed export of the database to a storage bucket, `gcloud firestore export gs://<bucket>/<folder> --project <live-project-id>`, and write down the operation name and the `gs://` path [Purge runbook, "1. The managed export"]; an export of sign-in accounts (**not written down yet**).
-- **How he knows it worked.** "the export finished without errors and the bucket holds it" [Break plan, step 3].
+- **What he does.** [Break plan, steps 1 to 3]: export the fall's usage numbers you want (counts only; **the command is not written down yet**); a full managed export of the database to a storage bucket, `gcloud firestore export gs://<bucket>/<folder> --project <live-project-id>`, and write down the operation name and the `gs://` path [Purge runbook, "1. The managed export"]; and the sign-in accounts, which that export does not hold [Purge runbook, 1b]: `firebase auth:export` into a private directory, then keep only the student accounts (a one-line `node` filter prints how many, and that none has a password), store that file beside the export, and delete both local files.
+- **Why the accounts.** The purge deletes every student's sign-in account. Restoring the database alone brings back the ID-and-PIN students, whose accounts are made again at their next sign-in. It does not bring back the Google-linked students: they get a new account, and deactivating such a student then disables nothing (rehearsed on the emulators, December-steps rehearsal, 6.2). With the student-accounts file, the way back restores them with their old ids.
+- **How he knows it worked.** "the export finished without errors and the bucket holds it" [Break plan, step 3]; and the student-accounts file is in the bucket, with the count the filter printed written in the ticket.
 - **Keep it** until 30 June 2027. Put a dated reminder where he will see it; deleting it is his step [Break plan, "Decided by the owner on 2026-12-12"].
 
 ### Step 11. Prove the backup — *after step 10* (break B)
 
 - **Changes production?** No.
-- **What he does.** Create a scratch project (**not written down yet**) and import: `gcloud firestore import gs://<bucket>/<folder> --project <scratch-project-id>` [Purge runbook, "2. The restore test into a scratch project"].
+- **What he does.** Create the scratch project, in six steps [Purge runbook, 2a]: choose an id that is never added to `.firebaserc`; read the live database's location and the export bucket's; `firebase projects:create`, then link billing; turn on Firestore and sign-in and create the database in the same location; copy the export into a bucket of the scratch project (so the live bucket's permissions are never changed). Never deploy to it: at step 12 it must have no functions. Then import from the copy: `gcloud firestore import gs://<scratch-bucket>/<folder> --project <scratch-project-id>` [Purge runbook, 2b].
+- **Before step 12** [Purge runbook, 2a, "Checks before 4b"]: the build-info address of the scratch project gives Google's `404 Page not found` (a `curl`, read only), and readiness on the copy prints its report (line 6: `no accounts yet`).
 - **How he knows it worked.** "record counts in the scratch copy match production, collection by collection". The comparison command: `--count-all` on each project and a `diff` of their `records` lines, which prints nothing when they match [Purge runbook, section 2; rehearsed on the emulators, December-steps rehearsal, 2.2]. It does not count the settings, the question banks, subcollections or sign-in accounts. The managed export holds no sign-in accounts, so the scratch copy has none [Break plan, step 6]. "An export nobody has restored is not a backup. Do not go on until this passes" [Break plan, step 7].
 
 ### Step 12. Rehearse the purge on the scratch copy — *after step 11* (break C)
@@ -223,9 +225,9 @@ Everything after these waits on the first release (step 9) or on the owner's yes
 ### Step 13. The production purge — *his explicit yes no later than **Wed 23 Dec** for Path 3's date* (break D)
 
 - **Changes production?** **Yes.** It deletes the fall's student records, "contact logs, family messages and discipline incidents" included [Break plan, "Decided by the owner on 2026-12-12"].
-- **Can it be undone?** **Only by restoring the export of step 10.** "After this step that is the only way back, which is why B and C come first" [Break plan, step 16].
+- **Can it be undone?** **Only by restoring the export of step 10.** "After this step that is the only way back, which is why B and C come first" [Break plan, step 16]. The way back is two imports: the database export, and the student-accounts file. Without the second, the Google-linked students come back on new accounts that deactivation does not reach [Purge runbook, 1b].
 - **When.** "The production purge has not started and is not approved to run" [Decisions, 03:49 UTC entry]. The latest day for his yes, with the backup proven and the copy rehearsed before he is asked: **Wed 23 Dec** for Path 3's training date; **Mon 28 Dec** for the break switches. "In every path, the hard limit is re-rostering": every real student must be created again before classes on Tue 5 Jan, by hand, and "the real number is not known here (hundreds of students)" [Demo page, section 4]. A yes that comes later means the fall's students stay into January or classes start without rosters. That choice is his.
-- **True first.** Steps 5, 10, 11 and 12. The scratch counts are the comparison. "The deletion learning the outside-ids lookup" is still open; it matters only once something writes an outside id, and that switch is off and not in this order [Break plan, step 12; Demo page, section 1, day 3 row].
+- **True first.** Steps 5, 10 (the student-accounts file included), 11 and 12. The scratch counts are the comparison. "The deletion learning the outside-ids lookup" is still open; it matters only once something writes an outside id, and that switch is off and not in this order [Break plan, step 12; Demo page, section 1, day 3 row].
 - **What he does.** [Purge runbook, 4d to 4f]: 4d, the plan on the live project, without `--checkout-vouched-by`; compare its counts with 4a's. **4e: the owner's explicit yes, given on 4d's counts.** 4f: the run, then `--verify`, every line PASS. Then `node scripts/backfill-district.mjs --count-all --project <project> --district <id> --out <file>` shows every student collection at 0 [Break plan, step 15].
 - **How he knows it worked.** `--verify` PASS; "The audit log holds one `student_permanently_deleted` entry per student" [Break plan, step 15].
 - **An observation, not read by the audit.** "Path 1 need not wait for the purge at all": the training classes can be set up before it, and the purge removes the made-up students too, to be created again [Demo page, section 4, last bullet].
@@ -427,7 +429,7 @@ Three parts. Each is a separate yes.
 ## 5. Not written down yet
 
 1. Where the deletion person's name is written (step 5).
-2. The command to export "the fall's usage numbers" and the sign-in accounts; how to create the scratch project; the command that compares record counts (steps 10, 11).
+2. The command to export "the fall's usage numbers" (step 10). (The sign-in accounts, the scratch project and the comparison command are now written: Purge runbook 1b, 2a and 2.)
 3. Whether READY and Enabled are the same word in the index listing; a way back for the two indexes (step 9).
 4. How to see that GitHub secret scanning is on, and how to turn it off (section 6).
 5. The clicks to look up teachers with automatic publishing ON (section 6).
