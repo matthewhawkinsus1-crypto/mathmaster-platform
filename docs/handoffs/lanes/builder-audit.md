@@ -264,3 +264,31 @@ Concrete: the three screen sizes, the `em` breakpoints, high contrast, large tex
 ## Verdict
 
 **TAKE WITH CHANGES.** C1 to C7. The switch is sound as a build switch and its off-proof reproduces; it is not a pilot control, and C2 is the choice the lead has to make.
+
+---
+
+# Re-audit of the student view design check (`18743aef`)
+
+| What I hold | Commit | Verdict | Owed |
+|---|---|---|---|
+| Same page, second commit | `18743aef` | **TAKE** for slices 1a to 1c | One statement before slice 2b (N1). Nothing blocks the build of 1a. |
+
+Page line numbers are lines of the page at `18743aef`. I read the delta and checked the new claims against `origin/main` (`10052c787`). I did not rebuild this time.
+
+## C1 to C7: closed
+
+- **C1:** the fold shape is fixed (page "The fold's exact shape"): inside `renderStudentIdentityShell`, at its return, no wrapper or rename, one static helper whose own `lazy()` is folded, and a test (`newStudentViewFold.test.mjs`) that reads it with `executableSource` and breaks each rule once. The second trap (an unfolded top-level `lazy()` in the helper) is plausible and fits how I saw the wrapper fail; I did not reproduce it.
+- **C2:** the device opt-in is specified (key `mathmaster:newStudentView:<student id>`, the teacher view's pattern, no server or integrator file), and the page now says in plain words that a release with the constant on reaches every student in every district and the district or class gate must be on `main` first.
+- **C3:** the boundary sits in `studentFrameSlot.jsx` outside the lazy chrome; a failed load is kind `chunk-load` and sends nothing (`clientDiagnostics.js:103`, as I read it earlier); any other error is reported. Tested by rejecting the import.
+- **C4:** the design is sound: today's screen is a child of the slot outside the `Suspense` and the boundary, so only the chrome's place changes. The slice 1a test types half an answer while the file is held back and checks draft and focus.
+- **C5:** the new text is accurate. I confirmed `platformHealthDaily` and `platformHealthReporters` are inventoried as `'platform'` (`tests/platform/tenancy/tenancyInventory.mjs:224, 225`), the bucket fields are closed shapes (`functions/shared/crashReport.mjs:187`), and the callable reads the `platformFlags` crash-reporting mode (`functions/lib/platformHealth.js:8, 55`). "Sends nothing unless the owner's flag is on" holds.
+- **C6, C7:** answered; 1b is now 1b and 1c.
+- **First-load figure:** +725 bytes raw, +297 gzip, same 193 and 232 files, on a stand-in chrome. Well inside the 8,192 allowance (`scripts/first-load-baseline.json`) and the page says it is zero off. Not reproduced here; the earlier figures (mine +201 and +40) bracket the cost of the fold alone.
+
+## One note for slice 2b (N1)
+
+The slot draws today's screen as a child, outside the chrome, "from its first draw" (page section 2, C4), and says "nothing on the page is drawn twice". Slice 2b onward replaces today's Grades screen with a new one. The page does not say how. If the chrome draws the new screen beside today's, today's screen is still mounted (its reads, state and timers run) and is hidden only by CSS; if App's call sites pass the new screen as `content`, that is a fold at each of the 11 student shell calls, which the page rejected (the "considered and rejected" table). Either choice changes the one-place, nothing-twice rules above. Slice 2b's design step must state which, with the same byte-identity and remount tests. This does not hold up 1a to 1c.
+
+## Verdict
+
+**TAKE** for slices 1a, 1b and 1c. N1 is owed before slice 2b is briefed.
