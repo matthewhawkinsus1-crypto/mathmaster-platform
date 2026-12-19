@@ -168,7 +168,7 @@ These constraints were found by running the steps. Each is a hard order, not a p
 
 **Rewritten 2026-12-14** to match `scripts/set-district-rules-flag.mjs` as built. This is [the January switch order](2026-12-14-january-switch-order.md), step 6; where they differ, the switch order is right. Server enforcement (the server refusing another district's records) is a separate piece, designed and not built, and not in any plan.
 
-**What it is.** The two-district database rules (`firestore.rules.district-draft`) refuse a person any record of another district, but only while the document `platformFlags/districtTenancy` says `enforced: true`. The tool writes that one document and nothing else.
+**What it is.** The two-district database rules (`firestore.rules`, since the rules promotion) refuse a person any record of another district, but only while the document `platformFlags/districtTenancy` says `enforced: true`. The tool writes that one document and nothing else.
 
 **What the owner is approving.** That from this moment the database itself keeps each district's people to their own district's records.
 

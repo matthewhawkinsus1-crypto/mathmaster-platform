@@ -2,7 +2,7 @@
 // the app builds it today (src/ at the time of writing; the switches lane's
 // inventory, docs/plans/2026-12-13-district-queries-plan.md, rows 1-40, and
 // rows 41-43, which the detector below found), and
-// what the draft rules (firestore.rules.district-draft) ask of it once the
+// what the two-district rules (firestore.rules) ask of it once the
 // district switch is on:
 //
 //   - `asksByDistrict: true`: the query must add `where('district', '==',

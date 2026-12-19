@@ -61,7 +61,7 @@ let env;
 before(async () => {
   setLogLevel('error');
   const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8181').split(':');
-  const rules = await readFile(new URL('firestore.rules.district-draft', ROOT), 'utf8');
+  const rules = await readFile(new URL('firestore.rules', ROOT), 'utf8');
   env = await initializeTestEnvironment({ projectId: PROJECT, firestore: { rules, host, port: Number(port) } });
   await env.clearFirestore();
   const nowMs = Date.now();

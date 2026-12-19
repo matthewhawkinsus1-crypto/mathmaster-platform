@@ -13,6 +13,7 @@ import {
 } from '../../src/platform/liveSpotlight.js';
 
 import { appFactorySeam, appFactorySource, appHookSource, positionalHookSource } from './helpers/appScreens.mjs';
+import { ISOLATION_TABLES, decision } from './helpers/isolationTables.mjs';
 
 const require = createRequire(import.meta.url);
 const spotlightCleanup = require('../../functions/lib/liveSpotlight.js');
@@ -161,9 +162,18 @@ test('Spotlight wiring remains separate from presence, drafts, grades, attempts,
   assert.match(shellViews, /Stop Presenting/);
   assert.doesNotMatch(presence, /liveSpotlightFrames|studentWorkspaceDrafts/);
   assert.match(rules, /match \/liveSpotlightFrames\/\{requestId\}/);
-  // Slice R (the district-admin plan): wherever today's administrator was let in, a district administrator of the
-  // record's own district is let in beside it, here by adminHere() (the record's own district); the rest of the rule is unchanged.
-  assert.match(rules, /match \/studentWorkspaceDrafts\/\{draftId\}[\s\S]*allow read: if adminHere\(\) \|\| ownsStudent/);
+  // A workspace draft is read by its own student and (slice R) a district administrator of its district, never by
+  // a teacher: Spotlight's frames are the only way a teacher sees work in progress. Asked of the measured decisions
+  // (the isolation tables, held equal to the rules in the emulator by npm run test:rules), with the district switch
+  // off and on, not of the read's wording: since the rules promotion it is also district-checked.
+  for (const [name, table] of Object.entries(ISOLATION_TABLES)) {
+    assert.equal(decision(table, 'studentWorkspaceDrafts', 'get', 'student'), 'allowed', `${name}: the student's own draft`);
+    assert.equal(decision(table, 'studentWorkspaceDrafts', 'get', 'districtAdministrator'), 'allowed', `${name}: the district administrator`);
+    assert.equal(decision(table, 'studentWorkspaceDrafts', 'get', 'teacher'), 'refused', `${name}: a teacher reads no draft`);
+    assert.equal(decision(table, 'liveSpotlightFrames', 'get', 'teacher'), 'allowed', `${name}: the teacher reads the frames`);
+  }
+  const draftsRead = rules.slice(rules.indexOf('match /studentWorkspaceDrafts/{draftId}'));
+  assert.match(draftsRead, /^match \/studentWorkspaceDrafts\/\{draftId\}[\s\S]*?allow read: if [^;]*\badminHere\(\)[^;]*\bownsStudent\(/);
   // The same region in the hook: from publishSpotlightWork to the hook's
   // return (in App it ran to the support-history comment that still follows
   // the hook's call).

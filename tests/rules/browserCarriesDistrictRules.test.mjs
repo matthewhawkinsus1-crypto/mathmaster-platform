@@ -9,8 +9,8 @@ import { ASKERS, DISTRICT_A, DISTRICT_B, OUTCOMES, buildIsolationMatrix, claimsF
 import { emulatorAddress, runContext } from './helpers/districtIsolationRunner.mjs';
 import { ISOLATION_SEEDS, WORLD } from './helpers/districtIsolationSeeds.mjs';
 
-// THE BROWSER CARRIES ITS DISTRICT, AGAINST THE DRAFT RULES
-// (firestore.rules.district-draft; docs/plans/2026-12-10-browser-carries-
+// THE BROWSER CARRIES ITS DISTRICT, AGAINST THE TWO-DISTRICT RULES
+// (firestore.rules; docs/plans/2026-12-10-browser-carries-
 // district-design.md; the break rehearsal's KG10 and KG12).
 //
 // With BROWSER_CARRIES_DISTRICT on, each of the 17 collections the browser
@@ -69,7 +69,7 @@ let liveEnv;
 
 before(async () => {
   setLogLevel('silent');
-  const rulesText = await readFile(new URL('../../firestore.rules.district-draft', import.meta.url), 'utf8');
+  const rulesText = await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8');
   const matrix = buildIsolationMatrix({ collections: TENANCY_COLLECTIONS, rulesText, seeds: ISOLATION_SEEDS, world: WORLD });
   assert.deepEqual(matrix.problems, []);
   const { host, port } = emulatorAddress();

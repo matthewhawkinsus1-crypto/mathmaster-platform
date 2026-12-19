@@ -2,7 +2,7 @@
 // KG12 (1): docs/plans/2026-12-13-break-rehearsal-findings.md; the January
 // switch order, step 6: docs/plans/2026-12-14-january-switch-order.md).
 //
-// The two-district rules (firestore.rules.district-draft, `districtEnforced()`)
+// The two-district rules (firestore.rules, `districtEnforced()`)
 // keep districts apart only while the document platformFlags/districtTenancy
 // exists with `enforced` exactly true. Absent, or anything else: every rule
 // decides as it did before the district check existed. No browser may write
@@ -39,8 +39,8 @@
 // not seen. Nothing else that writes district records runs meanwhile.
 //
 // WHAT IT CANNOT SEE. The tool writes the flag; it cannot see which rules are
-// deployed. Only rules that read the flag (firestore.rules.district-draft)
-// keep districts apart when it is on, so its receipt says that the flag is
+// deployed. Only rules that read the flag (firestore.rules from the rules
+// promotion on) keep districts apart when it is on, so its receipt says that the flag is
 // set, never that the rules now keep districts apart. A readiness report is a
 // check against accidents, not proof.
 //
