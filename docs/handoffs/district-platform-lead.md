@@ -326,6 +326,42 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 16:52 UTC on 2026-12-19: HANDING THE LEAD BACK. The returning lead starts here
+
+**Nothing was deployed and nothing was written to production.** Live is `33782fbd1`. `main` is `51c80e8074d5ad65c8b10d0bb28322efdca321f0`; its CI was still finishing at 16:10 and must be green on that exact commit before any release. The spine is `claude/district-platform-phase2`.
+
+**The owner said at about 16:42 UTC that the previous lead takes the lead again.** Until a State section headed "lead taken by … at …" appears above this one, the outgoing lead still holds it and acts only on the items under "Still mine until taken". From the moment that section is pushed, the outgoing lead stops acting on every pull request and lane, merges nothing, opens nothing, and answers only when the new lead asks.
+
+**The owner's words today, each recorded on the decisions page:** "I accept all of your recommendations for the four questions waiting on me and merging pr 842." Read as four separate yeses and no more:
+
+1. **Open** the answer-history pull request with its one deny-all rules block. Done: **#843**, branch `claude/pr-answer-history`, head `7fe77c39c`, tree `7df713336`, opened 16:44. Not a yes to merge.
+2. **Merge #842** (item analysis, head `a56db5c76`, tree `e3b0e12c3`) when green. **Not done yet**: checks were still running at 16:48 (66 passed, 6 running, none failed). Whoever holds the lead when it is `clean` with that head unchanged merges it after a trial merge on the current `main`, and records it.
+3. **Build** (not merge) the lesson import's B2: the changes to `authorAssignmentWithAI`, `repairAssignmentQuestionWithAI` and `assignmentAiSelfTest`. Told to the faults lane at 16:43.
+4. **Open** the roster-district rules change (update half). Done: **#844**, branch `claude/pr-roster-district-rules`, head `d48648cfa`, tree `45a2b5e2f` on `51c80e807` (audited tree `4c63094c8` on `94ba51c2b` rebuilt first; lint 0, ledger 0, functions identical, `test:rules` 410 with 0 failed), opened 16:48. Not a yes to merge or to a rules deploy. It touches the same files as #840.
+
+**Open pull requests and what each waits for:**
+
+- #842: the owner's yes to merge is given; waits for green.
+- #843, #844: open; merge of each is asked by number. #844 and #843 both change `firestore.rules`; nothing takes effect until the owner deploys the rules.
+- #840 (rules promotion) and #830 (R1 stamping, head `79278f120`): drafts ON HOLD. #830 until the purge has run and the district record exists.
+- #755, #761, #766, #773, #775: older, not the lead's, untouched.
+
+**Lanes, each with its status file in `docs/handoffs/lanes/` on its own branch, and what is next for each:**
+
+- Readiness (`claude/lane-first-release-readiness`): R2 `370c0b624`, R3 `0ba841955`, R4 `da9c3505a` on the audited R1 re-cut; R2 with the fourth audit lane; all stay held drafts. JANORDER confirmed by the third audit lane; LINE16 still to be audited and opened.
+- Roles (`claude/lane-roles-district-admins`, head `9a77b7609`): final cut of 17 patches on `94ba51c2b`, gate green, delta with the second audit lane. Then stacked pull requests under the standing yes (A2a; B1–B7; C1–C3; N1+W2; S; SA1–SA3), rebuilt on the current `main`.
+- People writer (`claude/lane-people-writer`): DEACT-2, head `704d06cce`, tree `87c4dd6ea` on `51c80e807`, sha256 `bd00f447…b9ddfcb`; notes confirmed; code with the second audit lane. No function, no rules: opens under the standing yes when taken.
+- Faults (`claude/lane-challenge-solver-faults`): LESSON-IMPORT-A owes one test (a reservation settles once), then B, B2, C. C is `storage.rules` and the owner sees it first; no district's switch goes on before C is deployed. A adds one composite index that takes effect only on his deploy.
+- Calculator techniques (`claude/lane-calculator-techniques`): T1–T5 gating, then the fourth audit lane. One function, `listClassTechniqueStages`, already named to the owner.
+- Classroom faults (`claude/lane-classroom-faults`): issue #841, the nightly grader-fuzz finding on `main` (padding changes the verdict on the unfinished input `\frac72+\`). Fix the cause, no known-findings entry. **Settle before a release.**
+- Integration, rules promotion, answer history: nothing owed. Audit lanes two, three and four keep a state table at the top of their files.
+
+**Asked of the owner and not answered:** when to release the merged batch (about 81 minutes; the pages are `docs/plans/2026-12-19-what-the-next-release-carries.md` and `…-second-release-operator-plan.md`); the purge yes (due Wednesday 23 December); merge of #843 and #844; merge, release and flag for #840; go-ahead G4 for R2; turning `LATE_PASS_FINISH` and `FOLD_LOOK_ALIKE_CHARACTERS` on; the roster create-half design question; the school year's end date after 2027-05-21.
+
+**Still mine until taken:** merging #842 on his yes if it goes green first; answering lanes. Nothing else.
+
+**Small things nobody owns yet:** about 30 "ON THE BASE" switch-ledger entries from #835 to move to `docs/plans/switch-ledger/on-main/`; an intermittent callable-isolation failure in `startLiveChallenge` seen once by the fourth audit lane.
+
 ### State, 16:40 UTC on 2026-12-19: answer history is audited and rebuilt but NOT opened: it carries a rules line the owner sees first
 
 **Nothing was opened, merged, deployed or written to production.** Live is `33782fbd1`; `main` is `51c80e807`.
