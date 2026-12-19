@@ -23,7 +23,7 @@ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const { scripts } = JSON.parse(readFileSync(path.join(repo, 'package.json'), 'utf8'));
 
 // The old job's 32 `npm run` steps, in its order, with each step's
-// timeout-minutes (null: none), read from full-platform-suite.yml at 10052c787.
+// timeout-minutes (null: none), read from full-platform-suite.yml at 7001f5fb6 (the same at 10052c787).
 const BEFORE = [
   ['test:rules', null],
   ['test:path-release:emulator', 10],
