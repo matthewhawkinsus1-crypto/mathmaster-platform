@@ -1,0 +1,288 @@
+From 92435877fc29f8bd0364ac8636e885a8b51b818c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 10:40:29 +0000
+Subject: [PATCH 1/2] Keep the early district refusal visible to the switch
+ ledger; hold its callers to three
+
+The text-contract helpers now strip the early refusal themselves
+(withoutEarlyDistrictRefusal), not withoutDistrictWiring, which the ledger reads
+through, so the ledger can box those lines. A test holds the callers of
+refuseUnissuedDistrict to exactly the three callables.
+---
+ .../districtRequestTextContracts.test.mjs     |  8 ++---
+ tests/platform/districtStamping.test.mjs      |  7 ++--
+ .../helpers/functionsBackendSource.mjs        | 33 ++++++++++++-----
+ .../helpers/serverCallableHarness.mjs         |  6 ++--
+ .../unissuedDistrictRefusedFirst.test.mjs     | 36 +++++++++++++++++++
+ 5 files changed, 71 insertions(+), 19 deletions(-)
+
+diff --git a/tests/platform/districtRequestTextContracts.test.mjs b/tests/platform/districtRequestTextContracts.test.mjs
+index 333fa340..fea3a95a 100644
+--- a/tests/platform/districtRequestTextContracts.test.mjs
++++ b/tests/platform/districtRequestTextContracts.test.mjs
+@@ -13,7 +13,7 @@ import { readFileSync, readdirSync } from 'node:fs';
+ 
+ import {
+   districtRequestRanges, functionsBackendPaths, functionsBackendSource, functionsBackendSourceAsWritten, functionsDeclaration,
+-  topLevelDeclaration, topLevelDeclarationsBetween, withoutDistrictRequest, withoutDistrictStamp, withoutDistrictWiring,
++  topLevelDeclaration, topLevelDeclarationsBetween, withoutDistrictContractWiring, withoutDistrictRequest, withoutDistrictStamp, withoutDistrictWiring,
+ } from './helpers/functionsBackendSource.mjs';
+ 
+ const functionsDir = new URL('../../functions/', import.meta.url);
+@@ -94,8 +94,8 @@ test('with the request wrapper taken out, a wrapped file names no wrapper and lo
+ test('a contract reads each wrapped function as it was before the wrapper: its own statement, ending where it ends', () => {
+   const backend = functionsBackendSource();
+   assert.doesNotMatch(backend, WRAPPER, 'the backend as contracts read it holds no wrapper');
+-  assert.equal(backend, withoutDistrictWiring(functionsBackendSourceAsWritten()));
+-  assert.equal(withoutDistrictWiring(backend), backend);
++  assert.equal(backend, withoutDistrictContractWiring(functionsBackendSourceAsWritten()));
++  assert.equal(withoutDistrictContractWiring(backend), backend);
+   assert.equal(withoutDistrictWiring(read('index.js')), withoutDistrictStamp(withoutDistrictRequest(read('index.js'))));
+   let seen = 0;
+   for (const path of functionsBackendPaths()) {
+@@ -108,7 +108,7 @@ test('a contract reads each wrapped function as it was before the wrapper: its o
+       // from its export to the first "\n});\n", "\n);\n" or (a handler that is itself a call, Math
+       // Path's diagnostics) "\n}));\n", the shapes a callable and a trigger close with,
+       // or its own line when it is one line.
+-      const unwrapped = withoutDistrictWiring(written);
++      const unwrapped = withoutDistrictContractWiring(written);
+       const start = unwrapped.indexOf(`exports.${name} = `);
+       const firstLine = unwrapped.slice(start, unwrapped.indexOf('\n', start));
+       const ends = ['\n});\n', '\n}));\n', '\n);\n'].map((marker) => unwrapped.indexOf(marker, start)).filter((at) => at !== -1);
+diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
+index f915c311..f168b515 100644
+--- a/tests/platform/districtStamping.test.mjs
++++ b/tests/platform/districtStamping.test.mjs
+@@ -529,7 +529,7 @@ test('a helper that takes the stamp as a parameter is given it by every one of i
+ // withoutDistrictStamp). The contracts that read the backend as text read it
+ // without the stamp, so a write still reads `transaction.set(ref, record)`.
+ // That is safe only if taking the stamp out leaves exactly the rest: held here.
+-const { withoutDistrictRequest, withoutDistrictStamp, functionsBackendSource, functionsBackendSourceAsWritten } = await import('./helpers/functionsBackendSource.mjs');
++const { withoutDistrictRequest, withoutDistrictStamp, withoutEarlyDistrictRefusal, functionsBackendSource, functionsBackendSourceAsWritten } = await import('./helpers/functionsBackendSource.mjs');
+ 
+ test('with the stamp taken out a wired file names no stamp, and loses nothing else', () => {
+   const sample = [
+@@ -598,7 +598,8 @@ test('with the stamp taken out a wired file names no stamp, and loses nothing el
+     const written = readFileSync(path.join(repoRoot, file), 'utf8');
+     const without = withoutDistrictStamp(written);
+     assert.match(written, /districtStampFor|districtStamper/, `${file} is wired`);
+-    assert.doesNotMatch(without, /districtStampFor|districtStamper|\bdistrictStamp\b/, `${file}: something of the district stamp is left`);
++    // Left: only the early refusal's own require (refuseUnissuedDistrict, behaviour the ledger boxes), never the stamp.
++    assert.doesNotMatch(without.replace(/^const \{ refuseUnissuedDistrict \} = require\("\.\/lib\/districtStamp"\);\n/gm, ''), /districtStampFor|districtStamper|\bdistrictStamp\b/, `${file}: something of the district stamp is left`);
+     assert.doesNotMatch(executableSource(without), /(?:\.set|\.create|\.add)\(\s*(?:[^,\n]+,\s*)?stamp\(/, `${file}: a write still goes through stamp( in the text contracts read`);
+     // Nothing was changed or added: what is left is the file with characters only REMOVED (it can be read
+     // off the written file in order).
+@@ -609,7 +610,7 @@ test('with the stamp taken out a wired file names no stamp, and loses nothing el
+   }
+   // The helper hands contracts the text without the stamp (and without the request wrapper,
+   // tests/platform/districtRequestTextContracts.test.mjs), and keeps the text as written beside it.
+-  assert.equal(functionsBackendSource(), withoutDistrictStamp(withoutDistrictRequest(functionsBackendSourceAsWritten())));
++  assert.equal(functionsBackendSource(), withoutEarlyDistrictRefusal(withoutDistrictStamp(withoutDistrictRequest(functionsBackendSourceAsWritten()))));
+   assert.match(functionsBackendSourceAsWritten(), /districtStampFor/);
+   assert.doesNotMatch(functionsBackendSource(), /districtStampFor/);
+ });
+diff --git a/tests/platform/helpers/functionsBackendSource.mjs b/tests/platform/helpers/functionsBackendSource.mjs
+index 99168b21..f4725bdf 100644
+--- a/tests/platform/helpers/functionsBackendSource.mjs
++++ b/tests/platform/helpers/functionsBackendSource.mjs
+@@ -86,15 +86,17 @@ export const closingOf = (text, open) => {
+ 
+ /**
+  * Backend text with the district stamp taken out: `stamp(place, record)`
+- * reads `record`, the line that fetches the stamp, the early refusal of a district
+- * never issued, and the require of them are gone, and a helper is no longer handed it. What is left is the text as it
+- * was before the stamp, character for character.
++ * reads `record`, the line that fetches the stamp and the require of it are
++ * gone, and a helper is no longer handed it. What is left is the text as it
++ * was before the stamp, character for character. (A require that also names
++ * refuseUnissuedDistrict keeps that name: the early refusal is behaviour, not a
++ * stamp, and the switch ledger reads it here. withoutEarlyDistrictRefusal, below,
++ * takes it out for the contracts that read the backend as text.)
+  */
+ export const withoutDistrictStamp = (text) => {
+   let source = String(text ?? '')
+-    .replace(/^const \{ districtStampFor(?:, refuseUnissuedDistrict)? \} = require\("\.\/(?:lib\/)?districtStamp"\);\n/gm, '')
+-    // (The refusal of a district the platform never issued, run before a callable's first write, is the stamp's own decision made early.)
+-    .replace(/^[ \t]*(?:\/\/[^\n]*\n[ \t]*)?await refuseUnissuedDistrict\([^)\n]*\);\n/gm, '')
++    .replace(/^const \{ districtStampFor \} = require\("\.\/(?:lib\/)?districtStamp"\);\n/gm, '')
++    .replace(/^(const \{ )districtStampFor, (refuseUnissuedDistrict \} = require\("\.\/(?:lib\/)?districtStamp"\);\n)/gm, '$1$2')
+     // (A shared module is not asynchronous to load: it imports the stamp and reads it directly.)
+     .replace(/^import \{ districtStamper \} from '\.\/districtTenancy\.mjs';\n/gm, '')
+     .replace(/^[ \t]*(?:\/\/[^\n]*\n[ \t]*)?const (?:stamp|districtStamp) = (?:await districtStampFor|districtStamper)\([^)\n]*\);\n/gm, '');
+@@ -191,6 +193,19 @@ export const withoutDistrictRequest = (text) => removing(String(text ?? ''), dis
+ /** Both taken out: what every contract that reads the backend as text reads. */
+ export const withoutDistrictWiring = (text) => withoutDistrictStamp(withoutDistrictRequest(text));
+ 
++/**
++ * The early refusal of a district the platform never issued (refuseUnissuedDistrict, functions/lib/districtStamp.js)
++ * taken out: its call, the comment above it, and the require of it. It runs first in three callables and
++ * writes nothing, so a contract that reads those callables as text reads them as they were before. NOT part of
++ * withoutDistrictWiring: the switch ledger reads the code through that, and this is a behaviour line it must box.
++ */
++export const withoutEarlyDistrictRefusal = (text) => String(text ?? '')
++  .replace(/^const \{ refuseUnissuedDistrict \} = require\("\.\/(?:lib\/)?districtStamp"\);\n/gm, '')
++  .replace(/^[ \t]*(?:\/\/[^\n]*\n[ \t]*)?await refuseUnissuedDistrict\([^)\n]*\);\n/gm, '');
++
++/** Everything taken out that a contract reading the backend as text does not see: the stamp, the request wrapper and the early refusal. */
++export const withoutDistrictContractWiring = (text) => withoutEarlyDistrictRefusal(withoutDistrictWiring(text));
++
+ export const FUNCTIONS_INDEX_PATH = 'functions/index.js';
+ export const FUNCTIONS_COMMON_PATH = 'functions/functionsCommon.js';
+ 
+@@ -210,14 +225,14 @@ export const functionsBackendPaths = () => [FUNCTIONS_INDEX_PATH, FUNCTIONS_COMM
+ export const functionsBackendSourceAsWritten = () => functionsBackendPaths().map(read).join('\n');
+ 
+ /** The same, with the district stamp and the request wrapper taken out (see the header). */
+-export const functionsBackendSource = () => withoutDistrictWiring(functionsBackendSourceAsWritten());
++export const functionsBackendSource = () => withoutDistrictContractWiring(functionsBackendSourceAsWritten());
+ 
+ const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+ 
+ /** The one module that declares `name` at its top level. */
+ export const functionsModuleDefining = (name) => {
+   const declares = new RegExp(`^(?:exports\\.${escapeRegExp(name)} = |(?:async )?function ${escapeRegExp(name)}\\(|(?:const|let) ${escapeRegExp(name)} = )`, 'm');
+-  const found = functionsBackendPaths().map((path) => ({ path, source: withoutDistrictWiring(read(path)) })).filter(({ source }) => declares.test(source));
++  const found = functionsBackendPaths().map((path) => ({ path, source: withoutDistrictContractWiring(read(path)) })).filter(({ source }) => declares.test(source));
+   if (found.length !== 1) throw new Error(`${found.length} backend modules declare ${name} at their top level (${found.map(({ path }) => path).join(', ') || 'none'})`);
+   return found[0];
+ };
+@@ -254,7 +269,7 @@ export const functionsDeclarationAsWritten = (name) => {
+  * module exports it, otherwise the function, class, const or let of that
+  * name, with the district stamp and the request wrapper taken out.
+  */
+-export const functionsDeclaration = (name) => withoutDistrictWiring(functionsDeclarationAsWritten(name));
++export const functionsDeclaration = (name) => withoutDistrictContractWiring(functionsDeclarationAsWritten(name));
+ 
+ /**
+  * The text of the top-level statement that declares `name`, cut out of
+diff --git a/tests/platform/helpers/serverCallableHarness.mjs b/tests/platform/helpers/serverCallableHarness.mjs
+index 18cb0bb0..a907417b 100644
+--- a/tests/platform/helpers/serverCallableHarness.mjs
++++ b/tests/platform/helpers/serverCallableHarness.mjs
+@@ -19,7 +19,7 @@
+ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ 
+-import { functionsBackendSourceAsWritten, topLevelDeclaration, withoutDistrictStamp, withoutDistrictWiring } from './functionsBackendSource.mjs';
++import { functionsBackendSourceAsWritten, topLevelDeclaration, withoutDistrictContractWiring, withoutEarlyDistrictRefusal, withoutDistrictStamp } from './functionsBackendSource.mjs';
+ 
+ const require = createRequire(import.meta.url);
+ export const authLib = require('../../../functions/lib/auth.js');
+@@ -363,8 +363,8 @@ const callableSourceAsWritten = (name) => {
+  * reads or evaluates them itself: WITHOUT the district stamp or the request wrapper, like everything functionsBackendSource()
+  * returns. (runServerCallable, below, runs them as written and supplies the real stamp.)
+  */
+-export const topLevelFunction = (name) => withoutDistrictStamp(topLevelFunctionAsWritten(name));
+-export const callableSource = (name) => withoutDistrictWiring(callableSourceAsWritten(name));
++export const topLevelFunction = (name) => withoutEarlyDistrictRefusal(withoutDistrictStamp(topLevelFunctionAsWritten(name)));
++export const callableSource = (name) => withoutDistrictContractWiring(callableSourceAsWritten(name));
+ 
+ const HELPERS = [
+   'callerEmail', 'requireTeacher', 'requireRootAdmin', 'translateAuthError', 'loadClasses',
+diff --git a/tests/platform/unissuedDistrictRefusedFirst.test.mjs b/tests/platform/unissuedDistrictRefusedFirst.test.mjs
+index e193fd9f..1059800c 100644
+--- a/tests/platform/unissuedDistrictRefusedFirst.test.mjs
++++ b/tests/platform/unissuedDistrictRefusedFirst.test.mjs
+@@ -11,6 +11,7 @@
+ // tables of districtWrapped*.test.mjs hold every other cell). A known district is untouched.
+ 
+ import test from 'node:test';
++import { readFileSync, readdirSync } from 'node:fs';
+ import assert from 'node:assert/strict';
+ 
+ import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
+@@ -93,3 +94,38 @@ for (const [name, row] of Object.entries(CALLABLES)) {
+     });
+   });
+ }
++
++// WHERE THE HELPER IS CALLED, held to exactly the three (audit four, 2026-12-19). The refusal is a decision
++// about a request's district made before anything is written; calling it from a fourth callable would change
++// that callable's answer for an unissued district with request districts on, and nothing else would notice.
++// A new caller is a decision: add it here with its own proof beside the three above.
++const readFunction = (file) => readFileSync(new URL(`../../functions/${file}`, import.meta.url), 'utf8');
++const callersOf = (source) => {
++  const found = [];
++  const call = /^[ \t]*await refuseUnissuedDistrict\(/gm;
++  for (let match = call.exec(source); match; match = call.exec(source)) {
++    const wrapped = [...source.slice(0, match.index).matchAll(/withCallerDistrict\("([A-Za-z]+)"/g)].at(-1);
++    found.push(wrapped ? wrapped[1] : '(outside any wrapped callable)');
++  }
++  return found;
++};
++const BACKEND = readdirSync(new URL('../../functions/', import.meta.url))
++  .filter((name) => /\.js$/.test(name));
++
++test('refuseUnissuedDistrict is called from exactly manageAssignmentLifecycle, managePlatformHealthReporting and migrateStudentAssignmentOverrides, once each', () => {
++  const all = BACKEND.flatMap((file) => callersOf(readFunction(file)).map((name) => `${file}: ${name}`)).sort();
++  assert.deepEqual(all, [
++    'accountsFunctions.js: migrateStudentAssignmentOverrides',
++    'authoringFunctions.js: manageAssignmentLifecycle',
++    'platformFunctions.js: managePlatformHealthReporting',
++  ]);
++  // Nor from the shared modules or the lib folder (the helper's own file defines it, never calls it).
++  for (const folder of ['lib', 'shared']) {
++    for (const file of readdirSync(new URL(`../../functions/${folder}/`, import.meta.url)).filter((name) => /\.(c?js|mjs)$/.test(name))) {
++      assert.deepEqual(callersOf(readFunction(`${folder}/${file}`)), [], `${folder}/${file}`);
++    }
++  }
++  // The detector sees a call in a callable, and a call out of one.
++  assert.deepEqual(callersOf('exports.a = onCall({}, withCallerDistrict("a", async (r) => {\n  await refuseUnissuedDistrict(r.auth);\n}));'), ['a']);
++  assert.deepEqual(callersOf('async function f() {\n  await refuseUnissuedDistrict(x);\n}'), ['(outside any wrapped callable)']);
++});
+-- 
+2.43.0
+
+
+From 51b8401af1d8495195ba14713fca45bd6f9ab021 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 10:40:45 +0000
+Subject: [PATCH 2/2] Ledger: re-key the three imports of
+ refuseUnissuedDistrict (box c)
+
+---
+ docs/plans/switch-ledger/functions/accountsFunctions.js.json  | 2 +-
+ docs/plans/switch-ledger/functions/authoringFunctions.js.json | 2 +-
+ docs/plans/switch-ledger/functions/platformFunctions.js.json  | 4 ++--
+ 3 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index 328a36a5..40436651 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -3,7 +3,7 @@
+ {"key":"0c20d83da10023e3","at":"+2808,0","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  const receipt = crypto.randomBytes(8).toString(\"hex\");`"},
+ {"key":"0ddff8ea0e135566","at":"+3036,4","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); and a real run counts by collection as its dry run does (byCollection, the lead's request of 2026-12-13); here: `-    deletedAuthUsers,`"},
+ {"key":"1bf36f6a196d8cf3","at":"+1023,5","box":"d","what":"the losing commit's ALREADY_EXISTS (gRPC 6) is answered with the checks' own HttpsError already-exists and the same words, not internal; reached only in the race; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator)"},
+-{"key":"1cbd7f60eafac47c","at":"+17","box":"c","what":"the import of refuseUnissuedDistrict beside districtStampFor; the name only"},
++{"key":"22a2a6914ff4876b","at":"+17","box":"c","what":"the import of refuseUnissuedDistrict from districtStamp (it replaces the district stamp import in a file whose callable refuses an unissued district first); the name only"},
+ {"key":"279bba01009aaabf","at":"+341,11","box":"b","what":"A1 (roles lane): resolveSignedInRole's platform-administrator branch, before the teacher check; taken only with ROLE_SWITCHES.issueRoleClaims on and an address on PLATFORM_ADMIN_EMAILS (empty as shipped); off it reads and writes nothing; platformRoles.test.mjs (\"resolveSignedInRole off\")"},
+ {"key":"2849a0bb0841f51b","at":"+347,4","box":"b","what":"KG13: the staff record is always a snapshot now, so its data is read without the null guard; KG14: a first sign-in is settled from it (requestDistrictFromAccount on; off: nothing)"},
+ {"key":"2c57e6e0db54c7ec","at":"+2911,3","box":"d","what":"each student found before anything is written"},
+diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+index 70c853e2..bddf769a 100644
+--- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+@@ -1,4 +1,4 @@
+ [
+ {"key":"238a7d5fbff2f6e4","at":"+1965,2","box":"b","what":"the three callables that write before their district stamp refuse a sign-in naming a never-issued district first (manageAssignmentLifecycle, managePlatformHealthReporting, migrateStudentAssignmentOverrides); decided only with requestDistrictFromAccount on, and off (as shipped) refuseUnissuedDistrict returns at once, reading and writing nothing; unissuedDistrictRefusedFirst.test.mjs (\"with request districts off\")"},
+-{"key":"fc86115f767b2a8f","at":"+9","box":"c","what":"the import of refuseUnissuedDistrict beside districtStampFor; the name only"}
++{"key":"3170172f6202fd49","at":"+9","box":"c","what":"the import of refuseUnissuedDistrict from districtStamp (it replaces the district stamp import in a file whose callable refuses an unissued district first); the name only"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/platformFunctions.js.json b/docs/plans/switch-ledger/functions/platformFunctions.js.json
+index f3df0f19..b063a3a4 100644
+--- a/docs/plans/switch-ledger/functions/platformFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/platformFunctions.js.json
+@@ -3,7 +3,7 @@
+ {"key":"197c482846e613b2","at":"+10","box":"b","what":"the creation stamp exported for ask-teacher questions alone (stampCreatedAskTeacherQuestion; the owner's yes of 2026-12-12, cut by the lead's decision of 2026-12-16): each new question is stamped from its student's class; with requestDistrictFromAccount or stampNewWrites off (as shipped) it returns at once, reading and writing nothing; tests/integration/recordDistrict (\"off writes nothing\"), creationStamp.test.mjs"},
+ {"key":"7ce147f703eb2a4c","at":"+198,22","box":"b","what":"the creation stamp exported for ask-teacher questions alone (stampCreatedAskTeacherQuestion; the owner's yes of 2026-12-12, cut by the lead's decision of 2026-12-16): each new question is stamped from its student's class; with requestDistrictFromAccount or stampNewWrites off (as shipped) it returns at once, reading and writing nothing; tests/integration/recordDistrict (\"off writes nothing\"), creationStamp.test.mjs"},
+ {"key":"95b163741e841eaa","at":"+60,2","box":"b","what":"the three callables that write before their district stamp refuse a sign-in naming a never-issued district first (manageAssignmentLifecycle, managePlatformHealthReporting, migrateStudentAssignmentOverrides); decided only with requestDistrictFromAccount on, and off (as shipped) refuseUnissuedDistrict returns at once, reading and writing nothing; unissuedDistrictRefusedFirst.test.mjs (\"with request districts off\")"},
+-{"key":"977d5f66e738bb27","at":"+8","box":"c","what":"the import of refuseUnissuedDistrict beside districtStampFor; the name only"},
+ {"key":"a9b86fd65f87330c","at":"+8","box":"b","what":"the creation stamp exported for ask-teacher questions alone (stampCreatedAskTeacherQuestion; the owner's yes of 2026-12-12, cut by the lead's decision of 2026-12-16): each new question is stamped from its student's class; with requestDistrictFromAccount or stampNewWrites off (as shipped) it returns at once, reading and writing nothing; tests/integration/recordDistrict (\"off writes nothing\"), creationStamp.test.mjs"},
+-{"key":"c981204cd82fa2fe","at":"+20","box":"d","what":"the presence archive loads the deletion mark"}
++{"key":"c981204cd82fa2fe","at":"+20","box":"d","what":"the presence archive loads the deletion mark"},
++{"key":"ef54f22689274f31","at":"+8","box":"c","what":"the import of refuseUnissuedDistrict from districtStamp (it replaces the district stamp import in a file whose callable refuses an unissued district first); the name only"}
+ ]
+-- 
+2.43.0
+
