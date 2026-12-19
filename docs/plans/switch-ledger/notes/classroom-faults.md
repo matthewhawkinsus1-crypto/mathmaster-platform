@@ -26,7 +26,7 @@ Tests: `tests/platform/startupStages.test.mjs` (order and timing, the start befo
 
 ## CF3: a week's Classroom topic is "Week of Nov 16 – 20"
 
-Eleven hunks, all box **a (owner-approved visible change)**, in `src/platform/classroom/classroomTopicNaming.js`, `src/app/teacher/teacherKit.js`, `src/app/teacher/controls/classroomPublishingControls.js`, `functions/lib/classroom.js` and the new `functions/shared/classroomWeekTopic.mjs` and `src/app/teacher/classroomTopicNamingKit.js`.
+Fifteen hunks, all box **a (owner-approved visible change)**, in `src/platform/classroom/classroomTopicNaming.js`, `src/app/teacher/teacherKit.js`, `src/app/teacher/controls/classroomPublishingControls.js`, `functions/lib/classroom.js` and the new `functions/shared/classroomWeekTopic.mjs` and `src/app/teacher/classroomTopicNamingKit.js`.
 
 Fault 5. Only a teacher who chose "By week" or "By week and module" in Classroom Manager (his own setting, `teacherPreferences/{uid}.classroomTopicStyle`, as before; the default stays "By module") sees a change:
 
