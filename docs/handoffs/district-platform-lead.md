@@ -326,6 +326,16 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 08:06 UTC on 2026-12-19: a fourth audit lane opened; three more orders to lanes that were free
+
+**Nothing was merged, deployed or written to production.** `main` is `0e2ed7cd5`.
+
+- **Why:** the owner asked what else could be launched. The limits tonight are the CI queue (eight pull requests share the free runners) and the second audit lane's machine (two whole-suite runs lost to load). More code would only lengthen both, so the new work is audit capacity and three gaps already found.
+- **Fourth audit lane:** session `session_01CM3eFmJk14XnGoiouhy4mT`, branch `claude/lane-audit-four`. It takes R2, then R3 and R4 (readiness lane), then the roles lane's re-cut chain. The second audit lane keeps deactivation, the rules promotion, the purge dry-run patches, the CI runner re-cut, the test for #833, CF5's re-cut and the faults lane's next patch.
+- **Restroom lane (free after #832):** a test-only CI browser journey that runs R3 and R4 switched on, because no CI harness sets those switches today. Plan first, then the patch, stacked on R4.
+- **Faults lane (free while #826 to #828 run):** three server functions that write before refusing, or answer "internal", when a sign-in names a district that was never issued. Reproduce on `main` first, then one patch.
+- **R2 is cut and gated** on the readiness lane (head `0599763ae`, stacked on #830's head): it writes sign-in labels in production when released and needs the owner's go-ahead G4, whose question must name both switches. R3 and R4 are in their gates; with R3 on, first load grows about 0.6 KB for students and for teachers, within the baseline, and that is the owner's to accept before the switch goes on.
+
 ### State, 07:20 UTC on 2026-12-19: #834 (test only: the typeset check waits for drawn frames) opened under the standing yes; not merged
 
 **Nothing was merged, deployed or written to production.** `main` is `0e2ed7cd5`.
