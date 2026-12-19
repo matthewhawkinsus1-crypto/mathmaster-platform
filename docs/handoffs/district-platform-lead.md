@@ -326,6 +326,51 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 12:25 UTC on 2026-12-19: READY TO HAND THE LEAD BACK. The returning lead starts here
+
+The owner said on 2026-12-19 that the previous lead takes over again soon and that usage for the week is low (13% left). This section is the five items "Handing the lead back" asks for. The later State sections above it, if any, are newer and win; everything below it is history. **Nothing here was deployed and nothing was written to production. Live is `33782fbd1`.**
+
+**(1) `main` and the pull requests.** `main` is `94ba51c2bb2878c8cb334caba9683cdfa6aa94b8`. Not released; its CI run must be green on the exact commit before any release.
+- Merged by this lead on the owner's words, each recorded on the decisions page: #823 to #829, #831 ("I agree with your merge plan go ahead and merge away."), #832 and #833 ("You can merge 832-834").
+- **#834** `claude/pr-check-typeset-frames` `bf758ae59`: has the owner's yes, **red on its own check, not merged.** The fix is `slice-patches/check-typeset-inview.patch` on `claude/lane-classroom-faults` (head `f0113d308` on `bf758ae59`, tree `65102db7`), with the second audit lane. When confirmed: reproduce the tree, push it as a new commit on the pull request's branch, correct the lead's comment there (it called the failure a product fault; the lane showed the formula was scrolled out of view on the test page only), merge when green.
+- **Opened under the standing yes; each merge needs the owner's yes by number (not given):** #835 `claude/pr-deactivation-tells-the-truth` `a62c761e2`; #836 `claude/pr-local-ci-runner` `e7a10bca1`; #837 `claude/pr-fold-limits` `bb856c39c`; #838 `claude/pr-demo-people-writer` `13d7d590f`; #839 `claude/pr-unissued-district-refused-first` `cd9a6d206`. All merge cleanly onto `94ba51c2b`. Before merging any, trial-merge it on the then-current `main` and run lint, the ledger, the audits, related tests, build and first load.
+- **#830** `claude/pr-r1-stamping-on` `d17e41243`: a draft, ON HOLD until the December purge is done and the district record is written. Its red "CI gate" is by design.
+- #755, #761, #766, #773, #775 are older pull requests this lead did not open or touch.
+- **Audited and rebuilt but NOT opened:** the rules promotion (`slice-patches/RULESPROMO.patch` on `claude/lane-rules-promotion`, sha256 `61704729…`; applies on `94ba51c2b`). Opening it as a draft is the owner's yes, asked and not answered.
+
+**(2) This branch.** Documents only were added by this lead since taking over today's work: the State sections and decisions entries, plus the two plan pages named in the 03:35 to 08:40 sections. No lane was merged into this branch today. Before each push: the document tests (`node --test` on every platform test that names the decisions page, this page, `docs/handoffs` or `docs/commercial`): 640 passed, 0 failed.
+
+**(3) The lanes: branch, last head known to the lead, what is in flight.** Each lane's status file is the truth; session ids are in the lanes' files and the earlier State sections.
+- `claude/lane-first-release-readiness`: re-cutting R2 (a student's district decided from the class, a failed read answers `unavailable`, two missing tests, the stand-in sweep), then restacking R3 and R4, then one gate each. LINE16 (`b5534b371` on `35c59ffca`) is with the second audit lane. Owes: the January-order wording naming lines 3, 12, 14 and 16; the citation fix in the roster-district rules proposal. All R-slices stay held drafts stacked on #830.
+- `claude/lane-roles-district-admins`: final cut on `94ba51c2b` made (chain head `ee087db63`, local until its one full gate, about four hours, is green); then the delta goes to the second audit lane, which is already auditing the chain at `da2dca905`. Then five stacked pull requests under the standing yes, except any step that adds a server function not on the owner's approved list.
+- `claude/lane-challenge-solver-faults`: **new today, on the owner's yes:** the AI lesson import first slice (`startLessonImport`, `draftAssignmentFromLesson`, `discardLessonImport`, `purgeExpiredLessonImports`), plan first, then patches A (no model call), B (the model call behind an injected client), C (`storage.rules`, its own patch, the owner sees it first). Audit: the fourth lane.
+- `claude/lane-classroom-faults`: **new today, on the owner's yes:** secure test item analysis (`getTestItemAnalysis` and its screen, switch `recommendations`, off), plan first. Audit: the second lane.
+- `claude/lane-people-writer`: the DEACT follow-up (the app asks the server on a student-labelled token, in the background; cut on #835's head). Audit: the second lane.
+- `claude/lane-answer-history` at `ae61c8904`: patches A to D cut and gated, with the fourth audit lane. Nothing may turn on before #830's stamping.
+- `claude/lane-calculator-techniques`: building T1, T2, T4, T5, then T3. Audit: the fourth lane.
+- `claude/lane-restroom-pass`: `DISTRICT-SWITCHES-ON.patch` (the switched-on browser journey that R3 and R4 owe) with the fourth audit lane; re-cut after the readiness lane's restack. Step 6 of the pass waits on the roles work.
+- `claude/lane-two-district-rehearsal`: `docs/plans/2026-12-19-what-the-next-release-carries.md` at `c40d2fdb4`, with the third audit lane. When confirmed: copy it to this branch, and have the twelve stale lines of the second-release operator plan corrected.
+- `claude/lane-rules-promotion`: done; nothing owed.
+- Audit lanes: `claude/lane-audit-two`, `-three`, `-four`; each row is in its lane file.
+
+**(4) Started and not finished, and how to redo it from pushed work.** Every item above is on a pushed lane branch as a patch with its base, tree and sha256, except the roles final cut (local until gated; the gated chain before it is `slice-patches/main-0e2ed7cd5/` at `da2dca905`, and the cut is scripted in that lane). The lead keeps nothing unpushed.
+
+**(5) Questions put to the owner and still open.**
+1. Merge #835, #836, #837, #838, #839, each when green?
+2. Open the rules promotion as a draft, on hold? (Cost when released: about one more billed read per request that reaches the district check.)
+3. Build the roster-district rules change for his review (`docs/plans/2026-12-19-roster-district-rules-proposal.md` on the readiness lane's branch, confirmed by the third audit lane)?
+4. Is about 0.29 KB more first load acceptable with `DISTRICT_ADMIN_SCREENS` on (285 bytes measured; zero off)? And R3's +0.6 KB before its switch goes on?
+5. His wording for a student's "could not load" screen (R4).
+6. Go-ahead G4 for R2 (it must name both switches; readiness lines 3, 12, 14 and 16 READY first).
+7. The purge: not started, not approved to run; his yes was expected by Wednesday 23 December.
+8. When to release the merged batch (about 81 minutes by the lane's plan-only run, 267 of 269 functions).
+9. Turning `FOLD_LOOK_ALIKE_CHARACTERS` and `LATE_PASS_FINISH` on (a separate yes each).
+10. The live-site look in a private window after the last release; the build-image cleanup policy; the 30-day retention choice; and the counsel items (sharing options C and D, provider contract terms, district agreement wording, T-TESS wording, the TEKS codes check).
+
+**Answered today:** "Let's start the five functions" (the two builds in (3)); "I approve all four designs"; "You can merge 832-834".
+
+**So that two leads never act on the same thing:** whoever holds the lead writes a one-line State section here ("lead taken by … at …") before the first action, and the other stops acting on pull requests and lanes from that line on. A merge is made only by the lead holding that line, only on the owner's yes by number.
+
 ### State, 12:16 UTC on 2026-12-19: #839 (an account with no district is refused first in three functions) opened under the standing yes
 
 **Nothing was merged, deployed or written to production by this.** `main` is `94ba51c2b`; live is `33782fbd1`.
