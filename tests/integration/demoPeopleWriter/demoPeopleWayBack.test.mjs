@@ -262,6 +262,16 @@ test('2. mark the demo district ended: dry run, then --execute; its people are r
   assert.equal(tooSoonDry.status, 1, printed(tooSoonDry));
   assert.match(tooSoonDry.stdout, /AS THINGS STAND IT WOULD REFUSE:[\s\S]*The retention period has not passed/);
   assert.match(tooSoonDry.stdout, /only the district's record was read from the database; nothing was written or deleted/);
+  // The accounts purge's dry run does the same: with --project it reads the record and refuses; without it, it says so.
+  const accountsBefore = await accounts();
+  const accountsBlindDry = tool('scripts/purge-district-accounts.mjs', ['--district', DEMO, '--export', firstExport]);
+  assert.equal(accountsBlindDry.status, 0, printed(accountsBlindDry));
+  assert.match(accountsBlindDry.stdout, /THE DISTRICT'S RECORD WAS NOT READ \(no --project\)/);
+  const accountsTooSoonDry = tool('scripts/purge-district-accounts.mjs', ['--district', DEMO, '--export', firstExport, '--project', PROJECT]);
+  assert.equal(accountsTooSoonDry.status, 1, printed(accountsTooSoonDry));
+  assert.match(accountsTooSoonDry.stdout, /AS THINGS STAND IT WOULD REFUSE:[\s\S]*The retention period has not passed/);
+  assert.match(accountsTooSoonDry.stdout, /only the district's record was read from the project; nothing was written or deleted/);
+  assert.deepEqual(await accounts(), accountsBefore, 'the accounts dry runs changed no sign-in account');
   const tooSoon = tool('scripts/purge-district-data.mjs', ['--district', DEMO, '--export', firstExport, '--execute', '--project', PROJECT,
     '--i-understand-this-deletes', '--operator', 'Rehearsal Operator', '--out', newOut('certificate-too-soon')]);
   assert.equal(tooSoon.status, 1, printed(tooSoon));
@@ -275,7 +285,7 @@ test('2. mark the demo district ended: dry run, then --execute; its people are r
   S.endedAt = endedAt(31);
   const again = mark(S.endedAt);
   S.markLine = again.run.stdout.trim().split('\n')[0];
-  saw('2 end mark', { markLine: S.markLine, refusedAfterMark: refused, purgeWithTodaysEnd: 'refused by the dry run with --project and by the real run (retention 30 days)', undo: 'record back to active', endedAt: S.endedAt });
+  saw('2 end mark', { markLine: S.markLine, refusedAfterMark: refused, purgeWithTodaysEnd: 'refused by both dry runs with --project and by the real run (retention 30 days)', undo: 'record back to active', endedAt: S.endedAt });
 });
 
 test('3. export the demo district, then check the export', async () => {
@@ -307,8 +317,9 @@ test('4. purge the demo district\'s records: dry run, then --execute; then its s
   const accountsOut = newOut('accounts');
   const accountArgs = ['--district', DEMO, '--export', S.exportDir, '--execute', '--project', PROJECT, '--bucket', `${PROJECT}.appspot.com`,
     '--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--operator', 'Rehearsal Operator', '--out', accountsOut];
-  const accountsDry = tool('scripts/purge-district-accounts.mjs', ['--district', DEMO, '--export', S.exportDir]);
+  const accountsDry = tool('scripts/purge-district-accounts.mjs', ['--district', DEMO, '--export', S.exportDir, '--project', PROJECT]);
   assert.equal(accountsDry.status, 0, printed(accountsDry));
+  assert.match(accountsDry.stdout, /The district's record was read; nothing was written/);
   const planning = tool('scripts/purge-district-accounts.mjs', accountArgs);
   assert.equal(planning.status, 0, printed(planning));
   assert.match(planning.stdout, /^PLAN WRITTEN\. Nothing was deleted\./);

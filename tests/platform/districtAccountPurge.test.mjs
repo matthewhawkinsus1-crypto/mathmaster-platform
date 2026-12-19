@@ -3,7 +3,9 @@
 // Whether it is ever run is the owner's decision 4, still open; it is built
 // dry-run and unexecuted, and tested only against fakes.
 //
-//   - a dry run reads the export's files and touches no project;
+//   - a dry run reads the export's files and touches no project; told to
+//     (the script's --project) it also reads the district's record, one
+//     document, and judges it as the real run does, writing nothing;
 //   - nothing is deleted unless the export is verified and of this district,
 //     the district's record says `ended` with its retention period over, and
 //     every flag was typed, its own flag included; every refusal comes before
@@ -144,6 +146,44 @@ test('a dry run reads only the export: it touches no database, no account and no
   // A dry run of an export that is not this district's says so.
   const elsewhere = await purgeDistrictAccounts({ district: 'north-district', exportDir, assumeSingleDistrict: false });
   assert.match(elsewhere.wouldRefuse.join('\n'), /The export is of the district/);
+});
+
+test('a dry run told to read the record (the script\'s --project) refuses exactly where the real run refuses on the record, and reads only that one document', async () => {
+  const DAY = 24 * 60 * 60 * 1000;
+  const cases = [
+    { name: 'retention not passed', record: endedRecord(), now: () => new Date(new Date(ENDED_AT).getTime() + 5 * DAY), expected: /The retention period has not passed/ },
+    { name: 'still active', record: endedRecord({ status: 'active' }), now: AFTER_RETENTION, expected: /Its data is deleted only when its status is "ended"/ },
+    { name: 'no record', record: null, now: AFTER_RETENTION, expected: /There is no record for the district/ },
+  ];
+  for (const { name, record, now, expected } of cases) {
+    const services = world(record);
+    // eslint-disable-next-line no-await-in-loop
+    const exportDir = await exportOf(services.db);
+    services.db.calls = [];
+    const before = services.db.dump();
+    // eslint-disable-next-line no-await-in-loop
+    const dry = await purgeDistrictAccounts({ db: services.db, auth: null, bucket: null, bucketName: BUCKET, district: CURRENT, project: PROJECT, exportDir, assumeSingleDistrict: true, currentDistrictId: CURRENT, now, readRecord: true });
+    assert.equal(dry.recordChecked, true, name);
+    assert.deepEqual(services.db.calls, [{ op: 'getAll', paths: [`districts/${CURRENT}`] }], `${name}: one read, of the district's record`);
+    assert.match(dry.wouldRefuse.join('\n'), expected, `${name}: the dry run refuses`);
+    assert.equal(dry.checkedOnlyWhenExecuting.some((line) => /retention/.test(line)), false, `${name}: the record is no longer "checked only when executing"`);
+    assert.deepEqual(services.db.dump(), before, `${name}: nothing written`);
+    assert.equal(services.db.writes().length, 0, name);
+    assert.deepEqual([services.auth.calls, services.bucket.calls], [[], []], `${name}: no account and no file was looked at`);
+    // The real run refuses for the same reason.
+    // eslint-disable-next-line no-await-in-loop
+    await refused(services, exportDir, { now }, expected);
+  }
+  // A record whose retention has passed: the dry run says nothing against it, as the real run would go on.
+  const services = world();
+  const exportDir = await exportOf(services.db);
+  const passed = await purgeDistrictAccounts({ db: services.db, bucketName: BUCKET, district: CURRENT, project: PROJECT, exportDir, assumeSingleDistrict: true, currentDistrictId: CURRENT, now: AFTER_RETENTION, readRecord: true });
+  assert.deepEqual([passed.recordChecked, passed.wouldRefuse], [true, []]);
+  // Without readRecord the dry run reads nothing, as before, and still lists the record as checked only when executing.
+  services.db.calls = [];
+  const blind = await purgeDistrictAccounts({ db: services.db, bucketName: BUCKET, district: CURRENT, exportDir, assumeSingleDistrict: true, currentDistrictId: CURRENT, now: () => new Date(ENDED_AT) });
+  assert.deepEqual([blind.recordChecked, blind.wouldRefuse, services.db.calls], [false, [], []]);
+  assert.ok(blind.checkedOnlyWhenExecuting.some((line) => /retention period has passed/.test(line)));
 });
 
 test('it refuses, before anything is deleted or written, unless every flag was typed, its own included', async () => {
@@ -389,12 +429,15 @@ test('the command: a dry run touches no project; --execute without every flag st
   const dry = command(base);
   assert.equal(dry.status, 1);
   assert.match(dry.stdout, /DRY RUN[\s\S]*does not read back clean[\s\S]*nothing was read from a project, written or deleted/);
+  assert.match(dry.stdout, /THE DISTRICT'S RECORD WAS NOT READ \(no --project\)/);
 });
 
 test('the command opens the sign-in accounts and the bucket only for an execution', () => {
   const source = fs.readFileSync(path.join(repoRoot, 'scripts/purge-district-accounts.mjs'), 'utf8');
-  assert.match(source, /const opened = execute \? openAdminServices\(project, bucketName\) : \{ db: null, auth: null, bucket: null \};/);
+  // A dry run opens no account or file service: with --project it opens the database alone (to read the district's record), without it nothing.
+  assert.match(source, /const opened = execute \? openAdminServices\(project, bucketName\) : project \? \{ \.\.\.openDatabase\(project\), auth: null, bucket: null \} : \{ db: null, auth: null, bucket: null \};/);
   assert.equal(source.match(/openAdminServices\(/g).length, 1);
+  assert.equal(source.match(/openDatabase\(/g).length, 1);
 });
 
 test('--execute without --plan writes the list for review and deletes nothing; with --plan it deletes only that list, unchanged (audit finding 6)', async () => {

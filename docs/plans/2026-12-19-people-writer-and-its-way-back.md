@@ -74,7 +74,7 @@ node scripts/purge-district-data.mjs --district mathmaster-demo --export <new-di
 ```
 
 - **Dry run:** reads the export's files and, with `--project`, the district's record (one document, nothing written). It prints `Would DELETE <n> records in <m> collections`, then the two records it keeps (`districts/mathmaster-demo` and its `settings/policy`).
-- **Always type `--project` on the dry run.** With it, the dry run checks the record exactly as `--execute` does (ended, when, retention passed) and says `AS THINGS STAND IT WOULD REFUSE` where the real run would. Measured with today's end day: the dry run said `The retention period has not passed`, and so did `--execute` (`REFUSED. Nothing was deleted.`). Without `--project` it says `THE DISTRICT'S RECORD WAS NOT READ`. (This is the separate patch PURGE-DRY-RUN; before it, the dry run never read the record and passed where `--execute` refused.)
+- **Always type `--project` on the dry run.** With it, the dry run checks the record exactly as `--execute` does (ended, when, retention passed) and says `AS THINGS STAND IT WOULD REFUSE` where the real run would. Measured with today's end day: the dry run said `The retention period has not passed`, and so did `--execute` (`REFUSED. Nothing was deleted.`). Without `--project` it says `THE DISTRICT'S RECORD WAS NOT READ`. (This is the first commit of the separate patch PURGE-DRY-RUN; before it, the dry run never read the record and passed where `--execute` refused.)
 - **Still checked only by `--execute`:** that the database holds exactly what the export holds. A changed database is refused there.
 - **If the database changed since the export:** export again (step 2) and purge with the new export. A cut-off run is finished by the same command with `--resume`.
 - **Certificate:** `<new-dir-3>/deletion-certificate.md` and `.json`.
@@ -84,13 +84,13 @@ node scripts/purge-district-data.mjs --district mathmaster-demo --export <new-di
 ## Step 4: purge the district's sign-in accounts (on the owner's yes)
 
 ```
-node scripts/purge-district-accounts.mjs --district mathmaster-demo --export <new-dir-2>
+node scripts/purge-district-accounts.mjs --district mathmaster-demo --export <new-dir-2> --project <p>
 node scripts/purge-district-accounts.mjs --district mathmaster-demo --export <new-dir-2> --execute --project <p> --bucket <p>.appspot.com \
   --i-understand-this-deletes --delete-sign-in-accounts-and-files --operator "<your full name>" --out <new-dir-4>
 # review <new-dir-4>/account-purge-plan.json, then the same command with: --plan <sha256>
 ```
 
-- **Dry run:** says how many people and assignments the export proves are the district's. It touches no project.
+- **Dry run:** says how many people and assignments the export proves are the district's. With `--project` it also reads the district's record (one document; no sign-in account or file, nothing written) and checks it as `--execute` does, so it says `AS THINGS STAND IT WOULD REFUSE` before the retention period has passed (measured with today's end day). Without `--project` it says `THE DISTRICT'S RECORD WAS NOT READ`. (The second commit of PURGE-DRY-RUN.)
 - **The first `--execute` deletes nothing.** It prints `PLAN WRITTEN. Nothing was deleted.` and the sha256, and writes the exact list to `account-purge-plan.json`.
 - **Read the list before the second run.** In the rehearsal it was exactly the training teacher's account and the trainee's (`student:<id>`), and nothing of the first district's.
 - **The second run** deletes only that list, unchanged. A cut-off run is finished with `--resume`.

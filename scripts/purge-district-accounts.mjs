@@ -7,9 +7,12 @@
  * built so that "yes" costs nothing more and "no" costs nothing. It is
  * separate from the record purge (scripts/purge-district-data.mjs).
  *
- *   node scripts/purge-district-accounts.mjs --district <id> --export <export-directory> [--assume-single-district]
- *       # DRY RUN: reads the export's files only. Says how many people and
- *       # assignments the export proves are the district's. Touches no project.
+ *   node scripts/purge-district-accounts.mjs --district <id> --export <export-directory> [--assume-single-district] [--project <project-id>]
+ *       # DRY RUN: reads the export's files. Says how many people and
+ *       # assignments the export proves are the district's. Writes nothing.
+ *       # With --project it also reads the district's record (one document, read
+ *       # only; no sign-in account or file) and checks it as the real run does.
+ *       # Without --project the record is not read, and the dry run says so.
  *
  *   node scripts/purge-district-accounts.mjs --district <id> --export <export-directory> [--assume-single-district] \
  *        --execute --project <project-id> --bucket <storage-bucket> \
@@ -38,7 +41,7 @@
  */
 import './lib/operatorLoadGuard.mjs';
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
-import { decideBackend, keepOutputPrivate, machineUser, openAdminServices, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+import { decideBackend, keepOutputPrivate, machineUser, openAdminServices, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { ACCOUNT_CERTIFICATE_TEXT_FILE, DistrictAccountPurgeRefused, purgeDistrictAccounts } from './lib/districtAccountPurge.mjs';
 
 const args = readArguments(process.argv.slice(2), {
@@ -80,7 +83,8 @@ if (problems.length) {
 try {
   const project = args.values['--project'] ?? '';
   const bucketName = args.values['--bucket'] ?? '';
-  const opened = execute ? openAdminServices(project, bucketName) : { db: null, auth: null, bucket: null };
+  // A dry run with --project opens the database only, to read the district's record; no account or file service.
+  const opened = execute ? openAdminServices(project, bucketName) : project ? { ...openDatabase(project), auth: null, bucket: null } : { db: null, auth: null, bucket: null };
   const result = await purgeDistrictAccounts({
     ...opened, bucketName, district: args.values['--district'], project, exportDir: args.values['--export'], outDir: args.values['--out'] ?? '', execute,
     confirmDeletes: args.flags.has('--i-understand-this-deletes'), confirmAccountsAndFiles: args.flags.has('--delete-sign-in-accounts-and-files'),
@@ -90,6 +94,7 @@ try {
     tool: toolVersion('scripts/purge-district-accounts.mjs'),
     plan: args.values['--plan'] ?? null,
     backend: execute ? (opened.emulator ? 'emulator' : 'live') : null,
+    readRecord: !execute && Boolean(project),
   });
   if (result.outcome === 'planned') {
     const { counts } = result;
@@ -99,7 +104,12 @@ try {
     process.exit(0);
   }
   if (!result.executed) {
-    console.log(`DRY RUN. Sign-in accounts and stored files of district "${args.values['--district']}". No project was touched.\n`);
+    console.log(result.recordChecked
+      ? `DRY RUN. Sign-in accounts and stored files of district "${args.values['--district']}". The district's record was read; nothing was written.\n`
+      : `DRY RUN. Sign-in accounts and stored files of district "${args.values['--district']}". No project was touched.\n`);
+    if (!result.recordChecked) {
+      console.log('THE DISTRICT\'S RECORD WAS NOT READ (no --project): this dry run cannot say whether the district is ended and its retention period has passed, and the real run refuses if not. Add --project <project-id> to check it (read only).\n');
+    }
     if (result.candidates) {
       console.log('The export proves these are the district\'s, so their accounts and files could be matched:');
       console.log(`  ${String(result.candidates.students).padStart(8)}  students (roster records)`);
@@ -112,7 +122,7 @@ try {
     }
     console.log('\nChecked only when it is run for real:');
     result.checkedOnlyWhenExecuting.forEach((line) => console.log(`  - ${line}`));
-    console.log('\nDry run: nothing was read from a project, written or deleted.');
+    console.log(result.recordChecked ? '\nDry run: only the district\'s record was read from the project; nothing was written or deleted.' : '\nDry run: nothing was read from a project, written or deleted.');
     process.exit(result.wouldRefuse.length ? 1 : 0);
   }
   const { certificate } = result;
