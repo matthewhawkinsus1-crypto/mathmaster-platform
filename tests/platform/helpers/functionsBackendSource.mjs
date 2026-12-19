@@ -86,13 +86,15 @@ export const closingOf = (text, open) => {
 
 /**
  * Backend text with the district stamp taken out: `stamp(place, record)`
- * reads `record`, the line that fetches the stamp and the require of it are
- * gone, and a helper is no longer handed it. What is left is the text as it
+ * reads `record`, the line that fetches the stamp, the early refusal of a district
+ * never issued, and the require of them are gone, and a helper is no longer handed it. What is left is the text as it
  * was before the stamp, character for character.
  */
 export const withoutDistrictStamp = (text) => {
   let source = String(text ?? '')
-    .replace(/^const \{ districtStampFor \} = require\("\.\/(?:lib\/)?districtStamp"\);\n/gm, '')
+    .replace(/^const \{ districtStampFor(?:, refuseUnissuedDistrict)? \} = require\("\.\/(?:lib\/)?districtStamp"\);\n/gm, '')
+    // (The refusal of a district the platform never issued, run before a callable's first write, is the stamp's own decision made early.)
+    .replace(/^[ \t]*(?:\/\/[^\n]*\n[ \t]*)?await refuseUnissuedDistrict\([^)\n]*\);\n/gm, '')
     // (A shared module is not asynchronous to load: it imports the stamp and reads it directly.)
     .replace(/^import \{ districtStamper \} from '\.\/districtTenancy\.mjs';\n/gm, '')
     .replace(/^[ \t]*(?:\/\/[^\n]*\n[ \t]*)?const (?:stamp|districtStamp) = (?:await districtStampFor|districtStamper)\([^)\n]*\);\n/gm, '');

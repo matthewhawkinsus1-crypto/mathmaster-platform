@@ -6,7 +6,7 @@
 
 const crypto = require("crypto");
 const { getSharedSetting } = require("./lib/sharedSettings");
-const { districtStampFor } = require("./lib/districtStamp");
+const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const logger = require("firebase-functions/logger");
@@ -1973,6 +1973,8 @@ exports.manageAssignmentLifecycle = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerD
   const snapshot = await assignmentForTeacherCall(request, db);
   const ref = snapshot.ref;
   const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignmentLifecycle(request, snapshot);
+  // A district the platform never issued is refused here, before the archive's update (its clock hold stamps after it).
+  await refuseUnissuedDistrict(request.auth);
   const assignment = snapshot.data() || {};
   const action = String(request.data?.action || "").trim();
   const actor = teacherEmail || teacherUid;
