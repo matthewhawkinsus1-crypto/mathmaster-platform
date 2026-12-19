@@ -14,7 +14,8 @@
 //   4. scripts/purge-district-accounts.mjs (the list, then --plan <sha256>; the certificate)
 // Held: after it, no record of the demo district is left but its own ended record (which the purge keeps), no
 // sign-in account of its people is left, and every record and every sign-in account of the first district is
-// byte for byte as it was (counted collection by collection, before and after).
+// byte for byte as it was (counted collection by collection, before and after); each sign-in account is compared
+// whole, all but its last sign-in and last refresh times.
 //
 // The switches are the demo's world (R1 to R7 on), turned on only through the test hook in this process. The
 // tools run as separate programs with this checkout's switches. Made-up people on reserved domains only.
@@ -108,9 +109,15 @@ const everything = async () => {
   for (const collection of await db.listCollections()) await walk(collection);
   return found;
 };
-/** Every sign-in account: { uid: its email, claims and disabled flag, as text }. */
-const accounts = async () => Object.fromEntries((await adminAuth.listUsers(1000)).users
-  .map((user) => [user.uid, canonical({ email: user.email ?? null, claims: user.customClaims ?? {}, disabled: user.disabled })]));
+/**
+ * Every sign-in account, whole: { uid: the record the Admin SDK gives (email, display name, claims, disabled, providers,
+ * password hash and salt where the emulator gives them, tokensValidAfterTime, creation time...), as text }. Left out
+ * only: the last sign-in and last refresh times, which move by themselves when an account is used.
+ */
+const accounts = async () => Object.fromEntries((await adminAuth.listUsers(1000)).users.map((user) => {
+  const { metadata: { lastSignInTime, lastRefreshTime, ...metadata } = {}, ...record } = user.toJSON();
+  return [user.uid, canonical({ ...record, metadata })];
+}));
 /** How many records each collection path holds (a subcollection is counted under its parent collection's name). */
 const countsOf = (docs) => {
   const counts = {};
@@ -345,7 +352,7 @@ test('5. after the way back: nothing of the demo district is left but its ended 
   assert.equal(all[`studentCredentials/${S.spare}`], undefined, 'the PIN the trainee chose is gone');
   const accountsNow = await accounts();
   for (const uid of S.demoAccounts) assert.equal(accountsNow[uid], undefined, `the sign-in account ${uid} is gone`);
-  assert.deepEqual(accountsNow, S.accountsBefore, 'every sign-in account of the first district is exactly as it was, and no other is left');
+  assert.deepEqual(accountsNow, S.accountsBefore, 'every sign-in account of the first district is exactly as it was (whole, but its last sign-in and refresh times), and no other is left');
   const firstNow = Object.fromEntries(Object.entries(all).filter(([docPath, entry]) => !isDemoDoc(docPath, entry)).map(([docPath, entry]) => [docPath, entry.text]));
   assert.deepEqual(countsOf(firstNow), countsOf(S.firstBefore), 'every collection of the first district holds what it held');
   assert.deepEqual(firstNow, S.firstBefore, 'every record of the first district is byte for byte as it was');
