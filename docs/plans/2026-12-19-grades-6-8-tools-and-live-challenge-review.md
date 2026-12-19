@@ -6,6 +6,8 @@ Third pass (earlier), after the re-audit of `c19af95e` (take with changes): the 
 
 Fourth pass, on the builder lead's second-pass brief: every TEKS code and sentence checked against the plain text of 19 TAC chapter 111, subchapter B, July 2025 (one difference found in the repository's TEKS file, section 8); a STAAR-designation column from the owner's readiness list added to the coverage tables, with the gaps re-ranked readiness first (section 4); the owner's answers folded in (section 7); the three 2025 advanced courses mapped (section 5); a first-batch plan added (section 6). The owner's list could not be checked against TEA: the network refused the three TEA links.
 
+**Where the owner's reference files are.** Every path under `docs/reference/teks/` on this page (the TAC text and PDF, the readiness list, the README) is held only on branch `claude/district-platform-phase2`, commit `a32f8a972`. They are not on this branch or on main. To read one: `git show a32f8a972:docs/reference/teks/<file>`.
+
 ## What changed since the first version
 
 | Audit finding | Answer | Where |
@@ -524,14 +526,14 @@ Rules for the batch: questions only (kind a); no new tool and nothing that needs
 | 6.11 | Readiness | Plot points in all four quadrants on Graphing | 0 | 4 | Check first that Graphing plots four quadrants |
 | 8.4B | Readiness | Graph a proportional relationship; read the unit rate | 0 | 3 | Function Investigation or Graphing |
 | 6.6C | Readiness | Graph a situation in the form y = kx or y = x + b | 0 | 2 | Graph part only; the table part waits |
-| 7.4A | Readiness | Graph a constant rate, including d = rt | 0 | 2 | Function Investigation (calculator flag: section 7, question 1) |
-| 7.7 | Readiness | Graph y = mx + b from a situation | 0 | 2 | Same note |
+| 7.4A | Readiness | Graph a constant rate, including d = rt | 0 | 2 | **HELD** until the owner answers section 7, question 1 (Function Investigation carries a calculator flag, grade 7 is no calculator) |
+| 7.7 | Readiness | Graph y = mx + b from a situation | 0 | 2 | **HELD**, same reason |
 | 8.12D | Readiness | Compare simple and compound interest over several periods | 0 | 3 | **It has 5 questions today, not none.** Read all five, then add three that compare over five years or more; if the owner wants a fresh set instead, replace the five |
-| **Total** | | | **11 rewritten** | **18 new** | 29 questions touched; 4 of the 11 standards are grade 6, 3 grade 7, 4 grade 8 |
+| **Total** | | | **11 rewritten** | **18 new** | 29 questions touched, of which 4 new (7.4A, 7.7) are HELD, so 25 can start; 4 of the 11 standards are grade 6, 3 grade 7, 4 grade 8 |
 
 Left out on purpose: the data displays (6.12D, 6.13A, 7.6G, 7.12A) wait on kind (b) with the integrator; 8.10C needs a shapes tool; the table part of 6.6C, 7.4A, 7.7 needs a wired table tool; the rest of financial literacy is later, as the owner said; models, explanations and simulations are supporting or not assessed.
 
-Checks the batch needs before writing: that Graphing and Function Investigation grade the plotted answers for these cases through their Path contracts (to be checked with the integrator, since the contract is grading code); that Function Investigation is acceptable in grade 7 (section 7, question 1); and a read of every existing question at the standards listed, because most verdicts rest on two.
+Checks the batch needs before writing: that the equation answer box accepts every equivalent form of a correct equation (the 9 "write the equation or rule" rewrites at 6.10A (3), 7.11A (2), 8.8C (2) and 8.3C (2) rest on this, and so do the 2 expression rewrites at 6.7A, 11 in all; it is answer-checking code, so **to be checked with the integrator**, and nothing is written for those 11 until that is answered); that Graphing and Function Investigation grade the plotted answers for these cases through their Path contracts (to be checked with the integrator, since the contract is grading code); that Function Investigation is acceptable in grade 7 (section 7, question 1); and a read of every existing question at the standards listed, because most verdicts rest on two.
 
 ## 7. Questions for the owner
 
@@ -544,7 +546,7 @@ Answered, as relayed by the builder lead (I have not seen the owner's own words)
 
 Still open:
 
-1. Function Investigation is in two grade 7 questions (7.4A, 7.7) and carries a calculator flag that does nothing today. Is it acceptable under "no calculator" for grade 7 as it stands, or should it be left out of grade 7 questions until the tool is checked? The first batch adds two more grade 7 questions that use it.
+1. Function Investigation is in two grade 7 questions (7.4A, 7.7) and carries a calculator flag that does nothing today. Is it acceptable under "no calculator" for grade 7 as it stands, or should it be left out of grade 7 questions until the tool is checked? The first batch would add four more grade 7 questions that use it (7.4A two, 7.7 two); those four rows are HELD until this is answered.
 2. Should tools that compute for the student (regression, matrix, system solving) stay closed to grades 6 and 7?
 3. Grade 8: is a calculator allowed in practice for every class, and should the graphing calculator be offered there? 8.2C is marked in the code as the owner's to add to the computation list.
 4. The builder lead's note says 8.12(D) has no questions. The bank holds 5 for it. Is the aim to review them and add three, or to replace the five?
