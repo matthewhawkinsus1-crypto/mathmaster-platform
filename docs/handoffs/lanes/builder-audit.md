@@ -349,3 +349,11 @@ The advanced-course and first-batch figures otherwise add up (11 rewritten, 18 n
 - **N2 closed:** the 7.4A and 7.7 rows are marked HELD, the count is four (two each), and owner question 1 says so.
 - **N3 closed:** the equation answer box is on the integrator's list, with the 11 affected rewrites counted (9 "write the equation or rule" at 6.10A 3, 7.11A 2, 8.8C 2, 8.3C 2, plus 2 expression rewrites at 6.7A), and "nothing is written for those 11" until it is answered.
 - **M1 (wording):** the batch total (page line 535) says "25 can start", but the next paragraph holds 11 more for the integrator's answer, so at most 14 can start now, and the 9 plotted-answer questions (6.11, 8.4B, 6.6C) also wait on the Graphing and Function Investigation contract check. Say "25 after the HELD four; 14 before any integrator answer", or give one number with its condition.
+
+---
+
+# Re-audit of `6e36917c` (sixth pass, delta since `6d1cd03b`)
+
+**Verdict: TAKE.** N4 and N5 are closed: 8.12F is in the list of 29 and 8.5H is out (7A.8C is reworded, so 5 reworded, 29 same, as the page says; the 29 sum: real numbers 8.2A to 8.2D 4, 8.3B, 8.3C, 8.5F, 8.6A to 8.6C, 8.7A to 8.7D, 8.8A to 8.8D, 8.10A to 8.10D, 8.11B, 8.11C, 8.12A to 8.12C, 8.12F, 8.12G). The 161 split is shown in both places.
+
+One small contradiction left in the Grade 7 Advanced row (not blocking): it says "Grade 8 questions exist for all 29" and, in the next column, "No question at ... 8.12F". 8.12F has none (checked, 0 questions), so questions exist for 28. M1 (the "25 can start" wording) is unchanged and still open.
