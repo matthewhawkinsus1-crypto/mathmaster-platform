@@ -1,0 +1,961 @@
+From 52d5844063e87776db629ad5defc08b645c99982 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 20:10:21 +0000
+Subject: [PATCH 1/2] Student view slice 1a: the switch, the fold, the device
+ opt-in and the boundary
+
+NEW_STUDENT_VIEW is false. The build defines globalThis.__NEW_STUDENT_VIEW__
+from it (one define entry and its import in vite.config.js). The shell's
+renderStudentIdentityShell keeps today's shell as `today` and returns it
+through one folded expression; off, the whole build is byte for byte main's.
+
+On, a device opted in for the signed-in student (?studentView=new, read by the
+shell's folded call, since a device not opted in never loads the later files;
+?classic=1 clears it), never a teacher's preview, draws today's screen inside
+studentFrameSlot.js: today's screen in one place from the first draw, the
+chrome (a later file that draws nothing yet) beside it inside a boundary. A
+chrome that cannot load leaves today's screen as it is; one that throws also
+clears the device's opt-in. No server function, no Firestore record.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFiGcRgzXaqff9EMMZe
+---
+ ...2-11-what-changes-with-every-switch-off.md |   2 +
+ src/app/student/next/StudentFrameChrome.js    |  21 +++
+ src/app/student/next/studentFrameSlot.js      |  94 ++++++++++
+ src/app/student/studentShellViews.jsx         |   6 +-
+ src/platform/student/newStudentViewSwitch.js  |  18 ++
+ .../student/nextView/studentViewPreference.js | 108 +++++++++++
+ tests/platform/newStudentViewFold.test.mjs    | 133 ++++++++++++++
+ tests/platform/newStudentViewOptIn.test.mjs   | 134 ++++++++++++++
+ tests/platform/studentFrameSlot.test.mjs      | 167 ++++++++++++++++++
+ vite.config.js                                |   2 +
+ 10 files changed, 684 insertions(+), 1 deletion(-)
+ create mode 100644 src/app/student/next/StudentFrameChrome.js
+ create mode 100644 src/app/student/next/studentFrameSlot.js
+ create mode 100644 src/platform/student/newStudentViewSwitch.js
+ create mode 100644 src/platform/student/nextView/studentViewPreference.js
+ create mode 100644 tests/platform/newStudentViewFold.test.mjs
+ create mode 100644 tests/platform/newStudentViewOptIn.test.mjs
+ create mode 100644 tests/platform/studentFrameSlot.test.mjs
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 93d21d6b..3b33dd42 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -157,6 +157,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
++| `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome draws nothing yet and marks the page `<html data-student-view="new">`); a chrome that throws clears the device's opt-in; no server function, no Firestore record | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+ | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+@@ -182,6 +183,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `firestore.rules` | `districts/<built-in function id>` with `settings` and `status` beneath: no browser reads or writes | (c) | A new collection, closed: `tests/rules/districtRecordRules.test.mjs` |
+ | `firestore.rules` | `outsideIds/{key}`: no browser reads or writes (round 28) | (c) | A new collection, closed: `tests/rules/outsideIdsRules.test.mjs` |
+ | `firestore.rules` | `schools/{schoolId}`: no browser reads or writes (round 30) | (c) | A new collection, closed: `tests/rules/schoolsRules.test.mjs` |
++| `vite.config.js` | one `define` entry, `globalThis.__NEW_STUDENT_VIEW__` from `NEW_STUDENT_VIEW`, and its import (the student view build, slice 1a) | (b) | Off, the build is byte for byte `main`'s (`diff -r` of two exact builds); `newStudentViewFold.test.mjs` |
+ | `firestore.indexes.json`, `storage.rules`, `firebase.json` | none | | |
+ | `package.json` | scripts only (the district emulator suites, the outside-ids, two-district jobs, schools and teacher-tokens emulator suites, `budget:exact`, `ledger:switches`); no dependency added or changed | (c) | `integrationSuiteCoverage.test.mjs` |
+ | `functions/package-lock.json`, `functions-path-admin/package-lock.json` | the server dependency patches, lock files only | (a) 34 | `docs/security/dependency-advisories-2026-12-10.md` |
+diff --git a/src/app/student/next/StudentFrameChrome.js b/src/app/student/next/StudentFrameChrome.js
+new file mode 100644
+index 00000000..45adb17e
+--- /dev/null
++++ b/src/app/student/next/StudentFrameChrome.js
+@@ -0,0 +1,21 @@
++/*
++ * THE NEW STUDENT VIEW'S CHROME: a later file, fetched only on a device opted
++ * in while the build's switch is on (studentFrameSlot.js).
++ *
++ * Slice 1a: it draws nothing yet. While it is mounted the page carries
++ * <html data-student-view="new">, which the frame's stylesheet will need
++ * (slice 1b); before it arrives, and after a failure, the page is today's.
++ * The rail, the top bar, the bottom bar and the rest come in slices 1b and 1c
++ * (docs/plans/2026-12-19-student-view-build-design-check.md, section 8).
++ */
++import { useEffect } from 'react';
++
++export default function StudentFrameChrome() {
++  useEffect(() => {
++    const root = typeof document !== 'undefined' ? document.documentElement : null;
++    if (!root) return undefined;
++    root.dataset.studentView = 'new';
++    return () => { delete root.dataset.studentView; };
++  }, []);
++  return null;
++}
+diff --git a/src/app/student/next/studentFrameSlot.js b/src/app/student/next/studentFrameSlot.js
+new file mode 100644
+index 00000000..2e2a8c74
+--- /dev/null
++++ b/src/app/student/next/studentFrameSlot.js
+@@ -0,0 +1,94 @@
++/*
++ * WHERE THE NEW STUDENT VIEW MEETS TODAY'S SHELL: the one file the shell
++ * imports for it (docs/plans/2026-12-19-student-view-build-design-check.md,
++ * section 2).
++ *
++ * The shell calls it only inside its folded return (renderStudentIdentityShell,
++ * studentShellViews.jsx):
++ *
++ *   return globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id)
++ *     ? <StudentFrameSlot>{today}</StudentFrameSlot> : today;
++ *
++ * so with the switch off the build drops this file and everything it alone
++ * imports. For that, every top-level statement here that is not a plain
++ * declaration is itself folded (the chrome's lazy() below): an unfolded lazy()
++ * is kept as a side effect, and then the chrome's file is emitted and named in
++ * App's preload list. Every import() is folded too, and a module with side
++ * effects of its own is fetched where it is used, never imported statically:
++ * tried, each of those made the build differ from main's.
++ * tests/platform/newStudentViewFold.test.mjs holds that shape.
++ *
++ * What it guarantees while on:
++ * - Today's screen is drawn ONCE, in ONE place, from the first draw: the slot
++ *   is a wrapper with two children, the chrome (lazy, in its own Suspense with
++ *   no fallback, inside the boundary) and today's screen (outside both). When
++ *   the chrome's file arrives, or fails, only the chrome's place changes, so
++ *   nothing of today's screen remounts and a half-typed answer is kept.
++ * - The boundary is here, outside the chrome's file: a boundary inside that
++ *   file could not catch the file failing to load. If the chrome cannot load
++ *   or draw, the boundary draws nothing in its place, and the student sees
++ *   today's screen without the frame.
++ * - A chrome that throws while drawing clears this device's opt-in, so the
++ *   next load is today's view (the teacher view learned that a saved choice
++ *   that crashes, crashes every reload: NewViewBoundary.js). A file that
++ *   failed to download clears nothing: the next load may well fetch it.
++ * - Whether a page draws the slot is decided once per student per page load,
++ *   so the tree never changes mid-screen.
++ *
++ * Plain JS (createElement, no JSX), so a node test can draw it.
++ */
++import { Component, Suspense, createElement, lazy } from 'react';
++import { isChunkLoadError } from '../../../platform/runtime/chunkLoadRecovery.js';
++import { saveNewStudentView, startingNewStudentView } from '../../../platform/student/nextView/studentViewPreference.js';
++
++const StudentFrameChrome = globalThis.__NEW_STUDENT_VIEW__ ? lazy(() => import('./StudentFrameChrome.js')) : null;
++
++let decided = null;
++
++/**
++ * Whether this page load draws the new view for this student: the link
++ * (?studentView=new, ?classic=1) or the saved opt-in, decided on the first
++ * call for a student and kept for the rest of the page.
++ */
++export function studentViewOptedIn(studentId, options) {
++  const id = String(studentId ?? '').trim();
++  if (!id) return false;
++  if (decided?.studentId !== id) decided = { studentId: id, on: startingNewStudentView(id, options) };
++  return decided.on;
++}
++
++class StudentFrameBoundary extends Component {
++  constructor(props) {
++    super(props);
++    this.state = { failed: false };
++  }
++
++  static getDerivedStateFromError() {
++    return { failed: true };
++  }
++
++  componentDidCatch(error) {
++    const chunk = isChunkLoadError(error);
++    if (!chunk && decided) saveNewStudentView(decided.studentId, false);
++    // Fetched here, and folded, not imported: a static import is kept for the
++    // module's own side effects even with the switch off (App's file changed),
++    // and an unfolded import() is still listed in the build's manifest.
++    const diagnostics = globalThis.__NEW_STUDENT_VIEW__ ? import('../../../platform/runtime/clientDiagnostics.js') : null;
++    diagnostics?.then(({ recordClientDiagnostic }) => recordClientDiagnostic({ kind: chunk ? 'chunk-load' : 'render-error', message: error?.message || String(error), source: 'student-frame' }))
++      .catch(() => {});
++  }
++
++  render() {
++    return this.state.failed ? null : this.props.children;
++  }
++}
++
++/** Today's screen, with the new view's chrome beside it once that has loaded. */
++export function StudentFrameSlot({ children, chrome = StudentFrameChrome }) {
++  return createElement(
++    'div',
++    { 'data-student-frame-slot': '' },
++    createElement(StudentFrameBoundary, null, createElement(Suspense, { fallback: null }, chrome ? createElement(chrome) : null)),
++    children,
++  );
++}
+diff --git a/src/app/student/studentShellViews.jsx b/src/app/student/studentShellViews.jsx
+index 36350ad1..91ef8642 100644
+--- a/src/app/student/studentShellViews.jsx
++++ b/src/app/student/studentShellViews.jsx
+@@ -26,6 +26,7 @@ import { packUpWorkLine } from '../../platform/student/packUpLine.js';
+ import StudentIdentityBar, { STUDENT_IDENTITY_STACK_OFFSET } from '../../components/student/StudentIdentityBar.jsx';
+ import { StudentNavAttention } from '../../components/student/StudentGlobalNav.jsx';
+ import { assignmentIsExcusedForStudent } from '../../platform/student/studentGradeCenterModel.js';
++import { StudentFrameSlot, studentViewOptedIn } from './next/studentFrameSlot.js';
+ 
+ export function createStudentShellViews(
+   user, studentClassPoints, studentRequiredFor, activeView, assignments, activeAssignmentId, tracker,
+@@ -317,7 +318,7 @@ export function createStudentShellViews(
+       needsReviewCount: studentNeedsReviewCount,
+       persistenceStatus: persistenceStatusWithUnstoredWork(studentPersistenceStatus, studentUnstoredAssignmentIds),
+     });
+-    return (
++    const today = (
+     <div data-authenticated-student-shell={preview ? 'teacher-preview' : 'student'} style={{ minHeight: '100vh' }}>
+       <SkipToContent />
+       {/* NAV-3: the new screen's name, said once after a screen change. */}
+@@ -376,6 +377,9 @@ export function createStudentShellViews(
+       </StudentNavAttention.Provider>
+     </div>
+     );
++    // THE NEW STUDENT VIEW (src/platform/student/newStudentViewSwitch.js): off,
++    // the build folds this to `return today` and leaves studentFrameSlot.js out.
++    return globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today;
+   };
+ 
+   // A student screen with no main landmark of its own (NAV-15).
+diff --git a/src/platform/student/newStudentViewSwitch.js b/src/platform/student/newStudentViewSwitch.js
+new file mode 100644
+index 00000000..34157983
+--- /dev/null
++++ b/src/platform/student/newStudentViewSwitch.js
+@@ -0,0 +1,18 @@
++/*
++ * THE NEW STUDENT VIEW: ITS ONE SWITCH.
++ *
++ * OFF as shipped. The build turns it into the constant
++ * globalThis.__NEW_STUDENT_VIEW__ (vite.config.js). The student shell asks
++ * that constant in one place (renderStudentIdentityShell, studentShellViews.jsx),
++ * so set to false the built files are byte for byte what they were before the
++ * new view existed. In node, where nothing defines it, it reads undefined:
++ * off as well.
++ *
++ * On, the new view still shows only on a device opted in
++ * (src/platform/student/nextView/studentViewPreference.js), and never in a
++ * teacher's preview. Turning it on in a release puts the new view's code in
++ * front of every student in every district, so it is the owner's decision:
++ * docs/plans/2026-12-19-student-view-build-design-check.md, section 2.
++ * tests/platform/newStudentViewFold.test.mjs holds it false.
++ */
++export const NEW_STUDENT_VIEW = false;
+diff --git a/src/platform/student/nextView/studentViewPreference.js b/src/platform/student/nextView/studentViewPreference.js
+new file mode 100644
+index 00000000..927308ee
+--- /dev/null
++++ b/src/platform/student/nextView/studentViewPreference.js
+@@ -0,0 +1,108 @@
++/*
++ * THIS DEVICE IS OPTED IN TO THE NEW STUDENT VIEW.
++ *
++ * Read only while the build's switch is on (globalThis.__NEW_STUDENT_VIEW__,
++ * src/platform/student/newStudentViewSwitch.js): the student shell's one
++ * folded call reaches it (studentViewOptedIn in
++ * src/app/student/next/studentFrameSlot.js), so with the switch off nothing
++ * calls it and the build leaves it out.
++ *
++ * It is the teacher view's pattern (teacherViewPreference.js): remembered per
++ * student on this device, in localStorage, because that needs no Firestore
++ * rule and no function. The key carries the student's id, so a second student
++ * on the same Chromebook starts on today's view. Blocked or full storage reads
++ * as "not opted in".
++ *
++ * It is set by a person who has the link, not chosen by the student:
++ *
++ *   ?studentView=new   opts this device in, for the student who signs in;
++ *   ?classic=1         opts it out (and wins when both are there).
++ *
++ * The link is read on the load it is opened on, by the first load's own code:
++ * a device that is not opted in never fetches the new view's later files, so
++ * the link cannot be read there. Once applied for a known student, the
++ * parameter is taken out of the address, so a reload reads the saved value.
++ */
++export const NEW_STUDENT_VIEW_STORAGE_PREFIX = 'mathmaster:newStudentView:';
++
++export const newStudentViewStorageKey = (studentId) => {
++  const id = String(studentId ?? '').trim();
++  return id ? `${NEW_STUDENT_VIEW_STORAGE_PREFIX}${id}` : null;
++};
++
++const defaultStorage = () => {
++  try {
++    return typeof window !== 'undefined' ? window.localStorage : null;
++  } catch {
++    return null;
++  }
++};
++
++/** True only when this device was opted in for this student. */
++export const readNewStudentView = (studentId, storage = defaultStorage()) => {
++  const key = newStudentViewStorageKey(studentId);
++  if (!key) return false;
++  try {
++    return storage?.getItem(key) === 'on';
++  } catch {
++    return false;
++  }
++};
++
++/** Opt in (on) or out. Out removes the key, so "never opted in" and "out" are the same. */
++export const saveNewStudentView = (studentId, on, storage = defaultStorage()) => {
++  const key = newStudentViewStorageKey(studentId);
++  if (!key) return false;
++  try {
++    if (on === true) storage?.setItem(key, 'on');
++    else storage?.removeItem(key);
++    return true;
++  } catch {
++    return false;
++  }
++};
++
++const CLASSIC = /(^|[?&])classic(=(?!0|false|off|no)[^&]*)?(&|$)/i;
++const NEW_VIEW = /(^|[?&])studentView=new(&|$)/i;
++
++/** What the address asks of this device: 'off' (?classic=1), 'on' (?studentView=new), or null. */
++export const studentViewLinkRequest = (search) => {
++  const text = String(search ?? '');
++  if (CLASSIC.test(text)) return 'off';
++  if (NEW_VIEW.test(text)) return 'on';
++  return null;
++};
++
++/** The address's query without `classic` and `studentView`: '?a=1&studentView=new' is '?a=1'. */
++export const withoutStudentViewLink = (search) => {
++  const kept = String(search ?? '').replace(/^\?/, '').split('&')
++    .filter((part) => part && !/^(classic|studentView)(=|$)/i.test(part));
++  return kept.length ? `?${kept.join('&')}` : '';
++};
++
++const currentSearch = () => {
++  try {
++    return typeof window !== 'undefined' ? window.location.search : '';
++  } catch {
++    return '';
++  }
++};
++
++const replaceSearch = (search) => {
++  try {
++    window.history.replaceState(window.history.state, '', `${window.location.pathname}${search}${window.location.hash}`);
++  } catch { /* no address to tidy (a test, a blocked history): the choice is saved all the same */ }
++};
++
++/**
++ * Whether this page load draws the new view for this student: the link,
++ * applied and taken out of the address, else the saved value. With no
++ * student known the link is left where it is, for when one is.
++ */
++export const startingNewStudentView = (studentId, { search = currentSearch(), storage = defaultStorage(), replace = replaceSearch } = {}) => {
++  const asked = studentViewLinkRequest(search);
++  if (asked && saveNewStudentView(studentId, asked === 'on', storage)) replace(withoutStudentViewLink(search));
++  if (asked === 'off') return false;
++  if (asked === 'on' && newStudentViewStorageKey(studentId)) return true;
++  return readNewStudentView(studentId, storage);
++};
+diff --git a/tests/platform/newStudentViewFold.test.mjs b/tests/platform/newStudentViewFold.test.mjs
+new file mode 100644
+index 00000000..2489eb5f
+--- /dev/null
++++ b/tests/platform/newStudentViewFold.test.mjs
+@@ -0,0 +1,133 @@
++// THE NEW STUDENT VIEW'S SWITCH AND ITS FOLD (the student view build, slice 1a;
++// docs/plans/2026-12-19-student-view-build-design-check.md, section 2).
++//
++// With the switch off the build must be byte for byte main's. That holds only
++// for one shape of the fold, so the shape is held here, read from the syntax
++// tree, not the spelling:
++//
++// - NEW_STUDENT_VIEW is false, and vite.config.js defines
++//   globalThis.__NEW_STUDENT_VIEW__ from it;
++// - renderStudentIdentityShell keeps its name and its one body: today's shell
++//   is `const today = <div data-authenticated-student-shell …>`, and the
++//   function's last statement is the one folded return. A wrapper or a
++//   rename builds differently (the audit's C1);
++// - nothing else in the shell's file reaches the new view;
++// - in studentFrameSlot.js every lazy() and import() sits in the consequent of
++//   a `globalThis.__NEW_STUDENT_VIEW__ ?` test, every top-level statement is a
++//   declaration with nothing to run, and the only static imports are ones the
++//   first load already has, with no side effects of their own: an unfolded
++//   lazy(), an unfolded import() or a static import of a module with side
++//   effects each made the build differ from main's (tried in slice 1a).
++//
++// The proof is still the build: each slice's report carries the two-build
++// `diff -r`. This test is the shape's guard between builds.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import { NEW_STUDENT_VIEW } from '../../src/platform/student/newStudentViewSwitch.js';
++
++const { parseAst } = createRequire(import.meta.url)('rolldown/parseAst');
++const root = new URL('../../', import.meta.url);
++const raw = (file) => readFileSync(new URL(file, root), 'utf8');
++const SHELL = 'src/app/student/studentShellViews.jsx';
++const SLOT = 'src/app/student/next/studentFrameSlot.js';
++
++const walk = (node, visit, parents = []) => {
++  if (!node || typeof node.type !== 'string') return;
++  visit(node, parents);
++  for (const value of Object.values(node)) {
++    const children = Array.isArray(value) ? value : [value];
++    for (const child of children) if (child && typeof child.type === 'string') walk(child, visit, [...parents, node]);
++  }
++};
++const squash = (text) => text.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')').trim();
++const isSwitch = (node) => node?.type === 'MemberExpression' && node.object?.name === 'globalThis' && node.property?.name === '__NEW_STUDENT_VIEW__';
++// The switch is a test of the condition this node sits in the consequent of
++// (`switch ? node : …`, or `switch && … ? node : …`).
++const switchGuards = (condition) => isSwitch(condition) || (condition?.type === 'LogicalExpression' && condition.operator === '&&' && switchGuards(condition.left));
++const folded = (parents, node) => parents.some((parent, index) => parent.type === 'ConditionalExpression'
++  && switchGuards(parent.test) && (parents[index + 1] ?? node) === parent.consequent);
++
++const shellFunction = (source) => {
++  const found = [];
++  walk(parseAst(source, { lang: 'jsx', sourceType: 'module' }), (node) => {
++    if (node.type === 'VariableDeclarator' && node.id?.name === 'renderStudentIdentityShell') found.push(node);
++  });
++  return found;
++};
++
++test('NEW_STUDENT_VIEW is off as shipped, and the build folds it', () => {
++  assert.equal(NEW_STUDENT_VIEW, false, 'turning the new student view on is the owner\'s decision, asked by the integrator');
++  const config = raw('vite.config.js');
++  assert.match(config, /^import \{ NEW_STUDENT_VIEW \} from '\.\/src\/platform\/student\/newStudentViewSwitch\.js'$/m);
++  assert.match(config, /^\s*'globalThis\.__NEW_STUDENT_VIEW__': JSON\.stringify\(NEW_STUDENT_VIEW\),$/m);
++});
++
++test('the fold has its one shape: renderStudentIdentityShell, today\'s shell as `today`, one folded return', () => {
++  const source = raw(SHELL);
++  const declarations = shellFunction(source);
++  assert.equal(declarations.length, 1, 'renderStudentIdentityShell is declared once, under that name (a rename or a wrapper builds differently)');
++  const fn = declarations[0].init;
++  assert.equal(fn.type, 'ArrowFunctionExpression');
++  assert.equal(fn.body.type, 'BlockStatement');
++  const statements = fn.body.body;
++
++  const todayDeclarations = statements.filter((statement) => statement.type === 'VariableDeclaration'
++    && statement.declarations.some((entry) => entry.id?.name === 'today'));
++  assert.equal(todayDeclarations.length, 1, 'today\'s shell is held once, as `today`');
++  const today = todayDeclarations[0].declarations.find((entry) => entry.id.name === 'today').init;
++  assert.equal(today.type, 'JSXElement', '`today` is today\'s shell itself, not a call or a wrapper');
++  assert.equal(today.openingElement.name.name, 'div');
++  assert.ok(today.openingElement.attributes.some((attribute) => attribute.name?.name === 'data-authenticated-student-shell'),
++    '`today` is the <div data-authenticated-student-shell> element');
++
++  const returns = [];
++  walk(fn.body, (node, parents) => {
++    if (node.type === 'ReturnStatement' && !parents.some((parent) => /Function/.test(parent.type))) returns.push(node);
++  });
++  assert.equal(returns.length, 1, 'the function returns in one place');
++  const last = statements[statements.length - 1];
++  assert.equal(last, returns[0], 'the folded return is the function\'s last statement');
++  assert.equal(squash(source.slice(last.start, last.end)),
++    'return globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today;');
++});
++
++test('nothing else in the shell\'s file reaches the new view', () => {
++  const source = raw(SHELL);
++  const [declarator] = shellFunction(source);
++  const outside = source.slice(0, declarator.start) + source.slice(declarator.end);
++  const lines = outside.split('\n').filter((line) => /__NEW_STUDENT_VIEW__|StudentFrameSlot|studentViewOptedIn|studentFrameSlot/.test(line));
++  const code = lines.map((line) => line.trim()).filter((line) => !line.startsWith('//') && !line.startsWith('*'));
++  assert.deepEqual(code, ["import { StudentFrameSlot, studentViewOptedIn } from './next/studentFrameSlot.js';"]);
++});
++
++test('studentFrameSlot.js leaves nothing behind with the switch off', () => {
++  const source = raw(SLOT);
++  const ast = parseAst(source, { lang: 'js', sourceType: 'module' });
++
++  const unfolded = [];
++  walk(ast, (node, parents) => {
++    const lazyCall = node.type === 'CallExpression' && node.callee?.name === 'lazy';
++    if ((node.type === 'ImportExpression' || lazyCall) && !folded(parents, node)) unfolded.push(squash(source.slice(node.start, node.end)).slice(0, 80));
++  });
++  assert.deepEqual(unfolded, [], 'every lazy() and import() is in the consequent of a globalThis.__NEW_STUDENT_VIEW__ test');
++
++  const staticImports = ast.body.filter((node) => node.type === 'ImportDeclaration').map((node) => node.source.value);
++  assert.deepEqual(staticImports.sort(), [
++    '../../../platform/runtime/chunkLoadRecovery.js',
++    '../../../platform/student/nextView/studentViewPreference.js',
++    'react',
++  ], 'a module with side effects of its own is kept by the build even when nothing calls this file: fetch it, folded, where it is used');
++
++  const declarationOnly = (node) => {
++    const inner = node.type === 'ExportNamedDeclaration' || node.type === 'ExportDefaultDeclaration' ? node.declaration : node;
++    if (!inner) return true;
++    if (['ImportDeclaration', 'FunctionDeclaration', 'ClassDeclaration'].includes(inner.type)) return true;
++    if (inner.type !== 'VariableDeclaration') return false;
++    return inner.declarations.every((entry) => !entry.init || entry.init.type === 'Literal'
++      || (entry.init.type === 'ConditionalExpression' && isSwitch(entry.init.test) && entry.init.alternate.type === 'Literal'));
++  };
++  const running = ast.body.filter((node) => !declarationOnly(node)).map((node) => squash(source.slice(node.start, node.end)).slice(0, 80));
++  assert.deepEqual(running, [], 'every top-level statement is a declaration with nothing to run, or folded');
++});
+diff --git a/tests/platform/newStudentViewOptIn.test.mjs b/tests/platform/newStudentViewOptIn.test.mjs
+new file mode 100644
+index 00000000..26b0f4e1
+--- /dev/null
++++ b/tests/platform/newStudentViewOptIn.test.mjs
+@@ -0,0 +1,134 @@
++// THE DEVICE OPT-IN TO THE NEW STUDENT VIEW, AND THE LINK THAT SETS IT (the
++// student view build, slice 1a; the audit's C2 and the integrator's
++// condition 2: docs/plans/2026-12-19-student-view-build-design-check.md,
++// section 2, "Who sees it while the constant is on").
++//
++// The link is read by the first load's own code (studentViewOptedIn, the
++// shell's one folded call), because a device that is not opted in never
++// fetches the new view's later files. A fresh import of studentFrameSlot.js
++// is a fresh page load: its "decided once per page" is per module instance.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {
++  NEW_STUDENT_VIEW_STORAGE_PREFIX,
++  newStudentViewStorageKey,
++  readNewStudentView,
++  saveNewStudentView,
++  startingNewStudentView,
++  studentViewLinkRequest,
++  withoutStudentViewLink,
++} from '../../src/platform/student/nextView/studentViewPreference.js';
++
++const memoryStorage = (initial = {}) => {
++  const values = new Map(Object.entries(initial));
++  return {
++    values,
++    getItem: (key) => (values.has(key) ? values.get(key) : null),
++    setItem: (key, value) => { values.set(key, String(value)); },
++    removeItem: (key) => { values.delete(key); },
++  };
++};
++const blockedStorage = () => ({
++  getItem() { throw new Error('SecurityError'); },
++  setItem() { throw new Error('SecurityError'); },
++  removeItem() { throw new Error('SecurityError'); },
++});
++let loads = 0;
++/** A new page load: a fresh instance of the shell's helper, so nothing is decided yet. */
++const freshPage = () => import(`../../src/app/student/next/studentFrameSlot.js?load=${loads += 1}`);
++
++test('the key carries the student, so a second student on the same Chromebook starts on today\'s view', () => {
++  assert.equal(NEW_STUDENT_VIEW_STORAGE_PREFIX, 'mathmaster:newStudentView:');
++  assert.equal(newStudentViewStorageKey('910004'), 'mathmaster:newStudentView:910004');
++  assert.equal(newStudentViewStorageKey(''), null);
++  assert.equal(newStudentViewStorageKey(undefined), null);
++  const storage = memoryStorage({ 'mathmaster:newStudentView:910004': 'on' });
++  assert.equal(readNewStudentView('910004', storage), true);
++  assert.equal(readNewStudentView('910005', storage), false, 'another student\'s opt-in is not this one\'s');
++});
++
++test('not opted in reads off: no key, another value, blocked storage, no student', () => {
++  assert.equal(readNewStudentView('910004', memoryStorage()), false);
++  assert.equal(readNewStudentView('910004', memoryStorage({ 'mathmaster:newStudentView:910004': 'true' })), false, 'only exactly "on"');
++  assert.equal(readNewStudentView('910004', blockedStorage()), false);
++  assert.equal(readNewStudentView('910004', null), false);
++  assert.equal(readNewStudentView(null, memoryStorage({ 'mathmaster:newStudentView:': 'on' })), false);
++});
++
++test('opting out removes the key, so "never opted in" and "out" are the same', () => {
++  const storage = memoryStorage();
++  assert.equal(saveNewStudentView('910004', true, storage), true);
++  assert.equal(storage.values.get('mathmaster:newStudentView:910004'), 'on');
++  assert.equal(saveNewStudentView('910004', false, storage), true);
++  assert.equal(storage.values.has('mathmaster:newStudentView:910004'), false);
++  assert.equal(saveNewStudentView('910004', true, blockedStorage()), false, 'blocked storage loses the choice, and says so');
++});
++
++test('the link: ?studentView=new opts in, ?classic=1 opts out and wins, anything else asks nothing', () => {
++  assert.equal(studentViewLinkRequest('?studentView=new'), 'on');
++  assert.equal(studentViewLinkRequest('?a=1&studentView=new&b=2'), 'on');
++  assert.equal(studentViewLinkRequest('?classic=1'), 'off');
++  assert.equal(studentViewLinkRequest('?classic'), 'off');
++  assert.equal(studentViewLinkRequest('?studentView=new&classic=1'), 'off');
++  assert.equal(studentViewLinkRequest('?classic=0'), null);
++  assert.equal(studentViewLinkRequest('?studentView=old'), null);
++  assert.equal(studentViewLinkRequest('?xstudentView=new'), null);
++  assert.equal(studentViewLinkRequest(''), null);
++  assert.equal(withoutStudentViewLink('?a=1&studentView=new&b=2'), '?a=1&b=2');
++  assert.equal(withoutStudentViewLink('?studentView=new'), '');
++  assert.equal(withoutStudentViewLink('?classic=1&studentView=new'), '');
++  assert.equal(withoutStudentViewLink('?a=1'), '?a=1');
++});
++
++test('the link is applied for a known student, saved, and taken out of the address', () => {
++  const storage = memoryStorage();
++  const replaced = [];
++  assert.equal(startingNewStudentView('910004', { search: '?x=1&studentView=new', storage, replace: (search) => replaced.push(search) }), true);
++  assert.equal(storage.values.get('mathmaster:newStudentView:910004'), 'on');
++  assert.deepEqual(replaced, ['?x=1']);
++
++  replaced.length = 0;
++  assert.equal(startingNewStudentView('910004', { search: '?classic=1', storage, replace: (search) => replaced.push(search) }), false);
++  assert.equal(storage.values.has('mathmaster:newStudentView:910004'), false);
++  assert.deepEqual(replaced, ['']);
++
++  replaced.length = 0;
++  assert.equal(startingNewStudentView('', { search: '?studentView=new', storage, replace: (search) => replaced.push(search) }), false,
++    'no student yet: nothing to save under');
++  assert.deepEqual(replaced, [], 'and the link stays in the address for when one is known');
++
++  replaced.length = 0;
++  assert.equal(startingNewStudentView('910004', { search: '?studentView=new', storage: blockedStorage(), replace: (search) => replaced.push(search) }), true,
++    'blocked storage: the link still works for the visit');
++  assert.deepEqual(replaced, [], 'and stays in the address, since nothing was saved');
++});
++
++test('not opted in, opens the link, is opted in on the next load (and the reverse with ?classic=1)', async () => {
++  const storage = memoryStorage();
++  const keep = () => {};
++
++  const first = await freshPage();
++  assert.equal(first.studentViewOptedIn('910004', { search: '', storage, replace: keep }), false, 'a device not opted in');
++
++  const linkLoad = await freshPage();
++  assert.equal(linkLoad.studentViewOptedIn('910004', { search: '?studentView=new', storage, replace: keep }), true, 'the load the link is opened on');
++
++  const next = await freshPage();
++  assert.equal(next.studentViewOptedIn('910004', { search: '', storage, replace: keep }), true, 'the next load, with the link gone from the address');
++  assert.equal(next.studentViewOptedIn('910005', { search: '', storage, replace: keep }), false, 'another student on the same device');
++
++  const classic = await freshPage();
++  assert.equal(classic.studentViewOptedIn('910004', { search: '?classic=1', storage, replace: keep }), false);
++  const after = await freshPage();
++  assert.equal(after.studentViewOptedIn('910004', { search: '', storage, replace: keep }), false, 'the load after ?classic=1');
++});
++
++test('a page decides once per student: the tree never changes mid-screen', async () => {
++  const storage = memoryStorage({ 'mathmaster:newStudentView:910004': 'on' });
++  const page = await freshPage();
++  assert.equal(page.studentViewOptedIn('910004', { search: '', storage }), true);
++  storage.values.delete('mathmaster:newStudentView:910004');
++  assert.equal(page.studentViewOptedIn('910004', { search: '', storage }), true, 'cleared mid-page (a crash, another tab): the rest of this page keeps its tree');
++  assert.equal(page.studentViewOptedIn('', { search: '', storage }), false, 'no student: never');
++  assert.equal(page.studentViewOptedIn(undefined, { search: '', storage }), false);
++});
+diff --git a/tests/platform/studentFrameSlot.test.mjs b/tests/platform/studentFrameSlot.test.mjs
+new file mode 100644
+index 00000000..0847db34
+--- /dev/null
++++ b/tests/platform/studentFrameSlot.test.mjs
+@@ -0,0 +1,167 @@
++// TODAY'S SCREEN INSIDE THE NEW STUDENT VIEW'S SLOT (the student view build,
++// slice 1a; the audit's C3 and C4: docs/plans/2026-12-19-student-view-build-
++// design-check.md, section 2).
++//
++// React really mounts StudentFrameSlot (react-dom/client on
++// helpers/minimalDom.mjs) around a stand-in for today's screen that holds a
++// half-typed answer in its own state and a focused field. The chrome's file is
++// held back, then:
++//   arrives      the answer, the field (the same DOM node) and its focus are
++//                unchanged, today's screen mounted once, and the page carries
++//                <html data-student-view="new">;
++//   fails to load (a chunk-load error)  the same, without the attribute; the
++//                device stays opted in (the next load may fetch it), and the
++//                failure is kept as a chunk-load note on the device;
++//   throws while drawing  the same, and the device's opt-in is cleared, so
++//                the next load is today's view; kept as a render-error note.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { installMinimalDom } from './helpers/minimalDom.mjs';
++
++const memoryStorage = (initial = {}) => {
++  const values = new Map(Object.entries(initial));
++  return {
++    values,
++    getItem: (key) => (values.has(key) ? values.get(key) : null),
++    setItem: (key, value) => { values.set(key, String(value)); },
++    removeItem: (key) => { values.delete(key); },
++    key: (index) => [...values.keys()][index] ?? null,
++    get length() { return values.size; },
++    clear: () => values.clear(),
++  };
++};
++
++const OPT_IN = 'mathmaster:newStudentView:910004';
++const DIAGNOSTICS = 'mm:client-diagnostics';
++
++const openSlot = async () => {
++  const localStorage = memoryStorage({ [OPT_IN]: 'on' });
++  const restoreDom = installMinimalDom({ localStorage, sessionStorage: memoryStorage() });
++  // Offline: a render-error note is kept on the device and not sent (the
++  // crash reporter is a chunk of its own, not loaded here).
++  Object.defineProperty(globalThis.navigator, 'onLine', { value: false, configurable: true });
++  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
++  const hadSwitch = Object.prototype.hasOwnProperty.call(globalThis, '__NEW_STUDENT_VIEW__');
++  const switchBefore = globalThis.__NEW_STUDENT_VIEW__;
++  globalThis.__NEW_STUDENT_VIEW__ = true;
++  const React = (await import('react')).default;
++  const { createRoot } = await import('react-dom/client');
++  const slot = await import(`../../src/app/student/next/studentFrameSlot.js?render=${Math.random()}`);
++  const { default: StudentFrameChrome } = await import('../../src/app/student/next/StudentFrameChrome.js');
++  const { act, createElement, lazy, useEffect, useState } = React;
++  const settle = async () => {
++    for (let round = 0; round < 6; round += 1) await act(async () => { await new Promise((resolve) => { setTimeout(resolve, 5); }); });
++  };
++
++  const mounts = [];
++  const answer = {};
++  function TodaysScreen() {
++    const [typed, setTyped] = useState('');
++    answer.type = setTyped;
++    useEffect(() => { mounts.push('mount'); return () => { mounts.push('unmount'); }; }, []);
++    return createElement('main', { 'data-todays-screen': '' }, createElement('input', { 'data-answer': '', value: typed, readOnly: true }));
++  }
++
++  let release;
++  const chromeFile = new Promise((resolve, reject) => { release = { resolve, reject }; });
++  const chrome = lazy(() => chromeFile);
++  const container = document.createElement('div');
++  document.body.appendChild(container);
++  const caught = [];
++  const root = createRoot(container, { onCaughtError: (error) => caught.push(error), onUncaughtError: (error) => caught.push(error) });
++
++  // The shell asks once per page; this page's student is opted in.
++  assert.equal(slot.studentViewOptedIn('910004', { search: '' }), true);
++  await act(async () => { root.render(createElement(slot.StudentFrameSlot, { chrome }, createElement(TodaysScreen))); });
++  await settle();
++  const field = container.querySelector('input');
++  assert.ok(field, 'today\'s screen is drawn at once, before the chrome\'s file arrives');
++  field.focus();
++  await act(async () => { answer.type('3x - 5 ='); });
++
++  return {
++    localStorage, release, settle, root, caught, StudentFrameChrome, React,
++    state: () => ({
++      field: container.querySelector('input'),
++      value: container.querySelector('input')?.value,
++      focused: document.activeElement,
++      mounts: [...mounts],
++      screens: container.querySelectorAll('main').length,
++      studentView: document.documentElement.dataset.studentView,
++      notes: JSON.parse(localStorage.getItem(DIAGNOSTICS) || '[]'),
++    }),
++    field,
++    // Unmounts, and answers what the page's <html> carries afterwards.
++    close: async () => {
++      await act(async () => { root.unmount(); });
++      const studentViewAfter = document.documentElement.dataset.studentView;
++      if (hadSwitch) globalThis.__NEW_STUDENT_VIEW__ = switchBefore;
++      else delete globalThis.__NEW_STUDENT_VIEW__;
++      restoreDom();
++      return studentViewAfter;
++    },
++  };
++};
++
++test('the chrome arrives: today\'s screen keeps its answer, its field and its focus, and mounted once', async () => {
++  const page = await openSlot();
++  let closed = false;
++  try {
++    assert.equal(page.state().studentView, undefined, 'before the chrome\'s file arrives, the page is today\'s');
++    page.release.resolve({ default: page.StudentFrameChrome });
++    await page.settle();
++    const after = page.state();
++    assert.equal(after.value, '3x - 5 =', 'the half-typed answer is kept');
++    assert.equal(after.field, page.field, 'the same field: nothing of today\'s screen was drawn again');
++    assert.equal(after.focused, page.field, 'and it still has the focus');
++    assert.deepEqual(after.mounts, ['mount'], 'today\'s screen mounted once and never remounted');
++    assert.equal(after.screens, 1, 'drawn once');
++    assert.equal(after.studentView, 'new', 'the chrome marks the page while it is mounted');
++    assert.equal(page.localStorage.getItem(OPT_IN), 'on');
++    assert.deepEqual(page.caught, []);
++    closed = true;
++    assert.equal(await page.close(), undefined, 'and unmarks it when it unmounts');
++  } finally {
++    if (!closed) await page.close();
++  }
++});
++
++test('the chrome\'s file fails to load: today\'s screen is untouched and the device stays opted in', async () => {
++  const page = await openSlot();
++  try {
++    const error = new TypeError('Failed to fetch dynamically imported module: /assets/StudentFrameChrome-x.js');
++    page.release.reject(error);
++    await page.settle();
++    const after = page.state();
++    assert.equal(after.value, '3x - 5 =');
++    assert.equal(after.field, page.field);
++    assert.equal(after.focused, page.field);
++    assert.deepEqual(after.mounts, ['mount']);
++    assert.equal(after.screens, 1);
++    assert.equal(after.studentView, undefined, 'no chrome, no new layout');
++    assert.equal(page.localStorage.getItem(OPT_IN), 'on', 'a file that did not download clears nothing: the next load may fetch it');
++    assert.deepEqual(after.notes.map((note) => [note.kind, note.source]), [['chunk-load', 'student-frame']]);
++    assert.deepEqual(page.caught, [error], 'the slot\'s own boundary caught it; nothing reached the app\'s');
++  } finally {
++    await page.close();
++  }
++});
++
++test('the chrome throws while drawing: today\'s screen is untouched and the device\'s opt-in is cleared', async () => {
++  const page = await openSlot();
++  try {
++    const broken = () => { throw new Error('the rail could not be drawn'); };
++    page.release.resolve({ default: broken });
++    await page.settle();
++    const after = page.state();
++    assert.equal(after.value, '3x - 5 =');
++    assert.equal(after.field, page.field);
++    assert.equal(after.focused, page.field);
++    assert.deepEqual(after.mounts, ['mount']);
++    assert.equal(after.screens, 1);
++    assert.equal(page.localStorage.getItem(OPT_IN), null, 'a chrome that crashes would crash every reload: the next load is today\'s view');
++    assert.deepEqual(after.notes.map((note) => [note.kind, note.source]), [['render-error', 'student-frame']]);
++  } finally {
++    await page.close();
++  }
++});
+diff --git a/vite.config.js b/vite.config.js
+index 2117bd5f..6c2404ca 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react'
+ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
+ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
++import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+ 
+ /*
+  * A BUILD MUST BE ABLE TO NAME ITSELF.
+@@ -50,6 +51,7 @@ export default defineConfig(() => {
+       'globalThis.__QUERIES_ASK_BY_DISTRICT__': JSON.stringify(QUERIES_ASK_BY_DISTRICT),
+       // The no-calculator rule for grades 6 and 7 (src/platform/policies/courseCalculatorSwitch.js).
+       'globalThis.__COURSE_CALCULATOR_RULE__': JSON.stringify(COURSE_CALCULATOR_RULE),
++      'globalThis.__NEW_STUDENT_VIEW__': JSON.stringify(NEW_STUDENT_VIEW),
+     },
+     build: {
+       // dist/.vite/manifest.json: what each chunk loads, for the student
+
+base-commit: fb879ab893bfe871c5006405d9b5b05aeb579481
+-- 
+2.43.0
+
+
+From 532d3a51d7b8c588e263416c4da63f733eec58a5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 20:10:52 +0000
+Subject: [PATCH 2/2] Student view slice 1a: the switch ledger's boxes and the
+ lane's notes
+
+Seven hunks in five files, each (b): behind NEW_STUDENT_VIEW, which is off,
+or reached only from its folded return. Off, two exact builds of main and of
+this slice are identical in every file.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFiGcRgzXaqff9EMMZe
+---
+ .../switch-ledger/notes/student-view-build.md | 44 +++++++++++++++++++
+ .../student/next/StudentFrameChrome.js.json   |  3 ++
+ .../app/student/next/studentFrameSlot.js.json |  3 ++
+ .../app/student/studentShellViews.jsx.json    |  3 ++
+ .../student/newStudentViewSwitch.js.json      |  3 ++
+ .../nextView/studentViewPreference.js.json    |  3 ++
+ 6 files changed, 59 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/student-view-build.md
+ create mode 100644 docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+ create mode 100644 docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/student/newStudentViewSwitch.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/student/nextView/studentViewPreference.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/student-view-build.md b/docs/plans/switch-ledger/notes/student-view-build.md
+new file mode 100644
+index 00000000..1d3ae8a2
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-view-build.md
+@@ -0,0 +1,44 @@
++# The student view build: why each hunk has its box
++
++Lane `claude/lane-student-view-build`. The design check is
++`docs/plans/2026-12-19-student-view-build-design-check.md` (sections 2 and 8);
++the integrator's BUILD for slices 0 to 1c is in
++`docs/handoffs/district-platform-lead.md` on `claude/district-platform-phase2`
++("State, 19:35 UTC on 2026-12-19"). No server function is new or changed, and
++no Firestore record is written.
++
++## The switch
++
++`NEW_STUDENT_VIEW` (`src/platform/student/newStudentViewSwitch.js`), **false**
++in every patch. `vite.config.js` defines `globalThis.__NEW_STUDENT_VIEW__` from
++it; in node nothing defines it, so it reads undefined, which is off as well.
++Turning it on is the owner's decision, asked by the integrator.
++
++**What proves off changes nothing:** the whole build. Two exact builds
++(`VITE_MATHMASTER_GIT_SHA=000000000000`,
++`VITE_MATHMASTER_BUILT_AT=2026-01-01T00:00:00.000Z`, the stamp
++`npm run budget:exact` uses), `main` and the slice, made from two worktrees set
++up alike, then `diff -r`: no difference in any file, the manifest included.
++That holds only for the fold's one shape, which
++`tests/platform/newStudentViewFold.test.mjs` holds.
++
++## Slice 1a: every hunk is (b)
++
++- **`src/app/student/studentShellViews.jsx`** (3 hunks): the import of
++  `studentFrameSlot.js`; `return (` becoming `const today = (`; the folded
++  return. Off, the expression folds to `today` and the import is dropped.
++- **`src/app/student/next/studentFrameSlot.js`**,
++  **`src/platform/student/nextView/studentViewPreference.js`**: new files,
++  reached only from the folded return. Off, nothing calls them and the build
++  leaves them out.
++- **`src/app/student/next/StudentFrameChrome.js`**: a later file, fetched only
++  by the slot's folded `lazy()`. Off, it is not emitted.
++- **`src/platform/student/newStudentViewSwitch.js`**: the switch, false.
++
++Three things made the off build differ from `main`'s while slice 1a was
++written, and each is now held by the fold test: an unfolded `lazy()` (the
++chrome's file emitted and named in App's preload list); a static import of a
++module with side effects of its own (`clientDiagnostics.js`: App gained an
++`import "./clientDiagnostics-…js"`); and an unfolded `import()` of it (the
++JavaScript was identical, but the manifest listed it among App's dynamic
++imports).
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+new file mode 100644
+index 00000000..9c62cab2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"2e334199be16b6bf","at":"+1,21 (added)","box":"b","what":"New later file, fetched only by studentFrameSlot.js's folded lazy() on a device opted in while NEW_STUDENT_VIEW is on: off, it is not emitted (two exact builds, diff -r: identical). tests/platform/studentFrameSlot.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+new file mode 100644
+index 00000000..b6f5ac97
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1ef85b3fc5410a7c","at":"+1,94 (added)","box":"b","what":"New file, called only from the shell's folded return (NEW_STUDENT_VIEW false): with the switch off nothing calls it and the build leaves it out (two exact builds, diff -r: identical). tests/platform/newStudentViewFold.test.mjs, studentFrameSlot.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json b/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
+index 3a4e955a..93bf1ea3 100644
+--- a/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
+@@ -1,5 +1,8 @@
+ [
++{"key":"149d65664a8e50ce","at":"+29","box":"b","what":"The new student view's fold (the student view build, slice 1a): today's shell held as `today` and returned through `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today`, and the helper's import. NEW_STUDENT_VIEW is false (newStudentViewSwitch.js): the build folds the expression to `today` and drops the import, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs"},
+ {"key":"19acbde46c262ded","at":"+13,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
+ {"key":"51be3092fd91cf4c","at":"+375","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
++{"key":"52324e4d093aa443","at":"+380,3","box":"b","what":"The new student view's fold (the student view build, slice 1a): today's shell held as `today` and returned through `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today`, and the helper's import. NEW_STUDENT_VIEW is false (newStudentViewSwitch.js): the build folds the expression to `today` and drops the import, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs"},
++{"key":"87856c8981506c37","at":"+321","box":"b","what":"The new student view's fold (the student view build, slice 1a): today's shell held as `today` and returned through `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today`, and the helper's import. NEW_STUDENT_VIEW is false (newStudentViewSwitch.js): the build folds the expression to `today` and drops the import, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs"},
+ {"key":"cf68ce760238ab79","at":"+361,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/newStudentViewSwitch.js.json b/docs/plans/switch-ledger/src/platform/student/newStudentViewSwitch.js.json
+new file mode 100644
+index 00000000..ba269cc5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/newStudentViewSwitch.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"cbdc74329d4c69e0","at":"+1,18 (added)","box":"b","what":"The switch itself, NEW_STUDENT_VIEW = false; read only by vite.config.js's define. tests/platform/newStudentViewFold.test.mjs ('NEW_STUDENT_VIEW is off as shipped')"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentViewPreference.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentViewPreference.js.json
+new file mode 100644
+index 00000000..06e211ff
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentViewPreference.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c618094b6bcd6e7d","at":"+1,108 (added)","box":"b","what":"New file, reached only through studentFrameSlot.js from the shell's folded call (NEW_STUDENT_VIEW false): off, nothing calls it and the build leaves it out (two exact builds, diff -r: identical). tests/platform/newStudentViewOptIn.test.mjs"}
++]
+-- 
+2.43.0
+
