@@ -84,7 +84,11 @@ wrapped, so they don't match), but no test names that limit yet.
 
 Source: docs/plans/2026-12-17-recommendations-from-student-data.md (spine), 8.1 item 7 and section 10. Cut on main 94ba51c2b, worktree /home/user/wt-ita (branch `ita`).
 
-**Status (2026-12-19): done; with audit two. Head 231f9d0c, tree 85ab32ce, patch sha256 5b2877bf…4c5f11. Second full gate green: platform 21,458 tests with 0 failures, all 21 CI tool commands 0, ledger exit 0 on the committed head. First load is identical to main apart from the build stamp. The first gate on 4ecfcb67 was red; the fixes are below.**
+**Audit two: TAKE, nothing owed (2026-12-19).** Their 10 mutations were all red, the whole suite 21,458 with 0 failed, callable isolation 5/0, and the first load hash noise only. Two notes for the lead to decide; neither is changed:
+(1) Below 8 students the answered and correct counts are still returned, so the share can be worked out. The plan followed the page: under the minimum, counts and "too few to read". If the minimum is meant for privacy, the counts need the same rule.
+(2) `.limit(1000)` per query of 30 classes would cut counts short silently.
+
+**Status (2026-12-19): done. Head 231f9d0c, tree 85ab32ce, patch sha256 5b2877bf…4c5f11. Second full gate green: platform 21,458 tests with 0 failures, all 21 CI tool commands 0, ledger exit 0 on the committed head. First load is identical to main apart from the build stamp. The first gate on 4ecfcb67 was red; the fixes are below.**
 
 First gate's failures and fixes:
 - Five tests assumed every district switch is on: districtConnectors, districtWithoutTeamsWalkthrough, gradebookContract, districtRecord (newest feature) and newTeacherViewDistrict (later-only list). They now pin `recommendations` off and keep every other switch asserted on; newTeacherViewDistrict lists it as later-only, like aiAssist.
