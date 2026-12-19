@@ -64,7 +64,8 @@ import {
 } from './systemsRush.mjs';
 
 // 1: the first systems.
-export const SYSTEMS_GENERATOR_VERSION = 1;
+// 2: "Can't Be Determined" is only ever a crossing off the graph (the between-grid-lines system is gone).
+export const SYSTEMS_GENERATOR_VERSION = 2;
 
 export const SYSTEMS_BLOCK_SIZE = 6;
 export const MAX_SYSTEM_ATTEMPTS = 80;
@@ -248,21 +249,13 @@ const twoSlopes = (rng, tier) => {
 };
 const latticePoint = (rng, range) => exactPoint(rng.int(-range, range), rng.int(-range, range));
 /*
- * Where a crossing between grid lines may sit: a quarter, a third, two thirds
- * or three quarters of the way across a grid square (systemsRush
- * plainlyBetweenGridLines) — in from the origin by at most BETWEEN_RANGE, so
- * it is well inside a window of 10 to 14 squares.
+ * Where the crossing of a past-the-edge system may sit: a quarter, a third, two
+ * thirds or three quarters of the way across a grid square (systemsRush
+ * plainlyBetweenGridLines), so it is never close to a grid point it could be
+ * mistaken for. It is always off the graph; no crossing in view is ever so
+ * placed (it is a grid point to tap).
  */
 const BETWEEN_FRACTIONS = Object.freeze([Q.rat(1, 4), Q.rat(1, 3), Q.rat(2, 3), Q.rat(3, 4)]);
-const THIRDS = Object.freeze([Q.rat(1, 3), Q.rat(2, 3)]);
-const BETWEEN_RANGE = 4;
-const betweenValue = (rng, range, fractions = BETWEEN_FRACTIONS) => Q.add(Q.rat(rng.int(-range, range - 1)), rng.pick(fractions));
-// A crossing inside a grid square: a quarter one way only with a third the
-// other, so it is never a quarter from a grid point both ways at once.
-const betweenPoint = (rng, range) => {
-  const x = betweenValue(rng, range);
-  return exactPoint(x, betweenValue(rng, range, Q.toRational(x).d === 4 ? THIRDS : BETWEEN_FRACTIONS));
-};
 // Values on a tier's grid (whole numbers at Easy, halves above), never 0: one, or two different ones.
 const gridValues = (tier, range) => {
   const steps = tier === 'easy' ? 1 : 2;
@@ -401,27 +394,12 @@ const VARIANTS = Object.freeze({
   ]),
   [SYSTEM_KIND.CANNOT_DETERMINE]: Object.freeze([
     {
-      // They cross inside a grid square: built from that crossing for a
-      // solution question, from the intercepts asked for otherwise.
-      id: 'between', minTier: 'easy', weight: 3, questions: ALL_QUESTIONS, solutions: ONE,
-      build: (rng, { tier, question }) => {
-        const point = betweenPoint(rng, BETWEEN_RANGE);
-        if (question === SYSTEM_QUESTION.SOLUTION) {
-          const [first, second] = twoSlopes(rng, tier);
-          return [lineThrough(first, point), lineThrough(second, point)];
-        }
-        // Each line through an intercept on the grid and the crossing: the
-        // crossing is never on the axis, so neither line is level or upright.
-        const [a, b] = twoGridValues(rng, tier, BETWEEN_RANGE);
-        const onAxis = (value) => (question === SYSTEM_QUESTION.Y_INTERCEPT ? exactPoint(0, value) : exactPoint(value, 0));
-        return [lineJoining(onAxis(a), point), lineJoining(onAxis(b), point)];
-      },
-    },
-    {
-      // They visibly close in on each other and meet past the edge: two
+      // The only way a system can be "can't be determined": it has one solution
+      // and the lines meet OUTSIDE the graph (a crossing in view is a grid point to
+      // tap, never this). They visibly close in on each other and meet past the edge: two
       // slopes a clear but modest angle apart, their crossing out along the
       // line halfway between them, so both lines run through the view.
-      id: 'pastEdge', minTier: 'challenge', weight: 1, questions: SOLUTION_ONLY, solutions: ONE, pastEdge: true,
+      id: 'pastEdge', minTier: 'easy', weight: 1, questions: SOLUTION_ONLY, solutions: ONE, pastEdge: true,
       build: (rng, { tier }) => {
         let [first, second] = twoSlopes(rng, tier);
         for (let tries = 0; tries < 12; tries += 1) {
@@ -664,8 +642,8 @@ const FALLBACKS = Object.freeze({
   [SYSTEM_KIND.SLANTED]: () => [slantedLine(1, 1), slantedLine(-1, 3)],
   // x = 2 and y = −3 cross at (2, −3).
   [SYSTEM_KIND.LEVEL_UPRIGHT]: () => [verticalLine(2), horizontalLine(-3)],
-  // y = 2x − 2 and y = −x + 3 cross at (5/3, 4/3).
-  [SYSTEM_KIND.CANNOT_DETERMINE]: () => [slantedLine(2, -2), slantedLine(-1, 3)],
+  // y = 2x − 12 and y = x − 2 meet at (10, 8): past the edge of the six-square window.
+  [SYSTEM_KIND.CANNOT_DETERMINE]: () => [slantedLine(2, -12), slantedLine(1, -2)],
   // y = x + 2 and y = x − 2.
   [SYSTEM_KIND.PARALLEL]: () => [slantedLine(1, 2), slantedLine(1, -2)],
   // y = x + 2, twice.
@@ -707,7 +685,8 @@ export const generateSystemItem = ({ slot, seedText, questionIndex = 0, avoid = 
   const targets = Object.freeze(item.targets.map(({ id, x, y }) => Object.freeze({ id, x, y })));
   const solution = slot.question === SYSTEM_QUESTION.SOLUTION;
   const answerPress = solution ? ANSWER_PRESS[slot.kind] || null : null;
-  const pastEdge = !fallback && variantOf(slot.kind, slot.variant)?.pastEdge === true;
+  // Every "can't be determined" system meets off the graph, the fallback included.
+  const pastEdge = slot.kind === SYSTEM_KIND.CANNOT_DETERMINE || (!fallback && variantOf(slot.kind, slot.variant)?.pastEdge === true);
   // Every point a student could tap of this system, for the teacher's report
   // only (graphFeatureRush.rushTapDiagnosis: "Tapped a y-intercept when asked
   // for the solution"). Never on the device's copy.

@@ -23,9 +23,9 @@
  *     levelUpright     a horizontal or a vertical line: a line with no
  *                      x-intercept or no y-intercept; from Standard, two of
  *                      them, so an intercept question can have none at all
- *     cannotDetermine  they cross between grid lines (at Challenge, also past
- *                      the edge of the graph): one solution, which the graph
- *                      cannot show exactly
+ *     cannotDetermine  they meet past the edge of the graph: one solution,
+ *                      which the graph cannot show. Lines that cross in view
+ *                      are never this: they cross on a grid point to tap
  *     parallel         parallel lines: no solution
  *     sameLine         the same line twice: infinitely many solutions
  *
@@ -106,12 +106,20 @@ export const SYSTEM_KIND_IDS = Object.freeze(Object.values(SYSTEM_KIND));
 export const SYSTEM_KINDS = Object.freeze([
   Object.freeze({ id: SYSTEM_KIND.SLANTED, label: 'Two slanted lines', example: 'one solution on the grid', description: 'Two slanted lines that cross at a grid point.' }),
   Object.freeze({ id: SYSTEM_KIND.LEVEL_UPRIGHT, label: 'Horizontal & vertical lines', example: 'y\u00a0=\u00a03, x\u00a0=\u00a0−2', description: 'A horizontal or a vertical line: one with no x-intercept or no y-intercept.' }),
-  Object.freeze({ id: SYSTEM_KIND.CANNOT_DETERMINE, label: 'Can\'t be determined', example: 'crossing between grid lines', description: 'The lines cross between grid lines: the solution exists, but the graph cannot show it exactly.' }),
+  Object.freeze({ id: SYSTEM_KIND.CANNOT_DETERMINE, label: 'Can\'t be determined', example: 'meeting past the edge of the graph', description: 'The lines meet past the edge of the graph: the solution exists, but the graph cannot show it.' }),
   Object.freeze({ id: SYSTEM_KIND.PARALLEL, label: 'No solution', example: 'parallel lines', description: 'Parallel lines that never meet.' }),
   Object.freeze({ id: SYSTEM_KIND.SAME_LINE, label: 'Infinitely many solutions', example: 'the same line twice', description: 'The same line twice, drawn so both lines show.' }),
 ]);
 const KIND_BY_ID = new Map(SYSTEM_KINDS.map((entry) => [entry.id, entry]));
 export const systemKindLabel = (id) => KIND_BY_ID.get(String(id || ''))?.label || null;
+
+// What a kind can be asked about. "Can't be determined" is lines that meet off the
+// graph: only the solution question has anything to say about them, so no intercept
+// question can use that kind. (systemsGenerator.systemsSlotCatalog is the truth;
+// a platform test holds this table to it.)
+export const KIND_CANNOT_ASK = Object.freeze({
+  [SYSTEM_KIND.CANNOT_DETERMINE]: Object.freeze(['yIntercept', 'xIntercept']),
+});
 
 // The kinds whose solution is a point to tap: a solution question needs one.
 export const CROSSING_KINDS = Object.freeze([SYSTEM_KIND.SLANTED, SYSTEM_KIND.LEVEL_UPRIGHT]);
@@ -124,7 +132,7 @@ export const CROSSING_KINDS = Object.freeze([SYSTEM_KIND.SLANTED, SYSTEM_KIND.LE
 export const SYSTEM_ANSWER_BUTTONS = Object.freeze([
   Object.freeze({ kind: SYSTEM_KIND.PARALLEL, press: RUSH_ATTEMPT_KIND.DOES_NOT_EXIST, label: 'No Solution', hint: 'Parallel? No Solution.', ariaLabel: 'No solution: the lines never meet' }),
   Object.freeze({ kind: SYSTEM_KIND.SAME_LINE, press: RUSH_ATTEMPT_KIND.INFINITELY_MANY, label: 'Infinitely Many', hint: 'The same line? Infinitely Many.', ariaLabel: 'Infinitely many solutions: every point of one line is on the other' }),
-  Object.freeze({ kind: SYSTEM_KIND.CANNOT_DETERMINE, press: RUSH_ATTEMPT_KIND.CANNOT_DETERMINE, label: 'Can\'t Be Determined', hint: 'Between grid lines? Can\'t Be Determined.', ariaLabel: 'Can\'t be determined: one solution the graph cannot show exactly' }),
+  Object.freeze({ kind: SYSTEM_KIND.CANNOT_DETERMINE, press: RUSH_ATTEMPT_KIND.CANNOT_DETERMINE, label: 'Can\'t Be Determined', hint: 'Meeting past the edge? Can\'t Be Determined.', ariaLabel: 'Can\'t be determined: one solution, past the edge of the graph' }),
 ]);
 
 /** The buttons a game's solution questions offer, from its settings. */
@@ -213,7 +221,7 @@ export const SYSTEMS_RUSH_PRESETS = Object.freeze([
     id: 'cannotDetermine',
     label: 'Level 5 · Can\'t Be Determined',
     course: 'algebra1',
-    description: 'Some lines cross between grid lines: the solution exists, but the graph cannot show it.',
+    description: 'Some lines meet past the edge of the graph: the solution exists, but the graph cannot show it.',
     roundCount: 3,
     roundSeconds: 60,
     scoringStrategyId: 'grandPrix',
@@ -275,6 +283,14 @@ export const normalizeSystemsRushConfig = (raw = {}) => {
   // A solution question whose answer is never a point to tap would teach "never tap".
   if (questions.includes(SYSTEM_QUESTION.SOLUTION) && !kinds.some((kind) => CROSSING_KINDS.includes(kind))) {
     throw new SystemsRushConfigError('Solution questions need some systems with one solution to tap: choose Two slanted lines or Horizontal & vertical lines too.');
+  }
+  // A question that none of the chosen kinds can ask would deal nothing at all.
+  for (const question of questions) {
+    if (kinds.every((kind) => (KIND_CANNOT_ASK[kind] || []).includes(question))) {
+      const asked = SYSTEM_QUESTIONS.find((entry) => entry.id === question)?.label || question;
+      const kindNames = kinds.map((kind) => `"${systemKindLabel(kind)}"`).join(' and ');
+      throw new SystemsRushConfigError(`Nothing you chose can ask for the ${asked}: ${kindNames} only comes up in solution questions. Choose Two slanted lines or another kind of system too, or ask for the solution of the system.`);
+    }
   }
   const matchesPreset = preset
     && preset.difficulty === difficulty

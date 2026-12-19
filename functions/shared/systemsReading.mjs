@@ -27,8 +27,8 @@ export const SYSTEMS_READING = Object.freeze({
   solution: 'The solution of the system: where the two lines intersect — the one point on both lines.',
   levelUpright: 'A horizontal line (y = 3) never crosses the x-axis; a vertical one (x = −2) never crosses the y-axis.',
   levelUprightNone: 'y = 3 never crosses the x-axis; x = −2 never crosses the y-axis. Neither line crosses? Does Not Exist.',
-  cannotDetermine: 'Can\'t Be Determined: they cross between grid lines — the point exists, but the graph can\'t show it.',
-  cannotDeterminePastEdge: 'Can\'t Be Determined: they cross between grid lines or off the graph — it exists but can\'t be read.',
+  cannotDetermine: 'Can\'t Be Determined: they meet past the edge of the graph — the point exists, but the graph can\'t show it.',
+  cannotDeterminePastEdge: 'Can\'t Be Determined: they meet off the graph — it exists but can\'t be read from it.',
   parallel: 'No Solution: parallel lines never meet, so no point is on both.',
   sameLine: 'Infinitely Many: the same line twice — every point on it is on both lines.',
 });
