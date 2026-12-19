@@ -1,0 +1,994 @@
+From 87f2036ca38046e337b433e186e9b6d2516faf4a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 19:04:41 +0000
+Subject: [PATCH 1/3] CI: split the two 30-minute jobs into parallel jobs
+
+The floor of every run was two jobs of about 30 minutes: the Firestore
+rules and emulator certifications (30.1 min on main's run of e27bcdda3,
+32 suites in a row) and theme's browser-readability (31.6 min).
+
+full-platform-suite.yml: the Firestore job is four jobs side by side,
+firestore-certifications-rules, -isolation, -districts and -classes,
+balanced by each suite's measured time (about 7 to 8 minutes of suites
+each). Every step is as it was, byte for byte, except that the first
+step of a job needs no `!cancelled()`. Each job is its own runner and
+its suites run one after another, each its own emulators:exec, so no two
+emulators are up at once on a machine. All four stay out of
+SUITE_LIGHT_JOBS, as the one job was.
+
+theme-certification.yml: browser-readability keeps light and dark and
+colour alone; the forced-colours walk of the certified scenes and the
+walk of the Math Tools Lab and the new teacher view are jobs of their
+own, each a matrix over the two viewports. forcedColorsCertification.mjs
+reads VIEWPORT (desktop, phone; empty is both, as before): every screen
+is opened afresh per viewport, so the halves read exactly what one run
+of both read. Each walk runs after its self-test.
+
+New: tests/platform/ciFirestoreSplit.test.mjs pins the old job's 32
+suites and holds the four jobs to them (exactly once, same limits,
+`!cancelled()`, every pull request and main as before). forcedColors
+tests hold each walk to every viewport once. Each mutation-checked.
+docs/ci.md and AGENTS.md updated.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQUizbx1qXa9cp48PY
+---
+ .github/workflows/full-platform-suite.yml   | 181 ++++++++++++--------
+ .github/workflows/theme-certification.yml   | 142 +++++++++++----
+ AGENTS.md                                   |   9 +-
+ docs/ci.md                                  |  52 ++++--
+ scripts/lib/ciAreas.mjs                     |   2 +-
+ tests/browser/forcedColorsCertification.mjs |  27 ++-
+ tests/platform/ciFirestoreSplit.test.mjs    | 128 ++++++++++++++
+ tests/platform/ciPlan.test.mjs              |   6 +-
+ tests/platform/forcedColors.test.mjs        |  46 ++++-
+ 9 files changed, 460 insertions(+), 133 deletions(-)
+ create mode 100644 tests/platform/ciFirestoreSplit.test.mjs
+
+diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
+index d9eb7e0..03a3b37 100644
+--- a/.github/workflows/full-platform-suite.yml
++++ b/.github/workflows/full-platform-suite.yml
+@@ -6,9 +6,10 @@ name: Full Platform Test Suite
+ #
+ # One runner used to do all of it in a row: 31 minutes on PR #513, against a
+ # 40-minute limit. The jobs below run side by side, each with the commands it
+-# had, and the longest takes about six minutes. The emulator suites that need
+-# an emulator to themselves still have one: each is its own
+-# `firebase emulators:exec` run, in a job of its own or one after another.
++# had. The emulator suites that need an emulator to themselves still have
++# one: each is its own `firebase emulators:exec` run, in a job of its own or
++# one after another. The Firestore rules and emulator certifications, one
++# 30-minute job until 2026-12-19, are four jobs of about eight minutes.
+ 
+ on:
+   workflow_call:
+@@ -93,18 +94,24 @@ jobs:
+         timeout-minutes: 10
+         run: npm run test:demo-people-writer:emulator
+ 
+-  # The rest of the emulator certifications, one after another, each in its
+-  # own emulator run as before. `!cancelled()` so one failure does not hide
+-  # the next suite's result.
+-  firestore-certifications:
+-    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',firestore-certifications,') }}
+-    name: Firestore rules and emulator certifications
++  # The rest of the emulator certifications, each in its own emulator run as
++  # before, in four jobs side by side. One job ran all 32 in a row: 30.1
++  # minutes on main's run of 2026-12-19 (e27bcdda3), 32 on pull request #842,
++  # the longest job of the run. Split four ways by each suite's measured time
++  # (that run's step times), every suite still runs exactly once, with the
++  # command, the limit and the `!cancelled()` it had
++  # (tests/platform/ciFirestoreSplit.test.mjs pins the list). Each job is its
++  # own runner and its suites run one after another, each its own
++  # `firebase emulators:exec`, so no two emulators are up at once on a
++  # machine. `!cancelled()` so one failure does not hide the next suite's
++  # result. None of the four runs for a lessons-and-documents change, as the
++  # one job did not (SUITE_LIGHT_JOBS).
++  # About 8 minutes: the rules 4.4, eleven district tools 3.6 (main's run of 2026-12-19).
++  firestore-certifications-rules:
++    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',firestore-certifications-rules,') }}
++    name: Firestore rules and emulator certifications (1/4, the rules and the district tools)
+     runs-on: ubuntu-24.04
+-    # 45 (was 30): main's run of 2026-12-16 at 12:27 (c16f8f2d8) took 28.4 of
+-    # its 30 minutes (12:27:03 to 12:55:28), before the two-district rehearsal
+-    # joined it (about a minute more): the cap is nearly reached on main
+-    # already. The district branch's version of the job holds more suites.
+-    timeout-minutes: 45
++    timeout-minutes: 30
+     steps:
+       - uses: actions/checkout@v6
+       - uses: ./.github/actions/setup
+@@ -210,13 +217,100 @@ jobs:
+         timeout-minutes: 10
+         run: npm run test:unverified-teacher-sign-ins:emulator
+ 
++  # About 7.5 minutes: one suite, the longest (main's run of 2026-12-19).
++  firestore-certifications-isolation:
++    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',firestore-certifications-isolation,') }}
++    name: Firestore rules and emulator certifications (2/4, another district through the callables)
++    runs-on: ubuntu-24.04
++    timeout-minutes: 30
++    steps:
++      - uses: actions/checkout@v6
++      - uses: ./.github/actions/setup
++      - run: npm --prefix functions ci
++
++      # The callable isolation baseline: every callable that takes a
++      # district's record id, called as district B's teacher, student and
++      # administrator with district A's ids, held to a checked-in table of
++      # what each is refused or allowed today (the server's side of keeping
++      # districts apart). Emulators of its own; no outside call is reached.
++      - name: Measure what another district can do through the callables
++        timeout-minutes: 15
++        run: npm run test:callable-isolation:emulator
++
++  # About 7 minutes: the student purge 4.0, the rehearsal 1.1, the district jobs 1.2, two more 0.7 (main's run of 2026-12-19).
++  firestore-certifications-districts:
++    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',firestore-certifications-districts,') }}
++    name: Firestore rules and emulator certifications (3/4, the student purge and two districts)
++    runs-on: ubuntu-24.04
++    timeout-minutes: 30
++    steps:
++      - uses: actions/checkout@v6
++      - uses: ./.github/actions/setup
++      - run: npm --prefix functions ci
++
++      # The fresh start's student purge (scripts/purge-students.mjs) around the
++      # real batch deletion: the plan changes nothing; every refusal comes
++      # before a deletion; carried out, kept records are kept unless the owner's
++      # --delete-kept-records, and the teachers' content is untouched; a run cut
++      # off is finished by --resume (tests/integration/studentPurge).
++      - name: Certify the student purge against Firestore and Auth
++        timeout-minutes: 10
++        run: npm run test:student-purge:emulator
++
++      # Two districts side by side on the emulators, through the real tools and
++      # functions: records, sign-ins, the jobs, the backfill, a district ended,
++      # exported and purged (tests/integration/twoDistrictRehearsal). Its file is
++      # a .rehearsal.mjs, so no workflow ran it until 2026-12-16;
++      # tests/platform/integrationSuiteCoverage.test.mjs now reads such files too.
++      - name: Rehearse two districts against Firestore, Auth and Storage
++        if: ${{ !cancelled() }}
++        timeout-minutes: 10
++        run: npm run test:two-district-rehearsal:emulator
++
++      # The fourteen scheduled jobs with two districts, measured: once per
++      # active district, what each pass reads and writes of the other
++      # (counted by the district guard), and a failure in one district not
++      # stopping the other (tests/integration/districtJobs).
++      - name: Measure the scheduled jobs with two districts
++        if: ${{ !cancelled() }}
++        timeout-minutes: 20
++        run: npm run test:district-jobs:emulator
++
++      # The seven document triggers on a record whose own `district` is absent,
++      # unknown or another known district's, with the switches as shipped and
++      # with the request's district and stamping on: what each runs as and
++      # writes (tests/integration/recordDistrict).
++      - name: Measure the triggers on a record's own district
++        if: ${{ !cancelled() }}
++        timeout-minutes: 10
++        run: npm run test:record-district:emulator
++
++      # The district record reader (functions/lib/districtRecords.js, loaded by
++      # nothing yet) against Firestore: records written by the operator's own
++      # writer come back as written, only active districts are listed, each
++      # status has its own sign-in answer, and an answer is kept until cleared.
++      - name: Certify the district record reader against Firestore
++        if: ${{ !cancelled() }}
++        timeout-minutes: 10
++        run: npm run test:district-records:emulator
++
++  # About 7.5 minutes: Graph the Line 1.7, student deletion 1.8, grade boundaries 1.4, eleven more 2.6 (main's run of 2026-12-19).
++  firestore-certifications-classes:
++    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',firestore-certifications-classes,') }}
++    name: Firestore rules and emulator certifications (4/4, grades, deletion, classes and paths)
++    runs-on: ubuntu-24.04
++    timeout-minutes: 30
++    steps:
++      - uses: actions/checkout@v6
++      - uses: ./.github/actions/setup
++      - run: npm --prefix functions ci
++
+       # The outside-ids lookup's store against Firestore, with its switch stood
+       # in on (off as shipped; nothing calls it): two districts holding the
+       # same outside id never collide or see each other's; a second link is
+       # refused; a link only to a record of the same district that has one;
+       # the export and the purge see the entries; no outside id in any message.
+       - name: Certify the outside-ids lookup against Firestore
+-        if: ${{ !cancelled() }}
+         timeout-minutes: 10
+         run: npm run test:outside-ids:emulator
+ 
+@@ -268,35 +362,6 @@ jobs:
+         timeout-minutes: 10
+         run: npm run test:student-deletion:emulator
+ 
+-      # The fresh start's student purge (scripts/purge-students.mjs) around the
+-      # real batch deletion: the plan changes nothing; every refusal comes
+-      # before a deletion; carried out, kept records are kept unless the owner's
+-      # --delete-kept-records, and the teachers' content is untouched; a run cut
+-      # off is finished by --resume (tests/integration/studentPurge).
+-      - name: Certify the student purge against Firestore and Auth
+-        if: ${{ !cancelled() }}
+-        timeout-minutes: 10
+-        run: npm run test:student-purge:emulator
+-
+-      # Two districts side by side on the emulators, through the real tools and
+-      # functions: records, sign-ins, the jobs, the backfill, a district ended,
+-      # exported and purged (tests/integration/twoDistrictRehearsal). Its file is
+-      # a .rehearsal.mjs, so no workflow ran it until 2026-12-16;
+-      # tests/platform/integrationSuiteCoverage.test.mjs now reads such files too.
+-      - name: Rehearse two districts against Firestore, Auth and Storage
+-        if: ${{ !cancelled() }}
+-        timeout-minutes: 10
+-        run: npm run test:two-district-rehearsal:emulator
+-
+-      # The fourteen scheduled jobs with two districts, measured: once per
+-      # active district, what each pass reads and writes of the other
+-      # (counted by the district guard), and a failure in one district not
+-      # stopping the other (tests/integration/districtJobs).
+-      - name: Measure the scheduled jobs with two districts
+-        if: ${{ !cancelled() }}
+-        timeout-minutes: 20
+-        run: npm run test:district-jobs:emulator
+-
+       # Two runs of the every-minute Classroom push drain at once, against real
+       # Firestore: the lease is taken before the queue is read and outlasts a
+       # run, and an entry changed since it was read is neither released again
+@@ -306,24 +371,6 @@ jobs:
+         timeout-minutes: 10
+         run: npm run test:classroom-push-drain:emulator
+ 
+-      # The seven document triggers on a record whose own `district` is absent,
+-      # unknown or another known district's, with the switches as shipped and
+-      # with the request's district and stamping on: what each runs as and
+-      # writes (tests/integration/recordDistrict).
+-      - name: Measure the triggers on a record's own district
+-        if: ${{ !cancelled() }}
+-        timeout-minutes: 10
+-        run: npm run test:record-district:emulator
+-
+-      # The district record reader (functions/lib/districtRecords.js, loaded by
+-      # nothing yet) against Firestore: records written by the operator's own
+-      # writer come back as written, only active districts are listed, each
+-      # status has its own sign-in answer, and an answer is kept until cleared.
+-      - name: Certify the district record reader against Firestore
+-        if: ${{ !cancelled() }}
+-        timeout-minutes: 10
+-        run: npm run test:district-records:emulator
+-
+       # The read-only pre-#456 Path multiple-choice report against Firestore,
+       # over answers the real submitPathResponse recorded. Its own emulator
+       # run: the report reads every submission in its window, so another
+@@ -380,16 +427,6 @@ jobs:
+         timeout-minutes: 10
+         run: npm run test:callable-boundaries:emulator
+ 
+-      # The callable isolation baseline: every callable that takes a
+-      # district's record id, called as district B's teacher, student and
+-      # administrator with district A's ids, held to a checked-in table of
+-      # what each is refused or allowed today (the server's side of keeping
+-      # districts apart). Emulators of its own; no outside call is reached.
+-      - name: Measure what another district can do through the callables
+-        if: ${{ !cancelled() }}
+-        timeout-minutes: 15
+-        run: npm run test:callable-isolation:emulator
+-
+   # The standalone tool tests, the release and content audits, the builds and
+   # lint.
+   audits-and-builds:
+diff --git a/.github/workflows/theme-certification.yml b/.github/workflows/theme-certification.yml
+index b686355..ec48aad 100644
+--- a/.github/workflows/theme-certification.yml
++++ b/.github/workflows/theme-certification.yml
+@@ -8,15 +8,19 @@ permissions:
+   contents: read
+ 
+ jobs:
+-  # Light and dark (darkModeCertification.mjs), what colour alone told apart read with the colour taken away
+-  # (colourAloneCues.mjs, about a minute), then Windows' contrast themes: every certified student and teacher scene
+-  # under forced colours, dark and light (forcedColorsCertification.mjs, after its self-test), and then the Math Tools
+-  # Lab's tools and their Work Views. The forced-colours walk (340 readings) took thirteen minutes on a shared four-core
+-  # machine (2026-11-08), and ten on CI, where the whole job took sixteen; the Lab's 192 readings took six minutes on
+-  # that machine (the tools two, the Work Views four). The limit was 40 minutes before the walk.
++  # One job did all of this in a row until 2026-12-19: 31.6 minutes on main's run of that day (e27bcdda3), 30.8 on pull
++  # request #842, one of the two longest jobs of a run. Its parts took 4.5 (light and dark), 0.9 (colour alone), 12.8
++  # (the forced-colours walk of the certified scenes) and 12.1 (the walk of the Math Tools Lab and the new teacher
++  # view). They are three jobs now, side by side, the two walks each run once per viewport (VIEWPORT,
++  # forcedColorsCertification.mjs: every screen is opened afresh at each viewport, so the two halves read exactly what
++  # one run of both read): five runners, the longest about eight minutes. Every step runs as it did, and each walk
++  # after its self-test (tests/platform/forcedColors.test.mjs holds the walks to every viewport).
++  #
++  # Light and dark (darkModeCertification.mjs), and what colour alone told apart read with the colour taken away
++  # (colourAloneCues.mjs, about a minute).
+   browser-readability:
+     runs-on: ubuntu-24.04
+-    timeout-minutes: 60
++    timeout-minutes: 30
+     steps:
+       - uses: actions/checkout@v6
+       - uses: ./.github/actions/setup
+@@ -48,13 +52,6 @@ jobs:
+           npx vite --config tests/browser/forcedColors.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort >/tmp/forced-colors-vite.log 2>&1 &
+           for i in {1..90}; do curl -fsS http://127.0.0.1:5198/tests/browser/accessibilitySecureExam.html >/dev/null && exit 0; sleep 1; done
+           cat /tmp/forced-colors-vite.log; exit 1
+-      # The walk counts nothing unless it can be seen finding something: a focus ring that is a shadow, a selected tab
+-      # that is only a fill, a button whose edge is its fill, each beside its fixed twin (no server: the pages are its own).
+-      - name: The forced-colours walk finds each planted defect
+-        if: ${{ !cancelled() }}
+-        env:
+-          PLAYWRIGHT_MODULE: playwright
+-        run: node tests/browser/forcedColorsSelfTest.mjs
+       # WCAG 1.4.1 in the app's own themes: the two progress wheels' levels and round marks, and the planes whose lines
+       # differed only by colour (y = x and f, a curve and its inverse, two solid boundaries, a source and its image, a
+       # figure's two named curves, Graph the Line's line drawn without the method), read in light and dark at
+@@ -66,47 +63,124 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           AUDIT_ORIGIN: "http://127.0.0.1:5198"
+         run: node tests/browser/colourAloneCues.mjs
+-      # Windows' contrast themes: every certified scene at 1366x768 and 390x844, read under forced colours in a dark
++      - name: Keep the certification screenshots and report
++        if: always()
++        uses: actions/upload-artifact@v4
++        with:
++          name: dark-mode-certification
++          path: tests/browser/artifacts/darkMode
++          retention-days: 14
++      - name: Keep the colour-alone report and its grey pictures
++        if: always()
++        uses: actions/upload-artifact@v4
++        with:
++          name: colour-alone-cues
++          path: tests/browser/artifacts/colourAlone
++          retention-days: 14
++
++  # Windows' contrast themes: every certified student and teacher scene under forced colours, dark and light
++  # (forcedColorsCertification.mjs, after its self-test), at one viewport per job. The walk (340 readings) took
++  # thirteen minutes on a shared four-core machine (2026-11-08), and 12.8 on CI for both viewports (2026-12-19).
++  forced-colours:
++    runs-on: ubuntu-24.04
++    timeout-minutes: 30
++    strategy:
++      fail-fast: false
++      matrix:
++        viewport: [desktop, phone]
++    steps:
++      - uses: actions/checkout@v6
++      - uses: ./.github/actions/setup
++        with: { browser: "true" }
++      # The real app in memory (firebase/* faked, synthetic school): the
++      # teacher and student surfaces Part 2 of the certification audits.
++      - name: Start the in-memory app harness
++        run: |
++          npx vite --config tests/browser/teacherWorkflow/vite.config.mjs >/tmp/teacher-harness.log 2>&1 &
++          for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/teacher-harness.log; exit 1
++      # The certified scenes' standalone harnesses (assignment tools, the secure exam, the exam-practice chip) with their
++      # services stubbed, as the accessibility certification serves them, under a dependency cache of their own: the
++      # plain server on 5199 shares node_modules/.vite, and two servers on one cache reload each other's pages.
++      - name: Start the stubbed harness server for the forced-colours walk
++        if: ${{ !cancelled() }}
++        run: |
++          npx vite --config tests/browser/forcedColors.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort >/tmp/forced-colors-vite.log 2>&1 &
++          for i in {1..90}; do curl -fsS http://127.0.0.1:5198/tests/browser/accessibilitySecureExam.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/forced-colors-vite.log; exit 1
++      # The walk counts nothing unless it can be seen finding something: a focus ring that is a shadow, a selected tab
++      # that is only a fill, a button whose edge is its fill, each beside its fixed twin (no server: the pages are its own).
++      - name: The forced-colours walk finds each planted defect
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/forcedColorsSelfTest.mjs
++      # Windows' contrast themes: every certified scene at 1366x768 or 390x844 (this job's viewport; the other job of the
++      # matrix reads the other), read under forced colours in a dark
+       # contrast theme and a light one. Fails a Tab stop that draws no focus indicator, a selected or pressed control
+       # shown only by colour or background, and a control that lost its edge (src/theme/forcedColors.css).
+       - name: Certify the certified scenes under forced colours, dark and light
+         if: ${{ !cancelled() }}
+         env:
+           PLAYWRIGHT_MODULE: playwright
++          VIEWPORT: ${{ matrix.viewport }}
+           AUDIT_ORIGIN: "http://127.0.0.1:5198"
+           TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5188"
++          FORCED_COLORS_ARTIFACTS: tests/browser/artifacts/forcedColors/scenes-${{ matrix.viewport }}
+         run: node tests/browser/forcedColorsCertification.mjs
++      - name: Keep the forced-colours report
++        if: always()
++        uses: actions/upload-artifact@v4
++        with:
++          name: forced-colors-certification-${{ github.job }}-${{ matrix.viewport }}
++          path: tests/browser/artifacts/forcedColors
++          retention-days: 14
++
++  # The Math Tools Lab's tools and their Work Views, and the new teacher view, under forced colours, dark and light, at
++  # one viewport per job (12.1 minutes on CI for both viewports, 2026-12-19). They need only the in-memory app.
++  forced-colours-lab:
++    runs-on: ubuntu-24.04
++    timeout-minutes: 30
++    strategy:
++      fail-fast: false
++      matrix:
++        viewport: [desktop, phone]
++    steps:
++      - uses: actions/checkout@v6
++      - uses: ./.github/actions/setup
++        with: { browser: "true" }
++      # The real app in memory (firebase/* faked, synthetic school): the
++      # teacher and student surfaces Part 2 of the certification audits.
++      - name: Start the in-memory app harness
++        run: |
++          npx vite --config tests/browser/teacherWorkflow/vite.config.mjs >/tmp/teacher-harness.log 2>&1 &
++          for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/teacher-harness.log; exit 1
++      # The walk counts nothing unless it can be seen finding something: a focus ring that is a shadow, a selected tab
++      # that is only a fill, a button whose edge is its fill, each beside its fixed twin (no server: the pages are its own).
++      - name: The forced-colours walk finds each planted defect
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/forcedColorsSelfTest.mjs
+       # The Math Tools Lab's other 24 tools and the 24 Work Views they open (accessibilityTeacherScreens.mjs
+       # MATH_TOOLS_LAB_SCREEN and MATH_TOOLS_LAB_WORK_VIEW_SCREEN), and the new teacher view's 33 scenes
+-      # (NEW_TEACHER_VIEW_SCREENS, 2026-12-10), read the same way. The step above leaves them out, as every run that names
+-      # no screen does (they are certified in jobs of their own); named here, they need only the in-memory app. Their
+-      # report is kept beside the one above.
++      # (NEW_TEACHER_VIEW_SCREENS, 2026-12-10), read the same way. The forced-colours job's walk leaves them out, as every
++      # run that names no screen does (they are certified in jobs of their own); named here, they need only the in-memory
++      # app. Their report is kept in a folder of its own.
+       - name: Certify the Math Tools Lab's tools and their Work Views, and the new teacher view, under forced colours, dark and light
+         if: ${{ !cancelled() }}
+         env:
+           PLAYWRIGHT_MODULE: playwright
++          VIEWPORT: ${{ matrix.viewport }}
+           TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5188"
+           ONLY: teacher-math-tools-lab,teacher-math-tools-lab-work-view,teacher-new-home,teacher-new-class,teacher-new-grading,teacher-new-teams,teacher-new-families,teacher-new-students,teacher-new-plan,teacher-new-setup,teacher-new-chrome
+-          FORCED_COLORS_ARTIFACTS: tests/browser/artifacts/forcedColors/math-tools-lab
++          FORCED_COLORS_ARTIFACTS: tests/browser/artifacts/forcedColors/math-tools-lab-${{ matrix.viewport }}
+         run: node tests/browser/forcedColorsCertification.mjs
+-      - name: Keep the certification screenshots and report
+-        if: always()
+-        uses: actions/upload-artifact@v4
+-        with:
+-          name: dark-mode-certification
+-          path: tests/browser/artifacts/darkMode
+-          retention-days: 14
+       - name: Keep the forced-colours report
+         if: always()
+         uses: actions/upload-artifact@v4
+         with:
+-          name: forced-colors-certification
++          name: forced-colors-certification-${{ github.job }}-${{ matrix.viewport }}
+           path: tests/browser/artifacts/forcedColors
+           retention-days: 14
+-      - name: Keep the colour-alone report and its grey pictures
+-        if: always()
+-        uses: actions/upload-artifact@v4
+-        with:
+-          name: colour-alone-cues
+-          path: tests/browser/artifacts/colourAlone
+-          retention-days: 14
+diff --git a/AGENTS.md b/AGENTS.md
+index f9871fc..6fac6ed 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -91,7 +91,7 @@ written anywhere else never runs — check your new file is inside one of them.
+   what a branch would run: `node scripts/ci-changed-areas.mjs --base origin/main`
+   (add `--draft` for a draft).
+ - **Open a pull request as a draft, and mark it ready when it is finished.** A
+-  draft runs the fast tier (10 jobs, no browser workflow) and its CI gate is
++  draft runs the fast tier (13 jobs, no browser workflow) and its CI gate is
+   always red ("Draft: checks run when this is marked Ready for review"; the
+   fast tier's results are listed below that); "Ready for review" runs the
+   browser workflows of the areas it changed; the label `full-ci` runs
+@@ -103,6 +103,13 @@ written anywhere else never runs — check your new file is inside one of them.
+   the gate's `needs` (`tests/platform/ciWorkflow.test.mjs` and
+   `ciPlan.test.mjs` fail until all are true). A driver that loads a lesson by
+   name adds it to `DRIVER_LESSONS`.
++- **A long job is split, never trimmed.** A job past about ten minutes holds
++  every run up: split it into jobs side by side that run each step exactly as
++  before (the Firestore certifications are four jobs, each forced-colours walk
++  one job per viewport; `docs/ci.md`, "The longest jobs are split"). Inside a
++  called workflow a new job needs its `only` condition and, in the suite, a
++  place in `SUITE_LIGHT_JOBS` or the left-out list in `ciPlan.test.mjs`; a
++  suite moved between jobs stays in `ciFirestoreSplit.test.mjs`'s list.
+ - **Setup is shared.** Every job uses `.github/actions/setup` (Node, `npm ci`
+   and, with `browser: "true"`, Playwright from a cache). Never call
+   `actions/setup-node` or `playwright install --with-deps` in a workflow.
+diff --git a/docs/ci.md b/docs/ci.md
+index 6da29f5..cef5e8c 100644
+--- a/docs/ci.md
++++ b/docs/ci.md
+@@ -5,7 +5,7 @@ push to main. It ends in one check, **CI gate**, the only check a pull request
+ must pass. This page says what each kind of run does, how to run everything,
+ and how to clear the queue.
+ 
+-The account runs 20 jobs at a time. A full run is 87 jobs and about 760 minutes
++The account runs 20 jobs at a time. A full run is 94 jobs and about 770 minutes
+ of runner time, so one full run fills every runner for about 40 minutes. That
+ is why a pull request does not run everything on every push.
+ 
+@@ -13,11 +13,11 @@ is why a pull request does not run everything on every push.
+ 
+ | | What runs | Jobs | Runner minutes |
+ | --- | --- | --- | --- |
+-| **Draft pull request** | The fast tier: every platform test, Firestore rules, the emulator suites, tool tests, audits, both builds and lint. No browser workflow. | 10 | about 56 |
+-| **Ready pull request** | The fast tier, and every browser workflow whose area the pull request changed. | 17 to 87 | 96 to 760 |
++| **Draft pull request** | The fast tier: every platform test, Firestore rules, the emulator suites, tool tests, audits, both builds and lint. No browser workflow. | 13 | about 59 |
++| **Ready pull request** | The fast tier, and every browser workflow whose area the pull request changed. | 20 to 94 | 99 to 770 |
+ | **Lessons or documents only** (draft or ready) | Platform tests, tool tests, audits, builds, lint, one integration suite, and for lessons the "every question renders" browser job. | 8 to 10 | 46 to 51 |
+-| **Pull request labelled `full-ci`** | Everything, as main. | 87 | about 760 |
+-| **Push to main** | Everything, always. Nothing below can change this. | 87 | about 760 |
++| **Pull request labelled `full-ci`** | Everything, as main. | 94 | about 770 |
++| **Push to main** | Everything, always. Nothing below can change this. | 94 | about 770 |
+ | **Nightly** | The nightly workflows, at their own times, as before. They do not go through `ci.yml`. | | |
+ 
+ The first job of every run, **Changed areas**, decides this and prints a table
+@@ -53,9 +53,9 @@ A browser workflow runs when the pull request changes a file in its area
+ (`scripts/lib/ciAreas.mjs`). For example:
+ 
+ - A change under `src/` runs accessibility, the student and teacher journeys,
+-  the student runtime gates, theme and others: 65 to 79 jobs.
++  the student runtime gates, theme and others: 72 to 86 jobs.
+ - A change to `functions/` outside `functions/shared/` runs the fast tier, the
+-  Live Challenge browser job and the emulator journeys: 17 jobs. It does not
++  Live Challenge browser job and the emulator journeys: 20 jobs. It does not
+   run the accessibility, theme or journey workflows.
+ - A change to CI itself (`.github/`, the scripts named in `RUN_EVERYTHING`)
+   runs everything.
+@@ -63,8 +63,8 @@ A browser workflow runs when the pull request changes a file in its area
+ ### Lessons and documents
+ 
+ A pull request that changes only `teacher-import-jsons/`, `docs/` and top-level
+-`.md` files runs the full platform suite without two emulator jobs (Firestore
+-rules, Live Challenge launch). Nothing those two jobs run reads a lesson or a
++`.md` files runs the full platform suite without its emulator jobs (the four Firestore
++rules and emulator certification jobs, Live Challenge launch). Nothing those two jobs run reads a lesson or a
+ document, and a test checks that.
+ 
+ A changed lesson also runs **every-question-renders**, the browser job that
+@@ -147,14 +147,14 @@ about 700 runner minutes, a suite about 55; the pool is 20 runners):
+ | none (2026-12-05) | 20 × 697 = 13,900 runner minutes | about 11.5 hours |
+ 
+ That is the worst case: every lane holding a pull request that changed
+-`src/`. Most ready pull requests are far smaller (a server change is 17 jobs,
+-96 minutes; documents 8 jobs, 46), and drafts never enter a browser lane.
++`src/`. Most ready pull requests are far smaller (a server change is 20 jobs,
++99 minutes; documents 8 jobs, 46), and drafts never enter a browser lane.
+ 
+ Why two and not one: the pool does about 20 runner minutes a minute, and a
+ student-UI pull request needs about 700, so with any number of lanes the pool
+ finishes about one such pull request every 35 minutes. With one lane, though,
+ the pool sat partly idle whenever the one pull request in the lane was down to
+-its last long jobs (theme's 25-minute job, the journeys), and every other ready
++its last long jobs (theme's 25-minute job, five short ones since 2026-12-19; the journeys), and every other ready
+ pull request waited for that tail. With two, the second pull request fills
+ those runners. Six ready student-UI pull requests take roughly
+ 6 × 35 = 3.5 hours of the pool either way; with one lane the last one's checks
+@@ -228,4 +228,30 @@ The first-load budget in CI moves by tens of bytes between builds of the same co
+ | Tests | `tests/platform/ciPlan.test.mjs`, `tests/platform/ciWorkflow.test.mjs` |
+ 
+ Figures are from main's run of 2026-12-07 (85 jobs, 757 runner minutes), plus
+-the two jobs this change added by splitting the two longest.
++the two jobs this change added by splitting the two longest, plus the seven
++added on 2026-12-19 (below).
++
++## The longest jobs are split, never trimmed
++
++A run takes as long as its longest job, and the queue is shared, so a job that
++grows past about ten minutes is split into jobs that run side by side, each
++running its part exactly as before. On 2026-12-19 the two longest went:
++
++| Was | 2026-12-19 (main, e27bcdda3) | Is |
++| --- | --- | --- |
++| Full Platform Test Suite / Firestore rules and emulator certifications | 30.1 min, 32 emulator suites in a row | four jobs, `firestore-certifications-rules`, `-isolation`, `-districts`, `-classes`, about 7 to 8 minutes of suites each |
++| Theme Readability Certification / browser-readability | 31.6 min | `browser-readability` (light and dark, colour alone, about 5.5), and the two forced-colours walks, `forced-colours` and `forced-colours-lab`, each a job per viewport (desktop, phone), about 6 each |
++
++`tests/platform/ciFirestoreSplit.test.mjs` pins the 32 suites of the old job
++and holds the four jobs to them: every suite exactly once, with its limit and
++its `!cancelled()`, on every pull request and on main as before (a lessons and
++documents change leaves all four out, as it left out the one).
++`tests/platform/forcedColors.test.mjs` holds each walk to every viewport, once,
++after its self-test. A new job inside a called workflow needs no line in the
++gate: the gate needs the call, and a failed job fails its call. It does need its
++`only` condition and a place in `SUITE_LIGHT_JOBS` or the left-out list
++(`ciPlan.test.mjs`).
++
++Each job pays its own checkout, `npm ci` and, for a browser job, Playwright:
++about a minute, so splitting adds runner minutes (about ten a full run here)
++while it takes about twenty off the wall clock.
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index f87c21a..6652cff 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -739,7 +739,7 @@ export const AREA_PARTS = {
+  */
+ export const LIGHT_CHANGE = ['docs/**', 'teacher-import-jsons/**', '*.md'];
+ 
+-/** What full-platform-suite.yml runs for a LIGHT_CHANGE. Left out: live-challenge-launch, firestore-certifications. */
++/** What full-platform-suite.yml runs for a LIGHT_CHANGE. Left out: live-challenge-launch and the four firestore-certifications-* jobs. */
+ export const SUITE_LIGHT_JOBS = ['platform-tests', 'live-challenge-finish', 'audits-and-builds', 'switch-ledger'];
+ 
+ /** Workflows that can be called in part, and so declare the `only` input. */
+diff --git a/tests/browser/forcedColorsCertification.mjs b/tests/browser/forcedColorsCertification.mjs
+index f5bee11..6892e00 100644
+--- a/tests/browser/forcedColorsCertification.mjs
++++ b/tests/browser/forcedColorsCertification.mjs
+@@ -8,7 +8,9 @@
+  *   AUDIT_ORIGIN (default http://127.0.0.1:5198: the stubbed harness server, as
+  *   the accessibility certification needs it, under a cache of its own:
+  *   forcedColors.vite.config.mjs), TEACHER_HARNESS_ORIGIN (default
+- *   http://127.0.0.1:5188), ONLY=<screen id>[,...], PLAYWRIGHT_MODULE /
++ *   http://127.0.0.1:5188), ONLY=<screen id>[,...], VIEWPORT=<viewport id>[,...]
++ *   (desktop, phone; empty is both: CI walks each in a job of its own),
++ *   PLAYWRIGHT_MODULE /
+  *   CHROMIUM_PATH, FORCED_COLORS_ARTIFACTS for report.json (default
+  *   tests/browser/artifacts/forcedColors, git-ignored).
+  *
+@@ -241,9 +243,24 @@ export const useContrastTheme = async (page, screen, scheme) => {
+   await page.evaluate(DRAWN);
+ };
+ 
++/**
++ * The viewports a run reads: those VIEWPORT names (`desktop`, `phone`), or every one. Each screen is opened afresh at
++ * each viewport, so a run of one viewport reads exactly that viewport's half of a run of both: the theme workflow
++ * walks each in a job of its own, side by side (tests/platform/forcedColors.test.mjs holds that together they read
++ * every viewport).
++ */
++export const viewportsToWalk = (names) => {
++  const unknown = [...names].filter((id) => !VIEWPORTS.some((viewport) => viewport.id === id));
++  if (unknown.length) throw new Error(`VIEWPORT names unknown viewport(s): ${unknown.join(', ')}`);
++  return names.size ? VIEWPORTS.filter((viewport) => names.has(viewport.id)) : [...VIEWPORTS];
++};
++
++const listOf = (value) => new Set(String(value || '').split(',').map((entry) => entry.trim()).filter(Boolean));
++
+ const main = async () => {
+-  const ONLY = new Set(String(process.env.ONLY || '').split(',').map((entry) => entry.trim()).filter(Boolean));
++  const ONLY = listOf(process.env.ONLY);
+   const screens = screensToWalk(ONLY);
++  const viewports = viewportsToWalk(listOf(process.env.VIEWPORT));
+   const origins = {
+     app: process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188',
+     audit: process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198',
+@@ -268,7 +285,7 @@ const main = async () => {
+   const results = [];
+   const unreachable = [];
+   const started = Date.now();
+-  for (const viewport of VIEWPORTS) {
++  for (const viewport of viewports) {
+     for (const screen of screens) {
+       const [first] = CONTRAST_THEMES;
+       const context = await newScreenContext(browser, screen, {
+@@ -342,7 +359,7 @@ const main = async () => {
+   const report = {
+     generatedBy: 'tests/browser/forcedColorsCertification.mjs',
+     rules: FORCED_COLORS_RULE_IDS,
+-    viewports: VIEWPORTS,
++    viewports,
+     contrastThemes: CONTRAST_THEMES,
+     screens: screens.map((screen) => ({ id: screen.id, scenes: screen.scenes.map((scene) => sceneLabel(screen, scene)) })),
+     unreachable,
+@@ -351,7 +368,7 @@ const main = async () => {
+   };
+   writeFileSync(path.join(artifacts, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
+   const readings = results.length;
+-  console.log(`\n${readings} reading(s) of ${screens.reduce((sum, screen) => sum + screen.scenes.length, 0)} scene(s) at ${VIEWPORTS.length} viewport(s) in ${CONTRAST_THEMES.length} contrast themes, ${report.seconds}s.`);
++  console.log(`\n${readings} reading(s) of ${screens.reduce((sum, screen) => sum + screen.scenes.length, 0)} scene(s) at ${viewports.length} viewport(s) in ${CONTRAST_THEMES.length} contrast themes, ${report.seconds}s.`);
+   if (failures.length) {
+     console.error(`\n${failures.length} reading(s) under forced colours with findings (src/theme/forcedColors.css is where the platform gives back what forced colours take):`);
+     for (const failure of failures) {
+diff --git a/tests/platform/ciFirestoreSplit.test.mjs b/tests/platform/ciFirestoreSplit.test.mjs
+new file mode 100644
+index 0000000..7fb262d
+--- /dev/null
++++ b/tests/platform/ciFirestoreSplit.test.mjs
+@@ -0,0 +1,128 @@
++// THE FIRESTORE CERTIFICATIONS, SPLIT FOUR WAYS, STILL RUN EVERY SUITE ONCE.
++//
++// One job of full-platform-suite.yml, "Firestore rules and emulator
++// certifications", ran 32 emulator suites in a row: 30.1 minutes on main's run
++// of 2026-12-19 (e27bcdda3) and 32 on pull request #842, the floor of every
++// run. It is four jobs now, side by side. A split is where a suite can quietly
++// fall out (integrationSuiteCoverage.test.mjs only asks that some workflow
++// runs each suite file), so this pins the old job's list and holds the four
++// jobs to it: every suite, exactly once, with the limit it had, each step after
++// a job's first still running after a failure, and the four jobs running on
++// every pull request and on main exactly as the one job did.
++
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++import test from 'node:test';
++import { fileURLToPath } from 'node:url';
++
++import { SUITE, SUITE_LIGHT_JOBS, ciPlan } from '../../scripts/lib/ciAreas.mjs';
++import { jobsOf, readWorkflow, stepsOf } from './helpers/ciWorkflows.mjs';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const { scripts } = JSON.parse(readFileSync(path.join(repo, 'package.json'), 'utf8'));
++
++// The old job's 32 `npm run` steps, in its order, with each step's
++// timeout-minutes (null: none), read from full-platform-suite.yml at 10052c787.
++const BEFORE = [
++  ['test:rules', null],
++  ['test:path-release:emulator', 10],
++  ['test:identity-repair:emulator', 10],
++  ['test:account-merge:emulator', 10],
++  ['test:district-export-purge:emulator', 10],
++  ['test:district-messaging-switches:emulator', 10],
++  ['test:district-backfill:emulator', 10],
++  ['test:district-settings-copy:emulator', 10],
++  ['test:district-backfill-undo:emulator', 10],
++  ['test:district-settings-read:emulator', 10],
++  ['test:district-readiness:emulator', 10],
++  ['test:unverified-teacher-sign-ins:emulator', 10],
++  ['test:outside-ids:emulator', 10],
++  ['test:schools:emulator', 10],
++  ['test:teacher-tokens:emulator', 10],
++  ['test:district-end-mark:emulator', 10],
++  ['test:my-path-journey:emulator', 15],
++  ['test:district-guard:emulator', 10],
++  ['test:student-deletion:emulator', 10],
++  ['test:student-purge:emulator', 10],
++  ['test:two-district-rehearsal:emulator', 10],
++  ['test:district-jobs:emulator', 20],
++  ['test:classroom-push-drain:emulator', 10],
++  ['test:record-district:emulator', 10],
++  ['test:district-records:emulator', 10],
++  ['test:path-choice-report:emulator', 10],
++  ['test:classroom-regrade-report:emulator', 10],
++  ['test:line-graph-launch:emulator', 10],
++  ['test:warmup-reopen:emulator', 10],
++  ['test:secure-exam-auto-finalize', 10],
++  ['test:callable-boundaries:emulator', 10],
++  ['test:callable-isolation:emulator', 15],
++];
++
++const FIRESTORE_JOBS = [
++  'firestore-certifications-rules',
++  'firestore-certifications-isolation',
++  'firestore-certifications-districts',
++  'firestore-certifications-classes',
++];
++
++const suite = jobsOf(readWorkflow(`${SUITE}.yml`));
++const npmStepsOf = (job) => stepsOf(job)
++  .map((step) => ({ step, script: (step.match(/^ {6}(?:- )? {0,2}run: npm run ([\w:.-]+)\s*$/m) || [])[1] }))
++  .filter(({ script }) => script);
++
++test('the four jobs run the old job\'s 32 suites, every one exactly once, and nothing else', () => {
++  assert.equal(BEFORE.length, 32);
++  assert.ok(!('firestore-certifications' in suite), 'the one long job is gone');
++  for (const job of FIRESTORE_JOBS) assert.ok(suite[job], `${SUITE}.yml has a job ${job}`);
++  const ran = FIRESTORE_JOBS.flatMap((job) => npmStepsOf(suite[job]).map(({ script }) => script));
++  assert.deepEqual([...ran].sort(), BEFORE.map(([script]) => script).sort(), 'every suite of the old job, once each, and no other');
++  // Nor run a second time by any other job of the suite.
++  const elsewhere = Object.entries(suite).filter(([job]) => !FIRESTORE_JOBS.includes(job))
++    .flatMap(([job, text]) => npmStepsOf(text).map(({ script }) => `${job}: ${script}`))
++    .filter((entry) => BEFORE.some(([script]) => entry.endsWith(`: ${script}`)));
++  assert.deepEqual(elsewhere, []);
++});
++
++test('each suite keeps its limit; each step after a job\'s first runs after a failure; each starts and stops its own emulator', () => {
++  const limits = Object.fromEntries(BEFORE);
++  for (const job of FIRESTORE_JOBS) {
++    const steps = npmStepsOf(suite[job]);
++    assert.ok(steps.length >= 1, job);
++    steps.forEach(({ step, script }, index) => {
++      const limit = (step.match(/^ {8}timeout-minutes: (\d+)$/m) || [])[1];
++      assert.equal(limit === undefined ? null : Number(limit), limits[script], `${job} ${script}: its timeout-minutes`);
++      if (index > 0) assert.match(step, /^ {8}if: \$\{\{ !cancelled\(\) \}\}$/m, `${job} ${script}: runs whatever the suite before it did`);
++      assert.doesNotMatch(step, /^ {8}if: .*always\(\)/m, `${job} ${script}`);
++      // One `firebase emulators:exec` per step, which ends its emulator before the next step starts: one
++      // emulator at a time on the job's runner, whatever ports two suites' configurations share.
++      assert.match(scripts[script], /^firebase emulators:exec --only [\w,]+ --project [\w-]+ /, `${script} starts its own emulator`);
++    });
++    // Setup goes through the shared action, and the server's packages are there for the suites that load functions/.
++    assert.match(suite[job], /^ {6}- uses: \.\/\.github\/actions\/setup\n {6}- run: npm --prefix functions ci$/m, job);
++    assert.match(suite[job], /^ {4}runs-on: ubuntu-24\.04$/m, job);
++    assert.doesNotMatch(suite[job], /^ {4}needs:/m, job);
++  }
++});
++
++test('the four jobs run on every pull request and on main, as the one job did; a lessons-and-documents change leaves them out, as it did', () => {
++  const runs = (plan, job) => plan.only[SUITE] === '' || plan.only[SUITE].split(',').includes(job);
++  const plans = {
++    'push to main': ciPlan({ event: 'push', files: null }),
++    'run by hand': ciPlan({ event: 'workflow_dispatch' }),
++    'draft, src': ciPlan({ event: 'pull_request', files: ['src/App.jsx'], draft: true, prNumber: 7 }),
++    'ready, functions': ciPlan({ event: 'pull_request', files: ['functions/index.js'], prNumber: 7 }),
++    'ready, rules': ciPlan({ event: 'pull_request', files: ['firestore.rules'], prNumber: 7 }),
++    'ready, a test': ciPlan({ event: 'pull_request', files: ['tests/platform/x.test.mjs'], prNumber: 7 }),
++    'ready, docs and code': ciPlan({ event: 'pull_request', files: ['docs/a.md', 'scripts/x.mjs'], prNumber: 7 }),
++  };
++  for (const [what, plan] of Object.entries(plans)) {
++    assert.equal(plan.areas[SUITE], true, what);
++    for (const job of FIRESTORE_JOBS) assert.ok(runs(plan, job), `${job} runs on ${what}`);
++  }
++  const light = ciPlan({ event: 'pull_request', files: ['docs/a.md'], prNumber: 7 });
++  for (const job of FIRESTORE_JOBS) {
++    assert.ok(!SUITE_LIGHT_JOBS.includes(job), job);
++    assert.equal(runs(light, job), false, `${job}: a documents-only change, as before`);
++  }
++});
+diff --git a/tests/platform/ciPlan.test.mjs b/tests/platform/ciPlan.test.mjs
+index fefe4d1..4239bf2 100644
+--- a/tests/platform/ciPlan.test.mjs
++++ b/tests/platform/ciPlan.test.mjs
+@@ -211,9 +211,11 @@ test('every job of a workflow that can run in part honours `only`; no other work
+ 
+ /* --- the light suite -------------------------------------------------------- */
+ 
+-const SUITE_LEFT_OUT = ['live-challenge-launch', 'firestore-certifications'];
++// The Firestore rules and emulator certifications are four jobs since 2026-12-19 (ciFirestoreSplit.test.mjs).
++const SUITE_LEFT_OUT = ['live-challenge-launch', 'firestore-certifications-rules', 'firestore-certifications-isolation',
++  'firestore-certifications-districts', 'firestore-certifications-classes'];
+ 
+-test('lessons, documents and plans alone run the suite without two emulator jobs; anything else runs it whole', () => {
++test('lessons, documents and plans alone run the suite without its emulator jobs; anything else runs it whole', () => {
+   for (const files of [['docs/plans/2026-12-07-x.md'], ['teacher-import-jsons/algebra1-module4/New.json', 'docs/ci.md', 'README.md']]) {
+     for (const draft of [true, false]) assert.equal(pr(files, { draft }).only[SUITE], SUITE_LIGHT_JOBS.join(','), String(files));
+   }
+diff --git a/tests/platform/forcedColors.test.mjs b/tests/platform/forcedColors.test.mjs
+index 197fbec..1230c0b 100644
+--- a/tests/platform/forcedColors.test.mjs
++++ b/tests/platform/forcedColors.test.mjs
+@@ -375,12 +375,13 @@ test('the walk reads every other kind of drawing on the drawings\' page, beside
+ });
+ 
+ // ------------------------------------------------------------------ CI
+-test('the theme readability job runs the forced-colours walk on the stubbed server and the app, after its self-test', () => {
++test('the theme workflow runs the forced-colours walk on the stubbed server and the app, after its self-test', () => {
+   const workflow = 'theme-certification.yml';
+   const text = readWorkflow(workflow);
+   assert.match(text, /^permissions:\n {2}contents: read$/m);
+-  const job = jobsOf(text)['browser-readability'];
+-  assert.ok(job, 'the theme readability job');
++  // Its own job since 2026-12-19 (it was a step of browser-readability), once per viewport: the test below.
++  const job = jobsOf(text)['forced-colours'];
++  assert.ok(job, 'the forced-colours job');
+   const steps = stepsOf(job);
+   const at = (pattern) => steps.findIndex((step) => pattern.test(step));
+   const server = at(/npx vite --config tests\/browser\/forcedColors\.vite\.config\.mjs --host 127\.0\.0\.1 --port (\d+) --strictPort/);
+@@ -410,7 +411,7 @@ test('the theme job walks the Math Tools Lab\'s tools and their Work Views too,
+   // NEW_TEACHER_VIEW_SCREENS: its own certification job, and walked here once its rail's "More" had an edge).
+   const { NEW_TEACHER_VIEW_SCREENS } = await import('../browser/accessibilityTeacherScreens.mjs');
+   assert.deepEqual(ownJob, ['teacher-math-tools-lab', 'teacher-math-tools-lab-work-view', ...NEW_TEACHER_VIEW_SCREENS.map((screen) => screen.id)].sort());
+-  const steps = stepsOf(jobsOf(readWorkflow('theme-certification.yml'))['browser-readability']);
++  const steps = stepsOf(jobsOf(readWorkflow('theme-certification.yml'))['forced-colours-lab']);
+   const at = (pattern) => steps.findIndex((step) => pattern.test(step));
+   const app = at(/npx vite --config tests\/browser\/teacherWorkflow\/vite\.config\.mjs/);
+   const lab = steps.findIndex((step) => /run: node tests\/browser\/forcedColorsCertification\.mjs\s*$/m.test(step) && /^\s*ONLY: /m.test(step));
+@@ -419,11 +420,46 @@ test('the theme job walks the Math Tools Lab\'s tools and their Work Views too,
+   assert.match(steps[lab], /TEACHER_HARNESS_ORIGIN: "http:\/\/127\.0\.0\.1:5188"/);
+   assert.match(steps[lab], /if: \$\{\{ !cancelled\(\) \}\}/, 'whatever the steps before it did');
+   // Its report beside the certified scenes' (FORCED_COLORS_ARTIFACTS), not over it, inside the folder that is kept.
+-  const folder = steps[lab].match(/FORCED_COLORS_ARTIFACTS: (\S+)$/m)?.[1];
++  const folder = steps[lab].match(/FORCED_COLORS_ARTIFACTS: (.+?)\s*$/m)?.[1];
+   assert.ok(folder && folder.startsWith('tests/browser/artifacts/forcedColors/'), `its own folder under the kept one (${folder})`);
+   assert.ok(steps.slice(lab).some((step) => /path: tests\/browser\/artifacts\/forcedColors\s*$/m.test(step) && /if: always\(\)/.test(step)), 'and it is kept');
+ });
+ 
++test('each walk runs once per viewport, every viewport, each after its self-test, each keeping its report apart', async () => {
++  // browser-readability ran both walks at both viewports in a row (31.6 minutes on 2026-12-19). Each walk is a job now,
++  // a matrix over the viewports; the walk opens every screen afresh per viewport, so a run of one viewport reads that
++  // viewport's half of a run of both, and the two together read all of it.
++  const { VIEWPORTS } = await import('../browser/accessibilityCertification.mjs');
++  const { viewportsToWalk } = await import('../browser/forcedColorsCertification.mjs');
++  const ids = VIEWPORTS.map((viewport) => viewport.id);
++  assert.deepEqual(viewportsToWalk(new Set()).map((viewport) => viewport.id), ids, 'naming none reads every viewport');
++  for (const id of ids) assert.deepEqual(viewportsToWalk(new Set([id])).map((viewport) => viewport.id), [id]);
++  assert.throws(() => viewportsToWalk(new Set(['tablet'])), /unknown viewport/, 'a misspelt viewport is not an empty run');
++  assert.match(region(read('tests/browser/forcedColorsCertification.mjs'), 'const main = async () => {', 'await browser.close();', 'the run'),
++    /const viewports = viewportsToWalk\(listOf\(process\.env\.VIEWPORT\)\);[\s\S]*for \(const viewport of viewports\) \{/);
++  const jobs = jobsOf(readWorkflow('theme-certification.yml'));
++  const walks = Object.entries(jobs).flatMap(([job, text]) => stepsOf(text)
++    .filter((step) => /run: node tests\/browser\/forcedColorsCertification\.mjs\s*$/m.test(step))
++    .map((step) => ({ job, text, step })));
++  assert.deepEqual(walks.map(({ job }) => job).sort(), ['forced-colours', 'forced-colours-lab'], 'two walks, a job each');
++  const folders = new Set();
++  for (const { job, text, step } of walks) {
++    const matrix = text.match(/^ {4}strategy:\n {6}fail-fast: false\n {6}matrix:\n {8}viewport: \[([\w, ]+)\]$/m);
++    assert.ok(matrix, `${job}: a matrix over the viewports, and one viewport failing does not cancel the other`);
++    assert.deepEqual(matrix[1].split(',').map((id) => id.trim()).sort(), [...ids].sort(), `${job}: every viewport, once`);
++    assert.match(step, /^ {10}VIEWPORT: \$\{\{ matrix\.viewport \}\}$/m, `${job}: the walk reads the job's viewport`);
++    const steps = stepsOf(text);
++    const selfTest = steps.findIndex((each) => /run: node tests\/browser\/forcedColorsSelfTest\.mjs\s*$/m.test(each));
++    assert.ok(selfTest >= 0 && selfTest < steps.indexOf(step), `${job}: the self-test runs before the walk`);
++    const folder = step.match(/^ {10}FORCED_COLORS_ARTIFACTS: (.+?)\s*$/m)?.[1];
++    assert.ok(folder && folder.includes('${{ matrix.viewport }}') && !folders.has(folder), `${job}: a report folder of its own (${folder})`);
++    folders.add(folder);
++    const upload = steps.find((each) => /uses: actions\/upload-artifact@/.test(each) && /path: tests\/browser\/artifacts\/forcedColors\s*$/m.test(each));
++    assert.ok(upload && /if: always\(\)/.test(upload), `${job}: its report is kept`);
++    assert.match(upload, /name: \S*\$\{\{ github\.job \}\}\S*\$\{\{ matrix\.viewport \}\}/, `${job}: under a name no other job uploads`);
++  }
++});
++
+ test('the walk reads the rounds\' own screens, the student\'s arena, beside the certified scenes', async () => {
+   // A Graph Feature Rush round and a Graph the Line round are measured by the large-text runs and were read by no
+   // forced-colours walk. The projector and the host console during a round are certified scenes it already reads.
+-- 
+2.43.0
+
+
+From 57dd6dc93f3c5c50bb32fd64bc00206e866ca697 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 19:05:49 +0000
+Subject: [PATCH 2/3] docs/ci.md: a full run's jobs and minutes as measured on
+ main
+
+Main's run of 2026-12-19 was 92 jobs and 819 runner minutes, not the 87
+and 760 the page said; with the seven jobs the split adds, 99 and about
+830.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQUizbx1qXa9cp48PY
+---
+ docs/ci.md | 12 +++++++-----
+ 1 file changed, 7 insertions(+), 5 deletions(-)
+
+diff --git a/docs/ci.md b/docs/ci.md
+index cef5e8c..f752074 100644
+--- a/docs/ci.md
++++ b/docs/ci.md
+@@ -5,8 +5,10 @@ push to main. It ends in one check, **CI gate**, the only check a pull request
+ must pass. This page says what each kind of run does, how to run everything,
+ and how to clear the queue.
+ 
+-The account runs 20 jobs at a time. A full run is 94 jobs and about 770 minutes
+-of runner time, so one full run fills every runner for about 40 minutes. That
++The account runs 20 jobs at a time. A full run is 99 jobs and about 830 minutes
++of runner time, so one full run fills every runner for about 40 minutes
++(main's run of 2026-12-19 was 92 jobs and 819 minutes, before the seven jobs
++added that day: "The longest jobs are split" below). That
+ is why a pull request does not run everything on every push.
+ 
+ ## What runs when
+@@ -14,10 +16,10 @@ is why a pull request does not run everything on every push.
+ | | What runs | Jobs | Runner minutes |
+ | --- | --- | --- | --- |
+ | **Draft pull request** | The fast tier: every platform test, Firestore rules, the emulator suites, tool tests, audits, both builds and lint. No browser workflow. | 13 | about 59 |
+-| **Ready pull request** | The fast tier, and every browser workflow whose area the pull request changed. | 20 to 94 | 99 to 770 |
++| **Ready pull request** | The fast tier, and every browser workflow whose area the pull request changed. | 20 to 99 | 99 to 830 |
+ | **Lessons or documents only** (draft or ready) | Platform tests, tool tests, audits, builds, lint, one integration suite, and for lessons the "every question renders" browser job. | 8 to 10 | 46 to 51 |
+-| **Pull request labelled `full-ci`** | Everything, as main. | 94 | about 770 |
+-| **Push to main** | Everything, always. Nothing below can change this. | 94 | about 770 |
++| **Pull request labelled `full-ci`** | Everything, as main. | 99 | about 830 |
++| **Push to main** | Everything, always. Nothing below can change this. | 99 | about 830 |
+ | **Nightly** | The nightly workflows, at their own times, as before. They do not go through `ci.yml`. | | |
+ 
+ The first job of every run, **Changed areas**, decides this and prints a table
+-- 
+2.43.0
+
+
+From bb36df83c7f46deaea3236c535b1ecc7231f5153 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 19:35:07 +0000
+Subject: [PATCH 3/3] ciFirestoreSplit: the before-list is read from main at
+ 7001f5fb6
+
+The suite's workflow and package.json are the same there as at
+10052c787, so the 32 suites and their limits are unchanged.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQUizbx1qXa9cp48PY
+---
+ tests/platform/ciFirestoreSplit.test.mjs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tests/platform/ciFirestoreSplit.test.mjs b/tests/platform/ciFirestoreSplit.test.mjs
+index 7fb262d..22491d3 100644
+--- a/tests/platform/ciFirestoreSplit.test.mjs
++++ b/tests/platform/ciFirestoreSplit.test.mjs
+@@ -23,7 +23,7 @@ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+ const { scripts } = JSON.parse(readFileSync(path.join(repo, 'package.json'), 'utf8'));
+ 
+ // The old job's 32 `npm run` steps, in its order, with each step's
+-// timeout-minutes (null: none), read from full-platform-suite.yml at 10052c787.
++// timeout-minutes (null: none), read from full-platform-suite.yml at 7001f5fb6 (the same at 10052c787).
+ const BEFORE = [
+   ['test:rules', null],
+   ['test:path-release:emulator', 10],
+-- 
+2.43.0
+
