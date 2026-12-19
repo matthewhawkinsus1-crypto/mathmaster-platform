@@ -356,6 +356,7 @@ import { createStudentOutbox } from './app/student/studentOutbox.js';
 import { createAssignmentWorkspaceView } from './app/student/assignmentWorkspaceView.jsx';
 import { createStudentShellViews } from './app/student/studentShellViews.jsx';
 import { watchSharedSetting, readSharedSetting } from './platform/district/districtSettings.js';
+import { markStartupStage } from './platform/runtime/startupStages.js';
 
 // What a teacher's controls are before the teacher kit has loaded, and for a
 // student always: none. Only the teacher's screen reads them, and it waits for
@@ -2246,6 +2247,9 @@ function App() {
     const hydrateSession = async () => {
       setSessionHydrating(true);
       setSessionHydrationError(null);
+      // Each read below has no time limit; the stages say which one a stuck
+      // start never left (platform/runtime/startupStages.js, CF2).
+      markStartupStage('load');
       try {
         // With the role-wide lists asking by district, every list this
         // session sends follows this one wait for its token to be read
@@ -2258,11 +2262,13 @@ function App() {
         if (session.role === 'teacher') {
           holdSignInTarget((globalThis.__QUERIES_ASK_BY_DISTRICT__ ? query(collection(db, 'assignments'), ...db.callerDistrictWhere()) : collection(db, 'assignments')));
           await fetchAssignments();
+          markStartupStage('assignments');
           if (cancelled) return;
           // Identity and classes first: the roster fetch is scoped by them, so
           // asking for students before they are known would read the school.
           viewerRef.current = { email: session.email || null, isRootAdmin: session.isRootAdmin === true };
           classesRef.current = await fetchClasses();
+          markStartupStage('classes');
           if (cancelled) return;
           await Promise.all([
             fetchTeacherRosterSummaries(),
@@ -2294,6 +2300,7 @@ function App() {
         const studentId = session.studentId;
         holdSignInTarget(doc(db, 'grades', studentId));
         const studentSnapshot = await getDoc(doc(db, 'grades', studentId));
+        markStartupStage('record');
         if (!studentSnapshot.exists()) throw new Error('Your student record is not available. Ask your teacher to add you to the roster.');
         // Whole records: the open question restores its parts, steps and last
         // response, stored beside the grades document (gradeEntryStorage.mjs).
@@ -2451,11 +2458,15 @@ function App() {
           console.error('Could not load the signed-in account:', error);
           setSessionHydrationError(error || new Error('MathMaster could not load your account.'));
         }
+        markStartupStage('load-failed', error?.code);
         // No screen will open the listeners these held targets were for. This
         // sign-in's own holds: a newer one's are not this one's to let go.
         signInHolds.splice(0).forEach((release) => release());
       } finally {
-        if (!cancelled) setSessionHydrating(false);
+        if (!cancelled) {
+          setSessionHydrating(false);
+          markStartupStage('loaded');
+        }
       }
     };
 

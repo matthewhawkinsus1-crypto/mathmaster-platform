@@ -126,6 +126,12 @@ export const formatClientDiagnostics = ({ entries = readClientDiagnostics(), lim
   entries.slice(-limit).forEach((entry) => {
     lines.push(`- ${entry.at} ${entry.kind}${entry.source ? ` in ${entry.source}` : ''} on ${entry.screen || '/'}: ${entry.message || '(no message)'}${entry.build && entry.build !== (build?.gitSha || '').slice(0, 12) ? ` [build ${entry.build}]` : ''}${entry.online === false ? ' [offline]' : ''}`);
   });
+  // How far the last starts got (startupStages.js, CF2): a start that stopped
+  // part-way names the wait it never left. Stage words only.
+  try {
+    const starts = ['-before', ''].map((end) => window.localStorage.getItem(`mm:startup-stages${end}`)).filter(Boolean);
+    if (starts.length) lines.push('Last starts:', ...starts);
+  } catch { }
   return lines.join('\n');
 };
 
