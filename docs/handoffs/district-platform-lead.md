@@ -326,6 +326,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 14:13 UTC on 2026-12-19: #834 merged on the owner's yes; `main` is `d97f8bc6c`
+
+**Nothing was deployed and nothing was written to production.** Live is `33782fbd1`. For the returning lead: this line gives `main`.
+
+- **#834 (the browser check for typeset formulas after a miss; a test file only) merged at 14:11 UTC** on the owner's "You can merge 832-834". `clean`, head `f0113d308` unchanged, 23 checks passed, 12 skipped, none failed. Trial merge on `4b8366a01` first: tree `2720d7758`, one file changed (`tests/browser/afterLastMiss.mjs`), lint 0, switch ledger 0, theme audit 0, functions identical, build 0, first load within its baseline. The real merge gave the same tree. `main` is `d97f8bc6c9f85e378a70098d20b60c82650a3287`.
+- **Still to merge on his words, each when green:** #836 (`e7a10bca1`), #838 (`13d7d590f`).
+- Item analysis (classroom-faults lane): built, head `231f9d0c` on `94ba51c2b`, tree `85ab32ce`, its full gate reported green at 13:54; with the second audit lane. Not taken by the lead yet.
+
 ### State, 13:45 UTC on 2026-12-19: #835 merged on the owner's yes; `main` is `4b8366a01`
 
 **Nothing was deployed and nothing was written to production.** Live is `33782fbd1`. For the returning lead: this line gives `main`.
