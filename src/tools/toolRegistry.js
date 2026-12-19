@@ -5,6 +5,8 @@ import { TOOL_CATALOG } from './toolCatalog';
 import { getMobileToolProfile } from '../platform/mobile/mobileToolProfiles.js';
 import RegisteredToolWorkView from './shared/RegisteredToolWorkView.jsx';
 import { STAGE_3D_WORK_VIEW_IDS } from './workViewInventory.js';
+import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs';
+import { calculatorTechniqueLoaders } from './calculatorTechnique/techniqueToolLoader.js';
 
 const REGISTRY_WORK_VIEW_IDS = new Set([...STAGE_3D_WORK_VIEW_IDS, 'dataModelingLab', 'regressionCalculator']);
 
@@ -38,6 +40,8 @@ const TOOL_LOADERS = {
   matrixLab: () => import('./matrixLab/MatrixLab.jsx'),
   radicalWorkshop: () => import('./radicalWorkshop/RadicalWorkshop.jsx'),
   responseFormats: () => import('./responseFormats/ResponseFormats.jsx'),
+  // Calculator technique items: only with the switch on (functions/shared/learningDesignSwitches.mjs).
+  ...((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) ? calculatorTechniqueLoaders() : null),
 };
 
 const TOOL_COMPONENTS = Object.fromEntries(

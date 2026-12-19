@@ -89,8 +89,11 @@ test('off: the tool is registered nowhere', async () => {
   assert.equal(REGISTRY_TOOL_IDS.includes('calculatorTechnique'), false);
   assert.equal('calculatorTechnique' in TOOL_GRADERS, false);
   assert.equal('calculatorTechnique' in REGISTRY_TOOL_GRADERS, false);
+  // The registry's own text names no technique loader; the loader lives in its
+  // own module and is called only inside the switched branch.
   const registry = read('src/tools/toolRegistry.js');
   assert.doesNotMatch(registry, /import\('\.\/calculatorTechnique\//);
+  assert.match(registry, /\.\.\.\(\(globalThis\.__CALCULATOR_TECHNIQUES__ \?\? CALCULATOR_TECHNIQUES\) \? calculatorTechniqueLoaders\(\) : null\)/);
 });
 
 test('off: a technique item cannot be validated for assignment', async () => {
