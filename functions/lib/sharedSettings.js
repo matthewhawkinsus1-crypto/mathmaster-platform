@@ -14,9 +14,10 @@
  *
  * STEP 3 OF THE SETTINGS MOVE, THE SERVER'S HALF (sharedSettingsDocs.mjs says what it does). Loading the shared
  * module through here binds it to the server: whether DISTRICT_TENANCY.readDistrictSettings and
- * .dualWriteDistrictSettings are on (both OFF as shipped), whose district a call is for, and where a fall-back
- * to the shared document is reported (the server log: the district and the document's name, never a person; the
- * design's P5). With both switches off nothing changes, and the district is never asked.
+ * .dualWriteDistrictSettings are on (as shipped since R1: reading OFF, the dual write ON), whose district a call
+ * is for, and where a fall-back to the shared document is reported (the server log: the district and the
+ * document's name, never a person; the design's P5). With both switches off nothing changes, and the district is
+ * never asked.
  */
 const logger = require("firebase-functions/logger");
 

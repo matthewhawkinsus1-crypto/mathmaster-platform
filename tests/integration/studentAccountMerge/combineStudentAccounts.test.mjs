@@ -58,6 +58,8 @@ let Timestamp;
 let FieldValue;
 let ROOT_ADMIN_EMAIL;
 let merge;
+let districtTenancy;
+let CURRENT_DISTRICT_ID;
 
 const rootRequest = (data) => ({
   auth: { uid: 'uid-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } },
@@ -197,6 +199,8 @@ before(async () => {
   auth = fromFunctions('firebase-admin/auth').getAuth();
   ({ ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs')));
   merge = await import('../../../functions/shared/studentAccountMerge.mjs');
+  ({ districtTenancy } = await import('../../../functions/shared/districtTenancy.mjs'));
+  ({ CURRENT_DISTRICT_ID } = await import('../../../functions/shared/districtProfileData.mjs'));
 });
 
 after(async () => {
@@ -362,7 +366,13 @@ test('combining jordan.sample and 118122: dry run, refusals, the merge, the reti
   const restored = await everything();
   const withoutStamps = ({ updatedAt: _updated, deactivatedAt, ...rest }) => (deactivatedAt === null || deactivatedAt === undefined ? rest : { ...rest, deactivatedAt });
   assert.deepEqual(withoutStamps(restored.grades[KEEP]), keepBefore, 'the kept account is exactly as it was');
-  assert.deepEqual(withoutStamps(restored.grades[RETIRE]), retireBefore, 'the retired account is exactly as it was');
+  // As shipped, stampNewWrites is on (R1), and the way back saves the retired
+  // account by merging (setStudentAccountStatus, setStudentClass), so it gains
+  // the district of the caller: here no claim, which reads as the current
+  // district. That one field is the only difference; the seeded account had
+  // none. The kept account is put back by a plain update and gains nothing.
+  assert.equal(districtTenancy().stampNewWrites, true, 'as shipped, new writes are stamped');
+  assert.deepEqual(withoutStamps(restored.grades[RETIRE]), { ...retireBefore, district: CURRENT_DISTRICT_ID }, 'the retired account is exactly as it was, with the current district added');
   for (const id of [KEEP, RETIRE]) {
     for (const name of ['responseDetail', 'evidenceEvents', 'engagementMinutes']) {
       assert.deepEqual(restored[`${id}/${name}`], original[`${id}/${name}`], `grades/${id}/${name} is exactly as it was`);
