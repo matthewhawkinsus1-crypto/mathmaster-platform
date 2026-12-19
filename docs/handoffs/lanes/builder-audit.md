@@ -169,3 +169,98 @@ Checked against `origin/main` and the bank files, 2026-12-19:
 - Change 1: the picture sentence (page line 21) now names the eight tool questions that show a graph or a mapping.
 - Change 2: 6.4C and 6.4D both "in part"; 7.10B "in part" (tool in 4 of 5); 7.6E and 8.6A "in part"; the rule (lines 162 to 164) now places "describe", "compare" and "give examples". 7.5B and 7.12C stay "suits" with a stated reason, which the rule allows.
 - Change 3: kind (b) (page line 393) names the files and marks the grading question "to be checked with the integrator".
+
+
+---
+
+# Audit of the student view design check (`597b6f79`)
+
+| What I hold | Commit | Verdict | Owed |
+|---|---|---|---|
+| `docs/plans/2026-12-19-student-view-build-design-check.md` on `claude/lane-student-view-build` (base `main` `10052c787`, still the head of `origin/main`) | `597b6f79` | **TAKE WITH CHANGES** | Seven changes (C1 to C7) below. None needs a different design; C1 and C2 are claims on the page that are false as written. |
+
+Page line numbers are lines of the page at `597b6f79`. Evidence is `origin/main` at `10052c787`. Checklist: the design list in `two-leads.md` ("Before any build lane starts").
+
+## 1. The switch
+
+### 1a. "Off is byte for byte `main`": reproduced, but only for one shape of the fold (page lines 18, 84 to 88)
+
+I built `main` at `10052c787` in a scratch worktree (installed with `npm ci`; deleted afterwards, nothing committed), with the stamp fixed as the page says (`VITE_MATHMASTER_GIT_SHA=000000000000`, `VITE_MATHMASTER_BUILT_AT=2026-01-01T00:00:00.000Z`).
+
+| Build | Result against `main` |
+|---|---|
+| `main`, built twice | `diff -r`: identical. The build is deterministic. |
+| Fold written **inside** `renderStudentIdentityShell`: a module-level `lazy(import())` under `globalThis.__NEW_STUDENT_VIEW__`, and the existing `return (...)` turned into `const today = (...)` followed by `return globalThis.__NEW_STUDENT_VIEW__ && !preview ? <Suspense ...> : today`; define in `vite.config.js`; switch `false` | **`diff -r`: no difference in any file.** The page's claim is reproduced. |
+| Fold written as a **wrapper**: the original function renamed `renderStudentIdentityShellToday` and a new `renderStudentIdentityShell` calling it | **Not identical**: the App chunk and, through the names in the manifest and preload lists, most hashed files differ. |
+| Plain imported constant `NEW_STUDENT_VIEW = false`, no define | `StudentFrame-*.js` is emitted as a file of its own. The page's claim (lines 80 to 82) is reproduced. |
+| Fold on, switch `true` | The app file grew 201 bytes and 40 bytes gzip -9 (94,726 to 94,766). The page says 206 and 48; close, and both are from a stand-in frame. |
+
+So the proof holds, and it depends on where the fold is written. The page says only "the fold, in `renderStudentIdentityShell`" (page line 245) and never says the function must not be renamed or wrapped. **C1:** state the shape (the fold sits inside the function, at its return, with no new function and no rename) and make the platform test of page line 95 assert it; otherwise a natural implementation loses byte-identity and slice 1a's proof fails for a reason unrelated to the design.
+
+I did not run `budget:exact`, so I cannot confirm the page's "193 first-load files, 690.5 KB" figures; they are not contradicted.
+
+### 1b. Is a build constant the right switch? Does it meet the owner's rule?
+
+- **"Behind a switch that is off; nothing changes for the current district":** met as shipped. Off, the build is `main`'s byte for byte (above), the ledger has a row, and `tests/platform/switchLedger.test.mjs` (lines 16 to 18, 43) finds any top-level `const NAME = true|false;` in `src/` and fails until a ledger row exists. A build constant is also this repository's established form: `BROWSER_CARRIES_DISTRICT`, `QUERIES_ASK_BY_DISTRICT` and `COURSE_CALCULATOR_RULE` are all folded by `vite.config.js` `define` (lines 49 to 53).
+- **What it does not give:** an exposure control. Turning it on is a build change and a release (the owner runs releases), and it turns the view on for **every student in every district at once**. There is no way to show it to one class, to one school, or to staff first, and no way back for a class that has trouble except the per-device `?classic=1`. A pilot, which the plan itself recommends (page lines 293 and the plan's risk 7), needs a second gate that this build does not have. The page says so in question 1 (page line 293) but leaves the gate to the integrator "before it is turned on", after the build is finished.
+- **What a runtime gate would cost, by option:**
+  1. *District feature* (`functions/shared/districtFeatures.mjs`, `districtProfileData.mjs`, readiness and record rules): the integrator's files; and the browser's copy in `src/platform/district/districtProfile.js` adds bytes to every teacher's first load (page line 52, which cites that file's own header). Largest cost and the longest wait.
+  2. *Class field the teacher sets*, read from the classes App already loads: a write path and a rule (the integrator's `firestore.rules`) and a teacher screen. Medium.
+  3. *Device opt-in per student*, as the teacher view has it (`src/platform/teacher/nextView/teacherViewPreference.js`: a `localStorage` key carrying the user id, `on` or absent, no function and no rule): no integrator file, about one `getItem` in the fold, no server. It is what the demo harness already does with `&studentView=new` (page line 68). It lets staff and a named set of Chromebooks see the new view on the real site before any class does. The plan rejected "a student chooses" (page line 228); this option is "a teacher or tech sets the device", not "the student chooses".
+
+**Recommendation to the lead.** Keep the build constant: it is the only form that gives byte-identical-when-off, and the code can then ship to production dark. But do not let the build constant be the only exposure control. Put a runtime read in the same one-place fold, `NEW_STUDENT_VIEW && deviceOptIn(user)` (option 3, no integrator file), so that the constant can be released `true` and the new view still shows to nobody until a device opts in; and ask the integrator now for the district or class gate (option 1 or 2) as a named, separately costed piece that must be on `main` before the owner is asked to turn the view on for a class. Without this, "off" and "on for every student in the state" are the only two states. **C2:** add the device gate to slice 1a, or say plainly in the design that the first turn-on is all students and the owner must be told that.
+
+### 1c. Fold on: two failures the page does not cover (page lines 103, 217, 220)
+
+- **Frame file fails to load.** The page says the shell "keeps drawing today's view" on failure (line 217). `React.lazy` does not do that: the `Suspense` fallback shows only while loading; a rejected import throws to the nearest error boundary above it. The frame's own error boundary (line 220) is inside the file that failed. Unless an outer boundary sits at the fold with today's shell as its fallback, a student on a flaky school network gets whatever boundary `App` has. **C3:** put an error boundary around the lazy frame at the fold, outside it, falling back to `today`; and test it by making the import reject.
+- **Remount when the frame arrives.** `studentShellViews.jsx` says its functions are "plain functions that return what App draws: not components, so React sees the same tree in the same place". With the fold on, the fallback is `today` at one tree position and, once the file arrives, `<NewFrame>{today}</NewFrame>` at another, so React unmounts and remounts the screen inside it. A student part-way through typing an answer on the first screen draw loses the draft. The window is short but real. **C4:** state it, and in slice 1b test that the question's state survives the switch from fallback to frame (or load the frame before the first student screen draws).
+
+## 2. "No server function, no record but two device-only settings, none of the integrator's files": disproved in one place, confirmed in the rest
+
+- **Disproved (page lines 22, 211 to 213, 219 to 220).** The frame's error boundary "leaves a note in the device's diagnostics (`clientDiagnostics.js`)". `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js:75`) does three things: writes `mm:client-diagnostics` to `localStorage` (a third device setting), and, when the device is online and the failure is not a chunk-load, hands a detail (kind, source, screen path, message, and for a question boundary `assignmentId` and `questionId`) to `crashReporter`, which calls the server function **`reportClientCrashes`** (`src/platform/runtime/crashReporter.js:47 to 50`, `functions/platformFunctions.js:55`, which stores a platform-health count through `withCallerDistrict`). So the build does call an existing server function and cause a server record, and the page's "called, unchanged" list (line 213) omits it. It is an existing function behind existing limits, and the teacher view does the same; the fix is to name it. **C5:** add `reportClientCrashes` and `mm:client-diagnostics` to the lists in section 6, and say what a frame crash sends (no question ids, since the frame is not a question boundary).
+- **Territory (page section 7).** I tried each file against the list in `two-leads.md`. `vite.config.js`, `index.html`, `public/`, `src/app/student/**`, `src/components/student/**`, `docs/plans/switch-ledger/src/**` and the ledger page are not on it; the page says the same. `ciAreas.mjs` already globs `src/**` and `tests/browser/teacherWorkflow/**`, so no area edit is forced. The one `.github/workflows/student-teacher-journeys.yml` step is correctly marked as the integrator's cut (the file exists). The grader components, `QuestionEngine.jsx`, rules and `functions/` are read only. Confirmed.
+- **Switch ledger.** Records exist at `docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json` (71 `src/` records on `main`), so the new records follow a real pattern. Confirmed.
+
+## 3. The page's corrections
+
+- **Restroom pass not on `main`:** confirmed. `git grep -i restroomPass` on `origin/main` finds nothing in `src/` or `functions/`; it is on `claude/district-platform-phase2` (`WorkAtAGlance.jsx:51`, `RESTROOM_PASS_MAY_ASK = false`).
+- **#821:** confirmed. `latePassCandidates.js:53 to 57` reads the class policy through `latePassPerAssignment`, and `App.jsx` passes `loadPolicy` (`loadLatePassClassPolicy`).
+- **#832:** confirmed. `FinishLatePass` is at `StudentRewardsCenter.jsx:120`, `LatePassCard` at `:165`, drawn with `LATE_PASS_FINISH` (`functions/shared/latePass.mjs:105`, `false`).
+- **"Hide grade":** confirmed. `StudentGradeCenter.jsx:563` is `useState(false)`; Home's "Grade so far" (`StudentDashboardView.jsx:236, 415`) has no hide. The claim "hidden once, hidden everywhere is new" is right.
+- **#835 / #819:** the provider at `studentShellViews.jsx` (`CourseRuleContext.Provider`, inside the shell) is real, and a fold that wraps the shell's output keeps it, as the page says.
+
+## 4. The four later features' slots (page section 4)
+
+- **Restroom timer, calculator techniques:** each lands once: the starter stays in `WorkAtAGlance.jsx` (lazy on `StudentDashboardView.jsx:41`), the calculator stays at `QuestionEngine.jsx:4208`. Consistent.
+- **Answer history:** the page calls #843 "capture only" with a deny-all rule. Confirmed against the pull request (`allow read, write: if false`, two functions `setStudentDataCaptureSwitch` and `reduceStudentAnswerHistory`, neither a read). What the page does not say is that **#843 is still open and not merged** (`claude/pr-answer-history`; `git grep studentAnswerHistory` on `origin/main` finds nothing). **C6:** say so; the slot is for something that has neither a read path nor a design, so slice 3 must not draw an "Earlier tries" place that can only ever be empty without saying it is a placeholder (a student would see an empty heading).
+- **Goal setting:** one slot, not approved; as the page says.
+
+## 5. Phones, Chromebooks, accommodations, failures
+
+Concrete: the three screen sizes, the `em` breakpoints, high contrast, large text, no-countdown, reduced motion, keyboard order, landmarks, the full-screen request on the whole page, the managed-Chromebook limit stated as untested. Not concrete, or missing:
+
+- **Accommodations the page leaves out** (`src/studentSupport.js:99 to 125`): `declutter` (`declutter-ui`), `visualChunking`, `disableIdleTimer`, `textToSpeech`, `translationLanguage` (the Language tools tray), `keyboardAccess`, `graphPaper`, `algebraAutoApply`, and `inclusion`, which turns on high contrast, large text, declutter and no-countdown together for every inclusion student. A new frame (rail, chips, live bar, notice row) is exactly the kind of added clutter `declutter` exists to remove, and `QuestionEngine.jsx:1227, 3433, 3457` already branches on it. **C7:** add a sentence per accommodation in the list: either "the frame does nothing differently" with a reason or what it does. Say what an `inclusion` student sees in the frame (every one of the four at once).
+- The idle timer and the live Warm-Up bar: not mentioned together with `disableIdleTimer`.
+- Failure cases are concrete for an offline student (today's outbox), refused calls and a half-finished write, and weak for the frame itself (1c above).
+
+## 6. Slices
+
+- **Auditable alone:** 1a (fold only), 2a (the move), 2b, 2c, 3, 4 each are. 2a is honestly marked as the one that loses byte-identity (page line 90).
+- **Too big for one audit:** 1b holds the rail, top bar, bottom bar, Up place, full screen, More sheet, notice row, `?classic=1`, the error boundary and the layout hook, with nine named tests. Two slices (the frame without full screen and the boundary; then full screen, More and the notice row) would each be readable.
+- **Rest on a stand-in, not the real code:** the byte-identity and size numbers (a stand-in frame, page line 303; I reproduced the same with my own, so they say nothing about the real frame's file graph); the 26 test files that name the shell (found by name, none run, page line 307); the three later features, read from the integrator's branch, which can change; the answer history slot, from a design that does not exist.
+
+## Owed
+
+| | Change |
+|---|---|
+| C1 | State the fold's shape (inside the function, no rename or wrapper) and assert it in the platform test. A wrapper builds different. |
+| C2 | Add a runtime gate to slice 1a (device opt-in, no integrator file) or say that the first turn-on is every student; name the integrator's district or class gate as a costed piece to be on `main` before any class is switched on. |
+| C3 | An error boundary at the fold, outside the lazy frame, falling back to today's shell; test the rejected import. |
+| C4 | Say that the fallback-to-frame switch remounts the screen, and test that a half-typed answer survives. |
+| C5 | Name `reportClientCrashes` and the `mm:client-diagnostics` key in section 6. "No server function called" is false as written. |
+| C6 | Say #843 is open and unmerged; mark the "Earlier tries" slot as a placeholder that draws nothing until a read exists. |
+| C7 | An accommodation row for each of `declutter`, `visualChunking`, `disableIdleTimer`, `textToSpeech`, `translationLanguage`, `keyboardAccess`, `graphPaper` and for `inclusion`. Split slice 1b in two. |
+
+## Verdict
+
+**TAKE WITH CHANGES.** C1 to C7. The switch is sound as a build switch and its off-proof reproduces; it is not a pilot control, and C2 is the choice the lead has to make.
