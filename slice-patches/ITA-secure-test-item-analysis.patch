@@ -1,0 +1,1403 @@
+From 4d243015e685e016275e2ed7f7ce724e8b20514c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 12:40:16 +0000
+Subject: [PATCH 1/3] Secure Test item analysis behind recommendations (off)
+
+getTestItemAnalysis: a released Test's facts by item and by TEKS for the
+teacher of record of the classes that sat it, read from examSessions of
+released, finished sessions only; the share correct only from eight
+students. Behind the new recommendations switch, off for every district:
+refused before any read, the Test listing unchanged and the screen never
+offered. The root administrator is refused. Reads only, through the
+district request wrapper; another district's Test, class or session is
+never counted.
+
+The screen (TestItemAnalysis.jsx) is its own chunk, loaded by
+TestCycleControls only when opened and offered only when the listing
+says so; nothing joins any first load.
+---
+ functions/shared/districtFeatureGate.mjs      |   2 +
+ functions/shared/districtFeatures.mjs         |   5 +
+ functions/shared/testItemAnalysis.mjs         | 130 ++++++++++
+ functions/testCycleFunctions.js               |  88 +++++++
+ src/components/teacher/TestCycleControls.jsx  |  34 ++-
+ src/components/teacher/TestItemAnalysis.jsx   | 145 ++++++++++++
+ src/platform/district/districtLaterScreens.js |   8 +
+ .../callableIsolation.expected.json           |   1 +
+ .../callableIsolationCases.mjs                |   1 +
+ tests/platform/districtFeatureGate.test.mjs   |  17 +-
+ tests/platform/districtLaterScreens.test.mjs  |   9 +-
+ tests/platform/districtProfile.test.mjs       |   9 +-
+ .../platform/districtRequestCoverage.test.mjs |   6 +-
+ tests/platform/tenancy/tenancyInventory.mjs   |   2 +-
+ tests/platform/testItemAnalysis.test.mjs      | 118 +++++++++
+ .../testItemAnalysisCallable.test.mjs         | 224 ++++++++++++++++++
+ .../platform/testItemAnalysisScreen.test.mjs  |  72 ++++++
+ 17 files changed, 861 insertions(+), 10 deletions(-)
+ create mode 100644 functions/shared/testItemAnalysis.mjs
+ create mode 100644 src/components/teacher/TestItemAnalysis.jsx
+ create mode 100644 tests/platform/testItemAnalysis.test.mjs
+ create mode 100644 tests/platform/testItemAnalysisCallable.test.mjs
+ create mode 100644 tests/platform/testItemAnalysisScreen.test.mjs
+
+diff --git a/functions/shared/districtFeatureGate.mjs b/functions/shared/districtFeatureGate.mjs
+index 7148703e..3c09de79 100644
+--- a/functions/shared/districtFeatureGate.mjs
++++ b/functions/shared/districtFeatureGate.mjs
+@@ -75,6 +75,8 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
+   ]),
+   // Each sends a teacher's request to an outside AI service.
+   aiAssist: Object.freeze(['authorAssignmentWithAI', 'authorHonorsAssignmentWithGemini', 'repairAssignmentQuestionWithAI']),
++  // Reads a released secure Test's sessions and counts them; no AI, no write.
++  recommendations: Object.freeze(['getTestItemAnalysis']),
+ });
+ 
+ /**
+diff --git a/functions/shared/districtFeatures.mjs b/functions/shared/districtFeatures.mjs
+index 767e0086..9234b206 100644
+--- a/functions/shared/districtFeatures.mjs
++++ b/functions/shared/districtFeatures.mjs
+@@ -37,6 +37,11 @@ export const DISTRICT_FEATURES = Object.freeze({
+   // lists every outside service. Pasting in a lesson a teacher wrote with a
+   // tool of their own is not this; that is the ordinary import, and core.
+   aiAssist: Object.freeze({ requires: null, label: 'AI-assisted lesson authoring and repair' }),
++  // Recommendations from student data (docs/plans/2026-12-17-recommendations-
++  // from-student-data.md, on the spine). Its first slice: the item analysis of
++  // a released secure Test, facts only. Off for every district, the current
++  // one too, until the owner turns it on, and only once stamping is on.
++  recommendations: Object.freeze({ requires: null, label: 'Recommendations from student data: secure Test item analysis' }),
+ });
+ export const DISTRICT_FEATURE_IDS = Object.freeze(Object.keys(DISTRICT_FEATURES));
+ 
+diff --git a/functions/shared/testItemAnalysis.mjs b/functions/shared/testItemAnalysis.mjs
+new file mode 100644
+index 00000000..016e3358
+--- /dev/null
++++ b/functions/shared/testItemAnalysis.mjs
+@@ -0,0 +1,130 @@
++// SECURE TEST ITEM ANALYSIS: the facts of a released Test, by item and by TEKS.
++//
++// docs/plans/2026-12-17-recommendations-from-student-data.md (on the spine),
++// section 8.1 item 7 and section 10: the first slice of recommendations.
++// No suggestion, no AI and no new capture: the answers a secure Test already
++// stores, counted. getTestItemAnalysis (functions/testCycleFunctions.js) reads
++// the sessions of the caller's own classes and hands them here.
++//
++// WHAT IS COUNTED. Only a session of this Test's stage (test or retest) that
++// is finished AND whose results the teacher has released: an unreleased
++// session counts nowhere, it is only said how many there are. A question the
++// student left blank is unanswered, not wrong; one with no grade yet (a mark
++// still to come) is ungraded, neither right nor wrong.
++//
++// THE MINIMUMS (the page, section 6). A share correct is shown only when at
++// least MIN_ANSWERED students answered (fewer: the counts, and no share). The
++// most common wrong answer is not part of this slice (the page names "the
++// most common mistake per TEKS where tagged" for a later one, and no Test
++// stores a tag yet), so no answer a student typed is returned, and nothing
++// here names a student: no id, no name, no row per student.
++//
++// Pure, like the rest of functions/shared.
++
++export const MIN_ANSWERED = 8;
++export const ANALYSIS_STAGES = Object.freeze(['test', 'retest']);
++
++const clean = (value) => String(value ?? '').trim();
++const share = (correct, answered) => (answered >= MIN_ANSWERED ? Math.round((100 * correct) / answered) : null);
++
++/** Is this session one the analysis counts: this Test, this stage, finished and released? */
++export const countedSession = (session, { assignmentId, stage, terminalStates }) => Boolean(session)
++  && clean(session.courseTest?.assignmentId) === clean(assignmentId)
++  && clean(session.courseTest?.cycleStage) === stage
++  && terminalStates.has(session.status)
++  && session.feedbackReleased === true;
++
++/**
++ * sessions: examSessions of the caller's own classes (already scoped by the
++ * caller). questions: testCycleQuestionList(blueprint), for each item's number
++ * and label. terminalStates: secureExam.TERMINAL_STATES.
++ */
++export function analyseReleasedTest({ sessions = [], assignmentId, stage, questions = [], terminalStates }) {
++  if (!ANALYSIS_STAGES.includes(stage)) throw new Error(`Unknown stage "${stage}".`);
++  const ofThisStage = sessions.filter((session) => clean(session?.courseTest?.assignmentId) === clean(assignmentId)
++    && clean(session?.courseTest?.cycleStage) === stage);
++  const counted = ofThisStage.filter((session) => countedSession(session, { assignmentId, stage, terminalStates }));
++  const notYetReleased = ofThisStage.length - counted.length;
++  if (!counted.length) return { released: false, stage, students: 0, notYetReleased };
++
++  const listed = new Map(questions.map((question) => [clean(question.slotId), question]));
++  const items = new Map();
++  const teks = new Map();
++  const classes = new Map();
++  const teksStudents = new Map();
++  counted.forEach((session) => {
++    const classId = clean(session.classId);
++    const entry = classes.get(classId) || { classId, period: clean(session.classPeriod) || null, students: 0 };
++    entry.students += 1;
++    classes.set(classId, entry);
++    const teksAnswered = new Set();
++    Object.values(session.responses || {}).forEach((response) => {
++      if (!response) return;
++      // By its place on the Test (slot), never by its bank question: a secure
++      // item's bank id is not the teacher's to see.
++      const key = clean(response.slotId);
++      if (!key) return;
++      const listedQuestion = listed.get(clean(response.slotId));
++      const item = items.get(key) || {
++        item: key,
++        number: listedQuestion?.number ?? null,
++        label: clean(listedQuestion?.label) || null,
++        teks: new Set(listedQuestion?.alignmentKey ? [clean(listedQuestion.alignmentKey)] : []),
++        answered: 0,
++        correct: 0,
++        unanswered: 0,
++        ungraded: 0,
++      };
++      const responseTeks = [...new Set([clean(listedQuestion?.alignmentKey), ...(response.alignmentKeys || []).map(clean)].filter(Boolean))];
++      responseTeks.forEach((teksKey) => item.teks.add(teksKey));
++      const blank = response.unanswered === true;
++      const graded = typeof response.grading?.isCorrect === 'boolean';
++      if (blank) item.unanswered += 1;
++      else if (!graded) item.ungraded += 1;
++      else {
++        item.answered += 1;
++        if (response.grading.isCorrect === true) item.correct += 1;
++        responseTeks.forEach((teksKey) => teksAnswered.add(teksKey));
++      }
++      items.set(key, item);
++    });
++    teksAnswered.forEach((teksKey) => teksStudents.set(teksKey, (teksStudents.get(teksKey) || 0) + 1));
++  });
++  // By TEKS: every response to an item aligned to it. Its share needs as many
++  // STUDENTS as an item's does, not as many responses (two items answered by
++  // four students are eight responses from four students).
++  items.forEach((item) => item.teks.forEach((teksKey) => {
++    const entry = teks.get(teksKey) || { teks: teksKey, items: 0, answered: 0, correct: 0, unanswered: 0, ungraded: 0 };
++    entry.items += 1;
++    entry.answered += item.answered;
++    entry.correct += item.correct;
++    entry.unanswered += item.unanswered;
++    entry.ungraded += item.ungraded;
++    teks.set(teksKey, entry);
++  }));
++  const byNumber = (left, right) => (left.number ?? Infinity) - (right.number ?? Infinity) || left.item.localeCompare(right.item);
++  return {
++    released: true,
++    stage,
++    students: counted.length,
++    notYetReleased,
++    minimumAnswered: MIN_ANSWERED,
++    classes: [...classes.values()].sort((left, right) => left.classId.localeCompare(right.classId)),
++    items: [...items.values()].sort(byNumber).map((item) => ({
++      item: item.item,
++      number: item.number,
++      label: item.label,
++      teks: [...item.teks].sort(),
++      answered: item.answered,
++      correct: item.correct,
++      unanswered: item.unanswered,
++      ungraded: item.ungraded,
++      percentCorrect: share(item.correct, item.answered),
++    })),
++    teks: [...teks.values()].sort((left, right) => left.teks.localeCompare(right.teks)).map((entry) => ({
++      ...entry,
++      studentsAnswered: teksStudents.get(entry.teks) || 0,
++      percentCorrect: (teksStudents.get(entry.teks) || 0) >= MIN_ANSWERED ? Math.round((100 * entry.correct) / entry.answered) : null,
++    })),
++  };
++}
+diff --git a/functions/testCycleFunctions.js b/functions/testCycleFunctions.js
+index 8a5827df..7d8779a0 100644
+--- a/functions/testCycleFunctions.js
++++ b/functions/testCycleFunctions.js
+@@ -11,6 +11,8 @@ const { isDeepStrictEqual } = require("util");
+ const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
+ const { onCall, HttpsError } = require("firebase-functions/v2/https");
+ const { withCallerDistrict, withEachDistrict } = require("./lib/districtRequest");
++const { inAnotherDistrictFor } = require("./lib/districtRead");
++const { listingDistrictFor } = require("./lib/districtReads");
+ const { jobWalkDistrict } = require("./lib/jobWalkScope");
+ const { onSchedule } = require("firebase-functions/v2/scheduler");
+ const logger = require("firebase-functions/logger");
+@@ -45,10 +47,12 @@ const {
+   authoritativeStudentClassId,
+   blueprintFamilyIds,
+   callerEmail,
++  districtFeatureEnabled,
+   loadBuiltInStarterPathSeed,
+   loadTestCycleAssignment,
+   privateOverrideFrom,
+   requireStudent,
++  requireDistrictFeature,
+   requireTeacher,
+   resolveBlueprintFamilies,
+   resolveCheckpointClassPeriod,
+@@ -3699,6 +3703,17 @@ function schoolTodayKey(shared, now) {
+ }
+ 
+ /** Teacher gradebook: the canonical record for every student on this cycle. */
++// Whether listTeacherTestCycleRecords offers the item analysis. A switch that
++// cannot be read is off: the listing answers as it did before the switch.
++async function itemAnalysisOffered(request) {
++  try {
++    if (authLib.isRootAdminEmail(callerEmail(request))) return false;
++    return (await districtFeatureEnabled("recommendations", request.auth)) === true;
++  } catch {
++    return false;
++  }
++}
++
+ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerDistrict("listTeacherTestCycleRecords", async (request) => {
+   const db = getFirestore();
+   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
+@@ -3867,6 +3882,10 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCalle
+       locks: testCyclePolicyLocks(shared, [...recordsByStudent.values()], { external: Boolean(policy.externalAssessment) }),
+     },
+     delivery: testCycleDeliveryFacts(blueprint),
++    // The secure Test item analysis may be opened (getTestItemAnalysis): only
++    // with recommendations on for the caller's district, and not for the root
++    // administrator, whom it refuses. Off, the answer is exactly as before.
++    ...(await itemAnalysisOffered(request) ? { itemAnalysis: true } : {}),
+     // The Test's questions by number and skill, for choosing fewer for one
+     // student (TC15). Sent only when a row can use it; no families, no seeds.
+     testQuestions: rows.some((row) => row.reducedItems) ? shared.reducedItems.testCycleQuestionList(blueprint) : [],
+@@ -5860,3 +5879,72 @@ exports.getTestCycleOperation = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDist
+     ...shared.bulk.bulkOperationView(operation),
+   };
+ }));
++
++/*
++ * SECURE TEST ITEM ANALYSIS (the recommendations design's first slice, 8.1
++ * item 7 and section 10; functions/shared/testItemAnalysis.mjs counts).
++ *
++ * A released Test's facts, by item and by TEKS, for the teacher of record of
++ * the classes that sat it. Behind `recommendations` (off for every district),
++ * checked after the sign-in. It reads, and writes nothing:
++ *   - the assignment (must exist, and not be another district's);
++ *   - the caller's own classes (teacher of record; with the district switch
++ *     on, of the caller's district only), in this Test's audience; a classId
++ *     asked for must be one of them;
++ *   - this Test's sessions in those classes only (assignment and class, both
++ *     equality filters, no new index), each checked for its district too.
++ * The root administrator is refused: this slice has no view above a class's
++ * own teacher. The answer holds no student id, name or answer.
++ */
++exports.getTestItemAnalysis = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerDistrict("getTestItemAnalysis", async (request) => {
++  await requireTeacher(request);
++  await requireDistrictFeature("recommendations", request.auth);
++  const email = callerEmail(request);
++  if (!email) throw new HttpsError("permission-denied", "A verified teacher email is required.");
++  if (authLib.isRootAdminEmail(email)) throw new HttpsError("permission-denied", "Item analysis is for the teacher of record of the classes that took the Test.");
++  const analysis = await import("./shared/testItemAnalysis.mjs");
++  const stage = String(request.data?.stage || "test").trim();
++  if (!analysis.ANALYSIS_STAGES.includes(stage)) throw new HttpsError("invalid-argument", "Choose the test or the retest.");
++  const askedClassId = request.data?.classId == null ? null : String(request.data.classId).trim();
++  if (askedClassId !== null && !validDocumentId(askedClassId)) throw new HttpsError("invalid-argument", "A valid classId is required.");
++
++  const db = getFirestore();
++  const inAnotherDistrict = await inAnotherDistrictFor(request.auth);
++  const assignmentSnapshot = await assignmentForTeacherCall(request, db);
++  if (inAnotherDistrict(assignmentSnapshot)) throw new HttpsError("not-found", "That assignment was not found.");
++  const { assignmentId, assignment, blueprint, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id, { allowInvalid: true });
++
++  const district = await listingDistrictFor(request.auth);
++  let classQuery = db.collection("classes").where("teacherOfRecord", "==", email);
++  if (district) classQuery = classQuery.where("district", "==", district);
++  const audience = new Set(assignmentAudience(assignment).classIds.map(String));
++  // (With the district switch on, the query itself keeps to the caller's district.)
++  const ownClassIds = (await classQuery.get()).docs.map((snapshot) => snapshot.id).filter((classId) => audience.has(classId));
++  if (askedClassId !== null && !ownClassIds.includes(askedClassId)) {
++    throw new HttpsError("permission-denied", "Only the teacher of record for that class can see its item analysis.");
++  }
++  const classIds = askedClassId !== null ? [askedClassId] : ownClassIds;
++  if (!classIds.length) throw new HttpsError("permission-denied", "Only the teacher of record for a class that took this Test can see its item analysis.");
++
++  const sessions = [];
++  for (let index = 0; index < classIds.length; index += 30) {
++    // eslint-disable-next-line no-await-in-loop
++    const snapshot = await db.collection("examSessions")
++      .where("courseTest.assignmentId", "==", assignmentId)
++      .where("classId", "in", classIds.slice(index, index + 30))
++      .limit(1000)
++      .get();
++    snapshot.docs.forEach((docSnapshot) => { if (!inAnotherDistrict(docSnapshot)) sessions.push(docSnapshot.data()); });
++  }
++  return {
++    assignmentId,
++    title: String(assignment?.title || "").slice(0, 160) || null,
++    ...analysis.analyseReleasedTest({
++      sessions,
++      assignmentId,
++      stage,
++      questions: shared.reducedItems.testCycleQuestionList(blueprint),
++      terminalStates: secureExam.TERMINAL_STATES,
++    }),
++  };
++}));
+diff --git a/src/components/teacher/TestCycleControls.jsx b/src/components/teacher/TestCycleControls.jsx
+index 7bf37b11..26e49ff9 100644
+--- a/src/components/teacher/TestCycleControls.jsx
++++ b/src/components/teacher/TestCycleControls.jsx
+@@ -1,4 +1,4 @@
+-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
++import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+ import {
+   adjustTestCycleGrade,
+   assignTestCycleSessions,
+@@ -41,6 +41,11 @@ import {
+ } from './TestCycleManagement.jsx';
+ import { STUDENT_NAME_UNAVAILABLE, formatStudentLabel, resolveRosterStudentName, studentIdOf } from '../../platform/studentName.js';
+ 
++// The secure Test item analysis (the recommendations switch): its own chunk,
++// loaded only when a teacher opens it, and offered only when the listing says
++// it may be (listing.itemAnalysis). Switch off, nothing here changes.
++const TestItemAnalysis = lazy(() => import('./TestItemAnalysis.jsx'));
++
+ /*
+  * THE TEACHER'S VIEW OF A TEST CYCLE — ONE PLACE FOR ITS WHOLE LIFE.
+  *
+@@ -176,6 +181,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+   const [evidence, setEvidence] = useState(null);
+   const [rows, setRows] = useState([]);
+   const [listing, setListing] = useState(null);
++  const [analysisStage, setAnalysisStage] = useState(null); // 'test' | 'retest' while its item analysis is open
+   // The first load did not answer. Until it answers (`listing`) or fails, who
+   // is assigned is not known: the screen says "loading", never "0" or "no
+   // students are assigned" (it said both for a cycle with 37 students).
+@@ -674,11 +680,37 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+                 </button>
+               );
+             })}
++            {listing?.itemAnalysis === true && ['test', 'retest'].map((stage) => (
++              rows.some((row) => row[stage]?.state === 'released') && (
++                <button
++                  key={`analysis-${stage}`}
++                  type="button"
++                  data-open-item-analysis={stage}
++                  aria-expanded={analysisStage === stage}
++                  onClick={() => setAnalysisStage((current) => (current === stage ? null : stage))}
++                  style={{ ...button(), minHeight: 44 }}
++                >
++                  {stage === 'retest' ? 'Retest' : noun} item analysis
++                </button>
++              )
++            ))}
+             <button type="button" disabled={busy} onClick={() => { setMessage(null); setRowOutcome(null); load(); }} style={button()}>Refresh</button>
+           </div>
+ 
+           {statusMessage && statusLine(statusMessage)}
+ 
++          {listing?.itemAnalysis === true && analysisStage && (
++            <Suspense fallback={<p role="status">Opening the item analysis…</p>}>
++              <TestItemAnalysis
++                assignmentId={assignmentId}
++                stage={analysisStage}
++                stageLabel={analysisStage === 'retest' ? 'Retest' : noun}
++                classId={targetClassId}
++                onClose={() => setAnalysisStage(null)}
++              />
++            </Suspense>
++          )}
++
+           {/* A class-wide action's progress and its account of every student.
+               Green only for a clean finish; a partial failure names who and why. */}
+           {(operation || unfinishedOperation) && (
+diff --git a/src/components/teacher/TestItemAnalysis.jsx b/src/components/teacher/TestItemAnalysis.jsx
+new file mode 100644
+index 00000000..4b50b8da
+--- /dev/null
++++ b/src/components/teacher/TestItemAnalysis.jsx
+@@ -0,0 +1,145 @@
++// SECURE TEST ITEM ANALYSIS: a released Test's facts, by item and by TEKS
++// (docs/plans/2026-12-17-recommendations-from-student-data.md, 8.1 item 7 and
++// section 10). Just the counts: no suggestion, no AI, no student named.
++//
++// Opened from TestCycleControls, which loads this file only when the teacher
++// opens it, and offers it only when the Test's listing says the analysis may
++// be opened (listTeacherTestCycleRecords' itemAnalysis: the recommendations
++// switch is on for the teacher's district). The server answers for the
++// teacher's own classes only; under the minimum number of students, a share
++// correct is not shown, only the counts.
++import React, { useEffect, useState } from 'react';
++import { httpsCallable } from 'firebase/functions';
++import { functions } from '../../firebase.js';
++
++// The call lives here, in this lazily loaded file, and not in
++// services/testCycleService.js: that file is on the teacher's first load, and
++// the switch off must add nothing to it. (For the same reason this file
++// imports nothing TestCycleControls shares, which would split it into a chunk
++// of its own: the server's refusals are already sentences a teacher can read.)
++const getTestItemAnalysis = ({ assignmentId, stage, classId }) => httpsCallable(functions, 'getTestItemAnalysis', { timeout: 130000 })({
++  assignmentId, stage, ...(classId ? { classId } : {}),
++}).then((response) => response.data);
++
++const cell = { padding: '6px 8px', borderBottom: '1px solid var(--mm-border)', textAlign: 'left', verticalAlign: 'top' };
++const number = { ...cell, textAlign: 'right', fontVariantNumeric: 'tabular-nums' };
++
++const shareText = (entry, minimum) => (entry.percentCorrect === null || entry.percentCorrect === undefined
++  ? `Too few to read (fewer than ${minimum})`
++  : `${entry.percentCorrect}%`);
++
++const notes = (entry) => [
++  entry.unanswered ? `${entry.unanswered} left blank` : '',
++  entry.ungraded ? `${entry.ungraded} not yet marked` : '',
++].filter(Boolean).join('; ');
++
++/** The counts themselves, for a result from getTestItemAnalysis. */
++export function ItemAnalysisResult({ result, stageLabel }) {
++  const minimum = result?.minimumAnswered ?? 8;
++  return (
++    <>
++      {!result.released && (
++        <p role="status">
++          No released {stageLabel.toLowerCase()} results in your classes yet
++          {result.notYetReleased ? ` (${result.notYetReleased} finished or in progress, not released)` : ''}.
++        </p>
++      )}
++      {result.released && (
++        <>
++          <p style={{ margin: '8px 0' }}>
++            {result.students} released result{result.students === 1 ? '' : 's'}
++            {result.classes?.length ? ` in ${result.classes.map((entry) => `period ${entry.period || entry.classId} (${entry.students})`).join(', ')}` : ''}
++            {result.notYetReleased ? `; ${result.notYetReleased} not released yet, and not counted` : ''}.
++            {' '}A share correct is shown only when at least {minimum} students answered.
++          </p>
++          <div style={{ overflowX: 'auto' }}>
++            <table data-item-analysis-items style={{ borderCollapse: 'collapse', width: '100%', fontSize: '0.9rem' }}>
++              <caption style={{ textAlign: 'left', fontWeight: 600, padding: '4px 0' }}>By question</caption>
++              <thead>
++                <tr>
++                  <th scope="col" style={cell}>Question</th>
++                  <th scope="col" style={cell}>TEKS</th>
++                  <th scope="col" style={number}>Answered</th>
++                  <th scope="col" style={number}>Correct</th>
++                  <th scope="col" style={number}>Share correct</th>
++                  <th scope="col" style={cell}>Also</th>
++                </tr>
++              </thead>
++              <tbody>
++                {result.items.map((entry) => (
++                  <tr key={entry.item}>
++                    <th scope="row" style={cell}>{entry.number ? `${entry.number}. ` : ''}{entry.label || entry.item}</th>
++                    <td style={cell}>{entry.teks.join(', ') || '—'}</td>
++                    <td style={number}>{entry.answered}</td>
++                    <td style={number}>{entry.correct}</td>
++                    <td style={number}>{shareText(entry, minimum)}</td>
++                    <td style={cell}>{notes(entry)}</td>
++                  </tr>
++                ))}
++              </tbody>
++            </table>
++          </div>
++          <div style={{ overflowX: 'auto', marginTop: 12 }}>
++            <table data-item-analysis-teks style={{ borderCollapse: 'collapse', width: '100%', fontSize: '0.9rem' }}>
++              <caption style={{ textAlign: 'left', fontWeight: 600, padding: '4px 0' }}>By TEKS</caption>
++              <thead>
++                <tr>
++                  <th scope="col" style={cell}>TEKS</th>
++                  <th scope="col" style={number}>Questions</th>
++                  <th scope="col" style={number}>Students</th>
++                  <th scope="col" style={number}>Answers correct</th>
++                  <th scope="col" style={number}>Share correct</th>
++                  <th scope="col" style={cell}>Also</th>
++                </tr>
++              </thead>
++              <tbody>
++                {result.teks.map((entry) => (
++                  <tr key={entry.teks}>
++                    <th scope="row" style={cell}>{entry.teks}</th>
++                    <td style={number}>{entry.items}</td>
++                    <td style={number}>{entry.studentsAnswered}</td>
++                    <td style={number}>{entry.correct} of {entry.answered}</td>
++                    <td style={number}>{shareText(entry, minimum)}</td>
++                    <td style={cell}>{notes(entry)}</td>
++                  </tr>
++                ))}
++              </tbody>
++            </table>
++          </div>
++        </>
++      )}
++    </>
++  );
++}
++
++export default function TestItemAnalysis({ assignmentId, stage, stageLabel, classId = null, onClose }) {
++  const [state, setState] = useState({ loading: true, result: null, error: '' });
++
++  useEffect(() => {
++    let live = true;
++    setState({ loading: true, result: null, error: '' });
++    getTestItemAnalysis({ assignmentId, stage, classId })
++      .then((result) => { if (live) setState({ loading: false, result, error: '' }); })
++      .catch((error) => {
++        if (live) setState({ loading: false, result: null, error: `The item analysis could not be opened. ${String(error?.message || '').trim() || 'Try again.'}` });
++      });
++    return () => { live = false; };
++  }, [assignmentId, stage, classId]);
++
++  const { loading, result, error } = state;
++  return (
++    <section
++      data-test-item-analysis={stage}
++      aria-label={`${stageLabel} item analysis`}
++      style={{ marginTop: 12, padding: 12, border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)', color: 'var(--mm-text)', minWidth: 0 }}
++    >
++      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'baseline', justifyContent: 'space-between' }}>
++        <h4 style={{ margin: 0, fontSize: '1rem' }}>{stageLabel} item analysis</h4>
++        <button type="button" onClick={onClose} style={{ minHeight: 44, padding: '0 12px' }}>Close</button>
++      </div>
++      {loading && <p role="status">Counting released results…</p>}
++      {error && <p role="alert" style={{ color: 'var(--mm-danger, #b42318)' }}>{error}</p>}
++      {result && <ItemAnalysisResult result={result} stageLabel={stageLabel} />}
++    </section>
++  );
++}
+diff --git a/src/platform/district/districtLaterScreens.js b/src/platform/district/districtLaterScreens.js
+index ae73514b..bd0f1faa 100644
+--- a/src/platform/district/districtLaterScreens.js
++++ b/src/platform/district/districtLaterScreens.js
+@@ -26,6 +26,8 @@
+ /** The current district's switches that only later-loaded screens ask about. */
+ export const LATER_DISTRICT_SWITCHES = Object.freeze({
+   aiAssist: true,
++  // Off, for every district (the recommendations design, 8.3).
++  recommendations: false,
+ });
+ 
+ /** Screen or control id -> feature switch (DISTRICT_FEATURES). */
+@@ -37,6 +39,12 @@ export const LATER_DISTRICT_SCREENS = Object.freeze({
+   'teacher.authoring.aiBuild': 'aiAssist',
+   // "Repair with MathMaster AI" on a question, in Preflight and the editor.
+   'teacher.authoring.aiRepair': 'aiAssist',
++  // The item analysis of a released secure Test (TestCycleControls' "Item
++  // analysis"). It does not import this file: that would make this file a
++  // second chunk and add a name to every first load. The server says whether
++  // it may be opened (listTeacherTestCycleRecords' itemAnalysis, true only
++  // with this switch on) and refuses the call itself when it is off.
++  'teacher.testItemAnalysis': 'recommendations',
+ });
+ 
+ /**
+diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
+index 1268a500..a5fb72ba 100644
+--- a/tests/integration/callableIsolation/callableIsolation.expected.json
++++ b/tests/integration/callableIsolation/callableIsolation.expected.json
+@@ -9084,6 +9084,7 @@
+     "commitFullAssignmentRepair": "Takes assignmentId. Only the platform administrator and designated repairers may call it (its own check; a platform tool, tied to no class), so no district owner can be the control; a valid request is a version-2 Full Assignment Audit packet, which this harness does not build yet. Tried: district B's teacher and student are refused (permission-denied).",
+     "createAssignmentContentVersion": "As commitFullAssignmentRepair: takes assignmentId; administrator and designated repairers only; needs a version-2 Full Assignment Audit packet. Tried: district B's teacher and student are refused (permission-denied).",
+     "finishLatePass": "Takes assignmentId (the caller's own Late Pass use; the student comes from the token). LP2, behind LATE_PASS_FINISH, off as shipped: every caller, district A's own student included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it as useLatePass, after A's student uses a pass. The store's own checks (another student's use is not found) are in tests/platform/latePassFinish.test.mjs.",
++    "getTestItemAnalysis": "Takes assignmentId (and a classId of the caller's own). Behind recommendations, off for every district: every caller, district A's own teacher included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it as listTeacherTestCycleRecords, after A's course test is released. Its own scoping (own classes, own district, released only) is in tests/platform/testItemAnalysisCallable.test.mjs.",
+     "gradeChallengeDryRunResponse": "Takes dryRunId (the caller's own dry run, or the platform administrator). A valid request carries a response in the format of the tool of the question the dry run drew at random, which the harness does not build yet. Tried: district B's teacher and administrator's requests reach the ownership check (teacher refused permission-denied; the administrator, and district A's own teacher, get failed-precondition malformed_response for a placeholder response), district B's student is refused permission-denied.",
+     "linkGoogleAccount": "Takes studentId and a class join code. It replaces the CALLER's own sign-in claims with a student's (role student, that studentId), so calling it as the harness's people would turn each into a student for every call after; driving it needs a fresh account per call, which the harness does not make yet.",
+     "requestMyTeamsSend": "Takes classId and an item key (the student's own class). An item a student may ask to send needs a closed published target, reviewed matches and the TEAMS copy's columns, read through a per-instance cache of the class's TEAMS copy (60 s) that would serve the previous call's world; the harness does not build that yet.",
+diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
+index 4991d7d3..8f371508 100644
+--- a/tests/integration/callableIsolation/callableIsolationCases.mjs
++++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
+@@ -488,6 +488,7 @@ export const CALLABLES = Object.freeze({
+   runTestCycleBulkAction: { module: 'testCycleFunctions.js', ...drive({
+     takes: ['assignmentId', 'classId'], data: (A) => ({ assignmentId: A.testCycle, action: 'waiveReview', operationId: 'iso-a-op-0001', scope: { kind: 'class', classId: A.class } }),
+   }) },
++  getTestItemAnalysis: { module: 'testCycleFunctions.js', ...notYetDriven('Takes assignmentId (and a classId of the caller\'s own). Behind recommendations, off for every district: every caller, district A\'s own teacher included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it as listTeacherTestCycleRecords, after A\'s course test is released. Its own scoping (own classes, own district, released only) is in tests/platform/testItemAnalysisCallable.test.mjs.') },
+   getTestCycleOperation: { module: 'testCycleFunctions.js', ...drive({
+     takes: ['assignmentId', 'operationId'],
+     prepare: ({ call, A }) => call('runTestCycleBulkAction', { assignmentId: A.testCycle, action: 'waiveReview', operationId: 'iso-a-op-0002', scope: { kind: 'class', classId: A.class } }),
+diff --git a/tests/platform/districtFeatureGate.test.mjs b/tests/platform/districtFeatureGate.test.mjs
+index b0c877d3..bd884a19 100644
+--- a/tests/platform/districtFeatureGate.test.mjs
++++ b/tests/platform/districtFeatureGate.test.mjs
+@@ -101,6 +101,14 @@ const withSwitches = async (features, run) => {
+   }
+ };
+ const allOnExcept = (feature) => ({ ...Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, true])), [feature]: false });
++// A switch the district's own profile leaves off (recommendations, until the
++// owner turns it on): with the district's own switches its callables are
++// refused before the database; the checks that a callable gets past its switch
++// run with the district's own switches and that one turned on.
++const ownSwitchOn = (name) => currentDistrictFeatures()[featureOfFunction(name)] === true;
++const withOwnSwitchesAndItsOwnOn = (name, run) => (ownSwitchOn(name)
++  ? run()
++  : withSwitches({ ...currentDistrictFeatures(), [featureOfFunction(name)]: true }, run));
+ 
+ test('the switch: on passes, off refuses with failed-precondition, and an unknown switch is a programming error', async () => {
+   DISTRICT_FEATURE_IDS.forEach((feature) => {
+@@ -165,7 +173,12 @@ test('a deployed function that reads like a district feature is behind a switch,
+ 
+ test('with the district\'s own switches, every callable behind one gets past it and reaches the database', async () => {
+   for (const { name } of callables) {
+-    const result = await outcome(() => backend[name].run({ auth: authFor(name), data: DATA }));
++    if (!ownSwitchOn(name)) {
++      const off = await outcome(() => backend[name].run({ auth: authFor(name), data: DATA }));
++      assert.equal(off.error?.message, DISTRICT_FEATURE_OFF_MESSAGE, `${name} is refused while the district leaves its switch off`);
++      assert.equal(off.touches, 0, `${name} read or wrote with its switch off`);
++    }
++    const result = await withOwnSwitchesAndItsOwnOn(name, () => outcome(() => backend[name].run({ auth: authFor(name), data: DATA })));
+     // (One reports what it finds instead of failing: the connection check lists a refusing database among its problems.)
+     if (REPORTS_INSTEAD_OF_FAILING.has(name)) {
+       assert.equal(result.error, null, name);
+@@ -267,7 +280,7 @@ test('every callable behind a switch asks for its caller\'s district: a stranger
+     // The same with the switch off: who you are comes before what your district has.
+     const strangerOff = await withSwitches(allOnExcept(featureOfFunction(name)), () => outcome(() => backend[name].run({ auth: withClaim(authFor(name), 'tx-nowhere'), data: DATA })));
+     assert.equal(strangerOff.error?.message, NOT_ASSIGNED, name);
+-    const claimed = await outcome(() => backend[name].run({ auth: withClaim(authFor(name), CURRENT), data: DATA }));
++    const claimed = await withOwnSwitchesAndItsOwnOn(name, () => outcome(() => backend[name].run({ auth: withClaim(authFor(name), CURRENT), data: DATA })));
+     assert.notEqual(claimed.error?.message, NOT_ASSIGNED, name);
+     assert.notEqual(claimed.error?.message, DISTRICT_FEATURE_OFF_MESSAGE, name);
+     assert.ok(claimed.touches > 0 || ['invalid-argument', 'permission-denied'].includes(claimed.error?.code), `${name} went on to its own work (${claimed.error?.message})`);
+diff --git a/tests/platform/districtLaterScreens.test.mjs b/tests/platform/districtLaterScreens.test.mjs
+index 9926dc4e..49bc316b 100644
+--- a/tests/platform/districtLaterScreens.test.mjs
++++ b/tests/platform/districtLaterScreens.test.mjs
+@@ -28,12 +28,17 @@ test('a later-loaded screen follows its switch, for the current district it is t
+   assert.ok(Object.keys(LATER_DISTRICT_SCREENS).length >= 2);
+   for (const [screen, feature] of Object.entries(LATER_DISTRICT_SCREENS)) {
+     assert.ok(DISTRICT_FEATURES[feature], `${screen} names a real switch`);
+-    assert.equal(laterScreenOn(screen), true, `${screen} exists for the current district: nothing it sees changes`);
+-    assert.equal(laterScreenOn(screen, current), true);
++    // Every screen the current district has today stays; a switch still off
++    // for it (recommendations, until the owner turns it on) keeps its screen away.
++    const today = current.features[feature] === true;
++    assert.equal(laterScreenOn(screen), today, today ? `${screen} exists for the current district: nothing it sees changes` : `${screen} is not offered while ${feature} is off`);
++    assert.equal(laterScreenOn(screen, current), today);
+     assert.equal(laterScreenOn(screen, plain), false, `${screen} is not offered to a district without ${feature}`);
+     const only = buildDistrictProfile('one-switch', { features: { [feature]: true } });
+     assert.equal(laterScreenOn(screen, only), true, `${screen} needs ${feature} and nothing else`);
+   }
++  assert.equal(laterScreenOn('teacher.authoring.aiBuild'), true, 'the AI screens the current district has stay');
++  assert.equal(laterScreenOn('teacher.testItemAnalysis'), false, 'the item analysis is off for the current district too');
+   assert.throws(() => laterScreenOn('teacher.authoring.aiBiuld'), /Unknown district screen/);
+   assert.throws(() => laterScreenOn('teacher.discipline'), /Unknown district screen/, 'a first-load screen is not asked here');
+ });
+diff --git a/tests/platform/districtProfile.test.mjs b/tests/platform/districtProfile.test.mjs
+index f1c0eb14..30be3338 100644
+--- a/tests/platform/districtProfile.test.mjs
++++ b/tests/platform/districtProfile.test.mjs
+@@ -222,9 +222,16 @@ test('every checked-in district profile is valid, and stores only overrides', ()
+ 
+ /* ----------------------------------------------- the current district today */
+ 
++// Off for the current district too, until the owner turns it on (the
++// recommendations design, 8.3: and only once stamping is on).
++const OFF_UNTIL_THE_OWNER_TURNS_IT_ON = Object.freeze(['recommendations']);
++
+ test('the current district has everything it has today: every optional feature on, its gradebook, messaging and LMS named', () => {
+   const profile = resolveDistrictProfile();
+-  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(districtFeatureOn(feature, profile), true, `${feature} stays on`);
++  for (const feature of DISTRICT_FEATURE_IDS) {
++    const today = !OFF_UNTIL_THE_OWNER_TURNS_IT_ON.includes(feature);
++    assert.equal(districtFeatureOn(feature, profile), today, today ? `${feature} stays on` : `${feature} is off until the owner turns it on`);
++  }
+   assert.equal(districtConnectorId('gradebook', profile), 'frontline-teams');
+   assert.equal(districtConnectorId('messaging', profile), 'schoolstatus');
+   assert.equal(districtConnectorId('lms', profile), 'google-classroom');
+diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
+index a111cf6c..4f6121ba 100644
+--- a/tests/platform/districtRequestCoverage.test.mjs
++++ b/tests/platform/districtRequestCoverage.test.mjs
+@@ -98,9 +98,9 @@ export const WRAPPED = Object.freeze([
+   'resolveStudentPersistenceHold', 'reviewRetroactiveAccommodation', 'setTeamsLongGameNotices', 'setTeamsSyncCategory', 'setTeamsSyncMakeup',
+   'setTeamsSyncMakeupRule', 'setTeamsSyncMatches', 'setTeamsSyncPracticePass', 'setTeamsSyncRemoval', 'setTeamsSyncRoute',
+   'setTeamsSyncSections', 'setTeamsSyncSelection', 'sweepStudentResponseCheckpoints', 'teamsSyncStep',
+-  // functions/testCycleFunctions.js: thirty-two callables and the abandoned-exam job.
++  // functions/testCycleFunctions.js: thirty-three callables and the abandoned-exam job.
+   'adjustTestCycleGrade', 'assignTestCycleSessions', 'attachTestCycleContract', 'createSecureExamSession', 'finalizeAbandonedSecureExams',
+-  'finalizeSecureExam', 'getStudentSecureExamReview', 'getStudentTestCycle', 'getTeacherTestCyclePlans', 'getTestCycleOperation',
++  'finalizeSecureExam', 'getStudentSecureExamReview', 'getStudentTestCycle', 'getTeacherTestCyclePlans', 'getTestCycleOperation', 'getTestItemAnalysis',
+   'gradeTestCyclePreviewItem', 'issueSecureExamQuestion', 'issueTestCycleCorrectionQuestion', 'listProctorExamSessions', 'listStudentSecureExamSessions',
+   'listTeacherTestCycleRecords', 'preflightTestCycleAssignment', 'preflightTestCycleCandidate', 'previewTestCycleSecureItems', 'proctorExamAction',
+   'recordSecureExamIntegrityEvent', 'releaseTestCycleAnswers', 'releaseTestCycleResults', 'runTestCycleBulkAction', 'saveSecureExamDraft',
+@@ -186,7 +186,7 @@ test('every deployed function, its kind, and whether it runs under the request w
+     if (wrapper) byKind[kind].wrapped += 1;
+   });
+   assert.deepEqual(byKind, {
+-    callable: { functions: 243, wrapped: 243 },
++    callable: { functions: 244, wrapped: 244 },
+     event: { functions: 9, wrapped: 8 },
+     schedule: { functions: 14, wrapped: 14 },
+     https: { functions: 3, wrapped: 1 },
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index 182197ba..568b2588 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -309,7 +309,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+     getMyPathSessionRecap getMyTeamsGrades getMyWeeklyPathCompletions getMyWeeklyPathHistory
+     getStudentPersistenceRecoveryReport getStudentRewards getStudentSecureExamReview
+     getStudentTeamsGrades getStudentTestCycle getStudentWeeklyPathGoalSnapshot getTeacherTestCyclePlans
+-    getTeacherWeeklyPathCompletions getTeamsSyncMirror getTeamsSyncState getTestCycleOperation
++    getTeacherWeeklyPathCompletions getTeamsSyncMirror getTeamsSyncState getTestCycleOperation getTestItemAnalysis
+     getWeeklyPathClassroomSync gradeChallengeDryRunResponse gradeTestCyclePreviewItem
+     hydrateAssignmentCcmr ingestStudentSubmissions inspectClassroomPublication inspectStudentResponse
+     issueClassJoinCode issueNextQuestion issueSecureExamQuestion issueTestCycleCorrectionQuestion
+diff --git a/tests/platform/testItemAnalysis.test.mjs b/tests/platform/testItemAnalysis.test.mjs
+new file mode 100644
+index 00000000..0758ad63
+--- /dev/null
++++ b/tests/platform/testItemAnalysis.test.mjs
+@@ -0,0 +1,118 @@
++// SECURE TEST ITEM ANALYSIS: what is counted, and what is never shown
++// (functions/shared/testItemAnalysis.mjs; the recommendations design, 8.1
++// item 7 and section 10). Pure: sessions in, counts out.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { ANALYSIS_STAGES, MIN_ANSWERED, analyseReleasedTest, countedSession } from '../../functions/shared/testItemAnalysis.mjs';
++
++const TERMINAL = new Set(['submitted', 'time_expired', 'force_submitted']);
++const ASSIGNMENT = 'alg1-test-3';
++const QUESTIONS = [
++  { slotId: 'a2a#1', number: 1, label: 'Domain and range', alignmentKey: 'texas:A.2A' },
++  { slotId: 'a2a#2', number: 2, label: 'Domain and range', alignmentKey: 'texas:A.2A' },
++  { slotId: 'a3b#1', number: 3, label: 'Slope', alignmentKey: 'texas:A.3B' },
++];
++
++// One student's released Test: `answers` is { slotId: true | false | 'blank' | 'ungraded' }.
++const session = (n, answers, { classId = 'p3', stage = 'test', status = 'submitted', released = true, assignmentId = ASSIGNMENT } = {}) => ({
++  studentId: `s-${n}`,
++  studentName: `Student ${n}`,
++  classId,
++  classPeriod: classId.replace('p', ''),
++  status,
++  feedbackReleased: released,
++  courseTest: { assignmentId, cycleStage: stage },
++  responses: Object.fromEntries(Object.entries(answers).map(([slotId, mark], index) => [`q${index}`, {
++    slotId,
++    bankQuestionId: `bank-${slotId}`,
++    alignmentKeys: [QUESTIONS.find((question) => question.slotId === slotId)?.alignmentKey].filter(Boolean),
++    responsePayload: { value: `typed by ${n}` },
++    ...(mark === 'blank' ? { unanswered: true, grading: { score: 0, isCorrect: false } } : {}),
++    ...(mark === 'ungraded' ? { grading: null } : {}),
++    ...(typeof mark === 'boolean' ? { grading: { score: mark ? 1 : 0, isCorrect: mark } } : {}),
++  }])),
++});
++const analyse = (sessions, stage = 'test') => analyseReleasedTest({ sessions, assignmentId: ASSIGNMENT, stage, questions: QUESTIONS, terminalStates: TERMINAL });
++const range = (count) => Array.from({ length: count }, (_, index) => index + 1);
++
++test('only a finished session whose results are released is counted; the rest are only said to be waiting', () => {
++  const released = range(3).map((n) => session(n, { 'a2a#1': true }));
++  const waiting = [
++    session(10, { 'a2a#1': false }, { released: false }),
++    session(11, { 'a2a#1': false }, { status: 'in_progress', released: true }),
++  ];
++  const result = analyse([...released, ...waiting]);
++  assert.equal(result.released, true);
++  assert.equal(result.students, 3);
++  assert.equal(result.notYetReleased, 2);
++  assert.deepEqual(result.items.map(({ item, answered, correct }) => ({ item, answered, correct })), [{ item: 'a2a#1', answered: 3, correct: 3 }]);
++  assert.equal(countedSession(waiting[0], { assignmentId: ASSIGNMENT, stage: 'test', terminalStates: TERMINAL }), false);
++  assert.equal(countedSession(waiting[1], { assignmentId: ASSIGNMENT, stage: 'test', terminalStates: TERMINAL }), false);
++});
++
++test('nothing released yet: no facts at all, only how many are waiting', () => {
++  assert.deepEqual(analyse([session(1, { 'a2a#1': true }, { released: false })]), { released: false, stage: 'test', students: 0, notYetReleased: 1 });
++  assert.deepEqual(analyse([]), { released: false, stage: 'test', students: 0, notYetReleased: 0 });
++});
++
++test('the test and the retest are counted apart, and another Test\'s sessions not at all', () => {
++  const sessions = [
++    ...range(2).map((n) => session(n, { 'a2a#1': false })),
++    ...range(3).map((n) => session(20 + n, { 'a2a#1': true }, { stage: 'retest' })),
++    session(30, { 'a2a#1': true }, { assignmentId: 'another-test' }),
++  ];
++  assert.deepEqual([analyse(sessions, 'test').students, analyse(sessions, 'retest').students], [2, 3]);
++  assert.equal(analyse(sessions, 'retest').items[0].correct, 3);
++  assert.deepEqual(ANALYSIS_STAGES, ['test', 'retest']);
++  assert.throws(() => analyse(sessions, 'review'), /Unknown stage/);
++  const options = { assignmentId: ASSIGNMENT, terminalStates: TERMINAL };
++  assert.deepEqual([countedSession(sessions[2], { ...options, stage: 'test' }), countedSession(sessions[2], { ...options, stage: 'retest' })], [false, true]);
++  assert.equal(countedSession(sessions[5], { ...options, stage: 'test' }), false);
++});
++
++test('a blank is unanswered and an answer not yet marked is ungraded: neither counts as wrong', () => {
++  const sessions = [session(1, { 'a2a#1': 'blank' }), session(2, { 'a2a#1': 'ungraded' }), session(3, { 'a2a#1': false }), session(4, { 'a2a#1': true })];
++  const [item] = analyse(sessions).items;
++  assert.deepEqual({ answered: item.answered, correct: item.correct, unanswered: item.unanswered, ungraded: item.ungraded }, { answered: 2, correct: 1, unanswered: 1, ungraded: 1 });
++});
++
++test('a share correct is shown only from the minimum number of students who answered; fewer, the counts alone', () => {
++  assert.equal(MIN_ANSWERED, 8);
++  const below = analyse(range(MIN_ANSWERED - 1).map((n) => session(n, { 'a2a#1': n % 2 === 0, 'a3b#1': true })));
++  assert.equal(below.items[0].percentCorrect, null);
++  assert.equal(below.items[0].answered, MIN_ANSWERED - 1);
++  const at = analyse(range(MIN_ANSWERED).map((n) => session(n, { 'a2a#1': n <= 6 })));
++  assert.equal(at.items[0].percentCorrect, 75);
++  // Blanks do not make up the number: eight students, one blank, is seven who answered.
++  const withBlank = analyse(range(MIN_ANSWERED).map((n) => session(n, { 'a2a#1': n === 1 ? 'blank' : true })));
++  assert.equal(withBlank.items[0].percentCorrect, null);
++});
++
++test('by TEKS, the minimum is of STUDENTS: two items answered by four students are eight responses, and no share', () => {
++  const four = analyse(range(4).map((n) => session(n, { 'a2a#1': true, 'a2a#2': true })));
++  const a2a = four.teks.find((entry) => entry.teks === 'texas:A.2A');
++  assert.deepEqual({ items: a2a.items, answered: a2a.answered, studentsAnswered: a2a.studentsAnswered, percentCorrect: a2a.percentCorrect }, { items: 2, answered: 8, studentsAnswered: 4, percentCorrect: null });
++  const eight = analyse(range(MIN_ANSWERED).map((n) => session(n, { 'a2a#1': true, 'a2a#2': n > 4 })));
++  const shown = eight.teks.find((entry) => entry.teks === 'texas:A.2A');
++  assert.deepEqual({ studentsAnswered: shown.studentsAnswered, correct: shown.correct, answered: shown.answered, percentCorrect: shown.percentCorrect }, { studentsAnswered: 8, correct: 12, answered: 16, percentCorrect: 75 });
++});
++
++test('items come in Test order with their number, label and TEKS; classes by id with their counts', () => {
++  const result = analyse([
++    session(1, { 'a3b#1': true, 'a2a#1': true }, { classId: 'p5' }),
++    session(2, { 'a2a#1': false }, { classId: 'p3' }),
++  ]);
++  assert.deepEqual(result.items.map(({ item, number, label, teks }) => ({ item, number, label, teks })), [
++    { item: 'a2a#1', number: 1, label: 'Domain and range', teks: ['texas:A.2A'] },
++    { item: 'a3b#1', number: 3, label: 'Slope', teks: ['texas:A.3B'] },
++  ]);
++  assert.deepEqual(result.classes, [{ classId: 'p3', period: '3', students: 1 }, { classId: 'p5', period: '5', students: 1 }]);
++});
++
++test('the answer names no student and holds nothing a student typed', () => {
++  const result = analyse(range(MIN_ANSWERED).map((n) => session(n, { 'a2a#1': n > 2, 'a3b#1': 'blank' })));
++  const text = JSON.stringify(result);
++  assert.doesNotMatch(text, /s-\d|Student \d|typed by|studentId|studentName|responsePayload|bank-/);
++});
+diff --git a/tests/platform/testItemAnalysisCallable.test.mjs b/tests/platform/testItemAnalysisCallable.test.mjs
+new file mode 100644
+index 00000000..dd87a1f3
+--- /dev/null
++++ b/tests/platform/testItemAnalysisCallable.test.mjs
+@@ -0,0 +1,224 @@
++// getTestItemAnalysis: whose results, and only read (functions/testCycleFunctions.js;
++// the recommendations design, 8.1 item 7 and section 10).
++//
++// The deployed backend, on a small database that answers the reads this
++// callable makes and refuses (and counts) any write. Proves:
++//   - off (as shipped), every caller is refused before the database;
++//   - the root administrator and a non-teacher are refused;
++//   - only the caller's own classes in the Test's audience are read, and a
++//     classId of another teacher's class is refused;
++//   - with the district switch on, a record of another district is never
++//     counted, and a stranger's sign-in is refused;
++//   - the listing offers the analysis only with the switch on, and is
++//     otherwise exactly as before;
++//   - nothing is written.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { DISTRICT_FEATURE_OFF_MESSAGE, standInDistrictFeaturesForTest } from '../../functions/shared/districtFeatureGate.mjs';
++import { currentDistrictFeatures } from '../../functions/shared/districtFeatures.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++import { TEST_CYCLE_CONTRACT } from '../integration/callableIsolation/callableIsolationWorld.mjs';
++
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const require = createRequire(import.meta.url);
++
++// ---- a database of plain documents: reads answered, writes refused and counted ----
++const store = new Map();
++const log = { reads: [], writes: 0 };
++const valueAt = (data, field) => field.split('.').reduce((value, key) => (value == null ? undefined : value[key]), data);
++const snapshotOf = (collection, id) => {
++  const data = store.get(`${collection}/${id}`);
++  return { id, exists: data !== undefined, data: () => (data === undefined ? undefined : structuredClone(data)), ref: { id, path: `${collection}/${id}` } };
++};
++const refuseWrite = () => { log.writes += 1; throw new Error('a write was attempted'); };
++const query = (collection, filters = [], cap = Infinity) => ({
++  where: (field, op, value) => query(collection, [...filters, { field, op, value }], cap),
++  limit: (count) => query(collection, filters, count),
++  doc: (id) => ({
++    id,
++    get: async () => { log.reads.push(`${collection}/${id}`); return snapshotOf(collection, id); },
++    set: refuseWrite, update: refuseWrite, delete: refuseWrite, create: refuseWrite,
++  }),
++  add: refuseWrite,
++  get: async () => {
++    log.reads.push(`${collection}?${filters.map(({ field, op, value }) => `${field} ${op} ${JSON.stringify(value)}`).join(' & ')}`);
++    const docs = [...store.keys()].filter((key) => key.startsWith(`${collection}/`)).map((key) => snapshotOf(collection, key.slice(collection.length + 1)))
++      .filter((snapshot) => filters.every(({ field, op, value }) => {
++        const found = valueAt(snapshot.data(), field);
++        if (op === '==') return found === value;
++        if (op === 'in') return value.includes(found);
++        throw new Error(`the fake has no ${op}`);
++      }))
++      .slice(0, cap);
++    return { docs, empty: docs.length === 0, size: docs.length };
++  },
++});
++const db = {
++  collection: (name) => query(name),
++  doc: (fullPath) => { const [collection, id] = fullPath.split('/'); return query(collection).doc(id); },
++  getAll: async (...refs) => refs.map((ref) => snapshotOf(...ref.path.split('/'))),
++  runTransaction: refuseWrite, batch: refuseWrite, bulkWriter: refuseWrite, recursiveDelete: refuseWrite, collectionGroup: refuseWrite,
++};
++
++const Module = require('node:module');
++const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
++const adminFirestore = functionsRequire('firebase-admin/firestore');
++const loadModule = Module._load;
++Module._load = function load(request, ...rest) {
++  if (request === 'firebase-admin/firestore') return { ...adminFirestore, getFirestore: () => db };
++  return loadModule.call(this, request, ...rest);
++};
++const backend = functionsRequire('./platformEntry.js');
++Module._load = loadModule;
++const { ROOT_ADMIN_EMAIL } = functionsRequire('./lib/auth.js');
++
++// ---- the world: one Test given to two of Ms Ruiz's classes and one of Mr Vo's ----
++const CURRENT = resolveDistrictProfile().id;
++const RUIZ = 'ruiz@example.org';
++const VO = 'vo@example.org';
++const teacher = (email) => ({ uid: `uid-${email}`, token: { role: 'teacher', email, email_verified: true } });
++const withClaim = (auth, district) => ({ ...auth, token: { ...auth.token, [DISTRICT_FIELD]: district } });
++const TEST = 'alg1-unit3-test';
++const SLOT = 'a2a#1';
++
++const seed = () => {
++  store.clear();
++  store.set(`assignments/${TEST}`, { title: 'Unit 3 Test', teacherEmail: RUIZ, status: 'published', assignedClassIds: ['ruiz-p1', 'ruiz-p2', 'vo-p4'], ...structuredClone(TEST_CYCLE_CONTRACT) });
++  store.set('classes/ruiz-p1', { teacherOfRecord: RUIZ, classPeriod: '1' });
++  store.set('classes/ruiz-p2', { teacherOfRecord: RUIZ, classPeriod: '2' });
++  store.set('classes/ruiz-p9', { teacherOfRecord: RUIZ, classPeriod: '9' }); // not given this Test
++  store.set('classes/vo-p4', { teacherOfRecord: VO, classPeriod: '4' });
++  let n = 0;
++  const sit = (classId, isCorrect, extra = {}) => {
++    n += 1;
++    store.set(`examSessions/sit-${n}`, {
++      studentId: `stu-${n}`, classId, status: 'submitted', feedbackReleased: true,
++      courseTest: { assignmentId: TEST, cycleStage: 'test' },
++      responses: { q1: { slotId: SLOT, alignmentKeys: ['texas:A.2A'], responsePayload: { value: `x${n}` }, grading: { score: isCorrect ? 1 : 0, isCorrect } } },
++      ...extra,
++    });
++  };
++  [true, true, true, false, false].forEach((right) => sit('ruiz-p1', right));
++  [true, true, true, true].forEach((right) => sit('ruiz-p2', right));
++  [false, false, false].forEach((right) => sit('vo-p4', right));
++  sit('ruiz-p9', false); // a class outside the Test's audience
++  sit('ruiz-p1', false, { feedbackReleased: false }); // not yet released
++};
++
++const recommendationsOn = { ...currentDistrictFeatures(), recommendations: true };
++const call = async (name, auth, data, { switches = recommendationsOn, tenancy = null } = {}) => {
++  const restoreSwitches = standInDistrictFeaturesForTest(switches);
++  const restoreTenancy = standInDistrictTenancyForTest(tenancy);
++  log.reads = [];
++  log.writes = 0;
++  try {
++    return { result: await backend[name].run({ auth, data }), error: null, reads: log.reads, writes: log.writes };
++  } catch (error) {
++    return { result: null, error, reads: log.reads, writes: log.writes };
++  } finally {
++    restoreTenancy();
++    restoreSwitches();
++  }
++};
++const analysis = (auth, data = {}, options) => call('getTestItemAnalysis', auth, { assignmentId: TEST, ...data }, options);
++
++test.beforeEach(seed);
++
++test('as shipped (recommendations off), every caller is refused before the database is read', async () => {
++  assert.notEqual(currentDistrictFeatures().recommendations, true);
++  for (const auth of [teacher(RUIZ), teacher(VO)]) {
++    const off = await analysis(auth, {}, { switches: null });
++    assert.equal(off.error?.code, 'failed-precondition');
++    assert.equal(off.error.message, DISTRICT_FEATURE_OFF_MESSAGE);
++    assert.deepEqual(off.reads, []);
++  }
++});
++
++test('the teacher of record sees her own classes\' released results, counted; nothing else is read or written', async () => {
++  const { result, error, reads, writes } = await analysis(teacher(RUIZ));
++  assert.equal(error, null);
++  assert.equal(writes, 0);
++  assert.equal(result.released, true);
++  assert.equal(result.students, 9, 'five in period 1 and four in period 2; not Mr Vo\'s, not period 9, not the unreleased one');
++  assert.equal(result.notYetReleased, 1);
++  assert.deepEqual(result.classes.map(({ classId, students }) => [classId, students]), [['ruiz-p1', 5], ['ruiz-p2', 4]]);
++  assert.deepEqual(result.items.map(({ item, number, answered, correct, percentCorrect }) => ({ item, number, answered, correct, percentCorrect })), [
++    { item: SLOT, number: 1, answered: 9, correct: 7, percentCorrect: 78 },
++  ]);
++  // Sessions read only for her own classes in this Test's audience.
++  const sessionReads = reads.filter((read) => read.startsWith('examSessions'));
++  assert.deepEqual(sessionReads, [`examSessions?courseTest.assignmentId == "${TEST}" & classId in ["ruiz-p1","ruiz-p2"]`]);
++  assert.doesNotMatch(JSON.stringify(result), /stu-\d|studentId|responsePayload|"x\d/);
++});
++
++test('a classId narrows to that class; another teacher\'s class, or one outside the Test, is refused before any session is read', async () => {
++  const one = await analysis(teacher(RUIZ), { classId: 'ruiz-p2' });
++  assert.equal(one.result.students, 4);
++  assert.equal(one.result.items[0].percentCorrect, null, 'four students: below the minimum, the counts alone');
++  for (const classId of ['vo-p4', 'ruiz-p9', 'nobody-p7']) {
++    const refused = await analysis(teacher(RUIZ), { classId });
++    assert.equal(refused.error?.code, 'permission-denied', classId);
++    assert.equal(refused.reads.some((read) => read.startsWith('examSessions')), false, classId);
++  }
++  const vo = await analysis(teacher(VO));
++  assert.equal(vo.result.students, 3);
++});
++
++test('a teacher with no class in the Test\'s audience is refused; so are the root administrator and a student', async () => {
++  const stranger = await analysis(teacher('nobody@example.org'));
++  assert.equal(stranger.error?.code, 'permission-denied');
++  assert.equal(stranger.reads.some((read) => read.startsWith('examSessions')), false);
++  const root = await analysis(teacher(ROOT_ADMIN_EMAIL));
++  assert.equal(root.error?.code, 'permission-denied');
++  assert.equal(root.reads.length, 0);
++  const student = await analysis({ uid: 'uid-s', token: { role: 'student', studentId: 'stu-1' } });
++  assert.equal(student.error?.code, 'permission-denied');
++  assert.equal(student.reads.length, 0);
++  const anonymous = await analysis(undefined);
++  assert.equal(anonymous.error?.code, 'unauthenticated');
++});
++
++test('the stage is the test or the retest; anything else is refused', async () => {
++  const retest = await analysis(teacher(RUIZ), { stage: 'retest' });
++  assert.deepEqual(retest.result, { assignmentId: TEST, title: 'Unit 3 Test', released: false, stage: 'retest', students: 0, notYetReleased: 0 });
++  const wrong = await analysis(teacher(RUIZ), { stage: 'review' });
++  assert.equal(wrong.error?.code, 'invalid-argument');
++});
++
++test('with the district switch on: a stranger\'s sign-in is refused, and another district\'s class or session is never counted', async () => {
++  const tenancy = { requestDistrictFromAccount: true };
++  const stranger = await analysis(withClaim(teacher(RUIZ), 'tx-nowhere'), {}, { tenancy });
++  assert.equal(stranger.error?.code, 'permission-denied');
++  assert.deepEqual(stranger.reads, []);
++  // Stamp every record with the current district, then hand one class and one session to another.
++  [...store.keys()].forEach((key) => store.set(key, { ...store.get(key), [DISTRICT_FIELD]: CURRENT }));
++  store.set('classes/ruiz-p2', { ...store.get('classes/ruiz-p2'), [DISTRICT_FIELD]: 'tx-other' });
++  store.set('examSessions/sit-1', { ...store.get('examSessions/sit-1'), [DISTRICT_FIELD]: 'tx-other' });
++  const own = await analysis(withClaim(teacher(RUIZ), CURRENT), {}, { tenancy });
++  assert.equal(own.error, null);
++  assert.deepEqual(own.result.classes.map(({ classId, students }) => [classId, students]), [['ruiz-p1', 4]]);
++  assert.ok(own.reads.includes(`classes?teacherOfRecord == "${RUIZ}" & ${DISTRICT_FIELD} == "${CURRENT}"`));
++  const otherClass = await analysis(withClaim(teacher(RUIZ), CURRENT), { classId: 'ruiz-p2' }, { tenancy });
++  assert.equal(otherClass.error?.code, 'permission-denied');
++  // Another district's Test is not found at all.
++  store.set(`assignments/${TEST}`, { ...store.get(`assignments/${TEST}`), [DISTRICT_FIELD]: 'tx-other' });
++  const otherTest = await analysis(withClaim(teacher(RUIZ), CURRENT), {}, { tenancy });
++  assert.equal(otherTest.error?.code, 'not-found');
++  assert.equal(otherTest.reads.some((read) => read.startsWith('classes') || read.startsWith('examSessions')), false);
++});
++
++test('the Test\'s listing offers the analysis only with recommendations on, and never to the root administrator', async () => {
++  const source = (await import('node:fs')).readFileSync(path.join(repoRoot, 'functions/testCycleFunctions.js'), 'utf8');
++  // The one line the listing gains, and only behind the check.
++  assert.match(source, /\.\.\.\(await itemAnalysisOffered\(request\) \? \{ itemAnalysis: true \} : \{\}\),/);
++  const offered = source.slice(source.indexOf('async function itemAnalysisOffered('), source.indexOf('exports.listTeacherTestCycleRecords = onCall('));
++  assert.match(offered, /isRootAdminEmail\(callerEmail\(request\)\)\) return false/);
++  assert.match(offered, /districtFeatureEnabled\("recommendations", request\.auth\)\) === true/);
++  assert.match(offered, /catch \{\n\s+return false;/);
++});
+diff --git a/tests/platform/testItemAnalysisScreen.test.mjs b/tests/platform/testItemAnalysisScreen.test.mjs
+new file mode 100644
+index 00000000..7c6bd6d3
+--- /dev/null
++++ b/tests/platform/testItemAnalysisScreen.test.mjs
+@@ -0,0 +1,72 @@
++// The secure Test item analysis screen (src/components/teacher/TestItemAnalysis.jsx):
++// offered only when the Test's listing says so, loaded only when opened,
++// nothing added to any first load, and the counts drawn as the server gave them.
++
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++
++import { region } from './helpers/sourceContract.mjs';
++
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const CONTROLS = read('src/components/teacher/TestCycleControls.jsx');
++const SCREEN = read('src/components/teacher/TestItemAnalysis.jsx');
++
++let vite = null;
++before(async () => {
++  const { createServer } = await import('vite');
++  vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++});
++after(async () => { await vite?.close(); });
++
++test('the Test\'s controls offer the analysis only when the listing says it may be opened, and load it only then', () => {
++  assert.match(CONTROLS, /^const TestItemAnalysis = lazy\(\(\) => import\('\.\/TestItemAnalysis\.jsx'\)\);$/m);
++  assert.equal((CONTROLS.match(/TestItemAnalysis\.jsx/g) || []).length, 1, 'one import of the screen, the lazy one');
++  const buttons = region(CONTROLS, "{listing?.itemAnalysis === true && ['test', 'retest'].map((stage) => (", 'item analysis\n');
++  assert.match(buttons, /rows\.some\(\(row\) => row\[stage\]\?\.state === 'released'\)/, 'a stage is offered only once a result of it is released');
++  const panel = region(CONTROLS, '{listing?.itemAnalysis === true && analysisStage && (', '</Suspense>');
++  assert.match(panel, /<TestItemAnalysis\b/);
++  // Only these two places name the screen; the listing without the flag (switch off) draws neither.
++  assert.equal((CONTROLS.match(/<TestItemAnalysis\b/g) || []).length, 1);
++  assert.equal((CONTROLS.match(/listing\?\.itemAnalysis === true/g) || []).length, 2);
++});
++
++test('the screen is in no first-load file: not in the lazy screen lists, not in the shared service, not in the later-screen copy', () => {
++  for (const file of ['src/app/lazyScreens.js', 'src/app/teacher/teacherPanels.js', 'src/services/testCycleService.js', 'src/platform/district/districtLaterScreens.js']) {
++    let source = '';
++    try { source = read(file); } catch { continue; }
++    assert.doesNotMatch(source, /TestItemAnalysis\.jsx|getTestItemAnalysis\(/, file);
++  }
++  // It imports nothing TestCycleControls shares, so no shared chunk splits off (a new entry in a first-load preload list).
++  const imports = [...SCREEN.matchAll(/^import .* from '([^']+)';$/gm)].map((match) => match[1]).sort();
++  assert.deepEqual(imports, ['../../firebase.js', 'firebase/functions', 'react']);
++  assert.match(SCREEN, /httpsCallable\(functions, 'getTestItemAnalysis'/);
++});
++
++test('rendered: the counts by question and by TEKS, a share only at the minimum, and blanks and unmarked answers apart', async () => {
++  const { ItemAnalysisResult } = await vite.ssrLoadModule('/src/components/teacher/TestItemAnalysis.jsx');
++  const html = renderToStaticMarkup(React.createElement(ItemAnalysisResult, {
++    stageLabel: 'Test',
++    result: {
++      released: true, stage: 'test', students: 9, notYetReleased: 1, minimumAnswered: 8,
++      classes: [{ classId: 'ruiz-p1', period: '1', students: 5 }, { classId: 'ruiz-p2', period: '2', students: 4 }],
++      items: [
++        { item: 'a2a#1', number: 1, label: 'Domain and range', teks: ['texas:A.2A'], answered: 9, correct: 7, unanswered: 0, ungraded: 0, percentCorrect: 78 },
++        { item: 'a3b#1', number: 2, label: 'Slope', teks: ['texas:A.3B'], answered: 6, correct: 2, unanswered: 2, ungraded: 1, percentCorrect: null },
++      ],
++      teks: [
++        { teks: 'texas:A.2A', items: 1, answered: 9, correct: 7, unanswered: 0, ungraded: 0, studentsAnswered: 9, percentCorrect: 78 },
++        { teks: 'texas:A.3B', items: 1, answered: 6, correct: 2, unanswered: 2, ungraded: 1, studentsAnswered: 6, percentCorrect: null },
++      ],
++    },
++  }));
++  assert.match(html, /9 released results in period 1 \(5\), period 2 \(4\); 1 not released yet, and not counted\./);
++  assert.match(html, /<th scope="row"[^>]*>1. Domain and range<\/th>.*?>78%</);
++  assert.match(html, /2. Slope<\/th>.*?Too few to read \(fewer than 8\).*?2 left blank; 1 not yet marked/);
++  assert.match(html, /texas:A.3B<\/th>.*?>6<.*?2 of 6.*?Too few to read/);
++  const none = renderToStaticMarkup(React.createElement(ItemAnalysisResult, { stageLabel: 'Retest', result: { released: false, stage: 'retest', students: 0, notYetReleased: 3 } }));
++  assert.match(none, /No released retest results in your classes yet \(3 finished or in progress, not released\)\./);
++  assert.doesNotMatch(none, /<table/);
++});
+-- 
+2.43.0
+
+
+From e1131ceec4455a2bb26b8187b132ba14d891e80a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 12:41:11 +0000
+Subject: [PATCH 2/3] Switch ledger: box the item analysis hunks;
+ recommendations in the switch table
+
+---
+ ...2026-12-11-what-changes-with-every-switch-off.md |  1 +
+ .../functions/shared/districtFeatureGate.mjs.json   |  3 +++
+ .../functions/shared/districtFeatures.mjs.json      |  3 +++
+ .../functions/shared/testItemAnalysis.mjs.json      |  3 +++
+ .../functions/testCycleFunctions.js.json            |  8 ++++++++
+ docs/plans/switch-ledger/notes/classroom-faults.md  | 13 +++++++++++++
+ .../components/teacher/TestCycleControls.jsx.json   |  7 +++++++
+ .../components/teacher/TestItemAnalysis.jsx.json    |  3 +++
+ .../platform/district/districtLaterScreens.js.json  |  4 ++++
+ 9 files changed, 45 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/testItemAnalysis.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 6685c467..93d21d6b 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -172,6 +172,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `DISTRICT_FEATURES.disciplineTracker` | same | on | same | `districtFeatureGate.test.mjs`, `disciplineTracker.test.mjs` |
+ | `DISTRICT_FEATURES.lmsSync` | same | on | same | `districtLmsGate.test.mjs` |
+ | `DISTRICT_FEATURES.aiAssist` | same | on | same | `districtLaterScreens.test.mjs`, `districtFeatureGate.test.mjs` |
++| `DISTRICT_FEATURES.recommendations` | same (no district profile sets it) | off | the secure Test item analysis (recommendations from student data, the first slice: `docs/plans/2026-12-17-recommendations-from-student-data.md` 8.1 item 7 and section 10): the callable `getTestItemAnalysis` answers a released Test's counts by item and by TEKS to the teacher of record of the classes that sat it, and the Test's controls draw an "item analysis" button for each released stage; no write, no AI, no new capture | `testItemAnalysisCallable.test.mjs` ("as shipped (recommendations off), every caller is refused before the database is read"), `districtFeatureGate.test.mjs`, `districtProfile.test.mjs` (pinned off); off, the Test listing answers exactly as before and no button is drawn (`testItemAnalysisScreen.test.mjs`) |
+ 
+ ## Outside functions/ and src/
+ 
+diff --git a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
+new file mode 100644
+index 00000000..4e9470fc
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key": "c168fdad86442be2", "at": "+78,2", "box": "b", "what": "the recommendations switch lists getTestItemAnalysis; off for every district (no profile sets it); districtFeatureGate.test.mjs, districtProfile.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json b/docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json
+new file mode 100644
+index 00000000..149e50a9
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key": "4882dfabe4f6fea9", "at": "+40,5", "box": "b", "what": "the recommendations switch, off unless a district profile sets it true, and none does; districtProfile.test.mjs pins it off"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/testItemAnalysis.mjs.json b/docs/plans/switch-ledger/functions/shared/testItemAnalysis.mjs.json
+new file mode 100644
+index 00000000..7ff59721
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/testItemAnalysis.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key": "479292ef9bb994d4", "at": "+1,130 (added)", "box": "b", "what": "the item analysis counts; loaded only by getTestItemAnalysis, which refuses before it with recommendations off; testItemAnalysis.test.mjs, testItemAnalysisCallable.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+new file mode 100644
+index 00000000..8b58e120
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+@@ -0,0 +1,8 @@
++[
++{"key": "7f9232958e216823", "at": "+5853,69", "box": "b", "what": "getTestItemAnalysis, a new callable; recommendations off: refused (failed-precondition) after the sign-in check and before any read; districtFeatureGate.test.mjs, testItemAnalysisCallable.test.mjs"},
++{"key": "8a3f9329c9bf1d31", "at": "+3860,4", "box": "b", "what": "the listing gains itemAnalysis: true only with recommendations on; off the answer is exactly as before; testItemAnalysisCallable.test.mjs"},
++{"key": "a6f5317a1a31247c", "at": "+12,2", "box": "c", "what": "imports of the district read helpers, used only by getTestItemAnalysis; no behaviour change"},
++{"key": "c0795de66492414a", "at": "+48", "box": "c", "what": "import of districtFeatureEnabled, used only by itemAnalysisOffered; no behaviour change"},
++{"key": "dec81c08ca2d8c10", "at": "+53", "box": "c", "what": "import of requireDistrictFeature, used only by getTestItemAnalysis; no behaviour change"},
++{"key": "fe9c7ad36f90b052", "at": "+3681,11", "box": "b", "what": "itemAnalysisOffered: false with recommendations off, for the root administrator, and when the switch cannot be read; testItemAnalysisCallable.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/notes/classroom-faults.md b/docs/plans/switch-ledger/notes/classroom-faults.md
+index 7ec5e5bb..1ddee8f5 100644
+--- a/docs/plans/switch-ledger/notes/classroom-faults.md
++++ b/docs/plans/switch-ledger/notes/classroom-faults.md
+@@ -56,3 +56,16 @@ Fault 4a, the narrow fold audit three confirmed (not a whole-string NFKC, which
+ `FOLD_LOOK_ALIKE_CHARACTERS` is **false as shipped**. The module is the grader for the browser's instant check, the Path Simulator and every server grader (secure tests included), so the switch reads every typed answer on the platform. It should go on in one release of hosting and functions together, or a student could be told "right" on the device and "wrong" on the server. Off, the build drops the fold (`const` false), and every grader reads exactly what it read before; the test pins today's verdicts with it off.
+ 
+ Tests: `tests/platform/lookAlikeFold.test.mjs`, the plan's 21 rows and audit three's pairs, asked of the secure close, the Path grader, the assignment matcher, the device and the server, with the switch off (today) and on (a load hook in `tests/platform/helpers/lookAlikeFoldVerdicts.mjs` turns on that one line and nothing else); the fold character by character; and the sweep. The sweep reads every key field (`answer`, `answers`, `correct`, `correctAnswer`, `acceptedAnswers`, `acceptableAnswers`, `expected`, `answerKeys`, `key`) of every tracked JSON file (51,589 keys in 547 files). It grades each key the fold changes as its own answer, and each option of a choice whose key or options the fold changes against its key, off and on: 153 cases in 31 files, none changes verdict. Dropping the ℎ fold, or folding the whole string with NFKC, turns the table red.
++
++## ITA: secure Test item analysis, behind `recommendations` (off)
++
++Seventeen hunks: thirteen box **b (behind a switch that is off, or loaded by nothing)** and four box **c (no behaviour change)**, in `functions/shared/districtFeatures.mjs`, `functions/shared/districtFeatureGate.mjs`, the new `functions/shared/testItemAnalysis.mjs`, `functions/testCycleFunctions.js`, `src/components/teacher/TestCycleControls.jsx`, the new `src/components/teacher/TestItemAnalysis.jsx` and `src/platform/district/districtLaterScreens.js`.
++
++The approved page (`docs/plans/2026-12-17-recommendations-from-student-data.md`, on the spine): 8.1 item 7 and the section 10 first slice, "just the facts by item and by TEKS". The new switch `DISTRICT_FEATURES.recommendations` is set by no district profile, so it is off for every district.
++
++- `getTestItemAnalysis` is the only new server function. Off, it refuses every caller with failed-precondition after the sign-in check and before any read. On, it reads, and writes nothing: the assignment (another district's is not found), the caller's own classes (teacher of record; with the district switch on, of the caller's district only) in this Test's audience, and this Test's sessions in those classes. A classId must be one of them. It counts only a session that is finished and released, of the stage asked (test or retest). A share correct is shown only from eight students; by TEKS, from eight distinct students. A blank is unanswered and an answer not yet marked is ungraded: neither counts as wrong. The answer holds no student id, name, typed answer or bank question id. The root administrator is refused in this slice (the lead's ruling).
++- `listTeacherTestCycleRecords` gains `itemAnalysis: true` only with the switch on for the caller's district, and never for the root administrator. Off, its answer is exactly as before.
++- The screen is its own chunk, lazy-imported by TestCycleControls (itself lazy) and drawn only when the listing says so. Its call lives in the screen, not in `services/testCycleService.js` (which is on the teacher's first load), and it imports nothing TestCycleControls shares, so no shared chunk splits into a first-load preload list. First load, gzip, against main 94ba51c2 with chunk hashes replaced: signIn, studentHome and teacherHome byte for byte the same apart from the build time stamp.
++- The most common wrong answer is not in this slice: the page names only "the most common mistake per TEKS where tagged" (section 1.3), which needs misconception tags no Test stores yet, and the slice is "just the facts" (section 10).
++
++Tests: `tests/platform/testItemAnalysis.test.mjs` (what is counted, the minimums, blanks and ungraded, no student named), `tests/platform/testItemAnalysisCallable.test.mjs` (the deployed backend on a database that answers reads and refuses writes: off refused before any read; own classes only; another teacher's class, one outside the Test and a stranger refused before any session is read; root and a student refused; another district's Test, class and session never counted; nothing written) and `tests/platform/testItemAnalysisScreen.test.mjs` (offered only with the flag and a released stage, in no first-load file, rendered counts). Each guard removed on its own turns one red: 20 server and 4 screen mutations. `districtFeatureGate.test.mjs` now also proves, for a switch the district leaves off, that its callables are refused with the district's own switches. The checks that a callable gets past its switch run with that one switch on.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
+new file mode 100644
+index 00000000..6d2ffc44
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key": "792309c97eaf0d3e", "at": "+184", "box": "b", "what": "state for the open item analysis; set only by its button, drawn only with listing.itemAnalysis (recommendations on); testItemAnalysisScreen.test.mjs"},
++{"key": "7fe381b574dec42e", "at": "+702,12", "box": "b", "what": "the item analysis panel, drawn only with listing.itemAnalysis (recommendations on); testItemAnalysisScreen.test.mjs"},
++{"key": "8bb7cc11cd04fdae", "at": "+1", "box": "c", "what": "React import gains Suspense and lazy; no behaviour change"},
++{"key": "96c52dc2eb61ae10", "at": "+44,5", "box": "b", "what": "the screen as a lazy chunk, loaded only when the panel is drawn (recommendations on); first load unchanged; testItemAnalysisScreen.test.mjs"},
++{"key": "c37273d6089cf3ab", "at": "+683,14", "box": "b", "what": "the Item analysis buttons, drawn only with listing.itemAnalysis (recommendations on) and a released stage; testItemAnalysisScreen.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json
+new file mode 100644
+index 00000000..09543e24
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key": "fea59c89bb3640ac", "at": "+1,145 (added)", "box": "b", "what": "the item analysis screen, its own chunk, loaded by nothing with recommendations off; testItemAnalysisScreen.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json b/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
+new file mode 100644
+index 00000000..1b672bc2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
+@@ -0,0 +1,4 @@
++[
++{"key": "0f5d611c899af9a1", "at": "+29,2", "box": "b", "what": "the browser copy of the recommendations switch, off; districtLaterScreens.test.mjs"},
++{"key": "ce6365b65e082404", "at": "+42,6", "box": "b", "what": "the later screen teacher.testItemAnalysis asks recommendations, off; districtLaterScreens.test.mjs"}
++]
+-- 
+2.43.0
+
+
+From 4ecfcb6780750dc20d100a22b00579064ead7da3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 12:41:47 +0000
+Subject: [PATCH 3/3] Switch ledger: write the item analysis records as
+ --write-pending does
+
+---
+ .../functions/shared/districtFeatureGate.mjs.json    |  2 +-
+ .../functions/shared/districtFeatures.mjs.json       |  2 +-
+ .../functions/shared/testItemAnalysis.mjs.json       |  2 +-
+ .../functions/testCycleFunctions.js.json             | 12 ++++++------
+ .../components/teacher/TestCycleControls.jsx.json    | 10 +++++-----
+ .../src/components/teacher/TestItemAnalysis.jsx.json |  2 +-
+ .../platform/district/districtLaterScreens.js.json   |  4 ++--
+ 7 files changed, 17 insertions(+), 17 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
+index 4e9470fc..ed234af1 100644
+--- a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key": "c168fdad86442be2", "at": "+78,2", "box": "b", "what": "the recommendations switch lists getTestItemAnalysis; off for every district (no profile sets it); districtFeatureGate.test.mjs, districtProfile.test.mjs"}
++{"key":"c168fdad86442be2","at":"+78,2","box":"b","what":"the recommendations switch lists getTestItemAnalysis; off for every district (no profile sets it); districtFeatureGate.test.mjs, districtProfile.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json b/docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json
+index 149e50a9..d7206ed2 100644
+--- a/docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key": "4882dfabe4f6fea9", "at": "+40,5", "box": "b", "what": "the recommendations switch, off unless a district profile sets it true, and none does; districtProfile.test.mjs pins it off"}
++{"key":"4882dfabe4f6fea9","at":"+40,5","box":"b","what":"the recommendations switch, off unless a district profile sets it true, and none does; districtProfile.test.mjs pins it off"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/testItemAnalysis.mjs.json b/docs/plans/switch-ledger/functions/shared/testItemAnalysis.mjs.json
+index 7ff59721..08e52985 100644
+--- a/docs/plans/switch-ledger/functions/shared/testItemAnalysis.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/testItemAnalysis.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key": "479292ef9bb994d4", "at": "+1,130 (added)", "box": "b", "what": "the item analysis counts; loaded only by getTestItemAnalysis, which refuses before it with recommendations off; testItemAnalysis.test.mjs, testItemAnalysisCallable.test.mjs"}
++{"key":"479292ef9bb994d4","at":"+1,130 (added)","box":"b","what":"the item analysis counts; loaded only by getTestItemAnalysis, which refuses before it with recommendations off; testItemAnalysis.test.mjs, testItemAnalysisCallable.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+index 8b58e120..47f95cf7 100644
+--- a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+@@ -1,8 +1,8 @@
+ [
+-{"key": "7f9232958e216823", "at": "+5853,69", "box": "b", "what": "getTestItemAnalysis, a new callable; recommendations off: refused (failed-precondition) after the sign-in check and before any read; districtFeatureGate.test.mjs, testItemAnalysisCallable.test.mjs"},
+-{"key": "8a3f9329c9bf1d31", "at": "+3860,4", "box": "b", "what": "the listing gains itemAnalysis: true only with recommendations on; off the answer is exactly as before; testItemAnalysisCallable.test.mjs"},
+-{"key": "a6f5317a1a31247c", "at": "+12,2", "box": "c", "what": "imports of the district read helpers, used only by getTestItemAnalysis; no behaviour change"},
+-{"key": "c0795de66492414a", "at": "+48", "box": "c", "what": "import of districtFeatureEnabled, used only by itemAnalysisOffered; no behaviour change"},
+-{"key": "dec81c08ca2d8c10", "at": "+53", "box": "c", "what": "import of requireDistrictFeature, used only by getTestItemAnalysis; no behaviour change"},
+-{"key": "fe9c7ad36f90b052", "at": "+3681,11", "box": "b", "what": "itemAnalysisOffered: false with recommendations off, for the root administrator, and when the switch cannot be read; testItemAnalysisCallable.test.mjs"}
++{"key":"7f9232958e216823","at":"+5853,69","box":"b","what":"getTestItemAnalysis, a new callable; recommendations off: refused (failed-precondition) after the sign-in check and before any read; districtFeatureGate.test.mjs, testItemAnalysisCallable.test.mjs"},
++{"key":"8a3f9329c9bf1d31","at":"+3860,4","box":"b","what":"the listing gains itemAnalysis: true only with recommendations on; off the answer is exactly as before; testItemAnalysisCallable.test.mjs"},
++{"key":"a6f5317a1a31247c","at":"+12,2","box":"c","what":"imports of the district read helpers, used only by getTestItemAnalysis; no behaviour change"},
++{"key":"c0795de66492414a","at":"+48","box":"c","what":"import of districtFeatureEnabled, used only by itemAnalysisOffered; no behaviour change"},
++{"key":"dec81c08ca2d8c10","at":"+53","box":"c","what":"import of requireDistrictFeature, used only by getTestItemAnalysis; no behaviour change"},
++{"key":"fe9c7ad36f90b052","at":"+3681,11","box":"b","what":"itemAnalysisOffered: false with recommendations off, for the root administrator, and when the switch cannot be read; testItemAnalysisCallable.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
+index 6d2ffc44..1e5e1dce 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
+@@ -1,7 +1,7 @@
+ [
+-{"key": "792309c97eaf0d3e", "at": "+184", "box": "b", "what": "state for the open item analysis; set only by its button, drawn only with listing.itemAnalysis (recommendations on); testItemAnalysisScreen.test.mjs"},
+-{"key": "7fe381b574dec42e", "at": "+702,12", "box": "b", "what": "the item analysis panel, drawn only with listing.itemAnalysis (recommendations on); testItemAnalysisScreen.test.mjs"},
+-{"key": "8bb7cc11cd04fdae", "at": "+1", "box": "c", "what": "React import gains Suspense and lazy; no behaviour change"},
+-{"key": "96c52dc2eb61ae10", "at": "+44,5", "box": "b", "what": "the screen as a lazy chunk, loaded only when the panel is drawn (recommendations on); first load unchanged; testItemAnalysisScreen.test.mjs"},
+-{"key": "c37273d6089cf3ab", "at": "+683,14", "box": "b", "what": "the Item analysis buttons, drawn only with listing.itemAnalysis (recommendations on) and a released stage; testItemAnalysisScreen.test.mjs"}
++{"key":"792309c97eaf0d3e","at":"+184","box":"b","what":"state for the open item analysis; set only by its button, drawn only with listing.itemAnalysis (recommendations on); testItemAnalysisScreen.test.mjs"},
++{"key":"7fe381b574dec42e","at":"+702,12","box":"b","what":"the item analysis panel, drawn only with listing.itemAnalysis (recommendations on); testItemAnalysisScreen.test.mjs"},
++{"key":"8bb7cc11cd04fdae","at":"+1","box":"c","what":"React import gains Suspense and lazy; no behaviour change"},
++{"key":"96c52dc2eb61ae10","at":"+44,5","box":"b","what":"the screen as a lazy chunk, loaded only when the panel is drawn (recommendations on); first load unchanged; testItemAnalysisScreen.test.mjs"},
++{"key":"c37273d6089cf3ab","at":"+683,14","box":"b","what":"the Item analysis buttons, drawn only with listing.itemAnalysis (recommendations on) and a released stage; testItemAnalysisScreen.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json
+index 09543e24..92a73b31 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key": "fea59c89bb3640ac", "at": "+1,145 (added)", "box": "b", "what": "the item analysis screen, its own chunk, loaded by nothing with recommendations off; testItemAnalysisScreen.test.mjs"}
++{"key":"fea59c89bb3640ac","at":"+1,145 (added)","box":"b","what":"the item analysis screen, its own chunk, loaded by nothing with recommendations off; testItemAnalysisScreen.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json b/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
+index 1b672bc2..9720ed4e 100644
+--- a/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
++++ b/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
+@@ -1,4 +1,4 @@
+ [
+-{"key": "0f5d611c899af9a1", "at": "+29,2", "box": "b", "what": "the browser copy of the recommendations switch, off; districtLaterScreens.test.mjs"},
+-{"key": "ce6365b65e082404", "at": "+42,6", "box": "b", "what": "the later screen teacher.testItemAnalysis asks recommendations, off; districtLaterScreens.test.mjs"}
++{"key":"0f5d611c899af9a1","at":"+29,2","box":"b","what":"the browser copy of the recommendations switch, off; districtLaterScreens.test.mjs"},
++{"key":"ce6365b65e082404","at":"+42,6","box":"b","what":"the later screen teacher.testItemAnalysis asks recommendations, off; districtLaterScreens.test.mjs"}
+ ]
+-- 
+2.43.0
+

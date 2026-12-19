@@ -149,3 +149,13 @@ Evidence:
 - 160 natural focused runs: 0 blank.
 - Whole suite 21,383 tests, 0 fail. All 21 CI tool-job commands exit 0.
   Ledger clean. First load unchanged (test only).
+
+## ITA-secure-test-item-analysis.patch
+
+Secure Test item analysis behind `recommendations` (off). Three commits on
+main 94ba51c2b: head 4ecfcb67, tree ea75c713.
+sha256 2499bd137fd411c50b192207911e903527e8a7217a92aa60e95504b925b72817.
+
+Apply with `git am` on 94ba51c2b. Ledger exit 0 on the committed head.
+Full gate: running (test:platform and all 21 CI tool-job commands).
+Details are in docs/handoffs/lanes/classroom-faults.md, "## ITA".
