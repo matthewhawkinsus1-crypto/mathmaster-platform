@@ -401,13 +401,20 @@ export const expandedPolynomial = (expression, letter, maxDegree = 8) => {
 
 // --- Plotted points ------------------------------------------------------------
 
-/** The eight grid neighbours of a key point, one snap step away. */
+/**
+ * The grid points a student can place near a key point: the nearest grid
+ * point (what a student aiming at the key places) and every grid point one
+ * step from it. A key that is not on the grid is itself never placeable.
+ */
+const onGrid = (value, step) => Number((Math.round(value / step) * step).toFixed(6));
+export const nearestGridPoint = ([x, y], step) => [onGrid(x, step), onGrid(y, step)];
 export const gridNeighbours = ([x, y], step) => {
+  const [gx, gy] = nearestGridPoint([x, y], step);
   const out = [];
   for (const dx of [-step, 0, step]) {
     for (const dy of [-step, 0, step]) {
       if (dx === 0 && dy === 0) continue;
-      out.push([Number((x + dx).toFixed(6)), Number((y + dy).toFixed(6))]);
+      out.push([Number((gx + dx).toFixed(6)), Number((gy + dy).toFixed(6))]);
     }
   }
   return out;

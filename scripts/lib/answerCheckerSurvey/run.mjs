@@ -17,7 +17,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { ROOT, pathItems, secureItems, lessonItems, solverRaceItems, lineGraphItems, PATH_COURSES } from './sources.mjs';
-import { typedProbes, promptExpressionProbes, gridNeighbours, keyLetters, splitRelation, numberText } from './probes.mjs';
+import { typedProbes, promptExpressionProbes, gridNeighbours, nearestGridPoint, keyLetters, splitRelation, numberText } from './probes.mjs';
 import { classify, wordsOf } from './classify.mjs';
 
 const require = createRequire(import.meta.url);
@@ -112,8 +112,16 @@ async function probeFunctionInvestigation(item, stored, served, rows) {
     const key = task.expected.map(Number);
     const xLocked = Number.isFinite(Number(task.x));
     const candidates = [{ kind: 'key', value: key, sameMath: true }];
+    const nearest = nearestGridPoint(key, step);
+    const offGrid = nearest[0] !== key[0] || nearest[1] !== key[1];
+    // A key off the grid: the student places the nearest grid point.
+    if (offGrid) candidates.push({ kind: 'nearest-grid-point', value: nearest, sameMath: true });
     for (const n of gridNeighbours(key, step)) {
       if (xLocked && n[0] !== key[0]) continue;
+      // Equally near the key as the nearest grid point: not a wrong answer.
+      const distance = Math.max(Math.abs(n[0] - key[0]), Math.abs(n[1] - key[1]));
+      const nearestDistance = Math.max(Math.abs(nearest[0] - key[0]), Math.abs(nearest[1] - key[1]));
+      if (distance <= nearestDistance + 1e-9) continue;
       candidates.push({ kind: 'grid-neighbour', value: n, sameMath: false });
     }
     for (const c of candidates) {
@@ -125,8 +133,8 @@ async function probeFunctionInvestigation(item, stored, served, rows) {
         ...baseRow(item), kind: 'point', field: id, key: JSON.stringify(key), probe: c.kind, value: JSON.stringify(c.value), sameMath: c.sameMath,
         verdict: accepted ? 'accepted' : 'refused', tolerance, snapStep: step, xLocked,
         prompt: short(q.prompt), label: short(task.label, 120),
-        finding: unexpected ? (c.kind === 'key'
-          ? { behaviour: 'B9', klass: 'probable fault', because: 'the key point is refused' }
+        finding: unexpected ? (c.sameMath
+          ? { behaviour: c.kind === 'key' && offGrid ? 'B8' : 'B9', klass: c.kind === 'key' && offGrid ? 'teacher' : 'probable fault', because: c.kind === 'key' ? (offGrid ? `the key ${JSON.stringify(key)} is not on the ${step} grid` : 'the key point is refused') : `the nearest placeable point ${JSON.stringify(c.value)} to the key is refused` }
           : { behaviour: 'B8', klass: 'probable fault', because: `a neighbouring grid point (${step} away) is accepted: tolerance ${tolerance} >= the snap step` }) : null,
       });
     }
