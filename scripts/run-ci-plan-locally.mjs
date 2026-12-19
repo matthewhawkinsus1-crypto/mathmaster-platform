@@ -178,7 +178,7 @@ const results = await executeJobs(jobs, runStep, (job, step, state) => {
 
 const summary = summarize(jobs, results);
 console.log('\n=== Summary');
-console.log(`${summary.passed} job run(s) passed, ${summary.failed.length} failed${summary.notRunHere.length ? `, ${summary.incomplete} with steps not run here` : ''}.`);
+console.log(`${summary.passed} job run(s) passed, ${summary.failed.length} failed${summary.notRunHere.length ? `; ${summary.incomplete} with steps not run here (failed or not)` : ''}.`);
 summary.failed.forEach((entry) => {
   const bad = entry.steps.find((one) => one.state === 'failed');
   console.log(`  FAILED ${heading(entry.job)}: step ${bad.step.index} "${bad.step.name}" (exit ${bad.code}). Again: node scripts/run-ci-plan-locally.mjs --base ${base} --only ${idOf(entry.job)}`);
@@ -192,4 +192,5 @@ if (summary.notRunHere.length) {
   summary.notRunHere.forEach(({ job, step }) => console.log(`  ${idOf(job)} "${step.name}": ${step.reason}`));
   if (!flag('--allow-not-run')) console.log('Exit 1: GitHub runs these and this run did not. Run them as each line says, or pass --allow-not-run.');
 }
+// A failure is red whatever --allow-not-run says: the flag excuses only the steps not run here.
 await finish(summary.failed.length || (summary.notRunHere.length && !flag('--allow-not-run')) ? 1 : 0);

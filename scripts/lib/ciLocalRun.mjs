@@ -57,7 +57,8 @@ export const summarize = (jobs, results) => {
   return {
     // A job with a step not run here did not pass here, whatever its other steps did.
     passed: results.filter((entry) => entry.result === 'passed' && !incomplete(entry)).length,
-    incomplete: results.filter((entry) => entry.result === 'passed' && incomplete(entry)).length,
+    // Every job with a step not run here, failed or not: a failed job can hold one too, and is counted in both.
+    incomplete: results.filter(incomplete).length,
     notRunHere,
     failed: results.filter((entry) => entry.result === 'failed'),
     ciOnly: [

@@ -121,8 +121,10 @@ NOT RUN HERE (the operator load guard follows this runner into its children): ru
 
 Run that command yourself, as CI does. The summary counts those steps as not
 run, never as passed, and the runner exits 1 while any is left, so it never
-shows a green that GitHub would not. `--allow-not-run` exits 0 all the same,
-still printing each line. The guard is unchanged. A step whose refusal its
+shows a green that GitHub would not. `--allow-not-run` excuses those steps and
+nothing else: it still prints each line, and a step that failed still makes the
+exit 1. A job that failed and holds such a step is counted in both ("1 failed;
+1 with steps not run here (failed or not)"). The guard is unchanged. A step whose refusal its
 static imports do not show is started, and its refusal is a failure (red). A step CI itself skips on a pull
 request (a nightly-only step) is skipped. The change it reads is the committed
 one: run it from a worktree of the commit, as the gate rules in AGENTS.md ask.

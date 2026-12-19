@@ -496,7 +496,7 @@ test('a step the guard would refuse here is not started: NOT RUN HERE, and exit 
         assert.doesNotMatch(out, /PROBE LOADED|REFUSED/, 'the step was not started');
         assert.match(result.stdout, /^TOOLS-RAN$/m);
         assert.match(result.stdout, /^AFTER-RAN$/m, 'the steps after it run');
-        assert.match(result.stdout, /0 job run\(s\) passed, 0 failed, 1 with steps not run here/, 'never counted as passed');
+        assert.match(result.stdout, /0 job run\(s\) passed, 0 failed; 1 with steps not run here \(failed or not\)/, 'never counted as passed');
         assert.match(result.stdout, /NOT RUN HERE \(1\), counted as not run, never as passed/);
       }
     });
@@ -523,4 +523,27 @@ test('which steps the guard would refuse here: the real npm scripts, read throug
     [{ files: ['a.test.mjs'], test: true, emulator: true }, { files: ['b.mjs'], test: false, emulator: true }]);
   assert.deepEqual(nodeProcessesOf('node -e "require(1)"'), []);
   assert.match(notRunHereLine('npm run test:rules'), /run `npm run test:rules` directly\.$/);
+});
+
+// --allow-not-run excuses the steps not run here, and nothing else: a step that fails in the same run is red, with or
+// without it, and a job that both fails and holds a step not run here is counted in both (the audit, 2026-12-19).
+test('a failed step is red with --allow-not-run too, and its job is counted as failed and as holding a step not run here', () => {
+  const probe = path.join(root, 'tests', `runCiPlanProbe-${process.pid}-fail.mjs`);
+  writeFileSync(probe, "import 'firebase/app';\nconsole.log('PROBE LOADED');\n");
+  try {
+    const steps = `\n      - name: Load the client SDK from a test file run plainly\n        if: \${{ !cancelled() }}\n        run: node ${path.relative(root, probe)}\n      - name: Fail\n        if: \${{ !cancelled() }}\n        run: exit 3`;
+    withWorkflows({ 'full-platform-suite.yml': SUITE().replace('      - run: echo TOOLS-RAN', `      - run: echo TOOLS-RAN${steps}`) }, (dir) => {
+      for (const args of [[], ['--allow-not-run']]) {
+        const result = cli(dir, '--changed-files', 'docs/notes.md', '--only', 'audits-and-builds', ...args);
+        const out = result.stdout + result.stderr;
+        assert.equal(result.status, 1, `${args.join(' ') || 'no flag'}: a failure is red\n${out}`);
+        assert.match(result.stdout, /^NOT RUN HERE \(the operator load guard follows this runner into its children\)/m, out);
+        assert.doesNotMatch(out, /PROBE LOADED/, 'the step the guard would refuse was not started');
+        assert.match(result.stdout, /--- FAILED: full-platform-suite\/audits-and-builds step \d+ "Fail"/, out);
+        assert.match(result.stdout, /0 job run\(s\) passed, 1 failed; 1 with steps not run here \(failed or not\)/, `${args.join(' ') || 'no flag'}: counted in both\n${out}`);
+      }
+    });
+  } finally {
+    rmSync(probe, { force: true });
+  }
 });
