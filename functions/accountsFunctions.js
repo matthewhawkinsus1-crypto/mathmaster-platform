@@ -280,7 +280,11 @@ async function readStudentRosterPresence(db, studentId) {
   if (!snapshot.exists) return { exists: false };
   // The record's district, when it carries one: what a sign-in's claims are given (signInClaimsFor).
   const district = snapshot.data()?.district;
-  return { exists: true, classPeriod: snapshot.data()?.classPeriod || null, ...(district === undefined ? {} : { district }) };
+  // Its status too, when it has one: a deactivated row is refused by every student branch of resolveSignedInRole, as studentSignIn refuses it.
+  const status = snapshot.data()?.status;
+  return {
+    exists: true, classPeriod: snapshot.data()?.classPeriod || null, ...(district === undefined ? {} : { district }), ...(status === undefined ? {} : { status }),
+  };
 }
 
 const STUDENT_NOT_ON_ROSTER_MESSAGE = "This MathMaster student account is no longer on a class roster. Ask your teacher.";
@@ -338,6 +342,8 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
   if (token.role === "student" && token.studentId) {
     const record = await readStudentRosterPresence(db, token.studentId);
     if (!record.exists) throw new HttpsError("failed-precondition", STUDENT_NOT_ON_ROSTER_MESSAGE);
+    // A deactivated row, refused exactly as studentSignIn refuses it (same code, same message).
+    if (record.status === (await classModel()).ACCOUNT_STATUS.DISABLED) throw new HttpsError("permission-denied", "This MathMaster account is deactivated. Ask your teacher or campus administrator to reactivate it.");
     return { role: "student", studentId: token.studentId, classPeriod: record.classPeriod || "Unassigned" };
   }
 
@@ -412,6 +418,9 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
       // and creates nothing: the account goes back through linking, where
       // linkGoogleAccount accepts only an ID that is on the roster.
       if (!record.exists) return { role: null, needsLink: true, email };
+      // A deactivated row, refused exactly as studentSignIn refuses it (same code, same message), before any claim
+      // is given: a Google account with no student label yet (a new one, after a restore) never gets one.
+      if (record.status === (await classModel()).ACCOUNT_STATUS.DISABLED) throw new HttpsError("permission-denied", "This MathMaster account is deactivated. Ask your teacher or campus administrator to reactivate it.");
       // A first sign-in is in the district of the roster row its link names (KG14), as above. Off: nothing.
       await settleFirstSignInFromRecord(record);
       const wanted = await signInClaimsFor({ role: "student", studentId }, record);
@@ -2073,12 +2082,32 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
   const uids = [
     ...new Set(directory.docs.map((entry) => entry.data()?.uid).filter(Boolean)),
   ];
+  // What was done, truthfully (as combineStudentAccounts reports it): sessionsRevoked counts only the revokes that
+  // succeeded, and every account that could not be changed is named in accountsNotChanged, by kind and step, never by
+  // id. "No such account" (notFound) is nothing to change, not a failure; anything else is a failure the screen shows.
+  // The roster row's status is written either way: every sign-in path refuses a deactivated row.
+  let sessionsRevoked = 0;
+  const accountsNotChanged = [];
+  const notChanged = (account, step, error) => {
+    const notFound = error?.code === "auth/user-not-found";
+    accountsNotChanged.push({ account, step, notFound, ...(notFound ? {} : { code: String(error?.code || error?.message || "failed") }) });
+  };
   for (const uid of uids) {
-    // eslint-disable-next-line no-await-in-loop
-    await getAuth().updateUser(uid, { disabled: !active }).catch(() => {});
-    if (!active) {
+    try {
       // eslint-disable-next-line no-await-in-loop
-      await getAuth().revokeRefreshTokens(uid).catch(() => {});
+      await getAuth().updateUser(uid, { disabled: !active });
+    } catch (error) {
+      notChanged("google", active ? "enable" : "disable", error);
+      continue;
+    }
+    if (!active) {
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        await getAuth().revokeRefreshTokens(uid);
+        sessionsRevoked += 1;
+      } catch (error) {
+        notChanged("google", "endSessions", error);
+      }
     }
   }
   const stamp = await districtStampFor(request.auth);
@@ -2090,9 +2119,9 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
   }, { stored: studentSnapshot }), { merge: true });
 
   await writeAdminAudit(db, actor, active ? "student_account_reactivated" : "student_account_deactivated", studentId, {
-    sessionsRevoked: active ? 0 : uids.length,
+    sessionsRevoked, accountsNotChanged,
   });
-  return { studentId, status: active ? model.ACCOUNT_STATUS.ACTIVE : model.ACCOUNT_STATUS.DISABLED, sessionsRevoked: active ? 0 : uids.length };
+  return { studentId, status: active ? model.ACCOUNT_STATUS.ACTIVE : model.ACCOUNT_STATUS.DISABLED, sessionsRevoked, accountsNotChanged };
 }));
 
 /** Root-admin action: grant or revoke an ordinary teacher's access. */
