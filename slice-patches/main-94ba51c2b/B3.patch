@@ -1,0 +1,536 @@
+From 43a24cb44f2a9ebd150e3067f3b84a2a16c09f14 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 19:13:42 +0000
+Subject: [PATCH 04/17] District administrators, step 2 part B, patch B3:
+ accountsFunctions.js's address checks on students, classes and join codes
+ also ask for a district administrator of that record's district, behind
+ ROLE_SWITCHES.districtAdminGates (off)
+
+Seven functions (a student's sign-in reset or unlink, the class join codes,
+the sign-in access list, a class's student controls through the override
+store, a student's district id and name) ask districtAdminOfRecordFor
+beside the address, of the student's or the class's own record. None acts
+on a staff account, and a test holds that. Off, each is its old expression
+exactly (the table test). setTeacherAccess is unchanged: no roles input.
+No signature change, no new server function, no change to any callable's
+input.
+---
+ .../functions/accountsFunctions.js.json       | 21 +++++
+ .../studentAssignmentOverrideStore.mjs.json   |  4 +
+ .../notes/roles-district-admins.md            | 21 +++++
+ functions/accountsFunctions.js                | 39 ++++++---
+ .../shared/studentAssignmentOverrideStore.mjs |  5 +-
+ .../districtAdminAddressChecks.test.mjs       | 80 ++++++++++++++++++-
+ tests/platform/districtAdminOfRecord.test.mjs | 60 ++++++++++++--
+ .../platform/studentIdentityContract.test.mjs |  2 +
+ 8 files changed, 214 insertions(+), 18 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/studentAssignmentOverrideStore.mjs.json
+
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index be7679d68..624615a70 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -3,6 +3,7 @@
+ {"key":"0c20d83da10023e3","at":"+2808,0","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  const receipt = crypto.randomBytes(8).toString(\"hex\");`"},
+ {"key":"0ddff8ea0e135566","at":"+3036,4","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); and a real run counts by collection as its dry run does (byCollection, the lead's request of 2026-12-13); here: `-    deletedAuthUsers,`"},
+ {"key":"1bf36f6a196d8cf3","at":"+1023,5","box":"d","what":"the losing commit's ALREADY_EXISTS (gRPC 6) is answered with the checks' own HttpsError already-exists and the same words, not internal; reached only in the race; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator)"},
++{"key":"21e2e9c2bff881f6","at":"+589","box":"c","what":"A2b (roles lane): the grades read also asks for the record's own district field, which nothing reads while ROLE_SWITCHES.districtAdminGates is off"},
+ {"key":"2270e4b99da7d9c1","at":"+851","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
+ {"key":"2270e4b99da7d9c1#10","at":"+3693","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
+ {"key":"2270e4b99da7d9c1#2","at":"+1043","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
+@@ -18,12 +19,16 @@
+ {"key":"2923c350b5e6dae9","at":"+61,2","box":"c","what":"A2a (roles lane): the module's import list from functionsCommon: the gates it now awaits in place of requireRootAdmin; an import only"},
+ {"key":"2c57e6e0db54c7ec","at":"+2911,3","box":"d","what":"each student found before anything is written"},
+ {"key":"2d1dfb682e54fd43","at":"+1078,3","box":"b","what":"Finding 4a (the lead's item 3 of 2026-12-13): listClasses lists only the request's district's classes with requestDistrictFromAccount on; off, every class as before"},
++{"key":"32b895274c9bbe81","at":"+682","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"32b895274c9bbe81#2","at":"+749","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"330b58b279e3e711","at":"+2733","box":"d","what":"stage mark: Live Challenge achievements"},
+ {"key":"33582366ecf4d482","at":"+2988,29","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  await writeAdminAudit(db, actor, \"student_permanently_deleted\", `deleted-student:${rece`"},
+ {"key":"355348883c19190f","at":"+11,2","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): resolveSignedInRole imports the settling; finding 4a: listClasses imports listingDistrictFor"},
++{"key":"3586324ec7a2e0cb","at":"+780,3","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"359843d5aa6712c8","at":"+2794,9","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-      await getAuth().revokeRefreshTokens(uid).catch(() => {});`"},
+ {"key":"387d21a0aee8a09f","at":"+2683,7","box":"d","what":"the callable's comment moves with the deletion into its runner"},
+ {"key":"390fa03ddfa81293","at":"+379,4","box":"b","what":"A1 (roles lane): resolveSignedInRole rewrites a teacher's labels when districtAdmin differs from the staff record or platformAdmin is present; only with ROLE_SWITCHES.issueRoleClaims on; districtSignInClaims.test.mjs (\"off ... not written again\")"},
++{"key":"3a2c3a6d9ca75e2a","at":"+760","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"3ad16964b3b93a80","at":"+3041","box":"d","what":"the callable carries the runner under a shared symbol, for the batch (nothing new loaded at the top of the file)"},
+ {"key":"4534b19c16075456","at":"+1231","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
+ {"key":"4534b19c16075456#2","at":"+1310","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
+@@ -41,8 +46,10 @@
+ {"key":"623fcdcd59c084a3","at":"+2973,14","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  let keptRecords = {};`"},
+ {"key":"6a10e7679427f795","at":"+2881,2","box":"d","what":"the roster row deleted last"},
+ {"key":"6bc5257c1a708ba4","at":"+1003","box":"d","what":"the same write: create() takes no merge option (the alias never existed when it is written: the checks refuse an existing one); createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator)"},
++{"key":"6bfead81ab398c1d","at":"+3392,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"6dd2143fe80c847f","at":"+2814","box":"d","what":"stage mark: assignments"},
+ {"key":"6e9721448bf579b2","at":"+2781","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-      const authUser = await getAuth().getUserByEmail(email);`"},
++{"key":"6f790b6f96f6d091","at":"+3308","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"6f9da58265c65cc4","at":"+942","box":"c","what":"the check's refusal now names takenMessage: the same code and the same words; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator) (a retry after a dropped response hears exactly these words)"},
+ {"key":"707ecea399dcfd64","at":"+2744","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+  stage(\"liveChallengeTargets\");`"},
+ {"key":"7b584eaecb7c43cf","at":"+2712,7","box":"d","what":"the receipt is made once and kept on the roster row; a second run reads it back"},
+@@ -54,17 +61,31 @@
+ {"key":"9af65f87f9474446","at":"+388,2","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): a Google student's sign-in is settled from the roster row its link names (requestDistrictFromAccount on; off: nothing)"},
+ {"key":"9b8b09cc0acc6239","at":"+22,4","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+const studentDeletionStages = () => require(\"./lib/studentDeletionStages\");`"},
+ {"key":"9c21274b201c1ec7","at":"+966,9","box":"c","what":"a comment: which document is the lock, and why nothing can be half-written; no code"},
++{"key":"9c628a798ba816b7","at":"+709","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"9d8de0469a6886a8","at":"+2868,0","box":"d","what":"the old order's blank line"},
+ {"key":"9fedacb88e3c20d9","at":"+2816,0","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  await studentOwnWorkErasure().eraseStudentOwnWork({`"},
++{"key":"a0698bb2fb3eee79","at":"+796","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"a4ce931b80fde07f","at":"+832","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"a975a64052eef4a9","at":"+3310","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"adb92455a0a47261","at":"+2721","box":"d","what":"the receipt is written with the deletion mark"},
++{"key":"b0cabf4e48914d4d","at":"+698","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"b1531178b607e720","at":"+755","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"bff6d55f0cf7ea45","at":"+599,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"c3c459ffc22c0248","at":"+3305","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"c5523e7cfd856cf0","at":"+3034","box":"d","what":"a dry run answers what it would delete and rewrite, by collection, and what it would keep"},
+ {"key":"ce0a664c93a2c5ee","at":"+2731","box":"d","what":"stage mark: class points"},
+ {"key":"cfad5c65f3a43d56","at":"+940","box":"c","what":"the already-exists words named once (takenMessage), so the check and the race answer say exactly the same; unchanged for every caller; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator), studentIdentityServerContract.test.mjs"},
+ {"key":"da4aea41f5a06655","at":"+999","box":"d","what":"createStudentAccount: the sign-in key studentAliases/{KEY} is CREATED in the atomic batch (was set with merge), so of two calls for one ID that both passed the read-only checks, the second commit fails and none of its three documents is written; the checks already refuse an existing alias, so nothing a merge allowed is refused; with every switch off behaviour changes only in that race; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator)"},
+ {"key":"db8b56fafb22bb41","at":"+2290","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
+ {"key":"de59401fd79e7634","at":"+2700","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  if (!rosterSnapshot.exists && directorySnapshot.empty && aliasSnapshot.empty) {` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
++{"key":"de7c372bf2941ed8","at":"+594","box":"c","what":"A2b (roles lane): the grades read also asks for the record's own district field, which nothing reads while ROLE_SWITCHES.districtAdminGates is off"},
++{"key":"dffbe6c901e7b131","at":"+1634","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"e5f415fbdaf0f02f","at":"+2821,25","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  await recursiveDeleteDocument(db, rosterRef, deleted, \"gradesWithSubcollections\");` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
++{"key":"e8adb7e6a1deb3f2","at":"+73","box":"c","what":"A2b (roles lane): the module's import of districtAdminOfRecordFor; an import only"},
+ {"key":"f41e4851c7264374","at":"+338,4","box":"c","what":"KG13: the root administrator's staff record is read at sign-in like any teacher's; off, nothing it decides changes (an administrator is never given assignmentRepairer)"},
++{"key":"f8d01f793bdb6a59","at":"+819,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"fcbfab45ea137526","at":"+3288,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"fcbfab45ea137526#2","at":"+3374,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"ffa135910ef2a2a2","at":"+2915,54","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  for (const collectionName of adminPolicy.STUDENT_QUERY_COLLECTIONS) {` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
+ {"key":"ffe54985577c962d","at":"+3018,14","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); and a real run counts by collection as its dry run does (byCollection, the lead's request of 2026-12-13); here: `+  const run = async () => {`"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrideStore.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrideStore.mjs.json
+new file mode 100644
+index 000000000..15cfee982
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrideStore.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"06e61c2690676e34","at":"+191","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"093b8cb331791f00","at":"+145,3","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"}
++]
+diff --git a/docs/plans/switch-ledger/notes/roles-district-admins.md b/docs/plans/switch-ledger/notes/roles-district-admins.md
+index cbe36f722..b1bcd7203 100644
+--- a/docs/plans/switch-ledger/notes/roles-district-admins.md
++++ b/docs/plans/switch-ledger/notes/roles-district-admins.md
+@@ -69,3 +69,24 @@ Lane `claude/lane-roles-district-admins`. Plan: `docs/plans/2026-12-17-district-
+   - Each check that refuses is `!(today's address || the question) && !ownsClass`, so a refusal only ever loses ground.
+   - Each is in `districtAdminAddressChecks.test.mjs`, old and new.
+ - **(c):** the import, and the question's export from `functionsCommon.js` (grading is the first module to take it).
++
++### B3: `accountsFunctions.js`, 7 functions with address checks extended (9 sites); no `roles` input
++
++- **(b):**
++  - `requireStudentsTeacherForAccount`: a student's grade record. Resetting or unlinking a student's sign-in.
++  - `issueClassJoinCode`: the class.
++  - `listClassJoinCodes`: the classes, and a code with no class.
++  - `listSignInAccess`: students, by their class's own district, and classes. Read only. The staff list stays today's administrator's.
++  - `setStudentAssignmentControls`: through `studentAssignmentOverrideStore.mjs`, the class.
++  - `setStudentSisId`: the class.
++  - `setStudentName`: the class.
++
++  Each is in `districtAdminAddressChecks.test.mjs`, old and new.
++- **The lead's condition 2:** none of these acts on a staff account. `districtAdminOfRecord.test.mjs` ("condition 2") holds two things:
++  - the extended accounts functions are exactly these seven, and none writes a staff record or changes a sign-in account;
++  - the staff list in `listSignInAccess` stays today's administrator's alone.
++- **(c):**
++  - the import;
++  - `requireStudentsTeacherForAccount`'s two grades reads also ask for the record's own `district` field, which nothing reads while the switch is off.
++- **Not in B3:** `setTeacherAccess` taking `roles`. It changes a callable's accepted input, so it waits for the owner. The lead's condition 1 keeps appointment with A4 script 1.
++- **Test lines changed:** `studentIdentityContract.test.mjs`'s own harness supplies `districtAdminOfRecordFor`. `listSignInAccess` keeps its exact roster select, which three tests pin for memory.
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index 9c2554be2..b50c69762 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -72,6 +72,7 @@ const {
+   toDate,
+   translateAuthError,
+   writeAdminAudit,
++  districtAdminOfRecordFor,
+ } = require("./functionsCommon");
+ 
+ /** True when this email may hold the teacher role right now. */
+@@ -593,16 +594,18 @@ async function requireStudentsTeacherForAccount(db, request, studentId) {
+   if (request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(email)) return;
+   const refuse = () => new HttpsError("permission-denied", "Only this student's teacher can change their sign-in.");
+   if (!email) throw refuse();
+-  let [snapshot] = await db.getAll(db.collection("grades").doc(String(studentId)), { fieldMask: ["assignedTeacherEmail", "classId"] });
++  let [snapshot] = await db.getAll(db.collection("grades").doc(String(studentId)), { fieldMask: ["assignedTeacherEmail", "classId", "district"] });
+   if (!snapshot.exists) {
+     const alias = await db.collection(authLib.ALIAS_COLLECTION).doc(String(studentId).toUpperCase()).get();
+     const aliased = alias.exists ? String(alias.data()?.studentId || "") : "";
+     if (aliased && !aliased.includes("/")) {
+-      [snapshot] = await db.getAll(db.collection("grades").doc(aliased), { fieldMask: ["assignedTeacherEmail", "classId"] });
++      [snapshot] = await db.getAll(db.collection("grades").doc(aliased), { fieldMask: ["assignedTeacherEmail", "classId", "district"] });
+     }
+   }
+   if (!snapshot.exists) throw refuse();
+   const student = snapshot.data() || {};
++  // A district administrator of the student's own district (lib/districtAdminOfRecord.js; off: never).
++  if ((await districtAdminOfRecordFor(request))(student)) return;
+   if (String(student.assignedTeacherEmail || "").trim().toLowerCase() === email) return;
+   const classId = String(student.classId || "").trim();
+   if (classId && !classId.includes("/")) {
+@@ -685,6 +688,7 @@ exports.issueClassJoinCode = onCall(withCallerDistrict("issueClassJoinCode", asy
+   const db = getFirestore();
+   const teacherEmail = callerEmail(request);
+   const isRoot = authLib.isRootAdminEmail(teacherEmail);
++  const districtAdminOf = await districtAdminOfRecordFor(request);
+   let classId = String(request.data?.classId || "").trim();
+   const requestedPeriod = String(request.data?.classPeriod || "").trim();
+   let classRecord = null;
+@@ -700,7 +704,7 @@ exports.issueClassJoinCode = onCall(withCallerDistrict("issueClassJoinCode", asy
+     const snapshot = await db.collection("classes").where("period", "==", requestedPeriod).get();
+     const matches = snapshot.docs
+       .map((doc) => ({ classId: doc.id, ...doc.data() }))
+-      .filter((entry) => isRoot || String(entry.teacherOfRecord || "").trim().toLowerCase() === teacherEmail);
++      .filter((entry) => isRoot || districtAdminOf(entry) || String(entry.teacherOfRecord || "").trim().toLowerCase() === teacherEmail);
+     if (matches.length === 1) {
+       [classRecord] = matches;
+       classId = classRecord.classId;
+@@ -711,7 +715,7 @@ exports.issueClassJoinCode = onCall(withCallerDistrict("issueClassJoinCode", asy
+ 
+   if (!classRecord) throw new HttpsError("invalid-argument", "Choose a MathMaster class for this code.");
+   if (classRecord.status === "archived") throw new HttpsError("failed-precondition", "Archived classes cannot issue join codes.");
+-  if (!isRoot && String(classRecord.teacherOfRecord || "").trim().toLowerCase() !== teacherEmail) {
++  if (!isRoot && !districtAdminOf(classRecord) && String(classRecord.teacherOfRecord || "").trim().toLowerCase() !== teacherEmail) {
+     throw new HttpsError("permission-denied", "You can only issue a join code for a class you teach.");
+   }
+ 
+@@ -752,17 +756,18 @@ exports.listClassJoinCodes = onCall(withCallerDistrict("listClassJoinCodes", asy
+   const db = getFirestore();
+   const teacherEmail = callerEmail(request);
+   const isRoot = authLib.isRootAdminEmail(teacherEmail);
++  const districtAdminOf = await districtAdminOfRecordFor(request);
+   const [snapshot, classes] = await Promise.all([
+     db.collection(authLib.JOIN_CODE_COLLECTION).where("active", "==", true).get(),
+     loadClasses(db),
+   ]);
+   const visibleClassIds = new Set(classes
+-    .filter((entry) => isRoot || String(entry.teacherOfRecord || "").trim().toLowerCase() === teacherEmail)
++    .filter((entry) => isRoot || districtAdminOf(entry) || String(entry.teacherOfRecord || "").trim().toLowerCase() === teacherEmail)
+     .map((entry) => String(entry.classId)));
+   return {
+     codes: snapshot.docs
+       .map((codeDoc) => ({ code: codeDoc.id, ...(codeDoc.data() || {}) }))
+-      .filter((entry) => entry.classId ? visibleClassIds.has(String(entry.classId)) : isRoot)
++      .filter((entry) => entry.classId ? visibleClassIds.has(String(entry.classId)) : (isRoot || districtAdminOf(entry)))
+       .map((entry) => ({
+         code: entry.code,
+         classId: entry.classId || null,
+@@ -782,6 +787,9 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
+   const db = getFirestore();
+   const isRootAdmin = request.auth?.token?.rootAdmin === true
+     && authLib.isRootAdminEmail(callerEmail(request));
++  // A district administrator sees their own district's students (by their class's own district) and classes, as
++  // today's administrator sees all (lib/districtAdminOfRecord.js; off: never; the roster is read exactly as before).
++  const districtAdminOf = await districtAdminOfRecordFor(request);
+   const identity = await studentIdentity();
+   const [roster, credentials, directory, aliases, teachers, classes] = await Promise.all([
+     // Only the shared roster fields — names (every field the name resolver
+@@ -795,6 +803,7 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
+     db.collection(authLib.TEACHER_COLLECTION).get(),
+     loadClasses(db),
+   ]);
++  const classById = districtAdminOf.isDistrictAdmin ? new Map(classes.map((entry) => [String(entry.classId), entry])) : new Map();
+   const canonicalByKey = {};
+   aliases.docs.forEach((aliasDoc) => {
+     canonicalByKey[aliasDoc.id] = aliasDoc.data()?.studentId || aliasDoc.id;
+@@ -817,7 +826,8 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
+   const caller = callerEmail(request);
+   const students = roster.docs
+     .filter((rosterDoc) => rosterDoc.id !== "test_connection")
+-    .filter((rosterDoc) => isRootAdmin || String(rosterDoc.data()?.assignedTeacherEmail || "").trim().toLowerCase() === caller)
++    .filter((rosterDoc) => isRootAdmin || String(rosterDoc.data()?.assignedTeacherEmail || "").trim().toLowerCase() === caller
++      || districtAdminOf(classById.get(String(rosterDoc.data()?.classId || ""))))
+     .map((rosterDoc) => identity.buildTeacherRosterSummaryRow(rosterDoc.id, rosterDoc.data() || {}, {
+       credential: credentialByStudent[rosterDoc.id],
+       linkedEmail: emailByStudent[rosterDoc.id],
+@@ -829,7 +839,7 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
+     // The classes every roster row refers to, so no screen has to guess what a
+     // classId means or fetch them separately.
+     classes: classes
+-      .filter((entry) => isRootAdmin || String(entry.teacherOfRecord || "").trim().toLowerCase() === caller)
++      .filter((entry) => isRootAdmin || districtAdminOf(entry) || String(entry.teacherOfRecord || "").trim().toLowerCase() === caller)
+       .sort((a, b) => String(a.period || "").localeCompare(String(b.period || ""), undefined, { numeric: true })
+         || String(a.name || "").localeCompare(String(b.name || ""))),
+     authority: {
+@@ -1656,6 +1666,7 @@ exports.setStudentAssignmentControls = onCall(withCallerDistrict("setStudentAssi
+       db: getFirestore(),
+       actor: { uid, email },
+       isRootAdmin: authLib.isRootAdminEmail(email),
++      districtAdminOf: await districtAdminOfRecordFor(request),
+       assignmentId: request.data?.assignmentId,
+       classId: request.data?.classId,
+       studentIds: Array.isArray(request.data?.studentIds) ? request.data.studentIds : [],
+@@ -3319,6 +3330,8 @@ exports.setStudentSisId = onCall(withCallerDistrict("setStudentSisId", async (re
+   const sisStudentId = checked.value;
+   const email = callerEmail(request);
+   const isRootAdmin = request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(email);
++  // A district administrator of the student's class's own district (lib/districtAdminOfRecord.js; off: never).
++  const districtAdminOf = await districtAdminOfRecordFor(request);
+   const studentRef = db.collection("grades").doc(studentId);
+   const auditRef = db.collection(authLib.ADMIN_AUDIT_COLLECTION).doc();
+   // Every way this number can be stored (leading zeros do not make a
+@@ -3335,11 +3348,12 @@ exports.setStudentSisId = onCall(withCallerDistrict("setStudentSisId", async (re
+     let authorized = districtIds.mayChangeStudentDistrictId({ callerEmail: email, isRootAdmin, student });
+     if (!authorized && classId) {
+       const classSnapshot = await transaction.get(db.collection(CLASS_COLLECTION).doc(classId));
++      const classRecord = classSnapshot.exists ? classSnapshot.data() || {} : null;
+       authorized = districtIds.mayChangeStudentDistrictId({
+         callerEmail: email,
+-        isRootAdmin,
++        isRootAdmin: isRootAdmin || districtAdminOf(classRecord),
+         student,
+-        classRecord: classSnapshot.exists ? classSnapshot.data() || {} : null,
++        classRecord,
+       });
+     }
+     if (!authorized) throw new HttpsError("permission-denied", "Only this student's teacher of record can change the student's district ID.");
+@@ -3403,6 +3417,8 @@ exports.setStudentName = onCall(withCallerDistrict("setStudentName", async (requ
+   }
+   const email = callerEmail(request);
+   const isRootAdmin = request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(email);
++  // A district administrator of the student's class's own district (lib/districtAdminOfRecord.js; off: never).
++  const districtAdminOf = await districtAdminOfRecordFor(request);
+   const studentRef = db.collection("grades").doc(studentId);
+   const auditRef = db.collection(authLib.ADMIN_AUDIT_COLLECTION).doc();
+   const readMask = [...identity.STUDENT_IDENTITY_FIELDS, "assignedTeacherEmail", "classId", "sisStudentId", "status"];
+@@ -3420,7 +3436,8 @@ exports.setStudentName = onCall(withCallerDistrict("setStudentName", async (requ
+     if (!authorized && classId) {
+       const classSnapshot = await transaction.get(db.collection(CLASS_COLLECTION).doc(classId));
+       authorized = classSnapshot.exists
+-        && String(classSnapshot.data()?.teacherOfRecord || "").trim().toLowerCase() === email;
++        && (districtAdminOf(classSnapshot.data())
++          || String(classSnapshot.data()?.teacherOfRecord || "").trim().toLowerCase() === email);
+     }
+     if (!authorized) throw new HttpsError("permission-denied", "Only this student's teacher of record can change the student's name.");
+ 
+diff --git a/functions/shared/studentAssignmentOverrideStore.mjs b/functions/shared/studentAssignmentOverrideStore.mjs
+index 29a80e0c1..60ff3ca7a 100644
+--- a/functions/shared/studentAssignmentOverrideStore.mjs
++++ b/functions/shared/studentAssignmentOverrideStore.mjs
+@@ -143,6 +143,9 @@ export const applyStudentControlsChange = async ({
+   db,
+   actor = {},
+   isRootAdmin = false,
++  // A district administrator of the class's own district decides as today's administrator does
++  // (functions/lib/districtAdminOfRecord.js). Absent, or with ROLE_SWITCHES.districtAdminGates off: false.
++  districtAdminOf = null,
+   assignmentId,
+   classId,
+   studentIds = [],
+@@ -187,7 +190,7 @@ export const applyStudentControlsChange = async ({
+ 
+     ids.forEach((id, index) => {
+       const decision = authorizeAttendanceExtensionActor({
+-        isRootAdmin,
++        isRootAdmin: isRootAdmin || (typeof districtAdminOf === 'function' && districtAdminOf(classRecord) === true),
+         teacherEmail,
+         classRecord,
+         studentRecord: gradeSnaps[index].exists ? gradeSnaps[index].data() : null,
+diff --git a/tests/platform/districtAdminAddressChecks.test.mjs b/tests/platform/districtAdminAddressChecks.test.mjs
+index 72b92e234..8033cf431 100644
+--- a/tests/platform/districtAdminAddressChecks.test.mjs
++++ b/tests/platform/districtAdminAddressChecks.test.mjs
+@@ -101,6 +101,83 @@ const SITES = [
+     now: '(request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(email)) || (await districtAdminOfRecordFor(request))(snapshot.data())',
+     scope: ({ email, request, record }) => ({ email, request, snapshot: { data: () => record } }),
+   },
++  // B3: accountsFunctions.js (and the override store setStudentAssignmentControls hands the answer to). Every record
++  // here is a student's (grades), a class or a join code: none is a staff account (districtAdminOfRecord.test.mjs).
++  {
++    patch: 'B3', file: 'accountsFunctions.js', fn: 'requireStudentsTeacherForAccount', polarity: 'allow',
++    old: 'request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(email)',
++    now: 'if ((await districtAdminOfRecordFor(request))(student)) return;',
++    nowWhole: '(request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(email)) || (await districtAdminOfRecordFor(request))(student)',
++    scope: ({ email, request, record }) => ({ email, request, student: record }),
++  },
++  ...['issueClassJoinCode', 'listClassJoinCodes'].map((fn) => ({
++    patch: 'B3', file: 'accountsFunctions.js', fn: `${fn} (the classes shown)`, polarity: 'allow',
++    setup: 'const districtAdminOf = await districtAdminOfRecordFor(request);',
++    old: 'isRoot || ownsIt',
++    now: '.filter((entry) => isRoot || districtAdminOf(entry) || String(entry.teacherOfRecord || "").trim().toLowerCase() === teacherEmail)',
++    nowWhole: 'isRoot || districtAdminOf(entry) || ownsIt',
++    scope: ({ email, request, record, owns }) => ({ isRoot: authLib.isRootAdminEmail(email), request, entry: record, ownsIt: owns }),
++  })),
++  {
++    patch: 'B3', file: 'accountsFunctions.js', fn: 'issueClassJoinCode (the class asked for)', polarity: 'refuse',
++    setup: 'const districtAdminOf = await districtAdminOfRecordFor(request);',
++    old: '!isRoot && !ownsIt',
++    now: 'if (!isRoot && !districtAdminOf(classRecord) && String(classRecord.teacherOfRecord || "").trim().toLowerCase() !== teacherEmail) {',
++    nowWhole: '!isRoot && !districtAdminOf(classRecord) && !ownsIt',
++    scope: ({ email, request, record, owns }) => ({ isRoot: authLib.isRootAdminEmail(email), request, classRecord: record, ownsIt: owns }),
++  },
++  {
++    patch: 'B3', file: 'accountsFunctions.js', fn: 'listClassJoinCodes (a code with no class)', polarity: 'allow',
++    setup: 'const districtAdminOf = await districtAdminOfRecordFor(request);',
++    old: 'isRoot',
++    now: '.filter((entry) => entry.classId ? visibleClassIds.has(String(entry.classId)) : (isRoot || districtAdminOf(entry)))',
++    nowWhole: 'isRoot || districtAdminOf(entry)',
++    scope: ({ email, request, record }) => ({ isRoot: authLib.isRootAdminEmail(email), request, entry: record }),
++  },
++  {
++    patch: 'B3', file: 'accountsFunctions.js', fn: 'listSignInAccess (the students shown)', polarity: 'allow',
++    setup: 'const districtAdminOf = await districtAdminOfRecordFor(request);',
++    old: 'isRootAdmin || ownsIt',
++    now: '.filter((rosterDoc) => isRootAdmin || String(rosterDoc.data()?.assignedTeacherEmail || "").trim().toLowerCase() === caller || districtAdminOf(classById.get(String(rosterDoc.data()?.classId || ""))))',
++    nowWhole: 'isRootAdmin || ownsIt || districtAdminOf(classById.get("class-1"))',
++    scope: ({ email, request, record, owns, auth = request.auth }) => ({
++      isRootAdmin: auth.token.rootAdmin === true && authLib.isRootAdminEmail(email), request, ownsIt: owns, classById: new Map([['class-1', record]]),
++    }),
++  },
++  {
++    patch: 'B3', file: 'accountsFunctions.js', fn: 'listSignInAccess (the classes shown)', polarity: 'allow',
++    setup: 'const districtAdminOf = await districtAdminOfRecordFor(request);',
++    old: 'isRootAdmin || ownsIt',
++    now: '.filter((entry) => isRootAdmin || districtAdminOf(entry) || String(entry.teacherOfRecord || "").trim().toLowerCase() === caller)',
++    nowWhole: 'isRootAdmin || districtAdminOf(entry) || ownsIt',
++    scope: ({ email, request, record, owns }) => ({ isRootAdmin: request.auth.token.rootAdmin === true && authLib.isRootAdminEmail(email), request, entry: record, ownsIt: owns }),
++  },
++  {
++    patch: 'B3', file: 'shared/studentAssignmentOverrideStore.mjs', fn: 'applyStudentControlsChange (setStudentAssignmentControls)', polarity: 'allow',
++    old: 'isRootAdmin',
++    now: "isRootAdmin: isRootAdmin || (typeof districtAdminOf === 'function' && districtAdminOf(classRecord) === true),",
++    nowWhole: "isRootAdmin || (typeof districtAdminOf === 'function' && districtAdminOf(classRecord) === true)",
++    // The callable hands the store its answer (accountsFunctions.js: districtAdminOf: await districtAdminOfRecordFor(request)).
++    evalSetup: 'const districtAdminOf = await districtAdminOfRecordFor(request);',
++    handedBy: ['accountsFunctions.js', 'districtAdminOf: await districtAdminOfRecordFor(request),'],
++    scope: ({ email, request, record }) => ({ isRootAdmin: authLib.isRootAdminEmail(email), request, classRecord: record }),
++  },
++  {
++    patch: 'B3', file: 'accountsFunctions.js', fn: 'setStudentSisId', polarity: 'allow',
++    setup: 'const districtAdminOf = await districtAdminOfRecordFor(request);',
++    old: 'isRootAdmin',
++    now: 'isRootAdmin: isRootAdmin || districtAdminOf(classRecord),',
++    nowWhole: 'isRootAdmin || districtAdminOf(classRecord)',
++    scope: ({ email, request, record }) => ({ isRootAdmin: request.auth.token.rootAdmin === true && authLib.isRootAdminEmail(email), request, classRecord: record }),
++  },
++  {
++    patch: 'B3', file: 'accountsFunctions.js', fn: 'setStudentName', polarity: 'allow',
++    setup: 'const districtAdminOf = await districtAdminOfRecordFor(request);',
++    old: 'classSnapshot.exists && ownsIt',
++    now: 'authorized = classSnapshot.exists && (districtAdminOf(classSnapshot.data()) || String(classSnapshot.data()?.teacherOfRecord || "").trim().toLowerCase() === email);',
++    nowWhole: 'classSnapshot.exists && (districtAdminOf(classSnapshot.data()) || ownsIt)',
++    scope: ({ request, record, owns }) => ({ request, classSnapshot: { exists: true, data: () => record }, ownsIt: owns }),
++  },
+ ];
+ 
+ const collapse = (text) => text.replace(/\s+/g, ' ');
+@@ -125,7 +202,7 @@ const rows = () => Object.entries(CALLERS).flatMap(([who, auth]) => Object.entri
+   .map((owns) => ({ who, recordName, owns, email: auth.token.email ?? '', request: { auth }, record }))));
+ 
+ const decide = async (site, row) => {
+-  const run = new AsyncFunction('scope', `with (scope) { ${site.setup || ''} return [Boolean(${site.oldWhole || site.old}), Boolean(${site.nowWhole || site.now})]; }`);
++  const run = new AsyncFunction('scope', `with (scope) { ${site.setup || site.evalSetup || ''} return [Boolean(${site.oldWhole || site.old}), Boolean(${site.nowWhole || site.now})]; }`);
+   return run({ authLib, districtAdminOfRecordFor, ...site.scope(row) });
+ };
+ 
+@@ -134,6 +211,7 @@ test('each extended site is in its own function exactly as this table has it', (
+     const source = functionText(site.file, site.fn);
+     assert.ok(source.includes(collapse(site.now)), `${site.file} ${site.fn}: the new expression as written`);
+     if (site.setup) assert.ok(source.includes(collapse(site.setup)), `${site.file} ${site.fn}: its added line`);
++    if (site.handedBy) assert.ok(sourceOf(site.handedBy[0]).includes(collapse(site.handedBy[1])), `${site.fn}: handed the answer by ${site.handedBy[0]}`);
+   }
+ });
+ 
+diff --git a/tests/platform/districtAdminOfRecord.test.mjs b/tests/platform/districtAdminOfRecord.test.mjs
+index a36d186e2..9f270868e 100644
+--- a/tests/platform/districtAdminOfRecord.test.mjs
++++ b/tests/platform/districtAdminOfRecord.test.mjs
+@@ -20,6 +20,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
+ import { join, relative } from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
++import { FakeFirestore, fakeAdminAuth, runServerCallable } from './helpers/serverCallableHarness.mjs';
+ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ import { ROLE_SWITCHES, standInPlatformAdminEmailsForTest, standInRoleSwitchesForTest } from '../../functions/shared/platformRoles.mjs';
+ 
+@@ -91,10 +92,10 @@ const KEPT = {
+ };
+ const SITES = {
+   'accountsFunctions.js': {
+-    isAuthorizedTeacher: [KEPT.identity], resolveSignedInRole: [KEPT.identity], requireStudentsTeacherForAccount: [LATER('B3')],
+-    issueClassJoinCode: [LATER('B3')], listClassJoinCodes: [LATER('B3')], listSignInAccess: [LATER('B3'), KEPT.identity],
+-    setStudentAssignmentControls: [LATER('B3')], setTeacherAccess: [KEPT.protect], setAssignmentRepairerAccess: [KEPT.protect],
+-    preproductionStudentAuthUsers: [KEPT.protect], beginPermanentDeletion: [KEPT.protect], setStudentSisId: [LATER('B3')], setStudentName: [LATER('B3')],
++    isAuthorizedTeacher: [KEPT.identity], resolveSignedInRole: [KEPT.identity], requireStudentsTeacherForAccount: [EXTENDED],
++    issueClassJoinCode: [EXTENDED], listClassJoinCodes: [EXTENDED], listSignInAccess: [EXTENDED, KEPT.identity],
++    setStudentAssignmentControls: [EXTENDED], setTeacherAccess: [KEPT.protect], setAssignmentRepairerAccess: [KEPT.protect],
++    preproductionStudentAuthUsers: [KEPT.protect], beginPermanentDeletion: [KEPT.protect], setStudentSisId: [EXTENDED], setStudentName: [EXTENDED],
+   },
+   'authoringFunctions.js': {
+     requireContentUpgradeOwner: [LATER('B4')], commitAssignmentContentUpgrade: [LATER('B4')], commitRecoveryContentUpgrade: [LATER('B4')],
+@@ -171,7 +172,56 @@ test('each function with an extended check asks the district administrator\'s qu
+       const extended = kinds.filter((kind) => kind === EXTENDED).length;
+       if (!extended) assert.equal(asks, 0, `${file} ${fn} is kept or later, yet asks the district administrator's question`);
+       else assert.ok(asks >= extended, `${file} ${fn}: ${extended} extended check(s), but the answer is used ${asks} time(s)`);
+-      kinds.filter((kind) => kind !== EXTENDED).forEach((kind) => assert.match(kind, /^(?:kept: |later: B[3-6]$)/));
++      kinds.filter((kind) => kind !== EXTENDED).forEach((kind) => assert.match(kind, /^(?:kept: |later: B[4-6]$)/));
+     }
+   }
+ });
++
++// THE LEAD'S CONDITION 2: no extended site lets a district administrator act on today's administrator's account or on
++// another district administrator's. Each extended site in accountsFunctions.js acts on a student (grades), a class or
++// a join code, and its function writes no staff record and changes no sign-in account.
++const ACCOUNT_SITES = {
++  requireStudentsTeacherForAccount: 'a student\'s grade record (resetting or unlinking a student\'s sign-in)',
++  issueClassJoinCode: 'a class and its join code', listClassJoinCodes: 'classes and their join codes',
++  listSignInAccess: 'students and classes, read only (the staff list stays today\'s administrator\'s)',
++  setStudentAssignmentControls: 'a class\'s students\' assignment controls', setStudentSisId: 'a student\'s district id', setStudentName: 'a student\'s name',
++};
++test('condition 2: every extended accounts site acts on a student, a class or a join code, never a staff account', () => {
++  const extended = Object.entries(SITES['accountsFunctions.js']).filter(([, kinds]) => kinds.includes(EXTENDED)).map(([fn]) => fn).sort();
++  assert.deepEqual(extended, Object.keys(ACCOUNT_SITES).sort());
++  const bodies = {};
++  for (const { file, fn, body } of sites()) if (file === 'accountsFunctions.js') bodies[fn] = body;
++  for (const fn of extended) {
++    assert.doesNotMatch(bodies[fn], /getAuth\(\)\.(?:updateUser|deleteUser|revokeRefreshTokens|setCustomUserClaims)|assignClaims\(|TEACHER_COLLECTION\)\.doc\([^)]*\)\.(?:set|update|delete)\(/, `${fn} changes a staff account`);
++    assert.doesNotMatch(bodies[fn], /districtAdminOf\((?:teacher|staff|directory)/i, `${fn} asks about a staff record`);
++  }
++  // The staff list in listSignInAccess stays today's administrator's alone.
++  assert.match(bodies.listSignInAccess, /teachers: isRootAdmin \? teachers\.docs\.map/);
++  assert.match(bodies.listSignInAccess, /bootstrapTeachers: isRootAdmin \? authLib\.bootstrapTeacherEmails\(\) : \[\]/);
++});
++
++test('one extended callable end to end (listClassJoinCodes): off, as today; on, the district administrator sees their own district\'s classes only', async () => {
++  const seed = () => new FakeFirestore({
++    classes: {
++      'class-own': { classId: 'class-own', teacherOfRecord: 'someone@school.example', district: HERE, name: 'Own' },
++      'class-other': { classId: 'class-other', teacherOfRecord: 'someone@school.example', district: 'district-b', name: 'Other' },
++      'class-none': { classId: 'class-none', teacherOfRecord: 'someone@school.example', name: 'None' },
++    },
++    classJoinCodes: {
++      OWN111: { active: true, classId: 'class-own', district: HERE },
++      OTH222: { active: true, classId: 'class-other', district: 'district-b' },
++      NON333: { active: true, classId: 'class-none' },
++    },
++  });
++  const codes = async (auth) => {
++    const result = await runServerCallable('listClassJoinCodes', { db: seed(), auth: fakeAdminAuth(), request: { auth, data: {} } });
++    return result.codes.map(({ code }) => code).sort();
++  };
++  assert.deepEqual(await codes(callers.districtAdmin), [], 'off: a district administrator is a teacher who teaches none of them');
++  assert.deepEqual(await codes(callers.teacher), []);
++  await withSwitchOn(async () => {
++    assert.deepEqual(await codes(callers.districtAdmin), ['OWN111']);
++    assert.deepEqual(await codes(callers.districtAdminUnknown), []);
++    assert.deepEqual(await codes(callers.teacher), []);
++  });
++});
+diff --git a/tests/platform/studentIdentityContract.test.mjs b/tests/platform/studentIdentityContract.test.mjs
+index 20f7945ff..108ef2024 100644
+--- a/tests/platform/studentIdentityContract.test.mjs
++++ b/tests/platform/studentIdentityContract.test.mjs
+@@ -221,6 +221,8 @@ const runServerCallable = async (name, { db, request }) => {
+     studentIdentity: async () => identity,
+     CLASS_COLLECTION,
+     serializableDate: (value) => value ?? null,
++    // A2b: the question the address checks also ask (false for everyone while ROLE_SWITCHES.districtAdminGates is off).
++    districtAdminOfRecordFor: require('../../functions/lib/districtAdminOfRecord.js').districtAdminOfRecordFor,
+   };
+   const helpers = ['callerEmail', 'requireTeacher', 'loadClasses'].map(topLevelFunction).join('\n');
+   const factory = new Function(
+-- 
+2.43.0
+

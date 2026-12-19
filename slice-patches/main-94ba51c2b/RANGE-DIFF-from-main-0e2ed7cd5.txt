@@ -1,0 +1,749 @@
+ 1:  f8f074158 =  1:  fd7f60dab District administrators, step 2 part A (A2a): the three gates by named list, the no-district set, the platform's own log and stamp, behind ROLE_SWITCHES.districtAdminGates (off)
+ 2:  ef8d8980f =  2:  3b61ac060 District administrators, step 2 part B, patch B1: the question "a district administrator of this record's district", and functionsCommon's own two address checks, behind ROLE_SWITCHES.districtAdminGates (off)
+ 3:  5ab1e0692 =  3:  a423ee576 District administrators, step 2 part B, patch B2: gradingFunctions.js's eleven address checks also ask for a district administrator of the student's district, behind ROLE_SWITCHES.districtAdminGates (off)
+ 4:  16c270c66 =  4:  43a24cb44 District administrators, step 2 part B, patch B3: accountsFunctions.js's address checks on students, classes and join codes also ask for a district administrator of that record's district, behind ROLE_SWITCHES.districtAdminGates (off)
+ 5:  1e9dee468 =  5:  4180f7553 District administrators, step 2 part B, patch B4: authoringFunctions.js's five address checks and repairAuthority also take a district administrator of the assignment's district, behind ROLE_SWITCHES.districtAdminGates (off)
+ 6:  e5acf593f =  6:  03da24616 District administrators, step 2 part B, patch B5: liveChallengeFunctions.js's four address checks also take a district administrator of the room's or class's district, behind ROLE_SWITCHES.districtAdminGates (off)
+ 7:  2fafdc2c1 !  7:  e2ae17dc5 District administrators, step 2 part B, patch B6: the remaining seventeen address checks (discipline, test cycles, My Path, Class Points, rewards, class rewards, retroactive accommodation) also take a district administrator of the record's district, behind ROLE_SWITCHES.districtAdminGates (off)
+    @@ Commit message
+         they read. Off, each is its old expression exactly (the table test). No
+         signature change, no new server function, no change to any callable's
+         input.
+    +    Audit two's finding and the lead's ruling (2026-12-19): with districtAdminGates
+    +    on, a district administrator is shown the family-messaging settings' whole
+    +    test list (students' SIS IDs) only once readDistrictSettings is on. Until then
+    +    the settings are the one shared document, and districtAdminSeesDistrictSettings
+    +    fails closed: they are shown their own roster's, as a teacher is. The rule is
+    +    districtAdminGatesReadiness in platformRoles.mjs, a pure answer in the shape of
+    +    jobWalksReadiness.
+     
+      ## docs/plans/switch-ledger/functions/disciplineFunctions.js.json ##
+     @@
+    @@ docs/plans/switch-ledger/functions/disciplineFunctions.js.json
+      {"key":"1479b93d397bd2af","at":"+584","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
+     -{"key":"32874107ef078481","at":"+41","box":"c","what":"A2a (roles lane): the module's import list from functionsCommon: the gate(s) it now awaits in place of requireRootAdmin; an import only"}
+     +{"key":"32874107ef078481","at":"+41","box":"c","what":"A2a (roles lane): the module's import list from functionsCommon: the gate(s) it now awaits in place of requireRootAdmin; an import only"},
+    -+{"key":"4172db42429af7ef","at":"+249,3","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+     +{"key":"63ed361dcd0865b0","at":"+62,0","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+    -+{"key":"7578d6b70da12d73","at":"+550,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+    ++{"key":"90a5b696f82d053e","at":"+45,2","box":"c","what":"A2b (roles lane): the module's import of districtAdminOfRecordFor; an import only Audit two's finding and the lead's ruling, 2026-12-19: with districtAdminGates on, a district administrator is shown the messaging settings' whole test list only once readDistrictSettings is on (districtAdminGatesReadiness, platformRoles.mjs; districtAdminSeesDistrictSettings fails closed; readiness line 18)."},
+     +{"key":"a76a59e2995195f9","at":"+64,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+    -+{"key":"ad9a592f552a27c1","at":"+45","box":"c","what":"A2b (roles lane): the module's import of districtAdminOfRecordFor; an import only"},
+    ++{"key":"b24a2d48100fd43b","at":"+554,4","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off Audit two's finding and the lead's ruling, 2026-12-19: with districtAdminGates on, a district administrator is shown the messaging settings' whole test list only once readDistrictSettings is on (districtAdminGatesReadiness, platformRoles.mjs; districtAdminSeesDistrictSettings fails closed; readiness line 18)."},
+     +{"key":"b8ef37a826f8b6a5","at":"+295,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+    -+{"key":"e35e85b4de515e0f","at":"+288,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"}
+    ++{"key":"e35e85b4de515e0f","at":"+288,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+    ++{"key":"f607d971812575c6","at":"+250,6","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off Audit two's finding and the lead's ruling, 2026-12-19: with districtAdminGates on, a district administrator is shown the messaging settings' whole test list only once readDistrictSettings is on (districtAdminGatesReadiness, platformRoles.mjs; districtAdminSeesDistrictSettings fails closed; readiness line 18)."}
+    + ]
+    +
+    + ## docs/plans/switch-ledger/functions/functionsCommon.js.json ##
+    +@@
+    + [
+    +-{"key":"3f64e917519f0e04","at":"+575,55","box":"b","what":"A2a (roles lane): the three gates; off, each is requireRootAdmin exactly (districtAdminGates.test.mjs). A2b: the import of districtAdminOfRecordFor beside them; an import only"},
+    ++{"key":"1efd283012b14102","at":"+1517,6","box":"c","what":"A2a (roles lane): the export list: the three gates and writePlatformAudit in, requireRootAdmin out (no domain module awaits it any longer); functionsDomainModules.test.mjs. A2b (B2): districtAdminOfRecordFor exported, now that a domain module takes it Audit two's finding and the lead's ruling, 2026-12-19: with districtAdminGates on, a district administrator is shown the messaging settings' whole test list only once readDistrictSettings is on (districtAdminGatesReadiness, platformRoles.mjs; districtAdminSeesDistrictSettings fails closed; readiness line 18)."},
+    ++{"key":"55f2d0ee0ec1e83e","at":"+575,55","box":"b","what":"A2a (roles lane): the three gates; off, each is requireRootAdmin exactly (districtAdminGates.test.mjs). A2b: the import of districtAdminOfRecordFor beside them; an import only Audit two's finding and the lead's ruling, 2026-12-19: with districtAdminGates on, a district administrator is shown the messaging settings' whole test list only once readDistrictSettings is on (districtAdminGatesReadiness, platformRoles.mjs; districtAdminSeesDistrictSettings fails closed; readiness line 18)."},
+    + {"key":"95ba493a5894655d","at":"+1440","box":"c","what":"A1 (roles lane): functionsCommon exports the lazy platformRoles loader; an export only"},
+    + {"key":"ad9870cbcf12d478","at":"+1434,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+    + {"key":"d048be326db35157","at":"+190","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+    + {"key":"d1b577d783bc1b6e","at":"+644,4","box":"b","what":"Finding 4a (the lead's item 3 of 2026-12-13): loadClasses takes a district and then reads that district's classes by a where; with none (every caller but listClasses, and listClasses with the switch off) it reads every class as before"},
+    + {"key":"edfe7d0d9544d7ad","at":"+855,0","box":"c","what":"Removes the dead first declaration of requireClassTeacher in functionsCommon.js (a second declaration at the later line wins, and every caller is written for it); reads nothing, runs nothing: the first was never the one that ran. Manifest identical (268 functions, every definition identical); tests/platform/functionsNoRedeclaredFunctions.test.mjs holds the behaviour and wording of the live one and catches any redeclared top-level function in functions/*.js"},
+    +-{"key":"f6985ceb560753a2","at":"+660,6","box":"c","what":"A2a (roles lane): the lazy loader of districtTenancy.mjs (a dynamic import of a pure module, as classModel); it loads, reads and writes nothing else"},
+    +-{"key":"f931df51a3e8292b","at":"+1531,5","box":"c","what":"A2a (roles lane): the export list: the three gates and writePlatformAudit in, requireRootAdmin out (no domain module awaits it any longer); functionsDomainModules.test.mjs. A2b (B2): districtAdminOfRecordFor exported, now that a domain module takes it"}
+    ++{"key":"f6985ceb560753a2","at":"+660,6","box":"c","what":"A2a (roles lane): the lazy loader of districtTenancy.mjs (a dynamic import of a pure module, as classModel); it loads, reads and writes nothing else"}
+      ]
+     
+      ## docs/plans/switch-ledger/functions/lib/classRewardStore.js.json (new) ##
+    @@ docs/plans/switch-ledger/functions/lib/classRewardStore.js.json (new)
+     +{"key":"f17de5216c3ca1bf","at":"+92,2","box":"b","what":"A2b (roles lane): the store asks the caller's districtAdminOf of the class it reads, beside isRootAdmin; absent, or with ROLE_SWITCHES.districtAdminGates off, it answers false, and the store decides as before (districtAdminAddressChecks.test.mjs, old and new)"}
+     +]
+     
+    + ## docs/plans/switch-ledger/functions/lib/districtAdminOfRecord.js.json ##
+    +@@
+    + [
+    +-{"key":"b69ff95a506c1634","at":"+1,42 (added)","box":"b","what":"A2b (roles lane): districtAdminOfRecordFor, the question every extended address check of today's administrator asks; with ROLE_SWITCHES.districtAdminGates off it answers false for every record and every caller (districtAdminOfRecord.test.mjs)"}
+    ++{"key":"b91abc52960db1ef","at":"+1,56 (added)","box":"b","what":"A2b (roles lane): districtAdminOfRecordFor, the question every extended address check of today's administrator asks; with ROLE_SWITCHES.districtAdminGates off it answers false for every record and every caller (districtAdminOfRecord.test.mjs) Audit two's finding and the lead's ruling, 2026-12-19: with districtAdminGates on, a district administrator is shown the messaging settings' whole test list only once readDistrictSettings is on (districtAdminGatesReadiness, platformRoles.mjs; districtAdminSeesDistrictSettings fails closed; readiness line 18)."}
+    + ]
+    +
+      ## docs/plans/switch-ledger/functions/lib/retroactiveAccommodation.js.json (new) ##
+     @@
+     +[
+    @@ docs/plans/switch-ledger/functions/rewardsFunctions.js.json
+     +{"key":"14de3ff8d66da0f9","at":"+88","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+     +{"key":"14de3ff8d66da0f9#2","at":"+236","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+     +{"key":"28e90c075d84f83e","at":"+24","box":"c","what":"A2b (roles lane): the module's import of districtAdminOfRecordFor; an import only"},
+    + {"key":"47f27b32801db22c","at":"+573,20","box":"b","what":"LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +exports.finishLatePass = onCall(async (request) => {"},
+     +{"key":"660a630b4bb64292","at":"+106","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+     +{"key":"ae46ff7016362b35","at":"+463,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+      {"key":"ceaaba9e5ed63a84","at":"+626,2","box":"c","what":"LP1, the new input setLatePassClassPolicy.perAssignment (1 or 2, optional; approved by the lead 2026-12-18): left out, nothing is stored and the call, the stored document and the answer are today's byte for byte (tests/platform/latePassSecondUse.test.mjs, \"without perAssignment\"). +      ...(Object.prototype.hasOwnProperty.call(data, \"perAssignment\") ? { perAssignment: data.perAssignment } : {}),"}
+      ]
+     
+    + ## docs/plans/switch-ledger/functions/shared/platformRoles.mjs.json ##
+    +@@
+    + [
+    +-{"key":"c7d1e47aec005ac5","at":"+178,62","box":"b","what":"A2a (roles lane): the three named lists, the no-district set and gateFor; read only by the gates, which decide as requireRootAdmin with the switch off; districtAdminGates.test.mjs pins each list by name"},
+    ++{"key":"5dd7fbce0f2f5cc5","at":"+178,81","box":"b","what":"A2a (roles lane): the three named lists, the no-district set and gateFor; read only by the gates, which decide as requireRootAdmin with the switch off; districtAdminGates.test.mjs pins each list by name Audit two's finding and the lead's ruling, 2026-12-19: with districtAdminGates on, a district administrator is shown the messaging settings' whole test list only once readDistrictSettings is on (districtAdminGatesReadiness, platformRoles.mjs; districtAdminSeesDistrictSettings fails closed; readiness line 18)."},
+    + {"key":"f7b46b304e31bfae","at":"+37,9","box":"b","what":"A2a (roles lane): ROLE_SWITCHES.districtAdminGates, off; held off until the eleven district callables refuse another district (callableIsolationCoverage.test.mjs) and platformAuditLog has a reader (slice A3)"}
+    + ]
+    +
+      ## docs/plans/switch-ledger/functions/shared/rewardActionStore.mjs.json ##
+     @@
+      [
+    @@ functions/disciplineFunctions.js: const {
+        requireDistrictFeature,
+        districtFeatureEnabled,
+     +  districtAdminOfRecordFor,
+    ++  districtAdminSeesDistrictSettings,
+      } = require("./functionsCommon");
+      
+      let disciplineSharedModule = null;
+    @@ functions/disciplineFunctions.js: exports.listDisciplineIncidents = onCall(withC
+            db,
+            teacherEmail: callerEmail(request),
+     -      isRootAdmin: request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(callerEmail(request)),
+    -+      // The request's own district's settings: a district administrator of it sees them as today's administrator does.
+    ++      // The request's own district's settings: a district administrator of it sees them as today's administrator does,
+    ++      // but only once the settings are the district's own (readDistrictSettings on): until then they are the one
+    ++      // shared document, every district's students in its test list, and a district administrator is shown only their
+    ++      // own roster's, as a teacher is (districtAdminSeesDistrictSettings, lib/districtAdminOfRecord.js).
+     +      isRootAdmin: (request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(callerEmail(request)))
+    -+        || (await districtAdminOfRecordFor(request)).isDistrictAdmin,
+    ++        || (await districtAdminSeesDistrictSettings(request)),
+          }),
+        ]);
+        return {
+    @@ functions/disciplineFunctions.js: exports.familyMessageOutbox = onCall(withCalle
+        const nowMs = Date.now();
+        if (action === "status") {
+     -    const isRootAdmin = request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(email);
+    ++    // As listDisciplineIncidents: a district administrator sees the whole test list only once the settings are the
+    ++    // district's own (districtAdminSeesDistrictSettings).
+     +    const isRootAdmin = (request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(email))
+    -+      || (await districtAdminOfRecordFor(request)).isDistrictAdmin;
+    ++      || (await districtAdminSeesDistrictSettings(request));
+          return familyOutbox.familyMessageStatus({ db, teacherEmail: email, nowMs, isRootAdmin });
+        }
+        const runnerId = disciplineText(request.data?.runnerId, 80);
+     
+    + ## functions/functionsCommon.js ##
+    +@@ functions/functionsCommon.js: async function requireEnteredPlatformAdmin(request) {
+    + 
+    + // A district administrator of this record's district: lib/districtAdminOfRecord.js (asked beside every address check
+    + // of today's administrator; off, it answers false for every record).
+    +-const { districtAdminOfRecordFor } = require("./lib/districtAdminOfRecord");
+    ++const { districtAdminOfRecordFor, districtAdminSeesDistrictSettings } = require("./lib/districtAdminOfRecord");
+    + 
+    + // THE PLATFORM'S OWN LOG (step 2). The platform's own actions (the question bank, health) are no district's, so with
+    + // ROLE_SWITCHES.districtAdminGates on they are written here, unstamped (a platform collection; server only). Off, as
+    +@@ functions/functionsCommon.js: module.exports = {
+    +   requireDistrictAdmin,
+    +   requireEnteredPlatformAdmin,
+    +   districtAdminOfRecordFor,
+    ++  districtAdminSeesDistrictSettings,
+    +   writePlatformAudit,
+    +   requireStudent,
+    +   requireTeacher,
+    +
+      ## functions/lib/classRewardStore.js ##
+     @@ functions/lib/classRewardStore.js: function translateInputError(error, fallbackCode = "invalid-argument") {
+       */
+    @@ functions/lib/classRewardStore.js: async function redeemClassRewardHandler(reque
+          return await resolveClassRewardRequest(firestoreOf(db), {
+            requestDocId: request.data?.requestDocId,
+     
+    + ## functions/lib/districtAdminOfRecord.js ##
+    +@@ functions/lib/districtAdminOfRecord.js: async function districtAdminOfRecordFor(request) {
+    +   );
+    + }
+    + 
+    +-module.exports = { districtAdminOfRecordFor };
+    ++/*
+    ++ * A DISTRICT ADMINISTRATOR AND THE DISTRICT'S SETTINGS (audit two's finding and the lead's ruling, 2026-12-19). True
+    ++ * only for a district administrator of the request's own district (districtAdminOfRecordFor) while
+    ++ * districtAdminGatesReadiness (shared/platformRoles.mjs) is ready, that is, while the settings read are the district's
+    ++ * own (readDistrictSettings on). With them off, the settings are the one shared document, which names every district's
+    ++ * students, and this answers false: fail closed, a district administrator is then shown what a teacher is.
+    ++ */
+    ++async function districtAdminSeesDistrictSettings(request) {
+    ++  if (!(await districtAdminOfRecordFor(request)).isDistrictAdmin) return false;
+    ++  const [roles, tenancy] = await Promise.all([platformRoles(), districtTenancyModule()]);
+    ++  const switches = { ...roles.roleSwitches(), readDistrictSettings: tenancy.districtTenancy().readDistrictSettings };
+    ++  return roles.districtAdminGatesReadiness({ switches }).ready;
+    ++}
+    ++
+    ++module.exports = { districtAdminOfRecordFor, districtAdminSeesDistrictSettings };
+    +
+      ## functions/lib/retroactiveAccommodation.js ##
+     @@ functions/lib/retroactiveAccommodation.js: const { createHash } = require("node:crypto");
+      const { districtStampFor } = require("./districtStamp");
+    @@ functions/rewardsFunctions.js: async function rewardTeacher(request) {
+      
+      /** A teacher gives one student a Practice Pass or a badge. */
+     
+    + ## functions/shared/platformRoles.mjs ##
+    +@@ functions/shared/platformRoles.mjs: export const gateFor = (operation) => {
+    +   if (ENTERED_PLATFORM_OPERATIONS.includes(operation)) return 'requireEnteredPlatformAdmin';
+    +   return null;
+    + };
+    ++
+    ++/**
+    ++ * THE READINESS RULE FOR districtAdminGates (audit two's finding and the lead's ruling, 2026-12-19), as a pure answer
+    ++ * in the shape of jobWalksReadiness (functions/shared/districtTenancy.mjs): nothing is read here.
+    ++ *   switches   ROLE_SWITCHES' names, and DISTRICT_TENANCY's readDistrictSettings, which the caller hands in
+    ++ * Answers { ready, problems }. With districtAdminGates on, the settings must be the district's own
+    ++ * (readDistrictSettings on): the family-messaging settings' test list names students by SIS ID, and with
+    ++ * readDistrictSettings off it is the one shared document, every district's students in it. The two places that show
+    ++ * a district administrator that whole list (disciplineFunctions.js, through districtAdminSeesDistrictSettings in
+    ++ * lib/districtAdminOfRecord.js) ask this and fail closed: not ready, a district administrator is shown what a
+    ++ * teacher is, their own roster's. The readiness report asks it too.
+    ++ */
+    ++export const districtAdminGatesReadiness = ({ switches = ROLE_SWITCHES } = {}) => {
+    ++  const problems = [];
+    ++  if (switches.districtAdminGates === true && switches.readDistrictSettings !== true) {
+    ++    problems.push('districtAdminGates is on, and readDistrictSettings is off: the messaging settings are the one shared document, whose test list names every district\'s students by SIS ID, so a district administrator is shown only their own roster\'s until each district\'s settings are its own.');
+    ++  }
+    ++  return { ready: problems.length === 0, problems };
+    ++};
+    +
+      ## functions/shared/rewardActionStore.mjs ##
+     @@ functions/shared/rewardActionStore.mjs: const GRANT_REJECTION_MESSAGES = Object.freeze({
+        expired: 'That pass has expired.',
+    @@ tests/platform/disciplineCallables.test.mjs: test('the discipline collections ar
+        const list = body('listDisciplineIncidents');
+     -  assert.match(list, /familyOutbox\.messagingSettingsForCaller\(\{\s*db,\s*teacherEmail: callerEmail\(request\),\s*isRootAdmin: request\.auth\?\.token\?\.rootAdmin === true && authLib\.isRootAdminEmail\(callerEmail\(request\)\),/);
+     +  // Today's administrator by claim and address; beside it (A2b), a district administrator of the request's own
+    -+  // district, whose settings these are (false for everyone while ROLE_SWITCHES.districtAdminGates is off).
+    -+  assert.match(list, /familyOutbox\.messagingSettingsForCaller\(\{\s*db,\s*teacherEmail: callerEmail\(request\),\s*(?:\/\/[^\n]*\n\s*)*isRootAdmin: \(request\.auth\?\.token\?\.rootAdmin === true && authLib\.isRootAdminEmail\(callerEmail\(request\)\)\)\s*\|\| \(await districtAdminOfRecordFor\(request\)\)\.isDistrictAdmin,/);
+    ++  // district, whose settings these are (false for everyone while ROLE_SWITCHES.districtAdminGates is off, and for a
+    ++  // district administrator too while readDistrictSettings is off: districtAdminSeesDistrictSettings fails closed).
+    ++  assert.match(list, /familyOutbox\.messagingSettingsForCaller\(\{\s*db,\s*teacherEmail: callerEmail\(request\),\s*(?:\/\/[^\n]*\n\s*)*isRootAdmin: \(request\.auth\?\.token\?\.rootAdmin === true && authLib\.isRootAdminEmail\(callerEmail\(request\)\)\)\s*\|\| \(await districtAdminSeesDistrictSettings\(request\)\),/);
+        assert.doesNotMatch(list, /readMessagingSettings/, 'the unfiltered settings are not returned');
+        const outboxCall = body('familyMessageOutbox');
+     -  assert.match(outboxCall, /const isRootAdmin = request\.auth\?\.token\?\.rootAdmin === true && authLib\.isRootAdminEmail\(email\);\s*return familyOutbox\.familyMessageStatus\(\{ db, teacherEmail: email, nowMs, isRootAdmin \}\);/);
+    -+  assert.match(outboxCall, /const isRootAdmin = \(request\.auth\?\.token\?\.rootAdmin === true && authLib\.isRootAdminEmail\(email\)\)\s*\|\| \(await districtAdminOfRecordFor\(request\)\)\.isDistrictAdmin;\s*return familyOutbox\.familyMessageStatus\(\{ db, teacherEmail: email, nowMs, isRootAdmin \}\);/);
+    ++  assert.match(outboxCall, /const isRootAdmin = \(request\.auth\?\.token\?\.rootAdmin === true && authLib\.isRootAdminEmail\(email\)\)\s*\|\| \(await districtAdminSeesDistrictSettings\(request\)\);\s*return familyOutbox\.familyMessageStatus\(\{ db, teacherEmail: email, nowMs, isRootAdmin \}\);/);
+      });
+     
+      ## tests/platform/districtAdminAddressChecks.test.mjs ##
+    +@@ tests/platform/districtAdminAddressChecks.test.mjs: import { readFileSync } from 'node:fs';
+    + 
+    + import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+    + import { standInRoleSwitchesForTest } from '../../functions/shared/platformRoles.mjs';
+    ++import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+    + 
+    + const require = createRequire(import.meta.url);
+    + const authLib = require('../../functions/lib/auth.js');
+    +-const { districtAdminOfRecordFor } = require('../../functions/lib/districtAdminOfRecord.js');
+    ++const { districtAdminOfRecordFor, districtAdminSeesDistrictSettings } = require('../../functions/lib/districtAdminOfRecord.js');
+    + 
+    + const HERE = resolveDistrictProfile().id;
+    + const AsyncFunction = (async () => {}).constructor;
+     @@ tests/platform/districtAdminAddressChecks.test.mjs: const SITES = [
+          nowWhole: 'authLib.isRootAdminEmail(teacherEmail) || (await districtAdminOfRecordFor(request))(classRecord) || ownsIt',
+          scope: ({ email, request, record, owns }) => ({ teacherEmail: email, request, classRecord: record, ownsIt: owns }),
+    @@ tests/platform/districtAdminAddressChecks.test.mjs: const SITES = [
+     +    scope: ({ email, request, record }) => ({ email, request, classData: record }),
+     +  },
+     +  ...[['listDisciplineIncidents', 'callerEmail(request)', 'isRootAdmin: ', ','], ['familyMessageOutbox', 'email', 'const isRootAdmin = ', ';']].map(([fn, who, lead, end]) => ({
+    -+    patch: 'B6', file: 'disciplineFunctions.js', fn, polarity: 'allow', recordFree: true,
+    ++    // The settings' test list names students by SIS ID: a district administrator is let in only once the settings are
+    ++    // the district's own (readDistrictSettings on); until then, closed (districtAdminSeesDistrictSettings).
+    ++    patch: 'B6', file: 'disciplineFunctions.js', fn, polarity: 'allow', recordFree: true, districtSettings: true,
+     +    old: `request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(${who})`,
+    -+    now: `${lead}(request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(${who})) || (await districtAdminOfRecordFor(request)).isDistrictAdmin${end}`,
+    -+    nowWhole: `(request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(${who})) || (await districtAdminOfRecordFor(request)).isDistrictAdmin`,
+    ++    now: `${lead}(request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(${who})) || (await districtAdminSeesDistrictSettings(request))${end}`,
+    ++    nowWhole: `(request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(${who})) || (await districtAdminSeesDistrictSettings(request))`,
+     +    scope: ({ email, request }) => ({ email, request, callerEmail: () => email }),
+     +  })),
+     +  {
+    @@ tests/platform/districtAdminAddressChecks.test.mjs: const SITES = [
+      ];
+      
+      const collapse = (text) => text.replace(/\s+/g, ' ');
+    +@@ tests/platform/districtAdminAddressChecks.test.mjs: const rows = () => Object.entries(CALLERS).flatMap(([who, auth]) => Object.entri
+    + 
+    + const decide = async (site, row) => {
+    +   const run = new AsyncFunction('scope', `with (scope) { ${site.setup || site.evalSetup || ''} return [Boolean(${site.oldWhole || site.old}), Boolean(${site.nowWhole || site.now})]; }`);
+    +-  return run({ authLib, districtAdminOfRecordFor, ...site.scope(row) });
+    ++  return run({ authLib, districtAdminOfRecordFor, districtAdminSeesDistrictSettings, ...site.scope(row) });
+    + };
+    + 
+    + test('each extended site is in its own function exactly as this table has it', () => {
+    +@@ tests/platform/districtAdminAddressChecks.test.mjs: test('switch off, as shipped: every site decides exactly as its old expression,
+    + 
+    + test('switch on: a site only lets in more, and only a district administrator on a record of their own district', async () => {
+    +   const restore = standInRoleSwitchesForTest({ districtAdminGates: true });
+    ++  // The settings sites let a district administrator in only with each district's settings its own.
+    ++  const restoreTenancy = standInDistrictTenancyForTest({ readDistrictSettings: true });
+    +   try {
+    +     for (const site of SITES) {
+    +       let differs = 0;
+     @@ tests/platform/districtAdminAddressChecks.test.mjs: test('switch on: a site only lets in more, and only a district administrator on
+              if (before !== after) {
+                differs += 1;
+    @@ tests/platform/districtAdminAddressChecks.test.mjs: test('switch on: a site only
+              }
+            }
+            assert.ok(differs > 0, `${site.fn}: the district administrator is let in somewhere`);
+    +     }
+    +   } finally {
+    ++    restoreTenancy();
+    ++    restore();
+    ++  }
+    ++});
+    ++
+    ++// Audit two, 2026-12-19: with readDistrictSettings off the settings are the one shared document, whose test list names
+    ++// every district's students. The lead's ruling: closed in code, not only in the readiness report. With
+    ++// districtAdminGates on and readDistrictSettings off, the settings sites decide exactly as today's, for every input.
+    ++test('switch on, the district\'s settings not yet its own: the settings sites let no district administrator in (fail closed)', async () => {
+    ++  const restore = standInRoleSwitchesForTest({ districtAdminGates: true });
+    ++  const restoreTenancy = standInDistrictTenancyForTest({ readDistrictSettings: false });
+    ++  try {
+    ++    const settingsSites = SITES.filter((site) => site.districtSettings);
+    ++    assert.equal(settingsSites.length, 2, 'listDisciplineIncidents and familyMessageOutbox');
+    ++    for (const site of settingsSites) {
+    ++      for (const row of rows()) {
+    ++        const [before, after] = await decide(site, row);
+    ++        assert.equal(after, before, `${site.fn}: ${row.who}, a record ${row.recordName}, owns ${row.owns}`);
+    ++      }
+    ++    }
+    ++  } finally {
+    ++    restoreTenancy();
+    +     restore();
+    +   }
+    + });
+     @@ tests/platform/districtAdminAddressChecks.test.mjs: test('repairAuthority: its old answer and its new one, off and on', async () =>
+        assert.equal(authoring.split(collapse('requireRepairAuthority(request.auth, { districtAdmin: districtAdminOf.isDistrictAdmin })')).length - 1, 2);
+        assert.equal(authoring.split(collapse('if (authorizationType === "districtAdministrator" && !districtAdminOf(stored)) {')).length - 1, 2);
+    @@ tests/platform/districtAdminOfRecord.test.mjs: const SITES = {
+      
+      const serverFiles = (dir) => readdirSync(dir).flatMap((name) => {
+     @@ tests/platform/districtAdminOfRecord.test.mjs: test('each function with an extended check asks the district administrator\'s qu
+    -       // Each use of the answer: asked of a record, its isDistrictAdmin read, or handed to a store that asks it.
+    -       const asks = (body.match(/\bdistrictAdminOf\((?!\))|\(await districtAdminOfRecordFor\(request\)\)\(|\.isDistrictAdmin\b|districtAdminOf: (?:await|teacher)/g) || []).length;
+    +     for (const [fn, kinds] of Object.entries(fns)) {
+    +       const body = bodies[`${file} ${fn}`];
+    +       assert.ok(body, `${file} ${fn}`);
+    +-      // Each use of the answer: asked of a record, its isDistrictAdmin read, or handed to a store that asks it.
+    +-      const asks = (body.match(/\bdistrictAdminOf\((?!\))|\(await districtAdminOfRecordFor\(request\)\)\(|\.isDistrictAdmin\b|districtAdminOf: (?:await|teacher)/g) || []).length;
+    ++      // Each use of the answer: asked of a record, its isDistrictAdmin read, handed to a store that asks it, or asked
+    ++      // through districtAdminSeesDistrictSettings (the same question, held closed until the settings are the district's).
+    ++      const asks = (body.match(/\bdistrictAdminOf\((?!\))|\(await districtAdminOfRecordFor\(request\)\)\(|\.isDistrictAdmin\b|districtAdminOf: (?:await|teacher)|\(await districtAdminSeesDistrictSettings\(request\)\)/g) || []).length;
+            const extended = kinds.filter((kind) => kind === EXTENDED).length;
+     +      if (kinds.includes(VIA_CALLERS)) continue;
+            if (!extended) assert.equal(asks, 0, `${file} ${fn} is kept or later, yet asks the district administrator's question`);
+    @@ tests/platform/districtAdminOfRecord.test.mjs: test('each function with an exten
+      // THE LEAD'S CONDITION 2: no extended site lets a district administrator act on today's administrator's account or on
+      // another district administrator's. Each extended site in accountsFunctions.js acts on a student (grades), a class or
+      // a join code, and its function writes no staff record and changes no sign-in account.
+    +
+    + ## tests/platform/platformRoles.test.mjs ##
+    +@@ tests/platform/platformRoles.test.mjs: test('nothing in the browser imports the module or districtTenancy.mjs, so it ad
+    +   const importers = files.filter((file) => /platformRoles|districtTenancy\.mjs/.test(readFileSync(file, 'utf8')));
+    +   assert.deepEqual(importers, [], 'neither the module nor districtTenancy.mjs, which reads it');
+    + });
+    ++
+    ++// Audit two, 2026-12-19, and the lead's ruling: districtAdminGates needs each district's settings its own
+    ++// (readDistrictSettings), in the shape of jobWalksReadiness. Only `true` is on.
+    ++test('districtAdminGatesReadiness: ready unless districtAdminGates is on and readDistrictSettings is not', async () => {
+    ++  const { districtAdminGatesReadiness, ROLE_SWITCHES: shipped } = await import('../../functions/shared/platformRoles.mjs');
+    ++  const NOT_OWN = 'districtAdminGates is on, and readDistrictSettings is off: the messaging settings are the one shared document, whose test list names every district\'s students by SIS ID, so a district administrator is shown only their own roster\'s until each district\'s settings are its own.';
+    ++  assert.deepEqual(districtAdminGatesReadiness(), { ready: true, problems: [] }, 'as shipped: both off');
+    ++  assert.equal(shipped.districtAdminGates, false);
+    ++  assert.deepEqual(districtAdminGatesReadiness({ switches: { districtAdminGates: false, readDistrictSettings: false } }), { ready: true, problems: [] });
+    ++  assert.deepEqual(districtAdminGatesReadiness({ switches: { districtAdminGates: true, readDistrictSettings: true } }), { ready: true, problems: [] });
+    ++  for (const readDistrictSettings of [false, undefined, 'true', 1]) {
+    ++    assert.deepEqual(districtAdminGatesReadiness({ switches: { districtAdminGates: true, readDistrictSettings } }), { ready: false, problems: [NOT_OWN] }, String(readDistrictSettings));
+    ++  }
+    ++  // A districtAdminGates that is not `true` is off.
+    ++  assert.deepEqual(districtAdminGatesReadiness({ switches: { districtAdminGates: 'true', readDistrictSettings: false } }), { ready: true, problems: [] });
+    ++});
+ 8:  bc23a4677 !  8:  9eac30504 District administrators, step 2 part B, patch B7: setTeacherAccess and setAssignmentRepairerAccess refuse a district administrator any staff record but an existing one of their own district that holds no districtAdmin, behind ROLE_SWITCHES.districtAdminGates (off)
+    @@ docs/plans/switch-ledger/functions/accountsFunctions.js.json
+     
+      ## docs/plans/switch-ledger/functions/disciplineFunctions.js.json ##
+     @@
+    + [
+      {"key":"1479b93d397bd2af","at":"+584","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
+      {"key":"32874107ef078481","at":"+41","box":"c","what":"A2a (roles lane): the module's import list from functionsCommon: the gate(s) it now awaits in place of requireRootAdmin; an import only"},
+    - {"key":"4172db42429af7ef","at":"+249,3","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+     -{"key":"63ed361dcd0865b0","at":"+62,0","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+     +{"key":"63ed361dcd0865b0","at":"+62,0","box":"c","what":"A2b (roles lane): the same isRootAdmin line, moved below the class record it now also asks about (the next hunk)"},
+    - {"key":"7578d6b70da12d73","at":"+550,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+    + {"key":"90a5b696f82d053e","at":"+45,2","box":"c","what":"A2b (roles lane): the module's import of districtAdminOfRecordFor; an import only Audit two's finding and the lead's ruling, 2026-12-19: with districtAdminGates on, a district administrator is shown the messaging settings' whole test list only once readDistrictSettings is on (districtAdminGatesReadiness, platformRoles.mjs; districtAdminSeesDistrictSettings fails closed; readiness line 18)."},
+      {"key":"a76a59e2995195f9","at":"+64,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+    - {"key":"ad9a592f552a27c1","at":"+45","box":"c","what":"A2b (roles lane): the module's import of districtAdminOfRecordFor; an import only"},
+    + {"key":"b24a2d48100fd43b","at":"+554,4","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off Audit two's finding and the lead's ruling, 2026-12-19: with districtAdminGates on, a district administrator is shown the messaging settings' whole test list only once readDistrictSettings is on (districtAdminGatesReadiness, platformRoles.mjs; districtAdminSeesDistrictSettings fails closed; readiness line 18)."},
+     
+      ## docs/plans/switch-ledger/functions/mathPathFunctions.js.json ##
+     @@
+ 9:  5fd39a134 =  9:  289275eb3 District administrators, A3 patch C1: the nine district callables refuse a district administrator another district's students, classes and staff, behind ROLE_SWITCHES.districtAdminGates (off)
+10:  88c2c64b5 ! 10:  06a75e5b2 District administrators, A3 patch C2: listAdminAuditLog also shows today's administrator the platform's own log, behind ROLE_SWITCHES.districtAdminGates (off)
+    @@ docs/plans/switch-ledger/functions/accountsFunctions.js.json
+      ## docs/plans/switch-ledger/functions/functionsCommon.js.json ##
+     @@
+      [
+    -+{"key":"256ef4723e93a216","at":"+1531,6","box":"c","what":"A2a (roles lane): the export list: the three gates and writePlatformAudit in, requireRootAdmin out (no domain module awaits it any longer); functionsDomainModules.test.mjs. A2b (B2): districtAdminOfRecordFor exported, now that a domain module takes it A3 C2: PLATFORM_AUDIT_COLLECTION exported; an export only"},
+    - {"key":"3f64e917519f0e04","at":"+575,55","box":"b","what":"A2a (roles lane): the three gates; off, each is requireRootAdmin exactly (districtAdminGates.test.mjs). A2b: the import of districtAdminOfRecordFor beside them; an import only"},
+    +-{"key":"1efd283012b14102","at":"+1517,6","box":"c","what":"A2a (roles lane): the export list: the three gates and writePlatformAudit in, requireRootAdmin out (no domain module awaits it any longer); functionsDomainModules.test.mjs. A2b (B2): districtAdminOfRecordFor exported, now that a domain module takes it Audit two's finding and the lead's ruling, 2026-12-19: with districtAdminGates on, a district administrator is shown the messaging settings' whole test list only once readDistrictSettings is on (districtAdminGatesReadiness, platformRoles.mjs; districtAdminSeesDistrictSettings fails closed; readiness line 18)."},
+    + {"key":"55f2d0ee0ec1e83e","at":"+575,55","box":"b","what":"A2a (roles lane): the three gates; off, each is requireRootAdmin exactly (districtAdminGates.test.mjs). A2b: the import of districtAdminOfRecordFor beside them; an import only Audit two's finding and the lead's ruling, 2026-12-19: with districtAdminGates on, a district administrator is shown the messaging settings' whole test list only once readDistrictSettings is on (districtAdminGatesReadiness, platformRoles.mjs; districtAdminSeesDistrictSettings fails closed; readiness line 18)."},
+    ++{"key":"5aa5b31327b24107","at":"+1517,7","box":"c","what":"A2a (roles lane): the export list: the three gates and writePlatformAudit in, requireRootAdmin out (no domain module awaits it any longer); functionsDomainModules.test.mjs. A2b (B2): districtAdminOfRecordFor exported, now that a domain module takes it Audit two's finding and the lead's ruling, 2026-12-19: with districtAdminGates on, a district administrator is shown the messaging settings' whole test list only once readDistrictSettings is on (districtAdminGatesReadiness, platformRoles.mjs; districtAdminSeesDistrictSettings fails closed; readiness line 18)."},
+      {"key":"95ba493a5894655d","at":"+1440","box":"c","what":"A1 (roles lane): functionsCommon exports the lazy platformRoles loader; an export only"},
+      {"key":"ad9870cbcf12d478","at":"+1434,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+      {"key":"d048be326db35157","at":"+190","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+    - {"key":"d1b577d783bc1b6e","at":"+644,4","box":"b","what":"Finding 4a (the lead's item 3 of 2026-12-13): loadClasses takes a district and then reads that district's classes by a where; with none (every caller but listClasses, and listClasses with the switch off) it reads every class as before"},
+    - {"key":"edfe7d0d9544d7ad","at":"+855,0","box":"c","what":"Removes the dead first declaration of requireClassTeacher in functionsCommon.js (a second declaration at the later line wins, and every caller is written for it); reads nothing, runs nothing: the first was never the one that ran. Manifest identical (268 functions, every definition identical); tests/platform/functionsNoRedeclaredFunctions.test.mjs holds the behaviour and wording of the live one and catches any redeclared top-level function in functions/*.js"},
+    --{"key":"f6985ceb560753a2","at":"+660,6","box":"c","what":"A2a (roles lane): the lazy loader of districtTenancy.mjs (a dynamic import of a pure module, as classModel); it loads, reads and writes nothing else"},
+    --{"key":"f931df51a3e8292b","at":"+1531,5","box":"c","what":"A2a (roles lane): the export list: the three gates and writePlatformAudit in, requireRootAdmin out (no domain module awaits it any longer); functionsDomainModules.test.mjs. A2b (B2): districtAdminOfRecordFor exported, now that a domain module takes it"}
+    -+{"key":"f6985ceb560753a2","at":"+660,6","box":"c","what":"A2a (roles lane): the lazy loader of districtTenancy.mjs (a dynamic import of a pure module, as classModel); it loads, reads and writes nothing else"}
+    - ]
+     
+      ## docs/plans/switch-ledger/notes/roles-district-admins.md ##
+     @@ docs/plans/switch-ledger/notes/roles-district-admins.md: Lane `claude/lane-roles-district-admins`. Plan: `docs/plans/2026-12-17-district-
+    @@ functions/accountsFunctions.js: exports.listAdminAuditLog = onCall(withCallerDis
+     
+      ## functions/functionsCommon.js ##
+     @@ functions/functionsCommon.js: module.exports = {
+    -   requireDistrictAdmin,
+        requireEnteredPlatformAdmin,
+        districtAdminOfRecordFor,
+    +   districtAdminSeesDistrictSettings,
+     +  PLATFORM_AUDIT_COLLECTION,
+        writePlatformAudit,
+        requireStudent,
+11:  94714ef81 = 11:  66f2b6ec5 District administrators, A3 patch C3: a district administrator in the callable isolation table, measured with the switch stood in on
+12:  49c3587ba = 12:  024955e47 District administrators, A3 patch N1: a district administrator reads their own district's audit lines
+13:  d50e237a8 = 13:  94802054d District administrators, A3 patch W2: a district administrator's own district's staff in listSignInAccess
+14:  e19ee9b68 ! 14:  18d346a53 District administrators, A3 patch S: the district administrators' screens and the platform's own screen, behind DISTRICT_ADMIN_SCREENS
+    @@ Commit message
+     
+      ## docs/plans/2026-12-11-what-changes-with-every-switch-off.md ##
+     @@ docs/plans/2026-12-11-what-changes-with-every-switch-off.md: Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+    - | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+      | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
+      | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+    + | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
+     +| `DISTRICT_ADMIN_SCREENS` | `src/platform/roles/districtAdminScreens.js` (the build defines `globalThis.__DISTRICT_ADMIN_SCREENS__` from it, `vite.config.js`; design `docs/design/district-admin-2026-12/design.md`, approved by the owner with W2 on 2026-12-18) | off | let the platform's own sign-in (labels `{ platformAdmin: true }`, no role) through to a screen of its own (`src/app/platform/PlatformShell.jsx`: Coverage and Platform health); open Administration to a district administrator with two tabs, their district's Classes and Accounts (`administrationView.jsx`, `ClassesAdmin.jsx`, `SignInAccess.jsx`); every action stays the server's, under `ROLE_SWITCHES.districtAdminGates`; no new callable | `districtAdminScreens.test.mjs` ("the switch is off as shipped", only the named files ask it); off, the built files are byte for byte today's, every one of them (a build with the stamp held fixed, compared file by file; `slice-patches/README.md`, "the screens"); `tests/browser/districtAdminScreens.mjs` drives the real app with it off and on |
+      | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+    + | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
+      | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
+    - | `FAMILY_MESSAGE_CREATOR_READY` | `src/platform/teacher/nextView/familiesModel.js` | off | (on `main` too, unchanged) | the same value as `main` |
+     
+      ## docs/plans/switch-ledger/notes/roles-district-admins.md ##
+     @@ docs/plans/switch-ledger/notes/roles-district-admins.md: Lane `claude/lane-roles-district-admins`. Plan: `docs/plans/2026-12-17-district-
+    @@ docs/plans/switch-ledger/notes/roles-district-admins.md: Lane `claude/lane-roles
+     
+      ## docs/plans/switch-ledger/src/App.jsx.json ##
+     @@
+    - {"key":"02857a7cc5dda07d","at":"+3509,6","box":"b","what":"the end of a walkthrough waits for the token, then adds `district` from the caller's own token claim (none on the token: no field), only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build inlines it to today's write, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
+      {"key":"0b7231027a06b895","at":"+2250,3","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+      markStartupStage('load');`"},
+    + {"key":"0c0cfb74d443813a","at":"+267","box":"b","what":"LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +  finishLatePass as finishLatePassCallable,"},
+      {"key":"1761f557c164a2eb","at":"+1277,2","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +    loadPolicy: () => loadLatePassClassPolicy({ db, classId: user?.classId }),"},
+     +{"key":"188e8d588bd8b3c5","at":"+3997,5","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},
+      {"key":"1baaed60821e70fa","at":"+2247,8","box":"b","what":"the sign-in path waits once for the token to be read before any list it sends, only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs A session left while it waits sends nothing (if (cancelled) return, inside the same switch: off, it folds away with the wait)."},
+      {"key":"1ff50d4495a19cc9","at":"+2271","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+          markStartupStage('classes');`"},
+      {"key":"323fe4fc33dadc42","at":"+266","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  loadLatePassClassPolicy,"},
+     @@
+    - {"key":"67c10eb2712e4786","at":"+2265","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+          markStartupStage('assignments');`"},
+      {"key":"7d2dbf842741b492","at":"+2466,4","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `-        if (!cancelled) setSessionHydrating(false);`"},
+    + {"key":"82d6ff30b6b09e6f","at":"+1281,2","box":"b","what":"LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +    onFinish: ({ assignmentId }) => finishLatePassCallable({ assignmentId }),"},
+      {"key":"851385c7437d4dbb","at":"+2303","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+        markStartupStage('record');`"},
+     +{"key":"9275f1086a554453","at":"+2293","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},
+      {"key":"9d9dea71c7c6492b","at":"+2461","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+        markStartupStage('load-failed', error?.code);`"},
+15:  646f1eb9d ! 15:  17ebd92ca School administrators, SA1: school records in use (S-1, S-3, S-4, three operator scripts), behind SCHOOL_SWITCHES.records
+    @@ tests/platform/districtRequestCoverage.test.mjs: test('every deployed function,
+          if (wrapper) byKind[kind].wrapped += 1;
+        });
+        assert.deepEqual(byKind, {
+    --    callable: { functions: 242, wrapped: 242 },
+    -+    callable: { functions: 243, wrapped: 243 },
+    +-    callable: { functions: 243, wrapped: 243 },
+    ++    callable: { functions: 244, wrapped: 244 },
+          event: { functions: 9, wrapped: 8 },
+          schedule: { functions: 14, wrapped: 14 },
+          https: { functions: 3, wrapped: 1 },
+16:  28b7040fe ! 16:  627edc6ba School administrators, SA2: the school administrator role (S-2, S-6, S-7, S-8), behind ROLE_SWITCHES.schoolAdmins
+    @@ Commit message
+         the switch off until both assignment scope flags are on. set-school-admin is
+         the only way one is named. Off: nothing is read; a teaches: false record signs
+         in as a teacher, as today. No rule change, no index.
+    +    Audit two's changes (2026-12-19): readiness line 18, district administrators,
+    +    holds ROLE_SWITCHES.districtAdminGates until readDistrictSettings is on; a staff
+    +    record with no district is refused with issueDistrictClaim off too (tested).
+    +    The readiness lines are 17 (school administrators) and 18, agreed with the
+    +    readiness lane: the spine has 14 and 15, that lane 16.
+     
+      ## docs/plans/2026-12-11-what-changes-with-every-switch-off.md ##
+     @@ docs/plans/2026-12-11-what-changes-with-every-switch-off.md: Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+      | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
+      | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` | off | put `platformAdmin` on a platform administrator's sign-in (an address on `PLATFORM_ADMIN_EMAILS`, empty as shipped; with no role and no district) and `districtAdmin` on a teacher whose own staff record lists it, beside the district label | `platformRoles.test.mjs` ("off as shipped", "signInClaims: off, the very object given", "resolveSignedInRole off") |
+      | `ROLE_SWITCHES.districtAdminGates` | `functions/shared/platformRoles.mjs` | off | the administrator gates accept a platform administrator on the platform's 13 callables and a district administrator (of the request's own, known district) on a district's 11; the platform's own actions are logged in `platformAuditLog` and its own records stamped with a stamp that asks for no district. **Not to be turned on yet:** none of the 11 district callables refuses another district's record today (a test holds the switch off until each does), and today's administrator sees the platform's five logged actions on the audit screen through `listAdminAuditLog`, which with the switch on also reads `platformAuditLog` (A3, C2) | `districtAdminGates.test.mjs` ("off as shipped", "off: every gate decides exactly as requireRootAdmin", "the platform's log: off, today's adminAuditLog line") |
+    -+| `ROLE_SWITCHES.schoolAdmins` | `functions/shared/platformRoles.mjs` (design `docs/design/school-admin-2026-12/design.md`, approved by the owner with all twelve suggestions on 2026-12-18) | off | let `requireSchoolAdmin` pass a school administrator of an open school of their own district (the restroom pass's school views, not built); sign in a school administrator who teaches no class (`teaches: false`) as `schoolStaff`, which the rules and every teacher tool grant nothing, never without the district label; and make such a record no teacher (`isAuthorizedTeacher`). **Not to be turned on before** both assignment scope flags are on (`platformFlags/assignmentReadScope`: `studentGetScoped` and `studentListScoped`; readiness line 14) | `platformRoles.test.mjs` ("off as shipped"), `schoolAdminRole.test.mjs` ("off: a staff record marked teaches: false signs in as a teacher, exactly as today", "off: the gate passes nobody but a district administrator") |
+    ++| `ROLE_SWITCHES.schoolAdmins` | `functions/shared/platformRoles.mjs` (design `docs/design/school-admin-2026-12/design.md`, approved by the owner with all twelve suggestions on 2026-12-18) | off | let `requireSchoolAdmin` pass a school administrator of an open school of their own district (the restroom pass's school views, not built); sign in a school administrator who teaches no class (`teaches: false`) as `schoolStaff`, which the rules and every teacher tool grant nothing, never without the district label; and make such a record no teacher (`isAuthorizedTeacher`). **Not to be turned on before** both assignment scope flags are on (`platformFlags/assignmentReadScope`: `studentGetScoped` and `studentListScoped`; readiness line 17) | `platformRoles.test.mjs` ("off as shipped"), `schoolAdminRole.test.mjs` ("off: a staff record marked teaches: false signs in as a teacher, exactly as today", "off: the gate passes nobody but a district administrator") |
+      | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+      | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+      | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
+    @@ docs/plans/switch-ledger/functions/accountsFunctions.js.json
+      ## docs/plans/switch-ledger/functions/functionsCommon.js.json ##
+     @@
+      [
+    --{"key":"256ef4723e93a216","at":"+1531,6","box":"c","what":"A2a (roles lane): the export list: the three gates and writePlatformAudit in, requireRootAdmin out (no domain module awaits it any longer); functionsDomainModules.test.mjs. A2b (B2): districtAdminOfRecordFor exported, now that a domain module takes it A3 C2: PLATFORM_AUDIT_COLLECTION exported; an export only"},
+    --{"key":"3f64e917519f0e04","at":"+575,55","box":"b","what":"A2a (roles lane): the three gates; off, each is requireRootAdmin exactly (districtAdminGates.test.mjs). A2b: the import of districtAdminOfRecordFor beside them; an import only"},
+    -+{"key":"256ef4723e93a216","at":"+1556,6","box":"c","what":"A2a (roles lane): the export list: the three gates and writePlatformAudit in, requireRootAdmin out (no domain module awaits it any longer); functionsDomainModules.test.mjs. A2b (B2): districtAdminOfRecordFor exported, now that a domain module takes it A3 C2: PLATFORM_AUDIT_COLLECTION exported; an export only."},
+    +-{"key":"55f2d0ee0ec1e83e","at":"+575,55","box":"b","what":"A2a (roles lane): the three gates; off, each is requireRootAdmin exactly (districtAdminGates.test.mjs). A2b: the import of districtAdminOfRecordFor beside them; an import only Audit two's finding and the lead's ruling, 2026-12-19: with districtAdminGates on, a district administrator is shown the messaging settings' whole test list only once readDistrictSettings is on (districtAdminGatesReadiness, platformRoles.mjs; districtAdminSeesDistrictSettings fails closed; readiness line 18)."},
+    ++{"key":"11d1e7ec1d774303","at":"+575,94","box":"b","what":"A2a (roles lane): the three gates; off, each is requireRootAdmin exactly (districtAdminGates.test.mjs). A2b: the import of districtAdminOfRecordFor beside them; an import only Audit two's finding and the lead's ruling, 2026-12-19: with districtAdminGates on, a district administrator is shown the messaging settings' whole test list only once readDistrictSettings is on (districtAdminGatesReadiness, platformRoles.mjs; districtAdminSeesDistrictSettings fails closed; readiness line 18)."},
+    + {"key":"5aa5b31327b24107","at":"+1517,7","box":"c","what":"A2a (roles lane): the export list: the three gates and writePlatformAudit in, requireRootAdmin out (no domain module awaits it any longer); functionsDomainModules.test.mjs. A2b (B2): districtAdminOfRecordFor exported, now that a domain module takes it Audit two's finding and the lead's ruling, 2026-12-19: with districtAdminGates on, a district administrator is shown the messaging settings' whole test list only once readDistrictSettings is on (districtAdminGatesReadiness, platformRoles.mjs; districtAdminSeesDistrictSettings fails closed; readiness line 18)."},
+      {"key":"95ba493a5894655d","at":"+1440","box":"c","what":"A1 (roles lane): functionsCommon exports the lazy platformRoles loader; an export only"},
+      {"key":"ad9870cbcf12d478","at":"+1434,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+     +{"key":"ba83dcd847c2ae40","at":"+607,8","box":"c","what":"A1 (roles lane): the lazy platformRoles loader (a dynamic import of a pure module, as classModel); loads, reads and writes nothing else"},
+      {"key":"d048be326db35157","at":"+190","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+      {"key":"d1b577d783bc1b6e","at":"+644,4","box":"b","what":"Finding 4a (the lead's item 3 of 2026-12-13): loadClasses takes a district and then reads that district's classes by a where; with none (every caller but listClasses, and listClasses with the switch off) it reads every class as before"},
+      {"key":"edfe7d0d9544d7ad","at":"+855,0","box":"c","what":"Removes the dead first declaration of requireClassTeacher in functionsCommon.js (a second declaration at the later line wins, and every caller is written for it); reads nothing, runs nothing: the first was never the one that ran. Manifest identical (268 functions, every definition identical); tests/platform/functionsNoRedeclaredFunctions.test.mjs holds the behaviour and wording of the live one and catches any redeclared top-level function in functions/*.js"},
+    -+{"key":"f485a12e14644edd","at":"+575,94","box":"b","what":"A2a (roles lane): the three gates; off, each is requireRootAdmin exactly (districtAdminGates.test.mjs). A2b: the import of districtAdminOfRecordFor beside them; an import only. SA2 S-7: requireSchoolAdmin, which no callable calls yet; it refuses everything while SCHOOL_SWITCHES.records is off, and passes a school administrator only with ROLE_SWITCHES.schoolAdmins on; not exported until a domain module takes it"},
+    - {"key":"f6985ceb560753a2","at":"+660,6","box":"c","what":"A2a (roles lane): the lazy loader of districtTenancy.mjs (a dynamic import of a pure module, as classModel); it loads, reads and writes nothing else"}
+    - ]
+     
+      ## docs/plans/switch-ledger/functions/lib/schoolStore.js.json ##
+     @@
+    @@ docs/plans/switch-ledger/functions/lib/schoolStore.js.json
+     
+      ## docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json ##
+     @@
+    - {"key":"4aa62f845dc18f3a","at":"+142,3","box":"b","what":"the audit of 2026-12-14: jobWalksReadiness names a district of the program's own list (programDistrictIds()) without an active, valid record while knownDistrictsFromRecords is on (off as shipped); called by the readiness script only; here: `+ *   withoutActiveRecord the districts of the program's own list (programDistri`"},
+    + {"key":"4f4a54811e0e7f96","at":"+117,10","box":"c","what":"a comment only: scopeJobWalks must not go on yet; one creation stamp exists (ask-teacher questions, whose later writes are updates and keep it); presence, studentResponseCheckpoints and liveSpotlightFrames are saved whole and keep their district only when the browser carries it (BROWSER_CARRIES_DISTRICT, with issueDistrictClaim); the switch stays false; districtJobWalksSwitch.test.mjs (\"as shipped the switch is off\")"},
+      {"key":"6d5e03c2e6907d09","at":"+318,3","box":"b","what":"A1 (roles lane): a platform administrator's claims get no district; reached only with ROLE_SWITCHES.issueRoleClaims on; platformRoles.test.mjs (\"signInClaims: off, the very object given\")"},
+      {"key":"79232309b9c6c897","at":"+152,8","box":"b","what":"the audit of 2026-12-14: jobWalksReadiness names a district of the program's own list without an active, valid record while knownDistrictsFromRecords is on; called by the readiness script only; here: `+  if ((switches.stampNewWrites === true || switches.scopeJobWalks === true) && `"},
+     +{"key":"ae264ebbdb34052a","at":"+488,3","box":"b","what":"SA2 S-8: a schoolStaff sign-in's record is its staff record; no sign-in carries that role while ROLE_SWITCHES.schoolAdmins is off"},
+    @@ docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+      ## docs/plans/switch-ledger/functions/shared/platformRoles.mjs.json ##
+     @@
+      [
+    -+{"key":"bec44f5bf787bf46","at":"+45,16","box":"b","what":"A2a (roles lane): ROLE_SWITCHES.districtAdminGates, off; held off until the eleven district callables refuse another district (callableIsolationCoverage.test.mjs) and platformAuditLog has a reader (slice A3). SA2: ROLE_SWITCHES.schoolAdmins, off; held off until both assignment scope flags are on (readiness line 14)"},
+    -+{"key":"bf76e6f92e4828d5","at":"+28,9","box":"b","what":"SA2: STAFF_ROLES gains schoolAdmin, and SCHOOL_STAFF_ROLE; only the operator script writes the role, and it is acted on only with ROLE_SWITCHES.schoolAdmins on (and by the gate, which no callable calls yet)"},
+    - {"key":"c7d1e47aec005ac5","at":"+178,62","box":"b","what":"A2a (roles lane): the three named lists, the no-district set and gateFor; read only by the gates, which decide as requireRootAdmin with the switch off; districtAdminGates.test.mjs pins each list by name"},
+    + {"key":"5dd7fbce0f2f5cc5","at":"+178,81","box":"b","what":"A2a (roles lane): the three named lists, the no-district set and gateFor; read only by the gates, which decide as requireRootAdmin with the switch off; districtAdminGates.test.mjs pins each list by name Audit two's finding and the lead's ruling, 2026-12-19: with districtAdminGates on, a district administrator is shown the messaging settings' whole test list only once readDistrictSettings is on (districtAdminGatesReadiness, platformRoles.mjs; districtAdminSeesDistrictSettings fails closed; readiness line 18)."},
+     -{"key":"f7b46b304e31bfae","at":"+37,9","box":"b","what":"A2a (roles lane): ROLE_SWITCHES.districtAdminGates, off; held off until the eleven district callables refuse another district (callableIsolationCoverage.test.mjs) and platformAuditLog has a reader (slice A3)"}
+    ++{"key":"bec44f5bf787bf46","at":"+45,16","box":"b","what":"A2a (roles lane): ROLE_SWITCHES.districtAdminGates, off; held off until the eleven district callables refuse another district (callableIsolationCoverage.test.mjs) and platformAuditLog has a reader (slice A3). SA2: ROLE_SWITCHES.schoolAdmins, off; held off until both assignment scope flags are on (readiness line 17)"},
+    ++{"key":"bf76e6f92e4828d5","at":"+28,9","box":"b","what":"SA2: STAFF_ROLES gains schoolAdmin, and SCHOOL_STAFF_ROLE; only the operator script writes the role, and it is acted on only with ROLE_SWITCHES.schoolAdmins on (and by the gate, which no callable calls yet)"},
+     +{"key":"d6c603361f4f6756","at":"+158,18","box":"b","what":"SA2: schoolAdminOfRecord and isSchoolStaffRecord, pure; read only by the sign-in branch and the gate, both behind ROLE_SWITCHES.schoolAdmins"}
+      ]
+     
+    @@ docs/plans/switch-ledger/notes/roles-district-admins.md: Lane `claude/lane-roles
+     +  - It refuses everything while school records are off, and today's administrator always (O-S5). It reads the staff record on every call. Box (b), loaded by nothing.
+     +  - It is not in functionsCommon.js's exports: functionsDomainModules.test.mjs refuses an export no domain module takes, so the restroom lane's first caller adds it there. Until then the linter notes it as declared and unused (a warning, not an error).
+     +- **S-8, `accountRecordPathFor`:** `schoolStaff` maps to the staff record, with the verified-email check. Box (b): no sign-in carries the role while the switch is off.
+    -+- **Readiness line 14:** both assignment scope flags must be on before `schoolAdmins`. Without them the line is NOT READY once the switch is on in the checkout, and otherwise noted.
+    ++- **Readiness line 17:** both assignment scope flags must be on before `schoolAdmins`. Without them the line is NOT READY once the switch is on in the checkout, and otherwise noted.
+     +- **`set-school-admin`:** the fourth operator script, the only way one is named.
+     +  - It refuses today's administrator, another district's record, and a school that is not open.
+     +  - Removing the role from someone who teaches no class also turns their staff record off. Otherwise their next sign-in would be a teacher's.
+    @@ docs/plans/switch-ledger/notes/roles-district-admins.md: Lane `claude/lane-roles
+     +  - `platformRoles.test.mjs`: the two staff roles, and the switch off;
+     +  - `schoolStore.test.mjs`: the gate also loads the store;
+     +  - `districtAdminOfRecord.test.mjs`: the gate's and the sign-in's address checks, kept;
+    -+  - `districtReadiness.test.mjs`: line 14, noted.
+    ++  - `districtReadiness.test.mjs`: line 17, noted.
+     +- **Tests:** `schoolAdminRole.test.mjs` and `schoolRecordsTool.test.mjs` (set-school-admin).
+     +  - Mutations, each red: `schoolStaff` without its district label; S-6 dropped; the gate not checking the sign-in's district; the gate not checking the staff record's district; S-8 dropped.
+     
+    @@ scripts/lib/districtReadiness.mjs
+       *                                  its class code's class (a period-only code: by the code itself), so one with
+       *                                  no district is refused. READY at none in either; otherwise NOT READY once
+       *                                  claimRequired is to go on or is on, else NOTED
+    -+ *  14. school administrators      platformFlags/assignmentReadScope, read (the school administrators' design, 1.1;
+    ++ *  17. school administrators      platformFlags/assignmentReadScope, read (the school administrators' design, 1.1;
+     + *                                  approved by the owner 2026-12-18): both studentGetScoped and studentListScoped
+     + *                                  true, so a schoolStaff sign-in can read no assignment (the rules' assignments get
+     + *                                  and list grant any sign-in while they are off). READY with both on; otherwise NOT
+     + *                                  READY once ROLE_SWITCHES.schoolAdmins is on in this checkout, else NOTED
+    ++ *  18. district administrators    the switches' own rule (districtAdminGatesReadiness, functions/shared/platformRoles.mjs;
+    ++ *                                  audit two's finding and the lead's ruling, 2026-12-19): readDistrictSettings on, so
+    ++ *                                  the family-messaging settings, whose test list names students by SIS ID, are each
+    ++ *                                  district's own. READY with it on; otherwise NOT READY once ROLE_SWITCHES
+    ++ *                                  .districtAdminGates is on in this checkout, else NOTED. The code refuses the same
+    ++ *                                  in any case (districtAdminSeesDistrictSettings fails closed): this line says why
+       *
+       * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
+       * what a switch should be at a given step is the runbook's to say, and the tool
+    -@@ scripts/lib/districtReadiness.mjs: import { countClaims } from './districtClaimsBackfill.mjs';
+    +@@ scripts/lib/districtReadiness.mjs: import { BROWSER_CARRIES_DISTRICT } from '../../src/platform/district/browserCar
+      import { COMPLETENESS_MAX_AGE_MS, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
+      import { COPY_STATUS, readSettingsCopyPlan } from './districtSettingsCopy.mjs';
+      import { countUnwalkedRecords, unwalkedSummary } from './districtUnwalkedRecords.mjs';
+    -+import { roleSwitches } from '../../functions/shared/platformRoles.mjs';
+    ++import { districtAdminGatesReadiness, roleSwitches } from '../../functions/shared/platformRoles.mjs';
+      
+      const functionsRequire = createRequire(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../functions/index.js'));
+      const districtRecords = functionsRequire('./lib/districtRecords.js');
+    @@ scripts/lib/districtReadiness.mjs: export const gatherReadiness = async ({ db, a
+        try {
+          // As the request wrapper does before each request: with knownDistrictsFromRecords on, the server knows a
+     @@ scripts/lib/districtReadiness.mjs: export const gatherReadiness = async ({ db, auth, district, project, completenes
+    -     switches: { tenancy: { ...DISTRICT_TENANCY }, outsideIds: { ...outsideIdStore.OUTSIDE_ID_SWITCHES }, schools: { ...schoolStore.SCHOOL_SWITCHES } },
+    +     switches: { tenancy: { ...DISTRICT_TENANCY }, outsideIds: { ...outsideIdStore.OUTSIDE_ID_SWITCHES }, schools: { ...schoolStore.SCHOOL_SWITCHES }, browser: { BROWSER_CARRIES_DISTRICT } },
+          accounts,
+          rulesFlag: flag.exists ? { exists: true, enforced: flag.data()?.enforced } : { exists: false },
+     +    assignmentScope: { getScoped: scope.exists && scope.data()?.studentGetScoped === true, listScoped: scope.exists && scope.data()?.studentListScoped === true },
+     +    schoolAdmins: roleSwitches().schoolAdmins === true,
+    ++    districtAdminGates: roleSwitches().districtAdminGates === true,
+          known,
+          unwalked,
+          gradesInNoClass,
+    @@ scripts/lib/districtReadiness.mjs: export const readinessLines = (facts) => {
+            `${parts.join('; ')}. Under claimRequired a student's first Google link with a class code whose class (or, for a period-only code, the code itself) carries no district is refused`));
+        }
+     +
+    -+  // 14. School administrators: both assignment scope flags, before ROLE_SWITCHES.schoolAdmins.
+    ++  // 17. School administrators: both assignment scope flags, before ROLE_SWITCHES.schoolAdmins.
+     +  const scope = facts.assignmentScope ?? { getScoped: false, listScoped: false };
+     +  if (scope.getScoped && scope.listScoped) {
+    -+    lines.push(line(14, 'school administrators', READINESS.READY, `${ASSIGNMENT_SCOPE_FLAG_PATH} has studentGetScoped and studentListScoped on, so a schoolStaff sign-in reads no assignment`));
+    ++    lines.push(line(17, 'school administrators', READINESS.READY, `${ASSIGNMENT_SCOPE_FLAG_PATH} has studentGetScoped and studentListScoped on, so a schoolStaff sign-in reads no assignment`));
+     +  } else {
+     +    const off = [...(scope.getScoped ? [] : ['studentGetScoped']), ...(scope.listScoped ? [] : ['studentListScoped'])].join(' and ');
+    -+    lines.push(line(14, 'school administrators', facts.schoolAdmins === true ? READINESS.NOT_READY : READINESS.NOTED,
+    ++    lines.push(line(17, 'school administrators', facts.schoolAdmins === true ? READINESS.NOT_READY : READINESS.NOTED,
+     +      `${ASSIGNMENT_SCOPE_FLAG_PATH}: ${off} not on. While either is off, any sign-in can read assignments, a schoolStaff sign-in too: ROLE_SWITCHES.schoolAdmins may not go on (${facts.schoolAdmins === true ? 'it is ON in this checkout' : 'it is off in this checkout'})`));
+    ++  }
+    ++  // 18. District administrators: each district's settings its own, before ROLE_SWITCHES.districtAdminGates.
+    ++  const readDistrictSettings = facts.switches?.tenancy?.readDistrictSettings === true;
+    ++  const gates = districtAdminGatesReadiness({ switches: { districtAdminGates: true, readDistrictSettings } });
+    ++  if (gates.ready) {
+    ++    lines.push(line(18, 'district administrators', READINESS.READY, 'readDistrictSettings is on: each district\'s messaging settings are its own, so a district administrator is shown their own district\'s test list'));
+    ++  } else {
+    ++    lines.push(line(18, 'district administrators', facts.districtAdminGates === true ? READINESS.NOT_READY : READINESS.NOTED,
+    ++      `${gates.problems[0]} ROLE_SWITCHES.districtAdminGates may not go on (${facts.districtAdminGates === true ? 'it is ON in this checkout' : 'it is off in this checkout'}); the code holds the district administrator to their own roster's list meanwhile`));
+     +  }
+        return lines;
+      };
+    @@ tests/platform/districtReadiness.test.mjs: test('a district with everything in p
+          [4, 'settings copy', 'ready'], [5, 'switches (this checkout)', 'noted'], [6, 'accounts: staff', 'ready'], [6, 'accounts: students', 'ready'],
+          [7, 'rules flag', 'noted'], [8, 'known to the server', 'ready'], [9, 'scheduled jobs', 'ready'], [10, 'records no pass walks', 'noted'], [11, 'records stamped in time', 'ready'],
+     -    [12, 'grades in no class', 'ready'], [13, 'first links: classes and class codes', 'ready'],
+    -+    [12, 'grades in no class', 'ready'], [13, 'first links: classes and class codes', 'ready'], [14, 'school administrators', 'noted'],
+    ++    [12, 'grades in no class', 'ready'], [13, 'first links: classes and class codes', 'ready'], [17, 'school administrators', 'noted'], [18, 'district administrators', 'noted'],
+        ]);
+        assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
+        assert.match(readinessText(report), /READS ONLY: nothing was written\./);
+    -@@ tests/platform/districtReadiness.test.mjs: test('the machine-readable reason of line 1 and line 6 (`code`), beside the word
+    -   assert.deepEqual(staff(counts({ couldNotBeClaimed: 1 }), { issueDistrictClaim: true }), ['not ready', 'lack-label']);
+    -   for (const entry of readinessLines(READY_FACTS()).filter((line) => ![1, 6].includes(line.number))) assert.equal(entry.code, undefined, `${entry.number} ${entry.topic}`);
+    +@@ tests/platform/districtReadiness.test.mjs: test('9. the scheduled jobs: with the walks scoped, the browser\'s own switch (B
+    +   facts.switches.browser = { BROWSER_CARRIES_DISTRICT: false };
+    +   assert.equal(topic(readinessLines(facts), 'scheduled jobs').why.includes(BROWSER), false);
+      });
+     +
+     +// The school administrators' design (1.1; approved by the owner 2026-12-18): while either assignment scope flag is
+     +// off, the rules let any sign-in read assignments, a schoolStaff sign-in too, so ROLE_SWITCHES.schoolAdmins may not go on.
+    -+test('14. school administrators: ready with both assignment scope flags on; not ready without them once schoolAdmins is on', () => {
+    ++test('17. school administrators: ready with both assignment scope flags on; not ready without them once schoolAdmins is on', () => {
+     +  const line = (more) => topic(readinessLines({ ...READY_FACTS(), ...more }), 'school administrators');
+     +  assert.equal(line({ assignmentScope: { getScoped: true, listScoped: true } }).status, 'ready');
+     +  assert.equal(line({ assignmentScope: { getScoped: true, listScoped: true }, schoolAdmins: true }).status, 'ready');
+    @@ tests/platform/districtReadiness.test.mjs: test('the machine-readable reason of
+     +    assert.match(judged.why, /may not go on \(it is ON in this checkout\)/);
+     +  }
+     +  assert.equal(readinessReport({ ...READY_FACTS(), schoolAdmins: true }).ready, false, 'and the report is not ready');
+    ++});
+    ++
+    ++// Audit two's finding and the lead's ruling, 2026-12-19: ROLE_SWITCHES.districtAdminGates needs each district's
+    ++// settings its own (readDistrictSettings), or the family-messaging test list names every district's students. The
+    ++// code refuses it in any case (districtAdminSeesDistrictSettings); the line says why, before anyone turns it on.
+    ++test('18. district administrators: ready with readDistrictSettings on; not ready without it once districtAdminGates is on', () => {
+    ++  const line = (tenancy, more = {}) => {
+    ++    const facts = READY_FACTS();
+    ++    facts.switches = { ...facts.switches, tenancy: { ...facts.switches.tenancy, ...tenancy } };
+    ++    return topic(readinessLines({ ...facts, ...more }), 'district administrators');
+    ++  };
+    ++  assert.equal(line({ readDistrictSettings: true }).status, 'ready');
+    ++  assert.equal(line({ readDistrictSettings: true }, { districtAdminGates: true }).status, 'ready');
+    ++  for (const readDistrictSettings of [false, undefined, 'true']) {
+    ++    assert.equal(line({ readDistrictSettings }).status, 'noted', 'off in this checkout: noted');
+    ++    const judged = line({ readDistrictSettings }, { districtAdminGates: true });
+    ++    assert.equal(judged.status, 'not ready');
+    ++    assert.match(judged.why, /names every district's students by SIS ID/);
+    ++    assert.match(judged.why, /may not go on \(it is ON in this checkout\)/);
+    ++  }
+    ++  const facts = READY_FACTS();
+    ++  assert.equal(readinessReport({ ...facts, switches: { ...facts.switches, tenancy: { ...facts.switches.tenancy, readDistrictSettings: false } }, districtAdminGates: true }).ready, false, 'and the report is not ready');
+     +});
+     
+      ## tests/platform/districtSignInClaims.test.mjs ##
+    @@ tests/platform/schoolAdminRole.test.mjs (new)
+     +    await assert.rejects(resolve(world(), auth, 'uid-p', { email: PRINCIPAL, email_verified: true }), /not set up/);
+     +    assert.equal(auth.claims.has('uid-p'), false, 'no labels written');
+     +  });
+    ++  // A staff record with no district, with the district label not issued either: nothing else is left to compare (the
+    ++  // request's district and the record's are both missing), so the record's own district check is what refuses it
+    ++  // (audit two, 2026-12-19: removing that line left every test green).
+    ++  await withSwitches({ ...ON, tenancy: { issueDistrictClaim: false } }, async () => {
+    ++    const auth = fakeAdminAuth();
+    ++    await assert.rejects(resolve(world({ [DISTRICT_FIELD]: undefined }), auth, 'uid-p', { email: PRINCIPAL, email_verified: true }), /not set up/);
+    ++    assert.equal(auth.claims.has('uid-p'), false, 'no labels written');
+    ++  });
+     +});
+     +
+     +test('S-6, on: a teaches: false record is no teacher: not a class\'s teacher of record', async () => {
+    @@ tests/rules/schoolStaffRules.test.mjs (new)
+     +//   - the five records every signed-in student reads: settings, platformFlags, classes, pathCoverage and
+     +//     pathReleaseState (the owner's O-S12: read as a student does);
+     +//   - assignments, ONLY while platformFlags/assignmentReadScope has studentGetScoped or studentListScoped off. That is
+    -+//     why both are a precondition of ROLE_SWITCHES.schoolAdmins (the readiness check's line 14): with both on it reads
+    ++//     why both are a precondition of ROLE_SWITCHES.schoolAdmins (the readiness check's line 17): with both on it reads
+     +//     no assignment.
+     +// Every other top-level collection of the file is tried, read and write, and refused. In firestore.rules and the
+     +// district draft alike, and in the draft with the district flag absent and on.
+17:  5597d8781 ! 17:  ee087db63 School administrators, SA3: the school administrators' screens, behind SCHOOL_ADMIN_SCREENS
+    @@ Commit message
+     
+      ## docs/plans/2026-12-11-what-changes-with-every-switch-off.md ##
+     @@ docs/plans/2026-12-11-what-changes-with-every-switch-off.md: Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+    - | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
+      | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+    + | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
+      | `DISTRICT_ADMIN_SCREENS` | `src/platform/roles/districtAdminScreens.js` (the build defines `globalThis.__DISTRICT_ADMIN_SCREENS__` from it, `vite.config.js`; design `docs/design/district-admin-2026-12/design.md`, approved by the owner with W2 on 2026-12-18) | off | let the platform's own sign-in (labels `{ platformAdmin: true }`, no role) through to a screen of its own (`src/app/platform/PlatformShell.jsx`: Coverage and Platform health); open Administration to a district administrator with two tabs, their district's Classes and Accounts (`administrationView.jsx`, `ClassesAdmin.jsx`, `SignInAccess.jsx`); every action stays the server's, under `ROLE_SWITCHES.districtAdminGates`; no new callable | `districtAdminScreens.test.mjs` ("the switch is off as shipped", only the named files ask it); off, the built files are byte for byte today's, every one of them (a build with the stamp held fixed, compared file by file; `slice-patches/README.md`, "the screens"); `tests/browser/districtAdminScreens.mjs` drives the real app with it off and on |
+     +| `SCHOOL_ADMIN_SCREENS` | `src/platform/roles/schoolAdminScreens.js` (the build defines `globalThis.__SCHOOL_ADMIN_SCREENS__` from it, `vite.config.js`; design `docs/design/school-admin-2026-12/design.md`, approved by the owner with all twelve suggestions on 2026-12-18) | off | open a screen of its own to a `schoolStaff` sign-in (`src/app/school/SchoolStaffShell.jsx`: its address, "School administrator" and "Nothing is on for your school yet."), ask the server again about such a sign-in at start-up, and give the class form its school for today's administrator and a district administrator (`ClassSchoolField.jsx`, from `listDistrictSchools`); no new callable | `schoolAdminScreens.test.mjs` ("the switch is off as shipped", only the named files ask it); off, the built files are byte for byte today's, every one of them; `tests/browser/schoolAdminScreens.mjs` drives the real app with it off and on |
+      | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+    + | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
+      | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
+    - | `FAMILY_MESSAGE_CREATOR_READY` | `src/platform/teacher/nextView/familiesModel.js` | off | (on `main` too, unchanged) | the same value as `main` |
+     
+      ## docs/plans/switch-ledger/notes/roles-district-admins.md ##
+     @@ docs/plans/switch-ledger/notes/roles-district-admins.md: Lane `claude/lane-roles-district-admins`. Plan: `docs/plans/2026-12-17-district-
+    -   - `districtReadiness.test.mjs`: line 14, noted.
+    +   - `districtReadiness.test.mjs`: line 17, noted.
+      - **Tests:** `schoolAdminRole.test.mjs` and `schoolRecordsTool.test.mjs` (set-school-admin).
+        - Mutations, each red: `schoolStaff` without its district label; S-6 dropped; the gate not checking the sign-in's district; the gate not checking the staff record's district; S-8 dropped.
+     +
+    @@ docs/plans/switch-ledger/notes/roles-district-admins.md: Lane `claude/lane-roles
+     +  - `schoolAdminScreens.test.mjs`: the switch is off; the build defines it; only four named files ask it; both new files are reached only on demand; the start-up re-check is folded.
+     +  - `tests/browser/schoolAdminScreens.mjs`: the real app off and on, at laptop and phone widths, with pictures.
+     +  - The harness gains `?as=schoolStaff` and `listDistrictSchools`.
+    ++
+    ++### Audit two's changes, folded into the final cut (2026-12-19)
+    ++
+    ++- **B6, the messaging settings' test list.** With `districtAdminGates` on, `listDisciplineIncidents` and `familyMessageOutbox` ("status") showed a district administrator the whole test list of students' SIS IDs. With `readDistrictSettings` off (as shipped) that list is the one shared document, every district's students in it. The lead ruled on 2026-12-19:
+    ++  - **A pure rule:** `districtAdminGatesReadiness` in `platformRoles.mjs`, in the shape of `jobWalksReadiness`.
+    ++  - **A code guard that fails closed:** `districtAdminSeesDistrictSettings` in `lib/districtAdminOfRecord.js`. Not ready, a district administrator is shown their own roster's list, as a teacher is.
+    ++  - **A readiness line:** line 18, below.
+    ++  - **Box (b), still:** with the switch off, nothing changes.
+    ++  - **Tests:** a fail-closed test, the rule's own test, and three pins re-pinned. Four mutations, each red.
+    ++- **SA2, a staff record with no district** is refused with `issueDistrictClaim` off too. This is now tested; before, removing the record's own district check left every test green.
+    ++- **Readiness lines 17 and 18.** School administrators is 17 (was 14); district administrators is 18. This was agreed with the readiness lane and ruled by the lead: the spine has 14 (anchors) and 15 (restroom pass), and the readiness lane has 16.
+     
+      ## docs/plans/switch-ledger/src/App.jsx.json ##
+     @@
+    - {"key":"02857a7cc5dda07d","at":"+3509,6","box":"b","what":"the end of a walkthrough waits for the token, then adds `district` from the caller's own token claim (none on the token: no field), only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build inlines it to today's write, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
+      {"key":"0b7231027a06b895","at":"+2250,3","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+      markStartupStage('load');`"},
+    + {"key":"0c0cfb74d443813a","at":"+267","box":"b","what":"LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +  finishLatePass as finishLatePassCallable,"},
+      {"key":"1761f557c164a2eb","at":"+1277,2","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +    loadPolicy: () => loadLatePassClassPolicy({ db, classId: user?.classId }),"},
+     -{"key":"188e8d588bd8b3c5","at":"+3997,5","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},
+      {"key":"1baaed60821e70fa","at":"+2247,8","box":"b","what":"the sign-in path waits once for the token to be read before any list it sends, only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs A session left while it waits sends nothing (if (cancelled) return, inside the same switch: off, it folds away with the wait)."},
+    @@ docs/plans/switch-ledger/src/App.jsx.json
+      {"key":"5ead98e14307ed2b","at":"+1982","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"},
+      {"key":"67c10eb2712e4786","at":"+2265","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+          markStartupStage('assignments');`"},
+      {"key":"7d2dbf842741b492","at":"+2466,4","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `-        if (!cancelled) setSessionHydrating(false);`"},
+    + {"key":"82d6ff30b6b09e6f","at":"+1281,2","box":"b","what":"LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +    onFinish: ({ assignmentId }) => finishLatePassCallable({ assignmentId }),"},
+      {"key":"851385c7437d4dbb","at":"+2303","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+        markStartupStage('record');`"},
+     +{"key":"8925bd1049fa55fc","at":"+2262,14","box":"b","what":"A3 screens (the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS, off as shipped; off, folded to today's code. And SA3 (the school administrators' screens, design approved by the owner 2026-12-18): behind SCHOOL_ADMIN_SCREENS (src/platform/roles/schoolAdminScreens.js, off as shipped, built in as globalThis.__SCHOOL_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (779 files compared): a schoolStaff sign-in's hydration, before the teacher's"},
+      {"key":"9275f1086a554453","at":"+2293","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},

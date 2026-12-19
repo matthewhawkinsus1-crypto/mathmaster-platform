@@ -1,0 +1,782 @@
+From ee087db6360a624c724792eb71aa7060573aa710 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 23:06:46 +0000
+Subject: [PATCH 17/17] School administrators, SA3: the school administrators'
+ screens, behind SCHOOL_ADMIN_SCREENS
+
+A schoolStaff sign-in opens a screen of its own (its address, "School
+administrator", the standing note, and "Nothing is on for your school yet."
+until the restroom pass's school page exists), loaded only then; the app asks
+the server again about such a sign-in at start-up; the class form gains the
+class's school for today's administrator and a district administrator, from
+listDistrictSchools, in a chunk of its own. Off, every built file is today's
+byte for byte; on, the first load grows by about 0.1 KB gzip. No new function
+or input.
+---
+ ...2-11-what-changes-with-every-switch-off.md |   1 +
+ .../notes/roles-district-admins.md            |  35 +++++
+ docs/plans/switch-ledger/src/App.jsx.json     |   6 +-
+ .../switch-ledger/src/app/lazyScreens.js.json |   2 +-
+ .../src/app/school/SchoolStaffShell.jsx.json  |   3 +
+ .../src/auth/AuthProvider.jsx.json            |   1 +
+ .../admin/ClassSchoolField.jsx.json           |   3 +
+ .../components/admin/ClassesAdmin.jsx.json    |   4 +
+ .../platform/roles/schoolAdminScreens.js.json |   3 +
+ src/App.jsx                                   |  12 ++
+ src/app/lazyScreens.js                        |   2 +
+ src/app/school/SchoolStaffShell.jsx           |  38 +++++
+ src/auth/AuthProvider.jsx                     |   4 +-
+ src/components/admin/ClassSchoolField.jsx     |  44 ++++++
+ src/components/admin/ClassesAdmin.jsx         |  22 ++-
+ src/platform/roles/schoolAdminScreens.js      |  22 +++
+ tests/browser/schoolAdminScreens.mjs          | 131 ++++++++++++++++++
+ tests/browser/teacherWorkflow/fakeAuth.js     |  14 +-
+ .../browser/teacherWorkflow/fakeFunctions.js  |  13 +-
+ tests/platform/appShellSplit.test.mjs         |   6 +
+ tests/platform/schoolAdminScreens.test.mjs    |  74 ++++++++++
+ .../unverifiedTeacherSignInsReport.test.mjs   |   4 +-
+ vite.config.js                                |   3 +
+ 23 files changed, 437 insertions(+), 10 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/app/school/SchoolStaffShell.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/admin/ClassSchoolField.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/roles/schoolAdminScreens.js.json
+ create mode 100644 src/app/school/SchoolStaffShell.jsx
+ create mode 100644 src/components/admin/ClassSchoolField.jsx
+ create mode 100644 src/platform/roles/schoolAdminScreens.js
+ create mode 100644 tests/browser/schoolAdminScreens.mjs
+ create mode 100644 tests/platform/schoolAdminScreens.test.mjs
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 62f4f1cdd..59f99e82a 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -162,6 +162,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+ | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
+ | `DISTRICT_ADMIN_SCREENS` | `src/platform/roles/districtAdminScreens.js` (the build defines `globalThis.__DISTRICT_ADMIN_SCREENS__` from it, `vite.config.js`; design `docs/design/district-admin-2026-12/design.md`, approved by the owner with W2 on 2026-12-18) | off | let the platform's own sign-in (labels `{ platformAdmin: true }`, no role) through to a screen of its own (`src/app/platform/PlatformShell.jsx`: Coverage and Platform health); open Administration to a district administrator with two tabs, their district's Classes and Accounts (`administrationView.jsx`, `ClassesAdmin.jsx`, `SignInAccess.jsx`); every action stays the server's, under `ROLE_SWITCHES.districtAdminGates`; no new callable | `districtAdminScreens.test.mjs` ("the switch is off as shipped", only the named files ask it); off, the built files are byte for byte today's, every one of them (a build with the stamp held fixed, compared file by file; `slice-patches/README.md`, "the screens"); `tests/browser/districtAdminScreens.mjs` drives the real app with it off and on |
++| `SCHOOL_ADMIN_SCREENS` | `src/platform/roles/schoolAdminScreens.js` (the build defines `globalThis.__SCHOOL_ADMIN_SCREENS__` from it, `vite.config.js`; design `docs/design/school-admin-2026-12/design.md`, approved by the owner with all twelve suggestions on 2026-12-18) | off | open a screen of its own to a `schoolStaff` sign-in (`src/app/school/SchoolStaffShell.jsx`: its address, "School administrator" and "Nothing is on for your school yet."), ask the server again about such a sign-in at start-up, and give the class form its school for today's administrator and a district administrator (`ClassSchoolField.jsx`, from `listDistrictSchools`); no new callable | `schoolAdminScreens.test.mjs` ("the switch is off as shipped", only the named files ask it); off, the built files are byte for byte today's, every one of them; `tests/browser/schoolAdminScreens.mjs` drives the real app with it off and on |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+ | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
+ | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
+diff --git a/docs/plans/switch-ledger/notes/roles-district-admins.md b/docs/plans/switch-ledger/notes/roles-district-admins.md
+index d112496a6..8b2c3ba22 100644
+--- a/docs/plans/switch-ledger/notes/roles-district-admins.md
++++ b/docs/plans/switch-ledger/notes/roles-district-admins.md
+@@ -312,3 +312,38 @@ Lane `claude/lane-roles-district-admins`. Plan: `docs/plans/2026-12-17-district-
+   - `districtReadiness.test.mjs`: line 17, noted.
+ - **Tests:** `schoolAdminRole.test.mjs` and `schoolRecordsTool.test.mjs` (set-school-admin).
+   - Mutations, each red: `schoolStaff` without its district label; S-6 dropped; the gate not checking the sign-in's district; the gate not checking the staff record's district; S-8 dropped.
++
++### SA3: the school administrators' screens, behind `SCHOOL_ADMIN_SCREENS` (off)
++
++- **What it shows, with the switch on:**
++  - **A `schoolStaff` sign-in** opens a screen of its own (`src/app/school/SchoolStaffShell.jsx`, its own chunk). It shows their address, "School administrator", the standing note, and "Nothing is on for your school yet." The school's name comes with the restroom pass's school page, function 11's answer (the lead's ruling (a), 2026-12-18). It reads and calls nothing.
++  - **The app asks the server again** about a `schoolStaff` sign-in at start-up, as it does for a teacher's, so a role taken away is signed out.
++  - **The class form gains its school** for today's administrator and a district administrator (`ClassSchoolField.jsx`, its own chunk). The choices are "Not yet known" and the district's open schools, from `listDistrictSchools`.
++- **"Your school"** for a school administrator who teaches comes with the restroom pass's school page, not here: until then nothing is shown.
++- **Off, every built file is today's,** byte for byte: 779 files compared by sha256 against the build without it.
++- **On, the first load grows by** 9 bytes gzip at sign-in, 110 on the student's Home and 102 on the teacher's (`check:first-load` passes).
++
++  | File | Raw | Gzip |
++  |---|---|---|
++  | `index.js` | +24 | +7 |
++  | `App.js` | +206 | +57 |
++  | `studentScreenPrefetch.js` | +141 | +49 |
++  | `ClassesAdmin.js` | +440 | +210 |
++  | `ClassSchoolField.js` | 1,319 (new) | 795 |
++  | `SchoolStaffShell.js` | 1,946 (new) | 936 |
++
++- **Tests:**
++  - `schoolAdminScreens.test.mjs`: the switch is off; the build defines it; only four named files ask it; both new files are reached only on demand; the start-up re-check is folded.
++  - `tests/browser/schoolAdminScreens.mjs`: the real app off and on, at laptop and phone widths, with pictures.
++  - The harness gains `?as=schoolStaff` and `listDistrictSchools`.
++
++### Audit two's changes, folded into the final cut (2026-12-19)
++
++- **B6, the messaging settings' test list.** With `districtAdminGates` on, `listDisciplineIncidents` and `familyMessageOutbox` ("status") showed a district administrator the whole test list of students' SIS IDs. With `readDistrictSettings` off (as shipped) that list is the one shared document, every district's students in it. The lead ruled on 2026-12-19:
++  - **A pure rule:** `districtAdminGatesReadiness` in `platformRoles.mjs`, in the shape of `jobWalksReadiness`.
++  - **A code guard that fails closed:** `districtAdminSeesDistrictSettings` in `lib/districtAdminOfRecord.js`. Not ready, a district administrator is shown their own roster's list, as a teacher is.
++  - **A readiness line:** line 18, below.
++  - **Box (b), still:** with the switch off, nothing changes.
++  - **Tests:** a fail-closed test, the rule's own test, and three pins re-pinned. Four mutations, each red.
++- **SA2, a staff record with no district** is refused with `issueDistrictClaim` off too. This is now tested; before, removing the record's own district check left every test green.
++- **Readiness lines 17 and 18.** School administrators is 17 (was 14); district administrators is 18. This was agreed with the readiness lane and ruled by the lead: the spine has 14 (anchors) and 15 (restroom pass), and the readiness lane has 16.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 05f69f083..d8f55dfc3 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -3,24 +3,24 @@
+ {"key":"0b7231027a06b895","at":"+2250,3","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+      markStartupStage('load');`"},
+ {"key":"0c0cfb74d443813a","at":"+267","box":"b","what":"LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +  finishLatePass as finishLatePassCallable,"},
+ {"key":"1761f557c164a2eb","at":"+1277,2","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +    loadPolicy: () => loadLatePassClassPolicy({ db, classId: user?.classId }),"},
+-{"key":"188e8d588bd8b3c5","at":"+3997,5","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},
+ {"key":"1baaed60821e70fa","at":"+2247,8","box":"b","what":"the sign-in path waits once for the token to be read before any list it sends, only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs A session left while it waits sends nothing (if (cancelled) return, inside the same switch: off, it folds away with the wait)."},
++{"key":"1fc74f5999bc1301","at":"+223,4","box":"b","what":"A3 screens (the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS, off as shipped; off, folded to today's code. And SA3 (the school administrators' screens, design approved by the owner 2026-12-18): behind SCHOOL_ADMIN_SCREENS (src/platform/roles/schoolAdminScreens.js, off as shipped, built in as globalThis.__SCHOOL_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (779 files compared): the school administrator's shell's import"},
+ {"key":"1ff50d4495a19cc9","at":"+2271","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+          markStartupStage('classes');`"},
+ {"key":"323fe4fc33dadc42","at":"+266","box":"c","what":"LP1, a second Late Pass on one assignment (owner 2026-12-18, \"Accept all suggestions\" on the five-classroom-faults page, section 1): read through latePassClassPolicies/{classId}.perAssignment, whose default 1 is the old rule \"one Late Pass per assignment\"; with it every answer, write and screen is as on main (tests/platform/latePassSecondUse.test.mjs, the default tests). +  loadLatePassClassPolicy,"},
+ {"key":"3594c3ab38fde126","at":"+1942","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"},
+ {"key":"46a49b774033d6f5","at":"+2699","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
+ {"key":"4a2f8bdb1b9054ce","at":"+3296","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
++{"key":"555f2c3c4cc32d0a","at":"+4008,9","box":"b","what":"A3 screens (the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS, off as shipped; off, folded to today's code. And SA3 (the school administrators' screens, design approved by the owner 2026-12-18): behind SCHOOL_ADMIN_SCREENS (src/platform/roles/schoolAdminScreens.js, off as shipped, built in as globalThis.__SCHOOL_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (779 files compared): a schoolStaff sign-in's own screen"},
+ {"key":"5b509bcab1a5a2b3","at":"+359","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+import { markStartupStage } from './platform/runtime/startupStages.js';`"},
+ {"key":"5ead98e14307ed2b","at":"+1982","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"},
+ {"key":"67c10eb2712e4786","at":"+2265","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+          markStartupStage('assignments');`"},
+ {"key":"7d2dbf842741b492","at":"+2466,4","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `-        if (!cancelled) setSessionHydrating(false);`"},
+ {"key":"82d6ff30b6b09e6f","at":"+1281,2","box":"b","what":"LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +    onFinish: ({ assignmentId }) => finishLatePassCallable({ assignmentId }),"},
+ {"key":"851385c7437d4dbb","at":"+2303","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+        markStartupStage('record');`"},
++{"key":"8925bd1049fa55fc","at":"+2262,14","box":"b","what":"A3 screens (the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS, off as shipped; off, folded to today's code. And SA3 (the school administrators' screens, design approved by the owner 2026-12-18): behind SCHOOL_ADMIN_SCREENS (src/platform/roles/schoolAdminScreens.js, off as shipped, built in as globalThis.__SCHOOL_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (779 files compared): a schoolStaff sign-in's hydration, before the teacher's"},
+ {"key":"9275f1086a554453","at":"+2293","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},
+ {"key":"9d9dea71c7c6492b","at":"+2461","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+        markStartupStage('load-failed', error?.code);`"},
+ {"key":"a10df9bba29480fa","at":"+3507","box":"b","what":"the end of a walkthrough waits for the token, then adds `district` from the caller's own token claim (none on the token: no field), only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build inlines it to today's write, first-load bytes unchanged); browserCarriesDistrict.test.mjs"},
+ {"key":"a43c5583967f24c6","at":"+2252","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"},
+-{"key":"ab3b3c4ce6f84fdf","at":"+2258,7","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},
+-{"key":"b39896777d72625d","at":"+223,3","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},
+ {"key":"dc3ad168f1818446","at":"+1821,3","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
+index a2f3f21ef..83f4b1918 100644
+--- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
++++ b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"f57f58783f518ea8","at":"+35,2","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"}
++{"key":"f0084c505c3e5830","at":"+35,4","box":"b","what":"A3 screens (the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS, off as shipped; off, folded to today's code. And SA3 (the school administrators' screens, design approved by the owner 2026-12-18): behind SCHOOL_ADMIN_SCREENS (src/platform/roles/schoolAdminScreens.js, off as shipped, built in as globalThis.__SCHOOL_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (779 files compared): the school administrator's shell, its own chunk"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/school/SchoolStaffShell.jsx.json b/docs/plans/switch-ledger/src/app/school/SchoolStaffShell.jsx.json
+new file mode 100644
+index 000000000..12e91c872
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/school/SchoolStaffShell.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6e65e0caa28e157a","at":"+1,38 (added)","box":"b","what":"SA3 (the school administrators' screens, design approved by the owner 2026-12-18): a schoolStaff sign-in's own screen, a new file reached only through a dynamic import behind SCHOOL_ADMIN_SCREENS (off as shipped); off it is in no built file Its header is the theme's primary colour and the text the theme puts on it (lead's ruling 2026-12-19: no hard-coded colour, and no hex fallback inside var())."}
++]
+diff --git a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+index f1e5724a6..43e1ac68e 100644
+--- a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
++++ b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+@@ -3,6 +3,7 @@
+ {"key":"6052655b0c40ef17","at":"+120","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+      markStartupStage('claims');`"},
+ {"key":"82496589cb787fd7","at":"+140,3","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},
+ {"key":"9536323362b40efd","at":"+129","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+          markStartupStage('role', 'needs-link');`"},
++{"key":"ad0d4ff7582d487e","at":"+127,3","box":"b","what":"SA3 (the school administrators' screens, design approved by the owner 2026-12-18): behind SCHOOL_ADMIN_SCREENS (src/platform/roles/schoolAdminScreens.js, off as shipped, built in as globalThis.__SCHOOL_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (779 files compared): a schoolStaff sign-in is asked of the server again at start-up"},
+ {"key":"ae928db612a6cd3c","at":"+163","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+      markStartupStage('session-failed', caught?.code);`"},
+ {"key":"aed0c91d12dd2212","at":"+76,3","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+    markStartupStage('auth', firebaseUser ? 'signed-in' : 'signed-out');`"},
+ {"key":"c1262e03c70ca929","at":"+61,6","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},
+diff --git a/docs/plans/switch-ledger/src/components/admin/ClassSchoolField.jsx.json b/docs/plans/switch-ledger/src/components/admin/ClassSchoolField.jsx.json
+new file mode 100644
+index 000000000..4736d7c27
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/admin/ClassSchoolField.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0f6ea27485fdb50a","at":"+1,44 (added)","box":"b","what":"SA3 (the school administrators' screens, design approved by the owner 2026-12-18): behind SCHOOL_ADMIN_SCREENS (src/platform/roles/schoolAdminScreens.js, off as shipped, built in as globalThis.__SCHOOL_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (779 files compared): the class form's school (a new file, reached only behind the switch; off it is in no built file)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+index 1543f01b1..a140e262c 100644
+--- a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
++++ b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+@@ -5,10 +5,12 @@
+ {"key":"04c15cc918e9b1e4#4","at":"+397","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},
+ {"key":"04c15cc918e9b1e4#5","at":"+495","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},
+ {"key":"04c15cc918e9b1e4#6","at":"+515","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},
++{"key":"10624782d9ee3eb6","at":"+406","box":"b","what":"SA3 (the school administrators' screens, design approved by the owner 2026-12-18): behind SCHOOL_ADMIN_SCREENS (src/platform/roles/schoolAdminScreens.js, off as shipped, built in as globalThis.__SCHOOL_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (779 files compared): the class form's school beside its teacher"},
+ {"key":"1a269d4d55ba36e9","at":"+439","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},
+ {"key":"1ea4df32a42e1838","at":"+29,5","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},
+ {"key":"23c6835c0c5fa790","at":"+346","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},
+ {"key":"3935edc4e3ae2d56","at":"+349,9","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},
++{"key":"63097df6ef1e76c8","at":"+10,4","box":"b","what":"SA3 (the school administrators' screens, design approved by the owner 2026-12-18): behind SCHOOL_ADMIN_SCREENS (src/platform/roles/schoolAdminScreens.js, off as shipped, built in as globalThis.__SCHOOL_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (779 files compared): the class form's school, its own chunk"},
+ {"key":"71084aefe9b4f5af","at":"+142","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},
+ {"key":"75db3f5c0c1b4474","at":"+395","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},
+ {"key":"7fb7f711e3a237c4","at":"+66","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},
+@@ -16,6 +18,8 @@
+ {"key":"9e06a5ef866291f2","at":"+221","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},
+ {"key":"9fd7aa1a6a10d1dc","at":"+472","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},
+ {"key":"a58d89396b240f0e","at":"+84","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},
++{"key":"aa90827d39288717","at":"+129,2","box":"b","what":"SA3 (the school administrators' screens, design approved by the owner 2026-12-18): behind SCHOOL_ADMIN_SCREENS (src/platform/roles/schoolAdminScreens.js, off as shipped, built in as globalThis.__SCHOOL_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (779 files compared): the class's school kept in the form"},
++{"key":"b33bb0aa29e17a0b","at":"+389,13","box":"b","what":"SA3 (the school administrators' screens, design approved by the owner 2026-12-18): behind SCHOOL_ADMIN_SCREENS (src/platform/roles/schoolAdminScreens.js, off as shipped, built in as globalThis.__SCHOOL_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (779 files compared): the class form's school beside its teacher"},
+ {"key":"bac4ae143084d4ab","at":"+434","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},
+ {"key":"bfa413fb67ff3c9f","at":"+263","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},
+ {"key":"e49b01314695e366","at":"+413","box":"b","what":"A3 screens (roles lane; the district administrators' screens, design approved by the owner with W2 2026-12-18): behind DISTRICT_ADMIN_SCREENS (src/platform/roles/districtAdminScreens.js, off as shipped, built in as globalThis.__DISTRICT_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (districtAdminScreens.test.mjs; tests/browser/districtAdminScreens.mjs)"},
+diff --git a/docs/plans/switch-ledger/src/platform/roles/schoolAdminScreens.js.json b/docs/plans/switch-ledger/src/platform/roles/schoolAdminScreens.js.json
+new file mode 100644
+index 000000000..c9a360c36
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/roles/schoolAdminScreens.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"fcd12de629160956","at":"+1,22 (added)","box":"b","what":"SA3 (the school administrators' screens, design approved by the owner 2026-12-18): behind SCHOOL_ADMIN_SCREENS (src/platform/roles/schoolAdminScreens.js, off as shipped, built in as globalThis.__SCHOOL_ADMIN_SCREENS__); off, the build folds this to exactly today's code, every built file byte for byte today's (779 files compared): the switch itself, false"}
++]
+diff --git a/src/App.jsx b/src/App.jsx
+index df35ce55e..5f3697e8e 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -223,6 +223,7 @@ import {
+   PathCoverageAudit,
+   PlatformHealth,
+   PlatformShell,
++  SchoolStaffShell,
+   StudentSecureExamDashboard,
+   TeacherWorkspace,
+   TestCycleCard,
+@@ -2272,6 +2273,13 @@ function App() {
+           setResumeAction(null);
+           return;
+         }
++        // A school administrator who teaches no class (the school administrators' screens, off: folded away): their own
++        // screen, which reads no district's records.
++        if (globalThis.__SCHOOL_ADMIN_SCREENS__ && session.role === 'schoolStaff') {
++          setUser({ id: session.uid, uid: session.uid, role: 'schoolStaff', email: session.email, displayName: session.displayName });
++          setResumeAction(null);
++          return;
++        }
+         if (session.role === 'teacher') {
+           holdSignInTarget((globalThis.__QUERIES_ASK_BY_DISTRICT__ ? query(collection(db, 'assignments'), ...db.callerDistrictWhere()) : collection(db, 'assignments')));
+           await fetchAssignments();
+@@ -4015,6 +4023,10 @@ function App() {
+   if (globalThis.__DISTRICT_ADMIN_SCREENS__ && user.role === 'platform') {
+     return <PlatformShell user={user} onLogout={handleLogout} PathCoverageAudit={PathCoverageAudit} PlatformHealth={PlatformHealth} />;
+   }
++  // A school administrator's own screen, in its own chunk (app/school/SchoolStaffShell.jsx), asked for only by this sign-in.
++  if (globalThis.__SCHOOL_ADMIN_SCREENS__ && user.role === 'schoolStaff') {
++    return <SchoolStaffShell user={user} onLogout={handleLogout} />;
++  }
+ 
+   if (isTeacherPreview) {
+     return renderStudentIdentityShell(renderAssignmentWorkspace(true), { preview: true });
+diff --git a/src/app/lazyScreens.js b/src/app/lazyScreens.js
+index 84b7bbd57..08039137d 100644
+--- a/src/app/lazyScreens.js
++++ b/src/app/lazyScreens.js
+@@ -34,6 +34,8 @@ export const TeacherQuestionReviewPanel = lazy(() => import('../components/teach
+ export const TeacherWorkspace = lazy(() => import('../app/teacher/TeacherWorkspace.jsx'));
+ // The platform's own screen (the district administrators' screens; off: null, and no chunk is built).
+ export const PlatformShell = globalThis.__DISTRICT_ADMIN_SCREENS__ ? lazy(() => import('../app/platform/PlatformShell.jsx')) : null;
++// The school administrator's own screen, for a schoolStaff sign-in (the school administrators' screens; off: null, and no chunk is built).
++export const SchoolStaffShell = globalThis.__SCHOOL_ADMIN_SCREENS__ ? lazy(() => import('../app/school/SchoolStaffShell.jsx')) : null;
+ export const TeacherSidebar = lazy(() => import('../TeacherSidebar.jsx'));
+ export const GradeTransferCenter = lazy(() => import('../components/teacher/GradeTransferCenter.jsx'));
+ export const AssignmentLibrary = lazy(() => import('../AssignmentLibrary.jsx'));
+diff --git a/src/app/school/SchoolStaffShell.jsx b/src/app/school/SchoolStaffShell.jsx
+new file mode 100644
+index 000000000..08a96e75c
+--- /dev/null
++++ b/src/app/school/SchoolStaffShell.jsx
+@@ -0,0 +1,38 @@
++/*
++ * A SCHOOL ADMINISTRATOR WHO TEACHES NO CLASS: THEIR OWN SCREEN (docs/design/school-admin-2026-12/design.md, section
++ * 2; approved by the owner 2026-12-18). Their sign-in is `schoolStaff`, which the rules and every teacher tool grant
++ * nothing: no teacher app, no assignment, answer key, grade or roster. With the school administrators' screens on
++ * (src/platform/roles/schoolAdminScreens.js) App.jsx draws this for that sign-in, in its own chunk, asked for only
++ * then.
++ *
++ * Its one page to come is the restroom pass's school page (that lane's step 6, its own build and its own switch).
++ * Until then it says so: "Nothing is on for your school yet."
++ *
++ * Its header is the theme's primary colour with the text the theme puts on it (--mm-primary, --mm-on-primary), so it
++ * reads in the light and the dark theme alike; no colour is written here (scripts/audit-theme-colors.mjs).
++ */
++import { MAIN_CONTENT_ID, SkipToContent } from '../../components/common/pageChrome.jsx';
++
++export default function SchoolStaffShell({ user, onLogout }) {
++  return (
++    <div style={{ fontFamily: '"Segoe UI", sans-serif', backgroundColor: 'var(--mm-surface-control)', minHeight: '100vh', padding: 'clamp(8px, 3vw, 20px)' }}>
++      <SkipToContent />
++      <div style={{ maxWidth: 1260, margin: '0 auto', background: 'var(--mm-surface)', borderRadius: 12, boxShadow: '0 4px 12px rgba(0,0,0,.06)', overflow: 'hidden', overflowWrap: 'anywhere' }}>
++        <header style={{ padding: '22px clamp(14px, 4vw, 28px)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap', borderBottom: '1px solid var(--mm-border-soft)', background: 'var(--mm-primary)', color: 'var(--mm-on-primary)' }}>
++          <div>
++            <div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.08em', color: 'inherit' }}>SCHOOL ADMINISTRATOR</div>
++            <h1 style={{ margin: '4px 0 0', fontSize: 'calc(25 * var(--mm-px))', color: 'inherit' }}>Your school</h1>
++            <p style={{ margin: '4px 0 0', color: 'inherit', fontSize: 'calc(13 * var(--mm-px))' }}>{user.email}</p>
++          </div>
++          <button type="button" onClick={onLogout} style={{ padding: '9px 13px', background: 'transparent', color: 'inherit', border: '1px solid currentColor', borderRadius: 8, fontWeight: 900 }}>Log Out</button>
++        </header>
++        <p role="note" style={{ margin: '14px clamp(14px, 4vw, 28px) 0', padding: '10px 14px', borderRadius: 8, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)', fontWeight: 700 }}>
++          You see your school&rsquo;s restroom passes. You see no grades, assignments or answer keys.
++        </p>
++        <main id={MAIN_CONTENT_ID} tabIndex={-1} style={{ padding: 'clamp(14px, 4vw, 28px)' }}>
++          <p style={{ margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(15 * var(--mm-px))' }}>Nothing is on for your school yet.</p>
++        </main>
++      </div>
++    </div>
++  );
++}
+diff --git a/src/auth/AuthProvider.jsx b/src/auth/AuthProvider.jsx
+index a2ff279d5..9a4f4df24 100644
+--- a/src/auth/AuthProvider.jsx
++++ b/src/auth/AuthProvider.jsx
+@@ -129,7 +129,9 @@ export function AuthProvider({ children }) {
+       // intentionally re-resolved on session startup so an existing teacher
+       // token can receive a newly deployed root-admin claim and revoked staff
+       // access is never trusted merely because an older token says teacher.
+-      if (!claims.role || claims.role === 'teacher') {
++      // The school administrators' screens (schoolAdminScreens.js; off: folded to today's test): a schoolStaff sign-in is
++      // asked again too, so a role taken away is signed out at the next start.
++      if (globalThis.__SCHOOL_ADMIN_SCREENS__ ? (!claims.role || claims.role === 'teacher' || claims.role === 'schoolStaff') : (!claims.role || claims.role === 'teacher')) {
+         const resolution = await resolveSignedInRole();
+         if (resolution.needsLink) {
+           markStartupStage('role', 'needs-link');
+diff --git a/src/components/admin/ClassSchoolField.jsx b/src/components/admin/ClassSchoolField.jsx
+new file mode 100644
+index 000000000..e381de241
+--- /dev/null
++++ b/src/components/admin/ClassSchoolField.jsx
+@@ -0,0 +1,44 @@
++/*
++ * THE CLASS FORM'S SCHOOL (docs/design/school-admin-2026-12/design.md, 3.1; approved by the owner 2026-12-18), for
++ * today's administrator and a district administrator. Reached only with the school administrators' screens on
++ * (src/platform/roles/schoolAdminScreens.js): ClassesAdmin.jsx draws it behind that constant, so off it is in no
++ * built file.
++ *
++ * The choices are the district's open schools, from listDistrictSchools (S-1); "Not yet known" leaves the class as it
++ * is, and saveClass then gives it its teacher's one school, when they have one (never a guess among several). The
++ * server checks the school: an open school of the class's own district, or nothing is saved. With school records off
++ * the list is empty, and the field says so.
++ */
++import React, { useEffect, useState } from 'react';
++import { httpsCallable } from 'firebase/functions';
++
++import { functions } from '../../firebaseApp.js';
++
++/** The school picker, in the class form's own field and input styles. */
++export default function ClassSchoolField({ value, onChange, fieldStyle, inputStyle }) {
++  const [schools, setSchools] = useState(null);
++  const [failed, setFailed] = useState(false);
++  useEffect(() => {
++    let live = true;
++    httpsCallable(functions, 'listDistrictSchools')({})
++      .then((result) => { if (live) setSchools(Array.isArray(result.data?.schools) ? result.data.schools : []); })
++      .catch(() => { if (live) { setSchools([]); setFailed(true); } });
++    return () => { live = false; };
++  }, []);
++  const open = (schools || []).filter((school) => school.status === undefined || school.status === 'active');
++  const known = (schools || []).find((school) => school.id === value);
++  return (
++    <label style={fieldStyle}>SCHOOL
++      <select style={{ ...inputStyle, width: '100%', marginTop: 4 }} value={value || ''} disabled={schools === null} onChange={(event) => onChange(event.target.value)}>
++        <option value="">Not yet known</option>
++        {value && !open.some((school) => school.id === value) && <option value={value}>{known ? `${known.name} (closed)` : 'Its school (not in the list)'}</option>}
++        {open.map((school) => <option key={school.id} value={school.id}>{school.name}</option>)}
++      </select>
++      {schools !== null && !open.length && (
++        <span style={{ display: 'block', marginTop: 4, color: 'var(--mm-text-muted)', fontWeight: 400 }}>
++          {failed ? 'The district\u2019s schools could not be loaded. Try again in a moment.' : 'The district has no schools on record yet.'}
++        </span>
++      )}
++    </label>
++  );
++}
+diff --git a/src/components/admin/ClassesAdmin.jsx b/src/components/admin/ClassesAdmin.jsx
+index acb257648..8497c457b 100644
+--- a/src/components/admin/ClassesAdmin.jsx
++++ b/src/components/admin/ClassesAdmin.jsx
+@@ -7,6 +7,10 @@ import {
+ } from '../../../functions/shared/classModel.mjs';
+ import StudentControlsMigrationCard from './StudentControlsMigrationCard.jsx';
+ 
++// The class form's school (the school administrators' screens, schoolAdminScreens.js): its own chunk, asked for only
++// when the form draws it. Off: null, and nothing is imported.
++const ClassSchoolField = globalThis.__SCHOOL_ADMIN_SCREENS__ ? React.lazy(() => import('./ClassSchoolField.jsx')) : null;
++
+ // Where an administrator establishes the school: classes, who teaches them,
+ // what course they are, and who is in them.
+ //
+@@ -122,6 +126,8 @@ export default function ClassesAdmin() {
+     courseLevel: record.courseLevel || 'standard',
+     period: record.period || 'Unassigned',
+     teacherOfRecord: record.teacherOfRecord || '',
++    // The school administrators' screens (schoolAdminScreens.js; off: folded away): the class's school, kept as it is.
++    ...(globalThis.__SCHOOL_ADMIN_SCREENS__ ? { school: record.school || '' } : null),
+   });
+ 
+   const saveDraft = () => run(
+@@ -380,12 +386,24 @@ export default function ClassesAdmin() {
+               <option value="Unassigned">Unassigned</option>
+             </select>
+           </label>
+-          <label style={field}>TEACHER OF RECORD
++          {/* The school administrators' screens (schoolAdminScreens.js; off: folded to today's one field): the class's school
++              beside its teacher (the design's 3.1), for today's administrator and a district administrator. */}
++          {globalThis.__SCHOOL_ADMIN_SCREENS__ ? <>
++            <label style={field}>TEACHER OF RECORD
++              <select style={{ ...input, width: '100%', marginTop: 4 }} value={draft.teacherOfRecord} onChange={(event) => setDraft({ ...draft, teacherOfRecord: event.target.value })}>
++                <option value="">No teacher yet</option>
++                {teachers.map((email) => <option key={email} value={email}>{email}</option>)}
++              </select>
++            </label>
++            <React.Suspense fallback={null}>
++              <ClassSchoolField value={draft.school} onChange={(school) => setDraft({ ...draft, school })} fieldStyle={field} inputStyle={input} />
++            </React.Suspense>
++          </> : <label style={field}>TEACHER OF RECORD
+             <select style={{ ...input, width: '100%', marginTop: 4 }} value={draft.teacherOfRecord} onChange={(event) => setDraft({ ...draft, teacherOfRecord: event.target.value })}>
+               <option value="">No teacher yet</option>
+               {teachers.map((email) => <option key={email} value={email}>{email}</option>)}
+             </select>
+-          </label>
++          </label>}
+         </div>
+         <div style={{ display: 'flex', gap: 9, marginTop: 16, flexWrap: 'wrap' }}>
+           <button type="button" style={{ ...primary, opacity: busy === 'save-class' ? 0.6 : 1 }} disabled={busy === 'save-class'} onClick={saveDraft}>
+diff --git a/src/platform/roles/schoolAdminScreens.js b/src/platform/roles/schoolAdminScreens.js
+new file mode 100644
+index 000000000..d920808ad
+--- /dev/null
++++ b/src/platform/roles/schoolAdminScreens.js
+@@ -0,0 +1,22 @@
++/*
++ * THE SCHOOL ADMINISTRATORS' SCREENS (docs/design/school-admin-2026-12/design.md, approved by the owner with all
++ * twelve suggestions on 2026-12-18).
++ *
++ * SCHOOL_ADMIN_SCREENS is THE switch, OFF as shipped. The build turns it into the constant
++ * globalThis.__SCHOOL_ADMIN_SCREENS__ (vite.config.js), as the district administrators' screens are, and every new
++ * screen asks that constant:
++ *
++ *   - src/auth/AuthProvider.jsx: a schoolStaff sign-in is asked of the server again at start-up, as a teacher's is,
++ *     so a role taken away is signed out at the next start;
++ *   - src/App.jsx: a schoolStaff sign-in opens its own screen (src/app/school/SchoolStaffShell.jsx, loaded only then);
++ *   - src/components/admin/ClassesAdmin.jsx: the class form's school (src/components/admin/ClassSchoolField.jsx), for
++ *     today's administrator and a district administrator, from listDistrictSchools.
++ *
++ * "Your school" (the restroom pass's school page) is not here: it comes with that page, the restroom lane's step 6.
++ * Off, each folds to exactly today's code: the built files are byte for byte today's (the build's file list). On, the
++ * screens only show: every action is the server's (ROLE_SWITCHES.schoolAdmins, SCHOOL_SWITCHES.records). In node,
++ * where nothing defines the constant, it reads undefined: off as well.
++ *
++ * Its row: "The switches" in docs/plans/2026-12-11-what-changes-with-every-switch-off.md.
++ */
++export const SCHOOL_ADMIN_SCREENS = false;
+diff --git a/tests/browser/schoolAdminScreens.mjs b/tests/browser/schoolAdminScreens.mjs
+new file mode 100644
+index 000000000..e754f6e59
+--- /dev/null
++++ b/tests/browser/schoolAdminScreens.mjs
+@@ -0,0 +1,131 @@
++/*
++ * THE SCHOOL ADMINISTRATORS' SCREENS, IN THE REAL APP (docs/design/school-admin-2026-12/design.md, approved by the
++ * owner with all twelve suggestions; the switch src/platform/roles/schoolAdminScreens.js). The teacher harness (the
++ * real App.jsx over in-memory fakes) defines no switch, so each page turns it on, or leaves it off, before the app
++ * loads. At Chromebook 1366x768 and phone 390x844. Fails (exit 1) unless:
++ *
++ *   OFF1 switch off, a schoolStaff sign-in (?as=schoolStaff): refused with today's message, no teacher app
++ *   OFF2 switch off, today's administrator (?rootAdmin=1), editing a class: no School field, as today
++ *   ON1  on, a schoolStaff sign-in: its own screen, its standing note, "Nothing is on for your school yet.", no
++ *        teacher app, no tabs
++ *   ON2  on, today's administrator, editing a class: a School field beside the teacher of record, with "Not yet
++ *        known" and the district's open schools only (not the closed one)
++ *
++ *   TEACHER_HARNESS_PORT=5188 npx vite --config tests/browser/accessibilityAppHarness.vite.config.mjs &
++ *   node tests/browser/schoolAdminScreens.mjs [--pictures <dir>]
++ *
++ * With --pictures, it also saves each switch-on screen at both sizes.
++ */
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { VIEWPORTS } from './accessibilityCertification.mjs';
++import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
++import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
++
++const origin = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const launchOptions = {};
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const picturesAt = process.argv.indexOf('--pictures');
++const pictures = picturesAt >= 0 ? path.resolve(process.argv[picturesAt + 1]) : null;
++if (pictures) mkdirSync(pictures, { recursive: true });
++
++const browser = await chromium.launch(launchOptions);
++const failures = [];
++const check = (where, ok, message) => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} [${where}] ${message}`);
++  if (!ok) failures.push(`[${where}] ${message}`);
++};
++
++const open = async (viewport, query, switchOn) => {
++  const context = await newSchoolContext(browser, { viewport: { width: viewport.width, height: viewport.height }, isMobile: viewport.isMobile, hasTouch: viewport.hasTouch, deviceScaleFactor: pictures ? 2 : 1 });
++  if (switchOn) await context.addInitScript(() => { globalThis.__SCHOOL_ADMIN_SCREENS__ = true; });
++  const page = await context.newPage();
++  const errors = [];
++  page.on('pageerror', (error) => errors.push(String(error)));
++  await page.goto(`${origin}/tests/browser/teacherWorkflow/index.html?reset=1${query}`, { timeout: 180_000 });
++  return { context, page, errors };
++};
++const liveClass = (page) => page.getByRole('heading', { name: 'Live Class', exact: true });
++const text = (page) => page.evaluate(() => document.body.innerText);
++const tabs = (page, list) => page.evaluate((label) => [...document.querySelectorAll(`[role="tablist"][aria-label="${label}"] [role="tab"]`)].map((tab) => tab.textContent.trim()), list);
++const openAdministration = async (page) => {
++  await page.getByRole('button', { name: 'Administration', exact: true }).first().evaluate((button) => button.click());
++  await page.locator('[role="tablist"][aria-label="Administration sections"]').waitFor({ timeout: 60_000 });
++  await page.waitForTimeout(900);
++};
++const openTab = async (page, name) => {
++  await page.getByRole('tab', { name, exact: true }).evaluate((tab) => tab.click());
++  await page.waitForTimeout(1200);
++};
++// A whole page, or (a long one: the harness school has dozens of students) the screen as it stands, scrolled to `at`.
++const picture = async (page, name, viewport, { at = null } = {}) => {
++  if (!pictures) return;
++  if (at) await page.getByRole('heading', { name: at, exact: true }).first().evaluate((heading) => heading.scrollIntoView({ block: 'start' }));
++  else await page.evaluate(() => window.scrollTo(0, 0));
++  await page.waitForTimeout(300);
++  await screenshotKeepingTouch(page, { path: path.join(pictures, `${name}-${viewport.id === 'desktop' ? 'laptop' : 'phone'}.png`), fullPage: !at && !['s1-school-staff'].includes(name) });
++};
++const schoolOptions = (page) => page.evaluate(() => {
++  const select = [...document.querySelectorAll('select')].find((element) => [...element.options].some((option) => option.textContent === 'Not yet known'));
++  return select ? [...select.options].map((option) => option.textContent) : null;
++});
++const editFirstClass = async (page) => {
++  await openAdministration(page);
++  await page.getByRole('button', { name: 'Edit', exact: true }).first().evaluate((button) => button.click());
++  await page.getByRole('heading', { name: 'Edit class' }).waitFor({ timeout: 60_000 });
++  await page.waitForTimeout(900);
++};
++
++try {
++  for (const viewport of VIEWPORTS) {
++    const at = (label) => `${viewport.id} ${label}`;
++    {
++      const { context, page } = await open(viewport, '&as=schoolStaff', false);
++      await page.waitForTimeout(6000);
++      const shown = await text(page);
++      check(at('OFF1'), !shown.includes('Nothing is on for your school yet.') && await liveClass(page).count() === 0, 'switch off: a schoolStaff sign-in gets neither its screen nor the teacher app');
++      check(at('OFF1'), /does not have a MathMaster student ID|not set up for MathMaster yet/.test(shown), 'and today\'s message');
++      await context.close();
++    }
++    {
++      const { context, page, errors } = await open(viewport, '&rootAdmin=1', false);
++      await liveClass(page).waitFor({ timeout: 180_000 });
++      await editFirstClass(page);
++      check(at('OFF2'), await schoolOptions(page) === null && !(await text(page)).includes('SCHOOL\n'), 'switch off: the class form has no School field');
++      check(at('OFF2'), errors.length === 0, `no page errors (${errors.join(' | ')})`);
++      await context.close();
++    }
++    {
++      const { context, page, errors } = await open(viewport, '&as=schoolStaff', true);
++      await page.getByText('Nothing is on for your school yet.').waitFor({ timeout: 120_000 });
++      const shown = await text(page);
++      check(at('ON1'), shown.includes('SCHOOL ADMINISTRATOR') && shown.includes('principal@harness.example'), 'its own header: school administrator, and the address');
++      check(at('ON1'), shown.includes('You see your school\u2019s restroom passes. You see no grades, assignments or answer keys.'), 'its standing note');
++      check(at('ON1'), await liveClass(page).count() === 0 && await page.locator('[role="tablist"]').count() === 0, 'no teacher app, no tabs');
++      check(at('ON1'), await page.getByRole('button', { name: 'Log Out' }).count() === 1, 'Log Out');
++      check(at('ON1'), errors.length === 0, `no page errors (${errors.join(' | ')})`);
++      await picture(page, 's1-school-staff', viewport);
++      await context.close();
++    }
++    {
++      const { context, page, errors } = await open(viewport, '&rootAdmin=1', true);
++      await liveClass(page).waitFor({ timeout: 180_000 });
++      await editFirstClass(page);
++      const options = await schoolOptions(page);
++      check(at('ON2'), JSON.stringify(options) === JSON.stringify(['Not yet known', 'Harness North High School', 'Harness South Middle School']),
++        `the School field offers "Not yet known" and the open schools only (${JSON.stringify(options)})`);
++      check(at('ON2'), errors.length === 0, `no page errors (${errors.join(' | ')})`);
++      await picture(page, 's2-class-form-school', viewport, { at: 'Edit class' });
++      await context.close();
++    }
++  }
++} finally {
++  await browser.close();
++}
++if (failures.length) {
++  console.log(`\n${failures.length} failure(s):\n${failures.join('\n')}`);
++  process.exit(1);
++}
++console.log('\nAll school administrator screen checks passed.');
+diff --git a/tests/browser/teacherWorkflow/fakeAuth.js b/tests/browser/teacherWorkflow/fakeAuth.js
+index 8c69fe55c..9abf96e61 100644
+--- a/tests/browser/teacherWorkflow/fakeAuth.js
++++ b/tests/browser/teacherWorkflow/fakeAuth.js
+@@ -14,6 +14,10 @@
+  * and district). `?as=platform`: the platform's own sign-in, labels { platformAdmin: true } and nothing else (no role,
+  * no district), as resolveSignedInRole gives it.
+  *
++ * THE SCHOOL ADMINISTRATORS' SCREENS (src/platform/roles/schoolAdminScreens.js; turned on the same way, with
++ * `globalThis.__SCHOOL_ADMIN_SCREENS__ = true`). `?as=schoolStaff`: a school administrator who teaches no class,
++ * labels { role: 'schoolStaff', district } as resolveSignedInRole gives them (S-2).
++ *
+  * `?teacherUid=<uid>` signs the synthetic teacher in under another account
+  * id — a second teacher account using the same browser tab — so what an
+  * account keeps in the tab (the case review's next-steps draft) can be shown
+@@ -69,7 +73,15 @@ const platform = params.get('as') === 'platform' ? {
+   getIdTokenResult: async () => ({ claims: { platformAdmin: true, email: 'platform@harness.example' } }),
+   getIdToken: async () => 'harness-token',
+ } : null;
+-const signedInUser = student || platform || teacher;
++const schoolStaff = params.get('as') === 'schoolStaff' ? {
++  uid: 'harness-school-staff-uid',
++  email: 'principal@harness.example',
++  displayName: null,
++  photoURL: null,
++  getIdTokenResult: async () => ({ claims: { role: 'schoolStaff', district: 'harness-district', email: 'principal@harness.example' } }),
++  getIdToken: async () => 'harness-token',
++} : null;
++const signedInUser = student || platform || schoolStaff || teacher;
+ let current = params.get('signedOut') ? null : signedInUser;
+ const observers = new Set();
+ const auth = { get currentUser() { return current; } };
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index 37a74db57..ad1c0999e 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -234,6 +234,15 @@ harness.rootAdmin = harness.rootAdmin === true
+ // the district's staff below. `?as=platform`: resolveSignedInRole answers the platform's own sign-in.
+ harness.districtAdmin = new URLSearchParams(window.location.search).get('districtAdmin') === '1';
+ harness.platform = new URLSearchParams(window.location.search).get('as') === 'platform';
++// `?as=schoolStaff` (fakeAuth.js): resolveSignedInRole answers a school administrator who teaches no class (S-2).
++harness.schoolStaff = new URLSearchParams(window.location.search).get('as') === 'schoolStaff';
++// The harness district's schools, invented, as listDistrictSchools (S-1) gives them to today's administrator: open
++// and closed, with their status.
++const HARNESS_SCHOOLS = [
++  { id: 'sch-harnessnorth', name: 'Harness North High School', shortName: 'North', status: 'active' },
++  { id: 'sch-harnesssouth', name: 'Harness South Middle School', shortName: 'South', status: 'active' },
++  { id: 'sch-harnessclose', name: 'Harness Old Annex', shortName: 'Annex', status: 'closed' },
++];
+ // The district's staff, invented: the signed-in teacher (a district administrator), a second district administrator,
+ // two teachers (one an Assignment Repairer, one never signed in) and one whose access is off. Five fields each, as
+ // W2 gives a district administrator: never when a teacher last signed in.
+@@ -440,7 +449,9 @@ const handlers = {
+       replacements: (replacements || []).map((item) => ({ from: item.replaces, to: item.itemId })),
+     };
+   },
+-  resolveSignedInRole: () => (harness.platform ? { role: null, platformAdmin: true, email: 'platform@harness.example' } : { role: 'teacher' }),
++  resolveSignedInRole: () => (harness.platform ? { role: null, platformAdmin: true, email: 'platform@harness.example' }
++    : harness.schoolStaff ? { role: 'schoolStaff', email: 'principal@harness.example' } : { role: 'teacher' }),
++  listDistrictSchools: () => ({ schools: HARNESS_SCHOOLS.map((school) => ({ ...school })) }),
+   setStudentAssignmentControls: async ({ assignmentId, classId, studentIds = [], change = {} } = {}) => {
+     if (controlsCallMs) await new Promise((resolve) => { setTimeout(resolve, controlsCallMs); });
+     const cls = harness.rootAdmin === true ? String(classId || '').trim() : requireClassTeacher(classId);
+diff --git a/tests/platform/appShellSplit.test.mjs b/tests/platform/appShellSplit.test.mjs
+index 8a3865edc..d0897a99c 100644
+--- a/tests/platform/appShellSplit.test.mjs
++++ b/tests/platform/appShellSplit.test.mjs
+@@ -104,6 +104,12 @@ test('every screen in lazyScreens.js is a lazy import, so none joins the first l
+       assert.equal(value, "globalThis.__DISTRICT_ADMIN_SCREENS__ ? lazy(() => import('../app/platform/PlatformShell.jsx')) : null;");
+       continue;
+     }
++    // SchoolStaffShell is the same, asked only with the school administrators' screens on
++    // (src/platform/roles/schoolAdminScreens.js); off, it is null and no chunk is built.
++    if (name === 'SchoolStaffShell') {
++      assert.equal(value, "globalThis.__SCHOOL_ADMIN_SCREENS__ ? lazy(() => import('../app/school/SchoolStaffShell.jsx')) : null;");
++      continue;
++    }
+     assert.match(value, /^(?:memo\(lazy\(\(\) => import\('\.\.\/[^']+\.jsx'\)\)|(?:lazy|teacherPanel)\(\(\) => import\('\.\.\/[^']+\.jsx'\)(?:\.then\(\(module\) => \(\{ default: module\.[A-Za-z]+ \}\)\))?|studentScreen\(\(\) => import\('\.\.\/[^']+\.jsx'\), '[^']+'|studentPanel\(\(\) => import\('\.\.\/[^']+\.jsx'\), \{ name: '[^']+', loading: '[^']+', codeTitle: '[^']+' \})\);$/, `${name} is not a lazy import`);
+   }
+   // Eagerly, React and what a student screen wraps itself in: never a screen.
+diff --git a/tests/platform/schoolAdminScreens.test.mjs b/tests/platform/schoolAdminScreens.test.mjs
+new file mode 100644
+index 000000000..998a13735
+--- /dev/null
++++ b/tests/platform/schoolAdminScreens.test.mjs
+@@ -0,0 +1,74 @@
++// THE SCHOOL ADMINISTRATORS' SCREENS' SWITCH (src/platform/roles/schoolAdminScreens.js; the design
++// docs/design/school-admin-2026-12/design.md, approved by the owner with all twelve suggestions on 2026-12-18).
++//
++// Off as shipped, built into the constant globalThis.__SCHOOL_ADMIN_SCREENS__ as the district administrators' screens
++// are, and asked only in the files named here. Off, the built files are byte for byte today's: the proof is a build
++// compared file by file (slice-patches/README.md, "SA3"), and tests/browser/schoolAdminScreens.mjs drives the real app
++// with the switch off and on.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync, statSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { SCHOOL_ADMIN_SCREENS } from '../../src/platform/roles/schoolAdminScreens.js';
++
++const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const read = (file) => readFileSync(path.join(ROOT, file), 'utf8');
++const ON = 'globalThis.__SCHOOL_ADMIN_SCREENS__';
++const walk = (dir) => readdirSync(path.join(ROOT, dir)).flatMap((name) => {
++  const rel = path.join(dir, name);
++  return statSync(path.join(ROOT, rel)).isDirectory() ? walk(rel) : [rel];
++});
++
++const ASKS = {
++  'src/auth/AuthProvider.jsx': 1,
++  'src/App.jsx': 2,
++  'src/app/lazyScreens.js': 1,
++  'src/components/admin/ClassesAdmin.jsx': 3,
++};
++
++test('the switch is off as shipped, and the build defines it from this module', () => {
++  assert.equal(SCHOOL_ADMIN_SCREENS, false);
++  const config = read('vite.config.js');
++  assert.match(config, /import \{ SCHOOL_ADMIN_SCREENS \} from '\.\/src\/platform\/roles\/schoolAdminScreens\.js'/);
++  assert.match(config, /'globalThis\.__SCHOOL_ADMIN_SCREENS__': JSON\.stringify\(SCHOOL_ADMIN_SCREENS\),/);
++  assert.equal(globalThis.__SCHOOL_ADMIN_SCREENS__, undefined, 'in node nothing defines it: off as well');
++});
++
++test('only the files named here ask the switch, each as often as it is counted', () => {
++  const asked = {};
++  for (const file of walk('src')) {
++    if (!/\.(jsx?|mjs)$/.test(file) || file === 'src/platform/roles/schoolAdminScreens.js') continue;
++    const count = read(file).split(ON).length - 1;
++    if (count) asked[file] = count;
++  }
++  assert.deepEqual(asked, ASKS);
++});
++
++test('the school administrator\'s screen and the class form\'s school are chunks of their own, asked for only with the switch on', () => {
++  assert.match(read('src/app/lazyScreens.js'),
++    /export const SchoolStaffShell = globalThis\.__SCHOOL_ADMIN_SCREENS__ \? lazy\(\(\) => import\('\.\.\/app\/school\/SchoolStaffShell\.jsx'\)\) : null;/);
++  assert.match(read('src/components/admin/ClassesAdmin.jsx'),
++    /const ClassSchoolField = globalThis\.__SCHOOL_ADMIN_SCREENS__ \? React\.lazy\(\(\) => import\('\.\/ClassSchoolField\.jsx'\)\) : null;/);
++  for (const [module, only] of [['SchoolStaffShell.jsx', 'src/app/lazyScreens.js'], ['ClassSchoolField.jsx', 'src/components/admin/ClassesAdmin.jsx']]) {
++    const importers = walk('src').filter((file) => /\.(jsx?|mjs)$/.test(file) && new RegExp(`(?:from |import\\()['"][^'"]*${module.replace('.', '\\.')}`).test(read(file)));
++    assert.deepEqual(importers, [only], `${module}: imported only on demand, only there`);
++  }
++});
++
++test('a schoolStaff sign-in is asked of the server again at start-up only with the switch on; off, the test is today\'s', () => {
++  const provider = read('src/auth/AuthProvider.jsx');
++  assert.match(provider, /if \(globalThis\.__SCHOOL_ADMIN_SCREENS__ \? \(!claims\.role \|\| claims\.role === 'teacher' \|\| claims\.role === 'schoolStaff'\) : \(!claims\.role \|\| claims\.role === 'teacher'\)\) \{/);
++  const app = read('src/App.jsx');
++  assert.match(app, /if \(globalThis\.__SCHOOL_ADMIN_SCREENS__ && session\.role === 'schoolStaff'\) \{\n\s+setUser\(\{ id: session\.uid, uid: session\.uid, role: 'schoolStaff', email: session\.email, displayName: session\.displayName \}\);/);
++  assert.ok(app.indexOf("session.role === 'schoolStaff'") < app.indexOf("if (session.role === 'teacher') {"), 'before the teacher\'s hydration, which reads a teacher\'s records');
++  assert.match(app, /if \(globalThis\.__SCHOOL_ADMIN_SCREENS__ && user\.role === 'schoolStaff'\) \{\n\s+return <SchoolStaffShell user=\{user\} onLogout=\{handleLogout\} \/>;/);
++});
++
++test('the school administrator\'s screen reads nothing and calls nothing: its one page comes with the restroom pass', () => {
++  const shell = read('src/app/school/SchoolStaffShell.jsx');
++  assert.doesNotMatch(shell.replace(/\/\*[\s\S]*?\*\//g, ''), /httpsCallable|firebase\/|getDoc|collection\(|fetch\(/);
++  assert.match(shell, /Nothing is on for your school yet\./);
++  assert.match(shell, /You see your school&rsquo;s restroom passes\. You see no grades, assignments or answer keys\./);
++});
+diff --git a/tests/platform/unverifiedTeacherSignInsReport.test.mjs b/tests/platform/unverifiedTeacherSignInsReport.test.mjs
+index 24f1e790b..ef55a77e3 100644
+--- a/tests/platform/unverifiedTeacherSignInsReport.test.mjs
++++ b/tests/platform/unverifiedTeacherSignInsReport.test.mjs
+@@ -276,6 +276,8 @@ test('the browser re-asks a teacher\'s role at every start, and on "link an acco
+   // old teacher claim (tests/integration/callableBoundaries/unverifiedTeacherSignIn.test.mjs). What that means
+   // for the person depends on this: the app asks again for a sign-in that says teacher, and leaves on that answer.
+   const source = executableSource(fs.readFileSync(path.join(repoRoot, 'src/auth/AuthProvider.jsx'), 'utf8'));
+-  const asked = region(source, "if (!claims.role || claims.role === 'teacher') {", 'if (!claims.role && !(globalThis.__DISTRICT_ADMIN_SCREENS__ && claims.platformAdmin === true)) {', 'the role resolution');
++  // With the school administrators' screens on, a schoolStaff sign-in is asked again too (src/auth/AuthProvider.jsx);
++  // off, that test folds to the teacher's own one (the build is today's byte for byte). The region starts there.
++  const asked = region(source, "if (globalThis.__SCHOOL_ADMIN_SCREENS__ ? (!claims.role || claims.role === 'teacher' || claims.role === 'schoolStaff') : (!claims.role || claims.role === 'teacher')) {", 'if (!claims.role && !(globalThis.__DISTRICT_ADMIN_SCREENS__ && claims.platformAdmin === true)) {', 'the role resolution');
+   assert.match(asked, /const resolution = await resolveSignedInRole\(\);\s*if \(resolution\.needsLink\) \{[\s\S]*?status: 'linking',[\s\S]*?session: null,[\s\S]*?\}\);\s*return;\s*\}/);
+ });
+diff --git a/vite.config.js b/vite.config.js
+index 550f0b1ed..7b428e8d7 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -6,6 +6,7 @@ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
+ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
+ import { DISTRICT_ADMIN_SCREENS } from './src/platform/roles/districtAdminScreens.js'
++import { SCHOOL_ADMIN_SCREENS } from './src/platform/roles/schoolAdminScreens.js'
+ 
+ /*
+  * A BUILD MUST BE ABLE TO NAME ITSELF.
+@@ -54,6 +55,8 @@ export default defineConfig(() => {
+       // The district administrators' screens (src/platform/roles/districtAdminScreens.js): off, every screen builds
+       // to exactly today's code.
+       'globalThis.__DISTRICT_ADMIN_SCREENS__': JSON.stringify(DISTRICT_ADMIN_SCREENS),
++      // The school administrators' screens (src/platform/roles/schoolAdminScreens.js): off, every screen builds as today.
++      'globalThis.__SCHOOL_ADMIN_SCREENS__': JSON.stringify(SCHOOL_ADMIN_SCREENS),
+     },
+     build: {
+       // dist/.vite/manifest.json: what each chunk loads, for the student
+-- 
+2.43.0
+

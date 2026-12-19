@@ -643,3 +643,88 @@ I checked by `git am --3way` of all seventeen on main plus each pull request, an
 | #826 | All 17 apply cleanly. |
 | #832 (finishLatePass) | **Conflicts at B6** in `docs/plans/switch-ledger/functions/rewardsFunctions.js.json`; the three-way ledger merge settles it. After both land, the callable isolation table (`callableIsolation.expected.json`, `touchedBeforeRefusing.expected.json`) and the function-count pins (`districtRequestCoverage`, `tenancyInventory`) must be regenerated or re-pinned, as each adds a callable. |
 | #833 (the job-walks guard) | **Conflicts at SA2** in `tests/platform/districtReadiness.test.mjs`. Both change the readiness facts: #833 adds the browser switch, SA2 adds line 14. It is a hand merge of the test's expected facts. |
+
+## The final cut on main `94ba51c2b` (#832 and #833 merged): audit two's two changes, readiness lines 17 and 18
+
+**Base:** main `94ba51c2bb2878c8cb334caba9683cdfa6aa94b8`, tree `8e9dcd636705d80a115e21d2fc42d3bc9e57b354`.
+
+**The patches:** the seventeen files in `slice-patches/main-94ba51c2b/`, applied in order with `git am`. Re-applied on the base, every step gives the tree in the table.
+
+**The delta:** what changed against the cut audit two took (main `0e2ed7cd5`, `slice-patches/main-0e2ed7cd5/`; audit two's verdict "take with changes") is in `slice-patches/main-94ba51c2b/RANGE-DIFF-from-main-0e2ed7cd5.txt` (`git range-diff`).
+
+| Patch | Commit | Tree | sha256 |
+|---|---|---|---|
+| A2a | `fd7f60dab` | `a5d395c89d436f9555dd13b690a5f6679838841d` | `ef1d04f3f379535dd4ddd9c6a3c6363038cdc1eba2840c2d345898b6ae6d6891` |
+| B1 | `3b61ac060` | `2d425ae9905736cdcc17e0de2f02c6d3712a7695` | `4943b79fd532c4068fecbaef1eed05029965794c2dfef95b547b4266b4520f19` |
+| B2 | `a423ee576` | `50fb42fb22f012da6e99bd54c914d1ef5f1518f6` | `471a5076c5144670e6d52772deed5f3fc5a56a5771c5ae6977d2cd1116098695` |
+| B3 | `43a24cb44` | `4973d47d71a87a082d5b3d4d7ddf6fdbfd485cd4` | `811815f3d99e2c7a85eedc130c5dca90ac421a03ec0ca24aab37dd496d547b05` |
+| B4 | `4180f7553` | `1810f7eddd3f441c5cb71a6719a0fd1f9501afcc` | `2d04ce24a2258d958bbbd04621fa7d38dc87c06e479e9ce357f762bd563f2709` |
+| B5 | `03da24616` | `7a2a448cbb32367d298d49e5c926577690a58d2e` | `7063564f05304ebda36247bc3ba1142b3cd383081f036fe379404fd62b37f639` |
+| B6 | `e2ae17dc5` | `104b5216bbb32e9729022f313b1b948f66344457` | `c03c492c87f8680a2a17f9a2028f352919c09fd2de1600259428312dc49163e3` |
+| B7 | `9eac30504` | `8a2d6317358c1d307fff16355f3d229c0d954a94` | `834bff2afd4b704eeeff918126609ca795333fe09781896a90141e2810f8fb5e` |
+| C1 | `289275eb3` | `7e0ecb04e2b9f4b12685ffed151fd93e4e356f3b` | `c91b463c34e92d878212ff9fcebc18a584784e5b2f5df781b9b44f581096b14c` |
+| C2 | `06a75e5b2` | `493ddd77395d901f015a3949b322f32ea6ae20ac` | `e3ff9e7a21bdd0a3fcb67d1d0a92be290d6ce57099cfe9974a243e41b6dd6df3` |
+| C3 | `66f2b6ec5` | `79200b28a9037130daf6f208511048c589151029` | `14ea549ce339c840e14de18e9478543a80f90219a33ac4b4f98041f178ff0cd8` |
+| N1 | `024955e47` | `7f3a7942b872d99e30e08fe4e2b88823448ab0fb` | `9f0cd55ac086ade054c492e4c1972e08c8385e06b3cba63c4e42e3ac7df770a1` |
+| W2 | `94802054d` | `cff025eaccc707a9cad127cf62e6f1b11d121598` | `bdb73492f5c434cd618430d1e9ba877bcc9b4a2d400f9c0ce7dc29a5031fedf0` |
+| S | `18d346a53` | `7b7c2ce15ba2b955eac92d6709699fdf26304bb4` | `aa31b8d1f3fabbefdfe2f4b3c14fd4a333ca17c2ccefadd1791842013586b777` |
+| SA1 | `17ebd92ca` | `f8435940c136194dcdb755dfd9e764652008b6ba` | `1fb9cd9ef27ccba21ac4a8b652b8d9afd498e5c01683380bf6a09659317b42a9` |
+| SA2 | `627edc6ba` | `43d8ab268c21a49173e75ae7c571c08f5a27c619` | `189ba749a1ea007a4d9edc5ff8241d5abe115eb2ed75b80c85291ebc12de5062` |
+| SA3 | `ee087db63` | `95211186407105ce92bf89d1c5d5edde28421336` | `5184b89ac4a410387f442bfb1e14a84e7745862c0b82dd57e417857565dc758b` |
+
+### What changed, patch by patch
+
+**Unchanged** (`=` in the range-diff): A2a, B1, B2, B3, B4, B5, C1, C3, N1 and W2.
+
+**B6: audit two's item (1)** (the lead's ruling, 2026-12-19). With `districtAdminGates` on, a district administrator was shown the family-messaging settings' whole test list of students' SIS IDs. With `readDistrictSettings` off, that list is the one shared document, every district's students in it.
+- **The rule:** `districtAdminGatesReadiness({ switches })` in `functions/shared/platformRoles.mjs`, a pure answer in the shape of #833's `jobWalksReadiness`.
+- **The guard:** `districtAdminSeesDistrictSettings(request)` in `functions/lib/districtAdminOfRecord.js`, exported through `functionsCommon.js`. It fails closed: a district administrator is shown their own roster's list, as a teacher is, until `readDistrictSettings` is on.
+- **The two sites:** `listDisciplineIncidents` (its messaging settings) and `familyMessageOutbox` ("status") ask the guard. B6's comment states the precondition.
+- **Tests:**
+  - new: a fail-closed test, in which both sites decide exactly as today for every caller and record with the gates on and the settings shared; and the rule's own test;
+  - three pins re-pinned to the guarded call: `districtAdminAddressChecks`, `disciplineCallables` and `districtAdminOfRecord`;
+  - mutations, each red: the guard removed (1 test fails), the rule always ready (2), the guard ignoring the tenancy switch (1), the outbox site unguarded (2).
+- **Ledger:** re-boxed (b), with the note.
+- **#833's pattern:** #833 adds no runtime refusal. Its rule is a pure readiness answer. This patch matches that shape for the rule and adds the code guard the lead asked for. Of the lead's two options, the one taken is "the extension is not applied". A switch read that refuses would turn every district-administrator behaviour off, far beyond the leak.
+
+**B7 and C2:** the merge with #832 only, plus the ledger:
+- B7: ledger records;
+- C2: `functionsCommon.js`'s export list keeps both lines (`PLATFORM_AUDIT_COLLECTION` and B6's `districtAdminSeesDistrictSettings`).
+
+**S:** the switch-off page row merged with #832's (both kept); notes and ledger.
+
+**SA1:** `districtRequestCoverage`'s callable count is 244, not 243: #832's `finishLatePass` and SA1's `listDistrictSchools`. The isolation table regenerates with 0 differences.
+
+**SA2:**
+- **Audit two's item (2):** a staff record with no district is refused with `issueDistrictClaim` off too. That case is now tested; the mutation that removes the record's own district check fails 1.
+- **Readiness line 18, "district administrators":** `ROLE_SWITCHES.districtAdminGates` waits for `readDistrictSettings`, from the same rule. READY with it on; NOT READY once the switch is on in the checkout; else NOTED. Its test fails without the line.
+- **Readiness lines renumbered**, as agreed with the readiness lane and ruled by the lead:
+
+  | Line | Meaning | Owner |
+  |---|---|---|
+  | 14 | anchors | spine |
+  | 15 | restroom pass | spine |
+  | 16 | roster in a class without a district | readiness lane |
+  | **17** | school administrators (was 14) | this chain |
+  | **18** | district administrators | this chain |
+
+  The renumbering reaches the code, the tests, the ledger notes, `schoolStaffRules.test.mjs`'s comment and the switch-off page.
+- **The merge with #833:** `districtReadiness.test.mjs` keeps both new tests, #833's "9." and this chain's.
+
+**SA3:** a notes section on audit two's changes; the switch-off page and ledger.
+
+### The gate on `94ba51c2b`
+
+- **Every commit:** lint, the switch ledger, `functions-manifest --compare` and the touched tests. All 17 pass.
+- **Off build:** identical by sha256, 780 files, at S against main and at SA3 against S.
+- **`check:first-load`:** passes off and on.
+- **First load with the switch on** (bytes gzip, sign-in / student Home / teacher Home, by the repository's own `criticalPaths` and `measurePaths`):
+  - `DISTRICT_ADMIN_SCREENS`: +46 / +228 / +254. That is under the 285 the owner accepted.
+  - `SCHOOL_ADMIN_SCREENS`: +12 / +130 / +130.
+- **The scenes:** 54 of 54 and 22 of 22.
+  - The 10 district pictures are pixel-identical to before the header fix.
+  - The 4 school pictures are identical to those already in `docs/design/school-admin-2026-12/built/`.
+- **`test:platform`, 0 failed and 2 skipped at each:** S 21,484 passed; SA1 21,498; SA2 21,510; SA3 21,515.
+- **The emulator suites at S and SA3:** rules 399 / 402, callable boundaries 80, isolation 5, the two-district rehearsal 28.
+- **CI's "Tool tests, audits, builds and lint" job, every step, at S and SA3:** 0 failures, `audit:theme-colors` included. The ledger job passes as well.
+- **Theme-certification at SA3:** every step passes but the forced-colours self-test's planted `math-fixed-colour` (light), which fails the same way on main.

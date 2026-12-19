@@ -199,3 +199,9 @@ The fewest that stay reviewable is five. Folding 1 into 2 would make four, but i
   - #833 meets SA2 in `districtReadiness.test.mjs`.
 - **Next:** SA1 to SA3 go to the fourth audit lane.
 - **The switches to turn on later, in order:** do not name a school administrator who teaches no class before `SCHOOL_ADMIN_SCREENS` is on. With the screens off, such a sign-in is told it "does not have a MathMaster student ID".
+
+## 2026-12-19: the final cut on main `94ba51c2b`
+
+- **What it is:** seventeen patches in `slice-patches/main-94ba51c2b/`, with audit two's two changes folded in (B6 and SA2), readiness lines 17 and 18, and the merges with #832 and #833. Audit two's verdict on the previous cut was "take with changes", and these are those changes. The delta for audit two is the range-diff in the same folder.
+- **The gate:** green. The one red theme-certification step fails the same way on main.
+- **First load with `DISTRICT_ADMIN_SCREENS` on:** 254 bytes (teacher Home). That is under the 285 the owner accepted.

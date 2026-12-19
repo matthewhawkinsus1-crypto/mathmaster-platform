@@ -1,0 +1,276 @@
+From 9eac30504309c2d7ed9b3b4d45fb478a0a58c311 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 20:17:45 +0000
+Subject: [PATCH 08/17] District administrators, step 2 part B, patch B7:
+ setTeacherAccess and setAssignmentRepairerAccess refuse a district
+ administrator any staff record but an existing one of their own district that
+ holds no districtAdmin, behind ROLE_SWITCHES.districtAdminGates (off)
+
+With the switch on, a district administrator changes the access of a staff
+record of their own district only: never one with no district or another
+district's, never one holding districtAdmin (their own included), never
+one that does not exist yet (a new teacher is added by today's
+administrator, for now), and never today's administrator's address
+(refused for everyone, as today). Off, nothing here is asked: today's
+administrator decides as today and nobody else passes the gate. No new
+server function, no change to either callable's input.
+---
+ .../functions/accountsFunctions.js.json       |   3 +
+ .../functions/disciplineFunctions.js.json     |   2 +-
+ .../functions/mathPathFunctions.js.json       |   2 +-
+ .../notes/roles-district-admins.md            |  14 +++
+ functions/accountsFunctions.js                |  25 +++++
+ .../districtAdminStaffRecords.test.mjs        | 102 ++++++++++++++++++
+ .../helpers/serverCallableHarness.mjs         |   2 +-
+ 7 files changed, 147 insertions(+), 3 deletions(-)
+ create mode 100644 tests/platform/districtAdminStaffRecords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index 624615a70..af7959509 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"0069e86b4b67f561","at":"+2847,17","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+  stage(\"audit\");` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
++{"key":"0380dd36e7dfeb61","at":"+2072,23","box":"b","what":"A2b (roles lane), B7: setTeacherAccess and setAssignmentRepairerAccess refuse a district administrator a staff record that is not of their own district, holds districtAdmin, or does not exist yet; asked only when districtAdminOfRecordFor says the caller is a district administrator, which it never does while ROLE_SWITCHES.districtAdminGates is off (districtAdminStaffRecords.test.mjs)"},
+ {"key":"0c20d83da10023e3","at":"+2808,0","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  const receipt = crypto.randomBytes(8).toString(\"hex\");`"},
+ {"key":"0ddff8ea0e135566","at":"+3036,4","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); and a real run counts by collection as its dry run does (byCollection, the lead's request of 2026-12-13); here: `-    deletedAuthUsers,`"},
+ {"key":"1bf36f6a196d8cf3","at":"+1023,5","box":"d","what":"the losing commit's ALREADY_EXISTS (gRPC 6) is answered with the checks' own HttpsError already-exists and the same words, not internal; reached only in the race; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator)"},
+@@ -42,6 +43,7 @@
+ {"key":"4cf0bcbff5f5f3bf","at":"+352,5","box":"b","what":"KG13: a sign-in whose record names another district than its token carries is refused before anything is written; acts only with issueDistrictClaim on"},
+ {"key":"521585b6324a058e","at":"+2539,2","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+const PERMANENT_DELETION_RECEIPT = \"permanentDeletionReceipt\";`"},
+ {"key":"56320f1215ba8973","at":"+2818,2","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  await studentSharedRecordScrub().scrubStudentFromSharedRecords({`"},
++{"key":"5e67507c8579a5ff","at":"+2114","box":"b","what":"A2b (roles lane), B7: setTeacherAccess and setAssignmentRepairerAccess refuse a district administrator a staff record that is not of their own district, holds districtAdmin, or does not exist yet; asked only when districtAdminOfRecordFor says the caller is a district administrator, which it never does while ROLE_SWITCHES.districtAdminGates is off (districtAdminStaffRecords.test.mjs)"},
+ {"key":"5fe26bff700d4ab7","at":"+2690,0","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-exports.permanentlyDeleteStudent = onCall(async (request) => {`"},
+ {"key":"623fcdcd59c084a3","at":"+2973,14","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  let keptRecords = {};`"},
+ {"key":"6a10e7679427f795","at":"+2881,2","box":"d","what":"the roster row deleted last"},
+@@ -73,6 +75,7 @@
+ {"key":"bff6d55f0cf7ea45","at":"+599,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"c3c459ffc22c0248","at":"+3305","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"c5523e7cfd856cf0","at":"+3034","box":"d","what":"a dry run answers what it would delete and rewrite, by collection, and what it would keep"},
++{"key":"cbf605f31e7a3683","at":"+2155","box":"b","what":"A2b (roles lane), B7: setTeacherAccess and setAssignmentRepairerAccess refuse a district administrator a staff record that is not of their own district, holds districtAdmin, or does not exist yet; asked only when districtAdminOfRecordFor says the caller is a district administrator, which it never does while ROLE_SWITCHES.districtAdminGates is off (districtAdminStaffRecords.test.mjs)"},
+ {"key":"ce0a664c93a2c5ee","at":"+2731","box":"d","what":"stage mark: class points"},
+ {"key":"cfad5c65f3a43d56","at":"+940","box":"c","what":"the already-exists words named once (takenMessage), so the check and the race answer say exactly the same; unchanged for every caller; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator), studentIdentityServerContract.test.mjs"},
+ {"key":"da4aea41f5a06655","at":"+999","box":"d","what":"createStudentAccount: the sign-in key studentAliases/{KEY} is CREATED in the atomic batch (was set with merge), so of two calls for one ID that both passed the read-only checks, the second commit fails and none of its three documents is written; the checks already refuse an existing alias, so nothing a merge allowed is refused; with every switch off behaviour changes only in that race; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator)"},
+diff --git a/docs/plans/switch-ledger/functions/disciplineFunctions.js.json b/docs/plans/switch-ledger/functions/disciplineFunctions.js.json
+index 2b1db1355..a3ed8acff 100644
+--- a/docs/plans/switch-ledger/functions/disciplineFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/disciplineFunctions.js.json
+@@ -1,7 +1,7 @@
+ [
+ {"key":"1479b93d397bd2af","at":"+584","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
+ {"key":"32874107ef078481","at":"+41","box":"c","what":"A2a (roles lane): the module's import list from functionsCommon: the gate(s) it now awaits in place of requireRootAdmin; an import only"},
+-{"key":"63ed361dcd0865b0","at":"+62,0","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"63ed361dcd0865b0","at":"+62,0","box":"c","what":"A2b (roles lane): the same isRootAdmin line, moved below the class record it now also asks about (the next hunk)"},
+ {"key":"90a5b696f82d053e","at":"+45,2","box":"c","what":"A2b (roles lane): the module's import of districtAdminOfRecordFor; an import only Audit two's finding and the lead's ruling, 2026-12-19: with districtAdminGates on, a district administrator is shown the messaging settings' whole test list only once readDistrictSettings is on (districtAdminGatesReadiness, platformRoles.mjs; districtAdminSeesDistrictSettings fails closed; readiness line 18)."},
+ {"key":"a76a59e2995195f9","at":"+64,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"b24a2d48100fd43b","at":"+554,4","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off Audit two's finding and the lead's ruling, 2026-12-19: with districtAdminGates on, a district administrator is shown the messaging settings' whole test list only once readDistrictSettings is on (districtAdminGatesReadiness, platformRoles.mjs; districtAdminSeesDistrictSettings fails closed; readiness line 18)."},
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+index 94761bf4c..bb60813c1 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -4,7 +4,7 @@
+ {"key":"30af9dec95c44da7","at":"+997","box":"c","what":"A2a (roles lane): the platform's own action is logged through writePlatformAudit; with ROLE_SWITCHES.districtAdminGates off it is writeAdminAudit exactly; districtAdminGates.test.mjs (\"the platform's log: off, today's adminAuditLog line\")"},
+ {"key":"30b16e2b9a432170","at":"+196","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
+ {"key":"30b16e2b9a432170#2","at":"+1013","box":"c","what":"A2a (roles lane): the callable awaits its named list's gate (platformRoles.mjs gateFor) in place of requireRootAdmin; with ROLE_SWITCHES.districtAdminGates off each gate is requireRootAdmin exactly, the same decision and messages; districtAdminGates.test.mjs (\"off: every gate decides exactly as requireRootAdmin\") and rolePolicy.test.mjs (each callable awaits its list's gate)"},
+-{"key":"330cba42a13ea035","at":"+63,2","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"330cba42a13ea035","at":"+63,2","box":"c","what":"A2a and A2b (roles lane): the module's import list from functionsCommon: the gate(s) it now awaits in place of requireRootAdmin, and districtAdminOfRecordFor; an import only"},
+ {"key":"6fa1be1475780969","at":"+1496","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"76c1854f3faacd6e","at":"+1974","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"7c62807499a07f73","at":"+913","box":"c","what":"A2a (roles lane): the platform's own action is logged through writePlatformAudit; with ROLE_SWITCHES.districtAdminGates off it is writeAdminAudit exactly; districtAdminGates.test.mjs (\"the platform's log: off, today's adminAuditLog line\")"},
+diff --git a/docs/plans/switch-ledger/notes/roles-district-admins.md b/docs/plans/switch-ledger/notes/roles-district-admins.md
+index ba5872cb6..ecb4a61bf 100644
+--- a/docs/plans/switch-ledger/notes/roles-district-admins.md
++++ b/docs/plans/switch-ledger/notes/roles-district-admins.md
+@@ -130,3 +130,17 @@ Lane `claude/lane-roles-district-admins`. Plan: `docs/plans/2026-12-17-district-
+ - **Test lines changed:**
+   - `caseReviewConduct.test.mjs`: the administrator line's pin now pins both parts, the claim and address (as `rootAdmin`) and the district administrator of the class, asked before the decision.
+   - `disciplineCallables.test.mjs`: the two pins now require the claim-and-address check, unchanged, or the district administrator of the request's own district.
++
++### B7: the two staff callables refuse a district administrator another district's staff (the lead's ruling of 2026-12-17)
++
++- **(b):** `setTeacherAccess` and `setAssignmentRepairerAccess`, two of the eleven district callables behind A2a's gate, ask `refuseStaffRecordBeyondDistrictAdmin` once they have read the staff record. A district administrator changes only a staff record of their own district. Refused:
++  - a record with no district, or another district's;
++  - a record holding `districtAdmin` (their own included);
++  - a record that does not exist yet. Until writes carry their district, a new one would carry none, so a new teacher is added by today's administrator, for now (the lead accepted this reading, 2026-12-17). A reminder test fails the day `DISTRICT_TENANCY.stampNewWrites` is turned on, so the refusal is revisited then.
++
++  Today's administrator's address is refused for everyone, as today. The check asks nothing unless `districtAdminOfRecordFor` says the caller is a district administrator, which it never does while the switch is off.
++
++  `districtAdminStaffRecords.test.mjs` runs every kind of caller against every kind of staff record, both callables, switch off and on. Off, today's administrator decides as today and nobody else passes the gate.
++- **(c):** two ledger descriptions from B6 corrected: My Path's merged import list, and discipline's moved line.
++- **Test helper changed:** `serverCallableHarness.mjs` loads `refuseStaffRecordBeyondDistrictAdmin` with the other helpers.
++- **What this does not do yet:** the other nine of the eleven district callables still do not refuse another district's record. A2a's precondition test keeps the switch off until each does.
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index b50c69762..ea841a8f2 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -2107,6 +2107,29 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
+   return { studentId, status: active ? model.ACCOUNT_STATUS.ACTIVE : model.ACCOUNT_STATUS.DISABLED, sessionsRevoked: active ? 0 : uids.length };
+ }));
+ 
++/*
++ * THE STAFF RECORDS A DISTRICT ADMINISTRATOR MAY CHANGE (the district-admin build plan, step 2, part B; the lead's
++ * ruling of 2026-12-17). With ROLE_SWITCHES.districtAdminGates on, a district administrator changes the access of a
++ * staff record of their own district only: never one with no district or another district's, and never one holding
++ * districtAdmin (their own included). Today's administrator's address is refused before this, for everyone. Nor does a
++ * district administrator add a staff record that does not exist yet: until writes carry their district, a new record
++ * would carry none. Off, and for anyone who is not a district administrator, this asks nothing
++ * (lib/districtAdminOfRecord.js answers isDistrictAdmin false).
++ */
++async function refuseStaffRecordBeyondDistrictAdmin(request, record) {
++  const districtAdminOf = await districtAdminOfRecordFor(request);
++  if (!districtAdminOf.isDistrictAdmin) return;
++  if (!record) {
++    throw new HttpsError("permission-denied", "A district administrator changes the access of existing staff in their own district only; ask the MathMaster administrator to add a new teacher.");
++  }
++  if (!districtAdminOf(record)) {
++    throw new HttpsError("permission-denied", "A district administrator changes the access of staff in their own district only.");
++  }
++  if ((await platformRoles()).staffRolesOf(record).includes("districtAdmin")) {
++    throw new HttpsError("permission-denied", "A district administrator cannot change another district administrator's access.");
++  }
++}
++
+ /** Root-admin action: grant or revoke an ordinary teacher's access. */
+ exports.setTeacherAccess = onCall(withCallerDistrict("setTeacherAccess", async (request) => {
+   const actor = await requireDistrictAdmin(request);
+@@ -2126,6 +2149,7 @@ exports.setTeacherAccess = onCall(withCallerDistrict("setTeacherAccess", async (
+ 
+   const ref = db.collection(authLib.TEACHER_COLLECTION).doc(email);
+   const existing = await ref.get();
++  await refuseStaffRecordBeyondDistrictAdmin(request, existing.exists ? existing.data() : null);
+   const uid = existing.data()?.uid || null;
+ 
+   if (uid) {
+@@ -2167,6 +2191,7 @@ exports.setAssignmentRepairerAccess = onCall(withCallerDistrict("setAssignmentRe
+   if (authLib.isRootAdminEmail(email)) throw new HttpsError("failed-precondition", "Administrators already have Full Assignment Audit authority.");
+   const ref = db.collection(authLib.TEACHER_COLLECTION).doc(email);
+   const snapshot = await ref.get();
++  await refuseStaffRecordBeyondDistrictAdmin(request, snapshot.exists ? snapshot.data() : null);
+   if (!snapshot.exists || snapshot.data()?.active === false) throw new HttpsError("failed-precondition", "Assignment Repairer access can only be changed for an active teacher.");
+   const enabled = request.data?.enabled === true;
+   const uid = snapshot.data()?.uid || null;
+diff --git a/tests/platform/districtAdminStaffRecords.test.mjs b/tests/platform/districtAdminStaffRecords.test.mjs
+new file mode 100644
+index 000000000..4c59a712c
+--- /dev/null
++++ b/tests/platform/districtAdminStaffRecords.test.mjs
+@@ -0,0 +1,102 @@
++// THE STAFF RECORDS A DISTRICT ADMINISTRATOR MAY CHANGE (the district-admin build plan, step 2, part B; the lead's
++// ruling of 2026-12-17, after A2b's module patches). setTeacherAccess and setAssignmentRepairerAccess are two of the
++// eleven district callables behind A2a's gate. With ROLE_SWITCHES.districtAdminGates on, a district administrator
++// changes the access of a staff record of their own district only:
++//   - never one with no district, never another district's;
++//   - never one holding districtAdmin (their own included);
++//   - never today's administrator's address (refused for everyone, as today).
++//   - never a staff record that does not exist yet (until writes carry their district, a new one would carry none:
++//     a new teacher is added by today's administrator, for now).
++// With the switch off, every caller decides exactly as today: today's administrator alone, by the gate.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { FakeFirestore, fakeAdminAuth, runServerCallable } from './helpers/serverCallableHarness.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { standInRoleSwitchesForTest } from '../../functions/shared/platformRoles.mjs';
++
++const require = createRequire(import.meta.url);
++const { ROOT_ADMIN_EMAIL } = require('../../functions/lib/auth.js');
++
++const HERE = resolveDistrictProfile().id;
++const CALLERS = {
++  root: { uid: 'u-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true, district: HERE } },
++  districtAdmin: { uid: 'u-da', token: { role: 'teacher', districtAdmin: true, district: HERE, email: 'admin@school.example', email_verified: true } },
++  teacher: { uid: 'u-t', token: { role: 'teacher', email: 'teacher@school.example', email_verified: true, district: HERE } },
++};
++const STAFF = {
++  own: { email: 'own@school.example', active: true, accessLevel: 'teacher', district: HERE },
++  another: { email: 'another@school.example', active: true, accessLevel: 'teacher', district: 'district-b' },
++  none: { email: 'none@school.example', active: true, accessLevel: 'teacher' },
++  districtAdmin: { email: 'peer.admin@school.example', active: true, accessLevel: 'teacher', district: HERE, roles: ['districtAdmin'] },
++  self: { email: 'admin@school.example', active: true, accessLevel: 'teacher', district: HERE, roles: ['districtAdmin'] },
++};
++const NEW = 'brand.new@school.example';
++
++const seed = () => new FakeFirestore({ teacherDirectory: Object.fromEntries(Object.values(STAFF).map((record) => [record.email, record])) });
++const call = async (name, who, data) => {
++  const db = seed();
++  try {
++    await runServerCallable(name, { db, auth: fakeAdminAuth(), request: { auth: CALLERS[who], data } });
++    return { outcome: 'allowed', db };
++  } catch (error) {
++    return { outcome: `${error.code}: ${error.message}`.slice(0, 60), db };
++  }
++};
++const TARGETS = { ...Object.fromEntries(Object.entries(STAFF).map(([name, record]) => [name, record.email])), new: NEW, rootAddress: ROOT_ADMIN_EMAIL };
++const matrix = async (name, dataFor) => {
++  const out = {};
++  for (const who of Object.keys(CALLERS)) {
++    for (const [target, email] of Object.entries(TARGETS)) out[`${who} -> ${target}`] = (await call(name, who, dataFor(email))).outcome.split(':')[0];
++  }
++  return out;
++};
++const withSwitchOn = async (run) => {
++  const restore = standInRoleSwitchesForTest({ districtAdminGates: true });
++  try { return await run(); } finally { restore(); }
++};
++
++const CALLABLES = {
++  setTeacherAccess: (email) => ({ email, active: true }),
++  setAssignmentRepairerAccess: (email) => ({ email, enabled: true }),
++};
++// Today's administrator's decisions, as today: everything but the root address (and, for the repairer flag, a staff
++// record that does not exist).
++const ROOT_TODAY = {
++  setTeacherAccess: { own: 'allowed', another: 'allowed', none: 'allowed', districtAdmin: 'allowed', self: 'allowed', new: 'allowed', rootAddress: 'failed-precondition' },
++  setAssignmentRepairerAccess: { own: 'allowed', another: 'allowed', none: 'allowed', districtAdmin: 'allowed', self: 'allowed', new: 'failed-precondition', rootAddress: 'failed-precondition' },
++};
++
++for (const [name, dataFor] of Object.entries(CALLABLES)) {
++  test(`${name}, switch off: today's administrator decides as today, and nobody else gets past the gate`, async () => {
++    const decided = await matrix(name, dataFor);
++    for (const [target, outcome] of Object.entries(ROOT_TODAY[name])) assert.equal(decided[`root -> ${target}`], outcome, `root -> ${target}`);
++    for (const who of ['districtAdmin', 'teacher']) {
++      for (const target of Object.keys(TARGETS)) assert.equal(decided[`${who} -> ${target}`], 'permission-denied', `${who} -> ${target}`);
++    }
++  });
++
++  test(`${name}, switch on: a district administrator only on a staff record of their own district that holds no districtAdmin`, async () => {
++    await withSwitchOn(async () => {
++      const decided = await matrix(name, dataFor);
++      for (const [target, outcome] of Object.entries(ROOT_TODAY[name])) assert.equal(decided[`root -> ${target}`], outcome, `root, unchanged -> ${target}`);
++      assert.deepEqual(Object.fromEntries(Object.keys(TARGETS).map((target) => [target, decided[`districtAdmin -> ${target}`]])), {
++        own: 'allowed', another: 'permission-denied', none: 'permission-denied', districtAdmin: 'permission-denied', self: 'permission-denied',
++        new: 'permission-denied', rootAddress: 'failed-precondition',
++      });
++      for (const target of Object.keys(TARGETS)) assert.equal(decided[`teacher -> ${target}`], 'permission-denied', `teacher -> ${target}`);
++    });
++  });
++}
++
++// THE REMINDER (the lead, 2026-12-17): a district administrator may not add a staff record only because, with
++// DISTRICT_TENANCY.stampNewWrites off, a new record would carry no district. The day stamping is turned on, this fails,
++// and the refusal of a new staff record in refuseStaffRecordBeyondDistrictAdmin (accountsFunctions.js) is to be
++// revisited: with stamping on, a new record would carry the caller's district, and adding one could be allowed.
++test('reminder: stamping new writes is off, which is why a district administrator adds no staff record', async () => {
++  const { DISTRICT_TENANCY } = await import('../../functions/shared/districtTenancy.mjs');
++  assert.equal(DISTRICT_TENANCY.stampNewWrites, false,
++    'stampNewWrites is on: revisit refuseStaffRecordBeyondDistrictAdmin\'s refusal of a new staff record (A2b, B7), then change this test');
++});
+diff --git a/tests/platform/helpers/serverCallableHarness.mjs b/tests/platform/helpers/serverCallableHarness.mjs
+index 28f9ee407..02f2803d4 100644
+--- a/tests/platform/helpers/serverCallableHarness.mjs
++++ b/tests/platform/helpers/serverCallableHarness.mjs
+@@ -369,7 +369,7 @@ export const callableSource = (name) => withoutDistrictWiring(callableSourceAsWr
+ const HELPERS = [
+   'callerEmail', 'requireTeacher', 'requireRootAdmin', 'requirePlatformAdmin', 'requireDistrictAdmin', 'requireEnteredPlatformAdmin', 'translateAuthError', 'loadClasses',
+   'isAuthorizedTeacher', 'assignClaims', 'mintSignInToken', 'readStudentRosterPresence', 'readCanonicalStudentId', 'resolveCanonicalStudentId',
+-  'lookupJoinCode', 'resolveJoinCodeMembership', 'joinCodeMatchesRoster', 'writeAdminAudit',
++  'lookupJoinCode', 'resolveJoinCodeMembership', 'joinCodeMatchesRoster', 'writeAdminAudit', 'refuseStaffRecordBeyondDistrictAdmin',
+ ];
+ 
+ /**
+-- 
+2.43.0
+

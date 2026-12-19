@@ -1,0 +1,151 @@
+From 03da24616144c97bce81178340313592350bbd56 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 19:15:01 +0000
+Subject: [PATCH 06/17] District administrators, step 2 part B, patch B5:
+ liveChallengeFunctions.js's four address checks also take a district
+ administrator of the room's or class's district, behind
+ ROLE_SWITCHES.districtAdminGates (off)
+
+A room, a dry run, a room's private state and the class a challenge is
+launched for each ask districtAdminOfRecordFor beside the address. The
+preview modes stay today's administrator's alone. Off, each is its old
+expression exactly (the table test). No signature change, no new server
+function, no change to any callable's input.
+---
+ .../functions/liveChallengeFunctions.js.json       |  7 ++++++-
+ .../switch-ledger/notes/roles-district-admins.md   |  6 ++++++
+ functions/liveChallengeFunctions.js                |  8 +++++---
+ tests/platform/districtAdminAddressChecks.test.mjs | 14 ++++++++++++++
+ tests/platform/districtAdminOfRecord.test.mjs      |  4 ++--
+ 5 files changed, 33 insertions(+), 6 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+index 79d044e95..afe212a5f 100644
+--- a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+@@ -3,8 +3,13 @@
+ {"key":"1aa943e9abfa38f8","at":"+980,15","box":"b","what":"LC5 (the Live Challenge series): the launch reads each roster student's invitation and is refused before anything is written when one is another district's; read only when inAnotherDistrictFor is active, which it is not while requestDistrictFromAccount is off; liveChallengeDistricts.test.mjs; here: `+  if (inAnotherDistrict.active) {`"},
+ {"key":"1affa4fa8576a700","at":"+363,4","box":"d","what":"Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner (both branches) and the dry-run swap pass the neighbouring rounds' equations (the swap also the round it replaces), and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row', 'a swap's last resort never hands back a neighbour or the round it replaces' fail on main"},
+ {"key":"361ef983e56b3614","at":"+850,3","box":"b","what":"LC3 (the Live Challenge series): launching for a class, controlling a room, opening a dry run and the host's heartbeat refuse a record of another district; asked only with requestDistrictFromAccount on, which is off: nothing is asked; liveChallengeDistricts.test.mjs, inAnotherDistrict.test.mjs; here: `+    if ((await inAnotherDistrictFor(request.auth))(classRecord)) {`"},
++{"key":"615f1ecc2991f4db","at":"+2886","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"8a002a36ed3d9d11","at":"+2885","box":"b","what":"LC3 (the Live Challenge series): launching for a class, controlling a room, opening a dry run and the host's heartbeat refuse a record of another district; asked only with requestDistrictFromAccount on, which is off: nothing is asked; liveChallengeDistricts.test.mjs, inAnotherDistrict.test.mjs; here: `+    if ((await inAnotherDistrictFor(request.auth))(privateState)) return;`"},
+ {"key":"8c6863dcbd60b993","at":"+1310,3","box":"b","what":"LC3 (the Live Challenge series): launching for a class, controlling a room, opening a dry run and the host's heartbeat refuse a record of another district; asked only with requestDistrictFromAccount on, which is off: nothing is asked; liveChallengeDistricts.test.mjs, inAnotherDistrict.test.mjs; here: `+  if ((await inAnotherDistrictFor(request.auth))(dryRun)) {`"},
++{"key":"cb84d89ec9b46f81","at":"+36","box":"c","what":"A2b (roles lane): the module's import of districtAdminOfRecordFor; an import only"},
++{"key":"cf1b08c6cebe5bed","at":"+855","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
++{"key":"e8186c9c778d71ff","at":"+819","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"},
+ {"key":"eb8b2383b8b06712","at":"+821,5","box":"b","what":"LC3 (the Live Challenge series): launching for a class, controlling a room, opening a dry run and the host's heartbeat refuse a record of another district; asked only with requestDistrictFromAccount on, which is off: nothing is asked; liveChallengeDistricts.test.mjs, inAnotherDistrict.test.mjs; here: `+  if ((await inAnotherDistrictFor(request.auth))(room)) {`"},
+-{"key":"ebd670214e4a9b78","at":"+8","box":"b","what":"LC3 (the Live Challenge series): launching for a class, controlling a room, opening a dry run and the host's heartbeat refuse a record of another district; asked only with requestDistrictFromAccount on, which is off: nothing is asked; liveChallengeDistricts.test.mjs, inAnotherDistrict.test.mjs; here: `+const { inAnotherDistrictFor } = require(\"./lib/districtRead\");`"}
++{"key":"ebd670214e4a9b78","at":"+8","box":"b","what":"LC3 (the Live Challenge series): launching for a class, controlling a room, opening a dry run and the host's heartbeat refuse a record of another district; asked only with requestDistrictFromAccount on, which is off: nothing is asked; liveChallengeDistricts.test.mjs, inAnotherDistrict.test.mjs; here: `+const { inAnotherDistrictFor } = require(\"./lib/districtRead\");`"},
++{"key":"fe89a47cfc8952a3","at":"+1309","box":"b","what":"A2b (roles lane): an address check of today's administrator also asks districtAdminOfRecordFor (lib/districtAdminOfRecord.js), which answers false for every record while ROLE_SWITCHES.districtAdminGates is off, so it decides exactly as today; on, a district administrator of the record's own district only. districtAdminAddressChecks.test.mjs holds old and new equal over a table of inputs with the switch off"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/roles-district-admins.md b/docs/plans/switch-ledger/notes/roles-district-admins.md
+index 92c8db9d9..53d8242a7 100644
+--- a/docs/plans/switch-ledger/notes/roles-district-admins.md
++++ b/docs/plans/switch-ledger/notes/roles-district-admins.md
+@@ -101,3 +101,9 @@ Lane `claude/lane-roles-district-admins`. Plan: `docs/plans/2026-12-17-district-
+   All are in `districtAdminAddressChecks.test.mjs`, old and new.
+ - **(c):** the import.
+ - **Test lines changed:** `teacherQuestionRepairServer.test.mjs`. The text that finds the ownership re-check block names the new line; the assertions on the block are unchanged.
++
++### B5: `liveChallengeFunctions.js`, 4 address checks
++
++- **(b):** `requireOwnedChallenge` (the room), `requireOwnedDryRun` (the dry run), `recordLiveChallengeHostHeard` (the room's private state) and `createLiveChallenge` (the class). Each is in `districtAdminAddressChecks.test.mjs`, old and new. Each record is also held by the district check these functions already make (`inAnotherDistrictFor`).
++- **Kept:** `createLiveChallenge`'s preview modes stay the platform's: today's administrator alone.
++- **(c):** the import.
+diff --git a/functions/liveChallengeFunctions.js b/functions/liveChallengeFunctions.js
+index 1f4b0a748..5199ea4fe 100644
+--- a/functions/liveChallengeFunctions.js
++++ b/functions/liveChallengeFunctions.js
+@@ -35,6 +35,7 @@ const {
+   studentDeletionMark,
+   studentIdentity,
+   toDate,
++  districtAdminOfRecordFor,
+ } = require("./functionsCommon");
+ 
+ let solverRaceModule = null;
+@@ -823,7 +824,7 @@ async function requireOwnedChallenge(db, request, roomId) {
+   const roomSnapshot = await roomRef.get();
+   if (!roomSnapshot.exists) throw new HttpsError("not-found", "That Live Challenge no longer exists.");
+   const room = roomSnapshot.data() || {};
+-  if (room.teacherEmail !== teacherEmail && !authLib.isRootAdminEmail(teacherEmail)) {
++  if (room.teacherEmail !== teacherEmail && !authLib.isRootAdminEmail(teacherEmail) && !(await districtAdminOfRecordFor(request))(room)) {
+     throw new HttpsError("permission-denied", "Only the teacher who launched this challenge can control it.");
+   }
+   // The email decides whose room it is; the district decides whether the caller may reach it at all (the
+@@ -859,6 +860,7 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("cre
+       throw new HttpsError("permission-denied", "That class belongs to another district.");
+     }
+     const ownsClass = authLib.isRootAdminEmail(teacherEmail)
++      || (await districtAdminOfRecordFor(request))(classRecord)
+       || String(classRecord.teacherOfRecord || "").trim().toLowerCase() === teacherEmail;
+     if (!ownsClass) throw new HttpsError("permission-denied", "You can only launch a Live Challenge for a class you teach.");
+     if (classRecord.status === "archived") throw new HttpsError("failed-precondition", "Choose an active class before launching a challenge.");
+@@ -1314,7 +1316,7 @@ async function requireOwnedDryRun(db, request, dryRunId) {
+   const snapshot = await ref.get();
+   if (!snapshot.exists) throw new HttpsError("not-found", "That dry run no longer exists.");
+   const dryRun = snapshot.data() || {};
+-  if (dryRun.teacherEmail !== teacherEmail && !authLib.isRootAdminEmail(teacherEmail)) {
++  if (dryRun.teacherEmail !== teacherEmail && !authLib.isRootAdminEmail(teacherEmail) && !(await districtAdminOfRecordFor(request))(dryRun)) {
+     throw new HttpsError("permission-denied", "You can only open your own dry run.");
+   }
+   if ((await inAnotherDistrictFor(request.auth))(dryRun)) {
+@@ -2901,7 +2903,7 @@ async function recordLiveChallengeHostHeard(request, roomId, nowMs) {
+     const privateSnapshot = await privateRef.get();
+     if (!privateSnapshot.exists) return;
+     const privateState = privateSnapshot.data() || {};
+-    if (privateState.teacherEmail !== teacherEmail && !authLib.isRootAdminEmail(teacherEmail)) return;
++    if (privateState.teacherEmail !== teacherEmail && !authLib.isRootAdminEmail(teacherEmail) && !(await districtAdminOfRecordFor(request))(privateState)) return;
+     if ((await inAnotherDistrictFor(request.auth))(privateState)) return;
+     if (!serverSweep.hostHeartbeatDue({ hostHeardAt: privateState.hostHeardAt ?? null, nowMs })) return;
+     // update, not set: a finished game's private state, deleted meanwhile,
+diff --git a/tests/platform/districtAdminAddressChecks.test.mjs b/tests/platform/districtAdminAddressChecks.test.mjs
+index afd8d4347..3b9a817d4 100644
+--- a/tests/platform/districtAdminAddressChecks.test.mjs
++++ b/tests/platform/districtAdminAddressChecks.test.mjs
+@@ -200,6 +200,20 @@ const SITES = [
+       isRoot: Boolean(authLib.isRootAdminEmail(email)), request, [record]: stored, classIds: ['class-1'], isElevatedRepairer: owns,
+     }),
+   })),
++  // B5: liveChallengeFunctions.js. The record is the room, the dry run, the room's private state, or the class.
++  ...[['requireOwnedChallenge', 'room'], ['requireOwnedDryRun', 'dryRun'], ['recordLiveChallengeHostHeard', 'privateState']].map(([fn, record]) => ({
++    patch: 'B5', file: 'liveChallengeFunctions.js', fn, polarity: 'refuse',
++    old: `${record}.teacherEmail !== teacherEmail && !authLib.isRootAdminEmail(teacherEmail)`,
++    now: `${record}.teacherEmail !== teacherEmail && !authLib.isRootAdminEmail(teacherEmail) && !(await districtAdminOfRecordFor(request))(${record})`,
++    scope: ({ email, request, record: stored, owns }) => ({ teacherEmail: email, request, [record]: { ...stored, teacherEmail: owns ? email : 'someone.else@school.example' } }),
++  })),
++  {
++    patch: 'B5', file: 'liveChallengeFunctions.js', fn: 'createLiveChallenge (the class)', polarity: 'allow',
++    old: 'authLib.isRootAdminEmail(teacherEmail) || ownsIt',
++    now: 'const ownsClass = authLib.isRootAdminEmail(teacherEmail) || (await districtAdminOfRecordFor(request))(classRecord) || String(classRecord.teacherOfRecord || "").trim().toLowerCase() === teacherEmail;',
++    nowWhole: 'authLib.isRootAdminEmail(teacherEmail) || (await districtAdminOfRecordFor(request))(classRecord) || ownsIt',
++    scope: ({ email, request, record, owns }) => ({ teacherEmail: email, request, classRecord: record, ownsIt: owns }),
++  },
+ ];
+ 
+ const collapse = (text) => text.replace(/\s+/g, ' ');
+diff --git a/tests/platform/districtAdminOfRecord.test.mjs b/tests/platform/districtAdminOfRecord.test.mjs
+index bfec2aee7..c7dbfed13 100644
+--- a/tests/platform/districtAdminOfRecord.test.mjs
++++ b/tests/platform/districtAdminOfRecord.test.mjs
+@@ -115,7 +115,7 @@ const SITES = {
+   'lib/classroomMappingOwnership.js': { mappingStillOwned: [KEPT.classroom] },
+   'lib/retroactiveAccommodation.js': { createRetroactiveAccommodationService: [LATER('B6')] },
+   'liveChallengeFunctions.js': {
+-    requireOwnedChallenge: [LATER('B5')], createLiveChallenge: [LATER('B5'), KEPT.platform], requireOwnedDryRun: [LATER('B5')], recordLiveChallengeHostHeard: [LATER('B5')],
++    requireOwnedChallenge: [EXTENDED], createLiveChallenge: [EXTENDED, KEPT.platform], requireOwnedDryRun: [EXTENDED], recordLiveChallengeHostHeard: [EXTENDED],
+   },
+   'mathPathFunctions.js': { getTeacherWeeklyPathCompletions: [LATER('B6')], setStudentPathIntervention: [LATER('B6')] },
+   'parentNoticeFunctions.js': { prepareTeamsNotices: [KEPT.platform] },
+@@ -172,7 +172,7 @@ test('each function with an extended check asks the district administrator\'s qu
+       const extended = kinds.filter((kind) => kind === EXTENDED).length;
+       if (!extended) assert.equal(asks, 0, `${file} ${fn} is kept or later, yet asks the district administrator's question`);
+       else assert.ok(asks >= extended, `${file} ${fn}: ${extended} extended check(s), but the answer is used ${asks} time(s)`);
+-      kinds.filter((kind) => kind !== EXTENDED).forEach((kind) => assert.match(kind, /^(?:kept: |later: B[5-6]$)/));
++      kinds.filter((kind) => kind !== EXTENDED).forEach((kind) => assert.match(kind, /^(?:kept: |later: B6$)/));
+     }
+   }
+ });
+-- 
+2.43.0
+
