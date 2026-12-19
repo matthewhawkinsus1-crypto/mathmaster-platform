@@ -326,6 +326,16 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 14:17 UTC on 2026-12-19: #838 merged on the owner's yes; `main` is `3b76ee2a7`
+
+**Nothing was deployed and nothing was written to production.** Live is `33782fbd1`. For the returning lead: this line gives `main`.
+
+- **#838 (the demo people writer, the purge dry run and their follow-ups; operator tools and tests, no server function changed) merged at 14:15 UTC** on the owner's "Yes merge 835-839". `clean`, head `13d7d590f` unchanged, 87 checks passed, 3 skipped, none failed. Trial merge on `d97f8bc6c` first: tree `215a6b231`, lint 0, switch ledger 0, theme audit 0, functions identical, 53 tests in the changed test files with 0 failed, the people-writer emulator suite 18 of 18, build 0, first load within its baseline. The real merge gave the same tree. `main` is `3b76ee2a7e705fa5b2a6db64f416498adfe7e8fe`. Merging the tool is not a yes to run it against production: the purge is still not approved to run.
+- **Still to merge on his words when green:** #836 (`e7a10bca1`) only.
+- **Answer history A to D:** the fourth audit lane recorded TAKE WITH CHANGES (row `c18dcbe9c`). Owed before any capture is turned on: a record made after 2027-05-21 has no school year and is never reduced; the 2 KB and 10-attempt limits pinned as numbers in a test. Sent back to the lane at 14:14 for a re-cut on `main` and a delta audit.
+- **An intermittent test, not owned by any lane yet:** the callable isolation test failed once in `startLiveChallenge` ("touched get liveChallengeRooms/… before refusing") for the fourth audit lane and then passed 5 of 5. Outside the answer-history patch. If it shows red in CI, that is the known suspect; it wants a real fix, not a re-run habit.
+- Roles final cut, first load with the screens ON, measured on `94ba51c2b`: district administrators +46 / +228 / +254 bytes (sign-in / student / teacher), school administrators +12 / +130 / +130; zero with both off. Lower than the figures the owner accepted. Its gate is still running.
+
 ### State, 14:13 UTC on 2026-12-19: #834 merged on the owner's yes; `main` is `d97f8bc6c`
 
 **Nothing was deployed and nothing was written to production.** Live is `33782fbd1`. For the returning lead: this line gives `main`.
