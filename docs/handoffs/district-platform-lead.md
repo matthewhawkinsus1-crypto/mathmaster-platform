@@ -326,6 +326,19 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 02:18 UTC on 2026-12-19: #823 (start-up stages) merged on the owner's yes; #826 to #828 are held, red in CI
+
+- **The owner's yes:** "I agree with your merge plan go ahead and merge away", to the lead's question naming #823, then #824 to #828 in order, each when green.
+- **#823 merged:** head efb155e26 unchanged, 71 checks passed, 11 skipped, none failed, state clean. Merge commit a53a3ab0d. **`main` is now a53a3ab0d, tree 6a702bffd** (the audited CF2 tree). Not deployed; live stays 33782fbd1.
+- **The lead's check of the six combined** (tree 6c0500756): whole platform suite 21,399 tests, 0 failed, 2 skipped; lint 0, ledger 0, build 0, first load within baseline. That run does not include CI's audit scripts or browser journeys.
+- **#826, #827, #828 are HELD. Two real CI failures, both from CHAIN-4-FAULT3 (#826):**
+  1. `audit:theme-colors`: `src/QuestionEngine.jsx:4139` carries `var(--mm-success-text, #137333)`; baseline 0, now 1.
+  2. "Student Pass 3 Emulator Journeys / pass3-live-challenge-shell", journey `phone-round`: after the variable is isolated, no banked-points line is shown (4 findings). Green on `main`.
+  The faults lane has both. It must find whether the second is a real loss for the student or only the journey's timing, and may not weaken the journey. The fix goes to audit two, then onto the three branches as new commits. If the fix changes what a student sees, the owner is asked again before any of the three merges.
+- **Why they were missed:** the lane's gate ran neither CI's audit scripts nor, on the re-cut, the browser drivers. Every lane with work in flight is told to run CI's "Tool tests, audits, builds and lint" steps and the browser jobs its diff can reach.
+- **#824 and #825** are unaffected so far; their checks are running; they merge on the same yes when green.
+- **Other lanes:** LP2 was TAKE WITH CHANGES at audit two (ledger on main; a test that the student comes only from the verified token; a test of the kept cutoff) and is re-cut, in its gate. CF3 re-cut (e240b99b4, teacher Home about 1.1 KB below main) is with audit two; CF4 after it. R1 (tree 055b53a67) is in audit two's long gate. The roles chain A2a to S passed its gate on this base (21,410 tests, 0 failed); SA1 to SA3 are finishing theirs. `DISTRICT_ADMIN_SCREENS` on now measures 29 / 204 / 234 bytes (209 of code on teacher Home, 25 of chunk-name noise); the lead ruled no trim.
+
 ### State, 01:37 UTC on 2026-12-19: #824 to #828 (the five Solver fixes) opened under the standing yes, stacked
 
 - **The five, each on the one before, all against `main` 3a99478de:**
