@@ -7,19 +7,30 @@
  * that one line of answerEquivalence.mjs, nothing else) and prints the
  * verdicts of the rows given as JSON in argv: what shipping the switch on
  * would grade. A row list too long for argv is read from stdin ("-").
+ * With `--fold-first` as well, the same hook also swaps the fold and
+ * asEditorSpelling in normalizeStructuralMathLive, so the rows are graded
+ * with the fold read first (CF5: the order changes no verdict).
  */
 import { createRequire, register } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
 export const SWITCH_LINE = 'export const FOLD_LOOK_ALIKE_CHARACTERS = false;';
 
-const HOOK = `
+export const ORDER_CALL = 'lookAlikesFolded(asEditorSpelling(value))';
+const FOLD_FIRST_CALL = 'asEditorSpelling(lookAlikesFolded(value))';
+
+const hook = ({ foldFirst = false } = {}) => `
 export async function load(url, context, nextLoad) {
   const result = await nextLoad(url, context);
   if (!url.endsWith('/functions/shared/answerEquivalence.mjs')) return result;
-  const source = String(result.source);
+  let source = String(result.source);
   if (!source.includes(${JSON.stringify(SWITCH_LINE)})) throw new Error('the switch line moved: lookAlikeFoldVerdicts.mjs cannot turn it on');
-  return { ...result, source: source.replace(${JSON.stringify(SWITCH_LINE)}, 'export const FOLD_LOOK_ALIKE_CHARACTERS = true;') };
+  source = source.replace(${JSON.stringify(SWITCH_LINE)}, 'export const FOLD_LOOK_ALIKE_CHARACTERS = true;');
+  if (${foldFirst}) {
+    if (source.split(${JSON.stringify(ORDER_CALL)}).length !== 2) throw new Error('the fold call moved: lookAlikeFoldVerdicts.mjs cannot swap its order');
+    source = source.replace(${JSON.stringify(ORDER_CALL)}, ${JSON.stringify(FOLD_FIRST_CALL)});
+  }
+  return { ...result, source };
 }`;
 
 const graders = async () => {
@@ -28,10 +39,12 @@ const graders = async () => {
   const { gradeMultiAnswerResponse } = await import('../../../functions/shared/ordinaryResponseGrading.mjs');
   const { gradeServerResponse } = await import('../../../functions/shared/serverGrading/serverResponseGrading.mjs');
   const { fieldsResponse } = await import('./misconceptionFixtures.mjs');
-  const { FOLD_LOOK_ALIKE_CHARACTERS } = await import('../../../functions/shared/answerEquivalence.mjs');
+  const { FOLD_LOOK_ALIKE_CHARACTERS, normalizeStructuralMathLive } = await import('../../../functions/shared/answerEquivalence.mjs');
+  // Which order ran, read from the graders' own module (--fold-first swaps it).
+  const foldFirst = String(normalizeStructuralMathLive).includes('asEditorSpelling(lookAlikesFolded(');
   const mathPath = require('../../../functions/lib/mathPath.js');
   const secureItems = require('../../../functions/lib/secureItems.js');
-  return { FOLD_LOOK_ALIKE_CHARACTERS, matchesFieldAnswer, gradeMultiAnswerResponse, gradeServerResponse, fieldsResponse, mathPath, secureItems };
+  return { FOLD_LOOK_ALIKE_CHARACTERS, foldFirst, matchesFieldAnswer, gradeMultiAnswerResponse, gradeServerResponse, fieldsResponse, mathPath, secureItems };
 };
 
 /** { switchOn, verdicts: [{ secure, path, assignment, device, server }] } for [[response, key, field?], …]. */
@@ -51,13 +64,13 @@ export const verdictsFor = async (rows) => {
       server: g.gradeServerResponse({ question, response: g.fieldsResponse({ answer: response }) }).parts?.[0]?.isCorrect === true,
     });
   }
-  return { switchOn: g.FOLD_LOOK_ALIKE_CHARACTERS, verdicts };
+  return { switchOn: g.FOLD_LOOK_ALIKE_CHARACTERS, foldFirst: g.foldFirst, verdicts };
 };
 
 /** The assignment matcher's verdict on each { response, field }: the grader a choice or a typed field of an assignment uses. */
 export const assignmentVerdictsFor = async (cases) => {
   const g = await graders();
-  return { switchOn: g.FOLD_LOOK_ALIKE_CHARACTERS, verdicts: cases.map(({ response, field }) => g.matchesFieldAnswer(response, field) === true) };
+  return { switchOn: g.FOLD_LOOK_ALIKE_CHARACTERS, foldFirst: g.foldFirst, verdicts: cases.map(({ response, field }) => g.matchesFieldAnswer(response, field) === true) };
 };
 
 const readStdin = async () => {
@@ -67,7 +80,7 @@ const readStdin = async () => {
 };
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  if (process.argv.includes('--switch-on')) register(`data:text/javascript,${encodeURIComponent(HOOK)}`);
+  if (process.argv.includes('--switch-on')) register(`data:text/javascript,${encodeURIComponent(hook({ foldFirst: process.argv.includes('--fold-first') }))}`);
   const last = process.argv[process.argv.length - 1];
   const rows = JSON.parse(last === '-' ? await readStdin() : last);
   const run = process.argv.includes('--assignment') ? assignmentVerdictsFor : verdictsFor;
