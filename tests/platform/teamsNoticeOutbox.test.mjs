@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { requestDistrict } from '../../functions/shared/districtTenancy.mjs';
 import { DEFAULT_TEAMS_NOTICE_TEXT, TEAMS_NOTICE_LIMITS } from '../../functions/shared/teamsNotices.mjs';
 import {
   at, CLASS_ID, contactsIn, copyOf, extension, INCLUSION, jobsIn, outbox, queue, SECTION, serverTimestamp, TEACHER, TEXT, world,
@@ -66,6 +67,8 @@ test('the switch is TEAMS notices\' own: SchoolStatus live (or test) does not tu
   const on = await outbox.setTeamsNoticeSwitch({ db, mode: 'on', byEmail: 'Owner@x.org', nowMs: at('08:30') });
   assert.deepEqual(on, { mode: 'on', updatedAtMs: at('08:30') });
   assert.deepEqual(db.store.get('disciplineStatus/teamsNotices'), { mode: 'on', updatedAtMs: at('08:30'), updatedByEmail: 'owner@x.org' });
+  // The district's own copy is written with it, the same (dualWriteDistrictSettings, on as shipped).
+  assert.deepEqual(db.store.get(`districts/${requestDistrict()}/status/teamsNotices`), { mode: 'on', updatedAtMs: at('08:30'), updatedByEmail: 'owner@x.org' });
   assert.deepEqual(db.store.get('disciplineStatus/familyMessaging'), { mode: 'live', testDistrictIds: ['1500101'] }, 'SchoolStatus untouched');
   assert.equal((await queue(db)).mode, 'on');
   await assert.rejects(outbox.setTeamsNoticeSwitch({ db, mode: 'test', byEmail: 'o', nowMs: 0 }), /off or on/);
