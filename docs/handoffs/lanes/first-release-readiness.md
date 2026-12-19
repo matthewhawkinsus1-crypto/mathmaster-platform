@@ -21,6 +21,14 @@ A design-and-checks lane for the first release (live `7a5d4732a` to the candidat
   - **(a) Creating the scratch project** (fresh-start runbook 2a and 2b; Steps page, step 11). The export is copied into a bucket of the scratch project, so the live bucket's permissions never change. Sign-in must be turned on, because the purge's plan asks it about every student. There are two read-only checks before 4b. The vouch's nine decisions were rehearsed with a stand-in network.
   - **(b) The sign-in accounts** (runbook 1b; Steps page, steps 10 and 13). Restoring the database alone brings back ID-and-PIN students. Google-linked students come back on new accounts that deactivation cannot reach (rehearsed). The student-accounts file restores their old ids (rehearsed with the Admin SDK in the CLI's place).
   - Three code findings for the lead are in the rehearsal record, 6.3. Google's documentation could not be read from this container.
+- **2026-12-19: R1 is TAKE** (audit two, nothing owed; its record is `c8072f4a9` on `claude/lane-audit-two`). The owner's two decisions on the accounts file and the scratch project are written in as decided (`9df2d019`, audit three CONFIRMED).
+- **2026-12-19: DEACT is cut** as `slice-patches/DEACT.patch`, seven commits on `main` `a53a3ab0d`: head `b13235217`, tree `798228e7b`, sha256 `a686475cb846f00044a25d208b0c703011decdf27d2da1d0c5bee01f8d524f7d`. The lead's request was no new function, no rules change, and nothing on the first load.
+  - 1+2 (`c12d37f0`): deactivation reports only what it really did (`accountsNotChanged`). The Google sign-in, the student-labelled token and the Google link refuse a deactivated roster row with the ID-and-PIN sign-in's own words.
+  - 4(a) (`4edb3e39`): the ID-and-PIN account's sessions end on deactivation. It is revoked, never disabled.
+  - 4(b) (`03be6005`, `db6c8284` its emulator test, `f89317ca` a fix to how it gets the district): a Google account whose directory id is gone is found by its address, and changed only when it is certainly the student's. Reactivation turns it back on. Dropping 4(b) drops these three commits and their ledger entries.
+  - 3 (`afe49abf`): the purge's dry run, run, receipt and `--verify` total and print the sign-in accounts deleted, with "at least" when the count may be short.
+  - Ledger (`b1323521`): 16 hunks, 15 fixes (d) and one comment (c). Notes: `docs/plans/switch-ledger/notes/deactivation-truth.md`.
+  - Gate on the head: platform and tools 23,416 tests (23,412 pass, 0 fail, 4 skipped), rules 398/0, lint, both builds, the ledger, all 31 emulator suites one at a time (377 tests, 0 fail), and the 21 steps of the CI tools job. The callable-isolation tables are unchanged.
 
 ## The owner's decisions since (relayed by the lead, 2026-12-18)
 

@@ -1,0 +1,1737 @@
+From c12d37f01694ecf4614669790b40951f1533126d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 02:44:49 +0000
+Subject: [PATCH 1/7] DEACT 1+2: deactivation tells the truth; every student
+ sign-in path refuses a deactivated row
+
+1. setStudentAccountStatus counts only the revokes that succeeded
+   (sessionsRevoked), and names every sign-in account it could not change in
+   a new reply field, accountsNotChanged: [{ account, step, notFound, code }].
+   "No such account" is notFound, nothing to change; any other error is a
+   failure, with its code, and an account that could not be disabled is not
+   revoked either (as combineStudentAccounts does). The audit entry carries
+   both. The roster row's status is written either way. Its one reader, the
+   root administrator's class screen, keeps its sentence and adds one more
+   only for a real failure (src/components/admin/accountStatusMessage.js).
+
+2. resolveSignedInRole, in both student branches (a Google account found by
+   its address, and a token already labelled student), and linkGoogleAccount
+   refuse a roster row whose status is "disabled" exactly as studentSignIn
+   does: permission-denied, "This MathMaster account is deactivated. Ask your
+   teacher or campus administrator to reactivate it." No claim or link is
+   given. An active row, or one with no status, is unaffected.
+
+Tests: tests/platform/studentDeactivationTruth.test.mjs (11), each refusal
+compared with studentSignIn's own; nine mutations, each caught.
+---
+ functions/accountsFunctions.js                |  43 +++-
+ functions/classroomFunctions.js               |   5 +
+ src/components/admin/ClassesAdmin.jsx         |   5 +-
+ src/components/admin/accountStatusMessage.js  |  15 ++
+ .../studentDeactivationTruth.test.mjs         | 191 ++++++++++++++++++
+ 5 files changed, 250 insertions(+), 9 deletions(-)
+ create mode 100644 src/components/admin/accountStatusMessage.js
+ create mode 100644 tests/platform/studentDeactivationTruth.test.mjs
+
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index 4e563999..8f90f6f4 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -280,7 +280,11 @@ async function readStudentRosterPresence(db, studentId) {
+   if (!snapshot.exists) return { exists: false };
+   // The record's district, when it carries one: what a sign-in's claims are given (signInClaimsFor).
+   const district = snapshot.data()?.district;
+-  return { exists: true, classPeriod: snapshot.data()?.classPeriod || null, ...(district === undefined ? {} : { district }) };
++  // Its status too, when it has one: a deactivated row is refused by every student branch of resolveSignedInRole, as studentSignIn refuses it.
++  const status = snapshot.data()?.status;
++  return {
++    exists: true, classPeriod: snapshot.data()?.classPeriod || null, ...(district === undefined ? {} : { district }), ...(status === undefined ? {} : { status }),
++  };
+ }
+ 
+ const STUDENT_NOT_ON_ROSTER_MESSAGE = "This MathMaster student account is no longer on a class roster. Ask your teacher.";
+@@ -338,6 +342,8 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
+   if (token.role === "student" && token.studentId) {
+     const record = await readStudentRosterPresence(db, token.studentId);
+     if (!record.exists) throw new HttpsError("failed-precondition", STUDENT_NOT_ON_ROSTER_MESSAGE);
++    // A deactivated row, refused exactly as studentSignIn refuses it (same code, same message).
++    if (record.status === (await classModel()).ACCOUNT_STATUS.DISABLED) throw new HttpsError("permission-denied", "This MathMaster account is deactivated. Ask your teacher or campus administrator to reactivate it.");
+     return { role: "student", studentId: token.studentId, classPeriod: record.classPeriod || "Unassigned" };
+   }
+ 
+@@ -412,6 +418,9 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
+       // and creates nothing: the account goes back through linking, where
+       // linkGoogleAccount accepts only an ID that is on the roster.
+       if (!record.exists) return { role: null, needsLink: true, email };
++      // A deactivated row, refused exactly as studentSignIn refuses it (same code, same message), before any claim
++      // is given: a Google account with no student label yet (a new one, after a restore) never gets one.
++      if (record.status === (await classModel()).ACCOUNT_STATUS.DISABLED) throw new HttpsError("permission-denied", "This MathMaster account is deactivated. Ask your teacher or campus administrator to reactivate it.");
+       // A first sign-in is in the district of the roster row its link names (KG14), as above. Off: nothing.
+       await settleFirstSignInFromRecord(record);
+       const wanted = await signInClaimsFor({ role: "student", studentId }, record);
+@@ -2073,12 +2082,32 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
+   const uids = [
+     ...new Set(directory.docs.map((entry) => entry.data()?.uid).filter(Boolean)),
+   ];
++  // What was done, truthfully (as combineStudentAccounts reports it): sessionsRevoked counts only the revokes that
++  // succeeded, and every account that could not be changed is named in accountsNotChanged, by kind and step, never by
++  // id. "No such account" (notFound) is nothing to change, not a failure; anything else is a failure the screen shows.
++  // The roster row's status is written either way: every sign-in path refuses a deactivated row.
++  let sessionsRevoked = 0;
++  const accountsNotChanged = [];
++  const notChanged = (account, step, error) => {
++    const notFound = error?.code === "auth/user-not-found";
++    accountsNotChanged.push({ account, step, notFound, ...(notFound ? {} : { code: String(error?.code || error?.message || "failed") }) });
++  };
+   for (const uid of uids) {
+-    // eslint-disable-next-line no-await-in-loop
+-    await getAuth().updateUser(uid, { disabled: !active }).catch(() => {});
+-    if (!active) {
++    try {
+       // eslint-disable-next-line no-await-in-loop
+-      await getAuth().revokeRefreshTokens(uid).catch(() => {});
++      await getAuth().updateUser(uid, { disabled: !active });
++    } catch (error) {
++      notChanged("google", active ? "enable" : "disable", error);
++      continue;
++    }
++    if (!active) {
++      try {
++        // eslint-disable-next-line no-await-in-loop
++        await getAuth().revokeRefreshTokens(uid);
++        sessionsRevoked += 1;
++      } catch (error) {
++        notChanged("google", "endSessions", error);
++      }
+     }
+   }
+   const stamp = await districtStampFor(request.auth);
+@@ -2090,9 +2119,9 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
+   }, { stored: studentSnapshot }), { merge: true });
+ 
+   await writeAdminAudit(db, actor, active ? "student_account_reactivated" : "student_account_deactivated", studentId, {
+-    sessionsRevoked: active ? 0 : uids.length,
++    sessionsRevoked, accountsNotChanged,
+   });
+-  return { studentId, status: active ? model.ACCOUNT_STATUS.ACTIVE : model.ACCOUNT_STATUS.DISABLED, sessionsRevoked: active ? 0 : uids.length };
++  return { studentId, status: active ? model.ACCOUNT_STATUS.ACTIVE : model.ACCOUNT_STATUS.DISABLED, sessionsRevoked, accountsNotChanged };
+ }));
+ 
+ /** Root-admin action: grant or revoke an ordinary teacher's access. */
+diff --git a/functions/classroomFunctions.js b/functions/classroomFunctions.js
+index de0cc513..aecfc16d 100644
+--- a/functions/classroomFunctions.js
++++ b/functions/classroomFunctions.js
+@@ -398,6 +398,11 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+   if (!joinCodeMatchesRoster(rosterSnapshot.data() || {}, joinMembership)) {
+     throw await refuseAndCount("permission-denied", "That class code does not match the class assigned to this student ID.");
+   }
++  // A deactivated row, refused exactly as studentSignIn refuses it (same code, same message; "disabled" is
++  // ACCOUNT_STATUS.DISABLED in shared/classModel.mjs), after the class code is proved, before any link or claim.
++  if (rosterSnapshot.data()?.status === "disabled") {
++    throw new HttpsError("permission-denied", "This MathMaster account is deactivated. Ask your teacher or campus administrator to reactivate it.");
++  }
+   if (fromAccount) await refuseIfLinkedElsewhere();
+   const record = rosterSnapshot.data() || {};
+   // A roster row that already knows this student's Google account (from the
+diff --git a/src/components/admin/ClassesAdmin.jsx b/src/components/admin/ClassesAdmin.jsx
+index a458d03e..8f1cc49d 100644
+--- a/src/components/admin/ClassesAdmin.jsx
++++ b/src/components/admin/ClassesAdmin.jsx
+@@ -6,6 +6,7 @@ import {
+   courseLabel, courseLevelLabel, describeRemovalKinds,
+ } from '../../../functions/shared/classModel.mjs';
+ import StudentControlsMigrationCard from './StudentControlsMigrationCard.jsx';
++import { accountStatusMessage } from './accountStatusMessage.js';
+ 
+ // Where an administrator establishes the school: classes, who teaches them,
+ // what course they are, and who is in them.
+@@ -443,7 +444,7 @@ export default function ClassesAdmin() {
+                           setConfirming={setConfirming}
+                           onMove={(classId) => run(`move:${student.studentId}`, () => teacherAdmin.setStudentClass({ studentId: student.studentId, classId }), (result) => `${formatStudentLabel(student, { includeId: true })} is now in ${classes.find((c) => c.classId === result.classId)?.name || 'no class'}.`)}
+                           onRemove={() => run(`move:${student.studentId}`, () => teacherAdmin.setStudentClass({ studentId: student.studentId, classId: '' }), `${formatStudentLabel(student, { includeId: true })} was removed from ${entry.name}. The account and all of its work are untouched.`)}
+-                          onSetActive={(active) => run(`status:${student.studentId}`, () => teacherAdmin.setStudentAccountStatus({ studentId: student.studentId, active }), active ? `${formatStudentLabel(student, { includeId: true })} can sign in again.` : `${formatStudentLabel(student, { includeId: true })} is deactivated. Records kept.`)}
++                          onSetActive={(active) => run(`status:${student.studentId}`, () => teacherAdmin.setStudentAccountStatus({ studentId: student.studentId, active }), (result) => accountStatusMessage(formatStudentLabel(student, { includeId: true }), active, result))}
+                         />
+                       ))}
+                     </div>
+@@ -475,7 +476,7 @@ export default function ClassesAdmin() {
+               setConfirming={setConfirming}
+               onMove={(classId) => run(`move:${student.studentId}`, () => teacherAdmin.setStudentClass({ studentId: student.studentId, classId }), (result) => `${formatStudentLabel(student, { includeId: true })} added to ${classes.find((c) => c.classId === result.classId)?.name || 'a class'}.`)}
+               onRemove={null}
+-              onSetActive={(active) => run(`status:${student.studentId}`, () => teacherAdmin.setStudentAccountStatus({ studentId: student.studentId, active }), active ? `${formatStudentLabel(student, { includeId: true })} can sign in again.` : `${formatStudentLabel(student, { includeId: true })} is deactivated. Records kept.`)}
++              onSetActive={(active) => run(`status:${student.studentId}`, () => teacherAdmin.setStudentAccountStatus({ studentId: student.studentId, active }), (result) => accountStatusMessage(formatStudentLabel(student, { includeId: true }), active, result))}
+             />
+           ))}
+         </div>
+diff --git a/src/components/admin/accountStatusMessage.js b/src/components/admin/accountStatusMessage.js
+new file mode 100644
+index 00000000..04317b18
+--- /dev/null
++++ b/src/components/admin/accountStatusMessage.js
+@@ -0,0 +1,15 @@
++/**
++ * What the class screen says after setStudentAccountStatus: the change, then, only when the server could not change
++ * a sign-in account for a reason other than "no such account", one more sentence naming how many and why. The
++ * server's reply lists them in accountsNotChanged ({ account, step, notFound, code }); "no such account" is nothing
++ * to change and is not shown.
++ */
++export function accountStatusMessage(label, active, result) {
++  const said = active ? `${label} can sign in again.` : `${label} is deactivated. Records kept.`;
++  const failed = (Array.isArray(result?.accountsNotChanged) ? result.accountsNotChanged : []).filter((entry) => entry && entry.notFound !== true);
++  if (!failed.length) return said;
++  const codes = [...new Set(failed.map((entry) => String(entry.code || 'failed')))].join(', ');
++  const what = active ? 'turned on again' : 'turned off';
++  const row = active ? 'active' : 'deactivated';
++  return `${said} ${failed.length} sign-in account${failed.length === 1 ? '' : 's'} could not be ${what} (${codes}). The roster row is ${row}.`;
++}
+diff --git a/tests/platform/studentDeactivationTruth.test.mjs b/tests/platform/studentDeactivationTruth.test.mjs
+new file mode 100644
+index 00000000..3ee5f1f8
+--- /dev/null
++++ b/tests/platform/studentDeactivationTruth.test.mjs
+@@ -0,0 +1,191 @@
++// DEACTIVATION TELLS THE TRUTH, AND EVERY STUDENT SIGN-IN PATH REFUSES A DEACTIVATED ROW (slice DEACT, items 1 and 2).
++//
++// Run as written through the server callable harness (tests/platform/helpers/serverCallableHarness.mjs):
++//   1. setStudentAccountStatus counts only the revokes that succeeded, and names every sign-in account it could not
++//      change in accountsNotChanged ({ account, step, notFound, code }): "no such account" is notFound, nothing to
++//      change; any other error is a failure, with its code. The audit entry carries the same. The roster row's status
++//      is written either way.
++//   2. resolveSignedInRole (both student branches) and linkGoogleAccount refuse a roster row whose status is
++//      "disabled" exactly as studentSignIn refuses it: the same code and the same message, compared with the one
++//      studentSignIn itself gives here. An active row, or a row with no status, is unaffected.
++// And the class screen's sentence (src/components/admin/accountStatusMessage.js).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { FakeFirestore, authLib, fakeAdminAuth, runServerCallable } from './helpers/serverCallableHarness.mjs';
++import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
++import { accountStatusMessage } from '../../src/components/admin/accountStatusMessage.js';
++
++const STUDENT = '734120';
++const KEY = authLib.studentIdKey(STUDENT);
++const PIN = '4826';
++const EMAIL = 'ines.vantwest@students.example';
++const GOOGLE_UID = 'google-uid-ines';
++const OLD_GOOGLE_UID = 'google-uid-ines-deleted';
++const JOIN_CODE = 'PER5XQ';
++
++const admin = (data) => ({ auth: { uid: 'uid-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } }, data });
++const google = (uid = GOOGLE_UID, extra = {}) => ({ auth: { uid, token: { email: EMAIL, email_verified: true, ...extra } }, data: {} });
++
++const seed = ({ status = 'active', directoryUids = [GOOGLE_UID] } = {}) => new FakeFirestore({
++  grades: { [STUDENT]: { studentId: STUDENT, classPeriod: '5', firstName: 'Ines', lastName: 'Vantwest', ...(status === null ? {} : { status }) } },
++  [authLib.DIRECTORY_COLLECTION]: Object.fromEntries(directoryUids.map((uid, index) => [index === 0 ? EMAIL : `other.${index}@students.example`, { email: EMAIL, studentId: STUDENT, uid }])),
++  [authLib.CREDENTIALS_COLLECTION]: { [KEY]: { studentIdKey: KEY, ...authLib.hashPasscode(PIN), resetRequired: false } },
++  [authLib.JOIN_CODE_COLLECTION]: { [JOIN_CODE]: { code: JOIN_CODE, classPeriod: '5', active: true } },
++});
++
++/** An Auth stand-in that also disables and revokes, recording each, and fails where told. */
++const accountsAuth = ({ users = [GOOGLE_UID], fail = {} } = {}) => {
++  const auth = fakeAdminAuth();
++  users.forEach((uid) => auth.users.add(uid));
++  auth.disabled = new Map();
++  auth.revoked = [];
++  const failWith = (step, uid) => {
++    const code = fail[`${step}:${uid}`];
++    if (code) throw Object.assign(new Error(code), { code });
++  };
++  auth.updateUser = async (uid, { disabled }) => {
++    failWith('update', uid);
++    if (!auth.users.has(uid)) throw Object.assign(new Error('no user'), { code: 'auth/user-not-found' });
++    auth.disabled.set(uid, disabled);
++    return { uid, disabled };
++  };
++  auth.revokeRefreshTokens = async (uid) => {
++    failWith('revoke', uid);
++    if (!auth.users.has(uid)) throw Object.assign(new Error('no user'), { code: 'auth/user-not-found' });
++    auth.revoked.push(uid);
++  };
++  return auth;
++};
++
++const auditOf = (db, action) => [...db.docsOf(authLib.ADMIN_AUDIT_COLLECTION).values()].filter((entry) => entry?.action === action);
++
++/** studentSignIn's own refusal of a deactivated row, here: the code and message every other path must give. */
++const pinRefusal = async () => {
++  const db = seed({ status: 'disabled' });
++  return runServerCallable('studentSignIn', { db, auth: fakeAdminAuth(), request: { data: { studentId: STUDENT, passcode: PIN } } }).then(
++    () => assert.fail('studentSignIn accepted a deactivated row'),
++    (error) => ({ code: error.code, message: error.message }),
++  );
++};
++
++test('1a. deactivation: the Google account found is disabled and its sessions ended; one not found is named, not counted', async () => {
++  const db = seed({ directoryUids: [GOOGLE_UID, OLD_GOOGLE_UID] });
++  const auth = accountsAuth();
++  const reply = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: false }) });
++  assert.equal(reply.status, 'disabled');
++  assert.equal(reply.sessionsRevoked, 1, 'only the revoke that succeeded is counted (it was 2: every id in the directory)');
++  assert.deepEqual(reply.accountsNotChanged, [{ account: 'google', step: 'disable', notFound: true }]);
++  assert.equal(auth.disabled.get(GOOGLE_UID), true);
++  assert.deepEqual(auth.revoked, [GOOGLE_UID]);
++  assert.equal(db.data('grades', STUDENT).status, 'disabled');
++  const [entry] = auditOf(db, 'student_account_deactivated');
++  assert.deepEqual(entry.details, { sessionsRevoked: 1, accountsNotChanged: [{ account: 'google', step: 'disable', notFound: true }] });
++});
++
++test('1b. deactivation: a failure to disable is not swallowed; the row is deactivated anyway, and no session is counted', async () => {
++  const db = seed();
++  const auth = accountsAuth({ fail: { [`update:${GOOGLE_UID}`]: 'auth/internal-error' } });
++  const reply = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: false }) });
++  assert.equal(reply.sessionsRevoked, 0);
++  assert.deepEqual(reply.accountsNotChanged, [{ account: 'google', step: 'disable', notFound: false, code: 'auth/internal-error' }]);
++  assert.equal(auth.disabled.has(GOOGLE_UID), false);
++  assert.deepEqual(auth.revoked, [], 'an account that could not be disabled is not revoked either (as combineStudentAccounts)');
++  assert.equal(db.data('grades', STUDENT).status, 'disabled', 'the roster row is deactivated either way');
++});
++
++test('1c. deactivation: disabled but its sessions not ended is named as endSessions, and not counted', async () => {
++  const db = seed();
++  const auth = accountsAuth({ fail: { [`revoke:${GOOGLE_UID}`]: 'auth/quota-exceeded' } });
++  const reply = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: false }) });
++  assert.equal(reply.sessionsRevoked, 0);
++  assert.deepEqual(reply.accountsNotChanged, [{ account: 'google', step: 'endSessions', notFound: false, code: 'auth/quota-exceeded' }]);
++  assert.equal(auth.disabled.get(GOOGLE_UID), true);
++});
++
++test('1d. reactivation turns the Google account on again; a failure says "enable"; no sessions are counted', async () => {
++  const db = seed({ status: 'disabled' });
++  const auth = accountsAuth();
++  auth.disabled.set(GOOGLE_UID, true);
++  const reply = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: true }) });
++  assert.equal(reply.status, 'active');
++  assert.equal(reply.sessionsRevoked, 0);
++  assert.deepEqual(reply.accountsNotChanged, []);
++  assert.equal(auth.disabled.get(GOOGLE_UID), false);
++  assert.deepEqual(auth.revoked, []);
++  const failing = accountsAuth({ fail: { [`update:${GOOGLE_UID}`]: 'auth/internal-error' } });
++  const again = await runServerCallable('setStudentAccountStatus', { db: seed({ status: 'disabled' }), auth: failing, request: admin({ studentId: STUDENT, active: true }) });
++  assert.deepEqual(again.accountsNotChanged, [{ account: 'google', step: 'enable', notFound: false, code: 'auth/internal-error' }]);
++});
++
++test('2a. a deactivated row: the Google sign-in (no student label yet) is refused exactly as the PIN sign-in, and gets no claims', async () => {
++  const expected = await pinRefusal();
++  assert.equal(expected.code, 'permission-denied');
++  const db = seed({ status: 'disabled' });
++  const auth = fakeAdminAuth();
++  await assert.rejects(runServerCallable('resolveSignedInRole', { db, auth, request: google() }), (error) => {
++    assert.deepEqual({ code: error.code, message: error.message }, expected);
++    return true;
++  });
++  assert.equal(auth.claims.has(GOOGLE_UID), false, 'no student label is given');
++});
++
++test('2b. a deactivated row: a token already labelled student (the custom-token branch) is refused the same way', async () => {
++  const expected = await pinRefusal();
++  const db = seed({ status: 'disabled' });
++  await assert.rejects(
++    runServerCallable('resolveSignedInRole', { db, auth: fakeAdminAuth(), request: { auth: { uid: `student:${KEY}`, token: { role: 'student', studentId: STUDENT } }, data: {} } }),
++    (error) => { assert.deepEqual({ code: error.code, message: error.message }, expected); return true; },
++  );
++});
++
++test('2c. a deactivated row: linking a Google account is refused the same way, after the class code, and nothing is linked', async () => {
++  const expected = await pinRefusal();
++  const db = seed({ status: 'disabled', directoryUids: [] });
++  const auth = fakeAdminAuth();
++  await assert.rejects(
++    runServerCallable('linkGoogleAccount', { db, auth, request: { auth: { uid: GOOGLE_UID, token: { email: EMAIL, email_verified: true, firebase: { sign_in_provider: 'google.com' } } }, data: { studentId: STUDENT, classCode: JOIN_CODE } } }),
++    (error) => { assert.deepEqual({ code: error.code, message: error.message }, expected); return true; },
++  );
++  assert.equal(db.data(authLib.DIRECTORY_COLLECTION, EMAIL), undefined, 'no link is written');
++  assert.equal(db.data('grades', STUDENT).linkedEmail, undefined);
++  assert.equal(auth.claims.has(GOOGLE_UID), false);
++});
++
++for (const [label, status] of [['active', 'active'], ['with no status', null]]) {
++  test(`2d. an ${label} row is unaffected: Google sign-in, the labelled token, and the PIN sign-in all go in as before`, async () => {
++    const db = seed({ status });
++    const auth = fakeAdminAuth();
++    assert.deepEqual(await runServerCallable('resolveSignedInRole', { db, auth, request: google() }), { role: 'student', studentId: STUDENT, classPeriod: '5' });
++    assert.deepEqual(auth.claims.get(GOOGLE_UID), { role: 'student', studentId: STUDENT });
++    assert.deepEqual(
++      await runServerCallable('resolveSignedInRole', { db, auth, request: { auth: { uid: GOOGLE_UID, token: { role: 'student', studentId: STUDENT } }, data: {} } }),
++      { role: 'student', studentId: STUDENT, classPeriod: '5' },
++    );
++    const pin = await runServerCallable('studentSignIn', { db, auth, request: { data: { studentId: STUDENT, passcode: PIN } } });
++    assert.equal(pin.studentId, STUDENT);
++  });
++}
++
++test('2e. linking an active row still works, and records the link', async () => {
++  const db = seed({ directoryUids: [] });
++  const auth = fakeAdminAuth();
++  const linked = await runServerCallable('linkGoogleAccount', { db, auth, request: { auth: { uid: GOOGLE_UID, token: { email: EMAIL, email_verified: true, firebase: { sign_in_provider: 'google.com' } } }, data: { studentId: STUDENT, classCode: JOIN_CODE } } });
++  assert.equal(linked.studentId, STUDENT);
++  assert.equal(db.data(authLib.DIRECTORY_COLLECTION, EMAIL).uid, GOOGLE_UID);
++});
++
++test('3. the class screen: the change, and only real failures, counted and named', () => {
++  const label = 'Ines Vantwest (734120)';
++  assert.equal(accountStatusMessage(label, false, { accountsNotChanged: [] }), 'Ines Vantwest (734120) is deactivated. Records kept.');
++  assert.equal(accountStatusMessage(label, true, {}), 'Ines Vantwest (734120) can sign in again.');
++  assert.equal(accountStatusMessage(label, false, { accountsNotChanged: [{ account: 'google', step: 'disable', notFound: true }] }), 'Ines Vantwest (734120) is deactivated. Records kept.', 'no such account is not shown');
++  assert.equal(
++    accountStatusMessage(label, false, { accountsNotChanged: [{ account: 'google', step: 'disable', notFound: false, code: 'auth/internal-error' }, { account: 'google', step: 'disable', notFound: true }] }),
++    'Ines Vantwest (734120) is deactivated. Records kept. 1 sign-in account could not be turned off (auth/internal-error). The roster row is deactivated.',
++  );
++  assert.equal(
++    accountStatusMessage(label, true, { accountsNotChanged: [{ account: 'google', step: 'enable', notFound: false, code: 'a' }, { account: 'pin', step: 'enable', notFound: false, code: 'b' }] }),
++    'Ines Vantwest (734120) can sign in again. 2 sign-in accounts could not be turned on again (a, b). The roster row is active.',
++  );
++});
+-- 
+2.43.0
+
+
+From 4edb3e3913d2ae80a2dfd30b153328b13a9100b0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 02:45:31 +0000
+Subject: [PATCH 2/7] DEACT 4(a): deactivation also ends an ID-and-PIN
+ student's sessions
+
+The directory names only Google accounts, so deactivation never reached
+student:<key>: a student signed in with a PIN kept working until they signed
+out. Deactivation now revokes that account's refresh tokens, counts it in
+sessionsRevoked when it succeeds, and names it (account "pin", step
+"endSessions") in accountsNotChanged when it does not; a student who never
+signed in with a PIN has no such account (notFound).
+
+It is revoked, never disabled, exactly as combineStudentAccounts does it:
+studentSignIn already refuses a deactivated row, so reactivation has nothing
+to turn back on for it, and the next PIN sign-in after reactivation works.
+Before this commit reactivation did nothing for student:<key>; it still does
+nothing, and needs to do nothing.
+
+Tests: three new (counted and not disabled; a failure named; the round trip
+through studentSignIn), and 1a-1c now also expect the PIN account's notFound
+entry. Four mutations, each caught.
+---
+ functions/accountsFunctions.js                | 17 +++++++
+ .../studentDeactivationTruth.test.mjs         | 47 +++++++++++++++++--
+ 2 files changed, 60 insertions(+), 4 deletions(-)
+
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index 8f90f6f4..dfc16d9d 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -2110,6 +2110,23 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
+       }
+     }
+   }
++  // The ID-and-PIN account (student:<key>), which the directory never names: on deactivation its sessions are ended,
++  // so a student signed in with a PIN is out at the next token refresh. It is revoked, NOT disabled, as
++  // combineStudentAccounts does it: studentSignIn already refuses a deactivated row, so reactivation has nothing to
++  // turn back on for it (the next PIN sign-in after reactivation works as ever). A student who never signed in with
++  // a PIN has no such account: notFound, nothing to change.
++  if (!active) {
++    let key = null;
++    try { key = authLib.studentIdKey(studentId); } catch { key = null; }
++    if (key) {
++      try {
++        await getAuth().revokeRefreshTokens(`student:${key}`);
++        sessionsRevoked += 1;
++      } catch (error) {
++        notChanged("pin", "endSessions", error);
++      }
++    }
++  }
+   const stamp = await districtStampFor(request.auth);
+ 
+   await studentRef.set(stamp(studentRef, {
+diff --git a/tests/platform/studentDeactivationTruth.test.mjs b/tests/platform/studentDeactivationTruth.test.mjs
+index 3ee5f1f8..a38a1b6a 100644
+--- a/tests/platform/studentDeactivationTruth.test.mjs
++++ b/tests/platform/studentDeactivationTruth.test.mjs
+@@ -75,12 +75,13 @@ test('1a. deactivation: the Google account found is disabled and its sessions en
+   const reply = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: false }) });
+   assert.equal(reply.status, 'disabled');
+   assert.equal(reply.sessionsRevoked, 1, 'only the revoke that succeeded is counted (it was 2: every id in the directory)');
+-  assert.deepEqual(reply.accountsNotChanged, [{ account: 'google', step: 'disable', notFound: true }]);
++  // (Since DEACT 4(a), the PIN account is asked too; this student never signed in with a PIN, so it is not found.)
++  assert.deepEqual(reply.accountsNotChanged, [{ account: 'google', step: 'disable', notFound: true }, { account: 'pin', step: 'endSessions', notFound: true }]);
+   assert.equal(auth.disabled.get(GOOGLE_UID), true);
+   assert.deepEqual(auth.revoked, [GOOGLE_UID]);
+   assert.equal(db.data('grades', STUDENT).status, 'disabled');
+   const [entry] = auditOf(db, 'student_account_deactivated');
+-  assert.deepEqual(entry.details, { sessionsRevoked: 1, accountsNotChanged: [{ account: 'google', step: 'disable', notFound: true }] });
++  assert.deepEqual(entry.details, { sessionsRevoked: 1, accountsNotChanged: [{ account: 'google', step: 'disable', notFound: true }, { account: 'pin', step: 'endSessions', notFound: true }] });
+ });
+ 
+ test('1b. deactivation: a failure to disable is not swallowed; the row is deactivated anyway, and no session is counted', async () => {
+@@ -88,7 +89,7 @@ test('1b. deactivation: a failure to disable is not swallowed; the row is deacti
+   const auth = accountsAuth({ fail: { [`update:${GOOGLE_UID}`]: 'auth/internal-error' } });
+   const reply = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: false }) });
+   assert.equal(reply.sessionsRevoked, 0);
+-  assert.deepEqual(reply.accountsNotChanged, [{ account: 'google', step: 'disable', notFound: false, code: 'auth/internal-error' }]);
++  assert.deepEqual(reply.accountsNotChanged, [{ account: 'google', step: 'disable', notFound: false, code: 'auth/internal-error' }, { account: 'pin', step: 'endSessions', notFound: true }]);
+   assert.equal(auth.disabled.has(GOOGLE_UID), false);
+   assert.deepEqual(auth.revoked, [], 'an account that could not be disabled is not revoked either (as combineStudentAccounts)');
+   assert.equal(db.data('grades', STUDENT).status, 'disabled', 'the roster row is deactivated either way');
+@@ -99,7 +100,7 @@ test('1c. deactivation: disabled but its sessions not ended is named as endSessi
+   const auth = accountsAuth({ fail: { [`revoke:${GOOGLE_UID}`]: 'auth/quota-exceeded' } });
+   const reply = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: false }) });
+   assert.equal(reply.sessionsRevoked, 0);
+-  assert.deepEqual(reply.accountsNotChanged, [{ account: 'google', step: 'endSessions', notFound: false, code: 'auth/quota-exceeded' }]);
++  assert.deepEqual(reply.accountsNotChanged, [{ account: 'google', step: 'endSessions', notFound: false, code: 'auth/quota-exceeded' }, { account: 'pin', step: 'endSessions', notFound: true }]);
+   assert.equal(auth.disabled.get(GOOGLE_UID), true);
+ });
+ 
+@@ -189,3 +190,41 @@ test('3. the class screen: the change, and only real failures, counted and named
+     'Ines Vantwest (734120) can sign in again. 2 sign-in accounts could not be turned on again (a, b). The roster row is active.',
+   );
+ });
++
++// DEACT 4(a): the ID-and-PIN account's sessions end on deactivation; it is revoked, never disabled, so reactivation
++// has nothing to turn back on, and the next PIN sign-in after reactivation works.
++const PIN_UID = `student:${KEY}`;
++
++test('4a-1. deactivation ends the PIN account\'s sessions too, counts it, and never disables it', async () => {
++  const db = seed({ directoryUids: [] });
++  const auth = accountsAuth({ users: [PIN_UID] });
++  const reply = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: false }) });
++  assert.equal(reply.sessionsRevoked, 1);
++  assert.deepEqual(reply.accountsNotChanged, []);
++  assert.deepEqual(auth.revoked, [PIN_UID]);
++  assert.equal(auth.disabled.has(PIN_UID), false, 'revoked, not disabled');
++});
++
++test('4a-2. a failure to end the PIN account\'s sessions is named, not counted', async () => {
++  const db = seed({ directoryUids: [] });
++  const auth = accountsAuth({ users: [PIN_UID], fail: { [`revoke:${PIN_UID}`]: 'auth/internal-error' } });
++  const reply = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: false }) });
++  assert.equal(reply.sessionsRevoked, 0);
++  assert.deepEqual(reply.accountsNotChanged, [{ account: 'pin', step: 'endSessions', notFound: false, code: 'auth/internal-error' }]);
++});
++
++test('4a-3. the round trip: deactivated, the PIN sign-in is refused; reactivated, it works, and the PIN account was never touched again', async () => {
++  const db = seed({ directoryUids: [GOOGLE_UID] });
++  const auth = accountsAuth({ users: [GOOGLE_UID, PIN_UID] });
++  const off = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: false }) });
++  assert.equal(off.sessionsRevoked, 2, 'the Google account and the PIN account');
++  assert.deepEqual(auth.revoked, [GOOGLE_UID, PIN_UID]);
++  await assert.rejects(runServerCallable('studentSignIn', { db, auth, request: { data: { studentId: STUDENT, passcode: PIN } } }), (error) => error.code === 'permission-denied');
++  const on = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: true }) });
++  assert.deepEqual(on.accountsNotChanged, []);
++  assert.equal(auth.disabled.get(GOOGLE_UID), false, 'the Google account is on again');
++  assert.equal(auth.disabled.has(PIN_UID), false, 'the PIN account was never disabled, so there is nothing to turn back on');
++  assert.deepEqual(auth.revoked, [GOOGLE_UID, PIN_UID], 'reactivation revokes nothing');
++  const pin = await runServerCallable('studentSignIn', { db, auth, request: { data: { studentId: STUDENT, passcode: PIN } } });
++  assert.equal(pin.studentId, STUDENT);
++});
+-- 
+2.43.0
+
+
+From 03be6005d343d28d4ef60a50e8b503252bb79537 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 02:50:00 +0000
+Subject: [PATCH 3/7] DEACT 4(b): deactivation also reaches a Google account
+ found by its address
+
+When a directory row's account no longer exists (the student signed in with
+Google again after the sign-in accounts were lost, so they have a new account
+with the same address), setStudentAccountStatus now looks the account up by
+the row's address. It changes that account only when exactly one account has
+the address and it is certainly this student's: the address is verified and
+the same, it is not a staff address (a teacher directory row, the root
+administrator, a bootstrap teacher), its labels name no role but student and
+no other student, and its district is the roster row's. Anything else changes
+nothing and is named in accountsNotChanged with byAddress: true and the
+reason. Reactivation goes through the same lookup and turns the account back
+on. The directory row is not rewritten.
+
+The test harness now supplies currentDistrictRequest. 22 mutations, all
+caught.
+---
+ functions/accountsFunctions.js                |  65 +++++++-
+ .../helpers/serverCallableHarness.mjs         |   3 +-
+ .../studentDeactivationTruth.test.mjs         | 151 +++++++++++++++++-
+ 3 files changed, 207 insertions(+), 12 deletions(-)
+
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index dfc16d9d..79fe4d27 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -8,7 +8,7 @@ const crypto = require("crypto");
+ const { getSharedSetting } = require("./lib/sharedSettings");
+ const { getAuth } = require("firebase-admin/auth");
+ const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
+-const { withCallerDistrict, withRecordDistrict } = require("./lib/districtRequest");
++const { currentDistrictRequest, withCallerDistrict, withRecordDistrict } = require("./lib/districtRequest");
+ const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord } = require("./lib/districtSignIn");
+ const { listingDistrictFor } = require("./lib/districtReads");
+ const { onCall, HttpsError } = require("firebase-functions/v2/https");
+@@ -2079,9 +2079,12 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
+   // A disabled account must stop working NOW, not when its token happens to
+   // expire, so the linked Firebase user is disabled and its sessions revoked.
+   const directory = await db.collection(authLib.DIRECTORY_COLLECTION).where("studentId", "==", studentId).limit(5).get();
+-  const uids = [
+-    ...new Set(directory.docs.map((entry) => entry.data()?.uid).filter(Boolean)),
+-  ];
++  // Each linked Google account once, with the address its directory row is for (the row's id).
++  const linked = [];
++  directory.docs.forEach((entry) => {
++    const uid = entry.data()?.uid;
++    if (uid && !linked.some((seen) => seen.uid === uid)) linked.push({ uid, email: String(entry.id).trim().toLowerCase() });
++  });
+   // What was done, truthfully (as combineStudentAccounts reports it): sessionsRevoked counts only the revokes that
+   // succeeded, and every account that could not be changed is named in accountsNotChanged, by kind and step, never by
+   // id. "No such account" (notFound) is nothing to change, not a failure; anything else is a failure the screen shows.
+@@ -2092,13 +2095,61 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
+     const notFound = error?.code === "auth/user-not-found";
+     accountsNotChanged.push({ account, step, notFound, ...(notFound ? {} : { code: String(error?.code || error?.message || "failed") }) });
+   };
+-  for (const uid of uids) {
++  // A directory row whose account no longer exists (a student who signed in again after a restore has a new account
++  // with the same address): the account in use is found by that address, and changed only when it is certainly this
++  // student's. Exactly one account has the address, verified; it is not staff (a teacher's directory row, the root
++  // administrator, a bootstrap teacher); its claims name no role but student and no other student; and its district
++  // (its claim; none means this request's) is the roster row's (its stamp; none means this request's). Anything else
++  // changes nothing and is named (byAddress: true): no account is notFound; any other answer has its reason as code.
++  const accountByAddress = async (email) => {
++    let users;
++    try {
++      ({ users = [] } = await getAuth().getUsers([{ email }]));
++    } catch (error) {
++      return { code: String(error?.code || error?.message || "lookup failed") };
++    }
++    if (users.length === 0) return { notFound: true };
++    if (users.length > 1) return { code: "more than one account has this address" };
++    const [user] = users;
++    if (String(user.email || "").trim().toLowerCase() !== email || user.emailVerified !== true) return { code: "the address is not verified" };
++    const accountClaims = user.customClaims || {};
++    if (accountClaims.admin || accountClaims.rootAdmin || (accountClaims.role !== undefined && accountClaims.role !== "student")) {
++      return { code: "not a student's account" };
++    }
++    if (accountClaims.role === "student" && accountClaims.studentId !== studentId) return { code: "another student's account" };
++    const staffRow = await db.collection(authLib.TEACHER_COLLECTION).doc(email).get();
++    if (staffRow.exists || authLib.isRootAdminEmail(email) || authLib.bootstrapTeacherEmails().includes(email)) return { code: "a staff address" };
++    const requestDistrict = currentDistrictRequest()?.district;
++    if (typeof requestDistrict !== "string") return { code: "this request's district is not known" };
++    const accountDistrict = accountClaims.district ?? requestDistrict;
++    const rowDistrict = studentSnapshot.data()?.district ?? requestDistrict;
++    if (accountDistrict !== rowDistrict) return { code: "an account of another district" };
++    return { uid: user.uid };
++  };
++  for (const { uid: listedUid, email } of linked) {
++    let uid = listedUid;
+     try {
+       // eslint-disable-next-line no-await-in-loop
+       await getAuth().updateUser(uid, { disabled: !active });
+     } catch (error) {
+-      notChanged("google", active ? "enable" : "disable", error);
+-      continue;
++      if (error?.code !== "auth/user-not-found") {
++        notChanged("google", active ? "enable" : "disable", error);
++        continue;
++      }
++      // eslint-disable-next-line no-await-in-loop
++      const found = await accountByAddress(email);
++      if (!found.uid) {
++        accountsNotChanged.push({ account: "google", step: active ? "enable" : "disable", notFound: found.notFound === true, byAddress: true, ...(found.code ? { code: found.code } : {}) });
++        continue;
++      }
++      try {
++        // eslint-disable-next-line no-await-in-loop
++        await getAuth().updateUser(found.uid, { disabled: !active });
++        uid = found.uid;
++      } catch (again) {
++        notChanged("google", active ? "enable" : "disable", again);
++        continue;
++      }
+     }
+     if (!active) {
+       try {
+diff --git a/tests/platform/helpers/serverCallableHarness.mjs b/tests/platform/helpers/serverCallableHarness.mjs
+index 18cb0bb0..1adf481c 100644
+--- a/tests/platform/helpers/serverCallableHarness.mjs
++++ b/tests/platform/helpers/serverCallableHarness.mjs
+@@ -27,7 +27,7 @@ export const authLib = require('../../../functions/lib/auth.js');
+ const { districtStampFor } = require('../../../functions/lib/districtStamp.js');
+ const { signInClaimsFor } = require('../../../functions/lib/districtClaims.js');
+ // The district request wrapper, as deployed: a wrapped callable runs through it here too.
+-const { withCallerDistrict } = require('../../../functions/lib/districtRequest.js');
++const { currentDistrictRequest, withCallerDistrict } = require('../../../functions/lib/districtRequest.js');
+ // The PIN sign-in's district decision (piece 3 of the callers' district design): the real one, which does nothing while its switch is off.
+ const {
+   requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict,
+@@ -381,6 +381,7 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
+   const collaborators = {
+     onCall: (handler) => handler,
+     withCallerDistrict,
++    currentDistrictRequest,
+     requestDistrictFromAccountOn,
+     settleRequestDistrictFromRecord,
+     settleFirstSignInFromRecord,
+diff --git a/tests/platform/studentDeactivationTruth.test.mjs b/tests/platform/studentDeactivationTruth.test.mjs
+index a38a1b6a..7bab10ff 100644
+--- a/tests/platform/studentDeactivationTruth.test.mjs
++++ b/tests/platform/studentDeactivationTruth.test.mjs
+@@ -35,15 +35,25 @@ const seed = ({ status = 'active', directoryUids = [GOOGLE_UID] } = {}) => new F
+ });
+ 
+ /** An Auth stand-in that also disables and revokes, recording each, and fails where told. */
+-const accountsAuth = ({ users = [GOOGLE_UID], fail = {} } = {}) => {
++const accountsAuth = ({ users = [GOOGLE_UID], fail = {}, byAddress = [] } = {}) => {
+   const auth = fakeAdminAuth();
+-  users.forEach((uid) => auth.users.add(uid));
+   auth.disabled = new Map();
+   auth.revoked = [];
+   const failWith = (step, uid) => {
+     const code = fail[`${step}:${uid}`];
+     if (code) throw Object.assign(new Error(code), { code });
+   };
++  users.forEach((uid) => auth.users.add(uid));
++  // The accounts getUsers can find by address (DEACT 4(b)): { uid, email, emailVerified, customClaims }, each also an account.
++  byAddress.forEach(({ uid }) => auth.users.add(uid));
++  auth.lookups = [];
++  auth.getUsers = async (identifiers) => {
++    auth.lookups.push(identifiers);
++    failWith('lookup', identifiers[0]?.email);
++    const wanted = identifiers.map((identifier) => identifier.email);
++    return { users: byAddress.filter((account) => wanted.includes(account.lookedUpAs ?? account.email)), notFound: [] };
++  };
++
+   auth.updateUser = async (uid, { disabled }) => {
+     failWith('update', uid);
+     if (!auth.users.has(uid)) throw Object.assign(new Error('no user'), { code: 'auth/user-not-found' });
+@@ -76,12 +86,14 @@ test('1a. deactivation: the Google account found is disabled and its sessions en
+   assert.equal(reply.status, 'disabled');
+   assert.equal(reply.sessionsRevoked, 1, 'only the revoke that succeeded is counted (it was 2: every id in the directory)');
+   // (Since DEACT 4(a), the PIN account is asked too; this student never signed in with a PIN, so it is not found.)
+-  assert.deepEqual(reply.accountsNotChanged, [{ account: 'google', step: 'disable', notFound: true }, { account: 'pin', step: 'endSessions', notFound: true }]);
++  // (Since DEACT 4(b), an account id not found is looked for by its row's address; nothing has that address here.)
++  assert.deepEqual(reply.accountsNotChanged, [{ account: 'google', step: 'disable', notFound: true, byAddress: true }, { account: 'pin', step: 'endSessions', notFound: true }]);
++  assert.deepEqual(auth.lookups, [[{ email: 'other.1@students.example' }]]);
+   assert.equal(auth.disabled.get(GOOGLE_UID), true);
+   assert.deepEqual(auth.revoked, [GOOGLE_UID]);
+   assert.equal(db.data('grades', STUDENT).status, 'disabled');
+   const [entry] = auditOf(db, 'student_account_deactivated');
+-  assert.deepEqual(entry.details, { sessionsRevoked: 1, accountsNotChanged: [{ account: 'google', step: 'disable', notFound: true }, { account: 'pin', step: 'endSessions', notFound: true }] });
++  assert.deepEqual(entry.details, { sessionsRevoked: 1, accountsNotChanged: [{ account: 'google', step: 'disable', notFound: true, byAddress: true }, { account: 'pin', step: 'endSessions', notFound: true }] });
+ });
+ 
+ test('1b. deactivation: a failure to disable is not swallowed; the row is deactivated anyway, and no session is counted', async () => {
+@@ -228,3 +240,134 @@ test('4a-3. the round trip: deactivated, the PIN sign-in is refused; reactivated
+   const pin = await runServerCallable('studentSignIn', { db, auth, request: { data: { studentId: STUDENT, passcode: PIN } } });
+   assert.equal(pin.studentId, STUDENT);
+ });
++
++// DEACT 4(b): a directory row whose account no longer exists. The student signed in with Google again after the
++// accounts were lost (a restore without the sign-in accounts): a new account, the same address. It is found by that
++// address and changed only when it is certainly this student's; anything else changes nothing and is named.
++const NEW_GOOGLE_UID = 'google-uid-ines-after-restore';
++const account = (extra = {}) => ({ uid: NEW_GOOGLE_UID, email: EMAIL, emailVerified: true, customClaims: { role: 'student', studentId: STUDENT }, ...extra });
++const PIN_NOT_FOUND = { account: 'pin', step: 'endSessions', notFound: true };
++
++for (const [label, found] of [['labelled as this student', account()], ['with no label yet', account({ customClaims: undefined })], ['with an address in other letter case', account({ email: 'Ines.VanTwest@Students.Example' })]]) {
++  test(`4b-1. deactivation finds the student's new account by address (${label}), disables it and ends its sessions`, async () => {
++    const db = seed({ directoryUids: [OLD_GOOGLE_UID] });
++    const auth = accountsAuth({ users: [], byAddress: [{ ...found, lookedUpAs: EMAIL }] });
++    const reply = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: false }) });
++    assert.deepEqual(auth.lookups, [[{ email: EMAIL }]]);
++    assert.equal(auth.disabled.get(NEW_GOOGLE_UID), true);
++    assert.deepEqual(auth.revoked, [NEW_GOOGLE_UID]);
++    assert.equal(reply.sessionsRevoked, 1);
++    assert.deepEqual(reply.accountsNotChanged, [PIN_NOT_FOUND]);
++    assert.equal(db.data(authLib.DIRECTORY_COLLECTION, EMAIL).uid, OLD_GOOGLE_UID, 'the directory row is not rewritten');
++  });
++}
++
++const refusals = [
++  ['no account has the address', [], { notFound: true }],
++  ['more than one account has it', [account(), account({ uid: 'google-uid-twin' })], { code: 'more than one account has this address' }],
++  ['the address is not verified', [account({ emailVerified: false })], { code: 'the address is not verified' }],
++  ['the account found has another address', [account({ email: 'someone.else@students.example', lookedUpAs: EMAIL })], { code: 'the address is not verified' }],
++  ['a teacher\'s account', [account({ customClaims: { role: 'teacher' } })], { code: 'not a student\'s account' }],
++  ['a campus administrator\'s account', [account({ customClaims: { role: 'campusAdmin' } })], { code: 'not a student\'s account' }],
++  ['an administrator label', [account({ customClaims: { role: 'student', studentId: STUDENT, admin: true } })], { code: 'not a student\'s account' }],
++  ['the root administrator label', [account({ customClaims: { rootAdmin: true } })], { code: 'not a student\'s account' }],
++  ['another student\'s account', [account({ customClaims: { role: 'student', studentId: '734121' } })], { code: 'another student\'s account' }],
++  ['an account of another district', [account({ customClaims: { role: 'student', studentId: STUDENT, district: 'another-district' } })], { code: 'an account of another district' }],
++];
++for (const [label, found, why] of refusals) {
++  test(`4b-2. deactivation changes nothing, and names it, when ${label}`, async () => {
++    const db = seed({ directoryUids: [OLD_GOOGLE_UID] });
++    const auth = accountsAuth({ users: [], byAddress: found });
++    const reply = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: false }) });
++    assert.equal(auth.disabled.size, 0, 'nothing is disabled');
++    assert.deepEqual(auth.revoked, [], 'no session is ended');
++    assert.equal(reply.sessionsRevoked, 0);
++    assert.deepEqual(reply.accountsNotChanged, [{ account: 'google', step: 'disable', notFound: why.notFound === true, byAddress: true, ...(why.code ? { code: why.code } : {}) }, PIN_NOT_FOUND]);
++    assert.equal(db.data('grades', STUDENT).status, 'disabled', 'the roster row is deactivated either way');
++  });
++}
++
++test('4b-2. deactivation changes nothing when the address is a staff member\'s (a teacher directory row)', async () => {
++  const db = seed({ directoryUids: [OLD_GOOGLE_UID] });
++  db.collection(authLib.TEACHER_COLLECTION).doc(EMAIL).set({ email: EMAIL, role: 'teacher' });
++  const auth = accountsAuth({ users: [], byAddress: [account({ customClaims: undefined })] });
++  const reply = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: false }) });
++  assert.equal(auth.disabled.size, 0);
++  assert.deepEqual(reply.accountsNotChanged, [{ account: 'google', step: 'disable', notFound: false, byAddress: true, code: 'a staff address' }, PIN_NOT_FOUND]);
++});
++
++test('4b-2. a lookup that fails changes nothing and is named with its code', async () => {
++  const db = seed({ directoryUids: [OLD_GOOGLE_UID] });
++  const auth = accountsAuth({ users: [], byAddress: [account()], fail: { [`lookup:${EMAIL}`]: 'auth/internal-error' } });
++  const reply = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: false }) });
++  assert.equal(auth.disabled.size, 0);
++  assert.deepEqual(reply.accountsNotChanged, [{ account: 'google', step: 'disable', notFound: false, byAddress: true, code: 'auth/internal-error' }, PIN_NOT_FOUND]);
++});
++
++test('4b-3. the round trip: the account found by address is turned off, the student is refused, then turned on again and goes in', async () => {
++  const db = seed({ directoryUids: [OLD_GOOGLE_UID] });
++  const auth = accountsAuth({ users: [], byAddress: [account()] });
++  const off = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: false }) });
++  assert.equal(off.sessionsRevoked, 1);
++  assert.equal(auth.disabled.get(NEW_GOOGLE_UID), true);
++  await assert.rejects(runServerCallable('resolveSignedInRole', { db, auth, request: google(NEW_GOOGLE_UID, { role: 'student', studentId: STUDENT }) }), (error) => error.code === 'permission-denied');
++  const on = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: true }) });
++  assert.deepEqual(on.accountsNotChanged, []);
++  assert.equal(on.sessionsRevoked, 0);
++  assert.equal(auth.disabled.get(NEW_GOOGLE_UID), false, 'reactivation turns on what deactivation turned off');
++  assert.deepEqual(auth.revoked, [NEW_GOOGLE_UID], 'reactivation ends no sessions');
++  assert.equal(db.data('grades', STUDENT).status, 'active');
++  const back = await runServerCallable('resolveSignedInRole', { db, auth, request: google(NEW_GOOGLE_UID, { role: 'student', studentId: STUDENT }) });
++  assert.equal(back.role, 'student');
++});
++
++test('4b-3. reactivation refuses the same accounts deactivation refuses: another student\'s account is not turned on', async () => {
++  const db = seed({ status: 'disabled', directoryUids: [OLD_GOOGLE_UID] });
++  const auth = accountsAuth({ users: [], byAddress: [account({ customClaims: { role: 'student', studentId: '734121' } })] });
++  auth.disabled.set(NEW_GOOGLE_UID, true);
++  const on = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: true }) });
++  assert.equal(auth.disabled.get(NEW_GOOGLE_UID), true, 'left as it was');
++  assert.deepEqual(on.accountsNotChanged, [{ account: 'google', step: 'enable', notFound: false, byAddress: true, code: 'another student\'s account' }]);
++});
++
++test('4b-2. the directory row\'s address is looked up as the directory keeps addresses: lower case, no spaces', async () => {
++  const db = new FakeFirestore({
++    grades: { [STUDENT]: { studentId: STUDENT, classPeriod: '5', status: 'active' } },
++    [authLib.DIRECTORY_COLLECTION]: { ' Ines.Vantwest@Students.Example': { email: EMAIL, studentId: STUDENT, uid: OLD_GOOGLE_UID } },
++  });
++  const auth = accountsAuth({ users: [], byAddress: [account()] });
++  await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: false }) });
++  assert.deepEqual(auth.lookups, [[{ email: EMAIL }]]);
++  assert.equal(auth.disabled.get(NEW_GOOGLE_UID), true);
++});
++
++test('4b-2. when this request\'s district is not known, the account found by address is not changed', async () => {
++  const db = seed({ directoryUids: [OLD_GOOGLE_UID] });
++  const auth = accountsAuth({ users: [], byAddress: [account()] });
++  const request = admin({ studentId: STUDENT, active: false });
++  request.auth.token.district = 'no-such-district';
++  // (Such a caller is then refused anyway when the roster row is stamped, as before this slice; what matters here is
++  // that the account found by address was not changed first.)
++  await assert.rejects(runServerCallable('setStudentAccountStatus', { db, auth, request }), (error) => error.code === 'permission-denied');
++  assert.equal(auth.disabled.size, 0, 'the account found by address is not changed');
++  assert.deepEqual(auth.revoked, []);
++});
++
++for (const [label, address, env] of [['the root administrator\'s address', ROOT_ADMIN_EMAIL.toLowerCase(), undefined], ['a bootstrap teacher\'s address', 'first.teacher@school.example', 'first.teacher@school.example']]) {
++  test(`4b-2. deactivation changes nothing when the address is ${label}`, async () => {
++    const before = process.env.INITIAL_TEACHER_EMAILS;
++    if (env) process.env.INITIAL_TEACHER_EMAILS = env;
++    try {
++      const db = new FakeFirestore({
++        grades: { [STUDENT]: { studentId: STUDENT, classPeriod: '5', status: 'active' } },
++        [authLib.DIRECTORY_COLLECTION]: { [address]: { email: address, studentId: STUDENT, uid: OLD_GOOGLE_UID } },
++      });
++      const auth = accountsAuth({ users: [], byAddress: [account({ email: address, customClaims: undefined })] });
++      const reply = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: false }) });
++      assert.equal(auth.disabled.size, 0);
++      assert.deepEqual(reply.accountsNotChanged[0], { account: 'google', step: 'disable', notFound: false, byAddress: true, code: 'a staff address' });
++    } finally {
++      if (before === undefined) delete process.env.INITIAL_TEACHER_EMAILS; else process.env.INITIAL_TEACHER_EMAILS = before;
++    }
++  });
++}
+-- 
+2.43.0
+
+
+From db6c8284895a23f9844bf7310f77ece7b15df55e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 02:51:27 +0000
+Subject: [PATCH 4/7] DEACT 4(a) and 4(b) against the emulators: real Auth
+ answers the address lookup
+
+A new emulator test, run with the account merge (npm run
+test:account-merge:emulator). With real Auth: an account found by its address
+after the accounts were lost is turned off and its sessions ended, the PIN
+account's sessions end without it being disabled, and reactivation turns the
+account back on. An address nobody has is named as not found; an address held
+by a teacher's account changes nothing. With the 4(b) lookup removed, both
+tests fail. Dropping 4(b) means dropping this commit too.
+---
+ .../studentDeactivation.test.mjs              | 120 ++++++++++++++++++
+ 1 file changed, 120 insertions(+)
+ create mode 100644 tests/integration/studentAccountMerge/studentDeactivation.test.mjs
+
+diff --git a/tests/integration/studentAccountMerge/studentDeactivation.test.mjs b/tests/integration/studentAccountMerge/studentDeactivation.test.mjs
+new file mode 100644
+index 00000000..3bd77db0
+--- /dev/null
++++ b/tests/integration/studentAccountMerge/studentDeactivation.test.mjs
+@@ -0,0 +1,120 @@
++// DEACTIVATING A STUDENT, against a real Firestore and Auth (the emulators): slice DEACT, items 1, 4(a) and 4(b).
++//
++// HOW TO RUN: it rides with the account merge, in the same emulators:
++//   npm run test:account-merge:emulator
++// It SKIPS when the emulators are not set. Its student, addresses and accounts are its own, so it does not touch
++// the merge's story.
++//
++// WHY. tests/platform/studentDeactivationTruth.test.mjs proves the rules with a stand-in for Auth. Only the real
++// Auth can prove what its answers are: what getUsers gives for an address, what "no such account" looks like, and
++// that a revoke ends sessions without disabling the account.
++//
++// THE STORY (invented names): Rosa Example linked Google as google-uid-rosa-old. The sign-in accounts were lost (a
++// restore without them) and she signed in with Google again: a new account, google-uid-rosa-new, with the same
++// address. The directory still names the old one. She also has an ID-and-PIN account. She is deactivated, then
++// reactivated.
++
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const repo = path.resolve(here, '../../..');
++const require = createRequire(import.meta.url);
++const fromFunctions = (specifier) => require(require.resolve(specifier, { paths: [path.join(repo, 'functions')] }));
++
++const SKIP = process.env.FIRESTORE_EMULATOR_HOST && process.env.FIREBASE_AUTH_EMULATOR_HOST
++  ? false
++  : 'needs the Firestore and Auth emulators: npm run test:account-merge:emulator';
++
++const STUDENT = '905518';
++const EMAIL = 'rosa.example@students.example.test';
++const OLD_UID = 'google-uid-rosa-old';
++const NEW_UID = 'google-uid-rosa-new';
++const TEACHER_EMAIL = 'rosa.teacher@school.example.test';
++const TEACHER_UID = 'google-uid-teacher-at-student-address';
++
++let fns;
++let db;
++let auth;
++let authLib;
++let ROOT_ADMIN_EMAIL;
++
++const rootRequest = (data) => ({
++  auth: { uid: 'uid-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } },
++  data,
++  rawRequest: { headers: {} },
++});
++const setStatus = (active, studentId = STUDENT) => fns.setStudentAccountStatus.run(rootRequest({ studentId, active }));
++const removeUser = (uid) => auth.deleteUser(uid).catch(() => {});
++
++before(async () => {
++  if (SKIP) return;
++  fns = require(path.join(repo, 'functions/index.js'));
++  db = fromFunctions('firebase-admin').firestore();
++  auth = fromFunctions('firebase-admin/auth').getAuth();
++  authLib = require(path.join(repo, 'functions/lib/auth.js'));
++  ({ ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs')));
++});
++
++after(async () => {
++  if (!SKIP) await db.terminate();
++});
++
++test('a Google account found by its address after the accounts were lost: turned off, its sessions ended, turned on again', { skip: SKIP }, async () => {
++  const pinUid = `student:${authLib.studentIdKey(STUDENT)}`;
++  for (const uid of [OLD_UID, NEW_UID, pinUid]) await removeUser(uid); // eslint-disable-line no-await-in-loop
++  await db.collection('grades').doc(STUDENT).set({ studentId: STUDENT, firstName: 'Rosa', lastName: 'Example', classPeriod: '3', status: 'active' });
++  await db.collection(authLib.DIRECTORY_COLLECTION).doc(EMAIL).set({ email: EMAIL, studentId: STUDENT, uid: OLD_UID });
++  // The old account is gone; the one in use has the same address, verified, with the student label it was given.
++  await auth.createUser({ uid: NEW_UID, email: EMAIL, emailVerified: true });
++  await auth.setCustomUserClaims(NEW_UID, { role: 'student', studentId: STUDENT });
++  await auth.createUser({ uid: pinUid });
++  const before = await auth.getUser(NEW_UID);
++  const pinBefore = await auth.getUser(pinUid);
++  await new Promise((resolve) => { setTimeout(resolve, 1100); }); // a revoke moves tokensValidAfterTime by whole seconds
++
++  const off = await setStatus(false);
++  assert.equal(off.status, 'disabled');
++  assert.equal(off.sessionsRevoked, 2, 'the account found by address and the PIN account');
++  assert.deepEqual(off.accountsNotChanged, []);
++  const found = await auth.getUser(NEW_UID);
++  assert.equal(found.disabled, true, 'the account in use is turned off');
++  assert.notEqual(found.tokensValidAfterTime, before.tokensValidAfterTime, 'and its sessions ended');
++  const pin = await auth.getUser(pinUid);
++  assert.equal(pin.disabled, false, 'the PIN account is never disabled');
++  assert.notEqual(pin.tokensValidAfterTime, pinBefore.tokensValidAfterTime, 'its sessions ended');
++  assert.equal((await db.collection(authLib.DIRECTORY_COLLECTION).doc(EMAIL).get()).data().uid, OLD_UID, 'the directory row is not rewritten');
++
++  const on = await setStatus(true);
++  assert.equal(on.status, 'active');
++  assert.deepEqual(on.accountsNotChanged, []);
++  assert.equal((await auth.getUser(NEW_UID)).disabled, false, 'reactivation turns on what deactivation turned off');
++  assert.equal((await auth.getUser(pinUid)).disabled, false);
++  for (const uid of [NEW_UID, pinUid]) await removeUser(uid); // eslint-disable-line no-await-in-loop
++});
++
++test('the account at the address is not the student\'s (a teacher\'s, or nobody\'s): nothing is changed, and it is named', { skip: SKIP }, async () => {
++  const studentId = '905519';
++  await removeUser(TEACHER_UID);
++  await db.collection('grades').doc(studentId).set({ studentId, firstName: 'Sam', lastName: 'Example', classPeriod: '3', status: 'active' });
++  await db.collection(authLib.DIRECTORY_COLLECTION).doc(TEACHER_EMAIL).set({ email: TEACHER_EMAIL, studentId, uid: 'google-uid-gone' });
++
++  // Nobody has the address: the real Auth answers with no account, which is "nothing to change".
++  const nobody = await setStatus(false, studentId);
++  assert.deepEqual(nobody.accountsNotChanged, [
++    { account: 'google', step: 'disable', notFound: true, byAddress: true },
++    { account: 'pin', step: 'endSessions', notFound: true },
++  ]);
++
++  // A teacher's account has it: left alone.
++  await auth.createUser({ uid: TEACHER_UID, email: TEACHER_EMAIL, emailVerified: true });
++  await auth.setCustomUserClaims(TEACHER_UID, { role: 'teacher' });
++  const teacher = await setStatus(false, studentId);
++  assert.equal(teacher.sessionsRevoked, 0);
++  assert.deepEqual(teacher.accountsNotChanged[0], { account: 'google', step: 'disable', notFound: false, byAddress: true, code: 'not a student\'s account' });
++  assert.equal((await auth.getUser(TEACHER_UID)).disabled, false, 'the teacher can still sign in');
++  await removeUser(TEACHER_UID);
++});
+-- 
+2.43.0
+
+
+From f89317cad849ed0b63e7bdfac5454787c4ce37db Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 03:21:59 +0000
+Subject: [PATCH 5/7] DEACT 4(b) fix: take currentDistrictRequest through
+ lib/districtSignIn, as the other district helpers are
+
+03be6005 added currentDistrictRequest to accountsFunctions.js's require of the
+request wrapper. The text contracts read the backend with that require taken
+out by its exact shape, so two tests in districtRequestTextContracts failed
+(something of the wrapper left). lib/districtSignIn.js exists for this: it
+passes the wrapper's helpers on without being the wrapper. It now passes
+currentDistrictRequest on too. No behaviour changes. Dropping 4(b) means
+dropping this commit as well.
+---
+ functions/accountsFunctions.js  | 4 ++--
+ functions/lib/districtSignIn.js | 5 +++++
+ 2 files changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index 79fe4d27..92bfdf43 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -8,8 +8,8 @@ const crypto = require("crypto");
+ const { getSharedSetting } = require("./lib/sharedSettings");
+ const { getAuth } = require("firebase-admin/auth");
+ const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
+-const { currentDistrictRequest, withCallerDistrict, withRecordDistrict } = require("./lib/districtRequest");
+-const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord } = require("./lib/districtSignIn");
++const { withCallerDistrict, withRecordDistrict } = require("./lib/districtRequest");
++const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, currentDistrictRequest } = require("./lib/districtSignIn");
+ const { listingDistrictFor } = require("./lib/districtReads");
+ const { onCall, HttpsError } = require("firebase-functions/v2/https");
+ const { onDocumentWritten } = require("firebase-functions/v2/firestore");
+diff --git a/functions/lib/districtSignIn.js b/functions/lib/districtSignIn.js
+index 8a602473..8d57e76a 100644
+--- a/functions/lib/districtSignIn.js
++++ b/functions/lib/districtSignIn.js
+@@ -18,11 +18,16 @@
+  *   recordOfAnotherDistrict(record)           SI2: whether a record names another district than the request's
+  *   refuseInactiveSignIn(claims, record)      gap 12, behind refuseInactiveDistrict (off): a sign-in to a
+  *                                             district whose record says it is not active is refused
++ *   currentDistrictRequest()                  the request now running, { district, name, unknownDistrict }, or
++ *                                             null (setStudentAccountStatus: an account found by its address
++ *                                             must be of the same district, slice DEACT 4(b))
+  */
+ const {
+   requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict, refuseInactiveSignIn,
++  currentDistrictRequest,
+ } = require("./districtRequest");
+ 
+ module.exports = {
+   requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict, refuseInactiveSignIn,
++  currentDistrictRequest,
+ };
+-- 
+2.43.0
+
+
+From afe49abfd59fe5284f5d117963d0ca952af6affd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 03:22:00 +0000
+Subject: [PATCH 6/7] DEACT 3: the purge totals and prints the sign-in accounts
+ it deletes (tool only)
+
+The plan: each student's entry in the dry-run file has signInAccounts (the
+rule's deletedAuthUsers, or null when the rule did not say), and the file a
+total beside totals. One line is printed: "Sign-in accounts the purge would
+delete: <n> (each student's ID-and-PIN account and any Google account linked
+to them; teachers' accounts are never deleted)." The plan's fingerprint is
+unchanged.
+
+The run: the receipt has signInAccountsDeleted, signInAccountsNotCounted,
+signInAccountsExact, signInAccountsPlanned and signInAccountsAsPlanned, and
+prints "Sign-in accounts deleted: <n>; the plan's dry run said <m> would be."
+The total covers every student finished, across runs. Each student counts
+the larger of the rule's answer and their audit entry's deletedAuthUsers,
+because a resumed run's answer says 0 for accounts an earlier run deleted.
+When the count may be short (a student already gone, a run cut off, a
+student finished after a failed run), the line says "at least <n>" and why,
+and signInAccountsExact is false. An older dry-run file still runs and says
+the plan's total is not known.
+
+--verify prints one information line about the counts and never fails on
+them.
+
+Still open, outside this tool: a run killed part-way can delete accounts it
+never counts, because the rule reports deletedAuthUsers only in its final
+answer. The line then says "at least".
+
+Purge platform tests 47/47, 4 new; the purge emulator suite 29/29; 8
+mutations, all caught.
+---
+ scripts/lib/studentPurge.mjs                  | 107 ++++++++++++-
+ scripts/purge-students.mjs                    |   7 +-
+ .../studentPurge/studentPurge.test.mjs        |  28 ++++
+ tests/platform/studentPurge.test.mjs          | 146 +++++++++++++++++-
+ 4 files changed, 279 insertions(+), 9 deletions(-)
+
+diff --git a/scripts/lib/studentPurge.mjs b/scripts/lib/studentPurge.mjs
+index e53d66c1..a6bd1699 100644
+--- a/scripts/lib/studentPurge.mjs
++++ b/scripts/lib/studentPurge.mjs
+@@ -207,6 +207,61 @@ export const assumeCurrentCheck = async ({ db, district, assumeCurrent, programI
+   if (reasons.length) throw new StudentPurgeRefused([...reasons, 'Nothing was planned or deleted.']);
+ };
+ 
++/**
++ * A student's sign-in accounts, as the rule counts them (deletedAuthUsers: in a dry run the accounts it found and
++ * would delete, in a run those it deleted): a whole number, or null when the answer has none (never read as 0).
++ */
++const accountCount = (value) => (Number.isInteger(value) && value >= 0 ? value : null);
++/** The plan's line for the sign-in accounts, from the dry run's total (null: the rule did not count them). */
++export const planSignInAccountsLine = (total) => (total === null
++  ? 'Sign-in accounts the purge would delete: not counted (the rule\'s dry run did not say for every student).'
++  : `Sign-in accounts the purge would delete: ${total} (each student's ID-and-PIN account and any Google account linked to them; teachers' accounts are never deleted).`);
++/**
++ * The run's line for the sign-in accounts, from the receipt's fields: what was deleted, added up over every student
++ * finished across the runs, beside what the plan's dry run said.
++ */
++export const runSignInAccountsLine = ({ deleted, notCounted, cutOff = false, retried = 0, planned, asPlanned }, { finishedAll }) => {
++  const short = [
++    ...(notCounted ? [`${notCounted} finished student(s) not counted (already gone when sent, or finished in a run that was cut off with no audit entry found for them)`] : []),
++    ...(cutOff ? ['a run was cut off: it may have deleted accounts it never counted (the rule deletes every student\'s accounts before it finishes the first)'] : []),
++    ...(retried ? [`${retried} student(s) failed in a run and were finished by another: accounts the failed run deleted are counted only if it wrote their audit entry`] : []),
++  ];
++  let plan;
++  if (planned === null) plan = 'the plan\'s total is not known (its dry-run file was written by an older tool, which did not count them)';
++  else if (finishedAll || asPlanned === null) plan = `the plan's dry run said ${planned} would be`;
++  else plan = `the plan's dry run said ${asPlanned} would be for the students finished, ${planned} for all`;
++  return `Sign-in accounts deleted: ${short.length ? `at least ${deleted}; ${short.join('; ')}` : deleted}; ${plan}.`;
++};
++/**
++ * The sign-in accounts of every student the journal calls finished, added up over the runs (as KG5 adds up the plan's
++ * counts for them). Each student's is the larger of two counts of the rule's own: its answer for them (kept in the
++ * journal), and their audit entry "student_permanently_deleted", which records deletedAuthUsers from the run that wrote
++ * it. The audit entry covers a student finished in a run that was cut off (its answer never came), and a student whose
++ * run failed after their accounts and audit entry and was finished by --resume (that answer counts 0: the accounts were
++ * already gone). A student the rule found already gone (notFound), or with neither count, is not counted, and is said
++ * to be not.
++ */
++const signInAccountsFinished = async (db, finished) => {
++  let deleted = 0;
++  let notCounted = 0;
++  for (const entry of Object.values(finished)) {
++    let audited = null;
++    if (!entry.notFound && entry.receipt) {
++      try {
++        // eslint-disable-next-line no-await-in-loop
++        const found = await db.collection('adminAuditLog').where('target', '==', `deleted-student:${entry.receipt}`).where('action', '==', 'student_permanently_deleted').limit(1).get();
++        audited = found.empty ? null : accountCount(found.docs[0].data()?.details?.deletedAuthUsers);
++      } catch {
++        audited = null;
++      }
++    }
++    const counts = entry.notFound ? [] : [accountCount(entry.signInAccountsDeleted), audited].filter((count) => count !== null);
++    if (counts.length) deleted += Math.max(...counts);
++    else notCounted += 1;
++  }
++  return { deleted, notCounted };
++};
++
+ /** Counts only, for the screen: never a student's id or name. */
+ export const planCounts = (students) => ({ students: students.length, classes: new Set(students.map((row) => row.classId)).size });
+ 
+@@ -436,9 +491,14 @@ export const runStudentPurge = async ({
+     // Each student's own dry-run counts, by collection (the dry run's names), kept beside the plan: the receipt adds them
+     // up for the students finished, so a finished purge's receipt equals the plan's dry run, literally (the break
+     // rehearsal's KG5).
++    // Each also keeps the sign-in accounts the rule found and would delete for them (DEACT item 3), and the total goes
++    // beside the totals: null, never 0, when the rule did not say for every student.
+     const byStudent = Object.fromEntries(current.students.map((row) => answers.get(row.studentId)).map((entry) => [entry.studentId, {
+       status: 'planned', wouldDelete: entry.counts?.wouldDelete ?? {}, wouldRewrite: entry.counts?.wouldRewrite ?? {}, kept: entry.keptRecords ?? {},
++      signInAccounts: accountCount(entry.deletedAuthUsers),
+     }]));
++    const signInAccounts = Object.values(byStudent).some((entry) => entry.signInAccounts === null)
++      ? null : Object.values(byStudent).reduce((sum, entry) => sum + entry.signInAccounts, 0);
+     // The batch's own byCollection (each document once, deleted and rewritten by collection): what --verify and the
+     // receipt compare with. And every top-level collection's size now, for --verify's teachers' content line.
+     const collectionsAtPlan = await topLevelCounts(db);
+@@ -450,9 +510,9 @@ export const runStudentPurge = async ({
+       // eslint-disable-next-line no-await-in-loop
+       if (!deletedFrom.has(collection) && !rewrittenOnly.has(collection)) fingerprintsAtPlan[collection] = await collectionFingerprint(db, collection);
+     }
+-    writeNew(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), `${JSON.stringify({ planSha256: sha, totals, byCollection: dryRun?.byCollection ?? null, byStudent, collectionsAtPlan, fingerprintsAtPlan, plannedAt: now().toISOString() }, null, 2)}\n`);
++    writeNew(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), `${JSON.stringify({ planSha256: sha, totals, signInAccounts, byCollection: dryRun?.byCollection ?? null, byStudent, collectionsAtPlan, fingerprintsAtPlan, plannedAt: now().toISOString() }, null, 2)}\n`);
+     // The dry-run file's own sha256, printed beside the plan's: an anchor outside the folder (the lead's follow-up 2).
+-    return { outcome: 'planned', planSha256: sha, dryRunSha256: dryRunFileSha256(outDir), counts: planCounts(current.students), leftOut: current.leftOut, districtRecord, dryRun: totals, checkoutVouchedBy: planned.checkoutVouchedBy };
++    return { outcome: 'planned', planSha256: sha, dryRunSha256: dryRunFileSha256(outDir), counts: planCounts(current.students), leftOut: current.leftOut, districtRecord, dryRun: totals, signInAccounts, checkoutVouchedBy: planned.checkoutVouchedBy };
+   }
+ 
+   // ---- THE EXECUTION: everything checked before the first deletion. ----
+@@ -613,6 +673,15 @@ export const runStudentPurge = async ({
+   for (const result of results.filter((entry) => entry?.status === 'outOfScope')) journal.outOfScope[result.studentId] = String(result.reason ?? 'unknown');
+   // Every run's own counts are kept, so the receipt adds up a stopped run and its --resume (KG5): the rule's labels, and
+   // the batch's byCollection, what it actually deleted and rewrote, each document once in that run (KG21).
++  // Each finished student's sign-in accounts, as the rule's answer counts them, kept in the journal so a --resume adds
++  // them up over every run (DEACT item 3).
++  for (const result of results.filter((entry) => entry?.status === 'done' && journal.finished[entry.studentId])) {
++    const count = accountCount(result.deletedAuthUsers);
++    if (count !== null) journal.finished[result.studentId].signInAccountsDeleted = count;
++  }
++  // Who failed in this run, so a later run that finishes them knows their accounts may have gone uncounted (private journal).
++  journal.failedOnce = { ...(journal.failedOnce ?? {}) };
++  for (const result of results.filter((entry) => entry?.status === 'failed')) journal.failedOnce[result.studentId] = true;
+   if (!nothingLeft) Object.assign(thisRun, { finishedAt: now().toISOString(), totals: answer?.totals ?? {}, byCollection: answer?.byCollection ?? null });
+   replace(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
+   // A student the rule refused as out of the plan's scope (its second line, P1b) is not finished: counted as failed,
+@@ -649,6 +718,18 @@ export const runStudentPurge = async ({
+   const reached = journal.runs;
+   const interrupted = reached.some((run) => !run.finishedAt);
+   const resumed = Math.max(0, reached.length - 1);
++  // The sign-in accounts: deleted, over every student finished across the runs; beside them the plan's dry run, its
++  // total and its counts for the students finished (null when its file was written by an older tool, which did not
++  // count them: the run goes on, and says the plan's total is not known).
++  const signInAccounts = {
++    ...await signInAccountsFinished(db, journal.finished),
++    // Why the count may be short of what was deleted: a run cut off, or a student finished after failing in a run.
++    cutOff: interrupted,
++    retried: finishedDeleted.filter((id) => journal.failedOnce?.[id]).length,
++    planned: accountCount(dry.signInAccounts),
++    asPlanned: finishedDeleted.some((id) => accountCount(dry.byStudent[id]?.signInAccounts) === null)
++      ? null : finishedDeleted.reduce((sum, id) => sum + dry.byStudent[id].signInAccounts, 0),
++  };
+   const actual = reached.reduce((sum, run) => addCounts(sum, run.byCollection), emptyByCollection());
+   // In one go, every student finished and none failed: the run's byCollection must be the plan's dry run's, collection
+   // by collection (information; a "no" is a FAIL).
+@@ -686,14 +767,31 @@ export const runStudentPurge = async ({
+     // every student is finished. The dry run's counts, not a second count of the database.
+     asPlanned,
+     asPlannedNote: 'The dry run\'s own counts (student-purge-dry-run.json) for the students finished, added up: equal to its totals once every planned student is finished.',
++    // The sign-in accounts (each student's ID-and-PIN account and any Google account linked to them): deleted, added up
++    // over every student finished across the runs; not counted, the finished students with no count; exact false when
++    // the count may be short (a student not counted, a run cut off, a student finished after failing); beside them the
++    // plan's dry run, its total and its counts for the students finished (null: not known, an older tool's file).
++    signInAccountsDeleted: signInAccounts.deleted,
++    signInAccountsNotCounted: signInAccounts.notCounted,
++    signInAccountsExact: !signInAccounts.notCounted && !signInAccounts.cutOff && !signInAccounts.retried,
++    signInAccountsPlanned: signInAccounts.planned,
++    signInAccountsAsPlanned: signInAccounts.asPlanned,
+   }, null, 2)}\n`);
+   // Every student finished (as planned or not): nothing is left to resume, and the journal goes.
+   if (finishedAll) fs.rmSync(journalFile, { force: true });
+   const notFound = Object.values(journal.finished).filter((entry) => entry.notFound).length;
+-  return { outcome, finishedAll, dryRunSha256: base.dryRunSha256, finishedStudents: done, planned: plannedIds.length, failedStudents: failed.length, failures, totals, asPlanned, deletedByTheRule: done - notFound, actual, interrupted, resumed, notes, actualEqualsPlanned };
++  return { outcome, finishedAll, dryRunSha256: base.dryRunSha256, finishedStudents: done, planned: plannedIds.length, failedStudents: failed.length, failures, totals, asPlanned, deletedByTheRule: done - notFound, actual, interrupted, resumed, notes, actualEqualsPlanned, signInAccounts };
+ };
+ 
+ export const VERIFY = Object.freeze({ PASS: 'PASS', FAIL: 'FAIL' });
++/** --verify's information line on the sign-in accounts: the receipt's total beside the plan's dry run's. */
++export const verifySignInAccountsInfo = (receipt, planned) => {
++  const deleted = accountCount(receipt?.signInAccountsDeleted);
++  if (deleted === null) return 'sign-in accounts: the receipt does not count them (written by an older tool)';
++  const short = receipt.signInAccountsExact === false || Boolean(accountCount(receipt.signInAccountsNotCounted));
++  const counted = short ? `at least ${deleted} deleted (the run's count may be short of what was deleted: the run's line says why)` : `${deleted} deleted`;
++  return `sign-in accounts: the receipt says ${counted}; ${planned === null ? 'the plan\'s total is not known (its dry-run file was written by an older tool)' : `the plan's dry run said ${planned} would be`}`;
++};
+ /**
+  * --verify's line naming the dry-run file it checked against. A missing file is said as
+  * "(no dry-run file)", never "sha256 null" (the audit's nit on I4).
+@@ -766,6 +864,9 @@ export const verifyStudentPurge = async ({
+   say(1, 'every planned student finished', left === 0, left === 0
+     ? `${plannedIds.length} of ${plannedIds.length}: each finished in the journal or with no roster record${journal ? '' : ' (no journal: the purge finished, or never ran)'}`
+     : `${left} of ${plannedIds.length} planned student(s) still have a roster record and are not finished in the journal`);
++  // Information only (DEACT item 3): the sign-in accounts the receipt says were deleted, beside the plan's dry run. Not a
++  // FAIL: a student finished in a run that was cut off may not be counted, and lines 2 and 3 judge what is left.
++  if (receipt?.planSha256 === plan) lines.at(-1).info = [verifySignInAccountsInfo(receipt, accountCount(dry?.signInAccounts))];
+ 
+   // 2. The scope now, and the rule's own dry run over the planned ids.
+   const now = await studentsInScope({ db, district, assumeCurrent, classId, studentIds, listMayBeShort: true, excludeIds: new Set(reviewed.leftOutForClass ?? []) });
+diff --git a/scripts/purge-students.mjs b/scripts/purge-students.mjs
+index 5f031416..f0b1601f 100644
+--- a/scripts/purge-students.mjs
++++ b/scripts/purge-students.mjs
+@@ -52,7 +52,9 @@ import fs from 'node:fs';
+ import { decideBackend, keepOutputPrivate, machineUser, openAccountsAndDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+ import { readCheckout } from './lib/deploymentVouches.mjs';
+ import { knownLiveProjects, liveRunVouch, vouchPlan } from './lib/purgeVouch.mjs';
+-import { MANAGED_EXPORT_KEPT_UNTIL, StudentPurgeRefused, checkedAgainstLine, runStudentPurge, verifyStudentPurge } from './lib/studentPurge.mjs';
++import {
++  MANAGED_EXPORT_KEPT_UNTIL, StudentPurgeRefused, checkedAgainstLine, planSignInAccountsLine, runSignInAccountsLine, runStudentPurge, verifyStudentPurge,
++} from './lib/studentPurge.mjs';
+ 
+ /** Who the audit entries name as having deleted: this tool, with the operator's email. */
+ export const ACTOR_UID = 'operator-tool:purge-students';
+@@ -180,6 +182,7 @@ try {
+     console.log(`Kept records: ${args.flags.has('--delete-kept-records') ? 'DELETED TOO (--delete-kept-records)' : 'kept'}.`);
+     console.log('\nThe rule\'s dry run (nothing was written):');
+     console.log(JSON.stringify(result.dryRun, null, 2));
++    console.log(planSignInAccountsLine(result.signInAccounts));
+     console.log(`\nThe list, naming each student, is in ${args.values['--out']}/student-purge-plan.json (private to you: keep it that way). Review it.`);
+     console.log(`To delete exactly that list, run the same command with --execute and: --plan ${result.planSha256} --dry-run-sha256 ${result.dryRunSha256}`);
+     console.log(`Keep both in the ticket: the plan's sha256 ${result.planSha256}, and its dry-run file's sha256 ${result.dryRunSha256}.`);
+@@ -190,6 +193,8 @@ try {
+   if (Object.keys(result.failures).length) console.log(`Failures, by code: ${JSON.stringify(result.failures)}`);
+   // What the batch says it actually deleted and rewrote, added up over the runs: honest, not made equal (KG21).
+   console.log(`Actually deleted and rewritten, by collection (${result.resumed ? `${result.resumed + 1} runs` : 'one run'}): ${JSON.stringify(result.actual)}`);
++  // The sign-in accounts deleted, added up over every student finished across the runs, beside the plan's (DEACT item 3).
++  console.log(runSignInAccountsLine(result.signInAccounts, { finishedAll: result.finishedAll }));
+   result.notes.forEach((note) => console.log(`NOTE: ${note}.`));
+   let notAsPlanned = false;
+   if (result.actualEqualsPlanned) {
+diff --git a/tests/integration/studentPurge/studentPurge.test.mjs b/tests/integration/studentPurge/studentPurge.test.mjs
+index add0bf80..3f9faa71 100644
+--- a/tests/integration/studentPurge/studentPurge.test.mjs
++++ b/tests/integration/studentPurge/studentPurge.test.mjs
+@@ -147,6 +147,11 @@ test('1. the plan deletes nothing, names the students only in its private file,
+   assert.equal(fs.statSync(out).mode & 0o777, 0o700);
+   const written = JSON.parse(fs.readFileSync(path.join(out, STUDENT_PURGE_PLAN_FILE), 'utf8'));
+   assert.deepEqual(written.students.map((row) => row.studentId), [FIRST, SECOND]);
++  // DEACT item 3: the sign-in accounts the rule's dry run found: the first student's ID-and-PIN account and their linked
++  // Google account, the second's own. Each student's in the dry-run file, the total beside its totals, one line printed.
++  const dry = JSON.parse(fs.readFileSync(path.join(out, STUDENT_PURGE_DRY_RUN_FILE), 'utf8'));
++  assert.deepEqual([dry.signInAccounts, dry.byStudent[FIRST].signInAccounts, dry.byStudent[SECOND].signInAccounts], [3, 2, 1]);
++  assert.match(planned.stdout, /^Sign-in accounts the purge would delete: 3 \(each student's ID-and-PIN account and any Google account linked to them; teachers' accounts are never deleted\)\.$/m);
+ });
+ 
+ test('2. refused before any deletion, the world unchanged', async () => {
+@@ -239,6 +244,11 @@ test('3. carried out as the rule ships: the students and their accounts gone, ke
+   assert.equal(receipt.status, 'done');
+   assert.equal(receipt.finishedStudents, 2);
+   assert.equal(receipt.deleteKeptRecords, false);
++  // DEACT item 3: the accounts the run deleted, counted, printed and in the receipt, beside the plan's: as many as left
++  // the Auth emulator.
++  assert.equal(before.accounts.length - after.accounts.length, 3, 'three sign-in accounts left the Auth emulator');
++  assert.deepEqual([receipt.signInAccountsDeleted, receipt.signInAccountsNotCounted, receipt.signInAccountsExact, receipt.signInAccountsPlanned, receipt.signInAccountsAsPlanned], [3, 0, true, 3, 3]);
++  assert.match(result.stdout, /^Sign-in accounts deleted: 3; the plan's dry run said 3 would be\.$/m);
+   assert.deepEqual(tracesIn(JSON.stringify(receipt)), [], 'the receipt names no student');
+   assert.equal(fs.existsSync(path.join(out, STUDENT_PURGE_JOURNAL_FILE)), false, 'a finished purge leaves no journal');
+   // A second run of the same plan is refused: it was carried out.
+@@ -296,6 +306,10 @@ test('5. a run cut off after its first student is finished by --resume, and no f
+   // receipt says a run was cut off, and claims no equality with the plan.
+   assert.deepEqual([receipt.interrupted, receipt.resumed, receipt.actualEqualsPlanned], [true, 1, null]);
+   assert.match(resumed.stdout, /^NOTE: a run was cut off: the counts below are at least what was deleted\.$/m);
++  // DEACT item 3: the first student, finished in the run that was cut off, is counted from their audit entry; the run
++  // was cut off, so the line says "at least", and why.
++  assert.deepEqual([receipt.signInAccountsDeleted, receipt.signInAccountsNotCounted, receipt.signInAccountsExact, receipt.signInAccountsPlanned], [3, 0, false, 3]);
++  assert.match(resumed.stdout, /^Sign-in accounts deleted: at least 3; a run was cut off: it may have deleted accounts it never counted \(the rule deletes every student's accounts before it finishes the first\); the plan's dry run said 3 would be\.$/m);
+   const after = await everything();
+   for (const id of [FIRST, SECOND]) assert.equal(Object.hasOwn(after.found, `grades/${id}`), false);
+ });
+@@ -313,6 +327,8 @@ test('6. a student the database fails to delete: NOT COMPLETE, exit 1, the other
+   assert.match(failing.stderr, /Run the same command again WITH --resume to finish it: it sends only the students not finished\./);
+   const receipt = receiptOf(out);
+   assert.deepEqual([receipt.status, receipt.finishedStudents, receipt.failedStudents], ['incomplete', 1, 1]);
++  // DEACT item 3, part-way: the second student's one account; the plan said 1 for them, 3 for all.
++  assert.match(failing.stdout, /^Sign-in accounts deleted: 1; the plan's dry run said 1 would be for the students finished, 3 for all\.$/m);
+   assert.equal(Object.hasOwn((await everything()).found, `grades/${SECOND}`), false, 'the other student is done');
+   const resumed = run([...EXECUTE(sha), '--resume', '--out', out]);
+   assert.equal(resumed.status, 0, resumed.stdout + resumed.stderr);
+@@ -326,6 +342,11 @@ test('6. a student the database fails to delete: NOT COMPLETE, exit 1, the other
+   assert.ok(Object.values(final.totals.deleted ?? {}).some((count) => count === 2), 'the rule\'s own counts are for both students, added up over the two runs');
+   // KG21: what the batch says each run actually deleted, added up: one roster row in each run.
+   assert.equal(final.actual.deleted.grades, 2, 'actual is added up over both runs');
++  // DEACT item 3: every student finished across the runs. The first student's accounts went in the run that failed (at
++  // their identity records, after their audit entry): the resume's answer counts 0 for them, their audit entry 2.
++  // The first student failed in a run, so the line says "at least", and why.
++  assert.deepEqual([final.signInAccountsDeleted, final.signInAccountsNotCounted, final.signInAccountsExact, final.signInAccountsPlanned, final.signInAccountsAsPlanned], [3, 0, false, 3, 3]);
++  assert.match(resumed.stdout, /^Sign-in accounts deleted: at least 3; 1 student\(s\) failed in a run and were finished by another: accounts the failed run deleted are counted only if it wrote their audit entry; the plan's dry run said 3 would be\.$/m);
+   assert.deepEqual([final.interrupted, final.resumed], [false, 1]);
+   const after = await everything();
+   for (const id of [FIRST, SECOND]) assert.equal(Object.hasOwn(after.found, `grades/${id}`), false);
+@@ -345,6 +366,12 @@ test('7. the audit\'s P1: killed after the rule finished a student but before th
+   assert.match(resumed.stdout, /DONE: 2 of 2 student\(s\) finished; 0 failed\./);
+   const receipt = receiptOf(out);
+   assert.deepEqual([receipt.status, receipt.finishedStudents, receipt.notFound], ['done', 2, 1], 'the gone student was sent to the rule, which said notFound, and is recorded as finished');
++  // DEACT item 3: the killed run had deleted both students' accounts (the rule deletes every student's before it
++  // finishes the first) and counted none of them. The gone student is not counted (no journal entry, so no receipt to
++  // find their audit entry by); the second's resume answer and audit entry say 0, their accounts being gone already. The
++  // count is 0, and the line says "at least", and why: 3 left the Auth emulator.
++  assert.deepEqual([receipt.signInAccountsDeleted, receipt.signInAccountsNotCounted, receipt.signInAccountsExact], [0, 1, false]);
++  assert.match(resumed.stdout, /^Sign-in accounts deleted: at least 0; 1 finished student\(s\) not counted \(already gone when sent, or finished in a run that was cut off with no audit entry found for them\); a run was cut off: it may have deleted accounts it never counted \(the rule deletes every student's accounts before it finishes the first\); the plan's dry run said 3 would be\.$/m);
+   assert.equal((await db.doc(`grades/${SECOND}`).get()).exists, false);
+ });
+ 
+@@ -488,6 +515,7 @@ test('11. --verify, a purge in one go: it reads only; it fails on the deletion\'
+   assert.match(clean.stdout, /^ {5}information: assignments: the plan rewrote \d+ document\(s\) here/m);
+   assert.match(clean.stdout, /^ {5}information: never written by the plan, unchanged since the plan: .*\bquestionBanks\b/m);
+   assert.match(clean.stdout, /^PASS: the plan's purge is complete\.$/m);
++  assert.match(clean.stdout, /^ {5}information: sign-in accounts: the receipt says 3 deleted; the plan's dry run said 3 would be$/m, 'DEACT item 3');
+   // A document planted afterwards naming a planned student: line 3 fails, with its collection and a count.
+   await db.doc('teacherNotes/zz-planted').set({ about: FIRST, text: 'left behind' });
+   const planted = run([...VERIFY(sha), '--out', out]);
+diff --git a/tests/platform/studentPurge.test.mjs b/tests/platform/studentPurge.test.mjs
+index b1375915..1a4754ce 100644
+--- a/tests/platform/studentPurge.test.mjs
++++ b/tests/platform/studentPurge.test.mjs
+@@ -15,7 +15,8 @@ import { createHash } from 'node:crypto';
+ import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
+ import {
+   MANAGED_EXPORT_KEPT_UNTIL, MANAGED_EXPORT_NOTE, STUDENT_PURGE_DRY_RUN_FILE, STUDENT_PURGE_JOURNAL_FILE, STUDENT_PURGE_PLAN_FILE, STUDENT_PURGE_RECEIPT_FILE,
+-  StudentPurgeRefused, VERIFY, assumeCurrentCheck, checkedAgainstLine, collectionsThePlanWrites, keptRecordsConfirmation, planSha256, runStudentPurge, verifyStudentPurge,
++  StudentPurgeRefused, VERIFY, assumeCurrentCheck, checkedAgainstLine, collectionsThePlanWrites, keptRecordsConfirmation, planSha256, planSignInAccountsLine, runSignInAccountsLine,
++  runStudentPurge, verifyStudentPurge, verifySignInAccountsInfo,
+ } from '../../scripts/lib/studentPurge.mjs';
+ 
+ const DISTRICT = CURRENT_DISTRICT_ID;
+@@ -43,9 +44,22 @@ const world = (rows = roster(), { record = null, otherRecords = [] } = {}) => {
+   const documentsOf = (name) => (name === 'grades'
+     ? [...docs.keys()].map((id) => ({ id, updateTime: { toMillis: () => versions.get(`grades/${id}`) ?? 1 } }))
+     : Array.from({ length: extra.get(name) ?? 0 }, (_, index) => ({ id: `${name}-${index}`, updateTime: { toMillis: () => versions.get(`${name}/${name}-${index}`) ?? 1 } })));
++  // The audit entries the stand-in rule writes, one per student finished, by target: their deletedAuthUsers, as the
++  // rule's entry records it (functions/accountsFunctions.js, "student_permanently_deleted").
++  const audits = new Map();
+   const db = {
+     listCollections: async () => ['grades', ...extra.keys()].map((id) => ({ id, count: () => ({ get: async () => ({ data: () => ({ count: id === 'grades' ? docs.size : extra.get(id) }) }) }) })),
+     collection: (name) => ({
++      where: (field, op, target) => ({
++        where: () => ({
++          limit: () => ({
++            get: async () => {
++              if (name !== 'adminAuditLog' || field !== 'target' || !audits.has(target)) return { empty: true, docs: [] };
++              return { empty: false, docs: [{ data: () => ({ action: 'student_permanently_deleted', target, details: { deletedAuthUsers: audits.get(target) } }) }] };
++            },
++          }),
++        }),
++      }),
+       select: () => ({ get: async () => { const listed = documentsOf(name); return { docs: listed, size: listed.length }; } }),
+       get: async () => ({ docs: name === 'grades' ? [...docs].map(([id, data]) => ({ id, data: () => data, createTime: createTimeFor(id) })) : [] }),
+       // The district records' ids, as listDocuments gives them: this district's when it has a record, and any other's.
+@@ -60,6 +74,9 @@ const world = (rows = roster(), { record = null, otherRecords = [] } = {}) => {
+     }),
+   };
+   const calls = [];
++  // Each student's sign-in accounts, as the rule counts them (deletedAuthUsers): stu-1 has a Google account linked to
++  // them beside their ID-and-PIN account. world.noAccountCounts gives answers without them (a rule that did not say).
++  const accountsOf = (studentId) => (world.noAccountCounts ? {} : { deletedAuthUsers: studentId === 'stu-1' ? 2 : 1 });
+   // The stand-in rule, to the contract: dryRun gives totals; otherwise each student is deleted and reported done,
+   // a student in `failing` comes back failed (the others go on), a student not on the roster comes back notFound.
+   const permanentlyDeleteStudents = async ({ actor, studentIds, deleteKeptRecords, dryRun, onStudentDone, expectedScope }) => {
+@@ -68,7 +85,7 @@ const world = (rows = roster(), { record = null, otherRecords = [] } = {}) => {
+     // the deletion's own labels.
+     if (dryRun) {
+       return {
+-        results: studentIds.map((studentId) => ({ studentId, status: 'planned', counts: { wouldDelete: { grades: 1 }, wouldRewrite: { assignments: 1 } }, keptRecords: { parentContactLogs: 1 } })),
++        results: studentIds.map((studentId) => ({ studentId, status: 'planned', counts: { wouldDelete: { grades: 1 }, wouldRewrite: { assignments: 1 } }, keptRecords: { parentContactLogs: 1 }, ...accountsOf(studentId) })),
+         totals: { wouldDelete: { grades: studentIds.length }, wouldRewrite: { assignments: studentIds.length }, kept: { parentContactLogs: studentIds.length } },
+         // The batch's own, beside totals: each document once (one shared assignment rewritten for every student).
+         byCollection: { deleted: { grades: studentIds.filter((id) => docs.has(id)).length }, rewritten: { assignments: studentIds.some((id) => docs.has(id)) ? 1 : 0 } },
+@@ -79,6 +96,8 @@ const world = (rows = roster(), { record = null, otherRecords = [] } = {}) => {
+       if ((world.failing ?? []).includes(studentId)) { results.push({ studentId, status: 'failed', error: { code: 'unavailable', message: `could not delete ${studentId}` } }); continue; }
+       if (!docs.has(studentId)) { results.push({ studentId, status: 'notFound' }); continue; }
+       docs.delete(studentId);
++      // One audit entry per deletion, as the rule writes it: a second run finds it and writes none.
++      if (!audits.has(`deleted-student:receipt-${studentId}`)) audits.set(`deleted-student:receipt-${studentId}`, accountsOf(studentId).deletedAuthUsers ?? null);
+       // As the rule does: an error from onStudentDone is kept on the result, and the student is done all the same.
+       let onStudentDoneError = null;
+       try {
+@@ -87,7 +106,7 @@ const world = (rows = roster(), { record = null, otherRecords = [] } = {}) => {
+       } catch (error) {
+         onStudentDoneError = { message: error.message };
+       }
+-      results.push({ studentId, status: 'done', receipt: `receipt-${studentId}`, counts: { gradesWithSubcollections: 1, assignmentStudentEntries: 1 }, keptRecords: { parentContactLogs: 1 }, ...(onStudentDoneError ? { onStudentDoneError } : {}) });
++      results.push({ studentId, status: 'done', receipt: `receipt-${studentId}`, counts: { gradesWithSubcollections: 1, assignmentStudentEntries: 1 }, keptRecords: { parentContactLogs: 1 }, ...accountsOf(studentId), ...(onStudentDoneError ? { onStudentDoneError } : {}) });
+     }
+     const done = results.filter((entry) => entry.status === 'done').length;
+     return {
+@@ -103,7 +122,7 @@ const world = (rows = roster(), { record = null, otherRecords = [] } = {}) => {
+       world.district = null;
+     }
+   };
+-  return { db, docs, extra, versions, created, classes, calls, permanentlyDeleteStudents, runInDistrict };
++  return { db, docs, extra, versions, created, classes, calls, audits, permanentlyDeleteStudents, runInDistrict };
+ };
+ const newDir = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'student-purge-')), 'out');
+ const base = (w, extra = {}) => ({ db: w.db, auth: {}, permanentlyDeleteStudents: w.permanentlyDeleteStudents, runInDistrict: w.runInDistrict, actor: ACTOR, project: 'demo-x', district: DISTRICT, ...extra });
+@@ -129,7 +148,7 @@ test('the plan: counts only to the caller, the named list in a private new direc
+   assert.deepEqual(w.calls, [{ studentIds: ['stu-1', 'stu-2', 'stu-3'], deleteKeptRecords: false, dryRun: true, district: DISTRICT, actor: ACTOR, expectedScope: scopeOf(['stu-1', 'stu-2', 'stu-3']) }], 'the dry run, in the named district');
+   const dryRunFile = JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), 'utf8'));
+   assert.deepEqual(dryRunFile.totals, { wouldDelete: { grades: 3 }, wouldRewrite: { assignments: 3 }, kept: { parentContactLogs: 3 } });
+-  assert.deepEqual(dryRunFile.byStudent['stu-2'], { status: 'planned', wouldDelete: { grades: 1 }, wouldRewrite: { assignments: 1 }, kept: { parentContactLogs: 1 } }, 'each student\'s own dry-run counts, for the receipt (KG5)');
++  assert.deepEqual(dryRunFile.byStudent['stu-2'], { status: 'planned', wouldDelete: { grades: 1 }, wouldRewrite: { assignments: 1 }, kept: { parentContactLogs: 1 }, signInAccounts: 1 }, 'each student\'s own dry-run counts, for the receipt (KG5), and (DEACT item 3) the sign-in accounts it would delete');
+   assert.equal(fs.statSync(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE)).mode & 0o777, 0o600);
+   assert.equal(planned.districtRecord, 'none', 'no record yet: said, and the plan goes on');
+   assert.equal(w.docs.size, 4, 'nothing deleted');
+@@ -1241,3 +1260,120 @@ test('the lead\'s I2 sweep: no answer is ever read as nothing: a dry run without
+   assert.equal(verified.lines[2].status, VERIFY.FAIL);
+   assert.match(verified.lines[2].why, /the search could not be run: the search gave no counts \(byCollection\)/);
+ });
++
++// ---- DEACT item 3: the sign-in accounts the purge deletes, totalled and printed. A rehearsal deleted 7 sign-in accounts
++// for 6 students and no line said so. In the stand-in, stu-1 has a Google account linked beside their ID-and-PIN
++// account (2), every other student only their own (1). ----
++const signInFields = (receipt) => [receipt.signInAccountsDeleted, receipt.signInAccountsNotCounted, receipt.signInAccountsExact, receipt.signInAccountsPlanned, receipt.signInAccountsAsPlanned];
++
++test('DEACT item 3: the plan keeps each student\'s sign-in accounts and their total; the run adds up those deleted, prints them, and the receipt keeps them beside the plan\'s', async () => {
++  const w = world();
++  const outDir = newDir();
++  // Two students, one with a linked Google account: three accounts.
++  const planned = await runStudentPurge(base(w, { outDir, studentIds: ['stu-1', 'stu-2'] }));
++  assert.equal(planned.signInAccounts, 3);
++  const dry = JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), 'utf8'));
++  assert.equal(dry.signInAccounts, 3, 'the total, beside the dry run\'s totals');
++  assert.deepEqual(Object.fromEntries(Object.entries(dry.byStudent).map(([id, entry]) => [id, entry.signInAccounts])), { 'stu-1': 2, 'stu-2': 1 }, 'each student\'s own');
++  assert.equal(planSignInAccountsLine(planned.signInAccounts), 'Sign-in accounts the purge would delete: 3 (each student\'s ID-and-PIN account and any Google account linked to them; teachers\' accounts are never deleted).');
++  assert.equal(planSignInAccountsLine(null), 'Sign-in accounts the purge would delete: not counted (the rule\'s dry run did not say for every student).');
++  const done = await runStudentPurge(base(w, executeArgs(outDir, planned.planSha256, { studentIds: ['stu-1', 'stu-2'] })));
++  assert.deepEqual(done.signInAccounts, { deleted: 3, notCounted: 0, cutOff: false, retried: 0, planned: 3, asPlanned: 3 });
++  assert.equal(runSignInAccountsLine(done.signInAccounts, { finishedAll: done.finishedAll }), 'Sign-in accounts deleted: 3; the plan\'s dry run said 3 would be.');
++  const receipt = receiptIn(outDir);
++  assert.deepEqual(signInFields(receipt), [3, 0, true, 3, 3]);
++  // --verify: one information line on line 1, the receipt's total beside the plan's; it does not change PASS or FAIL.
++  const checked = await verifyStudentPurge(verifyArgs(w, outDir, planned.planSha256, { studentIds: ['stu-1', 'stu-2'] }));
++  assert.deepEqual(checked.lines[0].info, ['sign-in accounts: the receipt says 3 deleted; the plan\'s dry run said 3 would be']);
++  assert.equal(checked.lines[0].status, VERIFY.PASS);
++  assert.equal(verifySignInAccountsInfo({}, 3), 'sign-in accounts: the receipt does not count them (written by an older tool)');
++  assert.equal(verifySignInAccountsInfo({ signInAccountsDeleted: 2, signInAccountsNotCounted: 0, signInAccountsExact: false }, null), 'sign-in accounts: the receipt says at least 2 deleted (the run\'s count may be short of what was deleted: the run\'s line says why); the plan\'s total is not known (its dry-run file was written by an older tool)');
++});
++
++test('DEACT item 3: after a stop and --resume the total covers every student finished across the runs (as KG5 adds up the plan\'s counts)', async () => {
++  const w = world();
++  const outDir = newDir();
++  const { planSha256: sha, signInAccounts } = await runStudentPurge(base(w, { outDir }));
++  assert.equal(signInAccounts, 4, 'stu-1 two, stu-2 and stu-3 one each');
++  world.failing = ['stu-2'];
++  const first = await runStudentPurge(base(w, executeArgs(outDir, sha)));
++  world.failing = undefined;
++  // Part-way: stu-1 (2) and stu-3 (1) finished; the plan said 3 for them, 4 for all.
++  assert.deepEqual(first.signInAccounts, { deleted: 3, notCounted: 0, cutOff: false, retried: 0, planned: 4, asPlanned: 3 });
++  assert.equal(runSignInAccountsLine(first.signInAccounts, { finishedAll: first.finishedAll }), 'Sign-in accounts deleted: 3; the plan\'s dry run said 3 would be for the students finished, 4 for all.');
++  assert.deepEqual(signInFields(receiptIn(outDir)), [3, 0, true, 4, 3]);
++  const resumed = await runStudentPurge(base(w, executeArgs(outDir, sha, { resume: true })));
++  assert.equal(resumed.finishedAll, true);
++  // Every run: the first run's two students and the resume's one, not only the last run's. stu-2 failed in the first
++  // run: what it deleted of theirs is counted only if it wrote their audit entry, so the total is "at least".
++  assert.deepEqual(signInFields(receiptIn(outDir)), [4, 0, false, 4, 4]);
++  assert.equal(runSignInAccountsLine(resumed.signInAccounts, { finishedAll: true }), 'Sign-in accounts deleted: at least 4; 1 student(s) failed in a run and were finished by another: accounts the failed run deleted are counted only if it wrote their audit entry; the plan\'s dry run said 4 would be.');
++});
++
++test('DEACT item 3: a student finished in a run that was cut off is counted from their audit entry; one the rule found already gone is said to be not counted', async () => {
++  const w = world();
++  const outDir = newDir();
++  const { planSha256: sha } = await runStudentPurge(base(w, { outDir }));
++  // Cut off after the rule finished stu-1 (a dropped connection): the run never answered, the journal has stu-1.
++  const rule = w.permanentlyDeleteStudents;
++  const cutOff = async (options) => {
++    if (options.dryRun) return rule(options);
++    await rule({ ...options, studentIds: options.studentIds.slice(0, 1) });
++    throw new Error('the operator\'s connection dropped');
++  };
++  await assert.rejects(runStudentPurge({ ...base(w, executeArgs(outDir, sha)), permanentlyDeleteStudents: cutOff }), /connection dropped/);
++  const resumed = await runStudentPurge(base(w, executeArgs(outDir, sha, { resume: true })));
++  assert.equal(resumed.finishedAll, true);
++  assert.deepEqual(signInFields(receiptIn(outDir)), [4, 0, false, 4, 4], 'stu-1\'s two accounts from their audit entry, the others from the rule\'s answer');
++  // The run that was cut off may have deleted accounts it never counted (the rule deletes every student's first): "at least".
++  assert.equal(runSignInAccountsLine(resumed.signInAccounts, { finishedAll: true }), 'Sign-in accounts deleted: at least 4; a run was cut off: it may have deleted accounts it never counted (the rule deletes every student\'s accounts before it finishes the first); the plan\'s dry run said 4 would be.');
++  // Already gone when sent (the stand-in's notFound): nothing of theirs is counted, and the line says so.
++  const w2 = world();
++  const other = newDir();
++  const { planSha256 } = await runStudentPurge(base(w2, { outDir: other }));
++  const original = w2.permanentlyDeleteStudents;
++  const goneFirst = async (args) => { if (!args.dryRun) w2.docs.delete('stu-3'); return original(args); };
++  const done = await runStudentPurge({ ...base(w2, executeArgs(other, planSha256)), permanentlyDeleteStudents: goneFirst });
++  assert.deepEqual(done.signInAccounts, { deleted: 3, notCounted: 1, cutOff: false, retried: 0, planned: 4, asPlanned: 3 });
++  // A student whose run failed after their accounts and audit entry (as at the identity records): --resume's answer counts
++  // 0 for them (the accounts were already gone); their audit entry, written by the run that failed, says 1.
++  const w3 = world();
++  const third = newDir();
++  const { planSha256: thirdSha } = await runStudentPurge(base(w3, { outDir: third }));
++  world.failing = ['stu-2'];
++  await runStudentPurge(base(w3, executeArgs(third, thirdSha)));
++  world.failing = undefined;
++  w3.audits.set('deleted-student:receipt-stu-2', 1);
++  const rule3 = w3.permanentlyDeleteStudents;
++  const answersZero = async (options) => {
++    const answer = await rule3(options);
++    return options.dryRun ? answer : { ...answer, results: answer.results.map((entry) => ({ ...entry, deletedAuthUsers: 0 })) };
++  };
++  await runStudentPurge({ ...base(w3, executeArgs(third, thirdSha, { resume: true })), permanentlyDeleteStudents: answersZero });
++  assert.deepEqual(signInFields(receiptIn(third)), [4, 0, false, 4, 4], 'stu-2 counted from their audit entry, not the resume\'s 0');
++  assert.equal(runSignInAccountsLine(done.signInAccounts, { finishedAll: done.finishedAll }), 'Sign-in accounts deleted: at least 3; 1 finished student(s) not counted (already gone when sent, or finished in a run that was cut off with no audit entry found for them); the plan\'s dry run said 4 would be.');
++});
++
++test('DEACT item 3: a dry-run file written by an older tool (no sign-in accounts) is still carried out; the run says the plan\'s total is not known', async () => {
++  const w = world();
++  const outDir = newDir();
++  const { planSha256: sha } = await runStudentPurge(base(w, { outDir }));
++  const dryFile = path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE);
++  const { signInAccounts: _total, ...dry } = JSON.parse(fs.readFileSync(dryFile, 'utf8')); // eslint-disable-line no-unused-vars
++  const older = { ...dry, byStudent: Object.fromEntries(Object.entries(dry.byStudent).map(([id, { signInAccounts: _n, ...entry }]) => [id, entry])) }; // eslint-disable-line no-unused-vars
++  fs.writeFileSync(dryFile, `${JSON.stringify(older, null, 2)}\n`);
++  const done = await runStudentPurge(base(w, executeArgs(outDir, sha)));
++  assert.equal(done.outcome, 'done');
++  assert.deepEqual(signInFields(receiptIn(outDir)), [4, 0, true, null, null]);
++  assert.equal(runSignInAccountsLine(done.signInAccounts, { finishedAll: true }), 'Sign-in accounts deleted: 4; the plan\'s total is not known (its dry-run file was written by an older tool, which did not count them).');
++  const checked = await verifyStudentPurge(verifyArgs(w, outDir, sha));
++  assert.deepEqual(checked.lines[0].info, ['sign-in accounts: the receipt says 4 deleted; the plan\'s total is not known (its dry-run file was written by an older tool)']);
++  // A rule that does not say: the plan keeps null, never 0.
++  world.noAccountCounts = true;
++  try {
++    const silent = await runStudentPurge(base(world(), { outDir: newDir() }));
++    assert.equal(silent.signInAccounts, null);
++  } finally {
++    world.noAccountCounts = undefined;
++  }
++});
+-- 
+2.43.0
+
+
+From b13235217db257f43f38c8a2525c52254ff41e55 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 03:22:47 +0000
+Subject: [PATCH 7/7] DEACT: the switch ledger's boxes for the slice's hunks,
+ and its notes
+
+Sixteen hunks: fifteen fixes (d) and one comment (c). Every hunk has a box
+and none is unexplained. The notes are in
+docs/plans/switch-ledger/notes/deactivation-truth.md. Dropping 4(b) means
+dropping its entries along with its commits.
+---
+ .../functions/accountsFunctions.js.json           |  8 ++++++++
+ .../functions/classroomFunctions.js.json          |  1 +
+ .../functions/lib/districtSignIn.js.json          |  5 ++++-
+ .../switch-ledger/notes/deactivation-truth.md     | 15 +++++++++++++++
+ .../src/components/admin/ClassesAdmin.jsx.json    |  5 +++++
+ .../components/admin/accountStatusMessage.js.json |  3 +++
+ 6 files changed, 36 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/deactivation-truth.md
+ create mode 100644 docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/admin/accountStatusMessage.js.json
+
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index ebe9f85c..8a17fcd5 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -2,11 +2,14 @@
+ {"key":"0069e86b4b67f561","at":"+2847,17","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+  stage(\"audit\");` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
+ {"key":"0c20d83da10023e3","at":"+2808,0","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  const receipt = crypto.randomBytes(8).toString(\"hex\");`"},
+ {"key":"0ddff8ea0e135566","at":"+3036,4","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); and a real run counts by collection as its dry run does (byCollection, the lead's request of 2026-12-13); here: `-    deletedAuthUsers,`"},
++{"key":"11c5a09d52420b8d","at":"+11","box":"d","what":"DEACT 4(b): currentDistrictRequest taken through lib/districtSignIn (the district of the request, for an account found by address)"},
++{"key":"138de643dcb6c173","at":"+2118,39","box":"d","what":"DEACT 1 and 4(b): setStudentAccountStatus counts only the revokes that succeeded and names each account not changed (accountsNotChanged); a directory row whose account is gone is looked up by its address, changed only when exactly one verified account has it and it is certainly this student's; studentDeactivationTruth.test.mjs, studentAccountMerge/studentDeactivation.test.mjs (emulator, test:account-merge:emulator)"},
+ {"key":"1bf36f6a196d8cf3","at":"+1023,5","box":"d","what":"the losing commit's ALREADY_EXISTS (gRPC 6) is answered with the checks' own HttpsError already-exists and the same words, not internal; reached only in the race; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator)"},
+ {"key":"279bba01009aaabf","at":"+341,11","box":"b","what":"A1 (roles lane): resolveSignedInRole's platform-administrator branch, before the teacher check; taken only with ROLE_SWITCHES.issueRoleClaims on and an address on PLATFORM_ADMIN_EMAILS (empty as shipped); off it reads and writes nothing; platformRoles.test.mjs (\"resolveSignedInRole off\")"},
+ {"key":"2849a0bb0841f51b","at":"+347,4","box":"b","what":"KG13: the staff record is always a snapshot now, so its data is read without the null guard; KG14: a first sign-in is settled from it (requestDistrictFromAccount on; off: nothing)"},
+ {"key":"2c57e6e0db54c7ec","at":"+2911,3","box":"d","what":"each student found before anything is written"},
+ {"key":"2d1dfb682e54fd43","at":"+1078,3","box":"b","what":"Finding 4a (the lead's item 3 of 2026-12-13): listClasses lists only the request's district's classes with requestDistrictFromAccount on; off, every class as before"},
++{"key":"3296e4f1a58fa08c","at":"+340,2","box":"d","what":"DEACT 2: resolveSignedInRole's student-labelled branch refuses a deactivated roster row with studentSignIn's own code and words; studentDeactivationTruth.test.mjs 2b, 2d"},
+ {"key":"330b58b279e3e711","at":"+2733","box":"d","what":"stage mark: Live Challenge achievements"},
+ {"key":"33582366ecf4d482","at":"+2988,29","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  await writeAdminAudit(db, actor, \"student_permanently_deleted\", `deleted-student:${rece`"},
+ {"key":"355348883c19190f","at":"+11,2","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): resolveSignedInRole imports the settling; finding 4a: listClasses imports listingDistrictFor"},
+@@ -26,6 +29,8 @@
+ {"key":"6e9721448bf579b2","at":"+2781","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-      const authUser = await getAuth().getUserByEmail(email);`"},
+ {"key":"6f9da58265c65cc4","at":"+942","box":"c","what":"the check's refusal now names takenMessage: the same code and the same words; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator) (a retry after a dropped response hears exactly these words)"},
+ {"key":"707ecea399dcfd64","at":"+2744","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+  stage(\"liveChallengeTargets\");`"},
++{"key":"718e2b0adb0450c6","at":"+2167","box":"d","what":"DEACT 1: the audit entry carries the true sessionsRevoked and accountsNotChanged; studentDeactivationTruth.test.mjs 1a"},
++{"key":"79f840178dd4b2e8","at":"+279,5","box":"d","what":"DEACT 2: readStudentRosterPresence also returns the row's status, for the sign-in refusal; studentDeactivationTruth.test.mjs 2a to 2d"},
+ {"key":"7b584eaecb7c43cf","at":"+2712,7","box":"d","what":"the receipt is made once and kept on the roster row; a second run reads it back"},
+ {"key":"7c3119657bc27730","at":"+2970,2","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+  return { results, notFound, failed };` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
+ {"key":"816b6f364e7057cd","at":"+2884,26","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  for (const collectionName of adminPolicy.STUDENT_DIRECT_COLLECTIONS) {`"},
+@@ -37,10 +42,13 @@
+ {"key":"9c21274b201c1ec7","at":"+966,9","box":"c","what":"a comment: which document is the lock, and why nothing can be half-written; no code"},
+ {"key":"9d8de0469a6886a8","at":"+2868,0","box":"d","what":"the old order's blank line"},
+ {"key":"9fedacb88e3c20d9","at":"+2816,0","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  await studentOwnWorkErasure().eraseStudentOwnWork({`"},
++{"key":"a99cf1eae3229287","at":"+2060,57","box":"d","what":"DEACT 1, 4(a) and 4(b): setStudentAccountStatus: a failed disable is named, not swallowed; the ID-and-PIN account's sessions end (revoked, never disabled); an account found by address only when certainly the student's; studentDeactivationTruth.test.mjs, studentAccountMerge/studentDeactivation.test.mjs (emulator)"},
+ {"key":"adb92455a0a47261","at":"+2721","box":"d","what":"the receipt is written with the deletion mark"},
++{"key":"c2db884f82feb136","at":"+414,3","box":"d","what":"DEACT 2: resolveSignedInRole's Google branch refuses a deactivated roster row before any claim, with studentSignIn's own code and words; studentDeactivationTruth.test.mjs 2a, 2d"},
+ {"key":"c5523e7cfd856cf0","at":"+3034","box":"d","what":"a dry run answers what it would delete and rewrite, by collection, and what it would keep"},
+ {"key":"ce0a664c93a2c5ee","at":"+2731","box":"d","what":"stage mark: class points"},
+ {"key":"cfad5c65f3a43d56","at":"+940","box":"c","what":"the already-exists words named once (takenMessage), so the check and the race answer say exactly the same; unchanged for every caller; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator), studentIdentityServerContract.test.mjs"},
++{"key":"d5fcfc598533d5d0","at":"+2169","box":"d","what":"DEACT 1: the reply carries the true sessionsRevoked and accountsNotChanged; studentDeactivationTruth.test.mjs 1a to 1d"},
+ {"key":"da4aea41f5a06655","at":"+999","box":"d","what":"createStudentAccount: the sign-in key studentAliases/{KEY} is CREATED in the atomic batch (was set with merge), so of two calls for one ID that both passed the read-only checks, the second commit fails and none of its three documents is written; the checks already refuse an existing alias, so nothing a merge allowed is refused; with every switch off behaviour changes only in that race; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator)"},
+ {"key":"de59401fd79e7634","at":"+2700","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  if (!rosterSnapshot.exists && directorySnapshot.empty && aliasSnapshot.empty) {` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
+ {"key":"e5f415fbdaf0f02f","at":"+2821,25","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  await recursiveDeleteDocument(db, rosterRef, deleted, \"gradesWithSubcollections\");` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
+diff --git a/docs/plans/switch-ledger/functions/classroomFunctions.js.json b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
+index d290a463..dba82dd8 100644
+--- a/docs/plans/switch-ledger/functions/classroomFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
+@@ -4,6 +4,7 @@
+ {"key":"1ea3f3192d091e14","at":"+4012,2","box":"d","what":"audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"},
+ {"key":"27ba77cc832849dc","at":"+409,9","box":"d","what":"SI4 (the audit's security pass): linkGoogleAccount settles a first sign-in (KG14, switch on only) and writes the alias only once the row is proved (its class code, and no other Google account); off, a refused link no longer leaves an alias, as the comment over the roster lookup asks"},
+ {"key":"559eaf994e99cfd3","at":"+355,5","box":"b","what":"SI2/SI2b re-cut: with requestDistrictFromAccount on, an id not on the roster reads the typed id's row too (the same reads as another district's id) and is counted. Off: today's answer, not counted."},
++{"key":"58dfe7894b98de31","at":"+398,5","box":"d","what":"DEACT 2: linkGoogleAccount refuses a deactivated roster row after the class code, with studentSignIn's own code and words, and links nothing; studentDeactivationTruth.test.mjs 2c, 2e"},
+ {"key":"74ad1cd0a6324c0d","at":"+4129,7","box":"d","what":"audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"},
+ {"key":"77377e86f543992e","at":"+3999,2","box":"d","what":"audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"},
+ {"key":"805f7289676a5d84","at":"+8,3","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13), re-cut by SI2: linkGoogleAccount imports the settling and recordOfAnotherDistrict"},
+diff --git a/docs/plans/switch-ledger/functions/lib/districtSignIn.js.json b/docs/plans/switch-ledger/functions/lib/districtSignIn.js.json
+index 94c8dc31..945c6aa7 100644
+--- a/docs/plans/switch-ledger/functions/lib/districtSignIn.js.json
++++ b/docs/plans/switch-ledger/functions/lib/districtSignIn.js.json
+@@ -1,5 +1,8 @@
+ [
+ {"key":"2271c9f716b7acd2","at":"+15,4","box":"c","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13), re-cut by SI2: a comment only"},
++{"key":"553ad28dbc791d4f","at":"+21,3","box":"c","what":"DEACT 4(b): a comment only, naming currentDistrictRequest"},
+ {"key":"7eea1b33da5640d5","at":"+22,3","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13), re-cut by SI2: settleFirstSignInFromRecord and recordOfAnotherDistrict re-exported to the handlers"},
+-{"key":"990c5f52ea067062","at":"+26,3","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13), re-cut by SI2: settleFirstSignInFromRecord and recordOfAnotherDistrict re-exported to the handlers"}
++{"key":"990c5f52ea067062","at":"+26,3","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13), re-cut by SI2: settleFirstSignInFromRecord and recordOfAnotherDistrict re-exported to the handlers"},
++{"key":"d9d1f6290daed846","at":"+27","box":"d","what":"DEACT 4(b): currentDistrictRequest passed on from the request wrapper, as the other helpers are; districtRequestTextContracts.test.mjs"},
++{"key":"d9d1f6290daed846#2","at":"+32","box":"d","what":"DEACT 4(b): currentDistrictRequest passed on from the request wrapper, as the other helpers are; districtRequestTextContracts.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/deactivation-truth.md b/docs/plans/switch-ledger/notes/deactivation-truth.md
+new file mode 100644
+index 00000000..9f0a5e61
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/deactivation-truth.md
+@@ -0,0 +1,15 @@
++# Deactivation tells the truth, and reaches every sign-in (slice DEACT)
++
++Sixteen hunks in six files. None is behind a switch: each is a fix (box d), but one is a comment (box c). Dropping 4(b) means dropping its entries below (the `accountByAddress` part of `setStudentAccountStatus`, and the three `currentDistrictRequest` hunks in `functions/accountsFunctions.js` and `functions/lib/districtSignIn.js`) along with its commits.
++
++**`functions/accountsFunctions.js`, `setStudentAccountStatus`, box d (items 1, 4(a), 4(b)).** `sessionsRevoked` counts only the revokes that succeeded (it counted every directory id). A failed disable is no longer swallowed: every account not changed is named in `accountsNotChanged` (kind, step, notFound, code; never an id), in the reply and the audit entry. "No such account" is notFound, nothing to change. 4(a): the ID-and-PIN account `student:<key>` has its sessions ended on deactivation. It is revoked, never disabled, so reactivation has nothing to turn back on. 4(b): a directory row whose account is gone is looked up by its address. The account is changed only when exactly one account has the address, verified, and it is not staff, has no other role and no other student's id, and is of the roster row's district. Reactivation uses the same lookup. The roster row's status is written either way, as before. Tests: `tests/platform/studentDeactivationTruth.test.mjs` (1a to 1d, 4a, 4b); `tests/integration/studentAccountMerge/studentDeactivation.test.mjs` (real Auth, `npm run test:account-merge:emulator`).
++
++**`functions/accountsFunctions.js`, `readStudentRosterPresence` and `resolveSignedInRole`, box d (item 2).** Both student branches refuse a roster row whose status is `disabled`, with `studentSignIn`'s own code and words, before any claim. An active row, or one with no status, is unaffected. Tests: 2a, 2b, 2d.
++
++**`functions/classroomFunctions.js`, `linkGoogleAccount`, box d (item 2).** The same refusal, after the class code check; nothing is linked. Tests: 2c, 2e.
++
++**`functions/lib/districtSignIn.js`, box d, and one comment, box c (4(b)).** It passes `currentDistrictRequest` on from the request wrapper, as it passes the other helpers. The text contracts read the backend with the wrapper's own require taken out by its exact shape (`tests/platform/districtRequestTextContracts.test.mjs`).
++
++**`src/components/admin/accountStatusMessage.js` (new) and `ClassesAdmin.jsx`, box d (item 1).** The class screen's sentence after deactivating or reactivating: the change, and only real failures counted and named. The screen is lazily loaded; nothing is added to the first load. Test: 3.
++
++Item 3 (the purge's account totals) is a tool under `scripts/` and has no hunk here.
+diff --git a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+new file mode 100644
+index 00000000..5fe244b1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"99bec491171a2046","at":"+9","box":"d","what":"DEACT 1: the class screen says what deactivation did, from the reply (accountStatusMessage); lazily loaded, not on the first load; studentDeactivationTruth.test.mjs 3"},
++{"key":"b587af2ad765963b","at":"+447","box":"d","what":"DEACT 1: the class screen says what deactivation did, from the reply (accountStatusMessage); lazily loaded, not on the first load; studentDeactivationTruth.test.mjs 3"},
++{"key":"f89b0a2aafd451bf","at":"+479","box":"d","what":"DEACT 1: the class screen says what deactivation did, from the reply (accountStatusMessage); lazily loaded, not on the first load; studentDeactivationTruth.test.mjs 3"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/admin/accountStatusMessage.js.json b/docs/plans/switch-ledger/src/components/admin/accountStatusMessage.js.json
+new file mode 100644
+index 00000000..e1d35309
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/admin/accountStatusMessage.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ccdc660fa2e35a5d","at":"+1,15 (added)","box":"d","what":"DEACT 1: the sentence the class screen shows: the change, and only real failures counted and named; studentDeactivationTruth.test.mjs 3"}
++]
+-- 
+2.43.0
+
