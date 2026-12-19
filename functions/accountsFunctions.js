@@ -2110,6 +2110,23 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
       }
     }
   }
+  // The ID-and-PIN account (student:<key>), which the directory never names: on deactivation its sessions are ended,
+  // so a student signed in with a PIN is out at the next token refresh. It is revoked, NOT disabled, as
+  // combineStudentAccounts does it: studentSignIn already refuses a deactivated row, so reactivation has nothing to
+  // turn back on for it (the next PIN sign-in after reactivation works as ever). A student who never signed in with
+  // a PIN has no such account: notFound, nothing to change.
+  if (!active) {
+    let key = null;
+    try { key = authLib.studentIdKey(studentId); } catch { key = null; }
+    if (key) {
+      try {
+        await getAuth().revokeRefreshTokens(`student:${key}`);
+        sessionsRevoked += 1;
+      } catch (error) {
+        notChanged("pin", "endSessions", error);
+      }
+    }
+  }
   const stamp = await districtStampFor(request.auth);
 
   await studentRef.set(stamp(studentRef, {

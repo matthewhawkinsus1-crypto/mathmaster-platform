@@ -75,12 +75,13 @@ test('1a. deactivation: the Google account found is disabled and its sessions en
   const reply = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: false }) });
   assert.equal(reply.status, 'disabled');
   assert.equal(reply.sessionsRevoked, 1, 'only the revoke that succeeded is counted (it was 2: every id in the directory)');
-  assert.deepEqual(reply.accountsNotChanged, [{ account: 'google', step: 'disable', notFound: true }]);
+  // (Since DEACT 4(a), the PIN account is asked too; this student never signed in with a PIN, so it is not found.)
+  assert.deepEqual(reply.accountsNotChanged, [{ account: 'google', step: 'disable', notFound: true }, { account: 'pin', step: 'endSessions', notFound: true }]);
   assert.equal(auth.disabled.get(GOOGLE_UID), true);
   assert.deepEqual(auth.revoked, [GOOGLE_UID]);
   assert.equal(db.data('grades', STUDENT).status, 'disabled');
   const [entry] = auditOf(db, 'student_account_deactivated');
-  assert.deepEqual(entry.details, { sessionsRevoked: 1, accountsNotChanged: [{ account: 'google', step: 'disable', notFound: true }] });
+  assert.deepEqual(entry.details, { sessionsRevoked: 1, accountsNotChanged: [{ account: 'google', step: 'disable', notFound: true }, { account: 'pin', step: 'endSessions', notFound: true }] });
 });
 
 test('1b. deactivation: a failure to disable is not swallowed; the row is deactivated anyway, and no session is counted', async () => {
@@ -88,7 +89,7 @@ test('1b. deactivation: a failure to disable is not swallowed; the row is deacti
   const auth = accountsAuth({ fail: { [`update:${GOOGLE_UID}`]: 'auth/internal-error' } });
   const reply = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: false }) });
   assert.equal(reply.sessionsRevoked, 0);
-  assert.deepEqual(reply.accountsNotChanged, [{ account: 'google', step: 'disable', notFound: false, code: 'auth/internal-error' }]);
+  assert.deepEqual(reply.accountsNotChanged, [{ account: 'google', step: 'disable', notFound: false, code: 'auth/internal-error' }, { account: 'pin', step: 'endSessions', notFound: true }]);
   assert.equal(auth.disabled.has(GOOGLE_UID), false);
   assert.deepEqual(auth.revoked, [], 'an account that could not be disabled is not revoked either (as combineStudentAccounts)');
   assert.equal(db.data('grades', STUDENT).status, 'disabled', 'the roster row is deactivated either way');
@@ -99,7 +100,7 @@ test('1c. deactivation: disabled but its sessions not ended is named as endSessi
   const auth = accountsAuth({ fail: { [`revoke:${GOOGLE_UID}`]: 'auth/quota-exceeded' } });
   const reply = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: false }) });
   assert.equal(reply.sessionsRevoked, 0);
-  assert.deepEqual(reply.accountsNotChanged, [{ account: 'google', step: 'endSessions', notFound: false, code: 'auth/quota-exceeded' }]);
+  assert.deepEqual(reply.accountsNotChanged, [{ account: 'google', step: 'endSessions', notFound: false, code: 'auth/quota-exceeded' }, { account: 'pin', step: 'endSessions', notFound: true }]);
   assert.equal(auth.disabled.get(GOOGLE_UID), true);
 });
 
@@ -188,4 +189,42 @@ test('3. the class screen: the change, and only real failures, counted and named
     accountStatusMessage(label, true, { accountsNotChanged: [{ account: 'google', step: 'enable', notFound: false, code: 'a' }, { account: 'pin', step: 'enable', notFound: false, code: 'b' }] }),
     'Ines Vantwest (734120) can sign in again. 2 sign-in accounts could not be turned on again (a, b). The roster row is active.',
   );
+});
+
+// DEACT 4(a): the ID-and-PIN account's sessions end on deactivation; it is revoked, never disabled, so reactivation
+// has nothing to turn back on, and the next PIN sign-in after reactivation works.
+const PIN_UID = `student:${KEY}`;
+
+test('4a-1. deactivation ends the PIN account\'s sessions too, counts it, and never disables it', async () => {
+  const db = seed({ directoryUids: [] });
+  const auth = accountsAuth({ users: [PIN_UID] });
+  const reply = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: false }) });
+  assert.equal(reply.sessionsRevoked, 1);
+  assert.deepEqual(reply.accountsNotChanged, []);
+  assert.deepEqual(auth.revoked, [PIN_UID]);
+  assert.equal(auth.disabled.has(PIN_UID), false, 'revoked, not disabled');
+});
+
+test('4a-2. a failure to end the PIN account\'s sessions is named, not counted', async () => {
+  const db = seed({ directoryUids: [] });
+  const auth = accountsAuth({ users: [PIN_UID], fail: { [`revoke:${PIN_UID}`]: 'auth/internal-error' } });
+  const reply = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: false }) });
+  assert.equal(reply.sessionsRevoked, 0);
+  assert.deepEqual(reply.accountsNotChanged, [{ account: 'pin', step: 'endSessions', notFound: false, code: 'auth/internal-error' }]);
+});
+
+test('4a-3. the round trip: deactivated, the PIN sign-in is refused; reactivated, it works, and the PIN account was never touched again', async () => {
+  const db = seed({ directoryUids: [GOOGLE_UID] });
+  const auth = accountsAuth({ users: [GOOGLE_UID, PIN_UID] });
+  const off = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: false }) });
+  assert.equal(off.sessionsRevoked, 2, 'the Google account and the PIN account');
+  assert.deepEqual(auth.revoked, [GOOGLE_UID, PIN_UID]);
+  await assert.rejects(runServerCallable('studentSignIn', { db, auth, request: { data: { studentId: STUDENT, passcode: PIN } } }), (error) => error.code === 'permission-denied');
+  const on = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: true }) });
+  assert.deepEqual(on.accountsNotChanged, []);
+  assert.equal(auth.disabled.get(GOOGLE_UID), false, 'the Google account is on again');
+  assert.equal(auth.disabled.has(PIN_UID), false, 'the PIN account was never disabled, so there is nothing to turn back on');
+  assert.deepEqual(auth.revoked, [GOOGLE_UID, PIN_UID], 'reactivation revokes nothing');
+  const pin = await runServerCallable('studentSignIn', { db, auth, request: { data: { studentId: STUDENT, passcode: PIN } } });
+  assert.equal(pin.studentId, STUDENT);
 });
