@@ -326,6 +326,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 03:12 UTC on 2026-12-19: #831 (look-alike characters, switch off) opened under the standing yes, stacked on #829
+
+- **#831:** branch `claude/pr-look-alike-characters` at ecd1c1517, tree a4c6d0176, on #829's head 608d2fb74 (classroom faults CF4 re-cut; patch sha256 4292e488…).
+- **Its two conditions:** audit two TAKE, nothing owed (row 663e4fc80; 21,385 tests, 0 failed, 3 skipped). The lead rebuilt the exact tree: lint 0, ledger 0, functions identical, `audit:theme-colors` 0, `audit:answer-acceptance` 0, 485 related tests with 0 failed, build 0, first load within baseline.
+- **The switch `FOLD_LOOK_ALIKE_CHARACTERS` ships off;** the build leaves the code out. The browser's instant check and the server share the grader, so turning it on is one release for both, and the owner's own yes.
+- **Not approved to merge.** All four classroom fixes now have a verdict: CF1 merged (#822), CF2 merged (#823), CF3 open (#829), CF4 open (#831).
+
 ### State, 02:42 UTC on 2026-12-19: #830 (R1, stamping and the settings copy on) opened as a DRAFT under the standing yes, on HOLD
 
 - **#830:** branch `claude/pr-r1-stamping-on` at d17e41243, tree 2bf67cb5c, on `main` a53a3ab0d. The patch (sha256 21fbd892…) is the one audit two confirmed; on the audited base 3a99478de it gives tree 055b53a67, as confirmed.
