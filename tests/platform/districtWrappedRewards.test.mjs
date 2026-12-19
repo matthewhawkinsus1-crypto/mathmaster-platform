@@ -7,10 +7,13 @@
 
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, CALLERS, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
+// The words a student whose class names no district is refused with (functions/lib/districtRequest.js studentRecordFromClass).
+const { STUDENT_CLASS_HAS_NO_DISTRICT } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
 
 // "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
 // stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
@@ -33,7 +36,9 @@ const assignment = (extra = {}) => ({
 });
 /** The teacher's class with one student, an assignment past due, the student's reward balances. */
 const rewardsDb = () => documentDb({
-  'classes/c1': { name: 'Period 1', period: '1', teacherOfRecord: TEACHER },
+  // Stamped, as the backfill stamps every class before R2 ships: a student's district is their class's
+  // (studentRecordFromClass). The as-shipped test runs a student's case with it unstamped too.
+  'classes/c1': { name: 'Period 1', period: '1', teacherOfRecord: TEACHER, [DISTRICT_FIELD]: CURRENT },
   'grades/u-ada': { classId: 'c1', firstName: 'Ada', lastName: 'Lovelace', sisStudentId: '1500101', gradesByAssignment: {} },
   'assignments/a1': assignment(),
 });
@@ -98,7 +103,9 @@ test('rewardsFunctions: the eighteen callables, wrapped, behave exactly as befor
 // states are built by the platform's own functions, one after another, and
 // each writer is then proven, wrapped and as it was, from the state it needs.
 const SYNCED = Object.freeze({
-  'classes/c1': { name: 'Period 1', period: '1', teacherOfRecord: TEACHER },
+  // Stamped, as the backfill stamps every class before R2 ships: a student's district is their class's
+  // (studentRecordFromClass). The as-shipped test runs a student's case with it unstamped too.
+  'classes/c1': { name: 'Period 1', period: '1', teacherOfRecord: TEACHER, [DISTRICT_FIELD]: CURRENT },
   // The roster agrees with the class: the student's stored teacher is its teacher of record.
   'grades/u-ada': { classId: 'c1', classPeriod: '1', assignedTeacherEmail: TEACHER, firstName: 'Ada', lastName: 'Lovelace', sisStudentId: '1500101', gradesByAssignment: {} },
   'assignments/a1': assignment({
@@ -165,7 +172,11 @@ test('rewardsFunctions: which functions reached a write in this proof, and why t
   ]);
 });
 
-test('rewardsFunctions as shipped (R2 on), one district: every case above answers the same for every caller of the district', () => {
+test('rewardsFunctions as shipped (R2 on), one district: every case above answers the same for every caller of the district', async () => {
+  // A student is a caller of the district because their class is stamped (as the backfill stamps every class
+  // before R2 ships): a student's district is their class's (studentRecordFromClass). With the class unstamped
+  // the same student is refused, in the class's words, before anything is written.
+  assert.deepEqual(await asShippedWithClassUnstamped(REWARDS, 'syncStudentGrowthRewards', {}, STUDENTS['student of the class'], rewardsDb().snapshot(), 'classes/c1'), { answer: STUDENT_CLASS_HAS_NO_DISTRICT, wrote: false });
   // Every case above was also run wrapped with R2's switches as shipped, on the same database, and compared with its
   // wrapped run as before. For every caller of the district (signed in or not, teacher, administrator, student)
   // nothing differs: the same answer, database, log, requests and touches. What differs is only a caller whose sign-

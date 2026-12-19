@@ -40,6 +40,7 @@ const {
   projectSnapshot, rawCall, refusalOf, shutdown, signedIn,
 } = await import('./callableHost.mjs');
 const { buildSubmissionEnvelope } = await import('../../../functions/shared/submissionEnvelope.mjs');
+const { CURRENT_DISTRICT_ID } = await import('../../../functions/shared/districtProfileData.mjs');
 
 const CLASS = {
   own: 'boundary-class-own',
@@ -144,6 +145,9 @@ before(async () => {
     await db.collection('classes').doc(teacher.classId).set({
       name: `Boundary ${key}`, course: 'algebra1', courseLevel: 'standard', period: 'Period 1',
       teacherOfRecord: teacher.email, status: 'active',
+      // The district the class is in, as the backfill stamps every class before R2 (readiness line 3): with R2 on, a
+      // student's district is their class's (functions/lib/districtRequest.js studentRecordFromClass).
+      district: CURRENT_DISTRICT_ID,
     });
     // eslint-disable-next-line no-await-in-loop
     await db.collection('teacherDirectory').doc(teacher.email).set({ email: teacher.email, active: true });

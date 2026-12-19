@@ -27,7 +27,7 @@ import { CALLERS, CURRENT, TEACHER, UNKNOWN, studentAccount } from './helpers/wr
 
 const require = createRequire(import.meta.url);
 const {
-  ACCOUNT_RECORD_CACHE_LIMIT, accountRecordsKeptForTest, standInAccountRecordReaderForTest, withCallerDistrict, withEachDistrict, withRecordDistrict,
+  ACCOUNT_RECORD_CACHE_LIMIT, STUDENT_CLASS_HAS_NO_DISTRICT, STUDENT_ROSTER_DISAGREES, accountRecordsKeptForTest, standInAccountRecordReaderForTest, standInRecordAnchorReaderForTest, withCallerDistrict, withEachDistrict, withRecordDistrict,
 } = require('../../functions/lib/districtRequest.js');
 const { districtStampFor } = require('../../functions/lib/districtStamp.js');
 
@@ -147,9 +147,17 @@ test('ON: a label wins and nothing is read; no label, the account\'s own record 
     [`teacherDirectory/${TEACHER}`]: { [DISTRICT_FIELD]: CURRENT },
     'teacherDirectory/no-district@desotoisd.org': { active: true },
     'teacherDirectory/elsewhere@desotoisd.org': { [DISTRICT_FIELD]: UNKNOWN },
-    'grades/1001': { [DISTRICT_FIELD]: CURRENT },
+    // A student's roster row decides as its class says (studentRecordFromClass, the lead's ruling on R2): the class
+    // is stamped, as the backfill leaves every class.
+    'grades/1001': { classId: 'class-1001', [DISTRICT_FIELD]: CURRENT },
+    'grades/1002': { [DISTRICT_FIELD]: CURRENT },
+    'grades/1003': { classId: 'class-1001', [DISTRICT_FIELD]: 'district-elsewhere' },
+    'grades/1004': { classId: 'class-unstamped', [DISTRICT_FIELD]: CURRENT },
   };
+  // The classes, read through the district's anchor reader (a server-only record), not the caller's own record.
+  const classes = recordsReader({ 'classes/class-1001': { [DISTRICT_FIELD]: CURRENT }, 'classes/class-unstamped': { name: 'Period 4' } });
   const reader = recordsReader(records);
+  const restoreClasses = standInRecordAnchorReaderForTest(classes.read);
   await withSwitches({ requestDistrictFromAccount: true }, () => withReader(reader, async () => {
     assert.deepEqual((await insideCallable(CALLERS['teacher, this district'])).asked, { district: CURRENT });
     assert.deepEqual(reader.reads, [], 'a label: no read');
@@ -161,9 +169,17 @@ test('ON: a label wins and nothing is read; no label, the account\'s own record 
     assert.deepEqual((await insideCallable(plain('elsewhere@desotoisd.org'))).asked, { refused: 'permission-denied: This account is not assigned to a district.' }, 'a record naming a district the platform does not have: refused when asked');
     assert.deepEqual((await insideCallable(studentAccount('1001'))).asked, { district: CURRENT });
     assert.ok(reader.reads.includes('grades/1001'), 'a student: their roster record');
+    assert.deepEqual(classes.reads, ['classes/class-1001'], 'and its class');
+    // A student in no class, a row naming another district than its class, a class naming none: in no district.
+    // Refused by the wrapper itself, in studentRecordFromClass's words, before the handler runs (audit four).
+    for (const [studentId, words] of [['1002', STUDENT_CLASS_HAS_NO_DISTRICT], ['1003', STUDENT_ROSTER_DISAGREES], ['1004', STUDENT_CLASS_HAS_NO_DISTRICT]]) {
+      // eslint-disable-next-line no-await-in-loop
+      const refused = await insideCallable(studentAccount(studentId)).then(() => null, (error) => `${error.code}: ${error.message}`);
+      assert.equal(refused, `permission-denied: ${words}`, studentId);
+    }
     assert.deepEqual((await insideCallable(CALLERS['teacher, unknown district'])).asked, { refused: 'permission-denied: This account is not assigned to a district.' });
     assert.deepEqual((await insideCallable(null)).asked, { district: CURRENT }, 'before sign-in: as today');
-  }));
+  })).finally(restoreClasses);
 });
 
 test('ON: a trigger is in its record\'s district, a job in the district it runs for', async () => {
@@ -263,15 +279,19 @@ test('ON (piece 2): a writer handed no caller stamps the request\'s district: a 
 });
 
 test('a district refusal from a writer that stamps for itself reaches the browser as that refusal, not as INTERNAL; any other error is the handler\'s own object', async () => {
-  const refusal = new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
-  const caught = await withCallerDistrict('probe', () => { throw refusal; })({ auth: CALLERS.teacher, data: {} }).catch((error) => error);
-  assert.equal(caught.constructor.name, 'HttpsError');
-  assert.deepEqual([caught.code, caught.message], ['permission-denied', 'This account is not assigned to a district.']);
-  const own = new Error('the handler\'s own');
-  assert.equal(await withCallerDistrict('probe', async () => { throw own; })({ auth: CALLERS.teacher, data: {} }).catch((error) => error), own);
-  // A look-alike that is not the tenancy module's error is not touched.
-  const lookAlike = Object.assign(new Error('x'), { name: 'DistrictTenancyError', code: 'permission-denied' });
-  assert.equal(await withCallerDistrict('probe', () => { throw lookAlike; })({ auth: CALLERS.teacher, data: {} }).catch((error) => error), lookAlike);
+  // The teacher signs in with no label: as shipped the wrapper reads their staff record first. It is read from a
+  // stand-in (none found), not from a real database: a read that failed would be "unavailable" (audit four).
+  await withReader(NO_RECORDS(), async () => {
+    const refusal = new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
+    const caught = await withCallerDistrict('probe', () => { throw refusal; })({ auth: CALLERS.teacher, data: {} }).catch((error) => error);
+    assert.equal(caught.constructor.name, 'HttpsError');
+    assert.deepEqual([caught.code, caught.message], ['permission-denied', 'This account is not assigned to a district.']);
+    const own = new Error('the handler\'s own');
+    assert.equal(await withCallerDistrict('probe', async () => { throw own; })({ auth: CALLERS.teacher, data: {} }).catch((error) => error), own);
+    // A look-alike that is not the tenancy module's error is not touched.
+    const lookAlike = Object.assign(new Error('x'), { name: 'DistrictTenancyError', code: 'permission-denied' });
+    assert.equal(await withCallerDistrict('probe', () => { throw lookAlike; })({ auth: CALLERS.teacher, data: {} }).catch((error) => error), lookAlike);
+  });
 });
 
 test('the callers\' records kept per instance have a ceiling: past it the oldest is dropped, and is read again when asked', async () => {

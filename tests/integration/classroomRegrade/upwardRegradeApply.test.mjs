@@ -129,6 +129,9 @@ test.before(async () => {
   await db.collection('classes').doc(CLASS_ID).set({
     name: 'D8 re-grade — Period 1', course: 'algebra2', courseLevel: 'standard',
     period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
+    // The district the class is in, as the backfill stamps every class before R2 (readiness line 3): with R2 on, a
+    // student's district is their class's (functions/lib/districtRequest.js studentRecordFromClass).
+    [DISTRICT_FIELD]: CURRENT_DISTRICT_ID,
   });
   await db.collection('assignments').doc(ASSIGNMENT_ID).set({
     title: 'D8 re-grade fixture',
@@ -269,15 +272,15 @@ test('the count, then the step: only "raise" is raised, through the platform\'s 
       assert.equal(raisedPosts.at(-1).grade, 100);
       assert.equal(raisedPosts.at(-1).grade, teacherPosts.at(-1)?.grade, 'the same grade as the teacher\'s correction posts');
     };
-    // R2's two switches off, as this was measured: this suite's class carries no district, and with
-    // requestDistrictFromAccount on the sync runs only for a grade whose class gives its district.
+    // R2's two switches off, as this was measured (off, nothing reads the class's district): then as shipped.
     const restoreSwitches = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false });
     try {
       await postsOf();
     } finally {
       restoreSwitches();
     }
-    // As shipped (R2 on), one district: the class stamped as the backfill stamps every class before R2. The same
+    // As shipped (R2 on), one district: the class stamped as the backfill stamps every class before R2 (it is from
+    // the seed on, since the students' own callables need it; the update below changes nothing then). The same
     // grade is posted. (The wrapper's read of the class is given a fresh start, so no answer kept from before counts.)
     assert.deepEqual([DISTRICT_TENANCY.issueDistrictClaim, DISTRICT_TENANCY.requestDistrictFromAccount], [true, true], 'as shipped: R2 on');
     await db.collection('classes').doc(CLASS_ID).update({ [DISTRICT_FIELD]: CURRENT_DISTRICT_ID });

@@ -18,7 +18,7 @@ import { createRequire } from 'node:module';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb, loadFunctionsModule, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, dumpStore, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, AS_SHIPPED_RUNS, CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, dumpStore, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
 
 // "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
 // stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
@@ -29,6 +29,8 @@ after(() => { restoreR2Switches(); });
 
 // The shared request context (the same copy the harness loaded).
 const functionsRequire = createRequire(new URL('../../functions/index.js', import.meta.url));
+// The words a student whose class names no district is refused with (functions/lib/districtRequest.js studentRecordFromClass).
+const { STUDENT_CLASS_HAS_NO_DISTRICT } = functionsRequire('./lib/districtRequest.js');
 
 // The deployment's settings these functions read, the same on both sides (no real value).
 Object.assign(process.env, {
@@ -75,7 +77,9 @@ const CLASSROOM = { file: 'classroomFunctions.js', nowMs: NOW, fresh: true, user
 const ACCOUNTS = { file: 'accountsFunctions.js', nowMs: NOW, fresh: true };
 const GRADING = { file: 'gradingFunctions.js', nowMs: NOW, fresh: true };
 const BASE = Object.freeze({
-  'classes/c1': { name: 'Period 1', period: '1', teacherOfRecord: TEACHER, course: 'algebra1' },
+  // Stamped, as the backfill stamps every class before R2 ships: a student's district is their class's
+  // (studentRecordFromClass). The as-shipped test runs a student's case with it unstamped too.
+  'classes/c1': { name: 'Period 1', period: '1', teacherOfRecord: TEACHER, course: 'algebra1', [DISTRICT_FIELD]: CURRENT },
   'grades/u-ada': { classId: 'c1', firstName: 'Ada', lastName: 'Lovelace', assignedTeacherEmail: TEACHER, googleUserId: 'g-ada' },
   'assignments/a1': {
     schemaVersion: 5, title: 'Lines', assignedClassIds: ['c1'], revision: 1, teacherEmail: TEACHER, createdBy: uidOf('teacher'), dueAt: new Date(NOW + 86_400_000).toISOString(),
@@ -489,7 +493,13 @@ const withDistrictLabel = (calls) => calls.map((call) => {
   return labelled ? [method, uid, { ...claims, [DISTRICT_FIELD]: CURRENT }, ...rest] : call;
 });
 
-test('classroomFunctions as shipped (R2 on), one district: every case above answers the same for every caller of the district', () => {
+test('classroomFunctions as shipped (R2 on), one district: every case above answers the same for every caller of the district', async () => {
+  // A student is a caller of the district because their class is stamped (as the backfill stamps every class
+  // before R2 ships): a student's district is their class's (studentRecordFromClass). With the class unstamped
+  // the same student is in no district, and is refused before anything is written.
+  // linkGoogleAccount: the Google account linking itself is refused in the class's words.
+  const s = await states();
+  assert.deepEqual(await asShippedWithClassUnstamped(CLASSROOM, 'linkGoogleAccount', { studentId: 'u-ada', classCode: s.joinCode }, GOOGLE_ACCOUNT, s.ready, 'classes/c1'), { answer: STUDENT_CLASS_HAS_NO_DISTRICT, wrote: false });
   // Every case above was also run wrapped with R2's switches as shipped, on the same database, and compared with
   // its wrapped run as before (wrappedFunctionsProof.mjs compareCase). Every other callable, the two overrides and
   // the jobs: nothing differs, for any caller. What differs is the Google account link and the two grade

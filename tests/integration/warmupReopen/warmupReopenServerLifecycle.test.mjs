@@ -36,6 +36,7 @@ import assert from 'node:assert/strict';
 
 import { db, fns, studentRequest, teacherRequest } from '../canonicalPersistenceHarness.mjs';
 import { createRequire } from 'node:module';
+import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
 import { getQuestionCredit, normalizeQuestionRecord } from '../../../src/attemptPolicy.js';
 import {
   CLASS_ID,
@@ -164,6 +165,9 @@ before(async () => {
   await db.collection('classes').doc(CLASS_ID).set({
     name: 'Algebra I — Period 1', course: 'algebra1', courseLevel: 'standard',
     period: PERIOD, teacherOfRecord: TEACHER, status: 'active',
+    // The district the class is in, as the backfill stamps every class before R2 (readiness line 3): with R2 on, a
+    // student's district is their class's (functions/lib/districtRequest.js studentRecordFromClass).
+    district: CURRENT_DISTRICT_ID,
   });
   await db.collection('grades').doc(STUDENT).set({
     displayName: 'Warm-Up Reopen Student', classId: CLASS_ID, classPeriod: PERIOD,

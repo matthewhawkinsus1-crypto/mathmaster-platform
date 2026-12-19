@@ -12,8 +12,10 @@ import { createRequire } from 'node:module';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
 import { normalizeLabDefinition } from '../../src/platform/labs/labDefinitionSchema.js';
+// The words a student whose class names no district is refused with (functions/lib/districtRequest.js studentRecordFromClass).
+const { STUDENT_CLASS_HAS_NO_DISTRICT } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
 
 // "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
 // stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
@@ -36,7 +38,9 @@ const STUDENTS = {
   'student of the class, unknown district': studentAccount('u-ada', { [DISTRICT_FIELD]: UNKNOWN }),
 };
 const BASE = Object.freeze({
-  'classes/c1': { name: 'Period 1', period: '1', teacherOfRecord: TEACHER, course: 'algebra1' },
+  // Stamped, as the backfill stamps every class before R2 ships: a student's district is their class's
+  // (studentRecordFromClass). The as-shipped test runs a student's case with it unstamped too.
+  'classes/c1': { name: 'Period 1', period: '1', teacherOfRecord: TEACHER, course: 'algebra1', [DISTRICT_FIELD]: CURRENT },
   'grades/u-ada': { classId: 'c1', firstName: 'Ada', lastName: 'Lovelace', assignedTeacherEmail: TEACHER, course: 'algebra1' },
   ...Object.fromEntries(algebra1.documents.map((question) => [`pathQuestionBank/${question.id}`, question])),
 });
@@ -248,7 +252,11 @@ test('mathPathFunctions: which functions reached a write in this proof, and why 
   assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [...READS, ...CANNOT].sort());
 });
 
-test('mathPathFunctions as shipped (R2 on), one district: every case above answers the same for every caller of the district', () => {
+test('mathPathFunctions as shipped (R2 on), one district: every case above answers the same for every caller of the district', async () => {
+  // A student is a caller of the district because their class is stamped (as the backfill stamps every class
+  // before R2 ships): a student's district is their class's (studentRecordFromClass). With the class unstamped
+  // the same student is refused, in the class's words, before anything is written.
+  assert.deepEqual(await asShippedWithClassUnstamped(MATH_PATH, 'startMyMathPathSession', { sessionKind: 'practice', targetAlignmentKey: 'texas:A.2A', assessmentFramework: 'algebra1' }, STUDENTS['student of the class'], BASE, 'classes/c1'), { answer: STUDENT_CLASS_HAS_NO_DISTRICT, wrote: false });
   // Every case above was also run wrapped with R2's switches as shipped, on the same database, and compared with
   // its wrapped run as before (wrappedFunctionsProof.mjs compareCase). For every caller of the district nothing
   // differs: the same answer, database, log, requests and touches. What differs: a caller whose sign-in names a

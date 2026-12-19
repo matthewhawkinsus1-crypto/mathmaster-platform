@@ -21,6 +21,7 @@ import assert from 'node:assert/strict';
 
 const { NOTHING_CHANGED, changesBetween, db, projectSnapshot, shutdown, signedIn } = await import('./callableHost.mjs');
 const { buildProgressEnvelope, buildSubmissionEnvelope } = await import('../../../functions/shared/submissionEnvelope.mjs');
+const { CURRENT_DISTRICT_ID } = await import('../../../functions/shared/districtProfileData.mjs');
 
 const CLASS_ID = 'verdict-class';
 const ASSIGNMENT_ID = 'verdict-assignment';
@@ -92,6 +93,9 @@ before(async () => {
   await db.collection('classes').doc(CLASS_ID).set({
     name: 'Verdict class', course: 'algebra1', courseLevel: 'standard', period: 'Period 2',
     teacherOfRecord: 'verdict.teacher@district-one.test', status: 'active',
+    // The district the class is in, as the backfill stamps every class before R2 (readiness line 3): with R2 on, a
+    // student's district is their class's (functions/lib/districtRequest.js studentRecordFromClass).
+    district: CURRENT_DISTRICT_ID,
   });
   await db.collection('grades').doc(STUDENT_ID).set({
     displayName: STUDENT_ID, classId: CLASS_ID, classPeriod: 'Period 2', status: 'active',

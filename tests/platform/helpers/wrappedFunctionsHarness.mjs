@@ -55,6 +55,10 @@ const IDENTITY_WRAPPERS = Object.freeze({
   // The first sign-in's decision (KG14), behind the same switch: before the wrapper, nothing.
   settleFirstSignInFromRecord: async () => null,
   recordOfAnotherDistrict: async () => false,
+  // A student's district from their class (the lead's ruling on R2), behind the same switches: before the
+  // wrapper, the record as read.
+  studentRecordFromClass: async (record) => record,
+  studentDistrictFromClassOn: async () => false,
 });
 
 /** The state a run sees: its database, its sign-in accounts and its log. Swapped per run. */

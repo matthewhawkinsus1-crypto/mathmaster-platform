@@ -180,6 +180,21 @@ export const runAsShipped = async (spec, name, request, options, { unwrapped = f
 };
 
 /**
+ * A STUDENT'S CASE WITH THEIR CLASS UNSTAMPED (the lead's ruling on R2: a student's district is the one their
+ * class gives, functions/lib/districtRequest.js studentRecordFromClass). The proofs' databases stamp the
+ * student's class with the current district, as the backfill has stamped every class before R2 ships
+ * (readiness lines 3, 12 and 14); this runs one case as shipped from `seed` with that class's `district`
+ * taken off, and gives back what it answered (the error's message, or "answered") and whether it wrote.
+ */
+export const asShippedWithClassUnstamped = async (spec, name, data, auth, seed, classPath) => {
+  assert.equal(seed[classPath]?.[DISTRICT_FIELD], CURRENT, `${classPath}: the proof's class is stamped`);
+  const { [DISTRICT_FIELD]: _stamped, ...unstampedClass } = seed[classPath];
+  const unstamped = { ...seed, [classPath]: unstampedClass };
+  const ran = await runAsShipped(spec, name, { data, ...(auth ? { auth } : {}), rawRequest: { headers: {} } }, { makeDb: () => documentDb(unstamped) });
+  return { answer: ran.outcome.failed ? ran.outcome.failed.message : 'answered', wrote: ran.wrote };
+};
+
+/**
  * One case, both sides; asserts they are identical and that the wrapped side
  * ran as the request `expected` (the unwrapped side as none). Returns what the
  * wrapped side did. `options.dump` replaces dumpStore; `options.extra` is read

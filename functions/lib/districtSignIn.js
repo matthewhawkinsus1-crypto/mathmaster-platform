@@ -21,13 +21,19 @@
  *   currentDistrictRequest()                  the request now running, { district, name, unknownDistrict }, or
  *                                             null (setStudentAccountStatus: an account found by its address
  *                                             must be of the same district, slice DEACT 4(b))
+
+ *   studentRecordFromClass(record)            a student's roster row with the district its class gives,
+ *                                             refused when the class has none or the row names another
+ *   studentDistrictFromClassOn()              whether it decides (either R2 switch on): a roster read asks
+ *                                             first, so that off it reads exactly what it did
  */
 const {
   requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict, refuseInactiveSignIn,
-  currentDistrictRequest,
+  currentDistrictRequest, studentRecordFromClass, studentDistrictFromClassOn,
 } = require("./districtRequest");
 
 module.exports = {
   requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict, refuseInactiveSignIn,
   currentDistrictRequest,
+  studentRecordFromClass, studentDistrictFromClassOn,
 };

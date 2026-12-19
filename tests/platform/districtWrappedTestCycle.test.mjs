@@ -15,11 +15,14 @@
 
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
+// The words a student whose class names no district is refused with (functions/lib/districtRequest.js studentRecordFromClass).
+const { STUDENT_CLASS_HAS_NO_DISTRICT } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
 import {
   CERT_ASSIGNMENT_ID as A, CERT_CLASS_ID as C, certAnswerFromPrompt, certAssessmentPolicy, certAssignment, certBlueprint, certFamilies,
 } from '../fixtures/testCycleCertificationFixture.mjs';
@@ -53,7 +56,9 @@ const student = (first, classId = C, extra = {}) => ({
   classId, firstName: first, lastName: 'Lovelace', displayName: `${first} Lovelace`, assignedTeacherEmail: TEACHER, status: 'active', gradesByAssignment: {}, ...extra,
 });
 const BASE = Object.freeze({
-  [`classes/${C}`]: { name: 'Period 1', period: '1', course: 'algebra1', teacherOfRecord: TEACHER, status: 'active' },
+  // Stamped, as the backfill stamps every class before R2 ships: a student's district is their class's
+  // (studentRecordFromClass). The as-shipped test runs a student's case with it unstamped too.
+  [`classes/${C}`]: { name: 'Period 1', period: '1', course: 'algebra1', teacherOfRecord: TEACHER, status: 'active', [DISTRICT_FIELD]: CURRENT },
   'classes/c-other': { name: 'Period 2', period: '2', course: 'algebra1', teacherOfRecord: TEACHER, status: 'active' },
   'grades/u-ada': student('Ada'),
   'grades/u-ben': student('Ben', C, { profile: fewerItems() }),
@@ -273,7 +278,12 @@ test('testCycleFunctions: which functions reached a write in this proof, and why
   assert.equal(RAN.size, 33);
 });
 
-test('testCycleFunctions as shipped (R2 on), one district: every case above answers the same for every caller of the district', () => {
+test('testCycleFunctions as shipped (R2 on), one district: every case above answers the same for every caller of the district', async () => {
+  // A student is a caller of the district because their class is stamped (as the backfill stamps every class
+  // before R2 ships): a student's district is their class's (studentRecordFromClass). With the class unstamped
+  // the same student is refused, in the class's words, before anything is written.
+  const s = await states();
+  assert.deepEqual(await asShippedWithClassUnstamped(TEST_CYCLE, 'startSecureExamSession', { examSessionId: s.examSessionId }, ADA, s.waived, `classes/${C}`), { answer: STUDENT_CLASS_HAS_NO_DISTRICT, wrote: false });
   // Every case above was also run wrapped with R2's switches as shipped, on the same database, and compared with its
   // wrapped run as before (wrappedFunctionsProof.mjs compareCase). For every caller of the district (signed in or
   // not, teacher, administrator, student) nothing differs: the same answer, database, log, requests and touches. What

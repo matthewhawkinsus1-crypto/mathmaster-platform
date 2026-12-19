@@ -13,6 +13,7 @@
 
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import crypto from 'node:crypto';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
@@ -20,6 +21,8 @@ import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
 import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, WROTE, asShippedSummaryOf, compareCase, dumpStore, modulesOf, proveIdentical, standInR2SwitchesOff, standInSwitches, tableOf, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
 import { buildInfoRequest } from '../../scripts/lib/releasePlan.mjs';
 import { at, CLASS_ID, TEXT, queue, world } from './helpers/teamsNoticeWorld.mjs';
+// What a caller is told when the wrapper cannot read their own record (functions/lib/districtRequest.js, audit four).
+const { ACCOUNT_RECORD_UNAVAILABLE } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
 
 // "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
 // stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
@@ -220,19 +223,21 @@ test('as shipped (R2 on), one district: every case above answers the same for ev
   // its wrapped run as before (wrappedFunctionsProof.mjs compareCase). For every caller of the district the
   // answer, database, log and touches are the same. What differs is pinned here, each with what it does now.
   assert.deepEqual(Object.fromEntries(AS_SHIPPED_DIFFERENCES), {
-    'reportClientCrashes a crash, the database down, teacher': ['requests'],
-    'reportClientCrashes a crash, the database down, another teacher': ['requests'],
-    'reportClientCrashes a crash, the database down, root administrator': ['requests'],
+    'reportClientCrashes a crash, the database down, teacher': ['answer', 'requests', 'touches'],
+    'reportClientCrashes a crash, the database down, another teacher': ['answer', 'requests', 'touches'],
+    'reportClientCrashes a crash, the database down, root administrator': ['answer', 'requests', 'touches'],
     'managePlatformHealthReporting question detail, root administrator, unknown district': ['answer', 'database', 'touches'],
     'managePlatformHealthReporting purge, root administrator, unknown district': ['answer', 'database', 'touches'],
     'archiveStudentPresenceSession, a session stamped with another district': ['database', 'log', 'requests', 'touches'],
   });
-  // The database down: the wrapper's own read of the teacher's staff record fails too, so the request is one
-  // whose district cannot be worked out (unknownDistrict). The same answer: the database's own error.
+  // The database down: the wrapper's own read of the teacher's staff record fails too. That read is its own step
+  // (audit four): the caller is told "unavailable" (try again), before the handler runs, so it reads nothing and
+  // runs as no request; nothing is kept. (Before audit four: a request in no district, the database's own error.)
   ['teacher', 'another teacher', 'root administrator'].forEach((caller) => {
     const where = `reportClientCrashes a crash, the database down, ${caller}`;
-    assert.deepEqual(asShippedSummaryOf(where), { answer: 'the database is unavailable', wrote: false, logged: [], districts: [null] }, where);
-    assert.deepEqual(new Set(AS_SHIPPED_RUNS.get(where).shipped.requests.map((seen) => seen.unknownDistrict)), new Set([true]), where);
+    assert.deepEqual(asShippedSummaryOf(where), { answer: ACCOUNT_RECORD_UNAVAILABLE, wrote: false, logged: [], districts: [] }, where);
+    assert.equal(AS_SHIPPED_RUNS.get(where).shipped.outcome.failed.code, 'unavailable', where);
+    assert.equal(AS_SHIPPED_RUNS.get(where).shipped.touched.reads, 0, `${where}: the handler never ran`);
   });
   // The root administrator with a district the platform does not have: refused with the district's refusal, but
   // after the setting is written (the database differs from before only by the audit line, which is not

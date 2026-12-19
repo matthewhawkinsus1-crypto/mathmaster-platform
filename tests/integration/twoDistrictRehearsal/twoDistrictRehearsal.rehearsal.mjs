@@ -651,9 +651,13 @@ test('3d. B\'s teacher and student sign in, with every switch of the chain on: r
   const after = await everything();
   const written = Object.keys(after).filter((docPath) => TOP_LEVEL(docPath) && JSON.stringify(after[docPath]) !== JSON.stringify(before[docPath]));
   const account = await adminAuth.getUser(`student:${B_STUDENTS[1]}`).then((user) => user.customClaims ?? {}, () => null);
-  // MEASURED: before the refusal the server wrote B's student's alias into district A, and made a sign-in account with no claims.
+  // MEASURED: before the refusal the server wrote B's student's alias into district A. It makes no sign-in account: a
+  // student's district is their class's (functions/lib/districtRequest.js studentRecordFromClass, the lead's ruling
+  // on R2, on with the claim), decided from B's class before the account is looked up, and B's class names a district
+  // the server has no profile for. (Before the ruling the roster row reached the claims, which refused it only after
+  // the account was made: an account with no claims.)
   assert.deepEqual(written.map((docPath) => [docPath, after[docPath]?.[DISTRICT_FIELD] ?? null]), [[`studentAliases/${B_STUDENTS[1]}`, A]]);
-  assert.deepEqual(account, {});
+  assert.equal(account, null, 'no sign-in account is made');
   // With the request's district on (piece 3, through the test hook), the PIN sign-in reads the roster record first and
   // refuses B before writing anything: gap 15 closed behind the switch.
   switches({ stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true });
@@ -986,16 +990,18 @@ test('5a4. ending B: exported, checked, purged; then its record deleted; A\'s ba
   assert.deepEqual(goneUids, [...plannedList.accounts].sort(), 'exactly the reviewed list is deleted');
   assert.ok(goneUids.every((uid) => bBefore.includes(uid)), 'only B\'s accounts');
   const accountsLeft = usersAfter.filter(isB).map((user) => user.uid).sort();
-  // MEASURED: the purge proves none of B's five accounts, so it deletes none. B's people were written by hand here,
+  // MEASURED: the purge proves none of B's four accounts, so it deletes none. B's people were written by hand here,
   // as no server path makes another district's people (gap 6): B's staff record carries no uid, so its teacher's
-  // account is no one's it can prove; an account with an email is never a provable student account; and the PIN
-  // student's account, whose sign-ins were refused (3d, 4c), has no claims naming the student, so it is listed as
-  // unproven, with the session account of 4a that names the student in its claims. The certificate says why.
+  // account is no one's it can prove; an account with an email is never a provable student account; and the session
+  // account of 4b, which names the student in its claims, is listed as unproven. The certificate says why. (The PIN
+  // student has no sign-in account: its sign-ins were refused from its class before one was made, 3d and 4c, the
+  // lead's ruling on R2. Before the ruling one was made with no claims, and listed as unproven too: "Its claims do
+  // not say it is the student".)
   assert.deepEqual([plannedList.accounts, plannedList.files], [[], []], 'nothing of B\'s is provable from its export');
-  assert.deepEqual(accountsLeft, bBefore, 'all five of B\'s sign-in accounts stay');
+  assert.deepEqual(accountsLeft, bBefore, 'all four of B\'s sign-in accounts stay');
+  assert.equal(bBefore.includes(`student:${B_STUDENTS[1]}`), false, 'the refused PIN sign-ins made no account');
   const certificate = JSON.parse(fs.readFileSync(path.join(accountsOut, 'account-deletion-certificate.json'), 'utf8'));
   assert.deepEqual(certificate.notDeleted.unproven.map((entry) => entry.why).sort(), [
-    'Its claims do not say it is the student "2002".',
     `Its claims name the district's student "2002", but it is not that student's sign-in account (student:<ID>).`,
   ]);
   // The record goes last (the record's own undo), and A's backfill now runs to the end.
