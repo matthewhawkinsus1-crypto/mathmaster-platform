@@ -4,6 +4,22 @@
 **Started:** 2026-12-19, by the lead, because the second audit lane is overloaded. My queue: R2, then R3 and R4 from the readiness lane, then the roles lane's re-cut chain when the lead says it is ready. The second audit lane keeps everything else.
 **Work:** reproduce each head exactly, read every changed line, run the checks, write my own mutations and give a verdict. I fix no code, and this file holds only verdict rows. Nothing here is a pull request, a merge or a deploy, nothing is run against production, and nothing is written to production.
 
+## State (2026-12-19, read this first)
+
+Every head this lane holds, where it stands, and what is owed. The rows below give the evidence.
+
+| Head | Verdict | Owed, or waiting on |
+| --- | --- | --- |
+| R2 `0599763ae` (readiness lane) | TAKE WITH CHANGES | The lead ordered a re-cut: a student's district comes from their class, after an emulator proof that no teacher, administrator or district administrator can write a class's district; tests for M8 and M13; G4 wording. The readiness lane says `20898d4e88` makes M8 red. **Not yet sent to me.** |
+| R3 `169394448` / R4 `c1a71e578` (readiness lane) | TAKE WITH CHANGES each | One switched-on browser journey before release (DISTRICT-SWITCHES-ON, below). R4 also needs readiness line 3 READY and the indexes for rows 7 and 8 built. The restacked heads on the R2 re-cut are to be compared by patch-id. **Not yet sent.** |
+| UNISSUED-DISTRICT round 2 (faults lane), tree `472bd1c54` | TAKE | Nothing. Open as #839. |
+| DISTRICT-SWITCHES-ON `75c51dadb` (restroom lane) | TAKE WITH CHANGES | Item 1 (drive a root administrator, so D8 goes red) the lane reports done, local tree `05b3f962`, not pushed. Item 2: a re-cut on the new R2 to R4 heads. On receipt: check the patch-id, run the journey and D8, and do not run a second whole suite unless product code changed. |
+| Answer history A to D (answer-history lane), trees `4485e1345` to `b025b670b` | TAKE WITH CHANGES | (1) Records made after 2027-05-21 have no school year and are never reduced; fix it, or add a test that goes red before then, and correct the README and ledger note. (2) Pin 2,048 bytes and 10 attempts as numbers in a test. |
+| Roles chain SA1 to SA3 and S | moved to audit two | Nothing here. |
+| Still to come | — | Calculator-techniques; the faults lane's AI lesson import patches A, B, C, one at a time. |
+
+Spending rule (the lead, 2026-12-19): one whole `test:platform` per final head. When a delta leaves product code unchanged, run only the targeted tests, the ledger's exit code and my mutations.
+
 ## Verdicts (newest first; each also sent to the lane and the lead)
 
 Each row gives the sha read, what was reproduced and run, and the verdict. "Not run" names what I did not run.
