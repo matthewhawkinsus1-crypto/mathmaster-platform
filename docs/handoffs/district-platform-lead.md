@@ -326,6 +326,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 21:50 UTC on 2026-12-19: #845 merged on the owner's yes; `main` is `fb879ab89`; the answer-checker survey lane is started
+
+**Nothing was deployed and nothing was written to production.** Live is `33782fbd1`. This line gives `main`.
+
+- **#845 (the CI split: the two 30-minute checks as parallel jobs; workflows, tests and documents only) merged at 21:47 UTC** on the owner's "Start the survey and merge 845". `clean`, head `14e242957` unchanged, 94 checks passed, 3 skipped, none failed, no open review thread; `main` was still `7001f5fb6`, its base, so the tree GitHub checked is the tree that landed: `5bd4f8fec`. `main` is `fb879ab893bfe871c5006405d9b5b05aeb579481`. **`main`'s own CI must be green on this commit before a release** (it was green on `7001f5fb6`).
+- **No pull request of this lead's is open.** #840 and #830: drafts on hold. Next from the CI lane: `CI-SPLIT-B.patch` (the runner's NOT RUN and three more splits) re-cut on `fb879ab89`, audited deltas already taken; opening it is the owner's yes.
+- **New lane, the integrator's, read-only: the answer-checker survey,** `claude/lane-answer-checker-survey`, session `session_01L3q7PQnqR4hmJ3yyHDLQYC`. It runs the real server graders over every question in the repository that has a typed equation, inequality or expression or a plotted answer, with a family of answers a competent student could write, and lists where a correct answer is refused or a wrong one accepted (behaviours B1 to B9, from `docs/plans/2026-12-19-equation-box-and-plotted-answers-grading-check.md`). It changes no question and no grader; it cannot see teacher-authored content in production and says so. Its page goes to an audit before the owner.
+
 ### State, 21:42 UTC on 2026-12-19: the builder's grading question is answered: both assumptions fail as written
 
 **Documents only.** `main` is `7001f5fb6`; #845 is green and waits for the owner's yes to merge.
