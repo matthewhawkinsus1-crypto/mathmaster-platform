@@ -20,6 +20,7 @@ with this same tree, so the slices' trees stand on main as they are.
 | CF2 | `CF2-startup-stages.patch` | base 4baac98d | 12418e41394eea7acc0be915f538325373200b83 | 6a702bffd09e3467b9b026489d184688c5079313 | 2 |
 | CF3 | `CF3-week-topics.patch` | CF2 12418e41 | e240b99b47259c2caecaa5082196b8ccfd8a598a | 9cdfd72d662bb17a80ace913e3d52b00659dedd0 | 3 |
 | CF4 | `CF4-look-alike-fold.patch` | CF3 e240b99b | c808aed9ff76f84639f19070ad4ac98ad0a829f4 | a4c6d0176359d46e20b15a0bd3ee9c86bdd7d81b | 2 |
+| CF5 | `CF5-fold-limits.patch` | CF4 c808aed9 | 75f9dcb6693939d04c302093b7afe1821acc6f69 | 727dada2180fe3db6dcb18ad2013def9068f202d | 2 |
 
 Each slice is one code commit and one switch-ledger commit (CF3 has a third,
 fixing the notes' hunk count); the shared notes
@@ -47,6 +48,8 @@ studentHome / teacherHome):
   style load when a post is made (teacherKit `loadClassroomTopicNaming`), so
   teacher Home lost the topic-style chunk; the first CF3 cut (ea597480) was
   −1 / −4 / +189.
+- CF5 against CF4: −79 / −123 / −140, chunk regrouping only (the fold is
+  still not in the build).
 - CF4 against CF3: −6 / +29 / +33, from Rollup regrouping chunks (the
   answerEquivalence chunk itself +7); the fold is not in the build while its
   switch is off.
@@ -72,3 +75,11 @@ Whole `npm run test:platform`:
 
 On the earlier cut (main 33782fbd), CF1 and CF2 passed whole; CF3 had reached
 17,409 tests with none failed when it was stopped for the re-cut.
+
+CF5 (the lead, 2026-12-19): CF4's two known limits, still behind the off
+switch. Nested font groups are unwrapped to their balancing brace (an
+unclosed one is left as typed); the fold's order after asEditorSpelling is
+pinned by grading every row, a grid and every touched authored key in both
+orders. Sweep with the switch on: 590 files, 51,730 key strings, 153 cases
+the fold changes, none flips, in either order. Whole suite and the CI
+tool-job commands: running.
