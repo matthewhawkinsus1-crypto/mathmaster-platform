@@ -357,26 +357,40 @@ for (const device of DEVICES) {
     check(shown >= steps, `${device.name} ${name}: the worked solution, step by step`, `${shown} steps`);
     // A formula is typeset when it comes on screen (ensureMathElementRenders.js),
     // so each one is brought on screen in turn, as a student reads down, and
-    // stays there until it has width, up to 3 s. One still without width did
-    // not typeset while it was on screen. A fixed 120 ms on screen was too
-    // short on a loaded runner: a formula scrolled past before its render
-    // stays lazy until it comes back (1 blank on one CI run).
+    // stays there until it has width. One still without width did not typeset
+    // while it was on screen. A fixed 120 ms on screen was too short on a
+    // loaded runner: a formula scrolled past before its render stays lazy
+    // until it comes back (1 blank on one CI run). 3 s of clock alone was
+    // short too (1 blank on main 3a99478d, never seen in 100 local runs): the
+    // page typesets in its frames, and a starved runner can draw few or none
+    // in 3 s. So a formula is given 3 s AND 90 drawn frames on screen; one
+    // that has had both and is still blank is a real blank. Its state is read
+    // when its wait ends, before the next formula scrolls it away, and says
+    // how long it waited, how many frames were drawn and whether render() ran.
     const blank = await section.locator('[data-practice-solution] :is(math-span, math-div)').evaluateAll(async (nodes) => {
       const typeset = (node) => node.getBoundingClientRect().width > 0;
+      const renderCalls = new Map(nodes.map((node) => [node, 0]));
+      nodes.forEach((node) => {
+        const render = node.render?.bind(node);
+        if (render) node.render = (...args) => { renderCalls.set(node, renderCalls.get(node) + 1); return render(...args); };
+      });
+      const frame = () => new Promise((resolve) => { requestAnimationFrame(() => resolve()); });
+      const found = [];
       for (const node of nodes) {
         node.scrollIntoView({ block: 'center' });
-        const until = Date.now() + 3000;
-        while (!typeset(node) && Date.now() < until) {
+        const started = Date.now();
+        let frames = 0;
+        while (!typeset(node) && (Date.now() - started < 3000 || frames < 90) && Date.now() - started < 30000) {
           // eslint-disable-next-line no-await-in-loop
-          await new Promise((resolve) => { setTimeout(resolve, 50); });
+          const drawn = await Promise.race([frame().then(() => true), new Promise((resolve) => { setTimeout(() => resolve(false), 50); })]);
+          if (drawn) frames += 1;
         }
-      }
-      // Which formulas stayed blank and what state each was in, so a finding says what to look at: its
-      // text, its size, whether it is still on the page, whether MathLive had typeset it (the render
-      // part of its shadow root has children) and whether it was inside the screen.
-      return nodes.filter((node) => !typeset(node)).map((node) => {
+        if (typeset(node)) continue;
+        // Which formula stayed blank and what state it was in, so a finding says what to look at: its
+        // text, its size, whether it is still on the page, whether MathLive had typeset it (the render
+        // part of its shadow root has children), whether it was inside the screen, and the wait it had.
         const box = node.getBoundingClientRect();
-        return {
+        found.push({
           tag: node.tagName.toLowerCase(),
           text: (node.textContent || node.getAttribute('value') || '').trim().slice(0, 80),
           size: `${Math.round(box.width)}x${Math.round(box.height)}`,
@@ -385,8 +399,12 @@ for (const device of DEVICES) {
           renderPartChildren: node.shadowRoot?.querySelector('[part="render"]')?.childElementCount ?? null,
           onScreen: box.bottom >= 0 && box.top <= window.innerHeight,
           hidden: getComputedStyle(node).visibility === 'hidden' || getComputedStyle(node).display === 'none',
-        };
-      });
+          waitedMs: Date.now() - started,
+          frames,
+          renderCalls: renderCalls.get(node),
+        });
+      }
+      return found;
     });
     check(blank.length === 0, `${device.name} ${name}: every formula in the worked solution is typeset on screen`, `${blank.length} blank: ${JSON.stringify(blank)}; the page said: ${JSON.stringify(page.consoleNotes)}`);
     await screenshotKeepingTouch(page, { path: path.join(ARTIFACTS, `${device.name}-${q}.png`), fullPage: true });
