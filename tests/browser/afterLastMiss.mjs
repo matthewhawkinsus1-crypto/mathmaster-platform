@@ -355,28 +355,98 @@ for (const device of DEVICES) {
     await section.getByRole('button', { name: 'Show the worked solution' }).click();
     const shown = await section.locator('[data-practice-solution] li').count();
     check(shown >= steps, `${device.name} ${name}: the worked solution, step by step`, `${shown} steps`);
-    // A formula is typeset when it comes on screen (ensureMathElementRenders.js),
-    // so each one is brought on screen in turn, as a student reads down, and
-    // stays there until it has width, up to 3 s. One still without width did
-    // not typeset while it was on screen. A fixed 120 ms on screen was too
-    // short on a loaded runner: a formula scrolled past before its render
-    // stays lazy until it comes back (1 blank on one CI run).
-    const blank = await section.locator('[data-practice-solution] :is(math-span, math-div)').evaluateAll(async (nodes) => {
+    // A formula is typeset when it comes into view (ensureMathElementRenders.js),
+    // so each one is brought into view in turn, as a student reads down, and
+    // stays there until it has width. One still without width did not typeset
+    // while it was in view. A fixed 120 ms in view was too short on a loaded
+    // runner: a formula scrolled past before its render stays lazy until it
+    // comes back (1 blank on one CI run). 3 s of clock alone was short too: the
+    // page typesets in its frames, and a starved runner can draw few or none
+    // in 3 s. So a formula is given 3 s AND 90 drawn frames in view.
+    //
+    // IN VIEW, AS THE BROWSER DECIDES IT. On this page's phone the worked
+    // solution scrolls inside the question's work area, a slot 16px tall
+    // (this page has no assignment shell to give the question a screen), and
+    // the phone's focus keeper (mobileFocusViewport.js) still nudges that area
+    // ~26px to keep the focused button in view after the solution opens. A
+    // nudge that lands after a formula is centred carries it out of the slot:
+    // inside the screen, but clipped out of sight, so nothing renders it, as
+    // nothing should (2 blanks on CI, "on screen" by the screen alone, no
+    // render call in 3 s; replayed every time by one 26px nudge). So in view
+    // is what an IntersectionObserver on the formula says, through every box
+    // that clips it; only time and frames in view count; a formula carried
+    // out of view is brought back, as a reader would scroll it back. On the
+    // phone the first formula is always nudged out once, as the focus keeper
+    // does, so this runs on every run and not only when the timing falls so.
+    // Its state is read when its wait ends, before the next formula scrolls it
+    // away: how long it waited and was in view, how many frames were drawn,
+    // how often it was brought back and whether render() ran.
+    const { found: blank, nudged } = await section.locator('[data-practice-solution] :is(math-span, math-div)').evaluateAll(async (nodes, nudgeFirst) => {
       const typeset = (node) => node.getBoundingClientRect().width > 0;
+      const renderCalls = new Map(nodes.map((node) => [node, 0]));
+      nodes.forEach((node) => {
+        const render = node.render?.bind(node);
+        if (render) node.render = (...args) => { renderCalls.set(node, renderCalls.get(node) + 1); return render(...args); };
+      });
+      const frame = () => new Promise((resolve) => { requestAnimationFrame(() => resolve()); });
+      const scroller = (node) => {
+        for (let element = node.parentElement; element; element = element.parentElement) {
+          if (/(auto|scroll)/.test(getComputedStyle(element).overflowY) && element.scrollHeight > element.clientHeight) return element;
+        }
+        return null;
+      };
+      const watchView = (node) => {
+        const view = { seen: false, inView: false, left: false };
+        const observer = new IntersectionObserver((entries) => {
+          view.seen = true;
+          view.inView = entries[entries.length - 1].isIntersecting;
+          if (!view.inView) view.left = true;
+        });
+        observer.observe(node);
+        view.stop = () => observer.disconnect();
+        return view;
+      };
+      const found = [];
+      let nudgedFirst = null;
       for (const node of nodes) {
         node.scrollIntoView({ block: 'center' });
-        const until = Date.now() + 3000;
-        while (!typeset(node) && Date.now() < until) {
+        if (nudgeFirst && node === nodes[0]) {
           // eslint-disable-next-line no-await-in-loop
-          await new Promise((resolve) => { setTimeout(resolve, 50); });
+          await frame();
+          scroller(node)?.scrollBy({ top: -26, left: 0, behavior: 'auto' });
         }
-      }
-      // Which formulas stayed blank and what state each was in, so a finding says what to look at: its
-      // text, its size, whether it is still on the page, whether MathLive had typeset it (the render
-      // part of its shadow root has children) and whether it was inside the screen.
-      return nodes.filter((node) => !typeset(node)).map((node) => {
+        const view = watchView(node);
+        const started = Date.now();
+        let frames = 0;
+        let framesInView = 0;
+        let msInView = 0;
+        let brought = 0;
+        let lastBrought = 0;
+        let last = Date.now();
+        while (!typeset(node) && (msInView < 3000 || framesInView < 90) && Date.now() - started < 30000) {
+          // eslint-disable-next-line no-await-in-loop
+          const drawn = await Promise.race([frame().then(() => true), new Promise((resolve) => { setTimeout(() => resolve(false), 50); })]);
+          const now = Date.now();
+          if (drawn) frames += 1;
+          if (view.inView) {
+            msInView += now - last;
+            if (drawn) framesInView += 1;
+          } else if (view.seen && now - lastBrought > 250) {
+            node.scrollIntoView({ block: 'center' });
+            brought += 1;
+            lastBrought = now;
+          }
+          last = now;
+        }
+        view.stop();
+        if (node === nodes[0] && nudgeFirst) nudgedFirst = { leftView: view.left, brought, typeset: typeset(node) };
+        if (typeset(node)) continue;
+        // Which formula stayed blank and what state it was in, so a finding says what to look at: its
+        // text, its size, whether it is still on the page, whether MathLive had typeset it (the render
+        // part of its shadow root has children), whether it was inside the screen and in view, and the
+        // wait it had.
         const box = node.getBoundingClientRect();
-        return {
+        found.push({
           tag: node.tagName.toLowerCase(),
           text: (node.textContent || node.getAttribute('value') || '').trim().slice(0, 80),
           size: `${Math.round(box.width)}x${Math.round(box.height)}`,
@@ -384,11 +454,19 @@ for (const device of DEVICES) {
           hasShadowRoot: Boolean(node.shadowRoot),
           renderPartChildren: node.shadowRoot?.querySelector('[part="render"]')?.childElementCount ?? null,
           onScreen: box.bottom >= 0 && box.top <= window.innerHeight,
+          inView: view.inView,
           hidden: getComputedStyle(node).visibility === 'hidden' || getComputedStyle(node).display === 'none',
-        };
-      });
-    });
-    check(blank.length === 0, `${device.name} ${name}: every formula in the worked solution is typeset on screen`, `${blank.length} blank: ${JSON.stringify(blank)}; the page said: ${JSON.stringify(page.consoleNotes)}`);
+          waitedMs: Date.now() - started,
+          msInView,
+          frames,
+          framesInView,
+          broughtBack: brought,
+          renderCalls: renderCalls.get(node),
+        });
+      }
+      return { found, nudged: nudgedFirst };
+    }, device.name === 'phone');
+    check(blank.length === 0, `${device.name} ${name}: every formula in the worked solution is typeset on screen`, `${blank.length} blank: ${JSON.stringify(blank)}; the page said: ${JSON.stringify(page.consoleNotes)}${nudged ? `; the first, nudged out as the focus keeper does: ${JSON.stringify(nudged)}` : ''}`);
     await screenshotKeepingTouch(page, { path: path.join(ARTIFACTS, `${device.name}-${q}.png`), fullPage: true });
     await noSidewaysScroll(page, `${device.name} ${name} practice`);
     const before = await section.locator('p').first().textContent();
