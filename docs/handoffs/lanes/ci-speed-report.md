@@ -32,8 +32,8 @@ After these, the floor of a full run would be the platform test shards 3 and 4 (
 
 Without `Changed areas` and `CI gate` (which must stay their own jobs): 10 on #842, 20 on main. They are:
 
-- **Universal Work View Stage 4 Certification / certify (×9 devices)**: 1.2 to 2.7 minutes each, about 0.7 to 1.0 of
-  it setup. One job looping over the nine devices would be about 12 minutes and free eight runner slots; or three
+- **Universal Work View Stage 4 Certification / certify (×8 devices)** (corrected 2026-12-19: eight, not nine): 1.2 to 2.7 minutes each, about 0.7 to 1.0 of
+  it setup. One job looping over the eight devices would be about 11 minutes and free seven runner slots; or three
   jobs of three devices (about 5 minutes each) to free six slots and stay under the 10-minute bar. The gain is
   about 6 runner minutes and, more usefully, six to eight fewer jobs in a queue whose median wait is 15 to 17 minutes.
 - **Student and Teacher Journeys**: question-editor 2.3 to 2.9, radical-server-grading 2.3 to 2.5, submit-and-finish

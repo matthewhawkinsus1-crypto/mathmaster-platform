@@ -1,8 +1,8 @@
 From 23a845f33d3dc852d531bb0ac2e463f7e281923c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 20:50:16 +0000
-Subject: [PATCH] run-ci-plan-locally: a step the guard would refuse here is
- NOT RUN HERE
+Subject: [PATCH 1/2] run-ci-plan-locally: a step the guard would refuse here
+ is NOT RUN HERE
 
 The runner is an entry under scripts/, so it installs the operator load
 guard, and the guard follows it into every step it starts; GitHub's
@@ -379,6 +379,123 @@ index dce7b9c..1d1df03 100644
 +    [{ files: ['a.test.mjs'], test: true, emulator: true }, { files: ['b.mjs'], test: false, emulator: true }]);
 +  assert.deepEqual(nodeProcessesOf('node -e "require(1)"'), []);
 +  assert.match(notRunHereLine('npm run test:rules'), /run `npm run test:rules` directly\.$/);
++});
+-- 
+2.43.0
+
+
+From f9a25b589fb49f1d7b8dc6843ea049671e9ee9cf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 21:31:12 +0000
+Subject: [PATCH 2/2] run-ci-plan-locally: --allow-not-run never hides a
+ failure; a failed job is counted with its steps not run here
+
+The audit's two changes on CI-SPLIT-2b. A test: a step not run here and
+a step that fails, with and without --allow-not-run, exit 1 (green on
+the runner as it was under the audit's mutation, --allow-not-run exiting
+0 whatever failed; seen red with that mutation now). The summary counted
+only passed jobs as "with steps not run here"; it counts every such job
+now, failed or not, and says so ("1 failed; 1 with steps not run here
+(failed or not)"), with a test (red when failed jobs are left out).
+docs/ci.md says what the flag excuses.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQUizbx1qXa9cp48PY
+---
+ docs/ci.md                            |  6 ++++--
+ scripts/lib/ciLocalRun.mjs            |  3 ++-
+ scripts/run-ci-plan-locally.mjs       |  3 ++-
+ tests/tools/runCiPlanLocally.test.mjs | 25 ++++++++++++++++++++++++-
+ 4 files changed, 32 insertions(+), 5 deletions(-)
+
+diff --git a/docs/ci.md b/docs/ci.md
+index 49ae8b6..55ae766 100644
+--- a/docs/ci.md
++++ b/docs/ci.md
+@@ -121,8 +121,10 @@ NOT RUN HERE (the operator load guard follows this runner into its children): ru
+ 
+ Run that command yourself, as CI does. The summary counts those steps as not
+ run, never as passed, and the runner exits 1 while any is left, so it never
+-shows a green that GitHub would not. `--allow-not-run` exits 0 all the same,
+-still printing each line. The guard is unchanged. A step whose refusal its
++shows a green that GitHub would not. `--allow-not-run` excuses those steps and
++nothing else: it still prints each line, and a step that failed still makes the
++exit 1. A job that failed and holds such a step is counted in both ("1 failed;
++1 with steps not run here (failed or not)"). The guard is unchanged. A step whose refusal its
+ static imports do not show is started, and its refusal is a failure (red). A step CI itself skips on a pull
+ request (a nightly-only step) is skipped. The change it reads is the committed
+ one: run it from a worktree of the commit, as the gate rules in AGENTS.md ask.
+diff --git a/scripts/lib/ciLocalRun.mjs b/scripts/lib/ciLocalRun.mjs
+index 6968e5c..c54aa71 100644
+--- a/scripts/lib/ciLocalRun.mjs
++++ b/scripts/lib/ciLocalRun.mjs
+@@ -57,7 +57,8 @@ export const summarize = (jobs, results) => {
+   return {
+     // A job with a step not run here did not pass here, whatever its other steps did.
+     passed: results.filter((entry) => entry.result === 'passed' && !incomplete(entry)).length,
+-    incomplete: results.filter((entry) => entry.result === 'passed' && incomplete(entry)).length,
++    // Every job with a step not run here, failed or not: a failed job can hold one too, and is counted in both.
++    incomplete: results.filter(incomplete).length,
+     notRunHere,
+     failed: results.filter((entry) => entry.result === 'failed'),
+     ciOnly: [
+diff --git a/scripts/run-ci-plan-locally.mjs b/scripts/run-ci-plan-locally.mjs
+index d9ec094..f283504 100644
+--- a/scripts/run-ci-plan-locally.mjs
++++ b/scripts/run-ci-plan-locally.mjs
+@@ -178,7 +178,7 @@ const results = await executeJobs(jobs, runStep, (job, step, state) => {
+ 
+ const summary = summarize(jobs, results);
+ console.log('\n=== Summary');
+-console.log(`${summary.passed} job run(s) passed, ${summary.failed.length} failed${summary.notRunHere.length ? `, ${summary.incomplete} with steps not run here` : ''}.`);
++console.log(`${summary.passed} job run(s) passed, ${summary.failed.length} failed${summary.notRunHere.length ? `; ${summary.incomplete} with steps not run here (failed or not)` : ''}.`);
+ summary.failed.forEach((entry) => {
+   const bad = entry.steps.find((one) => one.state === 'failed');
+   console.log(`  FAILED ${heading(entry.job)}: step ${bad.step.index} "${bad.step.name}" (exit ${bad.code}). Again: node scripts/run-ci-plan-locally.mjs --base ${base} --only ${idOf(entry.job)}`);
+@@ -192,4 +192,5 @@ if (summary.notRunHere.length) {
+   summary.notRunHere.forEach(({ job, step }) => console.log(`  ${idOf(job)} "${step.name}": ${step.reason}`));
+   if (!flag('--allow-not-run')) console.log('Exit 1: GitHub runs these and this run did not. Run them as each line says, or pass --allow-not-run.');
+ }
++// A failure is red whatever --allow-not-run says: the flag excuses only the steps not run here.
+ await finish(summary.failed.length || (summary.notRunHere.length && !flag('--allow-not-run')) ? 1 : 0);
+diff --git a/tests/tools/runCiPlanLocally.test.mjs b/tests/tools/runCiPlanLocally.test.mjs
+index 1d1df03..a206e52 100644
+--- a/tests/tools/runCiPlanLocally.test.mjs
++++ b/tests/tools/runCiPlanLocally.test.mjs
+@@ -496,7 +496,7 @@ test('a step the guard would refuse here is not started: NOT RUN HERE, and exit
+         assert.doesNotMatch(out, /PROBE LOADED|REFUSED/, 'the step was not started');
+         assert.match(result.stdout, /^TOOLS-RAN$/m);
+         assert.match(result.stdout, /^AFTER-RAN$/m, 'the steps after it run');
+-        assert.match(result.stdout, /0 job run\(s\) passed, 0 failed, 1 with steps not run here/, 'never counted as passed');
++        assert.match(result.stdout, /0 job run\(s\) passed, 0 failed; 1 with steps not run here \(failed or not\)/, 'never counted as passed');
+         assert.match(result.stdout, /NOT RUN HERE \(1\), counted as not run, never as passed/);
+       }
+     });
+@@ -524,3 +524,26 @@ test('which steps the guard would refuse here: the real npm scripts, read throug
+   assert.deepEqual(nodeProcessesOf('node -e "require(1)"'), []);
+   assert.match(notRunHereLine('npm run test:rules'), /run `npm run test:rules` directly\.$/);
+ });
++
++// --allow-not-run excuses the steps not run here, and nothing else: a step that fails in the same run is red, with or
++// without it, and a job that both fails and holds a step not run here is counted in both (the audit, 2026-12-19).
++test('a failed step is red with --allow-not-run too, and its job is counted as failed and as holding a step not run here', () => {
++  const probe = path.join(root, 'tests', `runCiPlanProbe-${process.pid}-fail.mjs`);
++  writeFileSync(probe, "import 'firebase/app';\nconsole.log('PROBE LOADED');\n");
++  try {
++    const steps = `\n      - name: Load the client SDK from a test file run plainly\n        if: \${{ !cancelled() }}\n        run: node ${path.relative(root, probe)}\n      - name: Fail\n        if: \${{ !cancelled() }}\n        run: exit 3`;
++    withWorkflows({ 'full-platform-suite.yml': SUITE().replace('      - run: echo TOOLS-RAN', `      - run: echo TOOLS-RAN${steps}`) }, (dir) => {
++      for (const args of [[], ['--allow-not-run']]) {
++        const result = cli(dir, '--changed-files', 'docs/notes.md', '--only', 'audits-and-builds', ...args);
++        const out = result.stdout + result.stderr;
++        assert.equal(result.status, 1, `${args.join(' ') || 'no flag'}: a failure is red\n${out}`);
++        assert.match(result.stdout, /^NOT RUN HERE \(the operator load guard follows this runner into its children\)/m, out);
++        assert.doesNotMatch(out, /PROBE LOADED/, 'the step the guard would refuse was not started');
++        assert.match(result.stdout, /--- FAILED: full-platform-suite\/audits-and-builds step \d+ "Fail"/, out);
++        assert.match(result.stdout, /0 job run\(s\) passed, 1 failed; 1 with steps not run here \(failed or not\)/, `${args.join(' ') || 'no flag'}: counted in both\n${out}`);
++      }
++    });
++  } finally {
++    rmSync(probe, { force: true });
++  }
 +});
 -- 
 2.43.0

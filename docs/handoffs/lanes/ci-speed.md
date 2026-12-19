@@ -139,6 +139,103 @@ shards, all checks passed (20.3 min for the three in a row here; shard 3 holds 2
 likely the longest), and student-runtime-4, every driver passed (10.5 min here). Playwright here is 1.63.0, CI's
 1.55.0. Not run: student-runtime-3's half and the Lab's three jobs (their steps unchanged).
 
+## CI-SPLIT-2b and CI-SPLIT-3, re-issued with the audit's changes (2026-12-19, evening)
+
+Audit: CI-SPLIT-3 a TAKE; CI-SPLIT-2b TAKE WITH CHANGES. #845 (CI-SPLIT + CI-SPLIT-2) is on its first run; 2b and 3
+open as a second pull request after #845 merges, re-cut on the main of that time when the integrator says.
+**These rows supersede the two above for 2b and 3.**
+
+| Patch | Base | Commit | Tree | sha256 of the file | What ran |
+| --- | --- | --- | --- | --- | --- |
+| `slice-patches/CI-SPLIT-2b.patch` (2 commits) | 9bc933ad5cf0da488919c9bedb9bdbcc44f761d6 (CI-SPLIT-2) | f9a25b589fb49f1d7b8dc6843ea049671e9ee9cf | 24f97150777e8d35bdde0ab90af47940f18dbf88 | a075029cc041867b8429fb02253d2bafc78253325f7acc14cb504a9fea823b04 | runner tests 28 pass; 56 tests that read docs/ci.md or the runner; lint 0 errors |
+| `slice-patches/CI-SPLIT-3.patch` (2 commits) | f9a25b589fb49f1d7b8dc6843ea049671e9ee9cf (CI-SPLIT-2b) | 08ff046a351ab952e92b627277a52f041ab806e8 | de072a115c9ef907100ec5c74229a376a7d91819 | 4d0c96b2f34b6a97016962a0b6342949f384cb0c096ae85ccaaa3dce6f33d7c7 | 931 platform tests that read workflows or these docs, integrationSuiteCoverage; tool tests 2028 pass; lint 0 errors |
+
+`git am` of each onto its base gives its tree (checked); neither names a model.
+
+- 2b, (1): a test with a step not run here and a step that fails (`exit 3`), with and without `--allow-not-run`:
+  exit 1 both times. The audit's mutation (`--allow-not-run` exits 0 whatever failed) turns it red; the code already
+  exited 1.
+- 2b, (2): the summary counted only passed jobs "with steps not run here". It counts every such job now, and says so:
+  "0 job run(s) passed, 1 failed; 1 with steps not run here (failed or not)". Tested; the old count turns it red.
+  docs/ci.md says what the flag excuses (those steps, nothing else).
+- 3, (3): `tests/platform/mathToolsLabFindings.test.mjs`'s header: an axe finding fails
+  `browser-accessibility-math-tools-lab`, a contrast-review finding `-contrast` (light) or `-contrast-dark` (dark),
+  both where it was found in both themes. (`mathToolsLabWorkViewFindings.test.mjs` names
+  `browser-accessibility-math-tools-lab (the scenes)`, still the job that certifies them: left as it is.)
+
+## Proposal, not built: merging short jobs (for the integrator's answer)
+
+Costs from GitHub's jobs API, PR #842 (run 50509107394) and main e27bcdda3 (run 50515556893), in minutes: **queue**
+(created to started), **setup** (Set up job + checkout + the setup action), **run** (the job's whole time, setup
+included). The report said nine Work View devices: there are eight (corrected in ci-speed-report.md).
+
+**A. Universal Work View Stage 4 Certification: 8 jobs → 2** (`certify-1`: chromebook, laptop, tablet-portrait,
+tablet-landscape; `certify-2`: iphone-portrait, iphone-landscape, android-narrow, android-landscape). Not run on #842
+(no change in its area).
+
+| Job (main) | queue | setup | run |
+| --- | ---: | ---: | ---: |
+| certify (chromebook) | 20.2 | 0.88 | 2.7 |
+| certify (laptop) | 2.1 | 0.70 | 2.0 |
+| certify (tablet-portrait) | 6.8 | 1.05 | 2.6 |
+| certify (tablet-landscape) | 32.6 | 0.77 | 2.3 |
+| certify (iphone-portrait) | 15.3 | 0.82 | 1.2 |
+| certify (iphone-landscape) | 27.0 | 0.75 | 2.3 |
+| certify (android-narrow) | 5.3 | 1.03 | 1.4 |
+| certify (android-landscape) | 20.1 | 0.83 | 2.3 |
+
+Runs 16.8 runner minutes, 6.8 of them setup. Merged: about 7.5 and 5 minutes of certification plus one setup each
+(about 8.5 and 6), so 6 fewer jobs and about 5 runner minutes less. How: one step per device
+(`WORK_VIEW_CERTIFICATION_DEVICE` takes one id; empty would be all, in one step), each after the first
+`if: ${{ !cancelled() }}`, the chromebook-only terminal-state step kept after chromebook's, one upload per device.
+**What is lost:** a failing device is a step name, not a job name ("certify (tablet-landscape)" becomes a red step in
+`certify-1`); a re-run of a failed device re-runs its three neighbours (about 4.5 minutes more); `fail-fast: false`
+no longer applies between devices in one job (the `!cancelled()` steps do the same). **Kept:** each device's
+artifact, under its own name, because each device keeps its own upload step (`if: always()`).
+
+**B. Student and Teacher Journeys: 4 jobs → 1** (`teacher-harness-short`: question-editor, radical-server-grading,
+submit-and-finish, teams-family-emails).
+
+| Job | #842 queue / setup / run | main queue / setup / run |
+| --- | --- | --- |
+| question-editor | 23.9 / 0.85 / 2.9 | 18.1 / 0.68 / 2.3 |
+| radical-server-grading | 29.4 / 0.95 / 2.5 | 35.2 / 0.78 / 2.3 |
+| submit-and-finish | 27.1 / 0.67 / 2.2 | 33.5 / 0.57 / 2.0 |
+| teams-family-emails | 17.9 / 0.95 / 2.1 | 34.3 / 0.62 / 1.7 |
+
+About 9.7 / 8.3 runner minutes, 3.4 / 2.7 of them setup. Merged: about 6.5 to 7 minutes, 3 fewer jobs, about 2.5 to
+3 runner minutes less. The first three start the same teacher harness (5188); teams-family-emails starts the plain
+server on 5199, no clash. **What is lost:** four failure names become step names in one job; a re-run re-runs all four
+drivers (about 6 minutes instead of 2); the job's timeout covers four drivers (each step keeps its own limit). **To
+watch:** the drivers would share one harness server. Its services are in-memory fakes in the page, and each driver
+opens its own browser context (radicalServerGrading and submitAndFinish load with `reset=1`; the two question-editor
+drivers open fresh contexts), so no state should cross, but that is read from the code, not run. **Kept:** the
+teams-family-emails screenshots, their upload step moved with them, same name. Wiring: the workflow honours `only`,
+so the new job needs its own `only` condition; `AREA_PARTS` names only every-question-renders, so no part changes;
+pass3BrowserDriversInCi pins radical-server-grading's job (it follows). accommodation-review (1.1 run; queue 29.0 /
+34.9) is left out: it needs `npm --prefix functions ci` and its own emulator, a different setup.
+
+**C. Student Pass 3 Emulator Journeys: 2 jobs → 1** (pass3-test-cycle-lifecycle and pass3-systems-rush-screens).
+
+| Job | #842 queue / setup / run | main queue / setup / run |
+| --- | --- | --- |
+| pass3-test-cycle-lifecycle | 11.3 / 0.78 / 2.8 | 19.2 / 0.83 / 2.7 |
+| pass3-systems-rush-screens | 0.0 / 0.82 / 1.8 | 3.9 / 0.85 / 1.8 |
+
+Merged: about 3.8 minutes, 1 fewer job, about 0.8 runner minutes less. Each driver starts its own servers (Test
+Cycle: Vite 5196, bridge 5297, emulator 8182; Systems Rush: its own Vite), one after the other, so no clash.
+**What is lost:** a failure name and a retry unit (a re-run of either re-runs both, under 4 minutes). The lifecycle
+driver needs `npm --prefix functions ci`, which the rush driver would now wait behind (seconds).
+
+**Not proposed:** radical-workshop (2.4 / 2.6; its own artifact) would lengthen student-runtime-3 or -4 past the
+split's point; switch ledger, answer-acceptance, Algebra certify-candidate and the path-tool contract are separate
+workflows, areas or the fast tier, so a merge would change the plan's wiring, not just the YAML.
+
+**Together:** A + B + C take 10 jobs out of a full run (104 after CI-SPLIT-3, to 94) for about 8 to 9 runner
+minutes. The point is the queue: these jobs waited 2 to 35 minutes for a runner on main, and every slot freed moves a
+long job forward. Each merge would carry a pinning test like ciLongJobSplits (every old step once, by name and
+command), and the same proofs as the splits.
+
 ## State (2026-12-19, 20:26 UTC)
 
 - **Plan accepted** by the integrator (19:34). Base moved to main **7001f5fb6** (#843) on its word; the suite's

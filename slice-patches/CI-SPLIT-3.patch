@@ -1,7 +1,7 @@
-From e353cd30b04b813132f36ced70883998cd5257eb Mon Sep 17 00:00:00 2001
+From 48963a7cb386ad5c397dfdf299405eb42c7a50a1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 20:35:30 +0000
-Subject: [PATCH] CI: split the next three long jobs into parallel jobs
+Subject: [PATCH 1/2] CI: split the next three long jobs into parallel jobs
 
 After the Firestore and theme splits, the longest jobs on main's run of
 e27bcdda3 were student-runtime-3 (19.6 min, eighteen drivers in a row),
@@ -172,7 +172,7 @@ index 02fad12..2ba1239 100644
          if: ${{ !cancelled() }}
          env:
 diff --git a/docs/ci.md b/docs/ci.md
-index 49ae8b6..c2b4c35 100644
+index 55ae766..e28ddb5 100644
 --- a/docs/ci.md
 +++ b/docs/ci.md
 @@ -5,9 +5,9 @@ push to main. It ends in one check, **CI gate**, the only check a pull request
@@ -210,7 +210,7 @@ index 49ae8b6..c2b4c35 100644
  - A change to `functions/` outside `functions/shared/` runs the fast tier, the
    Live Challenge browser job and the emulator journeys: 20 jobs. It does not
    run the accessibility, theme or journey workflows.
-@@ -248,7 +248,7 @@ The first-load budget in CI moves by tens of bytes between builds of the same co
+@@ -250,7 +250,7 @@ The first-load budget in CI moves by tens of bytes between builds of the same co
  | Tests | `tests/platform/ciPlan.test.mjs`, `tests/platform/ciWorkflow.test.mjs` |
  
  Figures are from main's run of 2026-12-07 (85 jobs, 757 runner minutes), plus
@@ -219,7 +219,7 @@ index 49ae8b6..c2b4c35 100644
  added on 2026-12-19 (below).
  
  ## The longest jobs are split, never trimmed
-@@ -261,17 +261,21 @@ running its part exactly as before. On 2026-12-19 the two longest went:
+@@ -263,17 +263,21 @@ running its part exactly as before. On 2026-12-19 the two longest went:
  | --- | --- | --- |
  | Full Platform Test Suite / Firestore rules and emulator certifications | 30.1 min, 32 emulator suites in a row | four jobs, `firestore-certifications-rules`, `-isolation`, `-districts`, `-classes`, about 7 to 8 minutes of suites each |
  | Theme Readability Certification / browser-readability | 31.6 min | `browser-readability` (light and dark, colour alone, about 5.5), and the two forced-colours walks, `forced-colours` and `forced-colours-lab`, each a job per viewport (desktop, phone), about 6 each |
@@ -420,6 +420,43 @@ index d9b5d04..d7a4a87 100644
    // FB10: after a miss, the hint opens under it and Check stays in view.
    // In student-teaching since the student job was split (28 minutes of its 35).
    ['student-teacher-journeys.yml', 'student-teaching', 'plain', ['feedbackTeachesHintPlace']],
+-- 
+2.43.0
+
+
+From 08ff046a351ab952e92b627277a52f041ab806e8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 21:31:32 +0000
+Subject: [PATCH 2/2] mathToolsLabFindings: which of the Lab's three jobs goes
+ red on each finding
+
+The header said the one Lab job went red on each finding. Since the
+split, an axe finding fails browser-accessibility-math-tools-lab, and a
+contrast-review finding fails -contrast (light) or -contrast-dark
+(dark), both where it was found in both themes. The audit's change on
+CI-SPLIT-3.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQUizbx1qXa9cp48PY
+---
+ tests/platform/mathToolsLabFindings.test.mjs | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/tests/platform/mathToolsLabFindings.test.mjs b/tests/platform/mathToolsLabFindings.test.mjs
+index 2306c1c..733c960 100644
+--- a/tests/platform/mathToolsLabFindings.test.mjs
++++ b/tests/platform/mathToolsLabFindings.test.mjs
+@@ -3,7 +3,10 @@
+  *
+  * Axe and the contrast review had certified only the Lab's first tool. Its other 24, each a scene of its own at
+  * 1366×768 and 390×844 (tests/browser/accessibilityTeacherScreens.mjs MATH_TOOLS_LAB_SCREEN), found these, and the
+- * accessibility workflow's browser-accessibility-math-tools-lab job goes red on each again with its fix taken out:
++ * accessibility workflow goes red on each again with its fix taken out: an axe finding in job
++ * browser-accessibility-math-tools-lab (the certification), a finding of the contrast review in
++ * browser-accessibility-math-tools-lab-contrast (light) or browser-accessibility-math-tools-lab-contrast-dark (dark),
++ * both where it was found in both themes (one job of three steps until 2026-12-19):
+  *
+  *   - the Regression Calculator's "Check my regression" and its selected row's number: white on #3f78d7 and #3d78d8,
+  *     4.3:1 under the 4.5:1 their text needs (axe, both themes);
 -- 
 2.43.0
 
