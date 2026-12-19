@@ -1,6 +1,6 @@
-From b595eda719ccc0258ca2969eb981ff2ef7ec9f18 Mon Sep 17 00:00:00 2001
+From 4b4d1eeb3cc287843dae9179b0b7bd32992036cd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 18 Dec 2026 02:34:17 +0000
+Date: Sat, 19 Dec 2026 00:11:42 +0000
 Subject: [PATCH] Live Challenge step algebra: submit by itself when the
  variable is isolated
 
@@ -16,7 +16,7 @@ sent; a screen that did not ask unchanged; a failed send keeps Submit. Ledger
 box d is in this commit.
 ---
  .../notes/challenge-solver-faults.md          |   4 +
- .../switch-ledger/src/QuestionEngine.jsx.json |   8 +
+ .../switch-ledger/src/QuestionEngine.jsx.json |   6 +
  .../LiveChallengeStudent.jsx.json             |   1 +
  .../interaction/autoSubmitWhenSolved.js.json  |   3 +
  src/QuestionEngine.jsx                        |  45 +++-
@@ -28,8 +28,7 @@ box d is in this commit.
  tests/platform/followThroughParts.test.mjs    |   7 +-
  .../platform/liveChallengeAutoSubmit.test.mjs | 100 +++++++++
  tests/platform/typedEntryScreens.test.mjs     |   5 +-
- 13 files changed, 507 insertions(+), 3 deletions(-)
- create mode 100644 docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+ 13 files changed, 505 insertions(+), 3 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/platform/interaction/autoSubmitWhenSolved.js.json
  create mode 100644 src/platform/interaction/autoSubmitWhenSolved.js
  create mode 100644 tests/browser/liveChallengeAutoSubmit.html
@@ -50,19 +49,21 @@ index 8263ca42..41f4ab31 100644
 +
 +Box d. `src/QuestionEngine.jsx` (opt-in prop `autoSubmitWhenSolved`, default off), `src/components/liveChallenge/LiveChallengeStudent.jsx` (the round turns it on), `src/platform/interaction/autoSubmitWhenSolved.js` (the rule). It sends only for the tools on an explicit list (`AUTO_SUBMIT_TOOLS`, step algebra only), only on a positive verdict from the shared check (complete AND `isCorrect === true`), once per finished piece of work, through `performSubmit`, and refuses exactly what the Submit button refuses (`submitIsBlocked`, one predicate for both, scaffold guards included). It waits `AUTO_SUBMIT_DELAY_MS` (500 ms) with a visible "Solved — sending your answer…" status, which the student's next edit cancels: long enough to see the finished answer and still Undo, short against a round of a minute or more. It lands after section 3, so an unisolated inequality (`2*x < 10`, complete under the old grader's leniency) is never sent. Two older source pins on the Submit button's expression (`followThroughParts.test.mjs`, `typedEntryScreens.test.mjs`) now pin the behaviour they protected (Submit is refused while the rules load and for an incomplete answer) through the shared predicate. Off for every other screen: a test holds that exactly three files mention it. Proof: `tests/platform/liveChallengeAutoSubmit.test.mjs` (the rule, a fake tool, the guards, the wiring; each mutation red) and the browser driver `tests/browser/liveChallengeAutoSubmit.mjs`, which also drives a Solver Race catalogue inequality (`3x <= 18`: not sent at the start, nor with `(3x)/3 <= 18/3` where x is not alone, sent once x is alone) and Undo cancelling the send in the moment (screenshots: note shown, sent, cancelled by Undo) (solved → note → one submission about 500 ms later; unsolved never sent; a screen that did not ask unchanged; a failed send leaves Submit on screen and does not resend).
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-new file mode 100644
-index 00000000..7cca3c06
---- /dev/null
+index d2893397..b8812f5c 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -0,0 +1,8 @@
-+[
+@@ -1,5 +1,11 @@
+ [
 +{"key":"0dff8430ba6fb234","at":"+95","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"},
 +{"key":"442aa949f80ad389","at":"+359,4","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (speed). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; goes through performSubmit with every guard the button has; once per finished work; no new function, nothing in the first load (QuestionEngine and the Live Challenge student screen already load together; the helper is 30 lines); tests/platform/liveChallengeAutoSubmit.test.mjs fails on main"},
 +{"key":"58583c281390021f","at":"+1667,34","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"},
 +{"key":"6abda4182e4e20cf","at":"+4134,2","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"},
+ {"key":"6e81a2d24fd0b94f","at":"+87","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
 +{"key":"82c79281086f52fd","at":"+4174","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"},
-+{"key":"97857388d9cd4b04","at":"+2932,2","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"}
-+]
+ {"key":"8a09438d2b4cd5ad","at":"+1337,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
++{"key":"97857388d9cd4b04","at":"+2932,2","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"},
+ {"key":"a65876071542ca79","at":"+1346,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 index c5f2d895..1a4f01ac 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
@@ -85,10 +86,10 @@ index 00000000..cf9a498f
 +{"key":"4c4ee0e3df1a7e45","at":"+1,51 (added)","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"}
 +]
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 3c98898b..2e7d5809 100644
+index b7a6b816..2096d3ce 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
-@@ -92,6 +92,7 @@ import { createToolHintChannel } from './tools/shared/toolHintChannel.js';
+@@ -93,6 +93,7 @@ import { createToolHintChannel } from './tools/shared/toolHintChannel.js';
  import { readableStoredResponseLatex } from './tools/graphing2/storedLineText.js';
  import { gradeRegistryToolWork, sharedVerdictWithholdsAttempt } from './platform/grading/registryToolGrading.js';
  import { attemptInputsFromGrading } from '../functions/shared/serverGrading/gradingResult.mjs';
@@ -96,7 +97,7 @@ index 3c98898b..2e7d5809 100644
  import { buildModelingLabResponse, gradeModelingLabEvaluation } from '../functions/shared/serverGrading/modelingLabGrading.mjs';
  import { ToolDraftScopeProvider, forgetToolDrafts, stampToolDraftSubmission } from './tools/shared/usePersistentToolState.js';
  import InteractiveModelingLabPlayer from './components/labs/InteractiveModelingLabPlayer.jsx';
-@@ -355,6 +356,10 @@ function QuestionEngineBody({
+@@ -356,6 +357,10 @@ function QuestionEngineBody({
    // minimum and maximum would answer a round faster than the mathematics.
    // A graphing item there gets the scientific keypad instead.
    graphingCalculatorAllowed = true,
@@ -107,7 +108,7 @@ index 3c98898b..2e7d5809 100644
    assignmentId = null,
    executionScope = 'student',
    showStandardBadge = true,
-@@ -1659,6 +1664,40 @@ function QuestionEngineBody({
+@@ -1663,6 +1668,40 @@ function QuestionEngineBody({
      await performSubmit();
    };
  
@@ -148,7 +149,7 @@ index 3c98898b..2e7d5809 100644
    enterFreshRef.current = { isComplete: answerState.isComplete, submitDisabled: !answerState.isComplete || followThroughLoading || submitting || locked || scaffoldRequired || contextScaffoldRequired, handleSubmit };
  
    /*
-@@ -2890,7 +2929,8 @@ function QuestionEngineBody({
+@@ -2894,7 +2933,8 @@ function QuestionEngineBody({
      />
    ) : null;
  
@@ -158,7 +159,7 @@ index 3c98898b..2e7d5809 100644
    const shouldShowSubmit = !missingToolDefinition && processedQuestion?.type !== 'modelingLab' && processedQuestion?.type !== 'platformQuestionError' && (processedQuestion?.type !== 'stepAlgebra' || answerState.isComplete);
    const scratchpadQuestionDetails = answerState.questionDetails || processedQuestion?.prompt || 'Show your work for this question.';
    // "40% partial credit so far" says how much, never what for. Where outcome
-@@ -4091,6 +4131,8 @@ function QuestionEngineBody({
+@@ -4095,6 +4135,8 @@ function QuestionEngineBody({
        </WorkViewCapabilityProvider>
          )}
          actionButtons={!locked && shouldShowSubmit ? (
@@ -167,7 +168,7 @@ index 3c98898b..2e7d5809 100644
          <button
            ref={submitButtonRef}
            type="button"
-@@ -4129,6 +4171,7 @@ function QuestionEngineBody({
+@@ -4133,6 +4175,7 @@ function QuestionEngineBody({
              </>
            ) : submitLabel}
          </button>

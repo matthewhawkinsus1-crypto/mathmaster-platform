@@ -1,4 +1,4 @@
-From ca68d1790b7aa90138b70a817d76005690d4b88c Mon Sep 17 00:00:00 2001
+From 48fb651ec7026159d846ae730d1662aab84ac655 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 23:06:17 +0000
 Subject: [PATCH] Step solver: a click without a drag is not a wrong answer

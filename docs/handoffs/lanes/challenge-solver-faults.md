@@ -60,3 +60,17 @@ Patch `slice-patches/AFFECTED.patch`, one commit on main `33782fbd13e634fb070afc
 - Known gap, named in the test: `calculatorDriversWaitForFocus.test.mjs` reads browser drivers by behaviour, not path.
 - Gate: whole test:platform 21,307 tests / 21,304 pass / 0 fail / 3 skipped; lint (no warnings from the new files), ledger, build pass. Its first full run found one real failure (every script must import the operator load guard first); fixed by adding the import, rule untouched.
 - Not run: browser drivers (none apply), emulator suites (no product code changed).
+
+## Re-cut of CHAIN-2..6 on main 3a99478de11e3172e45e239c7159c1fd93d65752 (tree 4807bc9d, after #815, #821, #822)
+
+CHAIN-1 is merged as #815; its patch file is kept for history only. Each step applied with git am --3way and its tree is the one below. Steps 3-6 were re-cut on this base: the solverRaceEquivalence ledger record is re-boxed as a (inequality only), and the QuestionEngine ledger file is a keep-both of the NOCALC records and mine, sorted by key. The ledger was run at every step 3-6 (clean).
+
+| Step | Patch | tree after | sha256 |
+| --- | --- | --- | --- |
+| 2 | CHAIN-2-FAULT2.patch | 4f7087feaa050e20868183cde093eb62a3fa3cc5 | 9745c4052ad24311f6a771297a54f0f0e9bf833856c5fc16e7faba15259c739e |
+| 3 | CHAIN-3-INEQSOLVED.patch | d3f231ae49207485c4b871fedbba13831a1fc9f3 | 3cdb3e51f2d4b82044646ad97f03d73ecf33c33e132a7f09bacb26cbbd406922 |
+| 4 | CHAIN-4-FAULT3.patch | fcf81477cfd954007cfe0084e22117dfe7f961df | dc706bfd73d21fe63ec69eaf59b757f946b2694432d168a5ceef20e9747e3c65 |
+| 5 | CHAIN-5-FAULT4.patch | 63bd05a7c5c79784e6d97c45d6c51cb21f3e139b | 70b649f99788691c4f3d9e181458d593c75db7985918d4ade06023580904f10c |
+| 6 | CHAIN-6-FAULT5.patch | 0082e09bee0a9d8254ffd8bccc8e493164da026c | 64881b17cb3ae292155feb904934a32a245175385e778a3bfa3a841635d61e4d |
+
+Gate on the head (tree 0082e09b): whole test:platform 21,391 tests / 21,388 pass / 0 fail / 3 skipped; build and ledger pass; lint warnings only. Not re-run on the re-cut: emulator suites and browser drivers (the product code is the same as in the earlier gated chain; only ledger JSON differs at steps 3-4). An earlier run failed the ledger key-order test; fixed by sorting.
