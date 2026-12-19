@@ -8,7 +8,7 @@
 - the build plan: `docs/plans/2026-12-14-student-view-build-plan.md` (called "the plan" below);
 - the inventory of today's screens: `docs/plans/2026-12-14-student-view-inventory.md`.
 
-**Base.** `main` at `10052c787` (#844), the newest on 19 December when this was written (`git fetch origin main`; `git log -1 origin/main`). The design branch was cut from `7a5d4732a` (#778, 12 December), so every merge from #779 to #844 is new to the plan.
+**Base.** Written on `main` at `10052c787` (#844), the newest on 19 December at the time (`git fetch origin main`; `git log -1 origin/main`). **Re-based on `main` `7001f5fb6` (#843) for the build**, by a merge (third commit, below); #843 changed no file under `src/` (`git diff --name-only 10052c787 7001f5fb -- src` prints nothing), so the code this page reads is unchanged. The design branch was cut from `7a5d4732a` (#778, 12 December), so every merge from #779 to #844 is new to the plan.
 
 **How each claim was checked.** By reading the code on `main`, with the command or the file and line beside it. Three claims were checked by running something, in a throwaway copy that was then deleted, never committed: whether a switched-off fold leaves the build identical (section 2), what the fold costs switched on (section 3), and today's first-load sizes (section 3). Where something was only read, the page says so.
 
@@ -23,6 +23,10 @@
 | C5 | "No server function, no record" was false: name `recordClientDiagnostic`, `mm:client-diagnostics` and `reportClientCrashes`, and where that record's district comes from | Section 6, records and functions |
 | C6 | #843 is open and unmerged; "Earlier tries" is a placeholder | Section 4, the answer history |
 | C7 | A row for each remaining accommodation and for `inclusion`; slice 1b split in two | Section 5; section 8 |
+
+**Third commit (19 December): the integrator's BUILD and its conditions 1 and 2.** The integrator's BUILD for slices 0 and 1a to 1c (`docs/handoffs/district-platform-lead.md` on `claude/district-platform-phase2`, "State, 19:35 UTC on 2026-12-19") set six conditions. Two change this page before any code:
+- **Condition 1, re-based on `main` `7001f5fb6`** (#843 and #844 merged): `main` is merged into this branch (merge commit `64aa1a6b`, no rebase). Section 4's answer history is corrected: #843 is merged, and **it draws nothing for a student and has no browser reader** (the evidence is in section 4). The slot stays the one place a future view may draw, so nothing is drawn twice.
+- **Condition 2, where `?studentView=new` is read:** the first commit said "inside the frame's later file". That was **wrong**: that file loads only on a device already opted in, so the link could never opt a new device in. It is now read by `studentViewOptedIn`, the function the folded return calls (section 2, "Who sees it while the constant is on"). Off, the call is folded away and the build is unchanged. On, it is in the first load.
 
 **The first commit's claims, corrected:**
 - "No server function is called that is not listed" was **false**: a crash in the frame calls the existing `reportClientCrashes` (C5).
@@ -123,7 +127,8 @@ The test is the shape's guard. **The proof is still the build:** slice 1a's repo
 
 **The builder lead's ruling:** keep the build constant, and read a device opt-in in the same fold.
 - **What it is:** `localStorage` key `mathmaster:newStudentView:<student id>`, value `on` or absent, exactly the teacher view's pattern (`src/platform/teacher/nextView/teacherViewPreference.js`: the key carries the account's id, so a second student on the same Chromebook starts on today's view). No server, no rule, no integrator file. Blocked storage reads as "not opted in".
-- **Who sets it:** the owner or a teacher, on one device, from a link that only a build with the constant on understands (`?studentView=new`, read inside the frame's later file, never in the first load), and clears it with `?classic=1`. It is "a person sets this device", not "a student chooses a layout" (the plan's rejected option c).
+- **Who sets it:** the owner or a teacher, on one device, from a link that only a build with the constant on understands (`?studentView=new`), and clears it with `?classic=1`.
+- **Where the link is read (the integrator's condition 2):** not in the frame's later file, which a device that is not opted in never loads. It is read by `studentViewOptedIn(studentId)`, the one function the folded return calls, kept with the storage helpers in `src/platform/student/nextView/studentViewPreference.js` (imported only by `studentFrameSlot.jsx`). It follows the teacher's `startingNewTeacherView` (`src/platform/teacher/nextView/teacherViewPreference.js`): `?classic=1` clears the device's opt-in, `?studentView=new` sets it, and once applied for a known student the parameter is taken out of the address (`history.replaceState`), so a reload reads the saved value. The answer is decided once per student per page load, so the tree cannot change mid-screen (C4). **With the constant off** the whole `&&` chain folds to `today`, nothing calls `studentViewOptedIn`, and the build drops it and its file: the two-build `diff -r` in slice 1a's report proves it. **With it on** it is in the first load (its bytes are in the slice's first-load figure). Slice 1a tests the path "not opted in, opens the link, is opted in on the next load" and the reverse with `?classic=1`. It is "a person sets this device", not "a student chooses a layout" (the plan's rejected option c).
 - **What it is for:** the owner and a teacher can look at the new view on one device, in a **preview build** with the constant on, against real data, while every other device sees today's view.
 - **What it is not:** a rollout control. Anyone who learns the link can opt a device in. That is why the constant stays off in every release until the owner says otherwise.
 
@@ -210,11 +215,17 @@ Each sits in one slot, so it is built once. The rule for all four: **the redesig
 
 ### The student's own answer history (#843)
 
-**What #843 is:** capture only, and **still open, not merged** (`claude/pr-answer-history`, head `7758b0c67`; `git grep studentAnswerHistory origin/main` finds nothing). It keeps every attempt's answer in `studentAnswerHistory` (`gh api …/pulls/843`), its rules block refuses every browser (`allow read, write: if false`), and its two functions (`setStudentDataCaptureSwitch`, `reduceStudentAnswerHistory`) are not reads. **I found no design for a student-facing view of it** (searched `docs/` on `main`, on the integrator's branch and on `claude/pr-answer-history` for "answer history", `studentAnswerHistory` and "answer-history"). If one exists elsewhere, it should be checked against the slot below.
+**What #843 is, now merged** (`7001f5fb6`, 19:33 UTC; corrected in the third commit): capture only, behind switches that are off. Its commit is titled "capture, the student's own view and the yearly reduction" (`git log -1 --format=%s 7fe77c39`), but **on `main` nothing draws the history for a student, and no browser can read it**:
+- **No file under `src/` changed:** `git diff --name-only 10052c787 7001f5fb -- src` prints nothing.
+- **The rules refuse every browser:** `firestore.rules:2298-2299`, `match /studentAnswerHistory/{recordId} { allow read, write: if false; }`, whose comment (`:2293-2296`) says "Nobody reads it from a browser: not the student, not a teacher, not an administrator."
+- **No read function:** the commit's only new functions are `setStudentDataCaptureSwitch` (root administrator, a switch) and `reduceStudentAnswerHistory` (scheduled) (`git show 7fe77c39 -- functions | grep '^+exports\.'`).
+- **"The student's own view" is the records' place in the per-student paths:** the collection joins `STUDENT_QUERY_COLLECTIONS` and the pre-production reset's list (`git show 7fe77c39 -- functions/lib/admin.js`), so a student's deletion (`functions/accountsFunctions.js:3000`) and the reset clear it, and combining two accounts copies it (`finishAccountMerge`, `functions/accountsFunctions.js`). None of these is a screen.
 
-**Its slot:** the assignment page's **"My answers" tab** (today's Review My Work, `src/components/student/ReviewMyWork.jsx`), screen 03 on a laptop and the "My answers" row on a phone (p03), below each question's answer.
+**So nothing is drawn twice, today or in the new view.** Today's view draws no answer history, so neither view has one to duplicate. The new view keeps **one named, empty place** for it and draws nothing there (below). If a student-facing view is designed, it is drawn there and only there, in whichever view the student has: in today's view through the same component, never a second copy.
 
-**What the redesign leaves ready: a placeholder in the code, and nothing a student can see.** Slice 3 leaves one named, empty place in each question's row of that tab. **It draws nothing**: no heading, no "Earlier tries", no empty box, because there is nothing to read. It stays that way until #843 is merged, a read of the records exists (the rules refuse the browser, so a server function the history's own design names), and that design has said what the student sees. A slice 3 test holds that the placeholder draws no element.
+**Its slot:** the assignment page's **"My answers" tab** (today's Review My Work, `src/components/student/ReviewMyWork.jsx`), screen 03 on a laptop and the "My answers" row on a phone (p03), below each question's answer. Review My Work already shows each question's submitted answer. A future history must show only the **earlier** tries there, never the submitted answer again.
+
+**What the redesign leaves ready: a placeholder in the code, and nothing a student can see.** Slice 3 leaves that one place in each question's row. **It draws nothing**: no heading, no "Earlier tries", no empty box. It stays that way until a read of the records exists (the rules refuse the browser, so a server function, the integrator's to name and the owner's to approve) and a design has said what the student sees. A slice 3 test holds that the placeholder draws no element.
 
 ### The calculator techniques
 
@@ -403,7 +414,7 @@ Each slice is small enough to audit, stays off, and is shown to the owner with p
 ### What I did not check
 
 - **The restroom pass, calculator techniques and goal pages were read, not run.** The slots in section 4 are from their pages and their code on the integrator's branch, which can change before they reach `main`.
-- **A student-facing design for the answer history** was not found (section 4), and #843 is not merged. The slot is my proposal, and a placeholder that draws nothing.
+- **A student-facing design for the answer history** was not found (section 4). #843 is merged and draws nothing for a student. The slot is my proposal, and a placeholder that draws nothing.
 - **The fold was tried with stand-ins**, not the real frame: a stand-in chrome, slot and boundary. The +725 bytes (+297 compressed) are the cost of that shape; the real one must be measured again in slice 1a. The remount (C4) and the failed load (C3) were reasoned from how React works and from the shape, **not run**: slice 1a's tests are the check.
 - **Translating the frame's own words** (its nav, top bar and sheets) for a student with `translationLanguage`: not designed. Today's nav is not translated either.
 - **No browser journey was run**, and no screen was drawn. The numbers in plan §2 are slice 0's to take.
