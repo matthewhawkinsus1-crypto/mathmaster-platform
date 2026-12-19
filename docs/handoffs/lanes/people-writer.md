@@ -5,7 +5,7 @@ Branch `claude/lane-people-writer`, from the spine at `9432d4afe`. Lead: the dis
 ## Status (2026-12-19), kept current: read this first
 
 - **Task B, R6-GUARD:** cut on `main` `a53a3ab0d`, head `ed70daa36`, gated (`slice-patches/README.md`). Audit two: TAKE, nothing owed (note: nothing pins the readiness report handing in the browser's switch; it fails safe).
-- **R6-GUARD-TEST:** one test-only commit on #833's head `0e9c946f5`, head `08ffa7765`, gated. Sent to audit two; the lead adds it to #833 once confirmed.
+- **R6-GUARD-TEST:** one test-only commit on #833's head `0e9c946f5`, head `08ffa7765`, gated. Audit two: CONFIRMED, nothing owed (R6-GUARD note closed); the lead adds it to #833.
 - **Task A, PEOPLE-WRITER:** cut on R6-GUARD's head `ed70daa36` (not bare `main`), head `a13236192`, tree `ba3e1ffcb`, gated (`slice-patches/README.md`). Audit two: CONFIRMED with PURGE-DRY-RUN-FOLLOW's `c9cd78220` (its owed item: each account compared whole), nothing owed. Its way back is rehearsed on the emulators. The operator page `docs/plans/2026-12-19-people-writer-and-its-way-back.md` (a copy of the one in the patch, as of RUNBOOK-NIT's stack) is CONFIRMED by audit three.
 - **Told the lead before building:**
   - the realShapes pin replaced by an emulator pin against the callables;
