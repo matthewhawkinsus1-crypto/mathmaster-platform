@@ -326,6 +326,16 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 02:41 UTC on 2026-12-19: #829 (weekly Classroom topics) opened under the standing yes; the purge-yes gaps are on this branch; DEACT ordered
+
+- **#829:** branch `claude/pr-classroom-week-topics` at 608d2fb74, tree 9cdfd72d6, on `main` a53a3ab0d (classroom faults CF3 re-cut; patch sha256 667a5575…).
+- **Its two conditions:** audit two TAKE, nothing owed (row 67e993798; 21,381 tests, 0 failed, 3 skipped; 6 of 6 mutations red). The lead rebuilt the exact tree: lint 0, ledger 0, functions identical, `audit:theme-colors` 0, 190 related tests with 0 failed, build 0, first load within baseline (teacher Home 801.6 KB, about 1.1 KB below `main`).
+- **Not approved to merge.** The owner is asked by number.
+- **On this branch since the last entry (ef330d800):** the scratch-project steps and the sign-in accounts export (runbook 2a, 2b, 1b; Steps page steps 10, 11, 13), audit three confirmed at 725e13e04; the merge-order page rebased on 059916503 (1e4405ca9).
+- **The finding the owner was told:** the purge's way back is two imports. Restoring the database alone does not bring back a Google-linked student's account; the student-accounts file does.
+- **Asked of the owner, not answered:** keep the student-accounts file beside the export until 30 June 2027; delete the scratch project right after the purge is verified.
+- **DEACT ordered from the readiness lane** on `main` a53a3ab0d, the lead's ruling: deactivation reports accounts it could not turn off; the Google sign-in path and the custom-token branch refuse a roster row that is not active, with the ID-and-PIN path's message; deactivation also ends an ID-and-PIN student's session (4a) and, when the directory's id is not found, finds the account by the student's address only on exactly one sure match (4b); reactivation must restore all of it; the purge totals the sign-in accounts it deleted. Separate commits; no new function; no rules change. The owner was told what a deactivated student and the administrator would see.
+
 ### State, 02:18 UTC on 2026-12-19: #823 (start-up stages) merged on the owner's yes; #826 to #828 are held, red in CI
 
 - **The owner's yes:** "I agree with your merge plan go ahead and merge away", to the lead's question naming #823, then #824 to #828 in order, each when green.
