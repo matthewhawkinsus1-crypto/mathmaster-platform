@@ -6,6 +6,7 @@ import {
   courseLabel, courseLevelLabel, describeRemovalKinds,
 } from '../../../functions/shared/classModel.mjs';
 import StudentControlsMigrationCard from './StudentControlsMigrationCard.jsx';
+import { accountStatusMessage } from './accountStatusMessage.js';
 
 // Where an administrator establishes the school: classes, who teaches them,
 // what course they are, and who is in them.
@@ -443,7 +444,7 @@ export default function ClassesAdmin() {
                           setConfirming={setConfirming}
                           onMove={(classId) => run(`move:${student.studentId}`, () => teacherAdmin.setStudentClass({ studentId: student.studentId, classId }), (result) => `${formatStudentLabel(student, { includeId: true })} is now in ${classes.find((c) => c.classId === result.classId)?.name || 'no class'}.`)}
                           onRemove={() => run(`move:${student.studentId}`, () => teacherAdmin.setStudentClass({ studentId: student.studentId, classId: '' }), `${formatStudentLabel(student, { includeId: true })} was removed from ${entry.name}. The account and all of its work are untouched.`)}
-                          onSetActive={(active) => run(`status:${student.studentId}`, () => teacherAdmin.setStudentAccountStatus({ studentId: student.studentId, active }), active ? `${formatStudentLabel(student, { includeId: true })} can sign in again.` : `${formatStudentLabel(student, { includeId: true })} is deactivated. Records kept.`)}
+                          onSetActive={(active) => run(`status:${student.studentId}`, () => teacherAdmin.setStudentAccountStatus({ studentId: student.studentId, active }), (result) => accountStatusMessage(formatStudentLabel(student, { includeId: true }), active, result))}
                         />
                       ))}
                     </div>
@@ -475,7 +476,7 @@ export default function ClassesAdmin() {
               setConfirming={setConfirming}
               onMove={(classId) => run(`move:${student.studentId}`, () => teacherAdmin.setStudentClass({ studentId: student.studentId, classId }), (result) => `${formatStudentLabel(student, { includeId: true })} added to ${classes.find((c) => c.classId === result.classId)?.name || 'a class'}.`)}
               onRemove={null}
-              onSetActive={(active) => run(`status:${student.studentId}`, () => teacherAdmin.setStudentAccountStatus({ studentId: student.studentId, active }), active ? `${formatStudentLabel(student, { includeId: true })} can sign in again.` : `${formatStudentLabel(student, { includeId: true })} is deactivated. Records kept.`)}
+              onSetActive={(active) => run(`status:${student.studentId}`, () => teacherAdmin.setStudentAccountStatus({ studentId: student.studentId, active }), (result) => accountStatusMessage(formatStudentLabel(student, { includeId: true }), active, result))}
             />
           ))}
         </div>

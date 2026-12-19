@@ -1,5 +1,8 @@
 [
 {"key":"2271c9f716b7acd2","at":"+15,4","box":"c","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13), re-cut by SI2: a comment only"},
+{"key":"553ad28dbc791d4f","at":"+21,3","box":"c","what":"DEACT 4(b): a comment only, naming currentDistrictRequest"},
 {"key":"7eea1b33da5640d5","at":"+22,3","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13), re-cut by SI2: settleFirstSignInFromRecord and recordOfAnotherDistrict re-exported to the handlers"},
-{"key":"990c5f52ea067062","at":"+26,3","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13), re-cut by SI2: settleFirstSignInFromRecord and recordOfAnotherDistrict re-exported to the handlers"}
+{"key":"990c5f52ea067062","at":"+26,3","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13), re-cut by SI2: settleFirstSignInFromRecord and recordOfAnotherDistrict re-exported to the handlers"},
+{"key":"d9d1f6290daed846","at":"+27","box":"d","what":"DEACT 4(b): currentDistrictRequest passed on from the request wrapper, as the other helpers are; districtRequestTextContracts.test.mjs"},
+{"key":"d9d1f6290daed846#2","at":"+32","box":"d","what":"DEACT 4(b): currentDistrictRequest passed on from the request wrapper, as the other helpers are; districtRequestTextContracts.test.mjs"}
 ]

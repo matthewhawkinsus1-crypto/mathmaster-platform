@@ -52,7 +52,9 @@ import fs from 'node:fs';
 import { decideBackend, keepOutputPrivate, machineUser, openAccountsAndDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { readCheckout } from './lib/deploymentVouches.mjs';
 import { knownLiveProjects, liveRunVouch, vouchPlan } from './lib/purgeVouch.mjs';
-import { MANAGED_EXPORT_KEPT_UNTIL, StudentPurgeRefused, checkedAgainstLine, runStudentPurge, verifyStudentPurge } from './lib/studentPurge.mjs';
+import {
+  MANAGED_EXPORT_KEPT_UNTIL, StudentPurgeRefused, checkedAgainstLine, planSignInAccountsLine, runSignInAccountsLine, runStudentPurge, verifyStudentPurge,
+} from './lib/studentPurge.mjs';
 
 /** Who the audit entries name as having deleted: this tool, with the operator's email. */
 export const ACTOR_UID = 'operator-tool:purge-students';
@@ -180,6 +182,7 @@ try {
     console.log(`Kept records: ${args.flags.has('--delete-kept-records') ? 'DELETED TOO (--delete-kept-records)' : 'kept'}.`);
     console.log('\nThe rule\'s dry run (nothing was written):');
     console.log(JSON.stringify(result.dryRun, null, 2));
+    console.log(planSignInAccountsLine(result.signInAccounts));
     console.log(`\nThe list, naming each student, is in ${args.values['--out']}/student-purge-plan.json (private to you: keep it that way). Review it.`);
     console.log(`To delete exactly that list, run the same command with --execute and: --plan ${result.planSha256} --dry-run-sha256 ${result.dryRunSha256}`);
     console.log(`Keep both in the ticket: the plan's sha256 ${result.planSha256}, and its dry-run file's sha256 ${result.dryRunSha256}.`);
@@ -190,6 +193,8 @@ try {
   if (Object.keys(result.failures).length) console.log(`Failures, by code: ${JSON.stringify(result.failures)}`);
   // What the batch says it actually deleted and rewrote, added up over the runs: honest, not made equal (KG21).
   console.log(`Actually deleted and rewritten, by collection (${result.resumed ? `${result.resumed + 1} runs` : 'one run'}): ${JSON.stringify(result.actual)}`);
+  // The sign-in accounts deleted, added up over every student finished across the runs, beside the plan's (DEACT item 3).
+  console.log(runSignInAccountsLine(result.signInAccounts, { finishedAll: result.finishedAll }));
   result.notes.forEach((note) => console.log(`NOTE: ${note}.`));
   let notAsPlanned = false;
   if (result.actualEqualsPlanned) {

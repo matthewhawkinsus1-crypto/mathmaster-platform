@@ -9,7 +9,7 @@ const { getSharedSetting } = require("./lib/sharedSettings");
 const { getAuth } = require("firebase-admin/auth");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { withCallerDistrict, withRecordDistrict } = require("./lib/districtRequest");
-const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord } = require("./lib/districtSignIn");
+const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, currentDistrictRequest } = require("./lib/districtSignIn");
 const { listingDistrictFor } = require("./lib/districtReads");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
@@ -280,7 +280,11 @@ async function readStudentRosterPresence(db, studentId) {
   if (!snapshot.exists) return { exists: false };
   // The record's district, when it carries one: what a sign-in's claims are given (signInClaimsFor).
   const district = snapshot.data()?.district;
-  return { exists: true, classPeriod: snapshot.data()?.classPeriod || null, ...(district === undefined ? {} : { district }) };
+  // Its status too, when it has one: a deactivated row is refused by every student branch of resolveSignedInRole, as studentSignIn refuses it.
+  const status = snapshot.data()?.status;
+  return {
+    exists: true, classPeriod: snapshot.data()?.classPeriod || null, ...(district === undefined ? {} : { district }), ...(status === undefined ? {} : { status }),
+  };
 }
 
 const STUDENT_NOT_ON_ROSTER_MESSAGE = "This MathMaster student account is no longer on a class roster. Ask your teacher.";
@@ -338,6 +342,8 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
   if (token.role === "student" && token.studentId) {
     const record = await readStudentRosterPresence(db, token.studentId);
     if (!record.exists) throw new HttpsError("failed-precondition", STUDENT_NOT_ON_ROSTER_MESSAGE);
+    // A deactivated row, refused exactly as studentSignIn refuses it (same code, same message).
+    if (record.status === (await classModel()).ACCOUNT_STATUS.DISABLED) throw new HttpsError("permission-denied", "This MathMaster account is deactivated. Ask your teacher or campus administrator to reactivate it.");
     return { role: "student", studentId: token.studentId, classPeriod: record.classPeriod || "Unassigned" };
   }
 
@@ -412,6 +418,9 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
       // and creates nothing: the account goes back through linking, where
       // linkGoogleAccount accepts only an ID that is on the roster.
       if (!record.exists) return { role: null, needsLink: true, email };
+      // A deactivated row, refused exactly as studentSignIn refuses it (same code, same message), before any claim
+      // is given: a Google account with no student label yet (a new one, after a restore) never gets one.
+      if (record.status === (await classModel()).ACCOUNT_STATUS.DISABLED) throw new HttpsError("permission-denied", "This MathMaster account is deactivated. Ask your teacher or campus administrator to reactivate it.");
       // A first sign-in is in the district of the roster row its link names (KG14), as above. Off: nothing.
       await settleFirstSignInFromRecord(record);
       const wanted = await signInClaimsFor({ role: "student", studentId }, record);
@@ -2072,15 +2081,103 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
   // A disabled account must stop working NOW, not when its token happens to
   // expire, so the linked Firebase user is disabled and its sessions revoked.
   const directory = await db.collection(authLib.DIRECTORY_COLLECTION).where("studentId", "==", studentId).limit(5).get();
-  const uids = [
-    ...new Set(directory.docs.map((entry) => entry.data()?.uid).filter(Boolean)),
-  ];
-  for (const uid of uids) {
-    // eslint-disable-next-line no-await-in-loop
-    await getAuth().updateUser(uid, { disabled: !active }).catch(() => {});
-    if (!active) {
+  // Each linked Google account once, with the address its directory row is for (the row's id).
+  const linked = [];
+  directory.docs.forEach((entry) => {
+    const uid = entry.data()?.uid;
+    if (uid && !linked.some((seen) => seen.uid === uid)) linked.push({ uid, email: String(entry.id).trim().toLowerCase() });
+  });
+  // What was done, truthfully (as combineStudentAccounts reports it): sessionsRevoked counts only the revokes that
+  // succeeded, and every account that could not be changed is named in accountsNotChanged, by kind and step, never by
+  // id. "No such account" (notFound) is nothing to change, not a failure; anything else is a failure the screen shows.
+  // The roster row's status is written either way: every sign-in path refuses a deactivated row.
+  let sessionsRevoked = 0;
+  const accountsNotChanged = [];
+  const notChanged = (account, step, error) => {
+    const notFound = error?.code === "auth/user-not-found";
+    accountsNotChanged.push({ account, step, notFound, ...(notFound ? {} : { code: String(error?.code || error?.message || "failed") }) });
+  };
+  // A directory row whose account no longer exists (a student who signed in again after a restore has a new account
+  // with the same address): the account in use is found by that address, and changed only when it is certainly this
+  // student's. Exactly one account has the address, verified; it is not staff (a teacher's directory row, the root
+  // administrator, a bootstrap teacher); its claims name no role but student and no other student; and its district
+  // (its claim; none means this request's) is the roster row's (its stamp; none means this request's). Anything else
+  // changes nothing and is named (byAddress: true): no account is notFound; any other answer has its reason as code.
+  const accountByAddress = async (email) => {
+    let users;
+    try {
+      ({ users = [] } = await getAuth().getUsers([{ email }]));
+    } catch (error) {
+      return { code: String(error?.code || error?.message || "lookup failed") };
+    }
+    if (users.length === 0) return { notFound: true };
+    if (users.length > 1) return { code: "more than one account has this address" };
+    const [user] = users;
+    if (String(user.email || "").trim().toLowerCase() !== email || user.emailVerified !== true) return { code: "the address is not verified" };
+    const accountClaims = user.customClaims || {};
+    if (accountClaims.admin || accountClaims.rootAdmin || (accountClaims.role !== undefined && accountClaims.role !== "student")) {
+      return { code: "not a student's account" };
+    }
+    if (accountClaims.role === "student" && accountClaims.studentId !== studentId) return { code: "another student's account" };
+    const staffRow = await db.collection(authLib.TEACHER_COLLECTION).doc(email).get();
+    if (staffRow.exists || authLib.isRootAdminEmail(email) || authLib.bootstrapTeacherEmails().includes(email)) return { code: "a staff address" };
+    const requestDistrict = currentDistrictRequest()?.district;
+    if (typeof requestDistrict !== "string") return { code: "this request's district is not known" };
+    const accountDistrict = accountClaims.district ?? requestDistrict;
+    const rowDistrict = studentSnapshot.data()?.district ?? requestDistrict;
+    if (accountDistrict !== rowDistrict) return { code: "an account of another district" };
+    return { uid: user.uid };
+  };
+  for (const { uid: listedUid, email } of linked) {
+    let uid = listedUid;
+    try {
       // eslint-disable-next-line no-await-in-loop
-      await getAuth().revokeRefreshTokens(uid).catch(() => {});
+      await getAuth().updateUser(uid, { disabled: !active });
+    } catch (error) {
+      if (error?.code !== "auth/user-not-found") {
+        notChanged("google", active ? "enable" : "disable", error);
+        continue;
+      }
+      // eslint-disable-next-line no-await-in-loop
+      const found = await accountByAddress(email);
+      if (!found.uid) {
+        accountsNotChanged.push({ account: "google", step: active ? "enable" : "disable", notFound: found.notFound === true, byAddress: true, ...(found.code ? { code: found.code } : {}) });
+        continue;
+      }
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        await getAuth().updateUser(found.uid, { disabled: !active });
+        uid = found.uid;
+      } catch (again) {
+        notChanged("google", active ? "enable" : "disable", again);
+        continue;
+      }
+    }
+    if (!active) {
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        await getAuth().revokeRefreshTokens(uid);
+        sessionsRevoked += 1;
+      } catch (error) {
+        notChanged("google", "endSessions", error);
+      }
+    }
+  }
+  // The ID-and-PIN account (student:<key>), which the directory never names: on deactivation its sessions are ended,
+  // so a student signed in with a PIN is out at the next token refresh. It is revoked, NOT disabled, as
+  // combineStudentAccounts does it: studentSignIn already refuses a deactivated row, so reactivation has nothing to
+  // turn back on for it (the next PIN sign-in after reactivation works as ever). A student who never signed in with
+  // a PIN has no such account: notFound, nothing to change.
+  if (!active) {
+    let key = null;
+    try { key = authLib.studentIdKey(studentId); } catch { key = null; }
+    if (key) {
+      try {
+        await getAuth().revokeRefreshTokens(`student:${key}`);
+        sessionsRevoked += 1;
+      } catch (error) {
+        notChanged("pin", "endSessions", error);
+      }
     }
   }
   const stamp = await districtStampFor(request.auth);
@@ -2092,9 +2189,9 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
   }, { stored: studentSnapshot }), { merge: true });
 
   await writeAdminAudit(db, actor, active ? "student_account_reactivated" : "student_account_deactivated", studentId, {
-    sessionsRevoked: active ? 0 : uids.length,
+    sessionsRevoked, accountsNotChanged,
   });
-  return { studentId, status: active ? model.ACCOUNT_STATUS.ACTIVE : model.ACCOUNT_STATUS.DISABLED, sessionsRevoked: active ? 0 : uids.length };
+  return { studentId, status: active ? model.ACCOUNT_STATUS.ACTIVE : model.ACCOUNT_STATUS.DISABLED, sessionsRevoked, accountsNotChanged };
 }));
 
 /** Root-admin action: grant or revoke an ordinary teacher's access. */

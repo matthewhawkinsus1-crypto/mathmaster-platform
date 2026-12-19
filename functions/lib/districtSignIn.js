@@ -18,11 +18,16 @@
  *   recordOfAnotherDistrict(record)           SI2: whether a record names another district than the request's
  *   refuseInactiveSignIn(claims, record)      gap 12, behind refuseInactiveDistrict (off): a sign-in to a
  *                                             district whose record says it is not active is refused
+ *   currentDistrictRequest()                  the request now running, { district, name, unknownDistrict }, or
+ *                                             null (setStudentAccountStatus: an account found by its address
+ *                                             must be of the same district, slice DEACT 4(b))
  */
 const {
   requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict, refuseInactiveSignIn,
+  currentDistrictRequest,
 } = require("./districtRequest");
 
 module.exports = {
   requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict, refuseInactiveSignIn,
+  currentDistrictRequest,
 };

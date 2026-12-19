@@ -147,6 +147,11 @@ test('1. the plan deletes nothing, names the students only in its private file, 
   assert.equal(fs.statSync(out).mode & 0o777, 0o700);
   const written = JSON.parse(fs.readFileSync(path.join(out, STUDENT_PURGE_PLAN_FILE), 'utf8'));
   assert.deepEqual(written.students.map((row) => row.studentId), [FIRST, SECOND]);
+  // DEACT item 3: the sign-in accounts the rule's dry run found: the first student's ID-and-PIN account and their linked
+  // Google account, the second's own. Each student's in the dry-run file, the total beside its totals, one line printed.
+  const dry = JSON.parse(fs.readFileSync(path.join(out, STUDENT_PURGE_DRY_RUN_FILE), 'utf8'));
+  assert.deepEqual([dry.signInAccounts, dry.byStudent[FIRST].signInAccounts, dry.byStudent[SECOND].signInAccounts], [3, 2, 1]);
+  assert.match(planned.stdout, /^Sign-in accounts the purge would delete: 3 \(each student's ID-and-PIN account and any Google account linked to them; teachers' accounts are never deleted\)\.$/m);
 });
 
 test('2. refused before any deletion, the world unchanged', async () => {
@@ -239,6 +244,11 @@ test('3. carried out as the rule ships: the students and their accounts gone, ke
   assert.equal(receipt.status, 'done');
   assert.equal(receipt.finishedStudents, 2);
   assert.equal(receipt.deleteKeptRecords, false);
+  // DEACT item 3: the accounts the run deleted, counted, printed and in the receipt, beside the plan's: as many as left
+  // the Auth emulator.
+  assert.equal(before.accounts.length - after.accounts.length, 3, 'three sign-in accounts left the Auth emulator');
+  assert.deepEqual([receipt.signInAccountsDeleted, receipt.signInAccountsNotCounted, receipt.signInAccountsExact, receipt.signInAccountsPlanned, receipt.signInAccountsAsPlanned], [3, 0, true, 3, 3]);
+  assert.match(result.stdout, /^Sign-in accounts deleted: 3; the plan's dry run said 3 would be\.$/m);
   assert.deepEqual(tracesIn(JSON.stringify(receipt)), [], 'the receipt names no student');
   assert.equal(fs.existsSync(path.join(out, STUDENT_PURGE_JOURNAL_FILE)), false, 'a finished purge leaves no journal');
   // A second run of the same plan is refused: it was carried out.
@@ -296,6 +306,10 @@ test('5. a run cut off after its first student is finished by --resume, and no f
   // receipt says a run was cut off, and claims no equality with the plan.
   assert.deepEqual([receipt.interrupted, receipt.resumed, receipt.actualEqualsPlanned], [true, 1, null]);
   assert.match(resumed.stdout, /^NOTE: a run was cut off: the counts below are at least what was deleted\.$/m);
+  // DEACT item 3: the first student, finished in the run that was cut off, is counted from their audit entry; the run
+  // was cut off, so the line says "at least", and why.
+  assert.deepEqual([receipt.signInAccountsDeleted, receipt.signInAccountsNotCounted, receipt.signInAccountsExact, receipt.signInAccountsPlanned], [3, 0, false, 3]);
+  assert.match(resumed.stdout, /^Sign-in accounts deleted: at least 3; a run was cut off: it may have deleted accounts it never counted \(the rule deletes every student's accounts before it finishes the first\); the plan's dry run said 3 would be\.$/m);
   const after = await everything();
   for (const id of [FIRST, SECOND]) assert.equal(Object.hasOwn(after.found, `grades/${id}`), false);
 });
@@ -313,6 +327,8 @@ test('6. a student the database fails to delete: NOT COMPLETE, exit 1, the other
   assert.match(failing.stderr, /Run the same command again WITH --resume to finish it: it sends only the students not finished\./);
   const receipt = receiptOf(out);
   assert.deepEqual([receipt.status, receipt.finishedStudents, receipt.failedStudents], ['incomplete', 1, 1]);
+  // DEACT item 3, part-way: the second student's one account; the plan said 1 for them, 3 for all.
+  assert.match(failing.stdout, /^Sign-in accounts deleted: 1; the plan's dry run said 1 would be for the students finished, 3 for all\.$/m);
   assert.equal(Object.hasOwn((await everything()).found, `grades/${SECOND}`), false, 'the other student is done');
   const resumed = run([...EXECUTE(sha), '--resume', '--out', out]);
   assert.equal(resumed.status, 0, resumed.stdout + resumed.stderr);
@@ -326,6 +342,11 @@ test('6. a student the database fails to delete: NOT COMPLETE, exit 1, the other
   assert.ok(Object.values(final.totals.deleted ?? {}).some((count) => count === 2), 'the rule\'s own counts are for both students, added up over the two runs');
   // KG21: what the batch says each run actually deleted, added up: one roster row in each run.
   assert.equal(final.actual.deleted.grades, 2, 'actual is added up over both runs');
+  // DEACT item 3: every student finished across the runs. The first student's accounts went in the run that failed (at
+  // their identity records, after their audit entry): the resume's answer counts 0 for them, their audit entry 2.
+  // The first student failed in a run, so the line says "at least", and why.
+  assert.deepEqual([final.signInAccountsDeleted, final.signInAccountsNotCounted, final.signInAccountsExact, final.signInAccountsPlanned, final.signInAccountsAsPlanned], [3, 0, false, 3, 3]);
+  assert.match(resumed.stdout, /^Sign-in accounts deleted: at least 3; 1 student\(s\) failed in a run and were finished by another: accounts the failed run deleted are counted only if it wrote their audit entry; the plan's dry run said 3 would be\.$/m);
   assert.deepEqual([final.interrupted, final.resumed], [false, 1]);
   const after = await everything();
   for (const id of [FIRST, SECOND]) assert.equal(Object.hasOwn(after.found, `grades/${id}`), false);
@@ -345,6 +366,12 @@ test('7. the audit\'s P1: killed after the rule finished a student but before th
   assert.match(resumed.stdout, /DONE: 2 of 2 student\(s\) finished; 0 failed\./);
   const receipt = receiptOf(out);
   assert.deepEqual([receipt.status, receipt.finishedStudents, receipt.notFound], ['done', 2, 1], 'the gone student was sent to the rule, which said notFound, and is recorded as finished');
+  // DEACT item 3: the killed run had deleted both students' accounts (the rule deletes every student's before it
+  // finishes the first) and counted none of them. The gone student is not counted (no journal entry, so no receipt to
+  // find their audit entry by); the second's resume answer and audit entry say 0, their accounts being gone already. The
+  // count is 0, and the line says "at least", and why: 3 left the Auth emulator.
+  assert.deepEqual([receipt.signInAccountsDeleted, receipt.signInAccountsNotCounted, receipt.signInAccountsExact], [0, 1, false]);
+  assert.match(resumed.stdout, /^Sign-in accounts deleted: at least 0; 1 finished student\(s\) not counted \(already gone when sent, or finished in a run that was cut off with no audit entry found for them\); a run was cut off: it may have deleted accounts it never counted \(the rule deletes every student's accounts before it finishes the first\); the plan's dry run said 3 would be\.$/m);
   assert.equal((await db.doc(`grades/${SECOND}`).get()).exists, false);
 });
 
@@ -488,6 +515,7 @@ test('11. --verify, a purge in one go: it reads only; it fails on the deletion\'
   assert.match(clean.stdout, /^ {5}information: assignments: the plan rewrote \d+ document\(s\) here/m);
   assert.match(clean.stdout, /^ {5}information: never written by the plan, unchanged since the plan: .*\bquestionBanks\b/m);
   assert.match(clean.stdout, /^PASS: the plan's purge is complete\.$/m);
+  assert.match(clean.stdout, /^ {5}information: sign-in accounts: the receipt says 3 deleted; the plan's dry run said 3 would be$/m, 'DEACT item 3');
   // A document planted afterwards naming a planned student: line 3 fails, with its collection and a count.
   await db.doc('teacherNotes/zz-planted').set({ about: FIRST, text: 'left behind' });
   const planted = run([...VERIFY(sha), '--out', out]);

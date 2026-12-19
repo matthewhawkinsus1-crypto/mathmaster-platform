@@ -398,6 +398,11 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
   if (!joinCodeMatchesRoster(rosterSnapshot.data() || {}, joinMembership)) {
     throw await refuseAndCount("permission-denied", "That class code does not match the class assigned to this student ID.");
   }
+  // A deactivated row, refused exactly as studentSignIn refuses it (same code, same message; "disabled" is
+  // ACCOUNT_STATUS.DISABLED in shared/classModel.mjs), after the class code is proved, before any link or claim.
+  if (rosterSnapshot.data()?.status === "disabled") {
+    throw new HttpsError("permission-denied", "This MathMaster account is deactivated. Ask your teacher or campus administrator to reactivate it.");
+  }
   if (fromAccount) await refuseIfLinkedElsewhere();
   const record = rosterSnapshot.data() || {};
   // A roster row that already knows this student's Google account (from the
