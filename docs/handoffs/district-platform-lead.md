@@ -326,6 +326,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 10:50 UTC on 2026-12-19: #837 (limits on folding look-alike characters, switch off) opened under the standing yes
+
+**Nothing was merged, deployed or written to production by this.** `main` is `1a5ef9f30`; live is `33782fbd1`.
+
+- **#837, branch `claude/pr-fold-limits`, head `bb856c39c`, tree `c203edd19`.** The classroom-faults lane's CF5 re-cut (`slice-patches/CF5-fold-limits.patch`, sha256 `980e2135…`). The second audit lane recorded TAKE with nothing owed (row `6cf7b656`, whole suite 21,394 with 0 failed). The lead reproduced tree `49e11a45e` on `6371bbbff`, applied it on `main` `1a5ef9f30`, and ran lint 0, switch ledger 0, answer-acceptance audit 0, functions identical, 381 answer-equivalence tests with 0 failed, build 0, first load within its baseline.
+- `FOLD_LOOK_ALIKE_CHARACTERS` stays off; turning it on is its own yes. **Merging #837 is asked of the owner by number.**
+- UNISSUED-DISTRICT: the fourth audit lane recorded TAKE WITH CHANGES (the switch ledger exits 1 on its tree; nothing pins the helper's caller list); the faults lane has both items. R3: TAKE WITH CHANGES (owed before release: one browser-journey run against a switched-on build).
+
 ### State, 10:33 UTC on 2026-12-19: #834 is red on its own check and is NOT being merged; a formula can really stay blank
 
 **Nothing was merged, deployed or written to production by this.** `main` is `1a5ef9f30`; live is `33782fbd1`.
