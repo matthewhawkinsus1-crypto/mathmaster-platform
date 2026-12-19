@@ -84,7 +84,13 @@ wrapped, so they don't match), but no test names that limit yet.
 
 Source: docs/plans/2026-12-17-recommendations-from-student-data.md (spine), 8.1 item 7 and section 10. Cut on main 94ba51c2b, worktree /home/user/wt-ita (branch `ita`).
 
-**Status (2026-12-19): built; head 4ecfcb67 (three commits on 94ba51c2b: 4d243015 code and tests, e1131cee ledger boxes and notes, 4ecfcb67 record format). Ledger exit 0 on that committed head. Next: the full gate on 4ecfcb67, then the patch to slice-patches/, then audit two, then the lead.**
+**Status (2026-12-19): the first gate on 4ecfcb67 was red: 7 platform tests and the theme-color audit. Fixed in abc4dbe8, re-boxed in 231f9d0c (head now 231f9d0c, ledger exit 0). Second full gate running on 231f9d0c; then the patch is replaced, then audit two, then the lead.**
+
+First gate's failures and fixes:
+- Five tests assumed every district switch is on: districtConnectors, districtWithoutTeamsWalkthrough, gradebookContract, districtRecord (newest feature) and newTeacherViewDistrict (later-only list). They now pin `recommendations` off and keep every other switch asserted on; newTeacherViewDistrict lists it as later-only, like aiAssist.
+- singleClassGuard: testItemAnalysis.mjs named classPeriod. Classes are now labelled by their class record's `name` (the callable passes classNames).
+- teacherTableRegionNames: both tables' scroll wrappers are now named, focusable regions.
+- audit:theme-colors: the alert uses `var(--mm-error-text)`.
 
 The lead accepted the plan. Rulings:
 1. The root administrator is refused in this slice.
