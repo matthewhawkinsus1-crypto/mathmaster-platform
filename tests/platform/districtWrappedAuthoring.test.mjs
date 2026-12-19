@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 
 import { compileTeacherImport } from '../../scripts/check-teacher-import.mjs';
 import { ALGEBRA1_TRANSFORMATIONS_RECOVERY_V2 as RECOVERY_MIGRATION } from '../../functions/shared/recoveryMigrations.mjs';
-import { AS_SHIPPED_DIFFERENCES, CALLERS, NOT_IN_A_DISTRICT, RAN, TEACHER, WROTE, callerRequest, compareCase, proveIdentical, standInR2SwitchesOff, stateAfter, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CALLERS, NOT_IN_A_DISTRICT, RAN, TEACHER, WROTE, callerRequest, compareCase, proveIdentical, standInR2SwitchesOff, stateAfter, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
 
 // "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
 // stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
@@ -187,16 +187,22 @@ test('authoringFunctions as shipped (R2 on), one district: every case above answ
   // Every case above was also run wrapped with R2's switches as shipped, on the same database, and compared with its
   // wrapped run as before (wrappedFunctionsProof.mjs compareCase). For every caller of the district nothing differs:
   // the same answer, database, log, requests and touches. What differs is only a caller whose sign-in names a
-  // district the platform does not have, archiving: refused with the district's refusal, where before it answered.
-  // The database after is the same as before (the archive is written, then the request is refused), so these two name
-  // "Wrote.".
+  // district the platform does not have, managing an assignment's lifecycle: refused with the district's refusal
+  // right after the role check (#839, refuseUnissuedDistrict in manageAssignmentLifecycle), before anything is
+  // written. Archiving answered and wrote before, so its database and touches differ too (before #839 the archive
+  // was written and then the request refused at its clock hold's stamp: "Wrote."); an unknown action was refused for
+  // the action before, and is refused for the district first now.
   assert.deepEqual(Object.fromEntries(AS_SHIPPED_DIFFERENCES), {
-    'manageAssignmentLifecycle archive, teacher, unknown district': ['answer'],
-    'manageAssignmentLifecycle archive, root administrator, unknown district': ['answer'],
+    'manageAssignmentLifecycle archive, teacher, unknown district': ['answer', 'database', 'touches'],
+    'manageAssignmentLifecycle an unknown action, teacher, unknown district': ['answer'],
+    'manageAssignmentLifecycle archive, root administrator, unknown district': ['answer', 'database', 'touches'],
+    'manageAssignmentLifecycle an unknown action, root administrator, unknown district': ['answer'],
   });
-  assert.deepEqual(unknownDistrictCasesNotRefused(), {
-    'manageAssignmentLifecycle archive, teacher, unknown district': `${NOT_IN_A_DISTRICT} Wrote.`,
-    'manageAssignmentLifecycle archive, root administrator, unknown district': `${NOT_IN_A_DISTRICT} Wrote.`,
+  // Each the usual refusal: the district's words, nothing written.
+  assert.deepEqual(unknownDistrictCasesNotRefused(), {});
+  Object.keys(unknownDistrictCasesAsShipped()).forEach((where) => {
+    assert.equal(AS_SHIPPED_RUNS.get(where).shipped.outcome.failed?.message, NOT_IN_A_DISTRICT, where);
+    assert.equal(AS_SHIPPED_RUNS.get(where).shipped.touched.writes, 0, `${where}: nothing written`);
   });
   assert.equal(Object.keys(unknownDistrictCasesAsShipped()).length, AS_SHIPPED_DIFFERENCES.size, 'every difference is such a caller');
 });

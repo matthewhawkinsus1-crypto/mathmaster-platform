@@ -442,7 +442,12 @@ test('accountsFunctions as shipped (R2 on), one district: every case above answe
     'listClasses one class, another teacher': ['answer'],
     'listClasses one class, root administrator': ['answer'],
     'listClasses one class, root administrator, unknown district': ['answer', 'touches'],
-    'migrateStudentAssignmentOverrides no mode, root administrator, unknown district': ['answer', 'database', 'log', 'requests', 'touches'],
+    // #839 (refuseUnissuedDistrict, accountsFunctions.js, right after requireRootAdmin): with request districts on, a
+    // district the platform never issued is refused up front, before anything is read, written or logged. The dry
+    // run that recorded its run before is refused there, with no log line (before #839 it failed later, at the
+    // stamp, as "could not be saved", and logged it); the run refused for its mode before is refused there first.
+    'migrateStudentAssignmentOverrides a dry run, root administrator, unknown district': ['answer', 'requests'],
+    'migrateStudentAssignmentOverrides no mode, root administrator, unknown district': ['answer', 'database', 'requests', 'touches'],
     'absorbSharedStudentControls, the backfill stamps it (another district)': ['log', 'requests'],
     'absorbSharedStudentControls, the backfill stamps it (another district) (observed)': ['log', 'requests'],
   });
@@ -550,19 +555,19 @@ test('accountsFunctions as shipped (R2 on), one district: every case above answe
   assert.deepEqual(listedNow.answered.classes.map(({ classId }) => classId), ['c1']);
 
   // A caller with a district the platform does not have: the class list is now refused with the district's
-  // refusal, writing nothing (before, it listed every class). The root administrator's dry-run migration, which
-  // answered and recorded its run before, now fails with its own words for a refused save, and records nothing;
-  // the refusal is in its log line.
+  // refusal, writing nothing (before, it listed every class). The root administrator's migration is refused with
+  // the district's refusal up front (#839, refuseUnissuedDistrict), reading, recording and logging nothing: the one
+  // that answered and recorded its run before, and the one refused for its mode before.
   // A student's sign-in for such a caller is refused, writing nothing, as before; with this class (no district) the
   // class's refusal comes first (with the class stamped, below, it is the district's refusal as before).
   const classRefusals = Object.fromEntries(signIns.filter(isUnknownDistrictCase).map((where) => [where, `${STUDENT_CLASS_HAS_NO_DISTRICT} Wrote nothing.`]));
   assert.equal(Object.keys(classRefusals).length, 16);
-  assert.deepEqual(unknownDistrictCasesNotRefused(), {
-    'migrateStudentAssignmentOverrides no mode, root administrator, unknown district': 'That change could not be saved. Nothing was changed; try again. Wrote nothing.',
-    ...classRefusals,
+  assert.deepEqual(unknownDistrictCasesNotRefused(), classRefusals);
+  ['migrateStudentAssignmentOverrides a dry run, root administrator, unknown district', 'migrateStudentAssignmentOverrides no mode, root administrator, unknown district'].forEach((where) => {
+    assert.deepEqual(asShippedSummaryOf(where), { answer: NOT_IN_A_DISTRICT, wrote: false, logged: [], districts: [] }, where);
+    assert.equal(AS_SHIPPED_RUNS.get(where).shipped.outcome.failed.code, 'permission-denied', where);
+    assert.deepEqual(AS_SHIPPED_RUNS.get(where).shipped.touched, { reads: 0, writes: 0, auth: 0, network: 0 }, `${where}: nothing read or written`);
   });
-  assert.deepEqual(asShippedSummaryOf('migrateStudentAssignmentOverrides no mode, root administrator, unknown district').logged, [['error', 'Student assignment controls failed']]);
-  assert.equal(AS_SHIPPED_RUNS.get('migrateStudentAssignmentOverrides no mode, root administrator, unknown district').shipped.logged[0][2].message, NOT_IN_A_DISTRICT);
   assert.deepEqual(Object.values(Object.fromEntries(differing.filter((where) => where.startsWith('listClasses ') && isUnknownDistrictCase(where)).map((where) => [where, unknownDistrictCasesAsShipped()[where]]))), Array(4).fill(REFUSED_WROTE_NOTHING));
   // The shared-controls trigger on an assignment stamped with a district the platform does not have: refused, logged.
   ['absorbSharedStudentControls, the backfill stamps it (another district)', 'absorbSharedStudentControls, the backfill stamps it (another district) (observed)'].forEach((where) => {
@@ -575,5 +580,5 @@ test('accountsFunctions as shipped (R2 on), one district: every case above answe
     }, where);
   });
   // Nothing else differs.
-  assert.equal(signIns.length + 2 + STUDENT_REFUSED_AT_THE_WRAPPER.length + 4 + lists.length + 4 + 1 + 2, AS_SHIPPED_DIFFERENCES.size);
+  assert.equal(signIns.length + 2 + STUDENT_REFUSED_AT_THE_WRAPPER.length + 4 + lists.length + 4 + 2 + 2, AS_SHIPPED_DIFFERENCES.size);
 });
