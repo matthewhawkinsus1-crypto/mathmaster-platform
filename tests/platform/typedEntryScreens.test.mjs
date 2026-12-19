@@ -15,6 +15,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { componentSource, executableSource, region } from './helpers/sourceContract.mjs';
+import { submitIsBlocked } from '../../src/platform/interaction/autoSubmitWhenSolved.js';
 
 const pathEntry = await import('../../src/platform/path/pathResponseEntry.js').catch(() => ({}));
 const read = (file) => executableSource(componentSource(file));
@@ -58,7 +59,9 @@ test('the assignment engine: each typed grader reports an unfinished or over-lon
   const engine = read('src/QuestionEngine.jsx');
   assert.match(region(engine, 'const performSubmit = async', 'serverGrading', 'performSubmit\'s guard'), /if \(!answerState\.isComplete \|\|/);
   assert.match(region(engine, 'const handleSubmit = async () => {', 'await performSubmit()', 'handleSubmit'), /if \(!answerState\.isComplete \|\|/);
-  assert.match(engine, /const submitDisabled = !answerState\.isComplete \|\|/);
+  // The Submit button is disabled by the shared predicate, and that refuses an incomplete answer.
+  assert.match(engine, /const submitDisabled = submitIsBlocked\(\{ isComplete: answerState\.isComplete,/);
+  assert.equal(submitIsBlocked({ isComplete: false }), true);
 
   const multi = read('src/MultiAnswerGrader.jsx');
   const entryProblems = region(multi, 'const entryProblems = useMemo(', '\n  useEffect(', 'entryProblems');

@@ -31,6 +31,7 @@ import { questionReadingParts, questionReadingText } from '../../src/platform/la
 import { mergeQuestion, splitQuestion } from '../../functions/shared/assignmentKeySplit.mjs';
 import { componentSource, executableSource, region } from './helpers/sourceContract.mjs';
 import { fieldItem, inequalityQuestion, lineQuestion, mathPath } from './helpers/followThroughFixtures.mjs';
+import { submitIsBlocked } from '../../src/platform/interaction/autoSubmitWhenSolved.js';
 
 const fields = inequalityQuestion.answerFields;
 const later = fields[1];
@@ -328,7 +329,11 @@ test('a followThrough question is never marked without the rules, and its submit
   const engine = executableSource(componentSource('src/QuestionEngine.jsx'));
   assert.match(engine, /const followThroughLoading = followThrough\.pending;/);
   assert.match(region(engine, 'const performSubmit = async () => {', 'submissionInFlightRef.current = true;', 'performSubmit'), /if \(!answerState\.isComplete \|\| followThroughLoading \|\|/);
-  assert.match(engine, /const submitDisabled = !answerState\.isComplete \|\| followThroughLoading \|\|/);
+  // The behaviour: the button is disabled by the shared predicate, which refuses an incomplete answer
+  // and one whose follow-through rules are still loading (the same predicate auto-submit uses).
+  assert.match(engine, /const submitDisabled = submitIsBlocked\(\{ isComplete: answerState\.isComplete, followThroughLoading,/);
+  assert.equal(submitIsBlocked({ isComplete: true, followThroughLoading: true }), true, 'the rules still loading blocks Submit');
+  assert.equal(submitIsBlocked({ isComplete: false }), true, 'an incomplete answer blocks Submit');
   assert.match(engine, /submitDisabled: !answerState\.isComplete \|\| followThroughLoading \|\|/);
   assert.match(engine, /aria-busy=\{followThroughLoading \|\| undefined\}/);
   // A secure field item's action waits too.

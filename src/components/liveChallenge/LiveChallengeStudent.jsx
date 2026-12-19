@@ -183,6 +183,8 @@ function QuestionEngine(props) {
       // graphing calculator's listed zeros (LC13; My Math Path and Recovery
       // keep it).
       graphingCalculatorAllowed={false}
+      // Speed: the round sends the work the moment the variable is isolated.
+      autoSubmitWhenSolved
       serverGrading={pathToolId === undefined ? undefined : { pathToolId, submit: handlers.submit }}
       onResponseStateChange={handlers.onResponseStateChange}
       onStepGrade={handlers.onStepGrade}
