@@ -211,9 +211,11 @@ test('every job of a workflow that can run in part honours `only`; no other work
 
 /* --- the light suite -------------------------------------------------------- */
 
-const SUITE_LEFT_OUT = ['live-challenge-launch', 'firestore-certifications'];
+// The Firestore rules and emulator certifications are four jobs since 2026-12-19 (ciFirestoreSplit.test.mjs).
+const SUITE_LEFT_OUT = ['live-challenge-launch', 'firestore-certifications-rules', 'firestore-certifications-isolation',
+  'firestore-certifications-districts', 'firestore-certifications-classes'];
 
-test('lessons, documents and plans alone run the suite without two emulator jobs; anything else runs it whole', () => {
+test('lessons, documents and plans alone run the suite without its emulator jobs; anything else runs it whole', () => {
   for (const files of [['docs/plans/2026-12-07-x.md'], ['teacher-import-jsons/algebra1-module4/New.json', 'docs/ci.md', 'README.md']]) {
     for (const draft of [true, false]) assert.equal(pr(files, { draft }).only[SUITE], SUITE_LIGHT_JOBS.join(','), String(files));
   }

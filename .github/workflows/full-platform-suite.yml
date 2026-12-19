@@ -6,9 +6,10 @@ name: Full Platform Test Suite
 #
 # One runner used to do all of it in a row: 31 minutes on PR #513, against a
 # 40-minute limit. The jobs below run side by side, each with the commands it
-# had, and the longest takes about six minutes. The emulator suites that need
-# an emulator to themselves still have one: each is its own
-# `firebase emulators:exec` run, in a job of its own or one after another.
+# had. The emulator suites that need an emulator to themselves still have
+# one: each is its own `firebase emulators:exec` run, in a job of its own or
+# one after another. The Firestore rules and emulator certifications, one
+# 30-minute job until 2026-12-19, are four jobs of about eight minutes.
 
 on:
   workflow_call:
@@ -93,18 +94,24 @@ jobs:
         timeout-minutes: 10
         run: npm run test:demo-people-writer:emulator
 
-  # The rest of the emulator certifications, one after another, each in its
-  # own emulator run as before. `!cancelled()` so one failure does not hide
-  # the next suite's result.
-  firestore-certifications:
-    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',firestore-certifications,') }}
-    name: Firestore rules and emulator certifications
+  # The rest of the emulator certifications, each in its own emulator run as
+  # before, in four jobs side by side. One job ran all 32 in a row: 30.1
+  # minutes on main's run of 2026-12-19 (e27bcdda3), 32 on pull request #842,
+  # the longest job of the run. Split four ways by each suite's measured time
+  # (that run's step times), every suite still runs exactly once, with the
+  # command, the limit and the `!cancelled()` it had
+  # (tests/platform/ciFirestoreSplit.test.mjs pins the list). Each job is its
+  # own runner and its suites run one after another, each its own
+  # `firebase emulators:exec`, so no two emulators are up at once on a
+  # machine. `!cancelled()` so one failure does not hide the next suite's
+  # result. None of the four runs for a lessons-and-documents change, as the
+  # one job did not (SUITE_LIGHT_JOBS).
+  # About 8 minutes: the rules 4.4, eleven district tools 3.6 (main's run of 2026-12-19).
+  firestore-certifications-rules:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',firestore-certifications-rules,') }}
+    name: Firestore rules and emulator certifications (1/4, the rules and the district tools)
     runs-on: ubuntu-24.04
-    # 45 (was 30): main's run of 2026-12-16 at 12:27 (c16f8f2d8) took 28.4 of
-    # its 30 minutes (12:27:03 to 12:55:28), before the two-district rehearsal
-    # joined it (about a minute more): the cap is nearly reached on main
-    # already. The district branch's version of the job holds more suites.
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup
@@ -210,13 +217,100 @@ jobs:
         timeout-minutes: 10
         run: npm run test:unverified-teacher-sign-ins:emulator
 
+  # About 7.5 minutes: one suite, the longest (main's run of 2026-12-19).
+  firestore-certifications-isolation:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',firestore-certifications-isolation,') }}
+    name: Firestore rules and emulator certifications (2/4, another district through the callables)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - run: npm --prefix functions ci
+
+      # The callable isolation baseline: every callable that takes a
+      # district's record id, called as district B's teacher, student and
+      # administrator with district A's ids, held to a checked-in table of
+      # what each is refused or allowed today (the server's side of keeping
+      # districts apart). Emulators of its own; no outside call is reached.
+      - name: Measure what another district can do through the callables
+        timeout-minutes: 15
+        run: npm run test:callable-isolation:emulator
+
+  # About 7 minutes: the student purge 4.0, the rehearsal 1.1, the district jobs 1.2, two more 0.7 (main's run of 2026-12-19).
+  firestore-certifications-districts:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',firestore-certifications-districts,') }}
+    name: Firestore rules and emulator certifications (3/4, the student purge and two districts)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - run: npm --prefix functions ci
+
+      # The fresh start's student purge (scripts/purge-students.mjs) around the
+      # real batch deletion: the plan changes nothing; every refusal comes
+      # before a deletion; carried out, kept records are kept unless the owner's
+      # --delete-kept-records, and the teachers' content is untouched; a run cut
+      # off is finished by --resume (tests/integration/studentPurge).
+      - name: Certify the student purge against Firestore and Auth
+        timeout-minutes: 10
+        run: npm run test:student-purge:emulator
+
+      # Two districts side by side on the emulators, through the real tools and
+      # functions: records, sign-ins, the jobs, the backfill, a district ended,
+      # exported and purged (tests/integration/twoDistrictRehearsal). Its file is
+      # a .rehearsal.mjs, so no workflow ran it until 2026-12-16;
+      # tests/platform/integrationSuiteCoverage.test.mjs now reads such files too.
+      - name: Rehearse two districts against Firestore, Auth and Storage
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:two-district-rehearsal:emulator
+
+      # The fourteen scheduled jobs with two districts, measured: once per
+      # active district, what each pass reads and writes of the other
+      # (counted by the district guard), and a failure in one district not
+      # stopping the other (tests/integration/districtJobs).
+      - name: Measure the scheduled jobs with two districts
+        if: ${{ !cancelled() }}
+        timeout-minutes: 20
+        run: npm run test:district-jobs:emulator
+
+      # The seven document triggers on a record whose own `district` is absent,
+      # unknown or another known district's, with the switches as shipped and
+      # with the request's district and stamping on: what each runs as and
+      # writes (tests/integration/recordDistrict).
+      - name: Measure the triggers on a record's own district
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:record-district:emulator
+
+      # The district record reader (functions/lib/districtRecords.js, loaded by
+      # nothing yet) against Firestore: records written by the operator's own
+      # writer come back as written, only active districts are listed, each
+      # status has its own sign-in answer, and an answer is kept until cleared.
+      - name: Certify the district record reader against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:district-records:emulator
+
+  # About 7.5 minutes: Graph the Line 1.7, student deletion 1.8, grade boundaries 1.4, eleven more 2.6 (main's run of 2026-12-19).
+  firestore-certifications-classes:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',firestore-certifications-classes,') }}
+    name: Firestore rules and emulator certifications (4/4, grades, deletion, classes and paths)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - run: npm --prefix functions ci
+
       # The outside-ids lookup's store against Firestore, with its switch stood
       # in on (off as shipped; nothing calls it): two districts holding the
       # same outside id never collide or see each other's; a second link is
       # refused; a link only to a record of the same district that has one;
       # the export and the purge see the entries; no outside id in any message.
       - name: Certify the outside-ids lookup against Firestore
-        if: ${{ !cancelled() }}
         timeout-minutes: 10
         run: npm run test:outside-ids:emulator
 
@@ -268,35 +362,6 @@ jobs:
         timeout-minutes: 10
         run: npm run test:student-deletion:emulator
 
-      # The fresh start's student purge (scripts/purge-students.mjs) around the
-      # real batch deletion: the plan changes nothing; every refusal comes
-      # before a deletion; carried out, kept records are kept unless the owner's
-      # --delete-kept-records, and the teachers' content is untouched; a run cut
-      # off is finished by --resume (tests/integration/studentPurge).
-      - name: Certify the student purge against Firestore and Auth
-        if: ${{ !cancelled() }}
-        timeout-minutes: 10
-        run: npm run test:student-purge:emulator
-
-      # Two districts side by side on the emulators, through the real tools and
-      # functions: records, sign-ins, the jobs, the backfill, a district ended,
-      # exported and purged (tests/integration/twoDistrictRehearsal). Its file is
-      # a .rehearsal.mjs, so no workflow ran it until 2026-12-16;
-      # tests/platform/integrationSuiteCoverage.test.mjs now reads such files too.
-      - name: Rehearse two districts against Firestore, Auth and Storage
-        if: ${{ !cancelled() }}
-        timeout-minutes: 10
-        run: npm run test:two-district-rehearsal:emulator
-
-      # The fourteen scheduled jobs with two districts, measured: once per
-      # active district, what each pass reads and writes of the other
-      # (counted by the district guard), and a failure in one district not
-      # stopping the other (tests/integration/districtJobs).
-      - name: Measure the scheduled jobs with two districts
-        if: ${{ !cancelled() }}
-        timeout-minutes: 20
-        run: npm run test:district-jobs:emulator
-
       # Two runs of the every-minute Classroom push drain at once, against real
       # Firestore: the lease is taken before the queue is read and outlasts a
       # run, and an entry changed since it was read is neither released again
@@ -305,24 +370,6 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 10
         run: npm run test:classroom-push-drain:emulator
-
-      # The seven document triggers on a record whose own `district` is absent,
-      # unknown or another known district's, with the switches as shipped and
-      # with the request's district and stamping on: what each runs as and
-      # writes (tests/integration/recordDistrict).
-      - name: Measure the triggers on a record's own district
-        if: ${{ !cancelled() }}
-        timeout-minutes: 10
-        run: npm run test:record-district:emulator
-
-      # The district record reader (functions/lib/districtRecords.js, loaded by
-      # nothing yet) against Firestore: records written by the operator's own
-      # writer come back as written, only active districts are listed, each
-      # status has its own sign-in answer, and an answer is kept until cleared.
-      - name: Certify the district record reader against Firestore
-        if: ${{ !cancelled() }}
-        timeout-minutes: 10
-        run: npm run test:district-records:emulator
 
       # The read-only pre-#456 Path multiple-choice report against Firestore,
       # over answers the real submitPathResponse recorded. Its own emulator
@@ -379,16 +426,6 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 10
         run: npm run test:callable-boundaries:emulator
-
-      # The callable isolation baseline: every callable that takes a
-      # district's record id, called as district B's teacher, student and
-      # administrator with district A's ids, held to a checked-in table of
-      # what each is refused or allowed today (the server's side of keeping
-      # districts apart). Emulators of its own; no outside call is reached.
-      - name: Measure what another district can do through the callables
-        if: ${{ !cancelled() }}
-        timeout-minutes: 15
-        run: npm run test:callable-isolation:emulator
 
   # The standalone tool tests, the release and content audits, the builds and
   # lint.
