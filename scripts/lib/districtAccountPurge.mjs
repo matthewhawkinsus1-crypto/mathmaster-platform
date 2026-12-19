@@ -251,7 +251,7 @@ const certificateText = (certificate) => [
 export const purgeDistrictAccounts = async ({
   db = null, auth = null, bucket = null, bucketName = '', district, project = '', exportDir = '', outDir = '', execute = false,
   confirmDeletes = false, confirmAccountsAndFiles = false, operator = '', assumeSingleDistrict = false, resume = false,
-  now = () => new Date(), currentDistrictId = null, tool = {}, plan = null, backend = null,
+  now = () => new Date(), currentDistrictId = null, tool = {}, plan = null, backend = null, readRecord = false,
 } = {}) => {
   if (!isText(district)) throw new DistrictAccountPurgeRefused(['A district id is needed, typed out: this step is for ONE district.']);
   if (!isText(exportDir)) throw new DistrictAccountPurgeRefused(['A completed export of the district is needed (its directory). It is what proves which accounts and files are the district\'s.']);
@@ -265,11 +265,19 @@ export const purgeDistrictAccounts = async ({
   } : null;
 
   if (!execute) {
+    // With `readRecord` (the script: --project typed on a dry run), the district's record is read, one document and
+    // nothing written, and judged as the real run judges it (purgeAllowedByRecord, the record purge's own judge).
+    const recordChecked = readRecord === true && Boolean(db);
+    let fromRecord = [];
+    if (recordChecked) {
+      const [recordSnapshot] = await db.getAll(db.doc(`${DISTRICT_RECORDS_COLLECTION}/${district}`));
+      fromRecord = purgeAllowedByRecord(recordSnapshot.exists ? recordSnapshot.data() : null, district, now()).reasons;
+    }
     return {
-      executed: false, outcome: 'dry-run', candidates,
-      wouldRefuse: fromExport,
+      executed: false, outcome: 'dry-run', candidates, recordChecked,
+      wouldRefuse: [...fromExport, ...fromRecord],
       checkedOnlyWhenExecuting: [
-        'the district\'s record says status "ended", says when it ended, and its retention period has passed',
+        ...(recordChecked ? [] : ['the district\'s record says status "ended", says when it ended, and its retention period has passed']),
         'no other district has a record (when a single district is assumed)',
         'which sign-in accounts and stored files exist, and which of them the export proves are the district\'s',
       ],

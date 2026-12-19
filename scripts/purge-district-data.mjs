@@ -2,8 +2,11 @@
 /*
  * DELETE every record of ONE district (priorities item 26). There is no undo.
  *
- *   node scripts/purge-district-data.mjs --district <id> --export <export-directory> [--assume-single-district]
- *       # DRY RUN: reads the export's files only. Prints what would be deleted. Touches no database.
+ *   node scripts/purge-district-data.mjs --district <id> --export <export-directory> [--assume-single-district] [--project <project-id>]
+ *       # DRY RUN: reads the export's files. Prints what would be deleted. Writes nothing.
+ *       # With --project it also reads the district's record (one document, read only) and checks it as the
+ *       # real run does: status "ended", when it ended, and the retention period passed. Without --project the
+ *       # record is not read, and the dry run says so: type --project, so it cannot pass where the purge refuses.
  *
  *   node scripts/purge-district-data.mjs --district <id> --export <export-directory> [--assume-single-district] \
  *        --execute --project <project-id> --i-understand-this-deletes \
@@ -47,7 +50,8 @@ if (problems.length) {
 
 try {
   const project = args.values['--project'] ?? '';
-  const opened = execute ? openDatabase(project) : { db: null, emulator: '' };
+  // A dry run with --project reads the district's record, and nothing else from the database.
+  const opened = execute || project ? openDatabase(project) : { db: null, emulator: '' };
   const result = await purgeDistrictData({
     db: opened.db, district: args.values['--district'], project, exportDir: args.values['--export'], outDir: args.values['--out'] ?? '', execute,
     confirmDeletes: args.flags.has('--i-understand-this-deletes'), resume: args.flags.has('--resume'),
@@ -56,9 +60,15 @@ try {
     currentDistrictId: resolveDistrictProfile().id,
     tool: toolVersion('scripts/purge-district-data.mjs'),
     backend: execute ? (opened.emulator ? 'emulator' : 'live') : null,
+    readRecord: !execute && Boolean(project),
   });
   if (!result.executed) {
-    console.log(`DRY RUN. Purge of district "${args.values['--district']}". No database was touched.\n`);
+    console.log(result.recordChecked
+      ? `DRY RUN. Purge of district "${args.values['--district']}". The district's record was read; nothing was written.\n`
+      : `DRY RUN. Purge of district "${args.values['--district']}". No database was touched.\n`);
+    if (!result.recordChecked) {
+      console.log('THE DISTRICT\'S RECORD WAS NOT READ (no --project): this dry run cannot say whether the district is ended and its retention period has passed, and the real run refuses if not. Add --project <project-id> to check it (read only).\n');
+    }
     if (result.plan) {
       console.log(`Would DELETE ${result.plan.documents} records in ${result.plan.collections.length} collections (the records listed in the export):`);
       result.plan.collections.forEach((entry) => console.log(`  ${String(entry.documents).padStart(8)}  ${entry.collection}`));
@@ -71,7 +81,7 @@ try {
     }
     console.log('\nChecked only when it is run for real:');
     result.checkedOnlyWhenExecuting.forEach((line) => console.log(`  - ${line}`));
-    console.log('\nDry run: nothing was read from a database, written or deleted.');
+    console.log(result.recordChecked ? '\nDry run: only the district\'s record was read from the database; nothing was written or deleted.' : '\nDry run: nothing was read from a database, written or deleted.');
     process.exit(result.wouldRefuse.length ? 1 : 0);
   }
   const { certificate } = result;

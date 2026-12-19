@@ -83,6 +83,16 @@ jobs:
         timeout-minutes: 10
         run: npm run test:challenge-finish
 
+      # The demo people writer (scripts/write-demo-people.mjs; tests/integration/demoPeopleWriter/, run by
+      # nothing else; it refuses without the emulator host variables) against Firestore, Auth and Storage: its
+      # dry run writes nothing, a run writes exactly its plan, a rerun and every guard refuse, a cut-off run
+      # resumes, its shapes are the callables' own, and its way back (end mark, export, purges) leaves nothing
+      # of the demo district and changes nothing of the first.
+      - name: Certify the demo people writer and its way back against Firestore, Auth and Storage
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:demo-people-writer:emulator
+
   # The rest of the emulator certifications, one after another, each in its
   # own emulator run as before. `!cancelled()` so one failure does not hide
   # the next suite's result.

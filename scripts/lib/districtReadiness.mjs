@@ -87,6 +87,13 @@ const districtRecords = functionsRequire('./lib/districtRecords.js');
 const outsideIdStore = functionsRequire('./lib/outsideIdStore.js');
 const schoolStore = functionsRequire('./lib/schoolStore.js');
 
+/**
+ * The browser's switch as this checkout has it, for the operator tools that judge the scheduled jobs' rule
+ * (jobWalksReadiness) as this report does: scripts/write-demo-people.mjs. Read here, so the readiness script
+ * stays the one importer of the browser's module outside src/ (tests/platform/browserCarriesDistrict.test.mjs).
+ */
+export const browserCarriesDistrictInThisCheckout = () => BROWSER_CARRIES_DISTRICT === true;
+
 export const READINESS = Object.freeze({ READY: 'ready', NOT_READY: 'not ready', NOTED: 'noted' });
 export const READINESS_REPORT_KIND = 'mathmaster-district-readiness-report';
 export const RULES_FLAG_PATH = 'platformFlags/districtTenancy';

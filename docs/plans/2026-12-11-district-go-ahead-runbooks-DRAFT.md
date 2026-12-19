@@ -283,16 +283,16 @@ It also refuses documents under `districts/<id>` with no record document, until 
    node scripts/verify-district-export.mjs <the export directory>
    ```
    Its `--out` must be outside the repository (it refuses one inside). It must not say "THIS EXPORT IS NOT COMPLETE". It does while any record in the database has no district (rehearsal step 5a3).
-4. **Purge its records.** Dry run (reads the export's files only), then:
+4. **Purge its records.** Dry run, with `--project` (it reads the export's files and the district's record, one document, and writes nothing; it says `AS THINGS STAND IT WOULD REFUSE` where the real run would, retention included; without `--project` it does not read the record and says `THE DISTRICT'S RECORD WAS NOT READ`). The dry run reads the record, not the district's data: a database changed since the export is caught only by `--execute`, which refuses it. Then:
    ```
-   node scripts/purge-district-data.mjs --district <id> --export <the export directory>
+   node scripts/purge-district-data.mjs --district <id> --export <the export directory> --project <the live project id>
    node scripts/purge-district-data.mjs --district <id> --export <the export directory> --execute --project <the live project id> \
      --i-understand-this-deletes --operator "<your full name>" --out <a new directory for the certificate>
    ```
    Keep the certificate. It refuses, and deletes nothing, for: an export from the other backend (emulators or live); another district's export, or another project's; an export that is not complete; a record that does not say ended, or a retention period not yet passed; under `--assume-single-district`, any other district's record; and a database that is not what was exported (a record added, gone or changed before its check). A record that changes after that check, before its own delete, is left, counted and named in the purge's own files (never on the screen), and the certificate says the purge is not complete: export the district again.
-5. **Purge its sign-in accounts and stored files.** Whether this is ever run is the owner's decision (decision 4 in `docs/commercial/data-export-and-deletion.md`). Dry run (reads the export's files only, touches no project):
+5. **Purge its sign-in accounts and stored files.** Whether this is ever run is the owner's decision (decision 4 in `docs/commercial/data-export-and-deletion.md`). Dry run, with `--project` (it reads the export's files and the district's record, one document, and no sign-in account or file; it writes nothing, and refuses where the real run would on the record):
    ```
-   node scripts/purge-district-accounts.mjs --district <id> --export <the export directory>
+   node scripts/purge-district-accounts.mjs --district <id> --export <the export directory> --project <the live project id>
    ```
    Then **two runs.** The first writes the list and deletes nothing:
    ```
