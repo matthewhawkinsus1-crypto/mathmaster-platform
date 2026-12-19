@@ -498,3 +498,19 @@ test('the machine-readable reason of line 1 and line 6 (`code`), beside the word
   assert.deepEqual(staff(counts({ couldNotBeClaimed: 1 }), { issueDistrictClaim: true }), ['not ready', 'lack-label']);
   for (const entry of readinessLines(READY_FACTS()).filter((line) => ![1, 6].includes(line.number))) assert.equal(entry.code, undefined, `${entry.number} ${entry.topic}`);
 });
+
+test('9. the scheduled jobs: with the walks scoped, the browser\'s own switch (BROWSER_CARRIES_DISTRICT) is judged with the tenancy\'s', () => {
+  const BROWSER = 'BROWSER_CARRIES_DISTRICT is off';
+  const facts = READY_FACTS();
+  facts.switches.tenancy = { ...facts.switches.tenancy, scopeJobWalks: true, stampNewWrites: true, requestDistrictFromAccount: true, issueDistrictClaim: true };
+  // The browser's switch as the gatherer hands it in (facts.switches.browser), absent, off and on.
+  for (const [browser, named] of [[undefined, true], [{ BROWSER_CARRIES_DISTRICT: false }, true], [{ BROWSER_CARRIES_DISTRICT: true }, false]]) {
+    facts.switches.browser = browser;
+    const line = topic(readinessLines(facts), 'scheduled jobs');
+    assert.equal(line.why.includes(BROWSER), named, JSON.stringify(browser));
+  }
+  // The walks unscoped (as shipped): the browser's switch is not asked for.
+  facts.switches.tenancy = { ...facts.switches.tenancy, scopeJobWalks: false };
+  facts.switches.browser = { BROWSER_CARRIES_DISTRICT: false };
+  assert.equal(topic(readinessLines(facts), 'scheduled jobs').why.includes(BROWSER), false);
+});
