@@ -172,9 +172,12 @@ test('an automatic publish names the topic from the teacher\'s saved style, thro
   // Since the App split the kit also exports the teacher's control factories, whose
   // imports node cannot resolve, so the kit is read rather than loaded: what it
   // exports under this name is the module this file tests, loaded from the kit's own path.
-  const kitPath = 'src/app/teacher/teacherKit.js';
+  // Since CF3 the kit loads it when a post is made (loadClassroomTopicNaming),
+  // from classroomTopicNamingKit.js, so it is not on teacher Home's first load.
+  assert.match(executableSource(read('src/app/teacher/teacherKit.js')), /^export const loadClassroomTopicNaming = \(\) => import\('\.\/classroomTopicNamingKit\.js'\);$/m);
+  const kitPath = 'src/app/teacher/classroomTopicNamingKit.js';
   const reexport = /^export \{ syncTeacherTopicStyle as teacherClassroomTopicStyle \} from '([^']+)';$/m.exec(executableSource(read(kitPath)));
-  assert.ok(reexport, 'the teacher kit exports teacherClassroomTopicStyle');
+  assert.ok(reexport, 'the loaded module exports teacherClassroomTopicStyle');
   const kitModule = await import(new URL(reexport[1], new URL(`../../${kitPath}`, import.meta.url)).href);
   assert.equal(kitModule.syncTeacherTopicStyle, syncTeacherTopicStyle);
   // The publish is createClassroomPublishingControls' since the App split; teacherControlsSource
@@ -182,7 +185,8 @@ test('an automatic publish names the topic from the teacher\'s saved style, thro
   const publishingControls = teacherControlsSource('createClassroomPublishingControls');
   assert.match(publishingControls, /export function createClassroomPublishingControls\([^)]*[(,\s]requireTeacherKit[,\s)]/);
   const publish = executableSource(region(publishingControls, 'const autoPublishAssignmentPackageToClassroom = async', 'const summary = response?.summary', 'automatic Classroom publish'));
-  assert.match(publish, /teacherClassroomTopicStyle \} = requireTeacherKit\(\);/);
+  assert.match(publish, /loadClassroomTopicNaming[\w, ]* \} = requireTeacherKit\(\);/);
+  assert.match(publish, /teacherClassroomTopicStyle \} = await loadClassroomTopicNaming\(\);/);
   assert.match(publish, /const topicStyle = await teacherClassroomTopicStyle\(\{ db, uid: user\?\.uid \}\);/);
   assert.match(publish, /automaticClassroomTopicName\(assignment, \{ style: topicStyle \}\)/);
 });

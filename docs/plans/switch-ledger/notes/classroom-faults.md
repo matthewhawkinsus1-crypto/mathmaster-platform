@@ -23,3 +23,21 @@ What a line holds: the start's time to the second and each stage word with milli
 It acts with every switch off: it is the measurement the owner asked for before any start-up deadline is set. First load, gzip, against its base (main 3873c6ac with #821 and #822 merged, tree 4807bc9d): signIn +50 bytes, studentHome +95, teacherHome +90; the owner accepted up to 0.1 KB (2026-12-18). Only the recorder is on the first load, and the stage words are short; the first cut, with a last-5 list and a console reader, was about +0.5 KB.
 
 Tests: `tests/platform/startupStages.test.mjs` (order and timing, the start before kept so a stuck start is readable by the next, detail words, every stage a literal word at its call site, a line that stops growing and a throwing storage, no network, each mark after the wait it names, the copied details).
+
+## CF3: a week's Classroom topic is "Week of Nov 16 – 20"
+
+Fifteen hunks, all box **a (owner-approved visible change)**, in `src/platform/classroom/classroomTopicNaming.js`, `src/app/teacher/teacherKit.js`, `src/app/teacher/controls/classroomPublishingControls.js`, `functions/lib/classroom.js` and the new `functions/shared/classroomWeekTopic.mjs` and `src/app/teacher/classroomTopicNamingKit.js`.
+
+Fault 5. Only a teacher who chose "By week" or "By week and module" in Classroom Manager (his own setting, `teacherPreferences/{uid}.classroomTopicStyle`, as before; the default stays "By module") sees a change:
+
+- The name is the school week, Monday to Friday: `Week of Nov 16 – 20`, an en dash with a space each side, no year, the month on both ends when the week crosses one (`Week of Nov 30 – Dec 4`, `Week of Dec 28 – Jan 1`). A Saturday or Sunday belongs to the week just ended, as before.
+- The week is still the one students first see the post: its release, else the publish moment. The due date never decides it.
+- The day is read in the district's time zone (`districtSetting('timeZone')`, America/Chicago from the district profile), not the device's.
+- `ensureTopic` (server) takes the topic with the exact name first, as before; only when none has it and the name is a week name does it take the same week under its other spelling (`Week of Nov 16`, with or without the same " • Module …" tail). So a course that already has last week's or this week's old-name topic gets no second topic for that week. Every other name (module topics, hand-typed names) matches exactly as before.
+- Old "Module …" topics and the posts in them, and posts already in Classroom, are not touched: nothing renames, moves or deletes a topic or a post.
+
+No switch: the owner approved the visible change, and it reaches only teachers who chose a week style. The server change only widens a match for week names; for any other name the code path gives the same topic as before (tested with a fake Classroom client).
+
+Tests: `tests/platform/classroomTopicNaming.test.mjs` (every label case, now with the end day; a device in UTC+14 still gets the district's week) and `tests/platform/classroomWeekTopic.test.mjs` (the shared name and key, exact-first matching, and `ensureTopic` creating only what is missing). Removing the old-name match from `ensureTopic`, or reading the device's zone, turns one red each.
+
+First load: an automatic post now loads the topic resolver and the teacher's saved style when it is made (`teacherKit.js` `loadClassroomTopicNaming`, the new `src/app/teacher/classroomTopicNamingKit.js`), instead of the teacher kit re-exporting them, so the week-name code is not on teacher Home's first load. Teacher Home is about 1.2 KB smaller than with CF2 alone (the topic-style chunk left it); signIn and studentHome are unchanged apart from chunk names. The two wiring contracts that read the old re-exports (`classroomTopicNaming.test.mjs` "App.jsx: automatic publishing …", `teacherTopicStyle.test.mjs` "an automatic publish names the topic …") now pin the loader, the module it loads and the call order just as exactly; the old static re-export, or the old destructure, turns two red.
