@@ -1,4 +1,4 @@
-# Lane: five classroom faults (investigation)
+# Lane: five classroom faults
 
 Branch `claude/lane-classroom-faults`, from `main` at 33782fbd. The lead is
 the district-platform lead session. The findings are in
@@ -7,9 +7,26 @@ beside them in `docs/plans/2026-12-18-five-classroom-faults/`.
 
 ## Status
 
-**Part 1 (investigate) is done. Nothing has been built.** No file under
-`src/` or `functions/` changed, so there are no switch-ledger entries. The
-next step is an audit of the page, then the lead's choice of what to build.
+**Part 1 (investigate) is done; Part 2 (build) is done for faults 3, 4 and 5.**
+The owner accepted every "Owner decides" suggestion except re-grading and
+listing past attempts, which are dropped. Faults 1 and 2 (the second Late
+Pass and "I'm done") went to the restroom lane; the start-up deadline and
+repair wait for CF2's measurements.
+
+| Slice | What | Head | Audit two |
+| --- | --- | --- | --- |
+| CF1 | `xx` and `+-` stay as typed | dc09a71e, merged as #822 | TAKE |
+| CF2 | each start logs its stages, on the device only (+48 / +95 / +88 gzip bytes; the owner accepted up to 0.1 KB) | 12418e41 | TAKE |
+| CF3 | "Week of Nov 16 – 20" topics, district time zone, no duplicate of an old-form week | ea597480 | TAKE |
+| CF4 | look-alike fold in the shared grader, behind `FOLD_LOOK_ALIKE_CHARACTERS` (ships off) | 4aec384a | sent |
+
+CF2–CF4 are stacked on main 3a99478d (tree 4807bc9d), each on the one
+before. Patches, trees and gates: `slice-patches/README.md`. Still open from
+fault 5: Classroom's topic order is unconfirmed (the hint at
+`ClassroomManagerV2.jsx:929` is unchanged), and plan step 4, the
+repair/republish fallback, was not built.
+
+The investigation's table, for reference:
 
 | # | Fault | Reproduced | Smallest fix touches | Switch |
 | --- | --- | --- | --- | --- |
