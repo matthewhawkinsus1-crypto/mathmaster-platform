@@ -1,0 +1,3 @@
+[
+{"key":"fbdede6fca3b0aaa","at":"+70,4","box":"d","what":"#841: a backslash with nothing after it is dropped like a backslash-space, so spaces round an entry change no verdict; typedEntryGuard.test.mjs (#841), grader fuzz replay and seed 2026-12-19"}
+]
