@@ -343,6 +343,15 @@ const sameInequalityBranch = (left, right) => (
   sameSimpleInequality(left, right) || sameLinearInequality(left, right)
 );
 
+/** Is the variable alone on one side (or alone in the middle of a compound answer), with only numbers elsewhere? */
+const inequalityIsolated = (relation, variable) => {
+  const parts = clean(relation).split(/\s*(<=|>=|<|>)\s*/).map((part) => part.trim());
+  const numeric = (text) => text !== '' && !/[A-Za-z]/.test(text);
+  if (parts.length === 3) return (parts[0] === variable && numeric(parts[2])) || (parts[2] === variable && numeric(parts[0]));
+  if (parts.length === 5) return parts[2] === variable && numeric(parts[0]) && numeric(parts[4]);
+  return false;
+};
+
 /*
  * A CORRECT SOLVE COUNTS HOWEVER LONG THE ROAD. The workspace calls the
  * variable isolated while the other side still holds arithmetic the student
@@ -372,7 +381,12 @@ export const gradeSolverRaceRelation = ({ family, expected, variable = 'x', actu
     return isolatedFor(actual, variable) && sameLiteralIsolation(actual, expected, variable);
   }
   if (family === 'linearInequality') {
-    return sameSimpleInequality(actual, expected) || sameLinearInequality(actual, expected);
+    // SOLVED FORM ONLY (owner, 17 Dec 2026): an equivalent inequality that still
+    // has work in it (2x < 10) is not an answer, as in the other families. The
+    // variable stands alone on one side, in a compound answer in the middle;
+    // arithmetic left on the other side still counts.
+    return inequalityIsolated(actual, variable)
+      && (sameSimpleInequality(actual, expected) || sameLinearInequality(actual, expected));
   }
   if (family === 'absoluteValueEquation') {
     return sameNumericSet(equationSolutions(actual, variable), equationSolutions(expected, variable));
@@ -383,6 +397,9 @@ export const gradeSolverRaceRelation = ({ family, expected, variable = 'x', actu
     const left = inequalityBranches(actual);
     const right = inequalityBranches(expected);
     if (left.length !== right.length) return false;
+    // The same solved-form rule for each branch (an unisolated branch such as
+    // 2x < -8 is work, not an answer).
+    if (!left.every((branch) => inequalityIsolated(branch, variable))) return false;
     const remaining = [...right];
     const oneToOne = left.every((branch) => {
       const index = remaining.findIndex((candidate) => sameInequalityBranch(branch, candidate));
