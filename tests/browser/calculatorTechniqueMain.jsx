@@ -8,6 +8,7 @@
 //   ?role=<role>       the activity role (default practice)
 //   ?course=<course>   the class's course for the no-calculator rule (default algebra1)
 //   ?ctx=sat           an assessment context
+//   ?item=mc           an ordinary multiple-choice item (G9, test the answer choices: evidence only)
 //
 // Every graded submission lands in window.__mmGraded.
 import React from 'react';
@@ -26,7 +27,7 @@ const mode = params.get('mode') || 'learn';
 const role = params.get('role') || 'practice';
 const course = params.get('course') || 'algebra1';
 
-const question = {
+let question = {
   questionId: 'technique-g1',
   type: 'calculatorTechnique',
   toolId: 'calculatorTechnique',
@@ -34,6 +35,16 @@ const question = {
   prompt: 'A phone plan charges $15 a month plus $0.40 for each GB of data. One month the bill was $55. Solve 0.4x + 15 = 55 to find how many GB were used.',
   calculatorTechnique: { id: 'solveByGraphingEachSide', mode, equation: '0.4x + 15 = 55', units: 'GB' },
 };
+
+// G9: an ordinary multiple-choice STAAR review item with a graphing calculator.
+const MC_ITEM = {
+  questionId: 'staar-mc-1',
+  type: 'multiAnswer',
+  calculatorPolicy: 'graphing',
+  prompt: 'Which value of x makes 3x + 2 = 14 true?',
+  answerFields: [{ id: 'x', label: 'x', type: 'choice', inputProfile: 'choice', options: ['2', '4', '6', '8'], answer: '4' }],
+};
+if (params.get('item') === 'mc') question = MC_ITEM;
 
 window.__mmGraded = [];
 
