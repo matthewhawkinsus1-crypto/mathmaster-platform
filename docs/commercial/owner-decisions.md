@@ -468,6 +468,8 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 
 **#797 merged.** On 2026-12-16, about 16:32 UTC, the owner said, in the lead's session, "Merge 797 when green". All 87 of its checks were green on ab5a886b1, the new two-district rehearsal step among them, with no review finding; it was merged at 17:14 UTC (`main` 88f2b6c1a). Tests and CI only; nothing is deployed. GitHub's emulator job took 30.3 minutes on that run, over the old 30-minute cap the slice raised to 45. No pull request is open.
 
+**#824 merged on the owner's yes; nothing deployed.** On 2026-12-19 at 04:28 UTC the lead merged #824 (Solver Race does not repeat a question) under the owner's recorded yes to merge #823 and then #824 to #828 in order, each when green. It was clean, its head `db2dba439` unchanged, 51 checks passed and none failed. `main` is `c72bdc1b0`. This is not a deploy: what is live is still `33782fbd1`. #825 to #828 follow as each goes green; #826 to #828 now carry the audited fix for their two red checks, which changes nothing a student sees.
+
 **Three answers from the owner: merge #829 then #831 when green; the student-accounts file; the scratch project.** On 2026-12-19 the lead put three questions with a recommendation of yes to each, and the owner said: "I accept all 3".
 1. **Yes to merge #829, then #831, each when its checks are green** and its head is unchanged. Not a deploy; and not a yes to turn `FOLD_LOOK_ALIKE_CHARACTERS` on.
 2. **The saved student sign-in accounts file is kept beside the database export until 30 June 2027.** It holds student accounts only; the full accounts export (every sign-in account, with password hashes) is deleted after filtering. The database export itself is kept, as the break plan says.

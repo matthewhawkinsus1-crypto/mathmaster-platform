@@ -326,6 +326,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 04:30 UTC on 2026-12-19: #824 merged on the owner's yes; `main` is `c72bdc1b0`
+
+**Nothing was deployed and nothing was written to production.** What is live is still `33782fbd1`.
+
+- **#824 (Solver Race: no repeat) merged at 04:28 UTC** on the owner's recorded yes ("merge #823, then #824 to #828 in order, each when green"). It was `clean`, head `db2dba439` unchanged, 51 checks passed, 12 skipped, none failed. `main` is now `c72bdc1b0e25099e5b441a6fa88aebc6342d94b6`, tree `0e8737fe7`.
+- **Still waiting on checks:** #825 (next in order; the roles lane re-cuts after it), #826 `081cf2303`, #827 `c99459b97`, #828 `025d03cf9`, #829, #831. `main`'s own run at `a53a3ab0d` had still not started after an hour: the queue of free runners is the limit tonight.
+- **Lanes since the last entry:** deactivation is with the second audit lane as one head (`b13235217`, tree `798228e7b`); the `scopeJobWalks` guard is with it too (`ed70daa36`, tree `8fe11df0d`); `finishLatePass` re-cut is with it (tree `46fd6019b`). The people writer is cut on `main` stacked on the guard, with its way back rehearsed on emulators; it found that the district purge's dry run passes when the real run would refuse on retention, and a separate fix is ordered. The readiness lane confirmed that fault does not touch the December purge, which uses another tool. Five corrections to the critical-path page's rows R2 to R7 are with the integration lane to verify.
+
 ### State, 03:58 UTC on 2026-12-19: the second-release operator plan is here (audit three confirmed); no release is approved
 
 **Nothing was merged, deployed or written to production in this step. No release has been asked for or approved; this page is preparation only.**
