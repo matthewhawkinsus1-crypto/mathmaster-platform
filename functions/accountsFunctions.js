@@ -3788,7 +3788,7 @@ async function retiredAccountFacts(db, retireId) {
  * After the commit: RETIRE stops working now, not when a token expires, and its
  * records leave its old teacher's view. Idempotent; a re-run repeats it.
  */
-async function finishAccountMerge(db, { retireId, mergeRef }) {
+async function finishAccountMerge(db, { retireId, keepId = null, mergeRef }) {
   const failures = [];
   const directory = await db.collection(authLib.DIRECTORY_COLLECTION).where("studentId", "==", retireId).limit(5).get();
   const googleUids = [...new Set(directory.docs.map((entry) => entry.data()?.uid).filter(Boolean))];
@@ -3823,16 +3823,31 @@ async function finishAccountMerge(db, { retireId, mergeRef }) {
   } catch (error) {
     failures.push(`Teacher access to the retired account's records: ${error?.message || "failed"}`);
   }
+  // Every attempt's answer (captures C1 and C2) is COPIED to the kept account,
+  // like the rest of the student's work: the retired account's records stay
+  // as they are and go when that account is deleted. Calling Combine again
+  // copies nothing twice. With no records (every account while the captures
+  // are off) this is one empty query, and the answer below is unchanged.
+  let answerHistory = null;
+  if (keepId) {
+    try {
+      answerHistory = await require("./lib/studentAnswerHistoryStore").copyAnswerHistoryToKeptAccount(db, { keepStudentId: keepId, retireStudentId: retireId });
+    } catch (error) {
+      failures.push(`Copying the retired account's answer history: ${error?.message || "failed"}. Run Combine again to finish.`);
+    }
+  }
+  const historyReported = Boolean(answerHistory && (answerHistory.copied || answerHistory.alreadyCopied));
   const afterCommit = {
     sessionsRevoked,
     googleUsersDisabled: googleUids.length,
     reauthorized,
+    ...(historyReported ? { answerHistory } : {}),
     failures,
     finishedAt: FieldValue.serverTimestamp(),
   };
   const stamp = await districtStampFor();
   await mergeRef.set(stamp(mergeRef, { afterCommit }), { merge: true });
-  return { sessionsRevoked, googleUsersDisabled: googleUids.length, reauthorized, failures };
+  return { sessionsRevoked, googleUsersDisabled: googleUids.length, reauthorized, ...(historyReported ? { answerHistory } : {}), failures };
 }
 
 exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistrict("combineStudentAccounts", async (request) => {
@@ -3864,7 +3879,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
   if (retireNow.exists && retireMergedInto === keepId) {
     const mergeId = String(retireNow.data()?.mergeId || "").trim() || null;
     if (dryRun || !mergeId) return { dryRun, alreadyCombined: true, mergeId, keepStudentId: keepId, retireStudentId: retireId };
-    const afterCommit = await finishAccountMerge(db, { retireId, mergeRef: db.collection(merge.ACCOUNT_MERGE_COLLECTION).doc(mergeId) });
+    const afterCommit = await finishAccountMerge(db, { retireId, keepId, mergeRef: db.collection(merge.ACCOUNT_MERGE_COLLECTION).doc(mergeId) });
     return { dryRun: false, alreadyCombined: true, mergeId, keepStudentId: keepId, retireStudentId: retireId, afterCommit };
   }
 
@@ -4037,7 +4052,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
   // and calling again finishes it.
   let afterCommit;
   try {
-    afterCommit = await finishAccountMerge(db, { retireId, mergeRef });
+    afterCommit = await finishAccountMerge(db, { retireId, keepId, mergeRef });
   } catch (error) {
     logger.error("combineStudentAccounts after-commit steps failed", { keepId, retireId, message: error?.message || String(error) });
     afterCommit = { failures: [`Signing out the retired account and moving its records' access: ${error?.message || "failed"}. Run Combine again to finish.`] };

@@ -6,8 +6,8 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 
 ## Summary
 
-- **162 collections** in all: **148 belong to a district** and **14 belong to the platform**.
-- **105 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 102; student work or activity in 31; grades, scores or points in 51; messages or free-text notes in 17.
+- **163 collections** in all: **149 belong to a district** and **14 belong to the platform**.
+- **106 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 103; student work or activity in 32; grades, scores or points in 52; messages or free-text notes in 17.
 - **No platform collection holds a student's personal data.** A test fails if that stops being true.
 - A district's collections are what a district export contains and what a district deletion removes. The platform's are in neither. See [data-export-and-deletion.md](data-export-and-deletion.md).
 
@@ -18,7 +18,7 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 - **(to confirm)** after a name means the description was read from the security rules or a code comment, not from the code that writes the record. It errs on the side of saying data is present.
 - **Kept how long** says what the software does today. It is not a promise to a district; the agreement with the district is.
 
-## A district's collections (148)
+## A district's collections (149)
 
 | Collection | What one record is | Student data | Other personal or sensitive data | Kept how long |
 | --- | --- | --- | --- | --- |
@@ -133,6 +133,7 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 | `studentAccountMerges` | What was overwritten or copied when a student's two accounts were combined, kept so the merge can be undone by hand. Record id: random id. | name, ID, work, grades | admin email and uid of who combined the accounts; the district student numbers of both accounts | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `studentAccountMerges/parts` | A continuation part of one account-merge record: a piece of the full copy of what the merge overwrote on the kept account (grades, response details, evidence, grade overrides and their audits, activity), so the merge can be undone. Record id: part id (under the merge). | name, ID, work, grades, messages | the kept account’s previous name fields when a name was carried over (these can be an email or a name label); teacher emails inside the copied records | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `studentAliases` | A sign-in alias: maps the ID a student types to their MathMaster account id. Record id: typed student id (uppercased). | ID | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+| `studentAnswerHistory` | Every attempt's answer to one question (assignments, Recovery and My Math Path): the first attempt always, then the latest nine, each with its score, what the student typed or chose (at most 2 KB), whether a hint was used and the time spent on the question; a teacher's grade decisions beside them. Written only by the server, only while district stamping and its capture switch are both on (both off as shipped). Kept the school year, then cut to the first attempt; deleted with the student or the district. Record id: derived from student id + assignment and question (or Path session and question). | ID, work, grades | teacher uid on a grade decision | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `studentAssignmentOverrides` | One student's private controls on one assignment: extensions, reopenings, exemptions and similar settings. Record id: length:studentId:assignmentId. | ID | authorised teacher emails; controls can reflect accommodations or absences | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `studentCcmrPlans` | One student's college and career readiness plan: the tests they are preparing for and an optional test date. Record id: student id. | ID | authorised teacher emails | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `studentCredentials` | One student's sign-in secret: the PIN hash and salt and whether a reset is required. Record id: student id (uppercased). | ID | PIN hash and salt | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |

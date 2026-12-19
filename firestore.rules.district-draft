@@ -2436,6 +2436,18 @@ service cloud.firestore {
       ]);
     }
 
+    /*
+     * EVERY ATTEMPT'S ANSWER (captures C1 and C2,
+     * docs/plans/2026-12-17-student-data-capture-inventory.md, part 3;
+     * functions/shared/studentAnswerHistory.mjs). Written only by the server
+     * (Admin SDK), and only while its capture switch and district stamping are
+     * both on. Nobody reads it from a browser: not the student, not a teacher,
+     * not an administrator. It is the student's own typed work.
+     */
+    match /studentAnswerHistory/{recordId} {
+      allow read, write: if false;
+    }
+
     match /studentWorkspaceDrafts/{draftId} {
       // The client saves inside a transaction that READS the draft first, so a
       // student must be able to read their own draft before it exists. With no

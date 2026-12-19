@@ -1,0 +1,3 @@
+[
+{"key":"af2b188f6676241b","at":"+1,621 (added)","box":"b","what":"answer history (captures C1 and C2, and the yearly reduction; docs/plans/switch-ledger/notes/answer-history.md): the answer history record, its limits (2,048 bytes, 10 attempts, pinned as numbers) and switches, what each path records (each assignment attempt with the server's time on the question), and the school year (schoolYearEndDate is the one place a year's end is read; schoolYearForRecord dates a record made when no known year covered it); pure, loaded by nothing but the writer, the switch writer and the reduction; tests/platform/studentAnswerHistory.test.mjs"}
+]

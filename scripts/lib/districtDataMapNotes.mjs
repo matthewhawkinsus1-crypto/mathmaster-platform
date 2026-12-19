@@ -1045,6 +1045,14 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     readFrom: 'functions/accountsFunctions.js',
     confirmed: true,
   },
+  studentAnswerHistory: {
+    holds: 'Every attempt\'s answer to one question (assignments, Recovery and My Math Path): the first attempt always, then the latest nine, each with its score, what the student typed or chose (at most 2 KB), whether a hint was used and the time spent on the question; a teacher\'s grade decisions beside them. Written only by the server, only while district stamping and its capture switch are both on (both off as shipped). Kept the school year, then cut to the first attempt; deleted with the student or the district.',
+    keyedBy: 'derived from student id + assignment and question (or Path session and question)',
+    studentData: ['ids', 'work', 'grades'],
+    other: 'teacher uid on a grade decision',
+    readFrom: 'no reader yet; nobody reads it from a browser (firestore.rules)',
+    confirmed: true,
+  },
   studentAssignmentOverrides: {
     holds: 'One student\'s private controls on one assignment: extensions, reopenings, exemptions and similar settings.',
     keyedBy: 'length:studentId:assignmentId',

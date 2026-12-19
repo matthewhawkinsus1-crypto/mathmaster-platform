@@ -201,6 +201,7 @@
     "/studentAccountMerges/{mergeId} get,list,create,update,delete: nobody",
     "/studentAccountMerges/{mergeId}/{document=**} get,list,create,update,delete: nobody",
     "/studentAliases/{docId} get,list,create,update,delete: nobody",
+    "/studentAnswerHistory/{recordId} get,list,create,update,delete: nobody",
     "/studentAssignmentOverrides/{overrideId} create,update,delete: nobody",
     "/studentAssignmentOverrides/{overrideId} get,list: checkedListByOwner",
     "/studentCcmrPlans/{studentId} create,update,delete: nobody",

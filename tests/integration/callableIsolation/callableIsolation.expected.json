@@ -9075,6 +9075,7 @@
     "setAssignmentReadScope": "A platform switch for how students read assignments (the root administrator); takes no record id.",
     "setFamilyMessagingMode": "The platform administrator's switch for the whole feature (off, test, live, with test students' district ids); takes no record's id.",
     "setMyCcmrPlan": "The caller's own college-and-career test plan; takes no record id.",
+    "setStudentDataCaptureSwitch": "The platform's student data capture switches (one capture, on or off); root administrator only; takes no record id.",
     "setTeamsNoticeSwitch": "The platform administrator's switch for the whole feature; takes no record id.",
     "startMyMathPathSession": "A student's own session, for a skill they name; the student is the caller (the id comes from the sign-in).",
     "syncStudentGrowthRewards": "Takes nothing: the student is the caller (a different studentId is refused), and only their own records are read.",

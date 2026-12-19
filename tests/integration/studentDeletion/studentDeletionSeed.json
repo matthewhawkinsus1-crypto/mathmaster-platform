@@ -1609,6 +1609,59 @@
    "studentId": "zz-probe-7731"
   }
  },
+ "studentAnswerHistory/zz-probe-7731__zzp-assign-1__q0__v0": {
+  "collection": "studentAnswerHistory",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "attempts": [
+    {
+     "attemptNumber": 1,
+     "chosenOption": null,
+     "hintUsed": false,
+     "isCorrect": false,
+     "misconceptionCodes": [],
+     "occurredAt": "2026-12-01T15:00:00.000Z",
+     "oversize": false,
+     "response": "{\"value\":\"x=3\"}",
+     "responseTruncated": false,
+     "score": 0,
+     "source": "submission",
+     "submissionId": "zzp-sub-1"
+    },
+    {
+     "attemptNumber": 2,
+     "chosenOption": null,
+     "hintUsed": true,
+     "isCorrect": true,
+     "misconceptionCodes": [],
+     "occurredAt": "2026-12-01T15:02:00.000Z",
+     "oversize": false,
+     "response": "{\"value\":\"x=4\"}",
+     "responseTruncated": false,
+     "score": 100,
+     "source": "submission",
+     "submissionId": "zzp-sub-2"
+    }
+   ],
+   "attemptsSeen": 2,
+   "combinedFrom": [],
+   "createdAt": "2026-12-01T15:00:00.000Z",
+   "itemId": null,
+   "kind": "assignment",
+   "overrides": [],
+   "pathSessionId": null,
+   "questionId": "zzp-q-0",
+   "questionIndex": 0,
+   "questionInstanceId": null,
+   "recoverySection": null,
+   "reducedAt": null,
+   "schemaVersion": 1,
+   "schoolYear": "2026-27",
+   "studentId": "zz-probe-7731",
+   "updatedAt": "2026-12-01T15:02:00.000Z",
+   "variantIndex": 0
+  }
+ },
  "studentAssignmentOverrides/10:zz-probe-7731:zzp-assign-1": {
   "collection": "studentAssignmentOverrides",
   "data": {

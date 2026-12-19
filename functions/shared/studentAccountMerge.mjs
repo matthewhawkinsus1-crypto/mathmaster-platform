@@ -184,6 +184,11 @@ export const ACCOUNT_SUBCOLLECTIONS_THAT_STAY = Object.freeze({
 });
 
 /*
+ * studentAnswerHistory (every attempt's answer, captures C1 and C2) is not
+ * here: it is COPIED to the kept account after the commit, record by record
+ * (functions/lib/studentAnswerHistoryStore.js copyAnswerHistoryToKeptAccount),
+ * and the retired account's records stay as they are, like every other copy.
+ *
  * EVERY OTHER COLLECTION KEYED BY A STUDENT'S ACCOUNT ID, and what combining
  * accounts does with it. Shown in the dry run under "Stays with the retired
  * account", and listed in the PR.

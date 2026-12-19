@@ -1,4 +1,5 @@
-// PLATFORM: which build is live, crash counts for the owner, student presence and spotlight frames.
+// PLATFORM: which build is live, crash counts for the owner, student presence and spotlight frames,
+// and the student data capture switches.
 //
 // One of the domain modules functions/index.js loads (see its header). The
 // code here was moved from index.js as it stood; helpers that another domain
@@ -65,6 +66,78 @@ exports.managePlatformHealthReporting = onCall({ maxInstances: 2 }, withCallerDi
     actor,
     audit: (who, action, target, details) => writeAdminAudit(getFirestore(), who, action, target, details),
   });
+}));
+
+// THE STUDENT DATA CAPTURE SWITCHES (captures C1 and C2,
+// functions/shared/studentAnswerHistory.mjs): root administrator only, one
+// capture, on or off, with an admin audit entry. Off as shipped. Turning one
+// ON is refused while district stamping is off, so no record is ever written
+// without its district; turning one off is never refused. The flag holds only
+// the switches (every signed-in client may read platformFlags): who changed it
+// is in the audit log. Each server instance trusts what it read for a minute
+// (functions/lib/studentAnswerHistoryStore.js), so "off" takes effect within
+// that minute everywhere.
+exports.setStudentDataCaptureSwitch = onCall({ maxInstances: 2 }, withCallerDistrict("setStudentDataCaptureSwitch", async (request) => {
+  const actor = await requireRootAdmin(request);
+  const [history, tenancy] = await Promise.all([
+    import("./shared/studentAnswerHistory.mjs"),
+    import("./shared/districtTenancy.mjs"),
+  ]);
+  const db = getFirestore();
+  const flagRef = db.collection(history.CAPTURE_FLAG_COLLECTION).doc(history.CAPTURE_FLAG_DOCUMENT);
+  const capture = typeof request.data?.capture === "string" ? request.data.capture.trim() : null;
+  const on = request.data?.on;
+  const stamp = await districtStampFor(request.auth);
+  let decision;
+  try {
+    decision = await db.runTransaction(async (transaction) => {
+      const snapshot = await transaction.get(flagRef);
+      const result = history.decideCaptureSwitchChange({
+        current: snapshot.exists ? snapshot.data() : null,
+        capture,
+        on,
+        stampNewWrites: tenancy.districtTenancy().stampNewWrites === true,
+      });
+      if (result.changed) {
+        transaction.set(flagRef, stamp(flagRef, { ...result.after, updatedAt: FieldValue.serverTimestamp() }, { stored: snapshot }));
+      }
+      return result;
+    });
+  } catch (error) {
+    if (error instanceof history.CaptureSwitchError) {
+      if (error.code === "failed-precondition") {
+        await writeAdminAudit(db, actor, "student_data_capture_switch_refused", capture, { on: on === true, reason: "stamping-off" });
+      }
+      throw new HttpsError(error.code, error.message);
+    }
+    throw error;
+  }
+  if (decision.changed) {
+    await writeAdminAudit(db, actor, "student_data_capture_switch_changed", capture, { on, before: decision.before[capture] });
+    logger.info("student data capture switch changed", { by: actor.email, capture, on });
+  }
+  return { capture, on, changed: decision.changed, switches: decision.after };
+}));
+
+// EVERY ATTEMPT'S ANSWER, THE YEARLY REDUCTION (the owner's design; captures C1
+// and C2): once a school year has ended, each of its answer history records
+// keeps its first attempt only. The year's last day comes from one function
+// (schoolYearEndDate in shared/studentAnswerHistory.mjs); there is no
+// per-district year end yet, so every district uses the same date. Before the
+// first known year has ended (2027-05-21) the job reads nothing. Bounded per
+// night; a backlog finishes on later nights.
+exports.reduceStudentAnswerHistory = onSchedule({
+  schedule: "23 4 * * *",
+  timeZone: "America/Chicago",
+  timeoutSeconds: 300,
+  invoker: "private",
+}, withEachDistrict("reduceStudentAnswerHistory", undefined, async () => {
+  const walkDistrict = await jobWalkDistrict();
+  const result = await require("./lib/studentAnswerHistoryStore").reduceEndedAnswerHistory(getFirestore(), {
+    walkDistrict,
+    district: walkDistrict,
+  });
+  if (result.reduced) logger.info("Answer history reduced for ended school years", result);
 }));
 
 // Retention: daily counts are kept 30 days, rate-limit records 2. Its records are the platform's, no

@@ -150,6 +150,7 @@ export const CALLABLES = Object.freeze({
   platformBuildInfo: { module: 'platformFunctions.js', ...noRecordId('Says which build is deployed; reads and names no district record.') },
   reportClientCrashes: { module: 'platformFunctions.js', ...noRecordId('Counts crashes into the platform\'s health counters (closed-shape buckets); takes no record id.') },
   managePlatformHealthReporting: { module: 'platformFunctions.js', ...noRecordId('The platform\'s crash-reporting switch (status, set, purge); takes no record id.') },
+  setStudentDataCaptureSwitch: { module: 'platformFunctions.js', ...noRecordId('The platform\'s student data capture switches (one capture, on or off); root administrator only; takes no record id.') },
 
   // ---- entry.js ----
   getLiveChallengeExperience: { module: 'entry.js', ...drive({ takes: ['roomId'], data: (A) => ({ roomId: A.room }) }) },
