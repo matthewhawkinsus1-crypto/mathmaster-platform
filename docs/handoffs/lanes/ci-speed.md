@@ -79,6 +79,31 @@ What ran, on the final commit, here:
 - **Not run here**: the browser walks (about 25 minutes of Chromium); `VIEWPORT` is held by the unit test of
   `viewportsToWalk` and by the workflow tests. Nothing of this lane has run in GitHub's CI.
 
+## The second patch (the integrator's follow-ups, 2026-12-19)
+
+| Patch | Base | Commit | Tree | sha256 of the file | What ran |
+| --- | --- | --- | --- | --- | --- |
+| `slice-patches/CI-SPLIT-2.patch` (1 commit, `git am` on CI-SPLIT) | bb36df83c7f46deaea3236c535b1ecc7231f5153 (CI-SPLIT's commit) | a5e636f6bf95a699c029dcb2fda4c9eb9762614b | dd91faf5a1b96f36a510f5f1da05f12bdcdd2f9a | 50f627dcf7a99ece08f76085596c1a60403f30ee0d1d4d671a04663541f4aa21 | lint 0 errors; forcedColors, ci*, integrationSuiteCoverage: 103 pass; `git am` onto bb36df8 gives the tree |
+
+- **(1) Done.** Every document and test that names `browser-readability` was read. Only the VPAT's forced-colours row
+  named a job that no longer runs what it said: it names `forced-colours` and `forced-colours-lab` now. The VPAT's
+  1.4.1 row (colour alone in `browser-readability`) is still right; the quirks audit and STUDENT_PUSH_D_PATH name it for
+  past runs of the dark-mode check, which is still in that job; the accessibility lane's note says "the forced-colours
+  step", still true. The walk's header comment is corrected too. New test in forcedColors.test.mjs: the VPAT's row
+  names exactly the jobs that run the walk, and every theme job the VPAT names exists; red on the old row and on a
+  misspelt job.
+- **(2) Blocked, not done.** The fix needs a change to `scripts/lib/operatorLoadGuard.mjs`: an entry that runs CI's
+  own `run:` steps (`run-ci-plan-locally.mjs`) would not pass the guard on to them, as GitHub's runner never had it
+  (the runner itself stays guarded, and a `scripts/` entry a step starts installs the guard for itself). This
+  session's auto mode refused that edit as weakening a safety control, so it is the owner's call. No other way round
+  was tried (not the runner's environment, not renaming tests into the guard's test exemption). A test that is red on
+  today's main was written and seen red (a step loading `firebase/app` from a file under tests/ and from `node -e` is
+  REFUSED through the runner) and then taken out with the blocked change. What the owner would approve: in
+  `operatorLoadGuard.mjs`, a new frozen list `RUNS_WORKFLOW_STEPS = ['scripts/run-ci-plan-locally.mjs']`; for that
+  entry, instead of wrapping child_process, remove `--import=<guard>` from `process.env.NODE_OPTIONS` and delete
+  `MATHMASTER_OPERATOR_LOAD_GUARD`; the pinned-lists test in operatorLoadGuard.test.mjs gains the sixth list; the
+  new runner test above.
+
 ## State (2026-12-19, 20:26 UTC)
 
 - **Plan accepted** by the integrator (19:34). Base moved to main **7001f5fb6** (#843) on its word; the suite's
