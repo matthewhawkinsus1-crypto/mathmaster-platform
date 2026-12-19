@@ -2,6 +2,8 @@
 
 Status: second version, 2026-12-19. A review for the owner and the two leads. It is reading and mapping only: nothing is built, and nothing here is built without both leads and the owner. Every recommendation is a proposal. This version answers the audit of the first version (`348bc125`; record at `docs/handoffs/lanes/builder-audit.md` on `claude/lane-builder-audit`, commit `2ad77da5`). The first version's main claim, that no tool reaches grades 6 to 8, was wrong, and this version replaces it.
 
+Third pass, after the re-audit of `c19af95e` (take with changes): the "no picture" sentence is reworded (eight tool questions do show a graph or a mapping); the rule now says where "describe", "compare" and "give examples" fall, and four rows moved to "in part" (6.4D, 7.6E, 7.10B, 8.6A), so the totals are 67, 61 and 12; the picture option (kind b) now names the files it would touch and marks the grading question "to be checked with the integrator".
+
 ## What changed since the first version
 
 | Audit finding | Answer | Where |
@@ -16,10 +18,10 @@ Status: second version, 2026-12-19. A review for the owner and the two leads. It
 ## The short version, for a teacher
 
 - **Grade 6 to 8 students work in My Math Path, and a few of its questions open a tool.** Path holds 237 grade 6, 212 grade 7 and 227 grade 8 questions. Of those 676, 22 open a registered tool: Number Line and Intervals (9 questions), Function Investigation (7), Step by Step Algebra (4), Mapping Diagram (1) and Systems Workspace (1). The other 654 take a typed number, expression, equation, inequality, ordered pair or a choice. The catalog's course list (Algebra I, Algebra II) is advice to authors and gates nothing.
-- **No question shows a picture.** The only given material in any grade 6 to 8 question is a table (67 questions) or one list of ordered pairs. Questions tagged "diagram", "graph", "tree" or "net" (about 90) describe the picture in words. The platform can draw a triangle, rectangle or angles on a line in a question (`figure`), and none of the 676 uses it.
+- **Few questions show anything but words.** Eight tool questions show a graph or a mapping inside the tool (7 Function Investigation, 1 Mapping Diagram). Every other given material is a table (67 questions) or one list of ordered pairs. No question shows a data plot, a diagram, a tree or a net: about 90 questions are tagged with one of those and describe it in words. The platform can draw a triangle, rectangle or angles on a line in a question (`figure`), and none of the 676 uses it.
 - **Live Challenge is not offered to these grades on the teacher screen.** The screen lists Algebra I and Algebra II classes only. The server does not refuse another course; it treats it as Algebra I. That is stated as a fact for the integrator; this page proposes nothing there.
-- **Against the standards (140 content standards: 52, 43 and 45):** for 71 the answer type suits what the standard asks; for 57 it suits in part (the standard asks the student to draw, build, model, explain or compare, and the questions only compute or choose); 12 have no question (financial literacy). This is a count of how well answer types suit verbs. It is not a measure of how much of the TEKS a student learns.
-- **Biggest gaps:** models and manipulatives (10 standards), questions that ask for an answer where the standard names a model or an equation (12), data displays to build or read (9), building a table or graph from a situation (7), and explanations in words (7).
+- **Against the standards (140 content standards: 52, 43 and 45):** for 67 the answer type suits what the standard asks; for 61 it suits in part (the standard asks the student to draw, build, model, explain or compare, and the questions only compute or choose); 12 have no question (financial literacy). This is a count of how well answer types suit verbs. It is not a measure of how much of the TEKS a student learns.
+- **Biggest gaps:** models and manipulatives (10 standards), questions that ask for a number where the standard names a model, an equation or a description (14), data displays to build or read (9), building a table or graph from a situation (7), and explanations, examples and stories in words (8).
 - **Cheapest first step:** the platform already has tools wired to Path that grades 6 to 8 barely use (Graphing, Number Line and Intervals, Function Investigation, Data Modeling Lab). More questions that use them, and rewritten questions, need no new tool. New tools are the costly part, and each one needs the integrator's grading work.
 - **No calculator in grades 6 and 7.** The rule is built and on. One tool that grade 7 questions open, Function Investigation, carries a calculator flag, so the owner should look at it (question 2).
 - **What I could not tell:** which standards STAAR calls readiness and which supporting. The repository does not hold that, so the ranking uses how many standards a gap touches, cost, and what already exists.
@@ -156,13 +158,16 @@ Look at the verb in the standard (repository text).
 
 - **A "do" verb** (solve, find, calculate, convert, evaluate, identify, determine, order, distinguish, summarize with a mean or median, write an equation or expression): a typed or choice answer is the thing asked. The answer type **suits**.
 - **A "make or show" verb** (represent, model, construct, graph, plot, locate, create, give examples, generalize, explain, justify, compare or contrast using something, simulate, use models, devise, write a real-world problem): the student must produce or show it. The answer type suits **only if a question makes the student do that**, in a tool or in a typed answer that is the thing itself. If the questions only compute a number or choose a description, the verdict is **in part**.
+- **"Describe"** suits where a question asks for the named property or relationship (the student chooses or types what it is). It is in part where the questions only compute a number from it.
+- **"Compare" or "contrast"** suits where the question gives the things and the student says which is larger or how they differ, and the standard names no picture. If the standard names a plot or graph, the picture rule below applies.
+- **"Give examples"** is in part where the questions only compute from numbers given, and the student never offers an example of their own.
 - **A picture the standard names** (a plot, diagram, tree, net, number line): if the question describes the picture in words and never draws it, **in part**.
-- **A tool in some questions only:** **in part**, with the count shown, unless every question makes the student do the thing.
+- **A tool in some questions only:** **in part**, with the count shown, unless every question makes the student do the thing (6.9B, 5 of 5, suits; 7.10B, 4 of 5, is in part).
 - **No question carries the code:** **no questions**.
 
 The count of questions (5 or 6 for every standard) decides nothing. Every verdict is my reading, from the first question or two of each standard, not from a student's use. Where two questions are all I read, the row says "not all read". Readiness and supporting labels are not in the repository; for each standard "readiness or supporting" is **to be checked**.
 
-The letter in brackets names the gap in section 4: [A] draw or move on a plane; [B] build a table or graph from a situation; [C] place on a number line; [D] sort or classify with a diagram; [E] models and manipulatives; [F] data displays and other pictures, to build or to read; [G] simulate; [H] explain, give your own example, write a story; [I] no questions; [K] the question asks for a number where the standard names a model, equation or comparison.
+The letter in brackets names the gap in section 4: [A] draw or move on a plane; [B] build a table or graph from a situation; [C] place on a number line (or build the graph of a solution); [D] sort or classify with a diagram; [E] models and manipulatives; [F] data displays and other pictures, to build or to read; [G] simulate; [H] explain, give your own example, write a story; [I] no questions; [K] the question asks for a number where the standard names a model, equation or comparison.
 
 ### Process standards (x.1A to x.1G; the same wording in grades 6, 7 and 8 in the repository text)
 
@@ -183,11 +188,11 @@ Process standards the tools serve if used: Function Investigation and Graphing s
 
 ### Coverage by grade
 
-Counted: suits 71, in part 57, no questions 12 (grade 6: 26, 19, 7; grade 7: 25, 15, 3; grade 8: 20, 23, 2). The column "Tool in a question" shows the number of questions that open a tool, from the script above.
+Counted: suits 67, in part 61, no questions 12 (grade 6: 25, 20, 7; grade 7: 23, 17, 3; grade 8: 19, 24, 2). The column "Tool in a question" shows the number of questions that open a tool, from the script above.
 
 #### Grade 6
 
-Suits: 26. In part: 19. No questions: 7. (52 content standards.)
+Suits: 25. In part: 20. No questions: 7. (52 content standards.)
 
 | Code | What it asks (repository text, cut short) | Questions | Tool in a question | Verdict | What is missing |
 |---|---|---|---|---|---|
@@ -204,7 +209,7 @@ Suits: 26. In part: 19. No questions: 7. (52 content standards.)
 | 6.4A | compare two rules verbally, numerically, graphically, and symbolically in the form of y = ax or… | 5 | — | In part | Choice questions name the kind of rule; the student does not compare rules in a table or graph [B] |
 | 6.4B | apply qualitative and quantitative reasoning to solve prediction and comparison of real-world… | 5 | — | Suits | — |
 | 6.4C | give examples of ratios as multiplicative comparisons of two quantities describing the same… | 6 | — | In part | Student computes a ratio from given numbers; does not give an example of their own [H] |
-| 6.4D | give examples of rates as the comparison by division of two quantities having different… | 5 | — | Suits | — |
+| 6.4D | give examples of rates as the comparison by division of two quantities having different… | 5 | — | In part | Student computes a rate from given numbers; does not give an example of their own [H] |
 | 6.4E | represent ratios and percents with concrete models, fractions, and decimals. | 5 | — | In part | Typed numbers; no grid, strip diagram or model to build [E] |
 | 6.4F | represent benchmark fractions and percents such as 1%, 10%, 25%, 33 1/3%, and multiples of these… | 5 | — | In part | Typed numbers; no grid, strip diagram or model to build [E] |
 | 6.4G | generate equivalent forms of fractions, decimals, and percents using real-world problems,… | 5 | — | Suits | — |
@@ -246,7 +251,7 @@ Suits: 26. In part: 19. No questions: 7. (52 content standards.)
 
 #### Grade 7
 
-Suits: 25. In part: 15. No questions: 3. (43 content standards.)
+Suits: 23. In part: 17. No questions: 3. (43 content standards.)
 
 | Code | What it asks (repository text, cut short) | Questions | Tool in a question | Verdict | What is missing |
 |---|---|---|---|---|---|
@@ -259,13 +264,13 @@ Suits: 25. In part: 15. No questions: 3. (43 content standards.)
 | 7.4D | solve problems involving ratios, rates, and percents, including multi-step problems involving… | 6 | — | Suits | — |
 | 7.4E | convert between measurement systems, including the use of proportions and the use of unit rates. | 5 | — | Suits | — |
 | 7.5A | generalize the critical attributes of similarity, including ratios within and between similar… | 6 | — | In part | Student computes a scale factor; does not generalize the attributes [H] |
-| 7.5B | describe π as the ratio of the circumference of a circle to its diameter. | 5 | — | Suits | — |
+| 7.5B | describe π as the ratio of the circumference of a circle to its diameter. | 5 | — | Suits | The questions ask which ratio is π, which names the property |
 | 7.5C | solve mathematical and real-world problems involving similar shape and scale drawings. | 5 | — | Suits | — |
 | 7.6A | represent sample spaces for simple and compound events using lists and tree diagrams. | 5 | — | In part | Student counts outcomes; does not list them or draw a tree (3 questions are tagged tree, with no tree shown) [F] |
 | 7.6B | select and use different simulations to represent simple and compound events with and without… | 5 | — | In part | Student picks which device to use; does not run a simulation [G] |
 | 7.6C | make predictions and determine solutions using experimental data for simple and compound events. | 5 | — | Suits | — |
 | 7.6D | make predictions and determine solutions using theoretical probability for simple and compound… | 5 | — | Suits | — |
-| 7.6E | find the probabilities of a simple event and its complement and describe the relationship… | 6 | — | Suits | — |
+| 7.6E | find the probabilities of a simple event and its complement and describe the relationship… | 6 | — | In part | Questions compute the complement; describing the relationship not seen in the two I read (not all read) [K] |
 | 7.6F | use data from a random sample to make inferences about a population. | 5 | — | Suits | — |
 | 7.6G | solve problems using data represented in bar graphs, dot plots, and circle graphs, including… | 5 | — | In part | The graph or plot is described in words, never shown; 7.12A gives medians in words and asks which is larger [F] |
 | 7.6H | solve problems using qualitative and quantitative predictions and comparisons from simple… | 5 | — | Suits | — |
@@ -279,14 +284,14 @@ Suits: 25. In part: 15. No questions: 3. (43 content standards.)
 | 7.9C | determine the area of composite figures containing combinations of rectangles, squares,… | 5 | — | Suits | — |
 | 7.9D | solve problems involving the lateral and total surface area of a rectangular prism, rectangular… | 5 | — | Suits | — |
 | 7.10A | write one-variable, two-step equations and inequalities to represent constraints or conditions… | 6 | — | Suits | — |
-| 7.10B | represent solutions for one-variable, two-step equations and inequalities on number lines. | 5 | intervalNumberLine 4 | Suits | Tool: Number Line and Intervals in 4 of 5 questions |
+| 7.10B | represent solutions for one-variable, two-step equations and inequalities on number lines. | 5 | intervalNumberLine 4 | In part | Number Line and Intervals in 4 of 5 questions; the fifth takes a typed number [C] |
 | 7.10C | write a corresponding real-world problem given a one-variable, two-step equation or inequality. | 5 | — | In part | Student picks a story; does not write one [H] |
 | 7.11A | model and solve one-variable, two-step equations and inequalities. | 5 | stepAlgebra 3 | In part | 3 of 5 open Step by Step (solve in steps); the model is asked in one question I read (not all read) [K] |
 | 7.11B | determine if the given value(s) make(s) one-variable, two-step equations and inequalities true. | 6 | — | Suits | — |
 | 7.11C | write and solve equations using geometry concepts, including the sum of the angles in a… | 6 | — | In part | Student finds the angle; does not write the equation [K] |
 | 7.12A | compare two groups of numeric data using comparative dot plots or box plots by comparing their… | 5 | — | In part | The graph or plot is described in words, never shown; 7.12A gives medians in words and asks which is larger [F] |
 | 7.12B | use data from a random sample to make inferences about a population. | 5 | — | Suits | — |
-| 7.12C | compare two populations based on data in random samples from these populations, including… | 5 | — | Suits | — |
+| 7.12C | compare two populations based on data in random samples from these populations, including… | 5 | — | Suits | Suits: the question gives two sample values and asks which population is larger; the standard names no picture |
 | 7.13A | calculate the sales tax for a given purchase and calculate income tax for earned wages. | 5 | — | Suits | — |
 | 7.13B | identify the components of a personal budget, including income; planned savings for college,… | 0 | — | No questions | — [I] |
 | 7.13C | create and organize a financial assets and liabilities record and construct a net worth statement. | 0 | — | No questions | — [I] |
@@ -296,7 +301,7 @@ Suits: 25. In part: 15. No questions: 3. (43 content standards.)
 
 #### Grade 8
 
-Suits: 20. In part: 23. No questions: 2. (45 content standards.)
+Suits: 19. In part: 24. No questions: 2. (45 content standards.)
 
 | Code | What it asks (repository text, cut short) | Questions | Tool in a question | Verdict | What is missing |
 |---|---|---|---|---|---|
@@ -319,7 +324,7 @@ Suits: 20. In part: 23. No questions: 2. (45 content standards.)
 | 8.5G | identify functions using sets of ordered pairs, tables, mappings, and graphs. | 5 | relationMapping 1 | Suits | — |
 | 8.5H | identify examples of proportional and non-proportional functions that arise from mathematical… | 5 | — | Suits | — |
 | 8.5I | write an equation in the form y = mx + b to model a linear relationship between two quantities… | 6 | functionInvestigation 1 | Suits | — |
-| 8.6A | describe the volume formula V = Bh of a cylinder in terms of its base area and its height. | 5 | — | Suits | — |
+| 8.6A | describe the volume formula V = Bh of a cylinder in terms of its base area and its height. | 5 | — | In part | Questions compute a volume from the formula; they do not ask the student to describe it [K] |
 | 8.6B | model the relationship between the volume of a cylinder and a cone having both congruent bases… | 5 | — | In part | Numbers and relationships; no model or diagram to build or explain [E] |
 | 8.6C | use models and diagrams to explain the Pythagorean theorem. | 5 | — | In part | Numbers and relationships; no model or diagram to build or explain [E] |
 | 8.7A | solve problems involving the volume of cylinders, cones, and spheres. | 5 | — | Suits | — |
@@ -385,15 +390,15 @@ Suits: 20. In part: 23. No questions: 2. (45 content standards.)
 | Kind | Files and steps it needs | Plain cost |
 |---|---|---|
 | **a. Questions only, on a tool already wired to Path** (or no tool) | New or rewritten questions in `seed/pathQuestionBank/grade{6,7,8}_pathQuestionBank_seed.json` **and** the copy in `functions/seeds/pathQuestionBank/` (they are equal today, 237, 212, 227; keeping them equal is a step to add, with whether a test holds it: to be checked). Then a new course Path release (`scripts/build-course-path-release-v2.mjs`, `docs/PATH_RELEASE_V2.md`), which rewrites `src/platform/path/pathReleaseManifest.generated.js`; the release is run by the owner. No new grader: a tool's Path contract builds the private grading from the question (`functions/shared/pathToolContracts.mjs`) | Small to medium: writing and checking questions, one release |
-| **b. A new kind of given material** (draw a plot, a tree, a diagram as part of the question) | `src/components/student/PathQuestionStimulus.jsx` and `src/platform/figures/` (the `figure` field already draws a triangle, rectangle and angles on a line); the question schema in `functions/shared/`; question content as in (a). The answer stays typed, so no new grader | Medium |
+| **b. A new kind of given material** (draw a plot, a tree, a diagram as part of the question) | Client: `src/components/student/PathQuestionStimulus.jsx` and `src/platform/figures/` (the `figure` field already draws a triangle, rectangle and angles on a line). Server side, a new kind has to be accepted by the question checks that sit in `functions/shared/` (for example `pathQuestionQuality.mjs` and `questionRepresentation.mjs`, which already name `orderedPairs`), and the Path compiler. **Whether any of these counts as grading or answer-checking code, and so is the integrator's, is to be checked with the integrator** before the piece is cut. The answer stays a typed value, so I expect no new grader, but I have not shown it. Question content as in (a) | Medium |
 | **c. Extend a registered tool with a new mode** | The tool's folder in `src/tools/`; its declaration `functions/shared/serverGrading/declarations/<tool>.mjs` and server grader `functions/shared/serverGrading/tools/<tool>.mjs`; a Path contract row if it is to be used in Path (`pathToolContracts.mjs`, `pathToolIds.mjs`); tests. **The grading row and the server grader are the integrator's territory** (the list in `docs/handoffs/two-leads.md`), so the piece is split: the integrator's side is cut and audited, then stacked | Medium to large |
 | **d. A new tool** | Everything in (c), plus a catalog entry, registry loader, capability row, mobile profile, and a row in `functions/shared/serverGrading/gradingManifest.mjs`: `tests/platform/serverGradingCoverageGate.test.mjs` fails until a catalog tool has one. The tool's code is loaded when needed (`toolRegistry.js` loaders), so first-load growth is the registry and catalog lines | Large |
 
 **For every option:** a switch (none is named by any option yet; the design page must name one, and what the product does with it off); switch-ledger records for every hunk under `src/` or `functions/` (`npm run ledger:switches`, files under `docs/plans/switch-ledger/<source file>.json`, a notes file `docs/plans/switch-ledger/notes/<lane>.md`; `on-main/` is the integrator's); and a first-load measure (`npm run check:first-load`; the no-calculator rule's one-line change measured +0.4 KB gzip on the student home, as a scale). None of these is measured here, because nothing is built. Any option that changes what grade 6 to 8 students see is a visible change for the current district and needs the owner's yes; the question-release steps in (a) are the owner's release.
 
-### 1. Answer-only questions where the standard names a model, equation or comparison [K]: 12 standards
+### 1. A number is asked where the standard names a model, equation or description [K]: 14 standards
 
-6.7A, 6.10A, 7.11A, 7.11C, 7.13E, 8.3A, 8.3C, 8.4A, 8.8C, 8.10A, 8.10D, 8.12G. (Four rows say "not all read": 6.7A, 7.11A, 7.13E, 8.8C; a fuller read of the questions could move them.)
+6.7A, 6.10A, 7.6E, 7.11A, 7.11C, 7.13E, 8.3A, 8.3C, 8.4A, 8.6A, 8.8C, 8.10A, 8.10D, 8.12G. (Five rows say "not all read": 6.7A, 7.6E, 7.11A, 7.13E, 8.8C; a fuller read of the questions could move them.)
 
 | Option | Cost | Notes |
 |---|---|---|
@@ -402,9 +407,9 @@ Suits: 20. In part: 23. No questions: 2. (45 content standards.)
 
 **Recommend:** rewrite. It is the cheapest large step and touches no tool.
 
-### 2. Draw, plot, place and build with tools already wired to Path [A, B, C]: 14 standards
+### 2. Draw, plot, place and build with tools already wired to Path [A, B, C]: 15 standards
 
-A: 6.11, 8.3B, 8.4B, 8.9, 8.10C. B: 6.4A, 6.5A, 6.6C, 7.4A, 7.7, 8.5A, 8.5B. C: 6.2C, 8.2B.
+A: 6.11, 8.3B, 8.4B, 8.9, 8.10C. B: 6.4A, 6.5A, 6.6C, 7.4A, 7.7, 8.5A, 8.5B. C: 6.2C, 7.10B (4 of 5 questions already use the tool), 8.2B.
 
 | Option | Cost | Notes |
 |---|---|---|
@@ -438,9 +443,9 @@ Read: 6.12B, 6.13A, 7.6G, 7.12A, 8.5C (the plot is described in words and never 
 
 **Recommend:** start with integer chips and strip diagrams in grade 6. They fit the no-calculator rule exactly.
 
-### 5. Explain, give an example, write a story [H]: 7 standards, and process standard G in all three grades
+### 5. Explain, give an example, write a story [H]: 8 standards, and process standard G in all three grades
 
-6.4C, 6.9C, 7.5A, 7.10C, 8.8B, 8.8D, 8.12C.
+6.4C, 6.4D, 6.9C, 7.5A, 7.10C, 8.8B, 8.8D, 8.12C.
 
 | Option | Cost | Notes |
 |---|---|---|
@@ -473,7 +478,7 @@ Today none (see the fact in 1c). The best fits among the existing modes, if the 
 3. Should a graphing tool that only plots what the student places be allowed in grades 6 and 7? I think yes.
 4. Should tools that compute for the student (regression, matrix, system solving) stay closed to grades 6 and 7?
 5. Grade 8: is a calculator allowed in practice for every class, and should the graphing calculator be offered there? 8.2C is marked in the code as yours to add to the computation list.
-6. Written explanations (process G and seven standards): who scores them, a teacher or the platform?
+6. Written explanations (process G and eight standards): who scores them, a teacher or the platform?
 7. Which first: rewriting answer-only questions (gap 1), more tool questions (gap 2), or models (gap 4)? I recommend gaps 1 and 2.
 8. Should Live Challenge open to grades 6 to 8, and in which modes?
 9. The 12 financial-literacy standards with no questions: write them now, later or never?
