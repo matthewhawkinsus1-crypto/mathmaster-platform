@@ -54,6 +54,15 @@ A design-and-checks lane for the first release (live `7a5d4732a` to the candidat
   - What it does: the readiness tool gets a new read-only line 16. It counts student records whose class names a class with no district. It shows NOT READY above zero, or when the count could not be made, whatever the switches are. It writes nothing, and nothing a teacher or student sees changes.
   - Why: with R2 on, such a student's sign-in is refused and the class's grade triggers do not run. This line shows that before the release.
   - Gate on the commit: platform and tools 23,405 tests (23,403 pass, 0 fail, 2 skipped), rules, lint, both builds, the ledger, all 31 emulator suites one at a time (375 tests, 0 fail), and the 21 steps of the CI tools job: all exit 0.
+  - **Audit two: TAKE, nothing owed** (2026-12-19). A follow-up nit: `roster === undefined` should be `roster == null`, so a null fact reads "not counted" instead of throwing. Nothing passes null today. The audited patch is left as it is.
+- **2026-12-19: the owner accepted** R3's +0.6 KB first load, and the wording for R4's row 8 (relayed by the lead).
+- **2026-12-19: the DEACT follow-up (parts 1 and 2) went to the people-writer lane**, with the lead's conditions. This lane does not build it.
+- **2026-12-19: readiness numbers agreed with the roles lane.** 14 (anchors) and 15 (restroom pass) are the spine's, 16 is this lane's, and the roles lane's two become 17 (school administrators) and 18 (district administrators).
+- **2026-12-19: R1 is re-cut on main `0b74d2ebec`** (the lead's ruling: R1′ is the base for R2 to R4, built from new commits). `slice-patches/R1.patch` now holds it. Commits `b1c3ede644` (the switch) and head `c1437b1127` (the ledger). Tree `ed828cb4351f37243bd4861946931f9a6466779e`. Patch sha256 `481458552d86903c68d1ebd04277cce6acf6fd92fe8be2c0a9b98e30e2054522`.
+  - Why: main's #833 changed the same lines of `tests/platform/districtJobWalksSwitch.test.mjs` (it adds `...CARRIES`). Its ledger file also conflicted.
+  - The difference from the old R1 (`d17e41243`): 8 test lines carry `...CARRIES` beside R1's `stampNewWrites: false`. Nothing changed in `functions/` or `src/`. The ledger keeps every one of main's entries plus R1's four (2 (a), 6 (c)).
+  - The lead brings draft #830 to this tree by adding commits, once audit four takes it.
+- **2026-12-19: the January order's check before R2** is `slice-patches/JANORDER.patch`, on main `0b74d2ebec`, commit `0fb19a1d21`. Patch sha256 `db5b9fdd2648ce33ea45112eaa5bfcb61371ba471c69ca3648f5abd81e2c75e5`. It goes to audit three. G 26 now names readiness lines 3, 12, 14 and 16 READY, with why each, and the "try again" answer.
 
 ## DEACT's stated exception: a student-labelled account the server could not turn off (proposal, 2026-12-19; no code)
 

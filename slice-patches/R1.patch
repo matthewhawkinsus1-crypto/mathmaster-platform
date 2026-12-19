@@ -1,4 +1,4 @@
-From 31fc3a9511c276415d7d567088c3aa2caffaceca Mon Sep 17 00:00:00 2001
+From b1c3ede64415fe2d0c8c0411678d7749b619c291 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 01:16:55 +0000
 Subject: [PATCH 1/2] R1: turn on stamping of new records and the district
@@ -78,7 +78,7 @@ docs/plans/switch-ledger/notes/r1-stamping.md.
  create mode 100644 docs/plans/switch-ledger/notes/r1-stamping.md
 
 diff --git a/docs/plans/2026-12-11-two-district-rehearsal.md b/docs/plans/2026-12-11-two-district-rehearsal.md
-index b3dc0288..7284538f 100644
+index b3dc02885c..7284538f95 100644
 --- a/docs/plans/2026-12-11-two-district-rehearsal.md
 +++ b/docs/plans/2026-12-11-two-district-rehearsal.md
 @@ -31,7 +31,7 @@
@@ -91,7 +91,7 @@ index b3dc0288..7284538f 100644
  | 3d | B's teacher and students sign in, every switch of the chain on | Real sign-in: email, and ID and PIN | **All refused**: "This account is not assigned to a district." The server knows a district only from the list in the program's code, and B is not on it. **Before refusing the PIN sign-in, the server wrote the student's alias record stamped district A, and made a sign-in account with no claims.** | Gaps 5, 15 |
  | 3e | B's teacher signs in with the label switch off, stamping on | Real sign-in | Before piece 4: signed in, and **the sign-in rewrote the teacher's own staff record from district B to district A.** Now: the sign-in is refused ("That record belongs to another district.") and the record still says B. | Gap 7 closed |
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index bb06d934..3a3dc339 100644
+index 6685c46726..3d5911f12c 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -141,13 +141,13 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -112,7 +112,7 @@ index bb06d934..3a3dc339 100644
  | `OUTSIDE_ID_SWITCHES.lookup` | `functions/lib/outsideIdStore.js` | off | read, list and link outside ids (another system's id for a student, teacher or class) | `outsideIdStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing loads it") |
 diff --git a/docs/plans/switch-ledger/notes/r1-stamping.md b/docs/plans/switch-ledger/notes/r1-stamping.md
 new file mode 100644
-index 00000000..8639aba0
+index 0000000000..8639aba035
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/r1-stamping.md
 @@ -0,0 +1,26 @@
@@ -143,7 +143,7 @@ index 00000000..8639aba0
 +
 +**A second reason the same rule holds (found while R1 was cut):** with R1 alone, a trigger stamps what it creates with the current district, whatever the district of the record that woke it. `archiveStudentPresenceSession` is an example: it runs as the presence record's district and stamps its `studentSessionSummaries` record with the current one. This is held in `tests/integration/recordDistrict`, under "as shipped (R1)". With one district that is right. With two, it needs `requestDistrictFromAccount` (R2) on first.
 diff --git a/functions/lib/districtStamp.js b/functions/lib/districtStamp.js
-index 101e66e5..b969365e 100644
+index 9bb3018cf0..f53c005abf 100644
 --- a/functions/lib/districtStamp.js
 +++ b/functions/lib/districtStamp.js
 @@ -10,7 +10,7 @@
@@ -165,7 +165,7 @@ index 101e66e5..b969365e 100644
      const stamp = await districtStampFor(auth);
      return (place, record, options) => (
 diff --git a/functions/lib/sharedSettings.js b/functions/lib/sharedSettings.js
-index 99a17305..22d96f93 100644
+index 99a173058e..22d96f9384 100644
 --- a/functions/lib/sharedSettings.js
 +++ b/functions/lib/sharedSettings.js
 @@ -14,9 +14,10 @@
@@ -183,10 +183,10 @@ index 99a17305..22d96f93 100644
  const logger = require("firebase-functions/logger");
  
 diff --git a/functions/platformFunctions.js b/functions/platformFunctions.js
-index 580fc34c..dd57b344 100644
+index f959eabc2b..12d8ff22e6 100644
 --- a/functions/platformFunctions.js
 +++ b/functions/platformFunctions.js
-@@ -208,7 +208,8 @@ exports.deleteExpiredStudentSpotlightFrames = onSchedule({
+@@ -210,7 +210,8 @@ exports.deleteExpiredStudentSpotlightFrames = onSchedule({
  // overwritten and logged. Checkpoints, presence and spotlight frames have no
  // such stamp: the browser rewrites them whole, so it would not survive.
  //
@@ -197,7 +197,7 @@ index 580fc34c..dd57b344 100644
  //
  // NOT under the record-district wrapper, on purpose. It refuses a record that
 diff --git a/functions/shared/districtTenancy.mjs b/functions/shared/districtTenancy.mjs
-index a53f0246..bbb61bc2 100644
+index 146a4a804d..fb2e6fd30d 100644
 --- a/functions/shared/districtTenancy.mjs
 +++ b/functions/shared/districtTenancy.mjs
 @@ -6,7 +6,8 @@
@@ -233,7 +233,7 @@ index a53f0246..bbb61bc2 100644
     * Scheduled jobs: limit each pass's walks to its own district
     * (docs/plans/2026-12-11-jobs-walk-their-own-district.md, decision 3). Off:
 diff --git a/scripts/lib/districtBackfill.mjs b/scripts/lib/districtBackfill.mjs
-index 5cc7d8bb..125ee5cf 100644
+index 5cc7d8bb78..125ee5cff5 100644
 --- a/scripts/lib/districtBackfill.mjs
 +++ b/scripts/lib/districtBackfill.mjs
 @@ -489,17 +489,17 @@ export const backfillCollection = async ({
@@ -261,7 +261,7 @@ index 5cc7d8bb..125ee5cf 100644
 +  return { on: asked === 'on', problem: null };
  };
 diff --git a/tests/integration/callableIsolation/callableIsolation.test.mjs b/tests/integration/callableIsolation/callableIsolation.test.mjs
-index 89c4629d..1e29b12f 100644
+index 89c4629ddd..1e29b12fc2 100644
 --- a/tests/integration/callableIsolation/callableIsolation.test.mjs
 +++ b/tests/integration/callableIsolation/callableIsolation.test.mjs
 @@ -15,8 +15,10 @@ import { fileURLToPath } from 'node:url';
@@ -278,7 +278,7 @@ index 89c4629d..1e29b12f 100644
  // judged against it, and its counting mode compared with it.
  //
 diff --git a/tests/integration/callableIsolation/callableIsolationRunner.mjs b/tests/integration/callableIsolation/callableIsolationRunner.mjs
-index c8902c80..fffcf565 100644
+index c8902c80bc..fffcf565ad 100644
 --- a/tests/integration/callableIsolation/callableIsolationRunner.mjs
 +++ b/tests/integration/callableIsolation/callableIsolationRunner.mjs
 @@ -23,6 +23,7 @@
@@ -336,7 +336,7 @@ index c8902c80..fffcf565 100644
    return { callables, touches };
  };
 diff --git a/tests/integration/districtBackfill/districtBackfill.test.mjs b/tests/integration/districtBackfill/districtBackfill.test.mjs
-index 42ae100d..e4028276 100644
+index 42ae100dc9..e4028276a9 100644
 --- a/tests/integration/districtBackfill/districtBackfill.test.mjs
 +++ b/tests/integration/districtBackfill/districtBackfill.test.mjs
 @@ -255,8 +255,8 @@ test('ten grades and ten assignments are backfilled: the district added and noth
@@ -351,7 +351,7 @@ index 42ae100d..e4028276 100644
            const restore = standInDistrictTenancyForTest({ stampNewWrites });
            try {
 diff --git a/tests/integration/districtBackfill/fromAnchors.test.mjs b/tests/integration/districtBackfill/fromAnchors.test.mjs
-index 819eb899..6097599c 100644
+index 819eb899ff..6097599c8d 100644
 --- a/tests/integration/districtBackfill/fromAnchors.test.mjs
 +++ b/tests/integration/districtBackfill/fromAnchors.test.mjs
 @@ -51,7 +51,9 @@ let made = 0;
@@ -366,7 +366,7 @@ index 819eb899..6097599c 100644
  const dryRun = (collection, extra = []) => {
    const out = newOut();
 diff --git a/tests/integration/districtBackfillUndo/districtBackfillUndo.test.mjs b/tests/integration/districtBackfillUndo/districtBackfillUndo.test.mjs
-index 68c98d75..7d517210 100644
+index 68c98d7525..7d517210a5 100644
 --- a/tests/integration/districtBackfillUndo/districtBackfillUndo.test.mjs
 +++ b/tests/integration/districtBackfillUndo/districtBackfillUndo.test.mjs
 @@ -17,14 +17,15 @@
@@ -445,7 +445,7 @@ index 68c98d75..7d517210 100644
    const edited = newDirectory('edited');
    fs.cpSync(runs.grades, edited, { recursive: true });
 diff --git a/tests/integration/districtJobs/districtJobs.test.mjs b/tests/integration/districtJobs/districtJobs.test.mjs
-index dec12984..7fec3dfb 100644
+index dec12984f9..7fec3dfbcf 100644
 --- a/tests/integration/districtJobs/districtJobs.test.mjs
 +++ b/tests/integration/districtJobs/districtJobs.test.mjs
 @@ -18,15 +18,17 @@
@@ -876,7 +876,7 @@ index dec12984..7fec3dfb 100644
 +  assert.ok(stampedOnlyAsShipped.length > 0, 'as shipped, the stamp is on: some pass created a record carrying A that it creates with no district with the switches off');
 +});
 diff --git a/tests/integration/districtJobs/offPathShapes.mjs b/tests/integration/districtJobs/offPathShapes.mjs
-index 2409a54c..7834a7b1 100644
+index 2409a54c2e..7834a7b184 100644
 --- a/tests/integration/districtJobs/offPathShapes.mjs
 +++ b/tests/integration/districtJobs/offPathShapes.mjs
 @@ -1,12 +1,12 @@
@@ -897,7 +897,7 @@ index 2409a54c..7834a7b1 100644
  export const OFF_PATH = Object.freeze({
    finalizeStudentResponseCheckpoints: [
 diff --git a/tests/integration/districtReadiness/districtReadiness.test.mjs b/tests/integration/districtReadiness/districtReadiness.test.mjs
-index e7b6906f..373fd958 100644
+index e7b6906fa9..373fd95835 100644
 --- a/tests/integration/districtReadiness/districtReadiness.test.mjs
 +++ b/tests/integration/districtReadiness/districtReadiness.test.mjs
 @@ -29,6 +29,7 @@ import path from 'node:path';
@@ -948,7 +948,7 @@ index e7b6906f..373fd958 100644
    assert.equal(unmet.status, 1);
    assert.match(unmet.stdout, /^NOT READY 7\. rules flag: platformFlags\/districtTenancy\.enforced is false, expected true$/m);
 diff --git a/tests/integration/districtSettingsRead/districtSettingsRead.test.mjs b/tests/integration/districtSettingsRead/districtSettingsRead.test.mjs
-index ab56d69e..0a2a35e4 100644
+index ab56d69e42..0a2a35e4de 100644
 --- a/tests/integration/districtSettingsRead/districtSettingsRead.test.mjs
 +++ b/tests/integration/districtSettingsRead/districtSettingsRead.test.mjs
 @@ -6,7 +6,7 @@
@@ -1055,7 +1055,7 @@ index ab56d69e..0a2a35e4 100644
 +  assert.deepEqual(read, ['shared', 'shared', 'on'], 'reads stay on the shared document');
 +});
 diff --git a/tests/integration/outsideIds/outsideIdStore.test.mjs b/tests/integration/outsideIds/outsideIdStore.test.mjs
-index b1b15f4f..7110402d 100644
+index b1b15f4fc9..7110402d89 100644
 --- a/tests/integration/outsideIds/outsideIdStore.test.mjs
 +++ b/tests/integration/outsideIds/outsideIdStore.test.mjs
 @@ -6,7 +6,10 @@
@@ -1132,7 +1132,7 @@ index b1b15f4f..7110402d 100644
    const keysOf = async (district) => (await all('outsideIds')).filter((entry) => entry.district === district).map((entry) => entry.id).sort();
    const work = fs.mkdtempSync(path.join(os.tmpdir(), 'outside-ids-'));
 diff --git a/tests/integration/recordDistrict/recordDistrict.test.mjs b/tests/integration/recordDistrict/recordDistrict.test.mjs
-index 3bae3901..8e2e6132 100644
+index 3bae390199..8e2e613299 100644
 --- a/tests/integration/recordDistrict/recordDistrict.test.mjs
 +++ b/tests/integration/recordDistrict/recordDistrict.test.mjs
 @@ -12,9 +12,11 @@
@@ -1319,7 +1319,7 @@ index 3bae3901..8e2e6132 100644
    }
    assert.deepEqual(outcomes, expected);
 diff --git a/tests/integration/schools/schoolStore.test.mjs b/tests/integration/schools/schoolStore.test.mjs
-index 50243a79..5545dc85 100644
+index 50243a79ec..5545dc859b 100644
 --- a/tests/integration/schools/schoolStore.test.mjs
 +++ b/tests/integration/schools/schoolStore.test.mjs
 @@ -6,7 +6,10 @@
@@ -1396,7 +1396,7 @@ index 50243a79..5545dc85 100644
    const idsOf = async (district) => (await all('schools')).filter((school) => school.district === district).map((school) => school.id).sort();
    const work = fs.mkdtempSync(path.join(os.tmpdir(), 'schools-'));
 diff --git a/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs b/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs
-index 2b3d4e16..7a7da469 100644
+index 2b3d4e1644..7a7da46967 100644
 --- a/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs
 +++ b/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs
 @@ -58,6 +58,8 @@ let Timestamp;
@@ -1433,7 +1433,7 @@ index 2b3d4e16..7a7da469 100644
      for (const name of ['responseDetail', 'evidenceEvents', 'engagementMinutes']) {
        assert.deepEqual(restored[`${id}/${name}`], original[`${id}/${name}`], `grades/${id}/${name} is exactly as it was`);
 diff --git a/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs b/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
-index 404025e9..b3bee77f 100644
+index 404025e929..b3bee77fa6 100644
 --- a/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
 +++ b/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
 @@ -24,7 +24,10 @@
@@ -1582,7 +1582,7 @@ index 404025e9..b3bee77f 100644
    const after = await everything();
    const changed = Object.keys(after).filter((docPath) => JSON.stringify(after[docPath]) !== JSON.stringify(before[docPath]));
 diff --git a/tests/platform/assignmentKeyShadow.test.mjs b/tests/platform/assignmentKeyShadow.test.mjs
-index 58e88f12..bddb8c3a 100644
+index 58e88f12d3..bddb8c3add 100644
 --- a/tests/platform/assignmentKeyShadow.test.mjs
 +++ b/tests/platform/assignmentKeyShadow.test.mjs
 @@ -30,6 +30,7 @@ import { stableStringify } from '../../functions/shared/idUtils.mjs';
@@ -1605,7 +1605,7 @@ index 58e88f12..bddb8c3a 100644
    assert.equal(document.splitVersion, SPLIT_VERSION);
    assert.equal(document.status, 'split');
 diff --git a/tests/platform/classroomStudentCutoff.test.mjs b/tests/platform/classroomStudentCutoff.test.mjs
-index 5f587ff4..491c5999 100644
+index 5f587ff43c..491c599921 100644
 --- a/tests/platform/classroomStudentCutoff.test.mjs
 +++ b/tests/platform/classroomStudentCutoff.test.mjs
 @@ -24,6 +24,8 @@ import { readFileSync } from 'node:fs';
@@ -1642,7 +1642,7 @@ index 5f587ff4..491c5999 100644
    assert.equal(writes.length, 0);
  
 diff --git a/tests/platform/creationStamp.test.mjs b/tests/platform/creationStamp.test.mjs
-index 25c0a368..5d30e8c0 100644
+index 25c0a3687c..5d30e8c04f 100644
 --- a/tests/platform/creationStamp.test.mjs
 +++ b/tests/platform/creationStamp.test.mjs
 @@ -51,8 +51,10 @@ test('one collection: ask-teacher questions, named by their studentId; the three
@@ -1659,7 +1659,7 @@ index 25c0a368..5d30e8c0 100644
      const restore = standInCreationAnchorReaderForTest(async (db, where) => { reads.push(where); return ROSTER[where] ?? null; });
      const db = fakeDb({ 'askTeacherQuestions/q1': question('s1') });
 diff --git a/tests/platform/disciplineFormBatch.test.mjs b/tests/platform/disciplineFormBatch.test.mjs
-index 23258256..e523c7d3 100644
+index 232582563a..e523c7d3a4 100644
 --- a/tests/platform/disciplineFormBatch.test.mjs
 +++ b/tests/platform/disciplineFormBatch.test.mjs
 @@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
@@ -1732,7 +1732,7 @@ index 23258256..e523c7d3 100644
    // A sign-in page instead of the form: also stopped.
    const signIn = fakeForms({ page: '<html>Sign in</html>' });
 diff --git a/tests/platform/districtBackfill.test.mjs b/tests/platform/districtBackfill.test.mjs
-index 4eff4d74..0f9238e5 100644
+index 4eff4d74d9..0f9238e5b4 100644
 --- a/tests/platform/districtBackfill.test.mjs
 +++ b/tests/platform/districtBackfill.test.mjs
 @@ -104,8 +104,10 @@ test('B2: the plan opens no database; --count only reads; --execute needs every
@@ -1842,7 +1842,7 @@ index 4eff4d74..0f9238e5 100644
  
  test('B4: it refuses unless the district\'s record exists and is active, and every other district\'s record is sound', async () => {
 diff --git a/tests/platform/districtJobWalksSwitch.test.mjs b/tests/platform/districtJobWalksSwitch.test.mjs
-index 647acdd8..f12dc21a 100644
+index 6914e9c77f..b9d63c0572 100644
 --- a/tests/platform/districtJobWalksSwitch.test.mjs
 +++ b/tests/platform/districtJobWalksSwitch.test.mjs
 @@ -9,6 +9,10 @@
@@ -1856,9 +1856,9 @@ index 647acdd8..f12dc21a 100644
  
  import test from 'node:test';
  import assert from 'node:assert/strict';
-@@ -18,10 +22,16 @@ import { DISTRICT_TENANCY, JOB_WALKED_COLLECTIONS, jobWalksReadiness } from '../
- const ALL_ZERO = Object.fromEntries(JOB_WALKED_COLLECTIONS.map((name) => [name, 0]));
- const on = (switches) => ({ ...DISTRICT_TENANCY, ...switches });
+@@ -20,10 +24,16 @@ const on = (switches) => ({ ...DISTRICT_TENANCY, ...switches });
+ // The browser carrying its district, from a token that carries one: the scoped walks need both (the saved-whole collections).
+ const CARRIES = Object.freeze({ BROWSER_CARRIES_DISTRICT: true, issueDistrictClaim: true });
  
 -test('as shipped the switch is off, and the rule finds nothing wrong', () => {
 +test('as shipped the switch is off and stamping is on: with one district the rule finds nothing wrong, with two it names what crosses', () => {
@@ -1875,12 +1875,12 @@ index 647acdd8..f12dc21a 100644
  });
  
  test('the walked collections are the fourteen the design lists, each a top-level collection', () => {
-@@ -56,17 +66,17 @@ test('with two or more active districts the jobs need the districts listed from
+@@ -58,17 +68,17 @@ test('with two or more active districts the jobs need the districts listed from
      assert.deepEqual(jobWalksReadiness({ switches: { ...scoped, knownDistrictsFromRecords: true }, activeDistricts, unstamped: ALL_ZERO }), { ready: true, problems: [] });
    }
    // Scoped with stamping off (itself not ready): the lister is named too.
--  assert.ok(jobWalksReadiness({ switches: on({ requestDistrictFromAccount: true, scopeJobWalks: true }), activeDistricts: 2, unstamped: ALL_ZERO }).problems.includes(LISTER(2)));
-+  assert.ok(jobWalksReadiness({ switches: on({ requestDistrictFromAccount: true, stampNewWrites: false, scopeJobWalks: true }), activeDistricts: 2, unstamped: ALL_ZERO }).problems.includes(LISTER(2)));
+-  assert.ok(jobWalksReadiness({ switches: on({ requestDistrictFromAccount: true, scopeJobWalks: true, ...CARRIES }), activeDistricts: 2, unstamped: ALL_ZERO }).problems.includes(LISTER(2)));
++  assert.ok(jobWalksReadiness({ switches: on({ requestDistrictFromAccount: true, stampNewWrites: false, scopeJobWalks: true, ...CARRIES }), activeDistricts: 2, unstamped: ALL_ZERO }).problems.includes(LISTER(2)));
    // One district: the current district's pass is every pass there is.
    assert.deepEqual(jobWalksReadiness({ switches: scoped, activeDistricts: 1, unstamped: ALL_ZERO }), { ready: true, problems: [] });
    // Nothing stamped and nothing scoped: no pass of another district has anything of its own to do yet.
@@ -1891,13 +1891,13 @@ index 647acdd8..f12dc21a 100644
  test('with knownDistrictsFromRecords on, a district of the program\'s own list without an active, valid record is named: every job\'s run fails', () => {
    const OWN = (ids) => `knownDistrictsFromRecords is on, and ${ids}, of the program's own list, has no active, valid record: every scheduled job's run fails, and no district's pass is run.`;
 -  // Whatever else is on, and with one district or two.
--  for (const switches of [on({ knownDistrictsFromRecords: true }), on({ requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true, knownDistrictsFromRecords: true })]) {
+-  for (const switches of [on({ knownDistrictsFromRecords: true }), on({ requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true, ...CARRIES, knownDistrictsFromRecords: true })]) {
 +  // Whatever else is on (from that switch alone to all four), and with one district or two.
-+  for (const switches of [on({ knownDistrictsFromRecords: true, stampNewWrites: false }), on({ requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true, knownDistrictsFromRecords: true })]) {
++  for (const switches of [on({ knownDistrictsFromRecords: true, stampNewWrites: false }), on({ requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true, ...CARRIES, knownDistrictsFromRecords: true })]) {
      for (const activeDistricts of [1, 2]) {
        assert.deepEqual(jobWalksReadiness({ switches, activeDistricts, unstamped: ALL_ZERO, withoutActiveRecord: ['tx-desoto'] }), { ready: false, problems: [OWN('tx-desoto')] });
        assert.deepEqual(jobWalksReadiness({ switches, activeDistricts, unstamped: ALL_ZERO, withoutActiveRecord: ['a-district', 'tx-desoto'] }), { ready: false, problems: [OWN('a-district, tx-desoto')] });
-@@ -74,7 +84,7 @@ test('with knownDistrictsFromRecords on, a district of the program\'s own list w
+@@ -76,7 +86,7 @@ test('with knownDistrictsFromRecords on, a district of the program\'s own list w
        assert.deepEqual(jobWalksReadiness({ switches, activeDistricts, unstamped: ALL_ZERO }), { ready: true, problems: [] }, 'none named: none missing');
      }
    }
@@ -1906,21 +1906,21 @@ index 647acdd8..f12dc21a 100644
    assert.deepEqual(jobWalksReadiness({ activeDistricts: 1, withoutActiveRecord: ['tx-desoto'] }), { ready: true, problems: [] });
  });
  
-@@ -98,10 +108,10 @@ test('the switch on needs the request\'s district from the account: the switch i
+@@ -100,10 +110,10 @@ test('the switch on needs the request\'s district from the account: the switch i
  test('the switch on needs stamping on: a record written with no district is one no scoped pass finds', () => {
    const STAMP = 'scopeJobWalks is on, and stampNewWrites is off: new records are written with no district, and no scoped pass would find them.';
    for (const activeDistricts of [1, 2]) {
--    const answer = jobWalksReadiness({ switches: on({ requestDistrictFromAccount: true, scopeJobWalks: true, knownDistrictsFromRecords: true }), activeDistricts, unstamped: ALL_ZERO });
-+    const answer = jobWalksReadiness({ switches: on({ requestDistrictFromAccount: true, stampNewWrites: false, scopeJobWalks: true, knownDistrictsFromRecords: true }), activeDistricts, unstamped: ALL_ZERO });
+-    const answer = jobWalksReadiness({ switches: on({ requestDistrictFromAccount: true, scopeJobWalks: true, ...CARRIES, knownDistrictsFromRecords: true }), activeDistricts, unstamped: ALL_ZERO });
++    const answer = jobWalksReadiness({ switches: on({ requestDistrictFromAccount: true, stampNewWrites: false, scopeJobWalks: true, ...CARRIES, knownDistrictsFromRecords: true }), activeDistricts, unstamped: ALL_ZERO });
      assert.deepEqual(answer, { ready: false, problems: [STAMP] });
    }
--  const neither = jobWalksReadiness({ switches: on({ scopeJobWalks: true }), activeDistricts: 1, unstamped: ALL_ZERO });
-+  const neither = jobWalksReadiness({ switches: on({ stampNewWrites: false, scopeJobWalks: true }), activeDistricts: 1, unstamped: ALL_ZERO });
+-  const neither = jobWalksReadiness({ switches: on({ scopeJobWalks: true, ...CARRIES }), activeDistricts: 1, unstamped: ALL_ZERO });
++  const neither = jobWalksReadiness({ switches: on({ stampNewWrites: false, scopeJobWalks: true, ...CARRIES }), activeDistricts: 1, unstamped: ALL_ZERO });
    assert.equal(neither.ready, false);
    assert.equal(neither.problems.length, 2, 'each missing switch is named');
    assert.ok(neither.problems.some((problem) => problem.includes('requestDistrictFromAccount is off')));
 diff --git a/tests/platform/districtRequestDistrict.test.mjs b/tests/platform/districtRequestDistrict.test.mjs
-index 252ae8be..e3240a97 100644
+index 252ae8be54..e3240a978d 100644
 --- a/tests/platform/districtRequestDistrict.test.mjs
 +++ b/tests/platform/districtRequestDistrict.test.mjs
 @@ -313,7 +313,10 @@ test('two districts through the test hook: B\'s teacher is judged by B\'s featur
@@ -1951,7 +1951,7 @@ index 252ae8be..e3240a97 100644
 +  });
  });
 diff --git a/tests/platform/districtStampStoredMigration.test.mjs b/tests/platform/districtStampStoredMigration.test.mjs
-index 941cd7b1..35519720 100644
+index 941cd7b1ee..35519720a7 100644
 --- a/tests/platform/districtStampStoredMigration.test.mjs
 +++ b/tests/platform/districtStampStoredMigration.test.mjs
 @@ -27,14 +27,18 @@ const seedWith = (student) => ({
@@ -1985,7 +1985,7 @@ index 941cd7b1..35519720 100644
    assert.equal(ran.seed['grades/legacy1'].classId, 'c1');
    assert.equal(ran.seed['grades/legacy1'][DISTRICT_FIELD], 'another-district');
 diff --git a/tests/platform/districtStampTriggers.test.mjs b/tests/platform/districtStampTriggers.test.mjs
-index c49421b6..3373f2a2 100644
+index c49421b686..3373f2a269 100644
 --- a/tests/platform/districtStampTriggers.test.mjs
 +++ b/tests/platform/districtStampTriggers.test.mjs
 @@ -38,7 +38,7 @@ import { fileURLToPath } from 'node:url';
@@ -2039,7 +2039,7 @@ index c49421b6..3373f2a2 100644
 +  });
 +}
 diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
-index 8b40019e..99da9c94 100644
+index f168b5150f..3446c6740b 100644
 --- a/tests/platform/districtStamping.test.mjs
 +++ b/tests/platform/districtStamping.test.mjs
 @@ -2,9 +2,10 @@
@@ -2195,7 +2195,7 @@ index 8b40019e..99da9c94 100644
    const created = (database) => database.writes.filter((write) => write.op !== 'update').map((write) => `${write.collection}/${write.id}`).sort();
    assert.ok(created(off).length >= 2 && created(off).some((docPath) => docPath.startsWith('grades/')), `the account's records were written: ${created(off)}`);
 diff --git a/tests/platform/districtWrappedDiscipline.test.mjs b/tests/platform/districtWrappedDiscipline.test.mjs
-index fc018cc4..a839a22f 100644
+index fc018cc4b1..a839a22f85 100644
 --- a/tests/platform/districtWrappedDiscipline.test.mjs
 +++ b/tests/platform/districtWrappedDiscipline.test.mjs
 @@ -9,6 +9,8 @@
@@ -2233,7 +2233,7 @@ index fc018cc4..a839a22f 100644
  
  test('disciplineFunctions: the scheduled form submission, wrapped, behaves exactly as before', async () => {
 diff --git a/tests/platform/districtWrappedFunctions.test.mjs b/tests/platform/districtWrappedFunctions.test.mjs
-index c296ca67..725af0d6 100644
+index c296ca6703..725af0d63b 100644
 --- a/tests/platform/districtWrappedFunctions.test.mjs
 +++ b/tests/platform/districtWrappedFunctions.test.mjs
 @@ -15,7 +15,7 @@ import test from 'node:test';
@@ -2269,7 +2269,7 @@ index c296ca67..725af0d6 100644
    // refused by the teacher check, a teacher with one by the district's.
    const message = async (caller) => (await runOnce(modulesOf(PARENT_NOTICE).wrapped, 'listTeamsNotices', { data: {}, auth: CALLERS[caller] }, { makeDb: world, dump: dumpStore, nowMs: at('09:00') })).outcome.failed.message;
 diff --git a/tests/platform/familyMessageOutbox.test.mjs b/tests/platform/familyMessageOutbox.test.mjs
-index a74dff54..ce0968a7 100644
+index a74dff54a3..ce0968a7c0 100644
 --- a/tests/platform/familyMessageOutbox.test.mjs
 +++ b/tests/platform/familyMessageOutbox.test.mjs
 @@ -7,6 +7,7 @@
@@ -2291,7 +2291,7 @@ index a74dff54..ce0968a7 100644
  
  test('test mode shows a teacher only the test district IDs of students on their own rosters; the root administrator sees all', async () => {
 diff --git a/tests/platform/growthRewardMasteryHistory.test.mjs b/tests/platform/growthRewardMasteryHistory.test.mjs
-index 7be95102..6ea1e0eb 100644
+index 7be95102de..6ea1e0eb4e 100644
 --- a/tests/platform/growthRewardMasteryHistory.test.mjs
 +++ b/tests/platform/growthRewardMasteryHistory.test.mjs
 @@ -54,6 +54,11 @@ const weekAt = (index) => GROWTH_REWARDS_START_MS + DAY + index * 7 * DAY;
@@ -2319,7 +2319,7 @@ index 7be95102..6ea1e0eb 100644
  
    doc(id) { return new Ref(this.db, this.collection, id); }
 diff --git a/tests/platform/helpers/familyMessageWorld.mjs b/tests/platform/helpers/familyMessageWorld.mjs
-index bdf8b0e6..a47e1ca3 100644
+index bdf8b0e6a0..a47e1ca315 100644
 --- a/tests/platform/helpers/familyMessageWorld.mjs
 +++ b/tests/platform/helpers/familyMessageWorld.mjs
 @@ -48,13 +48,17 @@ export const fakeDb = (seed) => {
@@ -2376,7 +2376,7 @@ index bdf8b0e6..a47e1ca3 100644
      runTransaction: async (fn) => {
        for (let tries = 0; tries < TRANSACTION_ATTEMPTS; tries += 1) {
 diff --git a/tests/platform/helpers/teamsNoticeWorld.mjs b/tests/platform/helpers/teamsNoticeWorld.mjs
-index 6f3ec40e..128207f5 100644
+index 6f3ec40ec3..128207f584 100644
 --- a/tests/platform/helpers/teamsNoticeWorld.mjs
 +++ b/tests/platform/helpers/teamsNoticeWorld.mjs
 @@ -63,6 +63,18 @@ export const fakeDb = (seed) => {
@@ -2399,7 +2399,7 @@ index 6f3ec40e..128207f5 100644
        const run = queue.then(async () => {
          const writes = [];
 diff --git a/tests/platform/helpers/wrappedFunctionsHarness.mjs b/tests/platform/helpers/wrappedFunctionsHarness.mjs
-index c32dc753..ff47e67e 100644
+index c32dc7537a..ff47e67e38 100644
 --- a/tests/platform/helpers/wrappedFunctionsHarness.mjs
 +++ b/tests/platform/helpers/wrappedFunctionsHarness.mjs
 @@ -466,7 +466,12 @@ export function documentDb(seed = {}, { failing = false } = {}) {
@@ -2417,7 +2417,7 @@ index c32dc753..ff47e67e 100644
      },
      runTransaction: async (fn) => {
 diff --git a/tests/platform/latePassSecondUse.test.mjs b/tests/platform/latePassSecondUse.test.mjs
-index d62d4fb4..2fd967f9 100644
+index d62d4fb4d9..2fd967f938 100644
 --- a/tests/platform/latePassSecondUse.test.mjs
 +++ b/tests/platform/latePassSecondUse.test.mjs
 @@ -46,6 +46,8 @@ import { resolveStudentDeadlines, resolveStudentOverride, studentAssignmentOverr
@@ -2475,7 +2475,7 @@ index d62d4fb4..2fd967f9 100644
  test('perAssignment: any value but 1 or 2 is refused and nothing is written; only the class\'s own teacher may set it', async () => {
    const db = memoryDb(world());
 diff --git a/tests/platform/practicePassEligibilityPhase3.test.mjs b/tests/platform/practicePassEligibilityPhase3.test.mjs
-index 27d5fc06..963c8451 100644
+index 27d5fc06f8..963c84515a 100644
 --- a/tests/platform/practicePassEligibilityPhase3.test.mjs
 +++ b/tests/platform/practicePassEligibilityPhase3.test.mjs
 @@ -287,11 +287,15 @@ class MemoryFirestore {
@@ -2506,7 +2506,7 @@ index 27d5fc06..963c8451 100644
    assert.equal(isActivePracticePassRedemption(db.docs('classPointRewardRedemptions').get(lockId)), false, 'never an active use');
    assert.equal(db.docs('classPointRewardRedemptions').get(lockId).uses, 1);
 diff --git a/tests/platform/sharedSettingsDocs.test.mjs b/tests/platform/sharedSettingsDocs.test.mjs
-index 4868d45e..a7c87761 100644
+index 4868d45e55..a7c87761e6 100644
 --- a/tests/platform/sharedSettingsDocs.test.mjs
 +++ b/tests/platform/sharedSettingsDocs.test.mjs
 @@ -12,10 +12,13 @@
@@ -2617,7 +2617,7 @@ index 4868d45e..a7c87761 100644
    assert.equal((await sharedSettingRef(db, 'teamsNotices')).path, 'disciplineStatus/teamsNotices', 'the reference, for a transaction');
  });
 diff --git a/tests/platform/sharedSettingsStep3.test.mjs b/tests/platform/sharedSettingsStep3.test.mjs
-index 6980e495..0d72663b 100644
+index 6980e49501..0d72663bac 100644
 --- a/tests/platform/sharedSettingsStep3.test.mjs
 +++ b/tests/platform/sharedSettingsStep3.test.mjs
 @@ -1,12 +1,16 @@
@@ -2729,7 +2729,7 @@ index 6980e495..0d72663b 100644
      await wrapper.txGetSharedSetting(db, db.transaction, 'teamsNotices');
      await wrapper.setSharedSetting(db, 'teamsNotices', { mode: 'off' });
 diff --git a/tests/platform/signInUnderClaimRequired.test.mjs b/tests/platform/signInUnderClaimRequired.test.mjs
-index 98d0da1b..9e3af886 100644
+index 98d0da1b9a..9e3af88600 100644
 --- a/tests/platform/signInUnderClaimRequired.test.mjs
 +++ b/tests/platform/signInUnderClaimRequired.test.mjs
 @@ -19,8 +19,9 @@
@@ -2909,7 +2909,7 @@ index 98d0da1b..9e3af886 100644
        // eslint-disable-next-line no-await-in-loop
        await withSwitches(switches, () => db, async () => {
 diff --git a/tests/platform/staffRecordStampAtSignIn.test.mjs b/tests/platform/staffRecordStampAtSignIn.test.mjs
-index 134d6b79..1bf41397 100644
+index 134d6b794b..1bf41397a3 100644
 --- a/tests/platform/staffRecordStampAtSignIn.test.mjs
 +++ b/tests/platform/staffRecordStampAtSignIn.test.mjs
 @@ -7,10 +7,11 @@
@@ -2994,7 +2994,7 @@ index 134d6b79..1bf41397 100644
      'claim required': { nothing: HERE, missingStored: HERE, storedNone: HERE, storedHere: HERE, writtenHere: HERE },
    });
 diff --git a/tests/platform/teacherTokenSealing.test.mjs b/tests/platform/teacherTokenSealing.test.mjs
-index 7f7db3c9..4f478f62 100644
+index 7f7db3c94e..4f478f6206 100644
 --- a/tests/platform/teacherTokenSealing.test.mjs
 +++ b/tests/platform/teacherTokenSealing.test.mjs
 @@ -5,7 +5,8 @@
@@ -3116,7 +3116,7 @@ index 7f7db3c9..4f478f62 100644
 +  }
  });
 diff --git a/tests/platform/teamsNoticeOutbox.test.mjs b/tests/platform/teamsNoticeOutbox.test.mjs
-index 7deb89f0..31bf9180 100644
+index 7deb89f0ba..31bf918094 100644
 --- a/tests/platform/teamsNoticeOutbox.test.mjs
 +++ b/tests/platform/teamsNoticeOutbox.test.mjs
 @@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
@@ -3140,7 +3140,7 @@ index 7deb89f0..31bf9180 100644
 2.43.0
 
 
-From cf955a20de5eec354ffb6319325238102d418324 Mon Sep 17 00:00:00 2001
+From c1437b11275667fb467cdf2e9552b63bb7a72307 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 01:17:28 +0000
 Subject: [PATCH 2/2] R1: the switch ledger's boxes for R1's hunks
@@ -3158,12 +3158,12 @@ docs/plans/switch-ledger/notes/r1-stamping.md.
  create mode 100644 docs/plans/switch-ledger/functions/lib/sharedSettings.js.json
 
 diff --git a/docs/plans/switch-ledger/functions/lib/districtStamp.js.json b/docs/plans/switch-ledger/functions/lib/districtStamp.js.json
-index e820c1ce..034269af 100644
+index 0efa7d854a..0ff52a8640 100644
 --- a/docs/plans/switch-ledger/functions/lib/districtStamp.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/districtStamp.js.json
-@@ -2,5 +2,7 @@
- {"key":"4bf7267fe9f19dd7","at":"+25,20","box":"b","what":"KG14 (re-cut by SI1): districtStampFor, for a request awaiting its district, decides the stamp when it is used (refused before it is settled); a guess counter (guessCounter) is written unstamped while it awaits (the audit's SI1); no other request awaits"},
+@@ -3,5 +3,7 @@
  {"key":"8d0d9266800ab107","at":"+23","box":"c","what":"SI1: districtStampFor takes { guessCounter }, false unless the guess counter asks; the signature only"},
+ {"key":"8dfba1088687b04e","at":"+77,23","box":"b","what":"refuseUnissuedDistrict, exported for the three callables that write before their district stamp, refuses a sign-in naming a never-issued district first (manageAssignmentLifecycle, managePlatformHealthReporting, migrateStudentAssignmentOverrides); decided only with requestDistrictFromAccount on, and off (as shipped) refuseUnissuedDistrict returns at once, reading and writing nothing; unissuedDistrictRefusedFirst.test.mjs (\"with request districts off\")"},
  {"key":"a4cf40782d2290be","at":"+25,13","box":"b","what":"finding A2: with storedDecides, a record is stamped only when the stored record or the record written names a district, or claimRequired is on; else written as given (with stampNewWrites off, as shipped, the stamp returns it as given anyway); asked only by resolveSignedInRole's staff record write"},
 +{"key":"b237c8604574f14d","at":"+29","box":"c","what":"R1: a comment only, \"as shipped\" now \"as before R1\" (stampNewWrites is on since R1)"},
 +{"key":"b256fa13cea34681","at":"+13","box":"c","what":"R1: a comment only, \"as shipped\" now \"as shipped before R1\""},
@@ -3171,7 +3171,7 @@ index e820c1ce..034269af 100644
  ]
 diff --git a/docs/plans/switch-ledger/functions/lib/sharedSettings.js.json b/docs/plans/switch-ledger/functions/lib/sharedSettings.js.json
 new file mode 100644
-index 00000000..2f12510e
+index 0000000000..2f12510e43
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/sharedSettings.js.json
 @@ -0,0 +1,3 @@
@@ -3179,7 +3179,7 @@ index 00000000..2f12510e
 +{"key":"860f6719a81ed25b","at":"+17,4","box":"c","what":"R1: a comment only, the settings binding's header says reading is off and the dual write on as shipped since R1"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/platformFunctions.js.json b/docs/plans/switch-ledger/functions/platformFunctions.js.json
-index 6a4fa83a..5c10c13b 100644
+index b063a3a454..234d892017 100644
 --- a/docs/plans/switch-ledger/functions/platformFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/platformFunctions.js.json
 @@ -1,6 +1,7 @@
@@ -3188,17 +3188,18 @@ index 6a4fa83a..5c10c13b 100644
  {"key":"197c482846e613b2","at":"+10","box":"b","what":"the creation stamp exported for ask-teacher questions alone (stampCreatedAskTeacherQuestion; the owner's yes of 2026-12-12, cut by the lead's decision of 2026-12-16): each new question is stamped from its student's class; with requestDistrictFromAccount or stampNewWrites off (as shipped) it returns at once, reading and writing nothing; tests/integration/recordDistrict (\"off writes nothing\"), creationStamp.test.mjs"},
 +{"key":"70f585b40b7e3017","at":"+208,2","box":"c","what":"R1: a comment only, the creation stamp still returns at once: requestDistrictFromAccount is off as shipped"},
  {"key":"7ce147f703eb2a4c","at":"+198,22","box":"b","what":"the creation stamp exported for ask-teacher questions alone (stampCreatedAskTeacherQuestion; the owner's yes of 2026-12-12, cut by the lead's decision of 2026-12-16): each new question is stamped from its student's class; with requestDistrictFromAccount or stampNewWrites off (as shipped) it returns at once, reading and writing nothing; tests/integration/recordDistrict (\"off writes nothing\"), creationStamp.test.mjs"},
+ {"key":"95b163741e841eaa","at":"+60,2","box":"b","what":"the three callables that write before their district stamp refuse a sign-in naming a never-issued district first (manageAssignmentLifecycle, managePlatformHealthReporting, migrateStudentAssignmentOverrides); decided only with requestDistrictFromAccount on, and off (as shipped) refuseUnissuedDistrict returns at once, reading and writing nothing; unissuedDistrictRefusedFirst.test.mjs (\"with request districts off\")"},
  {"key":"a9b86fd65f87330c","at":"+8","box":"b","what":"the creation stamp exported for ask-teacher questions alone (stampCreatedAskTeacherQuestion; the owner's yes of 2026-12-12, cut by the lead's decision of 2026-12-16): each new question is stamped from its student's class; with requestDistrictFromAccount or stampNewWrites off (as shipped) it returns at once, reading and writing nothing; tests/integration/recordDistrict (\"off writes nothing\"), creationStamp.test.mjs"},
- {"key":"c981204cd82fa2fe","at":"+20","box":"d","what":"the presence archive loads the deletion mark"}
 diff --git a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
-index 46bea2a9..9722e8f4 100644
+index 8ba3fd8ee6..f5b70a7c7c 100644
 --- a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
-@@ -4,11 +4,15 @@
+@@ -6,12 +6,16 @@
  {"key":"2ab1c1c725929016","at":"+384,2","box":"c","what":"finding A2: storedDistrictOf is exported for districtStampFor's storedDecides; the export only"},
  {"key":"34c93ceff5d92d17","at":"+112,8","box":"c","what":"a comment only: scopeJobWalks must not go on yet, until the creation stamps (stampCreated*) are deployed with requestDistrictFromAccount and stampNewWrites on and readiness line 11 says no record is overdue; the switch stays false; districtJobWalksSwitch.test.mjs (\"as shipped the switch is off\")"},
  {"key":"4aa62f845dc18f3a","at":"+142,3","box":"b","what":"the audit of 2026-12-14: jobWalksReadiness names a district of the program's own list (programDistrictIds()) without an active, valid record while knownDistrictsFromRecords is on (off as shipped); called by the readiness script only; here: `+ *   withoutActiveRecord the districts of the program's own list (programDistri`"},
 +{"key":"4d26a52dadfd6559","at":"+9,2","box":"c","what":"R1: a comment only, the module header says the switch is on since release R1"},
+ {"key":"4f4a54811e0e7f96","at":"+117,10","box":"c","what":"a comment only: scopeJobWalks must not go on yet; one creation stamp exists (ask-teacher questions, whose later writes are updates and keep it); presence, studentResponseCheckpoints and liveSpotlightFrames are saved whole and keep their district only when the browser carries it (BROWSER_CARRIES_DISTRICT, with issueDistrictClaim); the switch stays false; districtJobWalksSwitch.test.mjs (\"as shipped the switch is off\")"},
  {"key":"6d5e03c2e6907d09","at":"+318,3","box":"b","what":"A1 (roles lane): a platform administrator's claims get no district; reached only with ROLE_SWITCHES.issueRoleClaims on; platformRoles.test.mjs (\"signInClaims: off, the very object given\")"},
  {"key":"79232309b9c6c897","at":"+152,8","box":"b","what":"the audit of 2026-12-14: jobWalksReadiness names a district of the program's own list without an active, valid record while knownDistrictsFromRecords is on; called by the readiness script only; here: `+  if ((switches.stampNewWrites === true || switches.scopeJobWalks === true) && `"},
 +{"key":"9cad4dc634a9a5e0","at":"+100","box":"a","what":"R1: dualWriteDistrictSettings on, with stampNewWrites (runbook 5b; the owner's answer to question 11, G1, 2026-12-10, after G2; \"Cut R1\", 2026-12-18); docs/plans/switch-ledger/notes/r1-stamping.md"},
@@ -3211,7 +3212,7 @@ index 46bea2a9..9722e8f4 100644
  {"key":"feb7c48b1d280041","at":"+309,6","box":"b","what":"A1 (roles lane): signInClaims applies the role labels (platformAdmin, districtAdmin) first, only with ROLE_SWITCHES.issueRoleClaims on; off it uses the very object given; platformRoles.test.mjs and districtSignInClaims.test.mjs (\"off ... exactly the claims it wrote before\")"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/r1-stamping.md b/docs/plans/switch-ledger/notes/r1-stamping.md
-index 8639aba0..0af5c5c2 100644
+index 8639aba035..0af5c5c2cc 100644
 --- a/docs/plans/switch-ledger/notes/r1-stamping.md
 +++ b/docs/plans/switch-ledger/notes/r1-stamping.md
 @@ -14,6 +14,7 @@ The other seven tenancy switches stay off.
