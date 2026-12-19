@@ -6,7 +6,8 @@ Writer: the builder lead's audit lane (branch `claude/lane-builder-audit`). Read
 
 | What I hold | Commit | Verdict | Owed |
 |---|---|---|---|
-| `docs/plans/2026-12-19-grades-6-8-tools-and-live-challenge-review.md` on `claude/lane-grades-6-8-review` | `348bc125` | **RETURN** | The six items under "Owed" below. The headline claim is false, and three of the ten gap sizings rest on it. |
+| `docs/plans/2026-12-19-grades-6-8-tools-and-live-challenge-review.md` on `claude/lane-grades-6-8-review` | `348bc125` | **RETURN** (superseded by the re-audit at the end) | Closed by the second version, apart from my own withdrawn finding. |
+| Same page, second version | `c19af95e` | **TAKE WITH CHANGES** | Three small changes under "Changes owed" in the re-audit. |
 
 Evidence is read from `origin/main` as fetched on 2026-12-19. Page line numbers are lines of the page at `348bc125`. Nothing was run except small read-only scripts on the question files.
 
@@ -109,3 +110,45 @@ A teacher reading the short version would:
 ## Verdict
 
 **RETURN.** The inventory counts and the TEKS table are right and need no change. Redo: the "no tools reach grades 6 to 8" claim and everything built on it (findings 1 and 2), the rows in finding 3, the "covered well" rule (finding 4), the inventory points (finding 5), and the territory and cost naming (finding 6). Then re-audit.
+
+---
+
+# Re-audit of `c19af95e` (second version)
+
+Page line numbers below are lines of the page at `c19af95e`. Evidence is `origin/main` as fetched 2026-12-19. The review lane asked for this re-audit by message.
+
+## My own error, withdrawn
+
+Finding 5 in the first record said three tools are not assessment-allowed. That was wrong. I read `src/tools/toolCapabilities.js` with grep and missed that it re-sets `openSortBoard` and `constraintFunctionBuilder` to true after the first object. Evaluating the module with node gives exactly one false, `solutionReview2`, out of 27. The review lane is right.
+
+## First-version findings: closed
+
+1. Tools reach grades 6 to 8: closed. The page now says 22 active questions open a tool (Number Line and Intervals 9, Function Investigation 7, Step by Step 4, Mapping Diagram 1, Systems Workspace 1). I re-ran the count and got 22. The "Tool in a question" column for all 140 rows equals the bank count.
+2. Calculator in a tool: closed. The page says Function Investigation's `supportsCalculator` flag does nothing today and raises it as an owner question. Nothing under `src/` or `functions/` reads that flag outside `toolCapabilities.js`.
+3. Contradicted rows: closed. Each shows its tool count and is "in part" where the tool is in some questions only.
+4. "Covered well" rule: mostly closed (change 2 below). The headline is now "answer type suits the verb" and says it is not a measure of learning.
+5. Inventory: closed. The reference sheet, `GraphAnalysis`, `QuestionVisual` and the Live Challenge server fact are stated.
+6. Costs and territory: closed. Section 4 names files per option and marks the grading row and server grader as the integrator's. `graphing2` is wired to Path and `linearTableWorkbench` is not (`functions/shared/pathToolIds.mjs`, `pathToolContracts.mjs:790`), as the page says.
+
+## Re-checked and right
+
+- Totals 71 suits, 57 in part, 12 no questions, and the per-grade splits. A script over all 140 rows found every code present, every sentence a prefix of the repository text, and every question count and tool count equal to the bank: zero differences.
+- Gap tallies by bracket letter add to the 57 in-part rows (A 5, B 7, C 2, D 3, E 10, F 9, G 2, H 7, K 12).
+- No question carries `figure` (0 of 676). 67 carry a table and 1 carries ordered pairs.
+- Every TEA statement in the STAAR section is marked "to be checked" or is the owner's words (page lines 312 to 317).
+
+## Changes owed
+
+1. **Page line 19, "No question shows a picture."** Seven Function Investigation questions carry a `graph` and `functionSpec`, and one Mapping Diagram question carries `pairs`, so a student does see a graph or a mapping. What is true is that none uses `figure` and none shows a data plot. Reword it.
+2. **Two rows break the page's own rule (rule at lines 153 to 160).**
+   - 7.10B (line 282) is "Suits" with the tool in 4 of 5 questions. The fifth is typed, so by the rule it is "in part". 6.9B (5 of 5) is correctly "suits".
+   - 6.4C (line 206, "in part") and 6.4D (line 207, "suits") share the verb "give examples". Make them agree.
+   - The rule does not say where "describe" falls. 7.5B, 8.6A and 7.6E are "suits" with no note, and so is 7.12C ("compare two populations"). State the side.
+   - Each of these can move the 71 and 57 totals on lines 22 and 183.
+3. **Kind (b) option, line 388: "the answer stays typed, so no new grader".** The question schema sits under `functions/shared/`, and `pathToolContracts.mjs` calls itself every Path tool's contract and grader. Say whether a new given-material kind touches the integrator's grading files, or mark it "to be checked with the integrator".
+
+None of these changes the direction of a recommendation.
+
+## Verdict on `c19af95e`
+
+**TAKE WITH CHANGES**: changes 1, 2 and 3.
