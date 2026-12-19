@@ -11,8 +11,14 @@
 // not exist yet (it is created): rows.jsonl (every graded answer), findings.json (the
 // unexpected verdicts), questions.json (per question) and counts.json.
 
+import './lib/operatorLoadGuard.mjs';
+
 import fs from 'node:fs';
 import path from 'node:path';
+
+import { runSurvey } from './lib/answerCheckerSurvey/run.mjs';
+import { PATH_COURSES } from './lib/answerCheckerSurvey/sources.mjs';
+import { summarize } from './lib/answerCheckerSurvey/summary.mjs';
 
 const args = process.argv.slice(2);
 const option = (name, fallback = null) => {
@@ -31,9 +37,6 @@ if (fs.existsSync(outDir)) {
   process.exit(2);
 }
 
-const { runSurvey } = await import('./lib/answerCheckerSurvey/run.mjs');
-const { PATH_COURSES } = await import('./lib/answerCheckerSurvey/sources.mjs');
-const { summarize } = await import('./lib/answerCheckerSurvey/summary.mjs');
 
 const courses = option('courses') ? option('courses').split(',') : PATH_COURSES;
 const surfaces = option('surfaces') ? option('surfaces').split(',') : undefined;

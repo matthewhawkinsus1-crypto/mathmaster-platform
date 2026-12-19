@@ -13,19 +13,16 @@
 //
 // Pure apart from reading the repository: returns rows; writes nothing.
 
-import path from 'node:path';
-import { createRequire } from 'node:module';
-import { pathToFileURL } from 'node:url';
-import { ROOT, pathItems, secureItems, lessonItems, solverRaceItems, lineGraphItems, PATH_COURSES } from './sources.mjs';
+import mathPath from '../../../functions/lib/mathPath.js';
+import { lineFormDecision } from '../../../functions/shared/lineFormPolicy.mjs';
+import { graphWorkspaceModelFor } from '../../../functions/shared/toolMath/graphWorkspace/graphWorkspaceModel.mjs';
+import { typedEntryNotice } from '../../../functions/shared/typedEntryGuard.mjs';
+import { gradeSolverRaceRelation } from '../../../functions/shared/solverRaceEquivalence.mjs';
+import { checkLineAnswer } from '../../../functions/shared/lineGraphGrading.mjs';
+import { pathItems, secureItems, lessonItems, solverRaceItems, lineGraphItems, PATH_COURSES } from './sources.mjs';
 import { typedProbes, promptExpressionProbes, gridNeighbours, nearestGridPoint, keyLetters, splitRelation, numberText } from './probes.mjs';
 import { classify, wordsOf } from './classify.mjs';
-
-const require = createRequire(import.meta.url);
-const load = (relative) => import(pathToFileURL(path.join(ROOT, relative)).href);
-const mathPath = require(path.join(ROOT, 'functions/lib/mathPath.js'));
-const { lineFormDecision } = await load('functions/shared/lineFormPolicy.mjs');
-const { graphWorkspaceModelFor } = await load('functions/shared/toolMath/graphWorkspace/graphWorkspaceModel.mjs');
-const { typedEntryNotice } = await load('functions/shared/typedEntryGuard.mjs');
+import * as lessons from './lessons.mjs';
 
 const TYPED_PROFILES = new Set(['equation', 'inequality', 'expression']);
 const text = (value) => String(value ?? '');
@@ -233,7 +230,6 @@ async function probeLesson(item, rows, tools) {
 // --- Live Challenge generated rounds ---------------------------------------------
 
 async function probeSolverRace(items, rows) {
-  const { gradeSolverRaceRelation } = await load('functions/shared/solverRaceEquivalence.mjs');
   for (const item of items) {
     const q = item.question;
     const key = text(q.expectedFinalRelation);
@@ -262,7 +258,6 @@ async function probeSolverRace(items, rows) {
 }
 
 async function probeLineGraph(items, rows) {
-  const { checkLineAnswer } = await load('functions/shared/lineGraphGrading.mjs');
   for (const item of items) {
     const q = item.question;
     if (q.itemType !== 'graph') continue;
@@ -322,9 +317,7 @@ export const runSurvey = async ({ courses = PATH_COURSES, draws = 3, seats = 2, 
     log('test cycle done');
   }
   if (surfaces.includes('lesson')) {
-    const audit = await import('../gradingParityAudit/audit.mjs');
-    const { deliveredQuestionForGrading } = await load('functions/shared/serverGrading/deliveredQuestion.mjs');
-    const tools = { ...audit, deliveredQuestionForGrading };
+    const tools = lessons;
     const { items, failures } = await lessonItems({ seats });
     counts.lessonParseFailures = failures.length;
     for (const item of items) {

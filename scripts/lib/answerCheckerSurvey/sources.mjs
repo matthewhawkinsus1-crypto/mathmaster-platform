@@ -16,15 +16,15 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { createRequire } from 'node:module';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
-const require = createRequire(import.meta.url);
+import compiler from '../../../functions/lib/pathContentCompiler.js';
+import * as generation from '../../../functions/shared/pathQuestionGeneration.mjs';
+import * as solverRace from '../../../functions/shared/solverRace.mjs';
+import * as lineGraphGenerator from '../../../functions/shared/lineGraphGenerator.mjs';
+import { realLessonItems } from './lessons.mjs';
+
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-const load = (relative) => import(pathToFileURL(path.join(ROOT, relative)).href);
-
-const compiler = require(path.join(ROOT, 'functions/lib/pathContentCompiler.js'));
-const generation = await load('functions/shared/pathQuestionGeneration.mjs');
 
 export const PATH_COURSES = Object.freeze(['grade6', 'grade7', 'grade8', 'algebra1', 'algebra2', 'act', 'asvab', 'digitalSAT', 'tsia2']);
 const PATH_SEED_DIR = path.join(ROOT, 'functions/seeds/pathQuestionBank');
@@ -84,8 +84,7 @@ export function* secureItems({ draws = 3, onlyFamilies = null } = {}) {
 }
 
 export const lessonItems = async ({ seats = 2 } = {}) => {
-  const { realItems } = await import('../gradingParityAudit/realItems.mjs');
-  const { items, failures } = realItems({ seats });
+  const { items, failures } = realLessonItems({ seats });
   return {
     items: items.map((item) => ({ surface: 'lesson', course: item.lesson.split('/')[1] || 'lesson', source: item.lesson, family: `${item.section}/${item.questionId}`, variant: 0, draw: item.seat, question: item.question, id: item.id })),
     failures,
@@ -93,7 +92,6 @@ export const lessonItems = async ({ seats = 2 } = {}) => {
 };
 
 export const solverRaceItems = async ({ draws = 3 } = {}) => {
-  const solverRace = await load('functions/shared/solverRace.mjs');
   const items = [];
   for (const structure of solverRace.SOLVER_RACE_CATALOG) {
     for (let draw = 0; draw < draws; draw += 1) {
@@ -105,7 +103,7 @@ export const solverRaceItems = async ({ draws = 3 } = {}) => {
 };
 
 export const lineGraphItems = async ({ draws = 2 } = {}) => {
-  const generator = await load('functions/shared/lineGraphGenerator.mjs');
+  const generator = lineGraphGenerator;
   const items = [];
   for (const slot of generator.listLineSlots()) {
     for (let draw = 0; draw < draws; draw += 1) {
