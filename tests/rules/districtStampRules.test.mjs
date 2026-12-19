@@ -26,10 +26,11 @@ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 //     leave the district where it is;
 //   - through those four lists no browser can write a district of its own.
 //
-// And, recorded so it cannot be forgotten: on records whose rules do NOT list
-// their keys, a browser can still write the field today. Nothing reads it
-// yet. Closing that is the rules-enforcement step (priorities item 12), and
-// the last test here fails the day it is closed, to be turned round.
+// And the known gap, closed: a roster row's rules do not list its keys, and a
+// teacher's browser could write the field there. The rules now keep a roster
+// row's district as the server wrote it (rosterDistrictUnchanged,
+// docs/plans/2026-12-19-roster-district-rules-proposal.md), and the last test
+// here, which recorded the gap, is turned round.
 //
 // Synthetic identities only. Own projectId: node --test runs rules suites in
 // parallel against the same emulator.
@@ -113,10 +114,9 @@ test('ordinary saves that change part of a stamped student record still pass, an
   await assertSucceeds(getDoc(doc(studentA(), 'grades/STUDENT_A')));
 });
 
-test('KNOWN GAP, to be closed by rules enforcement (priorities item 12): a teacher can still write the field on a record whose rules do not list its keys', async () => {
+test('a teacher cannot write the field on a roster row, whose rules do not list its keys: the known gap, closed (rosterDistrictUnchanged)', async () => {
   await seed('grades/STUDENT_GAP', { ...membership, firstName: 'Gap', lastName: 'Testerling', gradesByAssignment: {}, [DISTRICT_FIELD]: HERE });
-  // Nothing reads the field yet, so this harms nothing today. It must be refused before anything trusts it.
-  // WHEN THIS FAILS: enforcement has landed. Change it to assertFails and delete "KNOWN GAP" from the name.
-  await assertSucceeds(setDoc(doc(teacherA(), 'grades/STUDENT_GAP'), { [DISTRICT_FIELD]: ELSEWHERE }, { merge: true }));
-  assert.equal((await stored('grades/STUDENT_GAP'))[DISTRICT_FIELD], ELSEWHERE);
+  await assertFails(setDoc(doc(teacherA(), 'grades/STUDENT_GAP'), { [DISTRICT_FIELD]: ELSEWHERE }, { merge: true }));
+  assert.equal((await stored('grades/STUDENT_GAP'))[DISTRICT_FIELD], HERE);
+  // Every other way a browser could change it: tests/rules/rosterDistrictServerOnly.test.mjs.
 });
