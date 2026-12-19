@@ -1,6 +1,6 @@
-From 5553069ed0a4023426cfcd61db5219a326cba9d6 Mon Sep 17 00:00:00 2001
-From: lane <noreply@example.test>
-Date: Sat, 19 Dec 2026 04:33:10 +0000
+From cf4ae4503c4e53c9df88ae160ca1664bdf9a1657 Mon Sep 17 00:00:00 2001
+From: scratch <scratch@example.test>
+Date: Sat, 19 Dec 2026 04:53:11 +0000
 Subject: [PATCH] A local runner for CI's plan: scripts/run-ci-plan-locally.mjs
  (what CI would run for this diff, run here, step by step), with its YAML
  reader, its plan and its tests
@@ -9,12 +9,12 @@ Subject: [PATCH] A local runner for CI's plan: scripts/run-ci-plan-locally.mjs
  AGENTS.md                             |   4 +
  docs/ci.md                            |  21 ++
  package.json                          |   1 +
- scripts/lib/ciLocalPlan.mjs           | 332 ++++++++++++++++++++++
- scripts/lib/ciLocalRun.mjs            |  64 +++++
- scripts/lib/ciLocalYaml.mjs           | 259 +++++++++++++++++
- scripts/run-ci-plan-locally.mjs       | 163 +++++++++++
- tests/tools/runCiPlanLocally.test.mjs | 392 ++++++++++++++++++++++++++
- 8 files changed, 1236 insertions(+)
+ scripts/lib/ciLocalPlan.mjs           | 336 ++++++++++++++++++
+ scripts/lib/ciLocalRun.mjs            |  64 ++++
+ scripts/lib/ciLocalYaml.mjs           | 259 ++++++++++++++
+ scripts/run-ci-plan-locally.mjs       | 170 +++++++++
+ tests/tools/runCiPlanLocally.test.mjs | 474 ++++++++++++++++++++++++++
+ 8 files changed, 1329 insertions(+)
  create mode 100644 scripts/lib/ciLocalPlan.mjs
  create mode 100644 scripts/lib/ciLocalRun.mjs
  create mode 100644 scripts/lib/ciLocalYaml.mjs
@@ -82,10 +82,10 @@ index 0ef73694e..f978c8bff 100644
      "certify:performance": "node scripts/certify-performance.mjs",
 diff --git a/scripts/lib/ciLocalPlan.mjs b/scripts/lib/ciLocalPlan.mjs
 new file mode 100644
-index 000000000..0b83ac375
+index 000000000..e67122f63
 --- /dev/null
 +++ b/scripts/lib/ciLocalPlan.mjs
-@@ -0,0 +1,332 @@
+@@ -0,0 +1,336 @@
 +// What CI would run for a change, read off the workflow files: which jobs, each
 +// job's matrix expanded, each step's `if:` decided, and each step sorted into one
 +// of four kinds (scripts/run-ci-plan-locally.mjs prints and runs them).
@@ -306,6 +306,7 @@ index 000000000..0b83ac375
 +    file,
 +    name: doc.name || file,
 +    env: doc.env || {},
++    defaults: doc.defaults ?? null,
 +    inputs,
 +    jobs: Object.entries(doc.jobs).map(([id, job]) => ({
 +      id,
@@ -313,6 +314,7 @@ index 000000000..0b83ac375
 +      if: job.if,
 +      needs: [job.needs].flat().filter(Boolean),
 +      env: job.env || {},
++      defaults: job.defaults ?? null,
 +      timeoutMinutes: job['timeout-minutes'] ?? null,
 +      workflowCall: typeof job.uses === 'string' ? job.uses : null,
 +      matrix: job.strategy?.matrix,
@@ -350,6 +352,7 @@ index 000000000..0b83ac375
 +    let combos;
 +    try {
 +      if (!decide(job.if, { ...base }, { failed: false })) return;
++      if (workflow.defaults || job.defaults) throw new Unresolvable('a `defaults:` block (this reader runs every step from the repository root and does not read it)');
 +      combos = expandMatrix(job.matrix, base);
 +    } catch (error) {
 +      if (!(error instanceof Unresolvable)) throw error;
@@ -390,6 +393,7 @@ index 000000000..0b83ac375
 +  if (!planned.runs && !planned.runsAfterFailure) {
 +    return { ...planned, kind: 'skip', reason: `CI skips it on a pull request (if: ${String(step.if).replace(/\s+/g, ' ').slice(0, 90)})` };
 +  }
++  if (step.workingDirectory) return { ...planned, kind: 'ci-only', reason: `it sets working-directory ${step.workingDirectory} (this reader runs every step from the repository root)` };
 +  if (step.uses) return { ...planned, ...classifyUses(step.uses) };
 +  if (step.run === null) return { ...planned, kind: 'skip', reason: 'it runs nothing' };
 +
@@ -755,10 +759,10 @@ index 000000000..6e7b15ff7
 +};
 diff --git a/scripts/run-ci-plan-locally.mjs b/scripts/run-ci-plan-locally.mjs
 new file mode 100644
-index 000000000..f8343aa71
+index 000000000..821c6dfdb
 --- /dev/null
 +++ b/scripts/run-ci-plan-locally.mjs
-@@ -0,0 +1,163 @@
+@@ -0,0 +1,170 @@
 +#!/usr/bin/env node
 +// Run on this machine what CI would run for this change, so no job is found red only after the push.
 +//
@@ -808,13 +812,20 @@ index 000000000..f8343aa71
 +  const index = args.indexOf(name);
 +  return index > -1 ? args[index + 1] : null;
 +};
-+const fail = (message, code = 2) => {
-+  console.error(message);
++// Output through a pipe is written after the call returns, and process.exit() drops what is still
++// waiting: drain both streams before every exit so a piped --list or a final summary is never cut short.
++const drain = (stream) => new Promise((resolve) => { stream.write('', resolve); });
++const finish = async (code) => {
++  await Promise.all([drain(process.stdout), drain(process.stderr)]);
 +  process.exit(code);
 +};
++const fail = async (message, code = 2) => {
++  console.error(message);
++  await finish(code);
++};
 +const KNOWN = new Set(['--base', '--list', '--only', '--fast', '--draft', '--full-ci', '--changed-files', '--workflows-dir', '--help']);
-+args.filter((arg) => arg.startsWith('--') && !KNOWN.has(arg)).forEach((arg) => fail(`Unknown option ${arg}. See the top of scripts/run-ci-plan-locally.mjs.`));
-+if (flag('--help')) fail('Usage: node scripts/run-ci-plan-locally.mjs [--base <ref>] [--list] [--only <job[,job]>] [--fast] [--draft] [--full-ci]\nThe top of the script says what runs.', 0);
++for (const arg of args.filter((one) => one.startsWith('--') && !KNOWN.has(one))) await fail(`Unknown option ${arg}. See the top of scripts/run-ci-plan-locally.mjs.`);
++if (flag('--help')) await fail('Usage: node scripts/run-ci-plan-locally.mjs [--base <ref>] [--list] [--only <job[,job]>] [--fast] [--draft] [--full-ci]\nThe top of the script says what runs.', 0);
 +
 +const base = option('--base') || 'origin/main';
 +const workflowsDir = option('--workflows-dir') ? path.resolve(option('--workflows-dir')) : path.join(repoRoot, '.github', 'workflows');
@@ -832,7 +843,7 @@ index 000000000..f8343aa71
 +    files = git('diff', '--name-only', '--no-renames', git('merge-base', base, 'HEAD'), 'HEAD').split('\n').filter(Boolean);
 +    reason = `${files.length} file(s) changed since ${base}`;
 +  } catch (error) {
-+    fail(`Could not read the change against ${base} (${String(error.message).split('\n')[0]}). Fetch it, or name another with --base.`);
++    await fail(`Could not read the change against ${base} (${String(error.message).split('\n')[0]}). Fetch it, or name another with --base.`);
 +  }
 +}
 +
@@ -840,11 +851,11 @@ index 000000000..f8343aa71
 +const workflowNames = [...new Set(['full-platform-suite', ...Object.keys(CI_AREAS)])].filter((name) => plan.areas[name]);
 +
 +let jobs = [];
-+workflowNames.forEach((name) => {
++for (const name of workflowNames) {
 +  const file = path.join(workflowsDir, `${name}.yml`);
-+  if (!existsSync(file)) fail(`The plan calls ${name}.yml and there is no such file in ${workflowsDir}.`);
++  if (!existsSync(file)) await fail(`The plan calls ${name}.yml and there is no such file in ${workflowsDir}.`);
 +  jobs.push(...planWorkflow(readWorkflow(readFileSync(file, 'utf8'), name), { event: 'pull_request', only: plan.only[name] || '' }));
-+});
++}
 +
 +/* --- which of them: --only, --fast ---------------------------------------------------------- */
 +
@@ -855,13 +866,13 @@ index 000000000..f8343aa71
 +  const chosen = jobs.filter((job) => names.some((entry) => entry === job.job || entry === idOf(job) || entry === job.workflow));
 +  const missing = names.filter((entry) => !jobs.some((job) => entry === job.job || entry === idOf(job) || entry === job.workflow));
 +  if (missing.length || !chosen.length) {
-+    fail(`CI would not run ${missing.join(', ') || wanted} for this change. It would run:\n${[...new Set(jobs.map(idOf))].map((id) => `  ${id}`).join('\n')}`);
++    await fail(`CI would not run ${missing.join(', ') || wanted} for this change. It would run:\n${[...new Set(jobs.map(idOf))].map((id) => `  ${id}`).join('\n')}`);
 +  }
 +  jobs = chosen;
 +}
 +if (flag('--fast')) {
 +  jobs = jobs.filter((job) => FAST_JOBS.some((fast) => fast.workflow === job.workflow && fast.job === job.job));
-+  if (!jobs.length) fail('--fast: the tools job and the switch ledger are not in this plan.');
++  if (!jobs.length) await fail('--fast: the tools job and the switch ledger are not in this plan.');
 +}
 +
 +/* --- print the plan -------------------------------------------------------------------------- */
@@ -882,7 +893,7 @@ index 000000000..f8343aa71
 +  });
 +});
 +
-+if (flag('--list')) process.exit(0);
++if (flag('--list')) await finish(0);
 +if (!existsSync(path.join(repoRoot, 'node_modules')) && jobs.some((job) => job.steps.some((step) => step.kind === 'setup'))) {
 +  console.log('\nnode_modules is missing: the setup action is not run here. Run `npm ci` (and `npm --prefix functions ci`) first.');
 +}
@@ -921,13 +932,13 @@ index 000000000..f8343aa71
 +  console.log(`CI only, not run here (${summary.ciOnly.length}):`);
 +  summary.ciOnly.forEach(({ job, step }) => console.log(`  ${idOf(job)} "${step.name}": ${step.reason}`));
 +}
-+process.exit(summary.failed.length ? 1 : 0);
++await finish(summary.failed.length ? 1 : 0);
 diff --git a/tests/tools/runCiPlanLocally.test.mjs b/tests/tools/runCiPlanLocally.test.mjs
 new file mode 100644
-index 000000000..6bd9c882f
+index 000000000..dce7b9c19
 --- /dev/null
 +++ b/tests/tools/runCiPlanLocally.test.mjs
-@@ -0,0 +1,392 @@
+@@ -0,0 +1,474 @@
 +// scripts/run-ci-plan-locally.mjs: the plan CI makes for a change, read from the
 +// workflow files and run on this machine. What each part has to keep true:
 +//   - the YAML reader reads every workflow in the repository, and finds in each
@@ -1319,6 +1330,88 @@ index 000000000..6bd9c882f
 +  assert.doesNotMatch(everything.stdout, /undefined|\[object Object\]/, 'nothing is half-filled');
 +  // The whole plan, with every workflow: none of today's workflows has a step that needs a secret or a deploy, so CI-only steps are rare and each has its reason.
 +  everything.stdout.split('\n').filter((line) => /^ +\d+ CI only /.test(line)).forEach((line) => assert.match(line, /\(.+\)$/, 'a reason'));
++});
++
++/* --- what the audit of the runner found ---------------------------------------------------- */
++
++const planOf = (yamlText) => planWorkflow(readWorkflow(yamlText, 'w'), { event: 'pull_request' });
++const WORKFLOW_OF = (jobExtra, stepsText, top = '') => `name: W
++${top}on:
++  workflow_call:
++    inputs:
++      only: { type: string, default: "" }
++jobs:
++  one:
++${jobExtra}    steps:
++${stepsText}
++`;
++
++test('a piped --list is never cut short: a reader that starts late still gets the whole output, every time', async () => {
++  const dir = mkdtempSync(path.join(os.tmpdir(), 'run-ci-drain-'));
++  try {
++    const file = path.join(dir, 'whole.txt');
++    // A file is written whole; it is the reference for what a pipe must carry.
++    const wholeRun = spawnSync('sh', ['-c', `node "${script}" --changed-files src/App.jsx --full-ci --list > "${file}"`], { cwd: root, env: { ...process.env, NODE_OPTIONS: '' } });
++    assert.equal(wholeRun.status, 0);
++    const whole = readFileSync(file, 'utf8');
++    assert.ok(whole.length > 70_000, 'the plan is larger than a pipe holds (64 KB), so the writer has to wait for the reader');
++    const lastLine = whole.trimEnd().split('\n').pop();
++    for (let time = 0; time < 4; time += 1) {
++      // A reader that waits before it reads: the pipe fills and the writer must wait for it before it exits.
++      const slow = path.join(dir, `slow-${time}.txt`);
++      const run = spawnSync('sh', ['-c', `node "${script}" --changed-files src/App.jsx --full-ci --list | { sleep 0.4; cat; } > "${slow}"`], { cwd: root, env: { ...process.env, NODE_OPTIONS: '' } });
++      assert.equal(run.status, 0);
++      const piped = readFileSync(slow, 'utf8');
++      assert.equal(piped.length, whole.length, `run ${time}: the pipe carried all of it`);
++      assert.ok(piped.trimEnd().endsWith(lastLine), `run ${time}: the last job's last line arrived`);
++    }
++  } finally {
++    rmSync(dir, { recursive: true, force: true });
++  }
++});
++
++test('a run\'s summary is the last thing printed and arrives through a pipe', () => withWorkflows({
++  'full-platform-suite.yml': SUITE('      - run: head -c 300000 /dev/zero | tr "\\\\0" "x"; echo; exit 0'),
++}, (dir) => {
++  const result = cli(dir, '--changed-files', 'docs/notes.md', '--only', 'audits-and-builds');
++  assert.equal(result.status, 0, result.stderr);
++  assert.match(result.stdout.trimEnd().split('\n').pop(), /CI only, not run here|job run\(s\) passed/, 'the summary is whole');
++}));
++
++test('every gh command that writes (api, pr, run, workflow, release) is CI only, and a gh step is never run here', () => {
++  ['gh api repos/x/y -X POST', 'gh pr merge 1', 'gh run rerun 1', 'gh workflow run x.yml', 'gh release create v1'].forEach((command) => {
++    const [job] = planOf(WORKFLOW_OF('', `      - run: ${command}`));
++    assert.equal(job.steps[0].kind, 'ci-only', command);
++    assert.match(job.steps[0].reason, /deploys or writes/, command);
++  });
++  const [harmless] = planOf(WORKFLOW_OF('', '      - run: echo gh is a word here'));
++  assert.equal(harmless.steps[0].kind, 'run');
++});
++
++test('a function the reader does not know is never answered with an empty text: the step is CI only', () => {
++  assert.throws(() => evaluate("nosuchfunction('a')", {}), Unresolvable);
++  assert.throws(() => evaluate("format('{0}', nosuchfunction())", {}), Unresolvable);
++  const [job] = planOf(WORKFLOW_OF('', '      - name: Odd\n        if: ${{ nosuchfunction() }}\n        run: echo ODD'));
++  assert.equal(job.steps[0].kind, 'ci-only');
++  assert.match(job.steps[0].reason, /does not know/);
++});
++
++test('the YAML reader refuses text it cannot place, with its line, instead of keeping it', () => {
++  assert.throws(() => parseYaml('a:\n  b: 1\n c: 2\n'), (error) => error instanceof YamlError && /could not place/.test(error.message) && /line 3/.test(error.message));
++  assert.throws(() => parseYaml('a: 1\n- b\n'), YamlError);
++});
++
++test('working-directory on a step and `defaults:` on a workflow or a job are refused by name, as include and exclude are', () => {
++  const [stepJob] = planOf(WORKFLOW_OF('', '      - run: echo A\n        working-directory: functions'));
++  assert.equal(stepJob.steps[0].kind, 'ci-only');
++  assert.match(stepJob.steps[0].reason, /working-directory functions/);
++  const [jobDefaults] = planOf(WORKFLOW_OF('    defaults:\n      run:\n        working-directory: functions\n', '      - run: echo B'));
++  assert.deepEqual(jobDefaults.steps, []);
++  assert.match(jobDefaults.ciOnly, /`defaults:` block/);
++  const [workflowDefaults] = planOf(WORKFLOW_OF('', '      - run: echo C', 'defaults:\n  run:\n    shell: bash\n'));
++  assert.match(workflowDefaults.ciOnly, /`defaults:` block/);
++  const [plain] = planOf(WORKFLOW_OF('', '      - run: echo D'));
++  assert.equal(plain.steps[0].kind, 'run');
 +});
 -- 
 2.43.0
