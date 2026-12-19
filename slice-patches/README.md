@@ -7,6 +7,7 @@ This folder is not for the spine or for `main`: the patch files are the delivery
 | R6-GUARD | `a53a3ab0d` (`main`) | `ed70daa36` | `8fe11df0ddd0f5f5ae8d2175a831c33e5c7c5515` | `4a00cb066f658a383e89c99f82d0eb239135677da0d39f072b041abadb12e8e4` | two commits: the guard and its tests (`c718f6609`), then its switch-ledger boxes and notes (`ed70daa36`; the ledger reads committed HEAD) |
 | PEOPLE-WRITER | `ed70daa36` (R6-GUARD's head, on `main` `a53a3ab0d`) | `a13236192` | `ba3e1ffcbc93bdaa9cc11d7d314c3c26649c0813` | `b7e283bbe97f1ab1d4d886835b94bd52ede05a20d0b99c4347ba4461bf5c4eb6` | one commit: the demo people writer on `main`, its shapes pinned against the callables, its way back rehearsed, and the operator page |
 | PURGE-DRY-RUN | `a13236192` (PEOPLE-WRITER's head) | `bdf409fe5` | `7e81d44c3c3f2037bfbbac0297dfa1303ae6fb2c` | `5846241e8a74bab4e2f2b0d737dc2531ba61841e1118ab94da9c806a4a7d506a` | two commits: the record purge's dry run checks the district's record as the real run does (`d0266d8e1`), then the accounts purge's dry run does the same (`bdf409fe5`) |
+| R6-GUARD-TEST | `0e9c946f5` (pull request #833's head, R6-GUARD re-cut by the lead on `main` `c72bdc1b0`) | `08ffa7765` | `a5da4a49a3a4bfa717afba81b5627137f5b49f92` | `51e0c2fec5f7dbc273c099b503f57e64006c55b31c0ec71527fc25ae8dc9373f` | one test-only commit: the readiness report hands in this checkout's browser switch (audit two's note on R6-GUARD) |
 
 ## R6-GUARD: the scheduled jobs' scoped walks need the browser to carry its district
 
@@ -79,3 +80,17 @@ From the report lane's package on the spine (`5d8273552`), cut on `main`, with n
 - every step of the CI job "Tool tests, audits, builds and lint";
 - `npm run test:rules`: 398 passed;
 - the emulator suites: demo people writer 18, district export-purge 6, district end-mark 7, district records 6, district jobs 15, district readiness 7, record-district 13, two-district rehearsal 28; each 0 failed.
+
+## R6-GUARD-TEST: the readiness report hands in the browser's switch
+
+**Why:** audit two's note on R6-GUARD: nothing tested that `gatherReadiness` hands the scheduled jobs' line `switches.browser`. Dropping it stayed green (it fails safe: the line then names the switch as off).
+
+**What it is:** one test, `8.` in `tests/integration/districtReadiness/districtReadiness.test.mjs` (the emulator readiness suite). It gathers the facts against the emulators and checks that `facts.switches.browser` is `{ BROWSER_CARRIES_DISTRICT }` as this checkout has it. With the walks scoped, the line names the switch exactly when the value handed in is off. Gathering writes nothing. Test only; no switch changes value.
+
+**Mutated red:** `browser` dropped from what `gatherReadiness` returns: test 8 fails (7 pass, 1 fails).
+
+**Gate, on the tree `a5da4a49a`, in a separate worktree:**
+- every exit 0: `npm run lint`; `npm run ledger:switches` (0 unexplained); the functions manifest against `origin/main` `c72bdc1b0` (268/268, identical); `npm run test:platform` (21,381 tests, 0 failed, 2 skipped); `npm run build`; `npm run check:first-load` (within baseline); `npm run build:firebase`;
+- every step of the CI job "Tool tests, audits, builds and lint";
+- `npm run test:rules`: 398 passed;
+- the emulator suites: district readiness 8, district jobs 15, record-district 13, two-district rehearsal 28; each 0 failed.

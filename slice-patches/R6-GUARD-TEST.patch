@@ -1,0 +1,59 @@
+From 08ffa77659299aa77bfaca289da6cf0820039d68 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 05:43:34 +0000
+Subject: [PATCH] Readiness test: the gatherer hands in this checkout's browser
+ switch
+
+gatherReadiness hands the scheduled jobs' line the browser's switch
+(BROWSER_CARRIES_DISTRICT) as facts.switches.browser; nothing tested that
+it does. Dropping it stayed green and failed safe (the line then names the
+switch as off). The emulator readiness suite now gathers the facts and
+checks the browser switch handed in is this checkout's, and that the line,
+with the walks scoped, judges the value that was handed in. Test only; no
+switch changes value.
+---
+ .../districtReadiness/districtReadiness.test.mjs | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+
+diff --git a/tests/integration/districtReadiness/districtReadiness.test.mjs b/tests/integration/districtReadiness/districtReadiness.test.mjs
+index e7b6906fa..e8a639410 100644
+--- a/tests/integration/districtReadiness/districtReadiness.test.mjs
++++ b/tests/integration/districtReadiness/districtReadiness.test.mjs
+@@ -14,6 +14,8 @@
+ //   6. NO PERSON in any output: no email, account id, student id or name, in the text or the JSON;
+ //   7. refusals before anything is read: --execute, no project, both --district and --profile, neither, an --expect
+ //      naming no switch or flag, or with a value other than true or false.
++//   8. the gatherer hands in this checkout's browser switch (BROWSER_CARRIES_DISTRICT), which the scheduled jobs'
++//      line judges once their walks are scoped (R6); and it is judged from what was handed in.
+ //
+ //   npm run test:district-readiness:emulator
+ //
+@@ -30,7 +32,9 @@ import { fileURLToPath } from 'node:url';
+ 
+ import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+ import { DISTRICT_SETTINGS_PLACES, SHARED_SETTINGS_DOCS, districtSettingsPath } from '../../../functions/shared/sharedSettingsDocs.mjs';
++import { BROWSER_CARRIES_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
+ import { countAllCollections } from '../../../scripts/lib/districtCompleteness.mjs';
++import { gatherReadiness, readinessLines } from '../../../scripts/lib/districtReadiness.mjs';
+ import { writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
+ import { isEmulatorOnlyProject, seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
+ import { assertBackendRefused, mixedBackendCases } from '../support/backendRefusal.mjs';
+@@ -264,3 +268,15 @@ test('against the emulators a tool reaches nothing off this machine: no metadata
+   assert.ok(notes.some((entry) => entry.kind === 'initializeApp'), 'the app was opened, on the emulators');
+   assert.doesNotMatch(ran.stderr, /MetadataLookupWarning/);
+ });
++
++test('8. the gatherer hands in this checkout\'s browser switch, and the scheduled jobs\' line judges what it was handed (R6)', async () => {
++  const before = await everything();
++  const facts = await gatherReadiness({ db, auth, district: CURRENT, project: PROJECT });
++  assert.deepEqual(facts.switches.browser, { BROWSER_CARRIES_DISTRICT }, 'the browser\'s switch, as this checkout has it');
++  // With the walks scoped, the line names the browser's switch exactly when the gathered value is off.
++  const scoped = { ...facts, switches: { ...facts.switches, tenancy: { ...facts.switches.tenancy, scopeJobWalks: true, stampNewWrites: true, requestDistrictFromAccount: true, issueDistrictClaim: true } } };
++  const why = (browser) => readinessLines({ ...scoped, switches: { ...scoped.switches, browser } }).find((entry) => entry.topic === 'scheduled jobs').why;
++  assert.equal(why(facts.switches.browser).includes('BROWSER_CARRIES_DISTRICT is off'), BROWSER_CARRIES_DISTRICT !== true);
++  assert.equal(why({ BROWSER_CARRIES_DISTRICT: true }).includes('BROWSER_CARRIES_DISTRICT is off'), false);
++  assert.deepEqual(await everything(), before, 'gathering wrote nothing');
++});
+-- 
+2.43.0
+
