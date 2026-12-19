@@ -1,3 +1,9 @@
+STATE: stopped (2026-12-19). Every head received has a verdict; one delta, not received for audit, stays open.
+
+Open verdicts:
+- ROSTERDISTRICT's one-file form for after #840 (rules promotion lane): head `ca352343f`, tree `2a6319c50`, on `a47a29ba6`. Owed by audit two: reproduce it, read the delta against the `4c63094c` TAKE, then run the rules suite and a mutation. Not started. The lane owes nothing.
+- None other. DEACT-2 re-cut (`c5c60374`, tree `6583a776`, people-writer lane): CONFIRMED, nothing owed. #841 patch (classroom-faults lane, `b31607a8`, head `06b08b6a`, tree `e4b44ca9`): TAKE, nothing owed.
+
 # Lane: audit two (independent verification, one named head at a time)
 
 **Branch:** `claude/lane-audit-two`, from the spine `claude/district-platform-phase2` at `74a5b34d`.
@@ -8,10 +14,10 @@
 
 | Head | State | Owed |
 | --- | --- | --- |
-| ROSTERDISTRICT (tree `4c63094c`) | **TAKE**, row below. | Only the one-file form for after #840, as a delta. |
+| ROSTERDISTRICT (tree `4c63094c`) | **TAKE**, row below. | Only the one-file form for after #840 (`ca352343f`, tree `2a6319c50`, on `a47a29ba6`), as a delta: not yet audited. |
 | DEACT-2 (re-cut `6583a776` on `51c80e807`, head `c5c60374`) | **CONFIRMED**, nothing owed; K6 red without the same-uid guard. | Nothing. |
 | #841, the trailing backslash (tree `e4b44ca9` on `51c80e80`) | **TAKE**, nothing owed; whole suite 0 failed. | Nothing. |
-| Coming, not yet received | The DEACT follow-up (people-writer lane), item analysis (classroom-faults lane). | None yet. |
+| Coming, not yet received | Nothing. The DEACT follow-up became DEACT-2 and the item analysis became ITA; both have verdicts below. | None. |
 
 ## Verdicts (newest first; each also sent to the lead)
 
