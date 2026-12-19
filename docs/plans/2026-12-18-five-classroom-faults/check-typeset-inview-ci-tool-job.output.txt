@@ -1,0 +1,21 @@
+exit 0 (65s): node --test tests/tools/*.test.mjs
+exit 0 (1s): npm run release:path:verify
+exit 0 (0s): node scripts/build-algebra-fidelity-v2-production-seeds.mjs --check
+exit 0 (0s): node scripts/audit-algebra1-path-release-authority.mjs --strict
+exit 0 (0s): node scripts/audit-challenge-dok-difficulty-v2.mjs --strict
+exit 0 (0s): node scripts/audit-challenge-quality-v2.mjs --strict
+exit 0 (0s): node scripts/audit-algebra-challenge-dok-difficulty.mjs
+exit 0 (0s): node scripts/build-digital-sat-v2-1.mjs --release --check
+exit 0 (0s): node scripts/build-act-v2-1.mjs --release --check
+exit 0 (1s): node scripts/build-tsia2-v2-1.mjs --release --check
+exit 0 (2s): node scripts/build-ccmr-v2-1-production-release.mjs --check
+exit 0 (0s): node scripts/build-tsia2-production-seed.mjs --check
+exit 0 (1s): npm run validate:authoring-v5
+exit 0 (2s): npm run audit:assignment-authoring-boundary
+exit 0 (0s): npm run audit:legacy-assignment-source
+exit 0 (9s): npm run audit:theme-colors
+exit 0 (51s): npm run audit:answer-acceptance
+exit 0 (4s): npm run build
+exit 0 (0s): node scripts/check-first-load-budget.mjs --report
+exit 0 (4s): npm run build:firebase
+exit 0 (1s): npm run lint

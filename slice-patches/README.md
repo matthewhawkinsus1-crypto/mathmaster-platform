@@ -115,3 +115,37 @@ to the earlier CF5 head plus the tests. Gate:
 - All 21 CI tool-job commands exit 0.
 - Ledger clean.
 - Bytes vs main (both plain builds): +1 / −22 / −35, chunk-hash noise. The fold is not in the build.
+
+## check-typeset-inview (the phone blank on #834)
+
+`check-typeset-inview.patch`: one commit on #834's head bf758ae5. Head
+f0113d30869ba33d4d73b438faf783886cc39a14, tree
+65102db7acc58664a6e45e413e024859fcc1a3a1. Test only (tests/browser/afterLastMiss.mjs).
+
+#834 went red on phone matrices: `\frac{65}{4}`, 0x0, "onScreen" true,
+3,000 ms, 181 frames, 0 render calls. Cause: the formula was clipped out of
+sight, not left blank in sight.
+- The test page mounts QuestionEngine without the assignment shell, so on its
+  phone the question's work area is a 16px slot.
+- The phone focus keeper (mobileFocusViewport.js:234) still nudges that slot
+  ~26px after the solution opens, keeping the focused button in view.
+- A nudge that lands after a formula is centred carries it out of the slot.
+  It is inside the screen but clipped, so no IntersectionObserver reports it
+  and nothing renders it, correctly.
+- One 26px nudge replays the CI signature exactly (3 of 3).
+- In the real app the shell gives the question a full screen, and a formula
+  renders when it comes into view.
+
+The fix waits on the browser's own in-view signal (an IntersectionObserver,
+through every clipping box). Only time and frames in view count, a formula
+carried out of view is brought back, and on the phone the first formula is
+always nudged out once. The assertion is unchanged.
+
+Evidence:
+- Whole step: 328 ok at rate 1, and twice at 4x throttle under suite load.
+- Mutations: without bring-back, phone goes red with the CI signature
+  (inView false, msInView 0). With render() a no-op, it goes red everywhere
+  (inView true, ~3,000 ms and 181 frames in view).
+- 160 natural focused runs: 0 blank.
+- Whole suite 21,383 tests, 0 fail. All 21 CI tool-job commands exit 0.
+  Ledger clean. First load unchanged (test only).
