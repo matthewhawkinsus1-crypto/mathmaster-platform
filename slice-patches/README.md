@@ -84,3 +84,18 @@ orders. Sweep with the switch on: 590 files, 51,730 key strings, 153 cases
 the fold changes, none flips, in either order. Whole suite: 21,386 tests,
 21,383 pass, 0 fail, 3 skipped (the environment skips). All 21 CI tool-job
 commands exit 0 (cf5-ci-tool-job.output.txt).
+
+## check-typeset-frames (CI flake on main 3a99478d, not a slice)
+
+`check-typeset-frames.patch`: base main a53a3ab0, head
+bb0107045c1bd0658726a78af33a6f4ac74279e0, tree
+59f416c830726e4d92d10e12fe4b324807509ce5, 1 commit, test only
+(tests/browser/afterLastMiss.mjs). The CI failure was phone products,
+"n - 11" blank. It was not reproduced in 100 local focused runs on de17c86d
+and a53a3ab0 (rates 1, 4 and 12; 0 blank). In ~400 CI runs since 2026-12-02
+this check failed only that once, and CF1/CF2 touch no math-span code. The
+fix keeps the assertion and gives each formula 3 s AND 90 drawn frames on
+screen. A blank's state (waitedMs, frames, renderCalls) is now read when its
+own wait ends: the old read came after later formulas scrolled it away, so
+"onScreen:false" was misleading. Whole step with the fix: 328 ok, 0 fail
+(rate 1 twice, rate 4 once).
