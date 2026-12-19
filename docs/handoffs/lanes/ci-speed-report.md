@@ -70,3 +70,86 @@ Mostly **no**, by these numbers:
 What costs time is the queue, not setup: on #842 the median job waited 15.3 minutes for a runner, and the run's
 wall time (51 minutes) is the longest job plus that wait. After the split the longest job is about 22 (student-runtime-3);
 splitting the three above brings it to about 19 (platform shards 3 and 4), and fewer short jobs shortens the wait.
+
+## 4. Where a pull request's runner minutes go, and three cuts that run nothing less (2026-12-19, measured)
+
+The integrator's answer on merging short jobs (A to C above): not built. #845's run (CI-SPLIT + CI-SPLIT-2, head
+14e242957, run 50537713013) was 94 jobs, all green, the longest 22.2 minutes, but 50 minutes of wall time against 51:
+791 runner minutes through about 20 runners cannot finish much under 40. So what helps now is fewer runner minutes,
+and merging short jobs saves about 1%.
+
+### Runner minutes by workflow, setup against tests
+
+"runner" is GitHub's own time around the steps; "setup action" is `.github/actions/setup` (or the step some workflows
+name "Install application dependencies and Chromium"); "servers" the `Start …` steps; "tests" everything else.
+From the jobs API.
+
+#845 (14e242957):
+
+| Workflow | jobs | total | runner | checkout | setup action | functions ci | servers | uploads | tests | setup share |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Accessibility Certification (WCAG 2.1 AA) | 20 | 249.6 | 1.5 | 3.2 | 13.3 | 0.0 | 0.6 | 0.5 | 230.5 | 7% |
+| Student and Teacher Journeys | 21 | 171.4 | 1.4 | 3.0 | 14.4 | 0.0 | 0.4 | 0.0 | 152.1 | 11% |
+| Student Runtime Browser Gates | 11 | 116.8 | 0.7 | 1.5 | 6.5 | 0.0 | 0.2 | 0.1 | 107.9 | 8% |
+| Full Platform Test Suite | 12 | 93.0 | 0.9 | 1.9 | 1.6 | 0.8 | 0.0 | 0.0 | 87.9 | 5% |
+| Theme Readability Certification | 5 | 35.2 | 0.4 | 0.7 | 3.2 | 0.0 | 0.2 | 0.1 | 30.7 | 13% |
+| Student Pass 3 Emulator Journeys | 6 | 34.7 | 0.5 | 0.9 | 4.2 | 0.3 | 0.0 | 0.0 | 28.9 | 17% |
+| Work View Browser Matrix | 2 | 26.7 | 0.1 | 0.2 | 1.3 | 0.0 | 0.1 | 0.0 | 25.0 | 6% |
+| Universal Work View Stage 4 Certification | 8 | 16.1 | 0.6 | 1.1 | 5.2 | 0.0 | 0.1 | 0.3 | 8.8 | 44% |
+| Interactive Capability Certification | 1 | 15.3 | 0.1 | 0.1 | 0.7 | 0.1 | 0.0 | 0.0 | 14.4 | 6% |
+| Question Family Special Cases (Browser) | 1 | 13.9 | 0.0 | 0.1 | 0.5 | 0.0 | 0.0 | 0.0 | 13.3 | 4% |
+| Systems Substitution Browser Certification | 1 | 9.7 | 0.1 | 0.1 | 0.6 | 0.0 | 0.0 | 0.0 | 9.0 | 8% |
+| Live Challenge Option B | 1 | 5.8 | 0.0 | 0.1 | 0.4 | 0.0 | 0.0 | 0.0 | 5.2 | 10% |
+| Path Tool Browser Contract | 1 | 1.8 | 0.1 | 0.2 | 0.8 | 0.0 | 0.0 | 0.0 | 0.7 | 59% |
+| Changed areas | 1 | 0.4 | 0.1 | 0.2 | 0.0 | 0.0 | 0.0 | 0.0 | 0.1 | 83% |
+| Correct Answer Acceptance Audit | 1 | 0.3 | 0.0 | 0.1 | 0.1 | 0.1 | 0.0 | 0.0 | 0.0 | 100% |
+| Algebra I Fidelity V2 Certification | 1 | 0.3 | 0.0 | 0.1 | 0.0 | 0.0 | 0.0 | 0.0 | 0.1 | 67% |
+| CI gate | 1 | 0.1 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 100% |
+| **All** | 94 | 791.1 | 6.5 | 13.6 | 52.5 | 1.2 | 1.8 | 1.0 | 714.5 | 10% |
+
+#842 (a56db5c76), for comparison: 73 jobs, 735.4 runner minutes, setup 8% (runner 5.6, checkout 10.3, setup action 40.9, functions ci 1.1, servers 1.3, uploads 0.7, tests 675.5).
+
+Setup is about 10% (75 of 791 minutes); 90% is the tests themselves. Starting servers costs nothing measurable (they
+start in the background and are polled). No job builds the app twice: the two `vite build`s of a run are both in
+audits-and-builds. The Full Platform Test Suite took fewer runner minutes on #845 (93.0, 12 jobs) than on #842 (113.3,
+9 jobs): the four Firestore jobs each took less than a quarter of the one.
+
+### The setup action, step by step (every job's log of #845, timestamps)
+
+| What | Runner minutes | Jobs | Each |
+| --- | ---: | ---: | ---: |
+| `npm install --no-save playwright@1.55.0` (browser jobs) | 26.1 | 78 | 20.1 s |
+| checkout (`fetch-depth: 1`, a 348 MB tree) | 14.3 | 94 | 9.1 s |
+| cache restores (node_modules, Playwright's system packages, browsers) | 11.2 | 248 restores | 2.7 s |
+| install-chromium.sh (from the caches) | 7.1 | 78 | 5.5 s |
+| setup-node, with its npm-cache restore | 6.1 | 92 | 4.0 s |
+| the rest (version probe, keys, lockfile check) | 1.2 | | |
+
+Every cache hits (node_modules, the npm cache, the system packages, the browsers): nothing is missing a cache.
+
+### The three cuts, none of which runs anything less
+
+1. **Playwright in the cached node_modules: about 25 runner minutes a full run (3%).** Playwright is not in
+   package.json on purpose (`.github/actions/setup/action.yml`; `tests/platform/ciLockfileInstall.test.mjs` proves
+   nothing else moves), so all 78 browser jobs install it on top of the restored node_modules: 20 s each, 26.1
+   minutes. Either cache node_modules for browser jobs under a second key that includes `playwright@1.55.0`, saved
+   after the install and checked by the same lockfile check (package.json unchanged), or add it to devDependencies
+   (a decision for the owner, which the action's comment says was made the other way). Either leaves a restore of
+   about 3 s.
+2. **A checkout without `docs/` and `drafts/` for jobs that read neither: about 6 runner minutes (under 1%), with a
+   proof owed.** Every job downloads the whole 348 MB tree; `docs/` is 166 MB and `drafts/` 29 MB. A sparse checkout
+   (`sparse-checkout` with those two left out) roughly halves what most jobs fetch. Each job's files must be shown not
+   to read them, the way ciPlan.test.mjs shows it for the emulator jobs and lessons. The platform tests and the
+   switch ledger read docs/ and keep the whole tree.
+3. **No npm-cache restore when node_modules is restored: about 5 runner minutes (under 1%).** setup-node's
+   `cache: npm` restores `~/.npm` in all 92 jobs (4.0 s each), but that cache is read only by `npm ci`, which runs
+   only when the node_modules cache misses (it did not miss once in #845). Restore `~/.npm` only on a miss: the same
+   installs, without the read.
+
+Together about 35 to 37 runner minutes of 791 (4 to 5%): about two minutes of wall time at 20 runners. Beyond
+these, setup has little left to give. The rest is in the drivers: Accessibility Certification's 230 minutes of tests
+across 20 jobs, the journeys' 152, the runtime gates' 108. A real cut means making drivers faster (fewer page loads
+per scene, waits on conditions instead of timers), driver by driver, measured on its own job. That is not this lane's
+brief without a new one.
+
+Measured, not built. Tools: `gh api …/actions/runs/{id}/jobs` and `…/actions/jobs/{id}/logs` (REST).
