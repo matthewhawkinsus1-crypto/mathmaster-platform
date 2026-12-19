@@ -1,0 +1,20 @@
+# Lane roster-link-deleted-students: why its boxes
+
+Eight hunks of `functions/classroomFunctions.js`, all **(d) a fix**. Not one of them is behind a switch.
+
+**The fix.** `linkClassroomRosterBatch` reads each roster row in one transaction with its writes.
+- A target whose row is gone, or is marked for deletion (`permanentDeletionStartedAt`, `functions/shared/studentDeletionMark.mjs`), is refused `not-found`. A missing row was already refused that way; only the marked row is new.
+- An old owner whose row is gone or marked is skipped. It is listed in the result as `skippedStudentIds`, and nothing is written to it.
+
+One hunk is the import of `studentDeletionMark` from `functionsCommon.js`.
+
+**Why (d) and not (b) or (c).** No switch turns this off, and it is a behaviour change, so the box is (d) with its test. The document's rule is "(d) a fix: with the decision or the test". There is no owner decision number yet; the integrator puts this to the owner with the patch.
+
+**The test.** `tests/integration/rosterLinkDeletedStudent/rosterLinkDeletedStudent.test.mjs`, run with `npm run test:roster-link-deleted-student:emulator`:
+- Routes 4a, 4b and 4c are red on `main` `fb879ab` and green with the fix.
+- Mutation checks (each one red, then restored):
+  - the old-owner check removed: 4c is red;
+  - the target check put back to a bare `.exists`: 4d is red;
+  - the reads taken out of the transaction: 4b is red.
+
+**What changes for a teacher.** Nothing, unless a student is being deleted, or has just been deleted, at the moment of linking. A correction between two living students returns `{ linked, replaced }` exactly as before (the test "a correction between two living students is unchanged").
