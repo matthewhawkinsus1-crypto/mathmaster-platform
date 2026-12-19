@@ -292,3 +292,39 @@ The slot draws today's screen as a child, outside the chrome, "from its first dr
 ## Verdict
 
 **TAKE** for slices 1a, 1b and 1c. N1 is owed before slice 2b is briefed.
+
+---
+
+# Audit of the grades 6 to 8 page, fourth pass (`77755461`)
+
+| What I hold | Commit | Verdict | Owed |
+|---|---|---|---|
+| Same page, fourth version (asked for by the review lane's message; the lead's brief for this lane covers re-audits of this page) | `77755461` | **TAKE WITH CHANGES** | N1, N2, N3 below |
+
+Page line numbers are lines of the page at `77755461`. Evidence: `origin/main` (`10052c787`), the bank files, and `docs/reference/teks/` read from `origin/claude/district-platform-phase2` (last change `a32f8a972`).
+
+## What I re-checked and found right
+
+- **Rows, still:** script over all 140 rows: every sentence a prefix of the repository text, every question count and tool column equal to the bank, totals 67 suits, 61 in part, 12 no questions. Zero differences.
+- **Readiness column:** I parsed the owner's file (`staar-sst-grades-6-8-readiness-supporting.md`: 129 assessed rows, 42 readiness, 87 supporting; the 11 others are unlisted) and compared every row's designation. All 140 agree. The page's 42 / 87 / 11 is right.
+- **Readiness tallies:** 27 readiness rows "suits" and 15 "in part", none with no questions. Of the 15, by gap letter: K 5, F 4, A 3, B 3. The page says exactly that, and the ranking table's readiness column (5, 4, 3, 3) matches. The not-assessed column (E 4, I 3, G 2) also matches my tally.
+- **TAC text check:** I normalised the TEKS file's 161 sentences and searched for each in `tac-ch111b-middle-school-2025-07.txt`: all 161 found (case, spacing, hyphen line breaks and a closing "and" or "or" ignored). The one difference the page reports is real: the repository file has `angle- angle` in 8.8D (`functions/shared/texasMiddleSchoolStandards.mjs`, checked by `JSON.stringify` of the match). The page did not edit that file, which is right.
+- **8.12D:** the brief said no questions; the bank has 5. The page's correction is right and it asks the owner (question 4).
+- **Advanced courses (section 5):** I counted expectations in the TAC text for §111.29 to §111.31 with a rough script: Grade 8 Advanced 56, exactly the page's figure; Grade 6 Advanced 60 and Grade 7 Advanced 59 by letter, plus the single-expectation standards my pattern misses, which fits the page's 61 and 60. `COURSES` in `functions/shared/classModel.mjs` is Grade 6, 7, 8, Algebra I, Algebra II, so "the platform has no advanced course" is right. The "29 grade 8 expectations" and "41 the same" figures come from a text-similarity script the page does not show; I did not reproduce them, and the page calls them a guide.
+- **Policy statements:** the advanced courses' tested grades and the SST replacing STAAR are marked "owner's file, not checked against TEA" (page section 8).
+
+## Changes owed
+
+**N1. The reference files are cited from a branch that does not hold them.** The page names `docs/reference/teks/...` as paths in the repository (page lines 35 and 554 onward). They are on `claude/district-platform-phase2` only (last change `a32f8a972`), not on `main` and not on `claude/lane-grades-6-8-review`. A reader on the review branch finds nothing. Say which branch and commit they are on, or note that they arrive with the integrator's next merge.
+
+**N2. The first batch's grade 7 use of Function Investigation is counted two ways, and it runs ahead of the owner's question.** Page section 7 question 1 says "the first batch adds two more grade 7 questions that use it". The batch table (section 6) shows 7.4A with 2 new questions on Function Investigation and 7.7 with 2 more ("Same note"): four, not two. Correct the count. And because the owner has not answered whether Function Investigation is acceptable for grade 7 under "no calculator", hold the 7.4A and 7.7 rows (4 of the 18 new questions) until he does, or say in the table that they wait.
+
+**N3. The "write the equation" rewrites lean on an answer box nobody has tested for this.** Rows 6.10A, 7.11A, 8.8C and 8.3C ask the student to write an equation or rule (11 rewritten questions). The page marks the Graphing and Function Investigation contracts "to be checked with the integrator" (section 6 checks) but not the equation answer box: whether it accepts every equivalent form a student may write for a grade 6 to 8 situation (`x + 5 = 12` and `12 = x + 5`, for example) is grading behaviour (`src/EquationGrader.jsx`, `functions/shared/serverGrading/`), which is the integrator's. Add it to the list of checks before writing.
+
+## Not owed, for the record
+
+The advanced-course and first-batch figures otherwise add up (11 rewritten, 18 new, 29 touched; 4, 3 and 4 standards by grade). The TAC check and the readiness column, the two things the review lane asked to have verified, are right.
+
+## Verdict on `77755461`
+
+**TAKE WITH CHANGES**: N1, N2, N3. None changes a recommendation's direction.
