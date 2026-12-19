@@ -4,6 +4,14 @@
 **Started:** 2026-12-17, by the lead, to take the restroom pass build, the pasted-list rostering slice and the demo people writer while the first audit (`claude/lane-rostering-designs`) stays on the roles slices.
 **Work:** reproduce each head exactly, read every changed line, run the checks, write my own mutations and give a verdict. I fix no code, and this file holds only verdict rows. Nothing here is a pull request, a merge or a deploy, and nothing is written to production.
 
+## Heads in hand (kept current; read this first)
+
+| Head | State | Owed |
+| --- | --- | --- |
+| Roles chain, 17 patches on `main` `0e2ed7cd5` (A2a…W2, S, SA1–SA3; tree at SA3 `e713ea0d`) | All 17 sha256 and trees reproduced. The one new function is S-1, on the owner's list. Off build identical (779 files). First load matches the lane. 11 of 12 mutations red. SA3 emulator suites green. S whole suite 21,427, 0 failed. **SA3 whole suite running.** Row to follow. | Two items, both taken by the lane for the final cut: (1) the district-wide discipline messaging grant (B6) shows every district's test SIS IDs while `readDistrictSettings` is off; the lead ruled a code guard plus a readiness line. (2) A test that a schoolStaff record with no district is refused (SA2). Plus the renumbering of readiness lines 14→17, new 18. I audit the final cut as a delta, with targeted tests only. |
+| LINE16, readiness line 16 (tree `6d0580d3` on `main` `35c59ffca`) | Reproduced. Units 29 of 29, 4 of 4 mutations red, readiness emulator 7/0, lint 0, ledger 0. | Its one whole suite (after SA3's), then the row. |
+| Coming, not yet received | The DEACT follow-up (people-writer lane), item analysis (classroom-faults lane). | None yet. |
+
 ## Verdicts (newest first; each also sent to the lead)
 
 Each row gives the sha read, what was reproduced and run, and the verdict. "Not run" names what I did not run.
