@@ -35,6 +35,7 @@
     "test:live-challenge-launch:emulator": "firebase emulators:exec --only firestore --project mathmaster-launch-cert --config tests/browser/emulator/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test tests/integration/liveChallengeLaunch/*.test.mjs\"",
     "test:line-graph-launch:emulator": "firebase emulators:exec --only firestore --project mathmaster-line-launch --config tests/browser/emulator/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test tests/integration/lineGraphLaunch/*.test.mjs\"",
     "profile:live-challenge-standings": "firebase emulators:exec --only firestore --project mathmaster-standings-profile --config tests/browser/emulator/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs scripts/profile-live-challenge-standings.mjs\"",
+    "ci:local": "node scripts/run-ci-plan-locally.mjs",
     "test:platform": "node scripts/explain-test-failures.mjs \"tests/platform/*.test.mjs\"",
     "certify:capabilities": "node scripts/certify-interactive-capabilities.mjs",
     "certify:performance": "node scripts/certify-performance.mjs",

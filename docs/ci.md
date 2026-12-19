@@ -86,6 +86,27 @@ Any of these:
    workflow on the branch's last commit.
 3. Merge it. Main always runs everything, and a deploy waits for that run.
 
+## Run the plan on your machine before you push
+
+```
+node scripts/run-ci-plan-locally.mjs --base origin/main --list    # what CI would run for this change, step by step
+node scripts/run-ci-plan-locally.mjs --base origin/main           # run those steps here, one at a time
+node scripts/run-ci-plan-locally.mjs --only audits-and-builds     # one job
+node scripts/run-ci-plan-locally.mjs --fast                       # the tools job and the switch ledger only
+```
+
+It asks the same plan the **Changed areas** job asks (`scripts/lib/ciAreas.mjs`),
+reads each planned workflow's jobs from `.github/workflows/*.yml`, expands the
+matrix, and runs the `run:` steps with `CI=true`. A job's later steps run only
+while the earlier ones passed, except steps whose `if:` says otherwise
+(`!cancelled()`); a failed job does not stop the next. It does not run the setup
+action: have `npm ci` (and Playwright's Chromium, for a browser job) done first.
+A step that needs a secret or the run's token, deploys, or needs an expression
+only CI can fill in is listed as **CI only** and never run, as is a step in an
+action other than checkout and the setup action. A step CI itself skips on a pull
+request (a nightly-only step) is skipped. The change it reads is the committed
+one: run it from a worktree of the commit, as the gate rules in AGENTS.md ask.
+
 ## Why your run says "waiting" or "pending"
 
 Pull requests take turns, so that a burst of them leaves runners for main:
