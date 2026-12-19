@@ -326,6 +326,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 08:40 UTC on 2026-12-19: #826 merged on the owner's yes; `main` is `35c59ffca`
+
+**Nothing was deployed and nothing was written to production.** What is live is still `33782fbd1`.
+
+- **#826 (Live Challenge: the answer sends itself once the variable is isolated) merged at 08:38 UTC** on the owner's recorded yes to merge #823 and then #824 to #828 in order, each when green. `clean`, head `081cf2303` unchanged (the audited fix on top of `637ddecaa`), 85 checks passed, 5 skipped, none failed; both checks that were red on the old head are green.
+- Its checks had run before #829 and #831 reached `main`, so the lead first merged it onto `6371bbbff` in a scratch worktree: tree `6755fcb33`, lint 0, switch ledger 0, answer-acceptance audit 0, theme audit 0, functions identical, 923 Live Challenge tests with 0 failed, build 0, first load within its baseline. The real merge gave the same tree. `main` is `35c59ffca0eefc0dd9bc623f244f4ff5d7508fcf`.
+- **Next in that order:** #827 (`c99459b97`), then #828 (`025d03cf9`), still running. Also running with the owner's yes: #832, #833, #834.
+- The roles lane reports its 17 patches apply unchanged on `6371bbbff`; it names two expected conflicts with open pull requests (#832: one ledger file and two regenerated pins; #833: a hand merge in one test file).
+
 ### State, 08:36 UTC on 2026-12-19: #829 and #831 merged on the owner's yes; `main` is `6371bbbff`
 
 **Nothing was deployed and nothing was written to production.** What is live is still `33782fbd1`.
