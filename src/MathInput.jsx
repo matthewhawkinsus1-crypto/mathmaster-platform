@@ -27,6 +27,7 @@ import { climbToDepth, typedRootCommandStep, typedRootKeyStep } from './platform
 import { insertIntoPower, rejoinDigitExponent, typedExponentCommandStep, typedExponentKeyStep } from './platform/math/typedExponentEntry.js';
 import { replaceWithCommonLog, typedSubscriptCommandStep, typedSubscriptKeyStep } from './platform/math/typedSubscriptEntry.js';
 import { mathFieldAccessibleDescription, useMathFieldDescription } from './platform/math/mathFieldDescription.js';
+import { dropTypingTraps } from './platform/math/mathInlineShortcuts.js';
 
 // π, e and logₐ are `constant` keys: inside a question they show only where
 // the item's math uses them (TL23, keypadConstants.js).
@@ -526,6 +527,10 @@ export default function MathInput({
     if (shouldSuppressNativeKeyboard) mathField.setAttribute('inputmode', 'none');
     else mathField.removeAttribute('inputmode');
     mathField.menuItems = [];
+    // Typing x twice stays xx and + then - stays +-: MathLive's xx → × and
+    // +- → ± took both characters, and one Backspace removed the symbol
+    // (platform/math/mathInlineShortcuts.js, classroom faults CF1).
+    dropTypingTraps(mathField);
     // Interval delimiters carry endpoint inclusion semantics, and an ordered
     // pair's parentheses carry coordinate-pair semantics. MathLive's smart
     // fences can rewrite a physically typed delimiter differently from the

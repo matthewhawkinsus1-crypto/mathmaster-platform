@@ -1,0 +1,4 @@
+[
+{"key":"5686110bf304615a","at":"+125,2","box":"a","what":"CF1 (classroom faults; owner 2026-12-18, accepted): MathLive's xx → × and +- → ± inline shortcuts are dropped in every math field a student types in, so typing x twice stays xx, + then - stays +-, and one Backspace removes one character; mathEntryContract.mjs \"TYPING SHORTCUTS\", mathInlineShortcuts.test.mjs; here: `+    dropTypingTraps(mathField);`"},
+{"key":"67ef62a9d8227887","at":"+4","box":"a","what":"CF1 (classroom faults; owner 2026-12-18, accepted): MathLive's xx → × and +- → ± inline shortcuts are dropped in every math field a student types in, so typing x twice stays xx, + then - stays +-, and one Backspace removes one character; mathEntryContract.mjs \"TYPING SHORTCUTS\", mathInlineShortcuts.test.mjs; here: `+import { dropTypingTraps } from '../platform/math/mathInlineShortcuts.js';`"}
+]
