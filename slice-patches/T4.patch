@@ -1,0 +1,465 @@
+From bf650c3dee3adf3d8f0aaf8430b6ae73af1ccdf4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 10:15:16 +0000
+Subject: [PATCH] T4 calculator techniques: the G1 teacher-import set (ten
+ items)
+
+Ten "solve by graphing each side" items for Algebra I: four Learn items on Classwork, three
+Learn and three Show items on Practice. Each is worked to a whole-number crossing; TEKS A.5A,
+to be checked against TEA's text.
+
+The set is in docs/plans/calculator-techniques/teacher-import/, outside every folder the
+content gates run Pre-Flight over: with the switch off it cannot be imported (the compiler
+has no tool for its action). Its README says how a teacher imports it once the switch is on.
+
+With the switch on, the teacher-import compiler sends the action solveByGraphingEachSide to
+the calculatorTechnique tool; the set compiles, passes Pre-Flight with no error and no
+warning, and every item is graded by the server. Pre-Flight's technique check now reads the
+course where a V5 file keeps it (assignment.courseId).
+
+Ten separately written items, not a generated Question Family: the server does not grade a
+family template, and Recovery deals only family versions.
+
+Switch off: the whole build is byte-identical to main's. Switch ledger: 41 hunks (with T1 and T2), all box b.
+---
+ .../G1_Solve_by_Graphing_Each_Side.json       | 211 ++++++++++++++++++
+ .../teacher-import/README.md                  |  23 ++
+ .../notes/calculator-techniques.md            |   6 +
+ .../contract/authoringIntentV5Core.js.json    |   5 +
+ .../calculatorTechniquePreflight.js.json      |   2 +-
+ .../contract/authoringIntentV5Core.js         |   9 +
+ .../preflight/calculatorTechniquePreflight.js |   6 +-
+ .../calculatorTechniqueImportSet.test.mjs     |  86 +++++++
+ 8 files changed, 345 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/calculator-techniques/teacher-import/G1_Solve_by_Graphing_Each_Side.json
+ create mode 100644 docs/plans/calculator-techniques/teacher-import/README.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+ create mode 100644 tests/platform/calculatorTechniqueImportSet.test.mjs
+
+diff --git a/docs/plans/calculator-techniques/teacher-import/G1_Solve_by_Graphing_Each_Side.json b/docs/plans/calculator-techniques/teacher-import/G1_Solve_by_Graphing_Each_Side.json
+new file mode 100644
+index 000000000..fdb29c4d2
+--- /dev/null
++++ b/docs/plans/calculator-techniques/teacher-import/G1_Solve_by_Graphing_Each_Side.json
+@@ -0,0 +1,211 @@
++{
++  "schemaVersion": 5,
++  "assignment": {
++    "title": "Algebra I — Calculator technique: Solve an equation by graphing each side",
++    "courseId": "algebra1",
++    "folder": "Algebra I/STAAR calculator techniques",
++    "instructionalPurpose": "lesson",
++    "gradingPurpose": "classwork"
++  },
++  "toolPolicy": {
++    "calculator": "graphing"
++  },
++  "variantPolicy": {
++    "mode": "shared"
++  },
++  "sections": [
++    {
++      "id": "classwork-1",
++      "role": "classwork",
++      "title": "Classwork: learn the routine",
++      "questions": [
++        {
++          "questionId": "g1-01",
++          "studentActions": [
++            "solveByGraphingEachSide"
++          ],
++          "calculatorPolicy": "graphing",
++          "standard": "A.5A",
++          "prompt": "A phone plan charges $15 a month plus $0.40 for each GB of data. One month the bill was $55. Solve 0.4x + 15 = 55 to find how many GB were used.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "calculatorTechnique": {
++            "id": "solveByGraphingEachSide",
++            "mode": "learn",
++            "equation": "0.4x + 15 = 55",
++            "units": "GB"
++          },
++          "questionWeight": 1
++        },
++        {
++          "questionId": "g1-02",
++          "studentActions": [
++            "solveByGraphingEachSide"
++          ],
++          "calculatorPolicy": "graphing",
++          "standard": "A.5A",
++          "prompt": "Bowling Plan A costs $20 plus $3 a game. Plan B costs $5 a game, with a $14 coupon taken off the total. Solve 3x + 20 = 5x − 14 to find the number of games x where the two plans cost the same.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "calculatorTechnique": {
++            "id": "solveByGraphingEachSide",
++            "mode": "learn",
++            "equation": "3x + 20 = 5x - 14",
++            "units": "games"
++          },
++          "questionWeight": 1
++        },
++        {
++          "questionId": "g1-03",
++          "studentActions": [
++            "solveByGraphingEachSide"
++          ],
++          "calculatorPolicy": "graphing",
++          "standard": "A.5A",
++          "prompt": "Maya earns $25 for the evening plus $12 an hour babysitting. She earned $97. Solve 25 + 12x = 97 to find how many hours she babysat.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "calculatorTechnique": {
++            "id": "solveByGraphingEachSide",
++            "mode": "learn",
++            "equation": "25 + 12x = 97",
++            "units": "hours"
++          },
++          "questionWeight": 1
++        },
++        {
++          "questionId": "g1-04",
++          "studentActions": [
++            "solveByGraphingEachSide"
++          ],
++          "calculatorPolicy": "graphing",
++          "standard": "A.5A",
++          "prompt": "Fair A charges $40 to enter plus $2.50 a ride. Fair B charges $10 to enter plus $4 a ride. Solve 2.5x + 40 = 4x + 10 to find the number of rides x where the two fairs cost the same.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "calculatorTechnique": {
++            "id": "solveByGraphingEachSide",
++            "mode": "learn",
++            "equation": "2.5x + 40 = 4x + 10",
++            "units": "rides"
++          },
++          "questionWeight": 1
++        }
++      ]
++    },
++    {
++      "id": "practice-1",
++      "role": "practice",
++      "title": "Practice",
++      "questions": [
++        {
++          "questionId": "g1-05",
++          "studentActions": [
++            "solveByGraphingEachSide"
++          ],
++          "calculatorPolicy": "graphing",
++          "standard": "A.5A",
++          "prompt": "Jordan has $150 saved and spends $8 a week. After some weeks Jordan has $54 left. Solve 150 − 8x = 54 to find how many weeks have passed.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "calculatorTechnique": {
++            "id": "solveByGraphingEachSide",
++            "mode": "learn",
++            "equation": "150 - 8x = 54",
++            "units": "weeks"
++          },
++          "questionWeight": 1
++        },
++        {
++          "questionId": "g1-06",
++          "studentActions": [
++            "solveByGraphingEachSide"
++          ],
++          "calculatorPolicy": "graphing",
++          "standard": "A.5A",
++          "prompt": "A club pays $50 for a screen plus $18 for each shirt it prints, and sells each shirt for $23. Solve 18x + 50 = 23x to find how many shirts it must sell to break even.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "calculatorTechnique": {
++            "id": "solveByGraphingEachSide",
++            "mode": "learn",
++            "equation": "18x + 50 = 23x",
++            "units": "shirts"
++          },
++          "questionWeight": 1
++        },
++        {
++          "questionId": "g1-07",
++          "studentActions": [
++            "solveByGraphingEachSide"
++          ],
++          "calculatorPolicy": "graphing",
++          "standard": "A.5A",
++          "prompt": "Taxi A charges $2 plus $0.75 a mile. Taxi B charges $7 plus $0.50 a mile. Solve 0.75x + 2 = 0.5x + 7 to find the trip length x in miles where they cost the same.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "calculatorTechnique": {
++            "id": "solveByGraphingEachSide",
++            "mode": "learn",
++            "equation": "0.75x + 2 = 0.5x + 7",
++            "units": "miles"
++          },
++          "questionWeight": 1
++        },
++        {
++          "questionId": "g1-08",
++          "studentActions": [
++            "solveByGraphingEachSide"
++          ],
++          "calculatorPolicy": "graphing",
++          "standard": "A.5A",
++          "prompt": "A streaming service charged a $45 sign-up fee plus $3.50 a month. The total paid so far is $80. Solve 45 + 3.5x = 80 to find how many months have been paid.",
++          "dok": 2,
++          "difficultyBand": 3,
++          "calculatorTechnique": {
++            "id": "solveByGraphingEachSide",
++            "mode": "show",
++            "equation": "45 + 3.5x = 80",
++            "units": "months"
++          },
++          "questionWeight": 1
++        },
++        {
++          "questionId": "g1-09",
++          "studentActions": [
++            "solveByGraphingEachSide"
++          ],
++          "calculatorPolicy": "graphing",
++          "standard": "A.5A",
++          "prompt": "A water tank holds 1,200 gallons and drains 35 gallons a day. A second tank holds 500 gallons and fills 15 gallons a day. Solve 1200 − 35x = 500 + 15x to find the day x when they hold the same amount.",
++          "dok": 2,
++          "difficultyBand": 3,
++          "calculatorTechnique": {
++            "id": "solveByGraphingEachSide",
++            "mode": "show",
++            "equation": "1200 - 35x = 500 + 15x",
++            "units": "days"
++          },
++          "questionWeight": 1
++        },
++        {
++          "questionId": "g1-10",
++          "studentActions": [
++            "solveByGraphingEachSide"
++          ],
++          "calculatorPolicy": "graphing",
++          "standard": "A.5A",
++          "prompt": "Solve 6x − 9 = 2x + 23 by graphing each side.",
++          "dok": 2,
++          "difficultyBand": 3,
++          "calculatorTechnique": {
++            "id": "solveByGraphingEachSide",
++            "mode": "show",
++            "equation": "6x - 9 = 2x + 23"
++          },
++          "questionWeight": 1
++        }
++      ]
++    }
++  ]
++}
+diff --git a/docs/plans/calculator-techniques/teacher-import/README.md b/docs/plans/calculator-techniques/teacher-import/README.md
+new file mode 100644
+index 000000000..9502f8a4d
+--- /dev/null
++++ b/docs/plans/calculator-techniques/teacher-import/README.md
+@@ -0,0 +1,23 @@
++# Calculator technique items: the G1 teacher-import set
++
++`G1_Solve_by_Graphing_Each_Side.json` is an Algebra I lesson file with ten "solve by graphing each side" items:
++
++- Classwork: four items in Learn mode. The routine ticks as the student does it, and a coach line names the next step.
++- Practice: three items in Learn mode and three in Show mode. Show mode lists the routine and ticks nothing.
++
++Each item is graded in five equal stages: left side graphed, right side graphed, the window shows the crossing, the crossing read, and the answer from the point. TEKS A.5A is named from memory and is **to be checked against TEA's text**.
++
++## Why it is here and not in `teacher-import-jsons/`
++
++The calculator technique switch (`CALCULATOR_TECHNIQUES` in `functions/shared/learningDesignSwitches.mjs`) is **off as shipped**. While it is off, this file cannot be imported: the compiler has no tool for its items. The content gates run Pre-Flight over every file in `teacher-import-jsons/` and `docs/assignments/`, so the set is kept out of both. It changes no existing test. `tests/platform/calculatorTechniqueImportSet.test.mjs` checks it with the switch on: it compiles, passes Pre-Flight with no error and no warning, and every item is graded by the server.
++
++The items are ten separately written items, not a generated Question Family. The server does not grade a family template, and Recovery deals only family versions, so Recovery never deals a technique item.
++
++## How a teacher imports it, once the owner turns the switch on
++
++1. The switch is turned on (one line in `functions/shared/learningDesignSwitches.mjs`), and the site is built and deployed from that commit. That is the owner's decision; this lane does not do it.
++2. Optionally, the file moves into `teacher-import-jsons/` (for example `teacher-import-jsons/algebra1-calculator-techniques/`), so the content gates check it with every other lesson from then on.
++3. On the Assignments tab, the teacher opens **Create and Assign** ("paste/upload one"), drags the .json file in (or pastes it), and reviews it in Pre-Flight like any other lesson file. Pre-Flight blocks a technique item outside Algebra I, a Learn item outside Warm-Up, Classwork or Practice, a Show item outside Practice, anything on a Test Cycle or with an assessment context, and any item where students would not get the graphing calculator.
++4. Students use the question's own graphing calculator. The calculator rule still decides whether there is one: a grade 6 or 7 class gets none unless a student has a calculator accommodation.
++
++A technique item is **not recovered from a draft**: if a student leaves partway, the routine is not restored when they come back (slice 2 of the design, not built yet).
+diff --git a/docs/plans/switch-ledger/notes/calculator-techniques.md b/docs/plans/switch-ledger/notes/calculator-techniques.md
+index bcc600151..e3e9e40be 100644
+--- a/docs/plans/switch-ledger/notes/calculator-techniques.md
++++ b/docs/plans/switch-ledger/notes/calculator-techniques.md
+@@ -19,3 +19,9 @@ Every hunk is box **b**. The proof that "off" changes nothing in the browser is
+ - The item (`CalculatorTechnique.jsx`) reads the calculator's state at Check only once this item has heard from the calculator, so a calculator left from another question is never read as this item's.
+ - Pre-Flight's check is pushed onto the diagnostics only with the switch on. It uses the technique's own stage rules rather than importing a grading module, so it adds nothing to any other chunk (`calculatorTechniquePreflight.test.mjs`).
+ - Decision D2 needed no change to `calculatorPolicy.js` (the design's item 2a): crossings already show on practice and classwork and never under an assessment context, and the grade 6 and 7 rule already takes the calculator away. `calculatorTechniquePreflight.test.mjs` proves both, and the browser journey shows a grade 7 class gets no calculator.
++
++## T4: the G1 teacher-import set
++
++- `authoringIntentV5Core.js`, three hunks: with the switch on, the teacher-import compiler sends the action `solveByGraphingEachSide` to the `calculatorTechnique` tool and keeps the item's `calculatorTechnique` block. Off, the build folds both away, and the compiler refuses the action as it did before ("does not contain enough mathematical intent to choose a student tool"). `calculatorTechniqueImportSet.test.mjs` shows both states.
++- `calculatorTechniquePreflight.js` (new in T2, its one hunk re-recorded): reads the course where a V5 file keeps it (`assignment.courseId`). Found while importing the set; still loaded only with the switch on.
++- The set itself is under `docs/plans/calculator-techniques/teacher-import/`, outside every folder the content gates run Pre-Flight over (its README says why, and how a teacher imports it once the switch is on).
+diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+new file mode 100644
+index 000000000..4d59bfaed
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"27d973053e24ad53","at":"+2451,4","box":"b","what":"the teacher-import compiler's calculator technique destination (action solveByGraphingEachSide → the calculatorTechnique tool), only when the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) is on, by `(globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)`: off, the build folds it away and the compiler refuses the action as before ('not enough mathematical intent'); calculatorTechniqueImportSet.test.mjs"},
++{"key":"b421ef0d845b0d05","at":"+26,2","box":"b","what":"the teacher-import compiler's calculator technique destination (action solveByGraphingEachSide → the calculatorTechnique tool), only when the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) is on, by `(globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)`: off, the build folds it away and the compiler refuses the action as before ('not enough mathematical intent'); calculatorTechniqueImportSet.test.mjs"},
++{"key":"fb6d3c8f1cb1df0b","at":"+1201,3","box":"b","what":"the teacher-import compiler's calculator technique destination (action solveByGraphingEachSide → the calculatorTechnique tool), only when the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) is on, by `(globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)`: off, the build folds it away and the compiler refuses the action as before ('not enough mathematical intent'); calculatorTechniqueImportSet.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/calculatorTechniquePreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/calculatorTechniquePreflight.js.json
+index 9babf78f9..03c196eaa 100644
+--- a/docs/plans/switch-ledger/src/platform/preflight/calculatorTechniquePreflight.js.json
++++ b/docs/plans/switch-ledger/src/platform/preflight/calculatorTechniquePreflight.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"b0ebabafd2345277","at":"+1,108 (added)","box":"b","what":"the calculator technique Pre-Flight check, called only inside the switched branch of assignmentV5PreflightModel.js, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): in no build while off; calculatorTechniquePreflight.test.mjs"}
++{"key":"d7621cedbc5e5d4d","at":"+1,110 (added)","box":"b","what":"the calculator technique Pre-Flight check, called only inside the switched branch of assignmentV5PreflightModel.js, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): in no build while off; calculatorTechniquePreflight.test.mjs, calculatorTechniqueImportSet.test.mjs"}
+ ]
+diff --git a/src/platform/contract/authoringIntentV5Core.js b/src/platform/contract/authoringIntentV5Core.js
+index 753ae70cc..3d6fd9034 100644
+--- a/src/platform/contract/authoringIntentV5Core.js
++++ b/src/platform/contract/authoringIntentV5Core.js
+@@ -23,6 +23,8 @@ import { lessonSupportsPassThroughErrors, validateLessonSupportsV5 } from './les
+ import { stepAlgebraReplayErrors } from '../supports/workedExample/stepAlgebraReplay.js';
+ import { radicalReplayErrors } from '../supports/workedExample/radicalReplay.js';
+ import { checkpointSourceErrors } from '../supports/showTheStep/checkpointSource.js';
++// Calculator technique items: compiled only with the switch on (functions/shared/learningDesignSwitches.mjs).
++import { CALCULATOR_TECHNIQUES } from '../../../functions/shared/learningDesignSwitches.mjs';
+ 
+ const asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];
+ const isObject = (value) => value && typeof value === 'object' && !Array.isArray(value);
+@@ -1196,6 +1198,9 @@ const readableInequalityIntent = (q = {}) => [q.inequality, q.inequalityText, q.
+ const resolveIntentType = (q, actions) => {
+   const hint = clean(q.toolHint || q.destination || q.intentType || q.questionType);
+   if (hint) return hint;
++  // A calculator technique item: the student solves on the question's own graphing calculator, by a
++  // named routine (functions/shared/calculatorTechniques/catalog.mjs). Only with the switch on.
++  if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) && actions.includes('solveByGraphingEachSide')) return 'calculatorTechnique';
+   // Matrix work is its own lab. It is decided before the systems rules below,
+   // which would otherwise send a system written as A·X = B to the Systems
+   // Workspace or to a symbolic answer box.
+@@ -2443,6 +2448,10 @@ const compileOne = (q, index, repairs) => {
+       out = copyCommon(q, { type, equation: q.equationModel || q.equation, equationLatex: q.equationLatex, leftExpression: q.leftExpression, rightExpression: q.rightExpression, mode: q.mode, targetForm: q.targetForm, workspaceDifficulty: q.workspaceDifficulty });
+       break;
+     default:
++      if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) && type === 'calculatorTechnique') {
++        out = copyCommon(q, { type, toolId: type, calculatorTechnique: q.calculatorTechnique });
++        break;
++      }
+       throw new Error(`V5 question ${index + 1} selected unsupported destination ${type}.`);
+   }
+   Object.keys(out).forEach((key) => out[key] === undefined && delete out[key]);
+diff --git a/src/platform/preflight/calculatorTechniquePreflight.js b/src/platform/preflight/calculatorTechniquePreflight.js
+index c16c725f0..b441b9d60 100644
+--- a/src/platform/preflight/calculatorTechniquePreflight.js
++++ b/src/platform/preflight/calculatorTechniquePreflight.js
+@@ -55,9 +55,11 @@ export const calculatorTechniqueQuestionErrors = (question = {}, { assignment =
+   const { entry, mode } = techniqueOf(question);
+   const role = normalizeActivityRole(question.activityRole ?? question.role);
+ 
+-  const course = courseToken(assignment?.courseId);
++  // A V5 assignment keeps its course under `assignment`; a stored one may carry it at the top.
++  const courseId = assignment?.assignment?.courseId ?? assignment?.courseId;
++  const course = courseToken(courseId);
+   if (!entry.courseIds.includes(course)) {
+-    errors.push(`${label} is a "${entry.label}" item, which is for ${entry.courses.join(', ')} only; this assignment's course is ${assignment?.courseId || '(none)'}.`);
++    errors.push(`${label} is a "${entry.label}" item, which is for ${entry.courses.join(', ')} only; this assignment's course is ${courseId || '(none)'}.`);
+   }
+   if (isTestCycleAssignment(assignment)) {
+     errors.push(`${label} is a calculator technique item on a Test Cycle. Technique items are never on a secure test.`);
+diff --git a/tests/platform/calculatorTechniqueImportSet.test.mjs b/tests/platform/calculatorTechniqueImportSet.test.mjs
+new file mode 100644
+index 000000000..e9f725191
+--- /dev/null
++++ b/tests/platform/calculatorTechniqueImportSet.test.mjs
+@@ -0,0 +1,86 @@
++/*
++ * THE G1 TEACHER-IMPORT SET (T4): ten "solve by graphing each side" items,
++ * docs/plans/calculator-techniques/teacher-import/G1_Solve_by_Graphing_Each_Side.json.
++ *
++ * Kept OUT of teacher-import-jsons/ and docs/assignments/, the folders the
++ * content gates run Pre-Flight over: while the switch is off the set cannot be
++ * imported (the compiler has no tool for its action), so it must not be on any
++ * path that would judge it. With the switch on (set here, before any import:
++ * this file is its own process) a teacher imports it like any other file, and
++ * it compiles, passes Pre-Flight with no error and no warning, and every item
++ * is graded by the server: the model routine earns full credit, the right
++ * number alone does not.
++ *
++ * Ten separately written items, not a generated Question Family: the server
++ * does not grade a family template (gradingSupport.mjs), and Recovery deals
++ * only family versions, so a single technique item is never dealt by Recovery.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { existsSync, readFileSync } from 'node:fs';
++
++const SET = 'docs/plans/calculator-techniques/teacher-import/G1_Solve_by_Graphing_Each_Side.json';
++const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++const ANSWERS = [100, 17, 6, 20, 12, 10, 20, 10, 14, 8];
++
++test('off (as shipped): the set cannot be imported', async () => {
++  // A child process, so this file's "on" below does not reach it.
++  const { spawnSync } = await import('node:child_process');
++  const run = spawnSync(process.execPath, ['scripts/check-teacher-import.mjs', SET], { cwd: new URL('../../', import.meta.url), encoding: 'utf8' });
++  assert.equal(run.status, 1, run.stdout + run.stderr);
++  assert.match(run.stdout, /THREW Error: V5 question 1 does not contain enough mathematical intent to choose a student tool/);
++});
++
++test('the set is on no path that runs Pre-Flight while off', () => {
++  assert.ok(existsSync(new URL(`../../${SET}`, import.meta.url)));
++  assert.doesNotMatch(SET, /^(teacher-import-jsons|docs\/assignments)\//);
++  assert.doesNotMatch(SET.split('/').pop(), /^SAMPLE_/);
++});
++
++globalThis.__CALCULATOR_TECHNIQUES__ = true;
++
++test('on: it compiles, passes Pre-Flight with no error and no warning, ten technique items', async () => {
++  const { compileTeacherImport } = await import('../../scripts/check-teacher-import.mjs');
++  const { model, questions } = compileTeacherImport(read(SET));
++  assert.deepEqual(model.errors, []);
++  assert.deepEqual(model.warnings, []);
++  assert.equal(model.isValid, true);
++  assert.equal(questions.length, 10);
++  questions.forEach((question) => {
++    assert.equal(question.type, 'calculatorTechnique');
++    assert.equal(question.calculatorPolicy, 'graphing');
++    assert.equal(question.calculatorTechnique.id, 'solveByGraphingEachSide');
++  });
++  // Learn on Classwork and Practice; Show on Practice only.
++  const modes = questions.map((question) => `${question.activityRole}:${question.calculatorTechnique.mode}`);
++  assert.deepEqual(modes, ['classwork:learn', 'classwork:learn', 'classwork:learn', 'classwork:learn', 'practice:learn', 'practice:learn', 'practice:learn', 'practice:show', 'practice:show', 'practice:show']);
++});
++
++test('on: every item is graded by the server: the routine earns full credit, the number alone does not', async () => {
++  const { compileTeacherImport } = await import('../../scripts/check-teacher-import.mjs');
++  const { gradeServerResponse } = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
++  const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
++  const { readSolveByGraphingItem, solveByGraphingReferenceWork } = await import('../../functions/shared/calculatorTechniques/solveByGraphingEachSide.mjs');
++  const { questions } = compileTeacherImport(read(SET));
++  questions.forEach((question, index) => {
++    const item = readSolveByGraphingItem(question);
++    assert.equal(item.ok, true, question.questionId);
++    assert.equal(item.crossing.x, ANSWERS[index], `${question.questionId}: the crossing is the worked answer`);
++    const work = solveByGraphingReferenceWork(item);
++    const full = gradeServerResponse({ question, response: buildToolResponse({ question, toolId: 'calculatorTechnique', work }) });
++    assert.equal(full.graded, true, question.questionId);
++    assert.equal(full.isCorrect, true, question.questionId);
++    assert.equal(full.score, 1);
++    const bare = gradeServerResponse({ question, response: buildToolResponse({ question, toolId: 'calculatorTechnique', work: { answer: String(ANSWERS[index]), techniqueRecord: null } }) });
++    assert.equal(bare.isCorrect, false, question.questionId);
++    assert.equal(bare.score, 0.2);
++  });
++});
++
++test('on: the TEKS code is marked to be checked against TEA\'s text', async () => {
++  const { CALCULATOR_TECHNIQUE_CATALOG } = await import('../../functions/shared/calculatorTechniques/catalog.mjs');
++  const set = JSON.parse(read(SET));
++  set.sections.flatMap((section) => section.questions).forEach((question) => assert.equal(question.standard, 'A.5A'));
++  assert.equal(CALCULATOR_TECHNIQUE_CATALOG.solveByGraphingEachSide.teksNote, 'to be checked against TEA\'s text');
++  assert.match(read('docs/plans/calculator-techniques/teacher-import/README.md'), /to be checked against TEA's text/);
++});
+-- 
+2.43.0
+

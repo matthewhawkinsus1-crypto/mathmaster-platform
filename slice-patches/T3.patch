@@ -1,0 +1,662 @@
+From e3646e792f38959f2073ad2e782c4113dc82dc72 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 10:15:16 +0000
+Subject: [PATCH] T3 calculator techniques: G9 (test the answer choices), as
+ evidence only
+
+On an ordinary multiple-choice item, with the switch on, the attempt keeps one
+small fact beside calculatorUsed in its supportUsage:
+{ techniqueId: 'testTheAnswerChoices', choicesChecked: 1..6 }, counted at submit
+from the question's graphing calculator's state (a table holding a choice, a
+line x = choice, or a substitution with the choice in brackets), never from a
+key press.
+
+- Never graded: the grade is the same with or without it.
+- Never on a secure test: no graphing calculator is offered under an assessment
+  context, and the secure functions keep only the support fields they name.
+- Only in the attempt: the assignment's support summary and the evidence event
+  do not take it.
+- Switch off: attemptPolicy.mjs drops it (its two lines fold out of the build;
+  the server reads the constant), and the stored attempt is byte for byte
+  today's, through the attempt policy and the server's ingestion (test). The
+  browser's one expression folds to supportUsage alone, and every dist file is
+  main's.
+
+Switch ledger: 54 hunks (with T1, T2, T4 and T5): 53 box b, 1 box c.
+---
+ ...2-11-what-changes-with-every-switch-off.md |   2 +-
+ .../functions/shared/attemptPolicy.mjs.json   |   6 +
+ .../testTheAnswerChoices.mjs.json             |   3 +
+ .../notes/calculator-techniques.md            |   9 +-
+ .../switch-ledger/src/QuestionEngine.jsx.json |   2 +
+ functions/shared/attemptPolicy.mjs            |  11 +-
+ .../testTheAnswerChoices.mjs                  | 113 +++++++++++++++++
+ src/QuestionEngine.jsx                        |  18 ++-
+ .../calculatorTechniqueAnswerChoices.mjs      |  86 +++++++++++++
+ tests/browser/calculatorTechniqueMain.jsx     |  13 +-
+ .../calculatorTechniqueAnswerChoices.test.mjs | 118 ++++++++++++++++++
+ ...lculatorTechniqueAnswerChoicesOff.test.mjs |  87 +++++++++++++
+ 12 files changed, 463 insertions(+), 5 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/attemptPolicy.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/calculatorTechniques/testTheAnswerChoices.mjs.json
+ create mode 100644 functions/shared/calculatorTechniques/testTheAnswerChoices.mjs
+ create mode 100644 tests/browser/calculatorTechniqueAnswerChoices.mjs
+ create mode 100644 tests/platform/calculatorTechniqueAnswerChoices.test.mjs
+ create mode 100644 tests/platform/calculatorTechniqueAnswerChoicesOff.test.mjs
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 72fd8193c..add28b9b0 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -158,7 +158,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+-| `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | let the question's graphing calculator report its state and named actions to a calculator technique item, and register that item's tool | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; a technique item cannot be validated, and ingestion holds one for the teacher); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
++| `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+ | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
+ | `FAMILY_MESSAGE_CREATOR_READY` | `src/platform/teacher/nextView/familiesModel.js` | off | (on `main` too, unchanged) | the same value as `main` |
+diff --git a/docs/plans/switch-ledger/functions/shared/attemptPolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/attemptPolicy.mjs.json
+new file mode 100644
+index 000000000..6141e0748
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/attemptPolicy.mjs.json
+@@ -0,0 +1,6 @@
++[
++{"key":"38d97980a5b4ba53","at":"+2,2","box":"b","what":"the imports of the switch and G9's bounded keeper, used only inside the two switched lines below, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): dropped from the build while off"},
++{"key":"67aaae9491020b3e","at":"+344","box":"c","what":"`return {` becomes `const normalized = {` so a switched line can follow it: the same object is returned, and the build's output is byte for byte main's"},
++{"key":"6a88bbbe068eb105","at":"+400,5","box":"b","what":"G9's bounded evidence kept when a stored record is read again, only `if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES))`, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): off, the field is dropped like any field not named, and the stored attempt is byte for byte today's; calculatorTechniqueAnswerChoicesOff.test.mjs"},
++{"key":"a8fc312e83407302","at":"+652,2","box":"b","what":"G9's bounded evidence kept when an attempt is recorded, only `if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) && supportUsage)`, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): off, the stored attempt is byte for byte today's, through the attempt policy and the server's ingestion; calculatorTechniqueAnswerChoicesOff.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/calculatorTechniques/testTheAnswerChoices.mjs.json b/docs/plans/switch-ledger/functions/shared/calculatorTechniques/testTheAnswerChoices.mjs.json
+new file mode 100644
+index 000000000..c632b8584
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/calculatorTechniques/testTheAnswerChoices.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b7191f2c42c524ae","at":"+1,113 (added)","box":"b","what":"G9, test the answer choices (new, pure), loaded only by the switched lines in attemptPolicy.mjs and QuestionEngine.jsx, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): in no chunk while off; calculatorTechniqueAnswerChoices.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/notes/calculator-techniques.md b/docs/plans/switch-ledger/notes/calculator-techniques.md
+index 23e5217af..807a27ad7 100644
+--- a/docs/plans/switch-ledger/notes/calculator-techniques.md
++++ b/docs/plans/switch-ledger/notes/calculator-techniques.md
+@@ -2,7 +2,7 @@
+ 
+ Design: `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`, approved by the owner on 2026-12-19 (D1 to D9 as the design recommends). The switch: `CALCULATOR_TECHNIQUES` in `functions/shared/learningDesignSwitches.mjs`, **off as shipped**. `vite.config.js` defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, so the build and the server cannot disagree (`tests/platform/calculatorTechniqueSwitch.test.mjs` holds the define equal to the constant).
+ 
+-Every hunk is box **b**. The proof that "off" changes nothing in the browser is the build itself: built with a fixed build identity, every file of `dist/` (778, all but `.vite/manifest.json`, which names the local `node_modules` path) has the same sha256 as `main`'s build. The names and hashes are in `slice-patches/README.md` for each patch.
++Every hunk is box **b**, except one in T3 that is box **c** (below). The proof that "off" changes nothing in the browser is the build itself: built with a fixed build identity, every file of `dist/` (778, all but `.vite/manifest.json`, which names the local `node_modules` path) has the same sha256 as `main`'s build. The names and hashes are in `slice-patches/README.md` for each patch.
+ 
+ ## T1: the switch, the record, the calculator's side, the server's refusal
+ 
+@@ -32,3 +32,10 @@ Every hunk is box **b**. The proof that "off" changes nothing in the browser is
+ - `calculatorTechniques/classStageCounts.mjs` (new): the counting, loaded only by that function after its switch check. `calculatorTechniqueClassStages.test.mjs`.
+ - `teacherPanels.js` and `gradebookTabView.jsx`: the class view, lazy, drawn beside the worked examples only in a build with the switch on and only for an assignment with a technique question. While off, the panel is `null`, its `import()` is dropped, and the gradebook's condition folds to the worked examples alone: every file of the build is byte for byte `main`'s. The panel says that a technique question is not recovered from a saved draft.
+ - The function inventories were updated because a function was added, not to loosen anything: `districtRequestCoverage.test.mjs` (callables 242 → 243, all wrapped; the name added to WRAPPED, as that test asks) and the callable isolation case (driven, not "not yet driven"), with its tables regenerated on the emulators.
++
++## T3: G9, test the answer choices, as evidence only
++
++- `calculatorTechniques/testTheAnswerChoices.mjs` (new): counts how many of a multiple-choice item's numeric choices the question's graphing calculator shows tried: a table holding the choice, a line `x = choice`, or a substitution with the choice in brackets, `3(4) + 2`. It bounds what an attempt may keep to `{ techniqueId: 'testTheAnswerChoices', choicesChecked: 1..6 }`. Pure; loaded only by the two lines below.
++- `attemptPolicy.mjs`, four hunks: the imports; `return {` made `const normalized = {` in `normalizeQuestionRecord` (box c: the same object is returned, and the build's bytes are `main`'s); and two lines that keep that bounded field in the attempt's `supportUsage` (when the attempt is recorded, and when a stored record is read again). Each is `if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)) …`: the build drops both lines and the import while off, and the server reads the constant, so while off the field is dropped like any field the policy does not name. `calculatorTechniqueAnswerChoicesOff.test.mjs`: off, through the attempt policy and through the server's ingestion, the stored attempt is byte for byte the attempt stored without the field.
++- `QuestionEngine.jsx`, two hunks: the imports and helper, and one expression that adds the evidence to the support usage only when `globalThis.__CALCULATOR_TECHNIQUES__ && calculatorUsed && graphingCalculatorOffered`. While off it folds to `supportUsage` alone, so the first load is byte for byte `main`'s. The graphing calculator is never offered under an assessment context, and secure tests keep only the support fields they name (`secureExamItems.js` `safeSupportUsage`), so the field is never kept on a secure test (`calculatorTechniqueAnswerChoices.test.mjs`). It is never graded: the grade is the same with or without it.
++
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index d2893397e..6f19102b2 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -1,5 +1,7 @@
+ [
++{"key":"10fb74536e334ec3","at":"+170,8","box":"b","what":"G9's evidence helper and its two imports, called only inside the switched expression of attemptSupportUsage, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): the build drops the helper and the imports, and the first load is byte for byte main's (slice-patches/README.md); calculatorTechniqueAnswerChoicesOff.test.mjs"},
+ {"key":"6e81a2d24fd0b94f","at":"+87","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
+ {"key":"8a09438d2b4cd5ad","at":"+1337,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
++{"key":"8e6c9a92574741d3","at":"+1462,9","box":"b","what":"G9's evidence added to the attempt's support usage only when globalThis.__CALCULATOR_TECHNIQUES__ && calculatorUsed && graphingCalculatorOffered, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): off, the expression folds to `supportUsage` alone and the submitted envelope is today's; tests/browser/calculatorTechniqueAnswerChoices.mjs (on)"},
+ {"key":"a65876071542ca79","at":"+1346,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
+ ]
+diff --git a/functions/shared/attemptPolicy.mjs b/functions/shared/attemptPolicy.mjs
+index 4e086a211..c1bd9988b 100644
+--- a/functions/shared/attemptPolicy.mjs
++++ b/functions/shared/attemptPolicy.mjs
+@@ -1,4 +1,6 @@
+ import { resolveStudentDolExtraAttempts } from './studentAssignmentOverrides.mjs';
++import { CALCULATOR_TECHNIQUES } from './learningDesignSwitches.mjs';
++import { keepTechniqueEvidence } from './calculatorTechniques/testTheAnswerChoices.mjs';
+ 
+ export const MAX_ATTEMPTS_PER_QUESTION = 3;
+ 
+@@ -339,7 +341,7 @@ export const normalizeQuestionRecord = (record) => {
+     ? record.stepGrades.slice(-MAX_STORED_STEP_GRADES)
+     : [];
+ 
+-  return {
++  const normalized = {
+     ...emptyQuestionRecord(),
+     ...record,
+     status,
+@@ -395,6 +397,11 @@ export const normalizeQuestionRecord = (record) => {
+         && !record.supportUsage?.feedbackAssisted,
+     },
+   };
++  // G9's evidence (calculatorTechniques/testTheAnswerChoices.mjs), kept beside
++  // calculatorUsed only while CALCULATOR_TECHNIQUES is on; off, the build drops
++  // this line and the field is dropped like any field not named above.
++  if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)) keepTechniqueEvidence(normalized.supportUsage, record.supportUsage);
++  return normalized;
+ };
+ 
+ export const getAttemptsRemaining = (
+@@ -642,6 +649,8 @@ export const recordQuestionAttempt = ({
+     } : current.supportUsage,
+     lastAttemptAt: occurrenceIso,
+   };
++  // G9's evidence, as in normalizeQuestionRecord: only while CALCULATOR_TECHNIQUES is on.
++  if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) && supportUsage) keepTechniqueEvidence(nextRecord.supportUsage, supportUsage);
+ 
+   return {
+     record: nextRecord,
+diff --git a/functions/shared/calculatorTechniques/testTheAnswerChoices.mjs b/functions/shared/calculatorTechniques/testTheAnswerChoices.mjs
+new file mode 100644
+index 000000000..afe42ba42
+--- /dev/null
++++ b/functions/shared/calculatorTechniques/testTheAnswerChoices.mjs
+@@ -0,0 +1,113 @@
++/*
++ * G9. TEST THE ANSWER CHOICES, AS EVIDENCE ONLY
++ * (docs/plans/2026-12-17-staar-calculator-technique-trainings.md, sections 3
++ * and 10 item 1; decision D1).
++ *
++ * On an ordinary multiple-choice item the student may use the question's
++ * graphing calculator to try each choice. When they submit, the browser reads
++ * the calculator's state (techniqueObserverBus.js readTechniqueSnapshot; never
++ * a key press) and counts how many of the item's numeric choices it shows
++ * tried. The attempt keeps one small fact beside calculatorUsed:
++ *
++ *   supportUsage.calculatorTechniqueEvidence = { techniqueId: 'testTheAnswerChoices', choicesChecked: 1..6 }
++ *
++ * It is NEVER graded: no grader reads it, and the answer is graded exactly as
++ * before. It is kept only while CALCULATOR_TECHNIQUES is on (attemptPolicy.mjs
++ * drops it otherwise, as it drops every field it does not name). It is never
++ * kept on a secure test: secure work is graded by its own functions, whose
++ * support fields are named one by one and do not include it
++ * (functions/lib/secureExamItems.js), and the browser never offers the
++ * question's graphing calculator under an assessment context
++ * (QuestionEngine.jsx graphingCalculatorOffered), so there is nothing to read.
++ *
++ * A choice counts as tried when the calculator shows it substituted:
++ *   - a table whose x values include the choice, or
++ *   - a line that is the choice itself as x (x = 4), or
++ *   - a line with no x in it that holds the choice in brackets, as a
++ *     substitution is written: 3(4) + 2.
++ * A bare number in a line tries nothing: in 3(4) + 2 the 2 and the 3 are the
++ * equation's own. Nor does a line in x (y = 2x + 4).
++ *
++ * Pure.
++ */
++export const TEST_THE_ANSWER_CHOICES = 'testTheAnswerChoices';
++export const MAX_CHOICES_CHECKED = 6;
++
++const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++const list = (value) => (Array.isArray(value) ? value : []);
++const CHOICE_PROFILES = /* @__PURE__ */ new Set(['choice', 'multiplechoice', 'multiple-choice', 'select']);
++const profileOf = (field = {}) => String(field?.inputProfile ?? field?.inputMode ?? field?.type ?? '').trim().toLowerCase();
++
++/** A plain number as an option shows it ("4", "-2.5", "1/2", "$12"), or null. */
++export const choiceNumber = (option) => {
++  const raw = isObject(option) ? (option.value ?? option.text ?? option.label ?? option.display) : option;
++  const text = String(raw ?? '').replace(/[\s$,]/g, '').replace(/^\\?\(|\\?\)$/g, '');
++  if (/^-?\d+(\.\d+)?$/.test(text)) return Number(text);
++  const fraction = text.match(/^(-?\d+)\/(\d+)$/);
++  if (fraction && Number(fraction[2]) !== 0) return Number(fraction[1]) / Number(fraction[2]);
++  return null;
++};
++
++/**
++ * The item's numeric choices (at most six): a one-field choice item's options,
++ * or a multiple-choice item's own `options` (or `choices`); else [].
++ */
++export const numericChoices = (question = {}) => {
++  const fields = list(question?.answerFields);
++  const field = fields.length === 1 ? fields[0] : null;
++  const options = field && (CHOICE_PROFILES.has(profileOf(field)) || list(field.options).length > 1)
++    ? (list(field.options).length ? field.options : list(field.choices))
++    : (list(question?.options).length ? question.options : list(question?.choices));
++  if (options.length < 2) return [];
++  const numbers = options.map(choiceNumber);
++  if (numbers.some((value) => value === null || !Number.isFinite(value))) return [];
++  return [...new Set(numbers)].slice(0, MAX_CHOICES_CHECKED);
++};
++
++const same = (left, right) => Math.abs(left - right) <= 1e-9 * Math.max(1, Math.abs(left), Math.abs(right));
++const BRACKETED = /\((-?\d+(?:\.\d+)?(?:\/\d+)?)\)/g;
++const lineTries = (text, value) => {
++  const line = String(text ?? '').replace(/\s+/g, '');
++  if (!line) return false;
++  const asX = line.match(/^x=(.+)$/i);
++  if (asX) return choiceNumber(asX[1]) !== null && same(choiceNumber(asX[1]), value);
++  if (/x/i.test(line)) return false;
++  return [...line.matchAll(BRACKETED)].some((match) => {
++    const number = choiceNumber(match[1]);
++    return number !== null && same(number, value);
++  });
++};
++
++/** How many of the item's numeric choices the calculator's state shows tried (0..6). */
++export const choicesCheckedIn = (question, state) => {
++  const choices = numericChoices(question);
++  if (!choices.length || !isObject(state)) return 0;
++  const lines = list(state.lines).filter((line) => line && line.hidden !== true).slice(0, 40);
++  const tableXs = list(state.tables).flatMap((table) => list(table?.x)).slice(0, 400).map(Number).filter(Number.isFinite);
++  return choices.filter((value) => tableXs.some((x) => same(x, value)) || lines.some((line) => lineTries(line.text, value))).length;
++};
++
++/**
++ * The evidence for an attempt, or null when the calculator shows no choice
++ * tried. Browser side; the attempt policy re-reads it (techniqueEvidenceOf).
++ */
++export const testTheAnswerChoicesEvidence = (question, state) => {
++  const choicesChecked = choicesCheckedIn(question, state);
++  return choicesChecked > 0 ? { techniqueId: TEST_THE_ANSWER_CHOICES, choicesChecked } : null;
++};
++
++/** The evidence as the attempt keeps it, bounded, or null: never more than this. */
++export const techniqueEvidenceOf = (supportUsage) => {
++  const evidence = supportUsage?.calculatorTechniqueEvidence;
++  if (!isObject(evidence) || evidence.techniqueId !== TEST_THE_ANSWER_CHOICES) return null;
++  const choicesChecked = Math.trunc(Number(evidence.choicesChecked));
++  if (!Number.isFinite(choicesChecked) || choicesChecked < 1) return null;
++  return { techniqueId: TEST_THE_ANSWER_CHOICES, choicesChecked: Math.min(MAX_CHOICES_CHECKED, choicesChecked) };
++};
++
++/** Puts the bounded evidence on a support-usage object the attempt policy built, when there is any. */
++export const keepTechniqueEvidence = (target, source) => {
++  const evidence = techniqueEvidenceOf(source);
++  if (evidence && isObject(target)) target.calculatorTechniqueEvidence = evidence;
++  return target;
++};
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index b7a6b8162..594f5d098 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -167,6 +167,14 @@ import { speakAloud, speechAvailable } from './platform/language/speechText.js';
+ import { backUpQuestionText, questionReadingParts, questionReadingText, readingPartsShown } from './platform/language/questionReading.js';
+ import { useFollowThroughRules } from './platform/interaction/useFollowThroughRules.js';
+ import { KeypadConstantsProvider, keypadConstantsFor } from './platform/interaction/keypadConstants.js';
++import { readTechniqueSnapshot } from './platform/calculatorTechnique/techniqueObserverBus.js';
++import { testTheAnswerChoicesEvidence } from '../functions/shared/calculatorTechniques/testTheAnswerChoices.mjs';
++
++// G9's evidence for an attempt (only called with CALCULATOR_TECHNIQUES on; see attemptSupportUsage).
++const answerChoicesEvidence = (question) => {
++  const evidence = testTheAnswerChoicesEvidence(question, readTechniqueSnapshot());
++  return evidence ? { calculatorTechniqueEvidence: evidence } : null;
++};
+ 
+ // The graphing calculator (pass 3, PR-26) loads only for a question whose
+ // calculator is graphing. If its chunk cannot load, the keypad drawer stands
+@@ -1451,7 +1459,15 @@ function QuestionEngineBody({
+   // with the mathematics; the platform's generic back-up step, true of every
+   // problem of the type, is recorded (backUpStepUsed) but is not.
+   const attemptSupportUsage = () => attemptSupportUsageFrom({
+-    supportUsage,
++    // G9, test the answer choices, as evidence only (calculatorTechniques/
++    // testTheAnswerChoices.mjs): with CALCULATOR_TECHNIQUES on, how many of a
++    // multiple-choice item's choices the question's graphing calculator shows
++    // tried, read from its state at submit (never a key press). Never graded;
++    // never under an assessment context, where no graphing calculator is
++    // offered. Off, the build folds this to `supportUsage` alone.
++    supportUsage: globalThis.__CALCULATOR_TECHNIQUES__ && calculatorUsed && graphingCalculatorOffered
++      ? { ...supportUsage, ...answerChoicesEvidence(processedQuestion) }
++      : supportUsage,
+     hintUsed,
+     workedExampleUsed,
+     workedExampleShown,
+diff --git a/tests/browser/calculatorTechniqueAnswerChoices.mjs b/tests/browser/calculatorTechniqueAnswerChoices.mjs
+new file mode 100644
+index 000000000..225be1f0d
+--- /dev/null
++++ b/tests/browser/calculatorTechniqueAnswerChoices.mjs
+@@ -0,0 +1,86 @@
++/*
++ * G9, TEST THE ANSWER CHOICES (evidence only), IN A REAL BROWSER — WITH THE
++ * SWITCH ON. Real Chromium, 1366×768 and 390×844: an ordinary multiple-choice
++ * item (calculatorTechnique.html?item=mc) in the real QuestionEngine, on a dev
++ * server whose build constant turns the switch on:
++ *
++ *   npx vite --config tests/browser/calculatorTechniqueOn.vite.config.mjs --host 127.0.0.1 --port 5199 --strictPort &
++ *   node tests/browser/calculatorTechniqueAnswerChoices.mjs
++ *
++ * By keyboard: the question's graphing calculator opens from the work bar; two
++ * choices are tried as substitutions, 3(2)+2 and 3(4)+2; the calculator is
++ * closed; the choice is picked and submitted. The submission's supportUsage
++ * carries { techniqueId: 'testTheAnswerChoices', choicesChecked: 2 } beside
++ * calculatorUsed, and nothing that looks like a key press. Without the
++ * calculator nothing is kept; under an assessment context no graphing
++ * calculator is offered, so nothing can be.
++ */
++import assert from 'node:assert/strict';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
++const launchOptions = {};
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++const PANEL = '[data-graphing-calculator]';
++const BAR = 'button.mathmaster-work-bar-tool';
++
++const open = async (viewport, query) => {
++  const page = await browser.newPage({ viewport });
++  const errors = [];
++  page.on('pageerror', (error) => errors.push(String(error?.message || error)));
++  await page.goto(`${origin}/tests/browser/calculatorTechnique.html?item=mc&role=practice${query}`, { waitUntil: 'networkidle' });
++  await page.getByRole('radio', { name: '4' }).waitFor();
++  return { page, errors };
++};
++const pickAndSubmit = async (page) => {
++  await page.getByRole('radio', { name: '4' }).focus();
++  await page.keyboard.press('Enter');
++  await page.locator('button.mathmaster-bar-submit').focus();
++  await page.keyboard.press('Enter');
++  await page.waitForFunction(() => window.__mmGraded.length === 1, null, { timeout: 10000 });
++  return page.evaluate(() => window.__mmGraded[0]);
++};
++
++for (const [width, height] of [[1366, 768], [390, 844]]) {
++  const at = `${width}x${height}`;
++  const { page, errors } = await open({ width, height }, '');
++  const opener = page.locator(`${BAR}[aria-label="Graphing calculator"]`);
++  assert.equal(await opener.count(), 1, `${at}: the item's graphing calculator is offered`);
++  await opener.focus();
++  await page.keyboard.press('Enter');
++  await page.locator(PANEL).waitFor();
++  await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Line 1');
++  await page.keyboard.type('3(2)+2');
++  // Enter starts the next line, as on a handheld.
++  await page.keyboard.press('Enter');
++  await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Line 2');
++  await page.keyboard.type('3(4)+2');
++  await page.keyboard.press('Tab');
++  await page.locator(PANEL).getByRole('button', { name: 'Close graphing calculator' }).focus();
++  await page.keyboard.press('Enter');
++  await page.waitForFunction((selector) => !document.querySelector(selector), PANEL);
++
++  const graded = await pickAndSubmit(page);
++  assert.equal(graded.isCorrect, true, `${at}: the answer is graded as before`);
++  assert.equal(graded.supportUsage.calculatorUsed, true);
++  assert.deepEqual(graded.supportUsage.calculatorTechniqueEvidence, { techniqueId: 'testTheAnswerChoices', choicesChecked: 2 }, `${at}: two choices tried`);
++  assert.doesNotMatch(JSON.stringify(graded), /"key"|keydown|keystroke|3\(2\)\+2/i, `${at}: no key press and no line text in the submission`);
++  assert.deepEqual(errors, []);
++  await page.close();
++
++  // No calculator, no evidence.
++  const plain = await open({ width, height }, '');
++  const plainGraded = await pickAndSubmit(plain.page);
++  assert.equal('calculatorTechniqueEvidence' in (plainGraded.supportUsage || {}), false, `${at}: nothing kept without the calculator`);
++  await plain.page.close();
++
++  // An assessment context: no graphing calculator is offered at all.
++  const assessed = await open({ width, height }, '&ctx=sat');
++  assert.equal(await assessed.page.locator(`${BAR}[aria-label="Graphing calculator"]`).count(), 0, `${at}: no graphing calculator under an assessment context`);
++  await assessed.page.close();
++  console.log(`ok ${at}`);
++}
++await browser.close();
++console.log('G9 answer choices evidence: ok');
+diff --git a/tests/browser/calculatorTechniqueMain.jsx b/tests/browser/calculatorTechniqueMain.jsx
+index 208039f19..7e9b9eb98 100644
+--- a/tests/browser/calculatorTechniqueMain.jsx
++++ b/tests/browser/calculatorTechniqueMain.jsx
+@@ -8,6 +8,7 @@
+ //   ?role=<role>       the activity role (default practice)
+ //   ?course=<course>   the class's course for the no-calculator rule (default algebra1)
+ //   ?ctx=sat           an assessment context
++//   ?item=mc           an ordinary multiple-choice item (G9, test the answer choices: evidence only)
+ //
+ // Every graded submission lands in window.__mmGraded.
+ import React from 'react';
+@@ -26,7 +27,7 @@ const mode = params.get('mode') || 'learn';
+ const role = params.get('role') || 'practice';
+ const course = params.get('course') || 'algebra1';
+ 
+-const question = {
++let question = {
+   questionId: 'technique-g1',
+   type: 'calculatorTechnique',
+   toolId: 'calculatorTechnique',
+@@ -35,6 +36,16 @@ const question = {
+   calculatorTechnique: { id: 'solveByGraphingEachSide', mode, equation: '0.4x + 15 = 55', units: 'GB' },
+ };
+ 
++// G9: an ordinary multiple-choice STAAR review item with a graphing calculator.
++const MC_ITEM = {
++  questionId: 'staar-mc-1',
++  type: 'multiAnswer',
++  calculatorPolicy: 'graphing',
++  prompt: 'Which value of x makes 3x + 2 = 14 true?',
++  answerFields: [{ id: 'x', label: 'x', type: 'choice', inputProfile: 'choice', options: ['2', '4', '6', '8'], answer: '4' }],
++};
++if (params.get('item') === 'mc') question = MC_ITEM;
++
+ window.__mmGraded = [];
+ 
+ function Harness() {
+diff --git a/tests/platform/calculatorTechniqueAnswerChoices.test.mjs b/tests/platform/calculatorTechniqueAnswerChoices.test.mjs
+new file mode 100644
+index 000000000..b2d99e2f0
+--- /dev/null
++++ b/tests/platform/calculatorTechniqueAnswerChoices.test.mjs
+@@ -0,0 +1,118 @@
++/*
++ * G9, TEST THE ANSWER CHOICES (evidence only) — WITH THE SWITCH ON.
++ *
++ * What is kept: one small fact beside calculatorUsed in the attempt's
++ * supportUsage, { techniqueId: 'testTheAnswerChoices', choicesChecked: 1..6 },
++ * counted from the calculator's state at submit (never a key press). It is
++ * never graded (the attempt's status and credit are the same with or without
++ * it), never kept on a secure test (the secure functions name their support
++ * fields one by one), and nowhere but the attempt: the assignment's support
++ * summary and the evidence event do not take it.
++ *
++ * The build constant is set before anything is imported; this file is its own
++ * process (node --test).
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++globalThis.__CALCULATOR_TECHNIQUES__ = true;
++
++const {
++  MAX_CHOICES_CHECKED, choicesCheckedIn, numericChoices, techniqueEvidenceOf, testTheAnswerChoicesEvidence,
++} = await import('../../functions/shared/calculatorTechniques/testTheAnswerChoices.mjs');
++const { normalizeQuestionRecord, recordQuestionAttempt } = await import('../../functions/shared/attemptPolicy.mjs');
++const { buildIngestedAttempt, normalizeSubmissionEnvelope } = await import('../../functions/shared/submissionIngestion.mjs');
++const { buildSubmissionEnvelope } = await import('../../functions/shared/submissionEnvelope.mjs');
++const { techniqueSnapshot } = await import('../../src/platform/calculatorTechnique/techniqueObserverBus.js');
++const require = createRequire(import.meta.url);
++const { safeSupportUsage } = require('../../functions/lib/secureExamItems.js');
++
++const ITEM = Object.freeze({
++  questionId: 'q-mc',
++  type: 'multipleChoice',
++  prompt: 'Which value of x makes 3x + 2 = 14 true?',
++  calculatorPolicy: 'graphing',
++  answerFields: [{ id: 'a', inputProfile: 'choice', options: ['2', '4', '6', '8'] }],
++  correctAnswer: '4',
++  acceptedAnswers: ['4'],
++});
++const state = (lines = [], tables = []) => techniqueSnapshot([
++  ...lines.map((text, index) => ({ id: index + 1, text })),
++  ...tables.map((x, index) => ({ id: 100 + index, type: 'table', formula: '3x+2', x })),
++], [-10, 10, 10, -10]);
++
++test('the item\'s numeric choices; a non-numeric or open item has none', () => {
++  assert.deepEqual(numericChoices(ITEM), [2, 4, 6, 8]);
++  assert.deepEqual(numericChoices({ answerFields: [{ inputProfile: 'choice', options: ['$12', '1/2', '-3.5'] }] }), [12, 0.5, -3.5]);
++  assert.deepEqual(numericChoices({ answerFields: [{ inputProfile: 'choice', options: ['y = 2x', 'y = 3x'] }] }), []);
++  assert.deepEqual(numericChoices({ answerFields: [{ inputProfile: 'math' }] }), []);
++  assert.deepEqual(numericChoices({ type: 'multipleChoice', options: ['3/4', '2/3', '4/3'], answer: '3/4' }), [0.75, 2 / 3, 4 / 3], 'QuestionEngine\'s own multiple-choice shape');
++  assert.equal(numericChoices({ answerFields: [{ inputProfile: 'choice', options: ['1', '2', '3', '4', '5', '6', '7', '8'] }] }).length, MAX_CHOICES_CHECKED);
++});
++
++test('a choice is tried when the calculator shows it substituted in brackets, in a table, or as x = the choice', () => {
++  assert.equal(choicesCheckedIn(ITEM, state(['3(2)+2', '3(4)+2'])), 2);
++  assert.equal(choicesCheckedIn(ITEM, state(['3*4+2'])), 0, 'a bare number tries nothing: the 2 and the 3 are the equation\'s own');
++  assert.equal(choicesCheckedIn(ITEM, state(['x=6'])), 1);
++  assert.equal(choicesCheckedIn(ITEM, state([], [[0, 2, 4, 6, 8]])), 4);
++  assert.equal(choicesCheckedIn(ITEM, state(['y=3x+2', 'y=14'])), 0, 'a line in x names numbers, it tries none');
++  assert.equal(choicesCheckedIn(ITEM, state(['y=(2)x+14'])), 0, 'a line in x is a function, not a substitution, even with a number in brackets');
++  assert.equal(choicesCheckedIn(ITEM, state(['3(24)+2'])), 0, 'a number inside another number is not the choice');
++  assert.equal(choicesCheckedIn(ITEM, state([])), 0);
++  assert.equal(testTheAnswerChoicesEvidence(ITEM, state([])), null, 'nothing tried, nothing kept');
++  assert.deepEqual(testTheAnswerChoicesEvidence(ITEM, state(['3(2)+2'], [[4, 6, 8]])), { techniqueId: 'testTheAnswerChoices', choicesChecked: 4 });
++});
++
++test('what is kept is bounded: a count of 1 to 6 and the technique\'s name, nothing else', () => {
++  assert.deepEqual(techniqueEvidenceOf({ calculatorTechniqueEvidence: { techniqueId: 'testTheAnswerChoices', choicesChecked: 99, keys: 'abc', lines: ['y=2x'] } }), { techniqueId: 'testTheAnswerChoices', choicesChecked: 6 });
++  assert.equal(techniqueEvidenceOf({ calculatorTechniqueEvidence: { techniqueId: 'somethingElse', choicesChecked: 2 } }), null);
++  assert.equal(techniqueEvidenceOf({ calculatorTechniqueEvidence: { techniqueId: 'testTheAnswerChoices', choicesChecked: 0 } }), null);
++  assert.equal(techniqueEvidenceOf({ calculatorTechniqueEvidence: 'three' }), null);
++});
++
++const USAGE = Object.freeze({ calculatorUsed: true, accommodations: [], modifications: [] });
++const EVIDENCE = Object.freeze({ techniqueId: 'testTheAnswerChoices', choicesChecked: 3 });
++
++test('on: the attempt keeps it beside calculatorUsed, and keeps it when the record is read again; the grade is the same', () => {
++  const at = '2026-09-14T15:20:00.000Z';
++  const without = recordQuestionAttempt({ record: null, isCorrect: false, supportUsage: USAGE, occurredAt: at });
++  const carried = recordQuestionAttempt({ record: null, isCorrect: false, supportUsage: { ...USAGE, calculatorTechniqueEvidence: EVIDENCE }, occurredAt: at });
++  assert.deepEqual(carried.record.supportUsage.calculatorTechniqueEvidence, EVIDENCE);
++  assert.deepEqual(carried.result, without.result, 'never graded');
++  const { supportUsage: _a, ...restCarried } = carried.record;
++  const { supportUsage: _b, ...restWithout } = without.record;
++  assert.deepEqual(restCarried, restWithout);
++  assert.deepEqual(normalizeQuestionRecord(carried.record).supportUsage.calculatorTechniqueEvidence, EVIDENCE);
++  assert.equal('calculatorTechniqueEvidence' in normalizeQuestionRecord(without.record).supportUsage, false, 'a record without it keeps its shape');
++});
++
++test('on: through the server\'s ingestion it is in the attempt only, and the server\'s grade is unchanged', () => {
++  const ingest = (supportUsage) => buildIngestedAttempt({
++    envelope: normalizeSubmissionEnvelope(buildSubmissionEnvelope({
++      actionId: 'act-mc', kind: 'ordinarySubmission', studentId: 'S1', assignmentId: 'A1', questionIndex: 0, questionId: ITEM.questionId,
++      activityRole: 'practice', capturedAt: Date.parse('2026-09-14T15:20:00Z'), previousTotalAttempts: 0,
++      record: { status: 'correct', attemptCount: 1, totalAttempts: 1, partialCredit: 100, bestPartialCredit: 100, supportUsage },
++      response: { fields: { a: '4' }, answer: '4' },
++      supportUsage,
++    })),
++    assignment: { id: 'A1', schemaVersion: 5, title: 'STAAR review', assignedClassIds: ['class-a'], releaseAt: '2026-09-01T00:00:00Z', dueAt: '2026-09-20', lateDueAt: '2026-09-21', sections: [{ id: 's', role: 'practice', questions: [ITEM] }] },
++    question: { ...ITEM, activityRole: 'practice' },
++    canonicalRecord: null,
++    gradeDocument: { studentId: 'S1', classId: 'class-a', gradesByAssignment: {} },
++    ingestedAt: Date.parse('2026-09-14T15:20:05Z'),
++  });
++  const without = ingest(USAGE);
++  const carried = ingest({ ...USAGE, calculatorTechniqueEvidence: EVIDENCE });
++  assert.deepEqual(carried.record.supportUsage.calculatorTechniqueEvidence, EVIDENCE);
++  assert.equal(carried.record.status, without.record.status);
++  assert.equal(carried.record.partialCredit, without.record.partialCredit);
++  assert.equal(carried.gradedBy, without.gradedBy);
++  assert.doesNotMatch(JSON.stringify(carried.supportUsage), /calculatorTechniqueEvidence/, 'not in the assignment\'s support summary');
++  assert.doesNotMatch(JSON.stringify(carried.evidenceEvent), /calculatorTechniqueEvidence/, 'not in the evidence event');
++});
++
++test('never on a secure test: the secure functions keep only the support fields they name', () => {
++  const secure = safeSupportUsage({ ...USAGE, calculatorTechniqueEvidence: EVIDENCE });
++  assert.deepEqual(Object.keys(secure).sort(), ['accommodations', 'calculatorUsed', 'modifications', 'teacherAssisted']);
++});
+diff --git a/tests/platform/calculatorTechniqueAnswerChoicesOff.test.mjs b/tests/platform/calculatorTechniqueAnswerChoicesOff.test.mjs
+new file mode 100644
+index 000000000..10e95313e
+--- /dev/null
++++ b/tests/platform/calculatorTechniqueAnswerChoicesOff.test.mjs
+@@ -0,0 +1,87 @@
++/*
++ * G9, TEST THE ANSWER CHOICES (evidence only) — WITH THE SWITCH OFF, AS SHIPPED.
++ *
++ * While CALCULATOR_TECHNIQUES is off nothing changes for anyone: even if a
++ * submission carried G9's evidence, the stored attempt is byte for byte the
++ * attempt stored without it, through the attempt policy and through the
++ * server's ingestion. The browser never builds it (QuestionEngine.jsx folds
++ * the line to `supportUsage` alone; the build's every file is main's, as
++ * slice-patches/README.md records).
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++
++const { CALCULATOR_TECHNIQUES, calculatorTechniquesOn } = await import('../../functions/shared/learningDesignSwitches.mjs');
++const { normalizeQuestionRecord, recordQuestionAttempt } = await import('../../functions/shared/attemptPolicy.mjs');
++const { buildIngestedAttempt, normalizeSubmissionEnvelope } = await import('../../functions/shared/submissionIngestion.mjs');
++const { buildSubmissionEnvelope } = await import('../../functions/shared/submissionEnvelope.mjs');
++
++const EVIDENCE = Object.freeze({ techniqueId: 'testTheAnswerChoices', choicesChecked: 3 });
++const USAGE = Object.freeze({ calculatorUsed: true, accommodations: [], modifications: [], hintUsed: false });
++const withEvidence = { ...USAGE, calculatorTechniqueEvidence: EVIDENCE };
++
++const ITEM = Object.freeze({
++  questionId: 'q-mc',
++  type: 'multipleChoice',
++  prompt: 'Which value of x makes 3x + 2 = 14 true?',
++  calculatorPolicy: 'graphing',
++  answerFields: [{ id: 'a', inputProfile: 'choice', options: ['2', '4', '6', '8'] }],
++  correctAnswer: '4',
++  acceptedAnswers: ['4'],
++});
++const assignment = () => ({
++  id: 'A1', schemaVersion: 5, title: 'STAAR review', assignedClassIds: ['class-a'], releaseAt: '2026-09-01T00:00:00Z', dueAt: '2026-09-20', lateDueAt: '2026-09-21',
++  sections: [{ id: 's-practice', role: 'practice', questions: [ITEM] }],
++});
++const ingest = (supportUsage) => buildIngestedAttempt({
++  envelope: normalizeSubmissionEnvelope(buildSubmissionEnvelope({
++    actionId: 'act-mc', kind: 'ordinarySubmission', studentId: 'S1', assignmentId: 'A1', questionIndex: 0, questionId: ITEM.questionId,
++    activityRole: 'practice', capturedAt: Date.parse('2026-09-14T15:20:00Z'), previousTotalAttempts: 0,
++    record: { status: 'correct', attemptCount: 1, totalAttempts: 1, partialCredit: 100, bestPartialCredit: 100, supportUsage },
++    response: { fields: { a: '4' }, answer: '4' },
++    supportUsage,
++  })),
++  assignment: assignment(),
++  question: { ...ITEM, activityRole: 'practice' },
++  canonicalRecord: null,
++  gradeDocument: { studentId: 'S1', classId: 'class-a', gradesByAssignment: {} },
++  ingestedAt: Date.parse('2026-09-14T15:20:05Z'),
++});
++
++test('the switch is off as shipped', () => {
++  assert.equal(CALCULATOR_TECHNIQUES, false);
++  assert.equal(calculatorTechniquesOn(), false);
++});
++
++test('off: the attempt policy stores exactly what it stores today, evidence or none', () => {
++  const at = '2026-09-14T15:20:00.000Z';
++  const without = recordQuestionAttempt({ record: null, isCorrect: true, supportUsage: USAGE, occurredAt: at });
++  const carried = recordQuestionAttempt({ record: null, isCorrect: true, supportUsage: withEvidence, occurredAt: at });
++  assert.equal(JSON.stringify(carried), JSON.stringify(without));
++  assert.equal('calculatorTechniqueEvidence' in carried.record.supportUsage, false);
++  const stored = { status: 'correct', attemptCount: 1, supportUsage: withEvidence };
++  assert.equal(JSON.stringify(normalizeQuestionRecord(stored)), JSON.stringify(normalizeQuestionRecord({ ...stored, supportUsage: USAGE })));
++});
++
++test('off: the server\'s ingestion stores a byte-identical attempt, evidence or none', () => {
++  const without = ingest(USAGE);
++  const carried = ingest(withEvidence);
++  assert.equal(without.blocked, false, without.reason);
++  assert.equal(without.record.supportUsage.calculatorUsed, true, 'the support usage does reach the stored attempt');
++  assert.equal(JSON.stringify(carried.record), JSON.stringify(without.record));
++  assert.equal(JSON.stringify(carried.evidenceEvent), JSON.stringify(without.evidenceEvent));
++  assert.equal(JSON.stringify(carried.supportUsage), JSON.stringify(without.supportUsage));
++  assert.doesNotMatch(JSON.stringify(carried), /calculatorTechniqueEvidence|testTheAnswerChoices/);
++});
++
++test('off: the browser builds no evidence; its one line is guarded by the build constant first', () => {
++  const source = fs.readFileSync(new URL('../../src/QuestionEngine.jsx', import.meta.url), 'utf8');
++  const uses = source.split('\n').filter((line) => /answerChoicesEvidence\(processedQuestion\)/.test(line));
++  assert.equal(uses.length, 1);
++  assert.match(source, /supportUsage: globalThis\.__CALCULATOR_TECHNIQUES__ && calculatorUsed && graphingCalculatorOffered\n\s+\? \{ \.\.\.supportUsage, \.\.\.answerChoicesEvidence\(processedQuestion\) \}\n\s+: supportUsage,/);
++  const policy = fs.readFileSync(new URL('../../functions/shared/attemptPolicy.mjs', import.meta.url), 'utf8');
++  const keeps = policy.split('\n').filter((line) => /keepTechniqueEvidence\(/.test(line));
++  assert.equal(keeps.length, 2);
++  for (const line of keeps) assert.match(line, /^\s+if \(\(globalThis\.__CALCULATOR_TECHNIQUES__ \?\? CALCULATOR_TECHNIQUES\)/);
++});
+-- 
+2.43.0
+

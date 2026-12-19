@@ -1,0 +1,1103 @@
+From f5c143f1a130052bf6c8d1aac8149e7627ab3cee Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 10:08:08 +0000
+Subject: [PATCH] T1 calculator techniques: the switch, the record, the
+ calculator's side, the server's refusal
+
+The switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs), off as
+shipped, read by the server and, through vite.config.js's define, by the build.
+
+- The technique record: the calculator's state and the named actions of design section 2.1,
+  never keystrokes; every field bounded; at most 12,000 characters of JSON.
+- The calculator (GraphingCalculatorPanel.jsx) tells a listening technique item about named
+  actions and its state when a step closes, through a small module bus; every call is behind
+  the build constant, so with the switch off the panel's chunk is byte for byte main's.
+- While off, the server holds a submitted technique item for the teacher instead of taking
+  the browser's claim (submissionIngestion.mjs, 'calculator-techniques-off').
+
+With the switch off the whole build is byte-identical to main's (778 files, sha256 in
+slice-patches/README.md). Switch ledger: 14 hunks, all box b.
+---
+ ...2-11-what-changes-with-every-switch-off.md |   1 +
+ .../techniqueRecord.mjs.json                  |   3 +
+ .../shared/learningDesignSwitches.mjs.json    |   3 +
+ .../shared/submissionIngestion.mjs.json       |   4 +-
+ .../notes/calculator-techniques.md            |  12 +
+ .../GraphingCalculatorPanel.jsx.json          |  11 +-
+ .../techniqueObserverBus.js.json              |   3 +
+ .../calculatorTechniques/techniqueRecord.mjs  | 260 ++++++++++++++++++
+ functions/shared/learningDesignSwitches.mjs   |  43 +++
+ functions/shared/submissionIngestion.mjs      |  12 +
+ .../assessment/GraphingCalculatorPanel.jsx    |  22 +-
+ .../techniqueObserverBus.js                   |  86 ++++++
+ .../calculatorTechniqueObserver.test.mjs      |  78 ++++++
+ .../calculatorTechniqueRecord.test.mjs        | 157 +++++++++++
+ .../calculatorTechniqueSwitch.test.mjs        | 162 +++++++++++
+ vite.config.js                                |   4 +
+ 16 files changed, 858 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/calculatorTechniques/techniqueRecord.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/calculator-techniques.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/calculatorTechnique/techniqueObserverBus.js.json
+ create mode 100644 functions/shared/calculatorTechniques/techniqueRecord.mjs
+ create mode 100644 functions/shared/learningDesignSwitches.mjs
+ create mode 100644 src/platform/calculatorTechnique/techniqueObserverBus.js
+ create mode 100644 tests/platform/calculatorTechniqueObserver.test.mjs
+ create mode 100644 tests/platform/calculatorTechniqueRecord.test.mjs
+ create mode 100644 tests/platform/calculatorTechniqueSwitch.test.mjs
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index bb06d9343..72fd8193c 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -158,6 +158,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
++| `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | let the question's graphing calculator report its state and named actions to a calculator technique item, and register that item's tool | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; a technique item cannot be validated, and ingestion holds one for the teacher); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+ | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
+ | `FAMILY_MESSAGE_CREATOR_READY` | `src/platform/teacher/nextView/familiesModel.js` | off | (on `main` too, unchanged) | the same value as `main` |
+diff --git a/docs/plans/switch-ledger/functions/shared/calculatorTechniques/techniqueRecord.mjs.json b/docs/plans/switch-ledger/functions/shared/calculatorTechniques/techniqueRecord.mjs.json
+new file mode 100644
+index 000000000..315b6b9be
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/calculatorTechniques/techniqueRecord.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"15fa1fe0c308b0e6","at":"+1,260 (added)","box":"b","what":"the technique record's shape and bounds (state and named actions only), used only by technique code behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): in no build while off; calculatorTechniqueRecord.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+new file mode 100644
+index 000000000..844d4886a
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"cca3aee16d8de08e","at":"+1,43 (added)","box":"b","what":"the switch itself, the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped), and isCalculatorTechniqueItem; the build's define equals it; calculatorTechniqueSwitch.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+index 197737cba..59604d617 100644
+--- a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"205a5880745e5695","at":"+914,11","box":"d","what":"a fix (third audit, C13): only an answer (ordinarySubmission) builds an evidence event; a step or an authorized replacement took an attempt's key, the create-only mastery trigger applied it as that attempt and the real answer never counted; tests/platform/stepEvidenceIngestion.test.mjs and the emulator suite tests/integration/stepEvidenceMastery.test.mjs; here: `-  const evidenceEvent = question?.type === 'modelingLab' ? null : buildAttemptEvidenceEvent({`"}
++{"key":"205a5880745e5695","at":"+914,11","box":"d","what":"a fix (third audit, C13): only an answer (ordinarySubmission) builds an evidence event; a step or an authorized replacement took an attempt's key, the create-only mastery trigger applied it as that attempt and the real answer never counted; tests/platform/stepEvidenceIngestion.test.mjs and the emulator suite tests/integration/stepEvidenceMastery.test.mjs; here: `-  const evidenceEvent = question?.type === 'modelingLab' ? null : buildAttemptEvidenceEvent({`"},
++{"key":"48600e910bb6741b","at":"+661,11","box":"b","what":"the switch's OFF state on the server, the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): a submission of a calculator technique item is held for the teacher ('calculator-techniques-off') instead of taking the browser's claim. It acts only on an item naming the technique (toolId/type calculatorTechnique, or a calculatorTechnique block): none exists on main and the tool schema refuses one while off; every other question is ingested as before. A build folds the line away. calculatorTechniqueSwitch.test.mjs ('held for the teacher', 'ingested exactly as before')"},
++{"key":"5b108acc3f6e1c57","at":"+90","box":"b","what":"imports for the off-state refusal below, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped); calculatorTechniqueSwitch.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/calculator-techniques.md b/docs/plans/switch-ledger/notes/calculator-techniques.md
+new file mode 100644
+index 000000000..1db184b9f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/calculator-techniques.md
+@@ -0,0 +1,12 @@
++# Calculator technique items, first slice (lane: calculator techniques)
++
++Design: `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`, approved by the owner on 2026-12-19 (D1 to D9 as the design recommends). The switch: `CALCULATOR_TECHNIQUES` in `functions/shared/learningDesignSwitches.mjs`, **off as shipped**. `vite.config.js` defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, so the build and the server cannot disagree (`tests/platform/calculatorTechniqueSwitch.test.mjs` holds the define equal to the constant).
++
++Every hunk is box **b**. The proof that "off" changes nothing in the browser is the build itself: built with a fixed build identity, every file of `dist/` (778, all but `.vite/manifest.json`, which names the local `node_modules` path) has the same sha256 as `main`'s build. The names and hashes are in `slice-patches/README.md` for each patch.
++
++## T1: the switch, the record, the calculator's side, the server's refusal
++
++- `learningDesignSwitches.mjs` (new): the constant, `calculatorTechniquesOn()`, `isCalculatorTechniqueItem()`.
++- `calculatorTechniques/techniqueRecord.mjs` (new): the record's shape and bounds: the calculator's state and the named actions of section 2.1, never keystrokes. At most 12,000 characters of JSON, so it always fits a tool response. Loaded only by technique code. `calculatorTechniqueRecord.test.mjs`.
++- `calculatorTechnique/techniqueObserverBus.js` (new) and the hunks in `GraphingCalculatorPanel.jsx`: every call is inside `if (globalThis.__CALCULATOR_TECHNIQUES__)`, so while off the build drops the calls and the import. The panel's chunk is byte for byte `main`'s. While on, the panel sends a named action, or its state when a step closes (`calculator.lastEdit === null`). It never sends anything while a line is being typed. The panel sets the bus's snapshot source on every render and never clears it, so once it closes the last source still answers with what it last showed; its unmount cleanup is left exactly as on `main` (`secureExamToolDrawersFollowToolbar.test.mjs` pins it). `calculatorTechniqueObserver.test.mjs` checks the source; the browser journey `tests/browser/calculatorTechnique.mjs` types an equation key by key and shows nothing is recorded until the line is left.
++- `submissionIngestion.mjs`, two hunks: this is the switch's OFF state on the server, the one place where "off" acts. While off, the tool has no grading declaration. A submitted technique item would therefore take the sanitized client path and could be credited on the browser's claim, so it is held for the teacher (`calculator-techniques-off`) instead. It acts only on an item that names the technique. No such item exists on `main` (`git grep calculatorTechnique origin/main` finds nothing), and the tool schema refuses one while off. Every other question is ingested as before (the control test). A browser build folds the line away (`globalThis.__CALCULATOR_TECHNIQUES__ !== false`).
+diff --git a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
+index 0c657ed16..4d857283b 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
+@@ -1,6 +1,15 @@
+ [
++{"key":"421a7583009d56ec","at":"+932","box":"b","what":"a technique bus call inside `if (globalThis.__CALCULATOR_TECHNIQUES__)`, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): folded out of the build, the panel's chunk byte-identical to main's (slice-patches/README.md); calculatorTechniqueObserver.test.mjs"},
++{"key":"5637e4087cc426b4","at":"+949","box":"b","what":"a technique bus call inside `if (globalThis.__CALCULATOR_TECHNIQUES__)`, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): folded out of the build, the panel's chunk byte-identical to main's (slice-patches/README.md); calculatorTechniqueObserver.test.mjs"},
++{"key":"581ae6c80e4337b6","at":"+861","box":"b","what":"a technique bus call inside `if (globalThis.__CALCULATOR_TECHNIQUES__)`, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): folded out of the build, the panel's chunk byte-identical to main's (slice-patches/README.md); calculatorTechniqueObserver.test.mjs"},
++{"key":"58555a7bbb1f051a","at":"+27,4","box":"b","what":"a technique bus call inside `if (globalThis.__CALCULATOR_TECHNIQUES__)`, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): folded out of the build, the panel's chunk byte-identical to main's (slice-patches/README.md); calculatorTechniqueObserver.test.mjs"},
+ {"key":"69097472cd78947b","at":"+853","box":"d","what":"a new row, a table's first cell and the row after a removal take the focus when the change is drawn (a layout effect), not at the next animation frame; the frame stays as the backstop. Where the focus ends up is unchanged"},
+ {"key":"73028e74a427d281","at":"+1","box":"d","what":"a new row, a table's first cell and the row after a removal take the focus when the change is drawn (a layout effect), not at the next animation frame; the frame stays as the backstop. Where the focus ends up is unchanged"},
++{"key":"7a6745b960e6eb2a","at":"+1647,3","box":"b","what":"a technique bus call inside `if (globalThis.__CALCULATOR_TECHNIQUES__)`, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): folded out of the build, the panel's chunk byte-identical to main's (slice-patches/README.md); calculatorTechniqueObserver.test.mjs"},
+ {"key":"98e2430a617acd87","at":"+480,29","box":"d","what":"a new row, a table's first cell and the row after a removal take the focus when the change is drawn (a layout effect), not at the next animation frame; the frame stays as the backstop. Where the focus ends up is unchanged"},
+-{"key":"b1fccade46c91362","at":"+879","box":"d","what":"a new row, a table's first cell and the row after a removal take the focus when the change is drawn (a layout effect), not at the next animation frame; the frame stays as the backstop. Where the focus ends up is unchanged"}
++{"key":"9954e402599695d5","at":"+396,4","box":"b","what":"a technique bus call inside `if (globalThis.__CALCULATOR_TECHNIQUES__)`, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): folded out of the build, the panel's chunk byte-identical to main's (slice-patches/README.md); calculatorTechniqueObserver.test.mjs"},
++{"key":"b1fccade46c91362","at":"+879","box":"d","what":"a new row, a table's first cell and the row after a removal take the focus when the change is drawn (a layout effect), not at the next animation frame; the frame stays as the backstop. Where the focus ends up is unchanged"},
++{"key":"b2ea94f9710a057d","at":"+1614,2","box":"b","what":"a technique bus call inside `if (globalThis.__CALCULATOR_TECHNIQUES__)`, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): folded out of the build, the panel's chunk byte-identical to main's (slice-patches/README.md); calculatorTechniqueObserver.test.mjs"},
++{"key":"bb8732a48db6b98d","at":"+840,2","box":"b","what":"a technique bus call inside `if (globalThis.__CALCULATOR_TECHNIQUES__)`, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): folded out of the build, the panel's chunk byte-identical to main's (slice-patches/README.md); calculatorTechniqueObserver.test.mjs"},
++{"key":"ed5951eff9393a7a","at":"+346,3","box":"b","what":"a technique bus call inside `if (globalThis.__CALCULATOR_TECHNIQUES__)`, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): folded out of the build, the panel's chunk byte-identical to main's (slice-patches/README.md); calculatorTechniqueObserver.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/calculatorTechnique/techniqueObserverBus.js.json b/docs/plans/switch-ledger/src/platform/calculatorTechnique/techniqueObserverBus.js.json
+new file mode 100644
+index 000000000..7feafcb94
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/calculatorTechnique/techniqueObserverBus.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"18b98cf3c85b2877","at":"+1,86 (added)","box":"b","what":"the calculator technique observer bus (new), loaded only by code inside `if (globalThis.__CALCULATOR_TECHNIQUES__)` (CALCULATOR_TECHNIQUES, off as shipped): in no chunk while off"}
++]
+diff --git a/functions/shared/calculatorTechniques/techniqueRecord.mjs b/functions/shared/calculatorTechniques/techniqueRecord.mjs
+new file mode 100644
+index 000000000..d032b0b7c
+--- /dev/null
++++ b/functions/shared/calculatorTechniques/techniqueRecord.mjs
+@@ -0,0 +1,260 @@
++/*
++ * THE TECHNIQUE RECORD: WHAT THE CALCULATOR KEEPS WHILE A TECHNIQUE ITEM IS
++ * OPEN (docs/plans/2026-12-17-staar-calculator-technique-trainings.md,
++ * section 2.1).
++ *
++ * It rides inside the `calculatorTechnique` tool's own work, so it travels in
++ * the ordinary tool response (toolResponseContract.mjs) and is kept and
++ * deleted with the attempt that holds it. Nothing else stores it.
++ *
++ *   {
++ *     v: 1,
++ *     techniqueId,                       the catalog id the item names
++ *     state: {                           the calculator at submit
++ *       lines:  [{ id, text, hidden }]   at most 20; text at most 200 characters
++ *       tables: [{ id, formula, x }]     at most 6; a table of a line's rule and its x cells (at most 10)
++ *       window: { xMin, xMax, yMin, yMax }
++ *       angleMode: 'radians' | 'degrees'
++ *     },
++ *     actions: [                         the named actions, oldest first, at most 60 (the most recent are kept)
++ *       { type: 'line-added',   t, lineId }
++ *       { type: 'line-edited',  t, lineId }               one per line between two other actions (coalesced)
++ *       { type: 'line-split',   t, lineIds }              "Make each side its own line"
++ *       { type: 'window-set',   t, window }               the Window boxes applied
++ *       { type: 'zoom-fit',     t, window }
++ *       { type: 'table-opened', t, tableId }
++ *       { type: 'point-tapped', t, kind, lineIds, x, y, via, window }
++ *            kind: a gray point's kind ('intersection', 'solution', 'x-intercept', ...) or 'traced'
++ *            via:  'tap' (a gray point, by pointer or by its keyboard button) | 'trace' (the arrow keys or a tap on a line)
++ *     ],
++ *   }
++ *
++ * NEVER KEYSTROKES. No action is made from a key press inside a line: a
++ * line's text is read when the student leaves it (or the step otherwise
++ * closes), and only the text that is there then is kept. No cursor moves, no
++ * pans, no timings between keys. `t` is milliseconds since the item opened.
++ *
++ * At most TECHNIQUE_RECORD_LIMITS.maxJsonLength characters of JSON (half of
++ * TOOL_RESPONSE_LIMITS.maxJsonLength): over it, the oldest actions are dropped
++ * until it fits. The server never trusts the browser's copy of these bounds:
++ * every grader reads the record through sanitizeTechniqueRecord.
++ *
++ * Pure.
++ */
++
++export const TECHNIQUE_RECORD_VERSION = 1;
++
++export const TECHNIQUE_RECORD_LIMITS = /* @__PURE__ */ Object.freeze({
++  maxLines: 20,
++  maxLineText: 200,
++  maxTables: 6,
++  maxTableCells: 10,
++  maxCellText: 12,
++  maxActions: 60,
++  maxLineIds: 2,
++  maxTime: 86_400_000,
++  maxJsonLength: 12_000,
++});
++
++export const TECHNIQUE_ACTION_TYPES = /* @__PURE__ */ Object.freeze([
++  'line-added',
++  'line-edited',
++  'line-split',
++  'window-set',
++  'zoom-fit',
++  'table-opened',
++  'point-tapped',
++]);
++
++export const TECHNIQUE_POINT_KINDS = /* @__PURE__ */ Object.freeze([
++  'intersection',
++  'solution',
++  'x-intercept',
++  'y-intercept',
++  'minimum',
++  'maximum',
++  'traced',
++]);
++
++export const TECHNIQUE_POINT_ROUTES = /* @__PURE__ */ Object.freeze(['tap', 'trace']);
++
++const ACTION_TYPES = /* @__PURE__ */ new Set(TECHNIQUE_ACTION_TYPES);
++const POINT_KINDS = /* @__PURE__ */ new Set(TECHNIQUE_POINT_KINDS);
++const POINT_ROUTES = /* @__PURE__ */ new Set(TECHNIQUE_POINT_ROUTES);
++
++const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++const list = (value) => (Array.isArray(value) ? value : []);
++const clipText = (value, max) => (typeof value === 'string' ? value.slice(0, max) : '');
++
++/** A finite number, to 12 significant digits, or null. */
++export const techniqueNumber = (value) => {
++  const number = typeof value === 'number' ? value : (typeof value === 'string' && value.trim() !== '' ? Number(value) : Number.NaN);
++  if (!Number.isFinite(number)) return null;
++  const tidy = Number(number.toPrecision(12));
++  return tidy === 0 ? 0 : tidy;
++};
++
++const lineId = (value) => {
++  const id = Math.floor(Number(value));
++  return Number.isInteger(id) && id > 0 && id < 10_000 ? id : null;
++};
++
++const time = (value) => {
++  const t = Math.floor(Number(value));
++  return Number.isFinite(t) ? Math.max(0, Math.min(TECHNIQUE_RECORD_LIMITS.maxTime, t)) : 0;
++};
++
++/** A window: four finite numbers with xMin < xMax and yMin < yMax, or null. */
++export const techniqueWindow = (value) => {
++  if (!isObject(value)) return null;
++  const window = {
++    xMin: techniqueNumber(value.xMin),
++    xMax: techniqueNumber(value.xMax),
++    yMin: techniqueNumber(value.yMin),
++    yMax: techniqueNumber(value.yMax),
++  };
++  if (Object.values(window).some((number) => number === null)) return null;
++  if (!(window.xMin < window.xMax) || !(window.yMin < window.yMax)) return null;
++  return window;
++};
++
++const sanitizeAction = (raw) => {
++  if (!isObject(raw) || !ACTION_TYPES.has(raw.type)) return null;
++  const base = { type: raw.type, t: time(raw.t) };
++  switch (raw.type) {
++    case 'line-added':
++    case 'line-edited': {
++      const id = lineId(raw.lineId);
++      return id === null ? null : { ...base, lineId: id };
++    }
++    case 'line-split': {
++      const ids = list(raw.lineIds).map(lineId).filter((id) => id !== null).slice(0, TECHNIQUE_RECORD_LIMITS.maxLineIds);
++      return ids.length ? { ...base, lineIds: ids } : null;
++    }
++    case 'window-set':
++    case 'zoom-fit': {
++      const window = techniqueWindow(raw.window);
++      return window ? { ...base, window } : null;
++    }
++    case 'table-opened': {
++      const id = lineId(raw.tableId);
++      return id === null ? null : { ...base, tableId: id };
++    }
++    case 'point-tapped': {
++      const x = techniqueNumber(raw.x);
++      const y = techniqueNumber(raw.y);
++      if (x === null || y === null) return null;
++      const kind = POINT_KINDS.has(raw.kind) ? raw.kind : null;
++      const via = POINT_ROUTES.has(raw.via) ? raw.via : null;
++      if (!kind || !via) return null;
++      const ids = list(raw.lineIds).map(lineId).filter((id) => id !== null).slice(0, TECHNIQUE_RECORD_LIMITS.maxLineIds);
++      return { ...base, kind, lineIds: ids, x, y, via, window: techniqueWindow(raw.window) };
++    }
++    default:
++      return null;
++  }
++};
++
++const sanitizeState = (raw) => {
++  const state = isObject(raw) ? raw : {};
++  const seen = /* @__PURE__ */ new Set();
++  const lines = list(state.lines)
++    .map((line) => (isObject(line) ? { id: lineId(line.id), text: clipText(line.text, TECHNIQUE_RECORD_LIMITS.maxLineText), hidden: line.hidden === true } : null))
++    .filter((line) => line && line.id !== null && !seen.has(line.id) && seen.add(line.id))
++    .slice(0, TECHNIQUE_RECORD_LIMITS.maxLines);
++  const tables = list(state.tables)
++    .map((table) => (isObject(table) ? {
++      id: lineId(table.id),
++      formula: clipText(table.formula, TECHNIQUE_RECORD_LIMITS.maxLineText),
++      x: list(table.x).slice(0, TECHNIQUE_RECORD_LIMITS.maxTableCells).map((cell) => clipText(String(cell ?? ''), TECHNIQUE_RECORD_LIMITS.maxCellText)),
++    } : null))
++    .filter((table) => table && table.id !== null)
++    .slice(0, TECHNIQUE_RECORD_LIMITS.maxTables);
++  return {
++    lines,
++    tables,
++    window: techniqueWindow(state.window),
++    angleMode: state.angleMode === 'degrees' ? 'degrees' : 'radians',
++  };
++};
++
++/**
++ * The record, bounded: every field checked, unknown fields dropped, at most
++ * maxJsonLength characters of JSON. null when there is no record at all.
++ */
++export const sanitizeTechniqueRecord = (raw) => {
++  if (!isObject(raw)) return null;
++  const record = {
++    v: TECHNIQUE_RECORD_VERSION,
++    techniqueId: clipText(raw.techniqueId, 64),
++    state: sanitizeState(raw.state),
++    actions: list(raw.actions).map(sanitizeAction).filter(Boolean).slice(-TECHNIQUE_RECORD_LIMITS.maxActions),
++  };
++  while (record.actions.length && JSON.stringify(record).length > TECHNIQUE_RECORD_LIMITS.maxJsonLength) {
++    record.actions = record.actions.slice(1);
++  }
++  return record;
++};
++
++/**
++ * Append one action to a record's action list as the recorder does: a
++ * `line-edited` right after an action for the same line replaces nothing but
++ * is dropped (the line's text is in the state), and a traced point replaces a
++ * traced point just before it on the same line, so holding an arrow key is one
++ * action, not one per press. Returns a new list; never more than maxActions.
++ */
++export const appendTechniqueAction = (actions, raw) => {
++  const action = sanitizeAction(raw);
++  const before = list(actions);
++  if (!action) return before;
++  const last = before[before.length - 1];
++  if (action.type === 'line-edited' && last && ['line-added', 'line-edited'].includes(last.type) && last.lineId === action.lineId) {
++    return before;
++  }
++  if (action.type === 'point-tapped' && action.via === 'trace' && last?.type === 'point-tapped' && last.via === 'trace'
++    && JSON.stringify(last.lineIds) === JSON.stringify(action.lineIds)) {
++    return [...before.slice(0, -1), action];
++  }
++  return [...before, action].slice(-TECHNIQUE_RECORD_LIMITS.maxActions);
++};
++
++/** The tool's work: the answer box and the record. One builder for Check, the live report and the tests. */
++export const buildCalculatorTechniqueWork = ({ answer = '', techniqueRecord = null } = {}) => ({
++  answer: clipText(String(answer ?? ''), 64),
++  techniqueRecord: sanitizeTechniqueRecord(techniqueRecord),
++});
++
++const emptyState = () => ({ lines: [], tables: [], window: null, angleMode: 'radians' });
++
++/** A new record for one technique. */
++export const emptyTechniqueRecord = (techniqueId = '') => ({
++  v: TECHNIQUE_RECORD_VERSION,
++  techniqueId: clipText(String(techniqueId ?? ''), 64),
++  state: emptyState(),
++  actions: [],
++});
++
++/**
++ * One event from the calculator (techniqueObserverBus.js) applied to a record,
++ * at `t` milliseconds since the item opened. A `state` event replaces the
++ * state and adds `line-added` for a line that has text for the first time and
++ * `line-edited` for a line whose text changed; every other event is a named
++ * action. Anything else is ignored. Pure: returns a new record.
++ */
++export const applyTechniqueEvent = (record, event, t = 0) => {
++  const current = sanitizeTechniqueRecord(record) || emptyTechniqueRecord();
++  if (!isObject(event)) return current;
++  if (event.type === 'state') {
++    const next = sanitizeState(event);
++    let actions = current.actions;
++    const before = new Map(current.state.lines.map((line) => [line.id, line.text]));
++    next.lines.forEach((line) => {
++      const had = before.get(line.id);
++      if (!line.text.trim()) return;
++      if (had === undefined || !had.trim()) actions = appendTechniqueAction(actions, { type: 'line-added', t, lineId: line.id });
++      else if (had !== line.text) actions = appendTechniqueAction(actions, { type: 'line-edited', t, lineId: line.id });
++    });
++    return sanitizeTechniqueRecord({ ...current, state: next, actions });
++  }
++  return sanitizeTechniqueRecord({ ...current, actions: appendTechniqueAction(current.actions, { ...event, t }) });
++};
+diff --git a/functions/shared/learningDesignSwitches.mjs b/functions/shared/learningDesignSwitches.mjs
+new file mode 100644
+index 000000000..9cee8ac9e
+--- /dev/null
++++ b/functions/shared/learningDesignSwitches.mjs
+@@ -0,0 +1,43 @@
++/*
++ * THE LEARNING DESIGNS' SWITCHES: ONE CONSTANT, READ BY THE SERVER AND BY THE
++ * BUILD (docs/plans/2026-12-17-staar-calculator-technique-trainings.md,
++ * section 8).
++ *
++ * CALCULATOR_TECHNIQUES is the switch for calculator technique items (the
++ * `calculatorTechnique` registry tool). OFF as shipped. Flipping it is this
++ * one line.
++ *
++ *   The server imports it (calculatorTechniquesOn below). While off, the
++ *   tool's grader answers "ungraded: calculator-techniques-off" for every
++ *   technique item, so ingestion holds the work for the teacher and the bell
++ *   path closes it as unsupported: nothing is credited on the browser's word.
++ *
++ *   The build reads the same constant: vite.config.js defines
++ *   globalThis.__CALCULATOR_TECHNIQUES__ from it. Browser code asks that
++ *   constant, so off the minifier drops every technique branch, and the
++ *   tool is not in the build's registry at all (not one first-load byte).
++ *
++ * Every registration of the tool (catalog, registry, schema, grading manifest,
++ * graders) asks `(globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)`:
++ * in a build that is the build's constant, on the server and in tests this
++ * module's. Off, the tool is registered nowhere: an item naming it is refused
++ * by the tool schema as an unknown tool (so it cannot be assigned), and the
++ * server holds any submission of one for the teacher (submissionIngestion.mjs,
++ * 'calculator-techniques-off') instead of taking the browser's verdict.
++ *
++ * tests/platform/calculatorTechniqueSwitch.test.mjs holds the build's define
++ * equal to this constant, and both states.
++ */
++export const CALCULATOR_TECHNIQUES = false;
++
++/** For server code and tests (never folded by a build): is the feature on? */
++export const calculatorTechniquesOn = () => (globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) === true;
++
++export const CALCULATOR_TECHNIQUE_TOOL = 'calculatorTechnique';
++
++/** Is this question a calculator technique item, whatever else it says? */
++export const isCalculatorTechniqueItem = (question) => Boolean(question) && typeof question === 'object' && (
++  question.toolId === CALCULATOR_TECHNIQUE_TOOL
++  || question.type === CALCULATOR_TECHNIQUE_TOOL
++  || (Boolean(question.calculatorTechnique) && typeof question.calculatorTechnique === 'object')
++);
+diff --git a/functions/shared/submissionIngestion.mjs b/functions/shared/submissionIngestion.mjs
+index 34c352af6..e052e8439 100644
+--- a/functions/shared/submissionIngestion.mjs
++++ b/functions/shared/submissionIngestion.mjs
+@@ -87,6 +87,7 @@ import { normalizeDeliveryPin } from './questionGenerationIdentity.mjs';
+ import { classifyMisconceptions } from './misconceptionClassifiers.mjs';
+ 
+ import { PROGRESS_KINDS, boundedQuestionSeconds } from './submissionEnvelope.mjs';
++import { calculatorTechniquesOn, isCalculatorTechniqueItem } from './learningDesignSwitches.mjs';
+ 
+ export {
+   FORBIDDEN_ENVELOPE_FIELDS,
+@@ -657,6 +658,17 @@ export const buildIngestedAttempt = ({
+   if (modelingLab && !modelingLabMarker?.result?.evaluation) {
+     return { blocked: true, reason: 'modeling-lab-evaluation-missing' };
+   }
++  /*
++   * A CALCULATOR TECHNIQUE ITEM WHILE ITS SWITCH IS OFF IS NOT GRADED AT ALL
++   * (functions/shared/learningDesignSwitches.mjs). With the switch off the
++   * tool has no grading declaration, so without this the submission would take
++   * the sanitized client path below and could be credited on the browser's
++   * word. It is held for the teacher instead. Asked only on the server: a
++   * build (which defines the constant) folds this line away.
++   */
++  if (globalThis.__CALCULATOR_TECHNIQUES__ !== false && !calculatorTechniquesOn() && isCalculatorTechniqueItem(gradingQuestion)) {
++    return { blocked: true, reason: 'calculator-techniques-off' };
++  }
+   /*
+    * A grader can learn only while grading that the student was shown a
+    * surface the server does not mark — a balance literal whose workspace
+diff --git a/src/components/assessment/GraphingCalculatorPanel.jsx b/src/components/assessment/GraphingCalculatorPanel.jsx
+index 24a5efa2d..7b7c77e8f 100644
+--- a/src/components/assessment/GraphingCalculatorPanel.jsx
++++ b/src/components/assessment/GraphingCalculatorPanel.jsx
+@@ -24,6 +24,10 @@ import {
+ } from '../../platform/assessment/examToolLayout.js';
+ import { examToolTabEdge, useExamToolbarOffset, useNarrowScreen } from './examToolDrawerHooks.js';
+ import { readGraphingRows, writeGraphingRows } from '../calculator/graphingLineMemory.js';
++// Calculator technique items (functions/shared/learningDesignSwitches.mjs): every use is inside
++// `if (globalThis.__CALCULATOR_TECHNIQUES__)`, so with the switch off this import and those
++// branches are not in the build (techniqueObserverBus.js).
++import { emitTechniqueEvent, readTechniqueSnapshot, setTechniqueSnapshotSource, techniqueSnapshot } from '../../platform/calculatorTechnique/techniqueObserverBus.js';
+ import MathLine from '../calculator/graphing/MathLine.jsx';
+ import GraphingKeypad from '../calculator/graphing/GraphingKeypad.jsx';
+ import TableRow from '../calculator/graphing/TableRow.jsx';
+@@ -339,6 +343,9 @@ export default function GraphingCalculatorPanel({
+   const lines = calculator.rows;
+   useEffect(() => {
+     writeGraphingRows(keepLinesKey, rowsToKeep(calculator));
++    // A technique item hears the calculator's state when a step closes (the student left the line, or
++    // added, split, hid or removed one), never while a line is being typed in: no key press reaches it.
++    if (globalThis.__CALCULATOR_TECHNIQUES__ && calculator.lastEdit === null) emitTechniqueEvent({ type: 'state', ...readTechniqueSnapshot() });
+   }, [keepLinesKey, calculator]);
+   const [angleMode, setAngleMode] = useState(ANGLE_MODES.RADIANS);
+   const [view, setView] = useState(() => [...DEFAULT_VIEWPORT]);
+@@ -386,6 +393,10 @@ export default function GraphingCalculatorPanel({
+   const regionsRef = useRef([]);
+   const viewRef = useRef(view);
+   viewRef.current = view;
++  // What a technique item reads at submit: the lines, the window and the angle mode, now. Set on
++  // every render, so once the panel closes the last one still answers with what it last showed,
++  // until another calculator opens (techniqueObserverBus.js).
++  if (globalThis.__CALCULATOR_TECHNIQUES__) setTechniqueSnapshotSource(() => techniqueSnapshot(calculator.rows, viewRef.current, angleMode));
+   // The view is the default one until the student moves it.
+   const atHomeRef = useRef(true);
+   const sizeRef = useRef(boardSize);
+@@ -828,6 +839,8 @@ export default function GraphingCalculatorPanel({
+       });
+       markPlanePart(traced, 'closed');
+       tracedRef.current.push(traced);
++      // A traced point (the arrow keys, or a tap on a line): the keyboard's way to a point.
++      if (globalThis.__CALCULATOR_TECHNIQUES__) emitTechniqueEvent({ type: 'point-tapped', kind: 'traced', lineIds: [linesRef.current[selectedIndex]?.id], x: traceX, y: tracedY, via: 'trace', window: techniqueSnapshot([], viewRef.current).window });
+     }
+     board.unsuspendUpdate();
+   }, [traceX, tracedY, tracedColor, graphState]);
+@@ -847,6 +860,7 @@ export default function GraphingCalculatorPanel({
+     if (!canAddRow(calculator)) return;
+     const id = calculator.nextId;
+     dispatch({ type: 'addTable', afterId, formula });
++    if (globalThis.__CALCULATOR_TECHNIQUES__) emitTechniqueEvent({ type: 'table-opened', tableId: id });
+     activeLineRef.current = id;
+     setSelectedLine(id);
+     setAnnouncement(formula ? 'Table added under the line. Type your own x values.' : 'Table added. Type x and y values to plot points.');
+@@ -917,6 +931,7 @@ export default function GraphingCalculatorPanel({
+     if (entry?.kind !== ENTRY_KINDS.EQUATION || lines.length >= GRAPHING_LIMITS.maxEntries) return;
+     const texts = entry.sides.map((side) => `y=${side.text}`);
+     dispatch({ type: 'split', id, texts });
++    if (globalThis.__CALCULATOR_TECHNIQUES__) emitTechniqueEvent({ type: 'line-split', lineIds: [id, calculator.nextId] });
+     setSelectedLine(id);
+     setSelectedPoint(null);
+     setAnnouncement(`Line ${index + 1} is now y = ${entry.sides[0].text}, and line ${index + 2} is y = ${entry.sides[1].text}.`);
+@@ -933,6 +948,7 @@ export default function GraphingCalculatorPanel({
+     }
+     setWindowError('');
+     applyView(result.box);
++    if (globalThis.__CALCULATOR_TECHNIQUES__) emitTechniqueEvent({ type: 'window-set', window: techniqueSnapshot([], result.box).window });
+   };
+   const goHome = () => {
+     setWindowError('');
+@@ -1596,6 +1612,8 @@ export default function GraphingCalculatorPanel({
+                           onClick={() => {
+                             setSelectedPoint(chosen ? null : pointKey(point));
+                             if (!chosen) setAnnouncement(describePoint(point));
++                            // A gray point read (by pointer, or by its button from the keyboard).
++                            if (globalThis.__CALCULATOR_TECHNIQUES__ && !chosen) emitTechniqueEvent({ type: 'point-tapped', kind: ['intersection', 'solution'].find((kind) => point.kinds.includes(kind)) || point.kinds[0], lineIds: point.lines.map((index) => lines[index]?.id), x: point.x, y: point.y, via: 'tap', window: techniqueSnapshot([], view).window });
+                           }}
+                           style={{ left: at.left - 22, top: at.top - 22 }}
+                         >
+@@ -1627,7 +1645,9 @@ export default function GraphingCalculatorPanel({
+                   <WrenchIcon />
+                 </button>
+                 {fitted && (
+-                  <button type="button" className="gc-icon-button" aria-label="Zoom to fit" title="Zoom to fit the points" data-graphing-fit="" onClick={() => applyView(fitted)}>
++                  <button type="button" className="gc-icon-button" aria-label="Zoom to fit" title="Zoom to fit the points" data-graphing-fit="" onClick={() => (globalThis.__CALCULATOR_TECHNIQUES__
++                  ? (applyView(fitted), emitTechniqueEvent({ type: 'zoom-fit', window: techniqueSnapshot([], fitted).window }))
++                  : applyView(fitted))}>
+                     <FitIcon />
+                   </button>
+                 )}
+diff --git a/src/platform/calculatorTechnique/techniqueObserverBus.js b/src/platform/calculatorTechnique/techniqueObserverBus.js
+new file mode 100644
+index 000000000..8de6d3f52
+--- /dev/null
++++ b/src/platform/calculatorTechnique/techniqueObserverBus.js
+@@ -0,0 +1,86 @@
++/*
++ * HOW A TECHNIQUE ITEM WATCHES THE QUESTION'S GRAPHING CALCULATOR
++ * (docs/plans/2026-12-17-staar-calculator-technique-trainings.md, 2.1).
++ *
++ * The technique item never draws a calculator of its own: the student uses
++ * the question's graphing calculator, the one QuestionEngine already offers
++ * by the calculator policy (calculatorPolicy.js). So the course rule for
++ * grades 6 and 7, an assignment set to "no calculator", an assessment context
++ * and every gray-point guard apply exactly as they do today: where the policy
++ * gives no graphing calculator there is nothing to watch, and the item's
++ * technique stages cannot be done.
++ *
++ * The calculator (GraphingCalculatorPanel.jsx) talks to this bus only inside
++ * `if (globalThis.__CALCULATOR_TECHNIQUES__)`, so with the switch off the
++ * panel's chunk is byte for byte today's and this module is in no build.
++ * While on, the panel tells it two things, and nothing else:
++ *
++ *   emitTechniqueEvent(event)    a named action (techniqueRecord.mjs), or
++ *                                { type: 'state', ... } when a step closes:
++ *                                the student left a line, or added, split,
++ *                                hid or removed one. Never a key press inside
++ *                                a line.
++ *   setTechniqueSnapshotSource   how to read the calculator's state now (at
++ *                                submit); set on every render and never
++ *                                cleared (readTechniqueSnapshot).
++ *
++ * Only an open technique item listens (setTechniqueListener). With no
++ * listener, an event goes nowhere: an ordinary question's calculator is
++ * unchanged.
++ */
++let listener = null;
++let snapshotSource = null;
++
++export const setTechniqueListener = (next) => {
++  listener = typeof next === 'function' ? next : null;
++  return () => {
++    if (listener === next) listener = null;
++  };
++};
++
++export const emitTechniqueEvent = (event) => {
++  if (!listener || !event || typeof event !== 'object') return;
++  try {
++    listener(event);
++  } catch {
++    // A listener's fault never reaches the calculator.
++  }
++};
++
++export const setTechniqueSnapshotSource = (source) => {
++  snapshotSource = typeof source === 'function' ? source : null;
++};
++
++/**
++ * The calculator's state now, or, once it has closed, as it last showed it:
++ * the panel sets its source on every render and never clears it, so its last
++ * source still answers (a student often closes the calculator before
++ * answering, and it keeps its lines for the rest of the assignment anyway,
++ * graphingLineMemory.js). The next calculator to open replaces it, so a reader
++ * asks only when it knows this question's calculator was used: the technique
++ * item once it has heard from it, G9 only when calculatorUsed is true. Null
++ * when none has opened.
++ */
++export const readTechniqueSnapshot = () => {
++  try {
++    return snapshotSource ? snapshotSource() : null;
++  } catch {
++    return null;
++  }
++};
++
++/*
++ * The calculator's state as the technique record keeps it (techniqueRecord.mjs):
++ * its lines and tables from the panel's rows, its window from the board's
++ * bounding box [left, top, right, bottom].
++ */
++export const techniqueSnapshot = (rows = [], view = null, angleMode = 'radians') => {
++  const box = Array.isArray(view) && view.length === 4 ? view.map(Number) : null;
++  const list = Array.isArray(rows) ? rows : [];
++  return {
++    lines: list.filter((row) => row && row.type !== 'table').map((row) => ({ id: row.id, text: String(row.text ?? ''), hidden: row.hidden === true })),
++    tables: list.filter((row) => row?.type === 'table').map((row) => ({ id: row.id, formula: String(row.formula ?? ''), x: Array.isArray(row.x) ? row.x : [] })),
++    window: box ? { xMin: box[0], xMax: box[2], yMin: box[3], yMax: box[1] } : null,
++    angleMode: angleMode === 'degrees' ? 'degrees' : 'radians',
++  };
++};
+diff --git a/tests/platform/calculatorTechniqueObserver.test.mjs b/tests/platform/calculatorTechniqueObserver.test.mjs
+new file mode 100644
+index 000000000..68e52f81e
+--- /dev/null
++++ b/tests/platform/calculatorTechniqueObserver.test.mjs
+@@ -0,0 +1,78 @@
++/*
++ * THE CALCULATOR'S SIDE OF A TECHNIQUE ITEM (GraphingCalculatorPanel.jsx and
++ * src/platform/calculatorTechnique/techniqueObserverBus.js).
++ *
++ * The calculator talks to the bus only behind the build constant, so with the
++ * switch off its chunk is byte for byte today's (proved by the build compare in
++ * slice-patches/README.md). While on, it sends only named actions and the
++ * state when a step closes: never a key press. The browser journey
++ * (tests/browser/calculatorTechnique.mjs) types an equation key by key and
++ * shows nothing is recorded until the line is left.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++
++const panel = read('src/components/assessment/GraphingCalculatorPanel.jsx');
++const BUS_CALLS = /\b(emitTechniqueEvent|readTechniqueSnapshot|setTechniqueSnapshotSource|techniqueSnapshot)\(/g;
++
++test('every call the calculator makes to the technique bus is behind the build constant', () => {
++  const lines = panel.split('\n');
++  const calls = lines.map((line, index) => ({ line, index })).filter(({ line }) => BUS_CALLS.test(line) && !line.startsWith('import '));
++  BUS_CALLS.lastIndex = 0;
++  assert.ok(calls.length >= 8, `found ${calls.length}`);
++  calls.forEach(({ line, index }) => {
++    const guarded = /globalThis\.__CALCULATOR_TECHNIQUES__/.test(line)
++      || /^\s*\? \(applyView\(fitted\), emitTechniqueEvent/.test(line) && /globalThis\.__CALCULATOR_TECHNIQUES__/.test(lines[index - 1]);
++    assert.ok(guarded, `line ${index + 1} calls the bus outside the switch: ${line.trim()}`);
++  });
++});
++
++test('the calculator emits only named actions and closed-step state', async () => {
++  const { TECHNIQUE_ACTION_TYPES } = await import('../../functions/shared/calculatorTechniques/techniqueRecord.mjs');
++  const emitted = [...panel.matchAll(/emitTechniqueEvent\(\{ type: '([^']+)'/g)].map((match) => match[1]);
++  assert.deepEqual([...new Set(emitted)].sort(), ['line-split', 'point-tapped', 'state', 'table-opened', 'window-set', 'zoom-fit']);
++  emitted.filter((type) => type !== 'state').forEach((type) => assert.ok(TECHNIQUE_ACTION_TYPES.includes(type), type));
++  // The state is sent only when no line is being typed in (lastEdit is null once a step closes).
++  assert.match(panel, /if \(globalThis\.__CALCULATOR_TECHNIQUES__ && calculator\.lastEdit === null\) emitTechniqueEvent\(\{ type: 'state', \.\.\.readTechniqueSnapshot\(\) \}\);/);
++  // Nothing in a key handler reaches the bus.
++  const keyHandlers = [...panel.matchAll(/onKey(?:Down|Up|Press)=\{[^}]*\}/g)].map((match) => match[0]);
++  keyHandlers.forEach((handler) => assert.doesNotMatch(handler, /Technique/));
++});
++
++test('the snapshot is the state the design names: lines, tables, window, angle mode', async () => {
++  const { techniqueSnapshot } = await import('../../src/platform/calculatorTechnique/techniqueObserverBus.js');
++  const snapshot = techniqueSnapshot(
++    // Rows as graphingCalculatorState.js keeps them.
++    [{ id: 1, text: 'y=0.4x+15', color: '#000', hidden: false }, { id: 2, type: 'table', text: '', formula: 'y=55', x: ['100', '101'], y: ['', ''], color: '#000', hidden: false }],
++    [-10, 70, 150, -10],
++    'radians',
++  );
++  assert.deepEqual(Object.keys(snapshot).sort(), ['angleMode', 'lines', 'tables', 'window']);
++  assert.deepEqual(snapshot.window, { xMin: -10, xMax: 150, yMin: -10, yMax: 70 });
++  assert.deepEqual(snapshot.lines, [{ id: 1, text: 'y=0.4x+15', hidden: false }], 'no colour, no cursor: only what the record keeps');
++  assert.deepEqual(snapshot.tables, [{ id: 2, formula: 'y=55', x: ['100', '101'] }], 'a table\'s x column, never its typed y cells');
++});
++
++test('with no listener an event goes nowhere; a listener\'s fault never reaches the calculator', async () => {
++  const bus = await import('../../src/platform/calculatorTechnique/techniqueObserverBus.js');
++  bus.emitTechniqueEvent({ type: 'window-set' });
++  const heard = [];
++  const stop = bus.setTechniqueListener((event) => heard.push(event.type));
++  bus.emitTechniqueEvent({ type: 'line-split' });
++  bus.emitTechniqueEvent(null);
++  bus.emitTechniqueEvent('key 4');
++  assert.deepEqual(heard, ['line-split']);
++  stop();
++  bus.emitTechniqueEvent({ type: 'zoom-fit' });
++  assert.deepEqual(heard, ['line-split']);
++  bus.setTechniqueListener(() => { throw new Error('listener broke'); });
++  assert.doesNotThrow(() => bus.emitTechniqueEvent({ type: 'zoom-fit' }));
++  bus.setTechniqueListener(null);
++  assert.equal(bus.readTechniqueSnapshot(), null);
++  bus.setTechniqueSnapshotSource(() => { throw new Error('board gone'); });
++  assert.equal(bus.readTechniqueSnapshot(), null);
++  bus.setTechniqueSnapshotSource(null);
++});
+diff --git a/tests/platform/calculatorTechniqueRecord.test.mjs b/tests/platform/calculatorTechniqueRecord.test.mjs
+new file mode 100644
+index 000000000..b27b43014
+--- /dev/null
++++ b/tests/platform/calculatorTechniqueRecord.test.mjs
+@@ -0,0 +1,157 @@
++/*
++ * THE TECHNIQUE RECORD (design section 2.1): only the calculator's state and
++ * named actions, never keystrokes; every field bounded; at most 12,000
++ * characters of JSON; it always fits a tool response.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++
++import {
++  TECHNIQUE_ACTION_TYPES,
++  TECHNIQUE_RECORD_LIMITS,
++  appendTechniqueAction,
++  applyTechniqueEvent,
++  buildCalculatorTechniqueWork,
++  emptyTechniqueRecord,
++  sanitizeTechniqueRecord,
++  techniqueNumber,
++} from '../../functions/shared/calculatorTechniques/techniqueRecord.mjs';
++import { TOOL_RESPONSE_LIMITS, buildToolResponse } from '../../functions/shared/serverGrading/toolResponseContract.mjs';
++
++const LIMITS = TECHNIQUE_RECORD_LIMITS;
++
++test('the named actions are exactly the design\'s list', () => {
++  assert.deepEqual([...TECHNIQUE_ACTION_TYPES].sort(), ['line-added', 'line-edited', 'line-split', 'point-tapped', 'table-opened', 'window-set', 'zoom-fit'].sort());
++});
++
++test('no record at all is null; a record that is not an object is null', () => {
++  assert.equal(sanitizeTechniqueRecord(null), null);
++  assert.equal(sanitizeTechniqueRecord('keys'), null);
++  assert.equal(sanitizeTechniqueRecord([1, 2]), null);
++});
++
++test('unknown fields, unknown actions and keystroke-shaped events are dropped', () => {
++  const record = sanitizeTechniqueRecord({
++    v: 99,
++    techniqueId: 'solveByGraphingEachSide',
++    keystrokes: ['0', '.', '4'],
++    state: { lines: [{ id: 1, text: 'y=0.4x+15', hidden: false, color: 'red' }], tables: [], window: null, angleMode: 'radians', cursor: 4 },
++    actions: [
++      { type: 'key', key: '4', t: 10 },
++      { type: 'keydown', t: 11 },
++      { type: 'line-added', t: 12, lineId: 1, text: 'should not travel' },
++      { type: 'point-tapped', t: 13, kind: 'made-up', lineIds: [1, 2], x: 1, y: 2, via: 'tap' },
++    ],
++  });
++  assert.equal(record.v, 1);
++  assert.equal('keystrokes' in record, false);
++  assert.deepEqual(Object.keys(record.state).sort(), ['angleMode', 'lines', 'tables', 'window']);
++  assert.deepEqual(Object.keys(record.state.lines[0]).sort(), ['hidden', 'id', 'text']);
++  assert.deepEqual(record.actions.map((action) => action.type), ['line-added']);
++  assert.equal('text' in record.actions[0], false);
++});
++
++test('every field is bounded', () => {
++  const long = 'x'.repeat(5000);
++  const record = sanitizeTechniqueRecord({
++    techniqueId: long,
++    state: {
++      lines: Array.from({ length: 50 }, (_, index) => ({ id: index + 1, text: long, hidden: false })),
++      tables: Array.from({ length: 20 }, (_, index) => ({ id: index + 100, formula: long, x: Array.from({ length: 40 }, () => long) })),
++      window: { xMin: -1e300, xMax: 1e300, yMin: Number.NaN, yMax: 5 },
++      angleMode: long,
++    },
++    actions: Array.from({ length: 500 }, (_, index) => ({ type: 'window-set', t: index * 1e12, window: { xMin: 0, xMax: 1, yMin: 0, yMax: 1 } })),
++  });
++  assert.ok(record.techniqueId.length <= 64);
++  assert.ok(record.state.lines.length <= LIMITS.maxLines);
++  record.state.lines.forEach((line) => assert.ok(line.text.length <= LIMITS.maxLineText));
++  assert.ok(record.state.tables.length <= LIMITS.maxTables);
++  record.state.tables.forEach((table) => {
++    assert.ok(table.formula.length <= LIMITS.maxLineText);
++    assert.ok(table.x.length <= LIMITS.maxTableCells);
++    table.x.forEach((cell) => assert.ok(cell.length <= LIMITS.maxCellText));
++  });
++  assert.ok(record.actions.length <= LIMITS.maxActions);
++  record.actions.forEach((action) => assert.ok(action.t >= 0 && action.t <= LIMITS.maxTime));
++  assert.ok(['radians', 'degrees'].includes(record.state.angleMode));
++});
++
++test('the worst case is at most 12,000 characters, and its tool response is never oversize', () => {
++  const long = '9'.repeat(5000);
++  const window = { xMin: -123456.789012, xMax: 123456.789012, yMin: -123456.789012, yMax: 123456.789012 };
++  const worst = sanitizeTechniqueRecord({
++    techniqueId: long,
++    state: {
++      lines: Array.from({ length: 50 }, (_, index) => ({ id: 1_000_000 + index, text: long, hidden: true })),
++      tables: Array.from({ length: 20 }, (_, index) => ({ id: 2_000_000 + index, formula: long, x: Array.from({ length: 40 }, () => long) })),
++      window,
++      angleMode: 'degrees',
++    },
++    actions: Array.from({ length: 500 }, (_, index) => ({
++      type: 'point-tapped', t: 86_000_000 + index, kind: 'intersection', lineIds: [1_000_000 + index, 1_000_001 + index, 9], x: -123456.789012345, y: 123456.789012345, via: 'trace', window,
++    })),
++  });
++  const json = JSON.stringify(worst);
++  assert.ok(json.length <= LIMITS.maxJsonLength, `${json.length} characters`);
++  const response = buildToolResponse({ question: { type: 'calculatorTechnique' }, toolId: 'calculatorTechnique', work: buildCalculatorTechniqueWork({ answer: long, techniqueRecord: worst }) });
++  assert.equal(response.oversize, undefined);
++  assert.ok(response.value.length <= TOOL_RESPONSE_LIMITS.maxJsonLength);
++});
++
++test('numbers keep 12 significant digits; nothing non-finite survives', () => {
++  assert.equal(techniqueNumber(1 / 3), 0.333333333333);
++  assert.equal(techniqueNumber(Number.POSITIVE_INFINITY), null);
++  assert.equal(techniqueNumber(Number.NaN), null);
++  assert.equal(techniqueNumber('7'), 7, 'a number the calculator wrote as text is read');
++  assert.equal(techniqueNumber('seven'), null);
++  assert.equal(techniqueNumber(''), null);
++  assert.equal(techniqueNumber(true), null);
++  assert.equal(techniqueNumber(-0), 0);
++});
++
++test('a line-edited right after an action on the same line is not added again (the line\'s text is in the state)', () => {
++  let actions = appendTechniqueAction([], { type: 'line-added', t: 1, lineId: 1 });
++  actions = appendTechniqueAction(actions, { type: 'line-edited', t: 2, lineId: 1 });
++  actions = appendTechniqueAction(actions, { type: 'line-edited', t: 3, lineId: 1 });
++  assert.deepEqual(actions.map((action) => action.type), ['line-added']);
++  actions = appendTechniqueAction(actions, { type: 'line-edited', t: 4, lineId: 2 });
++  assert.deepEqual(actions.map((action) => [action.type, action.lineId]), [['line-added', 1], ['line-edited', 2]]);
++});
++
++test('holding an arrow key on the trace is one action, the last place it landed', () => {
++  let actions = [];
++  [1, 2, 3, 4].forEach((x) => {
++    actions = appendTechniqueAction(actions, { type: 'point-tapped', t: x, kind: 'traced', lineIds: [1], x, y: x * 2, via: 'trace' });
++  });
++  assert.equal(actions.length, 1);
++  assert.equal(actions[0].x, 4);
++  actions = appendTechniqueAction(actions, { type: 'point-tapped', t: 5, kind: 'traced', lineIds: [2], x: 5, y: 5, via: 'trace' });
++  assert.equal(actions.length, 2);
++});
++
++test('a state event replaces the state and names what changed; nothing else is invented', () => {
++  let record = emptyTechniqueRecord('solveByGraphingEachSide');
++  record = applyTechniqueEvent(record, { type: 'state', lines: [{ id: 1, text: '', hidden: false }], tables: [], window: null }, 100);
++  assert.deepEqual(record.actions, [], 'an empty line is not an action');
++  record = applyTechniqueEvent(record, { type: 'state', lines: [{ id: 1, text: '0.4x+15=55', hidden: false }], tables: [], window: null }, 200);
++  assert.deepEqual(record.actions.map((action) => action.type), ['line-added']);
++  record = applyTechniqueEvent(record, { type: 'line-split', lineIds: [1, 2] }, 300);
++  record = applyTechniqueEvent(record, { type: 'state', lines: [{ id: 1, text: 'y=0.4x+15', hidden: false }, { id: 2, text: 'y=55', hidden: false }], tables: [], window: null }, 301);
++  assert.deepEqual(record.actions.map((action) => action.type), ['line-added', 'line-split', 'line-edited', 'line-added']);
++  assert.deepEqual(record.state.lines.map((line) => line.text), ['y=0.4x+15', 'y=55']);
++  record = applyTechniqueEvent(record, { type: 'unknown' }, 400);
++  record = applyTechniqueEvent(record, 'key 4', 401);
++  assert.equal(record.actions.length, 4);
++});
++
++test('the oldest actions give way first when the record would be too long', () => {
++  const big = 'y='.padEnd(200, '1');
++  const record = sanitizeTechniqueRecord({
++    state: { lines: Array.from({ length: 20 }, (_, index) => ({ id: index + 1, text: big, hidden: false })), tables: [], window: null },
++    actions: Array.from({ length: 60 }, (_, index) => ({ type: 'window-set', t: index, window: { xMin: -100000.123456, xMax: 100000.123456, yMin: -100000.123456, yMax: 100000.123456 } })),
++  });
++  assert.ok(JSON.stringify(record).length <= LIMITS.maxJsonLength);
++  assert.ok(record.actions.length < 60);
++  assert.equal(record.actions[record.actions.length - 1].t, 59, 'the newest is kept');
++});
+diff --git a/tests/platform/calculatorTechniqueSwitch.test.mjs b/tests/platform/calculatorTechniqueSwitch.test.mjs
+new file mode 100644
+index 000000000..f7059cdad
+--- /dev/null
++++ b/tests/platform/calculatorTechniqueSwitch.test.mjs
+@@ -0,0 +1,162 @@
++/*
++ * THE CALCULATOR TECHNIQUE SWITCH, AS SHIPPED (OFF)
++ * (docs/plans/2026-12-17-staar-calculator-technique-trainings.md, section 8).
++ *
++ * One constant, functions/shared/learningDesignSwitches.mjs, read by the
++ * server and, through vite.config.js's define, by the build. This file runs
++ * with the constant as committed. It holds:
++ *   - the build's define equal to the constant, so the two cannot disagree;
++ *   - the constant OFF as shipped;
++ *   - with it off, the tool registered nowhere (catalog, registry, capabilities,
++ *     persistence, schema, grading manifest, graders), so a technique item
++ *     cannot be validated for assignment;
++ *   - with it off, the server holds a submitted technique item for the teacher
++ *     instead of crediting the browser's claim.
++ * The "on" behaviour is in the calculatorTechnique*.test.mjs files that
++ * set the build constant, which set the build constant
++ * before importing (each node --test file is its own process).
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { CALCULATOR_TECHNIQUES, calculatorTechniquesOn, isCalculatorTechniqueItem } from '../../functions/shared/learningDesignSwitches.mjs';
++
++const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++
++// The work a student who did the whole routine would send (lines, window, the crossing tapped, the answer).
++const WINDOW = Object.freeze({ xMin: 50, xMax: 150, yMin: 27.5, yMax: 82.5 });
++const ROUTINE = Object.freeze({
++  answer: '100',
++  techniqueRecord: {
++    v: 1,
++    techniqueId: 'solveByGraphingEachSide',
++    state: { lines: [{ id: 1, text: 'y=0.4x + 15', hidden: false }, { id: 2, text: 'y=55', hidden: false }], tables: [], window: WINDOW, angleMode: 'radians' },
++    actions: [
++      { type: 'line-added', t: 1000, lineId: 1 },
++      { type: 'line-split', t: 2000, lineIds: [1, 2] },
++      { type: 'window-set', t: 3000, window: WINDOW },
++      { type: 'point-tapped', t: 4000, kind: 'intersection', lineIds: [1, 2], x: 100, y: 55, via: 'tap', window: WINDOW },
++    ],
++  },
++});
++
++const ITEM = Object.freeze({
++  questionId: 'q-tech',
++  type: 'calculatorTechnique',
++  toolId: 'calculatorTechnique',
++  calculatorPolicy: 'graphing',
++  prompt: 'A phone plan charges $15 plus $0.40 per GB. The bill was $55. How many GB?',
++  calculatorTechnique: { id: 'solveByGraphingEachSide', mode: 'learn', equation: '0.4x + 15 = 55', units: 'GB' },
++});
++
++test('the build reads the same constant: vite.config.js defines __CALCULATOR_TECHNIQUES__ from it', async () => {
++  const source = read('vite.config.js');
++  assert.match(source, /import \{ CALCULATOR_TECHNIQUES \} from '\.\/functions\/shared\/learningDesignSwitches\.mjs'/);
++  const { default: config } = await import('../../vite.config.js');
++  const built = await config({ command: 'build', mode: 'production' });
++  assert.equal(built.define['globalThis.__CALCULATOR_TECHNIQUES__'], JSON.stringify(CALCULATOR_TECHNIQUES));
++});
++
++test('the switch is OFF as shipped, and nothing has set the build constant in this process', () => {
++  assert.equal(CALCULATOR_TECHNIQUES, false);
++  assert.equal(globalThis.__CALCULATOR_TECHNIQUES__, undefined);
++  assert.equal(calculatorTechniquesOn(), false);
++});
++
++test('a technique item is recognised by its tool id, its type, or its technique block', () => {
++  assert.equal(isCalculatorTechniqueItem(ITEM), true);
++  assert.equal(isCalculatorTechniqueItem({ type: 'calculatorTechnique' }), true);
++  assert.equal(isCalculatorTechniqueItem({ toolId: 'calculatorTechnique' }), true);
++  assert.equal(isCalculatorTechniqueItem({ type: 'numeric', calculatorTechnique: { id: 'solveByGraphingEachSide' } }), true);
++  assert.equal(isCalculatorTechniqueItem({ type: 'numeric' }), false);
++  assert.equal(isCalculatorTechniqueItem(null), false);
++  assert.equal(isCalculatorTechniqueItem('calculatorTechnique'), false);
++});
++
++test('off: the tool is registered nowhere', async () => {
++  const { TOOL_CATALOG, TOOL_CATALOG_IDS } = await import('../../src/tools/toolCatalog.js');
++  const { TOOL_CAPABILITIES } = await import('../../src/tools/toolCapabilities.js');
++  const { TOOL_STATE_PERSISTENCE } = await import('../../src/tools/toolStatePersistence.js');
++  const { GRADING_MANIFEST, REGISTRY_TOOL_IDS, TOOL_GRADING_DECLARATIONS } = await import('../../functions/shared/serverGrading/gradingManifest.mjs');
++  const { TOOL_GRADERS, REGISTRY_TOOL_GRADERS } = await import('../../functions/shared/serverGrading/toolGraders.mjs');
++  assert.equal('calculatorTechnique' in TOOL_CATALOG, false);
++  assert.equal(TOOL_CATALOG_IDS.includes('calculatorTechnique'), false);
++  assert.equal('calculatorTechnique' in TOOL_CAPABILITIES, false);
++  assert.equal('calculatorTechnique' in TOOL_STATE_PERSISTENCE, false);
++  assert.equal('calculatorTechnique' in TOOL_GRADING_DECLARATIONS, false);
++  assert.equal('calculatorTechnique' in GRADING_MANIFEST, false);
++  assert.equal(REGISTRY_TOOL_IDS.includes('calculatorTechnique'), false);
++  assert.equal('calculatorTechnique' in TOOL_GRADERS, false);
++  assert.equal('calculatorTechnique' in REGISTRY_TOOL_GRADERS, false);
++  const registry = read('src/tools/toolRegistry.js');
++  assert.doesNotMatch(registry, /import\('\.\/calculatorTechnique\//);
++});
++
++test('off: a technique item cannot be validated for assignment', async () => {
++  const { validateToolQuestion } = await import('../../src/tools/toolSchemas.js');
++  const { errors } = validateToolQuestion(ITEM);
++  assert.ok(errors.some((error) => /Unknown missing-tool id: calculatorTechnique/.test(error)), errors.join(' | '));
++});
++
++test('off: the server never grades a technique item', async () => {
++  const { gradeServerResponse } = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
++  const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
++  const work = structuredClone(ROUTINE);
++  const response = buildToolResponse({ question: ITEM, toolId: 'calculatorTechnique', work });
++  const result = gradeServerResponse({ question: ITEM, response });
++  assert.equal(result.graded, false);
++});
++
++const ASSIGNMENT = { id: 'A1', schemaVersion: 5, releaseAt: '2026-09-01T00:00:00Z' };
++const CAPTURED_AT = Date.parse('2026-09-14T15:00:00Z');
++const FORGED_CORRECT = { status: 'correct', attemptCount: 1, totalAttempts: 1, partialCredit: 100, bestPartialCredit: 100 };
++
++const ingest = async (question, response) => {
++  const { buildIngestedAttempt } = await import('../../functions/shared/submissionIngestion.mjs');
++  const { buildSubmissionEnvelope, normalizeSubmissionEnvelope } = await import('../../functions/shared/submissionEnvelope.mjs');
++  return buildIngestedAttempt({
++    envelope: normalizeSubmissionEnvelope(buildSubmissionEnvelope({
++      actionId: `act-${question.questionId}`,
++      kind: 'ordinarySubmission',
++      studentId: 'S1',
++      assignmentId: 'A1',
++      questionIndex: 0,
++      questionId: question.questionId,
++      activityRole: 'practice',
++      capturedAt: CAPTURED_AT,
++      previousTotalAttempts: 0,
++      record: FORGED_CORRECT,
++      response,
++    })),
++    assignment: ASSIGNMENT,
++    question,
++    canonicalRecord: null,
++    ingestedAt: CAPTURED_AT + 1000,
++  });
++};
++
++test('off: a submitted technique item is held for the teacher, never credited on the browser\'s claim', async () => {
++  const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
++  const work = structuredClone(ROUTINE);
++  const withWork = await ingest(ITEM, buildToolResponse({ question: ITEM, toolId: 'calculatorTechnique', work }));
++  assert.deepEqual(withWork, { blocked: true, reason: 'calculator-techniques-off' });
++  const withoutWork = await ingest(ITEM, null);
++  assert.deepEqual(withoutWork, { blocked: true, reason: 'calculator-techniques-off' });
++  // Named only by a technique block on another type: still held.
++  const disguised = { ...ITEM, questionId: 'q-tech-2', type: 'numeric', toolId: undefined, correctAnswer: '100' };
++  assert.deepEqual(await ingest(disguised, { kind: 'scalar', type: 'numeric', value: '100', fields: [] }), { blocked: true, reason: 'calculator-techniques-off' });
++});
++
++test('off: an ordinary question is ingested exactly as before (the control)', async () => {
++  const literal = { questionId: 'q-lit', type: 'literal', prompt: 'Solve A = bh for h.', equation: 'A = bh', solveFor: 'h', acceptedAnswers: ['A/b'] };
++  const graded = await ingest(literal, { kind: 'scalar', type: 'literal', value: 'WRONG', fields: [] });
++  assert.equal(graded.blocked, false);
++  assert.equal(graded.gradedBy, 'server');
++  assert.equal(graded.record.status, 'attempted');
++});
++
++test('the refusal is asked only off the build: a browser build folds the line away', () => {
++  const source = read('functions/shared/submissionIngestion.mjs');
++  assert.match(source, /if \(globalThis\.__CALCULATOR_TECHNIQUES__ !== false && !calculatorTechniquesOn\(\) && isCalculatorTechniqueItem\(gradingQuestion\)\) \{\s*return \{ blocked: true, reason: 'calculator-techniques-off' \};/);
++});
+diff --git a/vite.config.js b/vite.config.js
+index 2117bd5f7..0df9e8d3a 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react'
+ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
+ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
++import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+ 
+ /*
+  * A BUILD MUST BE ABLE TO NAME ITSELF.
+@@ -50,6 +51,9 @@ export default defineConfig(() => {
+       'globalThis.__QUERIES_ASK_BY_DISTRICT__': JSON.stringify(QUERIES_ASK_BY_DISTRICT),
+       // The no-calculator rule for grades 6 and 7 (src/platform/policies/courseCalculatorSwitch.js).
+       'globalThis.__COURSE_CALCULATOR_RULE__': JSON.stringify(COURSE_CALCULATOR_RULE),
++      // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
++      // as shipped: the tool and every technique branch fold out of the build.
++      'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
+     },
+     build: {
+       // dist/.vite/manifest.json: what each chunk loads, for the student
+-- 
+2.43.0
+
