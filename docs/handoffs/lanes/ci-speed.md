@@ -106,6 +106,39 @@ What ran, on the final commit, here:
   `MATHMASTER_OPERATOR_LOAD_GUARD`; the pinned-lists test in operatorLoadGuard.test.mjs gains the sixth list; the
   new runner test above.
 
+## CI-SPLIT-2b and CI-SPLIT-3 (2026-12-19)
+
+| Patch | Base | Commit | Tree | sha256 of the file | What ran |
+| --- | --- | --- | --- | --- | --- |
+| `slice-patches/CI-SPLIT-2b.patch` (1 commit) | 9bc933ad5cf0da488919c9bedb9bdbcc44f761d6 (CI-SPLIT-2's head) | 23a845f33d3dc852d531bb0ac2e463f7e281923c | afec84b1206d89e83a49d0e3d07ba82e64ff9ae2 | 493f8a9765ba9be6e7bdedab9c40ccf2f771edaf66d41ecd84b0ee465fe39bfa | below |
+| `slice-patches/CI-SPLIT-3.patch` (1 commit) | 23a845f33d3dc852d531bb0ac2e463f7e281923c (CI-SPLIT-2b) | e353cd30b04b813132f36ced70883998cd5257eb | e30e5b28e2c0cfa3f0fadf38c32676a794b70778 | d6971944dea719a62e7503e93725e678df38dffa2f44549990589a46a7c96dab | below |
+
+`git am` of each onto its base gives its tree (checked); neither names a model.
+
+**CI-SPLIT-2b** (the integrator's design; `scripts/lib/operatorLoadGuard.mjs` unchanged, byte for byte): before it
+starts a step, the runner asks the guard's own exported `staticGraphRefusal` about each file the step's node processes
+run (through `npm run` into package.json and `firebase emulators:exec` into its command; `scripts/` entries and
+`*.test.mjs` under `node --test`, judged alike in CI, are left alone). A step it would refuse is not started and
+prints `NOT RUN HERE (the operator load guard follows this runner into its children): run \`npm run <script>\`
+directly.`; the summary counts it as not run, never passed; exit 1 unless `--allow-not-run`. No cleaning of the child
+environment, no renamed tests. On main's scripts that is exactly `test:rules` and the two-district rehearsal.
+Ran: the new runner tests (27 pass; the two new ones red on the runner before it); 2 mutations red (exit 0 without
+the flag; a not-run job counted as passed); the guard's own tests 31 pass; lint 0 errors; 440 tests that read
+docs/ci.md, AGENTS.md or the runner pass. Live: `--only firestore-certifications-rules` printed the line for
+`test:rules`, did not start it, ran the other 11 suites (all passed), summary "0 passed, 0 failed, 1 with steps not
+run here", exit 1. Limit, in docs/ci.md: a refusal its static imports do not show is started and fails (red).
+
+**CI-SPLIT-3**: student-runtime-3 → -3 and -4 (nine drivers each, about 8.6 and 9.9 by main's step times); the Lab
+job → a job per step (`-contrast`, `-contrast-dark`); browser-large-text → three shards (`--shard`). New
+`ciLongJobSplits.test.mjs` pins each old job's steps by name and command (every one exactly once, after its servers,
+`!cancelled()` where not first, every shard); accessibilityCiShards and pass3BrowserDriversInCi follow the jobs.
+Mutations red: a driver dropped, a driver in both jobs, runtime-4 without its server, a shard dropped, `--shard`
+dropped, a Lab job dropped, accessibility or student-runtime dropped from the gate. Ran: lint 0 errors; 931 platform
+tests that read workflows or these docs; tool tests 2027 pass. Run here through the runner: the three large-text
+shards, all checks passed (20.3 min for the three in a row here; shard 3 holds 25 of the 42 scenes, so it is
+likely the longest), and student-runtime-4, every driver passed (10.5 min here). Playwright here is 1.63.0, CI's
+1.55.0. Not run: student-runtime-3's half and the Lab's three jobs (their steps unchanged).
+
 ## State (2026-12-19, 20:26 UTC)
 
 - **Plan accepted** by the integrator (19:34). Base moved to main **7001f5fb6** (#843) on its word; the suite's
@@ -120,7 +153,7 @@ What ran, on the final commit, here:
   a `!cancelled()` dropped, a job that ignores `only`, a whole job dropped, a walk losing a viewport, the walk
   ignoring `VIEWPORT` (in the workflow and in the code), a walk job losing its self-test,
   `theme-certification` or `full-platform-suite` dropped from the gate's needs.
-- **In flight**: nothing. The patch is ready (above).
+- **In flight**: nothing. CI-SPLIT (TAKE), CI-SPLIT-2 (re-issued), 2b and 3 issued.
 - **Not gated**: nothing of this lane has run in GitHub's CI. The browser walks were not run here (25 minutes of
   Chromium); `VIEWPORT` was exercised by unit (viewportsToWalk) and by the plan listing only.
 - **Last gated head**: none (no GitHub run).

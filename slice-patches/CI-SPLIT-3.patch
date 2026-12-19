@@ -1,0 +1,425 @@
+From e353cd30b04b813132f36ced70883998cd5257eb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 20:35:30 +0000
+Subject: [PATCH] CI: split the next three long jobs into parallel jobs
+
+After the Firestore and theme splits, the longest jobs on main's run of
+e27bcdda3 were student-runtime-3 (19.6 min, eighteen drivers in a row),
+browser-accessibility-math-tools-lab (19.8, three steps of about six)
+and browser-large-text (19.2, one sweep).
+
+- student-runtime-3 keeps its first nine drivers (about 8.6 min); the
+  other nine (about 9.9) are student-runtime-4, on its own harness
+  server. Each step as it was.
+- The Math Tools Lab job is a job per step: the certification, and the
+  contrast review light and dark (-contrast, -contrast-dark), each with
+  its own report name.
+- browser-large-text runs as three shards (studentShellLargeText.mjs
+  --shard, as the teacher's sweep already does: the slices together
+  walk every screen once, and the checks that walk no list run in the
+  first), each keeping its own report.
+
+New: tests/platform/ciLongJobSplits.test.mjs pins each old job's steps
+by name and command and holds the new jobs to them: each exactly once,
+after the servers it had, `!cancelled()` where not first, every shard.
+The two tests that named the old jobs follow them. Mutation-checked.
+docs/ci.md and the November build notes updated.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQUizbx1qXa9cp48PY
+---
+ .../workflows/accessibility-certification.yml |  57 +++++++++-
+ .../student-runtime-browser-gates.yml         |  16 +++
+ docs/ci.md                                    |  22 ++--
+ docs/handoffs/NOVEMBER_BUILD_2026-11.md       |   2 +-
+ tests/platform/accessibilityCiShards.test.mjs |  18 ++-
+ tests/platform/ciLongJobSplits.test.mjs       | 105 ++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |   3 +-
+ 7 files changed, 203 insertions(+), 20 deletions(-)
+ create mode 100644 tests/platform/ciLongJobSplits.test.mjs
+
+diff --git a/.github/workflows/accessibility-certification.yml b/.github/workflows/accessibility-certification.yml
+index 5aa3204..1f90cd9 100644
+--- a/.github/workflows/accessibility-certification.yml
++++ b/.github/workflows/accessibility-certification.yml
+@@ -374,8 +374,13 @@ jobs:
+   # WCAG 1.4.4 / 1.4.10 / 1.4.12 at 200% text, 320px and text spacing: half
+   # the browser time, so a runner of its own.
+   browser-large-text:
++    name: browser-large-text (${{ matrix.shard }}/3)
+     runs-on: ubuntu-24.04
+     timeout-minutes: 35
++    strategy:
++      fail-fast: false
++      matrix:
++        shard: [1, 2, 3]
+     steps:
+       - uses: actions/checkout@v6
+       - uses: ./.github/actions/setup
+@@ -399,17 +404,19 @@ jobs:
+       # every scene (student screens, tools, Recovery, the teacher workspace)
+       # at 200% browser text, at 320px and with text spacing — nothing
+       # clipped, off screen or left unscaled.
++      # In three shards, each a third of the screens, whole (--shard, as the teacher's sweep below): one job took 19.2
++      # minutes on main's run of 2026-12-19 (e27bcdda3). The checks that walk no list run in the first shard.
+       - name: Large text, reflow and text spacing
+         env:
+           PLAYWRIGHT_MODULE: playwright
+           AUDIT_ORIGIN: "http://127.0.0.1:5199"
+           TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5188"
+-        run: node tests/browser/studentShellLargeText.mjs --check=text
++        run: node tests/browser/studentShellLargeText.mjs --check=text --shard=${{ matrix.shard }}/3
+       - name: Keep the report and screenshots
+         if: always()
+         uses: actions/upload-artifact@v4
+         with:
+-          name: accessibility-certification-large-text
++          name: accessibility-certification-large-text-${{ matrix.shard }}
+           path: tests/browser/artifacts/accessibility
+           retention-days: 14
+ 
+@@ -588,6 +595,29 @@ jobs:
+           TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5188"
+           ONLY: teacher-math-tools-lab,teacher-math-tools-lab-work-view
+         run: npm run certify:accessibility
++      - name: Keep the reports and screenshots
++        if: always()
++        uses: actions/upload-artifact@v4
++        with:
++          name: accessibility-certification-math-tools-lab
++          path: tests/browser/artifacts/accessibility
++          retention-days: 14
++
++  # The Lab's contrast reviews, light and dark, each in a job of its own: the three steps took 5.8, 6.4 and 6.5 minutes
++  # in one job (19.8 on main's run of 2026-12-19, e27bcdda3). Each step is as it was, each its own report folder.
++  browser-accessibility-math-tools-lab-contrast:
++    runs-on: ubuntu-24.04
++    timeout-minutes: 40
++    steps:
++      - uses: actions/checkout@v6
++      - uses: ./.github/actions/setup
++        with: { browser: "true" }
++      # The real app in memory (firebase/* faked, synthetic school), signed in as the synthetic teacher.
++      - name: Start the in-memory app harness
++        run: |
++          TEACHER_HARNESS_PORT=5188 npx vite --config tests/browser/accessibilityAppHarness.vite.config.mjs >/tmp/accessibility-app-harness.log 2>&1 &
++          for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/accessibility-app-harness.log; exit 1
+       - name: Contrast over gradients in the Lab's other tools and their Work Views (axe's undecided nodes, measured)
+         if: ${{ !cancelled() }}
+         env:
+@@ -596,6 +626,27 @@ jobs:
+           ONLY: teacher-math-tools-lab,teacher-math-tools-lab-work-view
+           ACCESSIBILITY_ARTIFACTS: tests/browser/artifacts/accessibility/math-tools-lab-light
+         run: npm run review:contrast
++      - name: Keep the reports and screenshots
++        if: always()
++        uses: actions/upload-artifact@v4
++        with:
++          name: accessibility-certification-math-tools-lab-contrast
++          path: tests/browser/artifacts/accessibility
++          retention-days: 14
++
++  browser-accessibility-math-tools-lab-contrast-dark:
++    runs-on: ubuntu-24.04
++    timeout-minutes: 40
++    steps:
++      - uses: actions/checkout@v6
++      - uses: ./.github/actions/setup
++        with: { browser: "true" }
++      # The real app in memory (firebase/* faked, synthetic school), signed in as the synthetic teacher.
++      - name: Start the in-memory app harness
++        run: |
++          TEACHER_HARNESS_PORT=5188 npx vite --config tests/browser/accessibilityAppHarness.vite.config.mjs >/tmp/accessibility-app-harness.log 2>&1 &
++          for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/accessibility-app-harness.log; exit 1
+       - name: Contrast in the Lab's other tools and their Work Views on a dark device (axe's verdicts against their baseline, the undecided measured)
+         if: ${{ !cancelled() }}
+         env:
+@@ -609,7 +660,7 @@ jobs:
+         if: always()
+         uses: actions/upload-artifact@v4
+         with:
+-          name: accessibility-certification-math-tools-lab
++          name: accessibility-certification-math-tools-lab-contrast-dark
+           path: tests/browser/artifacts/accessibility
+           retention-days: 14
+ 
+diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
+index 02fad12..2ba1239 100644
+--- a/.github/workflows/student-runtime-browser-gates.yml
++++ b/.github/workflows/student-runtime-browser-gates.yml
+@@ -431,6 +431,22 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           AUDIT_ORIGIN: "http://127.0.0.1:5199"
+         run: node tests/browser/draftEditTime.mjs
++
++  # The student-runtime gates, continued: student-runtime-3 ran these eighteen drivers in a row, 19.6 minutes on
++  # main's run of 2026-12-19 (e27bcdda3). The first nine (about 8.6 minutes) stay there and the other nine (about 9.9)
++  # run here, side by side, each step as it was, on its own harness server.
++  student-runtime-4:
++    runs-on: ubuntu-24.04
++    timeout-minutes: 35
++    steps:
++      - uses: actions/checkout@v6
++      - uses: ./.github/actions/setup
++        with: { browser: "true" }
++      - name: Start the harness server
++        run: |
++          npx vite --host 127.0.0.1 --port 5199 --strictPort >/tmp/student-runtime-vite.log 2>&1 &
++          for i in {1..60}; do curl -fsS http://127.0.0.1:5199/tests/browser/renderStability.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/student-runtime-vite.log; exit 1
+       - name: A fraction key drawn from a template is graded by one rule
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/ci.md b/docs/ci.md
+index 49ae8b6..c2b4c35 100644
+--- a/docs/ci.md
++++ b/docs/ci.md
+@@ -5,9 +5,9 @@ push to main. It ends in one check, **CI gate**, the only check a pull request
+ must pass. This page says what each kind of run does, how to run everything,
+ and how to clear the queue.
+ 
+-The account runs 20 jobs at a time. A full run is 99 jobs and about 830 minutes
++The account runs 20 jobs at a time. A full run is 104 jobs and about 835 minutes
+ of runner time, so one full run fills every runner for about 40 minutes
+-(main's run of 2026-12-19 was 92 jobs and 819 minutes, before the seven jobs
++(main's run of 2026-12-19 was 92 jobs and 819 minutes, before the twelve jobs
+ added that day: "The longest jobs are split" below). That
+ is why a pull request does not run everything on every push.
+ 
+@@ -16,10 +16,10 @@ is why a pull request does not run everything on every push.
+ | | What runs | Jobs | Runner minutes |
+ | --- | --- | --- | --- |
+ | **Draft pull request** | The fast tier: every platform test, Firestore rules, the emulator suites, tool tests, audits, both builds and lint. No browser workflow. | 13 | about 59 |
+-| **Ready pull request** | The fast tier, and every browser workflow whose area the pull request changed. | 20 to 99 | 99 to 830 |
++| **Ready pull request** | The fast tier, and every browser workflow whose area the pull request changed. | 20 to 104 | 99 to 835 |
+ | **Lessons or documents only** (draft or ready) | Platform tests, tool tests, audits, builds, lint, one integration suite, and for lessons the "every question renders" browser job. | 8 to 10 | 46 to 51 |
+-| **Pull request labelled `full-ci`** | Everything, as main. | 99 | about 830 |
+-| **Push to main** | Everything, always. Nothing below can change this. | 99 | about 830 |
++| **Pull request labelled `full-ci`** | Everything, as main. | 104 | about 835 |
++| **Push to main** | Everything, always. Nothing below can change this. | 104 | about 835 |
+ | **Nightly** | The nightly workflows, at their own times, as before. They do not go through `ci.yml`. | | |
+ 
+ The first job of every run, **Changed areas**, decides this and prints a table
+@@ -55,7 +55,7 @@ A browser workflow runs when the pull request changes a file in its area
+ (`scripts/lib/ciAreas.mjs`). For example:
+ 
+ - A change under `src/` runs accessibility, the student and teacher journeys,
+-  the student runtime gates, theme and others: 72 to 86 jobs.
++  the student runtime gates, theme and others: 77 to 91 jobs.
+ - A change to `functions/` outside `functions/shared/` runs the fast tier, the
+   Live Challenge browser job and the emulator journeys: 20 jobs. It does not
+   run the accessibility, theme or journey workflows.
+@@ -248,7 +248,7 @@ The first-load budget in CI moves by tens of bytes between builds of the same co
+ | Tests | `tests/platform/ciPlan.test.mjs`, `tests/platform/ciWorkflow.test.mjs` |
+ 
+ Figures are from main's run of 2026-12-07 (85 jobs, 757 runner minutes), plus
+-the two jobs this change added by splitting the two longest, plus the seven
++the two jobs this change added by splitting the two longest, plus the twelve
+ added on 2026-12-19 (below).
+ 
+ ## The longest jobs are split, never trimmed
+@@ -261,17 +261,21 @@ running its part exactly as before. On 2026-12-19 the two longest went:
+ | --- | --- | --- |
+ | Full Platform Test Suite / Firestore rules and emulator certifications | 30.1 min, 32 emulator suites in a row | four jobs, `firestore-certifications-rules`, `-isolation`, `-districts`, `-classes`, about 7 to 8 minutes of suites each |
+ | Theme Readability Certification / browser-readability | 31.6 min | `browser-readability` (light and dark, colour alone, about 5.5), and the two forced-colours walks, `forced-colours` and `forced-colours-lab`, each a job per viewport (desktop, phone), about 6 each |
++| Student Runtime Browser Gates / student-runtime-3 | 19.6 min, 18 drivers in a row | `student-runtime-3` and `student-runtime-4`, nine drivers each, about 8.6 and 9.9 |
++| Accessibility Certification / browser-accessibility-math-tools-lab | 19.8 min, three steps | a job per step: the certification (5.8), and the contrast review light (6.4) and dark (6.5), `-contrast` and `-contrast-dark` |
++| Accessibility Certification / browser-large-text | 19.2 min, one sweep | three shards (`--shard`, as the teacher's sweep), about 6 each |
+ 
+ `tests/platform/ciFirestoreSplit.test.mjs` pins the 32 suites of the old job
+ and holds the four jobs to them: every suite exactly once, with its limit and
+ its `!cancelled()`, on every pull request and on main as before (a lessons and
+ documents change leaves all four out, as it left out the one).
+ `tests/platform/forcedColors.test.mjs` holds each walk to every viewport, once,
+-after its self-test. A new job inside a called workflow needs no line in the
++after its self-test. `tests/platform/ciLongJobSplits.test.mjs` pins the steps of
++the other three and holds their new jobs to them, each step exactly once. A new job inside a called workflow needs no line in the
+ gate: the gate needs the call, and a failed job fails its call. It does need its
+ `only` condition and a place in `SUITE_LIGHT_JOBS` or the left-out list
+ (`ciPlan.test.mjs`).
+ 
+ Each job pays its own checkout, `npm ci` and, for a browser job, Playwright:
+-about a minute, so splitting adds runner minutes (about ten a full run here)
++about a minute, so splitting adds runner minutes (about fifteen a full run for these twelve)
+ while it takes about twenty off the wall clock.
+diff --git a/docs/handoffs/NOVEMBER_BUILD_2026-11.md b/docs/handoffs/NOVEMBER_BUILD_2026-11.md
+index 2bc0f46..60c320e 100644
+--- a/docs/handoffs/NOVEMBER_BUILD_2026-11.md
++++ b/docs/handoffs/NOVEMBER_BUILD_2026-11.md
+@@ -111,7 +111,7 @@ Nothing here has been deployed, and no operator script has been run.
+ | Dark theme: colours that reached a style indirectly, and CI reads dark | 54 colours that reached a style through a helper, a map or a variable were fixed light-theme values, which the theme audit could not see (the proctor monitor's was one); they are tokens now. In dark, the workflow focus mode's step headings and chips read 9.4 to 11.9:1 (they were 1.7 to 2.5:1), and TEKS & Mastery, the question editor's standards badges, Demand & Complexity and the Path Simulator read 7.4 to 11.9:1. Light keeps its colours, but for four shades that moved to the nearest token, each at least 5.9:1. The theme audit follows a colour through a helper, a map, a variable, a prop, a custom property or script-written CSS, a third ratchet, so a new light-only one fails CI. A new CI job runs the contrast review in dark over every scene, and the review's pixel step leaves a node's own border out, so the lobby's name plate reads 4.80:1 (it failed at 1.30:1 locally). The point builder's input caret, fixed at light theme's #202124, is the strong text token, so it shows on the dark input, and the VPAT's methods say the review reads dark. | `764a0a66`…`9c817ef8`, `e01973ac`, `6395ccb0` |
+ | Student accessibility, third pass | Step Algebra's side boxes took a click at rest that did nothing (the Tab walk counted two pointer-only controls a walk). A side now takes a click only while an operation is in hand, when it is also a named Tab stop, and Left, Right, Home and End choose where on the side the operation goes (before, under or after a term; in front of or after a factor), the side's name saying the place; Enter with no arrow pressed places as before. A matrix wider than its box (the matrices lesson's 4×5 on a phone) is a Tab stop and a region named for it ("Matrix A, 4 by 5, scrolls sideways") that the arrow keys scroll; a matrix that fits adds no stop. Tab from the student navigation into a running secure exam lands on its first control (it landed on the last, or on an open drawer's last), and Shift+Tab from below on its last. On My Math Path, focus leaving a submitted question closes the number keypad, which covered "Next question" (2.4.11). The keyboard sweep's stand-in shell is the App's own phone layout (a legacy question had a 16 px work area under the work bar), and walked again the 21 legacy types hide no stop; all 24 Math Tools Lab tools and the 16 Work Views they open were walked at both sizes with nothing to fix. The 2.4.11 walk in CI gains Step Algebra's board, at rest and with an operation in hand and judged by the walk's keyboard rules too, My Math Path after a submit, and the Matrix Lab on the page and in its Work View. | `a730efcd`…`43ebf2fc` |
+ | Student platform bugs, second pass | A Question Family slot's tries are counted on the question it dealt wherever a count is made. After a reload the question list read a closed Warm-Up 2 as "75% so far · 2 tries left"; it reads "Closed · 75% credit" on any device. The teacher's case review changes only for Algebra I M3 T1 L3 Warm-Up 2 and its Honors twin, the 2 of 322 family slots whose dealt question has fewer tries than the stored slot: after a miss it shows 1 attempt allowed (was 3) and "Not correct after all available attempts", counts the question as exhausted, and writes maxAttempts 1 to its CSV. A live correction's repair retry is counted under the section's policy and a teacher's extra exit-ticket tries, so on an exit ticket it leaves "1 try left" where the screen had said "0 tries left" while the server still took an answer (the same one retry as before). A phone on its side no longer forces Step Algebra's sides to 18 px: the board's fit sizes them, capped at 18, so at 200% text the 7 sides on 6 boards that were cut off fit, and 100% text, the upright phone and the laptop measure as before. The Work View button's room is published in the frame after its ResizeObserver reports, never inside it: a phone at 200% text had met a ResizeObserver loop error when turned or when its text size changed (12 of 44 runs, 0 of 48 now). | `c291f104`…`24cccc12` |
+-| Math box focus | Focus that leaves a math box inside MathLive's 60 ms hand-over stays where it went. In real MathInput boxes a quick Tab, a held Tab and the page's own focus moves already did; two cases were still pulled back into the box, 3 times in 3: a blur in that time (Escape in a row with no keypad button, a closing question blurring the page) and a Tab on a box React had moved. The guard every app math box goes through now counts a real blur as focus going nowhere and follows a rebuilt keyboard sink. Click, tap, Tab, the app's own focus(), keypad keys, the hidden virtual keyboard and IME typing are unchanged, and a new CI driver (`mathBoxFocus.mjs`, in student-runtime-3) checks each at both sizes. An answer summary writes "√k", not "1√k" (four summaries change: Radicals L2 PR 3 and exit ticket 2, and two Path items; display only). A closed review's answer list draws each box's label and key through MathText, as its "Correct:" rows already did ("n²-2n-63", not "n^2-2n-63"): of 2,121 lesson keys, 260 powers, 65 relations and 246 fractions are now set as mathematics, and the rest draw as written. | `be6e1203`…`19c2be2b` |
++| Math box focus | Focus that leaves a math box inside MathLive's 60 ms hand-over stays where it went. In real MathInput boxes a quick Tab, a held Tab and the page's own focus moves already did; two cases were still pulled back into the box, 3 times in 3: a blur in that time (Escape in a row with no keypad button, a closing question blurring the page) and a Tab on a box React had moved. The guard every app math box goes through now counts a real blur as focus going nowhere and follows a rebuilt keyboard sink. Click, tap, Tab, the app's own focus(), keypad keys, the hidden virtual keyboard and IME typing are unchanged, and a new CI driver (`mathBoxFocus.mjs`, in student-runtime-3; in student-runtime-4 since 2026-12-19) checks each at both sizes. An answer summary writes "√k", not "1√k" (four summaries change: Radicals L2 PR 3 and exit ticket 2, and two Path items; display only). A closed review's answer list draws each box's label and key through MathText, as its "Correct:" rows already did ("n²-2n-63", not "n^2-2n-63"): of 2,121 lesson keys, 260 powers, 65 relations and 246 fractions are now set as mathematics, and the rest draw as written. | `be6e1203`…`19c2be2b` |
+ | Support guards | The hint guard reads a number joined to letters, a power or a bracket as part of its term, so a hint that names a term the student can read ("What is the degree of 5xy?" beside the box "Degree of 5xy") is no longer hidden because another box's answer is 5; a hint that states a box's answer is still hidden in every form it was. Over 45,628 text–box pairs in 48 lesson files, 20 pairs are now shown (each read: none states its box's answer) and one choice reason is now hidden, which the guard at run time never reads; no authored or family hint changed verdict. The Polynomial Workshop's Add & Subtract hints are written from the item on screen (hint 1 asks, and only the last gives a box's answer), where all three had spoken of a³ and given CW 3's opposites before the last hint. Under a Spanish translation, a figure name's English axis titles are marked `lang="en"` (the name points at a hidden element), so a screen reader can speak them in English. | `afbd5404`…`f7b6be2c` |
+ | Read aloud, fifth pass | A letter before a bracket is read as a function only where the text makes it one (it is defined or named as one, written applied to one letter, or is f, g, h or j): "3p(p − 4)" is "3p times the quantity p minus 4", not "3 p of the quantity p minus 4", and t(t + 2), A = P(1 + rt), w(x + 5) and (u + v)(u − v) read as products, while the reverse slips ("a times 2 equals 11") now read as functions. A slash between words is read as the words mean ("Left or right", "kcal per day", "rise over run"); an aside in brackets gets its pauses, a list's ellipsis is "and so on", a blank is "blank" and empty brackets are named; and the banks' "3 \%", "( ? )²", "$\$m$", "p | 4" and an augmented row's bar read "3 percent", "blank squared", "m dollars", "p divides 4" and "bar". Of 58,275 lesson and bank texts, 1,363 read differently, each traced to its rule (237, 167, 935 and 48 by item). The three Path drafts lose 17 doubled `\times`, 15 `\text` and document 405's lost backslash, and their builders no longer double the escape; no release reads the drafts until they are rebuilt. | `321b284a`…`a8dd312f` |
+ | Live Challenge CI hardening | Test and harness code only; no product file changed. The projector privacy driver reads each board once it holds the round's answers (it had read "0 rows" while the round was still tallying) and checks the game a reload reopens before it reads the remembered choice. The four Live Challenge drivers CI runs re-run a transaction the emulator closes under contention, as production re-runs it, and a test keeps every such driver on that retry: the shell walk's 400 was this (1 of 120 concurrent Next Round presses failed that way), not a refused press, since a second Start or Next Round is answered "already applied". The class rewards driver uses the emulator already running, and the Graph Feature Rush driver waits for each game to finish before closing its pages (a game left open had been reopened by the next scenario's console). | `b4eb9312`…`34944525` |
+diff --git a/tests/platform/accessibilityCiShards.test.mjs b/tests/platform/accessibilityCiShards.test.mjs
+index 08c3480..b4b105c 100644
+--- a/tests/platform/accessibilityCiShards.test.mjs
++++ b/tests/platform/accessibilityCiShards.test.mjs
+@@ -176,14 +176,20 @@ test('the contrast review runs light and dark, each in a job of its own with a r
+   assert.ok(runsOnPullRequest('accessibility-certification.yml', 'tests/browser/contrastReviewSelfTest.mjs'), 'a change to the fixtures runs the workflow');
+ });
+ 
+-// THE MATH TOOLS LAB'S OTHER TOOLS (student-keyboard-ci): certified, and their contrast reviewed light and dark, in a
+-// job of their own. Each step names the Lab's screen; a run that names none leaves it out (screensToRun), so each of
++// THE MATH TOOLS LAB'S OTHER TOOLS (student-keyboard-ci): certified, and their contrast reviewed light and dark, in
++// jobs of their own (one job of three steps until 2026-12-19, 19.8 minutes; a job per step since). Each step names the Lab's screen; a run that names none leaves it out (screensToRun), so each of
+ // them is run once, here, and the jobs of every screen take no longer for it.
+ test("the Math Tools Lab's other tools and its Work Views are certified and reviewed light and dark in a job of their own", async () => {
+   const { MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_SCREEN } = await import('../browser/accessibilityTeacherScreens.mjs');
+-  const lab = jobs['browser-accessibility-math-tools-lab'];
+-  assert.ok(lab, 'the job');
+-  const steps = stepsOf(lab).filter(commandOf);
++  const LAB_JOBS = ['browser-accessibility-math-tools-lab', 'browser-accessibility-math-tools-lab-contrast', 'browser-accessibility-math-tools-lab-contrast-dark'];
++  for (const job of LAB_JOBS) {
++    assert.ok(jobs[job], job);
++    assert.equal(stepsOf(jobs[job]).filter(commandOf).length, 1, `${job}: one step`);
++  }
++  // Each keeps its report under a name of its own (two uploads of one name in a run fail).
++  const kept = LAB_JOBS.map((job) => stepsOf(jobs[job]).find((step) => /uses: actions\/upload-artifact@/.test(step) && /if: always\(\)/.test(step))?.match(/^ {10}name: (.+)$/m)?.[1]);
++  assert.equal(new Set(kept).size, LAB_JOBS.length, kept.join(' '));
++  const steps = LAB_JOBS.flatMap((job) => stepsOf(jobs[job]).filter(commandOf));
+   // The Lab's two screens, its tools and the Work Views they open (keypad-done), and no other.
+   const both = `${MATH_TOOLS_LAB_SCREEN.id},${MATH_TOOLS_LAB_WORK_VIEW_SCREEN.id}`;
+   assert.deepEqual(steps.map(stepRun), [
+@@ -197,7 +203,7 @@ test("the Math Tools Lab's other tools and its Work Views are certified and revi
+   // Only this job names the Lab's screen; every other step that runs the certification or the review names none, but
+   // the new teacher view's job, which names the view's own screens and no other (accessibilityCertificationContract
+   // .test.mjs, "the new teacher view is certified screen by screen").
+-  const OWN_JOBS = new Set(['browser-accessibility-math-tools-lab', 'browser-accessibility-new-teacher-view']);
++  const OWN_JOBS = new Set([...LAB_JOBS, 'browser-accessibility-new-teacher-view']);
+   const elsewhere = Object.entries(jobs).filter(([job]) => !OWN_JOBS.has(job))
+     .flatMap(([, text]) => stepsOf(text).filter((step) => /^ {8}run: npm run (certify:accessibility|review:contrast)$/m.test(step)));
+   assert.ok(elsewhere.length >= 3);
+diff --git a/tests/platform/ciLongJobSplits.test.mjs b/tests/platform/ciLongJobSplits.test.mjs
+new file mode 100644
+index 0000000..ddb8b42
+--- /dev/null
++++ b/tests/platform/ciLongJobSplits.test.mjs
+@@ -0,0 +1,105 @@
++// THE NEXT THREE LONG JOBS, SPLIT: EVERY STEP STILL RUNS, ONCE.
++//
++// After the Firestore certifications and the theme walks (ciFirestoreSplit.test.mjs, forcedColors.test.mjs), the
++// longest jobs on main's run of 2026-12-19 (e27bcdda3) were student-runtime-3 (19.6 minutes, eighteen drivers in a
++// row), browser-accessibility-math-tools-lab (19.8: three steps of about six) and browser-large-text (19.2: one
++// sweep). They are side-by-side jobs now: student-runtime-3 and -4, a job per step of the Lab's, and the large-text
++// sweep in three shards (studentShellLargeText.mjs --shard, whose slices together walk every screen once:
++// accessibilityCiShards.test.mjs). This pins each old job's steps, by name and command, as they were at 7001f5fb6,
++// and holds the new jobs to them: every step present, exactly once, with its command, running after a failure where
++// it is not its job's first, after the servers it had.
++
++import assert from 'node:assert/strict';
++import test from 'node:test';
++
++import { jobsOf, readWorkflow, stepsOf } from './helpers/ciWorkflows.mjs';
++
++const SPLITS = [
++  {
++    workflow: 'student-runtime-browser-gates.yml',
++    was: 'student-runtime-3',
++    jobs: ['student-runtime-3', 'student-runtime-4'],
++    servers: ['Start the harness server'],
++    steps: [
++      ['A judgment the student is asked to make starts unanswered and earns nothing unanswered', 'node tests/browser/unansweredChoiceGates.mjs'],
++      ['Graph analysis fields are named, and the keyboard route offers only what is there', 'node tests/browser/graphKeyboardRoute.mjs'],
++      ['On a phone, plane text is readable and a missed drag keeps the line', 'node tests/browser/planePhoneReach.mjs'],
++      ['A point lands where it was put, the plane stays put, and a point can be dragged', 'node tests/browser/plotInteraction.mjs'],
++      ["The plane's hover readout closes on Escape", 'node tests/browser/planeReadoutEscape.mjs'],
++      ["The progress wheels' detail closes on Escape", 'node tests/browser/wheelEscape.mjs'],
++      ['Self-disabling tool controls keep keyboard focus', 'node tests/browser/focusSafeToolControls.mjs'],
++      ['A composed question with a graph step survives a Chromebook swap', 'node tests/browser/composedDraftRestore.mjs'],
++      ['Opening a question is not an edit, in every certified family', 'node tests/browser/draftEditTime.mjs'],
++      ['A fraction key drawn from a template is graded by one rule', 'node tests/browser/fractionTemplateGrading.mjs'],
++      ['An unfinished or over-long entry cannot be submitted, and the box says why', 'node tests/browser/typedEntryRefusal.mjs'],
++      ['A closed question stays closed after its module fails', 'node tests/browser/moduleRecoveryLock.mjs'],
++      ['Enter on a closed question goes on only from the page', 'node tests/browser/closedQuestionEnter.mjs'],
++      ['Figures say what they show, from the accessibility tree', 'node tests/browser/figureDescriptions.mjs'],
++      ['Each math keypad is one Tab stop', 'node tests/browser/mathKeypadToolbar.mjs'],
++      ['Focus that leaves a math box stays where it went', 'node tests/browser/mathBoxFocus.mjs'],
++      ['Information you need stays reachable in Work View', 'node tests/browser/workViewReference.mjs'],
++      ['A production build serves the math fonts', 'node tests/browser/mathFontsProduction.mjs'],
++    ],
++  },
++  {
++    workflow: 'accessibility-certification.yml',
++    was: 'browser-accessibility-math-tools-lab',
++    jobs: ['browser-accessibility-math-tools-lab', 'browser-accessibility-math-tools-lab-contrast', 'browser-accessibility-math-tools-lab-contrast-dark'],
++    servers: ['Start the in-memory app harness'],
++    steps: [
++      ["Certify the Lab's other tools and their Work Views (WCAG 2.1 AA, ratchet)", 'npm run certify:accessibility'],
++      ["Contrast over gradients in the Lab's other tools and their Work Views (axe's undecided nodes, measured)", 'npm run review:contrast'],
++      ["Contrast in the Lab's other tools and their Work Views on a dark device (axe's verdicts against their baseline, the undecided measured)", 'npm run review:contrast'],
++    ],
++  },
++  {
++    workflow: 'accessibility-certification.yml',
++    was: 'browser-large-text',
++    jobs: ['browser-large-text'],
++    servers: ['Start the standalone harness server', 'Start the in-memory app harness'],
++    // One sweep, now a slice of it per job of the matrix: the same command and the slice.
++    shards: 3,
++    steps: [['Large text, reflow and text spacing', 'node tests/browser/studentShellLargeText.mjs --check=text']],
++  },
++];
++
++const nameOf = (step) => step.match(/^ {6}- name: (.+)$/m)?.[1] ?? null;
++const runOf = (step) => step.match(/^ {8}run: (.+)$/m)?.[1]?.trim() ?? null;
++
++for (const split of SPLITS) {
++  test(`${split.workflow} ${split.was}: every step it had runs in ${split.jobs.join(', ')}, exactly once`, () => {
++    const jobs = jobsOf(readWorkflow(split.workflow));
++    const found = [];
++    for (const job of split.jobs) {
++      assert.ok(jobs[job], `${split.workflow} has a job ${job}`);
++      const steps = stepsOf(jobs[job]);
++      // The servers its steps call, started before the first of them.
++      const firstTest = steps.findIndex((step) => split.steps.some(([name]) => name === nameOf(step)));
++      assert.ok(firstTest >= 0, `${job} runs at least one of the steps`);
++      for (const server of split.servers) {
++        const at = steps.findIndex((step) => nameOf(step) === server);
++        assert.ok(at >= 0 && at < firstTest, `${job} starts "${server}" before its first step`);
++      }
++      assert.match(jobs[job], /^ {6}- uses: \.\/\.github\/actions\/setup\n {8}with: \{ browser: "true" \}$/m, `${job}: the shared setup, with the browser`);
++      steps.forEach((step, at) => {
++        const pinned = split.steps.find(([name]) => name === nameOf(step));
++        if (!pinned) return;
++        found.push(pinned[0]);
++        const command = split.shards ? `${pinned[1]} --shard=\${{ matrix.shard }}/${split.shards}` : pinned[1];
++        assert.equal(runOf(step), command, `${job} "${pinned[0]}": its command`);
++        if (at > firstTest) assert.match(step, /^ {8}if: \$\{\{ !cancelled\(\) \}\}$/m, `${job} "${pinned[0]}" runs whatever the step before it did`);
++      });
++      if (split.shards) {
++        const shards = JSON.parse(jobs[job].match(/^ {8}shard: (\[[\d, ]*\])$/m)?.[1] ?? 'null');
++        assert.deepEqual(shards, Array.from({ length: split.shards }, (_, at) => at + 1), `${job}: every slice, 1 to ${split.shards}`);
++        assert.match(jobs[job], /^ {6}fail-fast: false$/m, `${job}: one shard failing does not cancel the others`);
++        assert.match(jobs[job], /^ {10}name: \S+-\$\{\{ matrix\.shard \}\}$/m, `${job}: each shard keeps its own report`);
++      }
++    }
++    assert.deepEqual([...found].sort(), split.steps.map(([name]) => name).sort(), 'every step of the old job, once, and no other');
++    // Not run a second time by a job outside the split.
++    const elsewhere = Object.entries(jobs).filter(([job]) => !split.jobs.includes(job))
++      .flatMap(([job, text]) => stepsOf(text).filter((step) => split.steps.some(([name]) => name === nameOf(step))).map((step) => `${job}: ${nameOf(step)}`));
++    assert.deepEqual(elsewhere, []);
++  });
++}
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d9b5d04..d7a4a87 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -64,7 +64,8 @@ const DRIVERS = [
+   ['student-runtime-browser-gates.yml', 'student-runtime-3', 'plain', ['plotInteraction']],
+   // Focus that leaves a math box inside MathLive's 60 ms hand-over stays where
+   // it went (math-box-focus): a Tab, a held Tab, the page's moves, a blur.
+-  ['student-runtime-browser-gates.yml', 'student-runtime-3', 'plain', ['mathBoxFocus']],
++  // In student-runtime-4 since 2026-12-19, when student-runtime-3's eighteen drivers became two jobs of nine.
++  ['student-runtime-browser-gates.yml', 'student-runtime-4', 'plain', ['mathBoxFocus']],
+   // FB10: after a miss, the hint opens under it and Check stays in view.
+   // In student-teaching since the student job was split (28 minutes of its 35).
+   ['student-teacher-journeys.yml', 'student-teaching', 'plain', ['feedbackTeachesHintPlace']],
+-- 
+2.43.0
+

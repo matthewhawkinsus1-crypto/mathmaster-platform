@@ -1,0 +1,385 @@
+From 23a845f33d3dc852d531bb0ac2e463f7e281923c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 20:50:16 +0000
+Subject: [PATCH] run-ci-plan-locally: a step the guard would refuse here is
+ NOT RUN HERE
+
+The runner is an entry under scripts/, so it installs the operator load
+guard, and the guard follows it into every step it starts; GitHub's
+runner has none. `npm run test:rules` (tests/firestore-rules.test.mjs
+run plainly) and the two-district rehearsal (a .rehearsal.mjs under
+node --test) load Google's SDK where the guard judges in full: refused
+here, green in CI.
+
+The guard is unchanged. Before it starts a step, the runner asks the
+guard's own staticGraphRefusal about each file the step's node processes
+run (following npm run into package.json and emulators:exec into its
+command; scripts/ entries and *.test.mjs under node --test, which the
+guard judges the same in CI, are left alone). A step it would refuse is
+not started: it prints "NOT RUN HERE (the operator load guard follows
+this runner into its children): run `npm run <script>` directly.", the
+summary counts it as not run and never as passed, and the exit is 1
+unless --allow-not-run. On main's scripts that is exactly test:rules and
+the rehearsal.
+
+Tests: a step loading firebase/app from a test file run plainly is
+reported NOT RUN HERE, not started, exit 1, and with --allow-not-run
+exit 0 with the line still printed (red on the runner before this);
+the real scripts give exactly those two. docs/ci.md and AGENTS.md say so.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQUizbx1qXa9cp48PY
+---
+ AGENTS.md                             |   3 +-
+ docs/ci.md                            |  20 ++++-
+ scripts/lib/ciGuardedSteps.mjs        | 118 ++++++++++++++++++++++++++
+ scripts/lib/ciLocalRun.mjs            |   9 +-
+ scripts/run-ci-plan-locally.mjs       |  35 ++++++--
+ tests/tools/runCiPlanLocally.test.mjs |  52 ++++++++++++
+ 6 files changed, 228 insertions(+), 9 deletions(-)
+ create mode 100644 scripts/lib/ciGuardedSteps.mjs
+
+diff --git a/AGENTS.md b/AGENTS.md
+index 6fac6ed..9c50641 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -72,7 +72,8 @@ npm run build:firebase
+ 
+ `node scripts/run-ci-plan-locally.mjs --base origin/main --list` shows every job CI would run for your
+ diff, and without `--list` runs their steps here (docs/ci.md, "Run the plan on your machine"): run it
+-before you push, so no job is found red only in CI.
++before you push, so no job is found red only in CI. A step it prints as NOT RUN HERE (the operator load guard
++follows it into its children) is yours to run directly, as the line says; until you do, it exits 1.
+ 
+ CI globs `tests/platform/*.test.mjs` and `tests/tools/*.test.mjs` only. A test
+ written anywhere else never runs — check your new file is inside one of them.
+diff --git a/docs/ci.md b/docs/ci.md
+index f752074..49ae8b6 100644
+--- a/docs/ci.md
++++ b/docs/ci.md
+@@ -105,7 +105,25 @@ while the earlier ones passed, except steps whose `if:` says otherwise
+ action: have `npm ci` (and Playwright's Chromium, for a browser job) done first.
+ A step that needs a secret or the run's token, deploys, or needs an expression
+ only CI can fill in is listed as **CI only** and never run, as is a step in an
+-action other than checkout and the setup action. A step CI itself skips on a pull
++action other than checkout and the setup action.
++
++**NOT RUN HERE.** The runner is a script under `scripts/`, so it installs the
++operator load guard (`scripts/lib/operatorLoadGuard.mjs`), and the guard follows
++it into every step it starts. GitHub's runner has no guard. A step whose process
++the guard would refuse here, though CI runs it (today `npm run test:rules` and
++the two-district rehearsal: test files that load Google's SDK outside
++`node --test`'s `*.test.mjs`), is not started. The runner asks the guard first
++(`scripts/lib/ciGuardedSteps.mjs`) and prints, for each such step:
++
++```
++NOT RUN HERE (the operator load guard follows this runner into its children): run `npm run test:rules` directly.
++```
++
++Run that command yourself, as CI does. The summary counts those steps as not
++run, never as passed, and the runner exits 1 while any is left, so it never
++shows a green that GitHub would not. `--allow-not-run` exits 0 all the same,
++still printing each line. The guard is unchanged. A step whose refusal its
++static imports do not show is started, and its refusal is a failure (red). A step CI itself skips on a pull
+ request (a nightly-only step) is skipped. The change it reads is the committed
+ one: run it from a worktree of the commit, as the gate rules in AGENTS.md ask.
+ 
+diff --git a/scripts/lib/ciGuardedSteps.mjs b/scripts/lib/ciGuardedSteps.mjs
+new file mode 100644
+index 0000000..00eb383
+--- /dev/null
++++ b/scripts/lib/ciGuardedSteps.mjs
+@@ -0,0 +1,118 @@
++// WHICH STEPS THE LOCAL RUNNER CANNOT RUN AS GITHUB RUNS THEM.
++//
++// scripts/run-ci-plan-locally.mjs is an entry under scripts/, so it installs the operator load guard
++// (scripts/lib/operatorLoadGuard.mjs) first, and the guard follows it into every process it starts, through
++// NODE_OPTIONS. GitHub's runner has no guard. So a step whose processes load Google's client packages from a file the
++// guard judges in full (a file run plainly by node, or by node --test but not named *.test.mjs: the guard's test mode
++// is only for tests/**/*.test.mjs under node --test) is refused here and passes in CI: `npm run test:rules` and the
++// two-district rehearsal (2026-12-19). The guard stays as it is. The runner asks it, before it starts a step, what
++// it would refuse, and does not start such a step: it is NOT RUN HERE, never passed.
++//
++// The question is the guard's own, read only: staticGraphRefusal, over each file's static imports, judged as the
++// guard would judge it as that process's entry. A load the static imports do not show (a require made at run time)
++// is not foreseen: such a step is started, and its refusal is a failure, red, never a green CI would not give.
++
++import fs from 'node:fs';
++import path from 'node:path';
++
++import { staticGraphRefusal } from './operatorLoadGuard.mjs';
++
++/** Shell words and the operators between commands, quotes honoured (a quoted string is one word, unquoted). */
++export const shellCommands = (text) => {
++  const commands = [[]];
++  let word = null;
++  const end = () => { if (word !== null) commands.at(-1).push(word); word = null; };
++  for (let at = 0; at < text.length; at += 1) {
++    const char = text[at];
++    if (char === "'" || char === '"') {
++      const close = text.indexOf(char, at + 1);
++      const stop = close < 0 ? text.length : close;
++      word = (word ?? '') + text.slice(at + 1, stop);
++      at = stop;
++      continue;
++    }
++    if (char === '\\' && at + 1 < text.length) { word = (word ?? '') + text[at + 1]; at += 1; continue; }
++    if (/\s/.test(char) && char !== '\n') { end(); continue; }
++    if (char === '\n' || char === ';' || char === '&' || char === '|') {
++      end();
++      if (commands.at(-1).length) commands.push([]);
++      continue;
++    }
++    if (char === '#' && word === null) {
++      while (at < text.length && text[at] !== '\n') at += 1;
++      at -= 1;
++      continue;
++    }
++    word = (word ?? '') + char;
++  }
++  end();
++  return commands.filter((command) => command.length);
++};
++
++// node's options that take the next word as their value.
++const NODE_VALUE_OPTIONS = new Set(['--import', '--require', '-r', '--loader', '--experimental-loader', '--test-name-pattern',
++  '--test-skip-pattern', '--test-reporter', '--test-reporter-destination', '--test-concurrency', '--test-shard', '--input-type',
++  '--env-file', '--conditions', '-C', '--test-timeout']);
++
++const expand = (pattern, repoRoot) => (/[*?[]/.test(pattern)
++  ? fs.globSync(pattern, { cwd: repoRoot }).map((file) => String(file).split(path.sep).join('/')).sort()
++  : [pattern]);
++
++/**
++ * The node processes a step's command starts: { files, test, emulator } for each `node` command, following
++ * `npm run <script>` into package.json and `firebase emulators:exec … "<command>"` into its command. `files` are
++ * the files node runs (the program, or under --test every file named); `node -e` runs none.
++ */
++export const nodeProcessesOf = (command, { scripts = {}, repoRoot = process.cwd(), emulator = false, seen = new Set() } = {}) => shellCommands(command)
++  .flatMap((words) => {
++    const [program, ...rest] = words;
++    if (program === 'npm' && rest[0] === 'run' && rest[1] && !seen.has(rest[1]) && typeof scripts[rest[1]] === 'string') {
++      return nodeProcessesOf(scripts[rest[1]], { scripts, repoRoot, emulator, seen: new Set([...seen, rest[1]]) });
++    }
++    if (program === 'firebase' && rest[0] === 'emulators:exec') {
++      const options = rest.slice(1);
++      const inner = options.filter((word, at) => !word.startsWith('-') && !(at > 0 && options[at - 1].startsWith('--') && !options[at - 1].includes('='))).at(-1);
++      return inner ? nodeProcessesOf(inner, { scripts, repoRoot, emulator: true, seen }) : [];
++    }
++    if (program !== 'node') return [];
++    let test = false;
++    const positional = [];
++    for (let at = 0; at < rest.length; at += 1) {
++      const word = rest[at];
++      if (word === '-e' || word === '--eval' || word === '-p' || word === '--print') return [];
++      if (word === '--test') { test = true; continue; }
++      if (NODE_VALUE_OPTIONS.has(word)) { at += 1; continue; }
++      if (word.startsWith('-')) continue;
++      positional.push(word);
++      if (!test) break; // a program: the words after it are its own arguments
++    }
++    const files = (test ? positional : positional.slice(0, 1)).flatMap((pattern) => expand(pattern, repoRoot));
++    return files.length ? [{ files, test, emulator }] : [];
++  });
++
++/** A test node --test runs in the guard's test mode, as everything runs in CI; nothing else does. */
++const inTestMode = (file, test) => test && /^tests\/.*\.test\.mjs$/.test(file);
++
++/**
++ * What the guard would refuse if this runner started the step, from the files' static imports: null, or
++ * { file, refusal }. A file under scripts/ installs the guard itself, in CI as here: not this runner's doing.
++ */
++export const guardRefusalOf = (command, { scripts = {}, repoRoot = process.cwd(), environment = process.env } = {}) => {
++  for (const { files, test, emulator } of nodeProcessesOf(command, { scripts, repoRoot })) {
++    for (const file of files) {
++      const relative = path.relative(repoRoot, path.resolve(repoRoot, file)).split(path.sep).join('/');
++      if (relative.startsWith('scripts/') || relative.startsWith('..') || inTestMode(relative, test)) continue;
++      const env = emulator ? { ...environment, FIRESTORE_EMULATOR_HOST: environment.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080' } : environment;
++      const refusal = staticGraphRefusal(path.join(repoRoot, relative), relative, env, false);
++      if (refusal) return { file: relative, refusal };
++    }
++  }
++  return null;
++};
++
++/** The line the runner prints for such a step: what to run instead, as CI runs it. */
++export const notRunHereLine = (command) => {
++  const script = shellCommands(command).map((words) => (words[0] === 'npm' && words[1] === 'run' ? words[2] : null)).find(Boolean);
++  const instead = script ? `npm run ${script}` : command.split('\n').map((line) => line.trim()).find((line) => line && !line.startsWith('#'));
++  return `NOT RUN HERE (the operator load guard follows this runner into its children): run \`${instead}\` directly.`;
++};
+diff --git a/scripts/lib/ciLocalRun.mjs b/scripts/lib/ciLocalRun.mjs
+index 2a55c3a..6968e5c 100644
+--- a/scripts/lib/ciLocalRun.mjs
++++ b/scripts/lib/ciLocalRun.mjs
+@@ -13,7 +13,7 @@
+ /**
+  * Run `jobs` (planWorkflow's rows). `onStep(job, step, state)` is told what happens,
+  * where state is 'run', 'passed', 'failed', 'not-run' (a step before it failed) or
+- * the step's own kind ('setup', 'skip', 'ci-only').
++ * the step's own kind ('setup', 'skip', 'ci-only', 'not-here': the guard would refuse it here, ciGuardedSteps.mjs).
+  */
+ export const executeJobs = async (jobs, run, onStep = () => {}) => {
+   const results = [];
+@@ -52,8 +52,13 @@ export const executeJobs = async (jobs, run, onStep = () => {}) => {
+ /** Everything a run would not or did not do, for the summary: the steps CI runs that this machine does not. */
+ export const summarize = (jobs, results) => {
+   const steps = (kind) => jobs.flatMap((job) => job.steps.filter((step) => step.kind === kind).map((step) => ({ job, step })));
++  const notRunHere = steps('not-here');
++  const incomplete = (entry) => entry.steps.some((one) => one.state === 'not-here');
+   return {
+-    passed: results.filter((entry) => entry.result === 'passed').length,
++    // A job with a step not run here did not pass here, whatever its other steps did.
++    passed: results.filter((entry) => entry.result === 'passed' && !incomplete(entry)).length,
++    incomplete: results.filter((entry) => entry.result === 'passed' && incomplete(entry)).length,
++    notRunHere,
+     failed: results.filter((entry) => entry.result === 'failed'),
+     ciOnly: [
+       ...steps('ci-only'),
+diff --git a/scripts/run-ci-plan-locally.mjs b/scripts/run-ci-plan-locally.mjs
+index 821c6df..d9ec094 100644
+--- a/scripts/run-ci-plan-locally.mjs
++++ b/scripts/run-ci-plan-locally.mjs
+@@ -25,6 +25,12 @@
+ //            evidence (an artifact upload).
+ //   CI only  it needs a secret or the run's token, deploys or writes to a project, or has
+ //            an expression only CI can fill in. Listed, never run.
++//   NOT RUN HERE  the operator load guard, which this script installs as every entry under
++//            scripts/ does, follows it into its children, and would refuse the step's process
++//            where GitHub's runner has no guard (`npm run test:rules`, the two-district rehearsal:
++//            scripts/lib/ciGuardedSteps.mjs asks the guard before the step starts). Not started:
++//            run it directly, as the line says. Counted as not run, never as passed, and the exit
++//            is 1 unless --allow-not-run.
+ // Jobs run one after another here; CI runs them side by side. Run from a separate
+ // worktree of the commit, as the lane gates are (AGENTS.md).
+ //
+@@ -38,6 +44,7 @@ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { CI_AREAS, FULL_CI_LABEL, ciPlan } from './lib/ciAreas.mjs';
+ import { FAST_JOBS, planWorkflow, readWorkflow } from './lib/ciLocalPlan.mjs';
++import { guardRefusalOf, notRunHereLine } from './lib/ciGuardedSteps.mjs';
+ import { executeJobs, summarize } from './lib/ciLocalRun.mjs';
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+@@ -58,9 +65,9 @@ const fail = async (message, code = 2) => {
+   console.error(message);
+   await finish(code);
+ };
+-const KNOWN = new Set(['--base', '--list', '--only', '--fast', '--draft', '--full-ci', '--changed-files', '--workflows-dir', '--help']);
++const KNOWN = new Set(['--base', '--list', '--only', '--fast', '--draft', '--full-ci', '--changed-files', '--workflows-dir', '--allow-not-run', '--help']);
+ for (const arg of args.filter((one) => one.startsWith('--') && !KNOWN.has(one))) await fail(`Unknown option ${arg}. See the top of scripts/run-ci-plan-locally.mjs.`);
+-if (flag('--help')) await fail('Usage: node scripts/run-ci-plan-locally.mjs [--base <ref>] [--list] [--only <job[,job]>] [--fast] [--draft] [--full-ci]\nThe top of the script says what runs.', 0);
++if (flag('--help')) await fail('Usage: node scripts/run-ci-plan-locally.mjs [--base <ref>] [--list] [--only <job[,job]>] [--fast] [--draft] [--full-ci] [--allow-not-run]\nThe top of the script says what runs.', 0);
+ 
+ const base = option('--base') || 'origin/main';
+ const workflowsDir = option('--workflows-dir') ? path.resolve(option('--workflows-dir')) : path.join(repoRoot, '.github', 'workflows');
+@@ -110,9 +117,21 @@ if (flag('--fast')) {
+   if (!jobs.length) await fail('--fast: the tools job and the switch ledger are not in this plan.');
+ }
+ 
++/* --- the steps the guard would refuse here ------------------------------------------------------ */
++
++const scripts = JSON.parse(readFileSync(path.join(repoRoot, 'package.json'), 'utf8')).scripts ?? {};
++jobs.forEach((job) => job.steps.forEach((step) => {
++  if (step.kind !== 'run') return;
++  const refused = guardRefusalOf(step.command, { scripts, repoRoot });
++  if (!refused) return;
++  step.kind = 'not-here';
++  step.reason = notRunHereLine(step.command);
++  step.refusedFile = refused.file;
++}));
++
+ /* --- print the plan -------------------------------------------------------------------------- */
+ 
+-const kindWord = { run: 'run     ', setup: 'setup   ', skip: 'skip    ', 'ci-only': 'CI only ' };
++const kindWord = { run: 'run     ', setup: 'setup   ', skip: 'skip    ', 'ci-only': 'CI only ', 'not-here': 'guarded ' };
+ const heading = (job) => `${idOf(job)}${job.matrix ? ` [${Object.entries(job.matrix).map(([key, value]) => `${key}=${typeof value === 'object' ? JSON.stringify(value) : value}`).join(' ')}]` : ''}  "${job.name}"`;
+ const firstLine = (text) => text.split('\n').map((line) => line.trim()).find((line) => line && !line.startsWith('#')) || '';
+ 
+@@ -154,11 +173,12 @@ const runStep = (step, job) => new Promise((resolve) => {
+ const results = await executeJobs(jobs, runStep, (job, step, state) => {
+   if (state === 'failed') console.log(`\n--- FAILED: ${idOf(job)} step ${step.index} "${step.name}"`);
+   if (state === 'not-run') console.log(`\n--- not run (an earlier step failed): ${idOf(job)} step ${step.index} "${step.name}"`);
++  if (state === 'not-here') console.log(`\n=== ${heading(job)}\n=== step ${step.index}: ${step.name}\n${step.reason}`);
+ });
+ 
+ const summary = summarize(jobs, results);
+ console.log('\n=== Summary');
+-console.log(`${summary.passed} job run(s) passed, ${summary.failed.length} failed.`);
++console.log(`${summary.passed} job run(s) passed, ${summary.failed.length} failed${summary.notRunHere.length ? `, ${summary.incomplete} with steps not run here` : ''}.`);
+ summary.failed.forEach((entry) => {
+   const bad = entry.steps.find((one) => one.state === 'failed');
+   console.log(`  FAILED ${heading(entry.job)}: step ${bad.step.index} "${bad.step.name}" (exit ${bad.code}). Again: node scripts/run-ci-plan-locally.mjs --base ${base} --only ${idOf(entry.job)}`);
+@@ -167,4 +187,9 @@ if (summary.ciOnly.length) {
+   console.log(`CI only, not run here (${summary.ciOnly.length}):`);
+   summary.ciOnly.forEach(({ job, step }) => console.log(`  ${idOf(job)} "${step.name}": ${step.reason}`));
+ }
+-await finish(summary.failed.length ? 1 : 0);
++if (summary.notRunHere.length) {
++  console.log(`NOT RUN HERE (${summary.notRunHere.length}), counted as not run, never as passed:`);
++  summary.notRunHere.forEach(({ job, step }) => console.log(`  ${idOf(job)} "${step.name}": ${step.reason}`));
++  if (!flag('--allow-not-run')) console.log('Exit 1: GitHub runs these and this run did not. Run them as each line says, or pass --allow-not-run.');
++}
++await finish(summary.failed.length || (summary.notRunHere.length && !flag('--allow-not-run')) ? 1 : 0);
+diff --git a/tests/tools/runCiPlanLocally.test.mjs b/tests/tools/runCiPlanLocally.test.mjs
+index dce7b9c..1d1df03 100644
+--- a/tests/tools/runCiPlanLocally.test.mjs
++++ b/tests/tools/runCiPlanLocally.test.mjs
+@@ -472,3 +472,55 @@ test('working-directory on a step and `defaults:` on a workflow or a job are ref
+   const [plain] = planOf(WORKFLOW_OF('', '      - run: echo D'));
+   assert.equal(plain.steps[0].kind, 'run');
+ });
++
++// THE STEPS THE GUARD WOULD REFUSE HERE (2026-12-19). This script installs the operator load guard, which follows it
++// into every step it starts; GitHub's runner has none. A step that loads Google's client SDK from a file the guard
++// judges in full (here, a test file run plainly) was refused here and passed in CI: `npm run test:rules`, the
++// two-district rehearsal. Such a step is not started: NOT RUN HERE, with what to run instead, counted as not run,
++// and the exit is 1 unless --allow-not-run. The guard is unchanged (tests/platform/operatorLoadGuard.test.mjs).
++test('a step the guard would refuse here is not started: NOT RUN HERE, and exit 1 unless --allow-not-run', () => {
++  const probe = path.join(root, 'tests', `runCiPlanProbe-${process.pid}.mjs`);
++  writeFileSync(probe, "import 'firebase/app';\nconsole.log('PROBE LOADED');\n");
++  try {
++    const steps = `\n      - name: Load the client SDK from a test file run plainly\n        if: \${{ !cancelled() }}\n        run: node ${path.relative(root, probe)}\n      - run: echo AFTER-RAN`;
++    withWorkflows({ 'full-platform-suite.yml': SUITE().replace('      - run: echo TOOLS-RAN', `      - run: echo TOOLS-RAN${steps}`) }, (dir) => {
++      const line = `NOT RUN HERE (the operator load guard follows this runner into its children): run \`node ${path.relative(root, probe)}\` directly.`;
++      const listed = cli(dir, '--changed-files', 'docs/notes.md', '--only', 'audits-and-builds', '--list');
++      assert.equal(listed.status, 0, listed.stderr);
++      assert.ok(listed.stdout.includes(line), `--list says so: ${listed.stdout}`);
++      for (const [args, status] of [[[], 1], [['--allow-not-run'], 0]]) {
++        const result = cli(dir, '--changed-files', 'docs/notes.md', '--only', 'audits-and-builds', ...args);
++        const out = result.stdout + result.stderr;
++        assert.equal(result.status, status, `${args.join(' ') || 'no flag'}: exit ${status}\n${out}`);
++        assert.ok(result.stdout.includes(line), `${args.join(' ') || 'no flag'}: the line\n${out}`);
++        assert.doesNotMatch(out, /PROBE LOADED|REFUSED/, 'the step was not started');
++        assert.match(result.stdout, /^TOOLS-RAN$/m);
++        assert.match(result.stdout, /^AFTER-RAN$/m, 'the steps after it run');
++        assert.match(result.stdout, /0 job run\(s\) passed, 0 failed, 1 with steps not run here/, 'never counted as passed');
++        assert.match(result.stdout, /NOT RUN HERE \(1\), counted as not run, never as passed/);
++      }
++    });
++  } finally {
++    rmSync(probe, { force: true });
++  }
++});
++
++test('which steps the guard would refuse here: the real npm scripts, read through npm run and emulators:exec', async () => {
++  const { guardRefusalOf, nodeProcessesOf, shellCommands, notRunHereLine } = await import('../../scripts/lib/ciGuardedSteps.mjs');
++  const { scripts } = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
++  const refused = (command) => guardRefusalOf(command, { scripts, repoRoot: root })?.file ?? null;
++  // The two that were refused through this script and pass in CI.
++  assert.equal(refused('npm run test:rules'), 'tests/firestore-rules.test.mjs');
++  assert.equal(refused('npm run test:two-district-rehearsal:emulator'), 'tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs');
++  // Suites node --test runs as *.test.mjs (the guard's test mode), browser drivers, scripts that guard themselves.
++  for (const command of ['npm run test:callable-isolation:emulator', 'npm run test:district-jobs:emulator', 'npm run test:challenge-finish',
++    'node tests/browser/plotInteraction.mjs', 'npm run test:platform -- --test-shard=1/4', 'npm run lint', 'npm run ledger:switches', 'echo hi']) {
++    assert.equal(refused(command), null, command);
++  }
++  // The reading: quotes, the command inside emulators:exec, a program's own arguments, node -e.
++  assert.deepEqual(shellCommands(`a "b c" 'd' && e; f | g\nh # i`), [['a', 'b c', 'd'], ['e'], ['f'], ['g'], ['h']]);
++  assert.deepEqual(nodeProcessesOf('firebase emulators:exec --only firestore --project p --config x.json "node --import ./s.mjs --test a.test.mjs && node b.mjs c.mjs"'),
++    [{ files: ['a.test.mjs'], test: true, emulator: true }, { files: ['b.mjs'], test: false, emulator: true }]);
++  assert.deepEqual(nodeProcessesOf('node -e "require(1)"'), []);
++  assert.match(notRunHereLine('npm run test:rules'), /run `npm run test:rules` directly\.$/);
++});
+-- 
+2.43.0
+
