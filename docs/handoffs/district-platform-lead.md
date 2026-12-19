@@ -326,6 +326,16 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 10:18 UTC on 2026-12-19: #827 and #828 merged on the owner's yes; `main` is `1a5ef9f30`
+
+**Nothing was deployed and nothing was written to production.** What is live is still `33782fbd1`.
+
+- **#827 (step solver: a click is not counted as a wrong drag) merged at 10:15 UTC**, `clean`, head `c99459b97` unchanged, 86 checks passed, 4 skipped, none failed. Trial merge on `35c59ffca` first: tree `73660c963`, lint 0, switch ledger 0, theme audit 0, answer-acceptance audit 0, functions identical, its 3 platform tests with 0 failed, build 0, first load within its baseline. The real merge gave the same tree; `main` became `fe53d8aa0`.
+- **#828 (Systems Rush: "can't be determined" only when the answer is off the graph) merged at 10:17 UTC**, `clean`, head `025d03cf9` unchanged, 86 checks passed, 4 skipped, none failed. Trial merge on `fe53d8aa0` first: tree `00a4f0ae4`, the same checks all 0, 27 related platform tests with 0 failed. The real merge gave the same tree. `main` is `1a5ef9f309aa18821dd53048568f0da68ee4a908`.
+- Both under the owner's recorded yes to merge #823 and then #824 to #828 in order, each when green. That order is now complete.
+- **Still running with the owner's yes:** #832, #833, #834. **Waiting for his yes by number:** #835, #836. **Waiting for his yes to open as a draft:** the rules promotion.
+- R2: the fourth audit lane recorded TAKE WITH CHANGES (row `d123772bc`): a teacher's browser can write a roster row's `district`, which R2 would trust. The lead ruled the fix: a student's district is decided from their class on the server (the readiness lane proved no browser can write a class's `district`), two missing tests added, and the rules-side closing filed as a separate paper proposal (`docs/plans/2026-12-19-roster-district-rules-proposal.md` on the lane branch, confirmed by the third audit lane with one citation correction). R2, R3 and R4 are being re-cut and re-gated; all stay held.
+
 ### State, 09:26 UTC on 2026-12-19: the rules promotion is audited and rebuilt by the lead; it is NOT opened, and waits for the owner's yes to open it as a draft
 
 **Nothing was merged, deployed or written to production by this.** What is live is still `33782fbd1`; `main` is `35c59ffca`.
