@@ -37,9 +37,10 @@ export const countedSession = (session, { assignmentId, stage, terminalStates })
 /**
  * sessions: examSessions of the caller's own classes (already scoped by the
  * caller). questions: testCycleQuestionList(blueprint), for each item's number
- * and label. terminalStates: secureExam.TERMINAL_STATES.
+ * and label. terminalStates: secureExam.TERMINAL_STATES. classNames: the
+ * caller's own classes' names by id, as their class records hold them.
  */
-export function analyseReleasedTest({ sessions = [], assignmentId, stage, questions = [], terminalStates }) {
+export function analyseReleasedTest({ sessions = [], assignmentId, stage, questions = [], terminalStates, classNames = {} }) {
   if (!ANALYSIS_STAGES.includes(stage)) throw new Error(`Unknown stage "${stage}".`);
   const ofThisStage = sessions.filter((session) => clean(session?.courseTest?.assignmentId) === clean(assignmentId)
     && clean(session?.courseTest?.cycleStage) === stage);
@@ -54,7 +55,7 @@ export function analyseReleasedTest({ sessions = [], assignmentId, stage, questi
   const teksStudents = new Map();
   counted.forEach((session) => {
     const classId = clean(session.classId);
-    const entry = classes.get(classId) || { classId, period: clean(session.classPeriod) || null, students: 0 };
+    const entry = classes.get(classId) || { classId, name: clean(classNames[classId]) || null, students: 0 };
     entry.students += 1;
     classes.set(classId, entry);
     const teksAnswered = new Set();

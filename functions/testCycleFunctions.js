@@ -5919,7 +5919,9 @@ exports.getTestItemAnalysis = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerDistric
   if (district) classQuery = classQuery.where("district", "==", district);
   const audience = new Set(assignmentAudience(assignment).classIds.map(String));
   // (With the district switch on, the query itself keeps to the caller's district.)
-  const ownClassIds = (await classQuery.get()).docs.map((snapshot) => snapshot.id).filter((classId) => audience.has(classId));
+  const ownClasses = (await classQuery.get()).docs.filter((snapshot) => audience.has(snapshot.id));
+  const ownClassIds = ownClasses.map((snapshot) => snapshot.id);
+  const classNames = Object.fromEntries(ownClasses.map((snapshot) => [snapshot.id, String(snapshot.data()?.name || "").slice(0, 120)]));
   if (askedClassId !== null && !ownClassIds.includes(askedClassId)) {
     throw new HttpsError("permission-denied", "Only the teacher of record for that class can see its item analysis.");
   }
@@ -5945,6 +5947,7 @@ exports.getTestItemAnalysis = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerDistric
       stage,
       questions: shared.reducedItems.testCycleQuestionList(blueprint),
       terminalStates: secureExam.TERMINAL_STATES,
+      classNames,
     }),
   };
 }));

@@ -90,10 +90,10 @@ const SLOT = 'a2a#1';
 const seed = () => {
   store.clear();
   store.set(`assignments/${TEST}`, { title: 'Unit 3 Test', teacherEmail: RUIZ, status: 'published', assignedClassIds: ['ruiz-p1', 'ruiz-p2', 'vo-p4'], ...structuredClone(TEST_CYCLE_CONTRACT) });
-  store.set('classes/ruiz-p1', { teacherOfRecord: RUIZ, classPeriod: '1' });
-  store.set('classes/ruiz-p2', { teacherOfRecord: RUIZ, classPeriod: '2' });
-  store.set('classes/ruiz-p9', { teacherOfRecord: RUIZ, classPeriod: '9' }); // not given this Test
-  store.set('classes/vo-p4', { teacherOfRecord: VO, classPeriod: '4' });
+  store.set('classes/ruiz-p1', { teacherOfRecord: RUIZ, name: 'Algebra 1, 1st' });
+  store.set('classes/ruiz-p2', { teacherOfRecord: RUIZ, name: 'Algebra 1, 2nd' });
+  store.set('classes/ruiz-p9', { teacherOfRecord: RUIZ, name: 'Geometry, 9th' }); // not given this Test
+  store.set('classes/vo-p4', { teacherOfRecord: VO, name: 'Algebra 1, 4th' });
   let n = 0;
   const sit = (classId, isCorrect, extra = {}) => {
     n += 1;
@@ -147,7 +147,7 @@ test('the teacher of record sees her own classes\' released results, counted; no
   assert.equal(result.released, true);
   assert.equal(result.students, 9, 'five in period 1 and four in period 2; not Mr Vo\'s, not period 9, not the unreleased one');
   assert.equal(result.notYetReleased, 1);
-  assert.deepEqual(result.classes.map(({ classId, students }) => [classId, students]), [['ruiz-p1', 5], ['ruiz-p2', 4]]);
+  assert.deepEqual(result.classes, [{ classId: 'ruiz-p1', name: 'Algebra 1, 1st', students: 5 }, { classId: 'ruiz-p2', name: 'Algebra 1, 2nd', students: 4 }]);
   assert.deepEqual(result.items.map(({ item, number, answered, correct, percentCorrect }) => ({ item, number, answered, correct, percentCorrect })), [
     { item: SLOT, number: 1, answered: 9, correct: 7, percentCorrect: 78 },
   ]);

@@ -20,7 +20,6 @@ const session = (n, answers, { classId = 'p3', stage = 'test', status = 'submitt
   studentId: `s-${n}`,
   studentName: `Student ${n}`,
   classId,
-  classPeriod: classId.replace('p', ''),
   status,
   feedbackReleased: released,
   courseTest: { assignmentId, cycleStage: stage },
@@ -34,7 +33,7 @@ const session = (n, answers, { classId = 'p3', stage = 'test', status = 'submitt
     ...(typeof mark === 'boolean' ? { grading: { score: mark ? 1 : 0, isCorrect: mark } } : {}),
   }])),
 });
-const analyse = (sessions, stage = 'test') => analyseReleasedTest({ sessions, assignmentId: ASSIGNMENT, stage, questions: QUESTIONS, terminalStates: TERMINAL });
+const analyse = (sessions, stage = 'test') => analyseReleasedTest({ sessions, assignmentId: ASSIGNMENT, stage, questions: QUESTIONS, terminalStates: TERMINAL, classNames: { p3: 'Algebra 1, period 3' } });
 const range = (count) => Array.from({ length: count }, (_, index) => index + 1);
 
 test('only a finished session whose results are released is counted; the rest are only said to be waiting', () => {
@@ -108,7 +107,7 @@ test('items come in Test order with their number, label and TEKS; classes by id 
     { item: 'a2a#1', number: 1, label: 'Domain and range', teks: ['texas:A.2A'] },
     { item: 'a3b#1', number: 3, label: 'Slope', teks: ['texas:A.3B'] },
   ]);
-  assert.deepEqual(result.classes, [{ classId: 'p3', period: '3', students: 1 }, { classId: 'p5', period: '5', students: 1 }]);
+  assert.deepEqual(result.classes, [{ classId: 'p3', name: 'Algebra 1, period 3', students: 1 }, { classId: 'p5', name: null, students: 1 }]);
 });
 
 test('the answer names no student and holds nothing a student typed', () => {

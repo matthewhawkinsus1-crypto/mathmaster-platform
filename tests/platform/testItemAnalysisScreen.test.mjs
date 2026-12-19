@@ -51,7 +51,7 @@ test('rendered: the counts by question and by TEKS, a share only at the minimum,
     stageLabel: 'Test',
     result: {
       released: true, stage: 'test', students: 9, notYetReleased: 1, minimumAnswered: 8,
-      classes: [{ classId: 'ruiz-p1', period: '1', students: 5 }, { classId: 'ruiz-p2', period: '2', students: 4 }],
+      classes: [{ classId: 'ruiz-p1', name: 'Algebra 1, 1st', students: 5 }, { classId: 'ruiz-p2', name: 'Algebra 1, 2nd', students: 4 }],
       items: [
         { item: 'a2a#1', number: 1, label: 'Domain and range', teks: ['texas:A.2A'], answered: 9, correct: 7, unanswered: 0, ungraded: 0, percentCorrect: 78 },
         { item: 'a3b#1', number: 2, label: 'Slope', teks: ['texas:A.3B'], answered: 6, correct: 2, unanswered: 2, ungraded: 1, percentCorrect: null },
@@ -62,7 +62,7 @@ test('rendered: the counts by question and by TEKS, a share only at the minimum,
       ],
     },
   }));
-  assert.match(html, /9 released results in period 1 \(5\), period 2 \(4\); 1 not released yet, and not counted\./);
+  assert.match(html, /9 released results in Algebra 1, 1st \(5\), Algebra 1, 2nd \(4\); 1 not released yet, and not counted\./);
   assert.match(html, /<th scope="row"[^>]*>1. Domain and range<\/th>.*?>78%</);
   assert.match(html, /2. Slope<\/th>.*?Too few to read \(fewer than 8\).*?2 left blank; 1 not yet marked/);
   assert.match(html, /texas:A.3B<\/th>.*?>6<.*?2 of 6.*?Too few to read/);

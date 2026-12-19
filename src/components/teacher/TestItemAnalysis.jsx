@@ -48,11 +48,11 @@ export function ItemAnalysisResult({ result, stageLabel }) {
         <>
           <p style={{ margin: '8px 0' }}>
             {result.students} released result{result.students === 1 ? '' : 's'}
-            {result.classes?.length ? ` in ${result.classes.map((entry) => `period ${entry.period || entry.classId} (${entry.students})`).join(', ')}` : ''}
+            {result.classes?.length ? ` in ${result.classes.map((entry) => `${entry.name || entry.classId} (${entry.students})`).join(', ')}` : ''}
             {result.notYetReleased ? `; ${result.notYetReleased} not released yet, and not counted` : ''}.
             {' '}A share correct is shown only when at least {minimum} students answered.
           </p>
-          <div style={{ overflowX: 'auto' }}>
+          <div role="region" aria-label="Item analysis by question" tabIndex={0} style={{ overflowX: 'auto' }}>
             <table data-item-analysis-items style={{ borderCollapse: 'collapse', width: '100%', fontSize: '0.9rem' }}>
               <caption style={{ textAlign: 'left', fontWeight: 600, padding: '4px 0' }}>By question</caption>
               <thead>
@@ -79,7 +79,7 @@ export function ItemAnalysisResult({ result, stageLabel }) {
               </tbody>
             </table>
           </div>
-          <div style={{ overflowX: 'auto', marginTop: 12 }}>
+          <div role="region" aria-label="Item analysis by TEKS" tabIndex={0} style={{ overflowX: 'auto', marginTop: 12 }}>
             <table data-item-analysis-teks style={{ borderCollapse: 'collapse', width: '100%', fontSize: '0.9rem' }}>
               <caption style={{ textAlign: 'left', fontWeight: 600, padding: '4px 0' }}>By TEKS</caption>
               <thead>
@@ -138,7 +138,7 @@ export default function TestItemAnalysis({ assignmentId, stage, stageLabel, clas
         <button type="button" onClick={onClose} style={{ minHeight: 44, padding: '0 12px' }}>Close</button>
       </div>
       {loading && <p role="status">Counting released results…</p>}
-      {error && <p role="alert" style={{ color: 'var(--mm-danger, #b42318)' }}>{error}</p>}
+      {error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}
       {result && <ItemAnalysisResult result={result} stageLabel={stageLabel} />}
     </section>
   );
