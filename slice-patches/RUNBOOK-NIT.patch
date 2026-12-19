@@ -1,0 +1,29 @@
+From 612c66829b5a4fb94a077549efaab84ba3ae8681 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 07:01:39 +0000
+Subject: [PATCH] Go-ahead runbook (draft): a changed database is caught only
+ by --execute
+
+Step 4 now says that the record purge's dry run reads the district's
+record, not its data, so a database changed since the export is caught
+only by --execute, which refuses it (audit three's nit). Docs only.
+---
+ docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md b/docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md
+index d21f2346b..4e2ac7bd0 100644
+--- a/docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md
++++ b/docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md
+@@ -283,7 +283,7 @@ It also refuses documents under `districts/<id>` with no record document, until
+    node scripts/verify-district-export.mjs <the export directory>
+    ```
+    Its `--out` must be outside the repository (it refuses one inside). It must not say "THIS EXPORT IS NOT COMPLETE". It does while any record in the database has no district (rehearsal step 5a3).
+-4. **Purge its records.** Dry run, with `--project` (it reads the export's files and the district's record, one document, and writes nothing; it says `AS THINGS STAND IT WOULD REFUSE` where the real run would, retention included; without `--project` it does not read the record and says `THE DISTRICT'S RECORD WAS NOT READ`), then:
++4. **Purge its records.** Dry run, with `--project` (it reads the export's files and the district's record, one document, and writes nothing; it says `AS THINGS STAND IT WOULD REFUSE` where the real run would, retention included; without `--project` it does not read the record and says `THE DISTRICT'S RECORD WAS NOT READ`). The dry run reads the record, not the district's data: a database changed since the export is caught only by `--execute`, which refuses it. Then:
+    ```
+    node scripts/purge-district-data.mjs --district <id> --export <the export directory> --project <the live project id>
+    node scripts/purge-district-data.mjs --district <id> --export <the export directory> --execute --project <the live project id> \
+-- 
+2.43.0
+

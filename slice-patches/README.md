@@ -8,6 +8,7 @@ This folder is not for the spine or for `main`: the patch files are the delivery
 | PEOPLE-WRITER | `ed70daa36` (R6-GUARD's head, on `main` `a53a3ab0d`) | `a13236192` | `ba3e1ffcbc93bdaa9cc11d7d314c3c26649c0813` | `b7e283bbe97f1ab1d4d886835b94bd52ede05a20d0b99c4347ba4461bf5c4eb6` | one commit: the demo people writer on `main`, its shapes pinned against the callables, its way back rehearsed, and the operator page |
 | PURGE-DRY-RUN | `a13236192` (PEOPLE-WRITER's head) | `bdf409fe5` | `7e81d44c3c3f2037bfbbac0297dfa1303ae6fb2c` | `5846241e8a74bab4e2f2b0d737dc2531ba61841e1118ab94da9c806a4a7d506a` | two commits: the record purge's dry run checks the district's record as the real run does (`d0266d8e1`), then the accounts purge's dry run does the same (`bdf409fe5`) |
 | PURGE-DRY-RUN-FOLLOW | `bdf409fe5` (PURGE-DRY-RUN's head) | `c9cd78220` | `02c79fdf2720ca9790c9ad8275c3932a5d215d1e` | `02a080e6a8c42330405840b9c71faab09097fbdf448afba3225f39a9a3fed808` | two commits: the draft go-ahead runbook's purge dry runs with `--project` (`415625350`, docs only), then the way-back rehearsal compares each sign-in account left whole (`c9cd78220`, audit two's item on PEOPLE-WRITER; test and page only) |
+| RUNBOOK-NIT | `c9cd78220` (PURGE-DRY-RUN-FOLLOW's head) | `612c66829` | `e95da198c7c30f66ab45017863f641ea2303ac44` | `e3c3d8d7987b431733fdbeb42443bcab2e287b4fba817fa83f2f443b76121eda` | one docs commit: the runbook's step 4 says a database changed since the export is caught only by `--execute` (audit three's nit) |
 | R6-GUARD-TEST | `0e9c946f5` (pull request #833's head, R6-GUARD re-cut by the lead on `main` `c72bdc1b0`) | `08ffa7765` | `a5da4a49a3a4bfa717afba81b5627137f5b49f92` | `51e0c2fec5f7dbc273c099b503f57e64006c55b31c0ec71527fc25ae8dc9373f` | one test-only commit: the readiness report hands in this checkout's browser switch (audit two's note on R6-GUARD) |
 
 ## R6-GUARD: the scheduled jobs' scoped walks need the browser to carry its district
@@ -108,3 +109,9 @@ From the report lane's package on the spine (`5d8273552`), cut on `main`, with n
 - every step of the CI job "Tool tests, audits, builds and lint";
 - `npm run test:rules`: 398 passed;
 - the emulator suites: demo people writer 18, district export-purge 6, district end-mark 7, district records 6, two-district rehearsal 28; each 0 failed.
+
+## RUNBOOK-NIT: a changed database is caught only by `--execute`
+
+One sentence in step 4 of `docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md` (audit three's nit on PURGE-DRY-RUN-FOLLOW, the lead's yes): the record purge's dry run reads the record, not the district's data, so a database changed since the export is caught only by `--execute`, which refuses it. Docs only.
+
+**Gate, on the tree `e95da198c`, in a separate worktree:** every exit 0: `npm run lint`; `npm run ledger:switches`; the functions manifest (identical, 268/268); `npm run test:platform` (21,395 tests, 0 failed, 2 skipped); `npm run build`; `npm run check:first-load`; `npm run build:firebase`; every step of the CI job "Tool tests, audits, builds and lint"; `npm run test:rules` (398 passed).
