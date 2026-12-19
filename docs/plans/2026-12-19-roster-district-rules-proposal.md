@@ -32,7 +32,7 @@ function rosterDistrictAbsentOnClientCreate() {
 - `allow create`: add `&& rosterDistrictAbsentOnClientCreate()` beside `sisIdentityAbsentOnClientCreate()`.
 
 **Why "unchanged" and not `browserDistrictKeyAllowed()`.** The browser never writes a roster row's `district`:
-- R3's 22 writes do not include `grades` (`src/platform/district/browserCarriesDistrict.js`, the header's last paragraph);
+- R3's 22 writes do not include `grades`: see the list of write sites (`SITES`) in `tests/platform/browserCarriesDistrict.test.mjs`;
 - its updates are partial (`updateDoc`, `transaction.update`, `batch.update`), and a partial update keeps the stored value.
 
 So no browser write needs the field, and the strictest form refuses nothing the app does.
