@@ -1,0 +1,31 @@
+diff --git a/tests/integration/studentAnswerHistoryReduction.test.mjs b/tests/integration/studentAnswerHistoryReduction.test.mjs
+index e095c623b..64274076f 100644
+--- a/tests/integration/studentAnswerHistoryReduction.test.mjs
++++ b/tests/integration/studentAnswerHistoryReduction.test.mjs
+@@ -92,3 +92,26 @@ test('a record made after the last known year end: left whole while no year cove
+     await HISTORY.doc(id).delete();
+   }
+ });
++
++test('more than one page of records with no school year: a record behind a full page of ones no year covers is still reached', async () => {
++  const at = (when) => {
++    let next = history.newHistoryRecord({ kind: 'assignment', studentId: 'ahpage', assignmentId: 'a1', questionIndex: 0, variantIndex: 0, schoolYear: null, now: new Date(when) });
++    for (const n of [1, 2]) next = history.appendHistoryAttempt(next, history.buildHistoryAttempt({ attemptNumber: n, submissionId: `s${n}`, occurredAt: when, response: { value: String(n) } }));
++    return next;
++  };
++  // Ordered by id: two that no year covers (2031), then one whose year (2027-28) has ended.
++  const docs = { 'ahpage-0': at('2031-02-01T15:00:00Z'), 'ahpage-1': at('2031-02-02T15:00:00Z'), 'ahpage-2': at('2027-06-10T15:00:00Z') };
++  await Promise.all(Object.entries(docs).map(([id, data]) => HISTORY.doc(id).set(data)));
++  const restore = history.standInSchoolYearEndsForTest({ '2026-27': '2027-05-21', '2027-28': '2028-05-26' });
++  try {
++    const result = await store.reduceEndedAnswerHistory(db, { nowMs: Date.parse('2030-01-10T09:23:00Z'), pageSize: 2, maxRounds: 3 });
++    assert.equal(result.unknown, 2);
++    const third = (await HISTORY.doc('ahpage-2').get()).data();
++    assert.equal(third.schoolYear, '2027-28', 'the record on the second page was reached');
++    assert.equal(third.attempts.length, 1);
++    assert.equal((await HISTORY.doc('ahpage-0').get()).data().attempts.length, 2, 'no year covers it: kept whole');
++  } finally {
++    restore();
++    await Promise.all(Object.keys(docs).map((id) => HISTORY.doc(id).delete()));
++  }
++});

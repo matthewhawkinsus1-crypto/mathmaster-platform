@@ -1,6 +1,45 @@
 # Answer history: slice patches (captures C1 and C2)
 
-## Current: re-cut on `main` `d97f8bc6c`, with E on top (audit four's two owed items)
+## Current: ONE patch on `main` `51c80e807` (the lead's order, round 3)
+
+| Patch | Base | Head | Tree | sha256 of the patch |
+| --- | --- | --- | --- | --- |
+| `answer-history-ONE.patch` (the whole stack, A2 to E plus the page test, as one commit) | `51c80e807` (main) | `b75fbd7aa` | `7df713336` | `61273ce759a10327d12e5b2f89e5fe29305934f84d092ca3f54e1332d47d2909` |
+
+It is 41 files, 2,836 lines added and 150 removed. Applied to its base with
+`git apply --binary`, it gives exactly the tree above; that was checked with
+a separate index.
+
+**What is new since round 2:** the delta is
+`answer-history-F-delta.patch` (sha256
+`98fa2208345f5aba5587b7d10dc16a593450bd68a4240eb992e54b9f64ffbcff`, from
+`75987f79e` to `b6da9eada`). It is one emulator test in
+`tests/integration/studentAnswerHistoryReduction.test.mjs` with a page size of
+2. Two records that no year covers fill the first page, and the record behind
+them, whose year has ended, is still reached and reduced. With the cursor
+(`startAfter`) removed, the test goes red. Nothing else changed.
+
+**The gate, on `b75fbd7aa` only. All green:**
+- lint, the switch ledger, the build, the first-load budget, every step of
+  the CI job "Tool tests, audits, builds and lint", and
+  `npm run build:firebase`;
+- the functions manifest: compared with `main`, the only added functions are
+  `setStudentDataCaptureSwitch` and `reduceStudentAnswerHistory`;
+- `npm run test:platform`: 21,535 tests, 21,533 passed, 0 failed, 2 skipped
+  (`main`'s own tests that need the emulator);
+- emulator suites, all 0 failed:
+  - capture and reduction 8/8;
+  - My Math Path journey 12/12;
+  - student deletion 46/46 and student purge 29/29;
+  - district export and purge 6/6;
+  - account merge 7/7;
+  - callable isolation 5/5 and callable boundaries 80/80;
+  - district jobs 15/15;
+  - rules 399/399.
+
+---
+
+## Round 2: re-cut on `main` `d97f8bc6c` (superseded by the one patch above)
 
 These replace the first cut (kept below for the record). Each patch applies to
 the one before it (`git apply --binary`). Applied to its base, each gives
