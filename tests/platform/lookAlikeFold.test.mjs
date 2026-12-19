@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import {
   FOLD_LOOK_ALIKE_CHARACTERS,
+  MAX_TYPED_ANSWER_LENGTH,
   foldLookAlikeCharacters,
   normalizeAnswer,
 } from '../../functions/shared/answerEquivalence.mjs';
@@ -120,6 +121,47 @@ test('the fold, character by character: only the two blocks and the listed singl
   for (const kept of ['2ⁿ', 'eˣ', 'a₁+a₂', 'x\\pm3', '±', '½', '\\divides', '\\mathbf{x}', 'x²', '×', '·', '　']) {
     assert.equal(foldLookAlikeCharacters(kept), kept, kept);
   }
+  // Only \mathit, \mathsf and \mathcal are unwrapped. \mathrm and \text are
+  // kept as written (audit two, CF5): an upright or text group can carry
+  // words or units, so it is not just another face of the same letters. A
+  // listed group inside one is still unwrapped; the outer one stays.
+  for (const kept of ['\\mathrm{x}', '\\text{x}', '\\mathrm{d}x', '\\text{cm}^{2}', '\\mathrm{x^{2}}', '\\text{ and }']) {
+    assert.equal(foldLookAlikeCharacters(kept), kept, kept);
+  }
+  assert.equal(foldLookAlikeCharacters('\\mathrm{\\mathit{x}}'), '\\mathrm{x}');
+  assert.equal(foldLookAlikeCharacters('\\text{\\mathsf{x}}+\\mathit{y}'), '\\text{x}+y');
+});
+
+/*
+ * THE 64-GROUP LIMIT (audit two, CF5). The walk visits at most 64 font
+ * groups in one value and then stops. It fails safe: a group past the 64th
+ * stays wrapped, as typed, so nothing is accepted through it.
+ *
+ * No typed answer reaches it. An answer over MAX_TYPED_ANSWER_LENGTH (240)
+ * characters is refused before it is read (typedEntryGuard.mjs), and the
+ * shortest group, \mathit{}, is 9, so at most 26 groups fit in an answer
+ * that is graded. Every group in one that fits is unwrapped.
+ */
+test('the 64-group limit: 64 groups unwrap, the 65th on stays as typed; no graded answer is long enough to reach it', () => {
+  const groups = (count, inner = 'x') => `\\mathit{${inner}}`.repeat(count);
+  assert.equal(foldLookAlikeCharacters(groups(64)), 'x'.repeat(64));
+  assert.equal(foldLookAlikeCharacters(groups(65)), `${'x'.repeat(64)}\\mathit{x}`);
+  assert.equal(foldLookAlikeCharacters(groups(70)), `${'x'.repeat(64)}${groups(6)}`);
+  // Unclosed groups count toward the limit too: each is visited, kept, and the walk moves on.
+  assert.equal(foldLookAlikeCharacters(`${'\\mathit{'.repeat(64)}\\mathit{x}`), `${'\\mathit{'.repeat(64)}\\mathit{x}`);
+
+  assert.equal(MAX_TYPED_ANSWER_LENGTH, 240);
+  const most = Math.floor((MAX_TYPED_ANSWER_LENGTH - 'x+1'.length) / '\\mathit{}'.length);
+  assert.equal(most, 26);
+  assert.ok(most < 64, 'the limit is past anything a graded answer can hold');
+  const { verdicts } = withSwitchOn([
+    [`${groups(most, '')}x+1`, 'x+1'],
+    [`${groups(most + 1, '')}x+1`, 'x+1'],
+    [`${groups(65, '')}x+1`, 'x+1'],
+  ]);
+  assert.deepEqual(verdicts[0], RIGHT, `${most} empty groups (${most * 9 + 3} characters): all unwrapped, accepted`);
+  assert.deepEqual(verdicts[1], WRONG, `${most + 1} groups: over ${MAX_TYPED_ANSWER_LENGTH} characters, refused before it is read`);
+  assert.deepEqual(verdicts[2], WRONG, '65 groups: refused for its length, and past the limit too');
 });
 
 /*
