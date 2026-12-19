@@ -36,6 +36,13 @@ A design-and-checks lane for the first release (live `7a5d4732a` to the candidat
   - The owner's go-ahead is G4, not yet asked. G4's wording names only the sign-in label; the question should name `requestDistrictFromAccount` too. Notes: `docs/plans/switch-ledger/notes/r2-sign-in-district.md`.
   - Preconditions found: a trigger does not run for a record whose class has no district, `listClasses` leaves such a class out, and readiness line 12 becomes not ready. So every class and staff record must be stamped first (lines 3 and 14).
   - Gate on the head: platform and tools 23,411 tests (23,407 pass, 0 fail, 4 skipped), rules 398/0, lint, both builds, the ledger, all 31 emulator suites one at a time (386 tests, 0 fail), and the 21 steps of the CI tools job: all exit 0.
+- **2026-12-19: DEACT is TAKE** (audit two, nothing owed in code; its row is `8adf88a2` on `claude/lane-audit-two`). Owed in words, on the lead's ruling: the owner-facing "cannot sign in at all, by any route" must carry the exception below. The follow-up that closes it does not hold DEACT.
+- **2026-12-19: R2, R3 and R4 go to audit four** (`claude/lane-audit-four`, the lead's routing), not audit two.
+- **2026-12-19: R3 is cut** as `slice-patches/R3.patch`, stacked on R2 (`0599763ae`; apply R1, then R2, then R3). Two commits: `79ef5a9f` (the switch) and head `16939444` (the ledger). Head tree `5282fe243b5483e0adb07b5a71d41c774320a9b6`; `git am` on `0599763ae` gives the same tree. Patch sha256 `666e077065f4a96157d0c8a6c0b630ba3a219c7cededc68977a74a3d0127614f`. 8 files.
+  - What it changes: `BROWSER_CARRIES_DISTRICT` on. The production build makes the browser's 22 creates and whole saves carry `district` from the signed-in person's own token, and only when the token carries one. The rules in force today accept these records with or without it.
+  - First load (`npm run budget:exact`, on against off): sign-in unchanged; student 690.5 → 691.1 KB gzip; teacher 802.7 → 803.3 KB. Both are within the baseline.
+  - The by-hand check against the emulators, with the switch built in: `slice-patches/switch-on-checks/r3`.
+  - Gate on the head: platform and tools 23,411 tests (23,407 pass, 0 fail, 4 skipped), rules 398/0, lint, both builds, the ledger, all 31 emulator suites one at a time (386 tests, 0 fail), and the 21 steps of the CI tools job: all exit 0.
 
 ## DEACT's stated exception: a student-labelled account the server could not turn off (proposal, 2026-12-19; no code)
 
