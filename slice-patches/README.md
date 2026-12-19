@@ -99,3 +99,7 @@ screen. A blank's state (waitedMs, frames, renderCalls) is now read when its
 own wait ends: the old read came after later formulas scrolled it away, so
 "onScreen:false" was misleading. Whole step with the fix: 328 ok, 0 fail
 (rate 1 twice, rate 4 once).
+
+check-typeset-frames: audit two TAKE, nothing owed (2026-12-19). They passed the
+whole step 328/328 twice under a load of 15, and their whole suite (21,376 tests)
+had 0 failures. Removing the wait goes red (8 blank).
