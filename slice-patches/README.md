@@ -9,7 +9,8 @@ TAKE, nothing owed). CF2–CF4 are re-cut, stacked, on the base the lead named:
 **Base**: main 3873c6ac0c605fdcc597789d7f782921204eba4b, then `--no-ff` merges
 of #821 (d5c99c5467406a2b8542ffde83fce8a9545bc6db) and #822 (dc09a71e), made
 here as 4baac98d482d8d8ab5a0c847c2dbc736bf92e68c, **tree
-4807bc9dca801937c2444210b62c33df4a50e2a9** (the lead's expected tree; checked).
+4807bc9dca801937c2444210b62c33df4a50e2a9** (the lead's expected tree; checked). Main is now 3a99478de11e3172e45e239c7159c1fd93d65752
+with this same tree, so the slices' trees stand on main as they are.
 
 | Slice | Patch | On | Head | Tree | Commits |
 | --- | --- | --- | --- | --- | --- |
