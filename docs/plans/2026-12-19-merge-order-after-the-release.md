@@ -1,6 +1,34 @@
 # The merge order after the release: what conflicts, the order with the fewest re-cuts, and what is re-cut whatever the order
 
-**Written 2026-12-19 by the two-district rehearsal lane. Read only: nothing here was pushed except this page. Every merge below was tried in a scratch worktree on `main` `33782fbd13e634fb070afce3ce4dc6ddcfe4c880`, never on a branch.**
+**Written 2026-12-19 by the two-district rehearsal lane. Read only: nothing here was pushed except this page. Every merge below was tried in a scratch worktree, never on a branch.**
+
+**Updated the same day for `main` `0599165035177687df1b71317884c0eb54443909` (#815 merged; the first release is live on `33782fbd1`).** Section A is the answer for that `main`. Sections 0 to 7 were written on `33782fbd1` and still hold, with two changes: #815 (FAULT1) is no longer a unit, so the faults chain is FAULT2 to FAULT5; and section A names one new re-cut that #815's merge caused (INEQSOLVED's ledger records). The conflict pairs of section 1 were run again on `059916503`: the same pairs, the same files, nothing new and nothing gone.
+
+## A. Where each unit stands on `main` 059916503
+
+Every unit was tried again on `059916503`. The patches in the three lanes' branches are byte for byte the ones I tried before (the roles lane's and the classroom lane's branches moved on since, but not their patches).
+
+| Unit | Applies on `059916503`? | Needs a re-cut? |
+|---|---|---|
+| **#811** (R) | yes, clean; ledger exit 0 | no |
+| **#816** | yes, clean; ledger exit 0 | no |
+| **#818** | yes, clean; ledger exit 0 | not alone. **With the roles chain it needs the two test edits of section 1b** |
+| **#819** | yes, clean; ledger exit 0 | not alone. With the roles chain: `vite.config.js` and records (section 1) |
+| **#820** | yes, clean; ledger exit 0 | no |
+| **#821** | yes, clean; ledger exit 0 | not alone. With the roles chain or CF2: records (section 1) |
+| **faults FAULT2** | yes, clean; ledger exit 0 | no |
+| **faults INEQSOLVED** | applies clean, **but `ledger:switches` fails after it** (1 recorded hunk gone, 1 hunk without a box) | **yes, its records.** See below |
+| **faults FAULT3, FAULT4, FAULT5** | apply clean on INEQSOLVED; the same ledger failure carries through them | no more than INEQSOLVED's; FAULT3 also meets #819's record (section 1) |
+| **roles chain**: A2a, B1 to B7, C1 to C3, N1, W2, S (on #811) | all 14 apply clean in order; the chain alone passes the ledger (exit 0) | not alone. Against #818, #819, #821 and CF2 as in section 1 |
+| **CF1** | yes, clean | no, but CF2 to CF4 conflict with it in the notes file |
+| **CF2, CF3, CF4** | each applies clean alone on `059916503` | the notes file, and for CF2 two records (section 1); CF4 also needs its switch row (section 1c) |
+| **LP2** | not built, nothing to try | section 5 |
+
+**The new re-cut: INEQSOLVED's ledger records.** The faults chain was cut as one stack, FAULT1 first. In the chain's records, one hunk of `functions/shared/solverRaceEquivalence.mjs` (+346,31) carries both FAULT1's change and INEQSOLVED's, as one entry. Now that #815 is merged, that hunk is split: FAULT1's part is on `main`, and `main` has FAULT1's entry in its record. After INEQSOLVED, the record still holds an entry for a hunk that no longer exists (`GONE`, key `22d4b21a3ebc65d7`) and the new, smaller hunk has no box. The code applies untouched; the lane has to run `npm run ledger:switches -- --write-pending --prune`, box the one new hunk, and say why in its notes. FAULT2 does not touch this record, so it is not affected. FAULT3 to FAULT5 inherit the failure until INEQSOLVED is re-cut.
+
+**The order, with #815 merged:** FAULT2, INEQSOLVED (re-cut), FAULT3, FAULT4, FAULT5, then #820, #816, the roles chain (#811, then its 14 patches), #818 (record, and the two test edits), #819 (`vite.config.js`, record), #821 (records), CF1, CF2 (records, notes), CF3 and CF4 (notes; CF4's row). That is the order of section 3 with #815 taken out: **seven units need a re-cut** (INEQSOLVED, #818, #819, #821, CF2, CF3, CF4), and none is a roles patch.
+
+**Run on this order, in one scratch tree on `059916503`** (the faults patches, #820, #816, #811, the 14 roles patches, #818, #819, #821, CF1 to CF4, with the section 1 resolutions and the two test edits of section 1b; 43 commits): lint exit 0; build exit 0; first-load within the baseline (studentHome 691.1 KB, teacherHome 803.4 KB gzip); manifest identical (268 against 268). `ledger:switches` exit 1 for the one reason above (INEQSOLVED's records, not a merge); 413 hunks, none unexplained. Whole `npm run test:platform`: 21,451 tests, 21,448 passed, **1 failed**, 2 skipped. The one failure is CF4's missing switch row (section 1c: `FOLD_LOOK_ALIKE_CHARACTERS` has no row in the switch table); with the two test edits of section 1b the two other failures of the first run are gone. The suite does not run `ledger:switches`, so INEQSOLVED's records do not show in it; they show only in the command.
 
 ## The short answer
 

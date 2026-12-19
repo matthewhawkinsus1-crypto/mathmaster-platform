@@ -18,9 +18,92 @@
 
 Taken in the Google Cloud console, or `gcloud firestore export gs://<bucket>/<folder> --project <live-project-id>`. Write down the operation name it prints, and the `gs://` path: the purge (step 4) asks for one of them and records it in its receipt. **Keep this export until 30 June 2027** (the owner's decision of 2026-12-12). **The purge tool cannot check Google's export.** It records what you typed and says so. Checking the export is step 2.
 
+### 1b. The sign-in accounts (the export above holds none)
+
+**Why.** The purge deletes every student's sign-in account: each `student:<ID>` account, and each Google account linked to a student. It never deletes a teacher's. On the emulators it deleted 7 of 9 accounts (six students, and one student's Google account), and left the teacher and the administrator. It does not count them anywhere: the plan, the run and the receipt name no number of accounts. Google's managed export holds documents only (December-steps rehearsal, sections 2.1 and 6.2).
+
+**What restoring the database alone gives back** (rehearsed):
+- A student who signs in with an ID and PIN gets the same account back at their next sign-in. The server creates `student:<ID>` again, with the same role. Their records and PIN come back with the database.
+- A student who signs in with Google is still recognised as the same student (by their address). **But they get a new account**, and the restored records still name the deleted one. Deactivating that student then disables nothing: rehearsed, the student could still sign in with Google afterwards. The reply still says `sessionsRevoked: 1`.
+
+So without the accounts, the way back is incomplete for every Google-linked student. How to repair each such link is not written down.
+
+**The export** (the owner's agent, on the owner's computer, read only on the live project):
+
+```
+firebase auth:export <operator-dir>/accounts-<date>.json --format=json --project <live-project-id>
+```
+
+- `<operator-dir>` is a directory outside the repository that only the operator can read. **The file holds every account, teachers' password hashes included.** Treat it like the purge plan: private.
+- Then keep only the student accounts. The way back needs only these, they have no passwords, and the file to keep is smaller:
+  ```
+  node -e 'const fs=require("fs");const all=JSON.parse(fs.readFileSync(process.argv[1],"utf8")).users;const role=(u)=>{try{return JSON.parse(u.customAttributes||"{}").role}catch{return null}};const s=all.filter((u)=>String(u.localId).startsWith("student:")||role(u)==="student");fs.writeFileSync(process.argv[2],JSON.stringify({users:s}),{flag:"wx",mode:0o600});console.log(`${all.length} accounts; ${s.length} student accounts written; ${s.filter((u)=>u.passwordHash).length} with a password`)' <operator-dir>/accounts-<date>.json <operator-dir>/student-accounts-<date>.json
+  ```
+  It prints `<all> accounts; <n> student accounts written; 0 with a password`. Write `<n>` in the ticket: it is how many accounts the purge will delete. If the last number is not 0, stop and report it.
+- Store `student-accounts-<date>.json` beside the export, then delete both local files:
+  ```
+  gcloud storage cp <operator-dir>/student-accounts-<date>.json gs://<bucket>/<folder>-accounts/
+  ```
+  Where to keep it, and for how long, is the owner's decision. The recommendation: beside the export, until the export's date (30 June 2027).
+
+**The way back with it** (only on the owner's explicit yes to undo the purge; both commands write to production):
+
+```
+gcloud firestore import gs://<bucket>/<folder> --project <live-project-id>
+gcloud storage cp gs://<bucket>/<folder>-accounts/student-accounts-<date>.json <operator-dir>/
+firebase auth:import <operator-dir>/student-accounts-<date>.json --project <live-project-id>
+```
+
+No hash flags are needed, because the file holds no passwords. Rehearsed with the Admin SDK's import in its place: each student account came back with its old id, its role and its creation time. The Google student then signed in to the same account as before, and deactivating that student locked them out again. An account that already exists is not overwritten: in the emulator, each fails with `can not overwrite` and the rest go on. Google's own behaviour for this was not checked.
+
+**Not proven anywhere:** the real `firebase auth:export` and `auth:import`. They check permissions with Google first, so they cannot run against the emulators. The rehearsal used the Admin SDK in their place, with a file of the same shape. The file's fields are the CLI's own list (firebase-tools 13.35.1, `lib/accountExporter.js`): id, email, verified, password hash and salt, name, photo, sign-in and creation times, phone, disabled, custom claims, and each provider's id and email.
+
 ## 2. The restore test into a scratch project
 
-`gcloud firestore import gs://<bucket>/<folder> --project <scratch-project-id>`. The scratch project then holds a copy of everything. Steps 3 to 5 are run there first, read-only, then (step 4) for real there, before anything touches the live project.
+### 2a. Creating the scratch project (once, before the import)
+
+Nothing here changes the live project. It is read three times: its database's location, its billing account, and the export (copied, never moved). Run these from a folder **outside the checkout**, so nothing is left in it: 4b refuses a checkout with files git does not expect. `<bucket>` and `<folder>` are step 1's; `<scratch-bucket>` is a new bucket name; `<billing-account-id>` is read in 3.
+
+1. **Choose the id.** 6 to 30 characters: lowercase letters, digits and hyphens, a letter first, not ending with a hyphen (`gcloud projects create --help`, and the purge tool's own check). Not the live id, and never added to `.firebaserc`.
+2. **Read the live database's location and the export bucket's location** (read only):
+   ```
+   gcloud firestore databases describe --project <live-project-id> --format="value(locationId)"
+   gcloud storage buckets describe gs://<bucket> --format="value(location)"
+   ```
+   Write both down: `<location>` and `<bucket-location>`.
+3. **Create the project, with Firebase added**, then link the live project's billing account to it:
+   ```
+   firebase projects:create <scratch-project-id> --display-name "MathMaster scratch copy"
+   gcloud billing projects describe <live-project-id> --format="value(billingAccountName)"
+   gcloud billing projects link <scratch-project-id> --billing-account <billing-account-id>
+   ```
+   If the live project sits in an organization or a folder, add `--organization <id>` or `--folder <id>` (one, not both) to the first command. `<billing-account-id>` is the last part of what the second command prints (`billingAccounts/<billing-account-id>`).
+   - **Never run `firebase use --add` for it.** A project `.firebaserc` names counts as live, and the purge refuses: `--project <scratch-project-id> is a live project (.firebaserc, or the list in scripts/lib/purgeVouch.mjs): it answers for itself. --checkout-vouched-by is only for a restored scratch copy; leave it out.`
+   - **Never deploy anything to it.** It must have no functions: at 4b it must give Google's own "page not found" for the build-info function. A project with functions is refused (`... answered 200, so <scratch-project-id> may have functions of its own and would answer for itself ...`).
+4. **Turn on the database and sign-in services, and create the database** in the live database's location:
+   ```
+   gcloud services enable firestore.googleapis.com identitytoolkit.googleapis.com --project <scratch-project-id>
+   gcloud firestore databases create --location=<location> --type=firestore-native --project <scratch-project-id>
+   ```
+   Sign-in is needed even though the copy has no accounts. The purge's plan (4a) asks the sign-in service about every student, and it accepts only "no such account". Readiness line 6 lists the accounts too.
+5. **Copy the export into a bucket of the scratch project**, in the export bucket's location, keeping the folder's name:
+   ```
+   gcloud storage buckets create gs://<scratch-bucket> --project <scratch-project-id> --location <bucket-location>
+   gcloud storage cp -r gs://<bucket>/<folder> gs://<scratch-bucket>/
+   ```
+   Why a copy: importing straight from the live bucket would need the scratch project to be given read access to it, which is a change to the live project. The copy needs only the operator's own access. It holds every student's records, so it is deleted with the scratch project (6).
+6. **Afterwards.** When to delete the scratch project is the owner's decision. The recommendation: after step 13's `--verify` passes. Until then its bucket keeps a full copy of the export, even after the purge on the copy. To delete it: `gcloud projects delete <scratch-project-id>`. `gcloud projects undelete <scratch-project-id>` brings it back for a time Google sets.
+
+**Checks before 4b** (read only; they say whether 4b will accept the copy):
+- `curl -s -X POST -H "Content-Type: application/json" -d '{"data":{}}' https://us-central1-<scratch-project-id>.cloudfunctions.net/platformBuildInfo` prints a page whose title is `404 Page not found`. That is the address 4b asks, and the answer it needs. Anything else: stop. 4b would refuse, and nothing is deleted.
+- 3a's readiness line 6 says `no accounts yet`. If 3a instead stops with an error from the sign-in service and prints no report, the sign-in service is not ready. (The tool lists the accounts with no fallback, so Google's error is what you see.) In the Firebase console, open the scratch project, go to Authentication, press **Get started**, then run 3a again. 3a reads only, so this is safe to retry.
+- If any tool stops because the API "requires a quota project", run `gcloud auth application-default set-quota-project <live-project-id>`. That sets which project is billed for the call, not which project is read. Then run the tool again.
+
+**Not proven anywhere yet:** Google's real project creation, billing, the copy and the import. Also what a real project with no functions answers at the build-info address: Google's "page not found" was measured on 2026-12-13 only for a project that does not exist (`scripts/lib/purgeVouch.mjs`), which is why the `curl` check comes first. The emulators cannot run them, and Google's pages could not be read from where this was written. Proven, with a stand-in network: the purge's vouch decisions on a new scratch id (December-steps rehearsal, section 6.1).
+
+### 2b. The import
+
+`gcloud firestore import gs://<scratch-bucket>/<folder> --project <scratch-project-id>`. The scratch project then holds a copy of everything. Steps 3 to 5 are run there first, read-only, then (step 4) for real there, before anything touches the live project.
 
 **The check that the restore worked** (the break plan's step 6): count both projects with the same reading-only command, each into its own new file, and compare.
 
