@@ -25,6 +25,12 @@
 //            evidence (an artifact upload).
 //   CI only  it needs a secret or the run's token, deploys or writes to a project, or has
 //            an expression only CI can fill in. Listed, never run.
+//   NOT RUN HERE  the operator load guard, which this script installs as every entry under
+//            scripts/ does, follows it into its children, and would refuse the step's process
+//            where GitHub's runner has no guard (`npm run test:rules`, the two-district rehearsal:
+//            scripts/lib/ciGuardedSteps.mjs asks the guard before the step starts). Not started:
+//            run it directly, as the line says. Counted as not run, never as passed, and the exit
+//            is 1 unless --allow-not-run.
 // Jobs run one after another here; CI runs them side by side. Run from a separate
 // worktree of the commit, as the lane gates are (AGENTS.md).
 //
@@ -38,6 +44,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CI_AREAS, FULL_CI_LABEL, ciPlan } from './lib/ciAreas.mjs';
 import { FAST_JOBS, planWorkflow, readWorkflow } from './lib/ciLocalPlan.mjs';
+import { guardRefusalOf, notRunHereLine } from './lib/ciGuardedSteps.mjs';
 import { executeJobs, summarize } from './lib/ciLocalRun.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -58,9 +65,9 @@ const fail = async (message, code = 2) => {
   console.error(message);
   await finish(code);
 };
-const KNOWN = new Set(['--base', '--list', '--only', '--fast', '--draft', '--full-ci', '--changed-files', '--workflows-dir', '--help']);
+const KNOWN = new Set(['--base', '--list', '--only', '--fast', '--draft', '--full-ci', '--changed-files', '--workflows-dir', '--allow-not-run', '--help']);
 for (const arg of args.filter((one) => one.startsWith('--') && !KNOWN.has(one))) await fail(`Unknown option ${arg}. See the top of scripts/run-ci-plan-locally.mjs.`);
-if (flag('--help')) await fail('Usage: node scripts/run-ci-plan-locally.mjs [--base <ref>] [--list] [--only <job[,job]>] [--fast] [--draft] [--full-ci]\nThe top of the script says what runs.', 0);
+if (flag('--help')) await fail('Usage: node scripts/run-ci-plan-locally.mjs [--base <ref>] [--list] [--only <job[,job]>] [--fast] [--draft] [--full-ci] [--allow-not-run]\nThe top of the script says what runs.', 0);
 
 const base = option('--base') || 'origin/main';
 const workflowsDir = option('--workflows-dir') ? path.resolve(option('--workflows-dir')) : path.join(repoRoot, '.github', 'workflows');
@@ -110,9 +117,21 @@ if (flag('--fast')) {
   if (!jobs.length) await fail('--fast: the tools job and the switch ledger are not in this plan.');
 }
 
+/* --- the steps the guard would refuse here ------------------------------------------------------ */
+
+const scripts = JSON.parse(readFileSync(path.join(repoRoot, 'package.json'), 'utf8')).scripts ?? {};
+jobs.forEach((job) => job.steps.forEach((step) => {
+  if (step.kind !== 'run') return;
+  const refused = guardRefusalOf(step.command, { scripts, repoRoot });
+  if (!refused) return;
+  step.kind = 'not-here';
+  step.reason = notRunHereLine(step.command);
+  step.refusedFile = refused.file;
+}));
+
 /* --- print the plan -------------------------------------------------------------------------- */
 
-const kindWord = { run: 'run     ', setup: 'setup   ', skip: 'skip    ', 'ci-only': 'CI only ' };
+const kindWord = { run: 'run     ', setup: 'setup   ', skip: 'skip    ', 'ci-only': 'CI only ', 'not-here': 'guarded ' };
 const heading = (job) => `${idOf(job)}${job.matrix ? ` [${Object.entries(job.matrix).map(([key, value]) => `${key}=${typeof value === 'object' ? JSON.stringify(value) : value}`).join(' ')}]` : ''}  "${job.name}"`;
 const firstLine = (text) => text.split('\n').map((line) => line.trim()).find((line) => line && !line.startsWith('#')) || '';
 
@@ -154,11 +173,12 @@ const runStep = (step, job) => new Promise((resolve) => {
 const results = await executeJobs(jobs, runStep, (job, step, state) => {
   if (state === 'failed') console.log(`\n--- FAILED: ${idOf(job)} step ${step.index} "${step.name}"`);
   if (state === 'not-run') console.log(`\n--- not run (an earlier step failed): ${idOf(job)} step ${step.index} "${step.name}"`);
+  if (state === 'not-here') console.log(`\n=== ${heading(job)}\n=== step ${step.index}: ${step.name}\n${step.reason}`);
 });
 
 const summary = summarize(jobs, results);
 console.log('\n=== Summary');
-console.log(`${summary.passed} job run(s) passed, ${summary.failed.length} failed.`);
+console.log(`${summary.passed} job run(s) passed, ${summary.failed.length} failed${summary.notRunHere.length ? `; ${summary.incomplete} with steps not run here (failed or not)` : ''}.`);
 summary.failed.forEach((entry) => {
   const bad = entry.steps.find((one) => one.state === 'failed');
   console.log(`  FAILED ${heading(entry.job)}: step ${bad.step.index} "${bad.step.name}" (exit ${bad.code}). Again: node scripts/run-ci-plan-locally.mjs --base ${base} --only ${idOf(entry.job)}`);
@@ -167,4 +187,10 @@ if (summary.ciOnly.length) {
   console.log(`CI only, not run here (${summary.ciOnly.length}):`);
   summary.ciOnly.forEach(({ job, step }) => console.log(`  ${idOf(job)} "${step.name}": ${step.reason}`));
 }
-await finish(summary.failed.length ? 1 : 0);
+if (summary.notRunHere.length) {
+  console.log(`NOT RUN HERE (${summary.notRunHere.length}), counted as not run, never as passed:`);
+  summary.notRunHere.forEach(({ job, step }) => console.log(`  ${idOf(job)} "${step.name}": ${step.reason}`));
+  if (!flag('--allow-not-run')) console.log('Exit 1: GitHub runs these and this run did not. Run them as each line says, or pass --allow-not-run.');
+}
+// A failure is red whatever --allow-not-run says: the flag excuses only the steps not run here.
+await finish(summary.failed.length || (summary.notRunHere.length && !flag('--allow-not-run')) ? 1 : 0);

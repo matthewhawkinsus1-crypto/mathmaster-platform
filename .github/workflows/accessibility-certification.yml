@@ -374,8 +374,13 @@ jobs:
   # WCAG 1.4.4 / 1.4.10 / 1.4.12 at 200% text, 320px and text spacing: half
   # the browser time, so a runner of its own.
   browser-large-text:
+    name: browser-large-text (${{ matrix.shard }}/3)
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup
@@ -399,17 +404,19 @@ jobs:
       # every scene (student screens, tools, Recovery, the teacher workspace)
       # at 200% browser text, at 320px and with text spacing — nothing
       # clipped, off screen or left unscaled.
+      # In three shards, each a third of the screens, whole (--shard, as the teacher's sweep below): one job took 19.2
+      # minutes on main's run of 2026-12-19 (e27bcdda3). The checks that walk no list run in the first shard.
       - name: Large text, reflow and text spacing
         env:
           PLAYWRIGHT_MODULE: playwright
           AUDIT_ORIGIN: "http://127.0.0.1:5199"
           TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5188"
-        run: node tests/browser/studentShellLargeText.mjs --check=text
+        run: node tests/browser/studentShellLargeText.mjs --check=text --shard=${{ matrix.shard }}/3
       - name: Keep the report and screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: accessibility-certification-large-text
+          name: accessibility-certification-large-text-${{ matrix.shard }}
           path: tests/browser/artifacts/accessibility
           retention-days: 14
 
@@ -588,6 +595,29 @@ jobs:
           TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5188"
           ONLY: teacher-math-tools-lab,teacher-math-tools-lab-work-view
         run: npm run certify:accessibility
+      - name: Keep the reports and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: accessibility-certification-math-tools-lab
+          path: tests/browser/artifacts/accessibility
+          retention-days: 14
+
+  # The Lab's contrast reviews, light and dark, each in a job of its own: the three steps took 5.8, 6.4 and 6.5 minutes
+  # in one job (19.8 on main's run of 2026-12-19, e27bcdda3). Each step is as it was, each its own report folder.
+  browser-accessibility-math-tools-lab-contrast:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+        with: { browser: "true" }
+      # The real app in memory (firebase/* faked, synthetic school), signed in as the synthetic teacher.
+      - name: Start the in-memory app harness
+        run: |
+          TEACHER_HARNESS_PORT=5188 npx vite --config tests/browser/accessibilityAppHarness.vite.config.mjs >/tmp/accessibility-app-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/accessibility-app-harness.log; exit 1
       - name: Contrast over gradients in the Lab's other tools and their Work Views (axe's undecided nodes, measured)
         if: ${{ !cancelled() }}
         env:
@@ -596,6 +626,27 @@ jobs:
           ONLY: teacher-math-tools-lab,teacher-math-tools-lab-work-view
           ACCESSIBILITY_ARTIFACTS: tests/browser/artifacts/accessibility/math-tools-lab-light
         run: npm run review:contrast
+      - name: Keep the reports and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: accessibility-certification-math-tools-lab-contrast
+          path: tests/browser/artifacts/accessibility
+          retention-days: 14
+
+  browser-accessibility-math-tools-lab-contrast-dark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+        with: { browser: "true" }
+      # The real app in memory (firebase/* faked, synthetic school), signed in as the synthetic teacher.
+      - name: Start the in-memory app harness
+        run: |
+          TEACHER_HARNESS_PORT=5188 npx vite --config tests/browser/accessibilityAppHarness.vite.config.mjs >/tmp/accessibility-app-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/accessibility-app-harness.log; exit 1
       - name: Contrast in the Lab's other tools and their Work Views on a dark device (axe's verdicts against their baseline, the undecided measured)
         if: ${{ !cancelled() }}
         env:
@@ -609,7 +660,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: accessibility-certification-math-tools-lab
+          name: accessibility-certification-math-tools-lab-contrast-dark
           path: tests/browser/artifacts/accessibility
           retention-days: 14
 
