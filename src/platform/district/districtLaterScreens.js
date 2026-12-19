@@ -26,6 +26,8 @@
 /** The current district's switches that only later-loaded screens ask about. */
 export const LATER_DISTRICT_SWITCHES = Object.freeze({
   aiAssist: true,
+  // Off, for every district (the recommendations design, 8.3).
+  recommendations: false,
 });
 
 /** Screen or control id -> feature switch (DISTRICT_FEATURES). */
@@ -37,6 +39,12 @@ export const LATER_DISTRICT_SCREENS = Object.freeze({
   'teacher.authoring.aiBuild': 'aiAssist',
   // "Repair with MathMaster AI" on a question, in Preflight and the editor.
   'teacher.authoring.aiRepair': 'aiAssist',
+  // The item analysis of a released secure Test (TestCycleControls' "Item
+  // analysis"). It does not import this file: that would make this file a
+  // second chunk and add a name to every first load. The server says whether
+  // it may be opened (listTeacherTestCycleRecords' itemAnalysis, true only
+  // with this switch on) and refuses the call itself when it is off.
+  'teacher.testItemAnalysis': 'recommendations',
 });
 
 /**

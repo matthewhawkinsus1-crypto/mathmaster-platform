@@ -117,7 +117,7 @@ test('districtSwitchOn answers for the district, and a misspelt switch is a prog
   // The new view reads the first-load copy of the switches. A switch that only
   // a later-loaded screen asks about is not in the copy (it is read through
   // districtLaterScreens.js), and asking for it here is refused, not answered "off".
-  const laterOnly = ['aiAssist'];
+  const laterOnly = ['aiAssist', 'recommendations'];
   DISTRICT_FEATURE_IDS.filter((id) => !laterOnly.includes(id)).forEach((id) => assert.equal(districtSwitchOn(id), currentDistrictFeatures()[id] === true, id));
   laterOnly.forEach((id) => assert.throws(() => districtSwitchOn(id), /Unknown feature switch/, id));
   assert.equal(districtSwitchOn('gradebookSync', without('gradebookSync')), false);

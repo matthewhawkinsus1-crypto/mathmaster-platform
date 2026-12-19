@@ -222,9 +222,16 @@ test('every checked-in district profile is valid, and stores only overrides', ()
 
 /* ----------------------------------------------- the current district today */
 
+// Off for the current district too, until the owner turns it on (the
+// recommendations design, 8.3: and only once stamping is on).
+const OFF_UNTIL_THE_OWNER_TURNS_IT_ON = Object.freeze(['recommendations']);
+
 test('the current district has everything it has today: every optional feature on, its gradebook, messaging and LMS named', () => {
   const profile = resolveDistrictProfile();
-  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(districtFeatureOn(feature, profile), true, `${feature} stays on`);
+  for (const feature of DISTRICT_FEATURE_IDS) {
+    const today = !OFF_UNTIL_THE_OWNER_TURNS_IT_ON.includes(feature);
+    assert.equal(districtFeatureOn(feature, profile), today, today ? `${feature} stays on` : `${feature} is off until the owner turns it on`);
+  }
   assert.equal(districtConnectorId('gradebook', profile), 'frontline-teams');
   assert.equal(districtConnectorId('messaging', profile), 'schoolstatus');
   assert.equal(districtConnectorId('lms', profile), 'google-classroom');

@@ -37,6 +37,11 @@ export const DISTRICT_FEATURES = Object.freeze({
   // lists every outside service. Pasting in a lesson a teacher wrote with a
   // tool of their own is not this; that is the ordinary import, and core.
   aiAssist: Object.freeze({ requires: null, label: 'AI-assisted lesson authoring and repair' }),
+  // Recommendations from student data (docs/plans/2026-12-17-recommendations-
+  // from-student-data.md, on the spine). Its first slice: the item analysis of
+  // a released secure Test, facts only. Off for every district, the current
+  // one too, until the owner turns it on, and only once stamping is on.
+  recommendations: Object.freeze({ requires: null, label: 'Recommendations from student data: secure Test item analysis' }),
 });
 export const DISTRICT_FEATURE_IDS = Object.freeze(Object.keys(DISTRICT_FEATURES));
 

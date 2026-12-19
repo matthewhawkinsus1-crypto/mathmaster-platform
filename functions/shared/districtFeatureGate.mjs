@@ -75,6 +75,8 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
   ]),
   // Each sends a teacher's request to an outside AI service.
   aiAssist: Object.freeze(['authorAssignmentWithAI', 'authorHonorsAssignmentWithGemini', 'repairAssignmentQuestionWithAI']),
+  // Reads a released secure Test's sessions and counts them; no AI, no write.
+  recommendations: Object.freeze(['getTestItemAnalysis']),
 });
 
 /**

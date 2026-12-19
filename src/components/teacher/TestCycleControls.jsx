@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   adjustTestCycleGrade,
   assignTestCycleSessions,
@@ -40,6 +40,11 @@ import {
   TestCycleWindowsPanel,
 } from './TestCycleManagement.jsx';
 import { STUDENT_NAME_UNAVAILABLE, formatStudentLabel, resolveRosterStudentName, studentIdOf } from '../../platform/studentName.js';
+
+// The secure Test item analysis (the recommendations switch): its own chunk,
+// loaded only when a teacher opens it, and offered only when the listing says
+// it may be (listing.itemAnalysis). Switch off, nothing here changes.
+const TestItemAnalysis = lazy(() => import('./TestItemAnalysis.jsx'));
 
 /*
  * THE TEACHER'S VIEW OF A TEST CYCLE — ONE PLACE FOR ITS WHOLE LIFE.
@@ -176,6 +181,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
   const [evidence, setEvidence] = useState(null);
   const [rows, setRows] = useState([]);
   const [listing, setListing] = useState(null);
+  const [analysisStage, setAnalysisStage] = useState(null); // 'test' | 'retest' while its item analysis is open
   // The first load did not answer. Until it answers (`listing`) or fails, who
   // is assigned is not known: the screen says "loading", never "0" or "no
   // students are assigned" (it said both for a cycle with 37 students).
@@ -674,10 +680,36 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
                 </button>
               );
             })}
+            {listing?.itemAnalysis === true && ['test', 'retest'].map((stage) => (
+              rows.some((row) => row[stage]?.state === 'released') && (
+                <button
+                  key={`analysis-${stage}`}
+                  type="button"
+                  data-open-item-analysis={stage}
+                  aria-expanded={analysisStage === stage}
+                  onClick={() => setAnalysisStage((current) => (current === stage ? null : stage))}
+                  style={{ ...button(), minHeight: 44 }}
+                >
+                  {stage === 'retest' ? 'Retest' : noun} item analysis
+                </button>
+              )
+            ))}
             <button type="button" disabled={busy} onClick={() => { setMessage(null); setRowOutcome(null); load(); }} style={button()}>Refresh</button>
           </div>
 
           {statusMessage && statusLine(statusMessage)}
+
+          {listing?.itemAnalysis === true && analysisStage && (
+            <Suspense fallback={<p role="status">Opening the item analysis…</p>}>
+              <TestItemAnalysis
+                assignmentId={assignmentId}
+                stage={analysisStage}
+                stageLabel={analysisStage === 'retest' ? 'Retest' : noun}
+                classId={targetClassId}
+                onClose={() => setAnalysisStage(null)}
+              />
+            </Suspense>
+          )}
 
           {/* A class-wide action's progress and its account of every student.
               Green only for a clean finish; a partial failure names who and why. */}

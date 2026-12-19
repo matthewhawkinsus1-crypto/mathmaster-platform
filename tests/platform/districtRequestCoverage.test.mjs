@@ -98,9 +98,9 @@ export const WRAPPED = Object.freeze([
   'resolveStudentPersistenceHold', 'reviewRetroactiveAccommodation', 'setTeamsLongGameNotices', 'setTeamsSyncCategory', 'setTeamsSyncMakeup',
   'setTeamsSyncMakeupRule', 'setTeamsSyncMatches', 'setTeamsSyncPracticePass', 'setTeamsSyncRemoval', 'setTeamsSyncRoute',
   'setTeamsSyncSections', 'setTeamsSyncSelection', 'sweepStudentResponseCheckpoints', 'teamsSyncStep',
-  // functions/testCycleFunctions.js: thirty-two callables and the abandoned-exam job.
+  // functions/testCycleFunctions.js: thirty-three callables and the abandoned-exam job.
   'adjustTestCycleGrade', 'assignTestCycleSessions', 'attachTestCycleContract', 'createSecureExamSession', 'finalizeAbandonedSecureExams',
-  'finalizeSecureExam', 'getStudentSecureExamReview', 'getStudentTestCycle', 'getTeacherTestCyclePlans', 'getTestCycleOperation',
+  'finalizeSecureExam', 'getStudentSecureExamReview', 'getStudentTestCycle', 'getTeacherTestCyclePlans', 'getTestCycleOperation', 'getTestItemAnalysis',
   'gradeTestCyclePreviewItem', 'issueSecureExamQuestion', 'issueTestCycleCorrectionQuestion', 'listProctorExamSessions', 'listStudentSecureExamSessions',
   'listTeacherTestCycleRecords', 'preflightTestCycleAssignment', 'preflightTestCycleCandidate', 'previewTestCycleSecureItems', 'proctorExamAction',
   'recordSecureExamIntegrityEvent', 'releaseTestCycleAnswers', 'releaseTestCycleResults', 'runTestCycleBulkAction', 'saveSecureExamDraft',
@@ -186,7 +186,7 @@ test('every deployed function, its kind, and whether it runs under the request w
     if (wrapper) byKind[kind].wrapped += 1;
   });
   assert.deepEqual(byKind, {
-    callable: { functions: 243, wrapped: 243 },
+    callable: { functions: 244, wrapped: 244 },
     event: { functions: 9, wrapped: 8 },
     schedule: { functions: 14, wrapped: 14 },
     https: { functions: 3, wrapped: 1 },
