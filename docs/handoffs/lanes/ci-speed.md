@@ -83,7 +83,8 @@ What ran, on the final commit, here:
 
 | Patch | Base | Commit | Tree | sha256 of the file | What ran |
 | --- | --- | --- | --- | --- | --- |
-| `slice-patches/CI-SPLIT-2.patch` (1 commit, `git am` on CI-SPLIT) | bb36df83c7f46deaea3236c535b1ecc7231f5153 (CI-SPLIT's commit) | a5e636f6bf95a699c029dcb2fda4c9eb9762614b | dd91faf5a1b96f36a510f5f1da05f12bdcdd2f9a | 50f627dcf7a99ece08f76085596c1a60403f30ee0d1d4d671a04663541f4aa21 | lint 0 errors; forcedColors, ci*, integrationSuiteCoverage: 103 pass; `git am` onto bb36df8 gives the tree |
+| ~~`slice-patches/CI-SPLIT-2.patch` (1 commit)~~ superseded below | bb36df83c7f46deaea3236c535b1ecc7231f5153 | a5e636f6bf95a699c029dcb2fda4c9eb9762614b | dd91faf5a1b96f36a510f5f1da05f12bdcdd2f9a | 50f627dcf7a99ece08f76085596c1a60403f30ee0d1d4d671a04663541f4aa21 | (the first issue) |
+| **`slice-patches/CI-SPLIT-2.patch` (2 commits, re-issued with the audit's two wording fixes)** | bb36df83c7f46deaea3236c535b1ecc7231f5153 (CI-SPLIT's commit) | 9bc933ad5cf0da488919c9bedb9bdbcc44f761d6 | 5bd4f8fec6162576bac18f943187d135c99231f3 | 1f6f360992722034d0300166b24acd9f1ed07dcf9ef02d68d4062b3e2f5477ec | every platform test that reads a document (131 files) plus forcedColors (the VPAT test) and ciFirestoreSplit: 1649 pass; `git am` onto bb36df8 gives the tree |
 
 - **(1) Done.** Every document and test that names `browser-readability` was read. Only the VPAT's forced-colours row
   named a job that no longer runs what it said: it names `forced-colours` and `forced-colours-lab` now. The VPAT's
@@ -92,7 +93,8 @@ What ran, on the final commit, here:
   step", still true. The walk's header comment is corrected too. New test in forcedColors.test.mjs: the VPAT's row
   names exactly the jobs that run the walk, and every theme job the VPAT names exists; red on the old row and on a
   misspelt job.
-- **(2) Blocked, not done.** The fix needs a change to `scripts/lib/operatorLoadGuard.mjs`: an entry that runs CI's
+- **Audit (2026-12-19): CI-SPLIT a TAKE; CI-SPLIT-2 TAKE WITH CHANGES**, made as its second commit: the VPAT's forced-colours row says the Lab's tools are walked "in a job of their own", and `docs/plans/2026-12-11-my-path-journey.md` names `firestore-certifications-classes`. `docs/handoffs/lanes/rules-matrix.md` (dated history) left as it is, on the audit's word.
+- **(2) Blocked, not done.** (The integrator, 2026-12-19: the guard stays exactly as it is; instead CI-SPLIT-2b, below.) The fix needs a change to `scripts/lib/operatorLoadGuard.mjs`: an entry that runs CI's
   own `run:` steps (`run-ci-plan-locally.mjs`) would not pass the guard on to them, as GitHub's runner never had it
   (the runner itself stays guarded, and a `scripts/` entry a step starts installs the guard for itself). This
   session's auto mode refused that edit as weakening a safety control, so it is the owner's call. No other way round
