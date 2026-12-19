@@ -326,6 +326,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 12:54 UTC on 2026-12-19: #837 merged on the owner's yes; `main` is `322ee727a`
+
+**Nothing was deployed and nothing was written to production.** Live is `33782fbd1`. For the returning lead: `main` in the 12:25 section is superseded by this line.
+
+- **#837 (limits on folding look-alike characters; `FOLD_LOOK_ALIKE_CHARACTERS` off) merged at 12:53 UTC** on the owner's "Yes merge 835-839". `clean`, head `bb856c39c` unchanged, 51 checks passed, 12 skipped, none failed. Trial merge on `94ba51c2b` first: tree `159292cb0`, lint 0, switch ledger 0, answer-acceptance audit 0, functions identical, 381 answer-equivalence tests with 0 failed, build 0, first load within its baseline. The real merge gave the same tree. `main` is `322ee727a837d69ba854efdce4f0e1ca3144511e`.
+- **Still to merge on his words, each when green:** #834 (`f0113d308`), #835 (`a62c761e2`), #836 (`e7a10bca1`), #838 (`13d7d590f`), #839 (`cd9a6d206`); all running.
+- Roles chain on `0e2ed7cd5`: the second audit lane recorded TAKE WITH CHANGES (row `dc0c6b34`), the changes being the two already ruled and already in the final cut. Calculator techniques: the draft-sweep gate was widened, not narrowed (the test opens the switched-off tool with its switch on); new local heads T2 `990f0d3b8`, T4 `67a834ce9`, T5 `0744ce1c9`, T3 `d3cb8278d`, gates running.
+
 ### State, 12:45 UTC on 2026-12-19: the owner accepted the lead's recommendations; #840 (rules promotion) opened as a draft on hold
 
 **Nothing was merged, deployed or written to production by this.** `main` is `94ba51c2b`; live is `33782fbd1`. This answers questions 2, 3, 4 and 5 of the 12:25 "ready to hand the lead back" list.
