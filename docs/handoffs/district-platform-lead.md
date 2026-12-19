@@ -326,6 +326,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 19:20 UTC on 2026-12-19: the owner sent the readiness list and answered Q21 (yes)
+
+**Documents only.** `main` is `10052c787`; #843 waits for GitHub's checks.
+
+- **`docs/reference/teks/staar-sst-grades-6-8-readiness-supporting.md`:** readiness, supporting and not-assessed standards for grades 6 to 8, from the owner. Its arithmetic and codes check against the TEKS text here (see that folder's README); its designations are not yet checked against TEA's documents. **For the builder lead:** have the grades 6 to 8 lane confirm the designations from the three TEA links in the file, then rank the gaps by readiness first. The 2025 advanced courses are in scope as a second pass (Q21 yes); the file says which test each advanced course sits (grade 6, grade 7, and the Algebra I end-of-course test).
+- **New for the owner, Q22:** one financial-literacy standard with no questions, 8.12(D), is a readiness standard; he had answered "later" for that group before the list was in.
+
 ### State, 18:59 UTC on 2026-12-19: the owner sent the middle-school TEKS text; it is in `docs/reference/teks/`
 
 **Documents only.** `main` is `10052c787`; #843 waits for GitHub's checks.

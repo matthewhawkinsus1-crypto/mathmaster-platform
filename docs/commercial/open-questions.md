@@ -6,15 +6,14 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 18:37 UTC on 2026-12-19. Builder board read at `ba47b512e`.
+Last refreshed: 19:20 UTC on 2026-12-19. Builder board read at `ba47b512e`.
 
 ## Waiting on you now
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
-| Q4 | Builder | Which standards are "readiness" for grades 6, 7 and 8. You sent the TEKS themselves on 2026-12-19 (`docs/reference/teks/`): that settles every standard's wording and code, but that document does not mark readiness or supporting. | **Either** send TEA's "assessed curriculum" page for each of grades 6, 7 and 8 (one short document per grade), **or** say "rank without it" and the gaps are ranked by how many questions and tools each standard has. | Ranking the grade 6 to 8 gaps. Nothing else waits. |
 | Q17 | Integrator | The roster rules "create half": may a browser create a student's roster record with a district on it at all? | Not formed yet: the integrator owes you a recommendation after reading the design question on the readiness lane's branch. | Nothing is built on it. |
-| Q21 | Integrator | The document you sent also holds three courses adopted in 2025: Grade 6 and Grade 7 Middle School Advanced Mathematics, and Grade 8 Advanced with Algebra I (§111.29 to §111.31). The grades 6 to 8 review covered the 2012 courses only. Should the plan cover the advanced courses too? | **Yes, as a second pass after the 2012 courses,** and ask the district which of its campuses run them and from which year. | The scope of the grades 6 to 8 plan. |
+| Q22 | Integrator | You answered "later" for the financial-literacy standards with no questions (Q11). The readiness list you sent shows most of them are on the state test as supporting standards, and one, 8.12(D) (simple and compound interest), is a **readiness** standard. | **Move 8.12(D) into the first batch of new questions; keep the rest "later".** | The order of the grade 6 to 8 question writing. |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 
@@ -35,4 +34,4 @@ Q18: the 2027-28 school-year dates when the district publishes them. Q19: the li
 
 ## Answered today (2026-12-19), for reference
 
-Q1 (no grade 6 to 8 students use the platform; no live grade 6 or 7 questions), Q2, Q5 to Q11 (recommendations accepted). Two leads in force; build lanes start without you; new and existing server functions built without asking first (named at pull-request time); the two AIs are on separate usage; "Start the UI build"; merge #842 (done), #844 (done), #843 (when green).
+Q4 (the readiness list, sent), Q21 (yes: the plan covers the 2025 advanced courses as a second pass), Q1 (no grade 6 to 8 students use the platform; no live grade 6 or 7 questions), Q2, Q5 to Q11 (recommendations accepted). Two leads in force; build lanes start without you; new and existing server functions built without asking first (named at pull-request time); the two AIs are on separate usage; "Start the UI build"; merge #842 (done), #844 (done), #843 (when green).
