@@ -15,10 +15,11 @@ with this same tree, so the slices' trees stand on main as they are.
 | Slice | Patch | On | Head | Tree | Commits |
 | --- | --- | --- | --- | --- | --- |
 | CF2 | `CF2-startup-stages.patch` | base 4baac98d | 12418e41394eea7acc0be915f538325373200b83 | 6a702bffd09e3467b9b026489d184688c5079313 | 2 |
-| CF3 | `CF3-week-topics.patch` | CF2 12418e41 | ea597480c529d600f9f9be1edb16cb73a2b2235d | 1b40ea46e931e34262b324487956b96863988b69 | 2 |
-| CF4 | `CF4-look-alike-fold.patch` | CF3 ea597480 | 4aec384a35cd988446cd872240fcc36bce3b3563 | 391d6ae88af738cf19a22507a51381155311acc5 | 2 |
+| CF3 | `CF3-week-topics.patch` | CF2 12418e41 | e240b99b47259c2caecaa5082196b8ccfd8a598a | 9cdfd72d662bb17a80ace913e3d52b00659dedd0 | 3 |
+| CF4 | `CF4-look-alike-fold.patch` | CF3 e240b99b | c808aed9ff76f84639f19070ad4ac98ad0a829f4 | a4c6d0176359d46e20b15a0bd3ee9c86bdd7d81b | 2 |
 
-Each slice is one code commit and one switch-ledger commit; the shared notes
+Each slice is one code commit and one switch-ledger commit (CF3 has a third,
+fixing the notes' hunk count); the shared notes
 file keeps every slice's section.
 
 ## Gates on each tree
@@ -34,9 +35,13 @@ studentHome / teacherHome):
 - CF2 against the base: +48 / +95 / +88 (builds vary by about 2 bytes). The owner
   accepted up to 0.1 KB. Only the recorder is on the first load; the first cut
   was about +0.5 KB.
-- CF3 against CF2: −1 / −4 / +189.
-- CF4 against CF3: −5 / −7 / −36 (the fold is not in the build while its switch
-  is off).
+- CF3 against CF2: +1 / −38 / −1,170. The topic resolver and the teacher's
+  style load when a post is made (teacherKit `loadClassroomTopicNaming`), so
+  teacher Home lost the topic-style chunk; the first CF3 cut (ea597480) was
+  −1 / −4 / +189.
+- CF4 against CF3: −6 / +29 / +33, from Rollup regrouping chunks (the
+  answerEquivalence chunk itself +7); the fold is not in the build while its
+  switch is off.
 
 CF2 browser probe on the production build (`vite preview`):
 `docs/plans/2026-12-18-five-classroom-faults/cf2StartupProbe.cjs.txt` and its
@@ -48,10 +53,11 @@ Whole `npm run test:platform`:
 
 - CF2: passed, 21,376 tests, 0 failed, 3 skipped (a commit missing from this
   clone, two emulator-only tests). Audit two: TAKE, nothing owed (row 0bac38c7c).
-- CF3: passed, 21,381 tests, 0 failed, the same 3 skipped. Audit two: TAKE,
-  nothing owed (row 9d31bbe92).
-- CF4: passed, 21,385 tests, 0 failed, the same 3 skipped. Sent to audit two.
-  Sweep on this tree: 587 files, 51,726 key strings, 153 touched by the fold,
+- CF3: the first cut (ea597480) passed, 21,381 tests, and audit two took it
+  (row 9d31bbe92); the lead held it for teacher Home's bytes. The re-cut
+  (above) is running.
+- CF4: the first cut (4aec384a) passed, 21,385 tests; audit two holds it. The
+  re-cut runs after CF3's. Sweep: 587 files, 51,726 key strings, 153 touched by the fold,
   0 change verdict with it on.
 
 On the earlier cut (main 33782fbd), CF1 and CF2 passed whole; CF3 had reached

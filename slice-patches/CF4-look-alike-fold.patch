@@ -1,6 +1,6 @@
-From 6696e122d47cf48c46cc0753b256caa873a9ff0b Mon Sep 17 00:00:00 2001
+From d569549a84dcb4894166a125120167c9966039b1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 18 Dec 2026 23:01:20 +0000
+Date: Sat, 19 Dec 2026 01:17:14 +0000
 Subject: [PATCH 1/2] CF4: the grader can fold look-alike characters, behind a
  switch that ships off
 MIME-Version: 1.0
@@ -49,13 +49,13 @@ index bb06d934..ed09e65e 100644
  | `FAMILY_MESSAGE_CREATOR_READY` | `src/platform/teacher/nextView/familiesModel.js` | off | (on `main` too, unchanged) | the same value as `main` |
  | `MY_TEAMS_GRADES_WIRED` | `src/services/myTeamsGradesService.js` | on | (on `main` too, unchanged) | the same value as `main` |
 diff --git a/docs/plans/switch-ledger/notes/classroom-faults.md b/docs/plans/switch-ledger/notes/classroom-faults.md
-index 435017a2..c73fb1f0 100644
+index 292bf645..7ec5e5bb 100644
 --- a/docs/plans/switch-ledger/notes/classroom-faults.md
 +++ b/docs/plans/switch-ledger/notes/classroom-faults.md
-@@ -39,3 +39,18 @@ Fault 5. Only a teacher who chose "By week" or "By week and module" in Classroom
- No switch: the owner approved the visible change, and it reaches only teachers who chose a week style. The server change only widens a match for week names; for any other name the code path gives the same topic as before (tested with a fake Classroom client).
- 
+@@ -41,3 +41,18 @@ No switch: the owner approved the visible change, and it reaches only teachers w
  Tests: `tests/platform/classroomTopicNaming.test.mjs` (every label case, now with the end day; a device in UTC+14 still gets the district's week) and `tests/platform/classroomWeekTopic.test.mjs` (the shared name and key, exact-first matching, and `ensureTopic` creating only what is missing). Removing the old-name match from `ensureTopic`, or reading the device's zone, turns one red each.
+ 
+ First load: an automatic post now loads the topic resolver and the teacher's saved style when it is made (`teacherKit.js` `loadClassroomTopicNaming`, the new `src/app/teacher/classroomTopicNamingKit.js`), instead of the teacher kit re-exporting them, so the week-name code is not on teacher Home's first load. Teacher Home is about 1.2 KB smaller than with CF2 alone (the topic-style chunk left it); signIn and studentHome are unchanged apart from chunk names. The two wiring contracts that read the old re-exports (`classroomTopicNaming.test.mjs` "App.jsx: automatic publishing …", `teacherTopicStyle.test.mjs` "an automatic publish names the topic …") now pin the loader, the module it loads and the call order just as exactly; the old static re-export, or the old destructure, turns two red.
 +
 +## CF4: the grader can read 𝑥, ｘ, ℎ, ÷, ′ and smart quotes as the plain characters
 +
@@ -397,9 +397,9 @@ index 00000000..860ff229
 2.43.0
 
 
-From 4aec384a35cd988446cd872240fcc36bce3b3563 Mon Sep 17 00:00:00 2001
+From c808aed9ff76f84639f19070ad4ac98ad0a829f4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 18 Dec 2026 23:01:28 +0000
+Date: Sat, 19 Dec 2026 01:17:22 +0000
 Subject: [PATCH 2/2] CF4: switch-ledger boxes
 
 ---
