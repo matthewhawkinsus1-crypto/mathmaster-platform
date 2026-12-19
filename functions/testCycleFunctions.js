@@ -11,6 +11,8 @@ const { isDeepStrictEqual } = require("util");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { withCallerDistrict, withEachDistrict } = require("./lib/districtRequest");
+const { inAnotherDistrictFor } = require("./lib/districtRead");
+const { listingDistrictFor } = require("./lib/districtReads");
 const { jobWalkDistrict } = require("./lib/jobWalkScope");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
@@ -45,10 +47,12 @@ const {
   authoritativeStudentClassId,
   blueprintFamilyIds,
   callerEmail,
+  districtFeatureEnabled,
   loadBuiltInStarterPathSeed,
   loadTestCycleAssignment,
   privateOverrideFrom,
   requireStudent,
+  requireDistrictFeature,
   requireTeacher,
   resolveBlueprintFamilies,
   resolveCheckpointClassPeriod,
@@ -3699,6 +3703,17 @@ function schoolTodayKey(shared, now) {
 }
 
 /** Teacher gradebook: the canonical record for every student on this cycle. */
+// Whether listTeacherTestCycleRecords offers the item analysis. A switch that
+// cannot be read is off: the listing answers as it did before the switch.
+async function itemAnalysisOffered(request) {
+  try {
+    if (authLib.isRootAdminEmail(callerEmail(request))) return false;
+    return (await districtFeatureEnabled("recommendations", request.auth)) === true;
+  } catch {
+    return false;
+  }
+}
+
 exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerDistrict("listTeacherTestCycleRecords", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
@@ -3867,6 +3882,10 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCalle
       locks: testCyclePolicyLocks(shared, [...recordsByStudent.values()], { external: Boolean(policy.externalAssessment) }),
     },
     delivery: testCycleDeliveryFacts(blueprint),
+    // The secure Test item analysis may be opened (getTestItemAnalysis): only
+    // with recommendations on for the caller's district, and not for the root
+    // administrator, whom it refuses. Off, the answer is exactly as before.
+    ...(await itemAnalysisOffered(request) ? { itemAnalysis: true } : {}),
     // The Test's questions by number and skill, for choosing fewer for one
     // student (TC15). Sent only when a row can use it; no families, no seeds.
     testQuestions: rows.some((row) => row.reducedItems) ? shared.reducedItems.testCycleQuestionList(blueprint) : [],
@@ -5858,5 +5877,74 @@ exports.getTestCycleOperation = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDist
     success: true,
     busy: Number(operation.lease?.until) > Date.now(),
     ...shared.bulk.bulkOperationView(operation),
+  };
+}));
+
+/*
+ * SECURE TEST ITEM ANALYSIS (the recommendations design's first slice, 8.1
+ * item 7 and section 10; functions/shared/testItemAnalysis.mjs counts).
+ *
+ * A released Test's facts, by item and by TEKS, for the teacher of record of
+ * the classes that sat it. Behind `recommendations` (off for every district),
+ * checked after the sign-in. It reads, and writes nothing:
+ *   - the assignment (must exist, and not be another district's);
+ *   - the caller's own classes (teacher of record; with the district switch
+ *     on, of the caller's district only), in this Test's audience; a classId
+ *     asked for must be one of them;
+ *   - this Test's sessions in those classes only (assignment and class, both
+ *     equality filters, no new index), each checked for its district too.
+ * The root administrator is refused: this slice has no view above a class's
+ * own teacher. The answer holds no student id, name or answer.
+ */
+exports.getTestItemAnalysis = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerDistrict("getTestItemAnalysis", async (request) => {
+  await requireTeacher(request);
+  await requireDistrictFeature("recommendations", request.auth);
+  const email = callerEmail(request);
+  if (!email) throw new HttpsError("permission-denied", "A verified teacher email is required.");
+  if (authLib.isRootAdminEmail(email)) throw new HttpsError("permission-denied", "Item analysis is for the teacher of record of the classes that took the Test.");
+  const analysis = await import("./shared/testItemAnalysis.mjs");
+  const stage = String(request.data?.stage || "test").trim();
+  if (!analysis.ANALYSIS_STAGES.includes(stage)) throw new HttpsError("invalid-argument", "Choose the test or the retest.");
+  const askedClassId = request.data?.classId == null ? null : String(request.data.classId).trim();
+  if (askedClassId !== null && !validDocumentId(askedClassId)) throw new HttpsError("invalid-argument", "A valid classId is required.");
+
+  const db = getFirestore();
+  const inAnotherDistrict = await inAnotherDistrictFor(request.auth);
+  const assignmentSnapshot = await assignmentForTeacherCall(request, db);
+  if (inAnotherDistrict(assignmentSnapshot)) throw new HttpsError("not-found", "That assignment was not found.");
+  const { assignmentId, assignment, blueprint, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id, { allowInvalid: true });
+
+  const district = await listingDistrictFor(request.auth);
+  let classQuery = db.collection("classes").where("teacherOfRecord", "==", email);
+  if (district) classQuery = classQuery.where("district", "==", district);
+  const audience = new Set(assignmentAudience(assignment).classIds.map(String));
+  // (With the district switch on, the query itself keeps to the caller's district.)
+  const ownClassIds = (await classQuery.get()).docs.map((snapshot) => snapshot.id).filter((classId) => audience.has(classId));
+  if (askedClassId !== null && !ownClassIds.includes(askedClassId)) {
+    throw new HttpsError("permission-denied", "Only the teacher of record for that class can see its item analysis.");
+  }
+  const classIds = askedClassId !== null ? [askedClassId] : ownClassIds;
+  if (!classIds.length) throw new HttpsError("permission-denied", "Only the teacher of record for a class that took this Test can see its item analysis.");
+
+  const sessions = [];
+  for (let index = 0; index < classIds.length; index += 30) {
+    // eslint-disable-next-line no-await-in-loop
+    const snapshot = await db.collection("examSessions")
+      .where("courseTest.assignmentId", "==", assignmentId)
+      .where("classId", "in", classIds.slice(index, index + 30))
+      .limit(1000)
+      .get();
+    snapshot.docs.forEach((docSnapshot) => { if (!inAnotherDistrict(docSnapshot)) sessions.push(docSnapshot.data()); });
+  }
+  return {
+    assignmentId,
+    title: String(assignment?.title || "").slice(0, 160) || null,
+    ...analysis.analyseReleasedTest({
+      sessions,
+      assignmentId,
+      stage,
+      questions: shared.reducedItems.testCycleQuestionList(blueprint),
+      terminalStates: secureExam.TERMINAL_STATES,
+    }),
   };
 }));

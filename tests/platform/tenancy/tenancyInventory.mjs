@@ -309,7 +309,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     getMyPathSessionRecap getMyTeamsGrades getMyWeeklyPathCompletions getMyWeeklyPathHistory
     getStudentPersistenceRecoveryReport getStudentRewards getStudentSecureExamReview
     getStudentTeamsGrades getStudentTestCycle getStudentWeeklyPathGoalSnapshot getTeacherTestCyclePlans
-    getTeacherWeeklyPathCompletions getTeamsSyncMirror getTeamsSyncState getTestCycleOperation
+    getTeacherWeeklyPathCompletions getTeamsSyncMirror getTeamsSyncState getTestCycleOperation getTestItemAnalysis
     getWeeklyPathClassroomSync gradeChallengeDryRunResponse gradeTestCyclePreviewItem
     hydrateAssignmentCcmr ingestStudentSubmissions inspectClassroomPublication inspectStudentResponse
     issueClassJoinCode issueNextQuestion issueSecureExamQuestion issueTestCycleCorrectionQuestion
