@@ -13,6 +13,18 @@ export const STUDENT_ERROR_TEXT = Object.freeze({
   generic: 'Something went wrong on our side. Try again, or tell your teacher if it keeps happening.',
 });
 
+/*
+ * WHEN A STUDENT'S LIST OF WORK COULD NOT BE READ (the district queries plan,
+ * row 8: docs/plans/2026-12-13-district-queries-plan.md, "Row 8 must fail
+ * safe"). With the role-wide lists' switch on, the student's class list asks
+ * by district, and that query fails while its index is missing or still
+ * building. The student is then told this, never an empty list that reads as
+ * "no assignments" and never the machine's text. The owner's words, verbatim
+ * (2026-12-19). Used by the live assignment list (useAssignmentListeners.js,
+ * drawn by the student shell) and by My Math Path (MyMathPathApp.jsx).
+ */
+export const STUDENT_WORK_LOAD_FAILED = "We couldn't load your work. Check your connection and try again. If it keeps happening, tell your teacher.";
+
 // Codes that mean "the request did not get an answer": trying again can help.
 const UNREACHABLE = new Set([
   'internal', 'unavailable', 'deadline-exceeded', 'unknown', 'aborted', 'cancelled',

@@ -16,11 +16,12 @@ import {
   fetchAssignmentsById, individuallyAssignedTestCycleIds, markIndividuallyAssigned, mergeStudentAssignments,
   priorWorkAssignmentIds, priorWorkFromClassLeft, subscribeStudentClassAssignments, workedAssignmentKey,
 } from '../../platform/assignments/studentAssignmentScope.js';
+import { STUDENT_WORK_LOAD_FAILED } from '../../platform/student/studentErrorWords.js';
 
 export function useAssignmentListeners({
   user, tracker, setNow, testCycleGrades, studentAssignmentControls, studentClassAssignmentsRef,
   studentPriorWorkAssignmentsRef, studentViewerRef, publishStudentAssignments, teacherClassControls,
-  teacherSharedAssignmentsRef, publishTeacherAssignments,
+  teacherSharedAssignmentsRef, publishTeacherAssignments, setStudentAssignmentsLoadProblem,
 }) {
   // A changed control, a newly read scope, or a profile revision re-projects
   // the lessons already held: no listener is re-opened for it.
@@ -57,8 +58,18 @@ export function useAssignmentListeners({
           publishStudentAssignments();
           // A teacher DOL unlock is an assignment update; see below.
           setNow(Date.now());
+          // The list is live again (a new listener's first answer), so the
+          // "couldn't load" notice below goes away.
+          if (globalThis.__QUERIES_ASK_BY_DISTRICT__ && setStudentAssignmentsLoadProblem) setStudentAssignmentsLoadProblem(null);
         },
-        onError: (error) => console.error('Assignment live update failed:', error),
+        onError: (error) => {
+          console.error('Assignment live update failed:', error);
+          // With the lists asking by district (row 8), this query fails while
+          // its index is missing or still building, and Firestore stops the
+          // listener: the list would stay as it was, with nothing said. The
+          // student shell shows the owner's sentence instead (row 8 fails safe).
+          if (globalThis.__QUERIES_ASK_BY_DISTRICT__ && setStudentAssignmentsLoadProblem) setStudentAssignmentsLoadProblem(STUDENT_WORK_LOAD_FAILED);
+        },
       });
     }
 

@@ -8,6 +8,7 @@ import WeeklyPathGoalPanel from './WeeklyPathGoalPanel.jsx';
 import MyMathPathProgress from './MyMathPathProgress.jsx';
 import StudentGlobalNav, { STUDENT_DESTINATION } from './StudentGlobalNav.jsx';
 import { fetchStudentMasteryState } from '../../services/masteryStateService.js';
+import { STUDENT_WORK_LOAD_FAILED, studentErrorSentence } from '../../platform/student/studentErrorWords.js';
 import { buildUnifiedMasteryProfiles } from '../../platform/mastery/unifiedMastery.js';
 import { fetchMyMathPathSkillProgress, fetchPathSessionRecap } from '../../services/pathSessionService.js';
 import { fetchStudentEvidenceEvents } from '../../platform/history/evidencePersistence.js';
@@ -961,7 +962,12 @@ export const MyMathPathApp = (props) => {
       readOnly ? null : fetchMyMathPathSkillProgress(),
     ]);
     if (masteryResult.status === 'fulfilled') setMasteryData(masteryResult.value);
-    else setError(masteryResult.reason?.message || 'Mastery data is unavailable.');
+    // With the lists asking by district (row 8 of the district queries plan),
+    // the student's class query fails while its index is missing or still
+    // building, and Firestore's message names the index. The student is shown
+    // a sentence written for them instead, the owner's when the error brings
+    // none (as SessionGate does). The technical text stays in the error.
+    else setError((globalThis.__QUERIES_ASK_BY_DISTRICT__ && studentErrorSentence(masteryResult.reason, STUDENT_WORK_LOAD_FAILED)) || masteryResult.reason?.message || 'Mastery data is unavailable.');
     if (historyResult.status === 'fulfilled') { setEvidenceEvents(historyResult.value); setHistoryError(null); }
     else setHistoryError(historyResult.reason?.message || 'Practice history is temporarily unavailable.');
     if (passProgressResult.status === 'fulfilled') {
