@@ -326,6 +326,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 20:46 UTC on 2026-12-19: #845 carries the documents follow-up and is marked ready; its first full run has started
+
+**Nothing was merged, deployed or written to production.** `main` is `7001f5fb6`.
+
+- **#845 head is `14e242957`, tree `5bd4f8fec`:** the re-issued `CI-SPLIT-2.patch` (sha256 `1f6f3609…`, 2 commits) added on top of `49e1cc140`, no force-push. The audit's verdict on it was TAKE once one VPAT phrase changed; the lead checked that the phrase now reads "in a job of their own" (and the My Path page names `firestore-certifications-classes`), rebuilt the lane's exact tree, and ran lint 0, ledger 0 and the 2,396 tests that read the workflows, areas, accessibility documents or plans, 0 failed.
+- **Marked ready for review at 20:46 UTC,** so its full run starts: this is the first time the seven new jobs run on GitHub. Read from it: each new job's time against 30.1 and 31.6 minutes before; that every emulator suite and both walks ran; the whole run's wall time against 51 minutes for #842. A red job gets a diagnosis and one re-run at most.
+- **Merge is the owner's yes by number, not given.**
+
 ### State, 20:35 UTC on 2026-12-19: #845 (the CI split) opened as a draft on the owner's yes
 
 **Nothing was merged, deployed or written to production.** Live is `33782fbd1`; `main` is `7001f5fb6`.
