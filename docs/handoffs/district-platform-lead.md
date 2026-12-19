@@ -326,6 +326,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 10:56 UTC on 2026-12-19: the roles chain is re-cut and gated on `0e2ed7cd5`; two numbers and one approved sentence changed and the owner is told
+
+**Nothing was merged, deployed or written to production by this.** `main` is `1a5ef9f30`; live is `33782fbd1`.
+
+- **Roles lane, `claude/lane-roles-district-admins` at `da2dca905`:** 17 patches in `slice-patches/main-0e2ed7cd5/`, gated (platform suite 0 failed at S, SA1, SA2, SA3; off build identical, 779 files). The chain applies unchanged on `1a5ef9f30`. It conflicts with #832 at B6 (one ledger file; the isolation table and two pins regenerate) and with #833 at SA2 (a hand merge in `districtReadiness.test.mjs`), so those two steps are re-cut once after #832 and #833 merge. The whole chain is audited by the second audit lane (moved from the fourth).
+- **First load with `DISTRICT_ADMIN_SCREENS` on is now 285 bytes measured (269 code) on this base, not the 259 (235) the owner was asked about;** zero with it off. The difference is how the same code compresses next to #823's start-up code. `SCHOOL_ADMIN_SCREENS` on: 6 / 194 / 200 bytes (sign-in / student / teacher). The owner's answer on this is still open and is asked with the new number.
+- **One approved sentence changed (third audit lane confirmed, commit `495ad227b`):** the header of a non-teaching school administrator's screen shows their address and "School administrator", not their school's name, until the restroom pass's school page (function 11) can supply it. Recorded on the decisions page; the owner is told. The other correction (`d731f6c88`, the school id travels with the class record) was already agreed by him.
+
 ### State, 10:50 UTC on 2026-12-19: #837 (limits on folding look-alike characters, switch off) opened under the standing yes
 
 **Nothing was merged, deployed or written to production by this.** `main` is `1a5ef9f30`; live is `33782fbd1`.
