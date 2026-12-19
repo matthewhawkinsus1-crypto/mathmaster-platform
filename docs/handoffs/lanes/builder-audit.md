@@ -152,3 +152,20 @@ None of these changes the direction of a recommendation.
 ## Verdict on `c19af95e`
 
 **TAKE WITH CHANGES**: changes 1, 2 and 3.
+
+---
+
+# Re-audit of `9340a693` (third version)
+
+| What I hold | Commit | Verdict | Owed |
+|---|---|---|---|
+| Same page, third version | `9340a693` | **TAKE** | Nothing |
+
+Checked against `origin/main` and the bank files, 2026-12-19:
+
+- Script over all 140 rows: every code present, every sentence a prefix of the repository text, every question count and tool column equal to the bank. Zero differences.
+- Totals 67 suits, 61 in part, 12 no questions. By grade 25/20/7, 23/17/3, 19/24/2. The page's line 191 matches the rows.
+- Gap tallies from the bracket letters: A 5, B 7, C 3, D 3, E 10, F 9, G 2, H 8, K 14. They add to 61. The page's section headings agree (K 14, A+B+C 15, F 9, E 10, H 8, D 3, G 2, I 12).
+- Change 1: the picture sentence (page line 21) now names the eight tool questions that show a graph or a mapping.
+- Change 2: 6.4C and 6.4D both "in part"; 7.10B "in part" (tool in 4 of 5); 7.6E and 8.6A "in part"; the rule (lines 162 to 164) now places "describe", "compare" and "give examples". 7.5B and 7.12C stay "suits" with a stated reason, which the rule allows.
+- Change 3: kind (b) (page line 393) names the files and marks the grading question "to be checked with the integrator".
