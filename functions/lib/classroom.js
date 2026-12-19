@@ -650,13 +650,21 @@ async function listTopics(classroom, courseId) {
   return topics;
 }
 
+let classroomWeekTopicModule = null;
+async function classroomWeekTopic() {
+  if (!classroomWeekTopicModule) classroomWeekTopicModule = await import("../shared/classroomWeekTopic.mjs");
+  return classroomWeekTopicModule;
+}
+
+// The topic with this name (case and surrounding space ignored), else, for a
+// week name, the same week under its other spelling ("Week of Nov 16" and
+// "Week of Nov 16 – 20", classroom faults CF3), so a course never gets a
+// second topic for one week; else a new topic with this name.
 async function ensureTopic(classroom, courseId, name) {
   const cleanName = String(name || "").trim();
   if (!cleanName) return null;
   const topics = await listTopics(classroom, courseId);
-  const existing = topics.find(
-    (topic) => String(topic.name || "").trim().toLowerCase() === cleanName.toLowerCase()
-  );
+  const existing = (await classroomWeekTopic()).classroomTopicMatching(topics, cleanName);
   if (existing) return existing;
 
   const response = await classroom.courses.topics.create({

@@ -19,7 +19,7 @@ export function createClassroomPublishingControls(toastError, toastInfo, toastSu
    * publication target, so a Classroom failure never rolls back the assignment.
    */
   const autoPublishAssignmentPackageToClassroom = async (assignment) => {
-    const { automaticClassroomTopicName, classroomPostingMode, mappedCourseIdsForAssignment, shouldAutoPublishClassroomPackage, teacherClassroomTopicStyle } = requireTeacherKit();
+    const { classroomPostingMode, loadClassroomTopicNaming, mappedCourseIdsForAssignment, shouldAutoPublishClassroomPackage } = requireTeacherKit();
     if (!shouldAutoPublishClassroomPackage(assignment)) {
       return { status: 'skipped', reason: 'not-auto-publishable', published: 0, failed: 0 };
     }
@@ -41,6 +41,7 @@ export function createClassroomPublishingControls(toastError, toastInfo, toastSu
     // same topic — renamed "Week of …" when the teacher chose week topics. The
     // style is the teacher's saved choice, so a second device names topics the
     // same way (TT07); with it unreadable, this browser's own choice stands.
+    const { automaticClassroomTopicName, teacherClassroomTopicStyle } = await loadClassroomTopicNaming();
     const topicStyle = await teacherClassroomTopicStyle({ db, uid: user?.uid });
     const topicName = automaticClassroomTopicName(assignment, { style: topicStyle });
     const notesPdf = assignment.lessonResources?.notesPdf || null;
