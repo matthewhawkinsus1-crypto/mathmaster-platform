@@ -326,6 +326,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 03:58 UTC on 2026-12-19: the second-release operator plan is here (audit three confirmed); no release is approved
+
+**Nothing was merged, deployed or written to production in this step. No release has been asked for or approved; this page is preparation only.**
+
+- `docs/plans/2026-12-19-second-release-operator-plan.md`, copied byte for byte from the second-release plan lane's `e7b80a84f`, which the third audit lane confirmed with nothing outstanding. That lane (session `session_01CM3eFniV3gxWLKUUgkvfvF`) has nothing more in flight.
+- What it says, in short: it names `origin/main` on the day rather than a fixed commit; it refuses to release while `stampNewWrites` or `dualWriteDistrictSettings` is true (exit 0 on `a53a3ab0d`, exit 9 on #830's head); only `firestore.rules` differs from the live commit among the rules and index files; no function is added or removed; the tool deploys only the functions the changes reach (107 listed plus `platformBuildInfo`, so 108, on `a53a3ab0d`; more as the open pull requests merge, by the page's table). The lead names the spine commit in the prompt on the day.
+- Not rehearsed this time: the real run, the what-is-live report and the rollback (the release scripts are unchanged since the 2026-12-18 rehearsal). The build-image cleanup policy is written up as a separate decision for the owner and is not part of the release steps.
+- Before any release: the commit's own CI run must be green, and `main`'s run at `3a99478de` was red on one browser check that is still being investigated.
+
 ### State, 03:50 UTC on 2026-12-19: the two real faults on #826 to #828 are fixed as new commits on each head; nothing merged
 
 **Nothing was merged, deployed or written to production in this step.** `main` is still `a53a3ab0d`.
