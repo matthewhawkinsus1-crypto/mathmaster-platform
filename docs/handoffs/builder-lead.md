@@ -34,9 +34,11 @@ None. No build lane has started and none starts without the integrator's BUILD o
 
 | Lane | Branch | Kind | State |
 | --- | --- | --- | --- |
-| Grades 6 to 8 review | `claude/lane-grades-6-8-review` | design only | briefed and running since 17:47 UTC on 2026-12-19; session `session_01CM3eFnNYVXk8BQz81KKsuU` |
+| Grades 6 to 8 review | `claude/lane-grades-6-8-review` | design only | page pushed at `348bc125` (17:54 UTC, 2026-12-19); with the builder audit lane; session `session_01CM3eFnNYVXk8BQz81KKsuU` |
+| Builder audit | `claude/lane-builder-audit` | audit | started 17:56 UTC, 2026-12-19, reading the review at `348bc125`; session `session_01CM3eFkfFWpqKWDxQzifquH` |
 
 ## Log
 
+- **17:57 UTC, 2026-12-19.** The review page is pushed: `docs/plans/2026-12-19-grades-6-8-tools-and-live-challenge-review.md` on `claude/lane-grades-6-8-review` at `348bc125`, documents only. I ran the document tests on that commit myself: 1,834 passed, 0 failed (the lane could not run them). Its own count: 27 registered tools and 8 Live Challenge modes, none offered to a grade 6, 7 or 8 class today; of 140 content standards, 83 covered well, 45 in part, 12 not at all. **Not yet trusted:** it was written in minutes, so the audit lane is told to assume it is wrong somewhere and to sample the coverage verdicts against the real questions. It is not a "ready" row and not a design waiting for BUILD; it proposes no build yet.
 - **17:48 UTC, 2026-12-19.** The grades 6 to 8 review lane is started (design only; it changes nothing outside `docs/`). Its audit lane starts when its page is pushed, not before, to save usage. Next read of the integrator's board: by 18:45 UTC.
 - **17:45 UTC, 2026-12-19.** Board created on the owner's instruction: "You are now the builder lead." Read first: `docs/handoffs/two-leads.md` (in force from 17:39 UTC) and the integrator's page at spine `8c6df7d8d`, its 17:39 and 17:12 sections. From it: `main` is `e27bcdda3`, live is `33782fbd1`; the builder lead has no lanes yet; #843 and #844 are the integrator's. Nothing here was merged, opened, deployed or written to production.
