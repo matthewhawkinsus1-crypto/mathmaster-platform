@@ -283,7 +283,7 @@ It also refuses documents under `districts/<id>` with no record document, until 
    node scripts/verify-district-export.mjs <the export directory>
    ```
    Its `--out` must be outside the repository (it refuses one inside). It must not say "THIS EXPORT IS NOT COMPLETE". It does while any record in the database has no district (rehearsal step 5a3).
-4. **Purge its records.** Dry run, with `--project` (it reads the export's files and the district's record, one document, and writes nothing; it says `AS THINGS STAND IT WOULD REFUSE` where the real run would, retention included; without `--project` it does not read the record and says `THE DISTRICT'S RECORD WAS NOT READ`), then:
+4. **Purge its records.** Dry run, with `--project` (it reads the export's files and the district's record, one document, and writes nothing; it says `AS THINGS STAND IT WOULD REFUSE` where the real run would, retention included; without `--project` it does not read the record and says `THE DISTRICT'S RECORD WAS NOT READ`). The dry run reads the record, not the district's data: a database changed since the export is caught only by `--execute`, which refuses it. Then:
    ```
    node scripts/purge-district-data.mjs --district <id> --export <the export directory> --project <the live project id>
    node scripts/purge-district-data.mjs --district <id> --export <the export directory> --execute --project <the live project id> \
