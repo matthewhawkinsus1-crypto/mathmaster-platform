@@ -326,6 +326,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 13:45 UTC on 2026-12-19: #835 merged on the owner's yes; `main` is `4b8366a01`
+
+**Nothing was deployed and nothing was written to production.** Live is `33782fbd1`. For the returning lead: this line gives `main`.
+
+- **#835 (deactivating an account tells the truth about what it did) merged at 13:41 UTC** on the owner's "Yes merge 835-839". `clean`, head `a62c761e2` unchanged, 72 checks passed, 10 skipped, none failed. Trial merge on `0b74d2ebe` first: tree `c538ecf5a`, lint 0, switch ledger 0, theme audit 0, all 269 functions identical to `main`, 82 tests in the changed test files with 0 failed, build 0, first load within its baseline. The real merge gave the same tree. `main` is `4b8366a019e7a29133f49d91629f6517f2c4781e`.
+- **Still to merge on his words, each when green:** #834 (`f0113d308`), #836 (`e7a10bca1`), #838 (`13d7d590f`).
+- **#830 (R1, held draft) no longer applies on `main`** since #833: the readiness lane re-cut it locally on `0b74d2ebe` (the test conflict resolved as the union; nothing in `functions/` or `src/` differs from the audited R1). Lead's ruling at 13:36: the re-cut is the base for R2 to R4; it goes to the fourth audit lane as a delta; one full gate on the final head only; the lead then brings #830 to that tree by adding commits, never a force-push. #830 stays a held draft.
+
 ### State, 13:35 UTC on 2026-12-19: #839 merged on the owner's yes; `main` is `0b74d2ebe`
 
 **Nothing was deployed and nothing was written to production.** Live is `33782fbd1`. For the returning lead: this line gives `main`.
