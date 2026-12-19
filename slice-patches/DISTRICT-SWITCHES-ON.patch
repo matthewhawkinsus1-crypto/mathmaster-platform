@@ -1,4 +1,4 @@
-From 76a378ee2768159b4e5230201edb127454afa867 Mon Sep 17 00:00:00 2001
+From fbc778027d9598a9093cc3cd8f4b46cb50b2ae3a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 08:29:32 +0000
 Subject: [PATCH] District switches on: a CI journey that builds R3 and R4
@@ -20,7 +20,7 @@ checks the rules and is run by hand until RULESPROMO is on main.
  .../workflows/student-teacher-journeys.yml    |  24 ++
  package.json                                  |   1 +
  scripts/lib/ciAreas.mjs                       |   7 +
- tests/browser/districtSwitchesOn/drive.mjs    | 363 ++++++++++++++++++
+ tests/browser/districtSwitchesOn/drive.mjs    | 383 ++++++++++++++++++
  .../browser/districtSwitchesOn/firebase.json  |  13 +
  .../districtSwitchesOn/firebaseAppEmulator.js |  19 +
  .../districtSwitchesOn/firestoreRecorder.js   |  54 +++
@@ -29,7 +29,7 @@ checks the rules and is run by hand until RULESPROMO is on main.
  tests/browser/districtSwitchesOn/run.mjs      |  59 +++
  .../districtSwitchesOn/vite.config.mjs        |  59 +++
  .../districtSwitchesOnHarness.test.mjs        |  75 ++++
- 12 files changed, 744 insertions(+)
+ 12 files changed, 764 insertions(+)
  create mode 100644 tests/browser/districtSwitchesOn/drive.mjs
  create mode 100644 tests/browser/districtSwitchesOn/firebase.json
  create mode 100644 tests/browser/districtSwitchesOn/firebaseAppEmulator.js
@@ -107,10 +107,10 @@ index f87c21a7..01983d44 100644
  
 diff --git a/tests/browser/districtSwitchesOn/drive.mjs b/tests/browser/districtSwitchesOn/drive.mjs
 new file mode 100644
-index 00000000..57a60843
+index 00000000..73c98289
 --- /dev/null
 +++ b/tests/browser/districtSwitchesOn/drive.mjs
-@@ -0,0 +1,363 @@
+@@ -0,0 +1,383 @@
 +// THE DISTRICT SWITCHES, ON: A TEACHER AND A STUDENT IN DISTRICT A, AND A
 +// TEACHER OF DISTRICT B WHO SEES NONE OF IT.
 +//
@@ -145,6 +145,9 @@ index 00000000..57a60843
 +//   5. Teacher B (claim district-b): the app's lists return B's own class and
 +//      none of district A's records, and no record without a district. B's
 +//      preference carries district-b.
++//   5b. A root administrator of district A: their roster is the whole grade
++//      list (a role-wide list, not owner-tied), and it asks by district: A's
++//      student only, nothing of B, no unstamped record.
 +//   6. A teacher with NO district claim gets today's lists, unfiltered, and
 +//      their preference carries no district at all (under the enforced rules
 +//      the rules refuse them instead: no class, no saved preference).
@@ -203,6 +206,7 @@ index 00000000..57a60843
 +const TEACHER_A = 'teacher-a@example.test';
 +const TEACHER_B = 'teacher-b@example.test';
 +const TEACHER_NONE = 'teacher-none@example.test';
++const ROOT_A = 'root-a@example.test';
 +const lesson = (title, classId, district) => ({
 +  ...(district ? { district } : {}), title, schemaVersion: 5, assignedClassIds: [classId], assignedClassPeriods: ['1'],
 +  dueAt: null, dueDate: null, sections: [], createdAt: new Date('2026-12-14T15:00:00Z'),
@@ -352,6 +356,7 @@ index 00000000..57a60843
 +await makeUser('teacherB', TEACHER_B, { role: 'teacher', district: B });
 +await makeUser('studentA', 'stu-a@example.test', { role: 'student', studentId: 'stu-a', district: A });
 +await makeUser('teacherNone', TEACHER_NONE, { role: 'teacher' });
++await makeUser('rootA', ROOT_A, { role: 'teacher', admin: true, rootAdmin: true, district: A });
 +const batch = fdb.batch();
 +Object.entries(SEED).forEach(([docPath, data]) => batch.set(fdb.doc(docPath), data));
 +if (ENFORCED) batch.set(fdb.doc('platformFlags/districtTenancy'), { enforced: true });
@@ -422,6 +427,21 @@ index 00000000..57a60843
 +  const prefB = await preference(b.uid);
 +  check('5. teacher B\'s preference carries district-b', () => assert.equal(prefB?.district, B));
 +
++  // A root administrator of district A: their roster is the WHOLE grade list
++  // (App.jsx studentGradeSourceForViewer, the isRootAdmin branch), a role-wide
++  // list that asks by district, unlike a teacher's owner-tied one.
++  const r = await visit(browser, { email: ROOT_A, role: 'teacher', builders: { classId: 'class-a', studentClassId: 'class-a', email: ROOT_A, isRootAdmin: true } });
++  check('5b. root administrator A: their whole grade list asks by district and holds A\'s student only', () => {
++    const whole = r.log.filter((entry) => entry.path === 'grades' && !entry.filters.some((filter) => filter.startsWith('assignedTeacherEmail ')) && Array.isArray(entry.ids));
++    assert.ok(whole.length > 0, 'the whole grade list was opened');
++    assert.ok(whole.every((entry) => entry.filters.includes(`district == "${A}"`)), JSON.stringify(whole.map((entry) => entry.filters)));
++    assert.ok(r.lists.grades?.includes('stu-a'), `grades: ${r.lists.grades}`);
++    assert.deepEqual((r.lists.grades || []).filter((id) => ['stu-b', 'stu-none'].includes(id)), []);
++  });
++  check('5b. root administrator A: nothing of district B, and no unstamped record, in any list', () => {
++    assert.deepEqual(all(r.lists).filter((id) => OF_B.includes(id) || OF_NONE.includes(id)), []);
++  });
++
 +  const n = await visit(browser, { email: TEACHER_NONE, role: 'teacher', builders: { classId: 'class-a', studentClassId: 'class-a', email: TEACHER_NONE } });
 +  if (!ENFORCED) {
 +    check('6. a teacher with no district claim: today\'s lists, unfiltered (every class listed)', () => {
@@ -463,7 +483,7 @@ index 00000000..57a60843
 +  });
 +  console.log(`faked callables called: ${[...new Set(callables)].sort().join(', ') || 'none'}`);
 +  console.log(`other blocked origins: ${[...offsite].join(', ') || 'none'}`);
-+  [a, s, b, n].forEach((visitResult) => visitResult.errors.length && console.log(`page errors (${visitResult.email}): ${visitResult.errors.join(' | ')}`));
++  [a, s, b, r, n].forEach((visitResult) => visitResult.errors.length && console.log(`page errors (${visitResult.email}): ${visitResult.errors.join(' | ')}`));
 +} finally {
 +  await browser.close();
 +  pageServer.close();

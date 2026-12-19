@@ -305,11 +305,15 @@ district) or R4 (the role-wide lists ask by district) switched on.
 
 **`slice-patches/DISTRICT-SWITCHES-ON.patch`**, test only.
 
-- It is stacked on R4's head `c1a71e57`, tree `d940e87e`: apply R1, R2, R3,
-  R4 from `claude/lane-first-release-readiness` on `d17e41243`, then this.
-- That gives tree `fc93aa6bf`. sha256 `b37b19b6…`.
-- R2 is being re-cut by the readiness lane, so this is re-cut on the new
-  heads when they are gated.
+- Re-cut on 2026-12-19 on the readiness lane's new heads: R1′ `c1437b11` on
+  `main` `0b74d2eb`, then R2 `2a08b87a`, R3 `673274cd` and R4 `3fadde65`
+  (tree `a99a9f1b`), from `slice-patches/` on
+  `claude/lane-first-release-readiness` (`9be88a36`).
+- Apply R1 to R4 on `0b74d2eb`, then this. That gives tree `67634e5f9`.
+  sha256 `719d9225…`.
+- Audit four's change (TAKE WITH CHANGES, row `ada5544c7`) is in: a root
+  administrator of district A is driven (check 5b). Their whole grade list
+  must ask by district, and audit four's D8 (that filter removed) goes red.
 
 **What it adds:**
 
@@ -340,21 +344,22 @@ filter and by ownership, not by the rules. CI does not run the enforced leg
 until RULESPROMO is on `main`. The journey's header says both, and names the
 faked callables.
 
-**Gate on `fc93aa6bf`:**
+**Gate on `67634e5f9`** (one gate, on the final head):
 
 - lint 0, ledger 0, build 0, first load within baseline, build:firebase 0;
-- 268 functions, identical;
+- 269 functions, identical;
 - 0 files changed outside the tests, the CI routing, the workflow and
   `package.json`;
-- tools 2000/0, rules 398/0, platform 21,413/0 (3 skipped);
+- tools 2000/0, rules 400/0, platform 21,509/0 (3 skipped);
 - all 17 extra steps of CI's tools job: 0;
-- the journey: today's rules 18 ok; the promoted rules, enforced, 20 ok
-  (rebuilt from RULESPROMO on `a53a3ab0`, rules sha256 `6e252f14…`);
-  switches built off, it fails, 11 FAIL.
+- the journey: today's rules 20 ok; the promoted rules, enforced, 22 ok
+  (rules sha256 `6e252f14…`; the draft is unchanged on `0b74d2eb`, and R1 to
+  R4 touch no rules file); switches built off, it fails, 13 FAIL.
 
-Four mutations, each red: the district filter removed from row 4 (classes),
-row 8 (the student's assignments) or row 1 (fetchAssignments), and R3's
-field dropped from `saveTeacherTopicStyle`.
+Five mutations, each red: the district filter removed from row 4 (classes),
+row 8 (the student's assignments), row 1 (fetchAssignments) or the root
+administrator's whole grade list (D8), and R3's field dropped from
+`saveTeacherTopicStyle`.
 
 **Found:** under R4, a class with no district and its controls leave the
 teacher's lists, but its student stays, because the roster is owner-tied. R4's
