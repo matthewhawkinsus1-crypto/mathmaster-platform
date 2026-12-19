@@ -63,9 +63,11 @@ Whole `npm run test:platform`:
   clone, two emulator-only tests). Audit two: TAKE, nothing owed (row 0bac38c7c).
 - CF3: the first cut (ea597480) passed, 21,381 tests, and audit two took it
   (row 9d31bbe92); the lead held it for teacher Home's bytes. The re-cut
-  (above) passed: 21,381 tests, 0 failed, the same 3 skipped. Sent to audit two.
+  (above) passed: 21,381 tests, 0 failed, the same 3 skipped. Audit two: TAKE,
+  nothing owed (row 67e993798).
 - CF4: the first cut (4aec384a) passed, 21,385 tests; audit two holds it. The
-  re-cut (above) passed: 21,385 tests, 0 failed, the same 3 skipped. Sweep: 587 files, 51,726 key strings, 153 touched by the fold,
+  re-cut (above) passed: 21,385 tests, 0 failed, the same 3 skipped. Sent to
+  audit two. Sweep: 587 files, 51,726 key strings, 153 touched by the fold,
   0 change verdict with it on.
 
 On the earlier cut (main 33782fbd), CF1 and CF2 passed whole; CF3 had reached
