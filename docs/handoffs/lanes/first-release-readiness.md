@@ -30,6 +30,12 @@ A design-and-checks lane for the first release (live `7a5d4732a` to the candidat
   - Ledger (`b1323521`): 16 hunks, 15 fixes (d) and one comment (c). Notes: `docs/plans/switch-ledger/notes/deactivation-truth.md`.
   - Gate on the head: platform and tools 23,416 tests (23,412 pass, 0 fail, 4 skipped), rules 398/0, lint, both builds, the ledger, all 31 emulator suites one at a time (377 tests, 0 fail), and the 21 steps of the CI tools job. The callable-isolation tables are unchanged.
 
+- **2026-12-19: R2 is cut** as `slice-patches/R2.patch`, stacked on R1 (#830's head `d17e41243`; apply R1 first). "Cut R2, R3 and R4" (the lead, 2026-12-19); cutting is not a yes to merge or release. Two commits: `e63591c54` (the change) and head `0599763ae` (the switch ledger's boxes). Head tree `0935b1b4d947f57c4d5ae067bf62d528b00e45bc`; `git am` on `d17e41243` gives the same tree. Patch sha256 `7e1080e280042218cc2eb2658f23cbd32cb533d92698b212834548a372968fd9`. 55 files.
+  - What it changes: `issueDistrictClaim` and `requestDistrictFromAccount` on. Every sign-in path adds `district` to the claims it writes. A request from a caller with no label is in its own staff record's or roster row's district, read once a minute per instance. A trigger is in its record's district, through its class.
+  - Tests that measured every switch off now stand R2's two in as off as well, with every table unchanged (`callableIsolation.expected.json` and `touchedBeforeRefusing.expected.json` byte for byte). The wrapped modules' proofs also run every case as shipped and pin each difference.
+  - The owner's go-ahead is G4, not yet asked. G4's wording names only the sign-in label; the question should name `requestDistrictFromAccount` too. Notes: `docs/plans/switch-ledger/notes/r2-sign-in-district.md`.
+  - Preconditions found: a trigger does not run for a record whose class has no district, `listClasses` leaves such a class out, and readiness line 12 becomes not ready. So every class and staff record must be stamped first (lines 3 and 14).
+  - Gate on the head: platform and tools 23,411 tests (23,407 pass, 0 fail, 4 skipped), rules 398/0, lint, both builds, the ledger, all 31 emulator suites one at a time (386 tests, 0 fail), and the 21 steps of the CI tools job: all exit 0.
 
 ## DEACT's stated exception: a student-labelled account the server could not turn off (proposal, 2026-12-19; no code)
 
