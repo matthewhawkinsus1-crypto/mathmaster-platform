@@ -38,8 +38,26 @@ now). Every reading still happens once; the self-test runs before each walk.
 **3. Report only**: the next three longest jobs, the jobs under 3 minutes that could be merged, and a shared build
 artifact, with numbers from real runs.
 
-## State
+## State (2026-12-19, 19:45 UTC)
 
-- Last gated head: none yet (nothing of this lane has run in GitHub's CI).
-- In flight: building the split.
-- Owed: the patch and its row, the report.
+- **Plan accepted** by the integrator (19:34). Base moved to main **7001f5fb6** (#843) on its word; the suite's
+  workflow and package.json are byte-identical there and at 10052c787, so the 32-suite before-list is the same.
+- **Built**, as a local slice on 7001f5fb6 (not pushed as a branch: delivered as `slice-patches/CI-SPLIT.patch`):
+  four Firestore jobs, browser-readability split into three jobs with the two walks a matrix over the viewports,
+  `VIEWPORT` in the walk, `ciFirestoreSplit.test.mjs`, forcedColors tests, docs/ci.md and AGENTS.md.
+- **Verified here**: lint (0 errors), ci* + integrationSuiteCoverage + forcedColors tests (102 pass), every `npm run`
+  step before and after compared (46 and 46; the 32 moved ones identical but the `if` of each job's first step),
+  `ci-changed-areas` ready and draft, `run-ci-plan-locally --list` (the new jobs and the matrix expand).
+  Mutation-checked, each red: a suite dropped (ciFirestoreSplit and integrationSuiteCoverage), a suite run twice,
+  a `!cancelled()` dropped, a job that ignores `only`, a whole job dropped, a walk losing a viewport, the walk
+  ignoring `VIEWPORT` (in the workflow and in the code), a walk job losing its self-test,
+  `theme-certification` or `full-platform-suite` dropped from the gate's needs.
+- **In flight**: each Firestore group run once on the final commit for its real duration. A first try on the old
+  base failed two suites for a reason of this machine only (the worktree's node_modules was a symlink, and the
+  repository's guard refuses Google modules loaded from outside the repository: "REFUSED ... loads
+  @firebase/rules-unit-testing (../../home/user/...)"); rerun with real installs.
+- **Not gated**: nothing of this lane has run in GitHub's CI. The browser walks were not run here (25 minutes of
+  Chromium); `VIEWPORT` was exercised by unit (viewportsToWalk) and by the plan listing only.
+- **Owed**: the patch and its row; the report is `ci-speed-report.md` beside this file. The VPAT
+  (`docs/accessibility/VPAT_2.5_WCAG_MathMaster.md`) still says the walk runs in "job `browser-readability` (the Lab
+  in a step of its own)": now jobs `forced-colours` and `forced-colours-lab`. Left for the accessibility lane.
