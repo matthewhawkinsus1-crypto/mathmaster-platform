@@ -1718,6 +1718,21 @@ await run('phone-round', async (S) => {
   // ROUND 1: the banked line, from real steps. Its room is there from GO; a step
   // the workspace grades right banks its points, and the words arrive.
   for (const student of phones) check(S, (await student.page.locator('[data-mm-banked-line="0"]').count()) === 1, `${student.studentId}: a step-graded round keeps no room for its banked points`);
+  // In a Live Challenge round the answer sends itself once the workspace isolates the variable (about half a
+  // second after its last step). Each phone's answer is held on its way to the server, so the banked line is
+  // read, and the most a round can bank written over its number, while the verdict has not yet come back; that
+  // is what a student on a slow link sees. The held calls are counted (the answer was sent, by itself, once) and
+  // let go below, and the verdict then takes the line away.
+  const answers = phones.map(() => ({ sent: 0, release: null }));
+  await Promise.all(phones.map(async (student, index) => {
+    const gate = new Promise((resolve) => { answers[index].release = resolve; });
+    await student.page.route(`${BRIDGE}/call/submitLiveChallengeResponse`, async (route) => {
+      if (route.request().method() !== 'POST') return route.continue();
+      answers[index].sent += 1;
+      await gate;
+      return route.continue();
+    });
+  }));
   await Promise.all(phones.map(async (student) => {
     const steps = [];
     const host = student.page.locator('[data-live-challenge-engine]').locator('..');
@@ -1734,10 +1749,10 @@ await run('phone-round', async (S) => {
   await wait(150);
   for (const student of phones) await heldSince(S, student, 'the most a round can bank, "+1,000"');
   await Promise.all(phones.map((student, index) => (real[index] === null ? null : writeBankedNumber(student, real[index]))));
-  // The answer, sent: the server's verdict arrives and the banked line goes.
-  for (const student of phones) {
-    await student.page.locator('[data-live-challenge-engine]').locator('..').getByRole('button', { name: 'Submit', exact: true }).first().click({ timeout: 5_000 }).catch(() => {});
-  }
+  // The answer was sent by itself, once; now the held answers go and the server's verdict arrives and the banked line goes.
+  for (let waited = 0; waited < 10_000 && answers.some((answer) => answer.sent < 1); waited += 100) await wait(100);
+  answers.forEach((answer, index) => check(S, answer.sent === 1, `${phones[index].studentId}: the isolated answer was sent ${answer.sent} times, not once, without a press of Submit`));
+  answers.forEach((answer) => answer.release());
   for (const student of phones) {
     const graded = await student.page.waitForFunction(() => document.querySelector('[data-mm-banked-line]')?.getAttribute('data-mm-banked-line') === '0' && /Correct!|% credit/.test(document.body.innerText), null, { timeout: 15_000 }).then(() => true, () => false);
     check(S, graded, `${student.studentId}: no verdict for the answer, or the banked line stayed (${JSON.stringify(await bankedLine(student))})`);
