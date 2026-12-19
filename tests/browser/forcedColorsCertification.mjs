@@ -28,8 +28,9 @@
  * theme and in a light one by tests/browser/forcedColorsAudit.mjs, judged by
  * scripts/lib/forcedColors.mjs. A run that names no screen leaves out the Math
  * Tools Lab's 24 tools and the Work Views they open (`ownJob` screens), as the
- * certification does: the theme job reads them in a step of its own
- * (ONLY=teacher-math-tools-lab,teacher-math-tools-lab-work-view). It fails:
+ * certification does: the theme workflow reads them in a job of its own,
+ * forced-colours-lab (ONLY=teacher-math-tools-lab,teacher-math-tools-lab-work-view
+ * and the new teacher view's screens). It fails:
  *
  *   mm-forced-focus-not-drawn     a Tab stop that, focused as a keyboard focuses
  *                                 it, shows nothing (a box-shadow ring, a

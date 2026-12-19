@@ -460,6 +460,28 @@ test('each walk runs once per viewport, every viewport, each after its self-test
   }
 });
 
+test('the VPAT names the jobs that run the walk, and they are the theme workflow\'s', () => {
+  // A document must not name a job that is gone: the VPAT named `browser-readability` for the walk after it had moved
+  // to jobs of its own (2026-12-19). The jobs that run forcedColorsCertification.mjs, read from the workflow, are the
+  // ones the VPAT's forced-colours row names, and every theme job the VPAT names is a job of the workflow.
+  const jobs = jobsOf(readWorkflow('theme-certification.yml'));
+  const walking = Object.entries(jobs)
+    .filter(([, text]) => stepsOf(text).some((step) => /run: node tests\/browser\/forcedColorsCertification\.mjs\s*$/m.test(step)))
+    .map(([job]) => job).sort();
+  assert.ok(walking.length >= 1);
+  const vpat = read('docs/accessibility/VPAT_2.5_WCAG_MathMaster.md');
+  const row = vpat.split('\n').find((line) => line.startsWith('| Forced colours (Windows\' contrast themes'));
+  assert.ok(row, 'the VPAT\'s forced-colours row');
+  // Each "theme workflow, job(s) ..." clause, up to the end of its cell or its "(until ...)", and in it the names that
+  // follow "job", "jobs" or "and".
+  const named = (text) => text.split('theme workflow, job').slice(1)
+    .map((clause) => clause.split('|')[0].split('(until')[0])
+    .flatMap((clause) => [...clause.matchAll(/(?:^s? | and )`([\w-]+)`/g)].map((match) => match[1]));
+  const inRow = [...new Set(named(row))].sort();
+  assert.deepEqual(inRow, walking, 'the forced-colours row names exactly the jobs that run the walk');
+  for (const job of new Set(named(vpat))) assert.ok(job in jobs, `the VPAT names theme job ${job}, which the workflow does not have`);
+});
+
 test('the walk reads the rounds\' own screens, the student\'s arena, beside the certified scenes', async () => {
   // A Graph Feature Rush round and a Graph the Line round are measured by the large-text runs and were read by no
   // forced-colours walk. The projector and the host console during a round are certified scenes it already reads.
