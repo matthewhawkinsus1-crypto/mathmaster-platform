@@ -81,5 +81,6 @@ switch. Nested font groups are unwrapped to their balancing brace (an
 unclosed one is left as typed); the fold's order after asEditorSpelling is
 pinned by grading every row, a grid and every touched authored key in both
 orders. Sweep with the switch on: 590 files, 51,730 key strings, 153 cases
-the fold changes, none flips, in either order. Whole suite and the CI
-tool-job commands: running.
+the fold changes, none flips, in either order. Whole suite: 21,386 tests,
+21,383 pass, 0 fail, 3 skipped (the environment skips). All 21 CI tool-job
+commands exit 0 (cf5-ci-tool-job.output.txt).
