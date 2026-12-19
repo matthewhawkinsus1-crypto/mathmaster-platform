@@ -271,12 +271,13 @@ in `slice-patches/` here.
 
 Audit two: TAKE, nothing owed (row `9821fc209`).
 
-**LP2, "I'm done" (`finishLatePass`): `slice-patches/LP2.patch`, applied
-after LP1.**
+**LP2, "I'm done" (`finishLatePass`): `slice-patches/LP2.patch`, on `main`.**
 
-- Base LP1 `d5c99c54`, commit `d9d2586c`, tree `f944aa691`, sha256
-  `2cd9712b…`. `git am` of LP1 then LP2 on `main` `33782fbd1` rebuilds that
-  tree.
+- Re-cut on the lead's base on 2026-12-19: `main` `3a99478de` (tree
+  `4807bc9d`, with LP1 #821 and #822 merged).
+- `git am` on `main` gives tree `4f2eca261`; this lane's commit is
+  `c74dd08e`. sha256 `98be5995…`.
+- The first cut (on LP1 `d5c99c54`, tree `f944aa691`) is replaced.
 - It is behind `LATE_PASS_FINISH`, false as shipped. Off, it refuses before
   any read, draws no button, and writes nothing.
 - The new function is `finishLatePass({ assignmentId })`, as named to the
@@ -286,8 +287,9 @@ after LP1.**
 - The gate on that tree:
   - lint 0, ledger clean, build 0, first load within baseline,
     build:firebase 0;
-  - one function added (`finishLatePass`), the rest identical;
-  - tools 2000/0, rules 389/0, platform 21,351/0 (3 skipped);
+  - against `main` `3a99478de`: 268 functions there, 269 here, one added
+    (`finishLatePass`);
+  - tools 2000/0, rules 398/0, platform 21,390/0 (3 skipped);
   - classroom-push-drain emulator 6/0, callable-isolation emulator 5/0.
 - 16 mutations; the one that stayed green is closed with a new test case.
 
