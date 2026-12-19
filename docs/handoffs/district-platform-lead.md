@@ -326,6 +326,18 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 08:28 UTC on 2026-12-19: the owner approved the four designs and gave a yes to merge #832 to #834; two build lanes opened
+
+**Nothing was merged, deployed or written to production.** `main` is `0e2ed7cd5`.
+
+- **Yes to merge #832, #833, #834, each when green** ("You can merge 832-834"). None was green at this entry.
+- **"I approve all four designs"**: the capture inventory, recommendations from student data, Platform AI, and the STAAR calculator technique trainings, each with the lead's recommendations as put to him (decisions page, same push). First slices only; every switch off; no switch-on, merge, release or production write is covered.
+- **Opened on it:**
+  - Answer-history lane, session `session_01CM3eFiVmhVSkHxJYcLckU4`, branch `claude/lane-answer-history`: captures C1 and C2, switches off, plan to the lead before building. New functions allowed: `setStudentDataCaptureSwitch`, `reduceStudentAnswerHistory`, both named to the owner.
+  - Calculator-techniques lane, session `session_01CM3eFkv9wzxKd5PWShYAyn`, branch `claude/lane-calculator-techniques`: the design's first slice (G1 and G9), switch off, plan first. New function allowed: `listClassTechniqueStages`, named to the owner.
+  - Both go to the fourth audit lane.
+- **Not opened yet, waiting on the owner seeing the function names:** the secure-test item analysis (`getTestItemAnalysis`) and the AI import's first slice (`startLessonImport`, `draftAssignmentFromLesson`, `discardLessonImport`, `purgeExpiredLessonImports`, and changes to three existing AI functions).
+
 ### State, 08:06 UTC on 2026-12-19: a fourth audit lane opened; three more orders to lanes that were free
 
 **Nothing was merged, deployed or written to production.** `main` is `0e2ed7cd5`.
