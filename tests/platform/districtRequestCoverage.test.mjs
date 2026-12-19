@@ -186,7 +186,7 @@ test('every deployed function, its kind, and whether it runs under the request w
     if (wrapper) byKind[kind].wrapped += 1;
   });
   assert.deepEqual(byKind, {
-    callable: { functions: 244, wrapped: 244 },
+    callable: { functions: 245, wrapped: 245 },
     event: { functions: 9, wrapped: 8 },
     schedule: { functions: 15, wrapped: 15 },
     https: { functions: 3, wrapped: 1 },
