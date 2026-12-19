@@ -1,0 +1,562 @@
+From d0266d8e1241f0aa830f559f480d270b32d44722 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 04:46:27 +0000
+Subject: [PATCH 1/2] The record purge's dry run checks the district's record
+ as the real run does
+
+A dry run of purge-district-data read only the export, so it passed where
+the real run then refused on the district's record: not ended, no end day,
+or the retention period not yet passed. Now, with --project typed, the dry
+run reads that one record (nothing else, nothing written) and judges it with
+the same purgeAllowedByRecord the real run uses, so it says AS THINGS STAND
+IT WOULD REFUSE wherever the real run would on the record. Without
+--project it reads nothing, as before, and says plainly that the record was
+not read. The retention rule itself is unchanged, and nothing shortens it.
+
+Tests: districtPurge.test.mjs (a not-passed retention, an active record and
+a missing record each refused by the dry run and by the real run, with one
+read of the record and nothing written; a passed one not refused; without
+the option nothing read), the script's message without --project, and the
+way-back rehearsal's dry runs with and without --project.
+
+The operator page now gives both ways for the retention (wait 30 days, or
+an explicit earlier end day), each with its command, says to type --project
+on the dry run, and states the writer's one field fewer than the spine's
+(no classJoinedAt) and why.
+
+No server function, rules or index change; nothing under functions/ or src/.
+---
+ ...26-12-19-people-writer-and-its-way-back.md | 19 ++++++----
+ scripts/lib/districtPurge.mjs                 | 16 ++++++--
+ scripts/purge-district-data.mjs               | 20 +++++++---
+ .../demoPeopleWayBack.test.mjs                | 17 ++++++---
+ tests/platform/districtPurge.test.mjs         | 37 +++++++++++++++++++
+ 5 files changed, 89 insertions(+), 20 deletions(-)
+
+diff --git a/docs/plans/2026-12-19-people-writer-and-its-way-back.md b/docs/plans/2026-12-19-people-writer-and-its-way-back.md
+index 0b044038e..a2ae2f032 100644
+--- a/docs/plans/2026-12-19-people-writer-and-its-way-back.md
++++ b/docs/plans/2026-12-19-people-writer-and-its-way-back.md
+@@ -18,6 +18,8 @@ What it deleted: adminAuditLog 9, classJoinCodes 1, classes 2, grades 5, student
+ 
+ Checked red by mutation: with the accounts purge skipped, or with a demo staff record left behind, the last step fails. With the writer's roster row given a field `createStudentAccount` does not write, or its staff record given one `setTeacherAccess` does not write, the shapes pin (`demoPeopleShapes.test.mjs`) fails. With stamping off, the run fails at step 2.
+ 
++**One difference from the spine's writer, on the lead's ruling:** on `main` a spare student's roster row has one field fewer, no `classJoinedAt`. `main`'s `createStudentAccount` does not write it (that field is F2, which is on the spine only), and the writer writes exactly what the callable writes. The emulator pin (`demoPeopleShapes.test.mjs`) compares the two field for field, so the day F2 reaches `main` it goes red and the field comes back to the writer with it.
++
+ **It holds only in the demo's world:** R1 to R7 on (critical path, steps 7 to 17). The rehearsal turns them on through the test hook. If stamping were off, a trainee's PIN and class code would carry no district, so the export would not hold them and the purge would leave them behind. The two-district rehearsal (5a4) measured the same for its district B.
+ 
+ ## Before you start
+@@ -40,10 +42,12 @@ node scripts/mark-district-ended.mjs --project <p> --district mathmaster-demo --
+ - **Dry run:** prints `status active -> ended`, `endedAt (none) -> <day>` and `PLAN FINGERPRINT: <16 hex>`. It writes nothing.
+ - **Receipt:** `<new-dir-1>/district-end-receipt.json` and `.md`.
+ - **The district's line:** `MARKED ENDED: "mathmaster-demo". status active -> ended; endedAt (none) -> <day>.`
+-- **The day matters.** The demo record carries the default retention, 30 days. A profile file cannot set it, so the design's 0 days cannot be reached with today's tools. The purge refuses until `<day>` + 30 days.
+-  - **(a) Mark it with today's date and purge 30 days later.** The people are already refused in the meantime.
+-  - **(b) Type a day at least 31 days back.** The purge can then run the same day, but the record states an end day that is not the real one. The rehearsal did (b), after measuring (a)'s refusal.
+-  - **Which one is the owner's call.**
++- **The day matters, and it is the owner's decision.** The demo record carries the default retention, 30 days. A profile file cannot set it, and no tool shortens it: the design's 0 days cannot be reached. The purge refuses until `<day>` + 30 days. The two ways:
++  - **(a) Wait 30 days.** Mark it with today's date, and run steps 2 to 4 on or after the day the dry run of step 3 allows. The people are refused in the meantime.
++    `node scripts/mark-district-ended.mjs --project <p> --district mathmaster-demo --ended-at <today, YYYY-MM-DD>` (then the `--execute` form above)
++  - **(b) An explicit earlier end day.** Mark it with a day at least 31 days back, and run steps 2 to 4 the same day. The record then states that end day, which is not the day the demo really ended; the receipt says who typed it.
++    `node scripts/mark-district-ended.mjs --project <p> --district mathmaster-demo --ended-at <a day 31 or more days ago, YYYY-MM-DD>` (then the `--execute` form above)
++  - The rehearsal measured (a)'s refusal, then did (b).
+ - **Undo of a mistaken mark (before any purge only):** the same command with `--undo --receipt <new-dir-1>/district-end-receipt.json` in place of `--ended-at`; dry run, then `--execute`. Rehearsed: the record goes back to `active`, with no `endedAt`.
+ 
+ ## Step 2: export the district, then check the export
+@@ -64,13 +68,14 @@ node scripts/verify-district-export.mjs <new-dir-2>
+ ## Step 3: purge the district's records
+ 
+ ```
+-node scripts/purge-district-data.mjs --district mathmaster-demo --export <new-dir-2>
++node scripts/purge-district-data.mjs --district mathmaster-demo --export <new-dir-2> --project <p>
+ node scripts/purge-district-data.mjs --district mathmaster-demo --export <new-dir-2> --execute --project <p> \
+   --i-understand-this-deletes --operator "<your full name>" --out <new-dir-3>
+ ```
+ 
+-- **Dry run:** reads only the export's files. It prints `Would DELETE <n> records in <m> collections`, then the two records it keeps (`districts/mathmaster-demo` and its `settings/policy`).
+-- **The dry run does not check the record or the database.** A dry run that passes can still be refused by `--execute`: retention not passed, or the database changed since the export. Measured: with today's end day the dry run passed and `--execute` said `REFUSED. Nothing was deleted.` and `The retention period has not passed`.
++- **Dry run:** reads the export's files and, with `--project`, the district's record (one document, nothing written). It prints `Would DELETE <n> records in <m> collections`, then the two records it keeps (`districts/mathmaster-demo` and its `settings/policy`).
++- **Always type `--project` on the dry run.** With it, the dry run checks the record exactly as `--execute` does (ended, when, retention passed) and says `AS THINGS STAND IT WOULD REFUSE` where the real run would. Measured with today's end day: the dry run said `The retention period has not passed`, and so did `--execute` (`REFUSED. Nothing was deleted.`). Without `--project` it says `THE DISTRICT'S RECORD WAS NOT READ`. (This is the separate patch PURGE-DRY-RUN; before it, the dry run never read the record and passed where `--execute` refused.)
++- **Still checked only by `--execute`:** that the database holds exactly what the export holds. A changed database is refused there.
+ - **If the database changed since the export:** export again (step 2) and purge with the new export. A cut-off run is finished by the same command with `--resume`.
+ - **Certificate:** `<new-dir-3>/deletion-certificate.md` and `.json`.
+ - **The district's line:** `Deleted <n> records of district "mathmaster-demo" from project "<p>".` In the rehearsal, 25 records.
+diff --git a/scripts/lib/districtPurge.mjs b/scripts/lib/districtPurge.mjs
+index 2325f87e4..022df3a0d 100644
+--- a/scripts/lib/districtPurge.mjs
++++ b/scripts/lib/districtPurge.mjs
+@@ -238,6 +238,7 @@ const directoryEntries = (directory) => (fs.existsSync(directory) ? fs.readdirSy
+ export const purgeDistrictData = async ({
+   db = null, district, project = '', exportDir = '', outDir = '', execute = false, confirmDeletes = false, operator = '',
+   assumeSingleDistrict = false, resume = false, inventory = DEFAULT_INVENTORY, now = () => new Date(), currentDistrictId = null, tool = {}, timestampClass = null, backend = null,
++  readRecord = false,
+ } = {}) => {
+   if (!isText(district)) throw new DistrictPurgeRefused(['A district id is needed, typed out: the purge is of ONE district.']);
+   if (!isText(exportDir)) throw new DistrictPurgeRefused(['A completed export of the district is needed (its directory). Nothing is deleted that was not exported first.']);
+@@ -247,11 +248,20 @@ export const purgeDistrictData = async ({
+   const plan = verified.ok ? purgePlan(verified.manifest, district) : null;
+ 
+   if (!execute) {
++    // With `readRecord` (the script: --project typed on a dry run), the district's record is read, one document and
++    // nothing written, and judged exactly as the real run judges it (purgeAllowedByRecord), so a dry run never
++    // passes where the real run would refuse on the record or its retention period.
++    const recordChecked = readRecord === true && Boolean(db);
++    let fromRecord = [];
++    if (recordChecked) {
++      const [recordSnapshot] = await db.getAll(db.doc(`${DISTRICT_RECORDS_COLLECTION}/${district}`));
++      fromRecord = purgeAllowedByRecord(recordSnapshot.exists ? recordSnapshot.data() : null, district, now()).reasons;
++    }
+     return {
+-      executed: false, outcome: 'dry-run', plan,
+-      wouldRefuse: [...fromExport, ...forbidden],
++      executed: false, outcome: 'dry-run', plan, recordChecked,
++      wouldRefuse: [...fromExport, ...forbidden, ...fromRecord],
+       checkedOnlyWhenExecuting: [
+-        'the district\'s record says status "ended", says when it ended, and its retention period has passed',
++        ...(recordChecked ? [] : ['the district\'s record says status "ended", says when it ended, and its retention period has passed']),
+         'no other district has a record (when a single district is assumed)',
+         'the database still holds exactly what the export holds',
+       ],
+diff --git a/scripts/purge-district-data.mjs b/scripts/purge-district-data.mjs
+index 06987e193..38954366c 100644
+--- a/scripts/purge-district-data.mjs
++++ b/scripts/purge-district-data.mjs
+@@ -2,8 +2,11 @@
+ /*
+  * DELETE every record of ONE district (priorities item 26). There is no undo.
+  *
+- *   node scripts/purge-district-data.mjs --district <id> --export <export-directory> [--assume-single-district]
+- *       # DRY RUN: reads the export's files only. Prints what would be deleted. Touches no database.
++ *   node scripts/purge-district-data.mjs --district <id> --export <export-directory> [--assume-single-district] [--project <project-id>]
++ *       # DRY RUN: reads the export's files. Prints what would be deleted. Writes nothing.
++ *       # With --project it also reads the district's record (one document, read only) and checks it as the
++ *       # real run does: status "ended", when it ended, and the retention period passed. Without --project the
++ *       # record is not read, and the dry run says so: type --project, so it cannot pass where the purge refuses.
+  *
+  *   node scripts/purge-district-data.mjs --district <id> --export <export-directory> [--assume-single-district] \
+  *        --execute --project <project-id> --i-understand-this-deletes \
+@@ -47,7 +50,8 @@ if (problems.length) {
+ 
+ try {
+   const project = args.values['--project'] ?? '';
+-  const opened = execute ? openDatabase(project) : { db: null, emulator: '' };
++  // A dry run with --project reads the district's record, and nothing else from the database.
++  const opened = execute || project ? openDatabase(project) : { db: null, emulator: '' };
+   const result = await purgeDistrictData({
+     db: opened.db, district: args.values['--district'], project, exportDir: args.values['--export'], outDir: args.values['--out'] ?? '', execute,
+     confirmDeletes: args.flags.has('--i-understand-this-deletes'), resume: args.flags.has('--resume'),
+@@ -56,9 +60,15 @@ try {
+     currentDistrictId: resolveDistrictProfile().id,
+     tool: toolVersion('scripts/purge-district-data.mjs'),
+     backend: execute ? (opened.emulator ? 'emulator' : 'live') : null,
++    readRecord: !execute && Boolean(project),
+   });
+   if (!result.executed) {
+-    console.log(`DRY RUN. Purge of district "${args.values['--district']}". No database was touched.\n`);
++    console.log(result.recordChecked
++      ? `DRY RUN. Purge of district "${args.values['--district']}". The district's record was read; nothing was written.\n`
++      : `DRY RUN. Purge of district "${args.values['--district']}". No database was touched.\n`);
++    if (!result.recordChecked) {
++      console.log('THE DISTRICT\'S RECORD WAS NOT READ (no --project): this dry run cannot say whether the district is ended and its retention period has passed, and the real run refuses if not. Add --project <project-id> to check it (read only).\n');
++    }
+     if (result.plan) {
+       console.log(`Would DELETE ${result.plan.documents} records in ${result.plan.collections.length} collections (the records listed in the export):`);
+       result.plan.collections.forEach((entry) => console.log(`  ${String(entry.documents).padStart(8)}  ${entry.collection}`));
+@@ -71,7 +81,7 @@ try {
+     }
+     console.log('\nChecked only when it is run for real:');
+     result.checkedOnlyWhenExecuting.forEach((line) => console.log(`  - ${line}`));
+-    console.log('\nDry run: nothing was read from a database, written or deleted.');
++    console.log(result.recordChecked ? '\nDry run: only the district\'s record was read from the database; nothing was written or deleted.' : '\nDry run: nothing was read from a database, written or deleted.');
+     process.exit(result.wouldRefuse.length ? 1 : 0);
+   }
+   const { certificate } = result;
+diff --git a/tests/integration/demoPeopleWriter/demoPeopleWayBack.test.mjs b/tests/integration/demoPeopleWriter/demoPeopleWayBack.test.mjs
+index e29aec4b8..ce07e8873 100644
+--- a/tests/integration/demoPeopleWriter/demoPeopleWayBack.test.mjs
++++ b/tests/integration/demoPeopleWriter/demoPeopleWayBack.test.mjs
+@@ -252,10 +252,16 @@ test('2. mark the demo district ended: dry run, then --execute; its people are r
+   const firstExport = newOut('export');
+   const exported = tool('scripts/export-district-data.mjs', ['--district', DEMO, '--execute', '--project', PROJECT, '--out', firstExport, '--operator', 'Rehearsal Operator']);
+   assert.equal(exported.status, 0, printed(exported));
+-  // The dry run reads only the export, so it does not see the record's retention: it passes, and the real run refuses.
+-  const tooSoonDry = tool('scripts/purge-district-data.mjs', ['--district', DEMO, '--export', firstExport]);
+-  assert.equal(tooSoonDry.status, 0, printed(tooSoonDry));
++  // The dry run with --project reads the district's record and refuses as the real run does; without it, it says the
++  // record was not read.
+   const beforeTooSoon = await everything();
++  const blindDry = tool('scripts/purge-district-data.mjs', ['--district', DEMO, '--export', firstExport]);
++  assert.equal(blindDry.status, 0, printed(blindDry));
++  assert.match(blindDry.stdout, /THE DISTRICT'S RECORD WAS NOT READ \(no --project\)/);
++  const tooSoonDry = tool('scripts/purge-district-data.mjs', ['--district', DEMO, '--export', firstExport, '--project', PROJECT]);
++  assert.equal(tooSoonDry.status, 1, printed(tooSoonDry));
++  assert.match(tooSoonDry.stdout, /AS THINGS STAND IT WOULD REFUSE:[\s\S]*The retention period has not passed/);
++  assert.match(tooSoonDry.stdout, /only the district's record was read from the database; nothing was written or deleted/);
+   const tooSoon = tool('scripts/purge-district-data.mjs', ['--district', DEMO, '--export', firstExport, '--execute', '--project', PROJECT,
+     '--i-understand-this-deletes', '--operator', 'Rehearsal Operator', '--out', newOut('certificate-too-soon')]);
+   assert.equal(tooSoon.status, 1, printed(tooSoon));
+@@ -269,7 +275,7 @@ test('2. mark the demo district ended: dry run, then --execute; its people are r
+   S.endedAt = endedAt(31);
+   const again = mark(S.endedAt);
+   S.markLine = again.run.stdout.trim().split('\n')[0];
+-  saw('2 end mark', { markLine: S.markLine, refusedAfterMark: refused, purgeWithTodaysEnd: 'refused (retention 30 days)', undo: 'record back to active', endedAt: S.endedAt });
++  saw('2 end mark', { markLine: S.markLine, refusedAfterMark: refused, purgeWithTodaysEnd: 'refused by the dry run with --project and by the real run (retention 30 days)', undo: 'record back to active', endedAt: S.endedAt });
+ });
+ 
+ test('3. export the demo district, then check the export', async () => {
+@@ -285,8 +291,9 @@ test('3. export the demo district, then check the export', async () => {
+ });
+ 
+ test('4. purge the demo district\'s records: dry run, then --execute; then its sign-in accounts: the list, then --plan', async () => {
+-  const dry = tool('scripts/purge-district-data.mjs', ['--district', DEMO, '--export', S.exportDir]);
++  const dry = tool('scripts/purge-district-data.mjs', ['--district', DEMO, '--export', S.exportDir, '--project', PROJECT]);
+   assert.equal(dry.status, 0, printed(dry));
++  assert.match(dry.stdout, /The district's record was read; nothing was written/);
+   const before = await everything();
+   const purged = tool('scripts/purge-district-data.mjs', ['--district', DEMO, '--export', S.exportDir, '--execute', '--project', PROJECT,
+     '--i-understand-this-deletes', '--operator', 'Rehearsal Operator', '--out', newOut('certificate')]);
+diff --git a/tests/platform/districtPurge.test.mjs b/tests/platform/districtPurge.test.mjs
+index e1ff0833a..5c9dddae1 100644
+--- a/tests/platform/districtPurge.test.mjs
++++ b/tests/platform/districtPurge.test.mjs
+@@ -104,6 +104,42 @@ const refused = async (db, exportDir, options, expected) => {
+   assert.deepEqual(fs.existsSync(outDir) ? fs.readdirSync(outDir).sort() : null, entriesBefore, 'no journal and no certificate were written');
+ };
+ 
++test('a dry run told to read the record (the script\'s --project) refuses exactly where the real run refuses on the record, and reads only that one document', async () => {
++  const cases = [
++    { name: 'retention not passed', record: endedRecord(), now: () => new Date(new Date(ENDED_AT).getTime() + 5 * DAY), expected: /The retention period has not passed/ },
++    { name: 'still active', record: endedRecord({ status: 'active' }), now: AFTER_RETENTION, expected: /Its data is deleted only when its status is "ended"/ },
++    { name: 'no record', record: null, now: AFTER_RETENTION, expected: /There is no record for the district/ },
++  ];
++  for (const { name, record, now, expected } of cases) {
++    const db = endedSchool(record);
++    // eslint-disable-next-line no-await-in-loop
++    const exportDir = await exportOf(db);
++    db.calls = [];
++    const before = db.dump();
++    // eslint-disable-next-line no-await-in-loop
++    const dry = await purgeDistrictData({ db, district: CURRENT, project: PROJECT, exportDir, assumeSingleDistrict: true, currentDistrictId: CURRENT, now, readRecord: true });
++    assert.equal(dry.recordChecked, true, name);
++    assert.deepEqual(db.calls, [{ op: 'getAll', paths: [`districts/${CURRENT}`] }], `${name}: one read, of the district's record`);
++    assert.match(dry.wouldRefuse.join('\n'), expected, `${name}: the dry run refuses`);
++    assert.equal(dry.checkedOnlyWhenExecuting.some((line) => /retention/.test(line)), false, `${name}: the record is no longer "checked only when executing"`);
++    assert.deepEqual(db.dump(), before, `${name}: nothing written`);
++    assert.equal(db.writes().length, 0, name);
++    // The real run refuses for the same reason.
++    // eslint-disable-next-line no-await-in-loop
++    await refused(db, exportDir, { now }, expected);
++  }
++  // A record whose retention has passed: the dry run says nothing against it, as the real run would go on.
++  const db = endedSchool();
++  const exportDir = await exportOf(db);
++  const passed = await purgeDistrictData({ db, district: CURRENT, project: PROJECT, exportDir, assumeSingleDistrict: true, currentDistrictId: CURRENT, now: AFTER_RETENTION, readRecord: true });
++  assert.deepEqual(passed.wouldRefuse, []);
++  // Without readRecord the dry run reads nothing, as before, and still lists the record as checked only when executing.
++  db.calls = [];
++  const blind = await purgeDistrictData({ db, district: CURRENT, project: PROJECT, exportDir, assumeSingleDistrict: true, currentDistrictId: CURRENT, now: () => new Date(ENDED_AT) });
++  assert.deepEqual([blind.recordChecked, db.calls], [false, []]);
++  assert.ok(blind.checkedOnlyWhenExecuting.some((line) => /retention period has passed/.test(line)));
++});
++
+ test('the record a purge reads is the district record\'s own shape, with the day its contract ended', () => {
+   const record = endedRecord();
+   // `endedAt` rides on the record without making it invalid.
+@@ -446,6 +482,7 @@ test('the script: a dry run by default that touches no database, and nothing run
+   assert.match(dry.stdout, new RegExp(`Would DELETE ${DISTRICT_PATHS.length} records in 10 collections`));
+   assert.match(dry.stdout, /Would keep:[\s\S]*districts\//);
+   assert.match(dry.stdout, /nothing was read from a database, written or deleted/);
++  assert.match(dry.stdout, /THE DISTRICT'S RECORD WAS NOT READ \(no --project\)/);
+   // A dry run that already knows the purge would be refused says so and exits 1.
+   const mismatch = script(['--district', CURRENT, '--export', exportDir]);
+   assert.equal(mismatch.status, 1);
+-- 
+2.43.0
+
+
+From bdf409fe561b6c44f32f6189ddb95380ffef658b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 05:02:08 +0000
+Subject: [PATCH 2/2] The accounts purge's dry run checks the district's record
+ as the real run does
+
+purge-district-accounts.mjs's dry run, with --project typed, now reads the
+district's record (one document, read only; no sign-in account or file
+service is opened) and judges it with purgeAllowedByRecord, the same judge
+the real run and the record purge use. Where the real run would refuse
+(not ended, no end day, retention not passed, no record), the dry run now
+says AS THINGS STAND IT WOULD REFUSE and exits 1. Without --project it reads
+nothing, as before, and says plainly that the record was NOT READ.
+
+The retention rule is unchanged, and nothing can shorten it.
+
+Tests: a platform test of the three refusals (one read, nothing written,
+no account or file looked at, the real run refusing the same way), the
+passed case and the case without the read; the command test asserts the
+NOT READ line; the source pin of what a dry run opens now names the
+database-only opener exactly. The way-back rehearsal runs both accounts
+dry runs while retention has not passed, and the final one with --project.
+---
+ ...26-12-19-people-writer-and-its-way-back.md |  6 +--
+ scripts/lib/districtAccountPurge.mjs          | 16 +++++--
+ scripts/purge-district-accounts.mjs           | 24 +++++++---
+ .../demoPeopleWayBack.test.mjs                | 15 +++++-
+ tests/platform/districtAccountPurge.test.mjs  | 47 ++++++++++++++++++-
+ 5 files changed, 90 insertions(+), 18 deletions(-)
+
+diff --git a/docs/plans/2026-12-19-people-writer-and-its-way-back.md b/docs/plans/2026-12-19-people-writer-and-its-way-back.md
+index a2ae2f032..81ea14542 100644
+--- a/docs/plans/2026-12-19-people-writer-and-its-way-back.md
++++ b/docs/plans/2026-12-19-people-writer-and-its-way-back.md
+@@ -74,7 +74,7 @@ node scripts/purge-district-data.mjs --district mathmaster-demo --export <new-di
+ ```
+ 
+ - **Dry run:** reads the export's files and, with `--project`, the district's record (one document, nothing written). It prints `Would DELETE <n> records in <m> collections`, then the two records it keeps (`districts/mathmaster-demo` and its `settings/policy`).
+-- **Always type `--project` on the dry run.** With it, the dry run checks the record exactly as `--execute` does (ended, when, retention passed) and says `AS THINGS STAND IT WOULD REFUSE` where the real run would. Measured with today's end day: the dry run said `The retention period has not passed`, and so did `--execute` (`REFUSED. Nothing was deleted.`). Without `--project` it says `THE DISTRICT'S RECORD WAS NOT READ`. (This is the separate patch PURGE-DRY-RUN; before it, the dry run never read the record and passed where `--execute` refused.)
++- **Always type `--project` on the dry run.** With it, the dry run checks the record exactly as `--execute` does (ended, when, retention passed) and says `AS THINGS STAND IT WOULD REFUSE` where the real run would. Measured with today's end day: the dry run said `The retention period has not passed`, and so did `--execute` (`REFUSED. Nothing was deleted.`). Without `--project` it says `THE DISTRICT'S RECORD WAS NOT READ`. (This is the first commit of the separate patch PURGE-DRY-RUN; before it, the dry run never read the record and passed where `--execute` refused.)
+ - **Still checked only by `--execute`:** that the database holds exactly what the export holds. A changed database is refused there.
+ - **If the database changed since the export:** export again (step 2) and purge with the new export. A cut-off run is finished by the same command with `--resume`.
+ - **Certificate:** `<new-dir-3>/deletion-certificate.md` and `.json`.
+@@ -84,13 +84,13 @@ node scripts/purge-district-data.mjs --district mathmaster-demo --export <new-di
+ ## Step 4: purge the district's sign-in accounts (on the owner's yes)
+ 
+ ```
+-node scripts/purge-district-accounts.mjs --district mathmaster-demo --export <new-dir-2>
++node scripts/purge-district-accounts.mjs --district mathmaster-demo --export <new-dir-2> --project <p>
+ node scripts/purge-district-accounts.mjs --district mathmaster-demo --export <new-dir-2> --execute --project <p> --bucket <p>.appspot.com \
+   --i-understand-this-deletes --delete-sign-in-accounts-and-files --operator "<your full name>" --out <new-dir-4>
+ # review <new-dir-4>/account-purge-plan.json, then the same command with: --plan <sha256>
+ ```
+ 
+-- **Dry run:** says how many people and assignments the export proves are the district's. It touches no project.
++- **Dry run:** says how many people and assignments the export proves are the district's. With `--project` it also reads the district's record (one document; no sign-in account or file, nothing written) and checks it as `--execute` does, so it says `AS THINGS STAND IT WOULD REFUSE` before the retention period has passed (measured with today's end day). Without `--project` it says `THE DISTRICT'S RECORD WAS NOT READ`. (The second commit of PURGE-DRY-RUN.)
+ - **The first `--execute` deletes nothing.** It prints `PLAN WRITTEN. Nothing was deleted.` and the sha256, and writes the exact list to `account-purge-plan.json`.
+ - **Read the list before the second run.** In the rehearsal it was exactly the training teacher's account and the trainee's (`student:<id>`), and nothing of the first district's.
+ - **The second run** deletes only that list, unchanged. A cut-off run is finished with `--resume`.
+diff --git a/scripts/lib/districtAccountPurge.mjs b/scripts/lib/districtAccountPurge.mjs
+index bc4c2a4c1..61a792c1f 100644
+--- a/scripts/lib/districtAccountPurge.mjs
++++ b/scripts/lib/districtAccountPurge.mjs
+@@ -251,7 +251,7 @@ const certificateText = (certificate) => [
+ export const purgeDistrictAccounts = async ({
+   db = null, auth = null, bucket = null, bucketName = '', district, project = '', exportDir = '', outDir = '', execute = false,
+   confirmDeletes = false, confirmAccountsAndFiles = false, operator = '', assumeSingleDistrict = false, resume = false,
+-  now = () => new Date(), currentDistrictId = null, tool = {}, plan = null, backend = null,
++  now = () => new Date(), currentDistrictId = null, tool = {}, plan = null, backend = null, readRecord = false,
+ } = {}) => {
+   if (!isText(district)) throw new DistrictAccountPurgeRefused(['A district id is needed, typed out: this step is for ONE district.']);
+   if (!isText(exportDir)) throw new DistrictAccountPurgeRefused(['A completed export of the district is needed (its directory). It is what proves which accounts and files are the district\'s.']);
+@@ -265,11 +265,19 @@ export const purgeDistrictAccounts = async ({
+   } : null;
+ 
+   if (!execute) {
++    // With `readRecord` (the script: --project typed on a dry run), the district's record is read, one document and
++    // nothing written, and judged as the real run judges it (purgeAllowedByRecord, the record purge's own judge).
++    const recordChecked = readRecord === true && Boolean(db);
++    let fromRecord = [];
++    if (recordChecked) {
++      const [recordSnapshot] = await db.getAll(db.doc(`${DISTRICT_RECORDS_COLLECTION}/${district}`));
++      fromRecord = purgeAllowedByRecord(recordSnapshot.exists ? recordSnapshot.data() : null, district, now()).reasons;
++    }
+     return {
+-      executed: false, outcome: 'dry-run', candidates,
+-      wouldRefuse: fromExport,
++      executed: false, outcome: 'dry-run', candidates, recordChecked,
++      wouldRefuse: [...fromExport, ...fromRecord],
+       checkedOnlyWhenExecuting: [
+-        'the district\'s record says status "ended", says when it ended, and its retention period has passed',
++        ...(recordChecked ? [] : ['the district\'s record says status "ended", says when it ended, and its retention period has passed']),
+         'no other district has a record (when a single district is assumed)',
+         'which sign-in accounts and stored files exist, and which of them the export proves are the district\'s',
+       ],
+diff --git a/scripts/purge-district-accounts.mjs b/scripts/purge-district-accounts.mjs
+index ee389022d..b18e5280e 100644
+--- a/scripts/purge-district-accounts.mjs
++++ b/scripts/purge-district-accounts.mjs
+@@ -7,9 +7,12 @@
+  * built so that "yes" costs nothing more and "no" costs nothing. It is
+  * separate from the record purge (scripts/purge-district-data.mjs).
+  *
+- *   node scripts/purge-district-accounts.mjs --district <id> --export <export-directory> [--assume-single-district]
+- *       # DRY RUN: reads the export's files only. Says how many people and
+- *       # assignments the export proves are the district's. Touches no project.
++ *   node scripts/purge-district-accounts.mjs --district <id> --export <export-directory> [--assume-single-district] [--project <project-id>]
++ *       # DRY RUN: reads the export's files. Says how many people and
++ *       # assignments the export proves are the district's. Writes nothing.
++ *       # With --project it also reads the district's record (one document, read
++ *       # only; no sign-in account or file) and checks it as the real run does.
++ *       # Without --project the record is not read, and the dry run says so.
+  *
+  *   node scripts/purge-district-accounts.mjs --district <id> --export <export-directory> [--assume-single-district] \
+  *        --execute --project <project-id> --bucket <storage-bucket> \
+@@ -38,7 +41,7 @@
+  */
+ import './lib/operatorLoadGuard.mjs';
+ import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
+-import { decideBackend, keepOutputPrivate, machineUser, openAdminServices, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
++import { decideBackend, keepOutputPrivate, machineUser, openAdminServices, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+ import { ACCOUNT_CERTIFICATE_TEXT_FILE, DistrictAccountPurgeRefused, purgeDistrictAccounts } from './lib/districtAccountPurge.mjs';
+ 
+ const args = readArguments(process.argv.slice(2), {
+@@ -80,7 +83,8 @@ if (problems.length) {
+ try {
+   const project = args.values['--project'] ?? '';
+   const bucketName = args.values['--bucket'] ?? '';
+-  const opened = execute ? openAdminServices(project, bucketName) : { db: null, auth: null, bucket: null };
++  // A dry run with --project opens the database only, to read the district's record; no account or file service.
++  const opened = execute ? openAdminServices(project, bucketName) : project ? { ...openDatabase(project), auth: null, bucket: null } : { db: null, auth: null, bucket: null };
+   const result = await purgeDistrictAccounts({
+     ...opened, bucketName, district: args.values['--district'], project, exportDir: args.values['--export'], outDir: args.values['--out'] ?? '', execute,
+     confirmDeletes: args.flags.has('--i-understand-this-deletes'), confirmAccountsAndFiles: args.flags.has('--delete-sign-in-accounts-and-files'),
+@@ -90,6 +94,7 @@ try {
+     tool: toolVersion('scripts/purge-district-accounts.mjs'),
+     plan: args.values['--plan'] ?? null,
+     backend: execute ? (opened.emulator ? 'emulator' : 'live') : null,
++    readRecord: !execute && Boolean(project),
+   });
+   if (result.outcome === 'planned') {
+     const { counts } = result;
+@@ -99,7 +104,12 @@ try {
+     process.exit(0);
+   }
+   if (!result.executed) {
+-    console.log(`DRY RUN. Sign-in accounts and stored files of district "${args.values['--district']}". No project was touched.\n`);
++    console.log(result.recordChecked
++      ? `DRY RUN. Sign-in accounts and stored files of district "${args.values['--district']}". The district's record was read; nothing was written.\n`
++      : `DRY RUN. Sign-in accounts and stored files of district "${args.values['--district']}". No project was touched.\n`);
++    if (!result.recordChecked) {
++      console.log('THE DISTRICT\'S RECORD WAS NOT READ (no --project): this dry run cannot say whether the district is ended and its retention period has passed, and the real run refuses if not. Add --project <project-id> to check it (read only).\n');
++    }
+     if (result.candidates) {
+       console.log('The export proves these are the district\'s, so their accounts and files could be matched:');
+       console.log(`  ${String(result.candidates.students).padStart(8)}  students (roster records)`);
+@@ -112,7 +122,7 @@ try {
+     }
+     console.log('\nChecked only when it is run for real:');
+     result.checkedOnlyWhenExecuting.forEach((line) => console.log(`  - ${line}`));
+-    console.log('\nDry run: nothing was read from a project, written or deleted.');
++    console.log(result.recordChecked ? '\nDry run: only the district\'s record was read from the project; nothing was written or deleted.' : '\nDry run: nothing was read from a project, written or deleted.');
+     process.exit(result.wouldRefuse.length ? 1 : 0);
+   }
+   const { certificate } = result;
+diff --git a/tests/integration/demoPeopleWriter/demoPeopleWayBack.test.mjs b/tests/integration/demoPeopleWriter/demoPeopleWayBack.test.mjs
+index ce07e8873..a28327060 100644
+--- a/tests/integration/demoPeopleWriter/demoPeopleWayBack.test.mjs
++++ b/tests/integration/demoPeopleWriter/demoPeopleWayBack.test.mjs
+@@ -262,6 +262,16 @@ test('2. mark the demo district ended: dry run, then --execute; its people are r
+   assert.equal(tooSoonDry.status, 1, printed(tooSoonDry));
+   assert.match(tooSoonDry.stdout, /AS THINGS STAND IT WOULD REFUSE:[\s\S]*The retention period has not passed/);
+   assert.match(tooSoonDry.stdout, /only the district's record was read from the database; nothing was written or deleted/);
++  // The accounts purge's dry run does the same: with --project it reads the record and refuses; without it, it says so.
++  const accountsBefore = await accounts();
++  const accountsBlindDry = tool('scripts/purge-district-accounts.mjs', ['--district', DEMO, '--export', firstExport]);
++  assert.equal(accountsBlindDry.status, 0, printed(accountsBlindDry));
++  assert.match(accountsBlindDry.stdout, /THE DISTRICT'S RECORD WAS NOT READ \(no --project\)/);
++  const accountsTooSoonDry = tool('scripts/purge-district-accounts.mjs', ['--district', DEMO, '--export', firstExport, '--project', PROJECT]);
++  assert.equal(accountsTooSoonDry.status, 1, printed(accountsTooSoonDry));
++  assert.match(accountsTooSoonDry.stdout, /AS THINGS STAND IT WOULD REFUSE:[\s\S]*The retention period has not passed/);
++  assert.match(accountsTooSoonDry.stdout, /only the district's record was read from the project; nothing was written or deleted/);
++  assert.deepEqual(await accounts(), accountsBefore, 'the accounts dry runs changed no sign-in account');
+   const tooSoon = tool('scripts/purge-district-data.mjs', ['--district', DEMO, '--export', firstExport, '--execute', '--project', PROJECT,
+     '--i-understand-this-deletes', '--operator', 'Rehearsal Operator', '--out', newOut('certificate-too-soon')]);
+   assert.equal(tooSoon.status, 1, printed(tooSoon));
+@@ -275,7 +285,7 @@ test('2. mark the demo district ended: dry run, then --execute; its people are r
+   S.endedAt = endedAt(31);
+   const again = mark(S.endedAt);
+   S.markLine = again.run.stdout.trim().split('\n')[0];
+-  saw('2 end mark', { markLine: S.markLine, refusedAfterMark: refused, purgeWithTodaysEnd: 'refused by the dry run with --project and by the real run (retention 30 days)', undo: 'record back to active', endedAt: S.endedAt });
++  saw('2 end mark', { markLine: S.markLine, refusedAfterMark: refused, purgeWithTodaysEnd: 'refused by both dry runs with --project and by the real run (retention 30 days)', undo: 'record back to active', endedAt: S.endedAt });
+ });
+ 
+ test('3. export the demo district, then check the export', async () => {
+@@ -307,8 +317,9 @@ test('4. purge the demo district\'s records: dry run, then --execute; then its s
+   const accountsOut = newOut('accounts');
+   const accountArgs = ['--district', DEMO, '--export', S.exportDir, '--execute', '--project', PROJECT, '--bucket', `${PROJECT}.appspot.com`,
+     '--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--operator', 'Rehearsal Operator', '--out', accountsOut];
+-  const accountsDry = tool('scripts/purge-district-accounts.mjs', ['--district', DEMO, '--export', S.exportDir]);
++  const accountsDry = tool('scripts/purge-district-accounts.mjs', ['--district', DEMO, '--export', S.exportDir, '--project', PROJECT]);
+   assert.equal(accountsDry.status, 0, printed(accountsDry));
++  assert.match(accountsDry.stdout, /The district's record was read; nothing was written/);
+   const planning = tool('scripts/purge-district-accounts.mjs', accountArgs);
+   assert.equal(planning.status, 0, printed(planning));
+   assert.match(planning.stdout, /^PLAN WRITTEN\. Nothing was deleted\./);
+diff --git a/tests/platform/districtAccountPurge.test.mjs b/tests/platform/districtAccountPurge.test.mjs
+index 41e8c197a..bb0fc6f68 100644
+--- a/tests/platform/districtAccountPurge.test.mjs
++++ b/tests/platform/districtAccountPurge.test.mjs
+@@ -3,7 +3,9 @@
+ // Whether it is ever run is the owner's decision 4, still open; it is built
+ // dry-run and unexecuted, and tested only against fakes.
+ //
+-//   - a dry run reads the export's files and touches no project;
++//   - a dry run reads the export's files and touches no project; told to
++//     (the script's --project) it also reads the district's record, one
++//     document, and judges it as the real run does, writing nothing;
+ //   - nothing is deleted unless the export is verified and of this district,
+ //     the district's record says `ended` with its retention period over, and
+ //     every flag was typed, its own flag included; every refusal comes before
+@@ -146,6 +148,44 @@ test('a dry run reads only the export: it touches no database, no account and no
+   assert.match(elsewhere.wouldRefuse.join('\n'), /The export is of the district/);
+ });
+ 
++test('a dry run told to read the record (the script\'s --project) refuses exactly where the real run refuses on the record, and reads only that one document', async () => {
++  const DAY = 24 * 60 * 60 * 1000;
++  const cases = [
++    { name: 'retention not passed', record: endedRecord(), now: () => new Date(new Date(ENDED_AT).getTime() + 5 * DAY), expected: /The retention period has not passed/ },
++    { name: 'still active', record: endedRecord({ status: 'active' }), now: AFTER_RETENTION, expected: /Its data is deleted only when its status is "ended"/ },
++    { name: 'no record', record: null, now: AFTER_RETENTION, expected: /There is no record for the district/ },
++  ];
++  for (const { name, record, now, expected } of cases) {
++    const services = world(record);
++    // eslint-disable-next-line no-await-in-loop
++    const exportDir = await exportOf(services.db);
++    services.db.calls = [];
++    const before = services.db.dump();
++    // eslint-disable-next-line no-await-in-loop
++    const dry = await purgeDistrictAccounts({ db: services.db, auth: null, bucket: null, bucketName: BUCKET, district: CURRENT, project: PROJECT, exportDir, assumeSingleDistrict: true, currentDistrictId: CURRENT, now, readRecord: true });
++    assert.equal(dry.recordChecked, true, name);
++    assert.deepEqual(services.db.calls, [{ op: 'getAll', paths: [`districts/${CURRENT}`] }], `${name}: one read, of the district's record`);
++    assert.match(dry.wouldRefuse.join('\n'), expected, `${name}: the dry run refuses`);
++    assert.equal(dry.checkedOnlyWhenExecuting.some((line) => /retention/.test(line)), false, `${name}: the record is no longer "checked only when executing"`);
++    assert.deepEqual(services.db.dump(), before, `${name}: nothing written`);
++    assert.equal(services.db.writes().length, 0, name);
++    assert.deepEqual([services.auth.calls, services.bucket.calls], [[], []], `${name}: no account and no file was looked at`);
++    // The real run refuses for the same reason.
++    // eslint-disable-next-line no-await-in-loop
++    await refused(services, exportDir, { now }, expected);
++  }
++  // A record whose retention has passed: the dry run says nothing against it, as the real run would go on.
++  const services = world();
++  const exportDir = await exportOf(services.db);
++  const passed = await purgeDistrictAccounts({ db: services.db, bucketName: BUCKET, district: CURRENT, project: PROJECT, exportDir, assumeSingleDistrict: true, currentDistrictId: CURRENT, now: AFTER_RETENTION, readRecord: true });
++  assert.deepEqual([passed.recordChecked, passed.wouldRefuse], [true, []]);
++  // Without readRecord the dry run reads nothing, as before, and still lists the record as checked only when executing.
++  services.db.calls = [];
++  const blind = await purgeDistrictAccounts({ db: services.db, bucketName: BUCKET, district: CURRENT, exportDir, assumeSingleDistrict: true, currentDistrictId: CURRENT, now: () => new Date(ENDED_AT) });
++  assert.deepEqual([blind.recordChecked, blind.wouldRefuse, services.db.calls], [false, [], []]);
++  assert.ok(blind.checkedOnlyWhenExecuting.some((line) => /retention period has passed/.test(line)));
++});
++
+ test('it refuses, before anything is deleted or written, unless every flag was typed, its own included', async () => {
+   const services = world();
+   const exportDir = await exportOf(services.db);
+@@ -389,12 +429,15 @@ test('the command: a dry run touches no project; --execute without every flag st
+   const dry = command(base);
+   assert.equal(dry.status, 1);
+   assert.match(dry.stdout, /DRY RUN[\s\S]*does not read back clean[\s\S]*nothing was read from a project, written or deleted/);
++  assert.match(dry.stdout, /THE DISTRICT'S RECORD WAS NOT READ \(no --project\)/);
+ });
+ 
+ test('the command opens the sign-in accounts and the bucket only for an execution', () => {
+   const source = fs.readFileSync(path.join(repoRoot, 'scripts/purge-district-accounts.mjs'), 'utf8');
+-  assert.match(source, /const opened = execute \? openAdminServices\(project, bucketName\) : \{ db: null, auth: null, bucket: null \};/);
++  // A dry run opens no account or file service: with --project it opens the database alone (to read the district's record), without it nothing.
++  assert.match(source, /const opened = execute \? openAdminServices\(project, bucketName\) : project \? \{ \.\.\.openDatabase\(project\), auth: null, bucket: null \} : \{ db: null, auth: null, bucket: null \};/);
+   assert.equal(source.match(/openAdminServices\(/g).length, 1);
++  assert.equal(source.match(/openDatabase\(/g).length, 1);
+ });
+ 
+ test('--execute without --plan writes the list for review and deletes nothing; with --plan it deletes only that list, unchanged (audit finding 6)', async () => {
+-- 
+2.43.0
+

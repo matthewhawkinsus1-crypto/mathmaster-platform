@@ -6,6 +6,7 @@ This folder is not for the spine or for `main`: the patch files are the delivery
 |---|---|---|---|---|---|
 | R6-GUARD | `a53a3ab0d` (`main`) | `ed70daa36` | `8fe11df0ddd0f5f5ae8d2175a831c33e5c7c5515` | `4a00cb066f658a383e89c99f82d0eb239135677da0d39f072b041abadb12e8e4` | two commits: the guard and its tests (`c718f6609`), then its switch-ledger boxes and notes (`ed70daa36`; the ledger reads committed HEAD) |
 | PEOPLE-WRITER | `ed70daa36` (R6-GUARD's head, on `main` `a53a3ab0d`) | `a13236192` | `ba3e1ffcbc93bdaa9cc11d7d314c3c26649c0813` | `b7e283bbe97f1ab1d4d886835b94bd52ede05a20d0b99c4347ba4461bf5c4eb6` | one commit: the demo people writer on `main`, its shapes pinned against the callables, its way back rehearsed, and the operator page |
+| PURGE-DRY-RUN | `a13236192` (PEOPLE-WRITER's head) | `bdf409fe5` | `7e81d44c3c3f2037bfbbac0297dfa1303ae6fb2c` | `5846241e8a74bab4e2f2b0d737dc2531ba61841e1118ab94da9c806a4a7d506a` | two commits: the record purge's dry run checks the district's record as the real run does (`d0266d8e1`), then the accounts purge's dry run does the same (`bdf409fe5`) |
 
 ## R6-GUARD: the scheduled jobs' scoped walks need the browser to carry its district
 
@@ -52,3 +53,29 @@ From the report lane's package on the spine (`5d8273552`), cut on `main`, with n
 - every step of the CI job "Tool tests, audits, builds and lint";
 - `npm run test:rules`: 398 passed;
 - the emulator suites: demo people writer 18 (shapes 1, way back 6, writer 11), district export-purge 6, district end-mark 7, district records 6, district jobs 15, district readiness 7, record-district 13, two-district rehearsal 28; each 0 failed.
+
+## PURGE-DRY-RUN: both purges' dry runs check the district's record, as the real runs do
+
+**Why:** in the rehearsal, with today's end day, the record purge's dry run passed and its `--execute` refused (the retention period had not passed). A dry run should refuse where the real run refuses.
+
+**What it does,** in both `purge-district-data.mjs` and `purge-district-accounts.mjs`:
+- **A dry run with `--project`** reads the district's record: one document, read only, nothing written. The accounts purge opens the database alone, with no sign-in account or file service. The dry run judges the record with `purgeAllowedByRecord`, the same judge the real runs use. Where the real run would refuse (not ended, no end day, retention not passed, no record), the dry run says `AS THINGS STAND IT WOULD REFUSE` and exits 1.
+- **A dry run without `--project`** reads nothing, as before, and says `THE DISTRICT'S RECORD WAS NOT READ`.
+- **The retention rule is unchanged** (30 days; a profile file cannot set it), and nothing shortens it.
+- **Still checked only by the real run:** that the database holds what the export holds; under `--assume-single-district`, that no other district has a record; which accounts and files exist.
+
+**Tests:**
+- **Platform, one per purge:** the three refusals (one read of `districts/<id>`, nothing written, the real run refusing the same way), the passed case, and the run without the read. Each is red with the verdict dropped.
+- **The command tests** assert the `NOT READ` line.
+- **One source pin changed:** `districtAccountPurge.test.mjs` pinned the exact line that decides what a dry run opens. It now pins the new line exactly (accounts and bucket only for `--execute`; the database alone on a dry run with `--project`), and that each opener appears once.
+- **The way-back rehearsal:** with today's end day, all four dry runs (both purges, each with and without `--project`) behave as above. Red when the script never asks for the read (accounts purge: 3 of 18 failed).
+
+**Not changed:** `docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md`. Its dry-run commands have no `--project`, so what it says stays true; adding the flag there is the lead's call.
+
+**No server function, rules or index change.** The functions manifest is identical (268/268), against `origin/main` (`c72bdc1b0`, which has moved since `a53a3ab0d`; no file in common, merges clean) and against `a53a3ab0d`.
+
+**Gate, on the tree `7e81d44c3`, in a separate worktree:**
+- every exit 0: `npm run lint`; `npm run ledger:switches` (0 unexplained); the functions manifest (identical); `npm run test:platform` (21,395 tests, 0 failed, 2 skipped); `npm run build`; `npm run check:first-load` (within baseline); `npm run build:firebase`;
+- every step of the CI job "Tool tests, audits, builds and lint";
+- `npm run test:rules`: 398 passed;
+- the emulator suites: demo people writer 18, district export-purge 6, district end-mark 7, district records 6, district jobs 15, district readiness 7, record-district 13, two-district rehearsal 28; each 0 failed.

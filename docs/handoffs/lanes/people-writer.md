@@ -4,13 +4,14 @@ Branch `claude/lane-people-writer`, from the spine at `9432d4afe`. Lead: the dis
 
 ## Status (2026-12-19), kept current: read this first
 
-- **Task B, R6-GUARD:** cut on `main` `a53a3ab0d`, head `ed70daa36`, gated (`slice-patches/README.md`). Sent to audit two.
+- **Task B, R6-GUARD:** cut on `main` `a53a3ab0d`, head `ed70daa36`, gated (`slice-patches/README.md`). Audit two: TAKE, nothing owed (note: nothing pins the readiness report handing in the browser's switch; it fails safe).
 - **Task A, PEOPLE-WRITER:** cut on R6-GUARD's head `ed70daa36` (not bare `main`), head `a13236192`, tree `ba3e1ffcb`, gated (`slice-patches/README.md`). Sent to audit two. Its way back is rehearsed on the emulators. The operator page `docs/plans/2026-12-19-people-writer-and-its-way-back.md` (a copy of the one in the patch) is with audit three.
 - **Told the lead before building:**
   - the realShapes pin replaced by an emulator pin against the callables;
   - no `classJoinedAt` on main.
   No answer had come when the patch was cut.
+- **PURGE-DRY-RUN:** on PEOPLE-WRITER's head, two commits, head `bdf409fe5`, tree `7e81d44c3`, gated. Both purges' dry runs, with `--project`, check the district's record as the real runs do. Sent to audit two; the page change to audit three.
 - **Findings for the owner (in the page):**
   - the demo record's retention is 30 days and a profile file cannot set it;
-  - the record purge's dry run does not see the retention;
+  - the record purge's dry run did not see the retention (fixed by PURGE-DRY-RUN);
   - the ended record stays, and bringing the demo district back after a purge is not rehearsed.
