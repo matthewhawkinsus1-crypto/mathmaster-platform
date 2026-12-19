@@ -1,0 +1,915 @@
+From 7844a87fe6dba5afb890e7dfa437a01c3d283b9d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 12:48:09 +0000
+Subject: [PATCH 1/6] DEACT-2: a student's start is checked in the background,
+ and a refused account is turned off
+
+Closes DEACT's stated exception: a token already labelled student, whose
+linked account the deactivation could not turn off, went straight in.
+
+1. The browser (AuthProvider) now asks resolveSignedInRole about a token
+   labelled student too, after the student's screen is shown and without
+   waiting on it. The server's two refusals (deactivated: permission-denied;
+   off the roster: failed-precondition) sign the browser out with the
+   server's own words. Any other failure (no connection, a slow or cold
+   server) signs nobody out.
+2. resolveSignedInRole, refusing a deactivated row for a token whose own
+   verified claims name it, turns that account off: never one found by
+   address. The ID-and-PIN account has its sessions ended and is never
+   disabled, as setStudentAccountStatus does it. Any other account is
+   first recorded on the roster row (accountsTurnedOffAtSignIn) and
+   disabled only once that write has succeeded, then its sessions ended.
+   Reactivation turns every recorded account back on and clears it; one
+   it cannot turn on stays recorded and is named "enable".
+
+No new server function, no rules change, no switch. One more callable
+per student start (the existing resolveSignedInRole).
+
+Tests: the server through the callable harness (the round trip, the PIN
+account, an active row, a record that cannot be written, a disable that
+fails, reactivation's failures and its once-only enable); the browser
+in the real app on the teacher harness (studentStartCheckJourneys.mjs:
+a check that never answers, one that answers after 20 s, both refusals,
+a failed request), added to the pass 3 student journeys job.
+---
+ .../workflows/student-teacher-journeys.yml    |  10 +-
+ functions/accountsFunctions.js                |  80 ++++++++-
+ src/auth/AuthProvider.jsx                     |  26 +++
+ src/platform/runtime/startupStages.js         |   2 +
+ .../browser/teacherWorkflow/fakeFunctions.js  |  25 ++-
+ .../studentStartCheckJourneys.mjs             | 166 ++++++++++++++++++
+ .../helpers/serverCallableHarness.mjs         |   3 +-
+ .../platform/pass3BrowserDriversInCi.test.mjs |   2 +
+ .../studentDeactivationTruth.test.mjs         | 112 +++++++++++-
+ 9 files changed, 420 insertions(+), 6 deletions(-)
+ create mode 100644 tests/browser/teacherWorkflow/studentStartCheckJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16..b80b90e8c 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -247,7 +247,10 @@ name: Student and Teacher Journeys
+ #                          tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+ #                          (the assignment chrome; the lobby invite inside a
+ #                          lesson, NAV-25), studentNameJourneys.mjs (one name
+-#                          per student everywhere), draftSaveNoticeReloadJourneys.mjs
++#                          per student everywhere), studentStartCheckJourneys.mjs
++#                          (DEACT-2: a student's start is checked in the
++#                          background; a deactivated student is signed out),
++#                          draftSaveNoticeReloadJourneys.mjs
+ #                          (W7-3: a draft-save notice survives a reload),
+ #                          phoneSaveLineJourneys.mjs (W7-8: on every phone
+ #                          layout the save line and the problem notice are
+@@ -1166,6 +1169,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/studentNameJourneys.mjs
++      - name: A student's start is checked in the background, and a deactivated student is signed out
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/studentStartCheckJourneys.mjs
+       - name: A draft-save notice survives a reload
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index dc89262a6..593ebd262 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -323,6 +323,52 @@ async function resolveCanonicalStudentId(db, key, typedId) {
+   return studentId;
+ }
+ 
++/**
++ * Where a deactivated student's sign-in account is recorded when resolveSignedInRole turns it off, so that
++ * reactivation (setStudentAccountStatus) turns it back on, whatever the directory or an address lookup would find.
++ */
++const ACCOUNTS_TURNED_OFF_AT_SIGN_IN_FIELD = "accountsTurnedOffAtSignIn";
++
++/**
++ * DEACT's stated exception, closed where it shows: a token already labelled as THIS student (its own verified
++ * claims name the roster row; never an account found by address), refused because the row is deactivated, is
++ * turned off here. The deactivation could not turn it off (an address lookup refused, or the district not known).
++ * - The ID-and-PIN account (student:<key>) has its sessions ended and is never disabled, as setStudentAccountStatus
++ *   does it: studentSignIn refuses a deactivated row, and reactivation has nothing to turn back on for it.
++ * - Any other account is first recorded on the roster row; only once that write has succeeded is it disabled, so it
++ *   is never off with no record that reactivation reads. Its sessions are then ended.
++ * Nothing here decides the refusal: whatever fails, the caller is refused as before.
++ */
++async function turnOffRefusedStudentAccount(db, auth, studentId) {
++  const { uid } = auth;
++  let key = null;
++  try { key = authLib.studentIdKey(studentId); } catch { key = null; }
++  if (!(key !== null && uid === `student:${key}`)) {
++    let recorded = false;
++    try {
++      const studentRef = db.collection("grades").doc(String(studentId));
++      const [stored] = await db.getAll(studentRef, { fieldMask: ["district"] });
++      const stamp = await districtStampFor(auth);
++      await studentRef.set(stamp(studentRef, { [ACCOUNTS_TURNED_OFF_AT_SIGN_IN_FIELD]: FieldValue.arrayUnion(uid) }, { stored }), { merge: true });
++      recorded = true;
++    } catch (error) {
++      logger.warn("A deactivated student's signed-in account was not recorded, so it is not turned off", { code: String(error?.code || error?.message || "failed") });
++    }
++    if (recorded) {
++      try {
++        await getAuth().updateUser(uid, { disabled: true });
++      } catch (error) {
++        logger.warn("A deactivated student's signed-in account could not be disabled", { code: String(error?.code || error?.message || "failed") });
++      }
++    }
++  }
++  try {
++    await getAuth().revokeRefreshTokens(uid);
++  } catch (error) {
++    logger.warn("A deactivated student's signed-in account's sessions could not be ended", { code: String(error?.code || error?.message || "failed") });
++  }
++}
++
+ /**
+  * Resolves the role of an already-signed-in Firebase user and writes it into
+  * custom claims. The client calls this after every Google or password sign-in
+@@ -342,8 +388,13 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
+   if (token.role === "student" && token.studentId) {
+     const record = await readStudentRosterPresence(db, token.studentId);
+     if (!record.exists) throw new HttpsError("failed-precondition", STUDENT_NOT_ON_ROSTER_MESSAGE);
+-    // A deactivated row, refused exactly as studentSignIn refuses it (same code, same message).
+-    if (record.status === (await classModel()).ACCOUNT_STATUS.DISABLED) throw new HttpsError("permission-denied", "This MathMaster account is deactivated. Ask your teacher or campus administrator to reactivate it.");
++    // A deactivated row, refused exactly as studentSignIn refuses it (same code, same message). The account is turned
++    // off first (turnOffRefusedStudentAccount): the browser asks at every student start, so this is where an account
++    // the deactivation could not reach is closed for good.
++    if (record.status === (await classModel()).ACCOUNT_STATUS.DISABLED) {
++      await turnOffRefusedStudentAccount(db, request.auth, token.studentId);
++      throw new HttpsError("permission-denied", "This MathMaster account is deactivated. Ask your teacher or campus administrator to reactivate it.");
++    }
+     return { role: "student", studentId: token.studentId, classPeriod: record.classPeriod || "Unassigned" };
+   }
+ 
+@@ -2128,6 +2179,8 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
+     if (accountDistrict !== rowDistrict) return { code: "an account of another district" };
+     return { uid: user.uid };
+   };
++  // Each account changed above, so an account recorded below is not changed twice.
++  const changedUids = new Set();
+   for (const { uid: listedUid, email } of linked) {
+     let uid = listedUid;
+     try {
+@@ -2153,6 +2206,7 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
+         continue;
+       }
+     }
++    changedUids.add(uid);
+     if (!active) {
+       try {
+         // eslint-disable-next-line no-await-in-loop
+@@ -2163,6 +2217,27 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
+       }
+     }
+   }
++  // The accounts resolveSignedInRole turned off when it refused this row (turnOffRefusedStudentAccount): reactivation
++  // turns each back on, and clears it from the record once it is on (or gone). One that cannot be turned on stays
++  // recorded and is named ("enable"). Deactivation leaves the record as it is.
++  const turnedOffAtSignIn = active
++    ? [...new Set(studentSnapshot.data()?.[ACCOUNTS_TURNED_OFF_AT_SIGN_IN_FIELD] || [])].filter((uid) => typeof uid === "string" && uid !== "")
++    : [];
++  const clearedTurnedOff = [];
++  for (const uid of turnedOffAtSignIn) {
++    if (changedUids.has(uid)) {
++      clearedTurnedOff.push(uid);
++      continue;
++    }
++    try {
++      // eslint-disable-next-line no-await-in-loop
++      await getAuth().updateUser(uid, { disabled: false });
++      clearedTurnedOff.push(uid);
++    } catch (error) {
++      if (error?.code === "auth/user-not-found") clearedTurnedOff.push(uid);
++      else notChanged("google", "enable", error);
++    }
++  }
+   // The ID-and-PIN account (student:<key>), which the directory never names: on deactivation its sessions are ended,
+   // so a student signed in with a PIN is out at the next token refresh. It is revoked, NOT disabled, as
+   // combineStudentAccounts does it: studentSignIn already refuses a deactivated row, so reactivation has nothing to
+@@ -2186,6 +2261,7 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
+     status: active ? model.ACCOUNT_STATUS.ACTIVE : model.ACCOUNT_STATUS.DISABLED,
+     deactivatedAt: active ? null : FieldValue.serverTimestamp(),
+     updatedAt: FieldValue.serverTimestamp(),
++    ...(clearedTurnedOff.length ? { [ACCOUNTS_TURNED_OFF_AT_SIGN_IN_FIELD]: FieldValue.arrayRemove(...clearedTurnedOff) } : {}),
+   }, { stored: studentSnapshot }), { merge: true });
+ 
+   await writeAdminAudit(db, actor, active ? "student_account_reactivated" : "student_account_deactivated", studentId, {
+diff --git a/src/auth/AuthProvider.jsx b/src/auth/AuthProvider.jsx
+index c8a26ef46..bae64f789 100644
+--- a/src/auth/AuthProvider.jsx
++++ b/src/auth/AuthProvider.jsx
+@@ -35,6 +35,11 @@ const AuthContext = createContext(null);
+ //   'ready'    – `session` is populated and the app can render
+ const INITIAL_STATE = { status: 'loading', session: null, linkRequest: null };
+ 
++// The server's two refusals of a student's own token (resolveSignedInRole):
++// the roster row is deactivated, or it is gone. Nothing else signs a student
++// out from the background check.
++const STUDENT_REFUSALS = new Set(['functions/permission-denied', 'functions/failed-precondition']);
++
+ // A student's session name is a NAME or nothing. A passcode session carries no
+ // Auth displayName, and the id it used to fall back to became the student's
+ // greeting; App.jsx resolves the student's name from the roster record instead
+@@ -158,6 +163,27 @@ export function AuthProvider({ children }) {
+       markStartupStage('session', claims.role);
+       sessionUidRef.current = firebaseUser.uid;
+       setState({ status: 'ready', session: toSession(firebaseUser, claims), linkRequest: null });
++
++      // A token already labelled student is asked about too, but in the
++      // background: the student's screen above never waits on it. The server
++      // refuses a deactivated roster row (and turns that account off), or a
++      // row that is gone; then this browser signs out with the server's own
++      // words. Any other failure (no connection, a slow or cold server) signs
++      // nobody out: the student carries on as before this check existed.
++      if (claims.role === 'student') {
++        resolveSignedInRole().catch(async (refusal) => {
++          if (!STUDENT_REFUSALS.has(refusal?.code)) return;
++          // Only the session this check was for: another account signed in
++          // since (a shared device) is left alone.
++          if (sessionUidRef.current !== firebaseUser.uid) return;
++          markStartupStage('student-refused', refusal.code);
++          sessionUidRef.current = null;
++          resolvingRef.current = null;
++          setError(describeAuthError(refusal));
++          await signOutSession().catch(() => {});
++          setState({ status: 'signedOut', session: null, linkRequest: null });
++        });
++      }
+     } catch (caught) {
+       console.error('Could not establish the MathMaster session:', caught);
+       markStartupStage('session-failed', caught?.code);
+diff --git a/src/platform/runtime/startupStages.js b/src/platform/runtime/startupStages.js
+index 80bbbe1f6..db56ef1cb 100644
+--- a/src/platform/runtime/startupStages.js
++++ b/src/platform/runtime/startupStages.js
+@@ -38,6 +38,8 @@
+  *                         (role:needs-link: the server asks to link an account)
+  *   session:<role>        the account is signed in
+  *   session-failed:<code> signing the account in failed
++ *   student-refused:<code> the background check of a student's token was
++ *                         refused (deactivated, or off the roster): signed out
+  *   load                  App began loading the account's work
+  *   record                the student's record came back from Firestore
+  *   assignments           a teacher's assignments came back
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index 0e03b0fd3..6c46cf7a3 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -424,7 +424,30 @@ const handlers = {
+       replacements: (replacements || []).map((item) => ({ from: item.replaces, to: item.itemId })),
+     };
+   },
+-  resolveSignedInRole: () => ({ role: 'teacher' }),
++  // `?roleCheck=<mode>` (studentStartCheckJourneys.mjs): what the server answers a student's background check at
++  // startup. hang: never; slow: after 20 s, as an active student; deactivated / gone: the server's two refusals, with
++  // its own words; offline: the failed request the SDK reports. Without it, as before. Each check is counted, and
++  // whether it is still unanswered, on window.__mmHarness.roleCheck.
++  resolveSignedInRole: async () => {
++    const mode = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('roleCheck');
++    if (!mode) return { role: 'teacher' };
++    const check = (harness.roleCheck ||= { asked: 0, pending: 0, answered: 0 });
++    check.asked += 1;
++    check.pending += 1;
++    const answered = () => { check.pending -= 1; check.answered += 1; };
++    const callableError = (code, message) => Object.assign(new Error(message), { code: `functions/${code}` });
++    if (mode === 'hang') return new Promise(() => {});
++    if (mode === 'slow') {
++      await new Promise((resolve) => { setTimeout(resolve, 20_000); });
++      answered();
++      return { role: 'student', studentId: signedInStudentId(), classPeriod: '3' };
++    }
++    answered();
++    if (mode === 'deactivated') throw callableError('permission-denied', 'This MathMaster account is deactivated. Ask your teacher or campus administrator to reactivate it.');
++    if (mode === 'gone') throw callableError('failed-precondition', 'This MathMaster student account is no longer on a class roster. Ask your teacher.');
++    if (mode === 'offline') throw callableError('internal', 'internal');
++    return { role: 'teacher' };
++  },
+   setStudentAssignmentControls: async ({ assignmentId, classId, studentIds = [], change = {} } = {}) => {
+     if (controlsCallMs) await new Promise((resolve) => { setTimeout(resolve, controlsCallMs); });
+     const cls = harness.rootAdmin === true ? String(classId || '').trim() : requireClassTeacher(classId);
+diff --git a/tests/browser/teacherWorkflow/studentStartCheckJourneys.mjs b/tests/browser/teacherWorkflow/studentStartCheckJourneys.mjs
+new file mode 100644
+index 000000000..3a27c198e
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/studentStartCheckJourneys.mjs
+@@ -0,0 +1,166 @@
++// A STUDENT'S START IS CHECKED IN THE BACKGROUND, AGAINST THE REAL APP IN MEMORY (DEACT-2, part 1).
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/studentStartCheckJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN=<origin> if not http://127.0.0.1:5188;
++//    PLAYWRIGHT_MODULE=<path to playwright/index.mjs> and CHROMIUM_PATH=<chrome>
++//    when the defaults are not installed; VIEWPORTS=1366x768,390x844.)
++//
++// AuthProvider now asks the server (resolveSignedInRole) about a token already
++// labelled student too, so a deactivated roster row is refused at the next
++// start. The student's screen must never wait on that call. The harness's
++// stand-in answers as `?roleCheck=<mode>` says (fakeFunctions.js):
++//
++//   K1  hang: the server never answers. Home is shown while the call is still
++//       unanswered, and no later than without the check (within a margin for
++//       the dev server's own noise; both times are printed).
++//   K2  slow: the server answers after 20 s, as an active student. Home is shown
++//       before that answer, and stays after it.
++//   K3  deactivated: the server refuses with its own words. The browser signs
++//       out and the sign-in screen says them.
++//   K4  gone: the roster row is gone; the same, with the server's words for it.
++//   K5  offline: the request fails as a dropped connection does. Nobody is
++//       signed out and no message is shown: the student carries on.
++//
++// Exit code 1 on any finding. Screenshots in
++// tests/browser/artifacts/studentStartCheck/ (git-ignored).
++
++import { mkdirSync, rmSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const repo = path.resolve(here, '../../..');
++const ARTIFACTS = path.join(repo, 'tests/browser/artifacts/studentStartCheck');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const VIEWPORTS = (process.env.VIEWPORTS || '1366x768,390x844')
++  .split(',').map((entry) => entry.split('x').map(Number)).map(([width, height]) => ({ width, height }));
++// How much later than the unchecked start the checked one may show Home, for the dev server's own noise alone.
++const MARGIN_MS = 3000;
++
++rmSync(ARTIFACTS, { recursive: true, force: true });
++mkdirSync(ARTIFACTS, { recursive: true });
++
++const launchOptions = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++
++const STUDENT = '910001';
++const DEACTIVATED = /This MathMaster account is deactivated\. Ask your teacher or campus administrator to reactivate it\./;
++const GONE = /This MathMaster student account is no longer on a class roster\. Ask your teacher\./;
++const HOME = /Welcome, /;
++
++const findings = [];
++const passed = [];
++const expect = (journey, ok, detail) => {
++  if (!ok) findings.push({ journey, detail });
++  return ok;
++};
++
++const shown = (page, pattern) => page.getByText(pattern).filter({ visible: true }).first();
++const roleCheck = (page) => page.evaluate(() => ({ ...(window.__mmHarness?.roleCheck || { asked: 0, pending: 0, answered: 0 }) }));
++const signedInStudent = (page) => page.evaluate(() => window.__mmHarnessAuth?.currentStudentId?.() ?? null);
++
++/** Opens a student's start with this mode; resolves with the page and how long Home took (null if it never came). */
++const start = async (viewport, mode) => {
++  const context = await newSchoolContext(browser, { viewport });
++  const page = await context.newPage();
++  const errors = [];
++  page.on('pageerror', (error) => errors.push(error.message));
++  const query = `reset=1&as=student&studentId=${STUDENT}${mode ? `&roleCheck=${mode}` : ''}`;
++  const began = Date.now();
++  await page.goto(`${ORIGIN}/?${query}`, { timeout: 180_000 });
++  let homeMs = null;
++  try {
++    await shown(page, HOME).waitFor({ timeout: 60_000 });
++    homeMs = Date.now() - began;
++  } catch {
++    homeMs = null;
++  }
++  return { context, page, errors, homeMs };
++};
++
++const run = async (viewport) => {
++  const tag = `${viewport.width}x${viewport.height}`;
++
++  // Warm the dev server's module cache, so the first measured start is not the slowest for that reason alone.
++  { const warm = await start(viewport, null); await warm.context.close(); }
++
++  // The start without the check's answer mattering: the stand-in answers at once (as before this slice).
++  const base = await start(viewport, null);
++  expect(`K1 ${tag}`, base.homeMs !== null, 'the unchecked start never showed Home');
++  await base.context.close();
++
++  // K1: the server never answers.
++  const hang = await start(viewport, 'hang');
++  if (expect(`K1 ${tag}`, hang.homeMs !== null, 'with the check unanswered, Home never came: the start waited on it')) {
++    const check = await roleCheck(hang.page);
++    expect(`K1 ${tag}`, check.asked >= 1 && check.pending >= 1, `Home came, but the check was not outstanding then: ${JSON.stringify(check)}`);
++    expect(`K1 ${tag}`, hang.homeMs <= base.homeMs + MARGIN_MS, `Home took ${hang.homeMs} ms with the check unanswered, ${base.homeMs} ms without (margin ${MARGIN_MS} ms)`);
++    console.log(`K1 ${tag}: Home in ${hang.homeMs} ms with the check never answered; ${base.homeMs} ms with it answered at once.`);
++  }
++  expect(`K1 ${tag}`, hang.errors.length === 0, `page errors: ${hang.errors.join(' | ')}`);
++  await hang.page.screenshot({ path: path.join(ARTIFACTS, `K1-${tag}.png`) });
++  await hang.context.close();
++
++  // K2: the server answers after 20 s, as an active student.
++  const slow = await start(viewport, 'slow');
++  if (expect(`K2 ${tag}`, slow.homeMs !== null && slow.homeMs < 20_000, `Home came at ${slow.homeMs} ms, not before the check's answer at 20 s`)) {
++    const before = await roleCheck(slow.page);
++    expect(`K2 ${tag}`, before.pending >= 1 && before.answered === 0, `the check was already answered when Home came: ${JSON.stringify(before)}`);
++    await slow.page.waitForFunction(() => (window.__mmHarness?.roleCheck?.answered ?? 0) >= 1, null, { timeout: 40_000 });
++    await slow.page.waitForTimeout(1500);
++    expect(`K2 ${tag}`, await shown(slow.page, HOME).isVisible(), 'Home went away after an active student\'s answer');
++    expect(`K2 ${tag}`, (await signedInStudent(slow.page)) === STUDENT, 'the student was signed out by an active answer');
++  }
++  await slow.context.close();
++
++  // K3 and K4: the server's two refusals sign the browser out, with its own words.
++  for (const [journey, mode, words] of [['K3', 'deactivated', DEACTIVATED], ['K4', 'gone', GONE]]) {
++    const refused = await start(viewport, mode);
++    try {
++      await shown(refused.page, words).waitFor({ timeout: 30_000 });
++      expect(`${journey} ${tag}`, (await signedInStudent(refused.page)) === null, 'the server\'s words are shown, but the student is still signed in');
++      expect(`${journey} ${tag}`, !(await shown(refused.page, HOME).isVisible()), 'the student\'s Home is still shown after the refusal');
++    } catch {
++      expect(`${journey} ${tag}`, false, `the refusal (${mode}) did not sign the browser out with the server's words`);
++    }
++    await refused.page.screenshot({ path: path.join(ARTIFACTS, `${journey}-${tag}.png`) });
++    await refused.context.close();
++  }
++
++  // K5: a failed request signs nobody out.
++  const offline = await start(viewport, 'offline');
++  if (expect(`K5 ${tag}`, offline.homeMs !== null, 'with the check failing, Home never came')) {
++    await offline.page.waitForFunction(() => (window.__mmHarness?.roleCheck?.answered ?? 0) >= 1, null, { timeout: 30_000 });
++    await offline.page.waitForTimeout(2000);
++    expect(`K5 ${tag}`, await shown(offline.page, HOME).isVisible(), 'Home went away after a failed request');
++    expect(`K5 ${tag}`, (await signedInStudent(offline.page)) === STUDENT, 'a failed request signed the student out');
++    const text = await offline.page.locator('body').innerText();
++    expect(`K5 ${tag}`, !/Can't reach MathMaster|deactivated|no longer on a class roster/.test(text), 'a failed request showed a message');
++  }
++  await offline.context.close();
++  passed.push(tag);
++};
++
++try {
++  for (const viewport of VIEWPORTS) await run(viewport);
++} catch (error) {
++  findings.push({ journey: 'runner', detail: error?.stack || String(error) });
++} finally {
++  await browser.close();
++}
++
++console.log(`passed: ${passed.join(', ') || 'none'}`);
++if (findings.length) {
++  console.error(`\n${findings.length} finding(s):`);
++  findings.forEach((finding) => console.error(`  [${finding.journey}] ${finding.detail}`));
++  process.exit(1);
++}
++console.log('Student start check journeys: all checks passed.');
+diff --git a/tests/platform/helpers/serverCallableHarness.mjs b/tests/platform/helpers/serverCallableHarness.mjs
+index 675030eaf..68ee9f37c 100644
+--- a/tests/platform/helpers/serverCallableHarness.mjs
++++ b/tests/platform/helpers/serverCallableHarness.mjs
+@@ -369,7 +369,7 @@ export const callableSource = (name) => withoutDistrictContractWiring(callableSo
+ const HELPERS = [
+   'callerEmail', 'requireTeacher', 'requireRootAdmin', 'translateAuthError', 'loadClasses',
+   'isAuthorizedTeacher', 'assignClaims', 'mintSignInToken', 'readStudentRosterPresence', 'readCanonicalStudentId', 'resolveCanonicalStudentId',
+-  'lookupJoinCode', 'resolveJoinCodeMembership', 'joinCodeMatchesRoster', 'writeAdminAudit',
++  'lookupJoinCode', 'resolveJoinCodeMembership', 'joinCodeMatchesRoster', 'writeAdminAudit', 'turnOffRefusedStudentAccount',
+ ];
+ 
+ /**
+@@ -402,6 +402,7 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
+     platformRoles: async () => import('../../../functions/shared/platformRoles.mjs'),
+     CLASS_COLLECTION: constant('CLASS_COLLECTION'),
+     STUDENT_NOT_ON_ROSTER_MESSAGE: constant('STUDENT_NOT_ON_ROSTER_MESSAGE'),
++    ACCOUNTS_TURNED_OFF_AT_SIGN_IN_FIELD: constant('ACCOUNTS_TURNED_OFF_AT_SIGN_IN_FIELD'),
+     serializableDate: (value) => value ?? null,
+     // A roster change invites the student to their class's Live Challenge if
+     // one is on. That is Live Challenge machinery (transactions, rooms), run
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d9b5d04ff..eb70b415c 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -81,6 +81,8 @@ const DRIVERS = [
+     'teacherWorkflow/practicePassSwitchJourneys',
+     // The matrices lesson on a phone in the real App (PH10, PH03, P-4), run by hand only until student-keyboard-ci.
+     'teacherWorkflow/matrixLabPhoneJourneys',
++    // DEACT-2: a student's start is checked in the background; a deactivated student is signed out.
++    'teacherWorkflow/studentStartCheckJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+diff --git a/tests/platform/studentDeactivationTruth.test.mjs b/tests/platform/studentDeactivationTruth.test.mjs
+index 7bab10ff2..673d5e575 100644
+--- a/tests/platform/studentDeactivationTruth.test.mjs
++++ b/tests/platform/studentDeactivationTruth.test.mjs
+@@ -311,11 +311,13 @@ test('4b-3. the round trip: the account found by address is turned off, the stud
+   assert.equal(off.sessionsRevoked, 1);
+   assert.equal(auth.disabled.get(NEW_GOOGLE_UID), true);
+   await assert.rejects(runServerCallable('resolveSignedInRole', { db, auth, request: google(NEW_GOOGLE_UID, { role: 'student', studentId: STUDENT }) }), (error) => error.code === 'permission-denied');
++  // (Since DEACT-2, the refusal of a token labelled this student also ends that account's sessions, again.)
++  assert.deepEqual(auth.revoked, [NEW_GOOGLE_UID, NEW_GOOGLE_UID], 'deactivation, then the refusal');
+   const on = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: true }) });
+   assert.deepEqual(on.accountsNotChanged, []);
+   assert.equal(on.sessionsRevoked, 0);
+   assert.equal(auth.disabled.get(NEW_GOOGLE_UID), false, 'reactivation turns on what deactivation turned off');
+-  assert.deepEqual(auth.revoked, [NEW_GOOGLE_UID], 'reactivation ends no sessions');
++  assert.deepEqual(auth.revoked, [NEW_GOOGLE_UID, NEW_GOOGLE_UID], 'reactivation ends no sessions');
+   assert.equal(db.data('grades', STUDENT).status, 'active');
+   const back = await runServerCallable('resolveSignedInRole', { db, auth, request: google(NEW_GOOGLE_UID, { role: 'student', studentId: STUDENT }) });
+   assert.equal(back.role, 'student');
+@@ -371,3 +373,111 @@ for (const [label, address, env] of [['the root administrator\'s address', ROOT_
+     }
+   });
+ }
++
++// DEACT-2 (the follow-up that closes DEACT's stated exception). A token already labelled as this student, whose account
++// the deactivation could not turn off, is refused by resolveSignedInRole at the student's next start (the browser now
++// asks for students too, in the background). The refusal turns THAT account off: the one whose own verified claims
++// name the row, never one found by address. It is recorded on the roster row first, and disabled only once the record
++// is written; reactivation turns every recorded account back on and clears it.
++const labelled = (uid) => ({ auth: { uid, token: { role: 'student', studentId: STUDENT, email: EMAIL, email_verified: true } }, data: {} });
++const FIELD = 'accountsTurnedOffAtSignIn';
++
++test('5a. the round trip: an account deactivation could not reach is turned off at its next start, recorded, and turned back on by reactivation', async () => {
++  const expected = await pinRefusal();
++  // The directory's account is gone; the one in use has the address but cannot be proven (not verified), so deactivation leaves it.
++  const db = seed({ directoryUids: [OLD_GOOGLE_UID] });
++  const auth = accountsAuth({ users: [], byAddress: [account({ emailVerified: false })] });
++  const off = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: false }) });
++  assert.deepEqual(off.accountsNotChanged[0], { account: 'google', step: 'disable', notFound: false, byAddress: true, code: 'the address is not verified' });
++  assert.equal(auth.disabled.size, 0, 'deactivation could not reach it (DEACT\'s stated exception)');
++
++  // Its next start: refused with studentSignIn's code and words, and turned off.
++  await assert.rejects(runServerCallable('resolveSignedInRole', { db, auth, request: labelled(NEW_GOOGLE_UID) }), (error) => {
++    assert.deepEqual({ code: error.code, message: error.message }, expected);
++    return true;
++  });
++  assert.deepEqual([...auth.disabled], [[NEW_GOOGLE_UID, true]], 'only the caller\'s own account is disabled');
++  assert.deepEqual(auth.revoked, [NEW_GOOGLE_UID], 'and its sessions ended');
++  assert.deepEqual(db.data('grades', STUDENT)[FIELD], [NEW_GOOGLE_UID], 'recorded on the roster row');
++  assert.equal(db.data('grades', STUDENT).status, 'disabled');
++
++  // Reactivation turns it back on, clears the record, and names nothing.
++  const on = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: true }) });
++  assert.equal(auth.disabled.get(NEW_GOOGLE_UID), false, 'turned back on');
++  assert.deepEqual(db.data('grades', STUDENT)[FIELD], [], 'the record is cleared');
++  assert.equal(on.accountsNotChanged.filter((entry) => entry.byAddress !== true).length, 0, 'nothing but the address lookup, as before, is named');
++  assert.equal(on.sessionsRevoked, 0);
++  // And the student goes in.
++  assert.equal((await runServerCallable('resolveSignedInRole', { db, auth, request: labelled(NEW_GOOGLE_UID) })).role, 'student');
++});
++
++test('5b. the PIN account refused at its start has its sessions ended, and is never disabled or recorded', async () => {
++  const db = seed({ status: 'disabled' });
++  const auth = accountsAuth({ users: [PIN_UID] });
++  await assert.rejects(runServerCallable('resolveSignedInRole', { db, auth, request: { auth: { uid: PIN_UID, token: { role: 'student', studentId: STUDENT } }, data: {} } }), (error) => error.code === 'permission-denied');
++  assert.equal(auth.disabled.size, 0, 'never disabled');
++  assert.deepEqual(auth.revoked, [PIN_UID]);
++  assert.equal(db.data('grades', STUDENT)[FIELD], undefined, 'nothing recorded');
++});
++
++test('5c. an active row: the start is answered as before, and no account is touched', async () => {
++  const db = seed();
++  const auth = accountsAuth({ users: [GOOGLE_UID] });
++  assert.deepEqual(await runServerCallable('resolveSignedInRole', { db, auth, request: labelled(GOOGLE_UID) }), { role: 'student', studentId: STUDENT, classPeriod: '5' });
++  assert.deepEqual([auth.disabled.size, auth.revoked], [0, []]);
++  assert.equal(db.data('grades', STUDENT)[FIELD], undefined);
++});
++
++test('5d. when the record cannot be written, the account is not disabled (never off with no way back); the caller is refused all the same', async () => {
++  const expected = await pinRefusal();
++  const db = seed({ status: 'disabled' });
++  const auth = accountsAuth({ users: [NEW_GOOGLE_UID] });
++  const grades = db.collection('grades');
++  const realDoc = grades.doc.bind(grades);
++  const realCollection = db.collection.bind(db);
++  db.collection = (name) => (name !== 'grades' ? realCollection(name) : Object.assign(Object.create(grades), {
++    doc: (id) => Object.assign(realDoc(id), { set: async () => { throw Object.assign(new Error('unavailable'), { code: 'unavailable' }); } }),
++  }));
++  await assert.rejects(runServerCallable('resolveSignedInRole', { db, auth, request: labelled(NEW_GOOGLE_UID) }), (error) => {
++    assert.deepEqual({ code: error.code, message: error.message }, expected);
++    return true;
++  });
++  assert.equal(auth.disabled.size, 0, 'not disabled without its record');
++  assert.deepEqual(auth.revoked, [NEW_GOOGLE_UID], 'its sessions are still ended (nothing to undo)');
++});
++
++test('5e. when disabling fails, the caller is refused all the same, and the record stays (reactivation turns on an account that is on: no harm)', async () => {
++  const expected = await pinRefusal();
++  const db = seed({ status: 'disabled' });
++  const auth = accountsAuth({ users: [NEW_GOOGLE_UID], fail: { [`update:${NEW_GOOGLE_UID}`]: 'auth/internal-error' } });
++  await assert.rejects(runServerCallable('resolveSignedInRole', { db, auth, request: labelled(NEW_GOOGLE_UID) }), (error) => {
++    assert.deepEqual({ code: error.code, message: error.message }, expected);
++    return true;
++  });
++  assert.equal(auth.disabled.size, 0);
++  assert.deepEqual(auth.revoked, [NEW_GOOGLE_UID]);
++  assert.deepEqual(db.data('grades', STUDENT)[FIELD], [NEW_GOOGLE_UID]);
++});
++
++test('5f. reactivation: a recorded account that cannot be turned on is named "enable" and stays recorded; one that is gone is cleared and not named', async () => {
++  const db = seed({ status: 'disabled', directoryUids: [] });
++  db.collection('grades').doc(STUDENT).set({ [FIELD]: [NEW_GOOGLE_UID, 'google-uid-gone'] }, { merge: true });
++  const auth = accountsAuth({ users: [NEW_GOOGLE_UID], fail: { [`update:${NEW_GOOGLE_UID}`]: 'auth/internal-error' } });
++  const on = await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: true }) });
++  assert.deepEqual(on.accountsNotChanged, [{ account: 'google', step: 'enable', notFound: false, code: 'auth/internal-error' }]);
++  assert.deepEqual(db.data('grades', STUDENT)[FIELD], [NEW_GOOGLE_UID], 'kept for the next reactivation');
++});
++
++test('5g. deactivation leaves the record as it is, and reactivation turns each recorded account on once', async () => {
++  const db = seed({ directoryUids: [GOOGLE_UID] });
++  db.collection('grades').doc(STUDENT).set({ [FIELD]: [GOOGLE_UID] }, { merge: true });
++  const auth = accountsAuth({ users: [GOOGLE_UID] });
++  await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: false }) });
++  assert.deepEqual(db.data('grades', STUDENT)[FIELD], [GOOGLE_UID]);
++  const calls = [];
++  const update = auth.updateUser;
++  auth.updateUser = async (uid, change) => { calls.push([uid, change.disabled]); return update(uid, change); };
++  await runServerCallable('setStudentAccountStatus', { db, auth, request: admin({ studentId: STUDENT, active: true }) });
++  assert.deepEqual(calls, [[GOOGLE_UID, false]], 'the directory\'s account, also recorded, is turned on once');
++  assert.deepEqual(db.data('grades', STUDENT)[FIELD], []);
++});
+-- 
+2.43.0
+
+
+From ad303fff77c17dc32b0ff3620095accbeac91a27 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 12:51:30 +0000
+Subject: [PATCH 2/6] DEACT-2: the round trip against real Auth: an account
+ deactivation cannot reach is turned off at its next start, recorded, and
+ turned back on by reactivation
+
+---
+ .../studentDeactivation.test.mjs              | 41 +++++++++++++++++++
+ 1 file changed, 41 insertions(+)
+
+diff --git a/tests/integration/studentAccountMerge/studentDeactivation.test.mjs b/tests/integration/studentAccountMerge/studentDeactivation.test.mjs
+index 3bd77db03..bedacad90 100644
+--- a/tests/integration/studentAccountMerge/studentDeactivation.test.mjs
++++ b/tests/integration/studentAccountMerge/studentDeactivation.test.mjs
+@@ -13,6 +13,10 @@
+ // restore without them) and she signed in with Google again: a new account, google-uid-rosa-new, with the same
+ // address. The directory still names the old one. She also has an ID-and-PIN account. She is deactivated, then
+ // reactivated.
++//
++// DEACT-2: a second student, Theo Sample (905519), whose account in use has his address unverified, so
++// deactivation cannot reach it. At his next start resolveSignedInRole refuses him and turns that account off; it is
++// recorded on his roster row, and reactivation turns it back on.
+ 
+ import test, { after, before } from 'node:test';
+ import assert from 'node:assert/strict';
+@@ -118,3 +122,40 @@ test('the account at the address is not the student\'s (a teacher\'s, or nobody\
+   assert.equal((await auth.getUser(TEACHER_UID)).disabled, false, 'the teacher can still sign in');
+   await removeUser(TEACHER_UID);
+ });
++
++test('DEACT-2: an account deactivation cannot reach is turned off at its next start, recorded, and turned back on by reactivation', { skip: SKIP }, async () => {
++  const THEO = '905519';
++  const THEO_EMAIL = 'theo.sample@students.example.test';
++  const THEO_OLD = 'google-uid-theo-old';
++  const THEO_NEW = 'google-uid-theo-new';
++  for (const uid of [THEO_OLD, THEO_NEW, `student:${authLib.studentIdKey(THEO)}`]) await removeUser(uid); // eslint-disable-line no-await-in-loop
++  await db.collection('grades').doc(THEO).set({ studentId: THEO, firstName: 'Theo', lastName: 'Sample', classPeriod: '3', status: 'active' });
++  await db.collection(authLib.DIRECTORY_COLLECTION).doc(THEO_EMAIL).set({ email: THEO_EMAIL, studentId: THEO, uid: THEO_OLD });
++  await auth.createUser({ uid: THEO_NEW, email: THEO_EMAIL, emailVerified: false });
++  await auth.setCustomUserClaims(THEO_NEW, { role: 'student', studentId: THEO });
++  const before = await auth.getUser(THEO_NEW);
++  await new Promise((resolve) => { setTimeout(resolve, 1100); }); // a revoke moves tokensValidAfterTime by whole seconds
++
++  const off = await setStatus(false, THEO);
++  // The directory's account is gone and the one in use cannot be proven by its address (real Auth answers no account
++  // for it): deactivation leaves it, and says so.
++  const google = off.accountsNotChanged.find((entry) => entry.account === 'google');
++  assert.deepEqual([google?.step, google?.byAddress], ['disable', true]);
++  assert.equal((await auth.getUser(THEO_NEW)).disabled, false, 'deactivation could not reach it');
++
++  // His next start, with the token he already holds.
++  const start = () => fns.resolveSignedInRole.run({
++    auth: { uid: THEO_NEW, token: { role: 'student', studentId: THEO, email: THEO_EMAIL, email_verified: false } }, data: {}, rawRequest: { headers: {} },
++  });
++  await assert.rejects(start(), (error) => error.code === 'permission-denied' && /deactivated/.test(error.message));
++  const refused = await auth.getUser(THEO_NEW);
++  assert.equal(refused.disabled, true, 'turned off at his start');
++  assert.notEqual(refused.tokensValidAfterTime, before.tokensValidAfterTime, 'and its sessions ended');
++  assert.deepEqual((await db.collection('grades').doc(THEO).get()).data().accountsTurnedOffAtSignIn, [THEO_NEW], 'recorded on his roster row');
++
++  const on = await setStatus(true, THEO);
++  assert.equal(on.status, 'active');
++  assert.equal((await auth.getUser(THEO_NEW)).disabled, false, 'reactivation turns it back on');
++  assert.deepEqual((await db.collection('grades').doc(THEO).get()).data().accountsTurnedOffAtSignIn, [], 'and clears the record');
++  assert.equal((await start()).role, 'student', 'and he goes in');
++});
+-- 
+2.43.0
+
+
+From 211560873d48c22aefadb6f7a550eb079a60d1b3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 13:44:35 +0000
+Subject: [PATCH 3/6] DEACT-2: the switch ledger's boxes for the slice's hunks,
+ and its notes
+
+---
+ .../functions/accountsFunctions.js.json       |  6 ++++
+ docs/plans/switch-ledger/notes/deact-2.md     | 30 +++++++++++++++++++
+ .../src/auth/AuthProvider.jsx.json            |  2 ++
+ .../platform/runtime/startupStages.js.json    |  1 +
+ 4 files changed, 39 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/deact-2.md
+
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index d13aa651d..b78abea01 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"0069e86b4b67f561","at":"+2847,17","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+  stage(\"audit\");` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
++{"key":"03958c1f6a55cb79","at":"+2187","box":"d","what":"DEACT-2: setStudentAccountStatus notes each linked uid it changes in this call, so reactivation does not enable the same account twice."},
++{"key":"0a6736add8959bc4","at":"+2198,21","box":"d","what":"DEACT-2: on reactivation, each account recorded as turned off at sign-in is enabled again; on success or user-not-found it is cleared from the record, on any other error it is kept and named as notChanged google/enable."},
+ {"key":"0c20d83da10023e3","at":"+2808,0","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  const receipt = crypto.randomBytes(8).toString(\"hex\");`"},
+ {"key":"0ddff8ea0e135566","at":"+3036,4","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); and a real run counts by collection as its dry run does (byCollection, the lead's request of 2026-12-13); here: `-    deletedAuthUsers,`"},
+ {"key":"11c5a09d52420b8d","at":"+11","box":"d","what":"DEACT 4(b): currentDistrictRequest taken through lib/districtSignIn (the district of the request, for an account found by address)"},
+@@ -10,6 +12,7 @@
+ {"key":"2849a0bb0841f51b","at":"+347,4","box":"b","what":"KG13: the staff record is always a snapshot now, so its data is read without the null guard; KG14: a first sign-in is settled from it (requestDistrictFromAccount on; off: nothing)"},
+ {"key":"2c57e6e0db54c7ec","at":"+2911,3","box":"d","what":"each student found before anything is written"},
+ {"key":"2d1dfb682e54fd43","at":"+1078,3","box":"b","what":"Finding 4a (the lead's item 3 of 2026-12-13): listClasses lists only the request's district's classes with requestDistrictFromAccount on; off, every class as before"},
++{"key":"2f40bed757a44ce1","at":"+386,7","box":"d","what":"DEACT-2: resolveSignedInRole, on a student-labelled token whose row is deactivated, turns off the account the verified token names (record first, then disable; PIN accounts are only revoked) and then refuses with the same message as before."},
+ {"key":"3296e4f1a58fa08c","at":"+340,2","box":"d","what":"DEACT 2: resolveSignedInRole's student-labelled branch refuses a deactivated roster row with studentSignIn's own code and words; studentDeactivationTruth.test.mjs 2b, 2d"},
+ {"key":"330b58b279e3e711","at":"+2733","box":"d","what":"stage mark: Live Challenge achievements"},
+ {"key":"33582366ecf4d482","at":"+2988,29","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  await writeAdminAudit(db, actor, \"student_permanently_deleted\", `deleted-student:${rece`"},
+@@ -39,6 +42,7 @@
+ {"key":"893909766447d801","at":"+2692,2","box":"d","what":"findStudentForDeletion: the gate's reads, nothing written"},
+ {"key":"8a6b32627fc83e4b","at":"+2756","box":"d","what":"stage mark: sign-in accounts"},
+ {"key":"924a7c88c215c46f","at":"+2750","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+  stage(\"liveChallengeFootprint\");`"},
++{"key":"9626af235a17447a","at":"+2241","box":"d","what":"DEACT-2: the status write removes the cleared uids from the turned-off record in the same write."},
+ {"key":"9af65f87f9474446","at":"+388,2","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): a Google student's sign-in is settled from the roster row its link names (requestDistrictFromAccount on; off: nothing)"},
+ {"key":"9b8b09cc0acc6239","at":"+22,4","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+const studentDeletionStages = () => require(\"./lib/studentDeletionStages\");`"},
+ {"key":"9c21274b201c1ec7","at":"+966,9","box":"c","what":"a comment: which document is the lock, and why nothing can be half-written; no code"},
+@@ -48,11 +52,13 @@
+ {"key":"adb92455a0a47261","at":"+2721","box":"d","what":"the receipt is written with the deletion mark"},
+ {"key":"c2db884f82feb136","at":"+414,3","box":"d","what":"DEACT 2: resolveSignedInRole's Google branch refuses a deactivated roster row before any claim, with studentSignIn's own code and words; studentDeactivationTruth.test.mjs 2a, 2d"},
+ {"key":"c5523e7cfd856cf0","at":"+3034","box":"d","what":"a dry run answers what it would delete and rewrite, by collection, and what it would keep"},
++{"key":"c73086e96494711a","at":"+2160,2","box":"d","what":"DEACT-2: the set of uids changed by this setStudentAccountStatus call."},
+ {"key":"ce0a664c93a2c5ee","at":"+2731","box":"d","what":"stage mark: class points"},
+ {"key":"cfad5c65f3a43d56","at":"+940","box":"c","what":"the already-exists words named once (takenMessage), so the check and the race answer say exactly the same; unchanged for every caller; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator), studentIdentityServerContract.test.mjs"},
+ {"key":"d5fcfc598533d5d0","at":"+2169","box":"d","what":"DEACT 1: the reply carries the true sessionsRevoked and accountsNotChanged; studentDeactivationTruth.test.mjs 1a to 1d"},
+ {"key":"da4aea41f5a06655","at":"+999","box":"d","what":"createStudentAccount: the sign-in key studentAliases/{KEY} is CREATED in the atomic batch (was set with merge), so of two calls for one ID that both passed the read-only checks, the second commit fails and none of its three documents is written; the checks already refuse an existing alias, so nothing a merge allowed is refused; with every switch off behaviour changes only in that race; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator)"},
+ {"key":"de59401fd79e7634","at":"+2700","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  if (!rosterSnapshot.exists && directorySnapshot.empty && aliasSnapshot.empty) {` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
++{"key":"e3df9e8d76e912dd","at":"+322,45","box":"d","what":"DEACT-2: the turned-off-at-sign-in field name and turnOffRefusedStudentAccount, which records the uid on the grades doc with its district through districtStampFor before disabling, disables only if the record was written, revokes, and never decides the refusal."},
+ {"key":"e5f415fbdaf0f02f","at":"+2821,25","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  await recursiveDeleteDocument(db, rosterRef, deleted, \"gradesWithSubcollections\");` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
+ {"key":"f41e4851c7264374","at":"+338,4","box":"c","what":"KG13: the root administrator's staff record is read at sign-in like any teacher's; off, nothing it decides changes (an administrator is never given assignmentRepairer)"},
+ {"key":"f47fa0dc9287b8e6","at":"+60","box":"c","what":"A1 (roles lane): accountsFunctions imports the platformRoles loader from functionsCommon; an import only"},
+diff --git a/docs/plans/switch-ledger/notes/deact-2.md b/docs/plans/switch-ledger/notes/deact-2.md
+new file mode 100644
+index 000000000..a15dd72b9
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/deact-2.md
+@@ -0,0 +1,30 @@
++# A student's start is checked, and a refused account is turned off (slice DEACT-2)
++
++The follow-up that closes DEACT's stated exception (audit two's row `8adf88a2`; the readiness lane's proposal, options 1 and 2). Nine hunks in three files. None is behind a switch: each is a fix (box d), except one comment (box c). No new server function, no rules change.
++
++**`src/auth/AuthProvider.jsx`, box d (part 1).** A token already labelled student is now asked about too, with the existing `resolveSignedInRole`. The check runs after the student's screen is shown, and the screen never waits on it. Only the server's two refusals of a student's own token sign the browser out, with the server's own words: `permission-denied` for a deactivated row, `failed-precondition` for a row that is gone. Any other failure signs nobody out: no connection, a slow or cold server. The check is for the session it began in: an account signed in since, on a shared device, is left alone.
++- **Cost:** one call of an existing callable per student start, never waited on.
++- **First load,** measured exactly (the fixed-stamp build of `npm run budget:exact`, in gzip bytes) on `a62c761e2` and on this slice: sign-in 136,895 → 136,947 (+52); student Home 707,082 → 707,096 (+14); teacher Home 820,783 → 820,778 (−5, gzip noise: no code of its own changed). Within the baseline.
++- **Tests:** `tests/browser/teacherWorkflow/studentStartCheckJourneys.mjs`, in the real app on the teacher harness at a laptop and a phone size, now in the pass 3 student journeys job.
++  - K1: a check that never answers. Home is shown while the call is unanswered, no later than without the check (2.0 s against 1.9 s at both sizes).
++  - K2: a check answered after 20 s. Home comes first, and stays.
++  - K3 and K4: both refusals. Signed out, with the server's words.
++  - K5: a failed request. Nobody is signed out, and no message is shown.
++- **Mutated red:** the blocking form (K1, K2, K5); signing out on any failure (K5); no student check (K1, K2).
++
++**`src/platform/runtime/startupStages.js`, box c.** The stage list's comment names the new stage word, `student-refused:<code>`.
++
++**`functions/accountsFunctions.js`, box d (part 2).** When `resolveSignedInRole`'s student-labelled branch refuses a deactivated row, it first turns off the calling account: the one whose own verified claims name the row, never one found by address.
++- The ID-and-PIN account (`student:<key>`) has its sessions ended and is never disabled, as `setStudentAccountStatus` does it.
++- Any other account is recorded on the roster row, in `accountsTurnedOffAtSignIn` (a list of account ids). It is disabled only once that write has succeeded, so it is never off with no record for reactivation to read. Its sessions are then ended. Nothing in this decides the refusal: whatever fails, the caller is refused with `studentSignIn`'s code and words.
++- Reactivation (`setStudentAccountStatus`, active) turns each recorded account back on, once even when the directory names it too. It clears an account from the record once it is on, or gone. One it cannot turn on stays recorded and is named `{ account: 'google', step: 'enable', code }`. Deactivation leaves the record as it is.
++- **Tests** (`tests/platform/studentDeactivationTruth.test.mjs`):
++  - 5a: the round trip. An account deactivation could not reach (an unverified address) is turned off at its next start, recorded, turned back on by reactivation, and goes in.
++  - 5b: the PIN account. 5c: an active row is untouched.
++  - 5d: a record that cannot be written. 5e: a disable that fails.
++  - 5f: reactivation's failures. 5g: the once-only enable.
++  - 4b-3 now also states the refusal's second session revoke: reactivation still ends no sessions.
++  - With real Auth (`tests/integration/studentAccountMerge/studentDeactivation.test.mjs`, `npm run test:account-merge:emulator`): the same round trip. Red with the turn-off taken out.
++- **Mutated red (7 of 7):** no turn-off; disabling without the record; disabling the PIN account; reactivation skipping the record; the record not cleared; a failed enable cleared anyway; the turn-off skipped.
++
++**Not in this slice:** part (3), the rules reading the roster row's status. It is a separate proposal with its read cost (one billed `get()` per student request the rules check). It is the only way to also close the hour an ID token stays valid, and to stop a hand-made client.
+diff --git a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+index e22264327..d87b5ccfc 100644
+--- a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
++++ b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+@@ -1,9 +1,11 @@
+ [
+ {"key":"25755b50d0692b68","at":"+158","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+      markStartupStage('session', claims.role);`"},
+ {"key":"6052655b0c40ef17","at":"+120","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+      markStartupStage('claims');`"},
++{"key":"91a1cab1c88ada75","at":"+38,5","box":"d","what":"DEACT-2: the two refusal codes on which a student is signed out after the background check; any other failure (offline, unavailable) leaves the student signed in."},
+ {"key":"9536323362b40efd","at":"+129","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+          markStartupStage('role', 'needs-link');`"},
+ {"key":"ae928db612a6cd3c","at":"+163","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+      markStartupStage('session-failed', caught?.code);`"},
+ {"key":"aed0c91d12dd2212","at":"+76,3","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+    markStartupStage('auth', firebaseUser ? 'signed-in' : 'signed-out');`"},
+ {"key":"de0e74acb75ff344","at":"+23","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+import { markStartupStage } from '../platform/runtime/startupStages.js';`"},
++{"key":"e4529c93008b145c","at":"+166,21","box":"d","what":"DEACT-2: a student-labelled token is also checked with resolveSignedInRole, in the background after the screen is ready; a refusal signs the student out with the existing deactivated message. First load measured: signIn +52 B, studentHome +14 B gzip."},
+ {"key":"f7d8ab9a6029e862","at":"+137","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+        markStartupStage('role');`"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/runtime/startupStages.js.json b/docs/plans/switch-ledger/src/platform/runtime/startupStages.js.json
+index 31ca2f0d1..4ca19f7f7 100644
+--- a/docs/plans/switch-ledger/src/platform/runtime/startupStages.js.json
++++ b/docs/plans/switch-ledger/src/platform/runtime/startupStages.js.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"8100ee59ef401c4a","at":"+41,2","box":"c","what":"DEACT-2: comment only, naming the new startup stage student-refused:<code>."},
+ {"key":"9c67e39a30e89815","at":"+1,70 (added)","box":"a","what":"CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+export const STARTUP_STAGES_STORAGE_KEY = 'mm:startup-stages';`"}
+ ]
+-- 
+2.43.0
+
+
+From 95f0d9fa04a59c8cc67b1c9659f488d7ff21b24f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 13:45:17 +0000
+Subject: [PATCH 4/6] DEACT-2: the notes' first-load bytes, measured on main
+
+---
+ docs/plans/switch-ledger/notes/deact-2.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/notes/deact-2.md b/docs/plans/switch-ledger/notes/deact-2.md
+index a15dd72b9..edc97323b 100644
+--- a/docs/plans/switch-ledger/notes/deact-2.md
++++ b/docs/plans/switch-ledger/notes/deact-2.md
+@@ -4,7 +4,7 @@ The follow-up that closes DEACT's stated exception (audit two's row `8adf88a2`;
+ 
+ **`src/auth/AuthProvider.jsx`, box d (part 1).** A token already labelled student is now asked about too, with the existing `resolveSignedInRole`. The check runs after the student's screen is shown, and the screen never waits on it. Only the server's two refusals of a student's own token sign the browser out, with the server's own words: `permission-denied` for a deactivated row, `failed-precondition` for a row that is gone. Any other failure signs nobody out: no connection, a slow or cold server. The check is for the session it began in: an account signed in since, on a shared device, is left alone.
+ - **Cost:** one call of an existing callable per student start, never waited on.
+-- **First load,** measured exactly (the fixed-stamp build of `npm run budget:exact`, in gzip bytes) on `a62c761e2` and on this slice: sign-in 136,895 → 136,947 (+52); student Home 707,082 → 707,096 (+14); teacher Home 820,783 → 820,778 (−5, gzip noise: no code of its own changed). Within the baseline.
++- **First load,** measured exactly (the fixed-stamp build of `npm run budget:exact`, in gzip bytes) on main `4b8366a01` and on this slice, the same on two runs: sign-in 136,888 → 136,946 (+58); student Home 707,076 → 707,162 (+86); teacher Home 820,738 → 820,843 (+105). The only client code is the background check in `AuthProvider.jsx`, which every first load carries; the rest of each difference is how gzip packs the changed chunk. Within the baseline. (On the slice's first base, `a62c761e2`, the same measure gave +52, +14 and −5.)
+ - **Tests:** `tests/browser/teacherWorkflow/studentStartCheckJourneys.mjs`, in the real app on the teacher harness at a laptop and a phone size, now in the pass 3 student journeys job.
+   - K1: a check that never answers. Home is shown while the call is unanswered, no later than without the check (2.0 s against 1.9 s at both sizes).
+   - K2: a check answered after 20 s. Home comes first, and stays.
+-- 
+2.43.0
+
+
+From fcc451954d7a2432d2d02d66eac36228e061de13 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 14:15:36 +0000
+Subject: [PATCH 5/6] DEACT-2: the turn-off's write hands its stamp the stored
+ record as { stored: snapshot }, the form the stamp's reader checks
+
+---
+ functions/accountsFunctions.js | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index 593ebd262..69f7252bc 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -347,9 +347,9 @@ async function turnOffRefusedStudentAccount(db, auth, studentId) {
+     let recorded = false;
+     try {
+       const studentRef = db.collection("grades").doc(String(studentId));
+-      const [stored] = await db.getAll(studentRef, { fieldMask: ["district"] });
++      const [snapshot] = await db.getAll(studentRef, { fieldMask: ["district"] });
+       const stamp = await districtStampFor(auth);
+-      await studentRef.set(stamp(studentRef, { [ACCOUNTS_TURNED_OFF_AT_SIGN_IN_FIELD]: FieldValue.arrayUnion(uid) }, { stored }), { merge: true });
++      await studentRef.set(stamp(studentRef, { [ACCOUNTS_TURNED_OFF_AT_SIGN_IN_FIELD]: FieldValue.arrayUnion(uid) }, { stored: snapshot }), { merge: true });
+       recorded = true;
+     } catch (error) {
+       logger.warn("A deactivated student's signed-in account was not recorded, so it is not turned off", { code: String(error?.code || error?.message || "failed") });
+-- 
+2.43.0
+
+
+From 3102d0d5a55b084e91b4d6f9f9a9060ba1e18b10 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 14:15:45 +0000
+Subject: [PATCH 6/6] DEACT-2: the switch ledger's box for the turn-off's
+ changed hunk
+
+---
+ docs/plans/switch-ledger/functions/accountsFunctions.js.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index b78abea01..e4af9d2f5 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -12,6 +12,7 @@
+ {"key":"2849a0bb0841f51b","at":"+347,4","box":"b","what":"KG13: the staff record is always a snapshot now, so its data is read without the null guard; KG14: a first sign-in is settled from it (requestDistrictFromAccount on; off: nothing)"},
+ {"key":"2c57e6e0db54c7ec","at":"+2911,3","box":"d","what":"each student found before anything is written"},
+ {"key":"2d1dfb682e54fd43","at":"+1078,3","box":"b","what":"Finding 4a (the lead's item 3 of 2026-12-13): listClasses lists only the request's district's classes with requestDistrictFromAccount on; off, every class as before"},
++{"key":"2e211e00b6616a11","at":"+322,45","box":"d","what":"DEACT-2: the turned-off-at-sign-in field name and turnOffRefusedStudentAccount, which records the uid on the grades doc with its district through districtStampFor, handing in the stored record ({ stored: snapshot }), before disabling; disables only if the record was written, revokes, and never decides the refusal."},
+ {"key":"2f40bed757a44ce1","at":"+386,7","box":"d","what":"DEACT-2: resolveSignedInRole, on a student-labelled token whose row is deactivated, turns off the account the verified token names (record first, then disable; PIN accounts are only revoked) and then refuses with the same message as before."},
+ {"key":"3296e4f1a58fa08c","at":"+340,2","box":"d","what":"DEACT 2: resolveSignedInRole's student-labelled branch refuses a deactivated roster row with studentSignIn's own code and words; studentDeactivationTruth.test.mjs 2b, 2d"},
+ {"key":"330b58b279e3e711","at":"+2733","box":"d","what":"stage mark: Live Challenge achievements"},
+@@ -58,7 +59,6 @@
+ {"key":"d5fcfc598533d5d0","at":"+2169","box":"d","what":"DEACT 1: the reply carries the true sessionsRevoked and accountsNotChanged; studentDeactivationTruth.test.mjs 1a to 1d"},
+ {"key":"da4aea41f5a06655","at":"+999","box":"d","what":"createStudentAccount: the sign-in key studentAliases/{KEY} is CREATED in the atomic batch (was set with merge), so of two calls for one ID that both passed the read-only checks, the second commit fails and none of its three documents is written; the checks already refuse an existing alias, so nothing a merge allowed is refused; with every switch off behaviour changes only in that race; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator)"},
+ {"key":"de59401fd79e7634","at":"+2700","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  if (!rosterSnapshot.exists && directorySnapshot.empty && aliasSnapshot.empty) {` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
+-{"key":"e3df9e8d76e912dd","at":"+322,45","box":"d","what":"DEACT-2: the turned-off-at-sign-in field name and turnOffRefusedStudentAccount, which records the uid on the grades doc with its district through districtStampFor before disabling, disables only if the record was written, revokes, and never decides the refusal."},
+ {"key":"e5f415fbdaf0f02f","at":"+2821,25","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  await recursiveDeleteDocument(db, rosterRef, deleted, \"gradesWithSubcollections\");` (slice I: the pilot hook left out, so these lines differ from the lane branch)"},
+ {"key":"f41e4851c7264374","at":"+338,4","box":"c","what":"KG13: the root administrator's staff record is read at sign-in like any teacher's; off, nothing it decides changes (an administrator is never given assignmentRepairer)"},
+ {"key":"f47fa0dc9287b8e6","at":"+60","box":"c","what":"A1 (roles lane): accountsFunctions imports the platformRoles loader from functionsCommon; an import only"},
+-- 
+2.43.0
+
