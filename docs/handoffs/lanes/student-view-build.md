@@ -15,20 +15,21 @@ Nothing here is deployed, nothing writes to production data, and nothing the cur
 | --- | --- |
 | The three 14 December pages and their pictures, unchanged (copied byte for byte from `claude/lane-student-view-design` at `1d532044f`) | commit `2988459d`: `docs/plans/2026-12-14-student-view-design.md`, `-build-plan.md`, `-inventory.md`, `docs/design/student-view-2026-12/` |
 | The design check both leads read before the build | `docs/plans/2026-12-19-student-view-build-design-check.md` |
+| The audit's seven changes, C1 to C7 (audit: TAKE WITH CHANGES, `claude/lane-builder-audit` at `928340cd`), answered on the page, with the builder lead's ruling on the switch (keep the build constant, add a device opt-in in the same fold) | `docs/plans/2026-12-19-student-view-build-design-check.md`, "Second commit" table at the top |
 
 ## In progress
 
-Nothing. Waiting for the leads' reading of the design check.
+Nothing. Waiting for the audit lane's second read and the integrator's answer.
 
 ## Next
 
-1. The builder's audit lane reads the design check; its findings are answered on the page.
-2. The integrator answers BUILD or the changes it needs, on its own board.
-3. Then slice 0 (measure), then slice 1a (the switch and the fold), as section 8 of the page says.
+1. The builder's audit lane reads the C1 to C7 answers.
+2. The integrator answers BUILD or the changes it needs, on its own board. The builder lead asks it there for the district or class gate.
+3. Then slice 0 (measure), then slice 1a (the switch, the fold, the device opt-in and the boundary), as section 8 of the page says.
 
 ## Needs the lead
 
-- The five owner questions in section 9 of the page, question 1 (who sees the view once it is on) first.
+- The six owner questions in section 9 of the page, question 1 (who sees the view once it is on) first.
 - Two integrator cuts, only if wanted (section 7): one workflow step for the switch-on browser journeys, and a pilot-class or district gate before the switch is turned on.
 
 ## How to verify
