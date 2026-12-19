@@ -1,5 +1,70 @@
 # Answer history: slice patches (captures C1 and C2)
 
+## Current: re-cut on `main` `d97f8bc6c`, with E on top (audit four's two owed items)
+
+These replace the first cut (kept below for the record). Each patch applies to
+the one before it (`git apply --binary`). Applied to its base, each gives
+exactly the tree below; that was checked with a separate index.
+
+| Patch | What it is | Base | Head | Tree | sha256 of the patch |
+| --- | --- | --- | --- | --- | --- |
+| `answer-history-A2.patch` | A, re-cut. The only change from A: the merge of one switch-ledger file (`docs/plans/switch-ledger/functions/accountsFunctions.js.json`), since `main` added its own entries. | `d97f8bc6c` (main) | `3b21e490a` | `3bf2ca2d6` | `598d607dd673459ef911559dd7fe79bb230a11caead7d5f9303bf62db702113d` |
+| `answer-history-B2.patch` | B, byte for byte (same sha256 as B). | `3b21e490a` | `e9c4eb828` | `66b2ac635` | `1f940f53ddf990a3439c7b273089b6c4c9ace9a137652916da3475ff7e58687d` |
+| `answer-history-C2.patch` | C, byte for byte (same sha256 as C). | `e9c4eb828` | `855db4660` | `5a905da8f` | `773532ec8570ecebc145faebb37294d08e4a82706184419cc4f9f8a6ee695529` |
+| `answer-history-D2.patch` | D, re-cut (the same changes; the ledger context moved). | `855db4660` | `5704b6379` | `b9818dc14` | `9faf879e3ed3903417d6cc3b6b131bf34cf7c3427e0303b51ece3265d439fc97` |
+| `answer-history-E.patch` | The delta for audit four's two owed items, plus the callable count on today's `main`. | `5704b6379` | `75987f79e` | `62871fcef` | `7c3cf9db7af38224945a540805fc90666fa7297c3a8768e89d05b3b099d45266` |
+
+### What E changes
+
+1. **A record made when no known year covered its date is no longer kept
+   whole for ever.** Such a record is written with no school year. Each night
+   the reduction now asks again, from the date of the record's first attempt
+   (its creation if it has none), through `schoolYearForRecord`:
+   - while no year covers it, the record is left whole and counted as
+     `unknown`;
+   - once that year is added to the table, the year is written onto the
+     record (`filled`);
+   - when that year ends, the record is reduced, the same night if the year
+     has already ended when it is found.
+
+   Tested with a stand-in table (`standInSchoolYearEndsForTest`), with a clock
+   (the audit's case: made 2027-06-10, answered again 2027-09-01) and in the
+   emulator with the real query. The cost: while such records exist and no
+   year covers them, each night reads them again, at most 10 pages of 300 per
+   district.
+2. **The limits are pinned as numbers.** One test checks 2,048 bytes and 10
+   attempts as literal values, and by behaviour (25 attempts keep 1 and
+   17 to 25). The audit's mutation, raising the byte limit to 4096, now goes
+   red, as do the attempt limit set to 11 and the reduction no longer asking
+   again.
+3. **Small fixes:**
+   - the store's header names the right test file;
+   - the callable count in `districtRequestCoverage` is 244, because
+     today's `main` has 243.
+
+### Gate, on the final head `75987f79e` only
+
+- **All green:** lint, the switch ledger, the build, the first-load budget,
+  every step of the CI job "Tool tests, audits, builds and lint" and
+  `npm run build:firebase`.
+- **Functions manifest:** compared with `main`, the only added functions are
+  `setStudentDataCaptureSwitch` and `reduceStudentAnswerHistory`.
+- **`npm run test:platform`:** 21,518 tests, 21,516 passed, 0 failed. The 2
+  skipped tests are `main`'s own tests that need the emulator.
+- **Emulator suites, all 0 failed:**
+  - capture and reduction 7/7;
+  - My Math Path journey 12/12;
+  - student deletion 46/46 and student purge 29/29;
+  - district export and purge 6/6;
+  - account merge 7/7;
+  - callable isolation 5/5 and callable boundaries 80/80;
+  - district jobs 15/15;
+  - rules 399/399.
+
+---
+
+## First cut, on `main` `0e2ed7cd5` (superseded by the re-cut above)
+
 Four stacked patches cut on `main` at `0e2ed7cd5`. Each applies to the one
 before it (`git apply --binary`). Applied to its base, each gives exactly the
 tree below; that was checked with a separate index.
@@ -109,8 +174,9 @@ the grade decisions. The year's end comes from one function,
   (the function takes the district and ignores it today).
 - Up to and including 2027-05-21 the job reads nothing. This is tested with
   a clock and in the emulator.
-- A record made after 2027-05-21 has no school year. It is kept whole until
-  the next year's end date is added.
+- A record made after 2027-05-21 has no school year. In this first cut it
+  was never reduced, even after a later year was added (audit four's owed
+  item 1). E fixes that: see the top of this page.
 
 ## Gates
 

@@ -1,0 +1,302 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json b/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json
+index 690e0bfc8..e02aa1cfb 100644
+--- a/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json
++++ b/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"fed5933573b54d4c","at":"+1,320 (added)","box":"b","what":"answer history, patch D (the yearly reduction; docs/plans/switch-ledger/notes/answer-history.md): the answer history writer (patches A to C) and the yearly reduction (reduceEndedAnswerHistory: no read before a year has ended, every write through the district writer): with stamping off (as shipped) or the switch off the capture writers read and write nothing, and they never throw; tests/platform/studentAnswerHistory.test.mjs, tests/integration/studentAnswerHistoryCapture.test.mjs, tests/integration/myPathJourney/pathAnswerHistory.test.mjs, tests/integration/studentAnswerHistoryReduction.test.mjs"}
++{"key":"b6a7eb20f7ef8ccd","at":"+1,358 (added)","box":"b","what":"answer history (captures C1 and C2, and the yearly reduction; docs/plans/switch-ledger/notes/answer-history.md): the answer history writer and the yearly reduction (reduceEndedAnswerHistory: no read before a year has ended; a record with no school year is asked again each night and dated, then reduced, once its year is known; every write through the district writer): with stamping off (as shipped) or the switch off the capture writers read and write nothing, and they never throw; tests/platform/studentAnswerHistory.test.mjs, tests/integration/studentAnswerHistoryCapture.test.mjs, tests/integration/myPathJourney/pathAnswerHistory.test.mjs, tests/integration/studentAnswerHistoryReduction.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json
+index b9ca9b286..c76a1d819 100644
+--- a/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"a8558a8e958460b8","at":"+1,597 (added)","box":"b","what":"answer history, patch D (the yearly reduction; docs/plans/switch-ledger/notes/answer-history.md): the answer history record, its limits and switches, what each path records (each assignment attempt with the server's time on the question), and the school year (schoolYearEndDate is the one place a year's end is read); pure, loaded by nothing but the writer, the switch writer and the reduction; tests/platform/studentAnswerHistory.test.mjs"}
++{"key":"af2b188f6676241b","at":"+1,621 (added)","box":"b","what":"answer history (captures C1 and C2, and the yearly reduction; docs/plans/switch-ledger/notes/answer-history.md): the answer history record, its limits (2,048 bytes, 10 attempts, pinned as numbers) and switches, what each path records (each assignment attempt with the server's time on the question), and the school year (schoolYearEndDate is the one place a year's end is read; schoolYearForRecord dates a record made when no known year covered it); pure, loaded by nothing but the writer, the switch writer and the reduction; tests/platform/studentAnswerHistory.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/answer-history.md b/docs/plans/switch-ledger/notes/answer-history.md
+index 7955ce1b4..91975db86 100644
+--- a/docs/plans/switch-ledger/notes/answer-history.md
++++ b/docs/plans/switch-ledger/notes/answer-history.md
+@@ -123,8 +123,15 @@ throughout that test.
+ There is no per-district year end. Every district uses the same date until
+ one is added (`schoolYearEndDate` takes the district and ignores it today).
+ 
+-A record made after 2027-05-21 has no school year, and it is kept whole until
+-the next year's end date is added.
++A record made after 2027-05-21 is written with no school year, because no
++year in the table covers its date. Each night the reduction asks again, from
++the date of the record's first attempt (`schoolYearForRecord`):
++- while no year covers it, the record is left whole;
++- once that year is added, the year is written onto the record;
++- once that year has ended, the record is reduced, the same night if the
++  year has already ended when it is found.
++
++Tested with a stand-in table, with a clock and in the emulator.
+ 
+ Tests:
+ - `tests/platform/studentAnswerHistory.test.mjs` "the reduction never
+diff --git a/functions/lib/studentAnswerHistoryStore.js b/functions/lib/studentAnswerHistoryStore.js
+index 2eded5594..265f14e73 100644
+--- a/functions/lib/studentAnswerHistoryStore.js
++++ b/functions/lib/studentAnswerHistoryStore.js
+@@ -1,7 +1,7 @@
+ // EVERY ATTEMPT'S ANSWER, WRITTEN (captures C1 and C2; the record and its
+ // limits are functions/shared/studentAnswerHistory.mjs).
+ //
+-// THREE PROMISES, each held by tests/platform/studentAnswerHistoryStore.test.mjs:
++// THREE PROMISES, each held by tests/platform/studentAnswerHistory.test.mjs:
+ //
+ //   1. OFF MEANS NOTHING. While district stamping is off (as shipped,
+ //      DISTRICT_TENANCY.stampNewWrites) nothing here reads or writes anything:
+@@ -305,7 +305,45 @@ async function reduceEndedAnswerHistory(db, { nowMs = Date.now(), walkDistrict =
+       if (page.size < pageSize) break;
+     }
+   }
+-  return { reduced, years };
++  // A record written when no year in the table covered its date has no
++  // school year. Each night its year is asked again of the table as it is now
++  // (schoolYearForRecord): once that year is known it is written onto the
++  // record (so the next night finds it by year), and if that year has ended
++  // the record is reduced at once.
++  let filled = 0;
++  let unknown = 0;
++  let unyearQuery = db.collection(history.STUDENT_ANSWER_HISTORY_COLLECTION)
++    .where("schoolYear", "==", null)
++    .where("reducedAt", "==", null);
++  if (walkDistrict) unyearQuery = unyearQuery.where("district", "==", walkDistrict);
++  let after = null;
++  for (let round = 0; round < maxRounds; round += 1) {
++    let pageQuery = unyearQuery.orderBy("__name__").limit(pageSize);
++    if (after) pageQuery = pageQuery.startAfter(after);
++    // eslint-disable-next-line no-await-in-loop
++    const page = await pageQuery.get();
++    if (page.empty) break;
++    const batch = db.batch();
++    let queued = 0;
++    page.docs.forEach((entry) => {
++      const record = entry.data();
++      const schoolYear = history.schoolYearForRecord(record, { district });
++      if (!schoolYear) { unknown += 1; return; }
++      const dated = { ...record, schoolYear };
++      const next = history.reduceHistoryRecord(dated, { now: nowMs, district });
++      batch.set(entry.ref, stamp(entry.ref, next || dated, { stored: entry }));
++      queued += 1;
++      if (next) reduced += 1;
++      else filled += 1;
++    });
++    if (queued) {
++      // eslint-disable-next-line no-await-in-loop
++      await batch.commit();
++    }
++    after = page.docs[page.docs.length - 1];
++    if (page.size < pageSize) break;
++  }
++  return { reduced, years, ...(filled || unknown ? { filled, unknown } : {}) };
+ }
+ 
+ 
+diff --git a/functions/shared/studentAnswerHistory.mjs b/functions/shared/studentAnswerHistory.mjs
+index 027b9901c..6030c78ea 100644
+--- a/functions/shared/studentAnswerHistory.mjs
++++ b/functions/shared/studentAnswerHistory.mjs
+@@ -348,10 +348,19 @@ export const SCHOOL_YEAR_ENDS = Object.freeze({
+   '2026-27': '2027-05-21',
+ });
+ 
++// The table the functions below read: SCHOOL_YEAR_ENDS, or a test's stand-in.
++let yearEnds = SCHOOL_YEAR_ENDS;
++/** For tests only: read `table` instead of SCHOOL_YEAR_ENDS (a year added later). Returns the undo. */
++export const standInSchoolYearEndsForTest = (table) => {
++  const before = yearEnds;
++  yearEnds = Object.freeze({ ...table });
++  return () => { yearEnds = before; };
++};
++
+ /** The last day of `schoolYear` as an ISO date, or null when it is not known (an unknown year is never reduced). */
+ // eslint-disable-next-line no-unused-vars
+ export const schoolYearEndDate = ({ schoolYear, district = null } = {}) => (
+-  Object.hasOwn(SCHOOL_YEAR_ENDS, String(schoolYear)) ? SCHOOL_YEAR_ENDS[String(schoolYear)] : null
++  Object.hasOwn(yearEnds, String(schoolYear)) ? yearEnds[String(schoolYear)] : null
+ );
+ 
+ /** The school year a moment belongs to: the first known year that has not ended by then, or null. */
+@@ -359,7 +368,7 @@ export const schoolYearOf = (moment = Date.now(), { district = null } = {}) => {
+   const at = millis(moment);
+   if (at === null) return null;
+   const day = new Date(at).toISOString().slice(0, 10);
+-  const found = Object.keys(SCHOOL_YEAR_ENDS)
++  const found = Object.keys(yearEnds)
+     .map((year) => [year, schoolYearEndDate({ schoolYear: year, district })])
+     .filter(([, end]) => end !== null)
+     .sort(([, left], [, right]) => left.localeCompare(right))
+@@ -373,12 +382,27 @@ export const schoolYearOf = (moment = Date.now(), { district = null } = {}) => {
+  */
+ export const endedSchoolYears = ({ now = Date.now(), district = null } = {}) => {
+   const today = new Date(millis(now)).toISOString().slice(0, 10);
+-  return Object.keys(SCHOOL_YEAR_ENDS).filter((year) => {
++  return Object.keys(yearEnds).filter((year) => {
+     const end = schoolYearEndDate({ schoolYear: year, district });
+     return end !== null && today > end;
+   });
+ };
+ 
++/**
++ * The school year of a record written when no year in the table covered its
++ * date (schoolYear null): the year of its first attempt (else its creation),
++ * asked again of the table as it is now. Null while the table still has no
++ * year for that date. The reduction uses it, so a year added later picks
++ * such records up.
++ */
++export const schoolYearForRecord = (record, { district = null } = {}) => {
++  if (!record) return null;
++  if (record.schoolYear) return String(record.schoolYear);
++  const first = Array.isArray(record.attempts) && record.attempts.length ? record.attempts[0]?.occurredAt : null;
++  const at = millis(first) ?? millis(record.createdAt);
++  return at === null ? null : schoolYearOf(at, { district });
++};
++
+ /** A record cut to its first attempt only. Null when it is already reduced, or its year has not ended. */
+ export const reduceHistoryRecord = (record, { now = Date.now(), district = null } = {}) => {
+   if (!record || record.reducedAt) return null;
+diff --git a/tests/integration/studentAnswerHistoryReduction.test.mjs b/tests/integration/studentAnswerHistoryReduction.test.mjs
+index 32fdbebe7..e095c623b 100644
+--- a/tests/integration/studentAnswerHistoryReduction.test.mjs
++++ b/tests/integration/studentAnswerHistoryReduction.test.mjs
+@@ -66,3 +66,29 @@ test('with a clock: nothing before the year has ended; the day after, that year
+   assert.deepEqual(after['ahreduce-done'], before['ahreduce-done'], 'already reduced');
+   assert.equal((await store.reduceEndedAnswerHistory(db, { nowMs: Date.parse('2027-05-23T09:23:00Z') })).reduced, 0, 'a second night changes nothing');
+ });
++
++test('a record made after the last known year end: left whole while no year covers it, then dated and reduced once its year is added and has ended', async () => {
++  const id = 'ahreduce-late';
++  let late = history.newHistoryRecord({ kind: 'assignment', studentId: id, assignmentId: 'a1', questionIndex: 0, variantIndex: 0, schoolYear: null, now: new Date('2027-06-10T15:00:00Z') });
++  for (const [n, at] of [[1, '2027-06-10T15:00:00Z'], [2, '2027-09-01T15:00:00Z']]) {
++    late = history.appendHistoryAttempt(late, history.buildHistoryAttempt({ attemptNumber: n, submissionId: `s${n}`, occurredAt: at, response: { value: String(n) } }));
++  }
++  await HISTORY.doc(id).set(late);
++  try {
++    const kept = await store.reduceEndedAnswerHistory(db, { nowMs: Date.parse('2030-01-10T09:23:00Z') });
++    assert.equal(kept.unknown, 1);
++    assert.equal((await HISTORY.doc(id).get()).data().attempts.length, 2);
++    const restore = history.standInSchoolYearEndsForTest({ '2026-27': '2027-05-21', '2027-28': '2028-05-26' });
++    try {
++      const reduced = await store.reduceEndedAnswerHistory(db, { nowMs: Date.parse('2030-01-10T09:23:00Z') });
++      assert.ok(reduced.reduced >= 1);
++      const after = (await HISTORY.doc(id).get()).data();
++      assert.equal(after.schoolYear, '2027-28');
++      assert.deepEqual(after.attempts.map((entry) => entry.attemptNumber), [1]);
++    } finally {
++      restore();
++    }
++  } finally {
++    await HISTORY.doc(id).delete();
++  }
++});
+diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
+index 55d04cd53..54486f573 100644
+--- a/tests/platform/districtRequestCoverage.test.mjs
++++ b/tests/platform/districtRequestCoverage.test.mjs
+@@ -186,7 +186,7 @@ test('every deployed function, its kind, and whether it runs under the request w
+     if (wrapper) byKind[kind].wrapped += 1;
+   });
+   assert.deepEqual(byKind, {
+-    callable: { functions: 243, wrapped: 243 },
++    callable: { functions: 244, wrapped: 244 },
+     event: { functions: 9, wrapped: 8 },
+     schedule: { functions: 15, wrapped: 15 },
+     https: { functions: 3, wrapped: 1 },
+diff --git a/tests/platform/studentAnswerHistory.test.mjs b/tests/platform/studentAnswerHistory.test.mjs
+index ed3a81930..348468626 100644
+--- a/tests/platform/studentAnswerHistory.test.mjs
++++ b/tests/platform/studentAnswerHistory.test.mjs
+@@ -30,6 +30,8 @@ const fakeDb = ({ flag = undefined, failFlagRead = false, failTransaction = fals
+   const query = (collection, filters = []) => ({
+     where: (field, op, value) => query(collection, [...filters, [field, op, value]]),
+     limit: () => query(collection, filters),
++    orderBy: () => query(collection, filters),
++    startAfter: () => query(collection, filters),
+     async get() {
+       calls.push(['query', collection, filters]);
+       const found = [...docs.entries()]
+@@ -439,10 +441,10 @@ test('the day after the year ends: each record of that year keeps its first atte
+ test('a year\'s end date is read through one function, and it is the same for every district (there is no per-district year end)', async () => {
+   const fs = await import('node:fs/promises');
+   const source = await fs.readFile(new URL('../../functions/shared/studentAnswerHistory.mjs', import.meta.url), 'utf8');
+-  const reads = source.split('\n').filter((line) => /SCHOOL_YEAR_ENDS\[/.test(line));
++  const reads = source.split('\n').filter((line) => /yearEnds\[/.test(line));
+   assert.equal(reads.length, 1, 'one place reads a year\'s end date');
+-  assert.equal(source.split('\n').filter((line) => /SCHOOL_YEAR_ENDS/.test(line) && !/^export const SCHOOL_YEAR_ENDS|Object\.hasOwn\(SCHOOL_YEAR_ENDS|Object\.keys\(SCHOOL_YEAR_ENDS\)/.test(line.trim())).length, 0, 'nothing else reads the table\'s dates');
+-  assert.match(source, /export const schoolYearEndDate = [^]*?SCHOOL_YEAR_ENDS\[/);
++  assert.equal(source.split('\n').filter((line) => /\byearEnds\b/.test(line) && !/^let yearEnds = SCHOOL_YEAR_ENDS;$|^const before = yearEnds;$|^yearEnds = |^return \(\) => \{ yearEnds = before; \};$|Object\.hasOwn\(yearEnds|Object\.keys\(yearEnds\)/.test(line.trim())).length, 0, 'nothing else reads the table\'s dates');
++  assert.match(source, /export const schoolYearEndDate = [^]*?yearEnds\[/);
+   assert.equal(history.schoolYearEndDate({ schoolYear: '2026-27' }), '2027-05-21');
+   assert.equal(history.schoolYearEndDate({ schoolYear: '2026-27', district: 'any-other-district' }), '2027-05-21');
+   assert.equal(history.schoolYearEndDate({ schoolYear: '2030-31' }), null, 'an unknown year is never reduced');
+@@ -451,3 +453,64 @@ test('a year\'s end date is read through one function, and it is the same for ev
+   // A record made after the last known year end has no school year, and is kept whole until a year is added.
+   assert.equal(history.schoolYearOf(Date.parse('2027-05-22T12:00:00Z')), null);
+ });
++
++/* --------------------------- a record made when no known year covered its date */
++
++test('a record made after the last known year end is picked up once its year is added: dated, then reduced when that year ends', async () => {
++  const late = { ...yearRecord('late', { schoolYear: null, attempts: 3 }) };
++  late.attempts = late.attempts.map((entry, index) => ({ ...entry, occurredAt: new Date(index === 0 ? '2027-06-10T15:00:00Z' : '2027-09-01T15:00:00Z') }));
++  late.createdAt = new Date('2027-06-10T15:00:00Z');
++  assert.equal(history.schoolYearOf(Date.parse('2027-06-10T15:00:00Z')), null, 'the table today has no year for that date');
++  const db = fakeDb();
++  db.docs.set('studentAnswerHistory/late', late);
++
++  // The table as shipped: no year covers it, so it is left as it is (and counted).
++  const today = await store.reduceEndedAnswerHistory(db, { nowMs: Date.parse('2030-01-10T09:23:00Z') });
++  assert.deepEqual(today, { reduced: 0, years: ['2026-27'], filled: 0, unknown: 1 });
++  assert.equal(db.docs.get('studentAnswerHistory/late').attempts.length, 3);
++  assert.equal(db.docs.get('studentAnswerHistory/late').schoolYear, null);
++
++  const restore = history.standInSchoolYearEndsForTest({ '2026-27': '2027-05-21', '2027-28': '2028-05-26' });
++  try {
++    assert.equal(history.schoolYearForRecord(late), '2027-28', 'the year of its first attempt');
++    // 2027-28 added, not yet ended: the record is dated and kept whole.
++    const dated = await store.reduceEndedAnswerHistory(db, { nowMs: Date.parse('2028-03-01T09:23:00Z') });
++    assert.deepEqual(dated, { reduced: 0, years: ['2026-27'], filled: 1, unknown: 0 });
++    assert.equal(db.docs.get('studentAnswerHistory/late').schoolYear, '2027-28');
++    assert.equal(db.docs.get('studentAnswerHistory/late').attempts.length, 3);
++    // The day after 2027-28 ends: reduced to its first attempt.
++    const ended = await store.reduceEndedAnswerHistory(db, { nowMs: Date.parse('2028-05-27T09:23:00Z') });
++    assert.equal(ended.reduced, 1);
++    assert.deepEqual(db.docs.get('studentAnswerHistory/late').attempts.map((entry) => entry.attemptNumber), [1]);
++
++    // A late record found only once its year has already ended is dated and reduced the same night.
++    const db2 = fakeDb();
++    db2.docs.set('studentAnswerHistory/late', late);
++    const once = await store.reduceEndedAnswerHistory(db2, { nowMs: Date.parse('2030-01-10T09:23:00Z') });
++    assert.equal(once.reduced, 1);
++    assert.equal(db2.docs.get('studentAnswerHistory/late').schoolYear, '2027-28');
++    assert.equal(db2.docs.get('studentAnswerHistory/late').attempts.length, 1);
++  } finally {
++    restore();
++  }
++});
++
++/* ------------------------------------------------------- the limits, as numbers */
++
++test('the limits are the plan\'s numbers: 2,048 bytes a response, 10 attempts a question (first, then the latest nine)', () => {
++  assert.equal(history.MAX_RESPONSE_BYTES, 2048);
++  assert.equal(history.MAX_ATTEMPTS_KEPT, 10);
++  // By behaviour, with literal numbers rather than the module's constants.
++  const fits = history.normalizeHistoryResponse({ value: 'x'.repeat(2048 - JSON.stringify({ value: '' }).length) });
++  assert.equal(Buffer.byteLength(fits.response, 'utf8'), 2048);
++  assert.equal(fits.responseTruncated, false);
++  const over = history.normalizeHistoryResponse({ value: 'x'.repeat(5000) });
++  assert.equal(Buffer.byteLength(over.response, 'utf8'), 2048);
++  assert.equal(over.responseTruncated, true);
++  let record = history.newHistoryRecord({ kind: 'assignment', studentId: 's', assignmentId: 'a', questionIndex: 0, variantIndex: 0 });
++  for (let n = 1; n <= 25; n += 1) {
++    record = history.appendHistoryAttempt(record, history.buildHistoryAttempt({ attemptNumber: n, submissionId: `n${n}` }));
++  }
++  assert.deepEqual(record.attempts.map((entry) => entry.attemptNumber), [1, 17, 18, 19, 20, 21, 22, 23, 24, 25]);
++  assert.equal(record.attemptsSeen, 25);
++});
