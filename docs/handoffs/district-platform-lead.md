@@ -326,6 +326,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 16:40 UTC on 2026-12-19: answer history is audited and rebuilt but NOT opened: it carries a rules line the owner sees first
+
+**Nothing was opened, merged, deployed or written to production.** Live is `33782fbd1`; `main` is `51c80e807`.
+
+- **Answer history, one patch** (`slice-patches/answer-history-ONE.patch` on `claude/lane-answer-history` at `ff654bd5b`, a plain diff, sha256 `61273ce7…7d2909`): the fourth audit lane recorded TAKE, nothing owed, at 16:31. The lead applied it on `51c80e807` and got the stated tree `7df713336`: lint 0, switch ledger 0, theme audit 0, manifest 269 to 271 (`reduceStudentAnswerHistory` and `setStudentDataCaptureSwitch`, both named to the owner in the approved design), 59 tests in the changed test files with 0 failed, build 0, first load within baseline. Kept as local branch `ahpr` in the lead's scratch worktree only; anyone can rebuild it from the patch.
+- **Why it is not open:** it adds one block to `firestore.rules` and its draft twin: `match /studentAnswerHistory/{recordId} { allow read, write: if false; }`. That refuses every browser, which is what happens today with no rule at all, but it is a change to the rules file and the standing yes to open does not cover a rules change. Asked of the owner at 16:40.
+- **LESSON-IMPORT-A:** the fourth audit lane recorded TAKE WITH CHANGES: a test that a spend reservation settles only once (sent to the lane), and the storage rules for `lessonImports/**` (patch C; the switch must not go on in any district until the owner has deployed it).
+- **Roles final cut** on `94ba51c2b`: 17 patches at lane head `9a77b7609`, gate green, delta with the second audit lane. JANORDER: confirmed in full by the third audit lane.
+
 ### State, 16:12 UTC on 2026-12-19: #842 opened (item analysis); a nightly grader finding on `main` is with a lane
 
 **Nothing was merged, deployed or written to production.** Live is `33782fbd1`; `main` is `51c80e807`.
