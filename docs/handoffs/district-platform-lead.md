@@ -326,6 +326,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 18:59 UTC on 2026-12-19: the owner sent the middle-school TEKS text; it is in `docs/reference/teks/`
+
+**Documents only.** `main` is `10052c787`; #843 waits for GitHub's checks.
+
+- **`docs/reference/teks/tac-ch111b-middle-school-2025-07.pdf`** (and a plain-text copy): 19 TAC Chapter 111 Subchapter B, July 2025 update, given by the owner. **For the builder lead:** every TEKS code and sentence your grades 6 to 8 review marked "to be checked against TEA's text" can now be checked against this file; do that before the plan is written. Two things it changes: (1) it does **not** mark readiness or supporting standards, so Q4 stays open in a narrower form; (2) it contains three courses adopted in 2025 that the review did not cover (§111.29 Grade 6 Advanced, §111.30 Grade 7 Advanced, §111.31 Grade 8 Advanced with Algebra I): Q21 asks the owner whether the plan covers them.
+
 ### State, 18:57 UTC on 2026-12-19: the CI speed lane is started on the owner's yes; his answers to the questions list are recorded
 
 **Nothing was merged, deployed or written to production by this.** `main` is `10052c787`; #843 (head `7758b0c67`) waits for GitHub's checks.

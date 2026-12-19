@@ -12,8 +12,9 @@ Last refreshed: 18:37 UTC on 2026-12-19. Builder board read at `ba47b512e`.
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
-| Q4 | Builder | TEA's list of readiness standards for grades 6, 7 and 8. You accepted "send the list"; it is still needed. | Send the list or say where it is. No answer is needed beyond that. | Ranking the grade 6 to 8 gaps. |
+| Q4 | Builder | Which standards are "readiness" for grades 6, 7 and 8. You sent the TEKS themselves on 2026-12-19 (`docs/reference/teks/`): that settles every standard's wording and code, but that document does not mark readiness or supporting. | **Either** send TEA's "assessed curriculum" page for each of grades 6, 7 and 8 (one short document per grade), **or** say "rank without it" and the gaps are ranked by how many questions and tools each standard has. | Ranking the grade 6 to 8 gaps. Nothing else waits. |
 | Q17 | Integrator | The roster rules "create half": may a browser create a student's roster record with a district on it at all? | Not formed yet: the integrator owes you a recommendation after reading the design question on the readiness lane's branch. | Nothing is built on it. |
+| Q21 | Integrator | The document you sent also holds three courses adopted in 2025: Grade 6 and Grade 7 Middle School Advanced Mathematics, and Grade 8 Advanced with Algebra I (§111.29 to §111.31). The grades 6 to 8 review covered the 2012 courses only. Should the plan cover the advanced courses too? | **Yes, as a second pass after the 2012 courses,** and ask the district which of its campuses run them and from which year. | The scope of the grades 6 to 8 plan. |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 
