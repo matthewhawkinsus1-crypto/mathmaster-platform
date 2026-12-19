@@ -10,8 +10,7 @@ Branch `claude/lane-rules-promotion`. The lead's lane; the owner's rules apply. 
 
 The lead's order, 2026-12-19: build `docs/plans/2026-12-19-roster-district-rules-proposal.md` (on `claude/lane-first-release-readiness`) for the owner's review. Cut it on main 94ba51c2b, in both rules files, and also in a one-file form for after #840.
 
-**State: the update half built, on the lead's final ruling** (2026-12-19). That ruling withdraws "let the cells flip": cut the update half only, leave every create line as it is, and record the create half as an open question for the owner. The patches, tests, mutations and the open question are all in `slice-patches/README.md`, section ROSTERDISTRICT. The full gate on 182a3b759 is running (logs in the scratchpad, `gatelogs2`).
+**State: the update half built, on the lead's final ruling** (2026-12-19). That ruling withdraws "let the cells flip": cut the update half only, leave every create line as it is, and record the create half as an open question for the owner. The patches, tests, mutations and the open question are all in `slice-patches/README.md`, section ROSTERDISTRICT. The full gate on 182a3b759 passed (README).
 
 Still to do:
-- record the gate in the README;
 - send the head to audit two, then report to the lead.

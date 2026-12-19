@@ -90,6 +90,18 @@ The helper compares the request with the stored document, so no `get()` or `exis
 | The helper lets a removal through (`\|\| … == null`) | the update case |
 | The create closed to a district (the create half, put in by mistake) | the "create unchanged" case |
 
+**The gate**, on commit 182a3b759 (tree 4c63094c8), in its own worktree built with `git am`. Every step exited 0, and the tree was clean after:
+- `npm run lint` (no warning in a changed file);
+- `npm run ledger:switches`, its exit code read on the committed head;
+- `node scripts/functions-manifest.mjs --compare origin/main`: 269 functions, every definition identical;
+- `npm run test:rules`: 258/258 and 410/410;
+- the emulator suites: two-district rehearsal 28, district readiness 7, callable boundaries 80, callable isolation 5, all with 0 failed;
+- every step of the CI job "Tool tests, audits, builds and lint", 22 of 22 (tool tests 2,001/2,001; both builds; first-load within baseline; lint);
+- `npm run build` and `npm run check:first-load` (within baseline);
+- `npm run test:platform`, once: 21,440 tests, 21,438 pass, 0 fail, 2 skipped.
+
+The one-file form was not given a full gate. These were run on it: the new suite and both stamp tests (16/16), all three matrix dry runs (matching), and the platform tests that read the rules, including the one-file guard (1,161/1,161).
+
 **Not regenerated:** `docs/plans/2026-12-10-rules-permissions-sorted.md`. It was already stale on main (generated at `059ec8d54`), and this change moves only line numbers.
 
 ### Open for the owner: the create half (not built)
