@@ -104,6 +104,8 @@ The one-file form was not given a full gate. These were run on it: the new suite
 
 **Not regenerated:** `docs/plans/2026-12-10-rules-permissions-sorted.md`. It was already stale on main (generated at `059ec8d54`), and this change moves only line numbers.
 
+**Audit two:** TAKE, nothing owed, on 182a3b75 / 4c63094c. All five claims hold: audit two listed every browser write to `grades/{id}` (six, all updates). Its 4 rules mutations were all red; rules 258 + 410; the whole suite 21,440 with 0 failed. Still to do: audit the one-file form as a delta after #840.
+
 ### Open for the owner: the create half (not built)
 
 Today a browser create of a roster row may carry `district`, so a teacher can create a row naming any district. With the switch on, it must already name the caller's own. The proposal's create line (`rosterDistrictAbsentOnClientCreate()`) would refuse any create that carries one. The app makes no browser create of a roster row (audit three): the server creates them (`createStudentAccount`), and the rules do not apply to it. Built and measured on 2026-12-19, then withdrawn:

@@ -13,4 +13,6 @@ The lead's order, 2026-12-19: build `docs/plans/2026-12-19-roster-district-rules
 **State: the update half built, on the lead's final ruling** (2026-12-19). That ruling withdraws "let the cells flip": cut the update half only, leave every create line as it is, and record the create half as an open question for the owner. The patches, tests, mutations and the open question are all in `slice-patches/README.md`, section ROSTERDISTRICT. The full gate on 182a3b759 passed (README).
 
 Still to do:
-- send the head to audit two, then report to the lead.
+- the one-file form, as a delta for audit two, once #840 merges.
+
+Audit two: TAKE, nothing owed, on 182a3b75. The lead has the head, tree, sha256 and the two sentences.
