@@ -48,9 +48,11 @@ Whole `npm run test:platform`:
 
 - CF2: passed, 21,376 tests, 0 failed, 3 skipped (a commit missing from this
   clone, two emulator-only tests). Audit two: TAKE, nothing owed (row 0bac38c7c).
-- CF3: passed, 21,381 tests, 0 failed, the same 3 skipped. Sent to audit two.
-- CF4: passed, 21,385 tests, 0 failed, the same 3 skipped. Goes to audit two
-  after its CF3 verdict.
+- CF3: passed, 21,381 tests, 0 failed, the same 3 skipped. Audit two: TAKE,
+  nothing owed (row 9d31bbe92).
+- CF4: passed, 21,385 tests, 0 failed, the same 3 skipped. Sent to audit two.
+  Sweep on this tree: 587 files, 51,726 key strings, 153 touched by the fold,
+  0 change verdict with it on.
 
 On the earlier cut (main 33782fbd), CF1 and CF2 passed whole; CF3 had reached
 17,409 tests with none failed when it was stopped for the re-cut.
