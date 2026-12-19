@@ -336,3 +336,16 @@ The advanced-course and first-batch figures otherwise add up (11 rewritten, 18 n
 3. **8.12D.** The bank has **5** questions for it, in both copies of the grade 8 file (`seed/pathQuestionBank/` and `functions/seeds/pathQuestionBank/`), all active: simple interest, compound for two years, a difference, a reverse rate, and "which method earns more". The 12 standards with no question are 6.14A, 6.14B, 6.14D, 6.14E, 6.14F, 6.14G, 6.14H, 7.13B, 7.13C, 7.13D, 8.12E, 8.12F. By the owner's list, **none is readiness** (9 supporting; 6.14D, 8.12E and 8.12F not assessed). The premise the owner was given, "8.12(D) is readiness with no questions", is half wrong: it is readiness and it has questions. The owner should be told that plainly, since his answer rested on it; the page asks him (section 7, question 4) but does not say what he was told.
 4. **Advanced courses.** `COURSES` in `functions/shared/classModel.mjs` holds only Grade 6, 7, 8, Algebra I and II: no advanced ids. I rebuilt the §111.30 expectations from the TAC text and compared each with the 140 content standards at 95 percent word overlap: 26 match a grade 7 standard and **29 match a grade 8 standard**, none a grade 6. The page's 26 and 29 reproduce. My list of the 29 differs from the page's by one: mine includes 8.12F and not 8.5H. The count is the same; the list in the page's table (page section 5) should be rechecked against it.
 5. **First batch.** It needs no new tool, no new grader and no integrator file as written: 29 questions in the two grade 6 to 8 question files and one Path release. What it does depend on, and the page says so for the first two: the Graphing and Function Investigation Path contracts accepting the plotted answers (grading code, read not changed), whether Graphing plots four quadrants, and, from N3 above, the equation answer box. It is readiness first: all 11 standards are readiness by the owner's list. Held for the integrator's separate piece: the other readiness gaps (data displays 6.12D, 6.13A, 7.6G, 7.12A, and 8.10C).
+
+---
+
+# Re-audit of `6d1cd03b` (fifth pass, delta since `77755461`)
+
+| What I hold | Commit | Verdict | Owed |
+|---|---|---|---|
+| Same page, fifth version | `6d1cd03b` | **TAKE** | One wording fix (M1), not blocking |
+
+- **N1 closed:** the page now says the reference files are held only on `claude/district-platform-phase2` at `a32f8a972` and how to read one.
+- **N2 closed:** the 7.4A and 7.7 rows are marked HELD, the count is four (two each), and owner question 1 says so.
+- **N3 closed:** the equation answer box is on the integrator's list, with the 11 affected rewrites counted (9 "write the equation or rule" at 6.10A 3, 7.11A 2, 8.8C 2, 8.3C 2, plus 2 expression rewrites at 6.7A), and "nothing is written for those 11" until it is answered.
+- **M1 (wording):** the batch total (page line 535) says "25 can start", but the next paragraph holds 11 more for the integrator's answer, so at most 14 can start now, and the 9 plotted-answer questions (6.11, 8.4B, 6.6C) also wait on the Graphing and Function Investigation contract check. Say "25 after the HELD four; 14 before any integrator answer", or give one number with its condition.
