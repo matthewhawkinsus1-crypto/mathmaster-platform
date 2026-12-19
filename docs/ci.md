@@ -5,8 +5,10 @@ push to main. It ends in one check, **CI gate**, the only check a pull request
 must pass. This page says what each kind of run does, how to run everything,
 and how to clear the queue.
 
-The account runs 20 jobs at a time. A full run is 94 jobs and about 770 minutes
-of runner time, so one full run fills every runner for about 40 minutes. That
+The account runs 20 jobs at a time. A full run is 99 jobs and about 830 minutes
+of runner time, so one full run fills every runner for about 40 minutes
+(main's run of 2026-12-19 was 92 jobs and 819 minutes, before the seven jobs
+added that day: "The longest jobs are split" below). That
 is why a pull request does not run everything on every push.
 
 ## What runs when
@@ -14,10 +16,10 @@ is why a pull request does not run everything on every push.
 | | What runs | Jobs | Runner minutes |
 | --- | --- | --- | --- |
 | **Draft pull request** | The fast tier: every platform test, Firestore rules, the emulator suites, tool tests, audits, both builds and lint. No browser workflow. | 13 | about 59 |
-| **Ready pull request** | The fast tier, and every browser workflow whose area the pull request changed. | 20 to 94 | 99 to 770 |
+| **Ready pull request** | The fast tier, and every browser workflow whose area the pull request changed. | 20 to 99 | 99 to 830 |
 | **Lessons or documents only** (draft or ready) | Platform tests, tool tests, audits, builds, lint, one integration suite, and for lessons the "every question renders" browser job. | 8 to 10 | 46 to 51 |
-| **Pull request labelled `full-ci`** | Everything, as main. | 94 | about 770 |
-| **Push to main** | Everything, always. Nothing below can change this. | 94 | about 770 |
+| **Pull request labelled `full-ci`** | Everything, as main. | 99 | about 830 |
+| **Push to main** | Everything, always. Nothing below can change this. | 99 | about 830 |
 | **Nightly** | The nightly workflows, at their own times, as before. They do not go through `ci.yml`. | | |
 
 The first job of every run, **Changed areas**, decides this and prints a table
