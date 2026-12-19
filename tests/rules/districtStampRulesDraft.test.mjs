@@ -10,11 +10,11 @@ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 
 // THE KNOWN GAP OF districtStampRules.test.mjs, TURNED ROUND, ON THE RULES DRAFT.
 //
-// Today a teacher's save can change a record's `district` where the rules do
-// not list the record's keys; districtStampRules.test.mjs records that gap on
-// the real firestore.rules. The rules-enforcement draft closes it: with its
+// A teacher's save could change a record's `district` where the rules do not
+// list the record's keys. The rules-enforcement draft closes it: with its
 // switch on (platformFlags/districtTenancy.enforced), an update may not change
-// a record's district. The draft is its own file, which nothing deploys
+// a record's district. For a roster row it is closed whatever the switch says
+// (rosterDistrictUnchanged, in firestore.rules too). The draft is its own file, which nothing deploys
 // (firestore.rules.district-draft; firebase.json names
 // firestore.rules only). A DRAFT FOR REVIEW (docs/plans/2026-12-10-rules-enforcement-draft.md).
 //
@@ -47,11 +47,11 @@ before(async () => {
 
 after(async () => { await env?.cleanup(); });
 
-test('with the draft\'s district switch off, the gap stays as districtStampRules.test.mjs records it', async () => {
+test('with the draft\'s district switch off, the roster row keeps its district too (rosterDistrictUnchanged)', async () => {
   await seed('grades/STUDENT_GAP_OFF', { ...membership, firstName: 'Gap', lastName: 'Testerling', gradesByAssignment: {}, [DISTRICT_FIELD]: HERE });
   const teacherA = env.authenticatedContext('uid-ta', { role: 'teacher', email: TEACHER_A }).firestore();
-  await assertSucceeds(setDoc(doc(teacherA, 'grades/STUDENT_GAP_OFF'), { [DISTRICT_FIELD]: ELSEWHERE }, { merge: true }));
-  assert.equal((await stored('grades/STUDENT_GAP_OFF'))[DISTRICT_FIELD], ELSEWHERE);
+  await assertFails(setDoc(doc(teacherA, 'grades/STUDENT_GAP_OFF'), { [DISTRICT_FIELD]: ELSEWHERE }, { merge: true }));
+  assert.equal((await stored('grades/STUDENT_GAP_OFF'))[DISTRICT_FIELD], HERE);
 });
 
 test('the same write with the draft\'s district switch on: refused, the field keeps its district', async () => {
