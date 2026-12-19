@@ -4136,7 +4136,7 @@ function QuestionEngineBody({
         )}
         actionButtons={!locked && shouldShowSubmit ? (
         <>
-        {autoSendPending ? <span role="status" data-auto-send="" style={{ alignSelf: 'center', fontWeight: 700, color: 'var(--mm-success-text, #137333)' }}>Solved — sending your answer…</span> : null}
+        {autoSendPending ? <span role="status" data-auto-send="" style={{ alignSelf: 'center', fontWeight: 700, color: 'var(--mm-success-text)' }}>Solved — sending your answer…</span> : null}
         <button
           ref={submitButtonRef}
           type="button"
