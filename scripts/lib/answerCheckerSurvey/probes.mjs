@@ -245,6 +245,8 @@ export const typedProbes = (key, { promptLetters = [] } = {}) => {
     const spare = SPARE_LETTERS.find((c) => !letters.includes(c) && !promptLetters.includes(c) && !text.includes(c));
     if (spare) probes.push({ kind: 'other-letter', behaviour: 'B1', value: renameLetter(text, letters[0], spare), sameMath: true, letter: letters[0], spare });
   }
+  const compound = compoundProbes(text);
+  if (compound) return [...probes, ...compound];
   if (relation && !/^\s*\\?\{|\\mid|\|/.test(text)) {
     const swapped = `${relation.right}${WRITTEN[FLIP[relation.op]]}${relation.left}`;
     if (relation.op !== '=' || relation.left !== relation.right) probes.push({ kind: 'sides-swapped', behaviour: 'B9', value: swapped, sameMath: true });
@@ -253,6 +255,33 @@ export const typedProbes = (key, { promptLetters = [] } = {}) => {
     probes.push(...expressionProbes(text));
   }
   return probes.filter((probe, index, all) => all.findIndex((other) => other.value === probe.value) === index || probe.kind === 'key');
+};
+
+/**
+ * A compound statement: `a<=y and y<=b` (also written `a<=y<=b`), a
+ * set-builder list of conditions `{x|x!=a and x!=b}`, an `or`. The same
+ * conditions in the other order, and a two-sided chain as a chain. Null when
+ * the key is not compound.
+ */
+export const compoundProbes = (text) => {
+  const setBuilder = /^\s*\{\s*([A-Za-z])\s*\|(.*)\}\s*$/.exec(text);
+  const body = setBuilder ? setBuilder[2] : text;
+  const joiner = /\s+and\s+/i.test(body) ? 'and' : (/\s+or\s+/i.test(body) ? 'or' : null);
+  if (!joiner) return null;
+  const parts = body.split(new RegExp(`\\s+${joiner}\\s+`, 'i')).map((part) => part.trim());
+  if (parts.length < 2) return null;
+  const wrap = (inner) => (setBuilder ? `{${setBuilder[1]}|${inner}}` : inner);
+  const out = [{ kind: 'conditions-reordered', behaviour: 'B9', value: wrap([...parts].reverse().join(` ${joiner} `)), sameMath: true }];
+  if (!setBuilder && joiner === 'and' && parts.length === 2) {
+    const first = /^(.+?)(<=|<)\s*([A-Za-z])$/.exec(parts[0].replace(/\s+/g, ''));
+    const second = /^([A-Za-z])(<=|<)(.+)$/.exec(parts[1].replace(/\s+/g, ''));
+    if (first && second && first[3] === second[1]) {
+      out.push({ kind: 'chain', behaviour: 'B9', value: `${first[1]}${first[2]}${first[3]}${second[2]}${second[3]}`, sameMath: true });
+      const flip = { '<': '>', '<=': '>=' };
+      out.push({ kind: 'chain-reversed', behaviour: 'B9', value: `${second[3]}${flip[second[2]]}${first[3]}${flip[first[2]]}${first[1]}`, sameMath: true });
+    }
+  }
+  return out;
 };
 
 const relationProbes = (text, relation) => {

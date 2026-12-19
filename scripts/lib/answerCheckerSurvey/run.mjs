@@ -35,7 +35,9 @@ export const isTypedMathKey = (key, profile = '') => {
   const p = text(profile).toLowerCase();
   if (['choice', 'interval', 'set', 'numericset', 'orderedpair', 'text', 'word', 'words'].includes(p)) return false;
   // Words are not a typed equation, whatever the box: "No — the index is odd".
-  if (/[A-Za-z]{2,}/.test(k.replace(/\\[A-Za-z]+/g, ' ').replace(/\b(sqrt|cbrt|abs|log|ln|sin|cos|tan)\b/g, ' '))) return false;
+  // A function name (2sqrt(2), log_8), `and`, `or` and a product of letters
+  // (2xy) are mathematics; a run of four letters or more is prose.
+  if (/[A-Za-z]{4,}|\s[A-Za-z]{2,}\s[A-Za-z]{2,}/.test(k.replace(/\\[A-Za-z]+/g, ' ').replace(/(sqrt|cbrt|abs|log|ln|sin|cos|tan)(?=[_({\d])/g, ' ').replace(/\s(and|or)\s/gi, ' '))) return false;
   if (TYPED_PROFILES.has(p)) return true;
   if (splitRelation(k)) return /[A-Za-z]/.test(k.replace(/\\[A-Za-z]+/g, ''));
   // An unevaluated number (2^3*3) or an expression with a letter.
@@ -132,7 +134,7 @@ async function probeFunctionInvestigation(item, stored, served, rows) {
         prompt: short(q.prompt), label: short(task.label, 120),
         finding: unexpected ? (c.sameMath
           ? { behaviour: c.kind === 'key' && offGrid ? 'B8' : 'B9', klass: c.kind === 'key' && offGrid ? 'teacher' : 'probable fault', because: c.kind === 'key' ? (offGrid ? `the key ${JSON.stringify(key)} is not on the ${step} grid` : 'the key point is refused') : `the nearest placeable point ${JSON.stringify(c.value)} to the key is refused` }
-          : { behaviour: 'B8', klass: 'probable fault', because: `a neighbouring grid point (${step} away) is accepted: tolerance ${tolerance} >= the snap step` }) : null,
+          : { behaviour: 'B8', klass: 'teacher', because: `a neighbouring grid point (${step} away) is accepted: tolerance ${tolerance} >= the snap step (one snap step may be a defensible plotting tolerance on this graph)` }) : null,
       });
     }
   }
@@ -150,7 +152,7 @@ async function probeFunctionInvestigation(item, stored, served, rows) {
       rows.push({
         ...baseRow(item), kind: 'analysis-number', field: part.id, key: text(key), probe: c.kind, value: c.value, sameMath: c.sameMath,
         verdict: accepted ? 'accepted' : 'refused', tolerance, prompt: short(q.prompt), label: short(part.id, 120),
-        finding: accepted !== c.sameMath ? { behaviour: c.sameMath ? 'B9' : 'B8', klass: 'probable fault', because: c.sameMath ? 'the typed key is refused' : `a typed number ${c.value} is accepted for ${key}: typed answers share the plotting tolerance ${tolerance}` } : null,
+        finding: accepted !== c.sameMath ? { behaviour: c.sameMath ? 'B9' : 'B8', klass: 'probable fault', because: c.sameMath ? 'the typed key is refused' : `a typed number ${c.value} is accepted for ${key}: typed answers share the plotting tolerance ${tolerance} (low impact: a student must type a number 0.25 off)` } : null,
       });
     }
   }

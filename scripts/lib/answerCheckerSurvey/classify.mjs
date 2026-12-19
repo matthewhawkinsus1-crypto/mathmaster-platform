@@ -121,13 +121,19 @@ export const classify = ({ probe, accepted, words, lineForm = null, keyLetter = 
       return letterNamed(words, keyLetter)
         ? { behaviour: 'B1', klass: 'intended', because: `the prompt uses the letter ${keyLetter}` }
         : { behaviour: 'B1', klass: 'probable fault', because: `the prompt never names ${keyLetter}; the student chose another letter` };
+    case 'conditions-reordered':
+    case 'chain':
+    case 'chain-reversed':
+      return { behaviour: 'B9', klass: 'probable fault', because: `the same conditions written ${probe.kind === 'conditions-reordered' ? 'in the other order' : 'as one chain'}` };
     case 'sides-swapped':
       return { behaviour: 'B9', klass: 'probable fault', because: 'the same statement with its sides swapped' };
     case 'solved': {
       const label = plain(fieldLabel || '').toLowerCase();
-      if (/equation|inequality|after|case|isolated|remains|reduced|model|expression|condition/.test(label) || STEP_ASKED.test(plain(words))) {
+      if (/equation|inequality|after|case|isolated|remains|reduced|model|expression|condition/.test(label)) {
         return { behaviour: probe.behaviour, klass: 'intended', because: `the box asks for a particular statement ("${short(fieldLabel)}"), not the solution` };
       }
+      const step = STEP_ASKED.exec(plain(words));
+      if (step) return { behaviour: probe.behaviour, klass: 'intended', because: `the prompt asks for the statement at one step ("${step[0]}"), not the solution` };
       if (a.model || a.noSolve) return { behaviour: probe.behaviour, klass: 'intended', because: 'prompt asks for a model, not a solution' };
       return { behaviour: probe.behaviour, klass: 'teacher', because: 'the solved form is refused and the prompt does not say which form' };
     }
@@ -162,7 +168,12 @@ export const classify = ({ probe, accepted, words, lineForm = null, keyLetter = 
     case 'prompt-expression-copied':
       return null;
     case 'expanded-form':
-      return (a.factor || a.rewriteAsked) ? null : { behaviour: 'B5', klass: 'teacher', because: 'the expanded form of the key is refused' };
+      if (a.factor || a.rewriteAsked) return null;
+      // "Write the cubic function with zeros …": a function is asked for, no form.
+      if (/\b(write|build|find)\b[^.?]*\b(cubic|quadratic|quartic|polynomial)( function)?\b|\bbuild the polynomial\b/i.test(plain(words)) && !/\bfactored form\b|\bintercept form\b|\bdimensions?\b/i.test(plain(words))) {
+        return { behaviour: 'B5', klass: 'probable fault', because: 'the prompt asks for the function and names no form; the expanded polynomial is refused' };
+      }
+      return { behaviour: 'B5', klass: 'teacher', because: 'the expanded form of the key is refused' };
     default:
       return { behaviour: probe.behaviour || 'B9', klass: 'teacher', because: `${probe.kind} refused` };
   }
