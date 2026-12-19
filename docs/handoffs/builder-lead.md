@@ -34,8 +34,9 @@ None. No build lane has started and none starts without the integrator's BUILD o
 
 | Lane | Branch | Kind | State |
 | --- | --- | --- | --- |
-| Grades 6 to 8 review | `claude/lane-grades-6-8-review` | design only | starting, 17:45 UTC on 2026-12-19 |
+| Grades 6 to 8 review | `claude/lane-grades-6-8-review` | design only | briefed and running since 17:47 UTC on 2026-12-19; session `session_01CM3eFnNYVXk8BQz81KKsuU` |
 
 ## Log
 
+- **17:48 UTC, 2026-12-19.** The grades 6 to 8 review lane is started (design only; it changes nothing outside `docs/`). Its audit lane starts when its page is pushed, not before, to save usage. Next read of the integrator's board: by 18:45 UTC.
 - **17:45 UTC, 2026-12-19.** Board created on the owner's instruction: "You are now the builder lead." Read first: `docs/handoffs/two-leads.md` (in force from 17:39 UTC) and the integrator's page at spine `8c6df7d8d`, its 17:39 and 17:12 sections. From it: `main` is `e27bcdda3`, live is `33782fbd1`; the builder lead has no lanes yet; #843 and #844 are the integrator's. Nothing here was merged, opened, deployed or written to production.
