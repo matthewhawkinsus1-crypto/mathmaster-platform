@@ -30,6 +30,35 @@ A design-and-checks lane for the first release (live `7a5d4732a` to the candidat
   - Ledger (`b1323521`): 16 hunks, 15 fixes (d) and one comment (c). Notes: `docs/plans/switch-ledger/notes/deactivation-truth.md`.
   - Gate on the head: platform and tools 23,416 tests (23,412 pass, 0 fail, 4 skipped), rules 398/0, lint, both builds, the ledger, all 31 emulator suites one at a time (377 tests, 0 fail), and the 21 steps of the CI tools job. The callable-isolation tables are unchanged.
 
+
+## DEACT's stated exception: a student-labelled account the server could not turn off (proposal, 2026-12-19; no code)
+
+**The gap (audit two).** The browser asks `resolveSignedInRole` only when the token has no role or is a teacher's (`src/auth/AuthProvider.jsx:126`). Deactivation sometimes cannot turn off a linked Google account: the address lookup refuses (more than one account, unverified, staff, another student's, another district), or the request's district is not known. That account then keeps its student label and its refresh tokens. Its next Google sign-in, or any open tab, goes straight in. The Firestore rules never read the roster row's status, and no callable checks for revoked tokens. Everything that reaches the database directly is therefore open until the account is turned off.
+
+**The ways to close it, each with its cost:**
+1. **The browser asks at startup for students too.** One condition in `AuthProvider` (`claims.role === 'student'` also calls the existing `resolveSignedInRole`). Its student-labelled branch already refuses a deactivated row (DEACT 2b), and the browser then signs out.
+   - Cost: one callable per student sign-in or page load, about 0.2 to 1 s and more on a cold start, before the student's screen. One function call per load is billed.
+   - First load: a few bytes, since the function is already imported.
+   - Limits: closes startup only. An open tab works until its token ends (up to an hour), and a hand-made client is not stopped.
+2. **The server turns the account off when it refuses it.** When the student-labelled branch refuses a deactivated row, the account is certainly the student's: its own claims name this studentId. So the server disables it and ends its sessions there.
+   - Cost: two Auth calls, only on the refused path. Nothing for an active student.
+   - Pairs with 1: the first startup after deactivation turns the account off for good.
+3. **The rules read the roster row's status.** A `get()` of `grades/<studentId>` in the student rules.
+   - Cost: one billed read per student request that the rules check. It counts toward the rules' limit of 10 reads per request, and adds latency to every student read and write.
+   - This is a rules change: it goes with the rules promotion and through the owner's rules release.
+   - It is the only way that also closes the hour an ID token stays valid and stops a hand-made client.
+4. **A server-side check where a student's session is first used**, for example in the callables students reach.
+   - Partial: most student work goes straight to the database under the rules, so this covers only callable paths.
+   - Cost: one roster read per callable call.
+5. **Make the administrator's message block until the account is turned off.**
+   - Closes nothing. It only makes the gap visible, and the administrator has no tool to turn off a named account (the Firebase console is the owner's).
+   - The message already names each account that was not turned off and why.
+   - Cost: a screen change.
+
+**Recommendation.** 1 and 2 now, as one small slice after DEACT: no new server function and no rules change. The cost is one existing callable per student startup; measure it on the scratch project before release. 3 goes into the rules promotion, as the complete fix. Neither 4 nor 5 is worth it alone. Until then, the PR body states the exception, and the administrator's message names the account and the reason. Telling the owner when he sees that message is the way round it.
+
+**A new server function?** None of 1 to 5 needs one, so there is no list for the owner. Option 2 changes `resolveSignedInRole`, an existing function. Option 3 is a rules change and needs the owner's rules release.
+
 ## The owner's decisions since (relayed by the lead, 2026-12-18)
 
 - The release is run by the agent in his own terminal, under his word there (the operator plan is written for that agent).
