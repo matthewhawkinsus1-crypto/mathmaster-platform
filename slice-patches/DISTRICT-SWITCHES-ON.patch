@@ -1,0 +1,876 @@
+From 76a378ee2768159b4e5230201edb127454afa867 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 08:29:32 +0000
+Subject: [PATCH] District switches on: a CI journey that builds R3 and R4
+ switched on and plays district A against district B (test only)
+
+Every browser job built with vite.config.js, where both district switches
+are their committed values (off), so CI never ran R3 or R4 on. This
+journey builds the real app with both constants defined true (no committed
+value changes), signs a teacher and a student of district A and a teacher of
+district B in through the Auth emulator, and reads what the app's own lists
+returned and what its writes stored, against a byte copy of the rules.
+
+Its own job in student-teacher-journeys.yml: with the rest on a change to
+src/, alone on a change to its harness, firestore.rules or vite.config.js.
+Under today's rules district B is kept out by the query filter and
+ownership, not by the rules; the enforced-rules leg (--rules --enforced)
+checks the rules and is run by hand until RULESPROMO is on main.
+---
+ .../workflows/student-teacher-journeys.yml    |  24 ++
+ package.json                                  |   1 +
+ scripts/lib/ciAreas.mjs                       |   7 +
+ tests/browser/districtSwitchesOn/drive.mjs    | 363 ++++++++++++++++++
+ .../browser/districtSwitchesOn/firebase.json  |  13 +
+ .../districtSwitchesOn/firebaseAppEmulator.js |  19 +
+ .../districtSwitchesOn/firestoreRecorder.js   |  54 +++
+ .../districtSwitchesOn/page/index.html        |   1 +
+ tests/browser/districtSwitchesOn/page/main.js |  69 ++++
+ tests/browser/districtSwitchesOn/run.mjs      |  59 +++
+ .../districtSwitchesOn/vite.config.mjs        |  59 +++
+ .../districtSwitchesOnHarness.test.mjs        |  75 ++++
+ 12 files changed, 744 insertions(+)
+ create mode 100644 tests/browser/districtSwitchesOn/drive.mjs
+ create mode 100644 tests/browser/districtSwitchesOn/firebase.json
+ create mode 100644 tests/browser/districtSwitchesOn/firebaseAppEmulator.js
+ create mode 100644 tests/browser/districtSwitchesOn/firestoreRecorder.js
+ create mode 100644 tests/browser/districtSwitchesOn/page/index.html
+ create mode 100644 tests/browser/districtSwitchesOn/page/main.js
+ create mode 100644 tests/browser/districtSwitchesOn/run.mjs
+ create mode 100644 tests/browser/districtSwitchesOn/vite.config.mjs
+ create mode 100644 tests/platform/districtSwitchesOnHarness.test.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b1..0dcf567e 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -579,6 +579,30 @@ jobs:
+   # Its own runner: the teacher job is near its time limit. A few minutes:
+   # district IDs, Remove from TEAMS and the Action Center reopened, each on
+   # desktop and phone.
++  # R3 and R4 SWITCHED ON. Every other browser job builds with vite.config.js,
++  # where both district switches are their committed values (off), so nothing
++  # in CI ran them on. This job builds the real app with both constants
++  # DEFINED true (tests/browser/districtSwitchesOn/vite.config.mjs; no
++  # committed value changes) and drives a teacher and a student of district A
++  # and a teacher of district B against the Auth and Firestore emulators and a
++  # byte copy of firestore.rules (drive.mjs says what it proves and what not).
++  # It runs with the rest of this workflow on any change to src/, and alone
++  # when only its harness, firestore.rules or vite.config.js changes
++  # (AREA_PARTS in scripts/lib/ciAreas.mjs).
++  district-switches-on:
++    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',district-switches-on,') }}
++    runs-on: ubuntu-24.04
++    timeout-minutes: 20
++    steps:
++      - uses: actions/checkout@v6
++      - uses: ./.github/actions/setup
++        with: { browser: "true" }
++      - run: npm --prefix functions ci
++      - name: R3 and R4 switched on, district A against district B, today's rules
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: npm run test:district-switches-on:emulator
++
+   district-id:
+     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',district-id,') }}
+     runs-on: ubuntu-24.04
+diff --git a/package.json b/package.json
+index 0ef73694..3936f158 100644
+--- a/package.json
++++ b/package.json
+@@ -58,6 +58,7 @@
+     "test:canonical-persistence": "firebase emulators:exec --only firestore --project mathmaster-persist-harness --config tests/browser/emulator/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test tests/integration/canonicalPersistenceCertification.test.mjs\"",
+     "test:warmup-reopen:emulator": "firebase emulators:exec --only firestore --project mathmaster-warmup-reopen --config tests/browser/emulator/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test tests/integration/warmupReopen/*.test.mjs\"",
+     "test:grade-authority": "firebase emulators:exec --only firestore --project mathmaster-grade-authority --config tests/browser/emulator/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test tests/integration/gradeAuthorityEndToEnd.test.mjs\"",
++    "test:district-switches-on:emulator": "node tests/browser/districtSwitchesOn/run.mjs",
+     "test:district-records:emulator": "firebase emulators:exec --only firestore --project demo-district-records --config tests/integration/districtRecords/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/districtRecords/*.test.mjs\"",
+     "test:student-deletion:emulator": "firebase emulators:exec --only firestore,auth --project demo-student-deletion --config tests/integration/studentDeletion/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/studentDeletion/*.test.mjs\"",
+     "test:student-purge:emulator": "firebase emulators:exec --only firestore,auth --project demo-student-purge --config tests/integration/studentPurge/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/studentPurge/*.test.mjs\"",
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index f87c21a7..01983d44 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -727,6 +727,13 @@ export const AREA_PARTS = {
+     // Every question of every lesson compiles and renders: five minutes, and
+     // the one browser job that reads every lesson file.
+     lessons: { jobs: ['every-question-renders'], patterns: ['teacher-import-jsons/**'], fast: true },
++    // R3 and R4 switched on (its own job): its harness, the rules it reads and
++    // the build configuration whose switch constants it overrides. A change
++    // under src/ runs the whole workflow, this job with it.
++    districtSwitches: {
++      jobs: ['district-switches-on'],
++      patterns: ['tests/browser/districtSwitchesOn/**', 'firestore.rules', 'vite.config.js'],
++    },
+   },
+ };
+ 
+diff --git a/tests/browser/districtSwitchesOn/drive.mjs b/tests/browser/districtSwitchesOn/drive.mjs
+new file mode 100644
+index 00000000..57a60843
+--- /dev/null
++++ b/tests/browser/districtSwitchesOn/drive.mjs
+@@ -0,0 +1,363 @@
++// THE DISTRICT SWITCHES, ON: A TEACHER AND A STUDENT IN DISTRICT A, AND A
++// TEACHER OF DISTRICT B WHO SEES NONE OF IT.
++//
++// HOW TO RUN: npm run test:district-switches-on:emulator (run.mjs builds the
++// page with both switches defined true and starts this inside
++// `firebase emulators:exec --only firestore,auth --project demo-district-switches-on`).
++//
++// WHY. Every other browser job builds with vite.config.js, where both switch
++// constants are the committed values: OFF. So CI never ran
++//   R3  BROWSER_CARRIES_DISTRICT  the browser carries the district on its writes
++//   R4  QUERIES_ASK_BY_DISTRICT   the role-wide lists ask where('district', '==', the claim)
++// switched on. This journey builds the real app with both defined true
++// (vite.config.mjs here; no committed value is changed) and drives it.
++//
++// WHAT IT PROVES, with the real app (src/main.jsx), the real src/firebase.js
++// and its carryCallerDistrict wiring, the Auth and Firestore emulators and a
++// byte copy of the rules file:
++//   1. The page itself reports both constants true; anything else fails first.
++//   2. Teacher A (claim district-a) signs in. The app's own lists return
++//      district A's class, assignment, the student's grade record and their
++//      controls, and NOTHING of district B. The class with no district, its
++//      assignment and its controls are ABSENT: the readiness lane's R4
++//      finding, held here. Its STUDENT is still listed, through the roster
++//      that asks by the teacher's email (row 5, owner-tied), not by district:
++//      found by this journey, and held as it is. The class list on screen
++//      names A's class only.
++//   3. Teacher A saves a real preference (saveTeacherTopicStyle, one of R3's
++//      22 writes): the stored record carries district: 'district-a'.
++//   4. Student A signs in: their class's assignment list holds A's assignment
++//      and not a district B assignment that names their class, nor one with
++//      no district. Their own grade record is read.
++//   5. Teacher B (claim district-b): the app's lists return B's own class and
++//      none of district A's records, and no record without a district. B's
++//      preference carries district-b.
++//   6. A teacher with NO district claim gets today's lists, unfiltered, and
++//      their preference carries no district at all (under the enforced rules
++//      the rules refuse them instead: no class, no saved preference).
++//   7. Under the enforced rules only (run.mjs --rules <promoted> --enforced):
++//      teacher B's DIRECT read of district A's class and an unfiltered list,
++//      bypassing every query filter, are REFUSED by the rules.
++//
++// WHAT IT DOES NOT PROVE (honestly): under TODAY'S rules (firestore.rules as
++// committed, the enforcement flag absent), district B is kept out of district
++// A's records only by the query FILTER and by ownership (the owner-tied lists,
++// rows 5 and 7 for a teacher, ask by the teacher's email). Today's rules do
++// not themselves refuse a cross-district read: step 5 proves the filter, not
++// the rules. Leg 7 is where the rules are checked, and it needs the promoted
++// rules file (slice RULESPROMO). CI DOES NOT RUN LEG 7 until RULESPROMO is on
++// main: CI runs firestore.rules as committed, the flag absent. Until then it
++// is run by hand, against the promoted file rebuilt from the slice:
++//   git worktree add --detach <dir> a53a3ab0d && cd <dir>
++//   git am --committer-date-is-author-date RULESPROMO.patch   (sha256 61704729…, commit 42007076, tree c8dd0dc2)
++//   node tests/browser/districtSwitchesOn/run.mjs --rules <dir>/firestore.rules --enforced
++// (that firestore.rules is sha256 6e252f14…). Under today's rules the journey
++// prints, and does not assert, what B's direct read returns.
++//
++// FAKED: the callables. The app's callables go to a local fake server on
++// 127.0.0.1:15609 that answers resolveSignedInRole with the caller's role and
++// every other callable with an empty result ({}), and logs each name; the
++// journey prints that list. No Cloud Function runs. Every request the page
++// makes that is not to 127.0.0.1 is aborted, and the journey fails if one was
++// attempted to a Firebase or Google host.
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import http from 'node:http';
++import path from 'node:path';
++import { createRequire } from 'node:module';
++import { fileURLToPath } from 'node:url';
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const repo = path.resolve(here, '../../..');
++const require = createRequire(import.meta.url);
++const { chromium } = require('playwright');
++const functionsRequire = createRequire(path.join(repo, 'functions/index.js'));
++const admin = functionsRequire('firebase-admin');
++
++const PROJECT = 'demo-district-switches-on';
++assert.equal(process.env.FIRESTORE_EMULATOR_HOST, '127.0.0.1:18380', 'only inside the journey\'s Firestore emulator (run.mjs)');
++assert.equal(process.env.FIREBASE_AUTH_EMULATOR_HOST, '127.0.0.1:19399', 'only inside the journey\'s Auth emulator (run.mjs)');
++assert.ok((process.env.GCLOUD_PROJECT || PROJECT) === PROJECT, 'a demo- project only');
++const DIST = process.env.DISTRICT_SWITCHES_DIST;
++assert.ok(DIST && fs.existsSync(path.join(DIST, 'index.html')), 'run.mjs builds the page first');
++const ENFORCED = process.env.DISTRICT_SWITCHES_ENFORCED === 'true';
++
++admin.initializeApp({ projectId: PROJECT });
++const fdb = admin.firestore();
++const A = 'district-a';
++const B = 'district-b';
++const PASSWORD = 'pw-district-123';
++const TEACHER_A = 'teacher-a@example.test';
++const TEACHER_B = 'teacher-b@example.test';
++const TEACHER_NONE = 'teacher-none@example.test';
++const lesson = (title, classId, district) => ({
++  ...(district ? { district } : {}), title, schemaVersion: 5, assignedClassIds: [classId], assignedClassPeriods: ['1'],
++  dueAt: null, dueDate: null, sections: [], createdAt: new Date('2026-12-14T15:00:00Z'),
++});
++
++/* -------------------------------------------------------------- the seed */
++
++// District A: a class, its assignment, a student with a grade, their controls.
++// District B: the same, its own. And a class with NO district, taught by
++// teacher A (the R4 finding: it leaves the teacher's classes, and its
++// student's controls go with it), plus a district B assignment that names
++// district A's class (only the filter keeps it from A's student).
++const SEED = {
++  'classes/class-a': { district: A, name: 'Algebra I — Lakeside', period: '1', teacherOfRecord: TEACHER_A, course: 'algebra1', courseLevel: 'standard', status: 'active' },
++  'classes/class-b': { district: B, name: 'Geometry — Riverbend', period: '1', teacherOfRecord: TEACHER_B, course: 'geometry', courseLevel: 'standard', status: 'active' },
++  'classes/class-none': { name: 'Unstamped Algebra', period: '2', teacherOfRecord: TEACHER_A, course: 'algebra1', courseLevel: 'standard', status: 'active' },
++  'assignments/asg-a': lesson('Lesson A: Linear equations', 'class-a', A),
++  'assignments/asg-b': lesson('Lesson B: Triangles', 'class-b', B),
++  'assignments/asg-b-names-a': lesson('Lesson B, naming class A', 'class-a', B),
++  'assignments/asg-none': lesson('Lesson with no district', 'class-a', null),
++  'grades/stu-a': { district: A, classId: 'class-a', classPeriod: '1', assignedTeacherEmail: TEACHER_A, firstName: 'Ana', lastName: 'Lakeside', studentName: 'Ana Lakeside', gradesByAssignment: { 'asg-a': { 0: { status: 'correct', bestPartialCredit: 100, partialCredit: 100, attemptCount: 1 } } } },
++  'grades/stu-b': { district: B, classId: 'class-b', classPeriod: '1', assignedTeacherEmail: TEACHER_B, firstName: 'Bo', lastName: 'Riverbend', studentName: 'Bo Riverbend', gradesByAssignment: {} },
++  'grades/stu-none': { classId: 'class-none', classPeriod: '2', assignedTeacherEmail: TEACHER_A, firstName: 'Cy', lastName: 'Unstamped', studentName: 'Cy Unstamped', gradesByAssignment: {} },
++  'studentAssignmentOverrides/ov-a': { district: A, classId: 'class-a', studentId: 'stu-a', assignmentId: 'asg-a', authorizedTeacherEmails: [TEACHER_A], excused: true },
++  'studentAssignmentOverrides/ov-b': { district: B, classId: 'class-b', studentId: 'stu-b', assignmentId: 'asg-b', authorizedTeacherEmails: [TEACHER_B], excused: true },
++  'studentAssignmentOverrides/ov-none': { classId: 'class-none', studentId: 'stu-none', assignmentId: 'asg-a', authorizedTeacherEmails: [TEACHER_A], excused: true },
++};
++const OF_A = ['class-a', 'asg-a', 'stu-a', 'ov-a'];
++const OF_B = ['class-b', 'asg-b', 'asg-b-names-a', 'stu-b', 'ov-b'];
++const OF_NONE = ['class-none', 'asg-none', 'stu-none', 'ov-none'];
++
++/* ------------------------------------------------- the callables, faked */
++
++const callables = [];
++let roleForCallables = 'teacher';
++const fakeFunctions = () => new Promise((resolve) => {
++  const server = http.createServer((req, res) => {
++    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST, OPTIONS' };
++    if (req.method === 'OPTIONS') { res.writeHead(204, cors); res.end(); return; }
++    const name = req.url.split('/').pop().split('?')[0];
++    callables.push(name);
++    const result = name === 'resolveSignedInRole' ? { role: roleForCallables } : {};
++    res.writeHead(200, { ...cors, 'content-type': 'application/json' });
++    res.end(JSON.stringify({ result }));
++  }).listen(15609, '127.0.0.1', () => resolve(server));
++});
++
++const serve = (dir, port) => new Promise((resolve) => {
++  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.wasm': 'application/wasm' };
++  const server = http.createServer((req, res) => {
++    const name = decodeURIComponent(req.url.split('?')[0]);
++    let file = path.join(dir, name);
++    if (!file.startsWith(dir) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
++      if (path.extname(name)) { res.writeHead(404); res.end(); return; }
++      file = path.join(dir, 'index.html');
++    }
++    res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' });
++    fs.createReadStream(file).pipe(res);
++  }).listen(port, '127.0.0.1', () => resolve(server));
++});
++
++/* ------------------------------------------------------------ one caller */
++
++const offsite = new Set();
++const failures = [];
++const check = (label, fn) => {
++  try { fn(); console.log(`ok   ${label}`); } catch (error) { failures.push(label); console.log(`FAIL ${label}\n     ${String(error.message).split('\n').join('\n     ')}`); }
++};
++// Every id the app's own lists (and the direct builders) returned, by collection.
++const idsBy = (entries) => {
++  const out = {};
++  entries.filter((entry) => entry.kind === 'list' && Array.isArray(entry.ids)).forEach((entry) => {
++    const collectionName = entry.path.split('/').pop();
++    (out[collectionName] ||= new Set());
++    entry.ids.forEach((id) => out[collectionName].add(id));
++  });
++  return Object.fromEntries(Object.entries(out).map(([key, set]) => [key, [...set].sort()]));
++};
++const all = (byCollection) => Object.values(byCollection).flat();
++
++async function visit(browser, { email, role, builders }) {
++  roleForCallables = role;
++  const context = await browser.newContext();
++  await context.route('**/*', (route) => {
++    const url = new URL(route.request().url());
++    if (url.hostname === '127.0.0.1' || url.hostname === 'localhost') return route.continue();
++    offsite.add(url.origin);
++    return route.abort();
++  });
++  const page = await context.newPage();
++  const errors = [];
++  page.on('pageerror', (error) => errors.push(error.message.slice(0, 200)));
++  const callStart = callables.length;
++  await page.goto('http://127.0.0.1:15601/');
++  await page.waitForFunction(() => window.districtJourneyReady === true, null, { timeout: 30_000 });
++  const switches = await page.evaluate(() => window.districtJourney.switches);
++  const uid = await page.evaluate(([e, p]) => window.districtJourney.signIn(e, p), [email, PASSWORD]);
++  const callerDistrict = await page.evaluate(() => window.districtJourney.callerDistrict());
++  // The app hydrates and opens its lists.
++  await page.waitForTimeout(7_000);
++  // A teacher opens Classes (their class list on screen) and the Action Center
++  // (the roster's grade records, row 5, and their students' controls, row 7),
++  // by the app's own navigation, as a teacher does.
++  const opened = [];
++  let text = '';
++  if (role === 'teacher') {
++    for (const label of ['Classes', 'Action Center']) {
++      // eslint-disable-next-line no-await-in-loop
++      const found = await page.evaluate((name) => {
++        // The nav item's own text: an icon, then the name.
++        const control = [...document.querySelectorAll('button, a, [role=tab]')].find((el) => {
++          const words = (el.textContent || '').replace(/\s+/g, ' ').trim();
++          return words.endsWith(name) && !/[A-Za-z]/.test(words.slice(0, words.length - name.length));
++        });
++        if (!control) return false;
++        control.click();
++        return true;
++      }, label);
++      opened.push(`${label}: ${found ? 'opened' : 'NOT FOUND'}`);
++      // eslint-disable-next-line no-await-in-loop
++      await page.waitForTimeout(4_000);
++      // eslint-disable-next-line no-await-in-loop
++      text += `\n${await page.evaluate(() => document.body.innerText)}`;
++    }
++  } else {
++    text = await page.evaluate(() => document.body.innerText);
++  }
++  const built = await page.evaluate((input) => window.districtJourney.builders(input), builders);
++  const saved = role === 'teacher' ? await page.evaluate(() => window.districtJourney.saveTopicStyle('week')) : null;
++  // The app's own reads and the builders, taken BEFORE the direct reads (which bypass every filter).
++  const log = await page.evaluate(() => [...(globalThis.__districtLog || [])]);
++  const direct = await page.evaluate(() => window.districtJourney.direct({ classId: 'class-a', collectionName: 'classes' }));
++  await context.close();
++  return { email, uid, switches, callerDistrict, text, opened, lists: idsBy(log), log, built, saved, direct, callables: callables.slice(callStart), errors };
++}
++
++/* --------------------------------------------------------------- the run */
++
++const auth = admin.auth();
++const users = {};
++const makeUser = async (key, email, claims) => {
++  const user = await auth.createUser({ email, password: PASSWORD, emailVerified: true });
++  await auth.setCustomUserClaims(user.uid, claims);
++  users[key] = { email, uid: user.uid };
++};
++await makeUser('teacherA', TEACHER_A, { role: 'teacher', district: A });
++await makeUser('teacherB', TEACHER_B, { role: 'teacher', district: B });
++await makeUser('studentA', 'stu-a@example.test', { role: 'student', studentId: 'stu-a', district: A });
++await makeUser('teacherNone', TEACHER_NONE, { role: 'teacher' });
++const batch = fdb.batch();
++Object.entries(SEED).forEach(([docPath, data]) => batch.set(fdb.doc(docPath), data));
++if (ENFORCED) batch.set(fdb.doc('platformFlags/districtTenancy'), { enforced: true });
++await batch.commit();
++
++const functionsServer = await fakeFunctions();
++const pageServer = await serve(DIST, 15601);
++const browser = await chromium.launch();
++const preference = async (uid) => { const snap = await fdb.doc(`teacherPreferences/${uid}`).get(); return snap.exists ? snap.data() : null; };
++try {
++  console.log(`rules: ${process.env.DISTRICT_SWITCHES_RULES || 'firestore.rules'}; enforcement flag ${ENFORCED ? 'enforced: true' : 'absent'}`);
++
++  const a = await visit(browser, { email: TEACHER_A, role: 'teacher', builders: { classId: 'class-a', studentClassId: 'class-a', email: TEACHER_A } });
++  check('1. the page was built with both district switches on, and the wiring is in place', () => {
++    assert.deepEqual(a.switches, { browserCarriesDistrict: true, queriesAskByDistrict: true, wired: true });
++  });
++  check('2. teacher A: the token gives the wiring district-a', () => assert.deepEqual(a.callerDistrict, { district: A }));
++  check('2. teacher A opened Classes and the Action Center by the app\'s own navigation', () => assert.deepEqual(a.opened, ['Classes: opened', 'Action Center: opened']));
++  check('2. teacher A: their class, assignment, student\'s grade record and controls are listed', () => {
++    assert.ok(a.lists.classes?.includes('class-a'), `classes: ${a.lists.classes}`);
++    assert.ok(a.lists.assignments?.includes('asg-a'), `assignments: ${a.lists.assignments}`);
++    assert.ok(a.lists.grades?.includes('stu-a'), `grades: ${a.lists.grades}`);
++    assert.ok(a.lists.studentAssignmentOverrides?.includes('ov-a'), `controls: ${a.lists.studentAssignmentOverrides}`);
++  });
++  check('2. teacher A: nothing of district B in any list', () => {
++    assert.deepEqual(all(a.lists).filter((id) => OF_B.includes(id)), []);
++  });
++  check('2. teacher A: the class with no district, its assignment and its controls are absent (the R4 finding)', () => {
++    assert.deepEqual(all(a.lists).filter((id) => ['class-none', 'asg-none', 'ov-none'].includes(id)), []);
++  });
++  // Found by this journey: the roster (row 5) is owner-tied for a teacher (it
++  // asks assignedTeacherEmail == the teacher, not by district), so the
++  // unstamped class's student is still listed while their class and controls
++  // are gone. Held as it is, so a change to it is seen.
++  check('2. teacher A: the unstamped class\'s student is still listed, through the owner-tied roster only', () => {
++    assert.ok(a.lists.grades?.includes('stu-none'), `grades: ${a.lists.grades}`);
++    const roster = a.log.filter((entry) => entry.path === 'grades' && Array.isArray(entry.ids) && entry.ids.includes('stu-none'));
++    assert.ok(roster.length > 0 && roster.every((entry) => entry.filters.some((filter) => filter.startsWith('assignedTeacherEmail ')) && !entry.filters.some((filter) => filter.startsWith('district '))),
++      JSON.stringify(roster.map((entry) => entry.filters)));
++  });
++  check('2. teacher A: the screen names their class, and not district B\'s or the unstamped one', () => {
++    assert.match(a.text, /Algebra I — Lakeside/);
++    assert.doesNotMatch(a.text, /Geometry — Riverbend|Unstamped Algebra/);
++  });
++  const prefA = await preference(a.uid);
++  check('3. teacher A\'s saved preference carries district: \'district-a\' (R3)', () => {
++    assert.deepEqual(a.saved, { ok: true });
++    assert.equal(prefA?.district, A);
++    assert.equal(prefA?.classroomTopicStyle, 'week');
++  });
++
++  const s = await visit(browser, { email: 'stu-a@example.test', role: 'student', builders: { studentClassId: 'class-a', teacher: false } });
++  check('4. student A: their class\'s list holds A\'s assignment only (not B\'s that names their class, not one with no district)', () => {
++    assert.ok(s.lists.assignments?.includes('asg-a'), `assignments: ${s.lists.assignments}`);
++    assert.deepEqual((s.lists.assignments || []).filter((id) => ['asg-b-names-a', 'asg-none', 'asg-b'].includes(id)), []);
++  });
++  check('4. student A: their own grade record is read', () => {
++    assert.ok(s.log.some((entry) => entry.kind === 'doc' && entry.path === 'grades/stu-a' && Array.isArray(entry.ids) && entry.ids.includes('stu-a'))
++      || s.lists.grades?.includes('stu-a'), 'grades/stu-a was read');
++  });
++
++  const b = await visit(browser, { email: TEACHER_B, role: 'teacher', builders: { classId: 'class-b', studentClassId: 'class-a', email: TEACHER_B } });
++  check('5. teacher B: their own class is listed', () => assert.ok(b.lists.classes?.includes('class-b'), `classes: ${b.lists.classes}`));
++  check('5. teacher B: none of district A\'s records in any list (the filter), and no unstamped record', () => {
++    assert.deepEqual(all(b.lists).filter((id) => OF_A.includes(id) || OF_NONE.includes(id)), []);
++  });
++  check('5. teacher B: the screen names none of district A\'s classes', () => assert.doesNotMatch(b.text, /Algebra I — Lakeside|Unstamped Algebra/));
++  const prefB = await preference(b.uid);
++  check('5. teacher B\'s preference carries district-b', () => assert.equal(prefB?.district, B));
++
++  const n = await visit(browser, { email: TEACHER_NONE, role: 'teacher', builders: { classId: 'class-a', studentClassId: 'class-a', email: TEACHER_NONE } });
++  if (!ENFORCED) {
++    check('6. a teacher with no district claim: today\'s lists, unfiltered (every class listed)', () => {
++      assert.ok(n.callerDistrict === null || (typeof n.callerDistrict === 'object' && !('district' in n.callerDistrict)), `no district for the wiring: ${JSON.stringify(n.callerDistrict)}`);
++      ['class-a', 'class-b', 'class-none'].forEach((id) => assert.ok(n.lists.classes?.includes(id), `classes: ${n.lists.classes}`));
++      assert.ok(n.log.filter((entry) => entry.path === 'classes').every((entry) => !entry.filters.some((filter) => filter.startsWith('district '))), 'no list asked by district');
++    });
++    const prefN = await preference(n.uid);
++    check('6. a teacher with no district claim: their preference carries no district field', () => {
++      assert.ok(prefN, 'saved');
++      assert.equal('district' in prefN, false);
++    });
++  } else {
++    // Enforced, a caller with no district is no district's: the rules refuse them.
++    check('6. enforced rules: a teacher with no district claim gets no class, and their preference is refused', () => {
++      // No list of classes came back with a class in it (the app may not ask at all once refused).
++      assert.deepEqual(n.lists.classes || [], [], `classes: ${n.lists.classes}`);
++      assert.equal(n.saved?.ok, false, JSON.stringify(n.saved));
++      assert.match(n.saved?.error || '', /permission-denied/);
++    });
++    const prefN = await preference(n.uid);
++    check('6. enforced rules: nothing was saved for the teacher with no district claim', () => assert.equal(prefN, null));
++  }
++
++  if (ENFORCED) {
++    check('7. enforced rules: teacher B\'s direct read of district A\'s class, bypassing the filter, is refused', () => {
++      assert.equal(b.direct[0].error, 'permission-denied', JSON.stringify(b.direct[0]));
++      assert.equal(b.direct[1].error, 'permission-denied', JSON.stringify(b.direct[1]));
++    });
++    check('7. enforced rules: teacher A still reads their own class directly', () => {
++      assert.deepEqual(a.direct[0].ids, ['class-a'], JSON.stringify(a.direct[0]));
++    });
++  } else {
++    console.log(`info 7. today's rules: teacher B's direct read of classes/class-a: ${JSON.stringify(b.direct[0].ids ?? b.direct[0].error)}; an unfiltered list of classes: ${JSON.stringify(b.direct[1].ids ?? b.direct[1].error)} (not asserted: today's rules do not refuse it; see the header)`);
++  }
++
++  check('no request left 127.0.0.1 for a Firebase or Google host', () => {
++    assert.deepEqual([...offsite].filter((origin) => /google|firebase|gstatic/i.test(origin)), []);
++  });
++  console.log(`faked callables called: ${[...new Set(callables)].sort().join(', ') || 'none'}`);
++  console.log(`other blocked origins: ${[...offsite].join(', ') || 'none'}`);
++  [a, s, b, n].forEach((visitResult) => visitResult.errors.length && console.log(`page errors (${visitResult.email}): ${visitResult.errors.join(' | ')}`));
++} finally {
++  await browser.close();
++  pageServer.close();
++  functionsServer.close();
++}
++if (failures.length) {
++  console.log(`\n${failures.length} check(s) failed.`);
++  process.exit(1);
++}
++console.log('\nevery check passed.');
+diff --git a/tests/browser/districtSwitchesOn/firebase.json b/tests/browser/districtSwitchesOn/firebase.json
+new file mode 100644
+index 00000000..9d16d213
+--- /dev/null
++++ b/tests/browser/districtSwitchesOn/firebase.json
+@@ -0,0 +1,13 @@
++{
++  "firestore": {
++    "rules": "rules.copy.rules"
++  },
++  "emulators": {
++    "firestore": { "host": "127.0.0.1", "port": 18380, "websocketPort": 18385 },
++    "auth": { "host": "127.0.0.1", "port": 19399 },
++    "hub": { "host": "127.0.0.1", "port": 14610 },
++    "logging": { "host": "127.0.0.1", "port": 14710 },
++    "ui": { "enabled": false },
++    "singleProjectMode": true
++  }
++}
+diff --git a/tests/browser/districtSwitchesOn/firebaseAppEmulator.js b/tests/browser/districtSwitchesOn/firebaseAppEmulator.js
+new file mode 100644
+index 00000000..f636c4ca
+--- /dev/null
++++ b/tests/browser/districtSwitchesOn/firebaseAppEmulator.js
+@@ -0,0 +1,19 @@
++// Stands in for src/firebaseApp.js (the LIVE project's config) in the
++// district switches journey ONLY: a demo- project, Auth on the local emulator,
++// Functions on the journey's local fake callable server (drive.mjs). Nothing
++// here can reach a real project. The ports are the journey's own (firebase.json).
++import { initializeApp, getApps, getApp } from 'firebase/app';
++import { getAuth, connectAuthEmulator } from 'firebase/auth';
++import { getFunctions, connectFunctionsEmulator } from 'firebase/functions';
++
++export const DISTRICT_SWITCHES_PROJECT = 'demo-district-switches-on';
++const app = getApps().length ? getApp() : initializeApp({
++  projectId: DISTRICT_SWITCHES_PROJECT,
++  apiKey: 'demo-key',
++  authDomain: `${DISTRICT_SWITCHES_PROJECT}.firebaseapp.com`,
++});
++export const auth = getAuth(app);
++connectAuthEmulator(auth, 'http://127.0.0.1:19399', { disableWarnings: true });
++export const functions = getFunctions(app);
++connectFunctionsEmulator(functions, '127.0.0.1', 15609);
++export { app };
+diff --git a/tests/browser/districtSwitchesOn/firestoreRecorder.js b/tests/browser/districtSwitchesOn/firestoreRecorder.js
+new file mode 100644
+index 00000000..d5e544fc
+--- /dev/null
++++ b/tests/browser/districtSwitchesOn/firestoreRecorder.js
+@@ -0,0 +1,54 @@
++// The real Firestore SDK, with getDocs and onSnapshot observed: what each list
++// asked (its collection and filters) and which ids came back. Every other export
++// is the SDK's own, and nothing src/ sends is changed. (From the readiness
++// lane's by-hand R4 check, slice-patches/switch-on-checks/r4/firestoreRecorder.js.)
++import { getDocs as realGetDocs, onSnapshot as realOnSnapshot } from 'firebase/firestore';
++export * from 'firebase/firestore';
++
++const log = (globalThis.__districtLog = globalThis.__districtLog || []);
++const val = (v) => {
++  if (!v || typeof v !== 'object') return v;
++  if ('stringValue' in v) return v.stringValue;
++  if ('arrayValue' in v) return (v.arrayValue.values || []).map(val);
++  if ('integerValue' in v) return Number(v.integerValue);
++  if ('booleanValue' in v) return v.booleanValue;
++  return JSON.stringify(v);
++};
++const describeTarget = (target) => {
++  try {
++    if (target?.type === 'document') return { kind: 'doc', path: target.path, filters: [] };
++    if (target?.type === 'collection') return { kind: 'list', path: target.path, filters: [] };
++    if (target?.type === 'query') {
++      const q = target._query;
++      const filters = (q.filters || []).flatMap((f) => (f.filters ? f.filters : [f]))
++        .map((f) => `${f.field.canonicalString()} ${f.op} ${JSON.stringify(val(f.value))}`);
++      return { kind: 'list', path: q.collectionGroup || q.path.canonicalString(), filters };
++    }
++  } catch (error) { return { kind: '?', path: String(error), filters: [] }; }
++  return { kind: '?', path: String(target), filters: [] };
++};
++export const describe = describeTarget;
++const ids = (snap) => (snap.docs ? snap.docs.map((d) => d.id).sort() : (snap.exists() ? [snap.id] : []));
++
++export async function getDocs(target) {
++  const entry = { how: 'getDocs', ...describeTarget(target), ids: null };
++  log.push(entry);
++  try { const snap = await realGetDocs(target); entry.ids = ids(snap); return snap; } catch (error) { entry.error = error?.code || String(error); throw error; }
++}
++
++export function onSnapshot(target, ...args) {
++  const entry = { how: 'listen', ...describeTarget(target), ids: null };
++  log.push(entry);
++  const wrapNext = (fn) => (snap) => { entry.ids = ids(snap); return fn && fn(snap); };
++  const wrapError = (fn) => (error) => { entry.error = error?.code || String(error); return fn && fn(error); };
++  let i = 0;
++  const out = [];
++  if (args[0] && typeof args[0] === 'object' && !('next' in args[0]) && !('error' in args[0])) { out.push(args[0]); i = 1; }
++  if (args[i] && typeof args[i] === 'object') {
++    const o = args[i];
++    out.push({ ...o, next: wrapNext(o.next?.bind(o)), error: wrapError(o.error?.bind(o)) });
++  } else {
++    out.push(wrapNext(args[i]), wrapError(args[i + 1]), args[i + 2]);
++  }
++  return realOnSnapshot(target, ...out);
++}
+diff --git a/tests/browser/districtSwitchesOn/page/index.html b/tests/browser/districtSwitchesOn/page/index.html
+new file mode 100644
+index 00000000..98c15eff
+--- /dev/null
++++ b/tests/browser/districtSwitchesOn/page/index.html
+@@ -0,0 +1 @@
++<!doctype html><html lang="en"><head><meta charset="utf-8"><title>District switches on</title></head><body><div id="root"></div><script type="module" src="./main.js"></script></body></html>
+diff --git a/tests/browser/districtSwitchesOn/page/main.js b/tests/browser/districtSwitchesOn/page/main.js
+new file mode 100644
+index 00000000..989bf21d
+--- /dev/null
++++ b/tests/browser/districtSwitchesOn/page/main.js
+@@ -0,0 +1,69 @@
++// The district switches journey's page: the REAL src/firebase.js (and so the
++// real carryCallerDistrict wiring the switches turn on), connected to the
++// Firestore emulator before anything is read, then the REAL app (src/main.jsx).
++// The journey (drive.mjs) signs in through the app's own Auth, reads what the
++// app's own lists asked and returned (firestoreRecorder.js), and calls a few
++// real functions directly:
++//   saveTeacherTopicStyle   one of R3's 22 writes, to read back the district it carries
++//   the real row 7 and row 8 builders (teacherClassControlsQuery,
++//   studentClassAssignmentsQuery), the lists a screen opens later
++//   a direct read that bypasses every filter, for the rules leg
++import { collection, connectFirestoreEmulator, doc, getDoc, getDocs } from 'firebase/firestore';
++import { signInWithEmailAndPassword } from 'firebase/auth';
++import { db } from '../../../../src/firebase.js';
++import { auth } from '../firebaseAppEmulator.js';
++import { saveTeacherTopicStyle } from '../../../../src/platform/classroom/teacherTopicStyle.js';
++import { teacherClassControlsQuery } from '../../../../src/platform/teacher/teacherClassControls.js';
++import { studentClassAssignmentsQuery } from '../../../../src/platform/assignments/studentAssignmentScope.js';
++import { describe } from '../firestoreRecorder.js';
++
++connectFirestoreEmulator(db, '127.0.0.1', 18380);
++
++const ready = async () => { if (typeof db.callerDistrictReady === 'function') await db.callerDistrictReady(); };
++const read = async (label, target) => {
++  try {
++    const snap = await (target.type === 'document' ? getDoc(target) : getDocs(target));
++    return { label, ...describe(target), ids: snap.docs ? snap.docs.map((d) => d.id).sort() : (snap.exists() ? [snap.id] : []) };
++  } catch (error) {
++    return { label, ...describe(target), error: error?.code || String(error) };
++  }
++};
++
++window.districtJourney = {
++  // What the build defined, as the page itself sees it: the journey refuses to pass unless both are true.
++  switches: {
++    browserCarriesDistrict: globalThis.__BROWSER_CARRIES_DISTRICT__ === true,
++    queriesAskByDistrict: globalThis.__QUERIES_ASK_BY_DISTRICT__ === true,
++    wired: typeof db.callerDistrictReady === 'function',
++  },
++  async signIn(email, password) {
++    await signInWithEmailAndPassword(auth, email, password);
++    return auth.currentUser.uid;
++  },
++  // The district the token gave the wiring (none: no field).
++  async callerDistrict() {
++    await ready();
++    return typeof db.callerDistrictField === 'function' ? db.callerDistrictField() : 'not wired';
++  },
++  async saveTopicStyle(style) {
++    await ready();
++    try { await saveTeacherTopicStyle(db, auth.currentUser.uid, style); return { ok: true }; } catch (error) { return { ok: false, error: String(error?.code || error) }; }
++  },
++  async builders({ classId, studentClassId, email, isRootAdmin = false, teacher = true }) {
++    await ready();
++    const out = [];
++    if (teacher) out.push(await read('row7 teacherClassControlsQuery', teacherClassControlsQuery(db, { isRootAdmin, email, classIds: [classId] })));
++    out.push(await read('row8 studentClassAssignmentsQuery', studentClassAssignmentsQuery(db, studentClassId)));
++    return out;
++  },
++  // Bypasses every filter: what the RULES alone allow this caller to read.
++  async direct({ classId, collectionName }) {
++    await ready();
++    return [
++      await read(`direct get classes/${classId}`, doc(db, 'classes', classId)),
++      await read(`direct list ${collectionName}`, collection(db, collectionName)),
++    ];
++  },
++};
++window.districtJourneyReady = true;
++import('../../../../src/main.jsx');
+diff --git a/tests/browser/districtSwitchesOn/run.mjs b/tests/browser/districtSwitchesOn/run.mjs
+new file mode 100644
+index 00000000..b08f028f
+--- /dev/null
++++ b/tests/browser/districtSwitchesOn/run.mjs
+@@ -0,0 +1,59 @@
++#!/usr/bin/env node
++/*
++ * Run the district switches journey (drive.mjs): build the page with both
++ * switches on, start the Auth and Firestore emulators on the journey's own
++ * ports with a BYTE COPY of the rules file, and drive it.
++ *
++ *   node tests/browser/districtSwitchesOn/run.mjs
++ *       today's firestore.rules, the enforcement flag absent (what CI runs)
++ *   node tests/browser/districtSwitchesOn/run.mjs --rules <file> --enforced
++ *       another rules file (the promoted two-district rules), with
++ *       platformFlags/districtTenancy { enforced: true }: district B's direct
++ *       read of district A's records must then be REFUSED
++ *   DISTRICT_SWITCHES=off node tests/browser/districtSwitchesOn/run.mjs
++ *       both switches built off: the journey must FAIL (it checks first)
++ *
++ * Everything it writes goes to a scratch directory (os.tmpdir()), never into
++ * the repository: the build, the emulator config and the rules copy. The
++ * project is demo-district-switches-on: the emulators refuse anything else.
++ */
++import { spawnSync } from 'node:child_process';
++import { createHash } from 'node:crypto';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const repo = path.resolve(here, '../../..');
++const args = process.argv.slice(2);
++const option = (name) => { const at = args.indexOf(name); return at === -1 ? null : args[at + 1]; };
++const rulesFile = path.resolve(repo, option('--rules') || 'firestore.rules');
++const enforced = args.includes('--enforced');
++const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'district-switches-on-'));
++const dist = path.join(scratch, 'dist');
++const sha = (file) => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
++
++const step = (label, command, commandArgs, env = {}) => {
++  console.log(`\n== ${label}`);
++  const run = spawnSync(command, commandArgs, { cwd: repo, stdio: 'inherit', env: { ...process.env, ...env } });
++  if (run.status !== 0) { console.error(`${label} failed (exit ${run.status})`); process.exit(run.status || 1); }
++};
++
++step('build the page (both district switches defined in the build)', process.execPath,
++  [path.join(repo, 'node_modules/vite/bin/vite.js'), 'build', '--config', path.join(here, 'vite.config.mjs')],
++  { DISTRICT_SWITCHES_OUT: dist });
++
++const config = JSON.parse(fs.readFileSync(path.join(here, 'firebase.json'), 'utf8'));
++fs.copyFileSync(rulesFile, path.join(scratch, config.firestore.rules));
++fs.writeFileSync(path.join(scratch, 'firebase.json'), `${JSON.stringify(config, null, 2)}\n`);
++console.log(`\nrules: ${path.relative(repo, rulesFile)} sha256 ${sha(rulesFile)}; the emulator's copy sha256 ${sha(path.join(scratch, config.firestore.rules))}`);
++console.log(`enforcement flag platformFlags/districtTenancy: ${enforced ? 'enforced: true' : 'absent'}`);
++
++step('the journey, in the emulators', process.execPath, [
++  path.join(repo, 'node_modules/firebase-tools/lib/bin/firebase.js'),
++  '--config', path.join(scratch, 'firebase.json'),
++  'emulators:exec', '--only', 'firestore,auth', '--project', 'demo-district-switches-on',
++  `node ${JSON.stringify(path.join(here, 'drive.mjs'))}`,
++], { DISTRICT_SWITCHES_DIST: dist, DISTRICT_SWITCHES_ENFORCED: enforced ? 'true' : 'false', DISTRICT_SWITCHES_RULES: path.relative(repo, rulesFile) });
++fs.rmSync(scratch, { recursive: true, force: true });
+diff --git a/tests/browser/districtSwitchesOn/vite.config.mjs b/tests/browser/districtSwitchesOn/vite.config.mjs
+new file mode 100644
+index 00000000..d1a03b06
+--- /dev/null
++++ b/tests/browser/districtSwitchesOn/vite.config.mjs
+@@ -0,0 +1,59 @@
++// THE DISTRICT SWITCHES, BUILT ON (journey: drive.mjs; run: run.mjs).
++//
++// Vite's production pipeline over a small page (page/main.js) that runs the
++// REAL app (src/main.jsx) and the REAL src/firebase.js, with both district
++// switch constants DEFINED here, the same mechanism vite.config.js uses:
++//   globalThis.__BROWSER_CARRIES_DISTRICT__   (R3: the browser carries the district)
++//   globalThis.__QUERIES_ASK_BY_DISTRICT__    (R4: the role-wide lists ask by district)
++// No switch's committed value is read or changed: src/platform/district/
++// browserCarriesDistrict.js stays as it is. DISTRICT_SWITCHES=off builds both
++// false, which the journey must refuse to pass (drive.mjs checks the page's
++// own report of the constants first).
++//
++// Only src/firebaseApp.js (the live project's config) is swapped, for
++// firebaseAppEmulator.js: a demo- project, Auth on the emulator, Functions on
++// the journey's local fake. 'firebase/firestore' is observed through
++// firestoreRecorder.js, which re-exports the real SDK. Everything else in src/
++// is the real code. Nothing here is in any first load: this page is built
++// only by this harness, into a directory outside the repository's dist/.
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { defineConfig } from 'vite';
++import react from '@vitejs/plugin-react';
++import { swapModules } from '../emulator/swapModules.mjs';
++import { COURSE_CALCULATOR_RULE } from '../../../src/platform/policies/courseCalculatorSwitch.js';
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const repo = path.resolve(here, '../../..');
++const recorder = path.join(here, 'firestoreRecorder.js');
++const on = process.env.DISTRICT_SWITCHES !== 'off';
++const outDir = process.env.DISTRICT_SWITCHES_OUT;
++if (!outDir) throw new Error('DISTRICT_SWITCHES_OUT names the build directory (run.mjs sets it).');
++
++const observeFirestore = {
++  name: 'district-switches-observe-firestore',
++  enforce: 'pre',
++  resolveId(source, importer) {
++    return source === 'firebase/firestore' && importer && path.resolve(importer) !== recorder ? recorder : null;
++  },
++};
++
++export default defineConfig({
++  root: path.join(here, 'page'),
++  logLevel: 'warn',
++  plugins: [
++    observeFirestore,
++    swapModules('district-switches-swap', [[path.join(repo, 'src/firebaseApp.js'), path.join(here, 'firebaseAppEmulator.js')]]),
++    react(),
++  ],
++  define: {
++    'globalThis.__BROWSER_CARRIES_DISTRICT__': JSON.stringify(on),
++    'globalThis.__QUERIES_ASK_BY_DISTRICT__': JSON.stringify(on),
++    'globalThis.__COURSE_CALCULATOR_RULE__': JSON.stringify(COURSE_CALCULATOR_RULE),
++  },
++  resolve: {
++    dedupe: ['mathjs'],
++    alias: [{ find: /^re2js$/, replacement: path.join(repo, 'src/platform/runtime/re2jsNotBundled.js') }],
++  },
++  build: { outDir, emptyOutDir: true },
++});
+diff --git a/tests/platform/districtSwitchesOnHarness.test.mjs b/tests/platform/districtSwitchesOnHarness.test.mjs
+new file mode 100644
+index 00000000..4afb02f4
+--- /dev/null
++++ b/tests/platform/districtSwitchesOnHarness.test.mjs
+@@ -0,0 +1,75 @@
++// The district switches journey (tests/browser/districtSwitchesOn/): CI runs
++// it, it builds the switches ON without changing either committed value, and
++// it adds nothing to the app. The journey itself runs in the emulators
++// (npm run test:district-switches-on:emulator); this file holds its wiring.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync, statSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { ciPlan } from '../../scripts/lib/ciAreas.mjs';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const read = (file) => readFileSync(path.join(repo, file), 'utf8');
++const WORKFLOW = 'student-teacher-journeys';
++const JOB = 'district-switches-on';
++const pr = (files) => ciPlan({ event: 'pull_request', files, prNumber: 1, runId: 1 });
++
++test('CI: a change to the harness alone runs this job alone; firestore.rules and vite.config.js reach it', () => {
++  for (const file of ['tests/browser/districtSwitchesOn/drive.mjs', 'tests/browser/districtSwitchesOn/vite.config.mjs', 'firestore.rules', 'vite.config.js']) {
++    const plan = pr([file]);
++    assert.equal(plan.areas[WORKFLOW], true, file);
++    assert.ok(plan.only[WORKFLOW] === '' || plan.only[WORKFLOW].split(',').includes(JOB), `${file}: only ${plan.only[WORKFLOW]}`);
++  }
++  assert.equal(pr(['tests/browser/districtSwitchesOn/drive.mjs']).only[WORKFLOW], JOB);
++});
++
++test('CI: a change to a switch, a query or write site, or src/firebase.js runs the whole workflow, this job with it', () => {
++  for (const file of ['src/platform/district/browserCarriesDistrict.js', 'src/firebase.js', 'src/App.jsx', 'src/platform/assignments/studentAssignmentScope.js', 'src/platform/classroom/teacherTopicStyle.js']) {
++    const plan = pr([file]);
++    assert.equal(plan.areas[WORKFLOW], true, file);
++    assert.equal(plan.only[WORKFLOW], '', `${file}: every job`);
++  }
++});
++
++test('the workflow job: honours `only`, runs the npm script, and the script runs the harness', () => {
++  const workflow = read('.github/workflows/student-teacher-journeys.yml');
++  const at = workflow.indexOf(`\n  ${JOB}:\n`);
++  assert.ok(at > 0, 'the job is in the workflow');
++  const job = workflow.slice(at, workflow.indexOf('\n  district-id:\n', at));
++  assert.match(job, new RegExp(`if: \\$\\{\\{ !inputs\\.only \\|\\| contains\\(format\\(',\\{0\\},', inputs\\.only\\), ',${JOB},'\\) \\}\\}`));
++  assert.match(job, /run: npm --prefix functions ci/);
++  assert.match(job, /run: npm run test:district-switches-on:emulator/);
++  assert.equal(JSON.parse(read('package.json')).scripts['test:district-switches-on:emulator'], 'node tests/browser/districtSwitchesOn/run.mjs');
++});
++
++test('the build defines both switch constants (on unless DISTRICT_SWITCHES=off) and reads no committed value', () => {
++  const config = read('tests/browser/districtSwitchesOn/vite.config.mjs');
++  assert.match(config, /const on = process\.env\.DISTRICT_SWITCHES !== 'off';/);
++  assert.match(config, /'globalThis\.__BROWSER_CARRIES_DISTRICT__': JSON\.stringify\(on\),/);
++  assert.match(config, /'globalThis\.__QUERIES_ASK_BY_DISTRICT__': JSON\.stringify\(on\),/);
++  assert.doesNotMatch(config, /^import[^\n]*browserCarriesDistrict/m, 'it does not import the committed switches');
++  // Only the live project's config is swapped; src/firebase.js is the real one.
++  assert.match(config, /swapModules\('district-switches-swap', \[\[path\.join\(repo, 'src\/firebaseApp\.js'\), path\.join\(here, 'firebaseAppEmulator\.js'\)\]\]\)/);
++  // The journey refuses to pass unless the page itself saw both constants true.
++  assert.match(read('tests/browser/districtSwitchesOn/drive.mjs'), /assert\.deepEqual\(a\.switches, \{ browserCarriesDistrict: true, queriesAskByDistrict: true, wired: true \}\);/);
++});
++
++test('nothing in the app imports the harness, so no first load changes', () => {
++  const walk = (dir) => readdirSync(dir).flatMap((name) => {
++    const full = path.join(dir, name);
++    return statSync(full).isDirectory() ? walk(full) : [full];
++  });
++  const importers = walk(path.join(repo, 'src')).filter((file) => /\.(js|jsx|mjs)$/.test(file) && read(path.relative(repo, file)).includes('districtSwitchesOn'));
++  assert.deepEqual(importers, []);
++});
++
++test('the emulators only: a demo- project, the journey\'s own ports, and the rules are a copy made per run', () => {
++  const firebase = JSON.parse(read('tests/browser/districtSwitchesOn/firebase.json'));
++  assert.deepEqual([firebase.emulators.firestore.port, firebase.emulators.auth.port], [18380, 19399]);
++  assert.match(read('tests/browser/districtSwitchesOn/firebaseAppEmulator.js'), /export const DISTRICT_SWITCHES_PROJECT = 'demo-district-switches-on';/);
++  const run = read('tests/browser/districtSwitchesOn/run.mjs');
++  assert.match(run, /'--project', 'demo-district-switches-on'/);
++  assert.match(run, /fs\.mkdtempSync\(path\.join\(os\.tmpdir\(\), 'district-switches-on-'\)\)/);
++  assert.match(run, /const rulesFile = path\.resolve\(repo, option\('--rules'\) \|\| 'firestore\.rules'\);/);
++});
+-- 
+2.43.0
+
