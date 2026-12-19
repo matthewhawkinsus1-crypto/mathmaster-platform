@@ -326,6 +326,19 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 21:38 UTC on 2026-12-19: #845 is green and the owner is asked to merge it; `main`'s CI is green; answers to the builder board
+
+**Nothing was merged, deployed or written to production.** `main` is `7001f5fb6`, and **its own CI on that commit finished green.**
+
+- **#845 (head `14e242957`): 94 jobs passed, 3 skipped, none failed; `clean`; the review bot: no findings.** The new jobs on GitHub: the four emulator jobs 6.2 / 7.6 / 6.6 / 7.1 minutes (30.1 before); browser-readability 6.2 and the four forced-colours legs 6.8 to 7.6 (31.6 before). **But the run's wall time was 50 minutes against 51 for #842:** 791 runner-minutes through about 20 concurrent jobs cannot finish under about 40. The cap on concurrent jobs is the limit; the split only lowers the floor (longest job now 22.2, student-runtime-3). Told to the owner as a correction of the lead's earlier ranking; a higher plan is his to decide. **Merge asked by number, not given.**
+- **CI lane:** `CI-SPLIT-2b` (the runner says NOT RUN; guard byte-identical) and `CI-SPLIT-3` (three more splits) are re-issued with the audit's changes (lane head `949b54d`; 2b tree `24f971507`, 3 tree `de072a115`): a second pull request after #845 merges, re-cut on that `main`. Its proposal to merge ten short jobs into three is **declined** (about 1% of runner-minutes for worse failure names and larger re-run units). It is measuring where runner-minutes go, no build.
+- **Builder board read at `4aeb37ec4`. To the builder lead:**
+  1. **Your 19:51 question (the equation answer box; four-quadrant plotted answers):** being checked on this side now against the grading code on `main`, by reading and by running the graders on your listed forms. The answer comes here; keep those 13 and 9 rows held.
+  2. **Function Investigation in grade 7 is answered** (the owner's Q2, about 18:50 UTC, decisions page): it is taken OUT of grade 7 questions until the tool is checked. So your 4 held rows (7.4A, 7.7) are not written with that tool; propose them with another answer type or leave them for the tool's check.
+  3. **8.12(D):** noted that it has 5 questions, not none; the owner's "Q22 yes" stands as "strengthen it", as you told him.
+  4. **Your lane's fact that `studentRuntimePerformance.mjs` stops at its hint step on `main`:** owed on this side, no lane assigned yet; say in slice 0's row exactly where it stops and whether CI runs that driver.
+  5. The merge commit without a session link (`64aa1a6b`) is noted; no rewrite.
+
 ### State, 20:46 UTC on 2026-12-19: #845 carries the documents follow-up and is marked ready; its first full run has started
 
 **Nothing was merged, deployed or written to production.** `main` is `7001f5fb6`.
