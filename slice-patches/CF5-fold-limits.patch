@@ -1,7 +1,7 @@
-From f2bf30cf1cd29bd5a62b509673a715522770af75 Mon Sep 17 00:00:00 2001
+From d205a7799b8118adc2f43e45f55a89cf0a4c190a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 03:16:40 +0000
-Subject: [PATCH 1/2] CF5: the look-alike fold unwraps nested font groups; its
+Subject: [PATCH 1/3] CF5: the look-alike fold unwraps nested font groups; its
  order is pinned
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -286,26 +286,120 @@ index 860ff229..bfa50d85 100644
 2.43.0
 
 
-From 75f9dcb6693939d04c302093b7afe1821acc6f69 Mon Sep 17 00:00:00 2001
+From 1e3d2f9ca3965946b42459d6d49f8155155c85b8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sat, 19 Dec 2026 03:16:54 +0000
-Subject: [PATCH 2/2] CF5: switch-ledger box
+Date: Sat, 19 Dec 2026 05:11:17 +0000
+Subject: [PATCH 2/3] CF5: pin that \mathrm and \text stay as written, and name
+ the 64-group limit
+
+The limit fails safe (a group past the 64th stays wrapped), and no graded
+answer reaches it: over 240 characters is refused before it is read, and
+26 of the shortest group fit in 240.
+---
+ tests/platform/lookAlikeFold.test.mjs | 42 +++++++++++++++++++++++++++
+ 1 file changed, 42 insertions(+)
+
+diff --git a/tests/platform/lookAlikeFold.test.mjs b/tests/platform/lookAlikeFold.test.mjs
+index bfa50d85..1727212b 100644
+--- a/tests/platform/lookAlikeFold.test.mjs
++++ b/tests/platform/lookAlikeFold.test.mjs
+@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
+ import path from 'node:path';
+ import {
+   FOLD_LOOK_ALIKE_CHARACTERS,
++  MAX_TYPED_ANSWER_LENGTH,
+   foldLookAlikeCharacters,
+   normalizeAnswer,
+ } from '../../functions/shared/answerEquivalence.mjs';
+@@ -120,6 +121,47 @@ test('the fold, character by character: only the two blocks and the listed singl
+   for (const kept of ['2ⁿ', 'eˣ', 'a₁+a₂', 'x\\pm3', '±', '½', '\\divides', '\\mathbf{x}', 'x²', '×', '·', '　']) {
+     assert.equal(foldLookAlikeCharacters(kept), kept, kept);
+   }
++  // Only \mathit, \mathsf and \mathcal are unwrapped. \mathrm and \text are
++  // kept as written (audit two, CF5): an upright or text group can carry
++  // words or units, so it is not just another face of the same letters. A
++  // listed group inside one is still unwrapped; the outer one stays.
++  for (const kept of ['\\mathrm{x}', '\\text{x}', '\\mathrm{d}x', '\\text{cm}^{2}', '\\mathrm{x^{2}}', '\\text{ and }']) {
++    assert.equal(foldLookAlikeCharacters(kept), kept, kept);
++  }
++  assert.equal(foldLookAlikeCharacters('\\mathrm{\\mathit{x}}'), '\\mathrm{x}');
++  assert.equal(foldLookAlikeCharacters('\\text{\\mathsf{x}}+\\mathit{y}'), '\\text{x}+y');
++});
++
++/*
++ * THE 64-GROUP LIMIT (audit two, CF5). The walk visits at most 64 font
++ * groups in one value and then stops. It fails safe: a group past the 64th
++ * stays wrapped, as typed, so nothing is accepted through it.
++ *
++ * No typed answer reaches it. An answer over MAX_TYPED_ANSWER_LENGTH (240)
++ * characters is refused before it is read (typedEntryGuard.mjs), and the
++ * shortest group, \mathit{}, is 9, so at most 26 groups fit in an answer
++ * that is graded. Every group in one that fits is unwrapped.
++ */
++test('the 64-group limit: 64 groups unwrap, the 65th on stays as typed; no graded answer is long enough to reach it', () => {
++  const groups = (count, inner = 'x') => `\\mathit{${inner}}`.repeat(count);
++  assert.equal(foldLookAlikeCharacters(groups(64)), 'x'.repeat(64));
++  assert.equal(foldLookAlikeCharacters(groups(65)), `${'x'.repeat(64)}\\mathit{x}`);
++  assert.equal(foldLookAlikeCharacters(groups(70)), `${'x'.repeat(64)}${groups(6)}`);
++  // Unclosed groups count toward the limit too: each is visited, kept, and the walk moves on.
++  assert.equal(foldLookAlikeCharacters(`${'\\mathit{'.repeat(64)}\\mathit{x}`), `${'\\mathit{'.repeat(64)}\\mathit{x}`);
++
++  assert.equal(MAX_TYPED_ANSWER_LENGTH, 240);
++  const most = Math.floor((MAX_TYPED_ANSWER_LENGTH - 'x+1'.length) / '\\mathit{}'.length);
++  assert.equal(most, 26);
++  assert.ok(most < 64, 'the limit is past anything a graded answer can hold');
++  const { verdicts } = withSwitchOn([
++    [`${groups(most, '')}x+1`, 'x+1'],
++    [`${groups(most + 1, '')}x+1`, 'x+1'],
++    [`${groups(65, '')}x+1`, 'x+1'],
++  ]);
++  assert.deepEqual(verdicts[0], RIGHT, `${most} empty groups (${most * 9 + 3} characters): all unwrapped, accepted`);
++  assert.deepEqual(verdicts[1], WRONG, `${most + 1} groups: over ${MAX_TYPED_ANSWER_LENGTH} characters, refused before it is read`);
++  assert.deepEqual(verdicts[2], WRONG, '65 groups: refused for its length, and past the limit too');
+ });
+ 
+ /*
+-- 
+2.43.0
+
+
+From b0caf3357989d6ee6bb0d11c367bc6a2ee2c9419 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 08:36:05 +0000
+Subject: [PATCH 3/3] CF5: switch-ledger boxes and notes
 
 ---
- .../switch-ledger/functions/shared/answerEquivalence.mjs.json | 4 ++--
- 1 file changed, 2 insertions(+), 2 deletions(-)
+ .../functions/shared/answerEquivalence.mjs.json             | 6 +++++-
+ docs/plans/switch-ledger/notes/classroom-faults.md          | 5 +++++
+ 2 files changed, 10 insertions(+), 1 deletion(-)
 
 diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
-index 12fef0ac..b1002eef 100644
+index 12fef0ac..9eef48a6 100644
 --- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
-@@ -1,4 +1,4 @@
+@@ -1,4 +1,8 @@
  [
--{"key":"52c12bd9e65a871e","at":"+243","box":"b","what":"CF4 (classroom faults; owner 2026-12-18, accepted): the narrow look-alike fold (U+1D400-1D7FF and ℎ to plain letters and digits, U+FF01-FF5E to ASCII, ÷ and \\div to /, ′ ‘ ’ to ', “ ” to \", \\mathit/\\mathsf/\\mathcal unwrapped), only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped: the build drops it, first-load bytes unchanged, every grader reads what it read before); lookAlikeFold.test.mjs (the 21 rows and audit three's pairs in every grader, off and on; the sweep of every authored key and choice); here: `-export const normalizeStructuralMathLive = (value) => expandLatexShorthand(withoutEditorBookkeeping(asEditorSpelling(value)), { keepNegativ`"},
++{"key":"2f0adc7c11c1ddfb","at":"+150","box":"b","what":"CF5 (classroom faults): the flat font-group loop (4 passes of a no-brace regex) is replaced by the brace-balancing walk, at most 64 groups. Only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped; the build drops it). Tests: tests/platform/lookAlikeFold.test.mjs; sweep with the switch on, 0 verdict flips in either order."},
++{"key":"4ab45d6e7893f34c","at":"+112,30","box":"b","what":"CF5 (classroom faults): FONT_GROUP replaced by FONT_COMMAND and withoutFontGroups, which unwraps a \\\\mathit/\\\\mathsf/\\\\mathcal group to its own matching brace (skipping \\\\{ \\\\}), keeps an unclosed group as typed, and leaves \\\\mathrm and \\\\text alone. Only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped; the build drops it). Tests: tests/platform/lookAlikeFold.test.mjs; sweep with the switch on, 0 verdict flips in either order."},
+ {"key":"52c12bd9e65a871e","at":"+243","box":"b","what":"CF4 (classroom faults; owner 2026-12-18, accepted): the narrow look-alike fold (U+1D400-1D7FF and ℎ to plain letters and digits, U+FF01-FF5E to ASCII, ÷ and \\div to /, ′ ‘ ’ to ', “ ” to \", \\mathit/\\mathsf/\\mathcal unwrapped), only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped: the build drops it, first-load bytes unchanged, every grader reads what it read before); lookAlikeFold.test.mjs (the 21 rows and audit three's pairs in every grader, off and on; the sweep of every authored key and choice); here: `-export const normalizeStructuralMathLive = (value) => expandLatexShorthand(withoutEditorBookkeeping(asEditorSpelling(value)), { keepNegativ`"},
 -{"key":"a0cc0432b97c09e5","at":"+69,55","box":"b","what":"CF4 (classroom faults; owner 2026-12-18, accepted): the narrow look-alike fold (U+1D400-1D7FF and ℎ to plain letters and digits, U+FF01-FF5E to ASCII, ÷ and \\div to /, ′ ‘ ’ to ', “ ” to \", \\mathit/\\mathsf/\\mathcal unwrapped), only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped: the build drops it, first-load bytes unchanged, every grader reads what it read before); lookAlikeFold.test.mjs (the 21 rows and audit three's pairs in every grader, off and on; the sweep of every authored key and choice); here: `+export const FOLD_LOOK_ALIKE_CHARACTERS = false;`"}
-+{"key":"20fa863b4a6164d4","at":"+69,85","box":"b","what":"CF4 (classroom faults; owner 2026-12-18, accepted): the narrow look-alike fold (U+1D400-1D7FF and ℎ to plain letters and digits, U+FF01-FF5E to ASCII, ÷ and \\div to /, ′ ‘ ’ to ', “ ” to \", \\mathit/\\mathsf/\\mathcal unwrapped), only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped: the build drops it, first-load bytes unchanged, every grader reads what it read before); lookAlikeFold.test.mjs (the 21 rows and audit three's pairs in every grader, off and on; the sweep of every authored key and choice); CF5 (owner 2026-12-18; lead 2026-12-19): nested font groups unwrapped to their balancing brace, an unclosed one left as typed, and the fold's order after asEditorSpelling pinned (both orders grade alike); still only with the switch on, which ships off; lookAlikeFold.test.mjs; here: `+export const FOLD_LOOK_ALIKE_CHARACTERS = false;`"},
-+{"key":"52c12bd9e65a871e","at":"+243","box":"b","what":"CF4 (classroom faults; owner 2026-12-18, accepted): the narrow look-alike fold (U+1D400-1D7FF and ℎ to plain letters and digits, U+FF01-FF5E to ASCII, ÷ and \\div to /, ′ ‘ ’ to ', “ ” to \", \\mathit/\\mathsf/\\mathcal unwrapped), only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped: the build drops it, first-load bytes unchanged, every grader reads what it read before); lookAlikeFold.test.mjs (the 21 rows and audit three's pairs in every grader, off and on; the sweep of every authored key and choice); here: `-export const normalizeStructuralMathLive = (value) => expandLatexShorthand(withoutEditorBookkeeping(asEditorSpelling(value)), { keepNegativ`"}
++{"key":"a0cc0432b97c09e5","at":"+69,55","box":"b","what":"CF4 (classroom faults; owner 2026-12-18, accepted): the narrow look-alike fold (U+1D400-1D7FF and ℎ to plain letters and digits, U+FF01-FF5E to ASCII, ÷ and \\div to /, ′ ‘ ’ to ', “ ” to \", \\mathit/\\mathsf/\\mathcal unwrapped), only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped: the build drops it, first-load bytes unchanged, every grader reads what it read before); lookAlikeFold.test.mjs (the 21 rows and audit three's pairs in every grader, off and on; the sweep of every authored key and choice); here: `+export const FOLD_LOOK_ALIKE_CHARACTERS = false;`"},
++{"key":"db7f34eaceb72d49","at":"+143","box":"b","what":"CF5 (classroom faults): foldLookAlikeCharacters now ends with withoutFontGroups(text). Only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped; the build drops it). Tests: tests/platform/lookAlikeFold.test.mjs; sweep with the switch on, 0 verdict flips in either order."},
++{"key":"e2ea7dba3e43a13b","at":"+86,7","box":"b","what":"CF5 (classroom faults): the header comment says how nested and unclosed groups are read and that the fold runs after asEditorSpelling, either order grading alike. Only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped; the build drops it). Tests: tests/platform/lookAlikeFold.test.mjs; sweep with the switch on, 0 verdict flips in either order."}
  ]
+diff --git a/docs/plans/switch-ledger/notes/classroom-faults.md b/docs/plans/switch-ledger/notes/classroom-faults.md
+index 6d73fc47..433fbd27 100644
+--- a/docs/plans/switch-ledger/notes/classroom-faults.md
++++ b/docs/plans/switch-ledger/notes/classroom-faults.md
+@@ -65,3 +65,8 @@ Hunks in `functions/shared/answerEquivalence.mjs`, all box **b (behind an off sw
+ - The order: the fold stays after `asEditorSpelling`. The two read disjoint characters and neither writes one the other reads, so the order changes no verdict; `lookAlikeFold.test.mjs` grades every row, a grid of each look-alike beside each character `asEditorSpelling` reads, and every authored key and option the fold touches with the fold first and second (the helper's `--fold-first` swaps the call in a load hook), and requires the same verdicts. A fold that also read ² turns it red.
+ 
+ Sweep with the switch on (this tree: 590 files, 51,730 key strings, 153 cases the fold changes, 151 choice options and 2 typed keys): none changes verdict, in either order.
++
++Audit two's two tests, added in the re-cut on main 6371bbbf (after CF4 merged; the four CF5 hunks are boxed on their own, CF4's entries are as merged):
++
++- `\mathrm` and `\text` are kept as written. Only `\mathit`, `\mathsf` and `\mathcal` are another face of the same letters; an upright or text group can carry words or units. A listed group inside one is still unwrapped.
++- The 64-group limit is named and fails safe: the walk visits at most 64 groups, and a group past the 64th stays as typed. No graded answer reaches it. An answer over 240 characters (`MAX_TYPED_ANSWER_LENGTH`) is refused before it is read, and at most 26 of the shortest group, `\mathit{}`, fit in 240. The test checks this through every grader.
 -- 
 2.43.0
 

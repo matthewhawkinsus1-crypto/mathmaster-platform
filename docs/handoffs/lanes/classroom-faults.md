@@ -19,7 +19,7 @@ repair wait for CF2's measurements.
 | CF2 | each start logs its stages, on the device only (+48 / +95 / +88 gzip bytes; the owner accepted up to 0.1 KB) | 12418e41, merged as #823 | TAKE |
 | CF3 | "Week of Nov 16 – 20" topics, district time zone, no duplicate of an old-form week; teacher Home 1.2 KB smaller | e240b99b | TAKE |
 | CF4 | look-alike fold in the shared grader, behind `FOLD_LOOK_ALIKE_CHARACTERS` (ships off) | c808aed9 | TAKE |
-| CF5 | the fold's two known limits: nested font groups, order with asEditorSpelling (switch still off) | 75f9dcb6 | TAKE |
+| CF5 | the fold's two known limits: nested font groups, order with asEditorSpelling (switch still off) | b0caf335 (re-cut on 6371bbbf) | with audit two |
 
 CF3 and CF4 are stacked on main a53a3ab0 (CF2, tree 6a702bff), each on the one
 before. Patches, trees and gates: `slice-patches/README.md`. Still open from

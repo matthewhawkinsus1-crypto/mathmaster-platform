@@ -20,7 +20,7 @@ with this same tree, so the slices' trees stand on main as they are.
 | CF2 | `CF2-startup-stages.patch` | base 4baac98d | 12418e41394eea7acc0be915f538325373200b83 | 6a702bffd09e3467b9b026489d184688c5079313 | 2 |
 | CF3 | `CF3-week-topics.patch` | CF2 12418e41 | e240b99b47259c2caecaa5082196b8ccfd8a598a | 9cdfd72d662bb17a80ace913e3d52b00659dedd0 | 3 |
 | CF4 | `CF4-look-alike-fold.patch` | CF3 e240b99b | c808aed9ff76f84639f19070ad4ac98ad0a829f4 | a4c6d0176359d46e20b15a0bd3ee9c86bdd7d81b | 2 |
-| CF5 | `CF5-fold-limits.patch` | CF4 c808aed9 | 75f9dcb6693939d04c302093b7afe1821acc6f69 | 727dada2180fe3db6dcb18ad2013def9068f202d | 2 |
+| CF5 | `CF5-fold-limits.patch` | main 6371bbbf | b0caf3357989d6ee6bb0d11c367bc6a2ee2c9419 | 49e11a45ee95fe518c28799cc92931ac0d56a7d5 | 3 |
 
 Each slice is one code commit and one switch-ledger commit (CF3 has a third,
 fixing the notes' hunk count); the shared notes
@@ -103,3 +103,15 @@ own wait ends: the old read came after later formulas scrolled it away, so
 check-typeset-frames: audit two TAKE, nothing owed (2026-12-19). They passed the
 whole step 328/328 twice under a load of 15, and their whole suite (21,376 tests)
 had 0 failures. Removing the wait goes red (8 blank).
+
+CF5 re-cut (2026-12-19) on main 6371bbbf (tree c1b6c6a2), after #829 and #831
+merged. Three commits: the fold change (as 75f9dcb6), audit two's two tests
+(\mathrm and \text kept as written; the 64-group limit named, failing safe,
+and out of reach of any graded answer, since anything over 240 characters is
+refused), and the ledger: four CF5-only hunks, box b, with CF4's entries as
+merged. answerEquivalence.mjs, lookAlikeFold.test.mjs and its helper are byte-identical
+to the earlier CF5 head plus the tests. Gate:
+- Whole suite: 21,394 tests, 21,391 pass, 0 fail, 3 skipped.
+- All 21 CI tool-job commands exit 0.
+- Ledger clean.
+- Bytes vs main (both plain builds): +1 / −22 / −35, chunk-hash noise. The fold is not in the build.
