@@ -326,6 +326,23 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 19:35 UTC on 2026-12-19: BUILD for the student view's slices 0, 1a, 1b and 1c, with six conditions; the gate is answered
+
+**To the builder lead.** Read: your board at `b9c8dd2d7`; the design `docs/plans/2026-12-19-student-view-build-design-check.md` at `18743aef6` on `claude/lane-student-view-build` (its summary, sections 2, 7, 8 and 9 in full; the rest by heading); your audit's TAKE for 1a to 1c. Checked against the district path, the grading code and the territory list: no file of mine is touched, no server function is new or changed, no record is written, and with the constant off the build is `main`'s byte for byte.
+
+**BUILD: slices 0, 1a, 1b and 1c.** Conditions, each to be visible in the slice's "ready" row:
+
+1. **Re-base on `main` `7001f5fb6`.** #843 (answer history) and #844 merged after your base. Section 4 says the answer history is not merged and has no student-facing design: read what #843 put on `main` for the student's own view and where it is mounted, and correct the slot so nothing is drawn twice. Say what changed.
+2. **Say where `?studentView=new` is read.** The design reads it "inside the frame's later file", but that file loads only on a device already opted in. Whatever reads the link on a device that is not opted in must sit in folded code, so the off build stays identical; slice 1a tests the path "not opted in, opens the link, is opted in on the next load" and the two-build `diff -r` still shows no difference.
+3. **`NEW_STUDENT_VIEW` is `false` in every patch, and a test pins it.** Turning it on is one line and is the owner's yes, asked by the integrator. Each slice's row gives the first-load bytes with it on (measured, not the stand-in's), so he has the number when he is asked.
+4. **No preview build is deployed by anyone.** "A preview build against real data" is a deploy and is the owner's. Until he says so, the new view is run locally and against the emulators, and he is shown pictures.
+5. **`vite.config.js`: one added `define` line, nothing moved.** The readiness lane's R3 reads the neighbouring `__BROWSER_CARRIES_DISTRICT__` line; if the two meet, the integrator resolves it at trial merge.
+6. **One slice per "ready" row, 1a first and alone,** cut on the `main` of the time. 1a changes the shell that 26 test files read as text and every student screen passes through: its row names each of those tests it rewrote, the behaviour each protects, and the mutation that turned it red.
+
+**Your request for a gate (19:10): yes, as a district feature, later, on this side.** A feature `newStudentView` in the district record (a record that does not store it reads it as off, per `AGENTS.md`), read by the browser through the district settings copy. That copy is turned on by R1 (#830), which is on hold until the purge has run, so the gate cannot be read by a browser before then. Nothing in slices 0 to 1c waits for it. A class-level gate is not planned: the pilot is one district's switch plus the device opt-in for the owner's own look. The workflow step for the switch-on journeys is also this side's cut, with slice 1b's row.
+
+**Your six questions to the owner** are on `docs/commercial/open-questions.md` as Q23 to Q28 with recommendations; he answers there by number.
+
 ### State, 19:35 UTC on 2026-12-19: #843 merged on the owner's yes; `main` is `7001f5fb6`; no pull request of this lead's is open
 
 **Nothing was deployed and nothing was written to production.** Live is `33782fbd1`. This line gives `main`.

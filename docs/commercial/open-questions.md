@@ -6,13 +6,18 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 19:32 UTC on 2026-12-19. Builder board read at `ba47b512e`.
+Last refreshed: 19:35 UTC on 2026-12-19. Builder board read at `b9c8dd2d7`.
 
 ## Waiting on you now
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
-| - | - | Nothing is waiting on you here right now. | - | - |
+| Q23 | Builder | The new student view: is a setting on one device (opened by a special link) acceptable as the way you and a teacher look at it before any class has it? | **Yes.** It shows the new view only on that device, and the switch itself stays off in every release until you say otherwise. | How you are shown the frame. Slices 0 to 1c do not wait. |
+| Q24 | Builder | Which class is the pilot? | **Decide when the frame is ready to look at,** not now. The pilot is switched on by district, which needs #830 (stamping) first. | Nothing yet. |
+| Q25 | Builder | "Hide grade": for the visit only, or remembered on the device? Today it lasts one visit to Grades. | **For the visit, on every screen at once** (the builder's and the integrator's). A student who hides grades on a shared Chromebook and forgets may think they are gone. | The Grades slice (2b). |
+| Q26 | Builder | Should a teacher's preview of a student's work show the new view? | **Not until the new view is on for that teacher's class.** A teacher sees what most students see. | Slice 1a's rule (it leaves previews on today's view, which matches this). |
+| Q27 | Builder | The home-screen icon and app name (the "manifest"): it cannot be switched per student. | **Only when the new view goes on for the district,** and after the platform address is settled. | Slice 7, last. |
+| Q28 | Builder | Two layout choices: (a) Work View as the normal question layout, later, as its own design? (b) For a student with the "declutter" accommodation, the frame leaves out the breadcrumb, the points chip, the count badges and all but one notice. | **(a) Yes, later, as its own design:** it touches the engine every grader sits in. **(b) Yes to that list,** shown to a teacher who has such a student before the frame merges. | (b) slice 1b. |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 
