@@ -1,0 +1,335 @@
+From d3998164b5ac51b0749dfc7acedc698f953233e5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 08:06:12 +0000
+Subject: [PATCH] Refuse a sign-in that names a never-issued district before
+ three callables write
+
+With requestDistrictFromAccount on, manageAssignmentLifecycle (archive) and
+managePlatformHealthReporting wrote and only then refused (the health change
+left with no audit line), and migrateStudentAssignmentOverrides answered
+"internal". Each now refuses first, after its role check, with the district
+refusal's own words. Switch off (as shipped) and known districts: unchanged.
+---
+ .../functions/accountsFunctions.js.json       |  2 +
+ .../functions/authoringFunctions.js.json      |  4 +
+ .../functions/lib/districtStamp.js.json       |  1 +
+ .../functions/platformFunctions.js.json       |  2 +
+ ...allenge-solver-faults-unissued-district.md |  7 ++
+ functions/accountsFunctions.js                |  4 +-
+ functions/authoringFunctions.js               |  4 +-
+ functions/lib/districtStamp.js                | 24 ++++-
+ functions/platformFunctions.js                |  4 +-
+ tests/platform/districtStamping.test.mjs      |  2 +-
+ .../helpers/functionsBackendSource.mjs        |  8 +-
+ .../unissuedDistrictRefusedFirst.test.mjs     | 95 +++++++++++++++++++
+ 12 files changed, 149 insertions(+), 8 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/authoringFunctions.js.json
+ create mode 100644 docs/plans/switch-ledger/notes/challenge-solver-faults-unissued-district.md
+ create mode 100644 tests/platform/unissuedDistrictRefusedFirst.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index ebe9f85c..328a36a5 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -3,6 +3,7 @@
+ {"key":"0c20d83da10023e3","at":"+2808,0","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  const receipt = crypto.randomBytes(8).toString(\"hex\");`"},
+ {"key":"0ddff8ea0e135566","at":"+3036,4","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); and a real run counts by collection as its dry run does (byCollection, the lead's request of 2026-12-13); here: `-    deletedAuthUsers,`"},
+ {"key":"1bf36f6a196d8cf3","at":"+1023,5","box":"d","what":"the losing commit's ALREADY_EXISTS (gRPC 6) is answered with the checks' own HttpsError already-exists and the same words, not internal; reached only in the race; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator)"},
++{"key":"1cbd7f60eafac47c","at":"+17","box":"c","what":"the import of refuseUnissuedDistrict beside districtStampFor; the name only"},
+ {"key":"279bba01009aaabf","at":"+341,11","box":"b","what":"A1 (roles lane): resolveSignedInRole's platform-administrator branch, before the teacher check; taken only with ROLE_SWITCHES.issueRoleClaims on and an address on PLATFORM_ADMIN_EMAILS (empty as shipped); off it reads and writes nothing; platformRoles.test.mjs (\"resolveSignedInRole off\")"},
+ {"key":"2849a0bb0841f51b","at":"+347,4","box":"b","what":"KG13: the staff record is always a snapshot now, so its data is read without the null guard; KG14: a first sign-in is settled from it (requestDistrictFromAccount on; off: nothing)"},
+ {"key":"2c57e6e0db54c7ec","at":"+2911,3","box":"d","what":"each student found before anything is written"},
+@@ -18,6 +19,7 @@
+ {"key":"4cf0bcbff5f5f3bf","at":"+352,5","box":"b","what":"KG13: a sign-in whose record names another district than its token carries is refused before anything is written; acts only with issueDistrictClaim on"},
+ {"key":"521585b6324a058e","at":"+2539,2","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+const PERMANENT_DELETION_RECEIPT = \"permanentDeletionReceipt\";`"},
+ {"key":"56320f1215ba8973","at":"+2818,2","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  await studentSharedRecordScrub().scrubStudentFromSharedRecords({`"},
++{"key":"5cac82cedc9f3a10","at":"+1658,2","box":"b","what":"the three callables that write before their district stamp refuse a sign-in naming a never-issued district first (manageAssignmentLifecycle, managePlatformHealthReporting, migrateStudentAssignmentOverrides); decided only with requestDistrictFromAccount on, and off (as shipped) refuseUnissuedDistrict returns at once, reading and writing nothing; unissuedDistrictRefusedFirst.test.mjs (\"with request districts off\")"},
+ {"key":"5fe26bff700d4ab7","at":"+2690,0","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-exports.permanentlyDeleteStudent = onCall(async (request) => {`"},
+ {"key":"623fcdcd59c084a3","at":"+2973,14","box":"d","what":"the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  let keptRecords = {};`"},
+ {"key":"6a10e7679427f795","at":"+2881,2","box":"d","what":"the roster row deleted last"},
+diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+new file mode 100644
+index 00000000..70c853e2
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"238a7d5fbff2f6e4","at":"+1965,2","box":"b","what":"the three callables that write before their district stamp refuse a sign-in naming a never-issued district first (manageAssignmentLifecycle, managePlatformHealthReporting, migrateStudentAssignmentOverrides); decided only with requestDistrictFromAccount on, and off (as shipped) refuseUnissuedDistrict returns at once, reading and writing nothing; unissuedDistrictRefusedFirst.test.mjs (\"with request districts off\")"},
++{"key":"fc86115f767b2a8f","at":"+9","box":"c","what":"the import of refuseUnissuedDistrict beside districtStampFor; the name only"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/districtStamp.js.json b/docs/plans/switch-ledger/functions/lib/districtStamp.js.json
+index e820c1ce..0efa7d85 100644
+--- a/docs/plans/switch-ledger/functions/lib/districtStamp.js.json
++++ b/docs/plans/switch-ledger/functions/lib/districtStamp.js.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"4bf7267fe9f19dd7","at":"+25,20","box":"b","what":"KG14 (re-cut by SI1): districtStampFor, for a request awaiting its district, decides the stamp when it is used (refused before it is settled); a guess counter (guessCounter) is written unstamped while it awaits (the audit's SI1); no other request awaits"},
+ {"key":"8d0d9266800ab107","at":"+23","box":"c","what":"SI1: districtStampFor takes { guessCounter }, false unless the guess counter asks; the signature only"},
++{"key":"8dfba1088687b04e","at":"+77,23","box":"b","what":"refuseUnissuedDistrict, exported for the three callables that write before their district stamp, refuses a sign-in naming a never-issued district first (manageAssignmentLifecycle, managePlatformHealthReporting, migrateStudentAssignmentOverrides); decided only with requestDistrictFromAccount on, and off (as shipped) refuseUnissuedDistrict returns at once, reading and writing nothing; unissuedDistrictRefusedFirst.test.mjs (\"with request districts off\")"},
+ {"key":"a4cf40782d2290be","at":"+25,13","box":"b","what":"finding A2: with storedDecides, a record is stamped only when the stored record or the record written names a district, or claimRequired is on; else written as given (with stampNewWrites off, as shipped, the stamp returns it as given anyway); asked only by resolveSignedInRole's staff record write"},
+ {"key":"f20e03d10e829820","at":"+23","box":"c","what":"finding A2: districtStampFor takes { storedDecides } beside { guessCounter }, false unless the sign-in's staff record write asks; the signature only"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/platformFunctions.js.json b/docs/plans/switch-ledger/functions/platformFunctions.js.json
+index 6a4fa83a..f3df0f19 100644
+--- a/docs/plans/switch-ledger/functions/platformFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/platformFunctions.js.json
+@@ -2,6 +2,8 @@
+ {"key":"0291234b2a050748","at":"+99,4","box":"d","what":"the presence archive writes nothing for a roster row marked for deletion"},
+ {"key":"197c482846e613b2","at":"+10","box":"b","what":"the creation stamp exported for ask-teacher questions alone (stampCreatedAskTeacherQuestion; the owner's yes of 2026-12-12, cut by the lead's decision of 2026-12-16): each new question is stamped from its student's class; with requestDistrictFromAccount or stampNewWrites off (as shipped) it returns at once, reading and writing nothing; tests/integration/recordDistrict (\"off writes nothing\"), creationStamp.test.mjs"},
+ {"key":"7ce147f703eb2a4c","at":"+198,22","box":"b","what":"the creation stamp exported for ask-teacher questions alone (stampCreatedAskTeacherQuestion; the owner's yes of 2026-12-12, cut by the lead's decision of 2026-12-16): each new question is stamped from its student's class; with requestDistrictFromAccount or stampNewWrites off (as shipped) it returns at once, reading and writing nothing; tests/integration/recordDistrict (\"off writes nothing\"), creationStamp.test.mjs"},
++{"key":"95b163741e841eaa","at":"+60,2","box":"b","what":"the three callables that write before their district stamp refuse a sign-in naming a never-issued district first (manageAssignmentLifecycle, managePlatformHealthReporting, migrateStudentAssignmentOverrides); decided only with requestDistrictFromAccount on, and off (as shipped) refuseUnissuedDistrict returns at once, reading and writing nothing; unissuedDistrictRefusedFirst.test.mjs (\"with request districts off\")"},
++{"key":"977d5f66e738bb27","at":"+8","box":"c","what":"the import of refuseUnissuedDistrict beside districtStampFor; the name only"},
+ {"key":"a9b86fd65f87330c","at":"+8","box":"b","what":"the creation stamp exported for ask-teacher questions alone (stampCreatedAskTeacherQuestion; the owner's yes of 2026-12-12, cut by the lead's decision of 2026-12-16): each new question is stamped from its student's class; with requestDistrictFromAccount or stampNewWrites off (as shipped) it returns at once, reading and writing nothing; tests/integration/recordDistrict (\"off writes nothing\"), creationStamp.test.mjs"},
+ {"key":"c981204cd82fa2fe","at":"+20","box":"d","what":"the presence archive loads the deletion mark"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/challenge-solver-faults-unissued-district.md b/docs/plans/switch-ledger/notes/challenge-solver-faults-unissued-district.md
+new file mode 100644
+index 00000000..e34f4020
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/challenge-solver-faults-unissued-district.md
+@@ -0,0 +1,7 @@
++# Lane challenge-solver-faults, UNISSUED-DISTRICT: why the boxes
++
++Box b (behind a switch that is off): `refuseUnissuedDistrict` in `functions/lib/districtStamp.js` and its one call in each of `manageAssignmentLifecycle`, `managePlatformHealthReporting` and `migrateStudentAssignmentOverrides`, right after the callable's own role check. It decides only with `requestDistrictFromAccount` on, the condition under which `requestDistrict()` already refuses such a caller; off (as shipped) it returns at once, reads nothing, writes nothing, refuses nothing. With it on, the same caller was already refused, by the first stamp: after the archive's update, after the health setting changed (no audit line), and as "internal" for the migration. Now it is the same refusal, with the same words, first.
++
++Box c (no behaviour change): the three imports and the export of the new name; the name only.
++
++Proof: `tests/platform/unissuedDistrictRefusedFirst.test.mjs` (red on main for the three refusals with R2's switches on: written before refusing, "internal"; green after), with the switch off an unissued district is answered exactly as before, and a known district is answered with the same writes. The pinned tables of `districtWrappedAuthoring`, `districtWrappedAccounts` and `districtWrappedFunctions` are unchanged.
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index 4e563999..4711d244 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -15,7 +15,7 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
+ const { onDocumentWritten } = require("firebase-functions/v2/firestore");
+ const logger = require("firebase-functions/logger");
+ const authLib = require("./lib/auth");
+-const { districtStampFor } = require("./lib/districtStamp");
++const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
+ // Loaded only by a permanent deletion (the owner's deletion rule, group 1).
+ const studentOwnWorkErasure = () => require("./lib/studentOwnWorkErasure");
+ // The records a district may have to keep, and the path that deletes them when it asks (group 3).
+@@ -1674,6 +1674,8 @@ exports.setStudentAssignmentControls = onCall(withCallerDistrict("setStudentAssi
+  */
+ exports.migrateStudentAssignmentOverrides = onCall({ timeoutSeconds: 540 }, withCallerDistrict("migrateStudentAssignmentOverrides", async (request) => {
+   const actor = await requireRootAdmin(request);
++  // A permission refusal of its own, not the "internal" the error translation below makes of the stamp's.
++  await refuseUnissuedDistrict(request.auth);
+   const store = await studentOverrideStore();
+   const gate = await overrideRetirementGate();
+   const dryRun = request.data?.dryRun !== false;
+diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
+index c89ec3f2..45d11904 100644
+--- a/functions/authoringFunctions.js
++++ b/functions/authoringFunctions.js
+@@ -6,7 +6,7 @@
+ 
+ const crypto = require("crypto");
+ const { getSharedSetting } = require("./lib/sharedSettings");
+-const { districtStampFor } = require("./lib/districtStamp");
++const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
+ const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
+ const { onCall, HttpsError } = require("firebase-functions/v2/https");
+ const logger = require("firebase-functions/logger");
+@@ -1973,6 +1973,8 @@ exports.manageAssignmentLifecycle = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerD
+   const snapshot = await assignmentForTeacherCall(request, db);
+   const ref = snapshot.ref;
+   const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignmentLifecycle(request, snapshot);
++  // A district the platform never issued is refused here, before the archive's update (its clock hold stamps after it).
++  await refuseUnissuedDistrict(request.auth);
+   const assignment = snapshot.data() || {};
+   const action = String(request.data?.action || "").trim();
+   const actor = teacherEmail || teacherUid;
+diff --git a/functions/lib/districtStamp.js b/functions/lib/districtStamp.js
+index 101e66e5..9bb3018c 100644
+--- a/functions/lib/districtStamp.js
++++ b/functions/lib/districtStamp.js
+@@ -76,4 +76,26 @@ async function districtStampFor(auth = null, { guessCounter = false, storedDecid
+   };
+ }
+ 
+-module.exports = { districtStampFor };
++/**
++ * REFUSE A SIGN-IN THAT NAMES A DISTRICT THE PLATFORM NEVER ISSUED, BEFORE ANYTHING IS WRITTEN.
++ *
++ * With requestDistrictFromAccount on, the first write of such a request is refused by its stamp
++ * ("This account is not assigned to a district."). A callable that writes once and stamps later
++ * (an archive that updates the assignment and then holds its clocks; a health setting changed before
++ * its audit line) had already changed something when that refusal came, and one that wraps its
++ * errors answered "internal". Called right after the callable's own role check, this gives the same
++ * refusal first. Switch off (as shipped): nothing is decided here, as before. A known district, or
++ * a request with none, passes. The same decision requestDistrict() makes, with the same words.
++ */
++async function refuseUnissuedDistrict(auth = null) {
++  if (!tenancy) tenancy = await import("../shared/districtTenancy.mjs");
++  if (!tenancy.districtTenancy().requestDistrictFromAccount) return;
++  try {
++    tenancy.requestDistrict(auth);
++  } catch (error) {
++    if (error instanceof tenancy.DistrictTenancyError) throw new HttpsError(error.code, error.message);
++    throw error;
++  }
++}
++
++module.exports = { districtStampFor, refuseUnissuedDistrict };
+diff --git a/functions/platformFunctions.js b/functions/platformFunctions.js
+index 580fc34c..f959eabc 100644
+--- a/functions/platformFunctions.js
++++ b/functions/platformFunctions.js
+@@ -5,7 +5,7 @@
+ // also uses are in functionsCommon.js.
+ 
+ const { getFirestore, FieldValue } = require("firebase-admin/firestore");
+-const { districtStampFor } = require("./lib/districtStamp");
++const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
+ const { stampCreatedRecord } = require("./lib/creationStamp");
+ const { onCall, HttpsError } = require("firebase-functions/v2/https");
+ const { onDocumentCreated, onDocumentDeleted } = require("firebase-functions/v2/firestore");
+@@ -58,6 +58,8 @@ exports.reportClientCrashes = onCall({ maxInstances: 5 }, withCallerDistrict("re
+ // delete everything collected.
+ exports.managePlatformHealthReporting = onCall({ maxInstances: 2 }, withCallerDistrict("managePlatformHealthReporting", async (request) => {
+   const actor = await requireRootAdmin(request);
++  // Before the setting changes: the audit line below stamps, and a refusal there left the change made with no line.
++  await refuseUnissuedDistrict(request.auth);
+   return platformHealth().manage({
+     data: request.data,
+     actor,
+diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
+index 8b40019e..f915c311 100644
+--- a/tests/platform/districtStamping.test.mjs
++++ b/tests/platform/districtStamping.test.mjs
+@@ -278,7 +278,7 @@ test('in a wired file every create and set goes through the stamp, and an update
+     assert.deepEqual(writes.filter((write) => !/(?:^|[\s,(])(?:stamp|districtStamp)\(\s*\S/.test(write.data)).map((write) => write.call), [], `${file}: a create or set that does not go through stamp(place, record)`);
+     assert.doesNotMatch(source, /\.update\(\s*[^,\n]+,\s*(?:stamp|districtStamp)\(|\)\.update\(\s*(?:stamp|districtStamp)\(/, `${file}: an update is not stamped (the backfill stamps what exists)`);
+     // The stamp is the caller's or the current district's, asked for once, outside the transaction.
+-    assert.match(source, /const \{ districtStampFor \} = require\("\.\/(?:lib\/)?districtStamp"\);|import \{ districtStamper \} from '\.\/districtTenancy\.mjs';/, file);
++    assert.match(source, /const \{ districtStampFor(?:, refuseUnissuedDistrict)? \} = require\("\.\/(?:lib\/)?districtStamp"\);|import \{ districtStamper \} from '\.\/districtTenancy\.mjs';/, file);
+     assert.doesNotMatch(source, /runTransaction\(async \(transaction\) => \{[^}]*await districtStampFor/, `${file}: the stamp is not fetched inside a transaction`);
+     collections.forEach((name) => assert.ok(placeIsStamped(name), `${file}: ${name}`));
+   }
+diff --git a/tests/platform/helpers/functionsBackendSource.mjs b/tests/platform/helpers/functionsBackendSource.mjs
+index 232701fb..99168b21 100644
+--- a/tests/platform/helpers/functionsBackendSource.mjs
++++ b/tests/platform/helpers/functionsBackendSource.mjs
+@@ -86,13 +86,15 @@ export const closingOf = (text, open) => {
+ 
+ /**
+  * Backend text with the district stamp taken out: `stamp(place, record)`
+- * reads `record`, the line that fetches the stamp and the require of it are
+- * gone, and a helper is no longer handed it. What is left is the text as it
++ * reads `record`, the line that fetches the stamp, the early refusal of a district
++ * never issued, and the require of them are gone, and a helper is no longer handed it. What is left is the text as it
+  * was before the stamp, character for character.
+  */
+ export const withoutDistrictStamp = (text) => {
+   let source = String(text ?? '')
+-    .replace(/^const \{ districtStampFor \} = require\("\.\/(?:lib\/)?districtStamp"\);\n/gm, '')
++    .replace(/^const \{ districtStampFor(?:, refuseUnissuedDistrict)? \} = require\("\.\/(?:lib\/)?districtStamp"\);\n/gm, '')
++    // (The refusal of a district the platform never issued, run before a callable's first write, is the stamp's own decision made early.)
++    .replace(/^[ \t]*(?:\/\/[^\n]*\n[ \t]*)?await refuseUnissuedDistrict\([^)\n]*\);\n/gm, '')
+     // (A shared module is not asynchronous to load: it imports the stamp and reads it directly.)
+     .replace(/^import \{ districtStamper \} from '\.\/districtTenancy\.mjs';\n/gm, '')
+     .replace(/^[ \t]*(?:\/\/[^\n]*\n[ \t]*)?const (?:stamp|districtStamp) = (?:await districtStampFor|districtStamper)\([^)\n]*\);\n/gm, '');
+diff --git a/tests/platform/unissuedDistrictRefusedFirst.test.mjs b/tests/platform/unissuedDistrictRefusedFirst.test.mjs
+new file mode 100644
+index 00000000..e193fd9f
+--- /dev/null
++++ b/tests/platform/unissuedDistrictRefusedFirst.test.mjs
+@@ -0,0 +1,95 @@
++// A SIGN-IN THAT NAMES A DISTRICT THE PLATFORM NEVER ISSUED IS REFUSED BEFORE ANYTHING IS WRITTEN
++// (the lead, 2026-12-19; found by the readiness lane cutting R2).
++//
++// With requestDistrictFromAccount on (R2), the stamp refuses such a caller on the first record it
++// stamps. Three callables wrote first and were refused after, or answered "internal":
++//   manageAssignmentLifecycle (archive): the assignment was archived, then the clock hold refused.
++//   managePlatformHealthReporting (set): the setting changed, then the audit line was refused: no line.
++//   migrateStudentAssignmentOverrides (backfill): answered "internal" instead of a permission refusal.
++// Each now refuses first, after its own role check, with the district refusal's own words and no
++// write. Switch off (as shipped): the three answer an unissued district exactly as before (the pinned
++// tables of districtWrapped*.test.mjs hold every other cell). A known district is untouched.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
++import { CALLERS, TEACHER, dumpStore, modulesOf } from './helpers/wrappedFunctionsProof.mjs';
++import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++
++const NOW = Date.parse('2026-12-04T15:00:00.000Z');
++const R2 = { stampNewWrites: true, requestDistrictFromAccount: true };
++const REFUSAL = 'This account is not assigned to a district.';
++const question = (id, answer) => ({ id, type: 'numeric', prompt: `What is ${answer}?`, answer: String(answer), acceptedAnswers: [String(answer)], solution: 'Add.' });
++const assignment = {
++  schemaVersion: 5, title: 'Lines', revision: 1, createdBy: TEACHER, assignedClassIds: ['c1'],
++  sections: [{ id: 'classwork', role: 'classwork', title: 'Classwork', questions: [question('q1', 4)] }],
++};
++
++const CALLABLES = {
++  manageAssignmentLifecycle: {
++    spec: { file: 'authoringFunctions.js', nowMs: NOW, fresh: true },
++    data: { assignmentId: 'a1', action: 'archive' },
++    makeDb: () => documentDb({ 'assignments/a1': assignment, 'classes/c1': { name: 'Period 1', teacherOfRecord: TEACHER, period: '1' } }),
++    callers: ['teacher, unknown district', 'root administrator, unknown district'],
++    known: { caller: 'root administrator', writes: 1 },
++    // the assignment is archived, with its history line, only when answered
++    changed: (after) => JSON.stringify(after).includes('lifecycleHistory'),
++  },
++  managePlatformHealthReporting: {
++    spec: { file: 'platformFunctions.js', nowMs: NOW, fresh: true },
++    data: { action: 'set', mode: 'question' },
++    makeDb: () => documentDb({ 'platformFlags/crashReporting': { mode: 'family' } }),
++    callers: ['root administrator, unknown district'],
++    known: { caller: 'root administrator', writes: 2 },
++    changed: (after) => JSON.stringify(after).includes('"question"') || JSON.stringify(after).includes('adminAudit'),
++  },
++  migrateStudentAssignmentOverrides: {
++    spec: { file: 'accountsFunctions.js', nowMs: NOW, fresh: true },
++    data: { dryRun: false, mode: 'backfill' },
++    makeDb: () => documentDb({ 'assignments/a1': { schemaVersion: 5, title: 'Lines', assignedClassIds: ['c1'], sections: [] } }),
++    callers: ['root administrator, unknown district'],
++    known: { caller: 'root administrator', writes: 2 },
++    changed: () => false,
++  },
++};
++
++const run = (name, caller) => {
++  const { spec, data, makeDb } = CALLABLES[name];
++  return runOnce(modulesOf(spec).wrapped, name, { data, auth: CALLERS[caller] }, { makeDb, dump: dumpStore, nowMs: NOW, users: {} });
++};
++const withSwitches = async (switches, body) => {
++  const restore = standInDistrictTenancyForTest(switches);
++  try { return await body(); } finally { restore(); }
++};
++
++for (const [name, row] of Object.entries(CALLABLES)) {
++  for (const caller of row.callers) {
++    test(`${name}, ${caller}, with request districts on: refused with the district's words, nothing written`, async () => {
++      await withSwitches(R2, async () => {
++        const result = await run(name, caller);
++        assert.equal(result.outcome.failed?.code, 'permission-denied', `${result.outcome.failed?.code}: ${result.outcome.failed?.message}`);
++        assert.equal(result.outcome.failed.message, REFUSAL);
++        assert.equal(result.wrote, false);
++        assert.equal(result.touched.writes, 0);
++        assert.equal(row.changed(result.after), false);
++      });
++    });
++  }
++
++  test(`${name}: a known district is answered as before, with its writes, with request districts on`, async () => {
++    await withSwitches(R2, async () => {
++      const result = await run(name, row.known.caller);
++      assert.equal(result.outcome.failed, undefined, result.outcome.failed?.message);
++      assert.equal(result.touched.writes, row.known.writes);
++    });
++  });
++
++  test(`${name}: with request districts off (as shipped) an unissued district is answered exactly as before`, async () => {
++    await withSwitches(null, async () => {
++      const result = await run(name, row.callers.at(-1));
++      assert.equal(result.outcome.failed, undefined, result.outcome.failed?.message);
++      assert.equal(result.touched.writes, row.known.writes);
++    });
++  });
++}
+-- 
+2.43.0
+
