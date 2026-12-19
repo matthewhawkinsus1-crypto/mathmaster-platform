@@ -1,0 +1,131 @@
+From 3e9a0660224dc29c99e7129deb1c41b5e9867e9e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 01:57:17 +0000
+Subject: [PATCH 1/2] Live Challenge auto-send: the sending status uses the
+ theme token alone, no hex fallback
+
+npm run audit:theme-colors counted the fallback colour as a new hard-coded
+light-palette colour (baseline 0, was 1). The neighbouring lines use the
+token with no fallback. The switch-ledger record for that hunk is re-keyed
+to the changed line (same box d, same reason).
+---
+ docs/plans/switch-ledger/src/QuestionEngine.jsx.json | 4 ++--
+ src/QuestionEngine.jsx                               | 2 +-
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index b8812f5c..f0372048 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -2,10 +2,10 @@
+ {"key":"0dff8430ba6fb234","at":"+95","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"},
+ {"key":"442aa949f80ad389","at":"+359,4","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (speed). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; goes through performSubmit with every guard the button has; once per finished work; no new function, nothing in the first load (QuestionEngine and the Live Challenge student screen already load together; the helper is 30 lines); tests/platform/liveChallengeAutoSubmit.test.mjs fails on main"},
+ {"key":"58583c281390021f","at":"+1667,34","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"},
+-{"key":"6abda4182e4e20cf","at":"+4134,2","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"},
+ {"key":"6e81a2d24fd0b94f","at":"+87","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
+ {"key":"82c79281086f52fd","at":"+4174","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"},
+ {"key":"8a09438d2b4cd5ad","at":"+1337,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
+ {"key":"97857388d9cd4b04","at":"+2932,2","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"},
+-{"key":"a65876071542ca79","at":"+1346,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
++{"key":"a65876071542ca79","at":"+1346,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
++{"key":"abbb4adc7f9910ba","at":"+4138,2","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"}
+ ]
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 2096d3ce..2b749b16 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -4136,7 +4136,7 @@ function QuestionEngineBody({
+         )}
+         actionButtons={!locked && shouldShowSubmit ? (
+         <>
+-        {autoSendPending ? <span role="status" data-auto-send="" style={{ alignSelf: 'center', fontWeight: 700, color: 'var(--mm-success-text, #137333)' }}>Solved — sending your answer…</span> : null}
++        {autoSendPending ? <span role="status" data-auto-send="" style={{ alignSelf: 'center', fontWeight: 700, color: 'var(--mm-success-text)' }}>Solved — sending your answer…</span> : null}
+         <button
+           ref={submitButtonRef}
+           type="button"
+-- 
+2.43.0
+
+
+From 401c72a27bdd1b5ee1eb6c715258692030562fa2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 02:18:53 +0000
+Subject: [PATCH 2/2] Live Challenge phone round: the banked line is read while
+ the auto-sent answer is held
+
+In a Live Challenge round the answer now sends itself once the workspace isolates
+the variable, so the phone-round journey, which pressed Submit after reading the
+banked line, found the line already gone with the verdict. The journey now holds
+each phone's answer on its way to the server, reads the banked line and writes
+the most a round can bank over its number while the verdict has not come back,
+counts the held calls (the answer was sent, by itself, once), then lets them go
+and waits for the verdict and for the line to go. Every earlier check stays.
+---
+ tests/browser/liveChallengeShellQa.mjs        | 23 +++++++++++++++----
+ .../liveChallengePhoneHoldsDrivers.test.mjs   |  9 ++++++--
+ 2 files changed, 26 insertions(+), 6 deletions(-)
+
+diff --git a/tests/browser/liveChallengeShellQa.mjs b/tests/browser/liveChallengeShellQa.mjs
+index 52eace89..9146140c 100644
+--- a/tests/browser/liveChallengeShellQa.mjs
++++ b/tests/browser/liveChallengeShellQa.mjs
+@@ -1718,6 +1718,21 @@ await run('phone-round', async (S) => {
+   // ROUND 1: the banked line, from real steps. Its room is there from GO; a step
+   // the workspace grades right banks its points, and the words arrive.
+   for (const student of phones) check(S, (await student.page.locator('[data-mm-banked-line="0"]').count()) === 1, `${student.studentId}: a step-graded round keeps no room for its banked points`);
++  // In a Live Challenge round the answer sends itself once the workspace isolates the variable (about half a
++  // second after its last step). Each phone's answer is held on its way to the server, so the banked line is
++  // read, and the most a round can bank written over its number, while the verdict has not yet come back; that
++  // is what a student on a slow link sees. The held calls are counted (the answer was sent, by itself, once) and
++  // let go below, and the verdict then takes the line away.
++  const answers = phones.map(() => ({ sent: 0, release: null }));
++  await Promise.all(phones.map(async (student, index) => {
++    const gate = new Promise((resolve) => { answers[index].release = resolve; });
++    await student.page.route(`${BRIDGE}/call/submitLiveChallengeResponse`, async (route) => {
++      if (route.request().method() !== 'POST') return route.continue();
++      answers[index].sent += 1;
++      await gate;
++      return route.continue();
++    });
++  }));
+   await Promise.all(phones.map(async (student) => {
+     const steps = [];
+     const host = student.page.locator('[data-live-challenge-engine]').locator('..');
+@@ -1734,10 +1749,10 @@ await run('phone-round', async (S) => {
+   await wait(150);
+   for (const student of phones) await heldSince(S, student, 'the most a round can bank, "+1,000"');
+   await Promise.all(phones.map((student, index) => (real[index] === null ? null : writeBankedNumber(student, real[index]))));
+-  // The answer, sent: the server's verdict arrives and the banked line goes.
+-  for (const student of phones) {
+-    await student.page.locator('[data-live-challenge-engine]').locator('..').getByRole('button', { name: 'Submit', exact: true }).first().click({ timeout: 5_000 }).catch(() => {});
+-  }
++  // The answer was sent by itself, once; now the held answers go and the server's verdict arrives and the banked line goes.
++  for (let waited = 0; waited < 10_000 && answers.some((answer) => answer.sent < 1); waited += 100) await wait(100);
++  answers.forEach((answer, index) => check(S, answer.sent === 1, `${phones[index].studentId}: the isolated answer was sent ${answer.sent} times, not once, without a press of Submit`));
++  answers.forEach((answer) => answer.release());
+   for (const student of phones) {
+     const graded = await student.page.waitForFunction(() => document.querySelector('[data-mm-banked-line]')?.getAttribute('data-mm-banked-line') === '0' && /Correct!|% credit/.test(document.body.innerText), null, { timeout: 15_000 }).then(() => true, () => false);
+     check(S, graded, `${student.studentId}: no verdict for the answer, or the banked line stayed (${JSON.stringify(await bankedLine(student))})`);
+diff --git a/tests/platform/liveChallengePhoneHoldsDrivers.test.mjs b/tests/platform/liveChallengePhoneHoldsDrivers.test.mjs
+index 12da5979..4a793539 100644
+--- a/tests/platform/liveChallengePhoneHoldsDrivers.test.mjs
++++ b/tests/platform/liveChallengePhoneHoldsDrivers.test.mjs
+@@ -143,8 +143,13 @@ test('the shell driver holds a classic round\'s question on both phones, through
+   assert.match(scenario, /check\(S, line\?\.shown && \/Points banked this round\\s\*\\\+\\d\/\.test\(line\.words\), /);
+   assert.match(scenario, /await heldSince\(S, phones\[0\], 'the graded steps and "Points banked this round"'\);/);
+   assert.match(scenario, /writeBankedNumber\(student, '\+1,000'\)[\s\S]*?await heldSince\(S, student, 'the most a round can bank, "\+1,000"'\);/);
+-  // The verdict on a real Submit, and the line going with it.
+-  assert.match(scenario, /getByRole\('button', \{ name: 'Submit', exact: true \}\)/);
++  // The answer sends itself once the variable is isolated (no press of Submit): each phone's answer is held on its
++  // way to the server so the line is read while no verdict has come back, counted (sent once), then let go; the
++  // verdict arrives and the line goes with it.
++  assert.match(scenario, /page\.route\(`\$\{BRIDGE\}\/call\/submitLiveChallengeResponse`/);
++  assert.match(scenario, /answers\.forEach\(\(answer, index\) => check\(S, answer\.sent === 1, /);
++  assert.match(scenario, /answers\.forEach\(\(answer\) => answer\.release\(\)\);/);
++  assert.match(scenario, /\[data-mm-banked-line\]'\)\?\.getAttribute\('data-mm-banked-line'\) === '0' && \/Correct!\|% credit\//);
+   assert.match(scenario, /await heldSince\(S, student, 'the verdict, and the banked line going'\);/);
+   // The connection drops, a round closes without them, and they come back mid-round to be told so.
+   assert.match(scenario, /student\.context\.setOffline\(true\)[\s\S]*await heldSince\(S, student, '"Offline — reconnecting…"'\);[\s\S]*await heldSince\(S, student, '"Offline — reconnecting…" and "Your connection is slow right now"'\);[\s\S]*End Round Now[\s\S]*student\.context\.setOffline\(false\)/);
+-- 
+2.43.0
+
