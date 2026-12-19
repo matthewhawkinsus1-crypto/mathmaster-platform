@@ -1,0 +1,17 @@
+# R4: the role-wide lists ask by district
+
+R4 is the fourth of the seven switch-on changes (R1 to R7). It is stacked on R3. The lead ordered "Cut R2, R3 and R4" on 2026-12-19. Cutting R4 is not a yes to merge or release it.
+
+**The owner's yes.** R4 is step 5 of the January order, in the first school week, before the rules check districts. The owner says yes at its release. It has no G number, and the yes is not given yet. R4 is held until it is.
+
+**What changes.** `QUERIES_ASK_BY_DISTRICT` in `src/platform/district/browserCarriesDistrict.js` ships on. The production build (`vite.config.js`) turns it into the constant `globalThis.__QUERIES_ASK_BY_DISTRICT__`. The seven role-wide lists (`docs/plans/2026-12-13-district-queries-plan.md`, rows 1-5, 7 and 8) then ask `where('district', '==', <the token's district>)`, and only when the token carries one. Session hydration waits for the token to be read first.
+
+**Who sees it.** Nobody, if every record those lists read carries `district`. A record without it drops out of the list silently. So R4 needs readiness line 3 READY for `assignments`, `classes`, `grades` and `studentAssignmentOverrides`, read after a school day. From the day R4 goes on until the rules check districts, line 3 is read every school day. Rows 7 and 8 need their composite indexes (in `firestore.indexes.json` since #805) built first. The emulator does not check indexes. Row 8's "could not load" screens are the owner's wording and are not built.
+
+**The first load.** Measured with `npm run budget:exact`, R4 against R3: sign-in and student unchanged; the teacher's 803.3 → 803.4 KB gzip, within the baseline.
+
+**Box.**
+- The switch line is box (a): the January order's step 5, on the owner's yes at release.
+- The comment that said the switch ships off is box (c), a comment only.
+
+**The undo** is a release with it off. Off is still proven: in node nothing defines the constant, so every site reads off, and `queriesAskByDistrict.test.mjs` still pins each off branch to today's query.
