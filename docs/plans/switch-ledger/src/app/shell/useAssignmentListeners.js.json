@@ -1,0 +1,6 @@
+[
+{"key":"2f358bd361fbbf9a","at":"+19","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; the student shell imports the sentence; drawn only with QUERIES_ASK_BY_DISTRICT on"},
+{"key":"773e9f8fb6dbd11c","at":"+72,0","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; the live listener's error still logs, and sets the owner's sentence only with QUERIES_ASK_BY_DISTRICT on; studentWorkLoadFailed.test.mjs"},
+{"key":"87d6b0b61f96fee3","at":"+24","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; useAssignmentListeners takes the notice's setter; called only with QUERIES_ASK_BY_DISTRICT on"},
+{"key":"88fee46223175be6","at":"+61,11","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; a later snapshot clears the notice, only with QUERIES_ASK_BY_DISTRICT on"}
+]

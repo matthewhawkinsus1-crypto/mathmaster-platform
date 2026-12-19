@@ -1,0 +1,4 @@
+[
+{"key":"639ae04c1759829a","at":"+11","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; My Math Path imports the sentence and studentErrorSentence, used only with QUERIES_ASK_BY_DISTRICT on"},
+{"key":"bfb92006d01d5b75","at":"+965,6","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; My Math Path's mastery failure goes through studentErrorSentence with the owner's sentence, only with QUERIES_ASK_BY_DISTRICT on; off the raw message as today; studentWorkLoadFailed.test.mjs"}
+]
