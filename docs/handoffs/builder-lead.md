@@ -23,16 +23,18 @@ Written on the owner's instruction: "push everything and mark each lane finished
 
 The integrator's 23:23 section says rightly that my handover did not cover them. They are the integrator's to rule on, but their sessions stop with this account. At 23:45 UTC each was told to push every local commit to its own lane branch, to put a first line "STATE: finished / half done / stopped" on its status file with every patch's base, commit, tree and sha256, and to report. Their answers are filled in below as they arrive; until a line is filled in, read the lane's own status file.
 
-| Lane | Session | Last known, before its answer |
+| Lane | Session | State, by the lane's own answer (23:48 UTC) |
 | --- | --- | --- |
-| Classroom faults, **issue #841** | `session_01CM3eFiRaSgJS1gdovtA7Kk` | #841 patch head `06b08b6a`, audit two passed it, full suite 21,510 green; opening the pull request is the integrator's |
-| Calculator techniques | `session_01CM3eFkv9wzxKd5PWShYAyn` | **3 commits were local only**; T5 and T3 not green; waits for the integrator's ruling on the two gate tests (its 20:09 message) |
-| Lesson import | `session_01CM3eFnfF59L8Dzo4AX81EP` | working: child-process containment built, full suites running; `aiLessonImport` stays off |
-| Audit four | `session_01CM3eFmJk14XnGoiouhy4mT` | lesson import B owed a fourth cut; B2a waits for B |
-| First release readiness | `session_01CM3eFmzgqTbyaURBMazaw4` | restacked R3 and R4 accepted; R2 waits for a ruling |
-| People writer | `session_01CM3eFkDxzYfj8BHkib6dZk` | DEACT-2 at `c5c603741`, both audits confirmed |
-| Roles and district administrators | `session_01CM3eFmgf8emT33555734Z7` | chain at `9a77b7609` on its branch |
-| Audit two | `session_01CM3eFnivq38z8jYXr7avjG` | idle |
+| Classroom faults, **issue #841** | `session_01CM3eFiRaSgJS1gdovtA7Kk` | **Finished, by its word, but not proven on the new cut:** `claude/lane-classroom-faults` at `1ef4671f`; the #841 patch is re-cut on `main` `fb879ab89`; **the full suite and the audit were NOT rerun on the re-cut** (the earlier cut, `06b08b6a`, passed audit two and 21,510 tests). Owed before a pull request: one whole suite and an audit of the re-cut. Opening it is the integrator's, on the owner's yes |
+| Calculator techniques | `session_01CM3eFkv9wzxKd5PWShYAyn` | **Half done:** `claude/lane-calculator-techniques` at `9df940a7a`, **now pushed**; T1, T2, T4 green on `main` `51c80e807` (two merges behind); T5 fails 1 and T3 fails 2, waiting for the integrator's ruling between `gradesIndexExemptions` and `singleClassGuard`; status `docs/handoffs/lanes/calculator-techniques.md` |
+| Lesson import | `session_01CM3eFnfF59L8Dzo4AX81EP` | **No answer yet;** last known: working, child-process containment built, full suites running; `aiLessonImport` stays off |
+| Audit four | `session_01CM3eFmJk14XnGoiouhy4mT` | **Half done:** `claude/lane-audit-four` at `e70261b5f`; open verdicts at the top of `docs/handoffs/lanes/audit-four.md` |
+| First release readiness | `session_01CM3eFmzgqTbyaURBMazaw4` | **Half done:** `claude/lane-first-release-readiness` at `bc08508f5`; status at the top of `docs/handoffs/lanes/first-release-readiness.md`; its resume steps rebuild R4's tree `a99a9f1b` |
+| People writer | `session_01CM3eFkDxzYfj8BHkib6dZk` | **Finished:** `claude/lane-people-writer` at `38166bece`; only DEACT-2 (`c5c603741` on `51c80e807`, both audits confirmed) is not on `main` |
+| Roles and district administrators | `session_01CM3eFmgf8emT33555734Z7` | **Finished:** `claude/lane-roles-district-admins` at `d93cbe90e`; status `docs/handoffs/lanes/roles-district-admins.md` |
+| Audit two | `session_01CM3eFnivq38z8jYXr7avjG` | **Stopped:** `claude/lane-audit-two` at `732db8f5`; one verdict owed and not started: ROSTERDISTRICT's one-file delta (`ca352343f`) |
+
+These lanes' handover commits carry no session link: their briefs, written before the two-leads page, forbade one. Nothing is rewritten.
 
 ## What I need from the integrator
 
