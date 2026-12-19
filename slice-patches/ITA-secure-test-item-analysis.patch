@@ -1,7 +1,7 @@
-From 4d243015e685e016275e2ed7f7ce724e8b20514c Mon Sep 17 00:00:00 2001
+From 1e713f3d0bd1820b9456817b8e418d1d6f589a14 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 12:40:16 +0000
-Subject: [PATCH 1/5] Secure Test item analysis behind recommendations (off)
+Subject: [PATCH 1/6] Secure Test item analysis behind recommendations (off)
 
 getTestItemAnalysis: a released Test's facts by item and by TEKS for the
 teacher of record of the classes that sat it, read from examSessions of
@@ -1164,10 +1164,10 @@ index 00000000..7c6bd6d3
 2.43.0
 
 
-From e1131ceec4455a2bb26b8187b132ba14d891e80a Mon Sep 17 00:00:00 2001
+From 9da9aab13bf6a6d15070cb2cd2b1cf4a43eaa0f7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 12:41:11 +0000
-Subject: [PATCH 2/5] Switch ledger: box the item analysis hunks;
+Subject: [PATCH 2/6] Switch ledger: box the item analysis hunks;
  recommendations in the switch table
 
 ---
@@ -1243,13 +1243,13 @@ index 00000000..8b58e120
 +{"key": "fe9c7ad36f90b052", "at": "+3681,11", "box": "b", "what": "itemAnalysisOffered: false with recommendations off, for the root administrator, and when the switch cannot be read; testItemAnalysisCallable.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/classroom-faults.md b/docs/plans/switch-ledger/notes/classroom-faults.md
-index 7ec5e5bb..1ddee8f5 100644
+index 433fbd27..aa2e4bd8 100644
 --- a/docs/plans/switch-ledger/notes/classroom-faults.md
 +++ b/docs/plans/switch-ledger/notes/classroom-faults.md
-@@ -56,3 +56,16 @@ Fault 4a, the narrow fold audit three confirmed (not a whole-string NFKC, which
- `FOLD_LOOK_ALIKE_CHARACTERS` is **false as shipped**. The module is the grader for the browser's instant check, the Path Simulator and every server grader (secure tests included), so the switch reads every typed answer on the platform. It should go on in one release of hosting and functions together, or a student could be told "right" on the device and "wrong" on the server. Off, the build drops the fold (`const` false), and every grader reads exactly what it read before; the test pins today's verdicts with it off.
+@@ -70,3 +70,16 @@ Audit two's two tests, added in the re-cut on main 6371bbbf (after CF4 merged; t
  
- Tests: `tests/platform/lookAlikeFold.test.mjs`, the plan's 21 rows and audit three's pairs, asked of the secure close, the Path grader, the assignment matcher, the device and the server, with the switch off (today) and on (a load hook in `tests/platform/helpers/lookAlikeFoldVerdicts.mjs` turns on that one line and nothing else); the fold character by character; and the sweep. The sweep reads every key field (`answer`, `answers`, `correct`, `correctAnswer`, `acceptedAnswers`, `acceptableAnswers`, `expected`, `answerKeys`, `key`) of every tracked JSON file (51,589 keys in 547 files). It grades each key the fold changes as its own answer, and each option of a choice whose key or options the fold changes against its key, off and on: 153 cases in 31 files, none changes verdict. Dropping the ℎ fold, or folding the whole string with NFKC, turns the table red.
+ - `\mathrm` and `\text` are kept as written. Only `\mathit`, `\mathsf` and `\mathcal` are another face of the same letters; an upright or text group can carry words or units. A listed group inside one is still unwrapped.
+ - The 64-group limit is named and fails safe: the walk visits at most 64 groups, and a group past the 64th stays as typed. No graded answer reaches it. An answer over 240 characters (`MAX_TYPED_ANSWER_LENGTH`) is refused before it is read, and at most 26 of the shortest group, `\mathit{}`, fit in 240. The test checks this through every grader.
 +
 +## ITA: secure Test item analysis, behind `recommendations` (off)
 +
@@ -1299,10 +1299,10 @@ index 00000000..1b672bc2
 2.43.0
 
 
-From 4ecfcb6780750dc20d100a22b00579064ead7da3 Mon Sep 17 00:00:00 2001
+From 9c96e04bd67bdfa98101da4e2941e6f6b26cf844 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 12:41:47 +0000
-Subject: [PATCH 3/5] Switch ledger: write the item analysis records as
+Subject: [PATCH 3/6] Switch ledger: write the item analysis records as
  --write-pending does
 
 ---
@@ -1402,10 +1402,10 @@ index 1b672bc2..9720ed4e 100644
 2.43.0
 
 
-From abc4dbe87766a6c39bd26e7d50db79b7834d51b3 Mon Sep 17 00:00:00 2001
+From c80acd54d65a6ec20f512a5d539cc859e19d259e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 13:19:35 +0000
-Subject: [PATCH 4/5] Item analysis: class names from the class record, named
+Subject: [PATCH 4/6] Item analysis: class names from the class record, named
  table regions, the error token; tests that assumed every switch on now pin
  recommendations off
 
@@ -1664,10 +1664,10 @@ index 7c6bd6d3..75bd6ab7 100644
 2.43.0
 
 
-From 231f9d0c301164022c8a0d603ac03c107a699a01 Mon Sep 17 00:00:00 2001
+From bd23b98f7a06a812ca93feb58943572802b02736 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 13:19:44 +0000
-Subject: [PATCH 5/5] Switch ledger: re-box the three rewritten item analysis
+Subject: [PATCH 5/6] Switch ledger: re-box the three rewritten item analysis
  hunks
 
 ---
@@ -1707,6 +1707,273 @@ index 92a73b31..d675346e 100644
 -{"key":"fea59c89bb3640ac","at":"+1,145 (added)","box":"b","what":"the item analysis screen, its own chunk, loaded by nothing with recommendations off; testItemAnalysisScreen.test.mjs"}
 +{"key":"14eff281cf2ab4cd","at":"+1,145 (added)","box":"b","what":"the item analysis screen, its own chunk, loaded by nothing with recommendations off; testItemAnalysisScreen.test.mjs"}
  ]
+-- 
+2.43.0
+
+
+From 9c97332843e67eaea8d7e5f1e4edfaad397fc4c8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 14:52:28 +0000
+Subject: [PATCH 6/6] Item analysis: read sessions a class at a time in pages;
+ a class past 2,000 is too many to count, never cut short
+
+Audit two's note: the 1,000 cap per query of 30 classes could cut counts
+short without a word. Now each class is read in pages of 500, stopping one
+page past the bound; a class past it is named and none of its sessions
+counted. The lane notes also record the lead's ruling that the minimum of
+8 means too few to read, not privacy.
+---
+ .../shared/testItemAnalysis.mjs.json          |  2 +-
+ .../functions/testCycleFunctions.js.json      |  2 +-
+ .../switch-ledger/notes/classroom-faults.md   |  5 +++
+ .../teacher/TestItemAnalysis.jsx.json         |  2 +-
+ functions/shared/testItemAnalysis.mjs         | 16 ++++++-
+ functions/testCycleFunctions.js               | 28 ++++++++----
+ src/components/teacher/TestItemAnalysis.jsx   |  5 +++
+ .../testItemAnalysisCallable.test.mjs         | 43 ++++++++++++++++---
+ .../platform/testItemAnalysisScreen.test.mjs  |  2 +
+ 9 files changed, 86 insertions(+), 19 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/testItemAnalysis.mjs.json b/docs/plans/switch-ledger/functions/shared/testItemAnalysis.mjs.json
+index 6f4d472c..cb563456 100644
+--- a/docs/plans/switch-ledger/functions/shared/testItemAnalysis.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/testItemAnalysis.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"24fab9e184c76963","at":"+1,131 (added)","box":"b","what":"the item analysis counts; loaded only by getTestItemAnalysis, which refuses before it with recommendations off; testItemAnalysis.test.mjs, testItemAnalysisCallable.test.mjs"}
++{"key":"e98e943bf34d5624","at":"+1,143 (added)","box":"b","what":"the item analysis counts; loaded only by getTestItemAnalysis, which refuses before it with recommendations off; testItemAnalysis.test.mjs, testItemAnalysisCallable.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+index 8835ab1b..8eb891df 100644
+--- a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+@@ -1,8 +1,8 @@
+ [
+ {"key":"8a3f9329c9bf1d31","at":"+3860,4","box":"b","what":"the listing gains itemAnalysis: true only with recommendations on; off the answer is exactly as before; testItemAnalysisCallable.test.mjs"},
+ {"key":"a6f5317a1a31247c","at":"+12,2","box":"c","what":"imports of the district read helpers, used only by getTestItemAnalysis; no behaviour change"},
+-{"key":"b7cc0b05867581ff","at":"+5853,72","box":"b","what":"getTestItemAnalysis, a new callable; recommendations off: refused (failed-precondition) after the sign-in check and before any read; districtFeatureGate.test.mjs, testItemAnalysisCallable.test.mjs"},
+ {"key":"c0795de66492414a","at":"+48","box":"c","what":"import of districtFeatureEnabled, used only by itemAnalysisOffered; no behaviour change"},
+ {"key":"dec81c08ca2d8c10","at":"+53","box":"c","what":"import of requireDistrictFeature, used only by getTestItemAnalysis; no behaviour change"},
++{"key":"edd1beedb14c6247","at":"+5853,84","box":"b","what":"getTestItemAnalysis, a new callable; recommendations off: refused (failed-precondition) after the sign-in check and before any read; sessions read a class at a time in pages, a class past the bound named too many to count; districtFeatureGate.test.mjs, testItemAnalysisCallable.test.mjs"},
+ {"key":"fe9c7ad36f90b052","at":"+3681,11","box":"b","what":"itemAnalysisOffered: false with recommendations off, for the root administrator, and when the switch cannot be read; testItemAnalysisCallable.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/classroom-faults.md b/docs/plans/switch-ledger/notes/classroom-faults.md
+index aa2e4bd8..c11e46f6 100644
+--- a/docs/plans/switch-ledger/notes/classroom-faults.md
++++ b/docs/plans/switch-ledger/notes/classroom-faults.md
+@@ -83,3 +83,8 @@ The approved page (`docs/plans/2026-12-17-recommendations-from-student-data.md`,
+ - The most common wrong answer is not in this slice: the page names only "the most common mistake per TEKS where tagged" (section 1.3), which needs misconception tags no Test stores yet, and the slice is "just the facts" (section 10).
+ 
+ Tests: `tests/platform/testItemAnalysis.test.mjs` (what is counted, the minimums, blanks and ungraded, no student named), `tests/platform/testItemAnalysisCallable.test.mjs` (the deployed backend on a database that answers reads and refuses writes: off refused before any read; own classes only; another teacher's class, one outside the Test and a stranger refused before any session is read; root and a student refused; another district's Test, class and session never counted; nothing written) and `tests/platform/testItemAnalysisScreen.test.mjs` (offered only with the flag and a released stage, in no first-load file, rendered counts). Each guard removed on its own turns one red: 20 server and 4 screen mutations. `districtFeatureGate.test.mjs` now also proves, for a switch the district leaves off, that its callables are refused with the district's own switches. The checks that a callable gets past its switch run with that one switch on.
++
++ITA follow-up (lead's rulings on audit two's notes, 2026-12-19):
++
++- The minimum of 8 means "too few to read", not privacy: the teacher already sees each of their own students' results, so under it the counts stay and only the share is withheld.
++- No count is cut short. Sessions are read a class at a time in pages of 500, and the bound is 2,000 sessions of this Test per class. A class past it is named "too many to count" and none of its sessions is counted. The read stops one page past the bound. Before, a 1,000 cap per query of 30 classes could cut counts short without a word. `testItemAnalysisCallable.test.mjs` ("sessions are read a class at a time, in pages …") goes red if a class is read one page only, ignores the cursor, reads past the bound, or is counted past it.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json
+index d675346e..6e7aef0d 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"14eff281cf2ab4cd","at":"+1,145 (added)","box":"b","what":"the item analysis screen, its own chunk, loaded by nothing with recommendations off; testItemAnalysisScreen.test.mjs"}
++{"key":"38dc990a8d67236d","at":"+1,150 (added)","box":"b","what":"the item analysis screen, its own chunk, loaded by nothing with recommendations off; testItemAnalysisScreen.test.mjs"}
+ ]
+diff --git a/functions/shared/testItemAnalysis.mjs b/functions/shared/testItemAnalysis.mjs
+index c40aa309..d5b3a6b6 100644
+--- a/functions/shared/testItemAnalysis.mjs
++++ b/functions/shared/testItemAnalysis.mjs
+@@ -22,6 +22,12 @@
+ // Pure, like the rest of functions/shared.
+ 
+ export const MIN_ANSWERED = 8;
++// How the sessions are read (getTestItemAnalysis): a class at a time, in pages
++// of SESSION_PAGE. A class with more than MAX_SESSIONS_PER_CLASS sessions of
++// this Test is "too many to count": named, and none of its sessions counted,
++// never a number cut short.
++export const SESSION_PAGE = 500;
++export const MAX_SESSIONS_PER_CLASS = 2000;
+ export const ANALYSIS_STAGES = Object.freeze(['test', 'retest']);
+ 
+ const clean = (value) => String(value ?? '').trim();
+@@ -39,14 +45,19 @@ export const countedSession = (session, { assignmentId, stage, terminalStates })
+  * caller). questions: testCycleQuestionList(blueprint), for each item's number
+  * and label. terminalStates: secureExam.TERMINAL_STATES. classNames: the
+  * caller's own classes' names by id, as their class records hold them.
++ * tooManyToCount: the ids of classes past MAX_SESSIONS_PER_CLASS, whose
++ * sessions are not in `sessions`; the answer names them.
+  */
+-export function analyseReleasedTest({ sessions = [], assignmentId, stage, questions = [], terminalStates, classNames = {} }) {
++export function analyseReleasedTest({ sessions = [], assignmentId, stage, questions = [], terminalStates, classNames = {}, tooManyToCount = [] }) {
+   if (!ANALYSIS_STAGES.includes(stage)) throw new Error(`Unknown stage "${stage}".`);
+   const ofThisStage = sessions.filter((session) => clean(session?.courseTest?.assignmentId) === clean(assignmentId)
+     && clean(session?.courseTest?.cycleStage) === stage);
+   const counted = ofThisStage.filter((session) => countedSession(session, { assignmentId, stage, terminalStates }));
+   const notYetReleased = ofThisStage.length - counted.length;
+-  if (!counted.length) return { released: false, stage, students: 0, notYetReleased };
++  const notCounted = [...new Set(tooManyToCount.map(clean))].filter(Boolean).sort()
++    .map((classId) => ({ classId, name: clean(classNames[classId]) || null }));
++  const tooMany = notCounted.length ? { tooManyToCount: notCounted } : {};
++  if (!counted.length) return { released: false, stage, students: 0, notYetReleased, ...tooMany };
+ 
+   const listed = new Map(questions.map((question) => [clean(question.slotId), question]));
+   const items = new Map();
+@@ -110,6 +121,7 @@ export function analyseReleasedTest({ sessions = [], assignmentId, stage, questi
+     students: counted.length,
+     notYetReleased,
+     minimumAnswered: MIN_ANSWERED,
++    ...tooMany,
+     classes: [...classes.values()].sort((left, right) => left.classId.localeCompare(right.classId)),
+     items: [...items.values()].sort(byNumber).map((item) => ({
+       item: item.item,
+diff --git a/functions/testCycleFunctions.js b/functions/testCycleFunctions.js
+index c6cd70f4..b50685ed 100644
+--- a/functions/testCycleFunctions.js
++++ b/functions/testCycleFunctions.js
+@@ -5928,15 +5928,26 @@ exports.getTestItemAnalysis = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerDistric
+   const classIds = askedClassId !== null ? [askedClassId] : ownClassIds;
+   if (!classIds.length) throw new HttpsError("permission-denied", "Only the teacher of record for a class that took this Test can see its item analysis.");
+ 
++  // A class at a time, in pages (both filters equality: no new index). Past
++  // the bound a class is too many to count: named, not counted, never cut short.
+   const sessions = [];
+-  for (let index = 0; index < classIds.length; index += 30) {
+-    // eslint-disable-next-line no-await-in-loop
+-    const snapshot = await db.collection("examSessions")
+-      .where("courseTest.assignmentId", "==", assignmentId)
+-      .where("classId", "in", classIds.slice(index, index + 30))
+-      .limit(1000)
+-      .get();
+-    snapshot.docs.forEach((docSnapshot) => { if (!inAnotherDistrict(docSnapshot)) sessions.push(docSnapshot.data()); });
++  const tooManyToCount = [];
++  for (const classId of classIds) {
++    const ofClass = [];
++    let last = null;
++    for (;;) {
++      let page = db.collection("examSessions")
++        .where("courseTest.assignmentId", "==", assignmentId)
++        .where("classId", "==", classId);
++      if (last) page = page.startAfter(last);
++      // eslint-disable-next-line no-await-in-loop
++      const snapshot = await page.limit(analysis.SESSION_PAGE).get();
++      ofClass.push(...snapshot.docs);
++      last = snapshot.docs[snapshot.docs.length - 1] || null;
++      if (snapshot.docs.length < analysis.SESSION_PAGE || ofClass.length > analysis.MAX_SESSIONS_PER_CLASS) break;
++    }
++    if (ofClass.length > analysis.MAX_SESSIONS_PER_CLASS) tooManyToCount.push(classId);
++    else ofClass.forEach((docSnapshot) => { if (!inAnotherDistrict(docSnapshot)) sessions.push(docSnapshot.data()); });
+   }
+   return {
+     assignmentId,
+@@ -5948,6 +5959,7 @@ exports.getTestItemAnalysis = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerDistric
+       questions: shared.reducedItems.testCycleQuestionList(blueprint),
+       terminalStates: secureExam.TERMINAL_STATES,
+       classNames,
++      tooManyToCount,
+     }),
+   };
+ }));
+diff --git a/src/components/teacher/TestItemAnalysis.jsx b/src/components/teacher/TestItemAnalysis.jsx
+index 6ff2c97e..8e210000 100644
+--- a/src/components/teacher/TestItemAnalysis.jsx
++++ b/src/components/teacher/TestItemAnalysis.jsx
+@@ -38,6 +38,11 @@ export function ItemAnalysisResult({ result, stageLabel }) {
+   const minimum = result?.minimumAnswered ?? 8;
+   return (
+     <>
++      {Array.isArray(result.tooManyToCount) && result.tooManyToCount.length > 0 && (
++        <p role="status" data-item-analysis-too-many>
++          Too many to count, and not counted here: {result.tooManyToCount.map((entry) => entry.name || entry.classId).join(', ')}.
++        </p>
++      )}
+       {!result.released && (
+         <p role="status">
+           No released {stageLabel.toLowerCase()} results in your classes yet
+diff --git a/tests/platform/testItemAnalysisCallable.test.mjs b/tests/platform/testItemAnalysisCallable.test.mjs
+index 51637971..58936515 100644
+--- a/tests/platform/testItemAnalysisCallable.test.mjs
++++ b/tests/platform/testItemAnalysisCallable.test.mjs
+@@ -37,9 +37,11 @@ const snapshotOf = (collection, id) => {
+   return { id, exists: data !== undefined, data: () => (data === undefined ? undefined : structuredClone(data)), ref: { id, path: `${collection}/${id}` } };
+ };
+ const refuseWrite = () => { log.writes += 1; throw new Error('a write was attempted'); };
+-const query = (collection, filters = [], cap = Infinity) => ({
+-  where: (field, op, value) => query(collection, [...filters, { field, op, value }], cap),
+-  limit: (count) => query(collection, filters, count),
++// In document-id order, as Firestore answers a query with no orderBy; startAfter(snapshot) resumes after it.
++const query = (collection, filters = [], cap = Infinity, after = null) => ({
++  where: (field, op, value) => query(collection, [...filters, { field, op, value }], cap, after),
++  limit: (count) => query(collection, filters, count, after),
++  startAfter: (snapshot) => query(collection, filters, cap, snapshot.id),
+   doc: (id) => ({
+     id,
+     get: async () => { log.reads.push(`${collection}/${id}`); return snapshotOf(collection, id); },
+@@ -47,8 +49,9 @@ const query = (collection, filters = [], cap = Infinity) => ({
+   }),
+   add: refuseWrite,
+   get: async () => {
+-    log.reads.push(`${collection}?${filters.map(({ field, op, value }) => `${field} ${op} ${JSON.stringify(value)}`).join(' & ')}`);
+-    const docs = [...store.keys()].filter((key) => key.startsWith(`${collection}/`)).map((key) => snapshotOf(collection, key.slice(collection.length + 1)))
++    log.reads.push(`${collection}?${filters.map(({ field, op, value }) => `${field} ${op} ${JSON.stringify(value)}`).join(' & ')}${after ? ` after ${after}` : ''}`);
++    const docs = [...store.keys()].filter((key) => key.startsWith(`${collection}/`)).map((key) => key.slice(collection.length + 1)).sort()
++      .filter((id) => after === null || id > after).map((id) => snapshotOf(collection, id))
+       .filter((snapshot) => filters.every(({ field, op, value }) => {
+         const found = valueAt(snapshot.data(), field);
+         if (op === '==') return found === value;
+@@ -153,7 +156,7 @@ test('the teacher of record sees her own classes\' released results, counted; no
+   ]);
+   // Sessions read only for her own classes in this Test's audience.
+   const sessionReads = reads.filter((read) => read.startsWith('examSessions'));
+-  assert.deepEqual(sessionReads, [`examSessions?courseTest.assignmentId == "${TEST}" & classId in ["ruiz-p1","ruiz-p2"]`]);
++  assert.deepEqual(sessionReads, ['ruiz-p1', 'ruiz-p2'].map((classId) => `examSessions?courseTest.assignmentId == "${TEST}" & classId == "${classId}"`));
+   assert.doesNotMatch(JSON.stringify(result), /stu-\d|studentId|responsePayload|"x\d/);
+ });
+ 
+@@ -222,3 +225,31 @@ test('the Test\'s listing offers the analysis only with recommendations on, and
+   assert.match(offered, /districtFeatureEnabled\("recommendations", request\.auth\)\) === true/);
+   assert.match(offered, /catch \{\n\s+return false;/);
+ });
++
++test('sessions are read a class at a time, in pages: a class past one page is counted whole, one past the bound is named and not counted', async () => {
++  const { MAX_SESSIONS_PER_CLASS, SESSION_PAGE } = await import('../../functions/shared/testItemAnalysis.mjs');
++  assert.deepEqual([SESSION_PAGE, MAX_SESSIONS_PER_CLASS], [500, 2000]);
++  // Period 1: more than a page (every one released and right). Period 2: past the bound by more than a page.
++  const sit = (classId, n) => store.set(`examSessions/${classId}-${String(n).padStart(5, '0')}`, {
++    classId, status: 'submitted', feedbackReleased: true, courseTest: { assignmentId: TEST, cycleStage: 'test' },
++    responses: { q1: { slotId: SLOT, alignmentKeys: ['texas:A.2A'], grading: { score: 1, isCorrect: true } } },
++  });
++  [...store.keys()].filter((key) => key.startsWith('examSessions/')).forEach((key) => store.delete(key));
++  for (let n = 0; n < SESSION_PAGE + 37; n += 1) sit('ruiz-p1', n);
++  const p2Total = MAX_SESSIONS_PER_CLASS + SESSION_PAGE + 100;
++  for (let n = 0; n < p2Total; n += 1) sit('ruiz-p2', n);
++  const { result, error, reads } = await analysis(teacher(RUIZ));
++  assert.equal(error, null);
++  assert.equal(result.students, SESSION_PAGE + 37, 'the whole of period 1, past its first page');
++  assert.equal(result.items[0].answered, SESSION_PAGE + 37);
++  assert.deepEqual(result.classes.map(({ classId }) => classId), ['ruiz-p1']);
++  assert.deepEqual(result.tooManyToCount, [{ classId: 'ruiz-p2', name: 'Algebra 1, 2nd' }]);
++  // Bounded: period 2 is read only to one page past the bound, never to the end.
++  const p2Pages = reads.filter((read) => read.includes('classId == "ruiz-p2"')).length;
++  assert.equal(p2Pages, Math.floor(MAX_SESSIONS_PER_CLASS / SESSION_PAGE) + 1);
++  // Exactly at the bound, a class is counted whole.
++  for (let n = MAX_SESSIONS_PER_CLASS; n < p2Total; n += 1) store.delete(`examSessions/ruiz-p2-${String(n).padStart(5, '0')}`);
++  const atBound = await analysis(teacher(RUIZ), { classId: 'ruiz-p2' });
++  assert.equal(atBound.result.students, MAX_SESSIONS_PER_CLASS);
++  assert.equal(atBound.result.tooManyToCount, undefined);
++});
+diff --git a/tests/platform/testItemAnalysisScreen.test.mjs b/tests/platform/testItemAnalysisScreen.test.mjs
+index 75bd6ab7..2b7d12b9 100644
+--- a/tests/platform/testItemAnalysisScreen.test.mjs
++++ b/tests/platform/testItemAnalysisScreen.test.mjs
+@@ -66,6 +66,8 @@ test('rendered: the counts by question and by TEKS, a share only at the minimum,
+   assert.match(html, /<th scope="row"[^>]*>1. Domain and range<\/th>.*?>78%</);
+   assert.match(html, /2. Slope<\/th>.*?Too few to read \(fewer than 8\).*?2 left blank; 1 not yet marked/);
+   assert.match(html, /texas:A.3B<\/th>.*?>6<.*?2 of 6.*?Too few to read/);
++  const partly = renderToStaticMarkup(React.createElement(ItemAnalysisResult, { stageLabel: 'Test', result: { released: false, stage: 'test', students: 0, notYetReleased: 0, tooManyToCount: [{ classId: 'ruiz-p2', name: 'Algebra 1, 2nd' }] } }));
++  assert.match(partly, /Too many to count, and not counted here: Algebra 1, 2nd\./);
+   const none = renderToStaticMarkup(React.createElement(ItemAnalysisResult, { stageLabel: 'Retest', result: { released: false, stage: 'retest', students: 0, notYetReleased: 3 } }));
+   assert.match(none, /No released retest results in your classes yet \(3 finished or in progress, not released\)\./);
+   assert.doesNotMatch(none, /<table/);
 -- 
 2.43.0
 
