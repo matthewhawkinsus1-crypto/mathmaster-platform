@@ -17,7 +17,8 @@
 // (`&server=1`): Home at rest, opening the assignment, a basic answer (focus,
 // a key, Submit), Next, a choice (pick, Submit), Next, a typed expression
 // (focus, four keys, Submit), Next, a Step Algebra question (Work View opened,
-// closed, opened again, closed), a hint, Read aloud, and going offline and
+// closed, opened again, closed), a hint (the work bar's Hint opens the hint
+// panel, its "Show a hint" shows the hint), Read aloud, and going offline and
 // back. Chromebook 1366x768 and phone 390x844 (touch: its keys are the
 // number keypad's), each at 4x CPU.
 //
@@ -561,9 +562,28 @@ const runFlow = async (browser, device, mode) => {
     await measure('workview-reopen', { prepare: press(opener()), action: pressAt, ready: () => until(open), quietMs: 600, maxMs: 10_000 });
     await close('workview-close-again');
   } else ['workview-open', 'workview-close', 'workview-reopen', 'workview-close-again'].forEach((name) => skipped(name, 'no Work View opener'));
-  const hint = () => button(/^(💡 )?Hint$|Show a hint/).first();
-  if (await hint().count()) await measure('hint', { prepare: press(hint()), action: pressAt, ready: () => until('.mathmaster-question-engine', 'Which operation is applied to x last') });
-  else skipped('hint', 'no hint on this question in this build');
+  // A hint is two presses: the work bar's Hint opens the hint panel at the
+  // top of the work (QuestionEngine, FB10), and the panel's "Show a hint"
+  // shows the first hint (HintPanel.jsx). `hint` is the bar's press, ready
+  // when that panel is open; `hint-reveal` the panel's press, ready when the
+  // hint is on screen. An older build showed the hint on the first press, and
+  // one older still named its opener "Show a hint": hint-reveal is then
+  // skipped.
+  const hintText = 'Which operation is applied to x last';
+  const topHintPanel = '.mathmaster-top-panel-row [data-hint-panel]';
+  const hint = async () => {
+    const bar = page.locator('button[data-hint-control]').filter({ visible: true }).first();
+    return (await bar.count()) ? bar : button(/^(💡 )?Hint$|Show a hint/).first();
+  };
+  const hintOrPanel = () => page.waitForFunction(([panel, text]) => window.__studentRuntimePerf.has(panel, null)
+    || window.__studentRuntimePerf.has('.mathmaster-question-engine', text), [topHintPanel, hintText], { polling: 50, timeout: 30_000 });
+  if (await (await hint()).count()) {
+    await measure('hint', { prepare: async () => pointAt(await hint()), action: pressAt, ready: hintOrPanel });
+    const reveal = () => page.locator(`${topHintPanel} button`).filter({ hasText: /^Show a hint$/ }).filter({ visible: true }).first();
+    if (await page.evaluate((text) => window.__studentRuntimePerf.has('.mathmaster-question-engine', text), hintText)) skipped('hint-reveal', 'this build shows the hint when Hint is pressed');
+    else if (await reveal().count()) await measure('hint-reveal', { prepare: press(reveal()), action: pressAt, ready: () => until('.mathmaster-question-engine', hintText) });
+    else throw new Error('Hint opened no panel with "Show a hint", and no hint is on screen');
+  } else ['hint', 'hint-reveal'].forEach((name) => skipped(name, 'no hint on this question in this build'));
   const readAloud = () => button(/Read aloud/).first();
   if (await readAloud().count()) await measure('read-aloud', { prepare: press(readAloud()), action: pressAt });
   else skipped('read-aloud', 'no Read aloud on this question in this build');
