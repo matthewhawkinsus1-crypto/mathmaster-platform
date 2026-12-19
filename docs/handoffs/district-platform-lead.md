@@ -326,6 +326,16 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 09:26 UTC on 2026-12-19: the rules promotion is audited and rebuilt by the lead; it is NOT opened, and waits for the owner's yes to open it as a draft
+
+**Nothing was merged, deployed or written to production by this.** What is live is still `33782fbd1`; `main` is `35c59ffca`.
+
+- **RULESPROMO** (`slice-patches/RULESPROMO.patch` on `claude/lane-rules-promotion`, sha256 `61704729…`). The second audit lane recorded TAKE with nothing owed (row `1b9cc4f6`: rules 258 + 404, whole suite 21,379 with 0 failed, 6 of 6 mutations red); the third audit lane confirmed its page.
+- **The lead's own checks:** reproduced tree `c8dd0dc23` on `a53a3ab0d`; applied on `main` `35c59ffca` as commit `189f6de48`, tree `c32d951b7`. Lint 0, switch ledger 0, functions identical, 14 pinned platform tests with 0 failed, build 0, first load within its baseline, `npm run test:rules` 404 with 0 failed.
+- **Not opened.** The patch's own page lists opening the draft as one of the owner's yeses, and a rules change is something he sees first, so the standing yes to open is not used. The lead asked him, with the cost: about one more billed read on each request that reaches the district check, flag on or off, from the day the rules are released (the lane's bound: on the order of 120,000 reads a day for a school of 600).
+- **A correction to the lead's 08:50 report to the owner:** the whole test suite on the five approved pull requests combined was started and then stopped without a result, because the scratch worktree was switched to another commit while it ran. The combined lint, ledger, audits, build and first-load results stand; each pull request is still checked on the current `main` before its own merge.
+- UNISSUED-DISTRICT (faults lane, commit `d3998164b`, tree `4ba815eaa` on `0e2ed7cd5`) is with the fourth audit lane. CF5 is re-cut on `6371bbbff` (tree `49e11a45e`) and with the second audit lane. R3 is cut (head `16939444`, stacked on R2) and with the fourth audit lane, held.
+
 ### State, 08:50 UTC on 2026-12-19: #835 (deactivation tells the truth) and #836 (local CI runner) opened under the standing yes
 
 **Nothing was merged, deployed or written to production by this.** What is live is still `33782fbd1`; `main` is `35c59ffca`.
