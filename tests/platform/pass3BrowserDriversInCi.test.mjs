@@ -64,7 +64,8 @@ const DRIVERS = [
   ['student-runtime-browser-gates.yml', 'student-runtime-3', 'plain', ['plotInteraction']],
   // Focus that leaves a math box inside MathLive's 60 ms hand-over stays where
   // it went (math-box-focus): a Tab, a held Tab, the page's moves, a blur.
-  ['student-runtime-browser-gates.yml', 'student-runtime-3', 'plain', ['mathBoxFocus']],
+  // In student-runtime-4 since 2026-12-19, when student-runtime-3's eighteen drivers became two jobs of nine.
+  ['student-runtime-browser-gates.yml', 'student-runtime-4', 'plain', ['mathBoxFocus']],
   // FB10: after a miss, the hint opens under it and Check stays in view.
   // In student-teaching since the student job was split (28 minutes of its 35).
   ['student-teacher-journeys.yml', 'student-teaching', 'plain', ['feedbackTeachesHintPlace']],

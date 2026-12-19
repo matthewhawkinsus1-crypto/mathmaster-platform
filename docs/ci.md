@@ -5,9 +5,9 @@ push to main. It ends in one check, **CI gate**, the only check a pull request
 must pass. This page says what each kind of run does, how to run everything,
 and how to clear the queue.
 
-The account runs 20 jobs at a time. A full run is 99 jobs and about 830 minutes
+The account runs 20 jobs at a time. A full run is 104 jobs and about 835 minutes
 of runner time, so one full run fills every runner for about 40 minutes
-(main's run of 2026-12-19 was 92 jobs and 819 minutes, before the seven jobs
+(main's run of 2026-12-19 was 92 jobs and 819 minutes, before the twelve jobs
 added that day: "The longest jobs are split" below). That
 is why a pull request does not run everything on every push.
 
@@ -16,10 +16,10 @@ is why a pull request does not run everything on every push.
 | | What runs | Jobs | Runner minutes |
 | --- | --- | --- | --- |
 | **Draft pull request** | The fast tier: every platform test, Firestore rules, the emulator suites, tool tests, audits, both builds and lint. No browser workflow. | 13 | about 59 |
-| **Ready pull request** | The fast tier, and every browser workflow whose area the pull request changed. | 20 to 99 | 99 to 830 |
+| **Ready pull request** | The fast tier, and every browser workflow whose area the pull request changed. | 20 to 104 | 99 to 835 |
 | **Lessons or documents only** (draft or ready) | Platform tests, tool tests, audits, builds, lint, one integration suite, and for lessons the "every question renders" browser job. | 8 to 10 | 46 to 51 |
-| **Pull request labelled `full-ci`** | Everything, as main. | 99 | about 830 |
-| **Push to main** | Everything, always. Nothing below can change this. | 99 | about 830 |
+| **Pull request labelled `full-ci`** | Everything, as main. | 104 | about 835 |
+| **Push to main** | Everything, always. Nothing below can change this. | 104 | about 835 |
 | **Nightly** | The nightly workflows, at their own times, as before. They do not go through `ci.yml`. | | |
 
 The first job of every run, **Changed areas**, decides this and prints a table
@@ -55,7 +55,7 @@ A browser workflow runs when the pull request changes a file in its area
 (`scripts/lib/ciAreas.mjs`). For example:
 
 - A change under `src/` runs accessibility, the student and teacher journeys,
-  the student runtime gates, theme and others: 72 to 86 jobs.
+  the student runtime gates, theme and others: 77 to 91 jobs.
 - A change to `functions/` outside `functions/shared/` runs the fast tier, the
   Live Challenge browser job and the emulator journeys: 20 jobs. It does not
   run the accessibility, theme or journey workflows.
@@ -250,7 +250,7 @@ The first-load budget in CI moves by tens of bytes between builds of the same co
 | Tests | `tests/platform/ciPlan.test.mjs`, `tests/platform/ciWorkflow.test.mjs` |
 
 Figures are from main's run of 2026-12-07 (85 jobs, 757 runner minutes), plus
-the two jobs this change added by splitting the two longest, plus the seven
+the two jobs this change added by splitting the two longest, plus the twelve
 added on 2026-12-19 (below).
 
 ## The longest jobs are split, never trimmed
@@ -263,17 +263,21 @@ running its part exactly as before. On 2026-12-19 the two longest went:
 | --- | --- | --- |
 | Full Platform Test Suite / Firestore rules and emulator certifications | 30.1 min, 32 emulator suites in a row | four jobs, `firestore-certifications-rules`, `-isolation`, `-districts`, `-classes`, about 7 to 8 minutes of suites each |
 | Theme Readability Certification / browser-readability | 31.6 min | `browser-readability` (light and dark, colour alone, about 5.5), and the two forced-colours walks, `forced-colours` and `forced-colours-lab`, each a job per viewport (desktop, phone), about 6 each |
+| Student Runtime Browser Gates / student-runtime-3 | 19.6 min, 18 drivers in a row | `student-runtime-3` and `student-runtime-4`, nine drivers each, about 8.6 and 9.9 |
+| Accessibility Certification / browser-accessibility-math-tools-lab | 19.8 min, three steps | a job per step: the certification (5.8), and the contrast review light (6.4) and dark (6.5), `-contrast` and `-contrast-dark` |
+| Accessibility Certification / browser-large-text | 19.2 min, one sweep | three shards (`--shard`, as the teacher's sweep), about 6 each |
 
 `tests/platform/ciFirestoreSplit.test.mjs` pins the 32 suites of the old job
 and holds the four jobs to them: every suite exactly once, with its limit and
 its `!cancelled()`, on every pull request and on main as before (a lessons and
 documents change leaves all four out, as it left out the one).
 `tests/platform/forcedColors.test.mjs` holds each walk to every viewport, once,
-after its self-test. A new job inside a called workflow needs no line in the
+after its self-test. `tests/platform/ciLongJobSplits.test.mjs` pins the steps of
+the other three and holds their new jobs to them, each step exactly once. A new job inside a called workflow needs no line in the
 gate: the gate needs the call, and a failed job fails its call. It does need its
 `only` condition and a place in `SUITE_LIGHT_JOBS` or the left-out list
 (`ciPlan.test.mjs`).
 
 Each job pays its own checkout, `npm ci` and, for a browser job, Playwright:
-about a minute, so splitting adds runner minutes (about ten a full run here)
+about a minute, so splitting adds runner minutes (about fifteen a full run for these twelve)
 while it takes about twenty off the wall clock.

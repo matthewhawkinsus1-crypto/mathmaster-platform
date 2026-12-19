@@ -176,14 +176,20 @@ test('the contrast review runs light and dark, each in a job of its own with a r
   assert.ok(runsOnPullRequest('accessibility-certification.yml', 'tests/browser/contrastReviewSelfTest.mjs'), 'a change to the fixtures runs the workflow');
 });
 
-// THE MATH TOOLS LAB'S OTHER TOOLS (student-keyboard-ci): certified, and their contrast reviewed light and dark, in a
-// job of their own. Each step names the Lab's screen; a run that names none leaves it out (screensToRun), so each of
+// THE MATH TOOLS LAB'S OTHER TOOLS (student-keyboard-ci): certified, and their contrast reviewed light and dark, in
+// jobs of their own (one job of three steps until 2026-12-19, 19.8 minutes; a job per step since). Each step names the Lab's screen; a run that names none leaves it out (screensToRun), so each of
 // them is run once, here, and the jobs of every screen take no longer for it.
 test("the Math Tools Lab's other tools and its Work Views are certified and reviewed light and dark in a job of their own", async () => {
   const { MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_SCREEN } = await import('../browser/accessibilityTeacherScreens.mjs');
-  const lab = jobs['browser-accessibility-math-tools-lab'];
-  assert.ok(lab, 'the job');
-  const steps = stepsOf(lab).filter(commandOf);
+  const LAB_JOBS = ['browser-accessibility-math-tools-lab', 'browser-accessibility-math-tools-lab-contrast', 'browser-accessibility-math-tools-lab-contrast-dark'];
+  for (const job of LAB_JOBS) {
+    assert.ok(jobs[job], job);
+    assert.equal(stepsOf(jobs[job]).filter(commandOf).length, 1, `${job}: one step`);
+  }
+  // Each keeps its report under a name of its own (two uploads of one name in a run fail).
+  const kept = LAB_JOBS.map((job) => stepsOf(jobs[job]).find((step) => /uses: actions\/upload-artifact@/.test(step) && /if: always\(\)/.test(step))?.match(/^ {10}name: (.+)$/m)?.[1]);
+  assert.equal(new Set(kept).size, LAB_JOBS.length, kept.join(' '));
+  const steps = LAB_JOBS.flatMap((job) => stepsOf(jobs[job]).filter(commandOf));
   // The Lab's two screens, its tools and the Work Views they open (keypad-done), and no other.
   const both = `${MATH_TOOLS_LAB_SCREEN.id},${MATH_TOOLS_LAB_WORK_VIEW_SCREEN.id}`;
   assert.deepEqual(steps.map(stepRun), [
@@ -197,7 +203,7 @@ test("the Math Tools Lab's other tools and its Work Views are certified and revi
   // Only this job names the Lab's screen; every other step that runs the certification or the review names none, but
   // the new teacher view's job, which names the view's own screens and no other (accessibilityCertificationContract
   // .test.mjs, "the new teacher view is certified screen by screen").
-  const OWN_JOBS = new Set(['browser-accessibility-math-tools-lab', 'browser-accessibility-new-teacher-view']);
+  const OWN_JOBS = new Set([...LAB_JOBS, 'browser-accessibility-new-teacher-view']);
   const elsewhere = Object.entries(jobs).filter(([job]) => !OWN_JOBS.has(job))
     .flatMap(([, text]) => stepsOf(text).filter((step) => /^ {8}run: npm run (certify:accessibility|review:contrast)$/m.test(step)));
   assert.ok(elsewhere.length >= 3);
