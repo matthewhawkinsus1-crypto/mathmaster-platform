@@ -143,8 +143,13 @@ test('the shell driver holds a classic round\'s question on both phones, through
   assert.match(scenario, /check\(S, line\?\.shown && \/Points banked this round\\s\*\\\+\\d\/\.test\(line\.words\), /);
   assert.match(scenario, /await heldSince\(S, phones\[0\], 'the graded steps and "Points banked this round"'\);/);
   assert.match(scenario, /writeBankedNumber\(student, '\+1,000'\)[\s\S]*?await heldSince\(S, student, 'the most a round can bank, "\+1,000"'\);/);
-  // The verdict on a real Submit, and the line going with it.
-  assert.match(scenario, /getByRole\('button', \{ name: 'Submit', exact: true \}\)/);
+  // The answer sends itself once the variable is isolated (no press of Submit): each phone's answer is held on its
+  // way to the server so the line is read while no verdict has come back, counted (sent once), then let go; the
+  // verdict arrives and the line goes with it.
+  assert.match(scenario, /page\.route\(`\$\{BRIDGE\}\/call\/submitLiveChallengeResponse`/);
+  assert.match(scenario, /answers\.forEach\(\(answer, index\) => check\(S, answer\.sent === 1, /);
+  assert.match(scenario, /answers\.forEach\(\(answer\) => answer\.release\(\)\);/);
+  assert.match(scenario, /\[data-mm-banked-line\]'\)\?\.getAttribute\('data-mm-banked-line'\) === '0' && \/Correct!\|% credit\//);
   assert.match(scenario, /await heldSince\(S, student, 'the verdict, and the banked line going'\);/);
   // The connection drops, a round closes without them, and they come back mid-round to be told so.
   assert.match(scenario, /student\.context\.setOffline\(true\)[\s\S]*await heldSince\(S, student, '"Offline — reconnecting…"'\);[\s\S]*await heldSince\(S, student, '"Offline — reconnecting…" and "Your connection is slow right now"'\);[\s\S]*End Round Now[\s\S]*student\.context\.setOffline\(false\)/);
