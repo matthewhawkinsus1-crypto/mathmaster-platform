@@ -84,7 +84,7 @@ These counts are from the tool itself, run plan-only (section 6) on `a53a3ab0d` 
 | #829 (no #824) | 141 | 121 | 122 | 17 | 22 | 38 | none |
 | #829 and #831 (no #824) | 145 | 123 | 124 | 17 | 22 | 38 | none |
 
-**When the day's set is not a row, or a pull request was re-cut, compute it this way** (it reproduces every row above, from `buildReleasePlan`, `scripts/lib/releasePlan.mjs` lines 343 to 360, and `scripts/release-firebase.mjs` line 353):
+**When the day's set is not a row, or a pull request was re-cut, compute it this way** (it reproduces every row above, from `buildReleasePlan`, `scripts/lib/releasePlan.mjs` lines 343 to 360, and `scripts/release-firebase.mjs` line 352):
 - changed files = `git diff --name-only 33782fbd1..HEAD | wc -l`. It must equal the plan's `(… changed files)`.
 - D = N + 1, where N is the `Functions: N of 268` line and the 1 is `platformBuildInfo`, which is not in the list.
 - F = 1 if `calibrateLiveChallengeClock` is listed, else 0. E = 3 when `inspectStudentResponse`, `syncGradeToClassroom` and `syncSectionGradeToClassroom` are all listed (they are in every row). L = 1 if `closeOverdueLiveChallengeRounds` is listed (also in every row).
