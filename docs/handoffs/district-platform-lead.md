@@ -326,6 +326,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 00:34 UTC on 2026-12-19: #823 (start-up stages recorded on the device) opened under the standing yes
+
+- **#823:** branch `claude/pr-startup-stages` at efb155e26, tree 6a702bffd, cut on `main` 3a99478de (classroom faults CF2; patch sha256 a4e56384…). The lane's own head was 12418e413 on its local base; the tree is the same.
+- **Its two conditions:** audit two TAKE, nothing owed (row 0bac38c7c; 21,376 tests, 0 failed, 3 skipped; 10 of 10 mutations red; a production-build probe). The lead rebuilt the exact tree: lint 0, ledger 0, functions identical, 3,064 related tests with 0 failed, build 0, first load within baseline.
+- **First load:** +48 / +95 / +88 gzip bytes, inside the owner's "0.1 KB is acceptable for the start-up logging fix".
+- **Not approved to merge.** The owner is asked by number.
+
 ### State, 00:14 UTC on 2026-12-19: #822 (the xx and +- typing shortcuts dropped) merged on the owner's "Merge 822 when green"; `main` is 3a99478de
 
 - **#822:** head dc09a71ee unchanged, 72 checks passed, 10 skipped, none failed, state clean. Merge commit 3a99478de.
