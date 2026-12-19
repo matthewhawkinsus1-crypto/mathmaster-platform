@@ -326,6 +326,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 19:35 UTC on 2026-12-19: #843 merged on the owner's yes; `main` is `7001f5fb6`; no pull request of this lead's is open
+
+**Nothing was deployed and nothing was written to production.** Live is `33782fbd1`. This line gives `main`.
+
+- **#843 (a student's answer history: capture, the student's own view and the yearly reduction, all behind switches that are off) merged at 19:33 UTC** on the owner's "Merge 843 and 844 when green". `clean`, head `7758b0c67` unchanged, 51 checks passed, 12 skipped, none failed, no open review thread; `main` was still `10052c787`, the commit its last merge and the lead's checks were made on (the 18:24 section). The real merge gave tree `c8f95f4a1`, the tree the lead checked. `main` is `7001f5fb67957d7c49933f4de5b4ab28eb000763`.
+- **Two new server functions, named to the owner:** `setStudentDataCaptureSwitch` (an administrator turns answer capture on or off for a district) and `reduceStudentAnswerHistory` (a scheduled job that reduces last year's records after the school year ends). Both do nothing until a release, and nothing is captured while stamping is off. It adds one deny-all rules block for `studentAnswerHistory`.
+- **Open and held:** #840 (rules promotion) and #830 (R1): drafts on hold; **#840 now needs re-merging with `main`** (#843 and #844 both changed the two rules files). Nothing else of this lead's is open.
+- **Before any release:** `main`'s CI green on `7001f5fb6`; #841 settled; the two release pages refreshed for #842, #843 and #844 (functions 269 to 272; the rules file changed twice). Housekeeping owed: the switch-ledger records of #835, #842 and #843 to `on-main/`.
+
 ### State, 19:32 UTC on 2026-12-19: Q17 answered (the roster create rule stays); the owner's list is empty
 
 **Documents only.** `main` is `10052c787`; #843 (head `7758b0c67`) had one check still running at 19:50.
