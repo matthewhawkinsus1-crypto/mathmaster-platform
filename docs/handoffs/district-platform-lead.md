@@ -326,6 +326,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 08:50 UTC on 2026-12-19: #835 (deactivation tells the truth) and #836 (local CI runner) opened under the standing yes
+
+**Nothing was merged, deployed or written to production by this.** What is live is still `33782fbd1`; `main` is `35c59ffca`.
+
+- **#835, branch `claude/pr-deactivation-tells-the-truth`, head `a62c761e2`, tree `ec1b6b785`.** The readiness lane's DEACT patch (sha256 `a686475c…`). The second audit lane recorded TAKE with nothing owed in code (row `8adf88a2`, whole suite 21,415 with 0 failed). The lead reproduced tree `798228e7b` on `a53a3ab0d`, applied it on `main` `35c59ffca`, and ran lint 0, switch ledger 0, theme audit 0, functions identical (268), 82 deactivation and purge tests with 0 failed, build 0, first load within its baseline. No new server function, no switch, no rules change.
+- **The sentence owed in words is in #835's body:** a browser already holding a token labelled student, whose linked account the server could not turn off, still gets in with Google; direct database access with such a token is not stopped either. The app-side follow-up slice is ordered from the readiness lane; the rules side is a separate proposal.
+- **#836, branch `claude/pr-local-ci-runner`, head `e7a10bca1`, tree `a428eb11e`.** The integration lane's local CI runner, re-cut. The second audit lane recorded it confirmed with nothing owed (row `4b1e8c9c`). The lead reproduced tree `9b0dab5be` on `c72bdc1b0`, applied it on `main` `35c59ffca`, and ran lint 0, switch ledger 0, functions identical, 25 tests with 0 failed, and `--list` against `main` exit 0. A developer tool only.
+- **Merging #835 and #836 is asked of the owner by number.** Still running with his yes: #827 then #828, #832, #833, #834.
+
 ### State, 08:40 UTC on 2026-12-19: #826 merged on the owner's yes; `main` is `35c59ffca`
 
 **Nothing was deployed and nothing was written to production.** What is live is still `33782fbd1`.
