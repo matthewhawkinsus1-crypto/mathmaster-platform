@@ -1,0 +1,5 @@
+[
+{"key":"1ce5dc7d14d21ece","at":"+21,4","box":"c","what":"R2: a comment only, the module's list of helpers names studentRecordFromClass"},
+{"key":"e70fe6be35ead0e3","at":"+28","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): re-exported for the sign-in handlers"},
+{"key":"e70fe6be35ead0e3#2","at":"+33","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): re-exported for the sign-in handlers"}
+]

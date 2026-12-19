@@ -1,0 +1,9 @@
+[
+{"key":"04d15bd72f921788","at":"+130,2","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the message; reached only when accountRecordFor reads, i.e. requestDistrictFromAccount on"},
+{"key":"1f92571117825927","at":"+224,3","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): accountRecordFor passes a roster row through studentRecordFromClass; reads only with requestDistrictFromAccount on"},
+{"key":"371d497e58dc7678","at":"+826,4","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): the refusals and helpers exported; used only with an R2 switch on"},
+{"key":"3abce4983de13e95","at":"+142,11","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the caller's record read in its own step; off, accountRecordFor returns undefined with no read; studentDistrictFromClass.test.mjs"},
+{"key":"478ac24b2d338c72","at":"+526,52","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): studentRecordFromClass and studentDistrictFromClassOn; both switches off: the record as given, nothing read; studentDistrictFromClass.test.mjs"},
+{"key":"94970a82e389fc85","at":"+155,2","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the decide step no longer reads; same answer off"},
+{"key":"dc115ebd894441d9","at":"+806","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the message exported"}
+]
