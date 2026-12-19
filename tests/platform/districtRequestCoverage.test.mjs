@@ -56,8 +56,8 @@ export const WRAPPED = Object.freeze([
   'recordDisciplineIncident', 'recordPrincipalReportSent', 'resolveDisciplineFormState', 'resolveFamilyMessage', 'saveDisciplineSettings',
   'setDisciplineIncidentDetail', 'setFamilyMessagingMode', 'submitDisciplineFormsNow', 'voidDisciplineIncident',
   'submitDisciplineFormsOnSchedule',
-  // functions/rewardsFunctions.js: eighteen callables.
-  'allowLatePassAfterSolutions', 'awardClassPoints', 'awardRewardGrant', 'checkLatePassUse', 'checkPracticePassUse', 'getLatePassClassSummary',
+  // functions/rewardsFunctions.js: nineteen callables (finishLatePass: LP2, 2026-12-18).
+  'allowLatePassAfterSolutions', 'awardClassPoints', 'awardRewardGrant', 'checkLatePassUse', 'checkPracticePassUse', 'finishLatePass', 'getLatePassClassSummary',
   'getStudentRewards', 'redeemClassReward', 'redeemPracticePass', 'resolveClassRewardRequest', 'reverseClassPointAward', 'revokeRewardGrant',
   'saveClassRewardCatalog', 'setLatePassClassPolicy', 'syncStudentGrowthRewards', 'undoLatePassUse', 'undoPracticePassRedemption', 'useLatePass',
   // functions/mathPathFunctions.js: twenty-seven callables, two scheduled jobs and the evidence trigger.
@@ -186,7 +186,7 @@ test('every deployed function, its kind, and whether it runs under the request w
     if (wrapper) byKind[kind].wrapped += 1;
   });
   assert.deepEqual(byKind, {
-    callable: { functions: 242, wrapped: 242 },
+    callable: { functions: 243, wrapped: 243 },
     event: { functions: 9, wrapped: 8 },
     schedule: { functions: 14, wrapped: 14 },
     https: { functions: 3, wrapped: 1 },

@@ -51,6 +51,7 @@ import {
 } from './rewardGrants.mjs';
 import {
   LATE_PASS_FALLBACK_PERIOD_START,
+  LATE_PASS_FINISH,
   LATE_PASS_MIN_WINDOW_MS,
   LATE_PASS_REWARD_CODE,
   LATE_PASS_TIME_ZONE,
@@ -72,6 +73,7 @@ import {
   resolveStudentOverride,
   studentAssignmentOverrideId,
   ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION,
+  LATE_PASS_FINISHED_CHANGE,
   OVERRIDE_STORAGE_FLAG,
 } from './studentAssignmentOverrides.mjs';
 import { withStudentSupportDates } from './supportDeadline.mjs';
@@ -93,6 +95,8 @@ import { districtStamper } from './districtTenancy.mjs';
 import { sharedSettingsDocs } from './sharedSettingsDocs.mjs';
 
 export const LATE_PASS_USES_COLLECTION = 'latePassUses';
+/** The switch for "I'm done" (latePass.mjs), restated here for the callable, which loads only this module. */
+export { LATE_PASS_FINISH };
 export const LATE_PASS_POLICIES_COLLECTION = 'latePassClassPolicies';
 /** grades/{sid}/reviewMyWorkOpens/{assignmentId}: the student opened the worked solutions (plan Q6). */
 export const REVIEW_MY_WORK_OPENS_COLLECTION = 'reviewMyWorkOpens';
@@ -627,6 +631,8 @@ const summarizeUse = (use = {}) => ({
     creditBefore: isObject(use.creditBefore) ? use.creditBefore : {},
     markingPeriodId: use.markingPeriodId || null,
   } : {}),
+  // Ended early by the student (finishLatePass): kept with it, only when it was.
+  ...(use.finishedEarlyAt ? { finishedEarlyAt: use.finishedEarlyAt, originalWindowEndsAt: use.originalWindowEndsAt || null } : {}),
 });
 
 /**
@@ -746,6 +752,125 @@ export async function undoLatePassUse(db, {
     transaction.set(useRef, districtStamp(useRef, next, { stored: useSnap }));
     transaction.set(db.collection(REWARD_GRANTS_COLLECTION).doc(restoredId), districtStamp(db.collection(REWARD_GRANTS_COLLECTION).doc(restoredId), { ...restored, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() }));
     return { outcome: 'undone', replay: false, useId: id, restoredGrantId: restoredId };
+  });
+}
+
+/*
+ * THE STUDENT ENDS THEIR LATE PASS EARLY (LP2, owner 2026-12-18, "Build
+ * finishLatePass"; docs/plans/2026-12-18-five-classroom-faults.md, section 2).
+ *
+ * One transaction, the student's own use only (the student comes from the
+ * verified token; the callable never takes one from the request):
+ *   latePassUses/{lpu_…}            windowEndsAt = now; finishedEarlyAt = now;
+ *                                   originalWindowEndsAt = the old end. Still
+ *                                   redeemed: the pass was spent and the use stands.
+ *   studentAssignmentOverrides/{…}  lateDueAt = the cutoff before the pass when
+ *                                   that is later than now, else now
+ *                                   (LATE_PASS_FINISHED_CHANGE: written as given)
+ *   assignments/{id}                the shared copy, mirrored in the same commit
+ *                                   while it is mirrored, so "the later one
+ *                                   wins" has nothing later to pick
+ *   grades/{sid}/assignmentOverrideEvents/{…}   the staff history
+ *
+ * Nothing touches a grade: per-question best credit only rises, and what was
+ * done stands. Nothing is given back (plan line 336). The weekly limit counts
+ * a use by when it started, so it is unchanged; "one open at a time" reads
+ * windowEndsAt, so the next pass may start at once. A teacher may still undo
+ * the use afterwards, which gives the pass back as before.
+ *
+ * Allowed always, at 100 too. A second press is a replay: it writes nothing.
+ * The Classroom return is queued by the callable after the commit
+ * (functions/lib/latePassFinishReturn.js).
+ *
+ * THE OLD-TAB CASE, while the shared copy is mirrored: a teacher's tab from
+ * before this release that saves the assignment's per-student settings can
+ * write the old cutoff back onto the shared copy, and the merge then reopens
+ * the work. Only until `originalWindowEndsAt`: that old cutoff is the latest
+ * a stale tab can hold. A student's tab cannot write an assignment. Once
+ * `sharedRetired` is true, there is no shared copy to write back.
+ */
+export async function finishLatePass(db, {
+  studentId,
+  assignmentId,
+  nowMs = Date.now(),
+  enabled = LATE_PASS_FINISH,
+} = {}) {
+  if (enabled !== true) fail('failed-precondition', 'Ending a Late Pass early is not turned on.', { reason: 'switched-off' });
+  const student = text(studentId, 64);
+  const assignmentKey = text(assignmentId);
+  if (!student) fail('permission-denied', 'Sign in as a student to end a Late Pass.');
+  if (!assignmentKey) fail('invalid-argument', 'Choose an assignment.');
+  const gradeRef = db.collection('grades').doc(student);
+  const districtStamp = districtStamper();
+
+  return db.runTransaction(async (transaction) => {
+    const assignmentRef = db.collection('assignments').doc(assignmentKey);
+    const overrideRef = db.collection(STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION).doc(studentAssignmentOverrideId(student, assignmentKey));
+    const [gradeSnap, assignmentSnap, overrideSnap, storageSnap] = await Promise.all([
+      transaction.get(gradeRef), transaction.get(assignmentRef), transaction.get(overrideRef),
+      transaction.get(db.collection('platformFlags').doc(OVERRIDE_STORAGE_FLAG)),
+    ]);
+    if (!gradeSnap.exists) fail('not-found', 'Your student record was not found.');
+    const gradeData = gradeSnap.data() || {};
+    const classId = text(gradeData.classId, 120);
+    if (!classId) fail('failed-precondition', 'You are not in a class right now.');
+    const useId = latePassUseId({ studentId: student, classId, assignmentId: assignmentKey });
+    const useRef = db.collection(LATE_PASS_USES_COLLECTION).doc(useId);
+    const [useSnap, classSnap] = await Promise.all([transaction.get(useRef), transaction.get(db.collection('classes').doc(classId))]);
+    const use = useSnap.exists ? useSnap.data() || {} : null;
+    if (!use || text(use.studentId) !== student || text(use.classId) !== classId) {
+      fail('not-found', 'You have no Late Pass on this assignment.', { reason: 'no-use' });
+    }
+    // A second press, a second tab, a retry: the window already ended here.
+    if (use.finishedEarlyAt) return { outcome: 'alreadyFinished', replay: true, useId, finishedAt: use.finishedEarlyAt };
+    if (!latePassWindowOpen(use, nowMs)) fail('failed-precondition', 'This Late Pass has already ended.', { reason: 'not-open' });
+    if (!assignmentSnap.exists) fail('not-found', 'That assignment was not found.');
+
+    const classRecord = classSnap.exists ? { classId: classSnap.id, ...classSnap.data() } : null;
+    if (classRecord && !text(classRecord.teacherOfRecord)) {
+      fail('failed-precondition', "This class's roster is out of sync. Ask your teacher.");
+    }
+    const consistency = authorizeClassPointsActor({
+      isRootAdmin: false, teacherEmail: classRecord?.teacherOfRecord, classRecord, studentRecord: gradeData, requestedClassId: classId,
+    });
+    if (!consistency.authorized) fail(consistency.reason, consistency.message);
+
+    const assignment = { id: assignmentSnap.id, ...assignmentSnap.data() };
+    const existingPrivate = overrideSnap.exists ? overrideSnap.data() : null;
+    const at = new Date(nowMs).toISOString();
+    const before = toMs(use.cutoffBefore);
+    const lateDueAt = new Date(before !== null && before > nowMs ? before : nowMs).toISOString();
+    const overridePlan = planStudentOverrideChange({
+      assignmentId: assignmentKey,
+      assignment,
+      studentId: student,
+      existingPrivate,
+      change: { kind: LATE_PASS_FINISHED_CHANGE, lateDueAt, reason: 'late-pass-finished' },
+      authorization: overrideAuthorizationContext({ existing: existingPrivate, studentId: student, classRecord, student: gradeData }),
+      actor: { role: 'student' },
+      nowMs,
+      storageMode: resolveOverrideStorageMode(storageSnap.exists ? storageSnap.data() : null),
+    });
+    const next = {
+      ...use,
+      windowEndsAt: at,
+      finishedEarlyAt: at,
+      originalWindowEndsAt: use.windowEndsAt || null,
+      updatedAt: FieldValue.serverTimestamp(),
+    };
+    const stamp = FieldValue.serverTimestamp();
+    transaction.set(useRef, districtStamp(useRef, next, { stored: useSnap }));
+    transaction.set(overrideRef, districtStamp(overrideRef, { ...overridePlan.record, updatedAt: stamp }, { stored: overrideSnap }));
+    transaction.set(gradeRef.collection(ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION).doc(overridePlan.eventId), districtStamp(gradeRef.collection(ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION).doc(overridePlan.eventId), { ...overridePlan.event, at: stamp }));
+    applySharedWrites(transaction, assignmentRef, overridePlan.sharedWrites);
+    return {
+      outcome: 'finished',
+      replay: false,
+      useId,
+      finishedAt: at,
+      windowEndsAt: at,
+      lateDueAt,
+    };
   });
 }
 
@@ -910,6 +1035,8 @@ export const describeLatePassUseForTeacher = (use = {}, gradeData = null, nowMs 
     state,
     reversal: use.reversal || null,
     markingPeriodId: use.markingPeriodId || null,
+    // The student ended it early (finishLatePass): only when they did.
+    ...(use.finishedEarlyAt ? { finishedEarlyAt: use.finishedEarlyAt } : {}),
   };
 };
 

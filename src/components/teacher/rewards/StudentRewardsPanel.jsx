@@ -419,6 +419,7 @@ export default function StudentRewardsPanel({ studentId, classId, studentName = 
                         <span className="rw-muted" style={{ display: 'block' }}>{use.windowLabel}</span>
                         {use.gradeLabel && <span className="rw-muted" style={{ display: 'block' }}>{use.gradeLabel}</span>}
                         {use.earlierLabel && <span className="rw-muted" style={{ display: 'block' }} data-late-pass-earlier="">{use.earlierLabel}</span>}
+                        {use.finishedEarlyLabel && <span className="rw-muted" style={{ display: 'block' }} data-late-pass-finished-early="">{use.finishedEarlyLabel}</span>}
                         {!use.active && (
                           <span className="rw-muted" style={{ display: 'block' }}>
                             Undone {use.undoneLabel || ''}{use.undoneBy ? ` by ${use.undoneBy}` : ''}{use.undoReason ? ` — “${use.undoReason}”` : ''}. Pass returned to the student.

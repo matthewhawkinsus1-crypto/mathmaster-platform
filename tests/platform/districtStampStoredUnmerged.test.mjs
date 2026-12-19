@@ -105,7 +105,8 @@ const NOT_HELD_UNMERGED = Object.freeze({
   "functions/rewardsFunctions.js :: announcementRef": [{ count: 1, kind: 'new' }],
   "functions/rewardsFunctions.js :: transactionRef": [{ count: 1, kind: 'new' }],
   "functions/shared/latePassStore.mjs :: db.collection(REWARD_GRANTS_COLLECTION).doc(restoredId)": [{ count: 1, kind: 'none', who: 'named' }],
-  "functions/shared/latePassStore.mjs :: gradeRef.collection(ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION).doc(overridePlan.eventId)": [{ count: 1, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],
+  // Two: the use (spendLatePass) and the early end (finishLatePass, LP2); each a new history line under the grade record it read.
+  "functions/shared/latePassStore.mjs :: gradeRef.collection(ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION).doc(overridePlan.eventId)": [{ count: 2, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],
   "functions/shared/rewardActionStore.mjs :: transactionRef": [{ count: 1, kind: 'new' }],
   "functions/shared/studentAssignmentOverrideStore.mjs :: eventRef(db, id, absorption.eventId)": [{ count: 1, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],
   "functions/shared/studentAssignmentOverrideStore.mjs :: eventRef(db, id, plan.eventId)": [{ count: 1, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],
