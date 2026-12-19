@@ -326,6 +326,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 02:42 UTC on 2026-12-19: #830 (R1, stamping and the settings copy on) opened as a DRAFT under the standing yes, on HOLD
+
+- **#830:** branch `claude/pr-r1-stamping-on` at d17e41243, tree 2bf67cb5c, on `main` a53a3ab0d. The patch (sha256 21fbd892…) is the one audit two confirmed; on the audited base 3a99478de it gives tree 055b53a67, as confirmed.
+- **Its two conditions:** audit two TAKE, nothing owed (row c8072f4a9; 21,372 tests, 0 failed, 3 skipped; rules 398; all 31 emulator suites; 8 of 8 mutations red). The lead rebuilt it on both bases: lint 0, ledger 0, functions identical, 473 related tests with 0 failed.
+- **HOLD. It is a draft so that it cannot be merged by mistake.** Once R1 is on `main`, the next release turns stamping on in production, which writes a new `district` field on live records. So it must not merge before the purge is done and the district's record is written and is the only active one. Its merge is asked of the owner by number at that point; its release is his own yes again.
+- **The owner knows:** what R1 does, that it writes to production once released, the undo (a release with both switches off), and the three preconditions. He said "Cut R1"; that was a yes to cut only.
+
 ### State, 02:41 UTC on 2026-12-19: #829 (weekly Classroom topics) opened under the standing yes; the purge-yes gaps are on this branch; DEACT ordered
 
 - **#829:** branch `claude/pr-classroom-week-topics` at 608d2fb74, tree 9cdfd72d6, on `main` a53a3ab0d (classroom faults CF3 re-cut; patch sha256 667a5575…).
