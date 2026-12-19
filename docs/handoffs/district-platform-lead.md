@@ -326,6 +326,16 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 17:39 UTC on 2026-12-19: two leads are in force; #843 is NOT merged (it would have turned `main` red)
+
+**Nothing was merged, deployed or written to production.** Live is `33782fbd1`; `main` is `e27bcdda3`.
+
+- **Two leads, from 17:39 UTC, on the owner's words** (decisions page): `docs/handoffs/two-leads.md`. This session is the integrator and alone merges, opens pull requests and writes this page and the decisions page. The other AI is the builder lead: its own lanes and audit lane, its board `docs/handoffs/builder-lead.md` on `claude/builder-lead`, audited patches only. It may start design and build lanes without asking the owner; a build starts only after the integrator has written BUILD for its design here. **Lanes that belong to the integrator:** every lane named in the 16:52 section below. **The builder lead's:** none yet; its first is the grades 6 to 8 review.
+- **The owner said "Merge 843 and 844 when green"** (about 17:13 UTC). Neither is merged.
+- **#843 would have broken `main`.** #842 and #843 each raised the pinned callable count in `tests/platform/districtRequestCoverage.test.mjs` from 243 to 244; Git merged the identical edits cleanly, and with both the true count is 245. The trial merge on `e27bcdda3` showed it (58 of 59 in the changed tests). GitHub's green on `7fe77c39c` predates #842. The fix, local in the lead's worktree and not pushed until its checks finish: `main` merged into `claude/pr-answer-history` (`4277ee620`) and the one number corrected (`b507d4e80`, tree `ed71506ab`); the test passes with 245 and fails with 246. Running on it: lint 0, ledger 0, functions 270 to 272 with the two named functions, then the whole platform suite, `test:rules` and callable-isolation.
+- **#844** on `e27bcdda3` alone: tree `ca062f5d5`, lint 0, ledger 0, functions identical. Both together: tree `1db2aa87c`, `test:rules` 411 with 0 failed, build 0, first load within baseline. Whichever merges second is trial-merged again on the new `main`.
+- **A lesson to keep:** a pull request opened before another merged can be green on GitHub and red on `main`. Every pinned count (functions by kind, inventories) is a place two pull requests can agree by accident. The trial merge on the current `main` runs the changed tests of BOTH sides, not only the incoming one's.
+
 ### State, 17:12 UTC on 2026-12-19: #842 merged on the owner's yes; `main` is `e27bcdda3`
 
 **Nothing was deployed and nothing was written to production.** Live is `33782fbd1`. For whoever reads next: this line gives `main`.
