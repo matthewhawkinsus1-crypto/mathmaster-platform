@@ -326,6 +326,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 07:20 UTC on 2026-12-19: #834 (test only: the typeset check waits for drawn frames) opened under the standing yes; not merged
+
+**Nothing was merged, deployed or written to production.** `main` is `0e2ed7cd5`.
+
+- **#834 opened at 07:18 UTC**, branch `claude/pr-check-typeset-frames`, head `bf758ae59`, tree `6f23f48f5`. One file, `tests/browser/afterLastMiss.mjs`. It answers the one red run of that check on `main` at `3a99478de`, which was the runner drawing too few frames, not a blank formula a student could see.
+- **Second audit lane:** TAKE, nothing owed, on tree `59f416c83`. The assertion is unchanged; removing the wait turns the check red.
+- **The lead's own checks:** the patch (sha256 `d06f1f8d…`) gives head `bb0107045`, tree `59f416c83` on `a53a3ab0d` as audited and tree `6f23f48f5` on `0e2ed7cd5`. Lint 0, switch ledger 0, functions identical, 44 tests in the three files that name the driver with 0 failed. The browser step itself was run by the lane and the audit, not by the lead.
+- **Also:** the people-writer lane's follow-ups are with the audits (a test for #833; the way-back rehearsal now compares each first-district account in full; the draft runbook's dry runs carry `--project`).
+
 ### State, 06:59 UTC on 2026-12-19: #825 merged on the owner's yes; `main` is `0e2ed7cd5`
 
 **Nothing was deployed and nothing was written to production.** What is live is still `33782fbd1`.
