@@ -326,6 +326,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 11:30 UTC on 2026-12-19: #833 merged on the owner's yes; `main` is `c8ea21e04`; #838 (people writer stack) opened under the standing yes
+
+**Nothing was deployed and nothing was written to production.** What is live is still `33782fbd1`.
+
+- **#833 (the `scopeJobWalks` guard) merged at 11:22 UTC** on the owner's "You can merge 832-834". `clean`, head `0e9c946f5` unchanged, 51 checks passed, 12 skipped, none failed. Trial merge on `1a5ef9f30` first: tree `f28af0d40`, lint 0, switch ledger 0, functions identical, 35 related platform tests with 0 failed, build 0, first load within its baseline. The real merge gave the same tree. `main` is `c8ea21e04bb00b7aba3c7bb120136fa7c7c2f949`. R6-GUARD-TEST was not added to #833 (that would have restarted its checks); it rides in #838.
+- **#838, branch `claude/pr-demo-people-writer`, head `13d7d590f`, tree `64428e82b`:** PEOPLE-WRITER, PURGE-DRY-RUN, PURGE-DRY-RUN-FOLLOW, RUNBOOK-NIT and R6-GUARD-TEST from `claude/lane-people-writer`. Audit rows `3cad6b0b` and `cb8fa0b8` (second audit lane), pages confirmed by the third. The lead reproduced the audited trees on the lane's base and, on `main` `c8ea21e04`, ran lint 0, switch ledger 0, functions identical, 101 related tests with 0 failed, 18 emulator tests with 0 failed, build 0, first load within its baseline. Operator tools only; running any of them against a real project is its own yes.
+- **Still running with the owner's yes:** #832. **Held red:** #834. **Waiting for his yes by number:** #835, #836, #837, #838. **Waiting for his yes to open as a draft:** the rules promotion.
+- R4: the fourth audit lane recorded TAKE WITH CHANGES (row `7c2493723`); owed before release, as for R3, one browser-journey run against a build with the switches on. LINE16 (readiness line 16, commit `b5534b371` on `35c59ffca`) is with the second audit lane.
+
 ### State, 10:56 UTC on 2026-12-19: the roles chain is re-cut and gated on `0e2ed7cd5`; two numbers and one approved sentence changed and the owner is told
 
 **Nothing was merged, deployed or written to production by this.** `main` is `1a5ef9f30`; live is `33782fbd1`.
