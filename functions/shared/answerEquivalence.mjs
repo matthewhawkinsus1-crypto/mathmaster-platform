@@ -67,6 +67,61 @@ const asEditorSpelling = (value) => String(value ?? '')
   .replace(/×/g, '\\times ');
 
 /*
+ * THE SAME CHARACTER IN ANOTHER FACE OR WIDTH (classroom faults, CF4;
+ * docs/plans/2026-12-18-five-classroom-faults.md, fault 4a, as audit three
+ * confirmed it; the owner's yes, 2026-12-18). A pasted equation, the
+ * character palette or a Japanese or Chinese input method can put 𝑥
+ * (U+1D465, mathematical italic) or ｘ (U+FF58, full width) into the field
+ * where a typed x would be. It looks right and was graded wrong. With
+ * FOLD_LOOK_ALIKE_CHARACTERS on, before anything else reads the text (and
+ * after asEditorSpelling, which keeps turning ² into ^{2}):
+ *
+ *   - U+1D400–1D7FF, the mathematical-alphanumeric block, each character on
+ *     its own to its plain letter or digit (NFKC of that one character:
+ *     𝑥 → x, 𝐱 → x, 𝟐 → 2); ℎ U+210E (the italic h the block leaves out) → h;
+ *   - U+FF01–FF5E, the full-width block, each to the ASCII character 0xFEE0
+ *     below it (ｘ → x, ＋ → +, １ → 1, ＾ → ^, ／ → /);
+ *   - ÷ and \div → /; ′ U+2032 and ‘ ’ → '; “ ” → ";
+ *   - \mathit{…}, \mathsf{…} and \mathcal{…} → their contents, as \mathrm{…}
+ *     already is (WORD_GROUP).
+ *
+ * Never a whole-string NFKC: that would read 5² as 52, 2ⁿ as 2n, eˣ as ex
+ * and a₁ as a1. Superscripts and subscripts other than the digits
+ * asEditorSpelling reads stay as they are, ± stays ± (answerUtils reads it
+ * for "±" answer lists), and ½ is not folded.
+ *
+ * The same text is folded for the key and for the student, in the browser's
+ * instant check and on the server alike (this module is both), so a key holds
+ * its meaning: tests/platform/lookAlikeFold.test.mjs sweeps every authored key
+ * and finds none the fold changes.
+ *
+ * OFF AS SHIPPED. It changes how every typed answer on the platform is read,
+ * and the browser's instant check and the server's grade must turn it on in
+ * the same release (hosting and functions together), or a student would be
+ * told "right" by one and "wrong" by the other. Off, the build drops it: the
+ * grader reads exactly what it read before.
+ */
+export const FOLD_LOOK_ALIKE_CHARACTERS = false;
+
+const FONT_GROUP = /\\(?:mathit|mathsf|mathcal)\{([^{}]*)\}/g;
+export const foldLookAlikeCharacters = (value) => {
+  let text = String(value ?? '')
+    .replace(/[\u{1D400}-\u{1D7FF}]/gu, (character) => character.normalize('NFKC'))
+    .replace(/\u210E/g, 'h')
+    .replace(/[\uFF01-\uFF5E]/g, (character) => String.fromCharCode(character.charCodeAt(0) - 0xFEE0))
+    .replace(/÷|\\div(?![A-Za-z])/g, '/')
+    .replace(/[\u2032\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"');
+  for (let guard = 0; guard < 4 && FONT_GROUP.test(text); guard += 1) {
+    FONT_GROUP.lastIndex = 0;
+    text = text.replace(FONT_GROUP, '$1');
+  }
+  FONT_GROUP.lastIndex = 0;
+  return text;
+};
+const lookAlikesFolded = (value) => (FOLD_LOOK_ALIKE_CHARACTERS ? foldLookAlikeCharacters(value) : value);
+
+/*
  * A TYPED ², ·, × IN A TYPED FIELD (grader spellings, 2026-11). The editor
  * writes `^{2}`, `\cdot` and `\times`; a student typing into a plain-text box
  * (a secure Test, a phone keyboard) can type the characters themselves. Every
@@ -185,7 +240,7 @@ const wholeBracketPartsUnwrapped = (value) => {
  */
 const LEADING_PLUS = /(^|[=<>≤≥≠]|\\(?:leq?|geq?|neq?|lt|gt)(?![A-Za-z]))\s*\+(?=\s*(?:[0-9A-Za-z.(|√π∞]|\\(?:frac|sqrt|pi|infty)(?![A-Za-z])))/g;
 
-export const normalizeStructuralMathLive = (value) => expandLatexShorthand(withoutEditorBookkeeping(asEditorSpelling(value)), { keepNegativeExponentGroups: true })
+export const normalizeStructuralMathLive = (value) => expandLatexShorthand(withoutEditorBookkeeping(lookAlikesFolded(asEditorSpelling(value))), { keepNegativeExponentGroups: true })
   .trim()
   // Directional marks and zero-width format characters are not visible math.
   // MathLive/IME combinations may insert them between otherwise identical
