@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import {
   FOLD_LOOK_ALIKE_CHARACTERS,
+  MAX_TYPED_ANSWER_LENGTH,
   foldLookAlikeCharacters,
   normalizeAnswer,
 } from '../../functions/shared/answerEquivalence.mjs';
@@ -64,6 +65,13 @@ const TABLE = [
   ['𝑥ⁿ', 'xn', WRONG, WRONG],
   ['ｘ＾２', 'x^2', WRONG, RIGHT],
   ['ｘ／２', 'x/2', WRONG, RIGHT],
+  // CF5: a font group with braces inside is unwrapped whole; one whose
+  // closing brace is missing is left as typed, so it reads as it does today.
+  ['\\mathit{x^{2}}', 'x^2', WRONG, RIGHT],
+  ['\\mathsf{\\frac{1}{2}}', '\\frac{1}{2}', WRONG, RIGHT],
+  ['\\mathcal{\\mathit{x}^{2}}+1', 'x^2+1', WRONG, RIGHT],
+  ['\\mathit{x^{2}}', 'x^3', WRONG, WRONG],
+  ['\\mathit{x^{2}', 'x^2', WRONG, WRONG],
 ];
 
 test('shipped off: the switch is false, and the grader reads exactly what it read before', async () => {
@@ -75,7 +83,7 @@ test('shipped off: the switch is false, and the grader reads exactly what it rea
   TABLE.forEach(([student, key, today], index) => assert.deepEqual(verdicts[index], today, `today: ${student} for ${key}`));
 });
 
-test('switched on: the 21 rows and audit three\'s pairs, the same in every grader', () => {
+test('switched on: the 21 rows, audit three\'s pairs and the nested font groups, the same in every grader', () => {
   const { switchOn, verdicts } = withSwitchOn(TABLE.map(([student, key]) => [student, key]));
   assert.equal(switchOn, true, 'the hook turned the switch on');
   TABLE.forEach(([student, key, , folded], index) => assert.deepEqual(verdicts[index], folded, `with the fold: ${student} for ${key}`));
@@ -95,11 +103,88 @@ test('the fold, character by character: only the two blocks and the listed singl
     ['‘a’ “b”', '\'a\' "b"'],
     ['\\mathit{x}+\\mathsf{y}+\\mathcal{A}', 'x+y+A'],
     ['\\mathit{\\mathsf{x}}', 'x'],
+    // CF5: the group ends at its own closing brace.
+    ['\\mathit{x^{2}}', 'x^{2}'],
+    ['\\mathsf{\\frac{1}{2}}+\\mathit{y}', '\\frac{1}{2}+y'],
+    ['a\\mathcal{\\mathit{b}^{c}}d', 'ab^{c}d'],
+    ['\\mathit{\\{x\\}}', '\\{x\\}'],
+    ['\\mathit{x\\}}', 'x\\}'],
+  ]) assert.equal(foldLookAlikeCharacters(from), to, from);
+  // A group whose closing brace is missing stays as typed; a later whole group is still unwrapped.
+  for (const [from, to] of [
+    ['\\mathit{x^{2}', '\\mathit{x^{2}'],
+    ['\\mathit{x\\}', '\\mathit{x\\}'],
+    ['\\mathit{\\mathsf{x}', '\\mathit{x'],
+    ['\\mathit{a+\\mathit{b}', '\\mathit{a+b'],
   ]) assert.equal(foldLookAlikeCharacters(from), to, from);
   // Left as they are: superscripts and subscripts, ±, vulgar fractions, other commands.
   for (const kept of ['2ⁿ', 'eˣ', 'a₁+a₂', 'x\\pm3', '±', '½', '\\divides', '\\mathbf{x}', 'x²', '×', '·', '　']) {
     assert.equal(foldLookAlikeCharacters(kept), kept, kept);
   }
+  // Only \mathit, \mathsf and \mathcal are unwrapped. \mathrm and \text are
+  // kept as written (audit two, CF5): an upright or text group can carry
+  // words or units, so it is not just another face of the same letters. A
+  // listed group inside one is still unwrapped; the outer one stays.
+  for (const kept of ['\\mathrm{x}', '\\text{x}', '\\mathrm{d}x', '\\text{cm}^{2}', '\\mathrm{x^{2}}', '\\text{ and }']) {
+    assert.equal(foldLookAlikeCharacters(kept), kept, kept);
+  }
+  assert.equal(foldLookAlikeCharacters('\\mathrm{\\mathit{x}}'), '\\mathrm{x}');
+  assert.equal(foldLookAlikeCharacters('\\text{\\mathsf{x}}+\\mathit{y}'), '\\text{x}+y');
+});
+
+/*
+ * THE 64-GROUP LIMIT (audit two, CF5). The walk visits at most 64 font
+ * groups in one value and then stops. It fails safe: a group past the 64th
+ * stays wrapped, as typed, so nothing is accepted through it.
+ *
+ * No typed answer reaches it. An answer over MAX_TYPED_ANSWER_LENGTH (240)
+ * characters is refused before it is read (typedEntryGuard.mjs), and the
+ * shortest group, \mathit{}, is 9, so at most 26 groups fit in an answer
+ * that is graded. Every group in one that fits is unwrapped.
+ */
+test('the 64-group limit: 64 groups unwrap, the 65th on stays as typed; no graded answer is long enough to reach it', () => {
+  const groups = (count, inner = 'x') => `\\mathit{${inner}}`.repeat(count);
+  assert.equal(foldLookAlikeCharacters(groups(64)), 'x'.repeat(64));
+  assert.equal(foldLookAlikeCharacters(groups(65)), `${'x'.repeat(64)}\\mathit{x}`);
+  assert.equal(foldLookAlikeCharacters(groups(70)), `${'x'.repeat(64)}${groups(6)}`);
+  // Unclosed groups count toward the limit too: each is visited, kept, and the walk moves on.
+  assert.equal(foldLookAlikeCharacters(`${'\\mathit{'.repeat(64)}\\mathit{x}`), `${'\\mathit{'.repeat(64)}\\mathit{x}`);
+
+  assert.equal(MAX_TYPED_ANSWER_LENGTH, 240);
+  const most = Math.floor((MAX_TYPED_ANSWER_LENGTH - 'x+1'.length) / '\\mathit{}'.length);
+  assert.equal(most, 26);
+  assert.ok(most < 64, 'the limit is past anything a graded answer can hold');
+  const { verdicts } = withSwitchOn([
+    [`${groups(most, '')}x+1`, 'x+1'],
+    [`${groups(most + 1, '')}x+1`, 'x+1'],
+    [`${groups(65, '')}x+1`, 'x+1'],
+  ]);
+  assert.deepEqual(verdicts[0], RIGHT, `${most} empty groups (${most * 9 + 3} characters): all unwrapped, accepted`);
+  assert.deepEqual(verdicts[1], WRONG, `${most + 1} groups: over ${MAX_TYPED_ANSWER_LENGTH} characters, refused before it is read`);
+  assert.deepEqual(verdicts[2], WRONG, '65 groups: refused for its length, and past the limit too');
+});
+
+/*
+ * THE ORDER (CF5). The fold runs after asEditorSpelling (², ⁻¹, ·, ×). The
+ * two read disjoint characters and neither writes one the other reads, so
+ * either order grades alike: every row above, a grid of each look-alike next
+ * to each character asEditorSpelling reads, and (in the sweep below) every
+ * authored key the fold touches, graded with the fold first and second.
+ */
+const ORDER_GRID = ['𝑥', 'ｘ', 'ℎ', '𝟐', '÷', '′', '\\mathit{x}', '\\mathsf{x^{2}}'].flatMap((lookAlike) => ['²', '⁻¹', '³', '·', '⋅', '×'].flatMap((spelled) => [
+  [`${lookAlike}${spelled}`, `${foldLookAlikeCharacters(lookAlike)}${spelled}`],
+  [`${spelled}${lookAlike}`, `${spelled}${foldLookAlikeCharacters(lookAlike)}`],
+  [`${lookAlike}${spelled}`, 'x'],
+]));
+
+test('the order: with the fold first or second, every grader gives the same verdict', () => {
+  const rows = [...TABLE.map(([student, key]) => [student, key]), ...ORDER_GRID];
+  const second = withSwitchOn(rows);
+  const first = withSwitchOn(rows, ['--fold-first']);
+  assert.equal(second.foldFirst, false);
+  assert.equal(first.foldFirst, true, 'the hook swapped the order');
+  rows.forEach(([student, key], index) => assert.deepEqual(first.verdicts[index], second.verdicts[index], `${student} for ${key}`));
+  assert.ok(second.verdicts.some((verdict) => verdict.server) && second.verdicts.some((verdict) => !verdict.server), 'the grid holds right and wrong answers');
 });
 
 /*
@@ -153,6 +238,10 @@ test('the sweep: no authored key or choice changes verdict with the fold on', as
   assert.equal(on.switchOn, true);
   const changed = cases.filter((_, index) => off.verdicts[index] !== on.verdicts[index]).map(({ where }) => where);
   assert.deepEqual(changed, [], 'every key and option the fold touches grades as before');
+  const foldFirst = withSwitchOn(rows, ['--assignment', '--fold-first']);
+  assert.equal(foldFirst.foldFirst, true);
+  const reordered = cases.filter((_, index) => foldFirst.verdicts[index] !== on.verdicts[index]).map(({ where }) => where);
+  assert.deepEqual(reordered, [], 'and grades the same with the fold read first (CF5)');
   // A key graded as its own answer is right, both ways.
   cases.forEach(({ where, response, field }, index) => {
     if (field.type !== 'choice' && response === field.answer) assert.equal(on.verdicts[index], true, where);
