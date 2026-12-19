@@ -1,0 +1,131 @@
+// A SIGN-IN THAT NAMES A DISTRICT THE PLATFORM NEVER ISSUED IS REFUSED BEFORE ANYTHING IS WRITTEN
+// (the lead, 2026-12-19; found by the readiness lane cutting R2).
+//
+// With requestDistrictFromAccount on (R2), the stamp refuses such a caller on the first record it
+// stamps. Three callables wrote first and were refused after, or answered "internal":
+//   manageAssignmentLifecycle (archive): the assignment was archived, then the clock hold refused.
+//   managePlatformHealthReporting (set): the setting changed, then the audit line was refused: no line.
+//   migrateStudentAssignmentOverrides (backfill): answered "internal" instead of a permission refusal.
+// Each now refuses first, after its own role check, with the district refusal's own words and no
+// write. Switch off (as shipped): the three answer an unissued district exactly as before (the pinned
+// tables of districtWrapped*.test.mjs hold every other cell). A known district is untouched.
+
+import test from 'node:test';
+import { readFileSync, readdirSync } from 'node:fs';
+import assert from 'node:assert/strict';
+
+import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
+import { CALLERS, TEACHER, dumpStore, modulesOf } from './helpers/wrappedFunctionsProof.mjs';
+import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+
+const NOW = Date.parse('2026-12-04T15:00:00.000Z');
+const R2 = { stampNewWrites: true, requestDistrictFromAccount: true };
+const REFUSAL = 'This account is not assigned to a district.';
+const question = (id, answer) => ({ id, type: 'numeric', prompt: `What is ${answer}?`, answer: String(answer), acceptedAnswers: [String(answer)], solution: 'Add.' });
+const assignment = {
+  schemaVersion: 5, title: 'Lines', revision: 1, createdBy: TEACHER, assignedClassIds: ['c1'],
+  sections: [{ id: 'classwork', role: 'classwork', title: 'Classwork', questions: [question('q1', 4)] }],
+};
+
+const CALLABLES = {
+  manageAssignmentLifecycle: {
+    spec: { file: 'authoringFunctions.js', nowMs: NOW, fresh: true },
+    data: { assignmentId: 'a1', action: 'archive' },
+    makeDb: () => documentDb({ 'assignments/a1': assignment, 'classes/c1': { name: 'Period 1', teacherOfRecord: TEACHER, period: '1' } }),
+    callers: ['teacher, unknown district', 'root administrator, unknown district'],
+    known: { caller: 'root administrator', writes: 1 },
+    // the assignment is archived, with its history line, only when answered
+    changed: (after) => JSON.stringify(after).includes('lifecycleHistory'),
+  },
+  managePlatformHealthReporting: {
+    spec: { file: 'platformFunctions.js', nowMs: NOW, fresh: true },
+    data: { action: 'set', mode: 'question' },
+    makeDb: () => documentDb({ 'platformFlags/crashReporting': { mode: 'family' } }),
+    callers: ['root administrator, unknown district'],
+    known: { caller: 'root administrator', writes: 2 },
+    changed: (after) => JSON.stringify(after).includes('"question"') || JSON.stringify(after).includes('adminAudit'),
+  },
+  migrateStudentAssignmentOverrides: {
+    spec: { file: 'accountsFunctions.js', nowMs: NOW, fresh: true },
+    data: { dryRun: false, mode: 'backfill' },
+    makeDb: () => documentDb({ 'assignments/a1': { schemaVersion: 5, title: 'Lines', assignedClassIds: ['c1'], sections: [] } }),
+    callers: ['root administrator, unknown district'],
+    known: { caller: 'root administrator', writes: 2 },
+    changed: () => false,
+  },
+};
+
+const run = (name, caller) => {
+  const { spec, data, makeDb } = CALLABLES[name];
+  return runOnce(modulesOf(spec).wrapped, name, { data, auth: CALLERS[caller] }, { makeDb, dump: dumpStore, nowMs: NOW, users: {} });
+};
+const withSwitches = async (switches, body) => {
+  const restore = standInDistrictTenancyForTest(switches);
+  try { return await body(); } finally { restore(); }
+};
+
+for (const [name, row] of Object.entries(CALLABLES)) {
+  for (const caller of row.callers) {
+    test(`${name}, ${caller}, with request districts on: refused with the district's words, nothing written`, async () => {
+      await withSwitches(R2, async () => {
+        const result = await run(name, caller);
+        assert.equal(result.outcome.failed?.code, 'permission-denied', `${result.outcome.failed?.code}: ${result.outcome.failed?.message}`);
+        assert.equal(result.outcome.failed.message, REFUSAL);
+        assert.equal(result.wrote, false);
+        assert.equal(result.touched.writes, 0);
+        assert.equal(row.changed(result.after), false);
+      });
+    });
+  }
+
+  test(`${name}: a known district is answered as before, with its writes, with request districts on`, async () => {
+    await withSwitches(R2, async () => {
+      const result = await run(name, row.known.caller);
+      assert.equal(result.outcome.failed, undefined, result.outcome.failed?.message);
+      assert.equal(result.touched.writes, row.known.writes);
+    });
+  });
+
+  test(`${name}: with request districts off (as shipped) an unissued district is answered exactly as before`, async () => {
+    await withSwitches(null, async () => {
+      const result = await run(name, row.callers.at(-1));
+      assert.equal(result.outcome.failed, undefined, result.outcome.failed?.message);
+      assert.equal(result.touched.writes, row.known.writes);
+    });
+  });
+}
+
+// WHERE THE HELPER IS CALLED, held to exactly the three (audit four, 2026-12-19). The refusal is a decision
+// about a request's district made before anything is written; calling it from a fourth callable would change
+// that callable's answer for an unissued district with request districts on, and nothing else would notice.
+// A new caller is a decision: add it here with its own proof beside the three above.
+const readFunction = (file) => readFileSync(new URL(`../../functions/${file}`, import.meta.url), 'utf8');
+const callersOf = (source) => {
+  const found = [];
+  const call = /^[ \t]*await refuseUnissuedDistrict\(/gm;
+  for (let match = call.exec(source); match; match = call.exec(source)) {
+    const wrapped = [...source.slice(0, match.index).matchAll(/withCallerDistrict\("([A-Za-z]+)"/g)].at(-1);
+    found.push(wrapped ? wrapped[1] : '(outside any wrapped callable)');
+  }
+  return found;
+};
+const BACKEND = readdirSync(new URL('../../functions/', import.meta.url))
+  .filter((name) => /\.js$/.test(name));
+
+test('refuseUnissuedDistrict is called from exactly manageAssignmentLifecycle, managePlatformHealthReporting and migrateStudentAssignmentOverrides, once each', () => {
+  const all = BACKEND.flatMap((file) => callersOf(readFunction(file)).map((name) => `${file}: ${name}`)).sort();
+  assert.deepEqual(all, [
+    'accountsFunctions.js: migrateStudentAssignmentOverrides',
+    'authoringFunctions.js: manageAssignmentLifecycle',
+    'platformFunctions.js: managePlatformHealthReporting',
+  ]);
+  // Nor from the shared modules or the lib folder (the helper's own file defines it, never calls it).
+  for (const folder of ['lib', 'shared']) {
+    for (const file of readdirSync(new URL(`../../functions/${folder}/`, import.meta.url)).filter((name) => /\.(c?js|mjs)$/.test(name))) {
+      assert.deepEqual(callersOf(readFunction(`${folder}/${file}`)), [], `${folder}/${file}`);
+    }
+  }
+  // The detector sees a call in a callable, and a call out of one.
+  assert.deepEqual(callersOf('exports.a = onCall({}, withCallerDistrict("a", async (r) => {\n  await refuseUnissuedDistrict(r.auth);\n}));'), ['a']);
+  assert.deepEqual(callersOf('async function f() {\n  await refuseUnissuedDistrict(x);\n}'), ['(outside any wrapped callable)']);
+});

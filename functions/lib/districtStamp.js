@@ -76,4 +76,26 @@ async function districtStampFor(auth = null, { guessCounter = false, storedDecid
   };
 }
 
-module.exports = { districtStampFor };
+/**
+ * REFUSE A SIGN-IN THAT NAMES A DISTRICT THE PLATFORM NEVER ISSUED, BEFORE ANYTHING IS WRITTEN.
+ *
+ * With requestDistrictFromAccount on, the first write of such a request is refused by its stamp
+ * ("This account is not assigned to a district."). A callable that writes once and stamps later
+ * (an archive that updates the assignment and then holds its clocks; a health setting changed before
+ * its audit line) had already changed something when that refusal came, and one that wraps its
+ * errors answered "internal". Called right after the callable's own role check, this gives the same
+ * refusal first. Switch off (as shipped): nothing is decided here, as before. A known district, or
+ * a request with none, passes. The same decision requestDistrict() makes, with the same words.
+ */
+async function refuseUnissuedDistrict(auth = null) {
+  if (!tenancy) tenancy = await import("../shared/districtTenancy.mjs");
+  if (!tenancy.districtTenancy().requestDistrictFromAccount) return;
+  try {
+    tenancy.requestDistrict(auth);
+  } catch (error) {
+    if (error instanceof tenancy.DistrictTenancyError) throw new HttpsError(error.code, error.message);
+    throw error;
+  }
+}
+
+module.exports = { districtStampFor, refuseUnissuedDistrict };

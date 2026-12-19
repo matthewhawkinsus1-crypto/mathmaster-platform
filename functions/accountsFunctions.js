@@ -15,7 +15,7 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const logger = require("firebase-functions/logger");
 const authLib = require("./lib/auth");
-const { districtStampFor } = require("./lib/districtStamp");
+const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
 // Loaded only by a permanent deletion (the owner's deletion rule, group 1).
 const studentOwnWorkErasure = () => require("./lib/studentOwnWorkErasure");
 // The records a district may have to keep, and the path that deletes them when it asks (group 3).
@@ -1674,6 +1674,8 @@ exports.setStudentAssignmentControls = onCall(withCallerDistrict("setStudentAssi
  */
 exports.migrateStudentAssignmentOverrides = onCall({ timeoutSeconds: 540 }, withCallerDistrict("migrateStudentAssignmentOverrides", async (request) => {
   const actor = await requireRootAdmin(request);
+  // A permission refusal of its own, not the "internal" the error translation below makes of the stamp's.
+  await refuseUnissuedDistrict(request.auth);
   const store = await studentOverrideStore();
   const gate = await overrideRetirementGate();
   const dryRun = request.data?.dryRun !== false;

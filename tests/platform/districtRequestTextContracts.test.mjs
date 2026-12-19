@@ -13,7 +13,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 import {
   districtRequestRanges, functionsBackendPaths, functionsBackendSource, functionsBackendSourceAsWritten, functionsDeclaration,
-  topLevelDeclaration, topLevelDeclarationsBetween, withoutDistrictRequest, withoutDistrictStamp, withoutDistrictWiring,
+  topLevelDeclaration, topLevelDeclarationsBetween, withoutDistrictContractWiring, withoutDistrictRequest, withoutDistrictStamp, withoutDistrictWiring,
 } from './helpers/functionsBackendSource.mjs';
 
 const functionsDir = new URL('../../functions/', import.meta.url);
@@ -94,8 +94,8 @@ test('with the request wrapper taken out, a wrapped file names no wrapper and lo
 test('a contract reads each wrapped function as it was before the wrapper: its own statement, ending where it ends', () => {
   const backend = functionsBackendSource();
   assert.doesNotMatch(backend, WRAPPER, 'the backend as contracts read it holds no wrapper');
-  assert.equal(backend, withoutDistrictWiring(functionsBackendSourceAsWritten()));
-  assert.equal(withoutDistrictWiring(backend), backend);
+  assert.equal(backend, withoutDistrictContractWiring(functionsBackendSourceAsWritten()));
+  assert.equal(withoutDistrictContractWiring(backend), backend);
   assert.equal(withoutDistrictWiring(read('index.js')), withoutDistrictStamp(withoutDistrictRequest(read('index.js'))));
   let seen = 0;
   for (const path of functionsBackendPaths()) {
@@ -108,7 +108,7 @@ test('a contract reads each wrapped function as it was before the wrapper: its o
       // from its export to the first "\n});\n", "\n);\n" or (a handler that is itself a call, Math
       // Path's diagnostics) "\n}));\n", the shapes a callable and a trigger close with,
       // or its own line when it is one line.
-      const unwrapped = withoutDistrictWiring(written);
+      const unwrapped = withoutDistrictContractWiring(written);
       const start = unwrapped.indexOf(`exports.${name} = `);
       const firstLine = unwrapped.slice(start, unwrapped.indexOf('\n', start));
       const ends = ['\n});\n', '\n}));\n', '\n);\n'].map((marker) => unwrapped.indexOf(marker, start)).filter((at) => at !== -1);
