@@ -531,7 +531,7 @@ Rules for the batch: questions only (kind a); no new tool and nothing that needs
 | 7.4A | Readiness | Graph a constant rate, including d = rt | 0 | 2 | **HELD** until the owner answers section 7, question 1 (Function Investigation carries a calculator flag, grade 7 is no calculator) |
 | 7.7 | Readiness | Graph y = mx + b from a situation | 0 | 2 | **HELD**, same reason |
 | 8.12D | Readiness | Compare simple and compound interest over several periods | 0 | 3 | **It has 5 questions today, not none.** Read all five, then add three that compare over five years or more; if the owner wants a fresh set instead, replace the five |
-| **Total** | | | **11 rewritten** | **18 new** | 29 questions touched, of which 4 new (7.4A, 7.7) are HELD, so 25 can start; 4 of the 11 standards are grade 6, 3 grade 7, 4 grade 8 |
+| **Total** | | | **11 rewritten** | **18 new** | 29 questions touched, of which only 3 can start now (the new 8.12D questions, which take typed numbers). The other 26 wait: 4 HELD for the owner (7.4A, 7.7, the calculator question); 9 plotted-answer questions (6.11 four, 8.4B three, 6.6C two) for the check that Graphing and Function Investigation grade plotted answers (integrator); 13 for the check that the equation and expression answer box accepts every equivalent form (integrator): the 11 rewrites plus the 2 new 6.7A questions; 4 of the 11 standards are grade 6, 3 grade 7, 4 grade 8 |
 
 Left out on purpose: the data displays (6.12D, 6.13A, 7.6G, 7.12A) wait on kind (b) with the integrator; 8.10C needs a shapes tool; the table part of 6.6C, 7.4A, 7.7 needs a wired table tool; the rest of financial literacy is later, as the owner said; models, explanations and simulations are supporting or not assessed.
 
