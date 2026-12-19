@@ -326,6 +326,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 12:30 UTC on 2026-12-19: the next-release page is on this branch; rulings on the AI import plan
+
+**Nothing was merged, deployed or written to production by this.** The "ready to hand the lead back" section below (12:25) still holds, with these additions.
+
+- `docs/plans/2026-12-19-what-the-next-release-carries.md` copied here from `claude/lane-two-district-rehearsal` at `032991e91` (the third audit lane confirmed `c40d2fdb4`; `032991e91` fixes its one wording nit). It says the next release of `main` `94ba51c2b` deploys 267 of 269 functions in 36 groups, about 81 minutes, and lists twelve stale lines in the second-release operator plan. That plan is not yet corrected: the integration lane does it as a document patch through the third audit lane.
+- **AI lesson import plan accepted** (`docs/handoffs/lanes/challenge-solver-faults.md` at `79ba748c`). Rulings: a failed read of the budget or kill switch fails closed; no hard-coded district; `pdfjs-dist`, pinned, lazily imported inside `draftAssignmentFromLesson` only (a new server dependency, the owner is told); the feature switch stays server-side so the first load is unchanged; signing upload URLs needs a deploy setting the owner makes (named with patch C).
+
 ### State, 12:25 UTC on 2026-12-19: READY TO HAND THE LEAD BACK. The returning lead starts here
 
 The owner said on 2026-12-19 that the previous lead takes over again soon and that usage for the week is low (13% left). This section is the five items "Handing the lead back" asks for. The later State sections above it, if any, are newer and win; everything below it is history. **Nothing here was deployed and nothing was written to production. Live is `33782fbd1`.**
