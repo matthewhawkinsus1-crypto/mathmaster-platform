@@ -326,6 +326,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 19:32 UTC on 2026-12-19: Q17 answered (the roster create rule stays); the owner's list is empty
+
+**Documents only.** `main` is `10052c787`; #843 (head `7758b0c67`) had one check still running at 19:50.
+
+- **"Q17 yes":** the create half of the roster-district rules change is not built. Owed, not urgent, no lane assigned yet: trace every path that could create `grades/{studentId}` from a browser (the app and the extensions; the rules file's own comment speaks of a student creating the row); if none, propose `allow create: if false` for that document in the draft, as a rules change the owner sees first.
+- **`docs/commercial/open-questions.md` has nothing waiting on the owner.** The action items (purge, release, #840, G4, two switches) are listed there as not yet ready to ask.
+
 ### State, 19:20 UTC on 2026-12-19: the owner sent the readiness list and answered Q21 (yes)
 
 **Documents only.** `main` is `10052c787`; #843 waits for GitHub's checks.

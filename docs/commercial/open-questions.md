@@ -6,13 +6,13 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 19:24 UTC on 2026-12-19. Builder board read at `ba47b512e`.
+Last refreshed: 19:32 UTC on 2026-12-19. Builder board read at `ba47b512e`.
 
 ## Waiting on you now
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
-| Q17 | Integrator | The roster rules "create half": may a browser create a student's roster record with a district on it at all? | Not formed yet: the integrator owes you a recommendation after reading the design question on the readiness lane's branch. | Nothing is built on it. |
+| - | - | Nothing is waiting on you here right now. | - | - |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 
@@ -33,4 +33,4 @@ Q18: the 2027-28 school-year dates when the district publishes them. Q19: the li
 
 ## Answered today (2026-12-19), for reference
 
-Q22 (yes: 8.12(D) in the first batch of new questions), Q4 (the readiness list, sent), Q21 (yes: the plan covers the 2025 advanced courses as a second pass), Q1 (no grade 6 to 8 students use the platform; no live grade 6 or 7 questions), Q2, Q5 to Q11 (recommendations accepted). Two leads in force; build lanes start without you; new and existing server functions built without asking first (named at pull-request time); the two AIs are on separate usage; "Start the UI build"; merge #842 (done), #844 (done), #843 (when green).
+Q17 (yes: the roster create rule stays as it is; a tracing check later), Q22 (yes: 8.12(D) in the first batch of new questions), Q4 (the readiness list, sent), Q21 (yes: the plan covers the 2025 advanced courses as a second pass), Q1 (no grade 6 to 8 students use the platform; no live grade 6 or 7 questions), Q2, Q5 to Q11 (recommendations accepted). Two leads in force; build lanes start without you; new and existing server functions built without asking first (named at pull-request time); the two AIs are on separate usage; "Start the UI build"; merge #842 (done), #844 (done), #843 (when green).
