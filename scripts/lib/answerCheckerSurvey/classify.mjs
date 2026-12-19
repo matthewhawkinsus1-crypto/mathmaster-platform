@@ -38,7 +38,7 @@ export const letterNamed = (words, letter) => {
   const w = plain(words);
   if (!letter) return false;
   // "a" and "I" are English words: only a mathematical use names them.
-  if (/^[aAI]$/.test(letter)) {
+  if (/^[aA]$/.test(letter)) {
     return new RegExp(`(let|where|variable|use|using|with|for|represent|=)\\s*${letter}\\b|\\b${letter}\\s*(=|represents|be|stands|[\\^*/+\\-)<>≤≥])|[0-9(+\\-*/^]\\s*${letter}\\b`).test(w);
   }
   // x and y on a coordinate plane are the axes, not a choice.
@@ -54,7 +54,7 @@ export const asks = (words) => {
     noSolve: /\bdo not solve\b|\bdon't solve\b|\bwithout solving\b/.test(w),
     evaluate: /\bevaluate\b|\bvalue of\b|\bsimplify\b|\bcompute\b|\bcalculate\b|\bhow (many|much)\b|\bproduct\b|\bresult\b|\bwhat is\b/.test(w),
     unevaluated: /\bprime factori[sz]ation\b|\bexponent(ial)? (form|notation)\b|\busing exponents\b|\bas a power\b|\bexpression\b|\bfactor(ed)?\b|\bwithout evaluating\b|\brepeated multiplication\b|\bin (expanded|factored) form\b/.test(w),
-    factor: /\bfactor(ed|ise|ize|ization)?\b/.test(w) && !/\bscale factor\b|\bgreatest common factor\b|\bgcf\b/.test(w),
+    factor: /\bfactor(s|ed|ing|ise|ize|ization)?\b/.test(w.replace(/\bscale factors?\b|\b(greatest )?common (monomial )?factors?\b|\bgrowth factor\b|\bdecay factor\b/g, ' ')),
     namedForm: (/\bslope[-\s]?intercept\b|\bpoint[-\s]?slope\b|\bstandard form\b|y\s*=\s*m\s*x\s*\+\s*b|y\s*=\s*kx|\bin the form\b|\bdirect variation\b|\bin terms of\b|\bsolved? for\b|\bfunction notation\b|\bas a function\b|\bisolat/.test(w)),
     rewriteAsked: /\brewrite\b|\bfactor(ed)?\b(?! of)|\bexpand\b|\bdistribut|\bsimplif|\bwithout parentheses\b|\bas a product\b|\bcombine like terms\b|\bequivalent expression\b/.test(w) && !/\bscale factor\b/.test(w),
   };
@@ -74,6 +74,10 @@ export const innocentFormWord = (words, request) => {
  * The class of an unexpected verdict, or null when the verdict is the one
  * a teacher would want. `row` = { probe, accepted, words, field, lineForm }.
  */
+// A box that asks for the statement at one step of a solution (after squaring,
+// the positive case, the equation from E2-2E1, the initial condition).
+const STEP_ASKED = /\bafter (squaring|cubing|substitut|eliminat|adding|subtracting|multiplying|dividing|isolat)|\b(positive|negative) (linear )?case\b|\bfrom \$?[ER]_?\d|\bR_?\d\s*[-+]|\bremains\b|\breduced equations?\b|\bnew (r\d )?equation\b|\bequal-exponents\b|\bequivalent exponential\b|\binitial condition\b|\bequivalent condition after\b/i;
+
 const short = (value) => { const t = String(value ?? '').replace(/\s+/g, ' ').trim(); return t.length > 60 ? `${t.slice(0, 60)}…` : t; };
 
 export const classify = ({ probe, accepted, words, lineForm = null, keyLetter = null, fieldLabel = '' }) => {
@@ -89,8 +93,8 @@ export const classify = ({ probe, accepted, words, lineForm = null, keyLetter = 
     if (accepted && probe.kind === 'solved' && probe.behaviour === 'B4' && a.model && !a.solve) {
       return { behaviour: 'B4', klass: a.noSolve ? 'probable fault' : 'teacher', because: a.noSolve ? 'prompt says not to solve' : 'prompt asks for an inequality that models the situation; the solved inequality is accepted' };
     }
-    if (accepted && probe.kind === 'evaluated-number' && (a.unevaluated) && !/\bevaluate\b|\bvalue of\b/.test(plain(words).toLowerCase())) {
-      return { behaviour: 'B5', klass: /prime factori|exponent|as a power|repeated multiplication|without evaluating/.test(plain(words).toLowerCase()) ? 'probable fault' : 'teacher', because: 'the number is accepted where the prompt asks for an expression or form' };
+    if (accepted && probe.kind === 'evaluated-number' && (a.unevaluated || /as a fraction|as a power/i.test(fieldLabel)) && !/\bevaluate\b|\bvalue of\b/.test(plain(words).toLowerCase())) {
+      return { behaviour: 'B5', klass: /prime factori|exponent|as a power|repeated multiplication|without evaluating|as a fraction/.test(`${plain(words)} ${fieldLabel}`.toLowerCase()) ? 'probable fault' : 'teacher', because: 'the number is accepted where the prompt asks for an expression or form' };
     }
     if (accepted && probe.kind === 'prompt-expression-copied' && a.rewriteAsked) {
       return { behaviour: 'B5', klass: 'probable fault', because: 'the expression copied from the prompt is accepted where the prompt asks for it rewritten' };
@@ -108,6 +112,12 @@ export const classify = ({ probe, accepted, words, lineForm = null, keyLetter = 
     case 'trailing-full-stop':
       return { behaviour: 'B2', klass: 'probable fault', because: 'a full stop after a correct answer' };
     case 'other-letter':
+      if (/^[xy]$/.test(keyLetter || '') && /\b(range|domain)\b/i.test(fieldLabel || '')) {
+        return { behaviour: 'B1', klass: 'intended', because: `a ${/range/i.test(fieldLabel) ? 'range' : 'domain'} is written in ${keyLetter} by convention` };
+      }
+      if (keyLetter && new RegExp(`(?<![A-Za-z])${keyLetter}_`).test(String(probe.keyText || ''))) {
+        return { behaviour: 'B1', klass: 'teacher', because: `${keyLetter} names a sequence or quantity (subscripted); another name may or may not be acceptable` };
+      }
       return letterNamed(words, keyLetter)
         ? { behaviour: 'B1', klass: 'intended', because: `the prompt uses the letter ${keyLetter}` }
         : { behaviour: 'B1', klass: 'probable fault', because: `the prompt never names ${keyLetter}; the student chose another letter` };
@@ -115,7 +125,7 @@ export const classify = ({ probe, accepted, words, lineForm = null, keyLetter = 
       return { behaviour: 'B9', klass: 'probable fault', because: 'the same statement with its sides swapped' };
     case 'solved': {
       const label = plain(fieldLabel || '').toLowerCase();
-      if (/equation|inequality|after|case|isolated|remains|reduced|model|expression/.test(label)) {
+      if (/equation|inequality|after|case|isolated|remains|reduced|model|expression|condition/.test(label) || STEP_ASKED.test(plain(words))) {
         return { behaviour: probe.behaviour, klass: 'intended', because: `the box asks for a particular statement ("${short(fieldLabel)}"), not the solution` };
       }
       if (a.model || a.noSolve) return { behaviour: probe.behaviour, klass: 'intended', because: 'prompt asks for a model, not a solution' };
@@ -124,6 +134,9 @@ export const classify = ({ probe, accepted, words, lineForm = null, keyLetter = 
     case 'all-on-one-side':
     case 'constant-moved':
     case 'scaled':
+      if (STEP_ASKED.test(`${plain(fieldLabel || '')} ${plain(words)}`)) {
+        return { behaviour: 'B6', klass: 'intended', because: `the box asks for the statement at a particular step ("${short(fieldLabel)}")` };
+      }
       return { behaviour: 'B6', klass: 'teacher', because: a.model ? 'an equivalent model (rearranged or scaled) is refused' : 'an equivalent statement is refused; the prompt names no form' };
     case 'standard-form':
     case 'standard-form-doubled':
@@ -139,12 +152,17 @@ export const classify = ({ probe, accepted, words, lineForm = null, keyLetter = 
       if (lineForm?.reason === 'question-shows-the-line') return { behaviour: 'B7', klass: 'teacher', because: 'the any-form reading is off because the question text shows the key line' };
       return { behaviour: 'B7', klass: 'teacher', because: `another form of the same line refused (line-form decision: ${lineForm?.reason || 'none recorded'})` };
     }
-    case 'evaluated-number':
-      return a.unevaluated ? null : { behaviour: 'B5', klass: 'teacher', because: 'the evaluated number is refused' };
+    case 'evaluated-number': {
+      // A decimal for an irrational or a set is rightly refused, and so is any
+      // number where an exact or simplest form is asked.
+      const integer = /^-?\d+$/.test(String(probe.value));
+      if (!integer || a.unevaluated || /\bexact\b|\bsimplest\b|\brationali[sz]e\b|\bsolution set\b|\bset\b/i.test(`${plain(words)} ${fieldLabel}`)) return null;
+      return { behaviour: 'B5', klass: 'teacher', because: 'the evaluated number is refused' };
+    }
     case 'prompt-expression-copied':
       return null;
     case 'expanded-form':
-      return a.factor ? null : { behaviour: 'B5', klass: 'teacher', because: 'the expanded form of the key is refused' };
+      return (a.factor || a.rewriteAsked) ? null : { behaviour: 'B5', klass: 'teacher', because: 'the expanded form of the key is refused' };
     default:
       return { behaviour: probe.behaviour || 'B9', klass: 'teacher', because: `${probe.kind} refused` };
   }

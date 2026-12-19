@@ -80,7 +80,8 @@ const close = (a, b) => Math.abs(a - b) <= 1e-8 * Math.max(1, Math.abs(a), Math.
 const RELATION = /(\\leq?(?![a-zA-Z])|\\geq?(?![a-zA-Z])|\\lt(?![a-zA-Z])|\\gt(?![a-zA-Z])|\\neq?(?![a-zA-Z])|<=|>=|≤|≥|≠|<|>|=)/;
 const OP_OF = { '=': '=', '<': '<', '>': '>', '<=': '<=', '>=': '>=', '≤': '<=', '≥': '>=', '\\le': '<=', '\\leq': '<=', '\\ge': '>=', '\\geq': '>=', '\\lt': '<', '\\gt': '>' };
 const FLIP = { '=': '=', '<': '>', '>': '<', '<=': '>=', '>=': '<=' };
-const WRITTEN = { '=': '=', '<': '<', '>': '>', '<=': '\\le', '>=': '\\ge' };
+// A LaTeX relation is followed by a space, so `\\ge abs(...)` never reads as `\\geabs`.
+const WRITTEN = { '=': '=', '<': '<', '>': '>', '<=': '\\le ', '>=': '\\ge ' };
 
 /** 'lhs op rhs' with exactly one relation, or null. */
 export const splitRelation = (key) => {
@@ -443,6 +444,10 @@ export const promptExpressionProbes = (key, prompt) => {
   const out = [];
   for (const segment of segments) {
     if (splitRelation(segment) || norm(segment) === norm(k)) continue;
+    // The key's own factors in another order, or another spelling of the
+    // key: not a different form.
+    const shape = (v) => (toMathjs(v) || '').replace(/[\s()*]/g, '').split('').sort().join('');
+    if (shape(segment) === shape(k)) continue;
     if (!/[+\-*/^()]|\\cdot|\\frac/.test(segment)) continue;
     if (sameExpression(segment, k)) out.push({ kind: 'prompt-expression-copied', behaviour: 'B5', value: segment, sameMath: true });
   }

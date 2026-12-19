@@ -77,7 +77,7 @@ async function probePathFields(item, stored, rows) {
       // eslint-disable-next-line no-await-in-loop
       const result = await mathPath.gradePathToolResponse(grading, { responses: { [graded.id]: probe.value } });
       const accepted = Boolean(result.fieldResults?.find((entry) => entry.id === graded.id)?.isCorrect);
-      const finding = classify({ probe, accepted, words, lineForm, keyLetter: letters[0], fieldLabel: field.label });
+      const finding = classify({ probe: { ...probe, keyText: text(key) }, accepted, words, lineForm, keyLetter: letters[0], fieldLabel: field.label });
       rows.push({
         ...baseRow(item), kind: 'typed', field: graded.id, profile: field.inputProfile || null,
         key: text(key), accepted: [...(field.accepted || []), ...(field.acceptedAnswers || [])].map(text),
@@ -216,7 +216,7 @@ async function probeLesson(item, rows, tools) {
         probe: probe.kind, value: probe.value, sameMath: probe.sameMath, verdict: accepted ? 'accepted' : 'refused',
         screen: screen.verdict, screenWhy: screen.why || null,
         prompt: short(question.prompt || question.question || question.stem), label: short(box.field.label || box.field.prompt, 120),
-        finding: classify({ probe, accepted, words, lineForm, keyLetter: letters[0], fieldLabel: box.field.label || box.field.prompt }),
+        finding: classify({ probe: { ...probe, keyText: box.key }, accepted, words, lineForm, keyLetter: letters[0], fieldLabel: box.field.label || box.field.prompt }),
       });
     }
   }
