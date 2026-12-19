@@ -470,7 +470,7 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 
 **Three answers from the owner: merge #829 then #831 when green; the student-accounts file; the scratch project.** On 2026-12-19 the lead put three questions with a recommendation of yes to each, and the owner said: "I accept all 3".
 1. **Yes to merge #829, then #831, each when its checks are green** and its head is unchanged. Not a deploy; and not a yes to turn `FOLD_LOOK_ALIKE_CHARACTERS` on.
-2. **The saved student sign-in accounts file is kept beside the database export until 30 June 2027.** It holds student accounts only; the full export is deleted after filtering.
+2. **The saved student sign-in accounts file is kept beside the database export until 30 June 2027.** It holds student accounts only; the full accounts export (every sign-in account, with password hashes) is deleted after filtering. The database export itself is kept, as the break plan says.
 3. **The scratch project is deleted right after the purge is verified.**
 None of this is the purge's own yes, which is still the owner's to give.
 
