@@ -2,7 +2,7 @@
 
 - **Branch:** `claude/lane-answer-checker-survey`, from `main` `fb879ab8`.
 - **Scope:** read only. No question, no grader and no file under `functions/` or `src/` was changed. Brief from the integrator lead, 2026-12-19.
-- **Report:** `docs/plans/2026-12-19-answer-checker-survey.md`. Status: **ready for the audit**.
+- **Report:** `docs/plans/2026-12-19-answer-checker-survey.md`. Status: **second version, after the audit of 48ba1fe2 ("confirmed with corrections")**.
 
 ## What ran
 
@@ -12,7 +12,7 @@
   - every lesson in `teacher-import-jsons`, 2 seats;
   - 144 Solver Race rounds and 124 Graph the Line rounds.
 
-  That is 16,673 items in all. 957 questions have a typed equation, inequality or expression box, or a plotted answer, and they received **20,266 graded answers** from the real graders, in 20 seconds.
+  That is 16,673 items in all. 980 questions have a typed equation, inequality or expression box, or a plotted answer, and they received **22,853 graded answers** from the real graders, in about 25 seconds.
 - The integrator's page (`docs/plans/2026-12-19-equation-box-and-plotted-answers-grading-check.md` on `claude/district-platform-phase2`): every RAN row was re-run on main and reproduces. Seven places where it is wrong or incomplete are listed in the report.
 - What MathLive 0.110 sends for `<`, `<=` and a trailing full stop was checked in headless Chromium. `\lt` cannot be typed, so **B3 was dropped**.
 - `tests/platform/answerCheckerSurveyScript.test.mjs` proves three things:
@@ -28,23 +28,34 @@ Each count is probable fault / teacher / intended.
 
 | Behaviour | Count |
 | --- | --- |
-| B1 | 5 / 4 / 470 |
-| B2 | 812 / 0 / 0 |
+| B1 | 5 / 4 / 483 |
+| B2 | 835 / 0 / 0 (one checker behaviour) |
 | B3 | dropped |
 | B4 | 0 / 2 / 0 |
-| B5 | 7 / 4 / 0 |
+| B5 | 8 / 3 / 0 |
 | B6 | 0 / 25 / 22 |
 | B7 | 0 / 14 / 39 |
-| B8 | 30 / 0 / 0 |
+| B8 | 28 / 2 / 0 (by kind: 4 lines and 24 typed numbers are probable faults; 13 point tasks are a teacher's call) |
 | B9 | 3 / 0 / 0 |
 
-90 questions have a finding other than the full stop: 45 with a probable fault, 45 for a teacher.
+90 questions have a finding other than the full stop: 44 with a probable fault, 46 for a teacher.
+
+## The audit's corrections (second version)
+
+1. B5: `rfh-cw-11` is a probable fault.
+2. B8: point neighbours moved to a teacher's call, and typed numbers marked low impact. The audit's "18 / 12" rested on the first version's breakdown, which counted one example per question; by kind it is 4 / 24 / 13.
+3. B2 is described as one checker behaviour. The 37 skipped typed fields (31 families) are now probed; one fifth-root key is listed by id.
+4. Limits: the 80 Path tool families never graded, and the skipped fields.
+5. The audit's extra findings were re-run and added, and the wrong reason on 7.10A reverse-total was fixed.
+6. The script installs `operatorLoadGuard.mjs` first and loads by static imports only. `operatorLoadGuard.test.mjs` and `operatorToolsOneOpener.test.mjs` #16 and #17 pass. No list and no guard was changed.
+7. Added "For the owner: what to decide" at the top of the report.
 
 ## Not checked
 
 - Firestore-only content: teacher assignments, Live Challenge imports, CCMR hydrations, Test Cycle blueprints.
 - Lesson graph tools: 35 Graphing, 30 Graph Analysis and 194 systems items.
-- These Path tools: systems, data modeling, interval number line, relation mapping, and Step Algebra outside Solver Race.
+- 80 Path tool families: data modeling 31, systems 30, interval number line 11, Step Algebra outside Solver Race 5, relation mapping 3.
+- One typed key: Test Cycle `a2h_pr_odd_root_variables` (a fifth root).
 - The rush modes.
 - `drafts/district-dol2`.
 - The uncompiled Test Cycle fallback.
