@@ -62,6 +62,27 @@ A design-and-checks lane for the first release (live `7a5d4732a` to the candidat
   - Why: main's #833 changed the same lines of `tests/platform/districtJobWalksSwitch.test.mjs` (it adds `...CARRIES`). Its ledger file also conflicted.
   - The difference from the old R1 (`d17e41243`): 8 test lines carry `...CARRIES` beside R1's `stampNewWrites: false`. Nothing changed in `functions/` or `src/`. The ledger keeps every one of main's entries plus R1's four (2 (a), 6 (c)).
   - The lead brings draft #830 to this tree by adding commits, once audit four takes it.
+- **2026-12-19: R1′: audit four TAKE, nothing owed** (row `ca3c23ebf` on `claude/lane-audit-four`).
+- **2026-12-19: R2 is re-cut on R1′** (`c1437b1127`; apply R1′, then R2) as `slice-patches/R2.patch`, on audit four's verdict and the lead's rulings. Head `2a08b87a56`, tree `befd7186d9ed6b5bed2a43f995d340b44d678632`. Patch sha256 `d46a379016dd868914b527058b7beb4f45b3c69681ade391cb41edbfea9d93e1`. 7 commits: the old four (cherry-picked), `db604a3cc6` (a student's district from their class, and the "try again" answer), `5d77a37026` (its ledger), `370c0b6249` (a ledger prune), and `2a08b87a56` (tests main added before R2).
+  - **When released:** every sign-in gets its district. A student's district is their class's, never the roster row's. A student in no class, or in a class without a district, cannot sign in. A failed read of an account's own record says "try again". **Before release:** the owner's G4 (not given; he waits for this audit), readiness lines 3, 12, 14 and 16 READY, and #839 on main (it is). It writes sign-in labels to accounts as people sign in. It does not change the rules.
+  - **The sites audit four asked to see**, each naming R2's switches off with no assertion changed. The sweep (commit `a5b50afc03`, was `20898d4e88`):
+    - `tests/platform/districtSignInClaims.test.mjs`, ISSUING;
+    - `platformRoles.test.mjs`, lines 189 and 205;
+    - `sharedSettingsStep3.test.mjs`, 259 to 262;
+    - `signInUnderClaimRequired.test.mjs`, K13b;
+    - `staffRecordStampAtSignIn.test.mjs`, 46, 58, 67 and 79;
+    - `studentSignInDistrict.test.mjs`, 222 and 267.
+  - **On the new main** (commit `2a08b87a56`):
+    - `unissuedDistrictRefusedFirst.test.mjs`, its three off cases now say "as before R2";
+    - `latePassFinish.test.mjs`, the account-record reader is stood in;
+    - `districtWrapped{Accounts,Authoring,Functions}`: the as-shipped pins add #839's up-front refusals. Each pin has a comment, and each such case is checked to write nothing.
+  - **What a class-derived district changed** (commit `db604a3cc6`): the as-shipped fixtures stamp the student's class, each beside a refusal for an unstamped class. The integration seeds' classes carry their district. In two-district-rehearsal, 3d and 5a4: a refused PIN sign-in now makes no sign-in account. The commit message and the notes say more.
+  - **Gate on the head:**
+    - platform and tools: 23,501 tests, 23,499 pass, 0 fail, 2 skipped;
+    - rules, lint, both builds and the ledger pass;
+    - all 31 emulator suites, one at a time: 389 tests, 0 fail;
+    - the 21 steps of the CI tools job: all exit 0.
+    - The emulator suites ran on `370c0b6249`; `2a08b87a56` changes platform tests only.
 - **2026-12-19: the January order's check before R2** is `slice-patches/JANORDER.patch`, on main `0b74d2ebec`, commit `0fb19a1d21`. Patch sha256 `db5b9fdd2648ce33ea45112eaa5bfcb61371ba471c69ca3648f5abd81e2c75e5`. It goes to audit three. G 26 now names readiness lines 3, 12, 14 and 16 READY, with why each, and the "try again" answer.
 
 ## DEACT's stated exception: a student-labelled account the server could not turn off (proposal, 2026-12-19; no code)
