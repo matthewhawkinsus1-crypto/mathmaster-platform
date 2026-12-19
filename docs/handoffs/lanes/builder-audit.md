@@ -379,3 +379,32 @@ One small contradiction left in the Grade 7 Advanced row (not blocking): it says
 - **The owner's answer is applied consistently.** Function Investigation is out of grade 7 questions in the short version, the batch table, the checks paragraph and owner question 1. The four new 7.4A and 7.7 questions move to Graphing, which is `supportsCalculator: false` (`src/tools/toolCapabilities.js`). The page notes the two existing grade 7 questions that open Function Investigation (`mm_gen_7_7_4A_graph-point`, `mm_gen_7_7_7_graph-point`) need their own decision: right, they are active in the bank today.
 - **Counts add up:** 3 can start (8.12D); 13 plotted-answer (6.11 four, 8.4B three, 6.6C two, 7.4A two, 7.7 two); 13 answer-box (11 rewrites plus the 2 new 6.7A); 3 + 13 + 13 = 29.
 - **N6 (a fact the page should carry into the plotted-answer check):** the Graphing Path contract grades a **line built from conditions**: standard form, point-slope, two given points, or a vertical or horizontal equation, rebuilt on the server (`functions/shared/pathToolContracts.mjs`, the comment at lines 785 to 789 and the `graphing2` entry, `responseShape: 'graphingConstruction'`). That fits 8.4B (a line through two points), 7.7 (y = mx + b), 7.4A (a line through the origin and a point) and 6.6C (y = kx or y = x + b). It does not obviously fit 6.11 (plot isolated points in four quadrants) or "a table they fill in by hand" (page line 7.4A row). So the four 6.11 questions, and the table half of 7.4A, may need a contract change, which is kind (c) and the integrator's, not kind (a). The page already says the check is open; add this so the check asks the right question.
+
+---
+
+# Audit of `d6862e13` (tenth pass: section 6 rewritten against the integrator's grading check)
+
+| What I hold | Commit | Verdict | Owed |
+|---|---|---|---|
+| Grades 6 to 8 page, section 6 | `d6862e13` | **TAKE** | Nothing |
+| The integrator's page `docs/plans/2026-12-19-equation-box-and-plotted-answers-grading-check.md` (the lane asked me to check the behaviours it quotes; the page is the integrator's, not mine to verdict) | `e7b68f63c` (same text at the branch head `b2c80c319`) | **Behaviours checked: hold** | Two kinds I did not reproduce, listed below |
+
+## What I reproduced
+
+- **Equation box, 15 cases.** I ran `sameValue` from `functions/shared/answerEquivalence.mjs` on `origin/main` in node (the function the integrator names, called directly, not through `mathPath.js`). Results, all as the integrator's table says: `5+3x=20` and `20=3x+5` accepted for key `3x+5=20`; `x=5`, another letter `3n+5=20`, and a trailing full stop refused; `x=9-4` refused for `x+4=9`; for the expression key `2^3\cdot3`, both `2*2*2*3` and the number `24` accepted; for the inequality key `x+4<9`, the solved `x<5` accepted; `3x+5=2x+9` accepted and `x+5=9` refused; `0.5x` accepted for `\frac{1}{2}x`; `5>x` accepted for `x<5`; `x \lt 5` refused.
+- **Plotted answers, read in code.** `functions/shared/pathToolContracts.mjs` sets Function Investigation's point tolerance to `Number(question.numericTolerance ?? 0.28)` (line 1091). `functions/shared/pathGraphingGrading.mjs` builds a line from two points (`pathLineFromPoints`), grades with tolerance 0.12 on the points and slope and twice that (0.24) on the intercept (lines 67 to 72, 74, 85, 107 to 125), and `functions/lib/mathPath.js:746` returns `tool_has_no_gradable_answer` when a question has no gradable payload. So "Graphing grades a line, not isolated points" and the 0.12 / 0.24 / 0.28 figures hold.
+- **Existing equation questions:** the grade 6, 7 and 8 banks hold 9, 5 and 8 questions with an `equation` input, as the integrator says.
+- **Cited files and lines exist:** `lineFormPolicy.mjs:76`, `linearEquationForm.mjs` form-word list near line 306, `answerEquivalence.mjs:2341`.
+
+## Not reproduced (so still "to be repeated before the question is written", as the page says)
+
+- The `lineForm` decisions (the form-word list turning the any-form reading off, `lineForm: 'any'`), the `equivalence: 'modelEquation'` and `gradingMode` cases, which run through `buildIssuePlan` and `gradePathToolResponse` in `functions/lib/mathPath.js`.
+- Function Investigation `pointTasks` behaviour (order, missing and extra points, fractional score), and whether a points-only plot with no `functionSpec` completes in the browser (the integrator marks this "unknown").
+
+## Section 6 against that page
+
+- Each row's status follows the integrator's rule it cites. 6.10A, 7.11A and 8.8C (R1, equations only, inequalities left out under R2), 8.3C as a choice plus a number (R5), 6.7A as a choice (R4), 8.4B, 6.6C, 7.4A and 7.7 on Graphing with `line: { m, b }` (R7), and 8.12D on typed numbers: all consistent with the table above.
+- 6.11 is left out, and the reason given (Graphing refuses a question with no line; Function Investigation is calculator-flagged, the owner has ruled only on grade 7, points-only plots are untested on Path, the default tolerance would pass a half-step error) matches the code I read.
+- Counts: 11 rewritten + 18 new = 29; 25 writable now (11 rewrites plus 14 new: 6.7A 2, 8.4B 3, 6.6C 2, 7.4A 2, 7.7 2, 8.12D 3); 4 left out (6.11). The page says six of the 25 stay "in part" (6.7A four, 8.3C two): right, since they are choices.
+- It does not claim the integrator's page is audited; it says the opposite and asks that each row be repeated. This audit now covers the equation-box rows above and the Graphing and tolerance figures; it does not cover the `lineForm` rows.
+- The page says the owner and integrator should decide the existing-question behaviours (another letter, full stop, solved inequality accepted, evaluated number accepted for an expression, 0.28 tolerance). Those are real (I reproduced the first, second and fourth cases) and are correctly left unchanged.
