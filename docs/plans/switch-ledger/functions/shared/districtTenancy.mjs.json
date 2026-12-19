@@ -1,0 +1,6 @@
+[
+{"key":"4d26a52dadfd6559","at":"+9,2","box":"c","what":"R1: a comment only, the module header says the switch is on since release R1"},
+{"key":"9cad4dc634a9a5e0","at":"+100","box":"a","what":"R1: dualWriteDistrictSettings on, with stampNewWrites (runbook 5b; the owner's answer to question 11, G1, 2026-12-10, after G2; \"Cut R1\", 2026-12-18); docs/plans/switch-ledger/notes/r1-stamping.md"},
+{"key":"d96a8fc7a2667a49","at":"+56","box":"a","what":"R1: stampNewWrites on (runbook 5b; the owner's answer to question 11, G1, 2026-12-10, after G2; \"Cut R1\", 2026-12-18); one active district only until scopeJobWalks (R6); docs/plans/switch-ledger/notes/r1-stamping.md"},
+{"key":"f3d364c2e5045db2","at":"+53","box":"c","what":"R1: a comment only, the shipped switches' comment names the two R1 turns on"}
+]

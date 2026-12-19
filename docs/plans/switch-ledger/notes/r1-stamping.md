@@ -14,6 +14,7 @@ The other seven tenancy switches stay off.
 **Box.**
 - The two switch lines are box (a): the owner's answer to question 11 (G1, 2026-12-10).
 - The comment above them is box (c): a comment only.
+- Five other comments that said stamping or the settings copy ship off are box (c), comments only: the header of `functions/shared/districtTenancy.mjs`, two in `functions/lib/districtStamp.js`, one in `functions/platformFunctions.js` (the creation stamp still returns at once, because `requestDistrictFromAccount` is off), and the header of `functions/lib/sharedSettings.js`.
 
 **The undo** is a release with both switches off. Stamps and copies already written stay, and nothing reads them. The off path stays proven: every test that pinned "off as shipped" now runs with the switch set off, through `standInDistrictTenancyForTest`, beside a check of what ships.
 
