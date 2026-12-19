@@ -82,7 +82,28 @@ wrapped, so they don't match), but no test names that limit yet.
 
 ## ITA: secure test item analysis (owner's yes 2026-12-19; plan, before code)
 
-Source: docs/plans/2026-12-17-recommendations-from-student-data.md (spine), 8.1 item 7 and section 10. Cut on main 94ba51c2b, worktree /home/user/wt-ita (branch `ita`). Status: **plan sent to the lead, waiting**.
+Source: docs/plans/2026-12-17-recommendations-from-student-data.md (spine), 8.1 item 7 and section 10. Cut on main 94ba51c2b, worktree /home/user/wt-ita (branch `ita`).
+
+**Status (2026-12-19): built; head 4ecfcb67 (three commits on 94ba51c2b: 4d243015 code and tests, e1131cee ledger boxes and notes, 4ecfcb67 record format). Ledger exit 0 on that committed head. Next: the full gate on 4ecfcb67, then the patch to slice-patches/, then audit two, then the lead.**
+
+The lead accepted the plan. Rulings:
+1. The root administrator is refused in this slice.
+2. Zero first-load bytes: the switch arrives with TestCycleControls' existing server data (listTeacherTestCycleRecords' `itemAnalysis`); districtLaterScreens.js gets no second importer.
+3. The most common wrong answer goes in only if the page names it. It does not: the page names only "the most common mistake per TEKS where tagged" (section 1.3, line 52), which needs misconception tags that are not captured, and section 10 (line 250) is "just the facts by item and by TEKS"; line 34 names a wrong answer only for the assignment card. So counts only, and `sharedWrong` below is dropped.
+
+Where the build departs from the plan below:
+- The screen is a local `lazy()` in TestCycleControls, not in src/app/lazyScreens.js (which is on the first load). Its call is in the screen itself, not in services/testCycleService.js: that file is on teacherHome's first load and the export added 68 bytes. It imports nothing TestCycleControls shares: importing testCycleCallErrors split that file into a chunk and added a preload entry to studentScreenPrefetch, 6 bytes.
+- The sessions query is `courseTest.assignmentId ==` plus `classId in` (equality only, no new index), not `examType`.
+- An answer not yet marked is `ungraded`, apart from blank and wrong. Items are keyed by slot, never by bank question id.
+- The TEKS minimum is 8 distinct students, not 8 responses.
+- Off-by-default switch: districtFeatureGate.test.mjs's "gets past with the district's own switches" checks now first assert that such a callable is refused with the district's own switches, then run with that one switch on. This makes the test stronger, not looser.
+- The callable isolation case is `notYetDriven`, like finishLatePass: it is off for every district, so no owner can be the control. The table was regenerated in the emulators: 1 difference (that row), touched-before-refusing 0 worse / 0 better. The rules matrix is unchanged (no rules change). The data map --check is up to date.
+
+Bytes (plain `npm run build`, gzip, chunk hashes replaced, against a 94ba51c2b build in /home/user/wt-itabase): signIn 135323 = 135323 apart from the build time stamp; studentHome and teacherHome the same, with the only differing files buildInfo, mathLiveCompat, questionDraftStorage and executionMode, each carrying the build time. check:first-load: within baseline.
+
+Mutations: 20 server/pure + 4 screen guards, each red alone (scratchpad ita/mutate.py). Two survivors were found and fixed: an in-memory class district filter that only repeated the query (removed), and countedSession's stage check (a direct test was added).
+
+---- the plan as sent (kept for the record) ----
 
 **One new server function, `getTestItemAnalysis`** (testCycleFunctions.js, `withCallerDistrict`). Reads only; no write, no AI, no suggestion, no new capture, no rules change.
 
