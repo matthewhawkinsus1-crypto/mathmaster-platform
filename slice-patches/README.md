@@ -7,6 +7,7 @@ This folder is not for the spine or for `main`: the patch files are the delivery
 | R6-GUARD | `a53a3ab0d` (`main`) | `ed70daa36` | `8fe11df0ddd0f5f5ae8d2175a831c33e5c7c5515` | `4a00cb066f658a383e89c99f82d0eb239135677da0d39f072b041abadb12e8e4` | two commits: the guard and its tests (`c718f6609`), then its switch-ledger boxes and notes (`ed70daa36`; the ledger reads committed HEAD) |
 | PEOPLE-WRITER | `ed70daa36` (R6-GUARD's head, on `main` `a53a3ab0d`) | `a13236192` | `ba3e1ffcbc93bdaa9cc11d7d314c3c26649c0813` | `b7e283bbe97f1ab1d4d886835b94bd52ede05a20d0b99c4347ba4461bf5c4eb6` | one commit: the demo people writer on `main`, its shapes pinned against the callables, its way back rehearsed, and the operator page |
 | PURGE-DRY-RUN | `a13236192` (PEOPLE-WRITER's head) | `bdf409fe5` | `7e81d44c3c3f2037bfbbac0297dfa1303ae6fb2c` | `5846241e8a74bab4e2f2b0d737dc2531ba61841e1118ab94da9c806a4a7d506a` | two commits: the record purge's dry run checks the district's record as the real run does (`d0266d8e1`), then the accounts purge's dry run does the same (`bdf409fe5`) |
+| PURGE-DRY-RUN-FOLLOW | `bdf409fe5` (PURGE-DRY-RUN's head) | `c9cd78220` | `02c79fdf2720ca9790c9ad8275c3932a5d215d1e` | `02a080e6a8c42330405840b9c71faab09097fbdf448afba3225f39a9a3fed808` | two commits: the draft go-ahead runbook's purge dry runs with `--project` (`415625350`, docs only), then the way-back rehearsal compares each sign-in account left whole (`c9cd78220`, audit two's item on PEOPLE-WRITER; test and page only) |
 | R6-GUARD-TEST | `0e9c946f5` (pull request #833's head, R6-GUARD re-cut by the lead on `main` `c72bdc1b0`) | `08ffa7765` | `a5da4a49a3a4bfa717afba81b5627137f5b49f92` | `51e0c2fec5f7dbc273c099b503f57e64006c55b31c0ec71527fc25ae8dc9373f` | one test-only commit: the readiness report hands in this checkout's browser switch (audit two's note on R6-GUARD) |
 
 ## R6-GUARD: the scheduled jobs' scoped walks need the browser to carry its district
@@ -94,3 +95,16 @@ From the report lane's package on the spine (`5d8273552`), cut on `main`, with n
 - every step of the CI job "Tool tests, audits, builds and lint";
 - `npm run test:rules`: 398 passed;
 - the emulator suites: district readiness 8, district jobs 15, record-district 13, two-district rehearsal 28; each 0 failed.
+
+## PURGE-DRY-RUN-FOLLOW: the runbook's dry runs, and each account compared whole
+
+**1. `415625350`, docs only (the lead's yes).** In `docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md`, steps 4 and 5 now type `--project` on both purges' dry runs, and say what that dry run reads and when it refuses. Nothing pins this page's text.
+
+**2. `c9cd78220`, test and page only (audit two's item on PEOPLE-WRITER).** The way-back rehearsal compared the accounts left by email, claims and the disabled flag only. A purge that revoked or renamed the first district's accounts stayed green (audit two's W1 and W2). It now compares each account's whole record as the Admin SDK gives it, leaving out only the last sign-in and last refresh times. The operator page now says that exactly.
+- **Mutated red:** W1 (the accounts purge revokes the refresh tokens of every account left) and W2 (it renames every account left): each fails step 5 at the account comparison (17 pass, 1 fails).
+
+**Gate, on the tree `02c79fdf2`, in a separate worktree:**
+- every exit 0: `npm run lint`; `npm run ledger:switches` (0 unexplained); the functions manifest (identical, 268/268, against `origin/main` `c72bdc1b0` and against `a53a3ab0d`); `npm run test:platform` (21,395 tests, 0 failed, 2 skipped); `npm run build`; `npm run check:first-load` (within baseline); `npm run build:firebase`;
+- every step of the CI job "Tool tests, audits, builds and lint";
+- `npm run test:rules`: 398 passed;
+- the emulator suites: demo people writer 18, district export-purge 6, district end-mark 7, district records 6, two-district rehearsal 28; each 0 failed.

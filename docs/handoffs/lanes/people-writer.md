@@ -11,7 +11,8 @@ Branch `claude/lane-people-writer`, from the spine at `9432d4afe`. Lead: the dis
   - the realShapes pin replaced by an emulator pin against the callables;
   - no `classJoinedAt` on main.
   No answer had come when the patch was cut.
-- **PURGE-DRY-RUN:** on PEOPLE-WRITER's head, two commits, head `bdf409fe5`, tree `7e81d44c3`, gated. Both purges' dry runs, with `--project`, check the district's record as the real runs do. Sent to audit two; the page change to audit three.
+- **PURGE-DRY-RUN:** on PEOPLE-WRITER's head, two commits, head `bdf409fe5`, tree `7e81d44c3`, gated. Both purges' dry runs, with `--project`, check the district's record as the real runs do. Audit three CONFIRMED the page (6c4842f49); with audit two.
+- **PURGE-DRY-RUN-FOLLOW:** on PURGE-DRY-RUN's head, two commits, head `c9cd78220`, gated: the runbook's dry runs with `--project` (to audit three), and each account compared whole in the rehearsal (audit two's item on PEOPLE-WRITER).
 - **Findings for the owner (in the page):**
   - the demo record's retention is 30 days and a profile file cannot set it;
   - the record purge's dry run did not see the retention (fixed by PURGE-DRY-RUN);

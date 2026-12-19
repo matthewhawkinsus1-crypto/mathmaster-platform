@@ -1,0 +1,122 @@
+From 4156253500d6af736a0d164bf0de6845153f42d4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 05:43:58 +0000
+Subject: [PATCH 1/2] Go-ahead runbook (draft): both purges' dry runs are run
+ with --project
+
+Steps 4 and 5 of the way-back runbook now type --project on the record
+purge's and the accounts purge's dry runs, so each reads the district's
+record (one document, nothing written) and refuses where the real run
+would, retention included. Without --project the dry run says the record
+was NOT READ. Docs only.
+---
+ docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md b/docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md
+index b964ad8d9..d21f2346b 100644
+--- a/docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md
++++ b/docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md
+@@ -283,16 +283,16 @@ It also refuses documents under `districts/<id>` with no record document, until
+    node scripts/verify-district-export.mjs <the export directory>
+    ```
+    Its `--out` must be outside the repository (it refuses one inside). It must not say "THIS EXPORT IS NOT COMPLETE". It does while any record in the database has no district (rehearsal step 5a3).
+-4. **Purge its records.** Dry run (reads the export's files only), then:
++4. **Purge its records.** Dry run, with `--project` (it reads the export's files and the district's record, one document, and writes nothing; it says `AS THINGS STAND IT WOULD REFUSE` where the real run would, retention included; without `--project` it does not read the record and says `THE DISTRICT'S RECORD WAS NOT READ`), then:
+    ```
+-   node scripts/purge-district-data.mjs --district <id> --export <the export directory>
++   node scripts/purge-district-data.mjs --district <id> --export <the export directory> --project <the live project id>
+    node scripts/purge-district-data.mjs --district <id> --export <the export directory> --execute --project <the live project id> \
+      --i-understand-this-deletes --operator "<your full name>" --out <a new directory for the certificate>
+    ```
+    Keep the certificate. It refuses, and deletes nothing, for: an export from the other backend (emulators or live); another district's export, or another project's; an export that is not complete; a record that does not say ended, or a retention period not yet passed; under `--assume-single-district`, any other district's record; and a database that is not what was exported (a record added, gone or changed before its check). A record that changes after that check, before its own delete, is left, counted and named in the purge's own files (never on the screen), and the certificate says the purge is not complete: export the district again.
+-5. **Purge its sign-in accounts and stored files.** Whether this is ever run is the owner's decision (decision 4 in `docs/commercial/data-export-and-deletion.md`). Dry run (reads the export's files only, touches no project):
++5. **Purge its sign-in accounts and stored files.** Whether this is ever run is the owner's decision (decision 4 in `docs/commercial/data-export-and-deletion.md`). Dry run, with `--project` (it reads the export's files and the district's record, one document, and no sign-in account or file; it writes nothing, and refuses where the real run would on the record):
+    ```
+-   node scripts/purge-district-accounts.mjs --district <id> --export <the export directory>
++   node scripts/purge-district-accounts.mjs --district <id> --export <the export directory> --project <the live project id>
+    ```
+    Then **two runs.** The first writes the list and deletes nothing:
+    ```
+-- 
+2.43.0
+
+
+From c9cd78220897eb82e4b0d6cea18ff15e2c9a306c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 05:46:51 +0000
+Subject: [PATCH 2/2] Way-back rehearsal: each sign-in account left is compared
+ whole
+
+The rehearsal compared the accounts left after the way back by email,
+claims and the disabled flag only, so a purge that revoked or renamed the
+first district's accounts stayed green (audit two's W1 and W2). It now
+compares each account's whole record as the Admin SDK gives it (display
+name, providers, password hash and salt where the emulator gives them,
+tokensValidAfterTime, creation time, and the rest), leaving out only the
+last sign-in and last refresh times, which move by themselves. W1 and W2
+are now red. The operator page says exactly what is compared. Test and
+docs only.
+---
+ ...2026-12-19-people-writer-and-its-way-back.md |  2 +-
+ .../demoPeopleWriter/demoPeopleWayBack.test.mjs | 17 ++++++++++++-----
+ 2 files changed, 13 insertions(+), 6 deletions(-)
+
+diff --git a/docs/plans/2026-12-19-people-writer-and-its-way-back.md b/docs/plans/2026-12-19-people-writer-and-its-way-back.md
+index 81ea14542..4032ee2d5 100644
+--- a/docs/plans/2026-12-19-people-writer-and-its-way-back.md
++++ b/docs/plans/2026-12-19-people-writer-and-its-way-back.md
+@@ -12,7 +12,7 @@
+ 4. After it:
+    - **no record of the demo district is left** except its own ended record and that record's settings, which the purge keeps;
+    - **no sign-in account of its people is left** (1 teacher, 1 student);
+-   - **every record and every sign-in account of the first district is byte for byte as it was**, counted collection by collection before and after: assignments 1, classes 1, districts 1 (and 1 settings), grades 2 (and 2 responseDetail), platformFlags 1, studentAliases 2, studentCredentials 2, teacherDirectory 1; 2 accounts.
++   - **every record of the first district is byte for byte as it was, and every sign-in account is as it was in full** (all but its last sign-in and refresh times, which move by themselves), counted collection by collection before and after: assignments 1, classes 1, districts 1 (and 1 settings), grades 2 (and 2 responseDetail), platformFlags 1, studentAliases 2, studentCredentials 2, teacherDirectory 1; 2 accounts.
+ 
+ What it deleted: adminAuditLog 9, classJoinCodes 1, classes 2, grades 5, studentAliases 5, studentCredentials 1, teacherDirectory 2 (25 records), then 2 sign-in accounts and 0 stored files.
+ 
+diff --git a/tests/integration/demoPeopleWriter/demoPeopleWayBack.test.mjs b/tests/integration/demoPeopleWriter/demoPeopleWayBack.test.mjs
+index a28327060..5afc2dcb1 100644
+--- a/tests/integration/demoPeopleWriter/demoPeopleWayBack.test.mjs
++++ b/tests/integration/demoPeopleWriter/demoPeopleWayBack.test.mjs
+@@ -14,7 +14,8 @@
+ //   4. scripts/purge-district-accounts.mjs (the list, then --plan <sha256>; the certificate)
+ // Held: after it, no record of the demo district is left but its own ended record (which the purge keeps), no
+ // sign-in account of its people is left, and every record and every sign-in account of the first district is
+-// byte for byte as it was (counted collection by collection, before and after).
++// byte for byte as it was (counted collection by collection, before and after); each sign-in account is compared
++// whole, all but its last sign-in and last refresh times.
+ //
+ // The switches are the demo's world (R1 to R7 on), turned on only through the test hook in this process. The
+ // tools run as separate programs with this checkout's switches. Made-up people on reserved domains only.
+@@ -108,9 +109,15 @@ const everything = async () => {
+   for (const collection of await db.listCollections()) await walk(collection);
+   return found;
+ };
+-/** Every sign-in account: { uid: its email, claims and disabled flag, as text }. */
+-const accounts = async () => Object.fromEntries((await adminAuth.listUsers(1000)).users
+-  .map((user) => [user.uid, canonical({ email: user.email ?? null, claims: user.customClaims ?? {}, disabled: user.disabled })]));
++/**
++ * Every sign-in account, whole: { uid: the record the Admin SDK gives (email, display name, claims, disabled, providers,
++ * password hash and salt where the emulator gives them, tokensValidAfterTime, creation time...), as text }. Left out
++ * only: the last sign-in and last refresh times, which move by themselves when an account is used.
++ */
++const accounts = async () => Object.fromEntries((await adminAuth.listUsers(1000)).users.map((user) => {
++  const { metadata: { lastSignInTime, lastRefreshTime, ...metadata } = {}, ...record } = user.toJSON();
++  return [user.uid, canonical({ ...record, metadata })];
++}));
+ /** How many records each collection path holds (a subcollection is counted under its parent collection's name). */
+ const countsOf = (docs) => {
+   const counts = {};
+@@ -345,7 +352,7 @@ test('5. after the way back: nothing of the demo district is left but its ended
+   assert.equal(all[`studentCredentials/${S.spare}`], undefined, 'the PIN the trainee chose is gone');
+   const accountsNow = await accounts();
+   for (const uid of S.demoAccounts) assert.equal(accountsNow[uid], undefined, `the sign-in account ${uid} is gone`);
+-  assert.deepEqual(accountsNow, S.accountsBefore, 'every sign-in account of the first district is exactly as it was, and no other is left');
++  assert.deepEqual(accountsNow, S.accountsBefore, 'every sign-in account of the first district is exactly as it was (whole, but its last sign-in and refresh times), and no other is left');
+   const firstNow = Object.fromEntries(Object.entries(all).filter(([docPath, entry]) => !isDemoDoc(docPath, entry)).map(([docPath, entry]) => [docPath, entry.text]));
+   assert.deepEqual(countsOf(firstNow), countsOf(S.firstBefore), 'every collection of the first district holds what it held');
+   assert.deepEqual(firstNow, S.firstBefore, 'every record of the first district is byte for byte as it was');
+-- 
+2.43.0
+

@@ -12,7 +12,7 @@
 4. After it:
    - **no record of the demo district is left** except its own ended record and that record's settings, which the purge keeps;
    - **no sign-in account of its people is left** (1 teacher, 1 student);
-   - **every record and every sign-in account of the first district is byte for byte as it was**, counted collection by collection before and after: assignments 1, classes 1, districts 1 (and 1 settings), grades 2 (and 2 responseDetail), platformFlags 1, studentAliases 2, studentCredentials 2, teacherDirectory 1; 2 accounts.
+   - **every record of the first district is byte for byte as it was, and every sign-in account is as it was in full** (all but its last sign-in and refresh times, which move by themselves), counted collection by collection before and after: assignments 1, classes 1, districts 1 (and 1 settings), grades 2 (and 2 responseDetail), platformFlags 1, studentAliases 2, studentCredentials 2, teacherDirectory 1; 2 accounts.
 
 What it deleted: adminAuditLog 9, classJoinCodes 1, classes 2, grades 5, studentAliases 5, studentCredentials 1, teacherDirectory 2 (25 records), then 2 sign-in accounts and 0 stored files.
 
