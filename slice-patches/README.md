@@ -5,9 +5,25 @@ Every patch is cut with `git diff --binary <base> <commit> -- . ':(exclude)docs/
 
 | Slice | Patch | Base (`main`) | Commit | Tree of base + patch | sha256 | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| GOALS-0 (the integrator's territory, a proposal) | `GOALS-0.patch` | `0d98233056b03db7fdeea55a601d1b518bde6fb8` | `1848b4447eabe36cf8facfb539900b1853f14ac6` | `ecf13f9d8c647905610206202d548ac991c7bde4` | `ff3c4ace4a644de86c6df0542111b5ef5e771c276d5867ad9015b96dab2b4f8a` | ready for the integrator |
+| GOALS-0, recut (the integrator's territory, a proposal) | `GOALS-0.patch` | `48dc73cc1079e6330abcd9dae1039b3589a83511` | `afde32c47ffc35d4f486ce084e3ee8352f76130e` | `dea3c2d986c61901378ff18d0820542239ca0b5b` | `8f22b7d201bd2df4be319279179824d0cbc2b1939261a1bded34038a3d22bebd` | ready for the integrator |
+| GOALS-0, first cut (replaced by the recut) | (the patch above replaces it) | `0d98233056b03db7fdeea55a601d1b518bde6fb8` | `1848b4447eabe36cf8facfb539900b1853f14ac6` | `ecf13f9d8c647905610206202d548ac991c7bde4` | `ff3c4ace4a644de86c6df0542111b5ef5e771c276d5867ad9015b96dab2b4f8a` | superseded |
 
-## GOALS-0: what ran, on `1848b444`
+## GOALS-0 recut, on `afde32c4` (`main` 48dc73cc merged in, never rebased)
+
+The recut is the first cut plus `main`'s #848 and one sentence of the switch's ledger row. The integrator asked whether
+`districtLaterScreens.js` could be left untouched until S3: it cannot without loosening tests. `districtLaterScreens.test.mjs`
+requires every switch to sit in exactly one of the browser's two copies, and `districtProfile.test.mjs` requires every
+switch in the later copy to be asked by a listed later screen; so the switch's copy and its two screens stay (tried, and
+the second test went red).
+
+- `npm run test:platform` on `afde32c4`: 21,568 tests, 21,565 passed, 0 failed, 3 skipped (existing).
+- First load, exact gzip bytes, `main` 48dc73cc against the recut, both built with the fixed stamp: signIn 136,891 →
+  136,894 (+3); studentHome 707,124 → 707,139 (+15); teacherHome 820,819 → 820,844 (+25). Normalised for content-hash
+  names, every first-load file is identical; only two later-loaded files changed. For comparison, GOALS-0 without its
+  `districtLaterScreens.js` hunks measured 136,882 / 707,096 / 820,797 (−9 / −28 / −22): the sign of the change is the
+  hash characters' compressibility, not code.
+
+## GOALS-0 first cut: what ran, on `1848b444`
 
 - `npm run test:platform`: 21,567 tests, 21,564 passed, 0 failed, 3 skipped (the suite's existing skips).
 - `npm run test:rules`: `tests/firestore-rules.test.mjs` 258 of 258; `node --test tests/rules/*.test.mjs` 414 of 414.
