@@ -119,7 +119,9 @@ They are ordered by how wrong the mark is and how many students meet it. "Sees" 
 
 Question patch Q30d left three questions on `main`. Content alone could not fix them without loosening a test or losing a behaviour. The integrator asked for each to be written up as a proposed rule in the answer checker.
 
-None of the three is made. Each was measured on today's bank and lessons with the real graders (scratch harness on `main` `0d9823305`):
+None of the three is made, and nothing is to be built on them until the owner answers. The integrator put them to the owner as Q51 to Q53, each in its smallest form (given under each rule).
+
+Each was measured on today's bank and lessons with the real graders (scratch harness on `main` `0d9823305`):
 
 - every Path and Test Cycle field, one draw per family;
 - every lesson box, on screen and on the server.
@@ -134,6 +136,8 @@ None of the three is made. Each was measured on today's bank and lessons with th
 - no product of brackets.
 
 The terms in either order (`-9i+6`) stay right: `algebra2FidelityV2Staged.test.mjs` requires it.
+
+**The key's own spelling must stay right.** The A2.7A keys are written from the template `{{re}}+({{im}})*i`, so the key for 6 − 9i is `6+(-9)*i`. The rule must accept that spelling, and also `6-9i`, `6+-9i`, `-9i+6` and `6+(-9)i`.
 
 **Questions it would touch: 7.**
 - **Path, 5 families of A2.7A (6 boxes):**
@@ -160,6 +164,8 @@ The products are already refused: `(-3+(-4)i)(3+(-6)i)` and `(6+6i)(6+5i)` are n
 
 **Recommendation: yes, as a field setting.** The A2.7A boxes say "write the simplified result in standard a+bi form". A form rule like `factoredForm`, set only on those 6 boxes, would end the copied-prompt answer and keep every other box as it is.
 
+**As put to the owner (Q51):** a box setting with a sentence on the screen, so an unsimplified answer is held back before it is sent and no try is lost.
+
 ### Rule 2. "Written as a fraction" means a fraction
 
 **Rule.** A box whose label or prompt asks for a fraction takes only a fraction (`p/q`, `\frac{p}{q}`, or a mixed number where the question allows one). It never takes a decimal or a whole number.
@@ -185,25 +191,25 @@ The products are already refused: `(-3+(-4)i)(3+(-6)i)` and `(6+6i)(6+5i)` are n
 
 **Recommendation: yes, as a field setting** on the boxes whose own label asks for a fraction: `m4t1l1-pr-7` "as a fraction" (both lessons), 6.4E, and 6.4F's "Fraction" box. Not as a word-triggered rule: "Slope" or "5⁻¹ =" boxes whose prompt only mentions fractions would start refusing correct decimals.
 
-### Rule 3. The answer may start with the box's own name, "f(x) = …", on every box and every route
+**As put to the owner (Q52):** the same, a box setting with a sentence on the screen, so no try is lost. Whether `1` stays right for 100/100 is the owner's call.
 
-**Today it depends on the box and the route.** I tried the key with the label's own name in front (`t(x)=x+3` in a "t(x) =" box) in every box whose label ends with a function name and `=`.
+### Rule 3. The answer may start with the box's own name, "f(x) = …"
 
-| Box | Lesson route | Path route (also Live Challenge and Test Cycle) |
-| --- | --- | --- |
-| factoredForm, 4 lesson boxes (`rf-p-13`, `fph-p-11`, `rfh-cw-11`, `rfh-p-1`) | accepted | **refused**: in a Path factoredForm field, `f(x)=2(x+2)(x-1)(x-4)` is wrong |
-| no form rule, 2 boxes (`f(x) = 3(4)^x`, M4 T1 L3 and its Honors twin) | accepted | (no such Path box today) |
-| `equivalentExpression`, 10 boxes ("Simplify: t(x) =", algebra1-module2-topic2 L2) | **refused** | (no such Path box today) |
+**Corrected after the audit's re-check (2026-12-20).** My first write-up said the lesson route accepts the prefix in factoredForm boxes. That was the server alone. With the screen in the measurement:
 
-**Consistent behaviour.**
-- A typed expression box whose label ends with `name(x) =` accepts the answer with that prefix, and only that name: `g(x)=` in an `f(x) =` box stays wrong. That applies to any answer type: factored, simplified, equivalent expression or none, and on every route.
-- A box whose label does not name a function takes no prefix.
+| Box | Lesson route, on the screen | Lesson route, on the server | Path route (also Live Challenge and Test Cycle) |
+| --- | --- | --- | --- |
+| factoredForm, 4 lesson boxes (`rf-p-13`, `fph-p-11`, `rfh-cw-11`, `rfh-p-1`) | **held back before it is sent**, no try spent: "Write only the expression, without an equals sign. Leave out the part before "="." | accepted, and with **any** name: `g(x)=…` in an `f(x) =` box is accepted too (`NAMED_EXPRESSION_PREFIX` in `answerUtils.mjs` strips any one-letter name, or `y`) | **marked wrong**: in a Path factoredForm field, `f(x)=2(x+2)(x-1)(x-4)` is wrong |
+| `equivalentExpression`, 10 boxes ("Simplify: t(x) =", algebra1-module2-topic2 L2) | **held back before it is sent**, the same sentence | not reached | (no such Path box today) |
+| no form rule, 2 boxes (`f(x) = 3(4)^x`, M4 T1 L3 and its Honors twin) | (not re-measured with the screen) | accepted | (no such Path box today) |
 
-**The expanded cubic on `rfh-cw-11`.** The prompt, "Write the cubic function with zeros −2, 1 and 4 whose graph passes through (0, 16)", names no form, so `2x^3-6x^2-12x+16` answers it and should be right.
-- Today the box needs `factoredForm` only because that comparison is the one that reads "f(x) =".
-- With Rule 3, the box can drop `factoredForm`, take every form of the cubic, and keep the prefix.
+So on the lesson route no student loses a try: the screen asks for the expression alone. The one real wrong mark is on the **Path route**. Its typed field has no shape guard: `src/platform/path/pathResponseEntry.js` calls only `typedEntryNotice`, so `f(x)=…` is sent and marked wrong.
 
-**Recommendation: yes.** This one also marks right answers wrong today, in 10 lesson boxes and on the Path route.
+The server's acceptance of a wrong name (`g(x)=…`) is reached only by an entry the screen did not hold back. It is recorded here and not proposed as a fix.
+
+**The expanded cubic on `rfh-cw-11`.** The prompt, "Write the cubic function with zeros −2, 1 and 4 whose graph passes through (0, 16)", names no form, so `2x^3-6x^2-12x+16` answers it. It stays as on `main` (the integrator's decision on QUESTION-FIXES).
+
+**As put to the owner (Q53), the smaller option:** give the Path typed field the lesson boxes' shape guard, so `f(x)=…` is held back on the screen with the same sentence and no try is spent. No grading change.
 
 ### Not a student grade, but worth knowing
 

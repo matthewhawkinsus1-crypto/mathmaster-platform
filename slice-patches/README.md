@@ -215,6 +215,7 @@ Each changed question keeps its standard, DOK, difficulty and intent.
    - Pre-Flight refuses an accepted answer that is not a product in a `factoredForm` box.
    - Without `factoredForm`, "f(x) = …" is no longer read in that box (`graderNamedExpressionPrefix.test.mjs`).
    - This is a checker finding: the named-expression prefix is read only by the `factoredForm` comparison.
+   - That reading is the server's alone. On the lesson screen the shape guard holds `f(x)=…` back in these boxes before it is sent, so no try is spent; see Rule 3 on the survey page.
 
 ### Proofs
 
