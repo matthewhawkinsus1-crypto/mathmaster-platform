@@ -18,3 +18,28 @@ One hunk is the import of `studentDeletionMark` from `functionsCommon.js`.
   - the reads taken out of the transaction: 4b is red.
 
 **What changes for a teacher.** Nothing, unless a student is being deleted, or has just been deleted, at the moment of linking. A correction between two living students returns `{ linked, replaced }` exactly as before (the test "a correction between two living students is unchanged").
+
+## The second patch, LINK-GOOGLE-DELETED (five hunks, all (d))
+
+`linkGoogleAccount` (three hunks) and `linkStudentToClassroom` (two hunks), in `functions/classroomFunctions.js`.
+Each reads the roster row again in one transaction with its writes:
+- `linkGoogleAccount` writes the alias, the directory entry and `linkedEmail`;
+- `linkStudentToClassroom` writes the stored link and the Google fields.
+
+A row that is gone, or marked for deletion, gets nothing written in any collection, and the caller is
+refused the way a missing student already is:
+- `linkGoogleAccount`: `failed-precondition` "That student ID is not on the MathMaster roster yet…", with no claim issued;
+- `linkStudentToClassroom`: `not-found` "MathMaster student <id> does not exist.".
+
+**Why (d).** No switch turns this off, and it is a behaviour change. Its test is the same suite.
+
+**Red, then green.** Tests 9, 10, 12 and 13 are red at the first patch and green with this one.
+
+**Mutation checks**, each red, then restored:
+- `linkStudentToClassroom`'s mark check put back to `.exists`: test 10 red;
+- `linkGoogleAccount`'s mark check put back to `.exists`: test 13 red;
+- `linkGoogleAccount`'s reads moved out of the transaction: test 12 red;
+- `linkStudentToClassroom`'s reads moved out of the transaction: test 9 red.
+
+**Nothing else changes.** Unchanged behaviour is held by tests 11 and 14. In particular, an account
+already linked elsewhere is still refused after the alias is written, as before.
