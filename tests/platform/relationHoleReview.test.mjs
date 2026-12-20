@@ -68,3 +68,20 @@ test('3. a value that is not a number only because something overflowed is not a
     assert.equal(allReals(source), false, `All real numbers accepted for ${source}`);
   }
 });
+
+/*
+ * Coverage across branches is for an OR only (the lanes lead's ruling on the audit). For any other
+ * connective every branch's hole counts, as before: x/x = 1 AND x + 1 > x fails at 0. The
+ * workspace never builds an AND original (parseRelationSource sets OR or none), so this is a guard,
+ * built here by hand.
+ */
+test('2b. a hole is covered only across the branches of an OR', () => {
+  const judge = (original) => relationMatchesOriginal({
+    original, final: { ...original, branches: [], connective: null, special: 'allReals' },
+    summary: { kind: 'special', special: 'allReals', solved: true },
+  });
+  const left = parseRelationSource('x/x = 1', 'x');
+  const right = parseRelationSource('x + 1 > x', 'x');
+  assert.equal(judge({ ...left, branches: [...left.branches, ...right.branches], connective: 'AND' }), false, 'x/x = 1 AND x + 1 > x');
+  assert.equal(allReals('x/x = 1 OR x = 0'), true);
+});

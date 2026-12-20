@@ -861,7 +861,7 @@ const branchHoldsAt = (branch, variable, value) => verifyRelationCandidate(
 );
 
 /*
- * A HOLE IS A POINT NO BRANCH COVERS. For an OR, x/x = 1 OR x = 0 holds at 0 through its second
+ * A HOLE IS A POINT NO BRANCH COVERS (an OR only). For an OR, x/x = 1 OR x = 0 holds at 0 through its second
  * branch, so the first branch's hole there is covered. A point is a hole when some branch is
  * undefined there (holeReader: not a number, or infinite at a pole; overflow is not) and no defined
  * branch is TRUE there; a single branch undefined anywhere is a hole, as before. "Undefined" is
@@ -874,8 +874,10 @@ const originalHasHole = (original, variable) => {
   const { range, steps } = FINE_WINDOW;
   const points = Array.from({ length: steps + 1 }, (_, index) => -range + (2 * range * index) / steps);
   const undefinedAt = readers.map((list) => points.map((point) => list.some((reader) => reader({ [variable]: point }))));
+  // Only an OR's branches cover one another; otherwise every branch's hole counts.
+  const covers = original?.connective === 'OR';
   return points.some((point, index) => undefinedAt.some((flags) => flags[index])
-    && !branches.some((branch, which) => !undefinedAt[which][index] && branchHoldsAt(branch, variable, point) === true));
+    && !(covers && branches.some((branch, which) => !undefinedAt[which][index] && branchHoldsAt(branch, variable, point) === true)));
 };
 
 /**
