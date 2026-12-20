@@ -1402,6 +1402,21 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
+    // STUDENT GOALS (docs/plans/2026-12-20-student-goal-setting-design.md on
+    // claude/lane-goal-setting-design; the owner's Q48). A goal, its weekly
+    // look-backs and a student's own words on it are read and written ONLY by
+    // the studentGoals functions (Admin SDK), which stamp each with its district
+    // at its first write and decide who may see it: no browser of any role
+    // reads, lists or writes any of the three. The catch-all at the end of this
+    // file would refuse them too; these blocks say so on purpose, and
+    // tests/platform/studentGoalsRulesBlocks.test.mjs requires each, so a later
+    // change that opens one is a change to a named block.
+    match /studentGoals/{goalId} { allow read, write: if false; }
+    match /studentGoalCheckIns/{checkInId} { allow read, write: if false; }
+    // A student's own words, kept apart so a time-to-live policy on
+    // `expireAt` deletes them when the goal ends, even if nobody reads it again.
+    match /studentGoalWords/{goalId} { allow read, write: if false; }
+
     // Compact server-generated session summaries. Students never write or read
     // these directly. They contain only counts/durations already visible to the
     // teacher in Live Class — no answers, URLs, screenshots or keystrokes.
