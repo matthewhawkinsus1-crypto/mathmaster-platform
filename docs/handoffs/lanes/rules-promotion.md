@@ -93,3 +93,19 @@ Pushed as DRAFTROSTER (`4a212efab`). The promotion is re-cut over it, with and w
 ### Audit four's verdict (2026-12-20)
 
 TAKE WITH CHANGES, small. The change it owed was a test for mutation R7: a sign-in with no district claim on a record with no district, with the switch on. That test is now cut as `RULESPROMO-2-EMPTYDISTRICT-TEST.patch`, and with the non-roster test as the two-commit `RULESPROMO-2-DISTRICT-TESTS.patch`. Its note on billed reads is in the README.
+
+### For the owner: the extra database read (2026-12-20)
+
+After the promotion, with the district switch off, the security rules read one more database document on almost every request. I measured this in the emulator. A student working on an assignment: 26 documents for 13 requests, against 14 today. A teacher's session: 13 for 12 requests, against 4 today.
+
+For the current district (600 students and 6 teachers, 20 school days a month), a typical day would be about 100 requests per student and 60 per teacher. The rules' reads would go from about 1.3 million to about 2.4 million a month. That is about 1.1 million more reads, or about 33 cents a month at Google's current list price of $0.03 per 100,000 reads; at the $0.06 the older repository notes use, about 67 cents.
+
+**Measured:** the two journeys' document counts above, in the emulator. These are one request of each kind a student or teacher makes, not a whole day.
+
+**Estimated:**
+- the requests per day (100 and 60);
+- the district's size, taken from the pilot design: up to 600 students, 2 to 6 teachers;
+- 20 school days a month;
+- the price, the us-central1 list price on Google's Firestore pricing page, checked today. The database's own region was not checked; it is the functions' region.
+
+Not counted: the documents the app itself reads, which the promotion doesn't change, and Google's free 50,000 reads a day.

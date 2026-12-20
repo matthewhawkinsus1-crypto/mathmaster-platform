@@ -304,3 +304,61 @@ With the switch off, the same reads and the create are allowed.
 | ON-GOALS0-DRAFTROSTER | `d53b54bd3` |
 
 **To know before deploy** (audit four): `districtEnforced()` uses `exists()`. That is one billed document read on every request that reaches it, even when the flag document is absent, and it counts toward the rules' limit of 10 document accesses per request, or 20 in a batch or transaction. The read count above measures it per view.
+
+## The district tests on every version, the billed read, and the gate on the version that lands (2026-12-20)
+
+**Audit four on `RULESPROMO-2-DISTRICT-TESTS`:** TAKE (its commit `f7235eefd`). Tree `c9a4e4f71` reproduced. R7 is red now, and its R8 is red in that file too.
+
+**The two district tests on each version** (the series applied with `git am --committer-date-is-author-date`, then cut from that version):
+
+| Patch | Applies on | Head | Tree | sha256 |
+|---|---|---|---|---|
+| `RULESPROMO-2-DISTRICT-TESTS.patch` | RULESPROMO-2 `d6f7f7789` | `f25b26d7e` | `c9a4e4f71d089cb102f670a13127d42c5ff47885` | `ada741d2be8d9f2f12b57a31b04f80684ec288e67f2d98cfc93c4e8d1655af6a` |
+| `RULESPROMO-2-ON-g0-DISTRICT-TESTS.patch` | ON-GOALS0 `a01db434c` | `cbc1dc8b02fb4fb6f70d0dd974fec7b9548a4b3a` | `4871d2e107d728364f39937bb7dde4230031eec2` | `5c2793333b9ae373cc2792965fee20e76b860a0e8d67a6a07aa5e83388c67a66` |
+| `RULESPROMO-2-ON-dr-DISTRICT-TESTS.patch` | ON-DRAFTROSTER `ea2322815` | `610edf8de1724ee4d15828cfb04e3fd2c12c36fc` | `d275338c3d97ad8d05f73e06b64cb1d0adffd3da` | `05debbabc12b378f291a391acef53ed9fd6410ab0ae58966797e99c2d00c2bb2` |
+| `RULESPROMO-2-ON-g0dr-DISTRICT-TESTS.patch` | ON-GOALS0-DRAFTROSTER `0ddf4827b` | `816f9f58b4552c63acea811d132a7c0d108529c5` | `d53b54bd3d4add3580529aae5c2c86ccca0e001a` | `da2c4dadd6922e9d804d79c8857c5f98d5481b00ce85e52dcb57e50ec9ace638` |
+
+On the GOALS-0 and DRAFTROSTER versions, the enforced suite passes 8/8. Audit four's R7 (`callerDistrict() != ''` removed) turns the new test red there, and only that test. The GOALS-0 + DRAFTROSTER version is covered by the gate and mutations below.
+
+**The version that lands, gated:** GOALS-0 + DRAFTROSTER + the promotion + the two tests. Head `816f9f58b`, tree `d53b54bd3`, in its own worktree with fresh `npm ci` installs. Every step exited 0, and the tree was clean after.
+
+| Step | Result |
+|---|---|
+| Lint, switch ledger, functions manifest | exit 0 each |
+| `test:rules` | 426/426 |
+| Both builds, first-load budget | exit 0 |
+| Emulator suites: two-district rehearsal, readiness, callable boundaries, callable isolation | 28, 9, 80 and 5, all passed |
+| The 22 CI steps run locally | all exit 0 |
+| `test:platform` | 21,572 tests: 21,570 passed, 0 failed, 2 skipped |
+| The 2 skipped, under the emulator | 2/2 |
+
+**The read count, on this version:** with the flag absent or off, 12 of the student's 13 requests read the flag, and 9 of the teacher's 12. The same as RULESPROMO-2.
+
+**Mutations, on this version, all 13 red.** The rules mutations were each run against the whole of `test:rules`:
+
+| Mutation | Red |
+|---|---|
+| R1 the switch on when its document is absent | `firestore-rules.test.mjs`: 59 checks fail, which stops the run |
+| R2 any value but false counts as on | 3 (`"true"`, 1, null) |
+| R3 `districtUnchanged()` always true | 2 (the non-roster test, "no write … can name another district") |
+| R4 the roster line removed | 4 |
+| R5 no district claim matches an empty district (audit four's R7) | 1 (the new test) |
+| R6 `districtUnchanged()` removed from the top-level helper | 2 |
+| R7 `districtUnchanged()` removed from the roster helper | 2 |
+| R8 DRAFTROSTER's switch guard removed | 15 |
+| R9 browsers may write `platformFlags` | 8 |
+| R10 a goals deny block removed | 2 (`studentGoalsRulesBlocks`) |
+| P1 the draft named in `src/App.jsx` | `rulesOneFile` |
+| P2 an enforced-table cell changed | `attemptSignalsNeverGrade` |
+| P3 the past-pull-request map emptied | `testsAffected` |
+
+**Not run:** the browser QA journeys, and anything against a real project.
+
+**Every document the rules read** (`slice-patches/RULESPROMO-read-total.mjs`, the read-count journeys, emulator):
+
+| | Today's `firestore.rules` (`e281c2f33`) | After the promotion, switch absent | Switch off |
+|---|---|---|---|
+| Student, 13 requests | 14 documents | 26 (+12) | 26 |
+| Teacher, 12 requests | 4 documents | 13 (+9) | 13 |
+
+The added documents are exactly the requests that read the flag. The flag is read once per request, even where the rules also call `get()` on it.
