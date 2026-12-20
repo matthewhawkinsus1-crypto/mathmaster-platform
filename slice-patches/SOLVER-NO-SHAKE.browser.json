@@ -1,0 +1,101 @@
+{
+  "driver": "tests/browser/stepSolverNoShakeNonMistake.mjs",
+  "viewport": "1366x768",
+  "onMain": {
+    "findings": [
+      {
+        "journey": "simplify-empty",
+        "detail": "a non-mistake shook the board"
+      },
+      {
+        "journey": "simplify-unreadable",
+        "detail": "a non-mistake shook the board"
+      },
+      {
+        "journey": "pending-unreadable",
+        "detail": "a non-mistake shook the board"
+      }
+    ],
+    "report": [
+      {
+        "journey": "simplify-empty",
+        "shook": true,
+        "said": "Type the simplified form first."
+      },
+      {
+        "journey": "simplify-unreadable",
+        "shook": true,
+        "said": "MathMaster could not read that yet. Enter only the expression for that side, without an equals sign."
+      },
+      {
+        "journey": "simplify-wrong",
+        "shook": true,
+        "said": "That is not equivalent to that side. Your equation has not been changed."
+      },
+      {
+        "journey": "pending-unreadable",
+        "shook": true,
+        "said": "MathMaster could not read what you typed for the right side yet. Enter only the expression for that side, without an equals sign."
+      },
+      {
+        "journey": "pending-wrong",
+        "shook": true,
+        "said": "That is not equal to 21 − 6. Try the arithmetic again."
+      },
+      {
+        "journey": "structure-gates",
+        "shook": false,
+        "said": "Select the fraction to split (click or tap, or Tab to it and press Enter)",
+        "commitSplitShownBeforeComplete": 0
+      },
+      {
+        "journey": "factor-wrong",
+        "shook": false,
+        "said": "-45: Check the sign: the common factor times this must give back the original term.",
+        "note": "refused by the Factor tool's own check (StepAlgebraStructureTools.jsx check); not changed by this slice"
+      }
+    ]
+  },
+  "withPatch": {
+    "findings": [],
+    "report": [
+      {
+        "journey": "simplify-empty",
+        "shook": false,
+        "said": "Type the simplified form first."
+      },
+      {
+        "journey": "simplify-unreadable",
+        "shook": false,
+        "said": "MathMaster could not read that yet. Enter only the expression for that side, without an equals sign."
+      },
+      {
+        "journey": "simplify-wrong",
+        "shook": true,
+        "said": "That is not equivalent to that side. Your equation has not been changed."
+      },
+      {
+        "journey": "pending-unreadable",
+        "shook": false,
+        "said": "MathMaster could not read what you typed for the right side yet. Enter only the expression for that side, without an equals sign."
+      },
+      {
+        "journey": "pending-wrong",
+        "shook": true,
+        "said": "That is not equal to 21 − 6. Try the arithmetic again."
+      },
+      {
+        "journey": "structure-gates",
+        "shook": false,
+        "said": "Select the fraction to split (click or tap, or Tab to it and press Enter)",
+        "commitSplitShownBeforeComplete": 0
+      },
+      {
+        "journey": "factor-wrong",
+        "shook": false,
+        "said": "-45: Check the sign: the common factor times this must give back the original term.",
+        "note": "refused by the Factor tool's own check (StepAlgebraStructureTools.jsx check); not changed by this slice"
+      }
+    ]
+  }
+}
