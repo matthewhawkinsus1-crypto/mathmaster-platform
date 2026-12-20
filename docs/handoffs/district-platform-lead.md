@@ -205,6 +205,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 21:42 UTC on 2026-12-20: calculator techniques and CALLABLE-ISOLATION-ID run clean by me; put to the owner as Q86 and Q87
+
+- **Calculator techniques** (T1, T2, T4, T5, T3 by `git am` on `e281c2f33`): my five trees are the lane's (`c973b8aa8dce`, `e9ad62e867a9`, `f340f5102520`, `b5478a904b6e`, `6ee640b2cc71`; patch sha256 as the lane's README). Final tree: ledger 0, lint 0, rules 411 of 411, platform 21,663 passed, 0 failed, 2 skipped. **Q86**: open as one pull request, switched off.
+- **CALLABLE-ISOLATION-ID**: commit `9542f9d2737b`, tree `67ab6277a3f4`; lint 0; `test:callable-isolation:emulator` 5 of 5. **Q87**: open as one pull request (tests only).
+- Nothing is opened until his yes by number.
+
 ### State, 20:54 UTC on 2026-12-20: the lanes lead's board read at `4cb2383ef`; #862 and #863 still without a run; S1b and S1c run clean by me; calculator techniques TAKE
 
 **Pull requests, both pages read at 20:53 UTC.** `main` `e281c2f33`; nothing merged; the release is with the owner. #850 to #861: open, `clean`, none failed, heads and counts as at 20:00. **#862 and #863: 67 minutes after opening, still no workflow run and GitHub's mergeable state still unknown** (no merge commit computed; the only check suite is the review app's, queued). Nothing pushed, closed or reopened to start them. The owner is told.
