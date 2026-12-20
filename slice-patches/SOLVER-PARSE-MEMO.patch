@@ -1,0 +1,604 @@
+From 3690d4670901662e90d8c87ce4b9c55233ece034 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 22:37:34 +0000
+Subject: [PATCH 1/5] Student runtime driver: a hint is two presses, Hint then
+ "Show a hint"
+
+The work bar's Hint now opens the hint panel at the top of the work
+(QuestionEngine, FB10), and the hint shows only after the panel's "Show a
+hint" (HintPanel.jsx). The driver pressed Hint and waited for the hint text,
+so it stopped there after 30 seconds and never measured Read aloud, offline,
+online or either clock tick. It now measures `hint` (the bar's press, ready
+when the top panel is open) and `hint-reveal` (the panel's press, ready when
+the hint is on screen). A build that shows the hint on the first press skips
+hint-reveal, as before. Every earlier measurement is kept. Test file only.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNUDBsjkeJGu4L2qcp
+---
+ .../studentRuntimePerformance.mjs             | 28 ++++++++++++++++---
+ 1 file changed, 24 insertions(+), 4 deletions(-)
+
+diff --git a/tests/browser/teacherWorkflow/studentRuntimePerformance.mjs b/tests/browser/teacherWorkflow/studentRuntimePerformance.mjs
+index 559db090a..cee5f8743 100644
+--- a/tests/browser/teacherWorkflow/studentRuntimePerformance.mjs
++++ b/tests/browser/teacherWorkflow/studentRuntimePerformance.mjs
+@@ -17,7 +17,8 @@
+ // (`&server=1`): Home at rest, opening the assignment, a basic answer (focus,
+ // a key, Submit), Next, a choice (pick, Submit), Next, a typed expression
+ // (focus, four keys, Submit), Next, a Step Algebra question (Work View opened,
+-// closed, opened again, closed), a hint, Read aloud, and going offline and
++// closed, opened again, closed), a hint (the work bar's Hint opens the hint
++// panel, its "Show a hint" shows the hint), Read aloud, and going offline and
+ // back. Chromebook 1366x768 and phone 390x844 (touch: its keys are the
+ // number keypad's), each at 4x CPU.
+ //
+@@ -561,9 +562,28 @@ const runFlow = async (browser, device, mode) => {
+     await measure('workview-reopen', { prepare: press(opener()), action: pressAt, ready: () => until(open), quietMs: 600, maxMs: 10_000 });
+     await close('workview-close-again');
+   } else ['workview-open', 'workview-close', 'workview-reopen', 'workview-close-again'].forEach((name) => skipped(name, 'no Work View opener'));
+-  const hint = () => button(/^(💡 )?Hint$|Show a hint/).first();
+-  if (await hint().count()) await measure('hint', { prepare: press(hint()), action: pressAt, ready: () => until('.mathmaster-question-engine', 'Which operation is applied to x last') });
+-  else skipped('hint', 'no hint on this question in this build');
++  // A hint is two presses: the work bar's Hint opens the hint panel at the
++  // top of the work (QuestionEngine, FB10), and the panel's "Show a hint"
++  // shows the first hint (HintPanel.jsx). `hint` is the bar's press, ready
++  // when that panel is open; `hint-reveal` the panel's press, ready when the
++  // hint is on screen. An older build showed the hint on the first press, and
++  // one older still named its opener "Show a hint": hint-reveal is then
++  // skipped.
++  const hintText = 'Which operation is applied to x last';
++  const topHintPanel = '.mathmaster-top-panel-row [data-hint-panel]';
++  const hint = async () => {
++    const bar = page.locator('button[data-hint-control]').filter({ visible: true }).first();
++    return (await bar.count()) ? bar : button(/^(💡 )?Hint$|Show a hint/).first();
++  };
++  const hintOrPanel = () => page.waitForFunction(([panel, text]) => window.__studentRuntimePerf.has(panel, null)
++    || window.__studentRuntimePerf.has('.mathmaster-question-engine', text), [topHintPanel, hintText], { polling: 50, timeout: 30_000 });
++  if (await (await hint()).count()) {
++    await measure('hint', { prepare: async () => pointAt(await hint()), action: pressAt, ready: hintOrPanel });
++    const reveal = () => page.locator(`${topHintPanel} button`).filter({ hasText: /^Show a hint$/ }).filter({ visible: true }).first();
++    if (await page.evaluate((text) => window.__studentRuntimePerf.has('.mathmaster-question-engine', text), hintText)) skipped('hint-reveal', 'this build shows the hint when Hint is pressed');
++    else if (await reveal().count()) await measure('hint-reveal', { prepare: press(reveal()), action: pressAt, ready: () => until('.mathmaster-question-engine', hintText) });
++    else throw new Error('Hint opened no panel with "Show a hint", and no hint is on screen');
++  } else ['hint', 'hint-reveal'].forEach((name) => skipped(name, 'no hint on this question in this build'));
+   const readAloud = () => button(/Read aloud/).first();
+   if (await readAloud().count()) await measure('read-aloud', { prepare: press(readAloud()), action: pressAt });
+   else skipped('read-aloud', 'no Read aloud on this question in this build');
+-- 
+2.43.0
+
+
+From eddd2c15e00d9d458dd74fbf94c2c6e3fc365d27 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 01:18:51 +0000
+Subject: [PATCH 2/5] Student runtime driver: the simplify count counts again;
+ a Practice Step Algebra question is measured apart
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The budget's simplify line counted mathjs's own simplify only. Since #624
+safeMath's instance simplifies through simplifyFirstMatch.mjs, so it read 0
+whatever ran. It now counts that run too: on main, Next to the Step Algebra
+question runs 62 simplifies (budget 5). No budget number changes.
+
+A new step, arrive-practice-tool, after everything the flow measured before,
+so no earlier step changes: Next to a Step Algebra question in the Practice
+section (rt-practice-tool, added to studentRuntimeLesson.js), whose worked
+example is offered on request and does not open by itself, as on most Step
+Algebra questions a student meets. It is reported with its mathjs counts and
+held to no budget (its name is not next-to-…). Before it the student answers
+"Yes, I'm Back!": the bell step moved the page clock on 55 minutes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNUDBsjkeJGu4L2qcp
+---
+ .../teacherWorkflow/studentRuntimeLesson.js   | 14 +++++
+ .../studentRuntimePerformance.mjs             | 54 ++++++++++++++++++-
+ 2 files changed, 67 insertions(+), 1 deletion(-)
+
+diff --git a/tests/browser/teacherWorkflow/studentRuntimeLesson.js b/tests/browser/teacherWorkflow/studentRuntimeLesson.js
+index f66ce0805..a5dfd17c8 100644
+--- a/tests/browser/teacherWorkflow/studentRuntimeLesson.js
++++ b/tests/browser/teacherWorkflow/studentRuntimeLesson.js
+@@ -97,6 +97,20 @@ export const STUDENT_RUNTIME_LESSON = Object.freeze({
+           responses: [{ id: 'm', label: 'Slope', answer: '2' }],
+           hints: ['How much does y change, and how much does x change?'],
+         },
++        {
++          // A Step Algebra question whose example does not open by itself: on
++          // Practice the example is offered on request ("Try a similar one"),
++          // as it is on most Step Algebra questions a student meets (all but
++          // the first two on a skill in Classwork). studentRuntimePerformance's
++          // next-to-practice-tool step measures arriving on it.
++          questionId: 'rt-practice-tool',
++          ...teks('A.5A'),
++          prompt: 'Solve 4x + 7 = 23.',
++          studentActions: ['solveStepByStep'],
++          equation: '4x + 7 = 23',
++          answer: 4,
++          hints: ['Which operation is applied to x last?', 'Undo the addition first, then the multiplication.'],
++        },
+       ],
+     },
+     {
+diff --git a/tests/browser/teacherWorkflow/studentRuntimePerformance.mjs b/tests/browser/teacherWorkflow/studentRuntimePerformance.mjs
+index cee5f8743..0d25fcefd 100644
+--- a/tests/browser/teacherWorkflow/studentRuntimePerformance.mjs
++++ b/tests/browser/teacherWorkflow/studentRuntimePerformance.mjs
+@@ -222,7 +222,13 @@ const appMeasures = createAppRenderMeasures(DIST);
+ // question is on screen (the idle steps) is reported beside it.
+ const STEP_ALGEBRA_FIRST_RENDER_BUDGET = { simplify: 5, parse: 100, clientParse: 0 };
+ const MATHJS_CALLS = {
+-  simplify: [{ source: /node_modules\/mathjs\/lib\/esm\/function\/algebra\/simplify\.js$/, text: /^function _simplify\(/ }],
++  // One run of simplify: mathjs's own, and, since safeMath's instance simplifies
++  // through simplifyFirstMatch.mjs (#624), that one's run. Counting mathjs's
++  // alone read 0 from then on.
++  simplify: [
++    { source: /node_modules\/mathjs\/lib\/esm\/function\/algebra\/simplify\.js$/, text: /^function _simplify\(/ },
++    { source: /^functions\/shared\/algebra\/simplifyFirstMatch\.mjs$/, text: /^function simplifyExpression\(/ },
++  ],
+   parse: [
+     { source: /^functions\/shared\/algebra\/safeMath\.mjs$/, text: /^export const parse = / },
+     { source: /^src\/platform\/math\/mathjs\.js$/, text: /^export const parse = / },
+@@ -609,6 +615,52 @@ const runFlow = async (browser, device, mode) => {
+     });
+   } else skipped('clock-tick-class-ends', 'no raised hand on offer in the hint panel');
+ 
++  // A STEP ALGEBRA QUESTION WHOSE EXAMPLE DOES NOT OPEN BY ITSELF, measured
++  // apart, after everything above, so nothing above changes. The Classwork
++  // tool above is the first question on its skill: its worked example opens by
++  // itself on arrival, so that step holds the example's replay too. On Practice
++  // the example is offered on request ("Try a similar one"), as it is on most
++  // Step Algebra questions a student meets: everywhere but the first two on a
++  // skill in Classwork (studentRuntimeLesson.js, rt-practice-tool). Its name is
++  // not next-to-…, so no budget of a Next (NEXT_BUDGET, App's own renders)
++  // counts it: reported, with what Next to it asks of mathjs, not held.
++  const nextQuestion = () => page.getByRole('button', { name: 'Next question', exact: true }).filter({ visible: true }).first();
++  // The bell above moved the page's clock on 55 minutes, so the app asks
++  // whether the student is still working; they say they are, unmeasured.
++  const back = page.getByRole('button', { name: /Yes, I.m Back/ }).filter({ visible: true }).first();
++  if (await back.count()) {
++    await pressAt(await pointAt(back));
++    await quiet(600, 10_000);
++  }
++  if (await nextQuestion().count()) {
++    await pressAt(await pointAt(nextQuestion()));
++    await until('.mathmaster-question-engine', 'slope of the line through');
++    await quiet(600, 10_000);
++    const practiceCalls = mode === 'counts' && DIST ? createCallCounter(cdp, DIST) : null;
++    let practiceFirstCalls = null;
++    const toPracticeTool = await measure('arrive-practice-tool', {
++      prepare: async () => {
++        const point = await pointAt(nextQuestion());
++        await practiceCalls?.start();
++        return point;
++      },
++      action: pressAt,
++      ready: async () => {
++        await until('.mathmaster-question-engine', 'Solve 4x \\+ 7 = 23');
++        await until('.mathmaster-question-engine', 'Target: isolate x');
++        if (practiceCalls) practiceFirstCalls = await practiceCalls.take({ stop: false });
++      },
++      quietMs: 600,
++      maxMs: 15_000,
++    });
++    if (practiceCalls) {
++      toPracticeTool.mathjs = mathjsCallsIn(practiceFirstCalls);
++      toPracticeTool.mathjsAfter = mathjsCallsIn(await practiceCalls.take());
++      const said = (calls) => `simplify ${calls.simplify}, parse ${calls.parse} (${calls.clientParse} through the client's instance)`;
++      console.log(`  ${device} arrive-practice-tool mathjs: on screen ${said(toPracticeTool.mathjs)}; after it ${said(toPracticeTool.mathjsAfter)}`);
++    }
++  } else skipped('arrive-practice-tool', 'no Next question to the Practice section in this build');
++
+   await context.close();
+   if (problems.length) findings.push(`${device} ${mode}: console errors: ${[...new Set(problems)].slice(0, 3).join(' | ')}`);
+   return { device, mode, typed, interactions };
+-- 
+2.43.0
+
+
+From 0fa5e74f926e5e1baed06d33fd4228e93999e43f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 02:24:51 +0000
+Subject: [PATCH 3/5] Student runtime driver: wait the moment the idle question
+ takes after the bell
+
+The app asks "Are you still working?" from a check that runs every second, so
+after the bell step moved the clock on 55 minutes the question could come just
+after the driver looked for it, and cover Next question on the phone (two of
+three phone runs). The driver now waits up to three seconds for it before
+answering it.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNUDBsjkeJGu4L2qcp
+---
+ tests/browser/teacherWorkflow/studentRuntimePerformance.mjs | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/tests/browser/teacherWorkflow/studentRuntimePerformance.mjs b/tests/browser/teacherWorkflow/studentRuntimePerformance.mjs
+index 0d25fcefd..cb17989d0 100644
+--- a/tests/browser/teacherWorkflow/studentRuntimePerformance.mjs
++++ b/tests/browser/teacherWorkflow/studentRuntimePerformance.mjs
+@@ -626,8 +626,11 @@ const runFlow = async (browser, device, mode) => {
+   // counts it: reported, with what Next to it asks of mathjs, not held.
+   const nextQuestion = () => page.getByRole('button', { name: 'Next question', exact: true }).filter({ visible: true }).first();
+   // The bell above moved the page's clock on 55 minutes, so the app asks
+-  // whether the student is still working; they say they are, unmeasured.
++  // whether the student is still working (its idle check runs every second,
++  // useActiveTimeClock.js, so the question can come a moment after the bell);
++  // they say they are, unmeasured.
+   const back = page.getByRole('button', { name: /Yes, I.m Back/ }).filter({ visible: true }).first();
++  await back.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
+   if (await back.count()) {
+     await pressAt(await pointAt(back));
+     await quiet(600, 10_000);
+-- 
+2.43.0
+
+
+From 980591bf5de536eb098cf70d259f1db79f329228 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 04:28:44 +0000
+Subject: [PATCH 4/5] Step Algebra engine: each text is parsed once, every
+ caller handed its own copy
+
+algebraAstEngine.mjs read the same few texts again and again: one Step
+Algebra worked example parsed 190 times, 17 different texts; Next to the
+driver's Step Algebra question 302 times. safeMath's parse is a function of
+its text alone where the engine calls it (no options; the instance's
+configuration is fixed when it is made, nothing calls config or createUnit or
+replaces the parser's helpers, and an expression may not name them; no clock,
+locale or other state). So the engine keeps each text's parse (512 at most,
+the least recently read going first: bounded in a long server process, and
+nothing of a student, request or district is kept) and hands every caller a
+deep copy, never the kept tree. A copy handed out again goes through
+safeMath's refusals as a fresh read does (checkParsedTree), so every check
+runs as before and the long-side walk counts are what they were.
+
+No verdict changes: the answer-checker survey (980 questions, 22,853 answers)
+gives byte-identical rows, findings, questions and counts before and after,
+and the 148 grader, Step Algebra and safeMath test files pass 1166/1166 both
+ways. algebraParseMemo.test.mjs holds it: the same tree as a fresh read, every
+node property, over the repository's Step Algebra equations, their families'
+and a fuzz set; a changed copy changes nothing later; every engine answer the
+same with the memory as without; the bound. Mutation-checked.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNUDBsjkeJGu4L2qcp
+---
+ functions/shared/algebra/algebraAstEngine.mjs |  42 ++++-
+ functions/shared/algebra/safeMath.mjs         |   7 +
+ tests/platform/algebraParseMemo.test.mjs      | 172 ++++++++++++++++++
+ 3 files changed, 220 insertions(+), 1 deletion(-)
+ create mode 100644 tests/platform/algebraParseMemo.test.mjs
+
+diff --git a/functions/shared/algebra/algebraAstEngine.mjs b/functions/shared/algebra/algebraAstEngine.mjs
+index 6ae1244c4..f6ec03965 100644
+--- a/functions/shared/algebra/algebraAstEngine.mjs
++++ b/functions/shared/algebra/algebraAstEngine.mjs
+@@ -1,7 +1,47 @@
+-import { OperatorNode, ParenthesisNode, evaluate, parse, simplify } from './safeMath.mjs';
++import { OperatorNode, ParenthesisNode, checkParsedTree, evaluate, parse as parseExpression, simplify } from './safeMath.mjs';
+ import { gcdInteger, makeRational, reducedNumberValue } from './algebraExactRational.mjs';
+ import { expandTargetProduct, latexToExpression, letterRunsAsProducts } from './latexToExpression.mjs';
+ 
++/*
++ * EACH TEXT IS READ ONCE (docs/plans/2026-12-19-step-algebra-parse-count.md).
++ * The engine reads the same few texts again and again: playing one Step
++ * Algebra worked example parsed 190 times, 17 different texts. safeMath's
++ * parse is a function of its text alone here: it is called with no options,
++ * the instance's configuration is fixed when it is made (nothing calls
++ * config, createUnit or replaces the parser's helpers, and an expression may
++ * not name them), and it reads no clock, locale or other state. So each text
++ * is parsed once and kept; every caller is handed its own deep copy
++ * (cloneDeep), never the kept tree, so a caller that changes a node changes
++ * only its copy, and each copy goes through safeMath's refusals as a fresh
++ * read does (checkParsedTree): what is saved is reading the text and building
++ * its nodes, not the check. A text that does not parse throws as before and
++ * nothing is kept. At most PARSED_TEXTS_KEPT texts are kept, the least recently read
++ * going first: the memory a long server process spends on it is bounded, and
++ * what is kept is text and its parse, nothing of a student, request or
++ * district.
++ */
++export const PARSED_TEXTS_KEPT = 512;
++const parsedTexts = new Map();
++const parse = (text) => {
++  if (typeof text !== 'string') return parseExpression(text);
++  const kept = parsedTexts.get(text);
++  if (kept) {
++    // Read again: now the most recently read, and its copy checked as a read is.
++    parsedTexts.delete(text);
++    parsedTexts.set(text, kept);
++    return checkParsedTree(kept.cloneDeep());
++  }
++  // A first read: parseExpression has checked it.
++  const tree = parseExpression(text);
++  if (parsedTexts.size >= PARSED_TEXTS_KEPT) parsedTexts.delete(parsedTexts.keys().next().value);
++  parsedTexts.set(text, tree);
++  return tree.cloneDeep();
++};
++/** For tests: the engine's own parse, how many texts are kept, and forgetting them all. */
++export const parseThroughEngine = (text) => parse(text);
++export const parsedTextsKept = () => parsedTexts.size;
++export const forgetParsedTexts = () => parsedTexts.clear();
++
+ const EPSILON = 1e-9;
+ const nearlyEqual = (left, right) => Math.abs(Number(left) - Number(right)) <= EPSILON;
+ const cleanNumber = (value) => {
+diff --git a/functions/shared/algebra/safeMath.mjs b/functions/shared/algebra/safeMath.mjs
+index 028825b76..dd885d36a 100644
+--- a/functions/shared/algebra/safeMath.mjs
++++ b/functions/shared/algebra/safeMath.mjs
+@@ -191,6 +191,13 @@ const assertSafeNode = (root) => {
+   return root;
+ };
+ 
++/**
++ * The same refusals on a tree already read: a copy of a tree a parse made
++ * (algebraAstEngine.mjs keeps each text's parse) is checked exactly as the
++ * read checks it. Returns the tree.
++ */
++export const checkParsedTree = (tree) => assertSafeNode(tree);
++
+ const assertSafeText = (text) => {
+   if (String(text).length > MAX_EXPRESSION_LENGTH) throw new Error('That answer is too long to read.');
+ };
+diff --git a/tests/platform/algebraParseMemo.test.mjs b/tests/platform/algebraParseMemo.test.mjs
+new file mode 100644
+index 000000000..902c22d44
+--- /dev/null
++++ b/tests/platform/algebraParseMemo.test.mjs
+@@ -0,0 +1,172 @@
++/*
++ * THE ENGINE READS EACH TEXT ONCE, AND NOTHING IT ANSWERS CHANGES.
++ *
++ * algebraAstEngine.mjs keeps each text's parse (PARSED_TEXTS_KEPT at most)
++ * and hands every caller its own deep copy. Held here:
++ *   - the copy is the parse a fresh read gives, every property of every node,
++ *     for every Step Algebra equation in the repository's lessons and a fuzz
++ *     set of expressions and equations;
++ *   - a caller that changes its copy changes nothing the next caller gets;
++ *   - every engine answer is the same with the memory as with a fresh read
++ *     for each call (the memory forgotten before each);
++ *   - the memory is bounded, the least recently read text going first.
++ * Mutation-checked: a memory keyed more coarsely than the whole text (case
++ * folded, or spaces taken out) turns these red.
++ */
++import assert from 'node:assert/strict';
++import { execSync } from 'node:child_process';
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++import test from 'node:test';
++import { fileURLToPath } from 'node:url';
++import * as engine from '../../functions/shared/algebra/algebraAstEngine.mjs';
++import { parse as freshParse } from '../../functions/shared/algebra/safeMath.mjs';
++import { buildSimilarWorkedExample } from '../../src/platform/supports/workedExample/similarProblem.js';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++
++// Every property of every node, the class and functions by name: the whole tree.
++const shape = (node) => {
++  if (node === null || typeof node !== 'object') return node;
++  if (Array.isArray(node)) return node.map(shape);
++  const out = { '@class': node.constructor?.name };
++  for (const key of Object.keys(node).sort()) out[key] = typeof node[key] === 'function' ? `function ${node[key].name}` : shape(node[key]);
++  return out;
++};
++
++// The repository's Step Algebra equations, as written in every lesson file.
++const bankEquations = () => {
++  const found = new Set();
++  const walk = (value) => {
++    if (Array.isArray(value)) return value.forEach(walk);
++    if (!value || typeof value !== 'object') return;
++    if (String(value.type || '').toLowerCase() === 'stepalgebra' && typeof value.equation === 'string' && !value.equation.includes('{{')) found.add(value.equation);
++    if (Array.isArray(value.moves) && typeof value.sibling?.equation === 'string') found.add(value.sibling.equation);
++    Object.values(value).forEach(walk);
++  };
++  for (const file of execSync("git ls-files '*.json'", { cwd: repo, encoding: 'utf8' }).split('\n').filter(Boolean)) {
++    try { walk(JSON.parse(readFileSync(path.join(repo, file), 'utf8'))); } catch { /* not JSON a lesson */ }
++  }
++  return [...found];
++};
++// The equations their families give a student or a worked example: 24 seeds each.
++const familyEquations = (equations) => {
++  const found = new Set();
++  for (const equation of equations) {
++    for (let seed = 0; seed < 24; seed += 1) {
++      const sibling = buildSimilarWorkedExample({ type: 'stepAlgebra', equation, prompt: `Solve ${equation}.` }, { seed });
++      const written = /^Solve \$([^$]+)\$/.exec(String(sibling?.prompt || ''));
++      if (written) found.add(written[1]);
++    }
++  }
++  return [...found];
++};
++// A fixed fuzz set: linear and near-linear forms a student or a family writes.
++const fuzzEquations = () => {
++  let seed = 20261220;
++  // The high bits: a power-of-two LCG's low bits repeat with a short period.
++  const next = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % n; };
++  const number = () => [String(next(19) - 9), `${next(9) + 1}/${next(7) + 2}`, `${next(9)}.${next(9) + 1}`, `(${next(9) - 4})`][next(4)];
++  const variable = () => ['x', 'y', 'X', 'n'][next(4)];
++  const term = () => {
++    const v = variable();
++    return [`${number()}${v}`, `${number()} ${v}`, `${number()}*${v}`, `${v}`, `-${v}`, `${number()}`, `(${number()}${v} + ${number()})`, `${number()}(${v} - ${number()})`, `${v}^2`, `${v}/${next(8) + 2}`][next(10)];
++  };
++  const side = () => Array.from({ length: next(3) + 1 }, term).join([' + ', ' - ', '+', '-'][next(4)]);
++  return Array.from({ length: 400 }, () => `${side()} = ${side()}`);
++};
++const BANK = bankEquations();
++const FAMILY = familyEquations(BANK);
++const EQUATIONS = [...BANK, ...FAMILY, ...fuzzEquations()];
++const TEXTS = [...new Set(EQUATIONS.flatMap((equation) => [equation, ...equation.split('=').map((side) => side.trim())]))];
++
++test('the corpus holds the repository\'s Step Algebra equations and the fuzz set', () => {
++  assert.ok(BANK.length >= 15, `${BANK.length} equations from the lessons`);
++  assert.ok(FAMILY.length >= 300, `${FAMILY.length} equations their families give`);
++  assert.ok(TEXTS.length >= 1000, `${TEXTS.length} texts`);
++});
++
++test('the engine\'s parse is a fresh read of the same text: every property of every node, read once or read again', () => {
++  engine.forgetParsedTexts();
++  const differ = [];
++  for (const pass of ['first read', 'kept']) {
++    for (const text of TEXTS) {
++      let fresh;
++      try { fresh = shape(freshParse(text)); } catch (error) { fresh = `throws ${error.message}`; }
++      let kept;
++      try { kept = shape(engine.parseThroughEngine(text)); } catch (error) { kept = `throws ${error.message}`; }
++      if (JSON.stringify(fresh) !== JSON.stringify(kept)) differ.push(`${pass}: ${text}`);
++    }
++  }
++  assert.deepEqual(differ, []);
++});
++
++test('a caller that changes its tree changes nothing the next caller is given, on a first read or a read again', () => {
++  engine.forgetParsedTexts();
++  const change = (tree) => {
++    tree.args[0] = tree.args[1];
++    tree.op = '+';
++    tree.comment = 'changed';
++  };
++  change(engine.parseThroughEngine('3x - 5')); // the first read's tree
++  assert.deepEqual(shape(engine.parseThroughEngine('3x - 5')), shape(freshParse('3x - 5')));
++  change(engine.parseThroughEngine('3x - 5')); // a tree from the kept parse
++  assert.deepEqual(shape(engine.parseThroughEngine('3x - 5')), shape(freshParse('3x - 5')));
++  assert.equal(engine.parseThroughEngine('3x - 5').toString(), freshParse('3x - 5').toString());
++});
++
++// Every answer of the engine's that reads text, for each equation and its sides.
++const answers = (equation) => {
++  const out = {};
++  const record = (name, work) => { try { out[name] = work(); } catch (error) { out[name] = `throws ${error.message}`; } };
++  const [left, right] = equation.split('=').map((side) => side.trim());
++  record('parseEquationInput', () => engine.parseEquationInput({ equation }));
++  const state = out.parseEquationInput && typeof out.parseEquationInput === 'object' ? out.parseEquationInput : { left, right, variable: 'x' };
++  record('analysis', () => engine.getEquationAnalysis(state));
++  record('solved', () => engine.isSolvedEquation(state));
++  record('latex', () => engine.equationToLatex({ left, right }));
++  for (const [name, side] of [['left', left], ['right', right]]) {
++    record(`${name}.simplify`, () => engine.simplifyExpression(side));
++    record(`${name}.student`, () => engine.simplifyStudentExpression(side, state.variable || 'x'));
++    record(`${name}.terms`, () => engine.splitAdditiveTerms(side));
++    record(`${name}.factors`, () => engine.splitMultiplicativeFactors(side));
++  }
++  record('equivalent', () => engine.expressionsEquivalent(left, right, state.variable || 'x'));
++  for (const [operation, operand] of [['subtract', '5'], ['add', '2x'], ['divide', '3'], ['multiply', '2']]) {
++    record(`move ${operation} ${operand}`, () => {
++      const move = engine.applyBalancedOperation({ equationState: state, operation, operand });
++      return JSON.parse(JSON.stringify(move));
++    });
++  }
++  return JSON.stringify(out);
++};
++
++// Every lesson equation, 100 of their families' and 50 of the fuzz set: each
++// answer is worked three times, about 50 ms a time (the whole set would take
++// minutes). The trees themselves are compared for the whole set above.
++const ANSWERED = [...BANK, ...FAMILY.slice(0, 100), ...fuzzEquations().slice(0, 50)];
++
++test('every engine answer is the same with the memory as with a fresh read for each call', () => {
++  const EQUATIONS = ANSWERED;
++  const fresh = EQUATIONS.map((equation) => { engine.forgetParsedTexts(); return answers(equation); });
++  engine.forgetParsedTexts();
++  const kept = EQUATIONS.map((equation) => answers(equation));
++  const again = EQUATIONS.map((equation) => answers(equation));
++  const differ = EQUATIONS.filter((equation, index) => fresh[index] !== kept[index] || fresh[index] !== again[index]);
++  assert.deepEqual(differ, []);
++});
++
++test('the memory is bounded: past PARSED_TEXTS_KEPT texts the least recently read goes first', () => {
++  engine.forgetParsedTexts();
++  const limit = engine.PARSED_TEXTS_KEPT;
++  assert.ok(Number.isInteger(limit) && limit > 0 && limit <= 2048, `bounded: ${limit}`);
++  engine.parseThroughEngine('x + 1');
++  for (let index = 0; index < limit - 1; index += 1) engine.parseThroughEngine(`x + ${index + 2}`);
++  assert.equal(engine.parsedTextsKept(), limit);
++  engine.parseThroughEngine('x + 1'); // read again: now the most recent
++  engine.parseThroughEngine('y + 1'); // one past the bound: 'x + 2', the least recently read, goes
++  assert.equal(engine.parsedTextsKept(), limit);
++  for (let index = 0; index < 5000; index += 1) engine.parseThroughEngine(`z + ${index}`);
++  assert.equal(engine.parsedTextsKept(), limit, 'never more, however many texts are read');
++  engine.forgetParsedTexts();
++});
+-- 
+2.43.0
+
+
+From 9db0a1f56ae509bc3e01d1057227a86d2dd704ee Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 04:29:00 +0000
+Subject: [PATCH 5/5] Switch ledger: the engine's parse memory boxed, (c) no
+ behaviour change
+
+Three hunks in algebraAstEngine.mjs and safeMath.mjs, each (c): the engine
+reads each text once and hands each caller a copy, the same answers before
+and after. Why: docs/plans/switch-ledger/notes/integrator-housekeeping-solver-parse-memo.md.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNUDBsjkeJGu4L2qcp
+---
+ .../shared/algebra/algebraAstEngine.mjs.json  |  4 +++
+ .../shared/algebra/safeMath.mjs.json          |  3 ++
+ ...tegrator-housekeeping-solver-parse-memo.md | 31 +++++++++++++++++++
+ 3 files changed, 38 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/algebra/algebraAstEngine.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/algebra/safeMath.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/integrator-housekeeping-solver-parse-memo.md
+
+diff --git a/docs/plans/switch-ledger/functions/shared/algebra/algebraAstEngine.mjs.json b/docs/plans/switch-ledger/functions/shared/algebra/algebraAstEngine.mjs.json
+new file mode 100644
+index 000000000..d8b7ae04b
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/algebra/algebraAstEngine.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"1a2ff3b54e7c3a59","at":"+1","box":"c","what":"The engine keeps each text's parse (512 at most, least recently read first out) and hands every caller a deep copy; a copy handed out again goes through safeMath's refusals as a fresh read does. Every answer the same: the answer-checker survey's 22,853 answers byte-identical before and after, 1166/1166 grader tests both ways, algebraParseMemo.test.mjs (mutation-checked). Fewer parses (302 to 32 on Next to the driver's Step Algebra question), no change anyone sees. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping-solver-parse-memo.md"},
++{"key":"b656c48f5a38d5a8","at":"+5,40","box":"c","what":"The engine keeps each text's parse (512 at most, least recently read first out) and hands every caller a deep copy; a copy handed out again goes through safeMath's refusals as a fresh read does. Every answer the same: the answer-checker survey's 22,853 answers byte-identical before and after, 1166/1166 grader tests both ways, algebraParseMemo.test.mjs (mutation-checked). Fewer parses (302 to 32 on Next to the driver's Step Algebra question), no change anyone sees. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping-solver-parse-memo.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/algebra/safeMath.mjs.json b/docs/plans/switch-ledger/functions/shared/algebra/safeMath.mjs.json
+new file mode 100644
+index 000000000..f33a50748
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/algebra/safeMath.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d2bb12429b1563ad","at":"+194,7","box":"c","what":"checkParsedTree: safeMath's existing refusals (assertSafeNode) on a tree already read, for the engine's kept parses; nothing calls it but the engine, and it refuses exactly what a read refuses. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping-solver-parse-memo.md"}
++]
+diff --git a/docs/plans/switch-ledger/notes/integrator-housekeeping-solver-parse-memo.md b/docs/plans/switch-ledger/notes/integrator-housekeeping-solver-parse-memo.md
+new file mode 100644
+index 000000000..693244dcb
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/integrator-housekeeping-solver-parse-memo.md
+@@ -0,0 +1,31 @@
++# SOLVER-PARSE-MEMO (integrator housekeeping lane, 2026-12-20): every hunk (c) no behaviour change
++
++**`functions/shared/algebra/algebraAstEngine.mjs`.** The Step Algebra engine read the same few texts
++again and again. Playing one worked example parsed 190 times, 17 different texts, and Next to the
++driver's Step Algebra question parsed 302 times.
++
++It now keeps each text's parse and hands every caller its own deep copy (`cloneDeep`), never the kept
++tree:
++- **Bounded.** 512 texts at most; the least recently read goes first.
++- **Checked.** A copy handed out again goes through safeMath's refusals as a fresh read does.
++- **Nothing of a person.** It holds text and its parse: no student, request or district.
++
++**Why (c).** Nothing anyone sees or is graded on changes:
++- **Same text, same tree.** safeMath's `parse` depends on its text alone where the engine calls it:
++  - no options;
++  - the instance's configuration is fixed when it is made;
++  - nothing calls `config()` or `createUnit()`, or replaces the parser's helpers, and an expression
++    may not name them;
++  - no clock or locale.
++- **Same verdicts.** The answer-checker survey's whole input gives byte-identical files before and
++  after: 980 questions, 22,853 answers, from `claude/lane-answer-checker-survey` at `24be2f67`.
++- **Same tests.** The 148 grader, Step Algebra and safeMath test files pass 1166/1166 before and after.
++- **Held by a test.** `tests/platform/algebraParseMemo.test.mjs` is mutation-checked: a key coarser
++  than the text, the kept tree handed out, or no bound each turn it red.
++
++It makes no measurable difference to time: one parse costs about 3 µs.
++
++**`functions/shared/algebra/safeMath.mjs`.** `checkParsedTree` runs the existing refusals
++(`assertSafeNode`) on a tree already read. Only the engine's memo calls it.
++
++No switch: it changes nothing visible, and the owner chose it as a fix (the integrator's Q41, option A).
+-- 
+2.43.0
+
