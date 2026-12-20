@@ -7,7 +7,11 @@ Nothing here is deployed. Nothing writes to production data. Nothing the current
 
 ## Where it stands (20 December, 15:58 UTC)
 
-**SV-1a is delivered: `slice-patches/SV-1a-delivery.md`, on base `48dc73cc1`, applying unchanged on `e281c2f33`.** The lane is now **stopped until 1a's audit**; 1b does not start before it. SV-0 was delivered earlier and is pull request #855.
+**SV-1a is delivered and audited: TAKE, with note N1** (the integrator lead, 15:58 UTC).
+- N1 is done: the switch row and the ledger notes now say that, with the switch on, a chrome render error goes through `recordClientDiagnostic` to the existing `reportClientCrashes` callable (`crashReporter.js:47-50`).
+- The re-cut patch: head `4451bd8a`, tree `513e7faf…` on `48dc73cc1` and `346528ad…` on `e281c2f33`, sha256 `9a90dff9…`.
+- The integrator rebuilds and checks 1a, then asks the owner whether to open it.
+- **Next: slice 1b**, on the same conditions as 1a, one delivery per slice. SV-0 was delivered earlier and is pull request #855.
 
 **BUILD for slices 0, 1a, 1b and 1c.** The integrator wrote it at 19:35 UTC, with six conditions (`docs/handoffs/district-platform-lead.md` on `claude/district-platform-phase2`); the builder lead passed it on at 19:41 UTC.
 
@@ -214,7 +218,7 @@ The files are in `slice-patches/runs/wt-SV-1a-848/`. If GitHub's 1.55 passes the
 ## Next
 
 1. Done: SV-0 delivered (`slice-patches/SV-0-delivery.md`), now pull request #855 on the integrator's branch.
-2. Done: SV-1a delivered (`slice-patches/SV-1a-delivery.md`) to the integrator lead (`session_01CM3eFmViZa1oFVoRnsQaUK`) and the audit lane (`session_01CM3eFkfFWpqKWDxQzifquH`). **Waiting for its audit.**
+2. Done: SV-1a delivered (`slice-patches/SV-1a-delivery.md`) to the integrator lead (`session_01CM3eFmViZa1oFVoRnsQaUK`) and the audit lane (`session_01CM3eFkfFWpqKWDxQzifquH`). Audited TAKE; note N1 done.
 3. Slices 1b, then 1c, each after the one before it is audited (design check, section 8).
 4. **Owed before slice 2b is briefed** (the audit's N1): how a new Grades screen replaces today's without drawing twice, with one mechanism and the same byte-identity and no-remount tests.
 

@@ -7,13 +7,13 @@ Delivered 20 December 2026 to the integrator lead and the audit lane. Branch `cl
 | | |
 | --- | --- |
 | File | `slice-patches/SV-1a-on-48dc73cc1.patch` (`git format-patch --base=48dc73cc1`) |
-| sha256 | `20dbc65310f57a4c6ab2afc69401683b8e4d93442d98f2f505bc0f29dfaaebae` |
+| sha256 | `9a90dff9a57995842acefacb5e21dcd9d08bf62a1f6ef95bf25c1a451cdf3e7b` (after audit note N1; before it, `20dbc653…`) |
 | Cut on | `main` `48dc73cc1` (#848), by merging main into this branch with `-m` (merge `b9a37556`) |
-| Commit in the patch's worktree | `bc255559f57b4690716f03c68216075d52a38b8c` |
-| Tree on `48dc73cc1` | `351ee380b354b2150adb3988b9e68f36683b9924` |
-| **Applies unchanged on `main` `e281c2f33`** (#849, still main at 15:55 UTC) | **yes**, `git am`, to the tree `c7c742a24f3b5d70e1feb46ce1e43b5cfa966f4b`. #849 shares no file with the patch |
+| Commit in the patch's worktree | `4451bd8af4be043b4a1a60f337e6f51a2ccf82a1` (N1 on top of `bc255559`) |
+| Tree on `48dc73cc1` | `513e7faf1e644fd078e9e54c59650626be8c3d40` (before N1, `351ee380…`) |
+| **Applies unchanged on `main` `e281c2f33`** (#849, still main at 15:55 UTC) | **yes**, `git am`, to the tree `346528ad01d5aef702965842cfd334e0a65cf9c2` (before N1, `c7c742a2…`). #849 shares no file with the patch |
 | Files | 16. Each is byte-identical to this branch at `b9a37556`. They are listed below |
-| New server functions | none. No `functions/` file is touched |
+| New server functions | none. No `functions/` file is touched. With the switch on, a chrome render error goes through `recordClientDiagnostic` to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on. A chunk that fails to load is kept on the device only (`clientDiagnostics.js:103`) |
 | `NEW_STUDENT_VIEW` | `false` (`src/platform/student/newStudentViewSwitch.js:18`), pinned by `tests/platform/newStudentViewFold.test.mjs` test 1 |
 | Preview deploy | none |
 
@@ -28,6 +28,15 @@ The old `slice-patches/SV-1a.patch` (on `fb879ab89`) is replaced by this one. It
 - `tests/platform/newStudentViewFold.test.mjs`, `newStudentViewOptIn.test.mjs` and `studentFrameSlot.test.mjs`.
 - `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`: the switch's row.
 - `docs/plans/switch-ledger/notes/student-view-build.md`, and five ledger records under `docs/plans/switch-ledger/src/…`.
+
+## Audit note N1 (after the audit's TAKE)
+
+The switch's row in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md` said "no server function, no Firestore record". The ledger notes `docs/plans/switch-ledger/notes/student-view-build.md` said "no Firestore record is written". Both now name the crash report:
+- `studentFrameSlot.js:76-77` passes a render error to `recordClientDiagnostic`;
+- that calls `reportCrash` (`clientDiagnostics.js:103-112`, skipped when the device is offline or for a chunk-load error);
+- `reportCrash` reaches `reportClientCrashes` (`crashReporter.js:47-50`).
+
+Only those two documents changed, so the code and the builds are as measured below. `npm run ledger:switches` on the new head still gives 7 hunks in 5 files, none unexplained, exit 0. `switchLedger.test.mjs` gives 14 of 14.
 
 ## The six conditions
 
