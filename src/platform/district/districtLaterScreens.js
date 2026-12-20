@@ -28,7 +28,8 @@ export const LATER_DISTRICT_SWITCHES = Object.freeze({
   aiAssist: true,
   // Off, for every district (the recommendations design, 8.3).
   recommendations: false,
-  // Off, for every district (the goal-setting design; the owner's Q48).
+  // Off, for every district (the goal-setting design; the owner's Q48). Its screens are listed below by the slice
+  // that first draws one (S3); the switch is here now because every switch sits in exactly one of the two copies.
   studentGoals: false,
 });
 
@@ -47,12 +48,6 @@ export const LATER_DISTRICT_SCREENS = Object.freeze({
   // it may be opened (listTeacherTestCycleRecords' itemAnalysis, true only
   // with this switch on) and refuses the call itself when it is off.
   'teacher.testItemAnalysis': 'recommendations',
-  // A student's goal card and its set-a-goal and look-back flow, and the
-  // teacher's Goals view and weekly card. Both are fetched later, never in a
-  // first load; the device asks here before it fetches anything or calls the
-  // server, so a district with the switch off costs no call and no file.
-  'student.goals': 'studentGoals',
-  'teacher.goals': 'studentGoals',
 });
 
 /**

@@ -39,10 +39,6 @@ test('a later-loaded screen follows its switch, for the current district it is t
   }
   assert.equal(laterScreenOn('teacher.authoring.aiBuild'), true, 'the AI screens the current district has stay');
   assert.equal(laterScreenOn('teacher.testItemAnalysis'), false, 'the item analysis is off for the current district too');
-  // Student goals (the owner's Q48): built switched off, so neither the student's card nor the teacher's view is
-  // offered, fetched or asked of the server for any district until he turns it on.
-  assert.equal(laterScreenOn('student.goals'), false, 'the goal card is off for the current district too');
-  assert.equal(laterScreenOn('teacher.goals'), false, 'the teacher\'s Goals view is off for the current district too');
   assert.throws(() => laterScreenOn('teacher.authoring.aiBiuld'), /Unknown district screen/);
   assert.throws(() => laterScreenOn('teacher.discipline'), /Unknown district screen/, 'a first-load screen is not asked here');
 });
