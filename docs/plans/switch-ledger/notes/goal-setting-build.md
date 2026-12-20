@@ -19,8 +19,8 @@ look back", built switched off, one audited slice at a time).
   true or false; on needs `studentGoals` on. No checked-in profile and no
   record stores it, so every one stays valid and reads it as off
   (`districtProfile.test.mjs`).
-- **`districtLaterScreens.js`** (c for the copy of the switch, b for the two
-  screens): `studentGoals: false` as the profile has it
-  (`districtLaterScreens.test.mjs` holds the copy equal); `student.goals` and
-  `teacher.goals` are off for every district and nothing imports or asks them
-  yet. This file is in no first load.
+- **`districtLaterScreens.js`** (c): `studentGoals: false` as the profile
+  has it (`districtLaterScreens.test.mjs` holds the copy equal and requires
+  every switch in exactly one of the two copies). The goal screens are added
+  by S3, the first slice that draws one (the integrator, recut of GOALS-0).
+  This file is in no first load.
