@@ -57,12 +57,12 @@ index 000000000..a1f476e34
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/answerFormRules.mjs.json b/docs/plans/switch-ledger/functions/shared/answerFormRules.mjs.json
 new file mode 100644
-index 000000000..c9d2ea9fe
+index 000000000..c942190f0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/answerFormRules.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"7aebf6b455cf8450","at":"+1,134 (added)","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the two forms a box may ask for on top of its value, complexStandardForm and fraction, read only on a box with the setting. One pair of brackets around a whole complex entry is allowed ((2i), (6-9i)), as the grading-parity audit's redundant-brackets probe expects. Test: tests/platform/answerFormRules.test.mjs."}
++{"key":"8abc83aa6d2bccb2","at":"+1,150 (added)","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the two forms a box may ask for on top of its value, complexStandardForm and fraction, read only on a box with the setting. An imaginary term may carry its coefficient before or after i (i2, i*9, i(-9), as the graders take today); one pair of brackets round the whole entry is allowed; the sentence says what the entry lacks (terms to combine, or a term to simplify). Test: tests/platform/answerFormRules.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json b/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json
 new file mode 100644
@@ -89,10 +89,10 @@ index 000000000..22bef8126
 +]
 diff --git a/docs/plans/switch-ledger/notes/answer-checker-form-rules.md b/docs/plans/switch-ledger/notes/answer-checker-form-rules.md
 new file mode 100644
-index 000000000..1761883c0
+index 000000000..bd1ed961e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/answer-checker-form-rules.md
-@@ -0,0 +1,55 @@
+@@ -0,0 +1,62 @@
 +# FORM-RULES (the owner's Q51 and Q52): why each hunk is in its box
 +
 +Lane: answer-checker survey. Built on CHECKER-FIXES (third cut, `4eb095344`); its 34 box (d) records are kept as they are.
@@ -103,6 +103,13 @@ index 000000000..1761883c0
 +
 +- `complexStandardForm`: one complex number with nothing left to combine or multiply, in either order, with the key's own spelling (`6+(-9)*i`). A zero part may be written in either order (`2i+0`), because the A2.7A fidelity test and the Path bank sweep take the key's terms reversed and stay untouched. One pair of brackets around the whole entry is allowed (`(2i)`, `(6-9i)`): the grading-parity audit takes a right answer in redundant brackets as right.
 +- `fraction`: a fraction, a mixed number, or a whole number for a whole value. Never a decimal or a calculation.
++- **An imaginary term's coefficient may come before or after `i`.** `9i`, `9*i`, `(-9)i`, `i`, `i9`, `i*9`, `i(-9)`, `i*(-9)` and `i*-9` all count, because the graders take each of them today. This is the integrator's ruling: the owner accepted "simplified", not "the coefficient before `i`". A power or a root (`i^2`, `\sqrt{4}i`, `2\sqrt{-1}`) is not yet a number.
++- **The complex sentence says what the entry lacks.**
++  - Terms left to put together (`i+i`, `5+1-9i`): "Combine the real parts and the imaginary parts: write it as one complex number, a + bi."
++  - A term not yet a number (`\sqrt{4}i`, `2*3i`, a bracketed sum or product): "Simplify it to one number, a + bi."
++- **"Fraction" never means lowest terms.** On the six DOL5 boxes whose prompt asks for "a fraction in simplest form" (review q11, q20, q24 and the Honors q11, q20, q24), `-14/6` and `6/50` stay right, as on main. A "simplest form" setting is a possible later one for the owner; it is not built.
++- **Release notes.** Lesson assignments already created keep their stored questions without the setting until the teacher imports them again. A Path item issued before the release is graded as it was issued (the setting is stored at issue).
++- **The family-version check** (`scripts/check-family-version-bumps.mjs`) now compares `answerForm` too. A box that gains, drops or changes it at the same version turns the check red (`tests/platform/familyVersionBumpCheck.test.mjs`).
 +
 +These change what is marked right, so they are box (a), not (d).
 +
@@ -150,10 +157,10 @@ index 000000000..1761883c0
 +  - 0 changes to an entry not held back.
 diff --git a/docs/plans/switch-ledger/notes/answer-checker-path-shape-guard.md b/docs/plans/switch-ledger/notes/answer-checker-path-shape-guard.md
 new file mode 100644
-index 000000000..3f38f51d9
+index 000000000..14cac798b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/answer-checker-path-shape-guard.md
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,38 @@
 +# PATH-SHAPE-GUARD (the owner's Q53): why each hunk is in its box
 +
 +Lane: answer-checker survey. Built on CHECKER-FIXES (third cut, `4eb095344`). Two of its box (d) hunks in `answerShapeGuard.js` joined this patch's hunks; the tool dropped them, and those hunks say so.
@@ -186,6 +193,12 @@ index 000000000..3f38f51d9
 +The ledger is recut by the tool on the pair:
 +- the four `answerShapeGuard.js` hunks keep this patch's keys and records;
 +- the two `pathResponseEntry.js` hunks are new keys, box (a), covering both rules.
++
++## The audit's change: on the Path only the expression box (2026-12-20)
++
++The Path server credits `x = 3` in a number box keyed 3, and `m = -2/3` keyed −2/3, and Q53 asked only for the expression box. So without keys (`noKeys`, the Path) the guard applies only its expression rule. A Path number box sends `x = 3`, `b = 4` and `m=-2/3` as before, and they are credited as before (`tests/platform/pathShapeGuard.test.mjs`).
++
++The lesson number rule is unchanged. On main, the lesson grader credits `x = 3`, `b = 4` and `m = -2/3` in a number box (answerUtils `NAMED_EXPRESSION_PREFIX`), while the lesson screen holds them with "Write only the number, without an equals sign. Leave out the part before "=".". Check stays disabled, and no try is spent. Measured on `4eb095344` (one seat a lesson), 1,003 of 1,013 lesson number boxes, in 49 lessons, hold `x = key` while the server would credit it; the other 10 take it on both. The rule's comment said `b = 4` "was graded wrong and spent a try", which is no longer so. It now says what is true, with no behaviour change. Whether to keep the rule is put to the owner.
 diff --git a/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json b/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
 new file mode 100644
 index 000000000..b5c729234
@@ -254,19 +267,19 @@ index 000000000..66848684f
 +{"key":"ef46dde2a9a7263b","at":"+216","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): Pre-Flight accepts the two settings by an inline list (pinned to answerFormRules.mjs by test); it does not load the rule, and the keys are read by tests/platform/answerFormRules.test.mjs. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
-index c3409c4dd..2e41d864c 100644
+index c3409c4dd..864fcd89f 100644
 --- a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
 +++ b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
 @@ -1,6 +1,9 @@
  [
 -{"key":"036f929876323dbc","at":"+2","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."},
 +{"key":"11bbb355cccd8523","at":"+59,14","box":"a","what":"Q53 (the owner accepted 2026-12-20; PATH-SHAPE-GUARD): the equals-sign part of the lesson shape guard becomes its own export, equalsSignProblemForResponse, so the Path box can ask it without keys (only a bare =, never the equation rule). The lesson guard calls it with its keys, in the same order, with the same sentences: no lesson verdict changes. This hunk also holds CHECKER-FIXES lines (Q30a, box d there) that joined it. Test: pathShapeGuard.test.mjs and the lesson guard tests."},
-+{"key":"3f50de34693d7a8b","at":"+53","box":"a","what":"Q53 (the owner accepted 2026-12-20; PATH-SHAPE-GUARD): the equals-sign part of the lesson shape guard becomes its own export, equalsSignProblemForResponse, so the Path box can ask it without keys (only a bare =, never the equation rule). The lesson guard calls it with its keys, in the same order, with the same sentences: no lesson verdict changes. This hunk also holds CHECKER-FIXES lines (Q30a, box d there) that joined it. Test: pathShapeGuard.test.mjs and the lesson guard tests."},
  {"key":"41dd1d56df951193","at":"+77,3","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."},
 -{"key":"8253e9c0065c9032","at":"+30,2","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."},
 -{"key":"e4ea384b124be43f","at":"+34,5","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."}
 +{"key":"988caaaecdee8a99","at":"+2,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): the lesson guard holds an entry not in its box's form, or every entry in such a box until the rule is in (answerFormHold). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
-+{"key":"beb907d9ef405a5e","at":"+31,14","box":"a","what":"Q53 (the owner accepted 2026-12-20; PATH-SHAPE-GUARD): the equals-sign part of the lesson shape guard becomes its own export, equalsSignProblemForResponse, so the Path box can ask it without keys (only a bare =, never the equation rule). The lesson guard calls it with its keys, in the same order, with the same sentences: no lesson verdict changes. This hunk also holds CHECKER-FIXES lines (Q30a, box d there) that joined it. Test: pathShapeGuard.test.mjs and the lesson guard tests."},
++{"key":"c8392566bdb8b1f4","at":"+53,7","box":"a","what":"Q53 (the owner accepted 2026-12-20; PATH-SHAPE-GUARD, with the audit's change): the equals-sign part of the lesson shape guard becomes its own function, which the Path entry rule calls without keys. On the Path only the expression rule applies (a bare =); the number rule stays the lesson's, since the Path server credits `x = 3` keyed 3. The lesson number rule's comment now says the grader credits such an entry (no behaviour change). Test: tests/platform/pathShapeGuard.test.mjs."},
++{"key":"f2f78b46b2bb1040","at":"+31,17","box":"a","what":"Q53 (the owner accepted 2026-12-20; PATH-SHAPE-GUARD, with the audit's change): the equals-sign part of the lesson shape guard becomes its own function, which the Path entry rule calls without keys. On the Path only the expression rule applies (a bare =); the number rule stays the lesson's, since the Path server credits `x = 3` keyed 3. The lesson number rule's comment now says the grader credits such an entry (no behaviour change). Test: tests/platform/pathShapeGuard.test.mjs."},
 +{"key":"f3715dc87da34b93","at":"+65,6","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): the lesson guard holds an entry not in its box's form, or every entry in such a box until the rule is in (answerFormHold). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
 +{"key":"fa20ca20e88d429d","at":"+46,2","box":"a","what":"Q53 (the owner accepted 2026-12-20; PATH-SHAPE-GUARD): the equals-sign part of the lesson shape guard becomes its own export, equalsSignProblemForResponse, so the Path box can ask it without keys (only a bare =, never the equation rule). The lesson guard calls it with its keys, in the same order, with the same sentences: no lesson verdict changes. This hunk also holds CHECKER-FIXES lines (Q30a, box d there) that joined it. Test: pathShapeGuard.test.mjs and the lesson guard tests."}
  ]
@@ -967,10 +980,10 @@ index 000000000..ab27ada65
 +};
 diff --git a/functions/shared/answerFormRules.mjs b/functions/shared/answerFormRules.mjs
 new file mode 100644
-index 000000000..faae04bb1
+index 000000000..044dd5404
 --- /dev/null
 +++ b/functions/shared/answerFormRules.mjs
-@@ -0,0 +1,134 @@
+@@ -0,0 +1,150 @@
 +/*
 + * TWO FORMS A BOX MAY ASK FOR, ON TOP OF THE VALUE (the owner, Q51 and Q52,
 + * 2026-12-20; docs/plans/2026-12-19-answer-checker-survey.md, "Three proposed
@@ -1015,6 +1028,8 @@ index 000000000..faae04bb1
 +
 +export const ANSWER_FORM_MESSAGES = Object.freeze({
 +  [COMPLEX_STANDARD_FORM]: 'Combine the real parts and the imaginary parts: write it as one complex number, a + bi.',
++  // A term that is not yet a number (a root, a product): the same box.
++  simplifyComplex: 'Simplify it to one number, a + bi.',
 +  [FRACTION_FORM]: 'Write it as a fraction, not a decimal or a calculation.',
 +});
 +
@@ -1036,28 +1051,39 @@ index 000000000..faae04bb1
 +// One term: its sign, then a real number or an imaginary one. A bracketed
 +// coefficient carries its own sign: `(-9)i`, `(-9)*i`.
 +const COEFFICIENT = String.raw`(?:${NUMBER}|\(${SIGNS}${NUMBER}\)|\{${SIGNS}${NUMBER}\})`;
-+const TERM = new RegExp(String.raw`^(${SIGNS})(?:(${COEFFICIENT})\*?(i)|(i)|(${COEFFICIENT}))`);
++// An imaginary term is written with its coefficient before or after `i`, as
++// the graders take both (the integrator's ruling, 2026-12-20): `9i`, `9*i`,
++// `(-9)i`, `i`, `i9`, `i*9`, `i(-9)`, `i*(-9)`, `i*-9`.
++const TERM = new RegExp(String.raw`^(${SIGNS})(?:(${COEFFICIENT})\*?(i)|(i)\*?(?:${COEFFICIENT}|(?<=\*)[+-]${NUMBER})|(i)|(${COEFFICIENT}))`);
 +
 +// One pair of brackets around the whole entry changes nothing: `(2i)` is
 +// `2i`. Taking the outer characters off `(2)+(3i)` leaves `2)+(3i`, which no
 +// shape below reads, so its brackets still count.
 +const withoutOuterBrackets = (text) => (text.startsWith('(') && text.endsWith(')') ? text.slice(1, -1) : text);
 +
-+/** Is the entry one complex number in standard form (see above)? */
-+export const isComplexStandardForm = (value) => {
++/**
++ * What keeps the entry from being one complex number in standard form, or
++ * null: 'combine' when it is real and imaginary terms with some left to put
++ * together (`5+1-9i`, `i+i`), 'simplify' when a term is not yet a number
++ * (`\sqrt{4}i`, `2\sqrt{-1}`, `2*3i`, a bracketed sum).
++ */
++export const complexStandardFormIssue = (value) => {
 +  let rest = withoutOuterBrackets(plain(value));
-+  if (!rest) return false;
++  if (!rest) return 'simplify';
 +  const terms = [];
 +  while (rest) {
 +    const match = TERM.exec(rest);
-+    if (!match || (terms.length && !match[1])) return false;
-+    terms.push({ imaginary: Boolean(match[3] || match[4]) });
++    if (!match || (terms.length && !match[1])) return 'simplify';
++    terms.push({ imaginary: Boolean(match[3] || match[4] || match[5]) });
 +    rest = rest.slice(match[0].length);
 +  }
-+  if (terms.length > 2) return false;
 +  // At most one real and one imaginary term.
-+  return !(terms.length === 2 && terms[0].imaginary === terms[1].imaginary);
++  if (terms.length > 2 || (terms.length === 2 && terms[0].imaginary === terms[1].imaginary)) return 'combine';
++  return null;
 +};
++
++/** Is the entry one complex number in standard form (see above)? */
++export const isComplexStandardForm = (value) => complexStandardFormIssue(value) === null;
 +
 +const INTEGER = String.raw`[+-]?\d+`;
 +const FRACTION_SHAPES = [
@@ -1103,7 +1129,10 @@ index 000000000..faae04bb1
 +/** The sentence the screen shows for an entry that breaks its box's form, or ''. */
 +export const answerFormMessage = (field = {}, value = '', keys = []) => {
 +  const problem = answerFormProblem(field, value, keys);
-+  return problem ? ANSWER_FORM_MESSAGES[problem] : '';
++  if (!problem) return '';
++  // The sentence says what the entry lacks: terms to combine, or a term to simplify.
++  if (problem === COMPLEX_STANDARD_FORM && complexStandardFormIssue(value) === 'simplify') return ANSWER_FORM_MESSAGES.simplifyComplex;
++  return ANSWER_FORM_MESSAGES[problem];
 +};
 diff --git a/functions/shared/responseInspectorReasons.mjs b/functions/shared/responseInspectorReasons.mjs
 index e1c736c36..e9e2faa51 100644
@@ -1177,6 +1206,32 @@ index 6e8b5a3ab..71426db47 100644
      if (!ordinary.graded) return { ...ungradedResult(ordinary.reason), parts: ordinary.parts || [], surfaceId, mode: null };
      return {
        ...ordinary,
+diff --git a/scripts/check-family-version-bumps.mjs b/scripts/check-family-version-bumps.mjs
+index 5b57f171a..09586633c 100644
+--- a/scripts/check-family-version-bumps.mjs
++++ b/scripts/check-family-version-bumps.mjs
+@@ -14,8 +14,10 @@
+  * WHAT. For every bank item in both the base commit and the working tree with
+  * the same id and the same version (`familyVersion`, else `version`), each
+  * response field present in both must ask for the same kind of answer: the
+- * same `inputProfile`, `answerFormat`, `equivalence`, `notation` and
+- * `toolProfile`, read from the stored (compiled) document. A variant with its
++ * same `inputProfile`, `answerFormat`, `equivalence`, `notation`,
++ * `toolProfile` and `answerForm` (the form a box asks for on top of the value:
++ * a box that gains or drops one takes other answers; the owner's Q51 and Q52),
++ * read from the stored (compiled) document. A variant with its
+  * own responseFields asks its own questions, so each of its fields is
+  * compared too (CI04, Codex on #507: 1,024 such variants were never read). A
+  * key's text may change at the same version (the sweep checks the old
+@@ -53,7 +55,7 @@ const canonical = (value) => {
+ /** What kind of answer a field asks for. */
+ export const fieldKind = (field) => JSON.stringify(canonical([
+   field?.inputProfile || null, field?.answerFormat || null, field?.equivalence || null,
+-  field?.notation ?? null, field?.toolProfile ?? null,
++  field?.notation ?? null, field?.toolProfile ?? null, field?.answerForm ?? null,
+ ]));
+ // The document's own fields by id, and each variant's own fields as
+ // `variants[<coverageKey or position>].<id>`.
 diff --git a/scripts/content/algebra1M4ExponentsRadicals/l1Exponents.mjs b/scripts/content/algebra1M4ExponentsRadicals/l1Exponents.mjs
 index 890a25733..971714c9a 100644
 --- a/scripts/content/algebra1M4ExponentsRadicals/l1Exponents.mjs
@@ -1705,7 +1760,7 @@ index 22261992f..97124572a 100644
      } else {
        const unsimplified = [primary, ...accepted].filter(isPresent).filter((value) => simplifiedPolynomialProblem(value) !== null);
 diff --git a/src/platform/interaction/answerShapeGuard.js b/src/platform/interaction/answerShapeGuard.js
-index f60e83264..79407bced 100644
+index f60e83264..de9be6df4 100644
 --- a/src/platform/interaction/answerShapeGuard.js
 +++ b/src/platform/interaction/answerShapeGuard.js
 @@ -1,5 +1,6 @@
@@ -1715,7 +1770,7 @@ index f60e83264..79407bced 100644
  import { fractionAnswerCandidates, fractionAnswerRequiresLowestTerms, isWrittenInLowestTerms } from '../../../functions/shared/fractionAnswer.mjs';
  
  /*
-@@ -27,27 +28,48 @@ const authoredAnswers = (field = {}) => [
+@@ -27,27 +28,54 @@ const authoredAnswers = (field = {}) => [
    ...(Array.isArray(field?.acceptedAnswers) ? field.acceptedAnswers : []),
  ].filter((entry) => entry !== undefined && entry !== null).map(String);
  
@@ -1728,9 +1783,12 @@ index f60e83264..79407bced 100644
 + * holds it back with the sentence below (pathResponseEntry.js).
 + *
 + *   keys     the box's own keys, where the screen has them (a lesson box).
-+ *   noKeys   true where it has none (a Path box): only a bare `=` counts,
-+ *            never the `=` of `>=`, `<=` or `!=` (a Path box keyed `y>=-4x-1`
-+ *            or `{x|x!=1}` is an expression box). The "write the full
++ *   noKeys   true where it has none (a Path box): only the expression rule
++ *            applies, and only a bare `=` counts, never the `=` of `>=`, `<=`
++ *            or `!=` (a Path box keyed `y>=-4x-1` or `{x|x!=1}` is an
++ *            expression box). The number rule does not: the Path server
++ *            credits `x = 3` in a number box keyed 3, and Q53 asked only for
++ *            the expression box (the integrator's audit). The "write the full
 + *            equation" rule reads the keys, so with none it never applies.
 + */
 +const hasBareEqualsSign = (value) => /(^|[^<>!])=/.test(String(value ?? ''));
@@ -1747,11 +1805,17 @@ index f60e83264..79407bced 100644
 +  if (format === 'expression' && equals(value) && !keys.some(hasEqualsSign)) {
      return 'Write only the expression, without an equals sign. Leave out the part before "=".';
    }
-   // A number box gets the same protection. "b = 4" in the y-intercept box was
-   // graded wrong and spent a try, and once a slope of -2/3 became a number
-   // (platform quirks audit) "m = -2/3" would have too.
+-  // A number box gets the same protection. "b = 4" in the y-intercept box was
+-  // graded wrong and spent a try, and once a slope of -2/3 became a number
+-  // (platform quirks audit) "m = -2/3" would have too.
 -  if (format === 'number' && hasEqualsSign(value) && !keys.some(hasEqualsSign)) {
-+  if (format === 'number' && equals(value) && !keys.some(hasEqualsSign)) {
++  // A lesson number box asks for the number alone: `b = 4` in the
++  // y-intercept box, or `m = -2/3`, is held back with this sentence, and no
++  // try is spent. The lesson grader itself credits such an entry
++  // (answerUtils.mjs NAMED_EXPRESSION_PREFIX), so this is a rule of the screen,
++  // not a refusal by the grader; whether to keep it is with the owner. A Path
++  // box (noKeys) does not apply it.
++  if (!noKeys && format === 'number' && equals(value) && !keys.some(hasEqualsSign)) {
      return 'Write only the number, without an equals sign. Leave out the part before "=".';
    }
    if (format === 'equation' && !hasEqualsSign(value) && keys.length && keys.every(hasEqualsSign)) {
@@ -1774,7 +1838,7 @@ index f60e83264..79407bced 100644
    // A number box takes the value, never the calculation (GR01). The grader
    // refuses `64 − 6` for every key unless the field allows a calculation, so
    // this asks the grader's own question (fieldAllowsArithmetic) and holds back
-@@ -61,7 +83,12 @@ export const formatProblemForResponse = (field = {}, typed = '') => {
+@@ -61,7 +89,12 @@ export const formatProblemForResponse = (field = {}, typed = '') => {
    if (field?.numberRules === 'digitalSAT' && looksLikeMixedNumber(value) && !keys.some(looksLikeMixedNumber)) {
      return 'The SAT doesn\'t take mixed numbers. Enter it as an improper fraction or a decimal.';
    }
@@ -2239,10 +2303,10 @@ index 000000000..ccab0c10a
 +});
 diff --git a/tests/platform/answerFormRules.test.mjs b/tests/platform/answerFormRules.test.mjs
 new file mode 100644
-index 000000000..bef756841
+index 000000000..554aaa6fc
 --- /dev/null
 +++ b/tests/platform/answerFormRules.test.mjs
-@@ -0,0 +1,325 @@
+@@ -0,0 +1,352 @@
 +// A BOX MAY ASK FOR A FORM ON TOP OF THE VALUE (the owner, Q51 and Q52,
 +// 2026-12-20; functions/shared/answerFormRules.mjs).
 +//
@@ -2281,7 +2345,9 @@ index 000000000..bef756841
 +// they do before it is in: answerFormLoading.test.mjs.
 +await loadAnswerForms();
 +
-+const COMPLEX_RIGHT = ['6+(-9)*i', '6-9i', '6+-9i', '-9i+6', '6+(-9)i', '6 - 9i', '6-9\\cdot i', '6-9i.'];
++const COMPLEX_RIGHT = ['6+(-9)*i', '6-9i', '6+-9i', '-9i+6', '6+(-9)i', '6 - 9i', '6-9\\cdot i', '6-9i.',
++  // The coefficient after `i`, as the graders take it today (the integrator's ruling).
++  '6-i*9', '6+i(-9)', '6+i*(-9)', '6+i*-9', '6-i9', '-i*9+6', 'i(-9)+6', '6-i\\cdot 9'];
 +const COMPLEX_HELD = ['5+1+(-9)i', '(3+(-9)i)+(3+(0)i)', '6-9i+0', '-9i+6+0', '-10i+i+6', '3+3-9i'];
 +
 +test('the rule module: the two forms, and nothing but a box\'s own setting turns them on', () => {
@@ -2291,6 +2357,24 @@ index 000000000..bef756841
 +  }
 +  for (const value of [...COMPLEX_HELD, 'i+i', '(-3+(-4)i)(3+(-6)i)', '\\sqrt{4}i', '2*3i', '(2)+(3i)', '(6-9i)+(1)', '((2i)']) {
 +    assert.equal(rules.isComplexStandardForm(value), false, value);
++  }
++  // One imaginary term: its coefficient before or after `i`, with or without
++  // a product sign; a power or a root of `i` is not a number yet.
++  for (const value of ['i-2', '2i', '2*i', '2\\cdot i', 'i2', 'i*2', 'i\\cdot 2', 'i(2)', 'i*(2)', 'i*-2', '(-2)i', '-i', 'i']) {
++    assert.equal(rules.isComplexStandardForm(value), true, value);
++  }
++  for (const value of ['()', 'i^2', 'ii', 'i2i', 'i\\sqrt{4}', '2\\sqrt{-1}', '6-i*9i']) {
++    assert.equal(rules.isComplexStandardForm(value), false, value);
++  }
++  // The sentence says what the entry lacks.
++  const complexBox = { answerForm: 'complexStandardForm' };
++  for (const value of ['i+i', '5+1+(-9)i', '-10i+i+6', '3+3-9i']) {
++    assert.equal(rules.complexStandardFormIssue(value), 'combine', value);
++    assert.match(rules.answerFormMessage(complexBox, value), /^Combine the real parts and the imaginary parts/, value);
++  }
++  for (const value of ['\\sqrt{4}i', '2\\sqrt{-1}', '2*3i', 'i^2', '(-3+(-4)i)(3+(-6)i)']) {
++    assert.equal(rules.complexStandardFormIssue(value), 'simplify', value);
++    assert.equal(rules.answerFormMessage(complexBox, value), 'Simplify it to one number, a + bi.', value);
 +  }
 +  for (const value of ['12/100', '3/25', '1', '-5/7', '\\frac{1}{25}', '-\\frac{5}{7}', '2 1/9', '2\\frac{1}{9}', '(3/25)']) {
 +    assert.equal(rules.isFractionForm(value), true, value);
@@ -2337,7 +2421,8 @@ index 000000000..bef756841
 +  }
 +  for (const value of COMPLEX_HELD) {
 +    assert.equal(await pathGrade(complex, value), false, value);
-+    assert.match(pathEntryProblem(publicField, value), /Combine the real parts and the imaginary parts/, value);
++    assert.match(pathEntryProblem(publicField, value), /^(Combine the real parts and the imaginary parts|Simplify it to one number)/, value);
++    assert.equal(pathEntryProblem(publicField, value), rules.answerFormMessage(publicField, value), value);
 +    assert.equal(pathResponseComplete([publicField], { f: value }), false, value);
 +  }
 +  // A wrong value in standard form is not held back: it is a wrong answer.
@@ -2417,6 +2502,12 @@ index 000000000..bef756841
 +    assert.equal(verdict.held === '', right, `held ${value}`);
 +  }
 +  assert.match(lessonVerdicts(fraction, '0.04').held, /Write it as a fraction/);
++  // A fraction is never asked in lowest terms by this setting (Q52), even where
++  // the prompt says "in simplest form" (the DOL5 review): as on main.
++  for (const [answer, value] of [['-7/3', '-14/6'], ['3/25', '6/50']]) {
++    const verdict = lessonVerdicts({ ...fraction, answer }, value);
++    assert.deepEqual([verdict.screen, verdict.server, verdict.held], [true, true, ''], value);
++  }
 +  assert.match(lessonVerdicts(complex, 'i+i').held, /Combine the real parts and the imaginary parts/);
 +  // Without the setting: as today.
 +  assert.equal(lessonVerdicts({ ...fraction, answerForm: undefined }, '0.04').server, true);
@@ -2568,12 +2659,33 @@ index 000000000..bef756841
 +  assert.equal(pathEntryProblem(field, '1/4.'), '');
 +  assert.equal(pathResponseComplete([field], { answer: 'g(t)=1/4' }), false);
 +});
+diff --git a/tests/platform/familyVersionBumpCheck.test.mjs b/tests/platform/familyVersionBumpCheck.test.mjs
+index 8ad3d94e3..cb3cce1ea 100644
+--- a/tests/platform/familyVersionBumpCheck.test.mjs
++++ b/tests/platform/familyVersionBumpCheck.test.mjs
+@@ -30,6 +30,16 @@ test('a field re-asked as another kind of answer at the same version is refused'
+   }
+ });
+ 
++test('a box that gains, drops or changes the form it asks for (answerForm) at the same version is refused (Q51, Q52)', () => {
++  const plain = field({ expected: '3/25', inputProfile: 'expression' });
++  const asked = field({ expected: '3/25', inputProfile: 'expression', answerForm: 'fraction' });
++  assert.equal(check(item({ fields: [plain] }), item({ fields: [asked] })).length, 1, 'gains');
++  assert.equal(check(item({ fields: [asked] }), item({ fields: [plain] })).length, 1, 'drops');
++  assert.equal(check(item({ fields: [asked] }), item({ fields: [{ ...asked, answerForm: 'complexStandardForm' }] })).length, 1, 'changes');
++  assert.deepEqual(check(item({ fields: [plain] }), item({ familyVersion: 4, fields: [asked] })), [], 'with a version move');
++  assert.deepEqual(check(item({ fields: [asked] }), item({ fields: [{ ...asked, expected: '12/100' }] })), [], 'a key spelled anew');
++});
++
+ test('the same change with a version move, a key spelled anew, a new item or field, and a removed field pass', () => {
+   assert.deepEqual(check(item({ fields: [field()] }), item({ familyVersion: 4, fields: [field({ inputProfile: 'inequality' })] })), []);
+   assert.deepEqual(check(item({ fields: [field()] }), item({ fields: [field({ expected: '[2,5]' })] })), []);
 diff --git a/tests/platform/pathShapeGuard.test.mjs b/tests/platform/pathShapeGuard.test.mjs
 new file mode 100644
-index 000000000..f07b29b00
+index 000000000..d16fd0f4c
 --- /dev/null
 +++ b/tests/platform/pathShapeGuard.test.mjs
-@@ -0,0 +1,89 @@
+@@ -0,0 +1,101 @@
 +// THE PATH TYPED BOX HOLDS `f(x)=…` BACK, AS A LESSON BOX DOES (the owner,
 +// Q53, 2026-12-20; docs/plans/2026-12-19-answer-checker-survey.md, Rule 3).
 +//
@@ -2612,11 +2724,23 @@ index 000000000..f07b29b00
 +  }
 +});
 +
-+test('a number box: `m=…` is held back; a number is not', () => {
++test('a Path number box is not held for an equals sign: the Path server credits `x = 3` keyed 3 (the audit of Q53)', async () => {
 +  const field = { id: 'm', label: 'Slope', inputProfile: 'number' };
-+  assert.equal(pathEntryProblem(field, 'm=-2/3'), NUMBER_SENTENCE);
-+  assert.equal(pathEntryProblem(field, 'b = 4'), NUMBER_SENTENCE);
-+  for (const value of ['-2/3', '4', '0.5']) assert.equal(pathEntryProblem(field, value), '', value);
++  for (const value of ['m=-2/3', 'b = 4', 'x=3', '-2/3', '4', '0.5']) {
++    assert.equal(pathEntryProblem(field, value), '', value);
++    assert.equal(pathResponseComplete([field], { m: value }), true, value);
++  }
++  // Sent and credited, as today.
++  for (const [expected, value] of [['3', 'x=3'], ['3', 'x = 3'], ['-2/3', 'm = -2/3']]) {
++    const question = { id: 'q', prompt: 'Give it.', questionType: 'response', responseFields: [{ id: 'f', label: 'Value', inputProfile: 'number', expected }] };
++    const plan = await mathPath.buildIssuePlan(question);
++    assert.equal((await mathPath.gradePathToolResponse(plan.privateGrading, { responses: { f: value } })).isCorrect, true, value);
++  }
++  // An expression box is held: `f(x)=2x+1`.
++  assert.equal(pathEntryProblem({ id: 'e', label: 'Expression', inputProfile: 'expression' }, 'f(x)=2x+1'), EXPRESSION_SENTENCE);
++  // A lesson number box, which has its keys, still holds it (unchanged).
++  assert.equal(formatProblemForResponse({ answer: '4', inputProfile: 'number' }, 'b = 4'), NUMBER_SENTENCE);
++  assert.equal(equalsSignProblemForResponse({ inputProfile: 'number' }, 'm=-2/3', { noKeys: true }), '');
 +});
 +
 +test('a box that asks for an equation or an inequality is never held back for its equals sign, with or without one', () => {

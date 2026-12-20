@@ -193,6 +193,11 @@ The products are already refused: `(-3+(-4)i)(3+(-6)i)` and `(6+6i)(6+5i)` are n
 
 **As put to the owner (Q52):** the same, a box setting with a sentence on the screen, so no try is lost. Whether `1` stays right for 100/100 is the owner's call.
 
+**As built (accepted 2026-12-20):** "fraction" never means lowest terms, so any equal fraction is right.
+- Six boxes have a prompt of their own that asks for "a fraction in simplest form": the Algebra I DOL5 review q11, q20 and q24, and the Honors q11, q20 and q24.
+- On them, `-14/6` and `6/50` stay right, as on `main`.
+- A "simplest form" setting is a possible later one, for the owner. It is not built.
+
 ### Rule 3. The answer may start with the box's own name, "f(x) = …"
 
 **Corrected after the audit's re-check (2026-12-20).** My first write-up said the lesson route accepts the prefix in factoredForm boxes. That was the server alone. With the screen in the measurement:
@@ -210,6 +215,10 @@ The server's acceptance of a wrong name (`g(x)=…`) is reached only by an entry
 **The expanded cubic on `rfh-cw-11`.** The prompt, "Write the cubic function with zeros −2, 1 and 4 whose graph passes through (0, 16)", names no form, so `2x^3-6x^2-12x+16` answers it. It stays as on `main` (the integrator's decision on QUESTION-FIXES).
 
 **As put to the owner (Q53), the smaller option:** give the Path typed field the lesson boxes' shape guard, so `f(x)=…` is held back on the screen with the same sentence and no try is spent. No grading change.
+
+**As built, after the audit:** the expression box only.
+- The Path server credits `x = 3` in a number box keyed 3, so a Path number box is not held.
+- The lesson number rule is unchanged. On 1,003 of 1,013 lesson number boxes it holds `x = key`, which the lesson grader would credit ("write only the number"; no try is lost). Whether to keep that rule is put to the owner.
 
 ### Not a student grade, but worth knowing
 
