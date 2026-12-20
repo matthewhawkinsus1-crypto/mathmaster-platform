@@ -6,7 +6,7 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 04:20 UTC on 2026-12-20. Builder board read at `4bd06cdeb`.
+Last refreshed: 04:40 UTC on 2026-12-20. Builder board read at `4bd06cdeb`.
 
 ## Waiting on you now
 
@@ -28,6 +28,7 @@ Last refreshed: 04:20 UTC on 2026-12-20. Builder board read at `4bd06cdeb`.
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
+| Q54 | **ACTION.** Open a pull request for the question fixes you accepted as Q30c and Q30d: five questions now name their letter in the prompt; five ambiguous expression questions are reworked (one asks for the exponent as a number, one is a choice of four powers, one asks for the coefficient, one accepts three partly factored forms). Content only, no checker code. A student part-way through a changed question keeps the old version. Audited TAKE; rebuilt by me; whole suite 21,560 passed, 0 failed; merges cleanly on `main` `48dc73cc1`. After a release, the new Path content version needs your publish on the admin release page. | **Yes, open it.** |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 
