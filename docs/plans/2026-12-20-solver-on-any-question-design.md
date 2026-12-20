@@ -1,6 +1,6 @@
 # The solver on any question: the student sets up the equation and solves it
 
-**Status: DESIGN, not built. Revised for the integrator's audit (TAKE AS A DESIGN WITH CHANGES, 2026-12-20); every change is answered in section 9.** Builder-side design lane `claude/lane-solver-anywhere-design`, written 2026-12-20 against `main` `0d98233056b0`. Nothing under `src/`, `functions/`, `tests/` or `scripts/` changed. It **builds on** the accepted design `docs/plans/2026-12-20-solver-typed-substitution-design.md` (branch `claude/lane-solver-substitution-design`, decisions Q32 to Q39), whose section 6 already settled the main rules for this tool. This page does not reopen those rules. It finishes the parts section 6 left open, and it corrects one thing that design assumed (section 3, "One correction").
+**Status: DESIGN, not built. Revised for the integrator's audit (TAKE AS A DESIGN WITH CHANGES, 2026-12-20); every change is answered in section 9; second round (retries, the A.6A counterexample, the honest value) answered there too.** Builder-side design lane `claude/lane-solver-anywhere-design`, written 2026-12-20 against `main` `0d98233056b0`. Nothing under `src/`, `functions/`, `tests/` or `scripts/` changed. It **builds on** the accepted design `docs/plans/2026-12-20-solver-typed-substitution-design.md` (branch `claude/lane-solver-substitution-design`, decisions Q32 to Q39), whose section 6 already settled the main rules for this tool. This page does not reopen those rules. It finishes the parts section 6 left open, and it corrects one thing that design assumed (section 3, "One correction").
 
 Mock-ups (static HTML, laptop and phone side by side): `docs/plans/2026-12-20-solver-on-any-question-design/index.html`.
 
@@ -36,11 +36,11 @@ Mock-ups (static HTML, laptop and phone side by side): `docs/plans/2026-12-20-so
 
 **Plainly: the version already accepted is not what you described.** It reaches 17 grade 8 items, plus 18 grade 7 and 14 grade 6 items for students with the calculator accommodation, and **no Algebra I item at all**, while your words were "a question that is not even asking the student to use the solver".
 
-**Why it is that narrow, from the Algebra I bank itself (section 3A):** I read all 245 Algebra I items. Every Algebra I item whose answer needs an equation solved is an item that **measures** solving (A.5A, A.5C, A.3F, A.7B). There is no Algebra I item where solving is only a step on the way. On those items the solver would do the measured work, because it keeps the balance and refuses every wrong simplification.
+**Why it is that narrow, from the Algebra I bank itself (section 3A):** I read all 245 Algebra I items. Among the **single-number** items, every one whose answer needs an equation solved **measures** solving (A.5A, A.5C, A.3F, A.7B). On those, the solver would do the measured work: it keeps the balance and refuses every wrong simplification. Outside the single-number items there is at least one where solving is only a means: A.6A's projectile item, where `h(t) = 0` is solved on the way to a domain. It is the first candidate if S8 ever widens.
 
-**The wider option that does not give the measured work away:** the solver opens **after** the student's own equation has been checked. Algebra I has 34 items where the student writes an equation from a table, a graph or a story. Once that equation has its check mark (or its cross), a "Solve my equation" button opens the solver on the student's own checked equation. The set-up, which is what those items measure, is already graded, and grading does not change. It reaches **34 Algebra I items**; the solver can carry 22 of them (the lines). Today only one of them has a later part that uses the equation. It becomes more than a way to explore once a few "use your equation" parts are written (S10).
+**The wider option (W):** the solver opens on the student's own equation **only once that answer is final**: marked right, or no tries left. It must be final because, with tries left, the solver could do the work: on 15 of those items the measured skill is writing the equation in a required **form**, and the solver would convert a wrong form for the student. Algebra I has 34 items where the student writes an equation. **Said plainly, W's value today is small.** It offers exploration after the item is finished, on 34 items (22 that the solver can carry), and scored help on one. It is worth building only together with new "use your equation" parts (S10). Those parts are real new content with their own review, not a cheap extra.
 
-**One recommendation for what to build first:** the narrow version's slices A to D, with the switch off. They are also everything the wider option needs except one entry point. Then the wider option as slice G (S9). Recording (slices E and F) waits, with S3 and S8.
+**My honest view of what to build:** slices A to D (the narrow version, switch off) are small and reach little: 17 grade 8 items, and the Pythagorean ones only after the square-root fix. I still recommend building them. Every answer to S8 except "never" needs the same four pieces (the resolver, the set-up check, the panel, the teacher's setting). They change nothing while the switch is off. And they serve the grade 8 geometry items where your words fit best. W (slice G) should be built with S10's first parts, or not at all. Recording (slices E and F) waits, with S3 and S8.
 
 ---
 
@@ -135,7 +135,7 @@ I read all 245 Algebra I items. The 35 single-number items (not reverse reasonin
 - A.3F (when two services cost the same);
 - A.7B (when the object returns to height 0).
 
-Every other Algebra I number item asks for a slope, a rate, an evaluation or a reading of a model, and needs no solving at all. **So Algebra I has no item where solving is only a means.** On a solving item the solver does the measured work: it keeps the balance and refuses every wrong simplification as it is typed. A discount on mastery, like a hint's, does not change that (section 7).
+Every other Algebra I single-number item asks for a slope, a rate, an evaluation or a reading of a model, and needs no solving at all. **So among the single-number items, Algebra I has none where solving is only a means.** Beyond them there is at least one: `mm_A_6A_v2_projectile-context-domain-range` (A.6A, two inequality fields: the reasonable domain and range of `h(t) = −a(t − v)² + maxh`), where solving `h(t) = 0` is a step toward the domain. It is the first candidate if S8 ever widens. I did not search the multi-field items exhaustively for others. On a solving item the solver does the measured work: it keeps the balance and refuses every wrong simplification as it is typed. A discount on mastery, like a hint's, does not change that (section 7).
 
 ### Option W: the solver after the set-up is graded (new; the audit's widening)
 
@@ -144,14 +144,14 @@ Every other Algebra I number item asks for a slope, a rate, an evaluation or a r
 **What the student sees (mock-up 10).**
 
 1. They type their equation in the answer field and check it, as today. They get a check mark or a cross, as today.
-2. Then, and only then, a **"Solve my equation"** button appears beside the field.
+2. **Only when that field is final** (marked right, or no tries left) does a **"Solve my equation"** button appear beside it. While a wrong field still has tries, there is no button (see "Why final" below).
 3. It opens the same scratch panel as option N, with **their own submitted equation** already in "Your equation". It is editable: they may change `y = 15 + 4x` into `63 = 15 + 4x` to ask "when is the bill $63?". They choose the letter, and solve as in option N.
 4. The result is shown in the panel. It goes nowhere: not into any field, and not into the grade.
 
 **Where it is offered:** the same conditions as option N (section 2), except the allow-list of standards. Instead, all of these must hold:
 
 - the item has exactly one equation field;
-- that field has a verdict shown in this attempt;
+- that field is **final**: marked right, or no tries left;
 - the item's task type is not reverse reasoning;
 - it is a practice context where verdicts are shown (never a DOL, quiz or test before release, never a secure mode, never Live Challenge or a simulation);
 - the calculator is available to the student;
@@ -161,7 +161,9 @@ Every other Algebra I number item asks for a slope, a rate, an evaluation or a r
 
 - The button reads the field's **submitted** text after its verdict and passes it to the panel. Nothing flows back.
 - The answer key is never read (a spy test in slice G).
-- A retry of the field, where tries remain, is graded exactly as today. The solver has shown the student only what their own equation says, which they could have typed into option N's panel themselves.
+- No retry can follow, because the field is final.
+
+**Why final, and not just checked (second audit).** 15 of the 34 items ask for a **form**: slope-intercept, point-slope, standard, vertex or factored. Take a student marked wrong for `3x + 2y = 8` where slope-intercept is asked, with a try left. If the panel opened on their own text, they would solve for y and retype `y = −1.5x + 4`. The solver would have done the conversion, and on A.2B "standard-form-from-point-slope" the conversion **is** the item. So the rule is "final". Slice G pins those 15 items as a fixture, so that relaxing the rule ever shows what it would expose.
 
 **Reach today, counted:** 47 Algebra I items have an equation field. Taking out 8 reverse-reasoning items and 5 two-equation (systems) items leaves **34 items** (all practice, calculator "inherit"):
 
@@ -175,7 +177,7 @@ Every other Algebra I number item asks for a slope, a rate, an evaluation or a r
 - A.6C: 4
 - A.9C: 4
 
-**The solver can carry 22 of them:** the lines, A.2B to A.2G, solving for x or y. On the 12 quadratic and exponential items, x is squared among letters or sits in an exponent, so the set-up check refuses solving for x (S6). Only another letter can be solved for there, which helps no one. In honest terms: **today W is a way to explore your own model on 22 items, and it helps with a scored part on exactly one** (A.2D "context-model-and-solve", whose second field asks for a value from the model; the student evaluates it as with a calculator). W becomes more than that when a few items gain a short "use your equation" part (S10), written under the authoring rules.
+**The solver can carry 22 of them:** the lines, A.2B to A.2G, solving for x or y. On the 12 quadratic and exponential items, x is squared among letters or sits in an exponent, so the set-up check refuses solving for x (S6). Only another letter can be solved for there, which helps no one. In honest terms: **with the "final" rule, W offers exploration only after the item is finished, on 22 items, plus scored help on exactly one** (A.2D "context-model-and-solve": its second field asks for a value from the model, and that field is still open once the equation field is final). W is worth more only with new "use your equation" parts (S10). Those are new content: each one written under the authoring rules (Q29's seven), checked by the answer-checker survey and reviewed like any item, with its own standard (reading the model) stated. That is not a cheap extra on top of G.
 
 ### Side by side
 
@@ -183,14 +185,21 @@ Every other Algebra I number item asks for a slope, a rate, an evaluation or a r
 | --- | --- | --- |
 | Grade 8 | 17 items | equation-field items of grade 8 would follow the same rule (not counted here; grade 8 is mostly served by N) |
 | Grades 6 and 7 | 18 and 14, accommodated students only | none proposed (the course rule) |
-| Algebra I | **0** | **34** offered, 22 carried, 1 scored part |
+| Algebra I | **0** | **34** offered once final, 22 carried; exploration after the item is done; 1 scored part |
 | Does the tool do the measured work? | No: the list excludes items that measure solving | No: the measured set-up is graded before the tool appears |
 | Grading change | None | None |
 | New code beyond N | – | One entry point, one resolver rule, one Pre-Flight switch (slice G) |
 
 ### One recommendation: what to build first
 
-**Build option N's slices A to D first, with the switch off.** A (the resolver), B (the set-up check), C (the panel) and D (the teacher's setting) are also everything W needs, apart from its entry point. **Then build W as slice G** (S9), without waiting a grading period: it is the only route I found to Algebra I that does not hand over the measured work. The recording slices E and F wait with S3 and S8.
+**Build option N's slices A to D, with the switch off.** That is my real view, with its weakness stated: A to D alone are small. They reach 17 grade 8 items now; the Pythagorean ones only after the square-root fix; and 32 grade 6 and 7 items, for accommodated students only. They are still worth building before S8 is answered, for three reasons:
+- every answer to S8 except "never" needs the same resolver, set-up check, panel and setting;
+- with the switch off they change nothing;
+- they serve the grade 8 geometry items where your words fit best.
+
+If you would rather wait for S8 before spending any build on this, that is a reasonable choice too; nothing breaks by waiting.
+
+**Build W (slice G) only together with the first S10 parts, or not at all** (S9). G without them is a button that opens after the item is over. The recording slices E and F wait with S3 and S8.
 
 ---
 
@@ -362,13 +371,13 @@ Each slice is cut alone on current `main`, with its switch-ledger records and te
 | **B** | The set-up check | `src/platform/algebra/scratch/scratchSetup.js` (pure; reads the engine, changes none of it) | No (reads `functions/shared/algebra/*` and `stepAlgebraRouting.mjs`, unchanged) | Every row of 4(b) and 4(c), including the router agreement (`150π = π(5)²h` → relation), `x·x = 9` refused, no letter refused and never evaluated, `π` never a letter. The unreadable cases use the same reader as `typedSideReadable` (the #841 case). |
 | **C** | The panel and the button | `src/platform/algebra/scratch/ScratchSolverPanel.jsx` (lazy); `QuestionEngine.jsx` (the button, the result strip); the route module call | No | Off → today's work bar, byte for byte. A source contract that the panel imports no answer, grading or submission module. A spy: no submission, no draft sync, no `onStepGrade`. The board mounts with `embedded`, hints off, level 3, no worked example. × and ÷ refuse the solve-for letter. Escape returns focus. First-load budget: zero change. A parse budget from Start. Browser drivers at 1366 and 390 for mock-ups 01 to 05, including a squared set-up. Large text checked in a browser. |
 | **D** | Teacher setting | `assignmentSchemaV5.js` (`toolPolicy.solver`, default `'off'`), `preflightV5Review.js`, `LessonPreflightModal.jsx` | No | The default is `'off'`. Old assignments read as `'off'`. Round-trip. Locked off on a secure test. The words of mock-up 08. |
-| **G** | The wider option (section 3A), after S9 | `scratchSolverPolicy.js` (a second rule: the equation field has a verdict shown); `QuestionEngine.jsx` (the "Solve my equation" button beside the field, passing the field's **submitted** text to the panel as its starting set-up); `toolPolicy.solverAfterSetup` (default `false`) in the schema and Pre-Flight | **No** (reads the submitted value; writes nothing back) | The button is absent before the field has a verdict, absent where verdicts are withheld, in a secure mode or in Live Challenge, and absent on reverse-reasoning and two-equation items. The panel seeded with the student's text, never the key: a spy shows the answer key is not read. Grading fixtures are identical with the switch on and off. The 34-item reach list, recomputed from the bank. |
+| **G** | The wider option (section 3A), only with S10's first parts (S9) | `scratchSolverPolicy.js` (a second rule: the equation field is **final**, right or out of tries); `QuestionEngine.jsx` (the "Solve my equation" button beside the field, passing the field's **submitted** text to the panel as its starting set-up); `toolPolicy.solverAfterSetup` (default `false`) in the schema and Pre-Flight | **No** (reads the submitted value; writes nothing back) | **The button is absent while a wrong field still has tries** (and appears when right, or out of tries). A fixture pins the 15 form-demanding items, so relaxing "final" shows what it exposes. The button is absent before the field has a verdict, absent where verdicts are withheld, in a secure mode or in Live Challenge, and absent on reverse-reasoning and two-equation items. The panel seeded with the student's text, never the key: a spy shows the answer key is not read. Grading fixtures are identical with the switch on and off. The 34-item reach list, recomputed from the bank. |
 | **E (I), deferred** | "Used the solver" | `functions/shared/attemptPolicy.mjs`, `functions/shared/attemptEvidenceEvent.mjs` (one row each, beside `calculatorUsed`); device: `supportUseMemory.js`, `QuestionEngine.jsx`'s `attemptSupportUsageFrom`; teacher: `attemptAnalysis.js` label | **Yes: the attempt record** | Today's attempt fixtures produce identical records with the flag absent. The flag never changes `isMathematicallyIndependent` (S4) or any score. Case review shows the label. |
 | **F (I), deferred** | Set-up and moves as evidence | `functions/shared/submissionEnvelope.mjs` (bounded `scratchWork`), `functions/shared/studentAnswerHistory.mjs`, `functions/lib/studentAnswerHistoryStore.js`; changes what `ingestStudentSubmissions` stores (and the recovery path that records attempts, `gradingFunctions.js:1297`) | **Yes** | Without the field, every record is byte-identical to today. Over 1 KB is cut. Raw text is never stored, only the re-printed parse. Written only while C1 and stamping are on. No grader reads it: verdicts are identical with and without it. Emulator: a record carries its district. |
 
 **New server functions: none.** A to D and G touch no server function. Only the deferred slice F would change what an existing function **stores** (not what it decides): `ingestStudentSubmissions`, through the shared modules above. With the switch off, or C1 off, it would answer and store exactly as today. The proof would be a test that runs today's submissions through it with and without the field and compares field for field.
 
-**Order (audit):** A and B first. **C waits for two things on `main`:** `SOLVER-PARSE-MEMO`, and the integrator's square-root fix for `b^{2}` (section 3). Then D, then G after S9. Every switch stays off. **E and F are deferred** with S3 and S8. Nothing is turned on before the owner's yes for the switch.
+**Order (audit):** A and B first. **C waits for two things on `main`:** `SOLVER-PARSE-MEMO`, and the integrator's square-root fix for `b^{2}` (section 3). Then D. G only with S10's first parts, after S9. Every switch stays off. **E and F are deferred** with S3 and S8. Nothing is turned on before the owner's yes for the switch.
 
 **Switch-ledger:** every `src/` hunk of A to D and every `functions/` hunk of E and F gets its box, with notes in `docs/plans/switch-ledger/notes/solver-anywhere.md`.
 
@@ -404,12 +413,12 @@ Each has a recommendation and says what waits on it.
 
 **Put apart: I cannot recommend on this yet.**
 
-- **S8. Widen further than N and W: the solver on Algebra I items that measure solving, or a per-question approval by the author?** Put apart: I cannot recommend this. On solving items the tool does the measured work (section 3A). An author's per-question approval is how a deny-list leaks. I would decide after a grading period of N and W, when teachers can say where they wanted it. *Waits:* nothing is built for it. Slices E and F (recording) and S3 wait with it.
+- **S8. Widen further than N and W: the solver on Algebra I items that measure solving, or a per-question approval by the author?** Put apart: I cannot recommend this. If it ever widens, the first candidate is A.6A's projectile domain item, where solving `h(t) = 0` is only a means. On solving items the tool does the measured work (section 3A). An author's per-question approval is how a deny-list leaks. I would decide after a grading period of N and W, when teachers can say where they wanted it. *Waits:* nothing is built for it. Slices E and F (recording) and S3 wait with it.
 
 **New questions (added after the audit; numbers above unchanged).**
 
-- **S9. Build the wider option W ("Solve my equation" after the student's own equation is checked) as slice G, right after A to D?** *Recommended: yes.* It reaches 34 Algebra I items, and does not do the measured work. *Waits:* slice G.
-- **S10. Write a short "use your equation" part on a first batch of Algebra I set-up families** (for example: the line from a story, "when does the bill reach $63?"), so W helps with scored work and not only exploration? *Recommended: yes, five families first, under the authoring rules, after slice G.* The new part's own standard is reading the model. *Waits:* authoring, after G.
+- **S9. Build W ("Solve my equation" once the student's own equation is final) as slice G?** *Recommended: only together with S10's first parts, or not at all.* On its own it offers exploration after the item is finished, plus one scored part. *Waits:* slice G.
+- **S10. Write new "use your equation" parts for a first batch of Algebra I set-up families** (for example, the line from a story: "when does the bill reach $63?")? *Recommended: yes for five families, as new content under the authoring rules with its own review, only if you want W.* Each part states its own standard (reading the model). *Waits:* authoring, then G.
 - **S11. Until the square-root fix is on `main`, should the panel refuse squared set-ups ("The solver can't take this square root yet") rather than let a student reach a step it refuses?** *Recommended: yes; slice C waits for the fix anyway, so this only matters if the fix is late.* *Waits:* slice B.
 
 ---
@@ -425,6 +434,9 @@ Each has a recommendation and says what waits on it.
 | 5 | Grade 6 is 14, not 18 | Corrected (18 had counted 6.8C, left out by Q35); list in section 10 |
 | 6 | Scope: say it plainly; work out the widening; one recommendation | First screen; section 3A (34 Algebra I items counted, what the student sees, no grading change); mock-up 10; S9, S10 |
 | – | A to D first, switch off; E and F deferred with S8; S3 deferred | Section 6 order; 4(f); S3; S8 |
+| R2-1 | W leaks on retries (15 form-demanding items): offer only when the field is final; test; pin the 15 | Section 3A "Why final"; the conditions; slice G tests and fixture; mock-up 10 |
+| R2-2 | Narrow the "no Algebra I item" sentence to single-number items; A.6A projectile counterexample, first S8 candidate | First screen; section 3A; S8 |
+| R2-3 | Say W's value plainly; G only with S10 or not at all; S10 is real content; an honest view on A to D alone | First screen; section 3A recommendation; S9, S10 |
 
 ---
 
