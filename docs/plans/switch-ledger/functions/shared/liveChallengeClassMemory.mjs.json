@@ -1,0 +1,4 @@
+[
+{"key":"2c807b4b44140d0c","at":"+54","box":"d","what":"class memory: imports the course suffix for its label table (display text only) (solver-race-fixes, SOLVER-RACE-AV-LABEL)"},
+{"key":"7f7cd35b20476022","at":"+89,5","box":"d","what":"class memory: the absolute-value focus labels carry \" · Algebra II\" from the TEKS mapping; display text, never stored or compared (solver-race-fixes, SOLVER-RACE-AV-LABEL)"}
+]
