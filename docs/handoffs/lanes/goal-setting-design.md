@@ -10,7 +10,8 @@ Reports to the integrator (session_01L3q7PSFDwqr47go616HEWT). Design only: no pr
   `research-notes.md` there (T-TESS rubric quotes read from TEA's PDF dated 4/22/2024; research sources with how each was checked).
 - **Builds on** `docs/plans/2026-12-17-student-goal-setting.md` (on `claude/district-platform-phase2`); its records and D-answers are kept unless the new page says otherwise.
 - **Checks:** docs only. `npm run test:platform` was started on this branch; it had 11,944 passing and 0 failing when a container restart cut it off, so the suite was not run to the end.
-- **Next:** wait for the integrator and the audit lane. Answer audit findings in the page. Nothing is built from it until the integrator writes BUILD.
+- **Integrator's audit (2026-12-20): TAKE AS A DESIGN WITH CHANGES, eight changes. All eight made in one revision:** worked-example plan corrected against the code (assignments only; "before my next question"); ladder uses MASTERY_STATUS words; clicks counted honestly (4 in the pictured week) with a batched reply; typed words in their own record `studentGoalWords` with a time-to-live `expireAt` plus deletion in every settling write (Firestore TTL deletes documents, not fields); the Path leaning moved to the set-apart list; zero calls where the feature is off (`districtScreenOn`) and bounded reads with named indexes; per-teacher data set apart, G15 depends on the student view lane; the WWC sentence cited to the guide PDF's printed page 19 (PDF page 25), opened and read.
+- **Next:** wait for the integrator's BUILD or further changes. Nothing is built from this page until then.
 
 ## Head
 The head sha is the last commit on this branch (`git log -1 origin/claude/lane-goal-setting-design`); the report to the integrator names it.

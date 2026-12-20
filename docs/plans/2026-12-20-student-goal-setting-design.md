@@ -2,6 +2,8 @@
 
 **Design only. Nothing here is built.** Written 2026-12-20 on `claude/lane-goal-setting-design` (cut from `main` `0d98233`), for the owner, the builder lead and the audit lane. Every name and number in the pictures is invented.
 
+**Revised 2026-12-20 after the integrator's audit** (TAKE AS A DESIGN WITH CHANGES, eight changes): the worked-example plan corrected against the code; the ladder uses the mastery rule's own words; teacher clicks counted honestly, with a batched reply; the typed words expire on their own; the Path leaning toward a goal moved out of any first release; the goal card costs nothing where the feature is off; the per-teacher question set apart; the WWC sentence cited to its page.
+
 **It builds on, and does not replace, the think-tank page of 17 December** (`docs/plans/2026-12-17-student-goal-setting.md` on `claude/district-platform-phase2`, "Model A, one skill, three weeks", decisions D1 to D17). That page's records, its deletion, merge and class-move answers, and its "verdict from the mastery history" rule were audited twice and are kept here unless this page says otherwise. What this page adds:
 
 - the research, with sources, on what helps students and what backfires (section 1);
@@ -26,16 +28,16 @@
 
 ## The short version
 
-**Recommended: "Pick, plan, look back" (design C in section 3).** Every unit (about three weeks), a student may pick **one math skill they are close on** from three or four suggestions built from their own work, choose how far to go (one level up, or Mastered), and finish a plan sentence from choices: *"When I get one wrong, I will open the worked example."* MathMaster tracks the skill from the work the student already does. Once a week a three-tap look-back asks what helped, what got in the way, and what next, and has one answer that matters to the teacher: **"I want help from my teacher."**
+**Recommended: "Pick, plan, look back" (design C in section 3).** Every unit (about three weeks), a student may pick **one math skill they are close on** from three or four suggestions built from their own work, choose how far to go (one level up, or Mastered), and finish a plan sentence from choices: *"When I get one wrong, I will look at a worked example before my next question."* MathMaster tracks the skill from the work the student already does. Once a week a three-tap look-back asks what helped, what got in the way, and what next, and has one answer that matters to the teacher: **"I want help from my teacher."**
 
 - **Student:** about 60 seconds to set, 30 seconds a week to look back, never in the middle of work, "Not now" always works. Choices first; typing is optional and off unless the district turns it on.
-- **Teacher:** **nothing required.** One card a week in To Review ("4 reached, 2 asked for help, 3 stalled"). Typical use is about **3 clicks a week**: open the card, open who asked for help, an optional one-tap sentence to the student about their skill or plan. The evidence page for T-TESS is **3 clicks per appraisal conference.**
+- **Teacher:** **nothing required.** One card a week in To Review ("4 reached, 2 asked for help, 3 stalled"). A week like the one in the pictures (2 asked for help, 4 reached their goal) is **4 clicks**: open the card, "Reply to the 2 who asked", Send, and one tap to tell the 4 who reached it. Opening a student's detail is 1 more click each, when the teacher wants it. The evidence page for T-TESS is **3 clicks per appraisal conference.**
 - **Evidence:** the student's goal and look-backs, their mastery record on that skill, and **what the teacher already did on that skill** (assignments with questions on it, Ask-my-teacher answers, Recovery, Path recommendations), all from records MathMaster already keeps, worded as "during", never "because".
 - **District:** counts only, by campus and course, the pilot report's small-numbers rule, **no per-teacher column and no leaderboard of any kind.**
 - **Never:** visible to other students, a grade, points, a rank, a score target, or a pop-up at sign-in.
 - **Honest limit:** the federal What Works Clearinghouse rates "teach students to examine their own data and set learning goals" as **Low** evidence. Its parts (specific near learning goals, self-monitoring, task-level feedback, a plan with a "when", no public ranking) are well or moderately supported; the whole is not proven to raise scores, and nothing should be sold as if it were (section 1).
 - **Cannot be switched on before** the district spine's stamping step: a goal must carry its district from its first write (section 5.2).
-- **Built as:** two new records written only by server functions, stamped with their district; a district switch `studentGoals`, off for every district; nothing on the first load; nine slices, each small enough to audit alone (section 5).
+- **Built as:** three new records written only by server functions, stamped with their district (the typed words in their own record, deleted when the goal ends); a district switch `studentGoals`, off for every district; nothing on the first load and no call where the feature is off; nine slices, each small enough to audit alone (section 5).
 
 ---
 
@@ -68,7 +70,7 @@ How this section was checked: the T-TESS rubric was downloaded from TEA's site a
 - **"Goals gone wild"**: that goal setting causes narrow focus and cheating (Ordóñez et al. 2009, *Academy of Management Perspectives* 23(1)), answered by Locke & Latham the same year. The safe reading both sides accept: do not attach high stakes to narrow score targets.
 - **Growth-mindset messages**: small effects at best (Sisk et al. 2018; Yeager et al. 2019; Macnamara & Burgoyne 2023). The design does not rely on them.
 
-**The honest limit, in the federal clearinghouse's own words.** The What Works Clearinghouse practice guide *Using Student Achievement Data to Support Instructional Decision Making* (NCEE 2009-4067) recommends "Teach students to examine their own data and set learning goals", rated **"Level of evidence: Low"** (shown on the current WWC site as "Minimal Evidence"): "the panel could not attribute impacts to student data analysis alone". It adds: "Students are best prepared to learn from their own achievement data when they understand the learning objectives and when they receive data in a user-friendly format." **So no one should sell this feature as proven to raise scores.** What is well supported are its parts: specific near learning goals, self-monitoring, task-level feedback, a plan with a "when", and no public ranking.
+**The honest limit, in the federal clearinghouse's own words.** The What Works Clearinghouse practice guide *Using Student Achievement Data to Support Instructional Decision Making* (NCEE 2009-4067) recommends "Teach students to examine their own data and set learning goals", rated, in the guide's own words, **"Level of evidence: Low"** (the current WWC website shows the same recommendation as "Minimal Evidence"). On the guide's printed page 19 (page 25 of `https://ies.ed.gov/ncee/wwc/Docs/PracticeGuide/dddm_pg_092909.pdf`, opened and read on 2026-12-20), the one trial with positive effects combined student data analysis with other practices, "therefore, the panel could not attribute impacts to student data analysis alone." It adds: "Students are best prepared to learn from their own achievement data when they understand the learning objectives and when they receive data in a user-friendly format." **So no one should sell this feature as proven to raise scores.** What is well supported are its parts: specific near learning goals, self-monitoring, task-level feedback, a plan with a "when", and no public ranking.
 
 **What the design takes from this:**
 
@@ -197,7 +199,7 @@ The teacher meets each student for two minutes at the start of a unit; together 
 
 Design A, with five changes:
 
-1. **A plan with a "when"** (an implementation intention, section 1): "When I *get one wrong*, I will *open the worked example*", from two short lists. The "I will" list is only things MathMaster has and can see the student do (the worked example, recorded as `workedExampleUsed` on each evidence event, `functions/shared/attemptEvidenceEvent.mjs` 59; Corrections; Ask my teacher; a Path session on the skill), so the look-back can say "you used it twice". "Check my work before I submit" was dropped from the list: nothing records it, so the platform could not truthfully say whether it happened.
+1. **A plan with a "when"** (an implementation intention, section 1): "When I *get one wrong*, I will *look at a worked example before my next question*", from two short lists. The "I will" list holds only things MathMaster records the student doing, each checked against the code (3.1, "The plan's choices, checked"), so the look-back can say "you did it twice" truthfully. "Check my work before I submit" was dropped: nothing records it.
 2. **The look-back names an obstacle and can ask for help.** "What got in the way?" includes **"I want help from my teacher"**. That answer is the one thing the teacher's weekly card leads with.
 3. **The teacher's one-tap acknowledgement**, shown to the student on the goal card. Feedback from a person is what makes monitoring matter (section 1), but praise of the person ("Great job!") helps least. So the tap offers **sentences about the skill and the plan, built from the student's data** ("You moved up on 8.5I." "Your plan worked: you used the worked example 3 times."), with a free line only if the teacher wants one.
 4. **The evidence page** (3.5) and **the district counts** (3.7), designed now so the records carry what they need.
@@ -211,7 +213,7 @@ Design A, with five changes:
 | Test | A | B | **C** |
 | --- | --- | --- | --- |
 | Helps the student (specific, near, chosen, monitored, with feedback) | Mostly; no "when", no way to ask | Yes | **Yes** |
-| Teacher work per week | ~0, but a table to scan | 4+ hours a unit | **0 required; ~3 clicks typical** |
+| Teacher work per week | ~0, but a table to scan | 4+ hours a unit | **0 required; 4 clicks in a typical week** |
 | Evidence for T-TESS | Goals only | Strong but manual | **Goals, look-backs and the teacher's own actions, on one page** |
 | District value | Counts | Hard to count | **Counts, by campus and course, small-numbers rule** |
 | Look-at-me risk | Low | Low | **Low** (section 6) |
@@ -230,7 +232,20 @@ Design A, with five changes:
 
 1. **Which skill?** Three skills the student is *close on* (Developing or Secure, with recent tries), plus "**a skill I keep missing**" (the TEKS of their most-missed recent assignment questions). Each says where they are in plain words, from their own work: "Right on 5 of your last 8 tries. The slope was usually right; the b was the slip." The second sentence appears only when the items carry misconception codes; otherwise only the count. No Mastered skill, and no skill never tried, is offered.
 2. **How far?** "Move up one level" (the default) or "Reach Mastered", the second offered only where the skill has the DOK-3 item Mastered needs (2.3, point 6).
-3. **My plan.** A sentence with two blanks, each a short list (picture 01). **Optional:** "Why this matters to me" in the student's own words, at most 140 characters, **only where the district has turned typed words on** (G5).
+3. **My plan.** A sentence with two blanks, each a short list (picture 01). The choices and what records each are in "The plan's choices, checked", below. **Optional:** "Why this matters to me" in the student's own words, at most 140 characters, **only where the district has turned typed words on** (G5).
+
+**The plan's choices, checked against what the code records** (the audit's change 1):
+
+| "I will…" | What records it | The limit, said plainly |
+| --- | --- | --- |
+| **look at a worked example before my next question** | On assignments, a worked example the student opens is recorded on that attempt as `workedExampleUsed` (`src/platform/supports/workedExample/examplePlayer.js` 53; `functions/shared/attemptEvidenceEvent.mjs` 59) | **Any attempt made after opening it counts as *not independent*** (`functions/shared/attemptPolicy.mjs` 386 to 395), including a retry of the same question: help is "sticky" for that question's version (`src/platform/supports/supportUseMemory.js` 9 to 16). An example Classwork opens *by itself* before a new skill is recorded apart, as `workedExampleShown: 'auto'`, and does not count against independence (the same file, 21 to 25). Only the *next* question can be their own. That is why the plan says "before my next question", not "before I try again". **On My Path the worked example is the item's review, released only when the item closes** (`functions/lib/mathPath.js` 903 to 925) and carried forward to any later attempt on that item; a student cannot choose to open it mid-item, and its release is automatic, so it is not a choice the platform can see. **This plan choice is therefore offered and counted for assignments only;** on My Path the look-back does not count it |
+| **do my Corrections** | Test-cycle Corrections and their reflections (`testCycleCorrectionPlans`, server-written) | Only where the teacher's Test has Corrections; offered only then. ("That day" was dropped: the design does not promise to measure when) |
+| **use Ask my teacher** | `askTeacherQuestions`, one record per question with its time | Counts a question asked on a question tagged with the goal's skill |
+| **do one extra Path session on this skill** | `pathSessions` with `target.alignmentKey` and `completedAt`, started by `startMyMathPathSession` with a `targetAlignmentKey` (`functions/mathPathFunctions.js` 2064) | Practice outside the week's assigned sessions; it never changes the graded weekly Path |
+
+The "When I…" list ("get one wrong", "feel stuck", "start my Path session") is the student's cue and is not measured; the look-back says so by counting only the "I will" half.
+
+**The look-back keeps the split the audit asked for:** "right on your own" beside "right with help", from `isMathematicallyIndependent` on each evidence event, so a student whose plan leans on help sees why Mastered (two successes on their own) has not come yet.
 
 **Why choices and not a blank box.** A grade 6 student asked "write a goal" writes "get better at math" or "get an A": too broad and score-based, the two things the research says help least. Choices built from their own data make a specific, near, learning goal the easy answer; the plan sentence teaches the *form* of a good plan by using it. The optional typed line keeps the goal the student's own (autonomy matters; section 1) without making typing a gate.
 
@@ -250,8 +265,8 @@ Design A, with five changes:
 
 ### 3.3 How progress is shown to the student
 
-- **A ladder of the five words the platform already uses** (Not enough yet, Needs work, Developing, Secure, Mastered), with ◀ "you" and ◎ "goal". Words and shapes, never colour alone; "not yet" is never red (pictures 01, 02).
-- **This week's facts:** "7 tries, 5 right on this skill (Classwork, 2 Path sessions)". Facts the student can check, not a prediction. The design never says "2 more tries will move you up": the estimate is not a count, and a promise the platform cannot keep is worse than none.
+- **A ladder of the five words the mastery rule and the student's My Path wheel already use, exactly**: Not Enough Evidence, Needs Attention, Developing, Secure, Mastered (`MASTERY_STATUS`, `functions/shared/masteryRule.mjs` 18 to 24; the legend of `src/components/student/MyMathPathDashboard.jsx`, whose comment at 140 to 142 records that a "Needs work" legend was removed because the wheel never says it). With ◀ "you" and ◎ "goal". Words and shapes, never colour alone; the lower two are never red (pictures 01, 02).
+- **This week's facts:** "7 tries, 5 right on this skill: 4 on your own, 1 with help (Classwork, 2 Path sessions)". Facts the student can check, not a prediction. The design never says "2 more tries will move you up": the estimate is not a count, and a promise the platform cannot keep is worse than none.
 - **Did the plan happen?** "You opened the worked example twice." Only for "I will…" items MathMaster can see.
 - **One button:** "Practice this skill now", which starts a My Path session on the skill (`startMyMathPathSession` already takes a `targetAlignmentKey` for practice outside the week's assigned sessions, `functions/mathPathFunctions.js` 2064; it does not change the graded weekly Path).
 - **At the end:** **Reached**, **Moved up** (went up but not to the target: counted as progress, not failure), or **Not yet** (with "you had 1 try on this skill in 3 weeks" when that is why). Then: keep the skill, aim higher, or pick a new one.
@@ -264,7 +279,9 @@ Design A, with five changes:
 **Each week, one card in the teacher's To Review list** (picture 03), on the first day of the class's week:
 
 - "4 goals reached · 2 students asked for help · 3 stalled 2 weeks", with the two names who asked for help.
-- **Open Goals** · **✓ Tell the 4 who reached it** (one tap for all; each gets the sentence about their own skill, "You reached Secure on 8.5I") · **Dismiss**.
+- **Reply to the 2 who asked** · **✓ Tell the 4 who reached it** (one tap for all; each gets the sentence about their own skill, "You reached Secure on 8.5I") · **Open Goals** · **Dismiss**.
+
+**The batched reply** (picture 03): "Reply to the 2 who asked" opens one panel listing each student who asked, with their skill, their most common slip and a suggested reply already chosen ("Let's look at 8.5I together on Monday."), which the teacher may change from a short list or type over. **One Send** answers all of them and, if the teacher ticks "I'll meet them", writes the conference note too.
 
 **The class Goals view** (Grading › Mastery › Goals, the teacher view's places): one row per student, sorted *asked for help, then stalled, then the rest*: skill, start → now, tries in two weeks, look-back. **No class average, no ranking.** Opening a student shows the goal, their plan and words, their most common slip, and a **timeline** built from records MathMaster already keeps:
 
@@ -272,7 +289,7 @@ Design A, with five changes:
 - **what the teacher did on that skill during the goal:** assignments they gave with questions on it (and how many), Ask-my-teacher answers on those questions, Recovery opened, a Path recommendation of the skill (`studentPathInterventions`);
 - an optional one-line **conference note** ("met, 3 min") and the one-tap sentence about the student's skill or plan.
 
-**Clicks per week, honestly:** 0 required. A teacher who uses it: open the card (1), open each student who asked for help (1 or 2), one tap to send a sentence about the student's skill or plan (1): **about 3**. A teacher who also confers with those students adds a note (1 each).
+**Clicks per week, honestly** (the audit counted 6 for the first draft's own example; it was right): 0 required. With the batched reply, the pictured week (2 asked, 4 reached) is **4**: open the card (1), "Reply to the 2 who asked" (1), Send (1), "Tell the 4 who reached it" (1). The count does not grow with the number who asked. **Plus 1 for each student whose detail the teacher chooses to open.** A teacher who only reads the card: 1.
 
 **What the teacher may also do (rare):** suggest a skill to a student with no goal (1 tap; the student still picks); end a goal; hide a student's typed words (section 4).
 
@@ -292,11 +309,11 @@ This page is designed to **sit beside**, not duplicate, the "monitor and adjust"
 
 ### 3.6 Keeping it apart from the weekly Path goal
 
-MathMaster already shows students a "weekly goal" (sessions per week, graded). Two different things called "goal" will confuse students and teachers. **The new feature is called "My goal" for the student and "Goals" for the teacher, and the weekly Path goal is relabelled "This week's Path" wherever the two appear on one screen** (a wording change inside the student view build, not a change to the Path or its grade). The two connect in one way only, and only if G9 is yes: the week's Path may give one session in four to the goal's skill.
+MathMaster already shows students a "weekly goal" (sessions per week, graded). Two different things called "goal" will confuse students and teachers. **The new feature is called "My goal" for the student and "Goals" for the teacher, and the weekly Path goal is relabelled "This week's Path" wherever the two appear on one screen** (a wording change inside the student view build, not a change to the Path or its grade). **They do not connect in any release this page proposes.** Giving the goal's skill a share of the week's Path would change what a student is *graded* on (the weekly Path grade is 80% completion and 20% quality and goes to Classroom, `functions/shared/weeklyPathGrade.mjs` 127 to 134), so it is set apart as the owner's decision (section 9): if ever, a teacher's class setting, off by default, after a pilot, never a student's choice. The student's own extra practice ("do one extra Path session on this skill") is outside the graded week.
 
 ### 3.7 What a campus or district sees
 
-Counts only (picture 05): by campus and course, students who set a goal, did a look-back, moved up at least one level, asked for help; the most-chosen skills (a planning signal for coaches). Every count rounded to 5; a group under 10 students not shown, the pilot report's rule. **No per-teacher column, ever, in the district view** (G11): a per-teacher "goal rate" is the fastest way to turn this into a look-at-me metric for teachers. A teacher's own numbers reach their appraiser only through the evidence page the teacher prints.
+Counts only (picture 05): by campus and course, students who set a goal, did a look-back, moved up at least one level, asked for help; the most-chosen skills (a planning signal for coaches). Every count rounded to 5; a group under 10 students not shown, the pilot report's rule. **No per-teacher column in the district view in this design**; whether districts may ever see goal data by teacher is set apart as the owner's alone (section 9). A per-teacher "goal rate" is the fastest way to turn this into a look-at-me metric for teachers. A teacher's own numbers reach their appraiser only through the evidence page the teacher prints.
 
 ---
 
@@ -310,7 +327,12 @@ A typed goal is a **child's free text in an education record.** The design keeps
 - **At most 140 characters**, control characters stripped, as the Corrections reflection does (`functions/shared/testCycleReflection.mjs`).
 - **Who can read it:** the student and the teacher(s) of their class. Not other students, not the campus or district view, not the evidence page (unless the teacher ticks "include students' words", G12), not families until G13 says so.
 - **A fixed line beside the box:** "Only you and your teacher can read this. If something is worrying you, talk to your teacher or school counselor; this box is not watched all the time." Honest about what the box is.
-- **Cleared when the goal ends** (the first read after its end), as the 17 December page decided (its D12). The choices, look-backs and verdict are kept with the student's other records.
+- **Gone when the goal ends, even if nobody ever opens it again** (the audit's change 4; the first draft cleared it only "at the first read", which left a child's words on a goal nobody opened). Three things, together:
+  1. **The words live in their own record**, `studentGoalWords/{goalId}`, not on the goal, because Firestore's time-to-live deletes whole documents, not single fields.
+  2. **That record carries `expireAt`** = the goal's `endsAt`, and a **time-to-live policy on `expireAt`** deletes it in the background without any read or job. Firestore removes expired documents some time after the time, not at the instant (the build checks the current Firebase documentation for the delay and states it in the privacy summary). **No collection on the platform uses time-to-live today** (`firestore.indexes.json` sets `"ttl": false` everywhere): this is the first, so it is an operator step in the release and a check in readiness.
+  3. **Every function that ends, settles or lists a goal deletes the words in the same write** (`setMyGoal` when a new goal replaces one, `updateClassGoal` when a teacher ends it, and `getMyGoal`, `listClassGoals`, `getGoalEvidenceReport`, `getGoalDistrictCounts` when they settle an ended goal), so a goal that *is* read never shows words past its end.
+  The record is listed `'district'` in the tenancy inventory and in the deletion lists, so a student's or a district's deletion removes it too. The choices, look-backs and verdict are kept with the student's other records.
+- **Ask my teacher's 500 characters** need the same decision (they are kept today with no end): G6b in section 9.
 
 ### 4.2 What if a student types something worrying or personal
 
@@ -345,7 +367,7 @@ A typed goal is a **child's free text in an education record.** The design keeps
 
 ### 5.1 Records (the 17 December shape, with additions marked ★)
 
-Both are **top-level, a district's**, stamped by `stamp(ref, record)` / `districtStampFor` at their first write inside the function's transaction (the `setMyCcmrPlan` pattern, `functions/mathPathFunctions.js` 1460), listed `'district'` in `tests/platform/tenancy/tenancyInventory.mjs`. **No browser reads or writes either** (two deny-all rule blocks); every access goes through a function. That also avoids the browser-written-record problem `scopeJobWalks` describes (`functions/shared/districtTenancy.mjs` 104 to 128): a server-written record keeps its stamp.
+All three (`studentGoals`, `studentGoalCheckIns`, `studentGoalWords`) are **top-level, a district's**, stamped by `stamp(ref, record)` / `districtStampFor` at their first write inside the function's transaction (the `setMyCcmrPlan` pattern, `functions/mathPathFunctions.js` 1460), listed `'district'` in `tests/platform/tenancy/tenancyInventory.mjs`. **No browser reads or writes any of them** (three deny-all rule blocks); every access goes through a function. That also avoids the browser-written-record problem `scopeJobWalks` describes (`functions/shared/districtTenancy.mjs` 104 to 128): a server-written record keeps its stamp.
 
 **`studentGoals/{goalId}`**
 
@@ -358,8 +380,7 @@ Both are **top-level, a district's**, stamped by `stamp(ref, record)` / `distric
 | `start` | Status and estimate from the mastery history's week at `startsAt` |
 | `target` | `oneLevel` or `mastered` |
 | `plan` ★ | `{ when, will }`, two ids from fixed lists |
-| `ownWords` ★ | Optional, ≤ 140 characters, only with the district's typed-words setting on; cleared at the end |
-| `ownWordsHidden` ★ | Set by the teacher's "Hide these words", with who and when |
+| `hasOwnWords` ★ | Whether a `studentGoalWords` record exists; the words themselves are never on the goal |
 | `suggestedBy` ★ | `student`, or `teacher` (with the teacher's id) |
 | `startsAt`, `endsAt` | The cycle (default: the unit, or 21 days) |
 | `status`, `verdictWeek` | `active`, `reached`, `movedUp`, `notYet`, `switched`, `ended`; a cache, recomputed at every read from the history at `endsAt` |
@@ -377,9 +398,18 @@ Both are **top-level, a district's**, stamped by `stamp(ref, record)` / `distric
 | `teacherNote` ★ | Optional, ≤ 200 characters, the teacher's; visible to teachers of the class (and to parents through the school, like any education record) |
 | `createdAt` | |
 
+**`studentGoalWords/{goalId}`** ★ (only with the district's typed-words setting on)
+
+| Field | Meaning |
+| --- | --- |
+| `district`, `goalId`, `studentId`, `classId` | Stamped at the first write |
+| `text` | ≤ 140 characters, control characters stripped |
+| `hidden` | Set by the teacher's "Hide these words", with who and when |
+| `expireAt` | The goal's `endsAt`; the time-to-live field (4.1) |
+
 **Progress is never stored.** It is read from the mastery profile and evidence events when shown, so there is one truth.
 
-**Deletion, merge, class move:** as the 17 December page (its section 4): both collections join `STUDENT_QUERY_COLLECTIONS` and `PREPRODUCTION_RESET_COLLECTIONS` (`functions/lib/admin.js`); goals stay with the retired account on a merge (`COLLECTIONS_THAT_STAY`, `functions/shared/studentAccountMerge.mjs`); an active goal follows the student on a class move (`reauthorizeStudentRecords`, `functions/accountsFunctions.js`).
+**Deletion, merge, class move:** as the 17 December page (its section 4): all three collections join `STUDENT_QUERY_COLLECTIONS` and `PREPRODUCTION_RESET_COLLECTIONS` (`functions/lib/admin.js`); goals stay with the retired account on a merge (`COLLECTIONS_THAT_STAY`, `functions/shared/studentAccountMerge.mjs`); an active goal follows the student on a class move (`reauthorizeStudentRecords`, `functions/accountsFunctions.js`).
 
 ### 5.2 District scoping
 
@@ -399,7 +429,9 @@ Off: no card, no tab, no teacher view, every function refuses with the feature's
 
 ### 5.4 The first load: nothing added
 
-The student card and the whole set/look-back flow are **one later chunk**, fetched after Home has drawn and only when `getMyGoal` says goals are on for this student, from a file that is already loaded later (the restroom pass design's pattern). The teacher's view and the evidence page are lazy. `npm run check:first-load` must show the same files and bytes before and after every slice.
+**Zero calls where the feature is off** (the audit's change 6). Before anything is fetched or called, the device asks the district switches it already holds: `districtScreenOn('student.goals')` against `CURRENT_DISTRICT_SWITCHES` (`src/platform/district/districtProfile.js` 23 to 37 and 58; a new `DISTRICT_SCREENS` entry, `'student.goals': 'studentGoals'`, held equal to the profile by `tests/platform/districtProfile.test.mjs`). Off: no chunk, no `getMyGoal` call, nothing. On: after Home has drawn, `getMyGoal` is called once per Home visit (not per render), and only if it says the student is in a class with goals on is the card's chunk fetched, from a file that is already loaded later (the restroom pass design's pattern).
+
+**Bounded reads:** `suggestMyGoals` reads one document (`studentMasteryProfiles/{studentId}`) and at most **200** of the student's evidence events from the **last 6 weeks** (`grades/{studentId}/evidenceEvents` where `occurredAt` ≥ six weeks ago, ordered by `occurredAt`, `limit(200)`: a single-field range on one subcollection, served by Firestore's automatic single-field index, no composite index). `getMyGoal` reads the active goal (by `studentId` and `status`), the mastery profile, the mastery history, and the goal's skill's events since the week began (same index, `limit(100)`). `listClassGoals` uses the composite index `studentGoals (district, classId, status)` and `studentGoalCheckIns (district, classId, weekKey)`, both in `firestore.indexes.json`, deployed before the functions (integrator's cut). The teacher's view and the evidence page are lazy. `npm run check:first-load` must show the same files and bytes before and after every slice.
 
 ### 5.5 Server functions (named, not written)
 
@@ -422,21 +454,23 @@ Changed, not new: `permanentlyDeleteStudent` and `combineStudentAccounts` (throu
 
 ### 5.6 Rules
 
-Two blocks, `studentGoals/{id}` and `studentGoalCheckIns/{id}`, **deny every browser read and write**, in `firestore.rules` and `firestore.rules.district-draft`, with emulator cases (student, teacher, other class, root, signed out) in `npm run test:rules`. Rules files are the integrator's: **its cut.** One composite index for `listClassGoals` (`district`, `classId`, `status`), deployed before the functions.
+Three blocks, `studentGoals/{id}`, `studentGoalCheckIns/{id}` and `studentGoalWords/{id}`, **deny every browser read and write**, in `firestore.rules` and `firestore.rules.district-draft`, with emulator cases (student, teacher, other class, root, signed out) in `npm run test:rules`. Rules files are the integrator's: **its cut.** Two composite indexes (5.4) and the time-to-live policy on `studentGoalWords.expireAt` (4.1), deployed before the functions.
 
 ### 5.7 Slices, each auditable alone, and what each slice's tests prove
 
 | # | Slice | Its tests prove |
 | --- | --- | --- |
-| 1 | **Records, rules, switch line** (integrator's cut): the two deny-all blocks, the feature key, the tenancy inventory entries, the deletion and reset lists | Every browser role is refused both collections in the emulator; a district record without `studentGoals` stays valid and reads it off; the inventory test lists both as `'district'`; the deletion seed deletes them |
-| 2 | **`suggestMyGoals`, `setMyGoal`** | Switch off: refused, nothing written; unknown district refused; the record carries its district from the first write (stamping on in the test); one active goal per class; a Mastered or never-tried skill refused; Mastered target refused where no DOK-3 item exists; `ownWords` refused while the district setting is off, capped at 140 when on |
-| 3 | **`getMyGoal` and the student's card and flow** (behind the build constant) | Build constant off: the two builds are identical; on: first-load files and bytes unchanged; the card draws nothing when the server says off; the progress shown equals `studentMasteryProfiles`' status for the skill; the verdict is the history's week at `endsAt` whatever day it is read (the clock moved in the test, not faked globally) |
-| 4 | **`checkInMyGoal` and the look-back** | One per goal per week (a second call is idempotent); the snapshot counts only that skill's evidence events in that week; never offered inside an assignment, test, Recovery or Live Challenge screen (source contract bound to the region that draws it, with a mutation that breaks it) |
-| 5 | **`listClassGoals`, `acknowledgeGoalCheckIns`, `updateClassGoal`, the teacher card and view** | Only the class's teacher (and root) gets answers; a teacher of another class, or of another district, refused; nothing writes to grades, Classroom or the gradebook (a test asserts no such write path); sorting puts "asked for help" first; no average or rank is computed |
+| 1 | **Records, rules, switch line** (integrator's cut): the three deny-all blocks, the feature key, the `DISTRICT_SCREENS` entry, the two indexes and the time-to-live policy, the tenancy inventory entries, the deletion and reset lists | Every browser role is refused all three collections in the emulator; the time-to-live policy is declared for `studentGoalWords.expireAt` and for nothing else; a district record without `studentGoals` stays valid and reads it off; the inventory test lists both as `'district'`; the deletion seed deletes them |
+| 2 | **`suggestMyGoals`, `setMyGoal`** | Switch off: refused, nothing written; unknown district refused; the record carries its district from the first write (stamping on in the test); one active goal per class; a Mastered or never-tried skill refused; Mastered target refused where no DOK-3 item exists; typed words refused while the district setting is off, capped at 140 when on, written to `studentGoalWords` with `expireAt` equal to `endsAt`; `suggestMyGoals` reads no more than 200 events from no more than 6 weeks (a test counts the reads) |
+| 3 | **`getMyGoal` and the student's card and flow** (behind the build constant) | Build constant off: the two builds are identical; on: first-load files and bytes unchanged; **with `studentGoals` off for the device's district, no goals chunk is fetched and `getMyGoal` is never called** (a test counts the calls); the card draws nothing when the server says off; the ladder's words are `MASTERY_STATUS`'s, imported, not typed; the progress shown equals `studentMasteryProfiles`' status for the skill; the verdict is the history's week at `endsAt` whatever day it is read (the clock moved in the test, not faked globally) |
+| 4 | **`checkInMyGoal` and the look-back** | One per goal per week (a second call is idempotent); the snapshot counts only that skill's evidence events in that week, split into on your own and with help by `isMathematicallyIndependent`; the worked-example plan item is counted on assignment events only, never on My Path events; never offered inside an assignment, test, Recovery or Live Challenge screen (source contract bound to the region that draws it, with a mutation that breaks it) |
+| 5 | **`listClassGoals`, `acknowledgeGoalCheckIns`, `updateClassGoal`, the teacher card and view** | Only the class's teacher (and root) gets answers; a teacher of another class, or of another district, refused; nothing writes to grades, Classroom or the gradebook (a test asserts no such write path); sorting puts "asked for help" first; no average or rank is computed; the batched reply sends one message per student who asked, in one call; an ended goal's words are deleted in the same write that settles it |
 | 6 | **`getGoalEvidenceReport` and the evidence page** | Only the teacher's own classes; students' words absent unless asked for; initials by default; the T-TESS quotes match a checked-in copy of the rubric text exactly; the words "because", "caused" and "led to" never appear in the page's generated text |
 | 7 | **Class move and merge** | An active goal follows a class move and the old teacher loses it; on a merge, goals stay with the retired account |
 | 8 | **`getGoalDistrictCounts` and the campus view** (if G11 says now) | Counts rounded to 5; under 10 not shown; shares from rounded counts; no teacher id or name in the answer; only the caller's district |
-| 9 | **`suggestClassGoal`; the Path leaning toward the goal** (if G8, G9) | The student still chooses; with G9 off the weekly Path plan is byte for byte today's; with it on, at most one session in four, and the graded weekly Path rules unchanged |
+| 9 | **`suggestClassGoal`** (if G8) | The student still chooses; the suggestion is deleted when the student sets a goal or after 21 days |
+
+**Not a slice of this design:** the weekly Path leaning toward the goal's skill. It changes what is graded; it is the owner's decision (section 9), and if ever built it is its own design.
 
 Every slice also: its switch-ledger records (`npm run ledger:switches`), lint, both builds, the platform suite, and `node scripts/run-ci-plan-locally.mjs --base origin/main`.
 
@@ -449,11 +483,12 @@ Being adversarial with this design:
 | The risk | How it would happen | What the design does |
 | --- | --- | --- |
 | **"% of students with a goal" becomes the product** | A district sets a target; teachers make students click through; goals become a compliance ritual | No target anywhere; the district view leads with "moved up", not "set"; no per-teacher column; the card never blocks anything |
-| **The plan works against the verdict** | A student whose plan is "open the worked example" uses it on every try; a worked example counts as *not independent* (`attemptEvidenceEvent.mjs` 59), and Mastered needs two independent successes | The look-back shows "right on your own" beside "right with help"; the plan sentence says "before I try again", so the next try is their own; the Mastered target explains it needs tries on their own |
+| **The plan works against the verdict** | Any attempt made after a worked example is opened counts as *not independent*, a retry of the same question included (`attemptPolicy.mjs` 386 to 395); on My Path the review is carried forward to every later attempt on that item (`mathPath.js` 916 to 925); Mastered needs two successes on their own | The plan says "before my **next question**", so the next question can be their own; it is offered and counted on assignments only (3.1); the look-back shows "on your own" beside "with help"; the Mastered target says it needs tries on their own |
 | **Students pick the easiest skill** | Reaching the goal is what is praised | Every suggestion is a skill they are *close on*, not mastered; "moved up" counts; no points or badges for reaching; the teacher's acknowledgement goes as easily to a student who moved up as to one who reached |
 | **Mastery rises with practice, not learning** | The status moves because a student did many easy items | Mastered needs independent successes and a DOK-3 item; the district view says plainly that "moved up" is practice that showed up in the work, not a test result; the honest growth measure remains the pilot report's start/end check |
 | **The look-back becomes noise** | Students tap the first answer each week to dismiss it | Three taps, once a week, skippable; the only answer that creates teacher work is "I want help", which a student has no reason to tap falsely; if look-backs are ignored, the design says so in the counts rather than hiding it |
 | **The evidence page overclaims** | "Students met goals because of my instruction" | "During", never "because"; the rubric quoted, not claimed; the appraiser judges |
+| **Teacher work is understated** | A design promises "3 clicks" and a real week takes 6 | The count is per action, not per student (the batched reply), and the page says when it grows: 1 more per student whose detail is opened (3.4) |
 | **The teacher view becomes surveillance** | Every tap logged and judged | The teacher sees the student's goal, not their clicks; no time-on-task, no sign-in log is added |
 | **It becomes a second grade** | A teacher wants to grade goals | Nothing reaches a gradebook, Classroom or the weekly Path grade (slice 5's test) |
 | **Public comparison sneaks in** | A "class goals met" banner, a Live Challenge tie-in | Never visible to other students (4.4) |
@@ -468,7 +503,7 @@ The owner has described AI recommendations from student data (`docs/plans/2026-1
 
 - **Suggestions with a reason** ("you keep using the first y-value as b") come best from the misconception codes and the answer history (#843), computed by code, not by an AI, as the recommendations design already argues.
 - **Grouping:** "5 students chose 8.5I and 3 of them asked for help" is a small-group reteach suggestion in the recommendations card, with the teacher deciding.
-- **A student's own words never go to an AI provider** without a separate decision by the owner and counsel, and a district's switch (`aiAssist` is a different thing: lesson authoring). The design's records keep the words separate (`ownWords`) so that line can be held.
+- **A student's own words never go to an AI provider** without a separate decision by the owner and counsel, and a district's switch (`aiAssist` is a different thing: lesson authoring). The design keeps the words in their own record (`studentGoalWords`) so that line can be held, and they expire with the goal.
 
 ---
 
@@ -482,7 +517,8 @@ The owner has described AI recommendations from student data (`docs/plans/2026-1
 - **Time-on-task goals.** Time is browser-written here (2.1) and the purest vanity number.
 - **Teacher-level comparisons for administrators.** Section 3.7.
 - **Goals in Live Challenge.** A game's speed and rank are not learning goals; its answers already feed mastery.
-- **A new nightly job or trigger.** Not needed: verdicts are settled at read.
+- **A new nightly job or trigger.** Not needed: verdicts are settled at read, and the typed words expire by time-to-live (4.1).
+- **The Path leaning toward a goal.** It changes the graded week; set apart (section 9).
 - **The answer history as a requirement.** It makes suggestions sharper later; the design works without it.
 
 ---
@@ -492,26 +528,29 @@ The owner has described AI recommendations from student data (`docs/plans/2026-1
 Each has a recommendation and what waits on it.
 
 - **G1. Which design?** *Recommended: C, "Pick, plan, look back".* Waits: everything.
-- **G2. Which kinds of goal in the first release?** *Recommended: one skill (one level up or Mastered), and "a skill I keep missing"; no score, time or group goals.* Waits: slice 2.
+- **G2. Kinds of goal in the first release.** *Recommended: one skill (one level up, or Mastered where reachable) and "a skill I keep missing"; no score, time or group goals.* Waits: slice 2.
 - **G3. Cycle length.** *Recommended: the teacher's unit when set, otherwise 21 days.* Waits: slice 2.
-- **G4. What "reached" means.** *Recommended: one level up by default, Mastered as the student's choice; "moved up" counts as progress.* Waits: slice 3.
-- **G5. Typed words: off or on by default for a district?** *Recommended: off; a district turns it on; 140 characters; student and teacher only; cleared at the goal's end.* Waits: slice 2.
-- **G6. Automatic checking of typed words for worrying content.** *Recommended: no, in the first build; the fixed notice and the teacher's "Hide these words" instead; decide the same for Ask my teacher. Counsel should confirm.* Waits: slice 2 (with G5 on).
-- **G7. The teacher's one-tap acknowledgement is shown to the student, as a sentence about the skill or the plan (not "Great job!").** *Recommended: yes.* Waits: slice 5.
+- **G4. What "reached" means.** *Recommended: one level up by default, Mastered by the student's choice; "moved up" counts as progress.* Waits: slice 3.
+- **G5. Typed words off by default for a district?** *Recommended: off; a district turns it on; 140 characters; student and teacher only; deleted when the goal ends, by time-to-live if nobody reads it.* Waits: slice 2.
+- **G6. Automatic checking of typed words for worrying content.** *Recommended: no in the first build; the fixed notice and the teacher's "Hide these words" instead; counsel to confirm.* Waits: slice 2 with G5 on.
+- **G6b. Ask my teacher's 500 characters: the same retention and checking decision?** They are kept today with no end. *Recommended: yes, the same answer as G5 and G6 (kept for the school year, then deleted by the same time-to-live mechanism), decided together.* Waits: nothing in this design; a change to Ask my teacher is its own slice.
+- **G7. The teacher's acknowledgement shown to the student, as a sentence about the skill or plan (not "Great job!").** *Recommended: yes.* Waits: slice 5.
 - **G8. A teacher may suggest a skill (one tap; the student still chooses).** *Recommended: yes, as a later slice.* Waits: slice 9.
-- **G9. Should the week's Path give one session in four to the goal's skill?** It touches the graded weekly Path. *Recommended: yes, as its own slice after the rest is used.* Waits: slice 9.
 - **G10. No points or rewards for setting or reaching a goal.** *Recommended: none.* Waits: nothing is built for it.
-- **G11. Campus and district counts: in the first release, and never per teacher?** *Recommended: later (after a pilot), and never per teacher in the district view.* Waits: slice 8.
-- **G12. The evidence page: initials or names by default; students' words included?** *Recommended: initials; words left out unless the teacher ticks a box.* Waits: slice 6.
+- **G11. Campus and district counts (no names, small-numbers rule): in the first release?** *Recommended: later, after a pilot.* Waits: slice 8. (Whether districts ever see them by teacher is set apart below.)
+- **G12. The evidence page: initials or names; students' words included?** *Recommended: initials; words left out unless the teacher ticks a box.* Waits: slice 6.
 - **G13. Families see goals?** *Recommended: later, opt-in by the teacher, through the family message feature.* Waits: nothing now.
-- **G14. Class move and merge.** *Recommended: as decided on 17 December (D9, D10): a goal follows a class move; on a merge, goals stay with the retired account.* Waits: slice 7.
-- **G15. The relabel of the weekly Path goal to "This week's Path" where both appear** (3.6). *Recommended: yes.* Waits: slice 3 (with the student view build).
+- **G14. Class move and merge.** *Recommended: as decided 17 December (D9, D10): a goal follows a class move; on a merge, goals stay with the retired account.* Waits: slice 7.
+- **G15. Relabel the weekly Path goal "This week's Path" where both appear** (3.6). *Recommended: yes, **if the student view build agrees**: it owns those screens, so this depends on that lane's answer.* Waits: slice 3.
 - **G16. Which classes first?** *Recommended: one or two Algebra 1 classes that already use My Path daily, for one unit, read with the pilot report's measures, before any district turns it on.* Waits: switching on.
+
+(G9 of the first draft is now set apart below.)
 
 **Set apart: yours alone; I make no recommendation**
 
-- **Paid or core?** Whether goal setting is part of the base platform or a paid feature, and how it is priced.
+- **Paid or core?** Whether goal setting is part of the base platform or a paid feature, and its price.
 - **Marketing it as T-TESS evidence.** Whether and how sales material names T-TESS, and its wording (with counsel). The quotes in section 1.2 are exact, but saying the product "supports" a dimension is a claim.
 - **The district agreement's data elements.** Whether the agreement's list of data collected must name "student goals and reflections" before any district turns this on, and how (counsel).
-- **Whether districts may ever see teacher-level goal data** in an appraisal setting. That is employment policy as much as product.
-- **The 17 December page's D7, D8 and D13**, now answered or overtaken: D7 by section 1.2, D8 here, D13 by section 5.1.
+- **Whether districts may ever see goal data by teacher** (from the first draft's G11). Employment and appraisal policy as much as product; this design shows none.
+- **Whether the weekly Path should ever lean toward a student's goal** (the first draft's G9). It changes what a student is graded on (`functions/shared/weeklyPathGrade.mjs` 127 to 134, sent to Classroom). If ever: a teacher's class setting, off by default, after a pilot, never a student's choice, and its own design. Not in any release this page proposes.
+- **The 17 December page's D7, D8 and D13**, now answered or overtaken: D7 by section 1.2, D8 above, D13 by section 5.1.
