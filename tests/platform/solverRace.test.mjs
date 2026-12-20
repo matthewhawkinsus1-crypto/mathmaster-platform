@@ -330,15 +330,17 @@ test('procedural structures preserve their actual algebra, not just their privat
     assert.equal(andQuestion.expectedFinalRelation, `${-andRadius} < x < ${andRadius}`);
 
     const signedQuestion = generateSolverRaceQuestion(signedBoth, `semantic-signed-${sample}`);
-    const signedMatch = /^(-\d+)\*x[+-]\d+ = (\d+)\*x[+-]\d+$/.exec(signedQuestion.equation);
+    // A coefficient of 1 is written as the bare term (x, never 1*x: SOLVER-RACE-VARIETY).
+    const signedMatch = /^(-\d+)\*x[+-]\d+ = (?:(\d+)\*)?x[+-]\d+$/.exec(signedQuestion.equation);
     assert.ok(signedMatch, `signed-both-sides must keep a nonzero variable term on both sides: ${signedQuestion.equation}`);
+    assert.notEqual(Number(signedMatch[2] ?? 1), 0, `signed-both-sides must keep a nonzero variable term on both sides: ${signedQuestion.equation}`);
 
     const multiQuestion = generateSolverRaceQuestion(multi, `semantic-multi-${sample}`);
-    const multiMatch = /^(\d+)\*\((\d+)\*x[+-]\d+\)[+-]\d+ = (\d+)\*x[+-]\d+$/.exec(multiQuestion.equation);
+    const multiMatch = /^(\d+)\*\((\d+)\*x[+-]\d+\)[+-]\d+ = (?:(\d+)\*)?x[+-]\d+$/.exec(multiQuestion.equation);
     assert.ok(multiMatch, multiQuestion.equation);
     assert.notEqual(
       Number(multiMatch[1]) * Number(multiMatch[2]),
-      Number(multiMatch[3]),
+      Number(multiMatch[3] ?? 1),
       `multi-operation equation must not collapse to an identity: ${multiQuestion.equation}`,
     );
 
