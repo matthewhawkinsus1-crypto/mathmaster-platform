@@ -16,7 +16,7 @@ origin/main `fb879ab`. No pull request, merge or deploy from this lane.
 
 | Job | State | Deliverable |
 | --- | --- | --- |
-| 1 LEDGER-HISTORY | done, patch for main (re-issued with the spine's bytes) | `slice-patches/LEDGER-HISTORY.patch` (re-issued 2026-12-19: the spine's bytes for 16 files) | `fb879ab893bfe871c5006405d9b5b05aeb579481` | `aac98290d8117b989ac7e61f41659d8c3bf55a04` | `389fc5c021c4caa808578e0236fc92a4e5ff3c22` | `aaa1b99a560d0afec17b18e9a76d81ec771a41c1307cadc66dc09a253e2aef64` | the 16 files pr786–pr814 are `origin/claude/district-platform-phase2` (`b2c80c319`) byte for byte (`git diff` against it empty), each holding exactly the entries this lane moved (entry for entry: same count, same entries, same head, base and ledger; only `about` differs from the first cut); their spine hashes in ON_MAIN_SHA256; the other 20 files as first cut; `npm run ledger:switches` exit 0, 0 ON THE BASE; `switchLedger.test.mjs` 14/14, red with one entry's box changed in pr789.json (spine bytes) and in pr843.json (this lane's); `npm run test:platform` 21557 pass, 0 fail, 2 skipped; `git am` on origin/main gives the same tree. Replaces the first cut (`a0aa66af`, tree `a59b5ca8`, sha256 `820d7f8a…`). |
+| 1 LEDGER-HISTORY | done, patch for main (re-issued with the spine's bytes) | `slice-patches/LEDGER-HISTORY.patch` (cut on main 870565b, after #846; the spine's bytes for 16 files) | `870565b4ee1b5808dd33bb4ae625cc343aa15c2c` | `5b7d7c5b7a485f08b7847ec5934f66c26c117f4f` | `98455f2349fdaf3106c70a32c299f51695cabf7a` | `b271704afb04abe8a90c3fb458461efcc92c00d07c3a0e9a6c568ddad9d1c5c4` | ledger re-run on 870565b before moving: the same 578 entries ON THE BASE as at fb879ab (#846 added none); after: exit 0, 0 ON THE BASE; the 16 files pr786–pr814 are the spine's (`b2c80c319`) bytes and hashes, entry for entry the entries moved; the other 20 as first cut; `switchLedger.test.mjs` 14/14, red with one box changed in pr805 (spine bytes), pr789 and pr843; `test:platform` in four shards, two at a time: 5319 + 5435 + 5467 + 5339 pass, 0 fail; `git am` on 870565b gives the same tree. Replaces the cuts on fb879ab (`a0aa66af`, `aac98290`). |
 | `slice-patches/PERF-DRIVER.patch` | `fb879ab893bfe871c5006405d9b5b05aeb579481` | `c10f6a9ff5e36c877ed44b642c13e31757d32662` | `c06cfe9dbabf7631274884ea69ddfcfcebe89917` | `6c4d21051d2579efa73c94ad4a9d0847013add602722baf30d6cb40a4dc83892` | driver on a production harness build of main, both devices, timing+counts: flow finishes (hint, hint-reveal, read-aloud, offline, online, clock-tick, clock-tick-class-ends all measured); mutant build with HintPanel's "Show a hint" a no-op: flow stops at hint-reveal (red); the 6 platform tests that read the driver 80/80; oxlint on the file exit 0; `git am` on origin/main gives the same tree |
 | 2 ROSTER-CREATE-TRACE | done, report only | `docs/plans/2026-12-19-roster-create-trace.md` |
 | 3 PERF-DRIVER | done, test-only patch for main + a CI proposal | `slice-patches/PERF-DRIVER.patch` |
@@ -143,3 +143,61 @@ noticed is one job that checks the flow finishes:
   form (`asReplay: false`) in render and the replay in idle time. A flag that builds the replay only
   when the example can open by itself was tried in a scratch build and did not help here (302, and 432
   with one variant). Also: the budget's simplify counter has been blind since #624.
+
+## WORKED-EXAMPLE-LAZY: stopped, no patch (2026-12-20)
+
+The brief asked for this: build the Step Algebra example's replay only when the student opens it, so
+that Next onto the driver's Step Algebra question is back under its parse budget of 100. It also said
+that nothing a student sees may change. **On the driver's question both cannot hold without touching
+the solver, which is a grading file, so I stopped as the brief says.**
+
+What I measured on main 870565b, with PERF-DRIVER applied:
+- **The question is the first one on its skill, on Classwork, so its example opens by itself on
+  arrival.** A scratch logging build shows `newSkill: true`, `exampleOpensNow: true`, then
+  `workedExampleShown: true`. A MutationObserver shows the pop-up (`[data-example-dialog]`) in the same
+  commit as the question: 554–570 ms after Next on the Chromebook profile, 474–797 ms on the phone. The
+  student is shown the example on arrival, so its replay is needed on arrival.
+- **Playing the replay once costs 210 parses** (176 ms in node, cold; 65 parses warm). The unplayed
+  form (the sibling's text steps) costs 0. The board's own parses (about 84) come on top. So whenever
+  the replay is built before the question and pop-up are on screen, the budget of 100 cannot be met.
+- **The draft fix, `playStepAlgebra`** (saved as
+  `docs/handoffs/lanes/integrator-housekeeping-worked-example-lazy.draft.diff`, not for main), plays
+  the example only when it is opened, opens by itself, may open on a fade turn, or once the question is
+  closed. It keeps availability, content and timing identical. On this question it changes nothing: 302
+  parses, and question and pop-up arrive together at 586–655 ms (Chromebook), the same as today. It
+  would help every Step Algebra question whose example does not open by itself (Practice, later
+  Classwork questions). I did not measure that, because the driver has no such question.
+- Moving the replay build to after the question paints would pass the driver's window. But the pop-up
+  would then come about 0.2–0.3 s after the question instead of with it, and the main thread would stay
+  busy meanwhile. That changes when the example appears, so I did not do it.
+
+Ways forward (the owner's or the integrator's call):
+1. **Make the replay cheaper.** Most of the 210 parses are inside the solver,
+   `functions/shared/serverGrading/stepAlgebraEquationVerdict.mjs` (`applyBalancedOperation`,
+   `getEquationAnalysis`, `isSolvedEquation`), which is a grading file. One non-grading saving:
+   `stepAlgebraReplay.js` plays the moves twice, once in `stepAlgebraMovesFor` and again in
+   `replayStepAlgebra`. Sharing the first play would cut part of the cost. Even so, the board plus one
+   play stays over 100.
+2. **Let the example arrive just after the question.** This is a visible timing change, about
+   0.2–0.3 s at 4× CPU; the content is unchanged.
+3. **Take the draft as it is.** It is a real saving wherever the example is offered on request, and
+   the driver stays red on its auto-open question.
+
+**CI proposal (not wired; .github and ciAreas are yours).** It only makes sense once the budget can
+pass, so it waits on the choice above:
+- a job beside `certify:performance:load` in `work-view-browser-matrix.yml` that runs
+  `OUT_DIR=dist-harness/runtime npx vite build --config tests/browser/teacherWorkflow/vite.production.config.mjs`,
+  then `node scripts/serve-static-spa.mjs dist-harness/runtime 5303 &`, then
+  `PERF_ORIGIN=http://127.0.0.1:5303 PERF_DIST=dist-harness/runtime MODES=counts node tests/browser/teacherWorkflow/studentRuntimePerformance.mjs`
+  (both devices);
+- area lines in `scripts/lib/ciAreas.mjs` for that workflow:
+  `tests/browser/teacherWorkflow/studentRuntimePerformance.mjs`,
+  `tests/browser/teacherWorkflow/studentRuntimeLesson.js`,
+  `tests/browser/teacherWorkflow/vite.production.config.mjs`,
+  `tests/browser/support/{functionCallCounts,appRenderMeasures,sharedCodeCalls,cpuProfileNames}.mjs`,
+  `src/platform/supports/workedExample/**`, `src/QuestionEngine.jsx`, `src/StepByStepAlgebraCore.jsx`,
+  `functions/shared/algebra/**`.
+
+A side note from the counts run with the draft: on the phone, "the middle Submit rendered App 5 times
+(budget 4)" appeared once. I have not seen it on main's runs, and it was not reproduced or explained;
+the draft does not touch App.
