@@ -4,6 +4,14 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 22:19 UTC on 2026-12-20: SOLVER-RACE-AV-LABEL is ready
+
+| Row | Branch and patch | Base | Commit, tree | sha256 | Audit | What ran (mine) | Server functions | First load |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **SOLVER-RACE-AV-LABEL** (Q82: the two absolute-value Solver Race focuses are labelled Algebra II and stay available; display only). **Stacked on SOLVER-RACE-DEPTH, which waits for #857 on `main`** | `claude/lane-solver-race-fixes` (head `ddb5af56`), `slice-patches/SOLVER-RACE-AV-LABEL.patch`, `git am`, 4 commits | SOLVER-RACE-DEPTH's head: that patch (sha256 `36e750f4…9ca2`) on #857's head `9c0d950c4ab4`, tree `119a4b922e38` | tree `da4a210ae491b212141c7fbb5a1068b0b2a134dc` (reproduced) | `12e47e3d17f8e2367341e3f67e1f06f02c6e7746585e2e3623022c0c6f2e9848` | TAKE, nothing owed (21:37): display only; 14 lane mutations and 5 of its own red; the Mixed line true for every allowed round count and difficulty; the picker rendered at 1366 and 390 wide | lint 0; ledger 0; build; `build:firebase`; first-load within baseline; platform suite 21,612 passed, 0 failed, 2 skipped; `test:challenge-finish` 665 of 665; `test:live-challenge-launch:emulator` 10 of 10 | none new, none changed (one new shared module, `functions/shared/solverRaceCourse.mjs`, imported only by four teacher-side screens) | byte-exact unchanged (the audit's two builds: raw 431,525 / 2,172,516 / 2,519,070 on both, 0 files differing) |
+
+For the owner with it (already in my 20:52 item 2): Mixed deals an Algebra I room 4 of 10 (8 of 20) Algebra II rounds, now said in a line under the picker; a "Mixed: Algebra I only" focus is proposed, not built; absolute-value questions are stored with `courseId: 'algebra1'`, not changed. And one presentation point: the Algebra II notice is a grey 12 px line under the picker, the same style as the order line above it; louder is a small styling change if he wants it.
+
 ## 21:49 UTC on 2026-12-20: hourly check; 3b go-ahead passed on; SOLVER-RACE-AV-LABEL audited TAKE
 
 Integrator's page read at `d9aa9c856` (its 20:54 and 21:42 sections). `main` is `e281c2f33`; the release is with the owner; nothing merges; I push nothing to #850 to #857.
