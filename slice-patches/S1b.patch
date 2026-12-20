@@ -66,13 +66,13 @@ index 00000000..9d2bb5a3
 +{"key":"53662301c651c66a","at":"+216,19","box":"b","what":"the goals' entry in what a merge leaves with the retired account, shown only when studentGoals is on for the caller's district (collectionsThatStayFor; off, COLLECTIONS_THAT_STAY itself)"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/studentGoals.mjs.json b/docs/plans/switch-ledger/functions/shared/studentGoals.mjs.json
-index 9771c049..de7d954a 100644
+index 9771c049..66bde97b 100644
 --- a/docs/plans/switch-ledger/functions/shared/studentGoals.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/studentGoals.mjs.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"7adb5ee1815aa46a","at":"+1,300 (added)","box":"b","what":"the goals' rule: imported only by the goals' store and the goal callables"}
-+{"key":"97a40ee057522795","at":"+1,301 (added)","box":"b","what":"the goals' rule, GOAL_WRITES_UNLOCKED now on (S1b): every goal function stays behind studentGoals, off for every district (studentGoalsCallables.test.mjs: off, setMyGoal refused before anything is read); the merge's goalsAtMerge uses only its collection names and status words"}
++{"key":"7a8e59c1aeb4d6c3","at":"+1,301 (added)","box":"b","what":"the goals' rule, GOAL_WRITES_UNLOCKED now on (S1b): every goal function stays behind studentGoals, off for every district (studentGoalsCallables.test.mjs: off, setMyGoal refused before anything is read); the merge's goalsAtMerge uses only its collection names and status words"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/goal-setting-build.md b/docs/plans/switch-ledger/notes/goal-setting-build.md
 index 970e1e67..4373f54d 100644
@@ -256,7 +256,7 @@ index 48682aa4..50b8bafc 100644
  const isPlainObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
    && Object.getPrototypeOf(value) === Object.prototype;
 diff --git a/functions/shared/studentGoals.mjs b/functions/shared/studentGoals.mjs
-index e74e270e..d468ff58 100644
+index e74e270e..ce5a53f2 100644
 --- a/functions/shared/studentGoals.mjs
 +++ b/functions/shared/studentGoals.mjs
 @@ -24,12 +24,13 @@ export const STUDENT_GOAL_WORDS_COLLECTION = 'studentGoalWords';
@@ -278,6 +278,15 @@ index e74e270e..d468ff58 100644
  
  const DAY = 24 * 60 * 60 * 1000;
  
+@@ -196,7 +197,7 @@ export const weekStartInstant = (weekKey) => {
+ };
+ 
+ /**
+- * A goal's end: the first start of a week at or after `cycleDays` from its start (21 to 27 days). The mastery history
++ * A goal's end: the first start of a week at or after `cycleDays` from its start (from 21 days up to 28). The mastery history
+  * keeps one entry per week, holding that week's last update, so a goal that ended mid-week would be judged by a week
+  * still changing; ending where a week starts, its verdict is read from the last whole week, which no later work moves.
+  * The student is told the day before (the Sunday) as the goal's last day.
 diff --git a/tests/integration/studentAccountMerge/studentGoalsMerge.test.mjs b/tests/integration/studentAccountMerge/studentGoalsMerge.test.mjs
 new file mode 100644
 index 00000000..a87a4719

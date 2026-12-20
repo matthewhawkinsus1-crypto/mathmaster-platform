@@ -9,9 +9,17 @@ Every patch is cut with `git diff --binary <base> <commit> -- . ':(exclude)docs/
 | GOALS-0, re-issued with the audit's additions (the integrator's territory, a proposal) | (replaced) | `48dc73cc1079e6330abcd9dae1039b3589a83511` | `f19a35e2f00b5d39d6277092a1b602201d4f2509` | `5eae937dcd93358ddfe049c37f42fed0f00d2102` | `332ef73a3c9faf14deb6a3cbe3ba4f2f194d693f62eee28cbd330561257e961c` | superseded by the final cut |
 | GOALS-0, recut (the integrator's territory, a proposal) | (replaced) | `48dc73cc1079e6330abcd9dae1039b3589a83511` | `afde32c47ffc35d4f486ce084e3ee8352f76130e` | `dea3c2d986c61901378ff18d0820542239ca0b5b` | `8f22b7d201bd2df4be319279179824d0cbc2b1939261a1bded34038a3d22bebd` | superseded by the re-issue |
 | GOALS-0, first cut (replaced by the recut) | (the patch above replaces it) | `0d98233056b03db7fdeea55a601d1b518bde6fb8` | `1848b4447eabe36cf8facfb539900b1853f14ac6` | `ecf13f9d8c647905610206202d548ac991c7bde4` | `ff3c4ace4a644de86c6df0542111b5ef5e771c276d5867ad9015b96dab2b4f8a` | superseded |
-| S1b (merges and resets handle goal records; goals may be set), on the S1 recut | `S1b.patch` | S1 recut, commit `911ca000a9d85797f75d5584c33e8ba59f510bc4` | `8dfb58b8c283c30e39d43a67c6bc42902bb14f7e` | `daa0239ee8a11c765c728952362c34bf58d4003e` | `aa85ce7d654a8ffa97b4addd2e592317790c1e9a14417aa2a2bffe8d5da82789` | ready for the integrator (after S1) |
-| S1, recut on the GOALS-0 final cut, with every fix the S1 audit asked for | `S1.patch` | GOALS-0 final, commit `5d06786ec76f6b86c1437e8db77f6489e1bf615a` (on `main` e281c2f3) | `911ca000a9d85797f75d5584c33e8ba59f510bc4` | `719617aecf210b653c9668a9ab690c3cae153672` | `cc6b784a0ca07dfad0cb934cf9127fa701e597fe2a8f5a6f9d7c81ac2b69ea0c` | ready for the integrator (after GOALS-0) |
+| S1b (merges and resets handle goal records; goals may be set), on the S1 recut, with the S1 audit's comment note | `S1b.patch` | S1 recut, commit `911ca000a9d85797f75d5584c33e8ba59f510bc4` | `fa634f61a214b14c72674a97fa2ea47bc58cac15` | `cd8ca9a3833ca88cafe98bdb8466557528da79c5` | `e421e408b58657440869d61637a262e271b02dfe99fc93284695986187c508cf` | ready for the integrator |
+| S1b (merges and resets handle goal records; goals may be set), on the S1 recut | (replaced) | S1 recut, commit `911ca000a9d85797f75d5584c33e8ba59f510bc4` | `8dfb58b8c283c30e39d43a67c6bc42902bb14f7e` | `daa0239ee8a11c765c728952362c34bf58d4003e` | `aa85ce7d654a8ffa97b4addd2e592317790c1e9a14417aa2a2bffe8d5da82789` | superseded by the recut at `fa634f61` |
+| S1, recut on the GOALS-0 final cut, with every fix the S1 audit asked for (audit: TAKE) | `S1.patch` | GOALS-0 final, commit `5d06786ec76f6b86c1437e8db77f6489e1bf615a` (on `main` e281c2f3) | `911ca000a9d85797f75d5584c33e8ba59f510bc4` | `719617aecf210b653c9668a9ab690c3cae153672` | `cc6b784a0ca07dfad0cb934cf9127fa701e597fe2a8f5a6f9d7c81ac2b69ea0c` | ready for the integrator (after GOALS-0) |
 | S1 (records and the student's three functions), on the re-issued GOALS-0 | (replaced) | GOALS-0 re-issued, commit `f19a35e2f00b5d39d6277092a1b602201d4f2509` | `af548cf69806a2507ba6272a1a89f296a1979402` | `e804cc9bec842431a5a26b92b4cdeb8dd351dfd1` | `bd8ea63da920787ace256c830ec98f6cf62ecf4e36dd28be4884b945e4b84a83` | superseded by the recut |
+
+## S1b recut, on `fa634f61`
+
+Two commits after `8dfb58b8`, from the S1 audit's notes: the comment on `goalEndsAt` now says "from 21 days up to 28",
+and the ledger box of that rewritten hunk is the same (b). There is no code change: `studentGoals*.test.mjs` and
+`switchLedger.test.mjs` gave 41 of 41, and `ledger:switches` boxes every hunk. The full suites below ran on
+`8dfb58b8`. The design page notes the week time zone (`claude/lane-goal-setting-design` at `b9d04778`).
 
 ## S1b, on `8dfb58b8` (on the S1 recut `911ca000`; the integrator's rulings Q1 and Q2)
 
