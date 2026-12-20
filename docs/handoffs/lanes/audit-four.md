@@ -1,4 +1,4 @@
-STATE: half done (2026-12-19, 23:45). Every head sent to me has a verdict. The ones below are still open.
+STATE: half done (2026-12-20, 01:30). Every head sent to me has a verdict. The ones below are still open.
 
 Open verdicts (patch, the head I read, what is owed, by which lane):
 - LESSON-IMPORT-B, fourth cut, tree `376dfee31` (faults lane): TAKE WITH CHANGES, small. The read now runs in a child process under a memory ceiling, and every file of mine is refused. Owed: (1) a test that the production path reads in the child, so my C3 and C6 go red; (2) `concurrency: 1` on `draftAssignmentFromLesson`, with a pin; (3) pins for the child's bare environment and its 192 MB heap flag. A delta that only adds tests and that option gets targeted tests from me, not another whole suite.
