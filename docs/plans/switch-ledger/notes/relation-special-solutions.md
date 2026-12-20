@@ -34,3 +34,7 @@ Box d (the same go-ahead; fixes to B and C). Each was a right "All real numbers"
 3. Overflow is not a hole: where an expression is not finite, its parts are read bottom-up (`holeReader`): not a number from finite inputs, or infinite at a pole (division by 0, 0 to a negative power, a function other than exp/sinh/cosh), is a hole; infinity from overflow, and what inherits it, is not. `10^(x^2) - 10^(x^2) = 0`, `0 * 10^(x^2) = 0` are right again.
 
 Proof: `tests/platform/relationHoleReview.test.mjs`; mutations red for each; every verdict of B's, the finite and the constant-difference sets unchanged from 8aaa2e6d9. Residual (not this rule, before and after): a complex middle that comes back real at the top (`sqrt(x)^2 = sqrt(x)^2`) is not seen.
+
+## E. The audit's two additions to D
+
+Box d. (1) A test pins the pole of a power (0 to a negative power is a hole): `x^(-2) - x^(-2) = 0`, `(x-3)^(-1) - (x-3)^(-1) = 0`, `x^(-2) * x^2 = 1` refused; the audit's surviving mutation (a power's infinity never a pole) is red now. (2) Coverage across branches applies only when the original's connective is OR; otherwise every branch's hole counts, as on 8aaa2e6d9 (a hand-built `x/x = 1 AND x + 1 > x` is refused). Not reachable (the workspace builds OR or no connective); a guard, on the lanes lead's ruling. Test: `relationHoleReview.test.mjs` 2b; the mutation (guard removed) is red.
